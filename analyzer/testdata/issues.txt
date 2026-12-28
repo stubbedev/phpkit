@@ -891,6 +891,21 @@ missingcallees.php:14:19 non-existent-method method Issues\MissingCallees\Runner
 missingcallees.php:20:19 non-existent-method method Issues\MissingCallees\Runner::missing() does not exist
 missingcallees.php:20:37 non-existent-function function missing does not exist
 missingcallees.php:20:48 non-existent-class class Issues\MissingCallees\Missing does not exist
+missingdocclasses.php:6:17 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:6:1 mismatching-docblock-param-type @param of $n in MissingDocClasses\number is MissingDocClasses\Missing, which the native int does not allow
+missingdocclasses.php:12:17 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:12:1 mismatching-docblock-param-type @param of $n in MissingDocClasses\either is int|MissingDocClasses\Missing, which the native int does not allow
+missingdocclasses.php:18:19 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:18:1 mismatching-docblock-param-type @param of $n in MissingDocClasses\optional is MissingDocClasses\Missing|null, which the native int|null does not allow
+missingdocclasses.php:24:17 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:26:12 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:30:21 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:36:29 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:42:19 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:48:18 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:56:16 mismatching-docblock-property-type @var of property MissingDocClasses\Fields::$size is MissingDocClasses\Missing, which its native type int does not allow
+missingdocclasses.php:56:16 non-existent-class class MissingDocClasses\Missing does not exist
+missingdocclasses.php:59:20 non-existent-class class MissingDocClasses\Missing does not exist
 missingmixin.php:25:1 non-existent-class class Vendor\NotInstalled\Client does not exist
 missingmixin.php:45:39 invalid-argument argument $arguments of App\MissingMixin\Known::run expects list<string>, 1 given
 missingmixin.php:45:42 invalid-argument argument $keys of App\MissingMixin\Known::run expects int, 'key' given

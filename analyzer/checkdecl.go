@@ -985,11 +985,14 @@ func unresolvedDoc(t types.Type) bool { return unresolved(t) || t.Kind() == type
 // beyondNative tells whether a docblock promises values that the native type of
 // the same declaration refuses.
 func (a *Analyzer) beyondNative(native, doc types.Type) bool {
-	if isUnknown(native) || doc.IsNil() || isUnknown(doc) && !doc.Explicit() || a.anyOf(doc, a.unknownClass) {
+	if isUnknown(native) || doc.IsNil() || isUnknown(doc) && !doc.Explicit() {
 		return false
 	}
-	doc = a.expand(a.templateBounds(doc))
-	return !a.anyOf(doc, unresolvedDoc) && !a.check.Contains(a.expand(a.arena.Import(native)), doc)
+	doc, native = a.expand(a.templateBounds(doc)), a.expand(a.arena.Import(native))
+	if a.anyOf(doc, a.unknownClass) && !a.allOf(native, func(atom types.Type) bool { return isNull(atom) || notObject(atom.Kind()) }) {
+		return false
+	}
+	return !a.anyOf(doc, unresolvedDoc) && !a.check.Contains(native, doc)
 }
 
 func (a *Analyzer) mismatched(native, doc types.Type) bool {

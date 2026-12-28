@@ -2008,6 +2008,7 @@ disjunctions.php:7:110 possibly-undefined-variable variable $l might not be defi
 disjunctions.php:7:110 non-boolean-condition if expects a boolean, mixed given
 disjunctions.php:7:125 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 docconstants.php:43:16 non-existent-class class Docconstants\NOT_THERE does not exist
+docconstants.php:43:1 mismatching-docblock-param-type @param of $m in Docconstants\seven is Docconstants\MB_CASE_UPPER|Docconstants\NOT_THERE, which the native int does not allow
 docconstants.php:50:5 invalid-return-statement Docconstants\gives returns 5, declared 0|1
 docconstants.php:55:9 invalid-argument argument $m of Docconstants\one expects 0|1, int given
 docconstants.php:57:9 invalid-argument argument $m of Docconstants\two expects 1|'b', int given
