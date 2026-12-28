@@ -344,7 +344,7 @@ func (a *Analyzer) keyFit(container types.Type, within func(fits func(types.Type
 	case isArray(container), isNull(container):
 		return offsetAccepted
 	case isString(container):
-		return offsetFits(within(isInt))
+		return offsetFits(within(func(key types.Type) bool { return isInt(key) || key.Kind() == types.KindArrayKey }))
 	}
 	return a.offsetSetFit(container, offsetSetKey, func(declared types.Type) bool {
 		return within(func(atom types.Type) bool {

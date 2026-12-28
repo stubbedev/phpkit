@@ -1082,6 +1082,11 @@ iterableparts.php:19:5 invalid-return-statement IterableParts\sum returns int, d
 iterableparts.php:26:9 possibly-invalid-return-statement IterableParts\firstOf returns 'a'|int, declared string
 iterableparts.php:45:20 invalid-argument argument $items of IterableParts\counted expects array<int>|Countable, iterable<int> given
 iterableparts.php:45:5 possibly-invalid-return-statement IterableParts\refused returns int|null, declared string|null
+iteratedkeys.php:7:1 missing-iterable-value-type Agreed\Iteratedkeys\rewritten has parameter $data with no value type in iterable type array
+iteratedkeys.php:7:1 missing-iterable-value-type Agreed\Iteratedkeys\rewritten return type with no value type in iterable type array
+iteratedkeys.php:8:14 possibly-invalid-iterator foreach over array|string, which might not be iterable
+iteratedkeys.php:13:5 invalid-offset-write offset string cannot be written to array<string, int>|string
+iteratedkeys.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, int>|string given
 iteratorkeys.php:40:14 invalid-argument argument $values of IteratorKeys\iterated expects Iterator<array-key, int>, Iterator<float, int> given
 iteratorkeys.php:41:12 invalid-argument argument $values of IteratorKeys\walked expects iterable<array-key, int>, Iterator<float, int> given
 iteratorkeys.php:42:15 invalid-argument argument $values of IteratorKeys\traversed expects Traversable<array-key, int>, Iterator<float, int> given
