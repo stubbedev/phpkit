@@ -989,6 +989,11 @@ func (a *Arena) mergeItem(item, match, other Type, absorbed *restEntry) {
 		absorbed.key, absorbed.value = a.Union(absorbed.key, item.Key()), a.Union(absorbed.value, value)
 		return
 	default:
+		if other.Unsealed() {
+			if restKey, restValue := a.RestParams(other); !a.disjoint(restKey, item.Key()) {
+				value = a.Union(value, restValue)
+			}
+		}
 		optional = true
 	}
 	a.parts = append(a.parts, a.ShapeItem(item.Key(), value, optional))

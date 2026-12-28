@@ -6115,7 +6115,7 @@ shapeunions.php:23:115 invalid-argument argument $values of PHPStan\dumpType exp
 shapeunions.php:23:142 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: 1, ...<int<0, max>|string, int|string>} given
 shapeunions.php:23:169 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: 1, ...<string, int>} given
 shapeunions.php:23:198 non-boolean-condition ? expects a boolean, int<0, 1> given
-shapeunions.php:23:197 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array{m?: 'b', ...<array-key, int>} given
+shapeunions.php:23:197 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array{m?: 'b'|int, ...<array-key, int>} given
 shapeunions.php:24:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
 shapeunions.php:24:52 possibly-undefined-array-index offset 'q' might not exist on array{n: 1, ...<array-key, int>}
 shapeunions.php:24:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given

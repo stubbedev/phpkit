@@ -179,6 +179,37 @@ aliases.php:203:9 unused-pure-result calling secret on its own has no effect: it
 aliases.php:217:9 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
 aliases.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 aliases.php:292:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+appendedtogeneral.php:7 $items = [] => array{}
+appendedtogeneral.php:9 $items[5] = 1 => 1
+appendedtogeneral.php:11 $items['s' . $text] = 2 => 2
+appendedtogeneral.php:12 $items[] = 3 => 3
+appendedtogeneral.php:13 $result = $items => non-empty-array<0|5|6|non-falsy-string, 1|2|3>
+appendedtogeneral.php:21 $items[] = 2 => 2
+appendedtogeneral.php:22 $result = $items => non-empty-array<0|1|2|3|4|'a', int>
+appendedtogeneral.php:30 $items[] = 2 => 2
+appendedtogeneral.php:31 $result = $items => non-empty-array<1|2|3|4, int>
+appendedtogeneral.php:39 $items[] = 2 => 2
+appendedtogeneral.php:40 $result = $items => non-empty-array<int|string, int>
+appendedtogeneral.php:5:1 missing-return-type Undeclared\AppendedToGeneral\perhapsNoIndex has no return type
+appendedtogeneral.php:19:1 missing-return-type Undeclared\AppendedToGeneral\documented has no return type
+appendedtogeneral.php:28:1 missing-return-type Undeclared\AppendedToGeneral\surelyAnIndex has no return type
+appendedtogeneral.php:37:1 missing-return-type Undeclared\AppendedToGeneral\noIndex has no return type
+besiderest.php:7 $items = ['a' => 1] => array{a: 1}
+besiderest.php:8 $items[$key % 1000] = 2 => 2
+besiderest.php:10 $items[1] = $text => string|null
+besiderest.php:13 $result = $items => array{a: 1, 1?: 2|string|null, ...<int<-999, 999>, 2>}
+besiderest.php:20 $items = ['a' => 1] => array{a: 1}
+besiderest.php:21 $items[$key % 1000] = 2 => 2
+besiderest.php:23 $items[1] = $text => string|null
+besiderest.php:26 $result = $items => array{a: 1, 1?: 2|string|null, ...<int<-999, 999>, 2>}
+besiderest.php:33 $items = ['a' => 1] => array{a: 1}
+besiderest.php:34 $items[$key % 1000] = 2 => 2
+besiderest.php:36 $items['b'] = $text => string|null
+besiderest.php:39 $result = $items => array{a: 1, b?: string|null, ...<int<-999, 999>, 2>}
+besiderest.php:5:1 missing-return-type Undeclared\BesideRest\writtenInOneBranch has no return type
+besiderest.php:18:1 missing-iterable-value-type Undeclared\BesideRest\writtenInLoop has parameter $given with no value type in iterable type array
+besiderest.php:18:1 missing-return-type Undeclared\BesideRest\writtenInLoop has no return type
+besiderest.php:31:1 missing-return-type Undeclared\BesideRest\otherKey has no return type
 borrower.php:13 $borrowed = $this->borrowed => mixed
 borrower.php:18 $value = $value => mixed
 borrower.php:38 $owned = $this->owned => mixed
