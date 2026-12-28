@@ -139,43 +139,51 @@ func inferredKeyOf(d declared) inferredKey {
 }
 
 func (a *Analyzer) inferenceOf(d declared) *inference {
-	if a.inferred.level > 0 && inferredKeyOf(d) == a.inferred.key {
-		a.inferred.recurs = true
-		return &inference{typ: a.inferred.assumed}
-	}
 	return a.inferenceFor(neededInference{body: declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, received: d.received, ok: true}})
 }
 
-// inferBody reads the body until what its calls to itself give holds what it
-// returns, starting from a body that never returns. The only bool that a body returns
-// stays that one, but doubted, so that no condition is called decided by it.
-func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
-	assumed := types.NewArena()
-	a.inferred.assumed = assumed.Never()
-	for round := 1; round <= inferredRounds; round++ {
-		a.arena.Reset()
-		a.begin(in)
-		a.inferred.recurs, a.inferred.late = false, false
-		a.inferred.shared.visited.Add(1)
-		returned, ok := a.returnedFrom(d)
-		made.late = a.inferred.late
-		if !ok || a.inferred.stopped() {
-			break
-		}
-		before := a.arena.Import(a.inferred.assumed)
-		t := a.grown(before, returned.typ, round)
-		if isUnknown(t) {
-			break
-		}
-		if !a.inferred.recurs || types.Equal(before, t) {
-			if isBoolLit(returned.typ) {
-				t, returned.doubted = returned.typ, true
-			}
-			made.typ, made.overflows, made.doubted = keptApart(t), returned.overflows, returned.doubted
-			break
-		}
-		a.inferred.assumed = keptApart(t)
+// inferBody reads the body, and adds what it returns to what is known before the change.
+// That it returns something unknown it holds back while that may be for want of what others
+// give. The only bool that a body returns stays that one, but doubted, so that no condition
+// is called decided by it.
+func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int) (gives *inference, holdsBack bool) {
+	a.arena.Reset()
+	a.begin(in)
+	a.inferred.late = false
+	a.inferred.shared.visited.Add(1)
+	returned, ok := a.returnedFrom(d)
+	gives = &inference{late: before.late || a.inferred.late}
+	if !ok || a.inferred.stopped() {
+		return gives, false
 	}
+	was := a.arena.Import(before.typ)
+	t := a.grown(was, returned.typ, change)
+	if onlyBool(before.typ, returned.typ) {
+		t, returned.doubted = returned.typ, true
+	}
+	if isUnknown(t) && a.inferred.reading.uncertain() {
+		return before, true
+	}
+	if !settles(was, t, change) {
+		return gives, false
+	}
+	gives.typ, gives.overflows, gives.doubted = t, before.overflows|returned.overflows, before.doubted || returned.doubted
+	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.late == before.late {
+		return before, false
+	}
+	gives.typ = keptApart(t)
+	return gives, false
+}
+
+// onlyBool tells whether what is found is a bool of one value, and nothing else was before.
+func onlyBool(before, found types.Type) bool {
+	return isBoolLit(found) && (before.Kind() == types.KindNever || types.Equal(before, found))
+}
+
+// settles tells whether something is known of what changed so often. Nothing is of what
+// goes on changing.
+func settles(before, t types.Type, change int) bool {
+	return !isUnknown(t) && (change < inferredRounds || types.Equal(before, t))
 }
 
 // grown adds what is found in a round to what was known before. After the first

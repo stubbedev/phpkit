@@ -25,11 +25,11 @@ calls.php:54:1 missing-parameter-type Readings\Calls\nested has parameter $depth
 calls.php:54:1 missing-return-type Readings\Calls\nested has no return type
 calls.php:59:31 invalid-operand - on mixed and 1
 calls.php:62:1 missing-return-type Readings\Calls\usesCalls has no return type
-circles.php: 13 bodies of 752 bytes, read 70 times and 4315 bytes
+circles.php: 13 bodies of 752 bytes, read 41 times and 2724 bytes
 circles.php:67 $this->made = 'some' => 'some'
-circles.php:79 $even = even(3) => mixed
-circles.php:80 $first = first(4) => mixed
-circles.php:81 $left = (new Left())->make(3) => mixed
+circles.php:79 $even = even(3) => non-falsy-string
+circles.php:80 $first = first(4) => non-falsy-string
+circles.php:81 $left = (new Left())->make(3) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 circles.php:82 $right = (new Right())->made() => literal-string&lowercase-string&non-falsy-string
 circles.php:5:1 missing-parameter-type Readings\Circles\even has parameter $n with no type
 circles.php:5:1 missing-return-type Readings\Circles\even has no return type

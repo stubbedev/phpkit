@@ -85,7 +85,7 @@ func (a *Analyzer) lendsItems(value ast.Expr, held types.Type, s *scope, counts 
 
 // returnedApart gives the type of what a body returns as its callers see it.
 func (a *Analyzer) returnedApart(value ast.Expr, held types.Type, s *scope) types.Type {
-	if a.inferred.level > 0 && !a.inClosure() && a.lendsItems(value, held, s, func(r slotReference) bool { return !r.property.IsNil() || a.outlasts(r, s) }) {
+	if a.inferred.reading != nil && !a.inClosure() && a.lendsItems(value, held, s, func(r slotReference) bool { return !r.property.IsNil() || a.outlasts(r, s) }) {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	return held

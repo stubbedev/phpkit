@@ -914,9 +914,9 @@ patterns.php:427 $made = mapsItself(1) => __benevolent<array|int>
 patterns.php:428 $made = mapsItselfByName([1, [2]]) => __benevolent<array|null>
 patterns.php:429 $made = mapsItselfByName(1) => __benevolent<array|null>
 patterns.php:430 $made = closureOfItself(3) => mixed
-patterns.php:431 $made = alternates(0) => mixed
-patterns.php:432 $made = alternates(1) => mixed
-patterns.php:433 $made = alternates(6) => mixed
+patterns.php:431 $made = alternates(0) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+patterns.php:432 $made = alternates(1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+patterns.php:433 $made = alternates(6) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 patterns.php:434 $made = shifts(0) => __benevolent<array{int, int}|array{non-falsy-string, __benevolent<int|non-falsy-string>}>
 patterns.php:435 $made = shifts(5) => __benevolent<array{int, int}|array{non-falsy-string, __benevolent<int|non-falsy-string>}>
 patterns.php:436 $made = reads(['name' => 'a', 0 => 1]) => non-empty-array
@@ -1403,7 +1403,7 @@ returns.php:403 $total = total([1, 2]) => int<0, max>
 returns.php:410 $factorial = factorial(5) => __benevolent<float|int>
 returns.php:417 $untilA = untilA(1) => literal-string&lowercase-string&non-falsy-string
 returns.php:424 $deepening = deepening(0) => __benevolent<array{}|array{__benevolent<array{}|array{mixed}>}>
-returns.php:431 $even = isEven(3) => mixed
+returns.php:431 $even = isEven(3) => __benevolent<bool|(literal-string&lowercase-string&non-falsy-string)>
 returns.php:438 $silent = silent() => null
 returns.php:445 $early = [early(0), early(1), early(2)] => array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}
 returns.php:452 $loose = [loose('one'), loose('0'), loose('two')] => array{__benevolent<array{literal-string&lowercase-string&non-falsy-string}|float|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<array{literal-string&lowercase-string&numeric-string&uppercase-string}|float|(literal-string&lowercase-string&numeric-string&uppercase-string)>, __benevolent<array{literal-string&lowercase-string&non-falsy-string}|float|(literal-string&lowercase-string&non-falsy-string)>}
@@ -1430,7 +1430,7 @@ returns.php:569 $refused = refuses() => never
 returns.php:572 $forever = forever(0) => never
 returns.php:690 $link = link1(2) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:691 $middle = link9(1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
-returns.php:692 $ping = ping(3) => mixed
+returns.php:692 $ping = ping(3) => literal-string&lowercase-string&non-falsy-string
 returns.php:700 $children = [] => array{}
 returns.php:702 $children["child $child"] = tree($n - 1) => __benevolent<array<__benevolent<int|non-falsy-string>, __benevolent<array<__benevolent<int|non-falsy-string>, mixed>|(literal-string&lowercase-string&non-falsy-string)>>|(literal-string&lowercase-string&non-falsy-string)>
 returns.php:711 $walked = $this->node($n) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>

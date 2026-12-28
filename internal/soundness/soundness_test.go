@@ -44,6 +44,7 @@ const (
 	projectImplicit   = "implicit"
 	projectInspect    = "inspect"
 	projectUndeclared = "undeclared"
+	projectGroups     = "undeclaredgroups"
 
 	unusedPrefix   = "unused"
 	missingPrefix  = "missing"
@@ -112,7 +113,7 @@ const (
 )
 
 var (
-	projects     = [...]string{projectChecks, projectFeatures, projectImplicit, projectInspect, projectUndeclared}
+	projects     = [...]string{projectChecks, projectFeatures, projectImplicit, projectInspect, projectUndeclared, projectGroups}
 	ignoredCodes = [...]string{unusedPrefix, missingPrefix, unreadPrefix, internalPrefix}
 )
 

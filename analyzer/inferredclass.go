@@ -32,13 +32,22 @@ type slotValue struct {
 	doubted   bool
 }
 
-// inferredSlot counts the passes that changed it, for what keeps growing to be
+// heldSlot is what a slot of a class holds, and how often that changed while the class was
+// read again for others that rest on it.
+type heldSlot struct {
+	slotValue
+	changes int
+}
+
+// inferredSlot is open when nothing is known of it, as it is unknown what it holds or as
+// that may not be seen. It counts the passes that changed it, for what keeps growing to be
 // widened and in the end given up, and how often it got deeper: each body of a pass
 // can put what is there into one more array.
 type inferredSlot struct {
 	slotValue
 	member  int
 	open    bool
+	unknown bool
 	readers []int
 	passes  int
 	pass    int
@@ -90,23 +99,24 @@ type dueBody struct {
 // what one holds depends on what the others do: it starts from nothing and reads
 // the bodies again until none adds to what is known.
 type classReader struct {
-	a        *Analyzer
-	class    codex.Class
-	arena    *types.Arena
-	slots    []inferredSlot
-	members  []classMember
-	numbers  map[codex.Member]int
-	bodies   []classBody
-	sites    map[memberSite]bool
-	queue    []dueBody
-	reading  int
-	nested   int
-	touched  []int
-	refers   bool
-	changed  bool
-	conceded int
-	pass     int
-	visited  int
+	a         *Analyzer
+	class     codex.Class
+	arena     *types.Arena
+	slots     []inferredSlot
+	members   []classMember
+	numbers   map[codex.Member]int
+	bodies    []classBody
+	sites     map[memberSite]bool
+	queue     []dueBody
+	reading   int
+	nested    int
+	touched   []int
+	refers    bool
+	changed   bool
+	conceded  int
+	holdsBack bool
+	pass      int
+	visited   int
 }
 
 // inferredIn gives the type of a slot of a class to code in the scope of it.
@@ -120,6 +130,9 @@ func (a *Analyzer) inferredIn(k codex.Class, slot memberSlot) (slotValue, bool) 
 	found := a.inferenceFor(neededInference{class: k})
 	if found == nil {
 		return slotValue{}, false
+	}
+	if found.unmade {
+		return slotValue{typ: a.arena.Never()}, true
 	}
 	held, ok := found.slots[slot]
 	return held.importedInto(a.arena), ok
@@ -257,7 +270,9 @@ func takesInferred(look codex.Lookup) bool {
 	return look.Visibility() == symbols.Private && m.Origin() == codex.Declared && !strings.HasPrefix(m.Name(), token.TextMagicPrefix)
 }
 
-func (a *Analyzer) inferClass(k codex.Class, inputs []Input, made *inference) {
+// inferClass reads the class, and adds what it holds to what is known before. What it could
+// not see it holds back where that may be for want of what others give.
+func (a *Analyzer) inferClass(k codex.Class, inputs []Input, before *inference) (gives *inference, holdsBack bool) {
 	r := &classReader{a: a, class: k, arena: types.NewArena(), numbers: map[codex.Member]int{}, sites: map[memberSite]bool{}}
 	r.collect()
 	if len(r.slots) > 0 {
@@ -268,7 +283,8 @@ func (a *Analyzer) inferClass(k codex.Class, inputs []Input, made *inference) {
 		a.inferred.reader = nil
 	}
 	a.inferred.shared.visited.Add(int64(r.visited))
-	made.slots = r.held()
+	gives = r.gives(before)
+	return gives, r.holdsBack
 }
 
 func (r *classReader) collect() {
@@ -469,6 +485,7 @@ func (r *classReader) join(at int, value valued) {
 		passes++
 	}
 	if isUnknown(value.typ) || passes > inferredRounds {
+		s.unknown = passes <= inferredRounds
 		r.opens(at)
 		return
 	}
@@ -483,11 +500,12 @@ func (r *classReader) join(at int, value valued) {
 		}
 	}
 	overflows, doubted := s.overflows|value.overflows&overflowsTyped, s.doubted || value.doubted
-	if isBoolLit(value.typ) && at == r.members[s.member].first && r.members[s.member].Kind() == symbols.Method && (s.typ.IsNil() || types.Equal(before, value.typ)) {
+	if at == r.members[s.member].first && r.members[s.member].Kind() == symbols.Method && onlyBool(before, value.typ) {
 		t, doubted = value.typ, true
 	}
 	switch {
 	case isUnknown(t):
+		s.unknown = true
 		r.opens(at)
 	case s.typ.IsNil() || !types.Equal(before, t) || overflows != s.overflows || doubted != s.doubted:
 		first := s.typ.IsNil()
@@ -566,11 +584,19 @@ func (r *classReader) evaluate(i int) {
 func (r *classReader) concede() bool {
 	for ; r.conceded < len(r.bodies); r.conceded++ {
 		if b := &r.bodies[r.conceded]; b.wanted && b.member != missing && r.members[b.member].lacks > 0 {
+			if r.a.inferred.reading.uncertain() && r.called(b.member) {
+				r.holdsBack = true
+				continue
+			}
 			r.openLacking(b.member)
 			return true
 		}
 	}
 	r.changed = false
+	if r.a.inferred.reading.uncertain() {
+		r.holdsBack = r.holdsBack || r.guesses()
+		return false
+	}
 	for i := range r.bodies {
 		if b := &r.bodies[i]; b.skips && b.member != missing {
 			r.opens(r.members[b.member].first)
@@ -584,11 +610,44 @@ func (r *classReader) concede() bool {
 		}
 	}
 	for i := range r.slots {
-		if s := r.slot(i); !s.open && !s.typ.IsNil() && (i != r.members[s.member].first || r.members[s.member].Kind() == symbols.Property) && r.a.allOf(s.typ, tellsNothing) {
+		if r.tellsNothing(i) {
 			r.opens(i)
 		}
 	}
 	return r.changed
+}
+
+// guesses tells whether there is something to give up as it was not seen.
+func (r *classReader) guesses() bool {
+	for i := range r.bodies {
+		if b := &r.bodies[i]; b.skips && b.member != missing {
+			return true
+		}
+	}
+	for i := range r.slots {
+		if r.tellsNothing(i) {
+			return true
+		}
+	}
+	return len(r.unseen()) > 0
+}
+
+// called tells whether the class has a call of the method.
+func (r *classReader) called(member int) bool {
+	for site := range r.sites {
+		if site.member == member {
+			return true
+		}
+	}
+	return false
+}
+
+// tellsNothing tells whether a slot holds only what it may have been given before it
+// was filled.
+func (r *classReader) tellsNothing(at int) bool {
+	s := r.slot(at)
+	m := &r.members[s.member]
+	return !s.open && !s.typ.IsNil() && (at != m.first || m.Kind() == symbols.Property) && r.a.allOf(s.typ, tellsNothing)
 }
 
 // unseen gives the members of the sites that reading the bodies did not get to.
@@ -614,23 +673,75 @@ func (r *classReader) openLacking(member int) {
 
 func tellsNothing(t types.Type) bool { return isNull(t) || types.IsEmptyShape(t) }
 
-func (r *classReader) held() map[memberSlot]slotValue {
-	held := make(map[memberSlot]slotValue, len(r.slots))
+// gives adds what the slots hold to what was known before.
+func (r *classReader) gives(before *inference) *inference {
+	gives := &inference{slots: make(map[memberSlot]heldSlot, len(r.slots))}
 	kept := types.NewArena()
+	same := !before.unmade
 	for i := range r.slots {
-		s := r.slot(i)
-		m := &r.members[s.member]
+		m := &r.members[r.slots[i].member]
 		slot := memberSlot{m.Member, i - m.first}
-		switch {
-		case s.open || m.Visibility() != symbols.Private:
-		case !s.typ.IsNil():
-			held[slot] = s.importedInto(kept)
-		case slot.param == valueSlot && r.wanted(m):
-			held[slot] = slotValue{typ: kept.Never()}
+		known, was := before.slots[slot]
+		if !was && !before.unmade {
+			continue
 		}
+		found, holds := r.held(i)
+		if holds {
+			found, holds = r.added(known, found)
+		}
+		if !holds {
+			same = false
+			continue
+		}
+		same = same && found.changes == known.changes
+		found.slotValue = found.importedInto(kept)
+		gives.slots[slot] = found
+	}
+	if same {
+		return before
 	}
 	kept.Freeze()
-	return held
+	return gives
+}
+
+func (r *classReader) held(at int) (heldSlot, bool) {
+	s := r.slot(at)
+	m := &r.members[s.member]
+	switch {
+	case m.Visibility() != symbols.Private:
+		return heldSlot{}, false
+	case s.unknown && r.a.inferred.reading.uncertain():
+		r.holdsBack = true
+		return heldSlot{typ: r.a.arena.Never()}, true
+	case s.open:
+		return heldSlot{}, false
+	case !s.typ.IsNil():
+		return heldSlot{slotValue: s.slotValue}, true
+	}
+	returned := m.Kind() == symbols.Method && at == m.first
+	return heldSlot{typ: r.a.arena.Never()}, returned && r.wanted(m) || !returned && r.holdsBack
+}
+
+// added adds what a slot is found to hold to what was known of it, unless that goes on
+// changing.
+func (r *classReader) added(known, found heldSlot) (heldSlot, bool) {
+	if known.typ.IsNil() {
+		return found, true
+	}
+	a := r.a
+	before, change := a.arena.Import(known.typ), known.changes+1
+	t := a.arena.Import(found.typ)
+	switch {
+	case t.Kind() == types.KindNever:
+		t = before
+	case before.Kind() != types.KindNever:
+		t = a.grown(before, t, change)
+	}
+	overflows, doubted := known.overflows|found.overflows, known.doubted || found.doubted
+	if types.Equal(before, t) && overflows == known.overflows && doubted == known.doubted {
+		return known, true
+	}
+	return heldSlot{slotValue{typ: t, overflows: overflows, doubted: doubted}, change}, settles(before, t, change)
 }
 
 // ofAnyObject gives a type as code sees it that works on another object of the class:

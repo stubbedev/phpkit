@@ -1,0 +1,175 @@
+blue.php:7 $blue = blue(5) => __benevolent<float|int|null>
+blue.php:8 $price = (new Seller())->price(1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+blue.php:5:1 missing-return-type Undeclared\Groups\blueAsks has no return type
+boxed.php:7 $content = (new Box())->open(1)->content() => __benevolent<Undeclared\Groups\Box|Undeclared\Groups\Lid|null>
+boxed.php:8 $opened = (new Box())->opened() => int
+boxed.php:9 $up = (new LongWalk())->up(3) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+boxed.php:5:1 missing-return-type Undeclared\Groups\boxedAsks has no return type
+endless.php:7 $endless = endless(0) => never
+endless.php:5:1 missing-return-type Undeclared\Groups\endlessAsks has no return type
+even.php:7 $even = isEven(3) => __benevolent<bool|(literal-string&lowercase-string&non-falsy-string)>
+even.php:8 $box = asks(1) => Undeclared\Groups\Box
+even.php:5:1 missing-return-type Undeclared\Groups\evenAsks has no return type
+functions.php:26 $next = blue($n - 1) => __benevolent<float|int|null>
+functions.php:5:1 missing-parameter-type Undeclared\Groups\isEven has parameter $n with no type
+functions.php:5:1 missing-return-type Undeclared\Groups\isEven has no return type
+functions.php:7:35 invalid-operand - on mixed and 1
+functions.php:10:1 missing-parameter-type Undeclared\Groups\isOdd has parameter $n with no type
+functions.php:10:1 missing-return-type Undeclared\Groups\isOdd has no return type
+functions.php:12:37 invalid-operand - on mixed and 1
+functions.php:15:1 missing-parameter-type Undeclared\Groups\red has parameter $n with no type
+functions.php:15:1 missing-return-type Undeclared\Groups\red has no return type
+functions.php:18:22 invalid-operand - on mixed and 1
+functions.php:24:1 missing-parameter-type Undeclared\Groups\green has parameter $n with no type
+functions.php:24:1 missing-return-type Undeclared\Groups\green has no return type
+functions.php:26:18 invalid-operand - on mixed and 1
+functions.php:31:1 missing-parameter-type Undeclared\Groups\blue has parameter $n with no type
+functions.php:31:1 missing-return-type Undeclared\Groups\blue has no return type
+functions.php:33:12 invalid-operand % on mixed and 2
+functions.php:33:25 invalid-operand - on mixed and 1
+functions.php:36:1 missing-parameter-type Undeclared\Groups\endless has parameter $n with no type
+functions.php:36:1 missing-return-type Undeclared\Groups\endless has no return type
+functions.php:42:20 invalid-operand + on mixed and 1
+functions.php:45:1 missing-parameter-type Undeclared\Groups\without has parameter $n with no type
+functions.php:45:1 missing-return-type Undeclared\Groups\without has no return type
+functions.php:47:20 invalid-operand + on mixed and 1
+functions.php:50:1 missing-parameter-type Undeclared\Groups\inner has parameter $n with no type
+functions.php:50:1 missing-return-type Undeclared\Groups\inner has no return type
+functions.php:52:28 invalid-operand - on mixed and 1
+functions.php:55:1 missing-parameter-type Undeclared\Groups\outer has parameter $n with no type
+functions.php:55:1 missing-return-type Undeclared\Groups\outer has no return type
+functions.php:57:36 invalid-operand - on mixed and 1
+functions.php:60:1 missing-parameter-type Undeclared\Groups\counts has parameter $n with no type
+functions.php:60:1 missing-return-type Undeclared\Groups\counts has no return type
+functions.php:62:28 invalid-operand - on mixed and 1
+functions.php:65:1 missing-parameter-type Undeclared\Groups\raises has parameter $n with no type
+functions.php:65:1 missing-return-type Undeclared\Groups\raises has no return type
+functions.php:67:28 invalid-operand - on mixed and 1
+functions.php:70:1 missing-parameter-type Undeclared\Groups\caught has parameter $n with no type
+functions.php:70:1 missing-return-type Undeclared\Groups\caught has no return type
+functions.php:79:1 missing-parameter-type Undeclared\Groups\throws has parameter $n with no type
+functions.php:79:1 missing-return-type Undeclared\Groups\throws has no return type
+functions.php:84:12 invalid-operand + on mixed and 1
+functions.php:88:1 missing-parameter-type Undeclared\Groups\builds has parameter $n with no type
+functions.php:88:1 missing-return-type Undeclared\Groups\builds has no return type
+functions.php:90:26 invalid-operand - on mixed and 1
+functions.php:93:1 missing-parameter-type Undeclared\Groups\asks has parameter $n with no type
+functions.php:93:1 missing-return-type Undeclared\Groups\asks has no return type
+functions.php:95:28 invalid-operand - on mixed and 1
+functions.php:98:1 missing-parameter-type Undeclared\Groups\given has parameter $n with no type
+functions.php:98:1 missing-return-type Undeclared\Groups\given has no return type
+functions.php:103:1 missing-parameter-type Undeclared\Groups\handed has parameter $n with no type
+functions.php:103:1 missing-return-type Undeclared\Groups\handed has no return type
+functions.php:105:41 invalid-unary-operand unary - on mixed
+functions.php:108:1 missing-parameter-type Undeclared\Groups\turnsLeft has parameter $a with no type
+functions.php:108:1 missing-parameter-type Undeclared\Groups\turnsLeft has parameter $b with no type
+functions.php:108:1 missing-parameter-type Undeclared\Groups\turnsLeft has parameter $n with no type
+functions.php:108:1 missing-return-type Undeclared\Groups\turnsLeft has no return type
+functions.php:110:40 invalid-operand - on mixed and 1
+functions.php:113:1 missing-parameter-type Undeclared\Groups\turnsRight has parameter $c with no type
+functions.php:113:1 missing-parameter-type Undeclared\Groups\turnsRight has parameter $d with no type
+functions.php:113:1 missing-parameter-type Undeclared\Groups\turnsRight has parameter $n with no type
+functions.php:113:1 missing-return-type Undeclared\Groups\turnsRight has no return type
+functions.php:115:39 invalid-operand - on mixed and 1
+functions.php:118:1 missing-parameter-type Undeclared\Groups\wrapsIn has parameter $v with no type
+functions.php:118:1 missing-parameter-type Undeclared\Groups\wrapsIn has parameter $n with no type
+functions.php:118:1 missing-return-type Undeclared\Groups\wrapsIn has no return type
+functions.php:120:36 invalid-operand - on mixed and 1
+functions.php:123:1 missing-parameter-type Undeclared\Groups\wrapsOut has parameter $w with no type
+functions.php:123:1 missing-parameter-type Undeclared\Groups\wrapsOut has parameter $n with no type
+functions.php:123:1 missing-return-type Undeclared\Groups\wrapsOut has no return type
+functions.php:125:44 invalid-operand - on mixed and 1
+functions.php:128:1 missing-parameter-type Undeclared\Groups\keepsLeft has parameter $v with no type
+functions.php:128:1 missing-parameter-type Undeclared\Groups\keepsLeft has parameter $n with no type
+functions.php:128:1 missing-return-type Undeclared\Groups\keepsLeft has no return type
+functions.php:131:40 invalid-operand - on mixed and 1
+functions.php:135:1 missing-parameter-type Undeclared\Groups\keepsRight has parameter $w with no type
+functions.php:135:1 missing-parameter-type Undeclared\Groups\keepsRight has parameter $n with no type
+functions.php:135:1 missing-return-type Undeclared\Groups\keepsRight has no return type
+functions.php:138:39 invalid-operand - on mixed and 1
+functions.php:142:1 missing-parameter-type Undeclared\Groups\onlyLeft has parameter $v with no type
+functions.php:142:1 missing-return-type Undeclared\Groups\onlyLeft has no return type
+functions.php:147:1 missing-parameter-type Undeclared\Groups\onlyRight has parameter $w with no type
+functions.php:147:1 missing-return-type Undeclared\Groups\onlyRight has no return type
+given.php:7 $given = given(1) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
+given.php:8 $filled = (new Filled())->fill(2) => mixed
+given.php:5:1 missing-return-type Undeclared\Groups\givenAsks has no return type
+green.php:7 $green = green(5) => __benevolent<float|int>
+green.php:8 $kept = (new Buyer())->kept() => __benevolent<array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}|null>
+green.php:5:1 missing-return-type Undeclared\Groups\greenAsks has no return type
+handed.php:7 $handed = handed(1) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
+handed.php:8 $filler = (new Filler())->fill(2) => mixed
+handed.php:5:1 missing-return-type Undeclared\Groups\handedAsks has no return type
+left.php:7 $turned = turnsLeft(1, 'words', 3) => __benevolent<array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}|int|(literal-string&lowercase-string&non-falsy-string)>
+left.php:8 $wrapped = wrapsIn(1.5, 3) => __benevolent<non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, mixed>|float>
+left.php:9 $kept = keepsLeft(1.5, 2)() => mixed
+left.php:10 $only = onlyLeft(1) => __benevolent<int|null>
+left.php:5:1 missing-return-type Undeclared\Groups\leftAsks has no return type
+members.php:12 $this->content = $n > 0 ? builds(0) : new Lid() => Undeclared\Groups\Box|Undeclared\Groups\Lid
+members.php:44 $price = (new Seller())->price($n) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+members.php:45 $this->paid = $price => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+members.php:60 $this->seller = [$price] => array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}
+members.php:71 $this->asked = (new Buyer())->pay($n - 1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+members.php:115 $this->given = $n > 0 ? (new Filler())->fill($n - 1) : $n => mixed
+members.php:116 $this->value = $this->given === null ? 'nothing' : $this->given => nonnull
+members.php:7:13 missing-property-type property Undeclared\Groups\Box::$content has no type
+members.php:8:13 missing-property-type property Undeclared\Groups\Box::$opened has no type
+members.php:10:5 missing-parameter-type Undeclared\Groups\Box::open has parameter $n with no type
+members.php:10:5 missing-return-type Undeclared\Groups\Box::open has no return type
+members.php:18:5 missing-return-type Undeclared\Groups\Box::content has no return type
+members.php:23:5 missing-return-type Undeclared\Groups\Box::opened has no return type
+members.php:31:5 missing-parameter-type Undeclared\Groups\Lid::open has parameter $n with no type
+members.php:31:5 missing-return-type Undeclared\Groups\Lid::open has no return type
+members.php:39:13 missing-property-type property Undeclared\Groups\Buyer::$paid has no type
+members.php:40:13 missing-property-type property Undeclared\Groups\Buyer::$seller has no type
+members.php:42:5 missing-parameter-type Undeclared\Groups\Buyer::pay has parameter $n with no type
+members.php:42:5 missing-return-type Undeclared\Groups\Buyer::pay has no return type
+members.php:51:5 missing-return-type Undeclared\Groups\Buyer::kept has no return type
+members.php:58:5 missing-parameter-type Undeclared\Groups\Buyer::keep has parameter $price with no type
+members.php:58:5 missing-return-type Undeclared\Groups\Buyer::keep has no return type
+members.php:66:13 missing-property-type property Undeclared\Groups\Seller::$asked has no type
+members.php:68:5 missing-parameter-type Undeclared\Groups\Seller::price has parameter $n with no type
+members.php:68:5 missing-return-type Undeclared\Groups\Seller::price has no return type
+members.php:77:5 missing-return-type Undeclared\Groups\Seller::asked has no return type
+members.php:71:47 invalid-operand - on mixed and 1
+members.php:87:5 missing-parameter-type Undeclared\Groups\Walk::down has parameter $n with no type
+members.php:87:5 missing-return-type Undeclared\Groups\Walk::down has no return type
+members.php:92:5 missing-parameter-type Undeclared\Groups\Walk::up has parameter $n with no type
+members.php:92:5 missing-return-type Undeclared\Groups\Walk::up has no return type
+members.php:97:5 missing-return-type Undeclared\Groups\Walk::end has no return type
+members.php:89:35 invalid-operand - on mixed and 1
+members.php:94:37 invalid-operand - on mixed and 1
+members.php:102:5 missing-return-type Undeclared\Groups\LongWalk::end has no return type
+members.php:110:13 missing-property-type property Undeclared\Groups\Filled::$value has no type
+members.php:111:13 missing-property-type property Undeclared\Groups\Filled::$given has no type
+members.php:113:5 missing-parameter-type Undeclared\Groups\Filled::fill has parameter $n with no type
+members.php:113:5 missing-return-type Undeclared\Groups\Filled::fill has no return type
+members.php:115:54 invalid-operand - on mixed and 1
+members.php:124:5 missing-parameter-type Undeclared\Groups\Filler::fill has parameter $n with no type
+members.php:124:5 missing-return-type Undeclared\Groups\Filler::fill has no return type
+members.php:126:46 invalid-operand - on mixed and 1
+nested.php:7 $inner = inner(3) => __benevolent<array{}|array{__benevolent<array{in: mixed}|null>}>
+nested.php:8 $asked = (new Seller())->asked() => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+nested.php:9 $raises = raises(3) => int
+nested.php:5:1 missing-return-type Undeclared\Groups\nestedAsks has no return type
+nesting.php:7 $outer = outer(3) => __benevolent<array{in: __benevolent<array{}|array{mixed}>}|null>
+nesting.php:8 $counts = counts(3) => int
+nesting.php:9 $down = (new LongWalk())->down(4) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+nesting.php:5:1 missing-return-type Undeclared\Groups\nestingAsks has no return type
+odd.php:7 $odd = isOdd(3) => __benevolent<bool|(literal-string&lowercase-string&non-falsy-string)>
+odd.php:8 $paid = (new Buyer())->pay(1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+odd.php:5:1 missing-return-type Undeclared\Groups\oddAsks has no return type
+red.php:7 $red = red(5) => __benevolent<float|int>
+red.php:8 $box = builds(1) => Undeclared\Groups\Box
+red.php:5:1 missing-return-type Undeclared\Groups\redAsks has no return type
+right.php:7 $turned = turnsRight(1, 'words', 3) => __benevolent<array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}|int|(literal-string&lowercase-string&non-falsy-string)>
+right.php:8 $wrapped = wrapsOut(1.5, 3) => __benevolent<non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, mixed>|float>
+right.php:9 $kept = keepsRight(1.5, 2)() => mixed
+right.php:10 $only = onlyRight(1) => __benevolent<int|null>
+right.php:5:1 missing-return-type Undeclared\Groups\rightAsks has no return type
+throwing.php:7 $thrown = throws(1) => never
+throwing.php:5:1 missing-return-type Undeclared\Groups\throwingAsks has no return type
+trying.php:7 $caught = caught(1) => literal-string&lowercase-string&non-falsy-string
+trying.php:5:1 missing-return-type Undeclared\Groups\tryingAsks has no return type
+without.php:7 $without = without(0) => never
+without.php:5:1 missing-return-type Undeclared\Groups\withoutAsks has no return type
