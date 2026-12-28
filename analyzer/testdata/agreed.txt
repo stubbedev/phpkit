@@ -1446,6 +1446,18 @@ mergedarrays.php:35:19 invalid-argument argument $type of Agreed\shown expects A
 mergedarrays.php:36:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int> given
 mergedarrays.php:37:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int> given
 mergedarrays.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+missingparts.php:12:60 non-existent-property property Agreed\Missingparts\Type&Agreed\Missingparts\Named::$name does not exist
+missingparts.php:15:70 non-existent-property property Agreed\Missingparts\Type&Agreed\Missingparts\Named::$name does not exist
+missingparts.php:18:72 non-existent-property property Agreed\Missingparts\Type&Agreed\Missingparts\Named::$name does not exist
+missingparts.php:21:71 non-existent-property property Agreed\Missingparts\Plain::$name does not exist
+missingparts.php:24:70 non-existent-property property Agreed\Missingparts\Named::$name does not exist
+missingparts.php:27:57 non-existent-property property Agreed\Missingparts\Plain::$name does not exist
+missingparts.php:33:20 non-existent-property property Agreed\Missingparts\Type&Agreed\Missingparts\Named::$description does not exist
+missingparts.php:35:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+missingparts.php:42:12 non-existent-property property Agreed\Missingparts\Type&Agreed\Missingparts\Named::$name does not exist
+missingparts.php:42:5 invalid-return-statement Agreed\Missingparts\wrong returns string, declared int
+missingparts.php:48:36 non-existent-property property Agreed\Missingparts\Type&Agreed\Missingparts\Named::$name does not exist
+missingparts.php:60:12 non-existent-method method Agreed\Missingparts\Field::label() does not exist
 missingreturns.php:21:9 missing-return-statement Agreed\Missingreturns\A::set can end without returning $this(Agreed\Missingreturns\A)
 missingreturns.php:26:13 missing-return-statement Agreed\Missingreturns\A::plain can end without returning $this(Agreed\Missingreturns\A)
 missingreturns.php:28:13 missing-return-statement Agreed\Missingreturns\A::plain can end without returning $this(Agreed\Missingreturns\A)

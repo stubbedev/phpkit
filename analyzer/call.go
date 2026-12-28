@@ -4023,7 +4023,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				if !unchecked {
 					a.report(member(c.missing, x.at, atom.String(), x.name))
 				}
-				return a.arena.Mixed(types.MixedAny)
+				return a.heldByOthers(a.typeBuf[mark:end], x, a.arena.Mixed(types.MixedAny), s)
 			}
 			if a.unknownObject(atom) {
 				unknown = true
@@ -4150,6 +4150,9 @@ func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type
 		}
 		k, receiver, ok := a.objectClass(atom, x, s)
 		if !ok {
+			if isIntersection(atom) && a.missingOnEveryPart(atom, x) {
+				continue
+			}
 			return types.Type{}
 		}
 		switch t, ok := a.member(x, k, receiver); {
