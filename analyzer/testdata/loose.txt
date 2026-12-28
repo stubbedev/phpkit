@@ -422,6 +422,8 @@ unioncalls.php:37:5 unused-pure-result calling strlen on its own has no effect: 
 unioncalls.php:37:13 invalid-argument argument $string of strlen expects string, array given
 unioncalls.php:38:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{} given
 unioncalls.php:39:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{1} given
+unknowninvokables.php:6:18 non-existent-class class UnknownInvokables\Missing does not exist
+unknowninvokables.php:25:20 invalid-argument argument $callback of call_user_func expects callable, UnknownInvokables\Plain given
 unpacking.php:15:5 unused-constructor-parameter App\Loose\Unpacking\Target::__construct never uses its parameter $values
 unpacking.php:61:11 invalid-array-unpacking unpacking TB into an array, which is not iterable
 unpacking.php:72:11 invalid-array-unpacking unpacking int into an array, which is not iterable

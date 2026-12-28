@@ -127,9 +127,9 @@ func passesTooMany(caller, called types.Type) bool {
 
 func (a *Analyzer) maybeInvokable(object types.Type) bool {
 	k, ok := a.classNamed(object.Class())
-	if !ok || final(k.Decl()) {
-		return false
+	if !ok {
+		return true
 	}
 	_, invokable := k.Method(token.TextInvoke)
-	return !invokable
+	return !invokable && !final(k.Decl())
 }
