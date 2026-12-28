@@ -34,3 +34,4 @@ set heir.php childagain.php
 remove heir.php
 set popular.php popularprivate.php
 set popular.php popular.php
+set fills.php fillsnumber.php

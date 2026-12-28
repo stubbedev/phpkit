@@ -33,6 +33,10 @@ type argument struct {
 	unpack  bool
 	// mayLack tells that what is unpacked may have no value for the parameter.
 	mayLack bool
+	// unset tells that the variable passed may not be set.
+	unset bool
+	// left is what the callee leaves in the variable, where only its body tells.
+	left *valued
 	// handedOn tells that what is passed are the arguments of a variadic parameter,
 	// where PHP puts the positional ones first.
 	handedOn   bool
@@ -162,7 +166,9 @@ type declared struct {
 	construct bool
 	// received tells that the body is read as the class of the receiver runs it.
 	received bool
-	ok       bool
+	// left is the parameter of which the body is read for what it leaves in it.
+	left leftParam
+	ok   bool
 }
 
 func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {
@@ -492,6 +498,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		if !s.surelyHolds(at.variable) && a.refusesUndefined(d, i, at.name) {
 			a.variable(v, s)
 		}
+		at.unset = !s.surelyHolds(at.variable)
 		at.valued = a.reference(v, at.variable, s)
 		if !d.ok || !a.cb.Builtin(d.member.File()) {
 			s.dropNative(at.variable)
@@ -1088,6 +1095,9 @@ func (a *Analyzer) untypedAs(want types.Type, arg argument) types.Type {
 }
 
 func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []bound) (valued, bool) {
+	if m.arg.left != nil {
+		return *m.arg.left, true
+	}
 	out := m.param.written
 	if out.IsNil() {
 		out = a.arena.Unbounded(m.arg.typ)

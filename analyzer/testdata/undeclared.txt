@@ -269,7 +269,7 @@ callbacks.php:86 $scoped = (new Scope())->run(fn () => new Scope()) => Undeclare
 callbacks.php:87 $yields = ran(function () { yield 1; }) => Generator<int, int, mixed, void>
 callbacks.php:88 $replaced = replaced(fn () => 1) => float
 callbacks.php:89 $referred = referred(fn () => 1) => float
-callbacks.php:90 $exchanged = exchanged(fn () => 1) => mixed
+callbacks.php:90 $exchanged = exchanged(fn () => 1) => float
 callbacks.php:91 $unpacked = unpacked(...[fn () => 1, 'a']) => mixed
 callbacks.php:92 $counts = 0 => 0
 callbacks.php:93 $counted = ran(function () use (&$counts) { return ++$counts; }) => int<1, max>
@@ -294,7 +294,6 @@ callbacks.php:50:1 missing-parameter-type Undeclared\Callbacks\referred has para
 callbacks.php:50:1 missing-return-type Undeclared\Callbacks\referred has no return type
 callbacks.php:58:1 missing-parameter-type Undeclared\Callbacks\exchanged has parameter $callback with no type
 callbacks.php:58:1 missing-return-type Undeclared\Callbacks\exchanged has no return type
-callbacks.php:62:12 possibly-invalid-function-call invoking mixed, which might not be callable
 callbacks.php:65:1 missing-parameter-type Undeclared\Callbacks\exchange has parameter $callback with no type
 callbacks.php:70:1 missing-parameter-type Undeclared\Callbacks\unpacked has parameter $callback with no type
 callbacks.php:70:1 missing-parameter-type Undeclared\Callbacks\unpacked has parameter $other with no type
@@ -536,6 +535,345 @@ keptinitself.php:34:5 missing-return-type Undeclared\KeptInItself\Nested::read h
 keptinitself.php:41:1 missing-return-type Undeclared\KeptInItself\usesNested has no return type
 keptinitself.php:44:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 keptinitself.php:50:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+leftinarguments.php:15 $value = 'new' => 'new'
+leftinarguments.php:21 $value = 'new' => 'new'
+leftinarguments.php:27 $value = 1.5 => 1.5
+leftinarguments.php:31 $value = 'late' => 'late'
+leftinarguments.php:43 $items[$key] = true => true
+leftinarguments.php:48 $items[] = 'last' => 'last'
+leftinarguments.php:65 $value = [$value] => array{mixed}
+leftinarguments.php:72 $value = 'midway' => 'midway'
+leftinarguments.php:84 $value = 'left' => 'left'
+leftinarguments.php:90 $GLOBALS['leftInArguments'] = &$value => mixed
+leftinarguments.php:95 $GLOBALS['leftInArguments'] = 'later' => 'later'
+leftinarguments.php:101 $leftInArguments = [&$value] => array{mixed}
+leftinarguments.php:107 $leftInArguments[0] = 'later' => 'later'
+leftinarguments.php:114 $kept[0] = 'later' => 'later'
+leftinarguments.php:116 $kept[0] = &$value => mixed
+leftinarguments.php:123 $value = 'later' => 'later'
+leftinarguments.php:134 $value['k'] = &$GLOBALS['leftInItem'] => mixed
+leftinarguments.php:139 $GLOBALS['leftInItem'] = 'later' => 'later'
+leftinarguments.php:145 $item = 'each' => 'each'
+leftinarguments.php:156 $other = 'other' => 'other'
+leftinarguments.php:157 $value = &$other => 'other'
+leftinarguments.php:158 $value = 'unseen' => 'unseen'
+leftinarguments.php:163 $other = &$value => mixed
+leftinarguments.php:164 $other = 'through' => 'through'
+leftinarguments.php:170 $value = 'unseen' => 'unseen'
+leftinarguments.php:175 $$name = 'named' => 'named'
+leftinarguments.php:190 [$value, $rest] = ['first', 2] => array{'first', 2}
+leftinarguments.php:201 $second = 'second' => 'second'
+leftinarguments.php:202 $first = 1 => 1
+leftinarguments.php:203 $second = 'last' => 'last'
+leftinarguments.php:214 $value = 5 => 5
+leftinarguments.php:229 $value = 'generated' => 'generated'
+leftinarguments.php:235 $value = $first ? 1 : 'default' => 1|'default'
+leftinarguments.php:240 $value = 1 => 1
+leftinarguments.php:272 $value = $times => mixed
+leftinarguments.php:273 $times = $this->next() => mixed
+leftinarguments.php:296 $value = 'private' => 'private'
+leftinarguments.php:301 $value = 'open' => 'open'
+leftinarguments.php:306 $this->held = &$value => mixed
+leftinarguments.php:311 $value = $this->count() => mixed
+leftinarguments.php:321 $static = 1 => 1
+leftinarguments.php:323 $private = $static => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:324 $given = 1 => 1
+leftinarguments.php:326 $opened = $given => mixed
+leftinarguments.php:327 $lent = 1 => 1
+leftinarguments.php:329 $before = $lent => mixed
+leftinarguments.php:330 $this->held = 'later' => 'later'
+leftinarguments.php:331 $after = $lent => mixed
+leftinarguments.php:332 $own = 1 => 1
+leftinarguments.php:334 $counted = $own => mixed
+leftinarguments.php:341 $value = 'none' => 'none'
+leftinarguments.php:352 $value = ['overridden'] => array{'overridden'}
+leftinarguments.php:363 $one = 1 => 1
+leftinarguments.php:365 $kept = $one => 1
+leftinarguments.php:366 $object = new Offsets() => Undeclared\LeftInArguments\Offsets
+leftinarguments.php:368 $sameObject = $object => Undeclared\LeftInArguments\Offsets
+leftinarguments.php:370 $new = $unknown => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:372 $created = $absent => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:374 $stillMissing = $missing => null
+leftinarguments.php:375 $two = 2 => 2
+leftinarguments.php:377 $either = $two => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+leftinarguments.php:378 $three = 3 => 3
+leftinarguments.php:380 $early = $three => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+leftinarguments.php:381 $offset = 0 => 0
+leftinarguments.php:383 $steps = $offset => __benevolent<float|int>
+leftinarguments.php:384 $largest = PHP_INT_MAX => 2147483647|9223372036854775807
+leftinarguments.php:387 $overflown = $largest => __benevolent<float|int>
+leftinarguments.php:388 $down = 0 => 0
+leftinarguments.php:390 $twice = $down => __benevolent<float|int>
+leftinarguments.php:391 $options = ['k' => 1] => array{k: 1}
+leftinarguments.php:393 $withKey = $options => non-empty-array
+leftinarguments.php:394 $none = null => null
+leftinarguments.php:396 $madeArray = $none => non-empty-array<true>
+leftinarguments.php:397 $list = [1, 2] => array{1, 2}
+leftinarguments.php:399 $longer = $list => non-empty-array
+leftinarguments.php:400 $shape = ['k' => 1, 'l' => 2] => array{k: 1, l: 2}
+leftinarguments.php:402 $fewer = $shape => array
+leftinarguments.php:403 $access = new Offsets() => Undeclared\LeftInArguments\Offsets
+leftinarguments.php:405 $stillObject = $access => mixed
+leftinarguments.php:406 $nested = 1 => 1
+leftinarguments.php:408 $deeper = $nested => __benevolent<array|int>
+leftinarguments.php:410 $first = $two => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:412 $last = $three => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:414 $converted = $one => decimal-int-string
+leftinarguments.php:416 $groups = $matches => __benevolent<array{}|array{non-empty-string}>
+leftinarguments.php:418 $chosen = $default => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+leftinarguments.php:419 $left = 1 => 1
+leftinarguments.php:420 $right = 1 => 1
+leftinarguments.php:422 $swapped = [$left, $right] => array{int, literal-string&lowercase-string&non-falsy-string}
+leftinarguments.php:427 $a = 1 => 1
+leftinarguments.php:430 $global = $a => mixed
+leftinarguments.php:431 $b = 1 => 1
+leftinarguments.php:434 $inGlobal = $b => mixed
+leftinarguments.php:435 $c = 1 => 1
+leftinarguments.php:438 $static = $c => mixed
+leftinarguments.php:439 $d = 1 => 1
+leftinarguments.php:440 $closure = keptByClosure($d) => Closure(): void
+leftinarguments.php:442 $captured = $d => mixed
+leftinarguments.php:443 $e = 1 => 1
+leftinarguments.php:444 $reference = &returnedByReference($e) => mixed
+leftinarguments.php:445 $reference = 'later' => 'later'
+leftinarguments.php:446 $returned = $e => mixed
+leftinarguments.php:447 $f = ['k' => 1] => array{k: 1}
+leftinarguments.php:450 $item = $f['k'] => mixed
+leftinarguments.php:451 $g = [1, 2] => array{1, 2}
+leftinarguments.php:453 $each = $g => mixed
+leftinarguments.php:454 $h = ['k' => 1] => array{k: 1}
+leftinarguments.php:456 $lentItem = $h['k'] => mixed
+leftinarguments.php:457 $i = 1 => 1
+leftinarguments.php:459 $unseen = $i => mixed
+leftinarguments.php:460 $j = 1 => 1
+leftinarguments.php:462 $through = $j => mixed
+leftinarguments.php:463 $k = 1 => 1
+leftinarguments.php:465 $unbound = $k => mixed
+leftinarguments.php:466 $l = 1 => 1
+leftinarguments.php:468 $byName = $l => mixed
+leftinarguments.php:469 $m = 1 => 1
+leftinarguments.php:471 $fromArray = $m => mixed
+leftinarguments.php:472 $n = 1 => 1
+leftinarguments.php:474 $evaluated = $n => mixed
+leftinarguments.php:475 $o = 1 => 1
+leftinarguments.php:477 $same = $o => mixed
+leftinarguments.php:478 $p = 1 => 1
+leftinarguments.php:480 $given = 'unknown' => 'unknown'
+leftinarguments.php:482 $unknown = $p => mixed
+leftinarguments.php:483 $q = 1 => 1
+leftinarguments.php:485 $assigned = $q => mixed
+leftinarguments.php:487 $overwritten = $q => mixed
+leftinarguments.php:488 $r = 1 => 1
+leftinarguments.php:489 $generator = generated($r) => Generator<int, int, mixed, void>
+leftinarguments.php:490 $notYet = $r => mixed
+leftinarguments.php:493 $generated = $r => mixed
+leftinarguments.php:498 $one = 1 => 1
+leftinarguments.php:500 $one = 'closure' => 'closure'
+leftinarguments.php:499 $write = function () use (&$one) {
+        $one = 'closure';
+    } => Closure(): void
+leftinarguments.php:503 $written = $one => mixed
+leftinarguments.php:504 $two = 1 => 1
+leftinarguments.php:505 $other = &$two => 1
+leftinarguments.php:507 $seen = $other => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:508 $three = 1 => 1
+leftinarguments.php:509 $three = 5 => 5
+leftinarguments.php:510 $later = $three => mixed
+leftinarguments.php:511 $four = [1] => array{1}
+leftinarguments.php:512 $part = &$four[0] => 1
+leftinarguments.php:514 $part = 'later' => 'later'
+leftinarguments.php:515 $shared = $four[0] => mixed
+leftinarguments.php:520 $value = 1.5 => 1.5
+leftinarguments.php:524 $inCatch = $value => mixed
+leftinarguments.php:526 $after = $value => mixed
+leftinarguments.php:527 $other = 1.5 => 1.5
+leftinarguments.php:532 $inFinally = $other => mixed
+leftinarguments.php:539 $before = $held => mixed
+leftinarguments.php:554 $most = PHP_INT_MAX => 2147483647|9223372036854775807
+leftinarguments.php:556 $beyond = $most => __benevolent<float|int>
+leftinarguments.php:557 $few = 1 => 1
+leftinarguments.php:559 $more = $few => __benevolent<float|int>
+leftinarguments.php:560 $text = 'x' => 'x'
+leftinarguments.php:561 $own = 1 => 1
+leftinarguments.php:562 $step = function () use (&$own) {
+        bumped($own);
+    } => Closure(): void
+leftinarguments.php:566 $throughClosure = $own => mixed
+leftinarguments.php:581 $value = new Dropped() => Undeclared\LeftInArguments\Dropped
+leftinarguments.php:583 $value = 'destroyed' => 'destroyed'
+leftinarguments.php:582 $value->write = function () use (&$value) {
+        $value = 'destroyed';
+    } => Closure(): void
+leftinarguments.php:586 $left = $value => mixed
+leftinarguments.php:592 $own = $items => mixed
+leftinarguments.php:594 $run = $items => mixed
+leftinarguments.php:601 $words = $word => mixed
+leftinarguments.php:604 $numbers = $number => mixed
+leftinarguments.php:619 $thrownInStatic = throwsInStatic(false) => mixed
+leftinarguments.php:622 $passed = [] => array{}
+leftinarguments.php:624 $passed = 'outside' => 'outside'
+leftinarguments.php:626 $atFileLevel = 1 => 1
+leftinarguments.php:628 $fileLevel = $atFileLevel => literal-string&lowercase-string&non-falsy-string
+leftinarguments.php:629 $methods = (new Methods())->calls() => array{literal-string&lowercase-string&non-falsy-string, mixed, mixed, mixed, mixed}
+leftinarguments.php:630 $overriding = (new Overriding())->calls() => array{literal-string&lowercase-string&non-falsy-string, mixed, mixed, mixed, mixed}
+leftinarguments.php:631 $counted = (new Methods())->counted() => mixed
+leftinarguments.php:632 $overridden = (new Overriding())->counted() => mixed
+leftinarguments.php:8:1 missing-parameter-type Undeclared\LeftInArguments\untouched has parameter $value with no type
+leftinarguments.php:8:1 missing-return-type Undeclared\LeftInArguments\untouched has no return type
+leftinarguments.php:13:1 missing-parameter-type Undeclared\LeftInArguments\replaced has parameter $value with no type
+leftinarguments.php:13:1 missing-return-type Undeclared\LeftInArguments\replaced has no return type
+leftinarguments.php:18:1 missing-parameter-type Undeclared\LeftInArguments\maybeReplaced has parameter $value with no type
+leftinarguments.php:18:1 missing-parameter-type Undeclared\LeftInArguments\maybeReplaced has parameter $replace with no type
+leftinarguments.php:18:1 missing-return-type Undeclared\LeftInArguments\maybeReplaced has no return type
+leftinarguments.php:25:1 missing-parameter-type Undeclared\LeftInArguments\returnsEarly has parameter $value with no type
+leftinarguments.php:25:1 missing-parameter-type Undeclared\LeftInArguments\returnsEarly has parameter $stop with no type
+leftinarguments.php:25:1 missing-return-type Undeclared\LeftInArguments\returnsEarly has no return type
+leftinarguments.php:34:1 missing-parameter-type Undeclared\LeftInArguments\stepped has parameter $offset with no type
+leftinarguments.php:34:1 missing-parameter-type Undeclared\LeftInArguments\stepped has parameter $length with no type
+leftinarguments.php:34:1 missing-parameter-type Undeclared\LeftInArguments\stepped has parameter $text with no type
+leftinarguments.php:34:1 missing-return-type Undeclared\LeftInArguments\stepped has no return type
+leftinarguments.php:36:33 mixed-array-access offset mixed accessed on mixed
+leftinarguments.php:37:9 invalid-step-operand ++ on mixed
+leftinarguments.php:41:1 missing-parameter-type Undeclared\LeftInArguments\filled has parameter $items with no type
+leftinarguments.php:41:1 missing-parameter-type Undeclared\LeftInArguments\filled has parameter $key with no type
+leftinarguments.php:41:1 missing-return-type Undeclared\LeftInArguments\filled has no return type
+leftinarguments.php:43:5 mixed-array-access offset mixed accessed on mixed
+leftinarguments.php:46:1 missing-parameter-type Undeclared\LeftInArguments\appended has parameter $items with no type
+leftinarguments.php:46:1 missing-return-type Undeclared\LeftInArguments\appended has no return type
+leftinarguments.php:48:5 mixed-array-access offset [] accessed on mixed
+leftinarguments.php:51:1 missing-parameter-type Undeclared\LeftInArguments\emptied has parameter $items with no type
+leftinarguments.php:51:1 missing-return-type Undeclared\LeftInArguments\emptied has no return type
+leftinarguments.php:53:11 mixed-array-access offset 'k' accessed on mixed
+leftinarguments.php:56:1 missing-parameter-type Undeclared\LeftInArguments\handedDown has parameter $offset with no type
+leftinarguments.php:56:1 missing-parameter-type Undeclared\LeftInArguments\handedDown has parameter $text with no type
+leftinarguments.php:56:1 missing-return-type Undeclared\LeftInArguments\handedDown has no return type
+leftinarguments.php:62:1 missing-parameter-type Undeclared\LeftInArguments\repeated has parameter $value with no type
+leftinarguments.php:62:1 missing-parameter-type Undeclared\LeftInArguments\repeated has parameter $times with no type
+leftinarguments.php:62:1 missing-return-type Undeclared\LeftInArguments\repeated has no return type
+leftinarguments.php:66:26 invalid-operand - on mixed and 1
+leftinarguments.php:70:1 missing-parameter-type Undeclared\LeftInArguments\throwsMidway has parameter $value with no type
+leftinarguments.php:70:1 missing-return-type Undeclared\LeftInArguments\throwsMidway has no return type
+leftinarguments.php:74:5 unreachable-code code after throwing is unreachable
+leftinarguments.php:77:1 missing-return-type Undeclared\LeftInArguments\throwing has no return type
+leftinarguments.php:82:1 missing-parameter-type Undeclared\LeftInArguments\alwaysThrows has parameter $value with no type
+leftinarguments.php:82:1 missing-return-type Undeclared\LeftInArguments\alwaysThrows has no return type
+leftinarguments.php:88:1 missing-parameter-type Undeclared\LeftInArguments\keptGlobally has parameter $value with no type
+leftinarguments.php:88:1 missing-return-type Undeclared\LeftInArguments\keptGlobally has no return type
+leftinarguments.php:93:1 missing-return-type Undeclared\LeftInArguments\writesGlobally has no return type
+leftinarguments.php:98:1 missing-parameter-type Undeclared\LeftInArguments\keptInGlobal has parameter $value with no type
+leftinarguments.php:98:1 missing-return-type Undeclared\LeftInArguments\keptInGlobal has no return type
+leftinarguments.php:104:1 missing-return-type Undeclared\LeftInArguments\writesInGlobal has no return type
+leftinarguments.php:107:5 mixed-array-access offset 0 accessed on mixed
+leftinarguments.php:110:1 missing-parameter-type Undeclared\LeftInArguments\keptInStatic has parameter $value with no type
+leftinarguments.php:110:1 missing-parameter-type Undeclared\LeftInArguments\keptInStatic has parameter $write with no type
+leftinarguments.php:110:1 missing-return-type Undeclared\LeftInArguments\keptInStatic has no return type
+leftinarguments.php:120:1 missing-parameter-type Undeclared\LeftInArguments\keptByClosure has parameter $value with no type
+leftinarguments.php:120:1 missing-return-type Undeclared\LeftInArguments\keptByClosure has no return type
+leftinarguments.php:127:1 missing-parameter-type Undeclared\LeftInArguments\returnedByReference has parameter $value with no type
+leftinarguments.php:127:1 missing-return-type Undeclared\LeftInArguments\returnedByReference has no return type
+leftinarguments.php:132:1 missing-parameter-type Undeclared\LeftInArguments\itemReferred has parameter $value with no type
+leftinarguments.php:132:1 missing-return-type Undeclared\LeftInArguments\itemReferred has no return type
+leftinarguments.php:134:5 mixed-array-access offset 'k' accessed on mixed
+leftinarguments.php:137:1 missing-return-type Undeclared\LeftInArguments\writesItem has no return type
+leftinarguments.php:142:1 missing-parameter-type Undeclared\LeftInArguments\itemsReferred has parameter $items with no type
+leftinarguments.php:142:1 missing-return-type Undeclared\LeftInArguments\itemsReferred has no return type
+leftinarguments.php:144:14 mixed-iterator foreach over mixed, which is not iterable
+leftinarguments.php:149:1 missing-parameter-type Undeclared\LeftInArguments\itemLent has parameter $items with no type
+leftinarguments.php:149:1 missing-return-type Undeclared\LeftInArguments\itemLent has no return type
+leftinarguments.php:151:14 mixed-array-access offset 'k' accessed on mixed
+leftinarguments.php:154:1 missing-parameter-type Undeclared\LeftInArguments\rebound has parameter $value with no type
+leftinarguments.php:154:1 missing-return-type Undeclared\LeftInArguments\rebound has no return type
+leftinarguments.php:161:1 missing-parameter-type Undeclared\LeftInArguments\boundTo has parameter $value with no type
+leftinarguments.php:161:1 missing-return-type Undeclared\LeftInArguments\boundTo has no return type
+leftinarguments.php:167:1 missing-parameter-type Undeclared\LeftInArguments\unsetFirst has parameter $value with no type
+leftinarguments.php:167:1 missing-return-type Undeclared\LeftInArguments\unsetFirst has no return type
+leftinarguments.php:173:1 missing-parameter-type Undeclared\LeftInArguments\named has parameter $value with no type
+leftinarguments.php:173:1 missing-parameter-type Undeclared\LeftInArguments\named has parameter $name with no type
+leftinarguments.php:173:1 missing-return-type Undeclared\LeftInArguments\named has no return type
+leftinarguments.php:178:1 missing-parameter-type Undeclared\LeftInArguments\extracted has parameter $value with no type
+leftinarguments.php:178:1 missing-parameter-type Undeclared\LeftInArguments\extracted has parameter $values with no type
+leftinarguments.php:178:1 missing-return-type Undeclared\LeftInArguments\extracted has no return type
+leftinarguments.php:180:13 invalid-argument argument $array of extract expects array, mixed given
+leftinarguments.php:183:1 missing-parameter-type Undeclared\LeftInArguments\included has parameter $value with no type
+leftinarguments.php:183:1 missing-return-type Undeclared\LeftInArguments\included has no return type
+leftinarguments.php:188:1 missing-parameter-type Undeclared\LeftInArguments\destructured has parameter $value with no type
+leftinarguments.php:188:1 missing-return-type Undeclared\LeftInArguments\destructured has no return type
+leftinarguments.php:193:1 missing-parameter-type Undeclared\LeftInArguments\looped has parameter $value with no type
+leftinarguments.php:193:1 missing-return-type Undeclared\LeftInArguments\looped has no return type
+leftinarguments.php:199:1 missing-parameter-type Undeclared\LeftInArguments\bySwap has parameter $first with no type
+leftinarguments.php:199:1 missing-parameter-type Undeclared\LeftInArguments\bySwap has parameter $second with no type
+leftinarguments.php:199:1 missing-return-type Undeclared\LeftInArguments\bySwap has no return type
+leftinarguments.php:206:1 missing-parameter-type Undeclared\LeftInArguments\handedToUnknown has parameter $value with no type
+leftinarguments.php:206:1 missing-parameter-type Undeclared\LeftInArguments\handedToUnknown has parameter $callable with no type
+leftinarguments.php:206:1 missing-return-type Undeclared\LeftInArguments\handedToUnknown has no return type
+leftinarguments.php:208:5 possibly-invalid-function-call invoking mixed, which might not be callable
+leftinarguments.php:211:1 missing-parameter-type Undeclared\LeftInArguments\handedToKeeper has parameter $value with no type
+leftinarguments.php:211:1 missing-return-type Undeclared\LeftInArguments\handedToKeeper has no return type
+leftinarguments.php:217:1 missing-parameter-type Undeclared\LeftInArguments\handedToBuiltin has parameter $value with no type
+leftinarguments.php:217:1 missing-return-type Undeclared\LeftInArguments\handedToBuiltin has no return type
+leftinarguments.php:222:1 missing-parameter-type Undeclared\LeftInArguments\matched has parameter $found with no type
+leftinarguments.php:222:1 missing-return-type Undeclared\LeftInArguments\matched has no return type
+leftinarguments.php:227:1 missing-parameter-type Undeclared\LeftInArguments\generated has parameter $value with no type
+leftinarguments.php:227:1 missing-return-type Undeclared\LeftInArguments\generated has no return type
+leftinarguments.php:233:1 missing-parameter-type Undeclared\LeftInArguments\defaulted has parameter $first with no type
+leftinarguments.php:233:1 missing-parameter-type Undeclared\LeftInArguments\defaulted has parameter $value with no type
+leftinarguments.php:233:1 missing-return-type Undeclared\LeftInArguments\defaulted has no return type
+leftinarguments.php:238:1 missing-parameter-type Undeclared\LeftInArguments\runs has parameter $value with no type
+leftinarguments.php:238:1 missing-parameter-type Undeclared\LeftInArguments\runs has parameter $callable with no type
+leftinarguments.php:238:1 missing-return-type Undeclared\LeftInArguments\runs has no return type
+leftinarguments.php:241:5 possibly-invalid-function-call invoking mixed, which might not be callable
+leftinarguments.php:244:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+leftinarguments.php:246:12 missing-property-type property Undeclared\LeftInArguments\Offsets::$own has no type
+leftinarguments.php:269:5 missing-parameter-type Undeclared\LeftInArguments\Counting::given has parameter $value with no type
+leftinarguments.php:269:5 missing-return-type Undeclared\LeftInArguments\Counting::given has no return type
+leftinarguments.php:276:5 missing-return-type Undeclared\LeftInArguments\Counting::next has no return type
+leftinarguments.php:284:5 missing-return-type Undeclared\LeftInArguments\CountingWords::next has no return type
+leftinarguments.php:292:12 missing-property-type property Undeclared\LeftInArguments\Methods::$held has no type
+leftinarguments.php:294:5 missing-parameter-type Undeclared\LeftInArguments\Methods::privately has parameter $value with no type
+leftinarguments.php:294:5 missing-return-type Undeclared\LeftInArguments\Methods::privately has no return type
+leftinarguments.php:299:5 missing-parameter-type Undeclared\LeftInArguments\Methods::open has parameter $value with no type
+leftinarguments.php:299:5 missing-return-type Undeclared\LeftInArguments\Methods::open has no return type
+leftinarguments.php:304:5 missing-parameter-type Undeclared\LeftInArguments\Methods::keeps has parameter $value with no type
+leftinarguments.php:304:5 missing-return-type Undeclared\LeftInArguments\Methods::keeps has no return type
+leftinarguments.php:309:5 missing-parameter-type Undeclared\LeftInArguments\Methods::counts has parameter $value with no type
+leftinarguments.php:309:5 missing-return-type Undeclared\LeftInArguments\Methods::counts has no return type
+leftinarguments.php:314:5 missing-return-type Undeclared\LeftInArguments\Methods::count has no return type
+leftinarguments.php:319:5 missing-return-type Undeclared\LeftInArguments\Methods::calls has no return type
+leftinarguments.php:339:5 missing-return-type Undeclared\LeftInArguments\Methods::counted has no return type
+leftinarguments.php:350:5 missing-parameter-type Undeclared\LeftInArguments\Overriding::open has parameter $value with no type
+leftinarguments.php:350:5 missing-return-type Undeclared\LeftInArguments\Overriding::open has no return type
+leftinarguments.php:355:5 missing-return-type Undeclared\LeftInArguments\Overriding::count has no return type
+leftinarguments.php:361:1 missing-parameter-type Undeclared\LeftInArguments\calls has parameter $unknown with no type
+leftinarguments.php:361:1 missing-parameter-type Undeclared\LeftInArguments\calls has parameter $text with no type
+leftinarguments.php:361:1 missing-return-type Undeclared\LeftInArguments\calls has no return type
+leftinarguments.php:425:1 missing-parameter-type Undeclared\LeftInArguments\leaks has parameter $text with no type
+leftinarguments.php:425:1 missing-return-type Undeclared\LeftInArguments\leaks has no return type
+leftinarguments.php:450:13 mixed-array-access offset 'k' accessed on mixed
+leftinarguments.php:456:17 mixed-array-access offset 'k' accessed on mixed
+leftinarguments.php:496:1 missing-parameter-type Undeclared\LeftInArguments\aliased has parameter $text with no type
+leftinarguments.php:496:1 missing-return-type Undeclared\LeftInArguments\aliased has no return type
+leftinarguments.php:509:5 too-many-arguments Undeclared\LeftInArguments\replaced expects at most 1 arguments, 2 given
+leftinarguments.php:515:15 mixed-array-access offset 0 accessed on mixed
+leftinarguments.php:518:1 missing-parameter-type Undeclared\LeftInArguments\caught has parameter $text with no type
+leftinarguments.php:518:1 missing-return-type Undeclared\LeftInArguments\caught has no return type
+leftinarguments.php:530:9 unreachable-code code after alwaysThrows is unreachable
+leftinarguments.php:536:1 missing-parameter-type Undeclared\LeftInArguments\throwsInStatic has parameter $first with no type
+leftinarguments.php:536:1 missing-return-type Undeclared\LeftInArguments\throwsInStatic has no return type
+leftinarguments.php:547:1 missing-parameter-type Undeclared\LeftInArguments\bumped has parameter $count with no type
+leftinarguments.php:547:1 missing-return-type Undeclared\LeftInArguments\bumped has no return type
+leftinarguments.php:549:5 invalid-step-operand ++ on mixed
+leftinarguments.php:552:1 missing-parameter-type Undeclared\LeftInArguments\atTheEdge has parameter $text with no type
+leftinarguments.php:552:1 missing-return-type Undeclared\LeftInArguments\atTheEdge has no return type
+leftinarguments.php:571:12 missing-property-type property Undeclared\LeftInArguments\Dropped::$write has no type
+leftinarguments.php:575:10 possibly-invalid-function-call invoking mixed, which might not be callable
+leftinarguments.php:579:1 missing-parameter-type Undeclared\LeftInArguments\destroys has parameter $text with no type
+leftinarguments.php:579:1 missing-return-type Undeclared\LeftInArguments\destroys has no return type
+leftinarguments.php:582:5 possibly-invalid-property-access property $write accessed on 'destroyed'|Undeclared\LeftInArguments\Dropped, which might not be an object
+leftinarguments.php:589:1 missing-parameter-type Undeclared\LeftInArguments\passesOn has parameter $items with no type
+leftinarguments.php:589:1 missing-parameter-type Undeclared\LeftInArguments\passesOn has parameter $callable with no type
+leftinarguments.php:589:1 missing-return-type Undeclared\LeftInArguments\passesOn has no return type
+leftinarguments.php:597:1 missing-parameter-type Undeclared\LeftInArguments\givesStatics has parameter $text with no type
+leftinarguments.php:597:1 missing-return-type Undeclared\LeftInArguments\givesStatics has no return type
 lender.php:12 $owned = $this->owned => mixed
 lender.php:13 $kept = $this->kept => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 lender.php:15 $this->owned = $value => mixed
@@ -1016,7 +1354,7 @@ passedon.php:261 $aliased = throughAlias(1) => literal-string&lowercase-string&n
 passedon.php:262 $captured = throughCapture(1) => literal-string&lowercase-string&non-falsy-string
 passedon.php:263 $named = throughName(1) => literal-string&lowercase-string&non-falsy-string
 passedon.php:264 $extracted = throughExtract(1) => literal-string&lowercase-string&non-falsy-string
-passedon.php:265 $replaced = replacedByCallee(1) => mixed
+passedon.php:265 $replaced = replacedByCallee(1) => literal-string&lowercase-string&non-falsy-string
 passedon.php:266 $one = 1 => 1
 passedon.php:267 $referred = byReference($one) => literal-string&lowercase-string&non-falsy-string
 passedon.php:268 $gathered = gathered(1, 'words') => array<__benevolent<int|string>, mixed>
@@ -1784,7 +2122,7 @@ returns.php:459 $incremented = incremented('x') => array{literal-string&lowercas
 returns.php:466 $decremented = decremented('x') => null
 returns.php:473 $reference = throughReference(1) => __benevolent<non-empty-list<literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string>|(literal-string&lowercase-string&non-falsy-string)>
 returns.php:480 $referenced = throughReference(0) => __benevolent<non-empty-list<literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string>|(literal-string&lowercase-string&non-falsy-string)>
-returns.php:487 $written = writtenByCallee() => mixed
+returns.php:487 $written = writtenByCallee() => literal-string&lowercase-string&non-falsy-string
 returns.php:494 $finally = [finallyWins(0), finallyWins(1), finallyWins(2)] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>}
 returns.php:501 $writes = finallyWrites() => int
 returns.php:508 $counted = [counted(), counted(), counted(), counted()] => array{__benevolent<array{}|float|int|string>, __benevolent<array{}|float|int|string>, __benevolent<array{}|float|int|string>, __benevolent<array{}|float|int|string>}
@@ -2363,7 +2701,7 @@ takenarguments.php:119 $assigned = 'text' => 'text'
 takenarguments.php:120 $text = $assigned => 'text'
 takenarguments.php:121 $stepped .= 'text' => non-falsy-string
 takenarguments.php:122 $joined = $stepped => non-falsy-string
-takenarguments.php:124 $list = $referred => mixed
+takenarguments.php:124 $list = $referred => array{}
 takenarguments.php:131 $taken = $value => mixed
 takenarguments.php:133 $refused = $value => mixed
 takenarguments.php:135 $either = $value => mixed

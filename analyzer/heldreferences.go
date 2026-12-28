@@ -268,6 +268,13 @@ func (s *scope) expose(name string) {
 	s.vars.edit(s.find(name)).exposed = true
 }
 
+// conceal notes that no code outside of the body holds a reference to a variable.
+func (s *scope) conceal(name string) {
+	at := s.find(name)
+	s.vars.edit(at).exposed = false
+	s.vars.disarm(at)
+}
+
 // escape notes that a closure which may outlive its call refers to a variable.
 func (s *scope) escape(name string) {
 	if i := s.find(name); i >= 0 {

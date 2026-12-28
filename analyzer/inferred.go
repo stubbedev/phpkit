@@ -119,17 +119,22 @@ func (a *Analyzer) readsShort(m codex.Member) bool {
 
 func inferredKeyOf(d declared) inferredKey {
 	if d.kind == FunctionCall {
-		return inferredKey{member: d.member}
+		return inferredKey{member: d.member, left: d.left}
 	}
 	declaring := d.look.Declaring()
 	if d.received || declaring.Kind() == symbols.Trait {
-		return inferredKey{class: d.class.Name(), member: d.member, received: d.received}
+		return inferredKey{class: d.class.Name(), member: d.member, received: d.received, left: d.left}
 	}
-	return inferredKey{class: declaring.Name(), member: d.member}
+	return inferredKey{class: declaring.Name(), member: d.member, left: d.left}
 }
 
 func (a *Analyzer) inferenceOf(d declared) *inference {
-	return a.inferenceFor(neededInference{body: declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, received: d.received, ok: true}})
+	return a.inferenceFor(neededInference{body: bodyRun(d)})
+}
+
+// bodyRun leaves of a call what tells which body runs.
+func bodyRun(d declared) declared {
+	return declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, received: d.received, ok: true}
 }
 
 // inferBody reads the body, and adds what it returns to what is known before the change.
@@ -224,6 +229,9 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 	a.inferred.shared.bytes.Add(int64(body.Span().End - body.Span().Start))
 	f.followed, f.received = true, d.received
 	a.inferred.declared, a.inferred.strict = a.inferred.declared[:0], false
+	if d.left != (leftParam{}) {
+		return a.leftFrom(f, body, d.left, s)
+	}
 	if a.inferred.reader == nil {
 		for _, p := range a.declaredParams(d) {
 			if held, _ := s.get(p.name); strictUnion(held.typ) {

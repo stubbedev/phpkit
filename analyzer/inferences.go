@@ -11,11 +11,12 @@ import (
 
 // inferredKey names a body: a function, or a method as the class runs it. One
 // without a member is all of the class. One that is received runs on an object of
-// exactly that class.
+// exactly that class. One with a left parameter is of what the body leaves in that.
 type inferredKey struct {
 	class    string
 	member   codex.Member
 	received bool
+	left     leftParam
 }
 
 // inference is what a body or a class gives. A late one of a body may be another
@@ -214,6 +215,7 @@ type inferring struct {
 	declared []types.Type
 	// strict tells that the body returns one of them.
 	strict bool
+	left   *leftReading
 }
 
 func (i *inferring) forget() { i.shared, i.refers = nil, false }

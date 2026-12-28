@@ -361,12 +361,16 @@ func (a *Analyzer) keptByCallee(t types.Type) types.Type {
 	if t.IsNil() || isVoid(t) {
 		return types.Type{}
 	}
-	return a.arena.Passed(a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+	return a.arena.Passed(a.withoutState(t))
+}
+
+func (a *Analyzer) withoutState(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		if castShape(atom) {
 			return a.arena.Named(token.TextStdClass, types.Exact), true
 		}
 		return a.arena.Object(), atom.Kind() == types.KindObjectShape
-	}))
+	})
 }
 
 // strictAsPassed takes the leniency from a union of what a body returns when a call passes a
