@@ -577,7 +577,12 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
 		introduces := a.introduces(as.Target(), s)
+		kept := a.flow.kept
+		if v, ok := ast.As[ast.Variable](as.Target()); ok && as.Value().Kind() == ast.KindNew && a.forgetsAliases() && !s.reachedElsewhere(ast.VariableName(a.src.Text, v)) {
+			a.flow.kept = as.Value().ID()
+		}
 		value := a.after(as.Value(), a.assignedValue(as, s))
+		a.flow.kept = kept
 		if as.ByRef() {
 			a.onlyAssigned(as.Value(), s)
 			a.onlyAssigned(as.Target(), s)
@@ -618,6 +623,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			}
 			a.assignHeld(as, annotated, s)
 			a.flow.fresh = fresh
+			a.holdsDefaults(as, value.typ, s)
 			if annotated.typ != value.typ {
 				a.annotatedReferenceAssigned(as.Target(), value)
 			}

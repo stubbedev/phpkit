@@ -231,6 +231,7 @@ type function struct {
 	outer      codex.Class
 	trait      codex.Class
 	inClass    bool
+	refers     referring
 	static     bool
 	// foreign tells that the body is followed to learn whether it runs foreign code.
 	foreign     bool

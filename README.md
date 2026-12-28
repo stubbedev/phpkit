@@ -775,8 +775,10 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   that is not `@phpstan-pure` and whose body can do more than read, an
   iteration of an object, a `yield`, or a write to the same property of what
   may be the same object. Readonly properties, and private ones that no
-  reachable method writes, keep what was shown. One thing is taken on trust and
-  said where it starts: code that PHP runs by itself, from
+  reachable method writes, keep what was shown. In a function that
+  assigns more than sixteen references it is not seen that the destructor of
+  what is written over through one of them writes the same place. One thing is
+  taken on trust and said where it starts: code that PHP runs by itself, from
   `spl_autoload_register`, `set_error_handler`, `ob_start`,
   `header_register_callback`, `register_tick_function` or `pcntl_signal`. What
   such a handler writes is not looked for where PHP may run it, so registering

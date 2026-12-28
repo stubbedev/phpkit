@@ -857,8 +857,43 @@ func (a *Analyzer) withItemReplaced(container types.Type, keys []types.Type, val
 	return a.arena.List(a.either(a.keptAt(container, keys[0]), a.orMixed(value)), types.NonEmptySize)
 }
 
+// followsFirst tells whether references are followed before what PHP calls unasked forgets
+// anything, for which the function must make few of them.
+func (a *Analyzer) followsFirst(s *scope) bool {
+	live := s.references.live()
+	return a.forgetsAliases() && (live == 0 || live <= scannedPaths && a.refersSeldom())
+}
+
+// refersSeldom tells whether the body of the function assigns but a few references.
+func (a *Analyzer) refersSeldom() bool {
+	if a.fn.refers == refersUnasked && !a.fn.body.IsNil() {
+		a.fn.refers = refersFew
+		made := 0
+		ast.Walk(a.fn.body.Node(), func(n ast.Node) bool {
+			if as, ok := ast.As[ast.Assign](n); ok && as.ByRef() {
+				made++
+			}
+			if made > scannedPaths {
+				a.fn.refers = refersMany
+			}
+			return a.fn.refers == refersFew
+		})
+	}
+	return a.fn.refers != refersMany
+}
+
+// referring tells how many references the body of a function assigns, once that was asked.
+type referring uint8
+
+const (
+	refersUnasked referring = iota
+	refersFew
+	refersMany
+)
+
 // followReferences brings every reference and its slot to the same value, until
-// none changes another.
+// none changes another. The slots are read for that before any code runs that PHP is
+// about to call.
 func (a *Analyzer) followReferences(s *scope) {
 	if s.references == nil || a.peeking() {
 		return
@@ -866,6 +901,9 @@ func (a *Analyzer) followReferences(s *scope) {
 	if s.references.live() == 0 {
 		s.shareReferences(nil)
 		return
+	}
+	if a.followsFirst(s) {
+		defer a.runsLater(a.runsHeldBack(0))
 	}
 	if s.references.sparse() {
 		s.packReferences()

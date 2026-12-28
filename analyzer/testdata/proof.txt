@@ -194,6 +194,8 @@ capturedclosures.php:44:9 invalid-return-statement function returns mixed, decla
 capturedclosures.php:43:44 unused-closure-use function never uses the $held it captures
 capturedclosures.php:47:12 redundant-condition Shared::$n === 0 is always true
 capturedclosures.php:54:50 unused-closure-use function never uses the $held it captures
+capturedclosures.php:58:12 redundant-condition Shared::$n === 0 is always true
+capturedclosures.php:50:1 too-wide-bool CapturedClosures\promised is never false, so its type can be changed to true
 capturedclosures.php:64:31 unused-closure-use function never uses the $walk it captures
 capturedclosures.php:64:38 unused-closure-use function never uses the $held it captures
 capturedclosures.php:80:35 unused-closure-use function never uses the $walk it captures
@@ -1991,6 +1993,13 @@ redisoptions.php:6:62 uncaught-error ValueError can be thrown here, and nothing 
 referencedwrites.php:16:18 unproven-write a write through a reference leaves $this->leaves holding list<ReferencedWrites\Leaf|ReferencedWrites\Node>, declared list<ReferencedWrites\Leaf>
 referencedwrites.php:30:19 unproven-write a write through a reference leaves $this->counts holding non-empty-array<int, 'many'|int>, declared array<int, int>
 referenceswritteninside.php:66:32 unused-foreach-value foreach value $step is never read
+referredrelease.php:37:104 unproven-offset nothing shows that the offset 'a' exists on array<mixed>
+referredrelease.php:43:159 unproven-offset nothing shows that the offset 'a' exists on array<mixed>
+referredrelease.php:57:72 redundant-condition $b->v === 0 is always true
+referredrelease.php:57:1 too-wide-bool ReferredRelease\plain is never false, so its type can be changed to true
+referredrelease.php:59:93 redundant-condition $b->v === 0 is always true
+referredrelease.php:59:1 too-wide-bool ReferredRelease\copied is never false, so its type can be changed to true
+referredrelease.php:67:74 unread-variable variable $x is never read
 reflectedcalls.php:4:51 uncaught-error Error can be thrown here, and nothing catches or declares it
 reflectedcalls.php:4:110 unproven-argument ReflectionClass::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
 reflectedcalls.php:7:73 uncaught-error TypeError can be thrown here, and nothing catches or declares it
@@ -2048,6 +2057,8 @@ registeredhandlers.php:66:10 undefined-array-index offset 'any' does not exist o
 releaseorder.php:91:12 unproven-offset nothing shows that the offset 0 exists on array<int, mixed>
 releaseorder.php:98:5 mixed-array-access offset 0 accessed on mixed
 releaseorder.php:116:12 unproven-offset nothing shows that the offset 0 exists on array<int, mixed>
+releaseorder.php:125:12 redundant-condition $b->v === 0 is always true
+releaseorder.php:119:1 too-wide-bool ReleaseOrder\filled is never false, so its type can be changed to true
 releaseorder.php:132:13 unread-variable variable $x is never read
 releaseorder.php:358:12 redundant-condition Shared::$n === 0 is always true
 releaseorder.php:352:1 too-wide-bool ReleaseOrder\twice is never false, so its type can be changed to true
@@ -2056,6 +2067,8 @@ releaseorder.php:435:9 redundant-condition (Shared::$v = 0) === 0 is always true
 releaseorder.php:439:5 unreachable-code code after if is unreachable
 releaseorder.php:446:12 redundant-condition (Shared::$v = 1) ? Shared::$v === 1 : true is always true
 releaseorder.php:454:13 redundant-condition $s = 1 is always true
+releaseorder.php:471:12 redundant-condition $b->v === 2 is always true
+releaseorder.php:465:1 too-wide-bool ReleaseOrder\counted is never false, so its type can be changed to true
 releaseorder.php:480:12 redundant-condition $n === 1 is always true
 releaseorder.php:480:24 redundant-condition $s === 0 is always true
 releaseorder.php:480:12 redundant-condition $n === 1 && $s === 0 is always true

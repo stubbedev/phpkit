@@ -128,9 +128,14 @@ func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
 }
 
 func (a *Analyzer) implicitlyWrites(d declared) {
+	a.noteCalled(d)
+	a.writesOnObject(d)
+}
+
+// noteCalled notes the use of a method that PHP calls unasked.
+func (a *Analyzer) noteCalled(d declared) {
 	a.noteUse(UseImplicitCall, d.class.Name(), d.look.Name())
 	a.noteLeavingFrom(a.inheritedThrows(d.look), d.callee())
-	a.writesOnObject(d)
 }
 
 // writesOnObject notes what a method writes that is called on the object without its name.
@@ -170,8 +175,14 @@ func (a *Analyzer) implicitlyWritten(w implicitWrite) {
 
 // implicitlyRan forgets what the methods that PHP called may have changed. Without
 // StrictAliases it only doubts what they are known to write on the objects named in
-// the code that made PHP call them.
+// the code that made PHP call them. What was written through a reference is there before.
 func (a *Analyzer) implicitlyRan(s *scope, within ast.Node) {
+	if !a.foreign.implicitly && !a.ranImplicitly && len(a.implicitWrites) == 0 {
+		return
+	}
+	if a.followsFirst(s) {
+		a.followReferences(s)
+	}
 	if a.foreign.implicitly {
 		a.foreign.implicitly = false
 		a.foreignRan(s)
@@ -288,11 +299,19 @@ func (a *Analyzer) releasedLater(target ast.Expr, s *scope) laterRuns {
 	anything, foreign, from := a.ranImplicitly, a.foreign.implicitly, len(a.implicitWrites)
 	a.ranImplicitly, a.foreign.implicitly = false, false
 	a.releasedRuns(target, s)
+	later := a.runsHeldBack(from)
+	a.ranImplicitly, a.foreign.implicitly = anything, foreign
+	return later
+}
+
+// runsHeldBack takes from implicitlyRan what is noted for it, of the writes those from a
+// place on, until runsLater gives it back.
+func (a *Analyzer) runsHeldBack(from int) laterRuns {
 	writes := a.implicitWrites[from:]
 	later := laterRuns{anything: a.ranImplicitly, foreign: a.foreign.implicitly, writes: len(writes)}
 	a.laterWrites = append(a.laterWrites, writes...)
 	clear(writes)
-	a.implicitWrites, a.ranImplicitly, a.foreign.implicitly = a.implicitWrites[:from], anything, foreign
+	a.implicitWrites, a.ranImplicitly, a.foreign.implicitly = a.implicitWrites[:from], false, false
 	return later
 }
 
@@ -475,7 +494,7 @@ func holdsUntold(target ast.Expr) bool {
 // that letting it go here destroys nothing. It looks no further than among a few names.
 func (a *Analyzer) heldElsewhere(target ast.Expr, held types.Type, s *scope) bool {
 	key, ok := a.stateKey(target)
-	if !ok || s.references.live() > 0 {
+	if !ok || s.references.live() > 0 || s.reachedElsewhere(key) {
 		return false
 	}
 	if s.heldInCopy(key) {
@@ -486,7 +505,7 @@ func (a *Analyzer) heldElsewhere(target ast.Expr, held types.Type, s *scope) boo
 	}
 	holds := func(o aliasedObject) bool {
 		at := s.find(o.key)
-		return o.certain && o.key != key && !readsMember(o.key) && at >= 0 && !s.vars.at(at).maybe
+		return o.certain && o.key != key && !readsMember(o.key) && at >= 0 && !s.vars.at(at).maybe && !s.reachedElsewhere(o.key)
 	}
 	edges := s.pushAliasesJoined(key)
 	named, _ := s.pushSomeNames(key, edges, func(string) bool { return false })
@@ -591,6 +610,26 @@ func (a *Analyzer) introduces(target ast.Expr, s *scope) bool {
 	}
 	name := ast.VariableName(a.src.Text, v)
 	return s.find(name) < 0 && !s.mayHold(name)
+}
+
+// holdsDefaults notes the default values that the properties of a new object hold which no
+// constructor wrote, where their types leave open what a write to them destroys.
+func (a *Analyzer) holdsDefaults(as ast.Assign, made types.Type, s *scope) {
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok || !a.forgetsAliases() || as.Value().Kind() != ast.KindNew || made.IsNil() || !a.madePlainly(made) {
+		return
+	}
+	k, _ := a.classNamed(made.Class())
+	object := ast.VariableName(a.src.Text, v)
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Flags()&symbols.Static != 0 || m.Stated()&codex.HookedProperty != 0 || !a.holdsUnnamed(a.orMixed(a.expand(a.memberType(look))), 0) {
+			continue
+		}
+		if held := a.expand(a.arena.Import(a.defaultOf(m))); !held.IsNil() && !unresolved(held) {
+			s.setPath(a.arena.Text(object, pathSeparator, look.Name()), certain(held))
+		}
+	}
 }
 
 // onlyCaptures tells whether a value names the variable that it is assigned to only to capture

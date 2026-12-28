@@ -420,9 +420,15 @@ func (a *Analyzer) followedRelease(target ast.Expr, s *scope) {
 	}
 }
 
-// destroyed notes that an object is made whose destructor runs once nothing holds it.
-func (a *Analyzer) destroyed(made types.Type, k codex.Class) {
-	if look, ok := k.Method(token.TextDestructor); ok {
+// destroyed notes that an object is made whose destructor runs once nothing holds it. A
+// variable that is given it holds it until that is written over, or until the body ends.
+func (a *Analyzer) destroyed(n ast.New, made types.Type, k codex.Class) {
+	look, ok := k.Method(token.TextDestructor)
+	switch {
+	case !ok:
+	case a.flow.kept == n.ID() && !a.fn.foreign:
+		a.noteCalled(declaredOn(made, k, look))
+	default:
 		a.implicitlyWrites(declaredOn(made, k, look))
 	}
 }

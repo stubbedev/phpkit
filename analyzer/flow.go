@@ -57,7 +57,9 @@ type flow struct {
 	// written to a part of it or through a reference: no object is let go for that.
 	computed ast.NodeID
 	// fresh is a target that is given a value where it surely holds nothing.
-	fresh        ast.NodeID
+	fresh ast.NodeID
+	// kept is an expression whose object a variable takes at once.
+	kept         ast.NodeID
 	returnedTest ast.NodeID
 	asserted     []assertedArg
 	uses         []variableUse
