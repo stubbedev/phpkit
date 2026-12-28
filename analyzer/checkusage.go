@@ -91,10 +91,34 @@ func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
 }
 
 func (a *Analyzer) deprecatedClassNamed(k codex.Class, at ast.Span) {
-	if k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || strings.EqualFold(k.Name(), a.src.In.Self) {
+	if k != (codex.Class{}) {
+		a.deprecatedNamed(k.Decl(), at)
+	}
+}
+
+func (a *Analyzer) deprecatedNamed(decl codex.ClassLike, at ast.Span) {
+	if decl.Kind() == symbols.Trait || strings.EqualFold(decl.Name(), a.src.In.Self) {
 		return
 	}
-	a.used(usage{doc: k.Decl().Doc() & codex.Deprecated, file: k.Decl().File(), owner: k.Name(), kind: builtins.KindClass, what: subject{name: k.Name()}}, at)
+	a.used(usage{doc: decl.Doc() & codex.Deprecated, file: decl.File(), owner: decl.Name(), kind: builtins.KindClass, what: subject{name: decl.Name()}}, at)
+}
+
+// deprecatedInTypes reports the deprecated classes that the types of a declaration name, which
+// Psalm takes for a use of them.
+func (a *Analyzer) deprecatedInTypes(native, doc types.Type, at ast.Span) {
+	if !a.infersAsPsalm() || !a.reports(deprecatedUsage) {
+		return
+	}
+	if doc.IsNil() {
+		doc = native
+	}
+	doc.Walk(func(part types.Type) bool {
+		if part.Kind() == types.KindNamed {
+			k, _ := a.classNamed(part.Class())
+			a.deprecatedClassNamed(k, at)
+		}
+		return true
+	})
 }
 
 func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {

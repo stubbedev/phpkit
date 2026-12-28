@@ -59,6 +59,17 @@ contracts.php:52:1 immutable-dependency App\Contracts\Reader::read may change mo
 contracts.php:52:1 immutable-dependency App\Contracts\Reader may change more than its parent App\Contracts\Readable allows
 contracts.php:69:5 missing-method-contract abstract method App\Contracts\Undecided::decide() does not say what its implementations may change
 contracts.php:67:1 missing-interface-contract interface App\Contracts\Undecided does not say what its implementations may change
+deprecatedtypes.php:19:1 deprecated-usage Psalmonly\Deprecatedtypes\OldInterface is deprecated
+deprecatedtypes.php:23:1 deprecated-usage Psalmonly\Deprecatedtypes\OldInterface is deprecated
+deprecatedtypes.php:29:22 deprecated-usage Psalmonly\Deprecatedtypes\OldClass is deprecated
+deprecatedtypes.php:32:18 deprecated-usage Psalmonly\Deprecatedtypes\OldInterface is deprecated
+deprecatedtypes.php:38:28 deprecated-usage Psalmonly\Deprecatedtypes\OldClass is deprecated
+deprecatedtypes.php:38:46 deprecated-usage Psalmonly\Deprecatedtypes\OldInterface is deprecated
+deprecatedtypes.php:38:5 deprecated-usage Psalmonly\Deprecatedtypes\OldClass is deprecated
+deprecatedtypes.php:45:9 deprecated-usage Psalmonly\Deprecatedtypes\Typed::word is deprecated
+deprecatedtypes.php:46:13 deprecated-usage Psalmonly\Deprecatedtypes\Typed::word is deprecated
+deprecatedtypes.php:47:27 deprecated-usage Psalmonly\Deprecatedtypes\Typed::word is deprecated
+deprecatedtypes.php:47:42 deprecated-usage Psalmonly\Deprecatedtypes\Typed::word is deprecated
 doctypes.php:18:12 unresolvable-constant the type of mode names the constant App\DocTypes\Imports::MISSING, which does not exist
 doctypes.php:26:54 unresolvable-constant the type of absent names the constant App\DocTypes\Types::ABSENT, which does not exist
 doctypes.php:26:5 unresolvable-constant the type of read names the constant App\DocTypes\Types::ABSENT, which does not exist

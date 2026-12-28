@@ -34,7 +34,7 @@ const (
 
 func (a *Analyzer) classShape(k codex.Class, head ast.Span) {
 	a.ancestorKinds(k, head)
-	a.deprecatedAncestors(k.Decl(), head)
+	a.deprecatedAncestors(k, head)
 	a.readonlyMismatch(k, head)
 	a.magicSerialization(k, head)
 	a.traversableDirectly(k, head)
@@ -59,16 +59,23 @@ func (a *Analyzer) ancestorKinds(k codex.Class, head ast.Span) {
 	}
 }
 
-func (a *Analyzer) deprecatedAncestors(decl codex.ClassLike, head ast.Span) {
+// deprecatedAncestors reports the interfaces a class names itself, and for Psalm those too that
+// it has from others, but none of an interface.
+func (a *Analyzer) deprecatedAncestors(k codex.Class, head ast.Span) {
 	if !a.reports(deprecatedUsage) {
 		return
 	}
-	parent, _ := a.classNamed(decl.Parent())
+	parent, _ := a.classNamed(k.Decl().Parent())
 	a.deprecatedClassNamed(parent, head)
-	if decl.Kind() == symbols.Interface && a.infersAsPsalm() {
+	if a.infersAsPsalm() {
+		for ancestor := range k.Ancestors() {
+			if k.Decl().Kind() != symbols.Interface && ancestor.Kind() == symbols.Interface {
+				a.deprecatedNamed(ancestor, head)
+			}
+		}
 		return
 	}
-	for name := range decl.Interfaces() {
+	for name := range k.Decl().Interfaces() {
 		implemented, _ := a.classNamed(name)
 		a.deprecatedClassNamed(implemented, head)
 	}

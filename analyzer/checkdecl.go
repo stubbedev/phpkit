@@ -353,6 +353,10 @@ func (a *Analyzer) knownInheritedClasses(look codex.Lookup, at ast.Span) {
 
 func (a *Analyzer) signatureClasses(m codex.Member, at ast.Span, paramDoc func(i int) types.Type, returned types.Type) {
 	a.resolvableConstants(m, at)
+	for i := range m.NumParams() {
+		a.deprecatedInTypes(m.Param(i).Native(), paramDoc(i), m.Param(i).Span())
+	}
+	a.deprecatedInTypes(m.Native(), returned, at)
 	if !a.enabled.has(NonExistentClass) {
 		return
 	}

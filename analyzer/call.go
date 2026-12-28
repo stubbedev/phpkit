@@ -4967,6 +4967,21 @@ func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
 	return a.leaveLink(link, a.propertyFetchOn(p, object, link.linked, s))
 }
 
+// heldRead tells what there is to tell of reading a property whose value is known from before.
+func (a *Analyzer) heldRead(object types.Type, name string, at ast.Span) {
+	a.provenRead(object, name, at)
+	if !a.reports(usageCodes) {
+		return
+	}
+	for atom := range object.Atoms() {
+		if k, ok := a.classNamed(atom.Class()); ok {
+			if look, ok := a.reachedProperty(k, name, token.TextGet); ok {
+				a.memberUsed(k, look, at)
+			}
+		}
+	}
+}
+
 func (a *Analyzer) propertyOwner(p ast.PropertyFetch, s *scope) types.Type {
 	if a.undefinedRead != unsetRead {
 		return a.receiver(p.Object(), s)
@@ -4984,7 +4999,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 				a.silent, a.sourced = outer, sourced
 			} else if ok {
 				a.stopsAtUndeclared(object, p.Span(), s)
-				a.provenRead(object, name, p.Name().Span())
+				a.heldRead(object, name, p.Name().Span())
 			} else {
 				a.dynamicPropertyNamed(p, object, a.dynamicProperty(p.Name(), s))
 				a.namelessFetch(p, object)
@@ -5004,7 +5019,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	if named {
 		if held, ok := a.memberHeld(p.Object(), name, s); ok {
 			a.stopsAtUndeclared(object, p.Span(), s)
-			a.provenRead(object, name, p.Name().Span())
+			a.heldRead(object, name, p.Name().Span())
 			return held
 		}
 		return a.fetchNamed(p, object, name, linked, s)
