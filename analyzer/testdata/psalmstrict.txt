@@ -1601,6 +1601,7 @@ returnedclosures.php:21:1 missing-type-arguments ReturnedClosures\untyped has pa
 returnedclosures.php:24:9 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
 returnedclosures.php:23:12 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
 returnedclosures.php:29:1 missing-type-arguments ReturnedClosures\nested has parameter $promise with generic ReturnedClosures\Promise but no type arguments
+replacedeach.php:23:73 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'phpversion'} given
 returnedclosures.php:33:13 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
 returnedclosures.php:32:58 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
 returnedclosures.php:42:9 mixed-return-coercion function returns callable, and nothing shows that it is the declared callable(int): string

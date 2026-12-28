@@ -87,16 +87,43 @@ func (a *Analyzer) opaqueThroughout(atom types.Type) bool {
 func (a *Analyzer) shortCallbacks(passed Issue) {
 	sent, given := passed.types[0], passed.types[1]
 	if !a.allOf(sent, isArray) || !a.allOf(given, isArray) {
-		a.shortCallback(sent, given, passed)
+		if !a.refusingCallback(sent, given, passed) {
+			a.shortCallback(sent, given, passed)
+		}
 		return
 	}
 	_, item := a.keyValue(sent)
 	_, callbacks := a.keyValue(given)
 	for callback := range callbacks.Atoms() {
-		if a.shortCallback(item, callback, passed) {
+		if a.refusingCallback(item, callback, passed) || a.shortCallback(item, callback, passed) {
 			return
 		}
 	}
+}
+
+// refusingCallback reports a callback with a parameter that takes no value it is called with.
+// PHP calls a callback weakly typed, so a scalar may become another.
+func (a *Analyzer) refusingCallback(sent, given types.Type, passed Issue) (reported bool) {
+	if sent.Kind() != types.KindCallable {
+		return false
+	}
+	signed, known := a.knownSignature(given)
+	if !known {
+		return false
+	}
+	for i := range min(sentTo(sent), signed.Len()) {
+		value, taken := sent.At(i).ParamType(), signed.At(i).ParamType()
+		if a.check.Disjoint(value, taken) && (!a.anyOf(value, a.becomesScalar) || !a.anyOf(taken, isScalar)) {
+			passed.Code = InvalidArgument
+			a.report(passed)
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) becomesScalar(atom types.Type) bool {
+	return isScalar(atom) || atom.Kind() == types.KindNamed && a.convertible(atom)
 }
 
 func (a *Analyzer) shortCallback(sent, given types.Type, passed Issue) (reported bool) {

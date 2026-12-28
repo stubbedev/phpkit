@@ -1333,6 +1333,11 @@ redeclared.php:102:11 missing-return-type Redeclared\Case23\C::__autoload has no
 redeclaredglobal.php:5:14 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
 redeclaredglobal.php:9:14 duplicate-function __autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()
 redeclaredglobal.php:5:5 nested-function function assert is declared inside another function
+refusingcallbacks.php:32:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'phpversion'} given
+refusingcallbacks.php:33:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'strtolower'} given
+refusingcallbacks.php:34:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'RefusingCallbacks\\number'} given
+refusingcallbacks.php:35:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': array{'RefusingCallbacks\\Replacing', 'named'}} given
+refusingcallbacks.php:36:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'RefusingCallbacks\\first', '/b/': Closure(int): decimal-int-string} given
 regexpatterns.php:12:5 invalid-regex regex  cannot be compiled: the pattern has no delimiters
 regexpatterns.php:13:5 invalid-regex regex abc cannot be compiled: the pattern has no delimiters
 regexpatterns.php:14:5 invalid-regex regex /abc cannot be compiled: the pattern has no delimiters
