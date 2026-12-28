@@ -782,7 +782,7 @@ func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
 		return true
 	}
 	for i := declared.Len(); i < given.Len(); i++ {
-		if extra := given.At(i); !extra.Optional() && !extra.Variadic() {
+		if !omittable(given.At(i)) {
 			return false
 		}
 	}
@@ -790,7 +790,7 @@ func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
 		return false
 	}
 	for i := range min(declared.Len(), given.Len()) {
-		if a.accepts(given.At(i).ParamType(), declared.At(i).ParamType()) == acceptsNone {
+		if omittable(declared.At(i)) && !omittable(given.At(i)) || a.accepts(given.At(i).ParamType(), declared.At(i).ParamType()) == acceptsNone {
 			return false
 		}
 	}
@@ -849,6 +849,8 @@ func (a *Analyzer) covered(declared, atom types.Type) bool {
 	}
 	return a.check.AcceptsJointly(a.arena, declared, atom, a.strictMixed(), &a.cases)
 }
+
+func omittable(param types.Type) bool { return param.Optional() || param.Variadic() }
 
 func (a *Analyzer) lenient(atom types.Type) types.Type {
 	if a.uncheckedArray(atom) {
