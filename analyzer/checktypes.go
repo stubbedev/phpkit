@@ -235,8 +235,15 @@ func (a *Analyzer) valueless(t types.Type, out []types.Type) []types.Type {
 			out = a.valueless(t.Value(), out)
 		}
 	case types.KindList:
-		if isImplicit(t.Value()) {
+		switch value := t.Value(); {
+		case isImplicit(value):
 			out = append(out, t)
+		case isTemplate(value) && !value.Bound().IsNil():
+			out = a.valueless(value.Bound(), out)
+		case value.Kind() == types.KindList && !isImplicit(value.Value()):
+			out = a.valueless(value.Value(), out)
+		case !plainlyValueless(value):
+			out = a.valueless(value, out)
 		}
 	case types.KindClassString:
 		if of := t.Of(); !of.IsNil() {
@@ -264,6 +271,16 @@ func (a *Analyzer) valueless(t types.Type, out []types.Type) []types.Type {
 		}
 	}
 	return out
+}
+
+// plainlyValueless tells whether a type is a bare array, iterable or Traversable, which PHPStan
+// does not mind as the value of a list, though it does as the value of an array.
+func plainlyValueless(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindArray, types.KindIterable:
+		return !t.NonEmpty() && isImplicit(t.Value())
+	}
+	return bareTraversable(t)
 }
 
 // statesElements tells whether a type is an array of something, as in Collection|Item[], where

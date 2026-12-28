@@ -4849,6 +4849,13 @@ nestedconditions.php:59:23 invalid-argument argument $values of PHPStan\dumpType
 nestedconditions.php:60:10 non-boolean-condition && expects a boolean, NestedConditions\Inferred given
 nestedconditions.php:60:10 redundant-condition $inferred = Inferred::infer($known) is always true
 nestedconditions.php:63:10 non-boolean-condition && expects a boolean, NestedConditions\Inferred|null given
+nestedlistvalues.php:21:1 missing-iterable-value-type Nestedlistvalues\united has parameter $a with no value type in iterable type array
+nestedlistvalues.php:26:1 missing-iterable-value-type Nestedlistvalues\nullable has parameter $a with no value type in iterable type array
+nestedlistvalues.php:31:1 missing-iterable-value-type Nestedlistvalues\lists has parameter $a with no value type in iterable type list
+nestedlistvalues.php:36:1 missing-iterable-value-type Nestedlistvalues\nested has parameter $a with no value type in iterable type array
+nestedlistvalues.php:41:1 missing-iterable-value-type Nestedlistvalues\shaped has parameter $a with no value type in iterable type array
+nestedlistvalues.php:46:1 missing-iterable-value-type Nestedlistvalues\boxed has parameter $a with no value type in iterable type array
+nestedlistvalues.php:54:1 missing-iterable-value-type Nestedlistvalues\bounded has parameter $a with no value type in iterable type array
 nestedpropertywrites.php:18:9 invalid-property-assignment-value property $lists of NestedPropertyWrites\Statics expects array<string, array<string, list<int>>>, non-empty-array<string, array<string, list<'x'|int>>> given
 nestedpropertywrites.php:19:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Statics expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
 nestedpropertywrites.php:20:9 dynamic-name-access a property is accessed by a dynamic name
