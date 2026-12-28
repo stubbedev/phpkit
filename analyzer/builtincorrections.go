@@ -168,7 +168,7 @@ func (a *Analyzer) builtinWrites(by subject, given, declared types.Type) types.T
 var onlyReads = map[string]bool{
 	functionEnd: true, functionPrev: true, functionNext: true, functionReset: true,
 	functionArrayWalk: true, functionArrayWalkRecursive: true, functionStreamSelect: true,
-	functionMysqliStmtBindParams: true, methodBindParams: true, methodBindParam: true,
+	functionMysqliStmtBindParams: true, methodBindParams: true, methodBindParam: true, token.TextExtract: true,
 }
 
 func readsPosition(c callee) bool {

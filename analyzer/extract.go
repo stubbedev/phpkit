@@ -37,11 +37,13 @@ const (
 // extraction is how a call of extract() names variables.
 type extraction struct {
 	mode   extractMode
+	refers bool
 	prefix string
 }
 
 type extractedVariable struct {
 	name     string
+	key      types.Type
 	typ      types.Type
 	shapes   int
 	possible bool
@@ -88,11 +90,14 @@ func (a *Analyzer) extract(c ast.Call, mark int, s *scope) {
 		a.extractUnnamed(x, unnamed, s)
 	}
 	for _, v := range extracted {
-		if !v.possible && v.shapes == arrays.NumAtoms() {
-			s.set(v.name, documented(v.typ))
+		if v.possible || v.shapes < arrays.NumAtoms() {
+			a.assignPossibly(v.name, documented(v.typ), s)
 			continue
 		}
-		a.assignPossibly(v.name, documented(v.typ), s)
+		s.set(v.name, documented(v.typ))
+		if x.refers {
+			a.referToItem(v.name, args.At(0).Value(), v.key, s)
+		}
 	}
 }
 
@@ -123,7 +128,7 @@ func (a *Analyzer) extraction(c ast.Call, mark int) (extraction, bool) {
 		if flags.IsNil() || flags.Kind() != types.KindIntLit {
 			return x, false
 		}
-		x.mode = extractMode(flags.IntValue() &^ extractReferences)
+		x.mode, x.refers = extractMode(flags.IntValue()&^extractReferences), flags.IntValue()&extractReferences != 0
 	}
 	if prefix, ok := given(extractPrefixArg, extractPrefix); ok {
 		if prefix.IsNil() || prefix.Kind() != types.KindStringLit {
@@ -170,7 +175,7 @@ func (a *Analyzer) extractItem(extracted []extractedVariable, x extraction, name
 		i := slices.IndexFunc(extracted, func(v extractedVariable) bool { return v.name == w.name })
 		if i < 0 {
 			i = len(extracted)
-			extracted = append(extracted, extractedVariable{name: w.name, typ: item.Value()})
+			extracted = append(extracted, extractedVariable{name: w.name, key: item.Key(), typ: item.Value()})
 		} else {
 			extracted[i].typ = a.arena.Union(extracted[i].typ, item.Value())
 		}
