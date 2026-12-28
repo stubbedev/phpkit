@@ -110,6 +110,19 @@ func (a *Analyzer) objectWritten(object ast.Expr, d declared, s *scope) {
 	}
 }
 
+// namelessWritten forgets what is known of an object once a method ran on it that no single
+// name tells.
+func (a *Analyzer) namelessWritten(m ast.MethodCall, s *scope) {
+	if m.Args().RestPlaceholder() || a.trustsDeclaredWrites() {
+		return
+	}
+	eachCarried(m.Object(), true, func(object ast.Expr, _ bool) {
+		if key, ok := a.stateKey(object); ok {
+			a.stateWritten(key, s)
+		}
+	})
+}
+
 // fluentWritten forgets what a method writes on the object that the calls before it in a
 // chain gave.
 func (a *Analyzer) fluentWritten(key string, d declared, s *scope) {

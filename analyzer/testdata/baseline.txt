@@ -746,6 +746,7 @@
 1 dead-catch "multicatch.php" "Throwable is caught, but the try block never throws it"
 1 already-caught "multicatch.php" "App\\MultiCatch\\Denied is already caught by an earlier catch, so this one never runs"
 1 void-without-effects "multicatch.php" "App\\MultiCatch\\nothingThrown returns nothing and has no effects"
+1 redundant-condition "namelesscalls.php" "$o->n === 5 is always true"
 1 undefined-variable "nestedoffsetwrites.php" "variable $joined is not defined"
 1 undefined-variable "nestedoffsetwrites.php" "variable $undefined is not defined"
 1 invalid-array-access "nestedoffsetwrites.php" "offset 'a' accessed on bool"

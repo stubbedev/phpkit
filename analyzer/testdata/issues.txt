@@ -923,6 +923,7 @@ multicatch.php:35:1 void-without-effects App\MultiCatch\nothingThrown returns no
 multicatch.php:48:27 already-caught App\MultiCatch\Denied is already caught by an earlier catch, so this one never runs
 multicatch.php:56:14 dead-catch LogicException is caught, but the try block never throws it
 multicatch.php:57:14 dead-catch Error is caught, but the try block never throws it
+namelesscalls.php:39:13 redundant-condition $o->n === 5 is always true
 nestedoffsetwrites.php:49:17 invalid-array-access offset 'z' accessed on int
 nestedoffsetwrites.php:50:17 invalid-array-access offset [] accessed on int
 nestedoffsetwrites.php:51:17 invalid-array-access offset 'z' accessed on int

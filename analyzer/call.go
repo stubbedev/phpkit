@@ -3595,8 +3595,10 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 			a.namelessCall(m, object, s)
 			a.unknownCallee(m.Span())
 			a.args(m.Args(), s)
+			a.namelessWritten(m, s)
 			return types.Type{}
 		case named.IsUnion():
+			defer a.namelessWritten(m, s)
 			return a.methodCallNamed(m, object, named, linked, s)
 		}
 		name = named.Literal()
