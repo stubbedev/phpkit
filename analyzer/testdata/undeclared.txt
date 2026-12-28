@@ -313,6 +313,95 @@ doubtedreturns.php:13:1 missing-return-type Undeclared\DoubtedReturns\handedOn h
 doubtedreturns.php:20:13 missing-property-type property Undeclared\DoubtedReturns\Counter::$count has no type
 doubtedreturns.php:29:5 missing-return-type Undeclared\DoubtedReturns\Counter::counted has no return type
 doubtedreturns.php:47:5 missing-parameter-type Undeclared\DoubtedReturns\Counter::takes has parameter $count with no type
+itemsset.php:7 $seen = [] => array{}
+itemsset.php:9 $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
+itemsset.php:9 [$x, $y] = $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
+itemsset.php:10 $seen[$other] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
+itemsset.php:10 [$u, $v] = $seen[$other] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
+itemsset.php:11 $seen[$file][2][$name] = 'd' => 'd'
+itemsset.php:18 $seen = [] => array{}
+itemsset.php:19 $seen[$file] = 1 => 1
+itemsset.php:20 $seen[$other] = 'x' => 'x'
+itemsset.php:21 $got = $seen[$file] => 1|'x'
+itemsset.php:22 $set = isset($seen[$file]) => true
+itemsset.php:28 $seen = [] => array{}
+itemsset.php:29 $seen[$file] = 1 => 1
+itemsset.php:31 $got = $seen[$file] ?? null => 1|null
+itemsset.php:37 $seen = [] => array{}
+itemsset.php:38 $key = &$seen[$other] => mixed
+itemsset.php:39 $key = $file => mixed
+itemsset.php:40 $seen[$key] = 1 => 1
+itemsset.php:41 $seen[$other] = 'y' => 'y'
+itemsset.php:42 $got = $seen[$key] ?? null => mixed
+itemsset.php:48 $seen = ['a' => 'a'] => array{a: 'a'}
+itemsset.php:49 $seen[$file] = 1 => 1
+itemsset.php:50 $seen[$seen['a']] = 'x' => 'x'
+itemsset.php:51 $got = $seen[$file] => 1|'a'|'x'
+itemsset.php:57 $seen = [] => array{}
+itemsset.php:58 $seen[$file] = 1 => 1
+itemsset.php:59 $seen[$other] = 'x' => 'x'
+itemsset.php:60 $file = 'none' => 'none'
+itemsset.php:61 $got = $seen[$file] ?? null => 1|'x'|null
+itemsset.php:67 $n = 0 => 0
+itemsset.php:68 $seen = [] => array{}
+itemsset.php:69 $seen[$file] = &$n => 0
+itemsset.php:70 $seen[$other] = &$n => 0
+itemsset.php:71 $seen[$other] = 'x' => 'x'
+itemsset.php:72 $got = $seen[$file] => 0|'x'
+itemsset.php:5:1 missing-parameter-type Undeclared\ItemsSet\filledUnderTwoKeys has parameter $file with no type
+itemsset.php:5:1 missing-parameter-type Undeclared\ItemsSet\filledUnderTwoKeys has parameter $other with no type
+itemsset.php:5:1 missing-iterable-value-type Undeclared\ItemsSet\filledUnderTwoKeys has parameter $names with no value type in iterable type array
+itemsset.php:5:1 missing-return-type Undeclared\ItemsSet\filledUnderTwoKeys has no return type
+itemsset.php:9:26 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:10:26 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:11:15 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:11:25 possibly-invalid-array-offset array key $name might have the invalid type mixed
+itemsset.php:16:1 missing-parameter-type Undeclared\ItemsSet\writtenUnderAnother has parameter $file with no type
+itemsset.php:16:1 missing-parameter-type Undeclared\ItemsSet\writtenUnderAnother has parameter $other with no type
+itemsset.php:16:1 missing-return-type Undeclared\ItemsSet\writtenUnderAnother has no return type
+itemsset.php:19:11 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:20:11 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:21:18 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:22:24 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:22:18 redundant-isset $seen[$file] in isset() is always set and never null
+itemsset.php:26:1 missing-parameter-type Undeclared\ItemsSet\removedUnderAnother has parameter $file with no type
+itemsset.php:26:1 missing-parameter-type Undeclared\ItemsSet\removedUnderAnother has parameter $other with no type
+itemsset.php:26:1 missing-return-type Undeclared\ItemsSet\removedUnderAnother has no return type
+itemsset.php:29:11 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:30:17 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:31:18 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:35:1 missing-parameter-type Undeclared\ItemsSet\writtenUnderReference has parameter $file with no type
+itemsset.php:35:1 missing-parameter-type Undeclared\ItemsSet\writtenUnderReference has parameter $other with no type
+itemsset.php:35:1 missing-return-type Undeclared\ItemsSet\writtenUnderReference has no return type
+itemsset.php:38:19 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:40:11 possibly-invalid-array-offset array key $key might have the invalid type mixed
+itemsset.php:41:11 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:42:18 possibly-invalid-array-offset array key $key might have the invalid type mixed
+itemsset.php:46:1 missing-parameter-type Undeclared\ItemsSet\writtenUnderItself has parameter $file with no type
+itemsset.php:46:1 missing-return-type Undeclared\ItemsSet\writtenUnderItself has no return type
+itemsset.php:49:11 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:51:18 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:55:1 missing-parameter-type Undeclared\ItemsSet\changedKey has parameter $file with no type
+itemsset.php:55:1 missing-parameter-type Undeclared\ItemsSet\changedKey has parameter $other with no type
+itemsset.php:55:1 missing-return-type Undeclared\ItemsSet\changedKey has no return type
+itemsset.php:58:11 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:59:11 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:65:1 missing-parameter-type Undeclared\ItemsSet\sharedItems has parameter $file with no type
+itemsset.php:65:1 missing-parameter-type Undeclared\ItemsSet\sharedItems has parameter $other with no type
+itemsset.php:65:1 missing-return-type Undeclared\ItemsSet\sharedItems has no return type
+itemsset.php:69:11 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:70:11 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:71:11 possibly-invalid-array-offset array key $other might have the invalid type mixed
+itemsset.php:72:18 possibly-invalid-array-offset array key $file might have the invalid type mixed
+itemsset.php:76:1 unused-pure-result calling Undeclared\ItemsSet\filledUnderTwoKeys on its own has no effect: it is pure and its result is not used
+itemsset.php:77:1 unused-pure-result calling Undeclared\ItemsSet\filledUnderTwoKeys on its own has no effect: it is pure and its result is not used
+itemsset.php:78:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderAnother on its own has no effect: it is pure and its result is not used
+itemsset.php:79:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderAnother on its own has no effect: it is pure and its result is not used
+itemsset.php:80:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderAnother on its own has no effect: it is pure and its result is not used
+itemsset.php:81:1 unused-pure-result calling Undeclared\ItemsSet\removedUnderAnother on its own has no effect: it is pure and its result is not used
+itemsset.php:83:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderItself on its own has no effect: it is pure and its result is not used
+itemsset.php:84:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderItself on its own has no effect: it is pure and its result is not used
+itemsset.php:85:1 unused-pure-result calling Undeclared\ItemsSet\changedKey on its own has no effect: it is pure and its result is not used
 keptinitself.php:12 $this->list[] = $this->list => list<list<list>>
 keptinitself.php:13 $this->rows[] = ['first' => $this->rows] => array{first: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
 keptinitself.php:18 $this->list[] = $this->list => list<list<list>>

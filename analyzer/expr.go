@@ -1056,7 +1056,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		}
 		at := a.offsetTarget(d, key.typ, s)
 		a.offsetWrite(d, current.typ, key.typ, value.typ, s)
-		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ)}, s, func() {
+		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
 			if a.allOf(current.typ, isObject) && a.allOf(current.typ, a.offsetAccessible) {
 				s.mutateObject(name, everyPath)
 				return
@@ -1161,7 +1161,7 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 	}
 	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
 	current, _ := s.get(name)
-	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ)}, s, func() {
+	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
 		s.set(name, a.storedIn(at, current.valued, key, value))
 	})
 }
