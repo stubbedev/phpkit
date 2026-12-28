@@ -517,6 +517,9 @@ func mayBeArray(t types.Type) bool {
 }
 
 func (a *Analyzer) isSet(e ast.Expr, s *scope) {
+	if v, ok := ast.As[ast.Variable](e); ok && !a.infersAsPsalm() && a.presenceOf(ast.VariableName(a.src.Text, v), s) == absent {
+		return
+	}
 	a.define(e, s)
 	if d, ok := ast.As[ast.ArrayDimFetch](e); ok && !d.Dim().IsNil() {
 		a.quiet++

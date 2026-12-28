@@ -1801,6 +1801,11 @@ unsetoffsets.php:144:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:145:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
 unsetoffsets.php:146:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:147:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
+unsetvariables.php:7:15 impossible-isset $year in isset() is never set
+unsetvariables.php:7:31 impossible-isset $all in isset() is never set
+unsetvariables.php:7:9 impossible-condition isset($year) || isset($all) is always false
+unsetvariables.php:8:22 impossible-isset $year in isset() is never set
+unsetvariables.php:8:31 undefined-variable variable $year is not defined
 unusedconstructors.php:29:5 unused-constructor-parameter UnusedConstructors\Plain::__construct never uses its parameter $unread
 unusedexpressions.php:13:24 impure-without-effects App\UnusedExpressions\impure is marked as impure but has no effects
 unusedexpressions.php:18:1 missing-iterable-value-type App\UnusedExpressions\f has parameter $arr with no value type in iterable type array
