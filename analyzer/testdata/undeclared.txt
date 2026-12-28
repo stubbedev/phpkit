@@ -3297,6 +3297,35 @@ unknowncallees.php:51:15 mixed-array-access offset 0 accessed on mixed
 unknowncallees.php:52:13 non-existent-property property object::$items does not exist
 unknowncallees.php:56:1 missing-return-type Undeclared\UnknownCallees\returned has no return type
 unknowncallees.php:91:12 redundant-condition $calls[$key] !== null is always true
+untolditems.php:9 $tags = [] => array{}
+untolditems.php:10 $name = '' => ''
+untolditems.php:13 $name = 'k' . $line => non-falsy-string
+untolditems.php:16 $tags[$name][] = $line => string
+untolditems.php:20 $first = $tags[$kind][0] ?? null => string|null
+untolditems.php:23 $tags[$kind] = substr($first, 0, 2) ?: null => non-falsy-string|null
+untolditems.php:31 $groups = [] => array{}
+untolditems.php:33 $groups['k' . $line][] = $line => string
+untolditems.php:73 $parsed = $this->parsed($doc) => array
+untolditems.php:74 $first = $parsed['template'][0] ?? null => mixed
+untolditems.php:75 $groups = $this->grouped($doc) => array<__benevolent<int|non-falsy-string>, non-empty-list<string>>
+untolditems.php:76 $joined = [...$groups['a'] ?? [], ...$groups['b'] ?? []] => list<string>
+untolditems.php:77 $told = $this->told() => array<string, int>
+untolditems.php:78 $open = $this->leftOpenOnPurpose() => array<mixed>
+untolditems.php:79 $nested = $this->nested(3) => __benevolent<array{}|array{array}>
+untolditems.php:80 $unknown = $this->unknown() => array{}
+untolditems.php:81 $rows = $this->rows($doc) => non-empty-list<array{string, int<0, max>}>
+untolditems.php:82 $length = $rows[0][1] ?? 0 => int<0, max>
+untolditems.php:83 $overridden = $this->overridden() => array
+untolditems.php:85 $shown = $line . $size => non-empty-string
+untolditems.php:7:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::parsed return type with no value type in iterable type array
+untolditems.php:29:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::grouped return type with no value type in iterable type array
+untolditems.php:51:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::nested return type with no value type in iterable type array
+untolditems.php:56:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::unknown return type with no value type in iterable type array
+untolditems.php:61:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::rows return type with no value type in iterable type array
+untolditems.php:66:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::overridden return type with no value type in iterable type array
+untolditems.php:71:5 missing-iterable-value-type Undeclared\UntoldItems\Tags::read return type with no value type in iterable type array
+untolditems.php:74:18 mixed-array-access offset 0 accessed on mixed
+untolditems.php:82:19 non-nullable-coalesce $rows[0][1] on the left side of ?? is always set and never null
 writes.php:57 $chain = $this->chain() => $this(Undeclared\Writes\FluentChild)
 writes.php:58 $made = self::make() => Undeclared\Writes\FluentChild
 writes.php:59 $made = parent::make() => Undeclared\Writes\FluentChild

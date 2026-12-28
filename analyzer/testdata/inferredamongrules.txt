@@ -166,6 +166,10 @@ implicit:
 - callablepairs.php:27:17 invalid-argument argument $arrays of array_merge expects array, mixed given
 - checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{}|array{2: 1} given
 - checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{2: 1} given
+- classstringnarrowing.php:26:16 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, non-empty-array<non-empty-array<int<1, max>, array>> given
+- classstringnarrowing.php:26:26 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, array given
+- classstringnarrowing.php:27:44 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, non-empty-array<non-empty-array<int<1, max>, array>> given
+- classstringnarrowing.php:32:10 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, array<non-empty-array<int<1, max>, array>> given
 - closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
 - closurearrays.php:33:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
 - closurearrays.php:38:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
@@ -226,6 +230,10 @@ implicit:
 - vivifiedshapes.php:35:56 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{b: array{c: non-falsy-string}, q: array{c: (float|int)}} given
 + checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array<int, int> given
 + checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, non-empty-array<int, int> given
++ classstringnarrowing.php:26:16 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, non-empty-array<non-empty-array<int<1, max>, array<string>>> given
++ classstringnarrowing.php:26:26 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, array<string> given
++ classstringnarrowing.php:27:44 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, non-empty-array<non-empty-array<int<1, max>, array<string>>> given
++ classstringnarrowing.php:32:10 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, array<non-empty-array<int<1, max>, array<string>>> given
 + closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, literal-string&non-falsy-string given
 + closurearrays.php:33:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, literal-string&non-falsy-string given
 + closurearrays.php:38:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given

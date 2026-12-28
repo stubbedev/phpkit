@@ -22,7 +22,13 @@ func (a *Analyzer) infersUndeclared() bool { return a.features&FeatureInferUndec
 // returnedBy gives the type a function or method returns: the declared one, or
 // what its body gives when it is certain that this body runs.
 func (a *Analyzer) returnedBy(d declared) types.Type {
-	if t := a.returnType(d); !t.IsNil() || !a.infersUndeclared() {
+	t := a.returnType(d)
+	switch {
+	case !a.infersUndeclared():
+		return t
+	case d.kind != FunctionCall && a.leavesItemsUntold(d.look, t):
+		return a.withItemsTold(d, t)
+	case !t.IsNil():
 		return t
 	}
 	if !a.runsReadably(d) {
@@ -48,6 +54,43 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 	}
 	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted})
 	return a.provenUnions(a.arena.Import(found.typ))
+}
+
+// leavesItemsUntold tells whether a private method says of what it returns only that it is an
+// array, so that its class tells what the array holds.
+func (a *Analyzer) leavesItemsUntold(look codex.Lookup, returned types.Type) bool {
+	if returned.Kind() != types.KindArray || !takesInferred(look) {
+		return false
+	}
+	return isUnknown(returned.Value()) && !returned.Value().Explicit()
+}
+
+func (a *Analyzer) withItemsTold(d declared, returned types.Type) types.Type {
+	if !a.runsReadably(d) {
+		return returned
+	}
+	held, told := a.returnedInClass(d)
+	if !told || !a.tellsItems(held.typ) {
+		return returned
+	}
+	a.inferredSource(held)
+	return a.provenUnions(held.typ)
+}
+
+// tellsItems tells whether every item of the arrays is one of what they are found to hold. An
+// array that holds arrays beside other values has a few keys for each, which its type does not
+// tell apart.
+func (a *Analyzer) tellsItems(arrays types.Type) bool {
+	return a.allOf(arrays, func(atom types.Type) bool {
+		if !isArray(atom) {
+			return false
+		}
+		if atom.Kind() == types.KindShape {
+			return true
+		}
+		item := atom.Value()
+		return !isUnknown(item) && (a.allOf(item, isArray) || !a.anyOf(item, isArray))
+	})
 }
 
 // provenUnions takes the leniency from what inference found where the proof rules ask for

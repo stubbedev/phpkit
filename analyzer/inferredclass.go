@@ -303,7 +303,8 @@ func (r *classReader) collect() {
 			if m.Flags()&symbols.Abstract != 0 || !takesInferred(look) {
 				continue
 			}
-			params, declared := a.lookupParams(r.class, look), !a.memberType(look).IsNil()
+			returned := a.memberType(look)
+			params, declared := a.lookupParams(r.class, look), !returned.IsNil() && !a.leavesItemsUntold(look, returned)
 			if !declared || slices.ContainsFunc(params, undeclaredParam) {
 				r.add(m, declared, params)
 			}
