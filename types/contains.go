@@ -603,7 +603,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	default:
 		return false
 	}
-	if !c.h.Extends(x.Class(), y.Class()) {
+	if !strings.EqualFold(x.Class(), y.Class()) && !c.h.Extends(x.Class(), y.Class()) {
 		return false
 	}
 	if y.Instance() && (!strings.EqualFold(x.Class(), y.Class()) || !c.final(x)) {

@@ -1,3 +1,14 @@
+absentclasses.php:14:32 non-existent-class class Absent\Future does not exist
+absentclasses.php:16:30 non-existent-class class Absent\Future does not exist
+absentclasses.php:20:27 non-existent-class class Absent\Future does not exist
+absentclasses.php:23:28 non-existent-class class Absent\Future does not exist
+absentclasses.php:26:26 non-existent-class class Absent\Future does not exist
+absentclasses.php:26:51 non-existent-class class Absent\Future does not exist
+absentclasses.php:28:27 non-existent-class class Absent\Other does not exist
+absentclasses.php:14:52 non-existent-class class Absent\Future does not exist
+absentclasses.php:16:67 non-existent-class class Absent\Future does not exist
+absentclasses.php:23:65 non-existent-class class Absent\Future does not exist
+absentclasses.php:28:71 invalid-argument argument $future of Agreed\Absentclasses\Adapter::bound expects Absent\Future<int>, Absent\Other given
 addedkeys.php:4:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
 addedkeys.php:4:124 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
 addedkeys.php:6:104 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
