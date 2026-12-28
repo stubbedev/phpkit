@@ -772,6 +772,15 @@ keystested.php:5:1 missing-return-type Undeclared\KeysTested\byNothing has no re
 keystested.php:9:25 undefined-variable variable $missing is not defined
 keystested.php:9:25 possibly-invalid-array-offset array key $missing might have the invalid type mixed
 keystested.php:20:1 missing-return-type Undeclared\KeysTested\byParameter has no return type
+lastitemkept.php:7 $items = [$number, $text] => array{int, string}
+lastitemkept.php:13 $last = $item => int|string
+lastitemkept.php:20 $items = [$number, $text] => array{int, string}
+lastitemkept.php:28 $last = $item => int|string
+lastitemkept.php:35 $items = [$number, $text] => array{int, string}
+lastitemkept.php:42 $last = $item => string
+lastitemkept.php:5:1 missing-return-type Undeclared\LastItemKept\goneOverTwice has no return type
+lastitemkept.php:18:1 missing-return-type Undeclared\LastItemKept\goneOverWithin has no return type
+lastitemkept.php:33:1 missing-return-type Undeclared\LastItemKept\letGoOf has no return type
 leftinarguments.php:15 $value = 'new' => 'new'
 leftinarguments.php:21 $value = 'new' => 'new'
 leftinarguments.php:27 $value = 1.5 => 1.5

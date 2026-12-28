@@ -289,8 +289,8 @@ func (a *Analyzer) sharedItem(f ast.Foreach, it iteration, s *scope) valued {
 		item := over.within(it.key.typ)
 		for _, at := range s.beneath(item) {
 			switch r := s.references.at(int(at)); {
-			case !r.equal(item):
-			case r.maybe:
+			case len(r.keys) != len(item.keys) || r.covers(item, true) == absent:
+			case r.maybe || !r.equal(item):
 				value = value.with(a.slotValue(item, s), a.either)
 			default:
 				return a.slotValue(item, s)
