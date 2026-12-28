@@ -448,7 +448,7 @@
 1 impossible-condition "classnamecases.php" "\\in_array($o::class, [shut::class], true) is always false"
 1 impossible-condition "classnamecases.php" "shut::class is always false"
 1 incorrect-class-case "classnamecases.php" "ClassNameCases\\Open is written as ClassNameCases\\open"
-10 incorrect-class-case "classnamecases.php" "ClassNameCases\\Shut is written as ClassNameCases\\shut"
+9 incorrect-class-case "classnamecases.php" "ClassNameCases\\Shut is written as ClassNameCases\\shut"
 1 possibly-invalid-argument "closurecalls.php" "argument $string of strlen expects string, string|null given"
 1 invalid-offset-value "coalescedoffsetvalues.php" "App\\CoalescedOffsetValues\\Counts does not accept 'none'"
 1 invalid-argument "combinethrows.php" "argument $keys of array_combine expects array<int|string>, array{1, 1.5, true, null} given"

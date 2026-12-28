@@ -4328,10 +4328,7 @@ func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, boo
 
 func (a *Analyzer) classOfAccess(name string, at ast.Span, s *scope) (codex.Class, bool) {
 	k, ok := a.classNamed(name)
-	switch {
-	case ok:
-		a.classNameCase(k, name, at)
-	case !guarded(s, names.Class, name):
+	if !ok && !guarded(s, names.Class, name) {
 		a.report(named(NonExistentClass, at, name))
 	}
 	return k, ok

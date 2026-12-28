@@ -111,6 +111,9 @@ quotedproperties.php:51:9 invalid-return-statement QuotedProperties\apart return
 quotedproperties.php:62:9 invalid-return-statement QuotedProperties\overwritten returns 5, declared string
 quotedproperties.php:86:16 non-existent-property property object::$c does not exist
 quotedproperties.php:86:9 invalid-return-statement QuotedProperties\replacedAbove returns mixed, declared string
+readclasscases.php:6:1 incorrect-name-case stdClass is written as StdClass
+readclasscases.php:14:14 mixed-iterator foreach over mixed, which is not iterable
+readclasscases.php:22:16 incorrect-name-case stdClass is written as StdClass
 strictsignatures.php:23:3 incompatible-parameter-type parameter $a of StrictRules\Child::one accepts array<string, int<0, 5>>, which does not cover the overridden array<string, int>
 strictsignatures.php:25:3 incompatible-parameter-type parameter $a of StrictRules\Child::two accepts int, which does not cover the overridden int|string
 strictsignatures.php:27:3 incompatible-parameter-type parameter $c of StrictRules\Child::three accepts callable(int|string): string, which does not cover the overridden callable(int): string
