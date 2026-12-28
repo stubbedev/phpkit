@@ -521,20 +521,33 @@ func constrainingOf(classString Type) Type {
 	return Type{}
 }
 
+// intersectNamed gives what two types of one class share. An object of exactly that
+// class may also be what static or $this stands for, which is often written without the
+// arguments of the class.
 func (c *Checker) intersectNamed(dst *Arena, x, y Type) (Type, bool) {
-	if !strings.EqualFold(x.Class(), y.Class()) || x.Len() != y.Len() || x.Late() != y.Late() {
+	late := x.Late() != y.Late()
+	if !strings.EqualFold(x.Class(), y.Class()) || late && !x.Instance() && !y.Instance() {
+		return Type{}, false
+	}
+	if x.Len() < y.Len() {
+		x, y = y, x
+	}
+	if x.Len() != y.Len() && (!late || y.Len() > 0) {
 		return Type{}, false
 	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
 	for i := range x.Len() {
-		arg := c.intersect(dst, x.At(i), y.At(i))
-		if arg.Kind() == KindNever {
-			return arg, true
+		arg := x.At(i)
+		if i < y.Len() {
+			arg = c.intersect(dst, arg, y.At(i))
 		}
-		dst.parts = append(dst.parts, arg)
+		if arg.Kind() == KindNever {
+			return dst.Never(), true
+		}
+		dst.parts = append(dst.parts, dst.Import(arg))
 	}
-	return dst.named(x.Class(), x.Late(), (x.n().flags|y.n().flags)&flagInstance, dst.parts[mark:]), true
+	return dst.named(x.Class(), max(x.Late(), y.Late()), (x.n().flags|y.n().flags)&flagInstance, dst.parts[mark:]), true
 }
 
 func (c *Checker) mayBeCallableArray(callable, array Type) bool {

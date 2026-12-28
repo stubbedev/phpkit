@@ -430,6 +430,9 @@ members.php:265:5 unused-pure-result calling read on its own has no effect: it i
 members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:361:5 unused-pure-result calling path on its own has no effect: it is pure and its result is not used
+onlyinstance.php:14 self::$only = new Node() => Undeclared\OnlyInstance\Node
+onlyinstance.php:9:20 missing-property-type property Undeclared\OnlyInstance\Node::$only has no type
+onlyinstance.php:11:5 missing-return-type Undeclared\OnlyInstance\Node::only has no return type
 parameters.php:22 $list = ['b', 'a'] => array{'b', 'a'}
 parameters.php:25 $first = $this->first(...) => Closure(mixed $value): mixed
 parameters.php:27 $name = 'dyn' . 'amic' => 'dynamic'
