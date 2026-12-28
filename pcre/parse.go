@@ -3,6 +3,7 @@ package pcre
 import (
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -91,6 +92,8 @@ const (
 	escapeNewline     = 'R'
 	posixKinds        = ":.="
 	quantifiers       = "*+?"
+	baseOctal         = 8
+	bitsOctal         = 9
 	LeadingSpace      = token.TextBlanks + "\n\v\f\r"
 	knownModifiers    = "imsxADSUuXJnr \n\r"
 )
@@ -352,6 +355,8 @@ func (p *parser) literal() {
 	p.push(node{kind: kindToken, token: tokenLiteral, value: text})
 }
 
+func isOctal(c byte) bool { return c >= token.CharDigitZero && c <= token.CharDigitSeven }
+
 func (p *parser) escape(inClass bool) error {
 	start := p.at
 	p.at++
@@ -447,8 +452,8 @@ func (p *parser) escape(inClass bool) error {
 		}
 		raw()
 		return nil
-	case c == token.CharDigitZero:
-		for i := 0; i < 2 && !p.done() && p.peek() >= token.CharDigitZero && p.peek() <= token.CharDigitSeven; i++ {
+	case isOctal(c):
+		for i := 0; i < 2 && !p.done() && isOctal(p.peek()); i++ {
 			p.at++
 		}
 		raw()
@@ -540,8 +545,21 @@ func (p *parser) classItem() error {
 }
 
 func (p *parser) descending(lower, upper int) bool {
-	from, to := p.nodes[lower], p.nodes[upper]
-	return from.token == tokenLiteral && to.token == tokenLiteral && len(from.value) == 1 && len(to.value) == 1 && from.value > to.value
+	from, known := p.nodes[lower].code()
+	to, comparable := p.nodes[upper].code()
+	return known && comparable && from > to
+}
+
+// code gives the code of a character written as itself or in octal.
+func (n node) code() (uint64, bool) {
+	switch {
+	case n.token == tokenLiteral && len(n.value) == 1:
+		return uint64(n.value[0]), true
+	case n.token == tokenCharacter && isOctal(n.value[1]):
+		code, err := strconv.ParseUint(n.value[1:], baseOctal, bitsOctal)
+		return code, err == nil
+	}
+	return 0, false
 }
 
 func (p *parser) group() error {

@@ -106,3 +106,15 @@ abc
   valid
 /[a\Q]\E]/
   valid
+/[^\040\041\043-\133\135-\176]/
+  valid
+/[\000-\010\013\014\016-\037\177-\377]/
+  valid
+/[\1-\7]/
+  valid
+/[\133\135]/
+  valid
+/[\8-\7]/
+  error: the pattern is not valid
+/[9-\7]/
+  error: the pattern is not valid

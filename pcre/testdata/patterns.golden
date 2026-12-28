@@ -118,3 +118,7 @@ no delimiters
   3 "" optional=false: non-empty
   4 "" optional=false: non-empty
   5 "" optional=false: non-empty
+/([\101-\132]+)([\133])/
+  subject: non-empty,non-falsy
+  1 "" optional=false: non-empty
+  2 "" optional=false: non-empty
