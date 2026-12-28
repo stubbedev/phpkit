@@ -208,6 +208,10 @@ checkeditems.php:33:9 impossible-condition !is_int($c['size']) is always false
 checkeditems.php:34:9 missing-throws-docblock CheckedItems\looped can throw LogicException, which it does not declare
 checkeditems.php:44:31 redundant-condition $c['limit'] === 4 is always true
 checkeditems.php:47:10 redundant-condition is_int($c['size']) is always true
+closuresmade.php:26:5 unread-variable variable $function is never read
+closuresmade.php:27:5 unread-variable variable $method is never read
+closuresmade.php:28:5 unread-variable variable $static is never read
+closuresmade.php:37:5 invalid-return-statement Proof\ClosuresMade\made returns mixed, declared int
 comparisons.php:15:5 unproven-operand nothing shows that sort can compare Closure|int with Closure|int
 comparisons.php:16:5 unproven-operand nothing shows that asort can compare Closure|int with Closure|int
 comparisons.php:17:5 uncastable-array-values argument #1 of rsort expects an array of values castable to string and float, list<Closure|int> given

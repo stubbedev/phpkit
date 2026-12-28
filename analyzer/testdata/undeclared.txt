@@ -251,6 +251,27 @@ classofvalue.php:20:22 mixed-class-constant-fetch constant class fetched on mixe
 classofvalue.php:27:1 missing-return-type Undeclared\ClassOfValue\classOfText has no return type
 classofvalue.php:30:18 class-name-of-string ::class is read from $value, which holds the string type string and not an object
 classofvalue.php:31:14 dead-catch TypeError is caught, but the try block never throws it
+closuresmade.php:9 $set = [
+            new \ReflectionProperty(\Error::class, 'line'),
+            new \ReflectionProperty(\Exception::class, 'line'),
+        ] => array{ReflectionProperty, ReflectionProperty}
+closuresmade.php:13 $set[0] = $set[0]->setValue(...) => Closure(mixed $objectOrValue, mixed $value=): void
+closuresmade.php:14 $set[1] = $set[1]->setValue(...) => Closure(mixed $objectOrValue, mixed $value=): void
+closuresmade.php:16 $first = $set[0] => __benevolent<(Closure(mixed $objectOrValue, mixed $value=): void)|ReflectionProperty>
+closuresmade.php:36 $n = $n === 0 ? 'x' : 0 => 0|'x'
+closuresmade.php:44 $n = 'x' => 'x'
+closuresmade.php:47 $n = 1 => 1
+closuresmade.php:48 $method = (new Counter())->next(...) => Closure(): mixed
+closuresmade.php:49 $static = Counter::last(...) => static-Closure(): mixed
+closuresmade.php:50 $function = counted(...) => Closure(): mixed
+closuresmade.php:51 $kept = $n => 1
+closuresmade.php:52 $recursive = made(...) => Closure(bool $again): mixed
+closuresmade.php:54 $changed = $n => 1
+closuresmade.php:5:1 missing-return-type Undeclared\ClosuresMade\setters has no return type
+closuresmade.php:22:5 missing-return-type Undeclared\ClosuresMade\Counter::next has no return type
+closuresmade.php:27:5 missing-return-type Undeclared\ClosuresMade\Counter::last has no return type
+closuresmade.php:33:1 missing-return-type Undeclared\ClosuresMade\counted has no return type
+closuresmade.php:40:1 missing-return-type Undeclared\ClosuresMade\made has no return type
 declaredunions.php:48 $held = self::declared($some > 0) => array|string
 declaredunions.php:55 $held = null => null
 declaredunions.php:57 $held = 1 => 1

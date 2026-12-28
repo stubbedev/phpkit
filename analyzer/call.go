@@ -2493,7 +2493,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	a.calledThrows(c.Expr(), d, args)
 	a.collectCall(c.Expr(), []declared{d}, args, s)
 	defer a.dropArguments(args)
-	a.argumentsWritten(d, args, s)
+	if !c.Args().RestPlaceholder() {
+		a.argumentsWritten(d, args, s)
+	}
 	a.defineCalled(fn, args, s)
 	if !c.Args().RestPlaceholder() {
 		a.impure(fn, codex.Class{}, args, c.Span())
@@ -3579,7 +3581,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	guarded := a.methodGuarded(m.Object(), name, s)
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
-	a.argumentsWritten(d, args, s)
+	if !m.Args().RestPlaceholder() {
+		a.argumentsWritten(d, args, s)
+	}
 	if invokes {
 		a.valueThrows(closure, args, m.Span())
 		a.outsideCalled(closure, s)
@@ -4576,7 +4580,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.calledThrows(c.Expr(), d, args)
 	a.collectCall(c.Expr(), []declared{d}, args, s)
 	defer a.dropArguments(args)
-	a.argumentsWritten(d, args, s)
+	if !c.Args().RestPlaceholder() {
+		a.argumentsWritten(d, args, s)
+	}
 	a.pureCalled(c.Expr(), d, args)
 	if !target.classString {
 		a.unusedResult(c.Expr(), d, args)
