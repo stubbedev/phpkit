@@ -508,6 +508,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	case d.byRef(i, at.name):
 		a.passedByReference(d, i, arg, s)
 		a.widthReferenced(d, i, arg, s)
+		a.onlyAssigned(arg.Value(), s)
 		outer := a.silence(writableOffsetCodes)
 		at.valued = a.createdBy(arg.Value(), s)
 		if a.passesNewItem(arg.Value(), s) && a.refusesNull(d, i, at.name) {

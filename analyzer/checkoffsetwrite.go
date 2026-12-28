@@ -162,16 +162,38 @@ func (a *Analyzer) checkWrittenValue(d ast.ArrayDimFetch, container, value types
 // provenByte reports what a string offset cannot store as it is: PHP throws for
 // an empty string and drops all but the first byte of a longer one.
 func (a *Analyzer) provenByte(value types.Type, at ast.Span) {
-	if isUnknown(value) || !a.reports(codes(UncaughtError, UnprovenOffset)) {
+	if isUnknown(value) {
 		return
 	}
 	text := a.arena.ToString(value)
 	if !a.allOf(text, nonEmptyText) {
+		a.throwingEffect()
 		a.provenCaught(a.arena.Named(token.TextError, types.Exact), at)
 	}
 	if !a.allOf(text, oneByte) {
 		a.breach(UnprovenOffset, at, msgOnlyFirstByte, value)
 	}
+}
+
+// onlyAssigned notes the Error that PHP throws where an offset of a string is anything but
+// read or assigned to: unset, referred to, or worked out anew from what it holds.
+func (a *Analyzer) onlyAssigned(target ast.Expr, s *scope) {
+	d, ok := ast.As[ast.ArrayDimFetch](target)
+	if !ok || d.Dim().IsNil() || a.fn.effects == nil && !a.reports(codes(UncaughtError)) {
+		return
+	}
+	read := s
+	if !repeatable(d.Array()) {
+		read = a.clone(s)
+		defer a.release(read)
+	}
+	if container := a.quietly(d.Array(), read).typ; container.IsNil() || !a.anyOf(container, isString) {
+		return
+	}
+	thrown := a.arena.Named(token.TextError, types.Exact)
+	a.throwingEffect()
+	a.noteThrow(thrown, thrownImplicitly, target.Span())
+	a.provenCaught(thrown, target.Span())
 }
 
 func (a *Analyzer) checkCoalescedOffsetValue(target ast.Expr, value types.Type, s *scope) {
@@ -313,6 +335,7 @@ func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Typ
 	}) {
 		return
 	}
+	a.throwingEffect()
 	name := appendedOffset
 	if !d.Dim().IsNil() {
 		name = key.Describe()

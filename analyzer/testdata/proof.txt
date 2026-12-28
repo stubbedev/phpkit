@@ -2320,6 +2320,25 @@ taggedcalls.php:100:9 non-existent-method method TaggedCalls\ClassOnly::take() d
 taggedcalls.php:101:9 unproven-member only a tag names TaggedCalls\Taking::take: nothing shows that TaggedCalls\Taking answers for it
 taggedcalls.php:102:9 unproven-member only a tag names TaggedCalls\Asked::take: nothing shows that TaggedCalls\Asked answers for it
 taggedcalls.php:107:9 non-existent-method method TaggedCalls\OpenTagged::take() does not exist
+textoffsets.php:8:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:13:14 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:18:16 unproven-offset nothing shows that the offset 0 exists on string
+textoffsets.php:18:16 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:23:29 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:28:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:28:5 unproven-offset nothing shows that the offset 0 exists on string
+textoffsets.php:28:5 unproven-offset nothing shows that non-falsy-string is a single byte, and a string offset stores no more than that
+textoffsets.php:28:5 unused-assignment value assigned to $text[0] is never read
+textoffsets.php:33:5 unproven-offset nothing shows that the offset 0 exists on string
+textoffsets.php:33:5 invalid-step-operand ++ on non-empty-string
+textoffsets.php:33:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:33:5 unused-step value of $text[0] after the step is never read
+textoffsets.php:39:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:45:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+textoffsets.php:45:5 unproven-offset nothing shows that '' is a single byte, and a string offset stores no more than that
+textoffsets.php:45:5 unused-assignment value assigned to $items['a'][0] is never read
+textoffsets.php:50:5 invalid-offset-write offset [] cannot be written to string
+textoffsets.php:91:22 unused-array-item offset 1 of the assigned array is never read
 textthrows.php:6:42 missing-throws-docblock TextThrows\inArray can throw RuntimeException, which it does not declare
 textthrows.php:7:1 too-wide-return-type TextThrows\search never returns string, so it can be removed from the return type
 textthrows.php:7:53 missing-throws-docblock TextThrows\search can throw RuntimeException, which it does not declare

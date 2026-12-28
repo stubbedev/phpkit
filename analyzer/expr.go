@@ -576,6 +576,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.assigning = a.assignmentOf(as)
 		value := a.after(as.Value(), a.assignedValue(as, s))
 		if as.ByRef() {
+			a.onlyAssigned(as.Value(), s)
+			a.onlyAssigned(as.Target(), s)
 			value = value.each(a.arena.Unjoined)
 		}
 		a.counterReassigned(as.Target(), value.typ)
@@ -679,6 +681,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.sourced = heldSource(value)
 		return value.typ
 	}
+	a.onlyAssigned(as.Target(), s)
 	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
 	if appends(as.Target()) {
 		a.checkCompoundAppend(as.Target(), s)
@@ -1957,7 +1960,10 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 			a.closurePlace.assigned = item.Span().Start
 		}
 		written := valueOf(item.Value())
-		a.inferred.refers = a.inferred.refers || item.ByRef()
+		if item.ByRef() {
+			a.onlyAssigned(item.Value(), s)
+			a.inferred.refers = true
+		}
 		value := a.orMixed(written)
 		if item.Unpack() {
 			value = a.withoutScalars(value)

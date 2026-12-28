@@ -271,6 +271,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		}
 		return
 	}
+	a.onlyAssigned(operand, s)
 	rec := a.rec
 	a.rec = nil
 	held := a.quietly(operand, s)
