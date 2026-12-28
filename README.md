@@ -945,7 +945,7 @@ may use any variable, as `$$name`, `extract()`, `compact($names)`, `eval()` and 
 places of a global variable in other files and functions, as nothing tells which files
 run together.
 
-`Session.CompletionsAt(path, offset)` gives what can stand at a position, also in code
+`Session.CompletionsAt(path, offset, prefix)` gives what can stand at a position, also in code
 that is not finished: each symbol with its type. After `->` and `::` these are the members
 that the code there may use, with the templates of the object filled in, after `new`,
 `extends` and in a type the classes that fit, and in an expression the parameters

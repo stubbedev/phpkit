@@ -1,12 +1,14 @@
 package session
 
 import (
+	"cmp"
 	"iter"
 	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/cursor"
 	"github.com/stubbedev/phpkit/lexer"
@@ -31,17 +33,18 @@ type Completion struct {
 // CompletionsAt gives what can stand at an offset of a file: the visible members of an object
 // or a class after -> or ::, the classes that fit after new, extends, a type and the like, and
 // else the variables, functions, classes and constants, first of all the parameters that an
-// argument can name. A name that is being typed there does not narrow them. There is none in
-// a string or a comment, where a name is declared, and for an object that is not known.
-// Keywords and builtin types are no symbols.
-func (s *Session) CompletionsAt(path string, offset uint32) (found []Completion, err error) {
+// argument can name. They are those whose name begins with prefix, whatever its case, with or
+// without the namespace, and all of them if it is empty: what is typed at the offset is not
+// looked at. There is none in a string or a comment, where a name is declared, and for an
+// object that is not known. Keywords and builtin types are no symbols.
+func (s *Session) CompletionsAt(path string, offset uint32, prefix string) (found []Completion, err error) {
 	seen, err := s.InspectUses(path)
 	if err != nil {
 		return nil, err
 	}
 	at := slotAt(seen, offset)
 	s.Read(func(in Declarations) {
-		c := completing{path: path, seen: seen, in: in, at: at, arena: types.NewArena()}
+		c := completing{path: path, seen: seen, in: in, at: at, prefix: lexer.TrimLeadingSeparator(prefix), builtin: s.offered(), arena: types.NewArena()}
 		c.around, _ = seen.Scan.Around(at.start)
 		c.find()
 		found = c.found
@@ -265,13 +268,16 @@ type completing struct {
 	seen   Inspection
 	in     Declarations
 	at     slot
-	around codex.ClassLike
-	arena  *types.Arena
-	found  []Completion
+	prefix string
+	// builtin is what offers gives for PHP's own symbols.
+	builtin []Completion
+	around  codex.ClassLike
+	arena   *types.Arena
+	found   []Completion
 }
 
-func (c *completing) add(of Symbol, t types.Type) {
-	c.found = append(c.found, Completion{Symbol: of, Type: c.arena.Import(t)})
+func (c *completing) begins(name string) bool {
+	return c.prefix == token.TextNone || token.HasPrefixFold(name, c.prefix) || token.HasPrefixFold(lexer.LastSegment(name), c.prefix)
 }
 
 func (c *completing) find() {
@@ -293,35 +299,75 @@ func (c *completing) find() {
 }
 
 func (c *completing) declared(all bool) {
-	known := map[Symbol]bool{}
-	add := func(of Symbol, t types.Type) {
-		key := of
-		key.Name = token.ToLowerASCII(of.Name)
-		if of.Kind == SymbolConstant {
-			key = of
-		}
-		if !known[key] {
-			known[key] = true
-			c.add(of, t)
+	for _, own := range c.builtin {
+		if c.begins(own.Symbol.Name) && (all || own.Symbol.Kind == SymbolClass) && c.fits(own.Symbol) {
+			c.found = append(c.found, own)
 		}
 	}
+	first := len(c.found)
 	for f := range c.in.Files() {
-		for class := range f.Classes() {
-			if k, ok := c.in.Class(class.Name()); ok && !anonymous(class) && (c.at.fits == nil || c.at.fits(k)) {
-				add(Symbol{Kind: SymbolClass, Name: k.Name()}, types.Type{})
-			}
-		}
-		if !all {
+		if f.Path() == builtins.Path {
 			continue
 		}
+		for of := range offers(f) {
+			if c.begins(of.Symbol.Name) && (all || of.Symbol.Kind == SymbolClass) && c.fits(of.Symbol) && !isOffered(c.builtin, of) {
+				c.found = append(c.found, of)
+			}
+		}
+	}
+	slices.SortStableFunc(c.found[first:], compareOffers)
+	c.found = slices.CompactFunc(c.found, func(x, y Completion) bool { return x.Symbol.Kind != SymbolVariable && compareOffers(x, y) == 0 })
+	for i := first; i < len(c.found); i++ {
+		c.found[i].Type = c.arena.Import(c.found[i].Type)
+	}
+}
+
+func (c *completing) fits(of Symbol) bool {
+	if c.at.fits == nil {
+		return true
+	}
+	k, ok := c.in.Class(of.Name)
+	return ok && c.at.fits(k)
+}
+
+// offers gives the classes, functions and constants that a file declares.
+func offers(f *codex.File) iter.Seq[Completion] {
+	return func(yield func(Completion) bool) {
+		for class := range f.Classes() {
+			if !anonymous(class) && !yield(Completion{Symbol: Symbol{Kind: SymbolClass, Name: class.Name()}}) {
+				return
+			}
+		}
 		for fn := range f.Functions() {
-			add(symbolOf(codex.ClassLike{}, fn), fn.Type())
+			if !yield(Completion{Symbol: symbolOf(codex.ClassLike{}, fn), Type: fn.Type()}) {
+				return
+			}
 		}
 		for constant := range f.Constants() {
-			add(Symbol{Kind: SymbolConstant, Name: constant.Name()}, constant.Type())
+			if !yield(Completion{Symbol: Symbol{Kind: SymbolConstant, Name: constant.Name()}, Type: constant.Type()}) {
+				return
+			}
 		}
 	}
 }
+
+// compareOffers orders by kind and name, and finds those equal that PHP takes for the same.
+func compareOffers(x, y Completion) int {
+	if order := cmp.Compare(x.Symbol.Kind, y.Symbol.Kind); order != 0 {
+		return order
+	}
+	if order := token.CompareFoldASCII(x.Symbol.Name, y.Symbol.Name); order != 0 || x.Symbol.Kind != SymbolConstant {
+		return order
+	}
+	return cmp.Compare(x.Symbol.Name, y.Symbol.Name)
+}
+
+func isOffered(sorted []Completion, of Completion) bool {
+	_, found := slices.BinarySearchFunc(sorted, of, compareOffers)
+	return found
+}
+
+func offeredBy(f *codex.File) []Completion { return slices.SortedFunc(offers(f), compareOffers) }
 
 func anonymous(class codex.ClassLike) bool {
 	_, _, anonymous := codex.ParseAnonymousClassName(class.Name())
@@ -351,8 +397,10 @@ func (c *completing) members() {
 	}
 	for _, k := range receivers {
 		if k.Decl().Kind() == symbols.Enum && c.at.kind == slotMember {
-			add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumName}, func() types.Type { return c.arena.String(0) })
-			if backing := k.Decl().Backing(); !backing.IsNil() {
+			if c.begins(token.TextEnumName) {
+				add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumName}, func() types.Type { return c.arena.String(0) })
+			}
+			if backing := k.Decl().Backing(); !backing.IsNil() && c.begins(token.TextEnumValue) {
 				add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumValue}, func() types.Type { return c.arena.Import(backing) })
 			}
 		}
@@ -360,7 +408,7 @@ func (c *completing) members() {
 			m := look.Member()
 			of := symbolOf(look.Declaring(), m)
 			of.Name = look.Name()
-			if !c.takes(m, scope != (codex.Class{}) && scope.Extends(k.Name())) || !k.Shows(look, look.Visibility(), scope) {
+			if !c.begins(of.Name) || !c.takes(m, scope != (codex.Class{}) && scope.Extends(k.Name())) || !k.Shows(look, look.Visibility(), scope) {
 				continue
 			}
 			add(of, func() types.Type {
@@ -471,7 +519,7 @@ func (c *completing) arguments() {
 		i := 0
 		for p := range of.Member.Params() {
 			sym := Symbol{Kind: SymbolVariable, Name: p.Name(), Scope: codeAtMember(of.Member)}
-			if i >= given && !named[p.Name()] && p.Flags()&symbols.Variadic == 0 && !slices.ContainsFunc(c.found, func(had Completion) bool { return had.Symbol == sym }) {
+			if i >= given && c.begins(p.Name()) && !named[p.Name()] && p.Flags()&symbols.Variadic == 0 && !slices.ContainsFunc(c.found, func(had Completion) bool { return had.Symbol == sym }) {
 				c.found = append(c.found, Completion{Symbol: sym, Type: c.arena.Import(p.Type()), Argument: true})
 			}
 			i++
@@ -495,6 +543,9 @@ func (c *completing) variables() {
 	}
 	at := map[string]int{}
 	add := func(v analyzer.Variable) {
+		if !c.begins(v.Name) {
+			return
+		}
 		i, known := at[v.Name]
 		if !known {
 			i = len(c.found)

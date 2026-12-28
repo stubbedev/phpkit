@@ -84,138 +84,138 @@ function f() { try { } catch (|>) { } }
 	builtins map[class:1]
 function f($x) { return $x instanceof |>; }
 	variable { x}: mixed argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 function f(|>) {}
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 function f(int $a, ?|> $b) {}
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 function f(Cart|It|> $b) {}
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 function f(): |> {}
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 class C { private |> $x; }
 	class { Shop\C}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 function f(int $a) { $b = 'x'; |> }
 	variable { a}: int argument false possibly false
 	variable { b}: 'x' argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(int $a) { $b = 'x'; |> $c = 2; }
 	variable { a}: int argument false possibly false
 	variable { b}: 'x' argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(int $a) { $b = 'x'; if ($a) { $c = 1; $b = 2; } |> }
 	variable { a}: int argument false possibly false
 	variable { b}: 2|'x' argument false possibly false
 	variable { c}: 1 argument false possibly true
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(int $a) { $b = 'x'; if ($a) { $c = 1; } else { |> } }
 	variable { a}: int argument false possibly false
 	variable { b}: 'x' argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(array $list) { foreach ($list as $at => $item) { |> } }
 	variable { list}: array argument false possibly false
 	variable { at}: array-key argument false possibly false
 	variable { item}: mixed argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(int $a) { $g = function (int $x) use ($a) { |> }; }
 	variable { x}: int argument false possibly false
 	variable { a}: int argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(int $a) { $g = fn(int $x) => $|>; }
@@ -226,12 +226,12 @@ class C { function f(int $a) { |> } }
 	variable { this}: $this(Shop\C) argument false possibly false
 	variable { a}: int argument false possibly false
 	class { Shop\C}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
@@ -240,43 +240,43 @@ function f(Item $item) { buy(|>); }
 	variable { item}: Shop\Item argument true possibly false
 	variable { count}: int<1, max> argument true possibly false
 	variable { item}: Shop\Item argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(Item $item) { buy($item, co|>); }
 	variable { count}: int<1, max> argument true possibly false
 	variable { item}: Shop\Item argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f(Item $item) { buy(count: 1, |>); }
 	variable { item}: Shop\Item argument true possibly false
 	variable { item}: Shop\Item argument false possibly false
-	function { Shop\f}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
+	function { Shop\f}:  argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
 	builtins map[class:1 function:1 constant:1]
 function f() { return 'buy |>'; }
@@ -295,12 +295,12 @@ $top = 1; $t|>
 echo RA|>;
 	variable { argv}: non-empty-list<string> argument false possibly false
 	variable { argc}: int<1, max> argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Named}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Named}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	function { Shop\buy}: Shop\Cart argument false possibly false
 	constant { Shop\RATE}: 25 argument false possibly false
@@ -335,11 +335,11 @@ function f(string $class) { if ($class === Cart::class) { $class::|> } }
 	builtins map[]
 abstract class C { abstract function f(|>); }
 	class { Shop\C}:  argument false possibly false
-	class { Shop\Priced}:  argument false possibly false
-	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Cart}:  argument false possibly false
+	class { Shop\Holder}:  argument false possibly false
 	class { Shop\Item}:  argument false possibly false
 	class { Shop\Lost}:  argument false possibly false
+	class { Shop\Priced}:  argument false possibly false
 	class { Shop\Size}:  argument false possibly false
 	builtins map[class:1]
 function f() { $x = [Size::|>, 1]; }

@@ -39,13 +39,15 @@ type source struct {
 }
 
 type Codebase struct {
-	index      *project.Index
-	builtins   *File
-	version    token.Version
-	supplying  bool
-	supplies   []string
-	supplied   map[string]*File
-	files      map[string]source
+	index     *project.Index
+	builtins  *File
+	version   token.Version
+	supplying bool
+	supplies  []string
+	supplied  map[string]*File
+	files     map[string]source
+	// sorted is the keys of files, until one is added or taken out.
+	sorted     atomic.Pointer[[]string]
 	read       atomic.Pointer[classMap]
 	mu         sync.Mutex
 	dirty      classMap
@@ -85,7 +87,10 @@ func (c *Codebase) Set(path string, f *File) []string {
 	defer c.mu.Unlock()
 	c.derived.forget()
 	key := hostfs.Key(path)
-	old := c.files[key]
+	old, had := c.files[key]
+	if !had {
+		c.sorted.Store(nil)
+	}
 	c.dropShadows(old.file)
 	c.indexTraitUses(key, old.file, f)
 	now := source{path: path, file: f, aliases: c.aliasKeys(path)}
@@ -125,6 +130,7 @@ func (c *Codebase) Remove(path string) []string {
 	}
 	c.derived.forget()
 	delete(c.files, key)
+	c.sorted.Store(nil)
 	c.indexAliases(old.aliases, nil)
 	c.dropShadows(old.file)
 	c.indexTraitUses(key, old.file, nil)
@@ -327,7 +333,13 @@ func (c *Codebase) Files() iter.Seq[*File] {
 		if !yield(c.builtins) {
 			return
 		}
-		for _, path := range slices.Sorted(maps.Keys(c.files)) {
+		sorted := c.sorted.Load()
+		if sorted == nil {
+			paths := slices.Sorted(maps.Keys(c.files))
+			sorted = &paths
+			c.sorted.Store(sorted)
+		}
+		for _, path := range *sorted {
 			if f := c.files[path].file; f != nil && !yield(f) {
 				return
 			}

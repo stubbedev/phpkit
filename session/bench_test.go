@@ -26,8 +26,12 @@ const (
 	corpusPaths  = "../internal/difftest/testdata/paths.txt"
 	benchWired   = "handwired"
 	benchSession = "session"
+	benchInspect = "inspect"
 	benchVersion = token.PHP84
 	updatedFile  = "vendor/laravel/framework/src/Illuminate/Support/Str.php"
+	completedIn  = "vendor/laravel/framework/src/Illuminate/Support/Optional.php"
+	completedAt  = "        return "
+	completed    = "str"
 	msgNoCorpus  = "the corpus is not installed (just corpus)"
 )
 
@@ -184,6 +188,38 @@ func BenchmarkUpdate(b *testing.B) {
 				b.Fatal(err)
 			}
 			issues(b, s, path)
+		}
+	})
+}
+
+func BenchmarkCompletions(b *testing.B) {
+	c := openCorpus(b)
+	s, err := session.Open(c.project, c.config())
+	if err != nil {
+		b.Fatal(err)
+	}
+	path := filepath.Join(c.project.Dir, filepath.FromSlash(completedIn))
+	src, err := hostfs.ReadString(c.project.Host.FS, path)
+	if err != nil {
+		b.Fatal(err)
+	}
+	at := uint32(strings.Index(src, completedAt) + len(completedAt))
+	for _, prefix := range [...]string{token.TextNone, completed} {
+		b.Run(prefix, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				if _, err := s.CompletionsAt(path, at, prefix); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+	b.Run(benchInspect, func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			if _, err := s.InspectUses(path); err != nil {
+				b.Fatal(err)
+			}
 		}
 	})
 }

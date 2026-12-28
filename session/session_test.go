@@ -33,6 +33,8 @@ import (
 )
 
 const (
+	prefixesTried      = 4
+	errPrefix          = "%s completes to:\n%s\nwant:\n%s"
 	pluginName         = "facts"
 	fixture            = "testdata/project"
 	untyped            = "testdata/untyped"
@@ -843,6 +845,32 @@ func TestUsesAreToldWhileAnUpdateWaits(t *testing.T) {
 	}
 }
 
+func declaring(s *session.Session) (paths []string) {
+	s.Read(func(in session.Declarations) {
+		for f := range in.Files() {
+			paths = append(paths, f.Path())
+		}
+	})
+	return paths
+}
+
+func TestDeclarationsListTheFilesThatAreThere(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	before, added := declaring(s), at(t, addedFile)
+	set(t, s, addedFile)
+	with := append(slices.Clone(before), added)
+	slices.Sort(with[1:])
+	if got := declaring(s); slices.Contains(before, added) || !slices.Equal(got, with) {
+		t.Error(got)
+	}
+	if _, err := s.Remove(added); err != nil {
+		t.Fatal(err)
+	}
+	if got := declaring(s); !slices.Equal(got, before) {
+		t.Error(got)
+	}
+}
+
 func TestFilesThatAreNotAnalysed(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	if _, err := s.Remove(at(t, reportFile)); err != nil {
@@ -1070,6 +1098,40 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 	return lines
 }
 
+// begun gives the completions that a prefix leaves.
+func begun(all []session.Completion, prefix string) (left []string) {
+	prefix = strings.ToLower(prefix)
+	for _, c := range all {
+		name := strings.ToLower(c.Symbol.Name)
+		if strings.HasPrefix(name, prefix) || strings.HasPrefix(name[strings.LastIndex(name, token.TextNamespaceSeparator)+1:], prefix) {
+			left = append(left, fmt.Sprint(c.Symbol, c.Type, c.Argument, c.Possibly))
+		}
+	}
+	return left
+}
+
+// checkPrefixes completes the beginnings of what was found, in both cases.
+func checkPrefixes(t *testing.T, s *session.Session, path string, offset uint32, all []session.Completion) {
+	t.Helper()
+	tried := map[string]bool{}
+	for i := 0; i < len(all); i += 1 + len(all)/prefixesTried {
+		name := all[i].Symbol.Name
+		for _, prefix := range [...]string{strings.ToUpper(name[:(len(name)+1)/2]), lexer.LastSegment(name)[:1]} {
+			if tried[prefix] {
+				continue
+			}
+			tried[prefix] = true
+			found, err := s.CompletionsAt(path, offset, prefix)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, want := begun(found, token.TextNone), begun(all, prefix); !slices.Equal(got, want) {
+				t.Errorf(errPrefix, prefix, got, want)
+			}
+		}
+	}
+}
+
 func TestCompletions(t *testing.T) {
 	root, s := openAt(t, completionProject, analyzer.Configure(analyzer.DefaultLevel))
 	path := filepath.Join(root.Dir, completionFile)
@@ -1084,10 +1146,12 @@ func TestCompletions(t *testing.T) {
 			t.Fatal(err)
 		}
 		lines = append(lines, strings.TrimSpace(code))
-		found, err := s.CompletionsAt(path, uint32(len(completionHead)+len(before)))
+		at := uint32(len(completionHead) + len(before))
+		found, err := s.CompletionsAt(path, at, token.TextNone)
 		if err != nil {
 			t.Fatal(err)
 		}
+		checkPrefixes(t, s, path, at, found)
 		builtin := map[session.SymbolKind]int{}
 		for _, c := range found {
 			if at, _ := s.Declaration(c.Symbol); at.Path == builtins.Path {

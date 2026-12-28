@@ -48,6 +48,8 @@ type Session struct {
 	free     []uint32
 	asked    askedFor
 	pool     *analyzers
+	// offered is what PHP itself declares, for CompletionsAt.
+	offered func() []Completion
 }
 
 type file struct {
@@ -126,6 +128,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	}
 	index := project.New(autoload, root.Version)
 	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
+	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend = s.analysed, s.lend
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
 		s.config.Load, s.config.Asked = s.load, s.asks
