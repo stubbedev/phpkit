@@ -560,6 +560,7 @@ matcharms.php:29:23 impossible-condition 5 is always false
 matcharms.php:30:33 impossible-condition 5 is always false
 matcharms.php:32:25 redundant-condition is_int($i) is always true
 matcharms.php:33:25 impossible-condition is_string($i) is always false
+matcharms.php:34:25 impossible-condition $i is always false
 matcharms.php:35:31 impossible-condition 'x' is always false
 matcharms.php:35:49 impossible-condition 3 is always false
 matcharms.php:36:10 void-expression-used the result of match ($i) { 1 => nothing(), default => nothing() } is used, but it returns void

@@ -92,6 +92,12 @@ func (a *Analyzer) armsType(arms []types.Type) types.Type {
 	return a.arena.Union(arms...)
 }
 
+// tests tells whether an arm of match (true) is taken for what its condition tells. One
+// that is no boolean is never the same as true, however truthy it is.
+func (a *Analyzer) tests(m *matching, cond types.Type) bool {
+	return m.conditions && (cond.IsNil() || a.allOf(cond, isBoolean))
+}
+
 func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope, last bool) (*scope, armReach) {
 	if conds.Len() == 0 {
 		a.takePostponed(m, rest)
@@ -117,7 +123,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 		d := a.armTruth(m, cond, v, rest)
 		next := a.clone(rest)
 		switch {
-		case m.conditions:
+		case a.tests(m, v.typ):
 			untracked := a.untrackedItems(cond, rest, branching)
 			a.narrow(cond, next, true)
 			a.narrow(cond, rest, false)
@@ -174,7 +180,7 @@ func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) d
 	switch {
 	case m.settled:
 		return certainly(types.MaybeTruthy)
-	case m.conditions:
+	case a.tests(m, v.typ):
 		d := a.truthAfter(cond)
 		if !a.checked(cond) {
 			a.condition(cond, d)

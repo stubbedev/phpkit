@@ -3538,6 +3538,12 @@ thrownincaptures.php:241:1 missing-parameter-type Undeclared\ThrownInCaptures\ma
 thrownincaptures.php:241:1 missing-return-type Undeclared\ThrownInCaptures\mappedAndReturned has no return type
 thrownincaptures.php:262:1 missing-parameter-type Undeclared\ThrownInCaptures\runsOther has parameter $throws with no type
 thrownincaptures.php:262:1 missing-return-type Undeclared\ThrownInCaptures\runsOther has no return type
+truearms.php:5:1 missing-return-type Undeclared\TrueArms\notTheSameAsTrue has no return type
+truearms.php:8:9 impossible-condition $text is always false
+truearms.php:13:1 missing-return-type Undeclared\TrueArms\perhapsTrue has no return type
+truearms.php:21:1 missing-return-type Undeclared\TrueArms\perhapsFalse has no return type
+truearms.php:29:1 missing-return-type Undeclared\TrueArms\tested has no return type
+truearms.php:38:1 missing-return-type Undeclared\TrueArms\several has no return type
 unknowncallees.php:22 $number = $kept => int
 unknowncallees.php:23 $written = $n => int
 unknowncallees.php:24 $given = $held => Undeclared\UnknownCallees\Held
