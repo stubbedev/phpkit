@@ -533,3 +533,9 @@ psalm vendor/symfony/error-handler/DebugClassLoader.php 1244 PossiblyInvalidArra
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1448 PossiblyFalseArgument unsplittabletags.php
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1365 MismatchingDocblockParamType reflectorkinds.php
 psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1133 PossiblyNullArrayAccess characterpools.php
+phpstan vendor/nikic/php-parser/lib/PhpParser/ParserAbstract.php 354 notIdentical.alwaysTrue reducedrules.php
+phpstan vendor/nikic/php-parser/lib/PhpParser/ParserAbstract.php 384 notIdentical.alwaysTrue reducedrules.php
+psalm vendor/nikic/php-parser/lib/PhpParser/ParserAbstract.php 354 RedundantConditionGivenDocblockType reducedrules.php
+psalm vendor/nikic/php-parser/lib/PhpParser/ParserAbstract.php 384 RedundantConditionGivenDocblockType reducedrules.php
+phpstan vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 473 instanceof.alwaysTrue gappedrelationships.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 473 DocblockTypeContradiction gappedrelationships.php

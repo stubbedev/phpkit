@@ -55,11 +55,9 @@ decisions.php:29:28 $c => array<int, callable>, natively array
 decisions.php:29:28 $c[$n] => callable, natively mixed
 decisions.php:29:23 $k = $c[$n] => callable, natively mixed
 decisions.php:29:40 $k => callable, natively mixed
-decisions.php:29:40 $k !== null => true, natively bool
 decisions.php:29:55 $k => callable, natively nonnull
 decisions.php:29:73 $k => callable, natively mixed
 decisions.php:29:82 $k => callable, natively mixed
-decisions.php:29:82 $k !== null => true, natively bool
 decisions.php:33:2 $p => int<1, max>, natively int
 decisions.php:33:2 $p > 0 => true, natively bool
 decisions.php:33:14 $p => int<1, max>, natively int
@@ -84,8 +82,6 @@ decisions.php:23:110 on PHPDoc: impossible-condition ! $r instanceof A && $r ins
 decisions.php:24:37 on PHPDoc: redundant-condition $r instanceof A is always true
 decisions.php:24:35 on PHPDoc: impossible-condition ! $r instanceof A && $r instanceof B is always false
 decisions.php:25:9 on PHPDoc: redundant-condition $z ? 'a' : 'b' is always true
-decisions.php:29:40 on PHPDoc: redundant-condition $k !== null is always true
-decisions.php:29:82 on PHPDoc: redundant-condition $k !== null is always true
 decisions.php:33:2 on PHPDoc: redundant-condition $p > 0 is always true
 decisions.php:33:14 on PHPDoc: redundant-condition $p > 0 is always true
 decisions.php:33:38 on PHPDoc: impossible-condition $p === 0 is always false

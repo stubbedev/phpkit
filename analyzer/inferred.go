@@ -52,7 +52,7 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 	if found == nil || found.typ.IsNil() {
 		return types.Type{}
 	}
-	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted})
+	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted, missable: found.missable})
 	return a.provenUnions(a.arena.Import(found.typ))
 }
 
@@ -222,8 +222,8 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	if !settles(was, t, change) {
 		return gives, false
 	}
-	gives.typ, gives.overflows, gives.doubted = t, before.overflows|returned.overflows, before.doubted || returned.doubted
-	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.late == before.late {
+	gives.typ, gives.overflows, gives.doubted, gives.missable = t, before.overflows|returned.overflows, before.doubted || returned.doubted, before.missable || returned.missable
+	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.late == before.late {
 		return before, false
 	}
 	gives.typ = keptApart(t)

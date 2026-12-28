@@ -372,7 +372,7 @@ recall equal.alwaysTrue 0.000
 recall equal.alwaysFalse 0.000
 recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
-recall instanceof.alwaysTrue 0.933
+recall instanceof.alwaysTrue 0.928
 recall instanceof.alwaysFalse 0.904
 recall function.alreadyNarrowedType 0.973
 recall function.impossibleType 0.923

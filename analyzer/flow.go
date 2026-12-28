@@ -64,6 +64,7 @@ type flow struct {
 	yielded      []yielded
 	overflown    overflow
 	doubtful     bool
+	missable     bool
 	mixed        mixedAssignments
 	mixedResult  bool
 	undeclared   types.Type
@@ -459,8 +460,8 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned := a.flow.base, len(a.flow.thrown), len(a.flow.returned)
-	undeclared, converted, overflown, doubtful := a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful
-	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful = a.covering(), types.Type{}, types.Type{}, inRange, false
+	undeclared, converted, overflown, doubtful, missable := a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful, a.flow.missable
+	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful, a.flow.missable = a.covering(), types.Type{}, types.Type{}, inRange, false, false
 	defer a.uncovered()()
 	defer a.leavesReach(a.entersBody())
 	outside := a.flow.leftThrown
@@ -502,7 +503,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		if a.generator() {
 			result = a.generatorOf(result)
 		}
-		a.flow.result = certain(result).overflowing(a.flow.overflown).doubting(a.flow.doubtful)
+		a.flow.result = certain(result).overflowing(a.flow.overflown).doubting(a.flow.doubtful).missing(a.flow.missable)
 		if a.inClosure() {
 			a.returnDeclaration(ends)
 		}
@@ -512,7 +513,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		a.generatorDeclaration()
 	}
 	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
-	a.flow.overflown, a.flow.doubtful = overflown, doubtful
+	a.flow.overflown, a.flow.doubtful, a.flow.missable = overflown, doubtful, missable
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])

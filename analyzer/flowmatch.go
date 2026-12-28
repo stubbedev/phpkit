@@ -25,6 +25,9 @@ type coverage struct {
 	exhausted bool
 }
 
+// leavesNothing tells whether no value of the subject reaches the next arm.
+func (m matching) leavesNothing() bool { return m.settled || m.exhausted && !m.remaining.missable }
+
 func (c *coverage) cover(truth types.Truth, remaining types.Type) {
 	c.settled = c.settled || truth == types.AlwaysTruthy
 	c.exhausted = c.exhausted || c.settled || remaining.Kind() == types.KindNever
@@ -45,6 +48,7 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	last, silent := a.flow.last, a.silent
 	mark, nativeMark := len(a.typeBuf), len(a.nativeBuf)
 	var overflows overflow
+	missable := false
 	for i, arm := range m.Arms().All() {
 		before := matched
 		branch, taken := a.armTaken(&matched, arm.Conds(), rest, i == m.Arms().Len()-1)
@@ -52,13 +56,14 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 			a.silence(conditionCodes)
 		}
 		a.flow.unused = append(a.flow.unused, arm.Body().ID())
-		outer := a.excludeEvaluated(before.exhausted || !taken.documented, before.natively.exhausted || !taken.natively, branch)
+		outer := a.excludeEvaluated(before.leavesNothing() || !taken.documented, before.natively.exhausted || !taken.natively, branch)
 		body := a.evaluate(arm.Body(), branch)
 		branch.exclusion = outer
 		a.flow.unused = a.flow.unused[:len(a.flow.unused)-1]
 		if taken.documented {
 			a.typeBuf = append(a.typeBuf, body.typ)
 			overflows |= body.overflows & overflowsTyped
+			missable = missable || body.missable
 		}
 		if taken.natively {
 			a.nativeBuf = append(a.nativeBuf, body.native)
@@ -81,7 +86,7 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	} else {
 		a.replace(s, after)
 	}
-	a.sourced = heldSource(normalized(t, native).overflowing(overflows))
+	a.sourced = heldSource(normalized(t, native).overflowing(overflows).missing(missable))
 	return t
 }
 
@@ -166,7 +171,7 @@ func (a *Analyzer) remainingAfter(remaining, matched valued) valued {
 	if matched.native.IsNil() {
 		left.native = remaining.native
 	}
-	return left
+	return left.missing(remaining.missable && matched.typ.Kind() != types.KindNull)
 }
 
 func (a *Analyzer) leftOf(t, removed types.Type) types.Type {

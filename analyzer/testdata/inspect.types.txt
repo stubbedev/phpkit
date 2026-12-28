@@ -19428,7 +19428,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 17:16 0 => 0
 17:9 $maybe[0] => int
 17:23 null => null
-17:9 $maybe[0] !== null => true
+17:9 $maybe[0] !== null => bool
 18:21 $maybe => array{int}
 18:14 \count($maybe) => 1
 18:9 scope $token: array{int, string, int}|string, $maybe: array{int}
@@ -19437,19 +19437,19 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 17:29 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: int
 17:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
 17:5 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool
-20:9 $maybe => array{int}
+20:9 $maybe => array{int}|null
 20:16 0 => 0
 20:9 $maybe[0] => int
-20:9 offset exists $maybe[0]
 20:23 null => null
-20:9 $maybe[0] === null => false
-21:24 $maybe => array{int}
-21:14 \is_array($maybe) => true
-21:9 scope $token: array{int, string, int}|string, $maybe: array{int}
-21:9 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: never
-20:29 scope $token: array{int, string, int}|string, $maybe: array{int}
-20:29 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: never
-20:5 scope $token: array{int, string, int}|string, $maybe: array{int}
+20:9 $maybe[0] === null => bool
+21:24 $maybe => array{int}|null
+21:14 \is_array($maybe) => bool
+21:14 enforced \is_array($maybe)
+21:9 scope $token: array{int, string, int}|string, $maybe: array{int}|null
+21:9 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: null
+20:29 scope $token: array{int, string, int}|string, $maybe: array{int}|null
+20:29 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: null
+20:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
 20:5 paths $token[0]: int|non-empty-string, $\is_int($token[0]): bool, $maybe[0]: int
 25:17 enforced string $code
 25:31 enforced int $i
@@ -19509,9 +19509,6 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 28:73 paths $tokens[$i + 1]: array{397, string, int}, $tokens[$i + 1][0]: 397
 28:5 scope $code: string, $i: int, $tokens: list<array{int, string, int}|string>
 offsetcontainers.php:17:9 possibly-undefined-array-index offset 0 might not exist on array{int}|null
-offsetcontainers.php:17:9 redundant-condition $maybe[0] !== null is always true
-offsetcontainers.php:20:9 impossible-condition $maybe[0] === null is always false
-offsetcontainers.php:21:14 redundant-condition \is_array($maybe) is always true
 offsetcontainers.php:30:9 unused-step value of $tokens[$i + 1][2] after the step is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:27 enforced string $k

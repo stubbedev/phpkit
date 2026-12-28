@@ -210,6 +210,9 @@ type refinement struct {
 }
 
 func (a *Analyzer) refined(v valued, r refinement) valued {
+	if v.missable {
+		return a.refinedMissable(v, r)
+	}
 	natively := r
 	if !r.native.IsNil() {
 		natively.to = r.native

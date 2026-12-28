@@ -17,7 +17,6 @@
 40:40 [8.3] $deep => non-empty-array<string, array<int, string>>
 41:38 [8.3] $deep => array<string, array<int, string>>
 42:34 [8.3] $n => array<int, int>
-43:15 [8.3] redundant-isset $n[$i] in isset() is always set and never null
 43:35 [8.3] $n => non-empty-array<int, int>
 43:58 [8.3] $w[$i] => int
 54:37 [8.3] $o => array{int, int}

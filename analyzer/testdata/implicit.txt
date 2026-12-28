@@ -356,16 +356,16 @@ checkedkeys.php:32:81 possibly-invalid-array-offset array key $key might have th
 checkedkeys.php:30:5 unread-variable variable $g is never read
 checkedkeys.php:32:23 unread-variable variable $h is never read
 checkedkeys.php:37:67 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, mixed given
-checkedkeys.php:37:77 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{Checkedkeys\C}|null given
+checkedkeys.php:37:77 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, non-empty-array<1|Checkedkeys\C>|null given
 checkedkeys.php:37:96 possibly-invalid-array-offset array key $n might have the invalid type mixed
-checkedkeys.php:37:90 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
-checkedkeys.php:37:90 redundant-condition $list[$n] instanceof C is always true
+checkedkeys.php:37:90 possibly-undefined-array-index offset mixed might not exist on non-empty-array<1|Checkedkeys\C>|null
+checkedkeys.php:37:122 possibly-invalid-array-offset array key $n might have the invalid type mixed
 checkedkeys.php:38:60 possibly-invalid-array-offset array key $n might have the invalid type mixed
-checkedkeys.php:38:54 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
-checkedkeys.php:38:54 object-to-string-conversion echo cannot convert Checkedkeys\C to a string
+checkedkeys.php:38:54 possibly-undefined-array-index offset mixed might not exist on non-empty-array<1|Checkedkeys\C>|null
+checkedkeys.php:38:54 object-to-string-conversion echo cannot convert 1|Checkedkeys\C to a string
 checkedkeys.php:39:59 possibly-invalid-array-offset array key $n might have the invalid type mixed
-checkedkeys.php:39:53 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
-checkedkeys.php:39:53 object-to-string-conversion echo cannot convert Checkedkeys\C to a string
+checkedkeys.php:39:53 possibly-undefined-array-index offset mixed might not exist on non-empty-array<1|Checkedkeys\C>|null
+checkedkeys.php:39:53 object-to-string-conversion echo cannot convert 1|Checkedkeys\C to a string
 checkedkeys.php:37:5 unread-variable variable $u is never read
 checkedkeys.php:38:5 unread-variable variable $u is never read
 checkedkeys.php:39:5 unread-variable variable $u is never read
@@ -841,12 +841,13 @@ excludedbranches.php:15:5 unread-variable variable $x is never read
 excludedbranches.php:17:39 unused-array-item offset 0 of the assigned array is never read
 excludedbranches.php:21:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 excludedbranches.php:21:10 possibly-undefined-array-index offset mixed might not exist on non-empty-array<Excludedbranches\Cmd>|null
-excludedbranches.php:21:10 redundant-condition $c[$m] instanceof Cmd is always true
-excludedbranches.php:21:40 invalid-argument argument $type of Excludedbranches\show expects Excludedbranches\Nothing, null given
+excludedbranches.php:21:40 invalid-argument argument $type of Excludedbranches\show expects Excludedbranches\Nothing, non-empty-array<Excludedbranches\Cmd>|null given
+excludedbranches.php:21:53 possibly-invalid-array-offset array key $m might have the invalid type mixed
+excludedbranches.php:21:50 invalid-argument argument $type of Excludedbranches\show expects Excludedbranches\Nothing, null given
 excludedbranches.php:21:59 possibly-null-method-call method get() called on Excludedbranches\L|null, which might be null
 excludedbranches.php:22:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
-excludedbranches.php:22:10 redundant-condition $c[$m] instanceof Cmd is always true
 excludedbranches.php:22:44 possibly-null-method-call method get() called on Excludedbranches\L|null, which might be null
+excludedbranches.php:22:38 possibly-invalid-array-offset array key $m might have the invalid type mixed
 excludedbranches.php:22:62 possibly-null-method-call method get() called on Excludedbranches\L|null, which might be null
 excludedbranches.php:23:10 invalid-argument argument $type of Excludedbranches\show expects Excludedbranches\Nothing, non-empty-array<Excludedbranches\Cmd>|null given
 excludedbranches.php:9:14 too-wide-property-type property Excludedbranches\U::$l is never assigned Excludedbranches\L, so it can be removed from the property type
@@ -879,31 +880,29 @@ excludedcalls.php:25:35 impossible-condition is_int($s) is always false
 excludedcalls.php:25:52 unresolvable-argument-type argument $a of Excludedcalls\id expects never, which no value can satisfy, never given
 excludedoffsets.php:14:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 excludedoffsets.php:14:10 possibly-undefined-array-index offset mixed might not exist on non-empty-array<Excludedoffsets\Cmd>|null
-excludedoffsets.php:14:10 redundant-condition $c[$m] instanceof Cmd is always true
-excludedoffsets.php:14:40 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, null given
-excludedoffsets.php:15:10 possibly-undefined-array-index offset string might not exist on non-empty-array<Excludedoffsets\Cmd>|null
-excludedoffsets.php:15:10 redundant-condition $c[$s] instanceof Cmd is always true
-excludedoffsets.php:15:40 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, null given
-excludedoffsets.php:16:10 possibly-undefined-array-index offset 'a' might not exist on non-empty-array<Excludedoffsets\Cmd>|null
-excludedoffsets.php:16:10 redundant-condition $c['a'] instanceof Cmd is always true
-excludedoffsets.php:17:10 redundant-condition $d[$s] instanceof Cmd is always true
+excludedoffsets.php:14:40 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<Excludedoffsets\Cmd>|null given
+excludedoffsets.php:14:48 possibly-invalid-array-offset array key $m might have the invalid type mixed
+excludedoffsets.php:15:10 possibly-undefined-array-index offset string might not exist on non-empty-array<1|Excludedoffsets\Cmd>|null
+excludedoffsets.php:15:40 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd>|null given
+excludedoffsets.php:16:10 possibly-undefined-array-index offset 'a' might not exist on non-empty-array<1|Excludedoffsets\Cmd>|null
+excludedoffsets.php:16:41 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd> given
 excludedoffsets.php:17:40 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, array<string, Excludedoffsets\Cmd> given
 excludedoffsets.php:17:48 possibly-invalid-array-offset array key $m might have the invalid type mixed
-excludedoffsets.php:18:10 redundant-condition $d['a'] instanceof Cmd is always true
+excludedoffsets.php:18:41 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd> given
 excludedoffsets.php:19:10 possibly-undefined-array-index offset 'a' might not exist on array{a: Excludedoffsets\Cmd}|null
-excludedoffsets.php:19:10 redundant-condition $f['a'] instanceof Cmd is always true
+excludedoffsets.php:19:41 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, array{a: Excludedoffsets\Cmd}|null given
 excludedoffsets.php:20:10 possibly-undefined-array-index offset 'a' might not exist on array{a?: Excludedoffsets\Cmd, b: int}|null
-excludedoffsets.php:20:10 redundant-condition $g['a'] instanceof Cmd is always true
+excludedoffsets.php:20:41 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, array{a?: Excludedoffsets\Cmd, b: int}|null given
+excludedoffsets.php:21:10 possibly-undefined-array-index offset 'b' might not exist on array{a?: Excludedoffsets\Cmd, b: int}|null
 excludedoffsets.php:21:10 impossible-condition $g['b'] instanceof Cmd is always false
-excludedoffsets.php:21:41 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, array{a: Excludedoffsets\Cmd, b: int} given
+excludedoffsets.php:21:41 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, array{a?: Excludedoffsets\Cmd, b: int} given
 excludedoffsets.php:22:9 impossible-condition $c[$s] === null is always false
-excludedoffsets.php:22:33 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<Excludedoffsets\Cmd> given
-excludedoffsets.php:23:9 impossible-condition $d[$s] === null is always false
-excludedoffsets.php:23:33 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<string, Excludedoffsets\Cmd> given
+excludedoffsets.php:22:33 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd> given
+excludedoffsets.php:23:33 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd> given
 excludedoffsets.php:24:9 impossible-condition $d[$s] === 5 is always false
-excludedoffsets.php:24:30 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<string, Excludedoffsets\Cmd> given
+excludedoffsets.php:24:30 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd> given
 excludedoffsets.php:25:9 impossible-condition $c[$s] === 5 is always false
-excludedoffsets.php:25:30 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<Excludedoffsets\Cmd> given
+excludedoffsets.php:25:30 invalid-argument argument $type of Excludedoffsets\show expects Excludedoffsets\Nothing, non-empty-array<1|Excludedoffsets\Cmd> given
 existingkeys.php:11:5 mixed-array-access offset int accessed on mixed
 existingkeys.php:11:26 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, array{non-empty-array<int, array<int>>} given
 existingkeys.php:12:43 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, array{non-empty-array<int, array<int>>} given
@@ -1179,7 +1178,6 @@ flippedarrays.php:25:10 invalid-argument argument $type of Flippedarrays\show ex
 flippedarrays.php:27:69 invalid-argument argument $type of Flippedarrays\show expects Flippedarrays\Nothing, non-empty-array<Flippedarrays\Cmd>|null given
 flippedarrays.php:27:88 possibly-invalid-array-offset array key $n might have the invalid type mixed
 flippedarrays.php:27:82 possibly-undefined-array-index offset mixed might not exist on non-empty-array<Flippedarrays\Cmd>|null
-flippedarrays.php:27:82 redundant-condition $list[$n] instanceof Cmd is always true
 flippedarrays.php:27:122 possibly-null-method-call method get() called on Flippedarrays\L|null, which might be null
 flippedarrays.php:27:156 possibly-invalid-array-offset array key $n might have the invalid type mixed
 flippedarrays.php:27:7 unread-variable variable $q is never read

@@ -1827,7 +1827,7 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 				return a.offsetValue(site, t, key)
 			}
 			return a.destructured(t, a.arena.CastKey(key))
-		})
+		}).missing(value.missable || a.mayLackItem(value.typ, key))
 		if i < len(held) && !held[i].typ.IsNil() {
 			bound = held[i]
 		}
@@ -2951,7 +2951,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	result := valued{
 		typ:    reached(a.reaching(truth), then.typ, otherwise.typ, joined.typ),
 		native: reached(truth.natively, then.native, otherwise.native, joined.native),
-	}.overflowing(joined.overflows)
+	}.overflowing(joined.overflows).missing(joined.missable)
 	a.sourced = heldSource(result)
 	return result.typ
 }
@@ -3237,10 +3237,12 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 		a.throwingEffect()
 	}
 	container = a.openly(container)
-	a.arrayKey(container, key, d.Dim())
+	held, known := a.pathVariable(d.Expr(), s)
+	if !held.missed() {
+		a.arrayKey(container, key, d.Dim())
+	}
 	a.createdKey(d, container, key)
 	if container.Kind() == types.KindMixed {
-		held, known := a.pathVariable(d.Expr(), s)
 		if (!known || held.bound == boundByAbsence || a.infersAsPsalm() && !isLiteralText(key)) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
 			a.misaccessed(MixedArrayAccess, d, key, container)
 			a.mixedKey(container, key, d, s)

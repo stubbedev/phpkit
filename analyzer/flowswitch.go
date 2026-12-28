@@ -180,7 +180,7 @@ func (a *Analyzer) refineCase(subject ast.Expr, to valued, s *scope) {
 	if native.Kind() != types.KindNever && !settled(native) {
 		native = a.arena.Mixed(types.MixedAny)
 	}
-	a.refine(subject, s, refinement{to: a.withOverflow(to), native: native, exact: true})
+	a.refine(subject, s, refinement{to: a.orMissed(a.withOverflow(to), to.missable), native: a.orMissed(native, to.missable), exact: true})
 }
 
 func (a *Analyzer) matchingCase(subject, value types.Type) types.Type {

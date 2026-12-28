@@ -273,13 +273,13 @@ func (a *Analyzer) leftInArgument(d declared, p codex.Param, args []argument, i 
 		return valued{}, false
 	}
 	if isStandIn(found.typ) {
-		return documented(a.withoutState(held.typ)).overflowing(held.overflows).doubting(held.doubted), true
+		return documented(a.withoutState(held.typ)).overflowing(held.overflows).doubting(held.doubted).missing(held.missable), true
 	}
 	left := a.arena.Import(found.typ)
 	if found.overflows&overflowsTyped != 0 && holdsInt(left) {
 		left = a.arena.Benevolent(a.orOverflown(left, true))
 	}
-	return documented(left).doubting(found.doubted), true
+	return documented(left).doubting(found.doubted).missing(found.missable), true
 }
 
 // capturesReference tells whether the closure that is read has a variable by reference, so that

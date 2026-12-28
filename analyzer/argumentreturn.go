@@ -310,7 +310,7 @@ func (a *Analyzer) bindPassed(c callee, args []argument, matched []pairing, bind
 		if isUnknown(passed.typ) {
 			continue
 		}
-		a.inferredSource(slotValue{overflows: passed.overflows & overflowsTyped, doubted: passed.doubted})
+		a.inferredSource(slotValue{overflows: passed.overflows & overflowsTyped, doubted: passed.doubted, missable: passed.missable})
 		if follows {
 			binds = append(binds, bound{template: value, value: passed.typ, raw: passed.typ})
 		}
@@ -352,7 +352,7 @@ func (a *Analyzer) passedFor(p parameter, args []argument, matched []pairing) va
 	if !arg.follows.IsNil() {
 		arg.typ = arg.follows
 	}
-	return documented(a.keptByCallee(arg.typ)).overflowing(arg.overflows).doubting(arg.doubted)
+	return documented(a.keptByCallee(arg.typ)).overflowing(arg.overflows).doubting(arg.doubted).missing(arg.missable)
 }
 
 // keptByCallee leaves out what is known of the properties of an object, as the callee may write

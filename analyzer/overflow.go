@@ -104,9 +104,9 @@ const (
 	maxArrayItems      = 1 << 31
 )
 
-func (a *Analyzer) whichever(t types.Type, overflows bool) iter.Seq[types.Type] {
+func (a *Analyzer) whichever(t types.Type, overflows, missable bool) iter.Seq[types.Type] {
 	return func(yield func(types.Type) bool) {
-		if !yield(t) || !overflows || !holdsInt(t) {
+		if !yield(t) || missable && !yield(a.arena.Null()) || !overflows || !holdsInt(t) {
 			return
 		}
 		if yield(a.arena.FloatRange(types.FloatRange{Min: math.Inf(-1), Max: -firstAboveIntegers})) {
@@ -121,11 +121,11 @@ func (a *Analyzer) related(l, r valued, natively bool, relation func(l, r types.
 		left, right, bit = a.orMixed(l.native), a.orMixed(r.native), overflowsNatively
 	}
 	truth := relation(left, right)
-	if truth == types.MaybeTruthy || (l.overflows|r.overflows)&bit == 0 {
+	if truth == types.MaybeTruthy || (l.overflows|r.overflows)&bit == 0 && !l.missable && !r.missable {
 		return truth
 	}
-	for x := range a.whichever(left, l.overflows&bit != 0) {
-		for y := range a.whichever(right, r.overflows&bit != 0) {
+	for x := range a.whichever(left, l.overflows&bit != 0, l.missable) {
+		for y := range a.whichever(right, r.overflows&bit != 0, r.missable) {
 			if relation(x, y) != truth {
 				return types.MaybeTruthy
 			}
@@ -145,7 +145,7 @@ func (a *Analyzer) withNativeOverflow(v valued) types.Type {
 func (a *Analyzer) refinedBy(v valued, typed, natively func(types.Type) types.Type) valued {
 	t, typedOverflow := a.refinedOverflown(v.typ, v.overflows&overflowsTyped, typed)
 	native, nativeOverflow := a.refinedOverflown(v.native, v.overflows&overflowsNatively, natively)
-	return normalized(t, native).overflowing(typedOverflow | nativeOverflow).doubting(v.doubted)
+	return normalized(t, native).overflowing(typedOverflow | nativeOverflow).doubting(v.doubted).missing(v.missable && typed(a.arena.Null()).Kind() != types.KindNever)
 }
 
 func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive func(types.Type) types.Type) (types.Type, overflow) {
@@ -408,7 +408,7 @@ func (a *Analyzer) testedArgument(conditional types.Type, name string, s conditi
 	}
 	for i := range s.matched {
 		if m := &s.matched[i]; m.param.name == name {
-			return a.orOverflown(given, m.arg.overflows&overflowsTyped != 0 && letsOverflowIn(m.param.native))
+			return a.orMissed(a.orOverflown(given, m.arg.overflows&overflowsTyped != 0 && letsOverflowIn(m.param.native)), m.arg.missable)
 		}
 	}
 	return given

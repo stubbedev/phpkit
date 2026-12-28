@@ -1240,7 +1240,6 @@ opentemplates.php:24:19 missing-closure-return-type closure has no return type, 
 opentemplates.php:29:27 missing-closure-return-type closure has no return type, and returns mixed
 opentemplates.php:30:9 non-boolean-condition if expects a boolean, mixed given
 opentemplates.php:30:18 missing-closure-return-type closure has no return type, and returns mixed
-opentemplates.php:32:9 impossible-condition $d === null is always false
 opentemplates.php:27:52 unused-local-parameter OpenTemplates\dd never uses its parameter $b
 opentemplates.php:35:37 missing-closure-return-type closure has no return type, and returns mixed
 opentemplates.php:34:52 unused-local-parameter OpenTemplates\de never uses its parameter $b

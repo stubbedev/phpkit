@@ -1134,6 +1134,7 @@ func (a *Analyzer) joinHeld(joined, own, other *variable) {
 	joined.partly = own.partly || other.partly || partlyKey(own, other)
 	joined.untracked = own.untracked || other.untracked
 	joined.doubted = own.doubted || other.doubted
+	joined.valued = joined.missing(own.missesWith(other.valued))
 	joined.exposed, joined.escaped = own.exposed || other.exposed, own.escaped || other.escaped
 	joined.maybe, joined.by = own.maybe || other.maybe, own.by.joined(other.by)
 	joined.mixed = a.flow.mixed.joined(own.mixed, other.mixed)

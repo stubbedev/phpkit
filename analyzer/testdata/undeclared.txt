@@ -3687,7 +3687,6 @@ unknowncallees.php:51:15 non-existent-property property object::$items does not 
 unknowncallees.php:51:15 mixed-array-access offset 0 accessed on mixed
 unknowncallees.php:52:13 non-existent-property property object::$items does not exist
 unknowncallees.php:56:1 missing-return-type Undeclared\UnknownCallees\returned has no return type
-unknowncallees.php:91:12 redundant-condition $calls[$key] !== null is always true
 untolditems.php:9 $tags = [] => array{}
 untolditems.php:10 $name = '' => ''
 untolditems.php:13 $name = 'k' . $line => non-falsy-string

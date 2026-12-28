@@ -288,22 +288,22 @@ func isPropertyFetch(e ast.Expr) bool {
 }
 
 func (a *Analyzer) instanceTruth(i ast.InstanceOf, mark int) types.Truth {
-	operand, ok := a.evaluatedType(i.Operand(), mark)
-	if !ok || !a.known(operand) {
+	tested := a.evaluated(i.Operand(), mark)
+	if operand := a.followedType(evaluation{valued: tested}); !a.known(operand) {
 		return types.MaybeTruthy
 	}
 	if ref, ok := codex.ClassOf(i.Class(), a.src); ok {
 		if _, ok := a.classNamed(ref.Name); !ok {
 			return types.MaybeTruthy
 		}
-		return a.relation(operand, a.referred(ref))
+		return a.related(tested, certain(a.referred(ref)), a.flow.natively, a.relation)
 	}
 	class, _ := a.evaluatedType(i.Class(), mark)
-	object, certain := a.classObject(class)
+	object, sure := a.classObject(class)
 	if object.IsNil() {
 		return types.MaybeTruthy
 	}
-	if truth := a.relation(operand, object); truth != types.AlwaysTruthy || certain {
+	if truth := a.related(tested, certain(object), a.flow.natively, a.relation); truth != types.AlwaysTruthy || sure {
 		return truth
 	}
 	return types.MaybeTruthy
@@ -337,7 +337,7 @@ func (a *Analyzer) binaryTruth(b ast.Binary, held types.Type, mark int, s *scope
 		a.condition(b.Expr(), truth)
 	case token.LessThan, token.IsSmallerOrEqual, token.GreaterThan, token.IsGreaterOrEqual:
 		truth = certainly(types.Truthiness(held))
-		if truth.truth == types.MaybeTruthy {
+		if truth.truth == types.MaybeTruthy || a.missableSince(mark) {
 			truth = a.decide(mark, func() types.Truth { return a.comparison(b, mark) })
 		}
 		a.condition(b.Expr(), truth)
@@ -359,6 +359,7 @@ func (a *Analyzer) comparison(b ast.Binary, mark int) types.Truth {
 	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
+	l, r = a.orMissed(l, a.evaluated(b.Left(), mark).missable), a.orMissed(r, a.evaluated(b.Right(), mark).missable)
 	switch b.Op() {
 	case token.GreaterThan:
 		return a.less(r, l)
@@ -841,11 +842,19 @@ func (a *Analyzer) evaluatedTruth(ev evaluation) decision {
 	if ev.truth != undecided {
 		return ev.decision
 	}
-	truth := a.truthOf(ev.typ)
+	truth := a.truthOfValue(ev.valued, ev.typ)
 	if ev.certain() {
 		return decision{truth, truth}
 	}
-	return decision{truth, a.truthOf(ev.native)}
+	return decision{truth, a.truthOfValue(ev.valued, ev.native)}
+}
+
+func (a *Analyzer) truthOfValue(v valued, t types.Type) types.Truth {
+	truth := a.truthOf(t)
+	if v.missable && truth == types.AlwaysTruthy {
+		return types.MaybeTruthy
+	}
+	return truth
 }
 
 func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {
@@ -869,15 +878,15 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		case functionInArray:
 			return a.membershipTruth(args, mark)
 		case functionArrayKeyExists, functionKeyExists:
-			return a.keyTruth(args, mark, s)
+			return a.unlessMissed(a.keyTruth(args, mark, s), args, mark)
 		case functionMethodExists:
 			return a.existsTruth(args, mark, (*Analyzer).hasMethod)
 		case functionPropertyExists:
 			return a.propertyTruth(args, mark)
 		case functionIsA:
-			return a.isATruth(args, mark)
+			return a.unlessMissed(a.isATruth(args, mark), args, mark)
 		case functionIsSubclassOf:
-			return a.isSubclassTruth(args, mark)
+			return a.unlessMissed(a.isSubclassTruth(args, mark), args, mark)
 		case functionArrayIsList:
 			return a.listTruth(args, mark)
 		}
@@ -921,7 +930,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			tested.overflows = inRange
 		}
 		relation := a.related(tested, certain(target.typ), a.flow.natively, a.relation)
-		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), a.withOverflow(tested), target.typ, a.relation) {
+		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), a.orMissed(a.withOverflow(tested), tested.missable), target.typ, a.relation) {
 			relation = types.AlwaysFalsy
 		}
 		if target.negated {

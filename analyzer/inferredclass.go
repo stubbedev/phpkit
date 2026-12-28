@@ -30,6 +30,7 @@ type slotValue struct {
 	typ       types.Type
 	overflows overflow
 	doubted   bool
+	missable  bool
 }
 
 // heldSlot is what a slot of a class holds, and how often that changed while the class was
@@ -198,6 +199,7 @@ func (s slotValue) importedInto(arena *types.Arena) slotValue {
 func (a *Analyzer) inferredSource(held slotValue) {
 	a.sources.overflows |= held.overflows
 	a.sources.doubted = a.sources.doubted || held.doubted
+	a.sources.missable = a.sources.missable || held.missable
 	a.flow.doubts = a.flow.doubts || held.doubted
 }
 
@@ -254,7 +256,7 @@ func (a *Analyzer) bindInferred(k codex.Class, look codex.Lookup, params []param
 			return
 		}
 		if held, ok := a.inferredIn(k, memberSlot{look.Member(), firstParamSlot + i}); ok {
-			s.set(params[i].name, documented(held.typ).overflowing(held.overflows).doubting(held.doubted))
+			s.set(params[i].name, documented(held.typ).overflowing(held.overflows).doubting(held.doubted).missing(held.missable))
 			a.flow.doubts = a.flow.doubts || held.doubted
 			s.bind(params[i].name, boundAs(params[i].flags))
 		}
@@ -500,7 +502,7 @@ func (r *classReader) join(at int, value valued) {
 			t = a.arena.Flattened(t, depth)
 		}
 	}
-	overflows, doubted := s.overflows|value.overflows&overflowsTyped, s.doubted || value.doubted
+	overflows, doubted, missable := s.overflows|value.overflows&overflowsTyped, s.doubted || value.doubted, s.missable || value.missable
 	if at == r.members[s.member].first && r.members[s.member].Kind() == symbols.Method && onlyBool(before, value.typ) {
 		t, doubted = value.typ, true
 	}
@@ -508,9 +510,9 @@ func (r *classReader) join(at int, value valued) {
 	case isUnknown(t):
 		s.unknown = true
 		r.opens(at)
-	case s.typ.IsNil() || !types.Equal(before, t) || overflows != s.overflows || doubted != s.doubted:
+	case s.typ.IsNil() || !types.Equal(before, t) || overflows != s.overflows || doubted != s.doubted || missable != s.missable:
 		first := s.typ.IsNil()
-		s.slotValue = slotValue{typ: r.arena.Import(t), overflows: overflows, doubted: doubted}
+		s.slotValue = slotValue{typ: r.arena.Import(t), overflows: overflows, doubted: doubted, missable: missable}
 		s.passes, s.pass = passes, r.pass
 		r.change(at, first)
 	}
@@ -738,11 +740,11 @@ func (r *classReader) added(known, found heldSlot) (heldSlot, bool) {
 	case before.Kind() != types.KindNever:
 		t = a.grown(before, t, change)
 	}
-	overflows, doubted := known.overflows|found.overflows, known.doubted || found.doubted
-	if types.Equal(before, t) && overflows == known.overflows && doubted == known.doubted {
+	overflows, doubted, missable := known.overflows|found.overflows, known.doubted || found.doubted, known.missable || found.missable
+	if types.Equal(before, t) && overflows == known.overflows && doubted == known.doubted && missable == known.missable {
 		return known, true
 	}
-	return heldSlot{slotValue{typ: t, overflows: overflows, doubted: doubted}, change}, settles(before, t, change)
+	return heldSlot{slotValue{typ: t, overflows: overflows, doubted: doubted, missable: missable}, change}, settles(before, t, change)
 }
 
 // ofAnyObject gives a type as code sees it that works on another object of the class:

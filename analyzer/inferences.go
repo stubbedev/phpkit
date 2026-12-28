@@ -28,6 +28,7 @@ type inference struct {
 	typ       types.Type
 	overflows overflow
 	doubted   bool
+	missable  bool
 	late      bool
 	unmade    bool
 	slots     map[memberSlot]heldSlot

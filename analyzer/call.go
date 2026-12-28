@@ -4097,7 +4097,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyInvalid, at, x.name, x.describing(object)))
 	}
 	if nullsafe && nulls == 0 && others > 0 && invalid.IsNil() && !object.Benevolent() {
-		if on, evaluated := a.evaluation(x.object, 0); !on.doubted {
+		if on, evaluated := a.evaluation(x.object, 0); !on.doubted && !on.missable {
 			issue := named(UnnecessaryNullsafe, at, object.String())
 			issue.documented = evaluated && !a.neverNull(on.native)
 			a.report(issue)

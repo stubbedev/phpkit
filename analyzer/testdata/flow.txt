@@ -74,6 +74,38 @@ closureparameters.php:12:51 unused-closure-parameter parameter $c is never read
 closureparameters.php:14:24 unused-closure-parameter parameter $unused is never read
 closureparameters.php:15:32 unused-closure-parameter parameter $b is never read
 closureparameters.php:17:24 unused-closure-parameter parameter $a is never read
+missableitems.php:30:9 impossible-condition is_subclass_of($list[$n], C::class) is always false
+missableitems.php:43:9 impossible-condition $ints[$n] === 'x' is always false
+missableitems.php:44:9 impossible-condition is_string($ints[$n]) is always false
+missableitems.php:73:9 redundant-condition $ints[$n] < 9 is always true
+missableitems.php:74:9 impossible-condition $ints[$n] == 7 is always false
+missableitems.php:85:9 missing-throws-docblock Missableitems\guarded can throw Exception, which it does not declare
+missableitems.php:91:1 too-wide-return-type Missableitems\fallbacks never returns null, so it can be removed from the return type
+missableitems.php:108:1 missing-return-type Missableitems\looked has no return type
+missableitems.php:143:17 redundant-condition $t === null is always true
+missableitems.php:144:13 unreachable-code code after if is unreachable
+missableitems.php:128:1 too-wide-return-type Missableitems\matched never returns null, so it can be removed from the return type
+missableitems.php:189:9 redundant-condition $shape['a'] instanceof C is always true
+missableitems.php:191:13 redundant-condition $list[$k] instanceof C is always true
+missableitems.php:194:13 redundant-condition $list[$i] instanceof C is always true
+missableitems.php:196:29 redundant-condition $list[$n] instanceof C is always true
+missableitems.php:198:13 redundant-condition $list[$n] !== null is always true
+missableitems.php:201:13 redundant-condition $list[0] instanceof C is always true
+missableitems.php:204:9 redundant-condition $list[$n] instanceof C is always true
+missableitems.php:207:9 redundant-condition $c instanceof C is always true
+missableitems.php:208:9 impossible-condition $c === null is always false
+missableitems.php:224:13 impossible-condition !is_string($this->text) is always false
+missableitems.php:237:13 impossible-condition self::$number === null is always false
+missableitems.php:251:16 impossible-condition $this->returned($data, $key) === null is always false
+missableitems.php:257:16 impossible-condition (string) $data[$key] === null is always false
+missableitems.php:257:49 impossible-condition $data[$key] . 'x' === null is always false
+missableitems.php:257:16 impossible-condition (string) $data[$key] === null || $data[$key] . 'x' === null is always false
+missableitems.php:270:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+missableitems.php:270:13 invalid-argument argument $string of strlen expects string, int|null given
+missableitems.php:283:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+missableitems.php:283:13 invalid-argument argument $string of strlen expects string, 1|null given
+missableitems.php:293:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+missableitems.php:293:13 invalid-argument argument $string of strlen expects string, 1|null given
 mixedsubtract.php:18:9 impossible-condition $m instanceof Widget is always false
 mixedsubtract.php:33:12 impossible-condition $m instanceof Widget is always false
 mixedsubtract.php:36:1 missing-parameter-type App\MixedSubtract\implicit has parameter $m with no type

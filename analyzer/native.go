@@ -14,6 +14,9 @@ type valued struct {
 	overflows overflow
 	// doubted tells that an unknown callee may have replaced the value.
 	doubted bool
+	// missable tells that the value was read from an item that may not be there, for which PHP
+	// gives null.
+	missable bool
 }
 
 func certain(t types.Type) valued { return valued{typ: t, native: t} }
@@ -31,7 +34,7 @@ func (v valued) certain() bool { return v.typ == v.native }
 
 func (v valued) alike(other valued) bool {
 	sameNative := v.native == other.native || !v.native.IsNil() && !other.native.IsNil() && types.Equal(v.native, other.native)
-	return sameNative && types.Equal(v.typ, other.typ) && v.overflows == other.overflows && v.doubted == other.doubted
+	return sameNative && types.Equal(v.typ, other.typ) && v.overflows == other.overflows && v.doubted == other.doubted && v.missable == other.missable
 }
 
 func (v valued) learned(t types.Type) valued {
@@ -39,15 +42,15 @@ func (v valued) learned(t types.Type) valued {
 	if v.certain() {
 		native = t
 	}
-	return valued{typ: t, native: native, overflows: v.overflows.of(t, native), doubted: v.doubted}
+	return valued{typ: t, native: native, overflows: v.overflows.of(t, native), doubted: v.doubted, missable: v.missable}
 }
 
 func (v valued) each(derive func(types.Type) types.Type) valued {
 	t := derive(v.typ)
 	if v.certain() {
-		return certain(t).overflowing(v.overflows).doubting(v.doubted)
+		return certain(t).overflowing(v.overflows).doubting(v.doubted).missing(v.missable)
 	}
-	return normalized(t, derive(v.native)).overflowing(v.overflows).doubting(v.doubted)
+	return normalized(t, derive(v.native)).overflowing(v.overflows).doubting(v.doubted).missing(v.missable)
 }
 
 func (v valued) overflowing(overflows overflow) valued {
@@ -60,15 +63,25 @@ func (v valued) doubting(doubted bool) valued {
 	return v
 }
 
+// missing notes whether the value may be null only for want of an item. A type that has null
+// itself does not leave that open, unless null is all that is left.
+func (v valued) missing(missable bool) valued {
+	v.missable = missable && (v.typ.Kind() == types.KindNull || !hasNull(v.typ))
+	return v
+}
+
 func (v valued) with(other valued, combine func(x, y types.Type) types.Type) valued {
-	t, overflows, doubted := combine(v.typ, other.typ), v.overflows|other.overflows, v.doubted || other.doubted
+	if joined, ok := joinedMissable(v, other, combine); ok {
+		return joined
+	}
+	t, overflows, doubted, missable := combine(v.typ, other.typ), v.overflows|other.overflows, v.doubted || other.doubted, v.missesWith(other)
 	switch {
 	case v.certain() && other.certain():
-		return certain(t).overflowing(overflows).doubting(doubted)
+		return certain(t).overflowing(overflows).doubting(doubted).missing(missable)
 	case v.native.IsNil() || other.native.IsNil():
-		return documented(t).overflowing(overflows).doubting(doubted)
+		return documented(t).overflowing(overflows).doubting(doubted).missing(missable)
 	}
-	return normalized(t, combine(v.native, other.native)).overflowing(overflows).doubting(doubted)
+	return normalized(t, combine(v.native, other.native)).overflowing(overflows).doubting(doubted).missing(missable)
 }
 
 func (a *Analyzer) unionOf(x, y types.Type) types.Type { return a.arena.Union(x, y) }
@@ -120,11 +133,12 @@ type nativeSources struct {
 	known     uint32
 	held      bool
 	doubted   bool
+	missable  bool
 	overflows overflow
 }
 
 func heldSource(v valued) nativeSources {
-	return nativeSources{native: v.native, held: true, overflows: v.overflows, doubted: v.doubted}
+	return nativeSources{native: v.native, held: true, overflows: v.overflows, doubted: v.doubted, missable: v.missable}
 }
 
 func (n nativeSources) declares(t types.Type) bool {
@@ -146,7 +160,7 @@ func (a *Analyzer) enterSources() nativeSources {
 
 func (a *Analyzer) leaveSources(outer nativeSources) {
 	if a.sourced.held {
-		a.sources.native, a.sources.held, a.sources.overflows, a.sources.doubted = a.sourced.native, true, a.sourced.overflows, a.sourced.doubted
+		a.sources.native, a.sources.held, a.sources.overflows, a.sources.doubted, a.sources.missable = a.sourced.native, true, a.sourced.overflows, a.sourced.doubted, a.sourced.missable
 	}
 	a.sourced, a.sources = a.sources, outer
 }
@@ -329,15 +343,15 @@ func (a *Analyzer) evaluated(e ast.Expr, mark int) valued {
 
 func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark int, s *scope) valued {
 	if sources.held {
-		return normalized(t, sources.native).overflowing(sources.overflows).doubting(sources.doubted)
+		return normalized(t, sources.native).overflowing(sources.overflows).doubting(sources.doubted).missing(sources.missable)
 	}
 	if v, ok := ast.As[ast.Variable](e); ok {
 		if held, ok := s.get(ast.VariableName(a.src.Text, v)); ok {
-			return normalized(t, held.native).overflowing(held.overflows).doubting(held.doubted)
+			return normalized(t, held.native).overflowing(held.overflows).doubting(held.doubted).missing(held.missable)
 		}
 		return certain(t)
 	}
-	value := normalized(t, a.nativeOf(e, t, sources, mark, s)).doubting(sources.doubted)
+	value := normalized(t, a.nativeOf(e, t, sources, mark, s)).doubting(sources.doubted).missing(!a.anyOf(t, isNull) && (sources.missable || a.readsMissable(e, mark)))
 	if mayOverflow(t) {
 		value = value.overflowing(a.overflowsOf(e, mark) | sources.overflows)
 	}

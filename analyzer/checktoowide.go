@@ -104,7 +104,7 @@ func (a *Analyzer) tooWideReturn(returned []types.Type) {
 	if !declared.IsUnion() && declared.Kind() != types.KindBool {
 		return
 	}
-	actual := a.keptAs(a.fn.member.Native(), a.orOverflown(a.inferredReturn(returned), a.flow.overflown&overflowsTyped != 0))
+	actual := a.keptAs(a.fn.member.Native(), a.orMissed(a.orOverflown(a.inferredReturn(returned), a.flow.overflown&overflowsTyped != 0), a.flow.missable))
 	if a.repeatsConstant(declared, actual) {
 		return
 	}
@@ -141,7 +141,7 @@ func (a *Analyzer) returnsKeyword(body ast.Block) bool {
 
 func (a *Analyzer) tooWideLambda(declared types.Type, returned valued, at ast.Span) {
 	declared = a.expand(declared)
-	actual := a.keptAs(declared, a.withOverflow(returned))
+	actual := a.keptAs(declared, a.orMissed(a.withOverflow(returned), returned.missable))
 	if a.enabled.has(TooWideReturnType) && actual.Kind() != types.KindNull && !actual.IsNil() {
 		for atom := range a.unusedAtoms(declared, actual) {
 			a.reportFormatted(TooWideReturnType, ast.Span{Start: at.Start, End: at.Start}, []any{token.TextFunction, atom.String()})
