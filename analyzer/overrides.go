@@ -82,7 +82,7 @@ func (a *Analyzer) addScanned(c *classScan, m scannedMethod, src codex.Source) {
 		declaring = m.trait
 	}
 	look, _ := declaring.Method(m.name)
-	b := bodyScan{a: a, site: bodySite{class: a.walking.class, declaring: declaring, member: look.Member(), body: m.method.Body().Node(), src: src}, class: c, at: at}
+	b := bodyScan{a: a, site: bodySite{ownedBy: siteOwner{class: a.walking.class, declaring: declaring}, member: look.Member(), body: m.method.Body().Node(), src: src}, class: c, at: at}
 	b.walk(b.site.body, false)
 }
 

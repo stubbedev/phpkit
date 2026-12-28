@@ -385,6 +385,7 @@ forgottentests.php:31:41 non-boolean-condition if expects a boolean, mixed given
 forgottentests.php:31:41 mixed-assignment $v takes a value whose type is unknown
 functionbodies.php:33:5 undefined-variable variable $this is not defined
 functionbodies.php:38:5 outside-class-scope self is used outside of a class
+functionbodies.php:43:5 undefined-variable variable $this is not defined
 generatedcollections.php:23:5 missing-type-arguments GeneratedCollections\Lazy::remembered has parameter $items with generic Iterator but no type arguments
 generatedcollections.php:34:5 missing-type-arguments GeneratedCollections\Lazy::plain has parameter $items with generic Iterator but no type arguments
 generatedcollections.php:17:5 missing-override-attribute method GeneratedCollections\Lazy::getIterator() overrides an inherited member but is not marked #[Override]

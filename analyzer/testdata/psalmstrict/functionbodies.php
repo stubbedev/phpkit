@@ -38,6 +38,11 @@ function clearedByNoClass(Shelf $shelf): void
     self::read($shelf);
 }
 
+function clearedByItsProperty(Shelf $shelf): void
+{
+    $this->reader->read($shelf);
+}
+
 function labelAfterMethod(Shelf $shelf): bool
 {
     $shelf->label = 'full';
@@ -51,6 +56,7 @@ function labelAfterUnknown(Shelf $shelf): bool
     $shelf->label = 'full';
     clearedOutsideClass($shelf);
     clearedByNoClass($shelf);
+    clearedByItsProperty($shelf);
 
     return $shelf->label === null;
 }

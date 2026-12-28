@@ -316,7 +316,8 @@ func (a *Analyzer) namedInherited(base codex.Class, look codex.Lookup, c *inheri
 		return
 	}
 	site, ok := a.methodSite(base, look)
-	if !ok {
+	owner, owned := site.owner()
+	if !ok || !owned {
 		return
 	}
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
@@ -331,7 +332,7 @@ func (a *Analyzer) namedInherited(base codex.Class, look codex.Lookup, c *inheri
 		if class, ok := a.siteClass(site, call.Class()); ok && strings.EqualFold(class.Name(), base.Name()) && call.Name().Kind() == ast.KindIdentifierExpr {
 			follow(call.Name().Span().Text(site.src.Text))
 		}
-		if !strings.EqualFold(ref.Name, site.declaring.Name()) {
+		if !strings.EqualFold(ref.Name, owner.declaring.Name()) {
 			c.classes[a.lowered(ref.Name)] = true
 		}
 		return true

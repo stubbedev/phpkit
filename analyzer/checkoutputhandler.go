@@ -129,7 +129,8 @@ func namesExactly(site bodySite, call ast.Node, target declared) bool {
 		return ast.Narrow[ast.MethodCall](call).Object().Kind() == ast.KindNew
 	case ast.KindStaticCall:
 		late := strings.EqualFold(ast.Narrow[ast.StaticCall](call).Class().Span().Text(site.src.Text), token.TextStatic)
-		return !late && (target.class != site.class || site.class == site.declaring)
+		owner, owned := site.owner()
+		return !late && (!owned || target.class != owner.class || owner.class == owner.declaring)
 	}
 	return false
 }
@@ -152,7 +153,7 @@ func (a *Analyzer) handlerSite(handler argument) (bodySite, bool) {
 func (a *Analyzer) lambdaSite(body ast.Node) bodySite {
 	site := bodySite{body: body, src: a.src}
 	if a.fn.inClass {
-		site.class, site.declaring = a.fn.class, a.declaring
+		site.ownedBy = siteOwner{class: a.fn.class, declaring: a.declaring}
 	}
 	return site
 }

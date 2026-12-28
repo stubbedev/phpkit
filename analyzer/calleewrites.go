@@ -17,15 +17,20 @@ type calleeKey struct {
 }
 
 type bodySite struct {
-	class     codex.Class
-	declaring codex.Class
-	member    codex.Member
-	body      ast.Node
-	src       codex.Source
+	// ownedBy is empty for a function and for a lambda: owner tells whether there is one.
+	ownedBy siteOwner
+	member  codex.Member
+	body    ast.Node
+	src     codex.Source
 }
 
-// inClass tells whether the body is of a method, for a function has no class.
-func (site bodySite) inClass() bool { return site.class != (codex.Class{}) }
+// siteOwner has the class of the object that a method runs on, and the one that declares it.
+type siteOwner struct{ class, declaring codex.Class }
+
+// owner gives the classes of a method. The body of a function has none.
+func (site bodySite) owner() (siteOwner, bool) {
+	return site.ownedBy, site.ownedBy != siteOwner{}
+}
 
 type calleeWrites struct {
 	lent     []string
@@ -91,7 +96,7 @@ func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool)
 	}
 	in := a.fileInput(m.File())
 	src := codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
-	return bodySite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}, true
+	return bodySite{ownedBy: siteOwner{class: k, declaring: declaring}, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}, true
 }
 
 func (a *Analyzer) siteOf(d declared) (bodySite, bool) {
@@ -181,9 +186,10 @@ func (a *Analyzer) siteTargets(site bodySite, n ast.Node, targets []declared) ([
 		if !ok {
 			return nil, false
 		}
-		if name, named := codex.MemberName(call.Name(), site.src.Text); named && site.inClass() {
+		owner, owned := site.owner()
+		if name, named := codex.MemberName(call.Name(), site.src.Text); named && owned {
 			for i, k := range classes {
-				classes[i] = reachedFrom(site.declaring, k, name, codex.Class.Method)
+				classes[i] = reachedFrom(owner.declaring, k, name, codex.Class.Method)
 			}
 		}
 		return methodsNamed(classes, call.Name(), site.src.Text, targets)
@@ -228,15 +234,16 @@ func methodsNamed(classes []codex.Class, name ast.Expr, src string, targets []de
 }
 
 func (a *Analyzer) siteClass(site bodySite, e ast.Expr) (codex.Class, bool) {
+	owner, owned := site.owner()
 	if codex.IsThis(e, site.src.Text) {
-		return site.class, site.inClass()
+		return owner.class, owned
 	}
 	ref, ok := codex.ClassOf(e, site.src)
 	switch {
 	case !ok:
 		return codex.Class{}, false
-	case site.inClass() && strings.EqualFold(ref.Name, site.declaring.Name()):
-		return site.class, true
+	case owned && strings.EqualFold(ref.Name, owner.declaring.Name()):
+		return owner.class, true
 	}
 	return a.cb.Class(ref.Name)
 }
@@ -249,8 +256,9 @@ func (a *Analyzer) siteCreated(site bodySite, created ast.New) (codex.Class, boo
 }
 
 func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class, bool) {
+	owner, owned := site.owner()
 	if codex.IsThis(object, site.src.Text) {
-		return []codex.Class{site.class}, site.inClass()
+		return []codex.Class{owner.class}, owned
 	}
 	var declared types.Type
 	switch object.Kind() {
@@ -273,10 +281,10 @@ func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class,
 	case ast.KindPropertyFetch:
 		fetch := ast.Narrow[ast.PropertyFetch](object)
 		name, named := ast.As[ast.IdentifierExpr](fetch.Name())
-		if !named || !codex.IsThis(fetch.Object(), site.src.Text) {
+		if !named || !owned || !codex.IsThis(fetch.Object(), site.src.Text) {
 			return nil, false
 		}
-		look, ok := site.class.Property(name.Span().Text(site.src.Text))
+		look, ok := owner.class.Property(name.Span().Text(site.src.Text))
 		if !ok {
 			return nil, false
 		}
@@ -330,7 +338,8 @@ func (a *Analyzer) receiverUses(site bodySite, variable string) (objectUses, boo
 
 func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool {
 	class, ok := a.siteClass(site, call.Class())
-	if !ok || strings.EqualFold(class.Name(), site.class.Name()) || !site.class.Extends(class.Name()) {
+	owner, owned := site.owner()
+	if !ok || !owned || strings.EqualFold(class.Name(), owner.class.Name()) || !owner.class.Extends(class.Name()) {
 		return false
 	}
 	var few [fewTargets]declared
@@ -341,7 +350,8 @@ func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool 
 // callsOwnMethod tells whether a call that names a class calls a method of the object itself.
 func (a *Analyzer) callsOwnMethod(site bodySite, call ast.StaticCall) bool {
 	class, ok := a.siteClass(site, call.Class())
-	if !ok || call.Name().Kind() != ast.KindIdentifierExpr || !strings.EqualFold(class.Name(), site.class.Name()) {
+	owner, owned := site.owner()
+	if !ok || !owned || call.Name().Kind() != ast.KindIdentifierExpr || !strings.EqualFold(class.Name(), owner.class.Name()) {
 		return false
 	}
 	look, declared := class.Method(call.Name().Span().Text(site.src.Text))
