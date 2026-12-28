@@ -28,6 +28,8 @@ access.php:92:5 unused-pure-result calling strlen on its own has no effect: it i
 access.php:92:12 invalid-named-argument strlen has no parameter $text
 access.php:92:5 missing-argument strlen is called without its required parameter $string
 access.php:97:12 inaccessible-method method Checks\Access\Vault::hidden() is not visible here
+aliasedinterfaces.php:9:1 invalid-implementation AliasedInterfaces\Both implements AliasedInterfaces\Named more than once
+aliasedinterfaces.php:10:1 invalid-implementation AliasedInterfaces\Twice implements AliasedInterfaces\Named more than once
 ancestortypes.php:24:1 invalid-ancestor-type Checks\AncestorTypes\Lines<string> in @extends is no generic class
 ancestortypes.php:29:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, string> in @extends is no generic class
 ancestortypes.php:34:1 invalid-ancestor-type Checks\AncestorTypes\Texts<string> in @extends is no generic class

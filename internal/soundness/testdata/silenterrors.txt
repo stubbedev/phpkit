@@ -6,7 +6,6 @@ Zend/tests/backtrace/fatal_error_backtraces_003.phpt	Cannot redeclare class Foo 
 Zend/tests/bug38779.phpt	%s error%sin Loader://qqq.php on line %d
 Zend/tests/bug55007.phpt	Cannot use [] for reading
 Zend/tests/bug69640.phpt	I mess everything up! :trollface:
-Zend/tests/class_alias/class_alias_009.phpt	Interface c cannot implement previously implemented interface a
 Zend/tests/coalesce/gh11108.phpt	Cannot use [] for reading
 Zend/tests/debug_info/debug_info-error-0.0.phpt	__debuginfo() must return an array
 Zend/tests/debug_info/debug_info-error-0.phpt	__debuginfo() must return an array

@@ -1,4 +1,5 @@
 checks/abstractproperties.php cannot be loaded
+checks/aliasedinterfaces.php cannot be loaded
 checks/attributedproperties.php cannot be loaded
 checks/boundtemplates.php:12:12 $value => T, and the proof rules report nothing in that function
 checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T, and the proof rules report nothing in that function

@@ -229,11 +229,11 @@ func (a *Analyzer) implementations(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) repeatedInterfaces(k codex.Class, head ast.Span) {
-	var seen []codex.Class
+	var seen []string
 	if decl := k.Decl(); decl.Kind() == symbols.Enum {
 		for _, name := range [...]string{token.TextUnitEnum, token.TextBackedEnum} {
 			if of, ok := a.classNamed(name); ok && impliedByEnum(decl, name) {
-				seen = append(seen, of)
+				seen = append(seen, of.Name())
 			}
 		}
 	}
@@ -242,11 +242,11 @@ func (a *Analyzer) repeatedInterfaces(k codex.Class, head ast.Span) {
 		if !ok {
 			continue
 		}
-		if slices.Contains(seen, of) {
+		if slices.Contains(seen, of.Name()) {
 			a.breach(InvalidImplementation, head, msgRepeatedInterface, k.Name(), of.Name())
 			return
 		}
-		seen = append(seen, of)
+		seen = append(seen, of.Name())
 	}
 }
 
