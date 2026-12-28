@@ -39,6 +39,8 @@ givenitems.php:133:10 impossible-condition $v === 1 is always false
 givenitems.php:228:10 redundant-condition $v === 1 is always true
 givenitems.php:241:10 redundant-condition $v === 1 is always true
 hookconversions.php:85:10 redundant-condition $n === 5 is always true
+keptreferences.php:92:10 redundant-condition $n === 2 is always true
+keptreferences.php:101:10 redundant-condition $n === 5 is always true
 lambdasofmany.php:92:48 redundant-condition $first->a === null is always true
 lambdasofmany.php:93:51 redundant-condition $third->open === null is always true
 lambdasofproperties.php:18:31 impossible-condition $this->item === null is always false

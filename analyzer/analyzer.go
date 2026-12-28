@@ -266,6 +266,9 @@ type function struct {
 	creatingKnown       bool
 	capturedByReference []string
 	aliased             aliasedNames
+
+	// lentForGood tells that a callee keeps a reference to a variable of the body.
+	lentForGood bool
 }
 
 type labelNames struct{ placed, targeted map[string]bool }

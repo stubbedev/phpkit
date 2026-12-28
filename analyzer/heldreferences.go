@@ -64,9 +64,6 @@ func (s *scope) dropKept() {
 }
 
 func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
-	if a.strict&StrictAliases == 0 {
-		return
-	}
 	if !d.ok {
 		named, known := a.knownCallee(d.callable)
 		if !known {
@@ -77,6 +74,12 @@ func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
 		if !ok {
+			continue
+		}
+		if a.strict&StrictAliases == 0 {
+			if p.Flags()&symbols.ByRef != 0 && a.keptBy(d, p) != 0 {
+				a.exposeKept(arg.value, s)
+			}
 			continue
 		}
 		if p.Flags()&symbols.ByRef == 0 {
@@ -95,6 +98,16 @@ func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
 			written = certain(a.boundNative(native, nil, callee{receiver: d.receiver, class: d.class}))
 		}
 		a.keep(arg.value, written, d, s)
+	}
+}
+
+// exposeKept notes that a callee keeps a reference to a variable, or to an item in it.
+func (a *Analyzer) exposeKept(lent ast.Expr, s *scope) {
+	if v, ok := dimRoot(lent); ok && !codex.IsThis(v.Expr(), a.src.Text) && !a.peeking() {
+		if name := ast.VariableName(a.src.Text, v); s.find(name) >= 0 {
+			s.expose(name)
+			a.fn.lentForGood = true
+		}
 	}
 }
 
