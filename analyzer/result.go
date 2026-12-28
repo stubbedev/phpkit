@@ -599,6 +599,16 @@ func (r Result) Variables(stmt ast.NodeID) ([]Variable, bool) {
 	return r.inspection.variables(r.inspection.vars, s.vars), true
 }
 
+// Reached tells whether control may get to a statement of a body: not after a return, a
+// throw, a break or a call that never returns, by its docblock too. The branch of a
+// condition that never holds still counts as reached. A declaration, and the block that is
+// the whole body of a function, are no statements that control gets to, and the code of a
+// trait is reached only where an analysed class uses it.
+func (r Result) Reached(stmt ast.NodeID) bool {
+	_, ok := r.scope(stmt)
+	return ok
+}
+
 func (r Result) Paths(stmt ast.NodeID) ([]Variable, bool) {
 	s, ok := r.scope(stmt)
 	if !ok {

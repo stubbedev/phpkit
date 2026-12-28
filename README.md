@@ -852,6 +852,7 @@ s.InspectAll(func(path string, seen session.Inspection) {
   its body, and whether these are all: they are not when it calls a function that
   has no `@throws`. An `Error` that PHP raises itself for a value it does not
   take, such as a `TypeError`, may be missing; `EnableProofRules` reports those.
+- `Result.Reached(stmt)` tells whether control gets to a statement.
 
 ### Extensions
 

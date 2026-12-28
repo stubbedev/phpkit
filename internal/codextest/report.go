@@ -20,6 +20,7 @@ const (
 	lineFiltered  = "%s:%d:%d filtered %s %s"
 	lineCallees   = "%s:%d:%d %s => %s"
 	lineUse       = "%s %s"
+	unreached     = "not reached"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
 	calleeSep     = ", "
@@ -102,6 +103,16 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 			named = append(named, fmt.Sprintf(lineUse, u.Kind, what))
 		}
 		return named
+	})
+}
+
+// UnreachedReport lists the echo statements that Reached denies.
+func UnreachedReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) []string {
+		if n.Kind() != ast.KindEcho || result.Reached(n.ID()) {
+			return nil
+		}
+		return []string{unreached}
 	})
 }
 

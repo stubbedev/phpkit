@@ -900,6 +900,7 @@ func (flags) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.Resolve
 const (
 	usesProject    = "uses"
 	throwsProject  = "throws"
+	reachedProject = "reached"
 	calleesProject = "callees"
 	calleesFacade  = `Callees\Facade`
 	calleesTarget  = `Callees\Target`
@@ -941,6 +942,12 @@ func checkNodes(t *testing.T, project string, report func(*analyzer.Analyzer, *c
 func TestUses(t *testing.T) {
 	checkNodes(t, usesProject, func(a *analyzer.Analyzer, cb *codex.Codebase, files []codextest.File) string {
 		return codextest.UseReport(a, cb, files, codextest.Base)
+	})
+}
+
+func TestReached(t *testing.T) {
+	checkNodes(t, reachedProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
+		return codextest.UnreachedReport(a, files, codextest.Base)
 	})
 }
 

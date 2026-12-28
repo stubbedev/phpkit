@@ -1,0 +1,4 @@
+reached.php:17:9 echo 'after return'; => not reached
+reached.php:30:9 echo 'after continue'; => not reached
+reached.php:33:5 echo 'after never'; => not reached
+reached.php:40:9 echo 'in an unused trait'; => not reached
