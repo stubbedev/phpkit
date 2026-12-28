@@ -267,6 +267,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 			a.mixedAssigned(operand, next.typ, s)
 			a.referenceWritten(name, operand.Span(), s)
 			a.foreachReferenceWritten(name, operand.Span(), s)
+			a.handedWritten(operand, next, s)
 		}
 		return
 	}

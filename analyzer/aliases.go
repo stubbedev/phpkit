@@ -22,6 +22,9 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 	}
 	switch {
 	case a.strict&StrictAliases == 0:
+		if s.holdsKept() && !a.keepsState(d, args) {
+			a.membersWritten(s)
+		}
 		if len(a.fn.globals) > 0 && a.followsResources() && !a.keepsState(d, args) {
 			a.handlesReplaced(a.fn.globals, s)
 		}
@@ -245,7 +248,11 @@ func (a *Analyzer) eachProperty(object types.Type, name string, visit func(codex
 // StrictAliases it only doubts the property where not all names of an object are known.
 func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if a.strict&StrictAliases == 0 {
-		if p, ok := ast.As[ast.PropertyFetch](itemRoot(target)); ok {
+		root := itemRoot(target)
+		if root.Kind() == ast.KindStaticPropertyFetch || root.Kind() == ast.KindPropertyFetch {
+			a.membersWritten(s)
+		}
+		if p, ok := ast.As[ast.PropertyFetch](root); ok {
 			property, _ := codex.PropertyName(p, a.src.Text)
 			a.untracedWritten(a.writtenOn(p, s), property, s)
 		}

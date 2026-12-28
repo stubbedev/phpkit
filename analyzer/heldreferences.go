@@ -237,6 +237,14 @@ func (a *Analyzer) keptWritten(s *scope) {
 	a.keptWrittenBut(s, func(string) bool { return false })
 }
 
+// membersWritten lets only those of them be written that refer to a property.
+func (a *Analyzer) membersWritten(s *scope) {
+	a.keptWrittenBut(s, func(name string) bool {
+		_, member := s.get(memberKey + name)
+		return !member
+	})
+}
+
 // keptWrittenBut lets the references that code outside keeps be written, but for those of
 // variables of which it is known what they hold.
 func (a *Analyzer) keptWrittenBut(s *scope, known func(name string) bool) {
@@ -426,7 +434,7 @@ func (s *scope) letGo(name string) {
 	if s.find(keptKey+name) >= 0 {
 		s.put(variable{name: s.arena.Text(reboundKey, name), path: true})
 	}
-	for _, key := range [...]string{parameterKey + name, handedKey + name, handedNativeKey + name, handedOtherKey + name, keptKey + name, keptKey + name + itemSuffix} {
+	for _, key := range [...]string{parameterKey + name, handedKey + name, handedNativeKey + name, handedOtherKey + name, memberKey + name, keptKey + name, keptKey + name + itemSuffix} {
 		if i := s.find(key); i >= 0 {
 			s.vars.remove(i)
 		}

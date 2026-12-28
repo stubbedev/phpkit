@@ -638,6 +638,56 @@ excludedvalues.php:5:1 missing-return-type Undeclared\ExcludedValues\wrapped has
 excludedvalues.php:7:26 invalid-argument argument $data of unserialize expects string, mixed given
 excludedvalues.php:15:1 missing-parameter-type Undeclared\ExcludedValues\unwrapped has parameter $text with no type
 excludedvalues.php:15:1 missing-return-type Undeclared\ExcludedValues\unwrapped has no return type
+handedbymethod.php:23 $this->held = 7 => 7
+handedbymethod.php:29 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:30 $holder->held = 1 => 1
+handedbymethod.php:31 $held = &$holder->held() => int|string|null
+handedbymethod.php:32 $held = 'a' => 'a'
+handedbymethod.php:33 $result = [$held, $holder->held] => array{'a', int|string|null}
+handedbymethod.php:40 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:41 $held = &$holder->held() => int|string|null
+handedbymethod.php:42 $held = 'a' => 'a'
+handedbymethod.php:43 $holder->held = 3 => 3
+handedbymethod.php:44 $result = [$held, $holder->held] => array{int|string|null, 3}
+handedbymethod.php:51 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:52 $held = &$holder->held() => int|string|null
+handedbymethod.php:53 $held = 'a' => 'a'
+handedbymethod.php:55 $result = $held => int|string|null
+handedbymethod.php:62 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:63 $holder->held = 1 => 1
+handedbymethod.php:64 $held = &$holder->held() => int|string|null
+handedbymethod.php:66 $result = $holder->held => int|string|null
+handedbymethod.php:73 Holder::$shared = 1 => 1
+handedbymethod.php:74 $shared = &Holder::shared() => int|string|null
+handedbymethod.php:75 $shared = 'a' => 'a'
+handedbymethod.php:76 $first = Holder::$shared => int|string|null
+handedbymethod.php:77 Holder::$shared = 5 => 5
+handedbymethod.php:78 $result = [$shared, $first] => array{int|string|null, int|string|null}
+handedbymethod.php:85 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:86 $holder->held = 1 => 1
+handedbymethod.php:88 $held = &$holder->held() => int|string|null
+handedbymethod.php:90 $held = 7 => 7
+handedbymethod.php:92 $held = 'a' => 'a'
+handedbymethod.php:93 $result = $holder->held => int|string|null
+handedbymethod.php:100 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:101 $held = &$holder->held() => int|string|null
+handedbymethod.php:103 $held = 5 => 5
+handedbymethod.php:104 $holder->held = 'a' => 'a'
+handedbymethod.php:105 $result = [$held, $holder->held] => array{5, 'a'}
+handedbymethod.php:112 $holder = new Holder() => Undeclared\HandedByMethod\Holder
+handedbymethod.php:113 $holder->held = 1 => 1
+handedbymethod.php:114 $held = $holder->held() => int|string|null
+handedbymethod.php:115 $held = 'a' => 'a'
+handedbymethod.php:116 $result = [$held, $holder->held] => array{'a', 1}
+handedbymethod.php:27:1 missing-return-type Undeclared\HandedByMethod\writtenThroughIt has no return type
+handedbymethod.php:38:1 missing-return-type Undeclared\HandedByMethod\writtenBeneathIt has no return type
+handedbymethod.php:49:1 missing-return-type Undeclared\HandedByMethod\writtenByMethod has no return type
+handedbymethod.php:60:1 missing-return-type Undeclared\HandedByMethod\countedUp has no return type
+handedbymethod.php:65:5 invalid-step-operand ++ on int|string|null
+handedbymethod.php:71:1 missing-return-type Undeclared\HandedByMethod\ofStatic has no return type
+handedbymethod.php:83:1 missing-return-type Undeclared\HandedByMethod\inOneBranch has no return type
+handedbymethod.php:98:1 missing-return-type Undeclared\HandedByMethod\givenUp has no return type
+handedbymethod.php:110:1 missing-return-type Undeclared\HandedByMethod\valueOnly has no return type
 itemsset.php:7 $seen = [] => array{}
 itemsset.php:9 $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
 itemsset.php:9 [$x, $y] = $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}

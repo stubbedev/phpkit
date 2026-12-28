@@ -15,6 +15,7 @@ const (
 	handedKey       = "\\handed\\"
 	handedNativeKey = handedKey + "native\\"
 	handedOtherKey  = handedKey + "other\\"
+	memberKey       = handedKey + "member\\"
 
 	// handingLimit is how many methods that return what another one hands out are followed.
 	handingLimit = 4
@@ -29,6 +30,8 @@ type lentSlot struct {
 	declared types.Type
 	// native is the type that PHP keeps the property to whatever is written to it.
 	native types.Type
+	// property is the literal name of the property, or nil where that is not known.
+	property types.Type
 	// other tells that the reference may be to something that is not known.
 	other bool
 }
@@ -39,6 +42,7 @@ func (a *Analyzer) lentSlotOf(property ast.Expr, s *scope) (slot lentSlot, ok bo
 		return lentSlot{}, false
 	}
 	slot.declared = a.propertyType(p.class, p.look, p.receiver)
+	slot.property = a.arena.StringLit(p.look.Name())
 	if native := p.look.Member().Native(); !native.IsNil() {
 		slot.native = a.boundNative(native, nil, callee{receiver: p.receiver, class: p.class})
 	}
@@ -299,11 +303,15 @@ func eachReturned(body ast.Node, visit func(value ast.Expr)) {
 // handedReferred notes what a variable is a reference to that a call gave. Where it may be
 // to several slots it holds what all of them are meant to, and PHP refuses what none takes.
 func (a *Analyzer) handedReferred(name string, value ast.Expr, s *scope) {
-	if a.strict&StrictAliases == 0 || a.peeking() {
+	if a.peeking() {
 		return
 	}
 	var shared lentSlot
-	for _, slot := range a.handedSlots(value, s) {
+	slots, other := a.handedSlots(value, s), false
+	property := a.arena.Never()
+	for _, slot := range slots {
+		other = other || slot.other || slot.declared.IsNil()
+		property = a.eitherNamed(property, slot.property)
 		if slot.other {
 			s.put(variable{name: s.arena.Text(handedOtherKey, name), path: true})
 		}
@@ -322,6 +330,45 @@ func (a *Analyzer) handedReferred(name string, value ast.Expr, s *scope) {
 		s.put(variable{name: s.arena.Text(handedKey, name), valued: documented(shared.declared), path: true})
 		s.put(variable{name: s.arena.Text(handedNativeKey, name), valued: documented(shared.native), path: true})
 	}
+	switch {
+	case other:
+		s.reachMembers(name, property, a.anyWritten())
+	case len(slots) > 0:
+		s.reachMembers(name, property, documented(shared.declared))
+	}
+}
+
+// eitherNamed gives the literal names of what may be one or another property, or nil where
+// one of them has no known name.
+func (a *Analyzer) eitherNamed(x, y types.Type) types.Type {
+	if x.IsNil() || y.IsNil() {
+		return types.Type{}
+	}
+	return a.arena.Union(x, y)
+}
+
+// reachMembers notes that a variable is a reference to a property of an object that is not
+// known, which other code writes what is given to.
+func (s *scope) reachMembers(name string, property types.Type, written valued) {
+	s.keepReference(name, written)
+	s.put(variable{name: s.arena.Text(memberKey, name), valued: documented(property), path: true})
+}
+
+// membersReached forgets the properties that a write to a variable may have written.
+func (a *Analyzer) membersReached(name string, s *scope) {
+	property, reaches := s.get(memberKey + name)
+	if !reaches {
+		return
+	}
+	var buf [literalBuffer]string
+	properties, named := literalStrings(buf[:0], property.typ)
+	if !named {
+		properties = []string{token.TextNone}
+	}
+	a.forgetMembers(s, properties, func(_, rest string) bool {
+		return strings.Contains(rest, token.TextLeftParen) || slices.ContainsFunc(properties, func(written string) bool { return readsProperty(rest, written) })
+	})
+	a.keptWrittenBut(s, func(kept string) bool { return kept == name })
 }
 
 // sharedDeclared gives what two slots are both meant to hold.
@@ -340,6 +387,8 @@ func (a *Analyzer) handedJoined(own, other *variable) valued {
 	switch {
 	case strings.HasPrefix(own.name, handedOtherKey):
 		return own.valued
+	case strings.HasPrefix(own.name, memberKey):
+		return documented(a.eitherNamed(own.typ, other.typ))
 	case strings.HasPrefix(own.name, handedNativeKey):
 		return documented(a.either(own.typ, other.typ))
 	}
@@ -348,11 +397,8 @@ func (a *Analyzer) handedJoined(own, other *variable) valued {
 
 // handedWritten reports what a write leaves in the property that a variable refers to.
 func (a *Analyzer) handedWritten(target ast.Expr, value valued, s *scope) {
-	if a.strict&StrictAliases == 0 {
-		return
-	}
 	if root := itemRoot(target); root.Kind() == ast.KindPropertyFetch {
-		if root.ID() != target.ID() && !value.typ.IsNil() {
+		if a.strict&StrictAliases != 0 && root.ID() != target.ID() && !value.typ.IsNil() {
 			a.itemHandedWritten(root, target, value, s)
 		}
 		return
@@ -365,8 +411,9 @@ func (a *Analyzer) handedWritten(target ast.Expr, value valued, s *scope) {
 		return
 	}
 	name := ast.VariableName(a.src.Text, v)
+	a.membersReached(name, s)
 	held, ok := s.get(name)
-	if !ok || held.typ.IsNil() {
+	if a.strict&StrictAliases == 0 || !ok || held.typ.IsNil() {
 		return
 	}
 	if handed, refers := s.get(handedKey + name); refers {
