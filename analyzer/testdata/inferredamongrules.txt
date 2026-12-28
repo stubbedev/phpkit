@@ -476,6 +476,7 @@ reference:
 - negatedconditions.php:32:8 invalid-array-access offset 3 accessed on list<string>|false
 - negatedconditions.php:33:3 invalid-array-access offset [] accessed on list<string>|false
 - negatedconditions.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+- nullablekeys.php:8:5 invalid-return-statement Nullablekeys\before returns mixed, declared int
 - pairoffsets.php:12:7 mixed-method-call method m() called on mixed
 - pairoffsets.php:14:7 mixed-method-call method m() called on mixed
 - pairoffsets.php:15:12 mixed-array-access offset 0 accessed on mixed

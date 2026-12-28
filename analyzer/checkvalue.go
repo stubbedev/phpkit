@@ -914,7 +914,13 @@ func (a *Analyzer) operationFails(op token.Kind, l, r types.Type) bool {
 			return !a.allOf(l, isString) || !a.allOf(r, isString)
 		}
 	}
-	return !a.allOf(l, a.arithmeticOperand) || !a.allOf(r, a.arithmeticOperand) || divides(op) && a.zeroDivisor(r)
+	return !a.calculable(l) || !a.calculable(r) || divides(op) && a.zeroDivisor(r)
+}
+
+// calculable takes an array-key for a number only on its own: PHPStan lets it pass as a loose
+// type, which it no longer is beside a null where every part of a type counts.
+func (a *Analyzer) calculable(t types.Type) bool {
+	return a.allOf(t, a.arithmeticOperand) && (a.strict&StrictMaybes == 0 || !t.IsUnion() || !a.anyOf(t, isArrayKey))
 }
 
 type numberObject struct {
