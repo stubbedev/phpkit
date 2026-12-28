@@ -3731,7 +3731,8 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.yielded = a.flow.yielded[:a.fn.yieldedFrom]
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom, a.fn.head, a.fn.templates = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.yieldedFrom, enclosing.head, enclosing.templates
 	a.flow.base = base
-	a.notesThrown(f.Body().Node(), throws, bodyEnd{released: a.notesReleased(f.Body().Node(), a.recordedScopes(), inner)})
+	own := func(name string) bool { return hasParam(f.Params(), name, a.src.Text) }
+	a.notesThrown(f.Body().Node(), throws, bodyEnd{released: a.notesReleased(f.Body().Node(), a.recordedScopes(), inner, own)})
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	if writesShared {

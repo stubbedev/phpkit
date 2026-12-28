@@ -15,9 +15,12 @@ import (
 // those that convert or compare them are known by name.
 const arrayFunctions = "array_"
 
+func everyVariable(string) bool { return true }
+
 // notesReleased notes the destructors that may run when a body lets go of what it held: of
 // its variables, and of what it made and was given by calls. It tells whether any other may.
-func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope) (unknown bool) {
+// The scope at its end may hold more than its own variables.
+func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(name string) bool) (unknown bool) {
 	if a.rec == nil {
 		return false
 	}
@@ -28,7 +31,7 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope) (unknown b
 	defer a.leavesUse(a.entersUse(body.ID()))
 	released := releasedValues{a: a, destructed: destructed}
 	for _, v := range s.vars.all() {
-		if !v.path && v.name != token.TextThis {
+		if !v.path && v.name != token.TextThis && own(v.name) {
 			released.add(v.typ)
 		}
 	}
@@ -40,7 +43,7 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope) (unknown b
 			}
 		}
 	}
-	var given ast.NodeID
+	given := body.ID()
 	codex.WalkOwnCode(body, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindThrow:

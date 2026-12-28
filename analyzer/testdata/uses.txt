@@ -105,7 +105,6 @@ uses.php:241:1 { => releases Uses\Magic::__destruct, releases ?
 uses.php:242:5 makesMagic() => calls Uses\makesMagic
 uses.php:247:1 { => releases ?
 uses.php:248:5 usort($numbers, fn(int $a, int $b): int => $a <=> $b) => calls usort, makes callable ?, implicitly calls ?
-uses.php:248:48 $a <=> $b => releases ?
 uses.php:249:5 array_map('Uses\half', $numbers) => calls array_map, makes callable Uses\half, implicitly calls Uses\half
 uses.php:250:5 register_shutdown_function('Uses\half', 1) => calls register_shutdown_function, makes callable Uses\half
 uses.php:251:5 json_encode($told) => calls json_encode, implicitly calls Uses\Told::jsonSerialize

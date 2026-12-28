@@ -504,7 +504,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])
-	a.notesThrown(body.Node(), throws, bodyEnd{falls: !s.exited, released: a.notesReleased(body.Node(), scopes, s)})
+	a.notesThrown(body.Node(), throws, bodyEnd{falls: !s.exited, released: a.notesReleased(body.Node(), scopes, s, everyVariable)})
 	a.closeThrows(throws)
 	a.flow.thrown, a.flow.base = a.flow.thrown[:thrown], base
 	a.unused(body)
