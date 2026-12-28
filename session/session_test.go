@@ -82,7 +82,6 @@ const (
 	referenceLine     = "\t%s:%d:%d %v %s"
 	errNotDeclared    = "no declaration of %v"
 	opSet             = "set"
-	heldKey           = `resting\held`
 	lineRest          = "%s names [%s], %s differ"
 	openGolden        = "testdata/opened.txt"
 	editedGolden      = "testdata/edited.txt"
@@ -147,7 +146,6 @@ const (
 	errUnnamed     = "%v names every file or not %s"
 	errTreeHeld    = "the replaced tree of %s is still held"
 	errPosition    = "%s at %s is %s, want %s"
-	errNamed       = "without inference %v are named"
 	errPluginRuns  = "the plugin was built %d times, want %d"
 	errAlias       = "%s is declared before %t, during %t, after %t"
 	errFound       = "%s found: %t"
@@ -582,13 +580,12 @@ func TestUpdatesReachAFileAnalysedAlone(t *testing.T) {
 // What a catch can tell of a builtin method ends where a class of the project may
 // override it, and holds again without that class.
 func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
-	configs := map[bool]analyzer.Config{false: declaredConfig(), true: inferringConfig()}
 	for _, name := range [...]string{mineFile, nestedFile} {
 		src, err := os.ReadFile(filepath.Join(extending, name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		for inferring, cfg := range configs {
+		for _, cfg := range [...]analyzer.Config{declaredConfig(), inferringConfig()} {
 			root := locatedAt(t, reflecting)
 			s, err := session.Open(root, cfg)
 			if err != nil {
@@ -609,7 +606,7 @@ func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if !slices.Contains(change.Classes, parameterKey) || slices.Contains(change.Files, reader) != inferring {
+				if !slices.Contains(change.Classes, parameterKey) || !slices.Contains(change.Files, reader) {
 					t.Errorf(errUnnamed, change, readerFile)
 				}
 				if after := issuesAt(t, s, reader); after != step.issues {
@@ -622,12 +619,11 @@ func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
 
 // What any code unsets, which classes have a __get(), what closures write and which methods
 // take a reference is asked of the whole project. A file that rests on the answer is found
-// again once another file changes it: without inference by the class it looked up. So is one
-// that reads a method as each of the classes that inherit it, while they are few.
+// again once another file changes it. So is one that reads a method as each of the classes
+// that inherit it, while they are few.
 func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
 	var lines []string
 	for _, cfg := range [...]analyzer.Config{declaredConfig(), inferringConfig()} {
-		inferring := cfg.Features&analyzer.FeatureInferUndeclared != 0
 		r := newReaching(t, resting, cfg)
 		own := r.s.Files()
 		found := map[string]string{}
@@ -655,7 +651,7 @@ func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
 					continue
 				}
 				differ = append(differ, codextest.Rel(t, r.dir, file))
-				if !slices.Contains(change.Files, file) && (inferring || file != path && !slices.Contains(change.Classes, heldKey)) {
+				if !slices.Contains(change.Files, file) {
 					t.Errorf(errUnreached, what, file, found[file], fresh[file])
 				}
 			}
@@ -759,14 +755,6 @@ func typeOfID(tb testing.TB, seen session.Inspection) string {
 		tb.Fatalf(errVariables, needleID, vars)
 	}
 	return typ.String()
-}
-
-func TestWithoutInferenceNoFileIsNamed(t *testing.T) {
-	s := open(t, declaredConfig())
-	report(t, s)
-	if named := set(t, s, entityFile).Files; named != nil {
-		t.Errorf(errNamed, named)
-	}
 }
 
 func TestAnInspectionOutlivesUpdates(t *testing.T) {

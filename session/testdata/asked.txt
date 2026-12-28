@@ -26,7 +26,6 @@ Codebase.FunctionFrom file function
 Codebase.Having member
 Codebase.Heirs class
 Codebase.Included - "Session names who includes a file, and BodyReader is told of the rest"
-Codebase.IncludesAlike - "compares two versions of a file"
 Codebase.Invokable class
 Codebase.Invoked type
 Codebase.Keep - "changes the view"

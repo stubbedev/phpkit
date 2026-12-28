@@ -131,10 +131,10 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	index := project.New(autoload, root.Version)
 	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
-	s.config.Analysed, s.config.Lend = s.analysed, s.lend
+	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
+	s.asked.reset()
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
-		s.config.Load, s.config.Asked, s.config.Inferences, s.extended = s.load, s.asks, analyzer.NewInferences(), codex.NewAsks()
-		s.asked.reset()
+		s.config.Load = s.load
 	}
 	if len(added.loadOrder) > 0 {
 		index.SetLoadOrder(added.loadOrder)
@@ -217,13 +217,12 @@ type Change struct {
 	// Classes are the lower-case names of the classes the update touches, those
 	// built on them included, that something looked up before.
 	Classes []string
-	// Files are the analysed files in which FeatureInferUndeclared may find
-	// something else than before, sorted: the file itself, those that asked for a
+	// Files are the analysed files in which something else than before may be found,
+	// sorted: the file itself, those that asked for a
 	// declaration that is another now, and those that rest on the bodies of any of
 	// these. They are all files where a file that includes others or gives classes other
 	// names changes, or where an extension asked. One that was not analysed since an
-	// earlier update named it, or never, may be left out. Without the feature they are
-	// the files that include the file, where that does something else to their variables.
+	// earlier update named it, or never, may be left out.
 	Files []string
 }
 

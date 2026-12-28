@@ -131,13 +131,6 @@ func (s *scanner) keepScopeNames() {
 	}
 }
 
-// IncludesAlike tells whether including a file does the same with a new scan of it, which is
-// nil once the file is gone.
-func (c *Codebase) IncludesAlike(path string, now *File) bool {
-	before, ok := c.d.file(path)
-	return ok && now != nil && before.scopeDoesAs(now)
-}
-
 // Included is what including a file does to the code that includes it. A file has effects
 // if it may change more than the variables that it names.
 type Included struct {

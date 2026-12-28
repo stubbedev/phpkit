@@ -109,7 +109,7 @@ change, err := s.Set(path, src)
 if err != nil {
 	return err
 }
-fmt.Println("reanalyze users of", change.Classes)
+fmt.Println("analyze again", change.Files)
 ```
 
 - `Config.Analysed` picks the files to analyze, by default those outside
@@ -137,15 +137,14 @@ fmt.Println("reanalyze users of", change.Classes)
   the project again when they change.
 - `Config.Load` and `Config.Asked` cannot be set. With `FeatureInferUndeclared` a
   session gives the analyzers the bodies of the analyzed files itself.
-- With that feature a new body in one file can change issues in others.
+- A change of one file can change issues in others, with that feature also a new body.
   `Change.Files` names the files to analyze again, the changed one among them:
   those that asked for a declaration that is another now, also one that was not
   there, and those whose analysis rests on the bodies of any of these. All are named
   where a file that includes others or calls `class_alias` declares something else,
   and where an extension asked for what changed, as it does not tell for which
   file. A file may not be named again before it was analyzed again, so keep the
-  names until then. Without the feature it holds the files that include
-  the changed one, where that now does something else to their variables.
+  names until then.
 
 `all.Plugins()` holds every plugin. Each applies to the projects whose Composer
 packages it names; `Always()` applies one regardless, for example to a WordPress

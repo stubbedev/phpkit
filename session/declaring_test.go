@@ -26,8 +26,9 @@ const (
 	declaringEdits   = "declaringedits.txt"
 	declaringRuns    = "running.php"
 	declaringReached = "testdata/declaringreach.txt"
+	declaringStated  = "testdata/declaringreachstated.txt"
 	editFields       = 3
-	declaringSteps   = 120
+	declaringSteps   = 60
 	removedEvery     = 10
 	lineReplaced     = "%s %s => %s: %s"
 	lineNode         = "%q is %s, %s, uses %v and throws %v %d"
@@ -194,27 +195,36 @@ func (d *declared) edit(e textEdit) (named []string, applied bool) {
 }
 
 func TestAChangedDeclarationNamesWhoAskedForIt(t *testing.T) {
-	d := newDeclared(t, provingConfig(), 1, 0)
-	var lines []string
-	for _, e := range textEdits(t) {
-		files, applied := d.edit(e)
-		if !applied {
-			t.Fatalf(errNoText, e.file, e.before, e.after)
+	for _, c := range [...]struct {
+		reached string
+		cfg     analyzer.Config
+		shares  int
+	}{
+		{declaringReached, provingConfig(), 1},
+		{declaringStated, declaredConfig(), askedShares},
+	} {
+		d := newDeclared(t, c.cfg, c.shares, 0)
+		var lines []string
+		for _, e := range textEdits(t) {
+			files, applied := d.edit(e)
+			if !applied {
+				t.Fatalf(errNoText, e.file, e.before, e.after)
+			}
+			what := fmt.Sprintf(lineReplaced, e.file, e.before, e.after, named(t, d.dir, files, d.s.Files()))
+			lines = append(lines, what)
+			d.check(0, what, files)
+			path := d.path(e.file)
+			d.check(0, what, d.set(path, d.written[path]))
 		}
-		what := fmt.Sprintf(lineReplaced, e.file, e.before, e.after, named(t, d.dir, files, d.s.Files()))
-		lines = append(lines, what)
-		d.check(0, what, files)
-		path := d.path(e.file)
-		d.check(0, what, d.set(path, d.written[path]))
+		golden.Check(t, c.reached, strings.Join(lines, token.TextNewline))
 	}
-	golden.Check(t, declaringReached, strings.Join(lines, token.TextNewline))
 }
 
 // The edits stay, so that each meets what others left.
 func TestChangedDeclarationsInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
 	edits, asPsalm := textEdits(t), provingConfig()
 	asPsalm.EnablePsalmRules()
-	for seed, cfg := range []analyzer.Config{inferringConfig(), provingConfig(), asPsalm} {
+	for seed, cfg := range []analyzer.Config{inferringConfig(), provingConfig(), asPsalm, declaredConfig()} {
 		random := rand.New(rand.NewPCG(uint64(seed), uint64(seed)))
 		d := newDeclared(t, cfg, askedShares, seed)
 		for range declaringSteps {

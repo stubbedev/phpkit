@@ -131,9 +131,6 @@ func (r scanned) version() codex.FileVersion {
 // renewed applies a change and names the files to analyse again: the one that changed, those
 // that asked for what is another now, and those that rest on the bodies of any of these.
 func (s *Session) renewed(path string, read scanned, apply func() update) update {
-	if s.config.Asked == nil {
-		return s.renewedIncluders(path, read, apply)
-	}
 	was, is := s.codebase.FileVersion(path), read.version()
 	place, held := s.at[hostfs.Key(path)]
 	doElse := was.Scan == nil || is.Scan == nil || !was.Scan.DeclaresAs(is.Scan) || !was.Scan.BodiesDoAs(is.Scan)
@@ -192,25 +189,6 @@ func (s *Session) reachAll() []string {
 	s.asked.reset()
 	s.extended.Forget()
 	return s.asksAnew(slices.Collect(maps.Values(s.at)))
-}
-
-// renewedIncluders applies a change and names the files that include the one at path, or
-// that include one of those, where that does something else to their variables than before.
-func (s *Session) renewedIncluders(path string, read scanned, apply func() update) update {
-	before, held := s.index.Table(path)
-	if held && read.table != nil && before.DeclaresAs(read.table) && s.codebase.IncludesAlike(path, read.input.Scan) {
-		return apply()
-	}
-	var files []string
-	if held {
-		files = s.includers(path)
-	}
-	done := apply()
-	if !held {
-		files = s.includers(path)
-	}
-	done.Files = files
-	return done
 }
 
 // includers gives the analysed files that include a file, themselves or by another one, sorted.
