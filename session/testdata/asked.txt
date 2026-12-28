@@ -1,0 +1,80 @@
+# What the codebase and its classes are asked by, and what for: names of a class, a
+# function, a constant, a member or a file, or what is told of in askable. A dash is of
+# what an edit is not told to change, with the reason. What takes nothing but an arena or a
+# reader is asked too, and need not be here.
+Codebase.Aliased class
+Codebase.Ancestors class
+Codebase.BodiesRead - "keeps what was asked itself"
+Codebase.Builtin - "tells of a file by itself"
+Codebase.Builtins - "no file of the project changes it"
+Codebase.Changed - "tells what changed"
+Codebase.Class class
+Codebase.Constant constant
+Codebase.ConstantFrom file constant
+Codebase.Construct class
+Codebase.Declared class-like
+Codebase.DefinesFirst definition
+Codebase.Derived - "notes what its view is asked, as Having shows"
+Codebase.Expand type
+Codebase.Extended class
+Codebase.Extends class class
+Codebase.FileVersion - "tells of a file by itself"
+Codebase.Filter class
+Codebase.Final class
+Codebase.Function function
+Codebase.FunctionFrom file function
+Codebase.Having member
+Codebase.Heirs class
+Codebase.Included - "Session names who includes a file, and BodyReader is told of the rest"
+Codebase.IncludesAlike - "compares two versions of a file"
+Codebase.Invokable class
+Codebase.Invoked type
+Codebase.Keep - "changes the view"
+Codebase.Kept - "tells of the view"
+Codebase.LateConstant class constant
+Codebase.Lift type class
+Codebase.MayBeUnset class member
+Codebase.MovedCodeReaches class member
+Codebase.NamesCallable callable
+Codebase.OnlyClass class
+Codebase.OnlyFunction function
+Codebase.Overrides class member
+Codebase.Property class member
+Codebase.ReadsBodies - "notes a file for good"
+Codebase.ReadsMembers - "notes what a class declares"
+Codebase.Remove - "changes the codebase"
+Codebase.RivalConstants file constant-value
+Codebase.Set - "changes the codebase"
+Codebase.SubclassAccesses class
+Codebase.Subtypes class
+Codebase.SupplyClasses - "changes the codebase"
+Codebase.TakesReferences member
+Codebase.TraitUsers class
+Codebase.TraitUsersWithin class anywhere
+Codebase.Variance class number
+Codebase.Version - "no file of the project changes it"
+Codebase.View - "makes a view"
+Class.ArgOf class template
+Class.ArgsOf class
+Class.Beyond - "leaves out members that were asked for"
+Class.Bind type template
+Class.Binding - "gives a function, which Bind calls too"
+Class.Case member
+Class.Constant member
+Class.DeclaredAbove member
+Class.Extends class
+Class.Method member
+Class.MethodFrom member-value
+Class.Property member
+Class.Shows shown
+ClassLike.Alias member
+ClassLike.DeclaredMethod member
+ClassLike.Declares member-kind member
+ClassLike.Excluded - "tells what Adaptations does"
+ClassLike.Template - "tells what Templates does"
+Lookup.Decided decision
+Lookup.InClass type
+Lookup.ParamClosureThis number
+Lookup.ParamOut number
+Lookup.ParamType number
+Lookup.ParamTypeOfContract number

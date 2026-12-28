@@ -11,9 +11,12 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -21,11 +24,13 @@ import (
 const (
 	declaredProject  = "testdata/declaring"
 	declaringEdits   = "declaringedits.txt"
+	declaringRuns    = "running.php"
 	declaringReached = "testdata/declaringreach.txt"
 	editFields       = 3
 	declaringSteps   = 120
 	removedEvery     = 10
 	lineReplaced     = "%s %s => %s: %s"
+	lineNode         = "%q is %s, %s, uses %v and throws %v %d"
 	errNoText        = "%s has neither %q nor %q"
 	errStale         = "seed %d, after %s: %s was named %t\n%s\nand is in a new session\n%s"
 )
@@ -58,11 +63,47 @@ type declared struct {
 	written map[string]string
 	now     map[string]string
 	found   map[string]string
+	clean   map[string]string
+	askers  []*asker
+	answers [][]told
+	first   [][]told
 }
 
-func newDeclared(tb testing.TB, cfg analyzer.Config) *declared {
+// seenWhole is analysed with all that is told of each node.
+func seenWhole(tb testing.TB, dir string, s *session.Session, paths []string, found map[string]string) {
 	tb.Helper()
-	root, s := openAt(tb, declaredProject, cfg)
+	analysed(tb, dir, s, paths, found)
+	for _, path := range paths {
+		seen, err := s.InspectUses(path)
+		if err != nil {
+			tb.Fatal(err)
+		}
+		lines := []string{found[path]}
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			classes, extent := seen.Throws(n.ID())
+			lines = append(lines, fmt.Sprintf(lineNode, n.Span().Text(seen.Src), seen.TypeOf(n.ID()), seen.NativeTypeOf(n.ID()), seen.Uses(n.ID()), classes, extent))
+			return true
+		})
+		found[path] = strings.Join(lines, token.TextNewline)
+	}
+}
+
+// openDeclaring opens the project with a script that runs first, as a plugin may tell of.
+func openDeclaring(tb testing.TB, cfg analyzer.Config) (project.Root, *session.Session) {
+	tb.Helper()
+	root := locatedAt(tb, declaredProject)
+	s, err := session.Open(root, cfg, plugins.Plugin{Name: pluginName, Discover: func(plugins.Project) (plugins.Facts, error) {
+		return plugins.Facts{LoadOrder: []string{filepath.Join(root.Dir, sources, declaringRuns)}}, nil
+	}})
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return root, s
+}
+
+func newDeclared(tb testing.TB, cfg analyzer.Config, shares, share int) *declared {
+	tb.Helper()
+	root, s := openDeclaring(tb, cfg)
 	d := &declared{TB: tb, cfg: cfg, dir: root.Dir, s: s, written: map[string]string{}, found: map[string]string{}}
 	for _, path := range s.Files() {
 		src, err := os.ReadFile(path)
@@ -72,7 +113,11 @@ func newDeclared(tb testing.TB, cfg analyzer.Config) *declared {
 		d.written[path] = string(src)
 	}
 	d.now = maps.Clone(d.written)
-	analysed(tb, d.dir, s, s.Files(), d.found)
+	seenWhole(tb, d.dir, s, s.Files(), d.found)
+	d.clean = maps.Clone(d.found)
+	d.askers = newAsking(d, textEdits(tb)).askers(shares, share)
+	d.first = answers(session.CodebaseOf(s), d.askers)
+	d.answers = d.first
 	return d
 }
 
@@ -86,18 +131,28 @@ func (d *declared) set(path, src string) []string {
 		delete(d.now, path)
 		delete(d.found, path)
 	}
+	cb := session.CodebaseOf(d.s)
+	was := cb.FileVersion(path)
 	change, err := update()
 	if err != nil {
 		d.Fatal(err)
 	}
-	analysed(d, d.dir, d.s, change.Files, d.found)
+	seenWhole(d, d.dir, d.s, change.Files, d.found)
+	before := d.answers
+	if d.answers = d.first; !maps.Equal(d.now, d.written) {
+		d.answers = answers(cb, d.askers)
+	}
+	d.heeds(before, cb.Changed(path, was, cb.FileVersion(path)), d.answers)
 	return change.Files
 }
 
 // anew gives what a new session finds.
 func (d *declared) anew() map[string]string {
 	d.Helper()
-	_, s := openAt(d, declaredProject, d.cfg)
+	if maps.Equal(d.now, d.written) {
+		return d.clean
+	}
+	_, s := openDeclaring(d, d.cfg)
 	for path, src := range d.written {
 		now, there := d.now[path]
 		var err error
@@ -112,7 +167,7 @@ func (d *declared) anew() map[string]string {
 		}
 	}
 	found := map[string]string{}
-	analysed(d, d.dir, s, s.Files(), found)
+	seenWhole(d, d.dir, s, s.Files(), found)
 	return found
 }
 
@@ -139,7 +194,7 @@ func (d *declared) edit(e textEdit) (named []string, applied bool) {
 }
 
 func TestAChangedDeclarationNamesWhoAskedForIt(t *testing.T) {
-	d := newDeclared(t, provingConfig())
+	d := newDeclared(t, provingConfig(), 1, 0)
 	var lines []string
 	for _, e := range textEdits(t) {
 		files, applied := d.edit(e)
@@ -161,7 +216,7 @@ func TestChangedDeclarationsInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
 	asPsalm.EnablePsalmRules()
 	for seed, cfg := range []analyzer.Config{inferringConfig(), provingConfig(), asPsalm} {
 		random := rand.New(rand.NewPCG(uint64(seed), uint64(seed)))
-		d := newDeclared(t, cfg)
+		d := newDeclared(t, cfg, askedShares, seed)
 		for range declaringSteps {
 			e := edits[random.IntN(len(edits))]
 			path := d.path(e.file)

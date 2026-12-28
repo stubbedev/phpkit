@@ -283,6 +283,37 @@ func entryDirs(in map[string][]string, file string) []string {
 	return slices.Compact(dirs)
 }
 
+// IncludesBy tells whether the path of any include is written with a constant, by itself or
+// through other constants. The case of the name is not looked at.
+func (x *Index) IncludesBy(constant string) bool {
+	var named []string
+	add := func(parts []consteval.Part) {
+		for _, p := range parts {
+			if (p.Kind == consteval.PartConstant || p.Kind == consteval.PartConstantOrGlobal) && !slices.Contains(named, p.Text) {
+				named = append(named, p.Text)
+			}
+		}
+	}
+	for _, id := range x.ids {
+		for include := range x.files[id].table.Includes() {
+			add(include.Parts())
+		}
+	}
+	for followed := 0; followed < len(named); {
+		full := named[followed]
+		followed++
+		for _, name := range [...]string{full, lexer.LastSegment(full)} {
+			if token.EqualFoldASCII(name, constant) {
+				return true
+			}
+			for _, d := range x.Constants(name) {
+				add(d.Symbol.Parts())
+			}
+		}
+	}
+	return false
+}
+
 // Includes gives the files of the project that a file includes by itself, in order.
 func (x *Index) Includes(file string) []string {
 	f, ok := x.indexed(file)

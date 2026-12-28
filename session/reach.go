@@ -152,11 +152,8 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 		return done
 	}
 	reached := reach{seen: map[uint32]struct{}{}}
-	if held {
-		reached.add(place)
-		if doElse {
-			s.asked[analyzer.AskWhatBodiesDo].addAsking(&reached, place)
-		}
+	if held && doElse {
+		s.asked[analyzer.AskWhatBodiesDo].addAsking(&reached, place)
 	}
 	for _, by := range including {
 		if id, analysed := s.at[hostfs.Key(by)]; analysed {

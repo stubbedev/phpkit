@@ -4,6 +4,7 @@ namespace Shape;
 
 const LIMIT = 10;
 const LIMIT_LOW = 1;
+const SETTINGS = '/settings.php';
 define('SHAPE_MODE', 'fast');
 
 /** @return positive-int */

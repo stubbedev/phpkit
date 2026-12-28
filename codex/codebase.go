@@ -33,6 +33,7 @@ const (
 type classMap = map[string]*class
 
 type source struct {
+	table   *symbols.Table
 	path    string
 	file    *File
 	aliases []string
@@ -109,10 +110,11 @@ func (c *Codebase) Set(path string, f *File) []string {
 	c.d.relate(old.file, f)
 	c.d.dropShadows(old.file)
 	c.d.indexTraitUses(key, old.file, f)
-	now := source{path: path, file: f, aliases: c.d.aliasKeys(path)}
+	now := c.d.source(path)
+	now.path, now.file = path, f
 	c.d.files[key] = now
 	c.d.indexAliases(old.aliases, now.aliases)
-	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateAll(old, now))))
+	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateRechosen(old, now, c.d.invalidateAll(old, now)))))
 }
 
 // SupplyClasses asks s for the classes that no file declares.
@@ -151,20 +153,21 @@ func (c *Codebase) Remove(path string) []string {
 	c.d.indexAliases(old.aliases, nil)
 	c.d.dropShadows(old.file)
 	c.d.indexTraitUses(key, old.file, nil)
-	now := source{aliases: c.d.aliasKeys(path)}
-	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateAll(old, now))))
+	now := c.d.source(path)
+	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateRechosen(old, now, c.d.invalidateAll(old, now)))))
 }
 
-func (c *declarations) aliasKeys(path string) []string {
+// source gives what the index has of a file.
+func (c *declarations) source(path string) source {
 	t, ok := c.index.Table(path)
 	if !ok {
-		return nil
+		return source{}
 	}
-	var keys []string
+	s := source{table: t}
 	for a := range t.Aliases() {
-		keys = append(keys, token.ToLowerASCII(a.Name()))
+		s.aliases = append(s.aliases, token.ToLowerASCII(a.Name()))
 	}
-	return keys
+	return s
 }
 
 func (c *declarations) indexAliases(old, now []string) {
@@ -192,6 +195,36 @@ func (c *declarations) invalidateAll(sources ...source) []string {
 		for _, key := range s.aliases {
 			changed = c.invalidate(key, changed)
 		}
+	}
+	return changed
+}
+
+// invalidateRechosen lets go of the classes of which another declaration is taken, where there
+// are several, since a file came, went or includes others.
+func (c *declarations) invalidateRechosen(old, now source, changed []string) []string {
+	if old.table != nil && now.table != nil && old.table.LinksAs(now.table) {
+		return changed
+	}
+	var rechosen []string
+	for _, cl := range c.entries() {
+		if cl.stale.Load() || !cl.found() {
+			continue
+		}
+		name := cl.decl.Name()
+		if len(c.index.Classes(name)) < 2 {
+			continue
+		}
+		if decl, ok := c.decl(name); !ok || decl != cl.decl {
+			rechosen = append(rechosen, token.ToLowerASCII(name))
+		}
+	}
+	slices.Sort(rechosen)
+	first := len(changed)
+	for _, key := range rechosen {
+		changed = c.invalidate(key, changed)
+	}
+	for _, key := range changed[first:] {
+		c.answered = append(c.answered, ofClass.about(key))
 	}
 	return changed
 }
@@ -521,10 +554,6 @@ func (c *Codebase) classNamed(name string) (Class, bool) {
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
 	cl, _ := c.d.populate(name, key)
-	if cl == nil {
-		c.noteName(ofClass, name)
-		return Class{}, false
-	}
 	return cl.seen(c)
 }
 
@@ -1675,6 +1704,9 @@ func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) t
 // ThrowsDoc gives the method whose docblock says what is thrown, which may be an inherited
 // one.
 func (l Lookup) ThrowsDoc() Member {
+	if l.Member().Kind() != symbols.Method {
+		return l.Member()
+	}
 	m, _ := l.c.methodThrows(l.r.name)
 	return m
 }

@@ -43,10 +43,10 @@ func (c Changed) Concerns(asks *Asks) bool {
 // Changed gives what the last Set or Remove changed, which gave the file at the path another
 // version.
 func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
-	if was.as(is) {
+	replaced := was.Table != nil && is.Table != nil
+	if replaced && was.Table.LinksAs(is.Table) && was.as(is) {
 		return Changed{asks: slices.Clone(c.d.answered)}
 	}
-	replaced := was.Table != nil && is.Table != nil
 	if c.d.supplying || replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
 		return Changed{any: true}
 	}
@@ -58,11 +58,11 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	d.functions(was, is)
 	d.constants(was, is)
 	d.named(was.Scan, is.Scan)
-	if !replaced {
-		d.autoloads(path)
-	}
 	d.kin(was.Scan, is.Scan)
 	d.below()
+	if d.links {
+		return Changed{any: true}
+	}
 	asks := make([]ask, 0, len(d.changed))
 	for k := range d.changed {
 		asks = append(asks, k)
@@ -81,12 +81,14 @@ type memberName struct {
 }
 
 // difference collects what two versions of a file tell apart. Classes are those that are
-// others themselves, and members are of those of which only that is another.
+// others themselves, and members are of those of which only that is another. Links tells that
+// files may include others than before.
 type difference struct {
 	d       *declarations
 	changed map[ask]struct{}
 	classes map[ask]struct{}
 	members map[ask][]memberName
+	links   bool
 }
 
 func (d *difference) add(k ask) { d.changed[k] = struct{}{} }
@@ -148,7 +150,6 @@ func (d *difference) isOther(class ask) bool {
 func (d *difference) class(name string) { d.classes[ofClass.about(name)] = struct{}{} }
 
 func (d *difference) classLikes(was, is FileVersion) {
-	flags(was, is, (*symbols.Table).Classes, d.class)
 	before, after := collected(was.Scan, (*File).Classes), collected(is.Scan, (*File).Classes)
 	key := func(c ClassLike) string { return token.ToLowerASCII(c.Name()) }
 	for _, name := range unlike(before, after, key, sameClass) {
@@ -205,6 +206,7 @@ func (d *difference) constants(was, is FileVersion) {
 	add := func(name string) {
 		d.add(ofConstant.about(name))
 		d.add(ofAllConstants.about(token.TextNone))
+		d.links = d.links || d.d.index.IncludesBy(name)
 	}
 	flags(was, is, (*symbols.Table).Constants, add)
 	for _, name := range unlike(collected(was.Scan, (*File).Constants), collected(is.Scan, (*File).Constants), Constant.Name, func(x, y Constant) bool {
@@ -256,24 +258,6 @@ func unlikeKeys[V comparable](x, y map[string]V) []string {
 		}
 	}
 	return keys
-}
-
-// autoloads adds the classes that several files declare when a file comes or goes, as that may
-// have another one of them loaded.
-func (d *difference) autoloads(path string) {
-	key, declared := hostfs.Key(path), map[string]struct{}{}
-	for at, s := range d.d.files {
-		if s.file == nil || at == key {
-			continue
-		}
-		for c := range s.file.Classes() {
-			name := token.ToLowerASCII(c.Name())
-			if _, twice := declared[name]; twice {
-				d.class(name)
-			}
-			declared[name] = struct{}{}
-		}
-	}
 }
 
 // kin adds the asks of what is built on the classes on which something came to be built, or

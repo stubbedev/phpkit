@@ -1,1 +1,1 @@
-{"autoload": {"psr-4": {"Shape\\": "src/"}}}
+{"autoload": {"psr-4": {"Shape\\": ["src/", "lib/"]}}}

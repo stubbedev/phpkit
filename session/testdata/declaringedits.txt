@@ -103,3 +103,34 @@ sampling.php `function sampling()` `class Sampled extends Sample { public functi
 calling.php `function calling()` `const LIMIT_HIGH = 99; function calling()`
 calling.php `function calling()` `class LIMIT {} function calling()`
 Drawer.php `class Drawer` `class Sorter { public function sorted(&$them) {} } class Drawer`
+strings.php `function strings(` `class Absent { public function opened(): array { return []; } } function strings(`
+Tagged.php `@property int $made` `@property string $made`
+Tagged.php `@property-read Tile $laid` `@property-read Drawer $laid`
+Tagged.php `@method int counted()` `@method counted(int $of)`
+Tagged.php `@method static Square cut(int $to)` `@deprecated`
+Tagged.php ` * @mixin Absent` ` *`
+Tagged.php `public function __get(` `public int $made = 1; public function __get(`
+Tagged.php `public function __call(` `public function called(`
+Bumps.php `$this->bumps++;` `$this->label = null;`
+Bumps.php `$this->bump();` `$this->bump()->bump();`
+Bumps.php `private int $bumps = 0;` `private int|string $bumps = 0;`
+Bumps.php `protected ?string $label = null;` `protected ?string $label = null; public function __destruct() { echo 'done'; }`
+Bumps.php `function relabel` `function renamed`
+Meter.php `use Bumps;` `use Bumps { relabel as private bumped; }`
+Meter.php `use Bumps;` `use Bumps; protected function relabel(): void {}`
+DialMeter.php `extends Meter` `extends Drawer`
+DialMeter.php `public function dial()` `protected function relabel(): void { $this->label = null; } public function dial()`
+DialMeter.php `public function dial()` `public function __destruct() {} public function dial()`
+settings.php `$limit = 3;` `$limit = 'three';`
+settings.php `$limit = 3;` ``
+settings.php `new \Shape\Drawer()` `new \Shape\Square(1)`
+settings.php `$limit = 3;` `include __DIR__ . '/more.php'; $limit = 3;`
+more.php `\Shape\twice(2)` `[1]`
+more.php `$more` `$kept`
+including.php `high?: string` `high: float, wide2: bool`
+Drawer.php `class Drawer` `class Opener extends Tagged { public function __destruct() { fill($this->made, 1); } } class Drawer`
+functions.php `'/settings.php'` `'/more.php'`
+Twofold.php "<?php\n\nnamespace Shape;\n\nconst TWOFOLD = 1;\n" ``
+redoubled.php `function doubled() { return 'two'; }` `if (!function_exists('Shape\doubled')) { function doubled() { return 'two'; } }`
+redoubled.php `define('Shape\\DOUBLED', 'two');` `if (!defined('Shape\\DOUBLED')) { define('Shape\\DOUBLED', 'two'); }`
+running.php "define('ORDERED', 1);\ninclude __DIR__ . '/early.php';" "include __DIR__ . '/early.php';\ndefine('ORDERED', 1);"

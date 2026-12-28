@@ -1,6 +1,12 @@
 package session
 
-import "github.com/stubbedev/phpkit/analyzer"
+import (
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
+)
+
+// CodebaseOf gives the codebase that the analyzers of the session ask.
+func CodebaseOf(s *Session) *codex.Codebase { return s.codebase }
 
 // AsksLookedAt is how many asks it takes to tell what the first of a chain of files
 // reaches, each of which asked for the one before it.
