@@ -1,0 +1,5 @@
+# A class of testdata/subtypes, a method, its subtypes, then where the methods that override it are declared.
+Subtypes\Shape area Subtypes\Base,Subtypes\Crate,Subtypes\Disc,Subtypes\Solid,Subtypes\Square,Subtypes\Tile,Subtypes\Unit,anonymous Subtypes\Crate,Subtypes\Rounded,Subtypes\Square,Subtypes\Unit,anonymous
+subtypes\base name Subtypes\Crate,Subtypes\Disc,Subtypes\Square,Subtypes\Tile,anonymous Subtypes\Disc
+Subtypes\Box area Subtypes\Crate,Subtypes\Tile,anonymous Subtypes\Crate,anonymous
+Subtypes\Lonely area - -

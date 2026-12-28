@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -17,38 +18,45 @@ import (
 )
 
 const (
-	containsCases  = "contains.txt"
-	ancestorCases  = "ancestors.txt"
-	extendedDir    = "testdata/extended"
-	unsetDir       = "testdata/unset"
-	unsetCases     = "unset.txt"
-	errUnset       = "MayBeUnset(%s) = %t, want %s"
-	errAccessed    = "SubclassAccesses(%s) = %t, want %s"
-	accessorCases  = "accessors.txt"
-	accessorSource = "accessors.php"
-	accessorTimes  = 100
-	accessorScale  = 4
-	accessorLimit  = 5
-	errLooked      = "%d classes look at %d names, %d at %d"
-	errLookedAgain = "asking about %d classes looks at %d names, not at %d"
-	extendedCases  = "extended.txt"
-	errExtended    = "Extended(%s) = %t, want %s"
-	heirsDir       = "testdata/heirs"
-	heirsCases     = "heirs.txt"
-	errHeirs       = "Heirs(%s) = %d, %t, want %s"
-	errHeirsKnown  = "Heirs(%s) is known where classes are supplied"
-	extendingDir   = "testdata/extending"
-	extendingSteps = "extending.txt"
-	extendingAsked = "extending/asked.txt"
-	errExtending   = "%s %s names %v, want %v"
-	errMayExtend   = "Extended(%s) = false where classes are supplied"
-	ancestorsDir   = "testdata/ancestors"
-	returnStart    = "/** @return "
-	returnEnd      = " */"
-	yes            = "yes"
-	errContains    = "%s contains %s: got %v, want %v"
-	errAncestors   = "%s extends %v, want %s"
-	errDocType     = "%s: %v"
+	containsCases   = "contains.txt"
+	ancestorCases   = "ancestors.txt"
+	extendedDir     = "testdata/extended"
+	unsetDir        = "testdata/unset"
+	unsetCases      = "unset.txt"
+	errUnset        = "MayBeUnset(%s) = %t, want %s"
+	errAccessed     = "SubclassAccesses(%s) = %t, want %s"
+	accessorCases   = "accessors.txt"
+	accessorSource  = "accessors.php"
+	accessorTimes   = 100
+	accessorScale   = 4
+	accessorLimit   = 5
+	errLooked       = "%d classes look at %d names, %d at %d"
+	errLookedAgain  = "asking about %d classes looks at %d names, not at %d"
+	extendedCases   = "extended.txt"
+	errExtended     = "Extended(%s) = %t, want %s"
+	heirsDir        = "testdata/heirs"
+	heirsCases      = "heirs.txt"
+	errHeirs        = "Heirs(%s) = %d, %t, want %s"
+	errHeirsKnown   = "Heirs(%s) is known where classes are supplied"
+	subtypesDir     = "testdata/subtypes"
+	subtypesCases   = "subtypes.txt"
+	noneListed      = "-"
+	anonymousListed = "anonymous"
+	listSeparator   = ","
+	errSubtypes     = "Subtypes(%s) = %s, %t, want %s"
+	errOverrides    = "Overrides(%s, %s) = %s, %t, want %s"
+	extendingDir    = "testdata/extending"
+	extendingSteps  = "extending.txt"
+	extendingAsked  = "extending/asked.txt"
+	errExtending    = "%s %s names %v, want %v"
+	errMayExtend    = "Extended(%s) = false where classes are supplied"
+	ancestorsDir    = "testdata/ancestors"
+	returnStart     = "/** @return "
+	returnEnd       = " */"
+	yes             = "yes"
+	errContains     = "%s contains %s: got %v, want %v"
+	errAncestors    = "%s extends %v, want %s"
+	errDocType      = "%s: %v"
 )
 
 type plainScope struct{}
@@ -160,6 +168,40 @@ func TestHeirsAreNotKnownWhereClassesAreSupplied(t *testing.T) {
 			t.Errorf(errHeirsKnown, c[0])
 		}
 	}
+}
+
+func TestSubtypesAndOverrides(t *testing.T) {
+	cb, _ := codebase(t, subtypesDir)
+	listed := func(names []string) string {
+		if len(names) == 0 {
+			return noneListed
+		}
+		return strings.Join(names, listSeparator)
+	}
+	for _, c := range casefile.Fixed(t, subtypesCases, 4) {
+		var below, by []string
+		subtypes, all := cb.Subtypes(c[0])
+		for _, k := range subtypes {
+			below = append(below, listedName(k.Name()))
+		}
+		if got := listed(below); got != c[2] || !all {
+			t.Errorf(errSubtypes, c[0], got, all, c[2])
+		}
+		overrides, all := cb.Overrides(c[0], c[1])
+		for _, look := range overrides {
+			by = append(by, listedName(look.Declaring().Name()))
+		}
+		if got := listed(by); got != c[3] || !all {
+			t.Errorf(errOverrides, c[0], c[1], got, all, c[3])
+		}
+	}
+}
+
+func listedName(class string) string {
+	if _, _, ok := codex.ParseAnonymousClassName(class); ok {
+		return anonymousListed
+	}
+	return class
 }
 
 func TestUpdatesNameTheBuiltinsThatBeginOrCeaseToBeExtended(t *testing.T) {

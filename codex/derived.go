@@ -197,7 +197,7 @@ func (c *Codebase) Heirs(class string) (count int, known bool) {
 	if c.supplying {
 		return 0, false
 	}
-	held := c.Derived(heirsKey{}, func() any { return c.heirs() }).(*heirs)
+	held := c.Derived(heirsKey{}, func() any { return c.heirs(ClassLike.extended) }).(*heirs)
 	key := token.ToLowerASCII(class)
 	held.lock.Lock()
 	defer held.lock.Unlock()
@@ -209,20 +209,27 @@ func (c *Codebase) Heirs(class string) (count int, known bool) {
 	return count, true
 }
 
-func (c *Codebase) heirs() *heirs {
+func (c *Codebase) heirs(above func(ClassLike, func(string) bool)) *heirs {
 	held := &heirs{of: map[string][]string{}, below: map[string]int{}}
 	for _, s := range c.files {
 		if s.file == nil {
 			continue
 		}
 		for class := range s.file.Classes() {
-			if parent := class.Parent(); parent != token.TextNone {
+			above(class, func(parent string) bool {
 				key := token.ToLowerASCII(parent)
-				held.of[key] = append(held.of[key], token.ToLowerASCII(class.Name()))
-			}
+				held.of[key] = append(held.of[key], class.Name())
+				return true
+			})
 		}
 	}
 	return held
+}
+
+func (c ClassLike) extended(yield func(string) bool) {
+	if parent := c.Parent(); parent != token.TextNone {
+		yield(parent)
+	}
 }
 
 func (h *heirs) count(class string) int {
@@ -230,6 +237,7 @@ func (h *heirs) count(class string) int {
 	below := []string{class}
 	for i := 0; i < len(below); i++ {
 		for _, heir := range h.of[below[i]] {
+			heir = token.ToLowerASCII(heir)
 			if _, known := seen[heir]; !known {
 				seen[heir] = struct{}{}
 				below = append(below, heir)
@@ -237,6 +245,76 @@ func (h *heirs) count(class string) int {
 		}
 	}
 	return len(below) - 1
+}
+
+type subtypesKey struct{}
+
+// Subtypes gives the classes, interfaces and enums that extend or implement a class or an
+// interface, directly or not, by name, and whether these are all of the project: classes
+// that are supplied on demand may not be read yet.
+func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
+	asked, ok := c.Class(class)
+	if !ok {
+		return nil, false
+	}
+	held := c.Derived(subtypesKey{}, func() any { return c.heirs(ClassLike.supertypes) }).(*heirs)
+	aliases, seen := c.aliasesOf(), map[string]struct{}{asked.Name(): {}}
+	below := []Class{asked}
+	for i := 0; i < len(below); i++ {
+		for _, name := range append(slices.Clip(aliases[below[i].Name()]), token.ToLowerASCII(below[i].Name())) {
+			for _, heir := range held.of[name] {
+				k, ok := c.Class(heir)
+				if !ok || !k.Extends(asked.Name()) {
+					continue
+				}
+				if _, known := seen[k.Name()]; !known {
+					seen[k.Name()] = struct{}{}
+					below = append(below, k)
+				}
+			}
+		}
+	}
+	subtypes = below[1:]
+	slices.SortFunc(subtypes, func(x, y Class) int { return strings.Compare(x.Name(), y.Name()) })
+	return subtypes, !c.supplying
+}
+
+// aliasesOf gives the lower-case names that class_alias() gives to each class.
+func (c *Codebase) aliasesOf() map[string][]string {
+	c.mu.Lock()
+	names := slices.Collect(maps.Keys(c.aliases))
+	c.mu.Unlock()
+	of := make(map[string][]string, len(names))
+	for _, alias := range names {
+		if original, ok := c.Aliased(alias); ok {
+			of[original] = append(of[original], alias)
+		}
+	}
+	return of
+}
+
+// Overrides gives the methods with a body that run in place of the one that Class.Method
+// finds, when the object is of a subtype: those of the subtypes or of the traits they use.
+// It tells whether these are all of the project, as Subtypes does.
+func (c *Codebase) Overrides(class, method string) (overrides []Lookup, all bool) {
+	subtypes, all := c.Subtypes(class)
+	seen := map[Member]struct{}{}
+	if k, ok := c.Class(class); ok {
+		if own, ok := k.Method(method); ok {
+			seen[own.Member()] = struct{}{}
+		}
+	}
+	for _, sub := range subtypes {
+		look, ok := sub.Method(method)
+		if !ok || look.Member().Flags()&symbols.Abstract != 0 || look.Declaring().Kind() == symbols.Interface {
+			continue
+		}
+		if _, known := seen[look.Member()]; !known {
+			seen[look.Member()] = struct{}{}
+			overrides = append(overrides, look)
+		}
+	}
+	return overrides, all
 }
 
 type extendedKey struct{}

@@ -610,6 +610,19 @@ the byte offset of its declaration, so `Scan` must get the same path as
 classes using a trait, directly or through other traits, and
 `TraitUsersWithin` only those in the files a filter accepts.
 
+`Subtypes` lists the classes, interfaces and enums that extend or implement
+one, through others and through names given by `class_alias` too, and
+`Overrides` the methods that may run in place of one when the object is of a
+subtype. Both tell whether that is all of them: it is not while classes are read
+on demand.
+
+```go
+overrides, all := cb.Overrides(`App\Shape`, "area")
+for _, look := range overrides {
+	fmt.Println(look.Declaring().Name(), look.Member().File().Path())
+}
+```
+
 `codex.New` scans PHP's own declarations once per process. A caller with a
 cache can keep them there with `codex.EncodeBuiltins` and pass what
 `codex.DecodeBuiltins` reads back to `codex.NewWithBuiltins`. The symbol table
