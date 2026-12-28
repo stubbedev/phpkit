@@ -206,6 +206,16 @@ function takenByReference(): void
     show($v === 1);
 }
 
+function writtenByBuiltin(): void
+{
+    $v = 1;
+    $b = [&$v];
+    array_map(function (string $text) use ($b): int {
+        return (int) preg_match('/a/', $text, $b[0]);
+    }, ['a']);
+    show($v === 1);
+}
+
 function itemsRead(): void
 {
     $v = 1;
@@ -249,5 +259,6 @@ calledLater();
 calledLaterByArrow();
 writtenByCallbacks();
 takenByReference();
+writtenByBuiltin();
 itemsRead();
 onlyCounted();

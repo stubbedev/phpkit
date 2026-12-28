@@ -410,14 +410,15 @@ func (a *Analyzer) mayWriteItems(body ast.Node) bool {
 	return writes
 }
 
-// leavesGivenItems tells whether a builtin function is called that is given no code to run.
+// leavesGivenItems tells whether a builtin function is called that is given no code to run
+// and no reference to write to.
 func (a *Analyzer) leavesGivenItems(c ast.Call) bool {
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
 		return false
 	}
 	fn, _, found := a.function(fetch.Name())
-	if !found || !a.cb.Builtin(fn.File()) {
+	if !found || !a.cb.Builtin(fn.File()) || takesReference(fn) {
 		return false
 	}
 	for p := range fn.Params() {

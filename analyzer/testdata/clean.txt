@@ -21,8 +21,8 @@ foreignbodies.php:34:1 missing-template-parameter IteratorAggregate is generic b
 foreignunset.php:32:15 invalid-unset property ForeignUnset\Plain::$length cannot be unset, because a child class may give it hooks
 generics.php:98:23 possibly-invalid-array-offset array key $offset might have the invalid type string|null
 givenitems.php:133:10 impossible-condition $v === 1 is always false
-givenitems.php:218:10 redundant-condition $v === 1 is always true
-givenitems.php:231:10 redundant-condition $v === 1 is always true
+givenitems.php:228:10 redundant-condition $v === 1 is always true
+givenitems.php:241:10 redundant-condition $v === 1 is always true
 hookconversions.php:85:10 redundant-condition $n === 5 is always true
 lambdasofmany.php:92:48 redundant-condition $first->a === null is always true
 lambdasofmany.php:93:51 redundant-condition $third->open === null is always true
