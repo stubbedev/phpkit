@@ -190,11 +190,14 @@ func givenFor(args []argument, i int, name string) bool {
 	return i < len(args) && args[i].name == token.TextNone || slices.ContainsFunc(args, func(arg argument) bool { return arg.name == name })
 }
 
-func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
+func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument, s *scope) {
 	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) || referencesCallee(e) {
 		return
 	}
 	if m := d.member; a.callImpurity(m, args)&noticeable != 0 || !onlyReturns(m) || !a.sideEffectFree(argumentsOf(e), args) || a.anyOf(a.expand(m.Type()), a.destructible) {
+		return
+	}
+	if a.lendsReferences(callArgs(e), s) && !a.leavesItems(d, args) {
 		return
 	}
 	a.report(named(UnusedPureResult, e.Span(), d.name))

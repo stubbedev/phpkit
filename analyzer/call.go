@@ -2476,7 +2476,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.outsideCalled(callable, s)
 		a.callableWritten(c.Callee(), callable, s)
 		a.referencesLent(declared{}, args, s)
-		result := a.callValue(callable, args, c.Span(), subject{value: callable})
+		result := a.givenByShared(lambda, a.callValue(callable, args, c.Span(), subject{value: callable}))
 		a.literalsLeft(lambda, s)
 		if isUnknown(result) && !follows.IsNil() {
 			return follows
@@ -2516,7 +2516,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.impure(fn, codex.Class{}, args, c.Span())
 	}
 	a.pureCalled(c.Expr(), d, args)
-	a.unusedResult(c.Expr(), d, args)
+	a.unusedResult(c.Expr(), d, args, s)
 	params := a.comparatorParams(fn, a.memberParams(fn), c.Args(), args)
 	if !c.Args().RestPlaceholder() {
 		a.looseCall(fn, params, args, c.Span())
@@ -3625,7 +3625,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.pureCalled(m.Expr(), d, args)
 	}
 	if resolved && (!nullable || m.Nullsafe() || !a.enabled.has(PossiblyNullMethodCall)) && a.purePerReceiver(a.targetBuf[mark:], args) {
-		a.unusedResult(m.Expr(), d, args)
+		a.unusedResult(m.Expr(), d, args, s)
 	}
 	defer a.leaveCallee(a.enterCallee(m.ID()))
 	if guarded {
@@ -4609,7 +4609,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	a.pureCalled(c.Expr(), d, args)
 	if !target.classString {
-		a.unusedResult(c.Expr(), d, args)
+		a.unusedResult(c.Expr(), d, args, s)
 	}
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if !found {
@@ -4706,7 +4706,7 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	}
 	a.collectCall(c.Expr(), methods, args, s)
 	if len(methods) > 0 && !target.classString && a.purePerReceiver(methods, args) {
-		a.unusedResult(c.Expr(), d, args)
+		a.unusedResult(c.Expr(), d, args, s)
 	}
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {

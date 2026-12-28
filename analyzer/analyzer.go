@@ -131,6 +131,7 @@ type Analyzer struct {
 	expanded         map[types.Type]types.Type
 	asserting        assertingCalls
 	lent             []lentValue
+	sharing          []ast.NodeID
 	called           map[calledKey]calledExit
 	leaked           map[codex.Code][]string
 	ranHooks         map[codex.Code]ranHook
@@ -369,7 +370,7 @@ func (a *Analyzer) begin(in Input) {
 	clear(a.printfFormats)
 	a.printfPieces, a.placed = a.printfPieces[:0], a.placed[:0]
 	a.asserting.clear()
-	a.lent = a.lent[:0]
+	a.lent, a.sharing = a.lent[:0], a.sharing[:0]
 	clear(a.setterUntolds)
 	clear(a.leaked)
 	clear(a.ranHooks)

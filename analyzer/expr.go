@@ -596,6 +596,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.staticWritten(as.Value(), s)
 		}
 		a.detachParts(as.Target(), s)
+		carried := a.referencesCarried(as, s)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			annotated := a.annotatedTarget(as.Target(), value)
@@ -609,6 +610,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.handedReferred(name, as.Value(), s)
 		}
 		a.storeReferences(as, s)
+		a.carryReferences(as, carried, s)
 		if !as.ByRef() && !passed && (!a.inClosure() || !a.fetchesOwnItem(as.Value())) {
 			a.mixedAssigned(as.Target(), value.typ, s)
 		}
@@ -658,6 +660,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		values := a.silence(silenced)
 		passed := a.passedBefore(as.Value(), s)
 		a.filling(as, value.typ, held != alwaysSet, s, func() { a.assignRead(as.Target(), value, read, s) })
+		a.addReferences(as, s)
 		if held != alwaysSet && !passed && !a.initialized(as.Target(), current.typ, s) {
 			a.mixedAssigned(as.Target(), a.either(value.typ, assigned.typ), s)
 		}
@@ -683,7 +686,10 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	if !a.peeking() {
 		outer := a.silence(silenced)
+		carried := a.referencesCarried(as, s)
 		a.assignRead(as.Target(), value, issueRange{before, len(a.issues)}, s)
+		a.carryReferences(as, carried, s)
+		a.addReferences(as, s)
 		a.mixedAssigned(as.Target(), value.typ, s)
 		a.silent = outer
 	}
@@ -925,7 +931,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 		s.copyMethodGuards(s, object, name)
 		a.copyUndeclared(s, object, name, value.typ)
 	}
-	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 || a.followsValues() && isLambda(origin) || a.leavesLiteral(origin) {
+	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 || isLambda(origin) && (a.followsValues() || slices.Contains(a.sharing, origin.ID())) || a.leavesLiteral(origin) {
 		s.hold(name, origin)
 	}
 	a.mirrorSource(as.Value(), name, value.typ, s)
@@ -3440,7 +3446,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			}
 			a.keepGuards(inner, s, name, names)
 			if s.sharesItems(name) {
-				shared, writesShared = append(shared, name), a.captureShared(name, names, inner, s) || writesShared
+				shared, writesShared = append(shared, name), a.captureShared(c.Expr(), name, inner, s) || writesShared
 			}
 		} else if !superglobals[name] {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
@@ -3596,7 +3602,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		}
 		for _, name := range variables {
 			if s.sharesItems(name) {
-				writesShared = a.captureShared(name, names, inner, s) || writesShared
+				writesShared = a.captureShared(f.Expr(), name, inner, s) || writesShared
 			}
 		}
 	}

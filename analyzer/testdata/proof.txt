@@ -609,6 +609,18 @@ generatorsinarrays.php:33:91 missing-throws-docblock GeneratorsInArrays\extended
 generatorsinarrays.php:34:91 missing-throws-docblock GeneratorsInArrays\spentBefore can throw Exception, which it does not declare
 generatorsinarrays.php:35:101 missing-throws-docblock GeneratorsInArrays\chosen can throw Exception, which it does not declare
 generatorsinarrays.php:41:73 unused-array-item offset 1 of the assigned array is never read
+givenitems.php:15:13 unproven-offset nothing shows that the offset 0 exists on non-empty-array<non-empty-array<mixed>>
+givenitems.php:15:13 unproven-offset nothing shows that the offset 0 exists on non-empty-array<mixed>
+givenitems.php:15:28 unproven-offset nothing shows that the offset 0 exists on non-empty-array<non-empty-array<mixed>>
+givenitems.php:15:28 unproven-offset nothing shows that the offset 0 exists on non-empty-array<mixed>
+givenitems.php:15:5 invalid-return-statement GivenItems\besideCopies returns array{mixed, mixed}, declared array{int, int}
+givenitems.php:26:5 invalid-return-statement GivenItems\calledLater returns mixed, declared int
+givenitems.php:34:9 unused-assignment value assigned to $items[0] is never read
+givenitems.php:37:5 invalid-return-statement GivenItems\writtenByCallback returns mixed, declared int
+givenitems.php:46:5 unused-assignment value assigned to $x[0] is never read
+givenitems.php:55:44 overwritten-array-item offset 0 of the assigned array is overwritten before it is read
+givenitems.php:56:5 unused-assignment value assigned to $x[0] is never read
+givenitems.php:65:5 unused-assignment value assigned to $added[0] is never read
 givenreferences.php:14:5 invalid-return-statement GivenReferences\assignedAfterCapture returns 's', declared int
 givenreferences.php:34:5 invalid-return-statement GivenReferences\sharedKept returns mixed, declared int
 givenreferences.php:40:19 unread-property private property GivenReferences\Bus::$all is never read

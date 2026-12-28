@@ -387,6 +387,51 @@ func (a *Analyzer) bodyEffects(body ast.Block, assignable func(ast.Expr) bool) *
 	return e
 }
 
+// mayWriteItems tells whether a body may write items of an array that it holds a copy of,
+// also through another variable or a function that it calls.
+func (a *Analyzer) mayWriteItems(body ast.Node) bool {
+	writes := false
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindAssign:
+			writes = ast.Narrow[ast.Assign](n).ByRef()
+		case ast.KindArrayItem:
+			writes = ast.Narrow[ast.ArrayItem](n).ByRef()
+		case ast.KindParam:
+			writes = ast.Narrow[ast.Param](n).ByRef()
+		case ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
+			writes = true
+		case ast.KindCall:
+			writes = !a.leavesGivenItems(ast.Narrow[ast.Call](n))
+		}
+		writes = writes || writesItem(n)
+		return !writes
+	})
+	return writes
+}
+
+// leavesGivenItems tells whether a builtin function is called that is given no code to run.
+func (a *Analyzer) leavesGivenItems(c ast.Call) bool {
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return false
+	}
+	fn, _, found := a.function(fetch.Name())
+	if !found || !a.cb.Builtin(fn.File()) {
+		return false
+	}
+	for p := range fn.Params() {
+		if a.anyOf(a.arena.Import(p.Type()), isCallable) {
+			return false
+		}
+	}
+	return true
+}
+
+func isWrittenLambda(e ast.Expr) bool {
+	return e.Kind() == ast.KindClosure || e.Kind() == ast.KindArrowFunction
+}
+
 func writesItem(n ast.Node) bool {
 	if loop, ok := ast.As[ast.Foreach](n); ok && loop.ByRef() {
 		return true

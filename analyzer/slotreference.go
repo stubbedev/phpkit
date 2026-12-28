@@ -28,7 +28,9 @@ type slot struct {
 // among what the variable holds because a reference made the slot with it. Narrow
 // is its place in the list of those that following again may change, from one on.
 // A deep one refers to the slot or to something in it, further down than keys are
-// followed. An owed one has yet to take what was written to its variable.
+// followed. An owed one has yet to take what was written to its variable. A loose
+// one refers to an item that something handed on, of which only the array is known
+// that it is in, or one further down.
 type slotReference struct {
 	name string
 	slot
@@ -47,6 +49,7 @@ type slotReference struct {
 	nulled   bool
 	deep     bool
 	owed     bool
+	loose    bool
 	narrow   int32
 }
 
@@ -154,7 +157,7 @@ func (s *scope) detach(name string) {
 			for _, through := range s.slotsOf(name) {
 				if through.variable != r.name {
 					through.name, through.maybe = r.name, through.maybe || r.maybe
-					through.keys = append(slices.Clip(through.keys), r.keys...)
+					through.keys, through.loose = append(slices.Clip(through.keys), r.keys...), through.loose || r.loose
 					through.written, through.stored = r.written, r.stored
 					moved = append(moved, through)
 				}
@@ -212,16 +215,35 @@ func (a *Analyzer) keepShared(name string, at ast.Span, s *scope) {
 	}
 }
 
-// captureShared doubts what an array that a closure captures by value shares with the code
+// captureShared doubts what an array that a lambda captures by value shares with the code
 // around it: PHP keeps the references in it, so each may write to what the other one reads.
-// It tells whether the closure does.
-func (a *Analyzer) captureShared(array string, b *bodyNames, inner, s *scope) (writes bool) {
+// It tells whether the lambda may.
+func (a *Analyzer) captureShared(lambda ast.Expr, array string, inner, s *scope) (writes bool) {
 	inner.doubtHeld(array)
 	a.flow.doubts = true
-	if writes = among(b.items, array); writes {
+	if !slices.Contains(a.sharing, lambda.ID()) {
+		a.sharing = append(a.sharing, lambda.ID())
+	}
+	if writes = a.mayWriteItems(lambda.Node()); writes {
 		s.doubt(array)
 	}
 	return writes
+}
+
+// givenByShared gives what a call of a lambda gives that captured an array with references in
+// it, which may hold something else by then than when the lambda was made.
+func (a *Analyzer) givenByShared(lambda ast.Expr, given types.Type) types.Type {
+	if lambda.IsNil() || given.IsNil() || !slices.Contains(a.sharing, lambda.ID()) {
+		return given
+	}
+	if a.strict&StrictAliases == 0 {
+		return a.eachArray(a.arena.Generalize(given), a.arena.Generalize)
+	}
+	unknown := a.arena.Mixed(types.MixedAny)
+	if !a.allOf(given, isArray) {
+		return unknown
+	}
+	return a.eachArray(given, func(types.Type) types.Type { return unknown })
 }
 
 func (s *scope) sharesItems(array string) bool {
@@ -832,6 +854,12 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			continue
 		}
 		stored := a.slotValue(r.slot, s)
+		if r.loose {
+			changed = a.syncLoosely(i, r, stored, s) || changed
+			a.synced = append(a.synced, int32(i))
+			places = a.unsettledAfter(places, at, s)
+			continue
+		}
 		var before valued
 		made := false
 		switch {
@@ -934,7 +962,7 @@ func (a *Analyzer) noteOwnWrite(name string, s *scope) {
 // slot leaves it as certain as it was.
 func (a *Analyzer) noteReference(at int, r slotReference, s *scope) {
 	held := s.references.at(at)
-	wide := !r.stored.typ.IsNil() && !r.moved && a.readThrough(&r, r.stored, r.written) == r.written && a.readsAsNoted(&r, s)
+	wide := !r.loose && !r.stored.typ.IsNil() && !r.moved && a.readThrough(&r, r.stored, r.written) == r.written && a.readsAsNoted(&r, s)
 	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored && held.nulled == r.nulled && !held.owed && wide == (held.narrow == noReference) {
 		return
 	}
@@ -1028,6 +1056,7 @@ func (a *Analyzer) slotHeld(at slot, s *scope) bool {
 func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
 	if destructures(as.Target()) {
 		a.referToParts(as.Target(), a.referencedSlots(token.TextNone, as.Value(), s), s)
+		a.copyParts(as.Target(), a.itemsGiven(as.Value(), s), s)
 		return
 	}
 	byRef := as.ByRef() && as.Target().Kind() != ast.KindVariable
@@ -1200,6 +1229,7 @@ func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
 		switch {
 		case item.Unpack():
 			keys.most++
+			a.referLoosely(a.referencesGiven(item.Value(), s), at, s)
 			continue
 		case !item.Key().IsNil():
 			key = a.arena.CastKey(a.quietly(item.Key(), s).typ)
@@ -1224,25 +1254,44 @@ func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 	if s.references.live() == 0 {
 		return
 	}
-	copied := a.referencedSlots(token.TextNone, value, s)
-	if len(copied) != 1 {
-		return
-	}
-	from := copied[0].slot
-	var within []slotReference
-	for _, i := range s.insideOf(from) {
-		r := s.references.at(int(i))
-		if covered := from.covers(r.slot, false); covered != absent {
-			within = append(within, *r)
-			within[len(within)-1].maybe = r.maybe || covered == maybePresent
+	eachCarried(value, !at.maybe, func(carried ast.Expr, certain bool) {
+		to := at
+		to.maybe = !certain
+		if carried.ID() != value.ID() && carried.Kind() == ast.KindArray {
+			a.referWithin(carried, to, s)
+			return
 		}
-	}
-	for _, r := range within {
+		copied := a.referencedSlots(token.TextNone, carried, s)
+		if len(copied) != 1 {
+			a.referReturned(carried, to, s)
+			return
+		}
+		a.copySlot(copied[0].slot, to, s)
+	})
+}
+
+// copySlot makes what refers into one slot refer to the same place in a copy of it.
+func (a *Analyzer) copySlot(from slot, at slotReference, s *scope) {
+	for _, r := range a.referencesInside(from, s) {
 		keys := append(slices.Clip(at.keys), r.keys[len(from.keys):]...)
-		r.slot, r.keys = at.slot, keys
+		r.slot, r.keys, r.maybe = at.slot, keys, r.maybe || at.maybe
 		r.path = token.TextNone
 		a.register(r, s)
 	}
+}
+
+// referencesInside gives the references to what is in a slot, which are doubtful where
+// they may be to what is in another one.
+func (a *Analyzer) referencesInside(from slot, s *scope) []slotReference {
+	var inside []slotReference
+	for _, i := range s.insideOf(from) {
+		r := s.references.at(int(i))
+		if covered := from.covers(r.slot, false); covered != absent {
+			inside = append(inside, *r)
+			inside[len(inside)-1].maybe = r.maybe || covered == maybePresent
+		}
+	}
+	return inside
 }
 
 func (r slotReference) settled(appended types.Type) slotReference {
@@ -1274,6 +1323,9 @@ func (a *Analyzer) register(r slotReference, s *scope) int {
 	}
 	r.written, r.stored = held.valued, a.slotValue(r.slot, s)
 	at := s.findReference(r)
+	if at != missing && !r.loose && s.references.at(at).loose {
+		s.ownReferences().at(at).loose = false
+	}
 	if at == missing {
 		at = len(s.ownReferences().refs)
 		if !r.property.IsNil() {

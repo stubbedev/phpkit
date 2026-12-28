@@ -886,13 +886,19 @@ func eachCarried(value ast.Expr, certain bool, visit func(from ast.Expr, certain
 			eachCarried(arm.Body(), false, visit)
 		}
 	case ast.KindCast:
-		if c := ast.Narrow[ast.Cast](value); c.Token() == token.ObjectCast {
-			eachCarried(c.Operand(), certain, visit)
+		c := ast.Narrow[ast.Cast](value)
+		if c.Token() != token.ObjectCast {
+			visit(value, certain)
+			return
 		}
+		eachCarried(c.Operand(), certain, visit)
 	case ast.KindUnary:
-		if u := ast.Narrow[ast.Unary](value); u.Op() == token.At {
-			eachCarried(u.Operand(), certain, visit)
+		u := ast.Narrow[ast.Unary](value)
+		if u.Op() != token.At {
+			visit(value, certain)
+			return
 		}
+		eachCarried(u.Operand(), certain, visit)
 	default:
 		visit(value, certain)
 	}

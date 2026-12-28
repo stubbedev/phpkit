@@ -307,6 +307,10 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 		}
 		a.referToParts(f.Value(), items, body)
 	}
+	if !refers && body.references.live() > 0 && !a.peeking() {
+		items := a.itemsGiven(f.Subject(), body)
+		a.copyGiven(f.Value(), items.within(a.orArrayKey(it.key.typ)), body)
+	}
 	a.trackIteration(f, it.value, body)
 	a.bindKeyed(f, body)
 }

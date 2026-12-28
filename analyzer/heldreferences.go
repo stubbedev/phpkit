@@ -306,13 +306,18 @@ func (a *Analyzer) exposedWritten(s *scope) {
 			s.set(name, s.vars.at(at).with(a.exposedType(name), a.unionOf))
 			continue
 		}
-		s.doubt(name)
-		s.vars.undoubtedUnder(name, func(at int) { s.vars.doubt(at) })
-		a.flow.doubts = true
+		a.doubtThroughout(name, s)
 	}
 	for _, at := range exposed {
 		s.vars.disarm(at)
 	}
+}
+
+// doubtThroughout doubts what a key holds and all that is known beneath it.
+func (a *Analyzer) doubtThroughout(name string, s *scope) {
+	s.doubt(name)
+	s.vars.undoubtedUnder(name, func(at int) { s.vars.doubt(at) })
+	a.flow.doubts = true
 }
 
 // exposedType gives what code outside of the body may write to a variable. That of a static
@@ -470,26 +475,51 @@ func (a *Analyzer) callableKeeping(d declared, at ast.Span) {
 	}
 }
 
+// referencesLent lets a call write what the arrays that it is given hold references to.
 func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
-	if a.strict&StrictAliases == 0 || a.keepsState(d, args) {
-		return
-	}
 	var lent []string
 	for _, arg := range args {
 		if arg.value.IsNil() {
 			continue
 		}
 		lent = a.appendReferring(lent, arg.value)
-		if s.references.live() > 0 {
-			lent = a.appendLent(lent, arg.value, s)
+		if s.references.live() > 0 && (arg.typ.IsNil() || a.anyOf(arg.typ, mayHoldItems)) {
+			from := len(lent)
+			if lent = a.appendLent(lent, arg.value, s); len(lent) > from && a.takesItemValues(d, args) {
+				lent = append(lent[:from], a.withinItems(lent[from:], arg.value, s)...)
+			}
 		}
 	}
+	if len(lent) == 0 || a.leavesItems(d, args) {
+		return
+	}
 	for _, name := range lent {
+		if a.strict&StrictAliases == 0 {
+			a.doubtThroughout(name, s)
+			continue
+		}
 		s.assignCell(name, a.anyWritten())
 		if !d.ok || !a.cb.Builtin(d.member.File()) {
 			a.keepMixed(name, s)
 		}
 	}
+}
+
+// leavesItems tells whether a call writes no item of the arrays that it is given. Code that
+// is not builtin may, also where it changes only its own copy: PHP keeps the references in it.
+func (a *Analyzer) leavesItems(d declared, args []argument) bool {
+	if !d.ok || !a.cb.Builtin(d.member.File()) || !a.keepsState(d, args) {
+		return false
+	}
+	for i, arg := range args {
+		p, ok := memberParam(d.member, i, arg.name)
+		switch {
+		case !ok || !a.anyOf(a.arena.Import(p.Type()), isCallable), a.allOf(arg.typ, isNull), a.allOf(arg.typ, a.namesPureCallback):
+		case arg.value.IsNil() || !isWrittenLambda(arg.value) || a.mayWriteItems(arg.value.Node()):
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) appendReferring(names []string, given ast.Expr) []string {
@@ -546,17 +576,46 @@ func (a *Analyzer) arrowHolds(f ast.ArrowFunction, s *scope) {
 }
 
 func (a *Analyzer) appendLent(names []string, given ast.Expr, s *scope) []string {
-	a.quiet++
-	defer func() { a.quiet-- }()
-	for _, slots := range a.referencedSlots(token.TextNone, given, s) {
-		for _, i := range s.beneath(slots.slot) {
-			r := s.references.at(int(i))
-			if slots.covers(r.slot, false) != absent {
-				names = append(names, r.name)
-			}
-		}
+	for _, r := range a.referencesGiven(given, s) {
+		names = append(names, r.name)
 	}
 	return names
+}
+
+// withinItems leaves out the variables that the items of an array are references to and
+// that hold no items themselves, which a callback that gets the value of an item leaves.
+func (a *Analyzer) withinItems(lent []string, array ast.Expr, s *scope) []string {
+	from := a.placesOf(array, s)
+	return slices.DeleteFunc(lent, func(name string) bool {
+		held, ok := s.get(name)
+		if !ok || len(from) != 1 || a.anyOf(held.typ, mayHoldItems) {
+			return false
+		}
+		return !slices.ContainsFunc(a.referencesInside(from[0].slot, s), func(r slotReference) bool {
+			return r.name == name && (r.loose || r.deep || len(r.keys) > len(from[0].keys)+1)
+		})
+	})
+}
+
+// takesItemValues tells whether a builtin function gives the items of an array to a callback
+// that is known to take none of them by reference, so that it writes no more than what is in
+// those that hold items. PHP lets a callback of array_map() write what it takes by reference.
+func (a *Analyzer) takesItemValues(d declared, args []argument) bool {
+	if !d.ok || d.kind != FunctionCall || !a.cb.Builtin(d.member.File()) {
+		return false
+	}
+	typing, gives := builtinClosureParams[d.builtinName()]
+	return gives && len(args) > typing.arg && a.allOf(args[typing.arg].typ, func(callback types.Type) bool {
+		if callback.Kind() != types.KindCallable || !callback.HasSignature() {
+			return false
+		}
+		for i := range callback.Len() {
+			if callback.At(i).ByRef() {
+				return false
+			}
+		}
+		return true
+	})
 }
 
 func (a *Analyzer) lendsReferences(args ast.ArgList, s *scope) bool {

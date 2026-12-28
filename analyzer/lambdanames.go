@@ -21,8 +21,6 @@ type bodyNames struct {
 	methods    []string
 	// written holds the properties that are written, or a part of them.
 	written []string
-	// items holds the variables of which an item is written.
-	items []string
 	// open tells that the body may read variables it does not name.
 	open bool
 	// unnamed tells that the body reads a member that it does not name, and writesUnnamed
@@ -41,14 +39,14 @@ type bodyNames struct {
 func (a *Analyzer) namesTaken(body ast.Node, s *scope) *bodyNames {
 	b := a.takeNames()
 	b.variables, b.whole, b.properties, b.methods = b.variables[:0], b.whole[:0], b.properties[:0], append(b.methods[:0], token.TextNone)
-	b.written, b.items = b.written[:0], b.items[:0]
+	b.written = b.written[:0]
 	b.open, b.unnamed, b.writesUnnamed, b.callsClass = false, false, false, false
 	if s.vars.count(pathVariable) == 0 && s.references.live() == 0 {
 		return b
 	}
 	ast.Walk(body, b.visit)
 	b.variables, b.whole, b.properties = sortedNames(b.variables), sortedNames(b.whole), sortedNames(b.properties)
-	b.methods, b.written, b.items = sortedNames(b.methods), sortedNames(b.written), sortedNames(b.items)
+	b.methods, b.written = sortedNames(b.methods), sortedNames(b.written)
 	return b
 }
 
@@ -104,8 +102,6 @@ func (b *bodyNames) mentions(n ast.Node, a *Analyzer) {
 func (b *bodyNames) writes(target ast.Expr, a *Analyzer) {
 	if name, known, ok := a.writtenProperty(target); ok {
 		b.written, b.writesUnnamed = append(b.written, name), b.writesUnnamed || !known
-	} else if v, ok := dimRoot(target); ok && target.Kind() == ast.KindArrayDimFetch {
-		b.items = append(b.items, ast.VariableName(a.src.Text, v))
 	}
 }
 
