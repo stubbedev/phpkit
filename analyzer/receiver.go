@@ -284,6 +284,7 @@ func (a *Analyzer) stateWritten(key string, s *scope) {
 func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
 	defer s.followAgain(s.valuesFollowed())
 	if !a.allOf(callable, pureCallable) {
+		s.dropPath(bufferKey)
 		a.anythingRan(s)
 		if a.strict&StrictAliases == 0 {
 			a.keptWritten(s)

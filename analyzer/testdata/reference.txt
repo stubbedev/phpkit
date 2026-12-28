@@ -493,6 +493,7 @@ boundtemplates.php:50:12 invalid-argument argument $values of PHPStan\dumpType e
 boundtemplates.php:51:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\Box<int> given
 boundtemplates.php:52:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\Box given
 boundtemplates.php:53:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\Box given
+buffersleftopen.php:11:5 possibly-invalid-return-statement Buffersleftopen\unknown returns string|false, declared string
 byrefstatics.php:10:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{s: 1, v: int}|array{s: 2, r: int}|null given
 byrefstatics.php:10:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{s: 1, v: int}|array{s: 2, r: int}|null given
 byrefstatics.php:11:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{s: 1, v: int}|array{s: 2, r: int}|null given
