@@ -157,7 +157,9 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
-	if canThrow(e) && a.flow.escaped != e.ID() || !a.peeking() && a.catching() && a.propertyMayThrow(e, mark) {
+	escaped := a.flow.escaped == e.ID()
+	a.flow.escaped = 0
+	if canThrow(e) && !escaped || !a.peeking() && a.catching() && a.propertyMayThrow(e, mark) {
 		a.mayThrowAtMost(s, a.expressionThrowsAtMost(e, mark))
 	}
 	a.throwsAt(e, mark, s)
