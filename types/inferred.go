@@ -4,7 +4,8 @@ import "github.com/stubbedev/phpkit/token"
 
 // Inferred is the type to keep of what a body gives: what code writes as one
 // value is not taken as the only one, and a union accepts what any member of it
-// accepts, as nobody declared the others.
+// accepts, as nobody declared the others. What a type lacks stays as it is, since
+// it would lack more if that were widened.
 func (a *Arena) Inferred(t Type) Type { return a.unliteral(t, mapping{lenient: true}) }
 
 // Passed is the type to keep of what a call passes: like Inferred, but a union accepts no more
@@ -26,6 +27,9 @@ func (a *Arena) unliteralPart(t Type, m mapping) Type {
 }
 
 func (a *Arena) unliteralAtom(atom Type, m mapping) (Type, bool) {
+	if !atom.Subtracted().IsNil() {
+		return atom, true
+	}
 	switch atom.Kind() {
 	case KindIntLit:
 		return a.Int(), true

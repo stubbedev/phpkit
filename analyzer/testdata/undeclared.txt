@@ -313,6 +313,15 @@ doubtedreturns.php:13:1 missing-return-type Undeclared\DoubtedReturns\handedOn h
 doubtedreturns.php:20:13 missing-property-type property Undeclared\DoubtedReturns\Counter::$count has no type
 doubtedreturns.php:29:5 missing-return-type Undeclared\DoubtedReturns\Counter::counted has no return type
 doubtedreturns.php:47:5 missing-parameter-type Undeclared\DoubtedReturns\Counter::takes has parameter $count with no type
+excludedvalues.php:7 $value = unserialize($text) => mixed
+excludedvalues.php:17 $held = wrapped($text)[0] => mixed~(3|'a')
+excludedvalues.php:18 $whole = is_int($held) => bool
+excludedvalues.php:19 $isText = is_string($held) => bool
+excludedvalues.php:5:1 missing-parameter-type Undeclared\ExcludedValues\wrapped has parameter $text with no type
+excludedvalues.php:5:1 missing-return-type Undeclared\ExcludedValues\wrapped has no return type
+excludedvalues.php:7:26 invalid-argument argument $data of unserialize expects string, mixed given
+excludedvalues.php:15:1 missing-parameter-type Undeclared\ExcludedValues\unwrapped has parameter $text with no type
+excludedvalues.php:15:1 missing-return-type Undeclared\ExcludedValues\unwrapped has no return type
 itemsset.php:7 $seen = [] => array{}
 itemsset.php:9 $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
 itemsset.php:9 [$x, $y] = $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
