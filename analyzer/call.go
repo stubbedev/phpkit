@@ -3857,8 +3857,12 @@ func (x access) onObject() bool {
 	return x.kind != staticMethodAccess && x.kind != staticPropertyAccess
 }
 
-func (x access) has(k codex.Class) bool {
-	_, ok := x.finds()(k, x.name)
+func (a *Analyzer) has(k codex.Class, x access) bool {
+	if !x.kind.calls() {
+		_, ok := a.ownedProperty(k, x.name)
+		return ok
+	}
+	_, ok := k.Method(x.name)
 	return ok
 }
 
@@ -4111,7 +4115,7 @@ func (a *Analyzer) offers(atom types.Type, x access) bool {
 		return true
 	}
 	k, ok := a.classNamed(class)
-	return ok && x.has(k)
+	return ok && a.has(k, x)
 }
 
 func (a *Analyzer) checksShapeProperty(x access) bool {
@@ -4183,7 +4187,7 @@ func (a *Analyzer) lackedBySome(atoms []types.Type, x access) bool {
 			return false
 		}
 		k, ok := a.classNamed(atom.Class())
-		return ok && !x.has(k)
+		return ok && !a.has(k, x)
 	})
 }
 
@@ -4209,7 +4213,7 @@ func (a *Analyzer) refusedBy(atom types.Type, x access) bool {
 		return false
 	}
 	k, ok := a.classNamed(atom.Class())
-	if !ok || x.has(k) {
+	if !ok || a.has(k, x) {
 		return false
 	}
 	of := accessOf(k, atom, x.name)
@@ -4227,7 +4231,7 @@ func (a *Analyzer) uncallableUnion(atoms []types.Type, x access) bool {
 		case notObject(atom.Kind()), x.kind.calls() && isStdClass(atom), atom.Kind() == types.KindCallable && atom.Form() != types.Closure:
 			uncallable = true
 		case atom.Kind() == types.KindNamed || atom.Kind() == types.KindEnumCase:
-			if k, ok := a.classNamed(atom.Class()); !ok || x.has(k) {
+			if k, ok := a.classNamed(atom.Class()); !ok || a.has(k, x) {
 				return false
 			}
 		default:
@@ -4265,7 +4269,7 @@ func (a *Analyzer) objectClass(atom types.Type, x access, s *scope) (codex.Class
 			if !ok {
 				continue
 			}
-			if found == (codex.Class{}) && (x.has(k) || x.kind == propertyAccess && a.enumDeclares(k, part, x.name)) {
+			if found == (codex.Class{}) && (a.has(k, x) || x.kind == propertyAccess && a.enumDeclares(k, part, x.name)) {
 				found = k
 			}
 		}
@@ -5230,7 +5234,7 @@ func (a *Analyzer) viaMixin(x access, k codex.Class, receiver types.Type) (types
 			if atom.Kind() != types.KindNamed {
 				continue
 			}
-			if m, ok := a.classNamed(atom.Class()); ok && x.has(m) {
+			if m, ok := a.classNamed(atom.Class()); ok && a.has(m, x) {
 				return a.member(x, m, atom)
 			}
 		}

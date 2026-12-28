@@ -1990,6 +1990,20 @@ taggedancestors.php:34:53 invalid-argument argument $type of Agreed\shown expect
 taggedancestors.php:34:69 invalid-return-statement Agreed\Taggedancestors\Overrides::tokens returns array{a: 'b'}, declared list<string>
 taggedancestors.php:37:77 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedancestors\Node given
 taggedancestors.php:38:21 missing-property-type property Agreed\Taggedancestors\Bare::$client has no type
+taggedinterfaces.php:44:27 unread-property private property Agreed\Taggedinterfaces\Model::$attributes is never read
+taggedinterfaces.php:53:12 non-existent-property property Agreed\Taggedinterfaces\Named::$name does not exist
+taggedinterfaces.php:53:23 non-existent-property property Agreed\Taggedinterfaces\Tagged::$name does not exist
+taggedinterfaces.php:58:5 non-existent-property property Agreed\Taggedinterfaces\Named::$name does not exist
+taggedinterfaces.php:59:5 non-existent-property property Agreed\Taggedinterfaces\Tagged::$name does not exist
+taggedinterfaces.php:64:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+taggedinterfaces.php:65:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+taggedinterfaces.php:66:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+taggedinterfaces.php:67:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+taggedinterfaces.php:68:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+taggedinterfaces.php:69:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+taggedinterfaces.php:70:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+taggedinterfaces.php:82:5 invalid-property-assignment-value property $name of Agreed\Taggedinterfaces\Dynamic expects string, 5 given
+taggedinterfaces.php:102:10 inaccessible-property property Agreed\Taggedinterfaces\Post::$attributes is not visible here
 taggedmethods.php:5:15 missing-return-type Agreed\Taggedmethods\R::setCookie has no return type
 taggedmethods.php:5:54 missing-return-type Agreed\Taggedmethods\R::del has no return type
 taggedmethods.php:6:15 missing-return-type Agreed\Taggedmethods\P::setCookie has no return type

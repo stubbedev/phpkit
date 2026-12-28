@@ -121,7 +121,7 @@ func (a *Analyzer) hidden(q visibilityQuery, v symbols.Visibility, magic string)
 }
 
 func (a *Analyzer) reachedProperty(k codex.Class, name, magic string) (codex.Lookup, bool) {
-	look, ok := k.Property(name)
+	look, ok := a.ownedProperty(k, name)
 	if !ok || look.Visibility() == symbols.Public || look.Member().Flags()&symbols.Static != 0 || a.visible(propertyQuery(k, look), look.Visibility()) {
 		return look, ok
 	}
@@ -129,6 +129,57 @@ func (a *Analyzer) reachedProperty(k codex.Class, name, magic string) (codex.Loo
 		look, _ = look.Tagged()
 	}
 	return look, true
+}
+
+// ownedProperty gives a property that an object of the class can have. A tag names
+// none where nothing answers for it, so what a parent declares is left.
+func (a *Analyzer) ownedProperty(k codex.Class, name string) (codex.Lookup, bool) {
+	look, ok := k.Property(name)
+	if !ok || look.Member().Origin() == codex.Declared || a.holdsUndeclared(k) {
+		return look, ok
+	}
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if !ok {
+		return codex.Lookup{}, false
+	}
+	return a.ownedProperty(parent, name)
+}
+
+// holdsUndeclared reports whether an object of the class can have a property that
+// it does not declare.
+func (a *Analyzer) holdsUndeclared(k codex.Class) bool {
+	if k.Decl().Kind() == symbols.Enum {
+		return false
+	}
+	if a.cb.Version() < token.PHP82 || k.Extends(token.TextStdClass) || k.Extends(token.TextSimpleXMLElement) {
+		return true
+	}
+	for _, magic := range [...]string{token.TextGet, token.TextSet, token.TextIssetMethod} {
+		if _, ok := k.Method(magic); ok {
+			return true
+		}
+	}
+	if a.requiresHolder(k.Decl()) || allowsDynamicProperties(k.Decl()) {
+		return true
+	}
+	for ancestor := range k.Ancestors() {
+		if a.requiresHolder(ancestor) || allowsDynamicProperties(ancestor) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) requiresHolder(c codex.ClassLike) bool {
+	for h := range c.Inherits() {
+		if h.Kind() != codex.InheritRequireExtends {
+			continue
+		}
+		if required, ok := a.classNamed(h.Name()); !ok || a.holdsUndeclared(required) {
+			return true
+		}
+	}
+	return false
 }
 
 func propertyQuery(k codex.Class, look codex.Lookup) visibilityQuery {

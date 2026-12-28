@@ -150,6 +150,11 @@ function load(EntityManager $em): ?Book
 class Model
 {
     private int $attributes = 0;
+
+    public function __get(string $name): mixed
+    {
+        return [];
+    }
 }
 
 /**
