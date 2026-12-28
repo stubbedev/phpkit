@@ -250,11 +250,12 @@ func (a *Analyzer) sweptWritten(target ast.Expr) {
 }
 
 // sharedWritten notes that something is written to an item that a variable refers to. A
-// foreach by value goes over a copy, which still shares such items.
+// foreach by value goes over a copy, which still shares such items. One that refers to parts
+// of the items goes over the array itself.
 func (a *Analyzer) sharedWritten(r *slotReference, s *scope) {
 	for i := range a.exits[a.fn.exits:] {
 		e := &a.exits[a.fn.exits+i]
-		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && !e.unrolled && e.swept.IsNil() && a.goesOver(f.Subject(), r, s) {
+		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && !takesParts(f.Value()) && !e.unrolled && e.swept.IsNil() && a.goesOver(f.Subject(), r, s) {
 			e.swept = f.Subject()
 		}
 	}
