@@ -2802,6 +2802,24 @@ referredinobject.php:36:1 missing-return-type Undeclared\ReferredInObject\newTak
 referredinobject.php:51:1 missing-return-type Undeclared\ReferredInObject\holderUnset has no return type
 referredinobject.php:66:1 missing-return-type Undeclared\ReferredInObject\holderSetToNull has no return type
 referredinobject.php:80:1 missing-return-type Undeclared\ReferredInObject\notReferredTo has no return type
+referredtogether.php:5 $items = [$first, $second] => array{int, string}
+referredtogether.php:9 $last = &$items[1] => string
+referredtogether.php:10 $items = [] => array{}
+referredtogether.php:11 $item = 5 => 5
+referredtogether.php:12 $result = [$item, $last] => array{5, mixed}
+referredtogether.php:19 $items = ['a' => $text, 'b' => $text] => array{a: string, b: string}
+referredtogether.php:20 $one = &$items['a'] => string
+referredtogether.php:21 $other = &$items['a'] => string
+referredtogether.php:23 $other = 5 => 5
+referredtogether.php:24 $result = [$one, $other] => array{mixed, 5}
+referredtogether.php:31 $items = ['a' => $text, 'b' => $text] => array{a: string, b: string}
+referredtogether.php:32 $one = &$items['a'] => string
+referredtogether.php:33 $other = &$items['b'] => string
+referredtogether.php:35 $other = 5 => 5
+referredtogether.php:36 $result = [$one, $other] => array{string, 5}
+referredtogether.php:3:1 missing-iterable-value-type byLoop return type with no value type in iterable type array
+referredtogether.php:17:1 missing-iterable-value-type byKey return type with no value type in iterable type array
+referredtogether.php:29:1 missing-iterable-value-type apart return type with no value type in iterable type array
 refusedarrays.php:9 $reversed = array_reverse($list) => list<int>
 refusedarrays.php:10 $values = array_values($map) => list<float>
 refusedarrays.php:11 $keys = array_keys($map) => list<string>

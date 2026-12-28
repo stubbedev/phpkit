@@ -12,9 +12,10 @@ import (
 )
 
 const (
-	slotDepthLimit = 3
-	sharingSlots   = 2
-	sharedCellKey  = "\\cell\\"
+	slotDepthLimit     = 3
+	sharingSlots       = 2
+	comparedReferences = 16
+	sharedCellKey      = "\\cell\\"
 )
 
 type slot struct {
@@ -264,10 +265,26 @@ func (s *scope) replaceSlots(variable string) {
 	if s.references == nil {
 		return
 	}
-	for i := range s.references.within(s.vars.names.find(variable)) {
+	var left []slotReference
+	for i, r := range s.references.within(s.vars.names.find(variable)) {
+		left = append(left, *r)
 		s.ownReferences().drop(i)
 	}
+	s.stayTogether(left)
 	s.doubtObject(variable)
+}
+
+// stayTogether notes that references to an item that may be the same still write each other
+// after the array that has it is gone.
+func (s *scope) stayTogether(left []slotReference) {
+	for i, r := range left {
+		for _, o := range left[:i] {
+			if r.name != o.name && (len(left) > comparedReferences || r.covers(o.slot, true) != absent || o.covers(r.slot, true) != absent) {
+				s.reachMembers(r.name, s.arena.Never(), documented(s.arena.Mixed(types.MixedAny)))
+				s.reachMembers(o.name, s.arena.Never(), documented(s.arena.Mixed(types.MixedAny)))
+			}
+		}
+	}
 }
 
 func (a *Analyzer) targetWritten(target ast.Expr, s *scope) {

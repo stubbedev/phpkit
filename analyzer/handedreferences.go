@@ -348,7 +348,7 @@ func (a *Analyzer) eitherNamed(x, y types.Type) types.Type {
 }
 
 // reachMembers notes that a variable is a reference to a property of an object that is not
-// known, which other code writes what is given to.
+// known, or to what another reference is to where there is none, and what it may be written.
 func (s *scope) reachMembers(name string, property types.Type, written valued) {
 	s.keepReference(name, written)
 	s.put(variable{name: s.arena.Text(memberKey, name), valued: documented(property), path: true})
@@ -365,9 +365,11 @@ func (a *Analyzer) membersReached(name string, s *scope) {
 	if !named {
 		properties = []string{token.TextNone}
 	}
-	a.forgetMembers(s, properties, func(_, rest string) bool {
-		return strings.Contains(rest, token.TextLeftParen) || slices.ContainsFunc(properties, func(written string) bool { return readsProperty(rest, written) })
-	})
+	if property.typ.Kind() != types.KindNever {
+		a.forgetMembers(s, properties, func(_, rest string) bool {
+			return strings.Contains(rest, token.TextLeftParen) || slices.ContainsFunc(properties, func(written string) bool { return readsProperty(rest, written) })
+		})
+	}
 	a.keptWrittenBut(s, func(kept string) bool { return kept == name })
 }
 
