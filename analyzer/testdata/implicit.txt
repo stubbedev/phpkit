@@ -1383,30 +1383,15 @@ loopedrows.php:25:26 invalid-argument argument $type of Loopedrows\show expects 
 loopedrows.php:30:10 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, array<int<0, max>, non-empty-array<int<min, -1>|int<1, max>, array>> given
 loopedrows.php:33:5 unread-variable variable $u is never read
 magicreads.php:3:45 unread-property private property Magicreads\G::$priv is never read
-magicreads.php:10:89 mixed-conversion echo cannot convert mixed
-magicreads.php:17:8 mixed-conversion echo cannot convert mixed
 magicreads.php:18:8 non-existent-property property Magicreads\D::$magic does not exist
 magicreads.php:18:8 mixed-conversion echo cannot convert mixed
 magicreads.php:18:19 non-existent-property property Magicreads\D::$magic does not exist
-magicreads.php:19:8 mixed-conversion echo cannot convert mixed
-magicreads.php:20:8 mixed-conversion echo cannot convert mixed
-magicreads.php:21:8 mixed-conversion echo cannot convert mixed
-magicreads.php:21:24 mixed-conversion echo cannot convert mixed
 magicreads.php:22:8 possibly-null-property-access property $magic accessed on Magicreads\G|null, which might be null
-magicreads.php:22:8 mixed-conversion echo cannot convert mixed
-magicreads.php:23:8 mixed-conversion echo cannot convert mixed
-magicreads.php:25:29 mixed-conversion echo cannot convert mixed
-magicreads.php:26:3 mixed-array-access offset 'x' accessed on mixed
-magicreads.php:27:41 mixed-conversion echo cannot convert mixed
-magicreads.php:28:8 mixed-property-access property $foo accessed on mixed
-magicreads.php:29:25 mixed-conversion echo cannot convert mixed
+magicreads.php:26:3 invalid-array-access offset 'x' accessed on int
+magicreads.php:28:8 invalid-property-access property $foo accessed on int
 magicreads.php:13:63 unused-local-parameter Magicreads\a never uses its parameter $st
 magicreads.php:28:3 unread-variable variable $q is never read
-magicwrites.php:3:96 mixed-conversion echo cannot convert mixed
-magicwrites.php:5:45 mixed-conversion echo cannot convert mixed
-magicwrites.php:7:97 mixed-conversion echo cannot convert mixed
-magicwrites.php:9:26 invalid-operand . on mixed and 'x'
-magicwrites.php:10:48 mixed-conversion echo cannot convert mixed
+magicwrites.php:10:101 redundant-condition is_int($g->mn) is always true
 mixed.php:24:5 missing-parameter-type App\Implicit\Names::untyped has parameter $value with no type
 mixed.php:21:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given
 mixed.php:26:28 invalid-argument argument $name of App\Implicit\Names::name expects string, mixed given

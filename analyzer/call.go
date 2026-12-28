@@ -5058,10 +5058,13 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	if open(k) {
 		return types.Type{}, false
 	}
-	if _, magic := k.Method(token.TextGet); magic {
+	if get, magic := k.Method(token.TextGet); magic {
 		a.magicProperty(k, name, at)
 		if a.fn.effects != nil && a.writesThrough(k, token.TextGet) {
 			a.impureAt()
+		}
+		if t := a.boundNative(get.Type(a.arena), nil, callee{receiver: receiver, class: k}); !isUnknown(t) && t.Kind() != types.KindVoid {
+			return t, true
 		}
 		return types.Type{}, false
 	}

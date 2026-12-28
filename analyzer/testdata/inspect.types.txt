@@ -16547,11 +16547,11 @@ magicdocs.php:130:5 unread-variable variable $brought is never read
 13:9 scope $this: $this(MagicReads\Counts), $name: string
 13:9 paths $this->reads: int
 18:9 $this => $this(MagicReads\Counts)
-18:9 $this->missing => mixed
+18:9 $this->missing => string
 18:9 scope $this: $this(MagicReads\Counts)
 21:33 enforced self $other
 23:9 $other => MagicReads\Counts
-23:9 $other->missing => mixed
+23:9 $other->missing => string
 23:9 scope $this: $this(MagicReads\Counts), $other: MagicReads\Counts
 28:9 $this => $this(MagicReads\Counts)
 28:9 $this->reads => int
@@ -16578,7 +16578,7 @@ magicdocs.php:130:5 unread-variable variable $brought is never read
 45:16 $name => string
 45:9 scope $this: $this(MagicReads\OnlyGives), $name: string
 50:9 $this => $this(MagicReads\OnlyGives)
-50:9 $this->missing => mixed
+50:9 $this->missing => string
 50:9 scope $this: $this(MagicReads\OnlyGives)
 55:9 $this => $this(MagicReads\OnlyGives)
 55:9 $this->touch() => void
@@ -16618,7 +16618,7 @@ magicdocs.php:130:5 unread-variable variable $brought is never read
 97:9 $this->reads = 1 => 1
 97:9 scope $this: $this(MagicReads\CountsThrough)
 102:9 $this => $this(MagicReads\CountsThrough)
-102:9 $this->missing => mixed
+102:9 $this->missing => string
 102:9 scope $this: $this(MagicReads\CountsThrough)
 107:9 $this => $this(MagicReads\CountsThrough)
 107:9 $this->reads => int|null
@@ -16651,7 +16651,7 @@ magicdocs.php:130:5 unread-variable variable $brought is never read
 119:9 $this->reads = null => null
 119:9 scope $this: $this(MagicReads\CountsThrough)
 120:9 $this => $this(MagicReads\CountsThrough)
-120:9 $this->missing => mixed
+120:9 $this->missing => string
 120:9 scope $this: $this(MagicReads\CountsThrough)
 120:9 paths $this->reads: null
 122:13 $this => $this(MagicReads\CountsThrough)

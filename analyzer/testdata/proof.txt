@@ -662,10 +662,9 @@ givenreferences.php:246:5 missing-throws-docblock GivenReferences\bindsByValue c
 handedbymagic.php:14:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 handedbymagic.php:84:5 invalid-return-statement HandedByMagic\unstatedStatic returns mixed, declared int
 handedbymagic.php:103:5 unproven-write a write through a reference leaves $size holding 'text', declared int
-handedbymagic.php:116:5 mixed-array-access offset [] accessed on mixed
 handedbymagic.php:116:5 unproven-write a write through a reference leaves $lists->any holding 'text', declared int
-handedbymagic.php:122:5 mixed-array-access offset [] accessed on mixed
-handedbymagic.php:129:5 mixed-array-access offset [] accessed on mixed
+handedbymagic.php:129:5 unused-assignment value assigned to $list[] is never read
+handedbymagic.php:126:1 void-without-effects HandedByMagic\copyTaken returns nothing and has no effects
 handedbymagic.php:136:5 unproven-write a write through a reference leaves $size holding 'text', declared int
 handedbymagic.php:149:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding 5
 handedbymagic.php:155:5 unproven-write a write through a reference leaves $size holding 'text', declared int
@@ -799,7 +798,6 @@ hiddenunsets.php:49:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$a
 hiddenunsets.php:50:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$b is protected for writes, so it cannot be unset here
 hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor does not always set it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
-hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int
 hostile.php:63:16 possibly-null-method-call method depth() called on Hostile\Cloned|null, which might be null
 hostile.php:63:16 possible-integer-overflow int + 1 can leave the integer range and become a float
 hostile.php:75:12 unproven-offset nothing shows that the offset 0 exists on list<int>
@@ -883,7 +881,6 @@ implicitdeclared.php:80:5 uncaught-error Error can be thrown here, and nothing c
 implicitdeclared.php:81:5 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
 implicitdeclared.php:81:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:82:10 uncaught-error Error can be thrown here, and nothing catches or declares it
-implicitdeclared.php:82:10 mixed-conversion echo cannot convert mixed
 implicitdeclared.php:83:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:84:11 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:85:11 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -914,12 +911,12 @@ implicitthrows.php:32:5 uncaught-error UnhandledMatchError can be thrown here, a
 implicitthrows.php:33:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:33:5 unused-expression the result of this expression is not used
 implicitthrows.php:34:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
-implicitthrows.php:34:11 mixed-property-access property $y accessed on mixed
+implicitthrows.php:34:11 invalid-property-access property $y accessed on int
 implicitthrows.php:35:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:36:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-implicitthrows.php:36:5 invalid-operand + on mixed and 1
+implicitthrows.php:36:5 possible-integer-overflow int + 1 can leave the integer range and become a float
 implicitthrows.php:37:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-implicitthrows.php:37:5 possible-integer-overflow __benevolent<float|int> + 1 can leave the integer range and become a float
+implicitthrows.php:37:5 possible-integer-overflow int + 1 can leave the integer range and become a float
 implicitthrows.php:38:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:39:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:40:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
@@ -947,7 +944,6 @@ implicitthrows.php:62:5 impossible-condition $o == null is always false
 implicitthrows.php:62:5 unused-expression the result of this expression is not used
 implicitthrows.php:63:5 unused-expression the result of this expression is not used
 implicitthrows.php:66:10 mixed-conversion echo cannot convert mixed
-implicitthrows.php:69:14 mixed-conversion echo cannot convert mixed
 implicitthrows.php:64:24 unused-foreach-value foreach value $v is never read
 implicitthrows.php:84:31 uncaught-error ImplicitThrows\Steps::key can throw TypeError, which Iterator::key does not declare
 implicitthrows.php:85:32 uncaught-error ImplicitThrows\Steps::current can throw ValueError, which Iterator::current does not declare
@@ -967,7 +963,6 @@ implicitthrows.php:129:23 unproven-member nothing shows that $name names a prope
 implicitthrows.php:129:9 invalid-return-statement ImplicitThrows\Reads::__get returns mixed, declared int
 implicitthrows.php:127:13 missing-throws-docblock ImplicitThrows\Reads::__get can throw Error, which it does not declare
 implicitthrows.php:134:16 uncaught-error Error can be thrown here, and nothing catches or declares it
-implicitthrows.php:134:9 invalid-return-statement ImplicitThrows\Reads::own returns mixed, declared int
 implicitthrows.php:147:9 missing-throws-docblock ImplicitThrows\Made::__construct can throw ValueError, which it does not declare
 implicitthrows.php:145:37 unused-constructor-parameter ImplicitThrows\Made::__construct never uses its parameter $n
 implicitthrows.php:152:19 non-existent-property property ImplicitThrows\Made::$x does not exist
@@ -984,7 +979,7 @@ implicitthrows.php:193:9 get-hook-no-read the get hook of non-virtual property I
 implicitthrows.php:201:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:202:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:215:5 missing-iterable-value-type ImplicitThrows\Magic::__call has parameter $arguments with no value type in iterable type array
-implicitthrows.php:222:16 invalid-operand + on int and mixed
+implicitthrows.php:222:16 possible-integer-overflow int + int can leave the integer range and become a float
 implicitthrows.php:222:31 missing-throws-docblock ImplicitThrows\Magic::documentedProperty can throw OutOfBoundsException, which it does not declare
 implicitthrows.php:231:16 invalid-operand + on mixed and mixed
 implicitthrows.php:231:83 missing-throws-docblock ImplicitThrows\Magic::guardedCall can throw BadMethodCallException, which it does not declare
@@ -1021,7 +1016,6 @@ implicitundeclared.php:70:5 unused-expression the result of this expression is n
 implicitundeclared.php:71:5 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
 implicitundeclared.php:71:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitundeclared.php:72:10 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-implicitundeclared.php:72:10 mixed-conversion echo cannot convert mixed
 implicitundeclared.php:73:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 implicitundeclared.php:74:11 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 implicitundeclared.php:74:5 unused-expression the result of this expression is not used
@@ -1058,8 +1052,8 @@ implicitwrites.php:25:1 missing-template-parameter Iterator is generic but its t
 implicitwrites.php:29:36 possible-integer-overflow int + 1 can leave the integer range and become a float
 implicitwrites.php:34:1 missing-type-arguments ImplicitWrites\gen return type with generic Generator but no type arguments
 implicitwrites.php:34:34 possible-integer-overflow int + 1 can leave the integer range and become a float
-implicitwrites.php:54:16 invalid-operand + on mixed and 2
-implicitwrites.php:55:16 invalid-step-operand ++ on mixed
+implicitwrites.php:54:16 possible-integer-overflow int + 2 can leave the integer range and become a float
+implicitwrites.php:55:16 possible-integer-overflow int + 1 can leave the integer range and become a float
 implicitwrites.php:66:27 redundant-isset $b['a'] in isset() is always set and never null
 implicitwrites.php:77:21 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 implicitwrites.php:77:25 invalid-argument-unpacking the arguments of max unpack ImplicitWrites\B, which may have an int key after a string key
@@ -1941,7 +1935,6 @@ repeatedinbodies.php:22:18 refused-by-php TAKEN cannot be declared when this run
 repeatedinbodies.php:10:5 nested-function function taken is declared inside another function
 repeatedinbodies.php:22:9 nested-function function TAKEN is declared inside another function
 repeatedinbodies.php:35:9 nested-function function taken is declared inside another function
-replacedmagic.php:12:35 invalid-return-statement ReplacedMagic\Magic::read returns mixed, declared int
 replacedmagic.php:16:19 unproven-member ReplacedMagic\Replacing::size has the type string, while ReplacedMagic\Magic::__get stands for it with the type int
 replacedmagic.php:21:5 unproven-member ReplacedMagic\Replacing::envelope has the type string, while ReplacedMagic\Magic::__call stands for it with the type int
 replacedmagic.php:22:5 unproven-member ReplacedMagic\Replacing::make has the type string, while ReplacedMagic\Magic::__call stands for it with the type int
