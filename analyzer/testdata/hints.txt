@@ -1,0 +1,18 @@
+swappedarguments.php:5:1 missing-iterable-value-type SwappedArguments\tree has parameter $nodes with no value type in iterable type array
+swappedarguments.php:13:1 missing-iterable-value-type SwappedArguments\branch has parameter $nodes with no value type in iterable type array
+swappedarguments.php:16:9 swapped-arguments SwappedArguments\branch takes $size and $index here in the place of each other
+swappedarguments.php:17:9 swapped-arguments SwappedArguments\branch takes $size and $index here in the place of each other
+swappedarguments.php:18:9 swapped-arguments SwappedArguments\branch takes $level and $index here in the place of each other
+swappedarguments.php:47:16 swapped-arguments SwappedArguments\Box::__construct takes $width and $height here in the place of each other
+swappedarguments.php:57:16 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other
+swappedarguments.php:62:21 unnecessary-nullsafe ?-> on SwappedArguments\Box is unnecessary: use -> instead
+swappedarguments.php:62:16 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other
+swappedarguments.php:72:16 swapped-arguments SwappedArguments\cells takes $row_count and $column_count here in the place of each other
+swappedarguments.php:113:12 swapped-arguments str_replace takes $search and $replace here in the place of each other
+swappedarguments.php:126:1 missing-iterable-value-type SwappedArguments\swapPair return type with no value type in iterable type array
+swappedarguments.php:131:1 missing-iterable-value-type SwappedArguments\pair return type with no value type in iterable type array
+swappedarguments.php:156:1 missing-iterable-value-type SwappedArguments\closures return type with no value type in iterable type array
+swappedarguments.php:168:12 swapped-arguments SwappedArguments\Box::resizing takes $width and $height here in the place of each other
+swappedarguments.php:182:12 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other
+swappedarguments.php:192:1 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other
+swappedarguments.php:192:1 unused-pure-result calling SwappedArguments\fits on its own has no effect: it is pure and its result is not used

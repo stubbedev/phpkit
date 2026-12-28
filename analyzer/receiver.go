@@ -384,9 +384,12 @@ func (a *Analyzer) namesClass(name string, k codex.Class) bool {
 	return namesShortly(name, k)
 }
 
+func shortName(name string) string {
+	return name[strings.LastIndexByte(name, token.CharBackslash)+1:]
+}
+
 func namesShortly(name string, k codex.Class) bool {
-	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
-	return strings.EqualFold(name, short) || strings.EqualFold(strings.TrimPrefix(name, token.TextNamespaceSeparator), k.Name())
+	return strings.EqualFold(name, shortName(k.Name())) || strings.EqualFold(strings.TrimPrefix(name, token.TextNamespaceSeparator), k.Name())
 }
 
 func namedAtRunTime(property string) bool {

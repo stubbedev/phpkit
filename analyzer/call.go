@@ -976,6 +976,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		a.resolvableReturn(c, returns, binds, at)
 	}
 	a.literalSearched(c, matched)
+	a.swappedArguments(c, matched, at)
 	a.checkFilter(c, matched)
 	a.insecureCall(c, matched, at)
 	if a.followsImplicitCalls() {

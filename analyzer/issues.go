@@ -407,6 +407,7 @@ const (
 	InvalidEval
 	LaterDeprecated
 	RefusedByPHP
+	SwappedArguments
 	numCodes
 )
 
@@ -796,6 +797,7 @@ const (
 	codeSpentValue                             = "spent-value"
 	codeRefusedByPHP                           = "refused-by-php"
 	codeKeptReference                          = "kept-reference"
+	codeSwappedArguments                       = "swapped-arguments"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
 	codeUnimplementedProperty                  = "unimplemented-property"
@@ -1158,6 +1160,7 @@ const (
 	psalmSpentValue                             = ""
 	psalmRefusedByPHP                           = ""
 	psalmKeptReference                          = ""
+	psalmSwappedArguments                       = ""
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
 	psalmUnimplementedProperty                  = ""
@@ -1796,6 +1799,7 @@ var codeTable = [MaxCodes]codeInfo{
 	SpentValue:                             {codeSpentValue, psalmSpentValue, proofRules, shapeFormatted, msgSpecific},
 	RefusedByPHP:                           {codeRefusedByPHP, psalmRefusedByPHP, proofRules, shapeFormatted, msgSpecific},
 	KeptReference:                          {codeKeptReference, psalmKeptReference, proofRules, shapeFormatted, msgSpecific},
+	SwappedArguments:                       {codeSwappedArguments, psalmSwappedArguments, optional, shapeFormatted, msgSpecific},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},

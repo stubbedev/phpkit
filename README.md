@@ -685,6 +685,12 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 - Levels are PHPStan's 0 to 9; `DefaultLevel` is 8. Optional codes
   (`UnusedVariable`, `UnusedParameter`, `UnusedClosureParameter`,
   `MissingThrowsDocblock`, `DeprecatedUsage`, `UnusedLabel`, `UnusedPragma`) are off until given a severity.
+- These optional codes give hints at likely mistakes, which no level, strict,
+  Psalm or proof rule turns on:
+  - `SwappedArguments`: two arguments named exactly as each other's parameters, as in
+    `tree($node, $index, $size)` for `tree($node, $size, $index)`. Not reported where the
+    function also makes the call in the right order, or where the name of the
+    caller or callee says so, such as `reverse`.
 - `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
   `FeatureStaticVariablesFromUsages` types a `static` variable from what the
   body assigns to it instead of `mixed`. `FeatureReportLoopOverwrites` reports
