@@ -820,7 +820,7 @@ func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type, ends []a
 }
 
 func (a *Analyzer) missingReturnSpan(body ast.Block, declared types.Type, returned []types.Type) ast.Span {
-	if len(returned) == 0 && !a.fn.closure && a.infersAsPsalm() && !a.anyOf(declared, isNull) {
+	if len(returned) == 0 && !a.fn.closure && a.fn.member != (codex.Member{}) && a.infersAsPsalm() && !a.anyOf(declared, isNull) {
 		return a.returnDeclarationSpan(a.fn.member)
 	}
 	if n := body.Stmts().Len(); n > 0 {

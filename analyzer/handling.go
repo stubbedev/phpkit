@@ -385,7 +385,7 @@ func (a *Analyzer) followGiven(d declared) *givenValues {
 		if p.Flags()&symbols.ByRef != 0 {
 			s.bindParameter(p.Name())
 		}
-		if p.Flags()&symbols.Promoted != 0 {
+		if f.inClass && p.Flags()&symbols.Promoted != 0 {
 			f.given.note(p.Name(), a.propertyHandling(f.class, p.Name()))
 		}
 	}
