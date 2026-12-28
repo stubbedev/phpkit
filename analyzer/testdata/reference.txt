@@ -5959,6 +5959,7 @@ replaceditems.php:269:5 invalid-return-statement ReplacedItems\addedSameType ret
 replaceditems.php:284:9 invalid-return-statement ReplacedItems\Holder::all returns array<string, int|string>, declared array<string, int>
 replaceditems.php:300:5 invalid-return-statement ReplacedItems\appendedThenLeft returns list<'z'|int>, declared list<int>
 replaceditems.php:317:5 invalid-return-statement ReplacedItems\appendedUnreplaced returns list<'z'|int>, declared list<int>
+responseheaders.php:20:28 undefined-variable variable $http_response_header is not defined
 rethrown.php:13:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:119 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr|null given

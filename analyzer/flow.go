@@ -166,12 +166,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if c, ok := ast.As[ast.Call](e); ok && a.writesByName(c) {
 		a.extract(c, mark, s)
 	}
-	if delta, ok := a.bufferDelta(e); ok {
-		level, known := s.buffering()
-		if !known {
-			level = a.arena.IntRange(types.Range{HasMin: true})
-		}
-		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
+	if name, _, ok := a.calledFunction(e); ok {
+		a.functionRan(name, s)
 	}
 	escaped := a.flow.escaped == e.ID()
 	a.flow.escaped = 0
@@ -859,13 +855,35 @@ var bufferDeltas = map[string]int64{
 	functionObStart: 1, functionObGetClean: -1, functionObGetFlush: -1, functionObEndClean: -1, functionObEndFlush: -1,
 }
 
-func (a *Analyzer) bufferDelta(e ast.Expr) (int64, bool) {
-	name, _, ok := a.calledFunction(e)
-	if !ok {
-		return 0, false
+const (
+	functionFopen           = "fopen"
+	functionFile            = "file"
+	functionFileGetContents = "file_get_contents"
+	functionReadfile        = "readfile"
+	functionCopy            = "copy"
+	functionGetHeaders      = "get_headers"
+
+	responseHeaders = "http_response_header"
+)
+
+// opensURLs holds the functions that open a URL. PHP then sets a variable of its own in the
+// scope of the caller.
+var opensURLs = map[string]bool{
+	functionFopen: true, functionFile: true, functionFileGetContents: true, functionReadfile: true,
+	functionCopy: true, functionGetHeaders: true, functionLoadXMLFile: true,
+}
+
+func (a *Analyzer) functionRan(name string, s *scope) {
+	if delta, ok := bufferDeltas[name]; ok {
+		level, known := s.buffering()
+		if !known {
+			level = a.arena.IntRange(types.Range{HasMin: true})
+		}
+		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
-	delta, ok := bufferDeltas[name]
-	return delta, ok
+	if opensURLs[name] {
+		s.maySet(responseHeaders)
+	}
 }
 
 func (a *Analyzer) generate(key, value types.Type) {
