@@ -1236,6 +1236,16 @@ otherobjects.php:38:33 impossible-condition $box->open === null is always false
 otherobjects.php:42:5 possibly-invalid-return-statement OtherObjects\replaced returns int|null, declared int
 otherobjects.php:51:5 possibly-invalid-return-statement OtherObjects\eitherOne returns int|null, declared int
 otherobjects.php:61:5 invalid-return-statement OtherObjects\writtenByNameHeld returns null, declared int
+outputhandlers.php:30:12 redundant-condition is_callable($later) is always true
+outputhandlers.php:54:18 buffering-in-output-handler php_strip_whitespace runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:55:18 buffering-in-output-handler php_strip_whitespace runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:63:9 buffering-in-output-handler ob_start runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:67:61 buffering-in-output-handler ob_get_flush runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:68:61 buffering-in-output-handler ob_get_clean runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:69:51 buffering-in-output-handler ob_end_clean runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:70:14 buffering-in-output-handler ob_start runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:71:14 buffering-in-output-handler highlight_string runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:72:14 buffering-in-output-handler output_add_rewrite_var runs in what ob_start registers, where PHP refuses it with a fatal error
 overfedcallbacks.php:13:25 too-many-arguments strlen expects at most 1 arguments, 2 given
 overfedcallbacks.php:14:25 too-many-arguments strlen expects at most 1 arguments, 2 given
 overfedcallbacks.php:16:35 too-many-arguments strlen expects at most 1 arguments, 2 given

@@ -405,6 +405,7 @@ const (
 	InvalidClassAlias
 	NonVariableReferenceAssignment
 	InvalidEval
+	BufferingInOutputHandler
 	LaterDeprecated
 	RefusedByPHP
 	SwappedArguments
@@ -809,6 +810,7 @@ const (
 	codeInvalidImplementation                  = "invalid-implementation"
 	codeNonVariableReferenceAssignment         = "non-variable-reference-assignment"
 	codeInvalidEval                            = "invalid-eval"
+	codeBufferingInOutputHandler               = "buffering-in-output-handler"
 	codeInvalidClassAlias                      = "invalid-class-alias"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
@@ -1174,6 +1176,7 @@ const (
 	psalmInvalidImplementation                  = ""
 	psalmNonVariableReferenceAssignment         = ""
 	psalmInvalidEval                            = "ParseError"
+	psalmBufferingInOutputHandler               = ""
 	psalmInvalidClassAlias                      = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
@@ -1223,6 +1226,7 @@ const (
 	msgOverrideFinalMethod             = "method %s::%s() is final and cannot be overridden"
 	msgNonVariableReferenceAssignment  = "%s does not return a reference, so nothing can refer to its result"
 	msgInvalidEval                     = "eval cannot compile this code: %s"
+	msgBufferingInOutputHandler        = "%s runs in what ob_start registers, where PHP refuses it with a fatal error"
 	msgInvalidClassAlias               = "%s is reserved, so it cannot be the alias of a class"
 	msgExtendFinalClass                = "class %s is final and cannot be extended"
 	msgMissingOverrideAttribute        = "%s overrides an inherited member but is not marked #[Override]"
@@ -1816,6 +1820,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidImplementation:                  {codeInvalidImplementation, psalmInvalidImplementation, 0, shapeFormatted, msgSpecific},
 	NonVariableReferenceAssignment:         {codeNonVariableReferenceAssignment, psalmNonVariableReferenceAssignment, 0, shapeFormatted, msgNonVariableReferenceAssignment},
 	InvalidEval:                            {codeInvalidEval, psalmInvalidEval, 0, shapeFormatted, msgInvalidEval},
+	BufferingInOutputHandler:               {codeBufferingInOutputHandler, psalmBufferingInOutputHandler, 0, shapeFormatted, msgBufferingInOutputHandler},
 	InvalidClassAlias:                      {codeInvalidClassAlias, psalmInvalidClassAlias, 0, shapeFormatted, msgInvalidClassAlias},
 }
 

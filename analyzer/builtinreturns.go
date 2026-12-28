@@ -433,7 +433,7 @@ func withBuiltins(e Extensions) Extensions {
 	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{}, overloading{}, propertyStoring{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{}, comparatorTyping{})
-	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, closureScopeChecking{}, arrayValuesChecking{}, failingChecking{}, defineChecking{}, classAliasChecking{}, forbiddenChecking{}, formattedChecking{}, rejectedChecking{}, regexChecking{}, arrayCallChecking{}, comparisonChecking{})
+	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, closureScopeChecking{}, arrayValuesChecking{}, failingChecking{}, defineChecking{}, classAliasChecking{}, forbiddenChecking{}, formattedChecking{}, rejectedChecking{}, regexChecking{}, arrayCallChecking{}, comparisonChecking{}, outputHandlerChecking{})
 	return e
 }
 

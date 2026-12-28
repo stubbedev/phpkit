@@ -72,9 +72,3 @@ ext/zend_test/tests/observer_error_05.phpt	Foo error
 ext/zend_test/tests/zend_test_compile_string.phpt	syntax error, unexpected token "<", expecting end of file in Source string on line 1
 sapi/cli/tests/011.phpt	%s expecting %s{%s
 sapi/cli/tests/024.phpt	syntax error, unexpected token "private", expecting "{"
-tests/output/bug65593.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
-tests/output/bug70970.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
-tests/output/gh20352.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
-tests/output/gh20837.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
-tests/output/ob_011.phpt	ob_get_flush(): Cannot use output buffering in output buffering display handlers
-tests/output/ob_start_error_005.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
