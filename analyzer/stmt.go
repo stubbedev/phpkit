@@ -56,7 +56,14 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	evaluated, replaced := len(a.flow.evaluated), len(a.flow.replaced)
 	performed := a.perform(s)
 	around, using := a.entersWithin(s), a.entersUse(st.ID())
+	if spared := a.flow.spared; st.Kind() != ast.KindBlock {
+		a.flow.spared = token.TextNone
+		a.takesSpared(st, spared, s)
+	}
 	a.dispatch(st, s)
+	if st.Kind() != ast.KindIf {
+		a.flow.spared = a.sparedBySaving(st, s)
+	}
 	a.notesModified(st.Node())
 	a.implicitlyRan(s, st.Node())
 	a.within, a.useSite = around, using
@@ -632,7 +639,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	last := a.flow.last
 	rest := a.clone(s)
 	then := a.branch(i.Cond(), rest)
-	a.notesFilled(i)
+	a.flow.spared = a.sparedBySet(i.Cond(), true)
 	a.branchBody(i.Then(), s, then)
 	n := i.ElseIfs().Len()
 	leaves := then.exited
@@ -674,6 +681,9 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	a.replace(s, then)
 	a.addFacts(s, a.learned[mark:])
 	a.learned = a.learned[:mark]
+	if leaves && n == 0 && i.Else().IsNil() {
+		a.flow.spared = a.sparedBySet(i.Cond(), false)
+	}
 }
 
 func (a *Analyzer) answered(cond ast.Expr) (string, bool, bool) {
@@ -720,6 +730,7 @@ func (a *Analyzer) assigns(within ast.Node, name string) bool {
 }
 
 func (a *Analyzer) branchBody(body ast.Stmt, live, s *scope) {
+	defer func() { a.flow.spared = token.TextNone }()
 	if s.dead == live.dead || a.reachedWith(s, live) {
 		a.branchStmt(body, s)
 		return

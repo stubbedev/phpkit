@@ -58,6 +58,8 @@ type flow struct {
 	computed ast.NodeID
 	// fresh is a target that is given a value where it surely holds nothing.
 	fresh ast.NodeID
+	// spared is the path of a target that lets nothing go where the next statement writes it.
+	spared string
 	// kept is an expression whose object a variable takes at once.
 	kept         ast.NodeID
 	returnedTest ast.NodeID

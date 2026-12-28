@@ -2107,6 +2107,7 @@ releaseorder.php:435:9 redundant-condition (Shared::$v = 0) === 0 is always true
 releaseorder.php:439:5 unreachable-code code after if is unreachable
 releaseorder.php:446:12 redundant-condition (Shared::$v = 1) ? Shared::$v === 1 : true is always true
 releaseorder.php:454:13 redundant-condition $s = 1 is always true
+releaseorder.php:462:12 redundant-condition $b->v === 0 is always true
 releaseorder.php:471:12 redundant-condition $b->v === 2 is always true
 releaseorder.php:465:1 too-wide-bool ReleaseOrder\counted is never false, so its type can be changed to true
 releaseorder.php:480:12 redundant-condition $n === 1 is always true
@@ -2380,6 +2381,36 @@ sometimeselsewhere.php:13:10 possibly-numeric-key the key int|string may be a de
 sometimeselsewhere.php:37:11 mixed-array-access offset 'a' accessed on mixed
 sometimeselsewhere.php:67:12 redundant-condition $rows === [] is always true
 sometimeselsewhere.php:59:1 too-wide-bool Proof\SometimesElsewhere\stillEmpty is never false, so its type can be changed to true
+sparedtargets.php:10:93 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sparedtargets.php:10:50 unused-local-parameter SparedTargets\filled never uses its parameter $f
+sparedtargets.php:13:125 redundant-condition $l->n === 0 is always true
+sparedtargets.php:13:1 too-wide-bool SparedTargets\computed is never false, so its type can be changed to true
+sparedtargets.php:13:94 unused-assignment value assigned to $seen[$k] is never read
+sparedtargets.php:16:134 redundant-condition $l->n === 0 is always true
+sparedtargets.php:16:1 too-wide-bool SparedTargets\early is never false, so its type can be changed to true
+sparedtargets.php:16:105 unused-assignment value assigned to $seen[$k] is never read
+sparedtargets.php:19:118 unused-assignment value assigned to $seen[$k] is never read
+sparedtargets.php:25:136 redundant-condition $l->n === 0 is always true
+sparedtargets.php:25:1 too-wide-bool SparedTargets\byRefPlain is never false, so its type can be changed to true
+sparedtargets.php:27:88 redundant-condition $l->n === 0 is always true
+sparedtargets.php:27:1 too-wide-bool SparedTargets\saved is never false, so its type can be changed to true
+sparedtargets.php:29:59 unread-variable variable $old is never read
+sparedtargets.php:29:73 unread-variable variable $old is never read
+sparedtargets.php:34:100 redundant-condition $l->n === 0 is always true
+sparedtargets.php:34:1 too-wide-bool SparedTargets\wrapped is never false, so its type can be changed to true
+sparedtargets.php:34:68 unused-assignment value assigned to $rules is never read
+sparedtargets.php:37:105 redundant-condition $l->n === 0 is always true
+sparedtargets.php:37:1 too-wide-bool SparedTargets\wrappedMixed is never false, so its type can be changed to true
+sparedtargets.php:37:73 unused-assignment value assigned to $rules is never read
+sparedtargets.php:39:1 missing-iterable-value-type SparedTargets\wrappedObject has parameter $rules with no value type in iterable type array
+sparedtargets.php:39:74 unused-assignment value assigned to $rules is never read
+sparedtargets.php:41:80 redundant-condition $l->n === 0 is always true
+sparedtargets.php:41:1 too-wide-bool SparedTargets\listed is never false, so its type can be changed to true
+sparedtargets.php:41:58 unused-assignment value assigned to $one is never read
+sparedtargets.php:43:26 unused-local-parameter SparedTargets\listedNot never uses its parameter $one
+sparedtargets.php:43:61 unread-variable variable $one is never read
+sparedtargets.php:45:78 unread-variable variable $old is never read
+sparedtargets.php:47:81 unread-variable variable $old is never read
 splititems.php:30:103 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-array<int, Generator<int, int, mixed, mixed>>
 splititems.php:36:171 missing-throws-docblock SplitItems\bothAppended can throw Exception, which it does not declare
 splititems.php:38:178 missing-throws-docblock SplitItems\partAndWhole can throw Exception, which it does not declare

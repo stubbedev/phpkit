@@ -558,31 +558,90 @@ func (a *Analyzer) heldByForeach(target ast.Expr, s *scope) bool {
 	return !a.writesVariable(f.Body().Node(), name)
 }
 
-// notesFilled notes the target that `if (!isset(…))` fills at once.
-func (a *Analyzer) notesFilled(i ast.If) {
-	not, ok := ast.As[ast.Unary](i.Cond())
-	if !ok || not.Op() != token.Bang {
-		return
+// sparedBySet gives the path of what a condition shows to be unset where it is as asked: the
+// next statement may fill it.
+func (a *Analyzer) sparedBySet(cond ast.Expr, set bool) string {
+	cond, truthy := unnegated(cond, set)
+	tested, ok := ast.As[ast.Isset](cond)
+	if !ok || truthy || tested.Vars().Len() != 1 || !steady(tested.Vars().At(0)) {
+		return token.TextNone
 	}
-	tested, ok := ast.As[ast.Isset](not.Operand())
-	if !ok || tested.Vars().Len() != 1 || !steady(tested.Vars().At(0)) {
-		return
+	return a.pathKey(tested.Vars().At(0))
+}
+
+// sparedBySaving gives the path of what a statement copies to a variable, which still holds
+// it when the next statement writes it over.
+func (a *Analyzer) sparedBySaving(st ast.Stmt, s *scope) string {
+	as, ok := assignedAlone(st)
+	if !ok || !steady(as.Value()) || !isProperty(itemRoot(as.Value())) {
+		return token.TextNone
 	}
-	first := i.Then()
-	if block, ok := ast.As[ast.Block](first); ok {
-		if block.Stmts().Len() == 0 {
-			return
-		}
-		first = block.Stmts().At(0)
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok || s.reachedElsewhere(ast.VariableName(a.src.Text, v)) || a.mentions(as.Value().Node(), []string{ast.VariableName(a.src.Text, v)}) {
+		return token.TextNone
 	}
-	st, ok := ast.As[ast.ExprStmt](first)
+	return a.pathKey(as.Value())
+}
+
+func assignedAlone(st ast.Stmt) (ast.Assign, bool) {
+	e, ok := ast.As[ast.ExprStmt](st)
 	if !ok {
+		return ast.Assign{}, false
+	}
+	as, ok := ast.As[ast.Assign](e.Expr())
+	return as, ok && as.Op() == token.Equals && !as.ByRef()
+}
+
+// takesSpared notes the target of a statement that writes what the one before it spared.
+func (a *Analyzer) takesSpared(st ast.Stmt, spared string, s *scope) {
+	if spared == token.TextNone {
 		return
 	}
-	as, ok := ast.As[ast.Assign](st.Expr())
-	if ok && as.Op() == token.Equals && !as.ByRef() && writtenOut(as.Value()) && a.pathKey(as.Target()) == a.pathKey(tested.Vars().At(0)) {
+	if as, ok := assignedAlone(st); ok && steady(as.Target()) && a.pathKey(as.Target()) == spared && (writtenOut(as.Value()) || a.leavesAlone(as, s)) {
 		a.flow.fresh = as.Target().ID()
 	}
+}
+
+// leavesAlone tells whether the value of an assignment cannot write its target, an item of a
+// variable that no other code reaches.
+func (a *Analyzer) leavesAlone(as ast.Assign, s *scope) bool {
+	alone := itemRoot(as.Target()).Kind() == ast.KindVariable
+	ast.Walk(as.Target().Node(), func(n ast.Node) bool {
+		if v, ok := ast.As[ast.Variable](n); ok {
+			name := ast.VariableName(a.src.Text, v)
+			alone = alone && !s.reachedElsewhere(name) && !a.writesVariable(as.Value().Node(), name)
+		}
+		return alone
+	})
+	return alone
+}
+
+// keepsHeld tells whether a value is made of the variable that it is assigned to, so that the
+// variable goes on holding all it held.
+func (a *Analyzer) keepsHeld(target, value ast.Expr, s *scope) bool {
+	v, ok := ast.As[ast.Variable](target)
+	if !ok {
+		return false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	itself := func(e ast.Expr) bool {
+		v, ok := ast.As[ast.Variable](e)
+		return ok && ast.VariableName(a.src.Text, v) == name
+	}
+	switch value.Kind() {
+	case ast.KindCast:
+		held, ok := s.get(name)
+		c := ast.Narrow[ast.Cast](value)
+		return ok && c.Token() == token.ArrayCast && itself(c.Operand()) && a.allOf(held.typ, func(atom types.Type) bool {
+			return isArray(atom) || isScalar(atom) || isNull(atom)
+		})
+	case ast.KindArray:
+		if items := ast.Narrow[ast.Array](value).Items(); items.Len() == 1 {
+			item := items.At(0)
+			return !item.IsNil() && !item.Unpack() && !item.ByRef() && itself(item.Value())
+		}
+	}
+	return false
 }
 
 // writtenOut tells whether a value is made of nothing but variables and literals, for which no
