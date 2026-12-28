@@ -246,7 +246,7 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if held.IsNil() && a.forgetsAliases() && holdsUntold(target) {
 		held = a.arena.Mixed(types.MixedAny)
 	}
-	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, s) || a.heldByForeach(target, s) {
+	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, held, s) || a.heldByForeach(target, s) {
 		return
 	}
 	if doubts && a.anyOf(held, isCallable) {
@@ -410,9 +410,15 @@ func holdsUntold(target ast.Expr) bool {
 
 // heldElsewhere tells whether what a target holds is certainly also held by another name, so
 // that letting it go here destroys nothing. It looks no further than among a few names.
-func (a *Analyzer) heldElsewhere(target ast.Expr, s *scope) bool {
+func (a *Analyzer) heldElsewhere(target ast.Expr, held types.Type, s *scope) bool {
 	key, ok := a.stateKey(target)
-	if !ok || s.references.live() > 0 || s.vars.count(markedVariable) > scannedPaths {
+	if !ok || s.references.live() > 0 {
+		return false
+	}
+	if s.heldInCopy(key) {
+		return true
+	}
+	if s.vars.count(markedVariable) > scannedPaths || !a.allOf(held, isNoArray) {
 		return false
 	}
 	named := s.pushAliasesOf(key)
@@ -421,6 +427,35 @@ func (a *Analyzer) heldElsewhere(target ast.Expr, s *scope) bool {
 		at := s.find(o.key)
 		return o.certain && o.key != key && !readsMember(o.key) && at >= 0 && !s.vars.at(at).maybe
 	})
+}
+
+// isNoArray tells whether a value is surely no array, of which a copy may have lost items.
+func isNoArray(atom types.Type) bool {
+	return isObject(atom) || isScalar(atom) || atom.Kind() == types.KindNull
+}
+
+// heldInCopy tells whether another variable is surely left with the value of one: it was given
+// it, or gave it, and neither was written since.
+func (s *scope) heldInCopy(name string) bool {
+	if linked := s.vars.count(linkedVariable); linked == 0 || linked > scannedPaths || s.reachedElsewhere(name) {
+		return false
+	}
+	for _, v := range s.vars.of(linkedVariable) {
+		for at := v.links; at != noLinks; at = s.links.at(at).next {
+			l := s.links.at(at)
+			if !l.copies || v.name != name && l.variable != name {
+				continue
+			}
+			other := v.name
+			if other == name {
+				other = l.variable
+			}
+			if held, ok := s.get(other); ok && !held.maybe && !s.reachedElsewhere(other) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // heldByForeach tells whether a foreach replaces what it took out of an array itself, which it

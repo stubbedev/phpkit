@@ -1183,6 +1183,9 @@ func (a *Analyzer) lacksOffset(container, key types.Type) bool {
 
 func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	a.onlyAssigned(e, s)
+	if v, ok := dimRoot(e); ok {
+		s.unlink(ast.VariableName(a.src.Text, v))
+	}
 	if _, offset := ast.As[ast.ArrayDimFetch](e); offset {
 		a.propertyOffsetModified(e, s)
 	}

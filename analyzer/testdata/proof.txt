@@ -802,6 +802,48 @@ handedresources.php:196:1 missing-parameter-type HandedResources\untyped has par
 handedresources.php:198:12 invalid-argument argument $stream of fclose expects resource, mixed given
 handedresources.php:205:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:280:5 spent-value HandedResources\ClosingWriter::put leaves its parameter $h holding a resource that may be closed, which HandedResources\Writer::put does not do
+heldcopies.php:26:12 redundant-condition Shared::$n === 0 is always true
+heldcopies.php:20:1 too-wide-bool HeldCopies\overwritten is never false, so its type can be changed to true
+heldcopies.php:22:5 unread-variable variable $return is never read
+heldcopies.php:24:5 unread-variable variable $return is never read
+heldcopies.php:36:12 redundant-condition Shared::$n === 0 is always true
+heldcopies.php:30:1 too-wide-bool HeldCopies\listed is never false, so its type can be changed to true
+heldcopies.php:32:5 unread-variable variable $return is never read
+heldcopies.php:34:5 unread-variable variable $return is never read
+heldcopies.php:45:12 redundant-condition Shared::$n === 0 is always true
+heldcopies.php:43:5 unused-assignment value assigned to $value is never read
+heldcopies.php:54:12 redundant-condition Shared::$n === 0 is always true
+heldcopies.php:48:1 too-wide-bool HeldCopies\removed is never false, so its type can be changed to true
+heldcopies.php:59:5 unread-variable variable $return is never read
+heldcopies.php:60:5 unused-assignment value assigned to $default is never read
+heldcopies.php:62:5 unread-variable variable $return is never read
+heldcopies.php:69:5 unread-variable variable $return is never read
+heldcopies.php:72:5 unread-variable variable $return is never read
+heldcopies.php:80:5 unread-variable variable $return is never read
+heldcopies.php:81:5 unused-assignment value assigned to $default['a'] is never read
+heldcopies.php:83:5 unread-variable variable $return is never read
+heldcopies.php:92:5 overwritten-assignment value assigned to $return['a'] is overwritten before it is read
+heldcopies.php:94:5 unused-assignment value assigned to $return is never read
+heldcopies.php:102:11 mixed-array-access offset 'a' accessed on mixed
+heldcopies.php:101:5 unread-variable variable $return is never read
+heldcopies.php:104:5 unread-variable variable $return is never read
+heldcopies.php:112:11 mixed-array-access offset string accessed on mixed
+heldcopies.php:112:11 mixed-array-access offset string accessed on mixed
+heldcopies.php:111:5 unread-variable variable $return is never read
+heldcopies.php:114:5 unread-variable variable $return is never read
+heldcopies.php:133:5 unread-variable variable $return is never read
+heldcopies.php:135:9 unused-assignment value assigned to $default is never read
+heldcopies.php:138:5 unread-variable variable $return is never read
+heldcopies.php:145:5 unread-variable variable $return is never read
+heldcopies.php:149:5 unread-variable variable $return is never read
+heldcopies.php:159:5 unread-variable variable $return is never read
+heldcopies.php:162:5 unread-variable variable $return is never read
+heldcopies.php:169:5 unread-variable variable $return is never read
+heldcopies.php:170:5 unused-assignment value assigned to $default is never read
+heldcopies.php:171:5 unread-variable variable $return is never read
+heldcopies.php:184:17 redundant-condition $same is always true
+heldcopies.php:179:5 unread-variable variable $return is never read
+heldcopies.php:183:9 unread-variable variable $return is never read
 heldreferences.php:11:93 invalid-return-statement HeldReferences\byRef returns 'changed', declared int
 heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
