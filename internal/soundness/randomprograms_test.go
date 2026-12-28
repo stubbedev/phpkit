@@ -59,8 +59,8 @@ var (
 	frame = regexp.MustCompile(analyzerFrame)
 )
 
-// occupiedElement is what PHP says once the keys of an array reach the largest integer,
-// which the analyzer is documented to assume that they do not.
+// occupiedElement is what PHP says when it appends to an array that has the largest integer as
+// key. The README says that no array is taken to get there where that is not known.
 const occupiedElement = "next element is already occupied"
 
 type faultKind uint8

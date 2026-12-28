@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"math"
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -301,7 +302,12 @@ func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Typ
 		key = a.arena.Null()
 	}
 	within := func(fits func(types.Type) bool) bool { return a.keyWithin(key, fits) }
-	if !a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.keyFit(atom, within) }) {
+	if !a.rejectsWrite(container, func(atom types.Type) offsetFit {
+		if d.Dim().IsNil() && countedOut(atom) {
+			return offsetRejected
+		}
+		return a.keyFit(atom, within)
+	}) {
 		return
 	}
 	name := appendedOffset
@@ -309,6 +315,20 @@ func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Typ
 		name = key.Describe()
 	}
 	a.report(typed(InvalidOffsetWrite, d.Span(), name, container))
+}
+
+// countedOut tells whether an array has the largest key there is, after which PHP has none
+// for an item that is appended and throws an Error.
+func countedOut(array types.Type) bool {
+	if !types.KeyedShape(array) {
+		return false
+	}
+	for item := range array.Elems() {
+		if key, ok := intKey(item); ok && key == math.MaxInt64 && !item.Optional() {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) rejectsWrite(container types.Type, fit func(types.Type) offsetFit) bool {

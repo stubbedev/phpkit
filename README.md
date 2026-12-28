@@ -773,6 +773,10 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   `header_register_callback`, `register_tick_function` or `pcntl_signal`. What
   such a handler writes is not looked for where PHP may run it, so registering
   one that may write is reported.
+  Another is taken on trust everywhere: that the keys of an array do not reach
+  `PHP_INT_MAX`, after which `$list[] = $item` throws an `Error`. It is reported,
+  also without the proof rules, only where the array is known to have that key
+  as a literal.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony

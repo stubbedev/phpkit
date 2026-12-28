@@ -1049,6 +1049,15 @@ lambdasatonce.php:7:40 redundant-condition $s instanceof Shown is always true
 lambdasatonce.php:21:28 invalid-argument argument $s of Checks\LambdasAtOnce\shown expects Checks\LambdasAtOnce\Shown, int|null given
 lambdasatonce.php:21:46 invalid-argument argument $s of Checks\LambdasAtOnce\shown expects Checks\LambdasAtOnce\Shown, int given
 lambdasatonce.php:34:28 invalid-argument argument $s of Checks\LambdasAtOnce\shown expects Checks\LambdasAtOnce\Shown, int|null given
+lastkeys.php:5:1 missing-iterable-value-type LastKeys\afterTheLast return type with no value type in iterable type array
+lastkeys.php:8:5 invalid-offset-write offset [] cannot be written to array{9223372036854775807: 'a'}
+lastkeys.php:13:1 missing-iterable-value-type LastKeys\inOne return type with no value type in iterable type array
+lastkeys.php:16:5 invalid-offset-write offset [] cannot be written to array{9223372036854775807: 'a'}
+lastkeys.php:21:1 missing-iterable-value-type LastKeys\beforeTheLast return type with no value type in iterable type array
+lastkeys.php:29:1 missing-iterable-value-type LastKeys\perhaps return type with no value type in iterable type array
+lastkeys.php:35:5 invalid-offset-write offset [] cannot be written to array{}|array{9223372036854775807: 'a'}
+lastkeys.php:40:1 missing-iterable-value-type LastKeys\replaced return type with no value type in iterable type array
+lastkeys.php:50:1 missing-iterable-value-type LastKeys\unknown return type with no value type in iterable type array
 lateclass.php:38:17 redundant-condition static::class === Child::class is always true
 lateclass.php:41:17 impossible-condition static::class === Other::class is always false
 lateclass.php:44:17 impossible-condition static::class !== Child::class is always false
