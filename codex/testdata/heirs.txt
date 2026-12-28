@@ -1,0 +1,8 @@
+# A class of testdata/heirs, then how many classes extend it, directly or not.
+Heirs\Root 3
+heirs\root 3
+Heirs\Middle 2
+Heirs\Leaf 0
+Heirs\Named 0
+Heirs\Circle 1
+Heirs\Missing 0

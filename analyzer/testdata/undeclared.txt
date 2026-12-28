@@ -1249,6 +1249,85 @@ properties.php:301:5 unused-pure-result calling read on its own has no effect: i
 properties.php:308:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:314:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+receivers.php:182 $label = (new Circle())->label() => literal-string&lowercase-string&non-falsy-string
+receivers.php:183 $described = (new Circle())->described() => array{label: literal-string&lowercase-string&non-falsy-string, size: int, kind: literal-string&lowercase-string&non-falsy-string}
+receivers.php:184 $own = (new Circle())->own() => literal-string&lowercase-string&non-falsy-string
+receivers.php:185 $tag = (new Circle())->tag() => literal-string&lowercase-string&non-falsy-string
+receivers.php:186 $itself = (new Circle())->itself() => Undeclared\Receivers\Circle
+receivers.php:187 $counted = (new Circle())->counted(3) => int
+receivers.php:188 $square = (new Square())->label() => array{int}
+receivers.php:189 $self = (new Square())->self() => array{int}
+receivers.php:190 $size = (new Square())->described() => array{label: array{int}, size: float, kind: literal-string&lowercase-string&non-falsy-string}
+receivers.php:191 $squares = (new Square())->counted(3) => float
+receivers.php:192 $hidden = (new Hiding())->described() => array{label: mixed, size: mixed, kind: literal-string&lowercase-string&non-falsy-string}
+receivers.php:193 $mark = (new Hiding())->tag() => literal-string&lowercase-string&non-falsy-string
+receivers.php:194 $inherited = (new Hiding())->label() => mixed
+receivers.php:195 $twice = (new Below())->label() => mixed
+receivers.php:196 $sized = (new Below())->counted(1) => mixed
+receivers.php:197 $twiceItself = (new Below())->itself() => mixed
+receivers.php:198 $fan = (new Fan1())->label() => mixed
+receivers.php:199 $with = (new Circle())->with(1.5) => array{label: literal-string&lowercase-string&non-falsy-string, with: float}
+receivers.php:200 $withSquare = (new Square())->with(new Circle()) => array{label: array{int}, with: Undeclared\Receivers\Circle}
+receivers.php:201 $within = (new Circle())->within(1.5, 2) => array{literal-string&lowercase-string&non-falsy-string, __benevolent<array{mixed}|float>}
+receivers.php:202 $later = (new Circle())->later(1.5)() => array{literal-string&lowercase-string&non-falsy-string, float}
+receivers.php:207 $final = $circle->label() => literal-string&lowercase-string&non-falsy-string
+receivers.php:208 $open = $square->label() => mixed
+receivers.php:209 $abstract = $shape->label() => mixed
+receivers.php:7:13 missing-property-type property Undeclared\Receivers\Shape::$kind has no type
+receivers.php:9:5 missing-return-type Undeclared\Receivers\Shape::label has no return type
+receivers.php:14:5 missing-return-type Undeclared\Receivers\Shape::described has no return type
+receivers.php:19:5 missing-return-type Undeclared\Receivers\Shape::tag has no return type
+receivers.php:24:5 missing-return-type Undeclared\Receivers\Shape::itself has no return type
+receivers.php:29:5 missing-parameter-type Undeclared\Receivers\Shape::counted has parameter $n with no type
+receivers.php:29:5 missing-return-type Undeclared\Receivers\Shape::counted has no return type
+receivers.php:34:5 missing-parameter-type Undeclared\Receivers\Shape::with has parameter $v with no type
+receivers.php:34:5 missing-return-type Undeclared\Receivers\Shape::with has no return type
+receivers.php:39:5 missing-parameter-type Undeclared\Receivers\Shape::within has parameter $v with no type
+receivers.php:39:5 missing-parameter-type Undeclared\Receivers\Shape::within has parameter $n with no type
+receivers.php:39:5 missing-return-type Undeclared\Receivers\Shape::within has no return type
+receivers.php:44:5 missing-parameter-type Undeclared\Receivers\Shape::later has parameter $v with no type
+receivers.php:44:5 missing-return-type Undeclared\Receivers\Shape::later has no return type
+receivers.php:51:5 missing-return-type Undeclared\Receivers\Shape::badge has no return type
+receivers.php:56:5 missing-return-type Undeclared\Receivers\Shape::size has no return type
+receivers.php:61:5 missing-return-type Undeclared\Receivers\Shape::mark has no return type
+receivers.php:66:5 missing-return-type Undeclared\Receivers\Shape::name has no return type
+receivers.php:31:40 invalid-operand - on mixed and 1
+receivers.php:41:45 invalid-operand - on mixed and 1
+receivers.php:71:5 missing-return-type Undeclared\Receivers\Circle::name has no return type
+receivers.php:76:5 missing-return-type Undeclared\Receivers\Circle::own has no return type
+receivers.php:84:5 missing-return-type Undeclared\Receivers\Square::name has no return type
+receivers.php:89:5 missing-return-type Undeclared\Receivers\Square::size has no return type
+receivers.php:94:5 missing-return-type Undeclared\Receivers\Square::label has no return type
+receivers.php:99:5 missing-return-type Undeclared\Receivers\Square::self has no return type
+receivers.php:107:12 missing-property-type property Undeclared\Receivers\Hiding::$kind has no type
+receivers.php:109:5 missing-return-type Undeclared\Receivers\Hiding::name has no return type
+receivers.php:114:5 missing-return-type Undeclared\Receivers\Hiding::mark has no return type
+receivers.php:120:5 redundant-condition PHP_VERSION_ID > 1 is always true
+receivers.php:123:9 missing-return-type Undeclared\Receivers\Twice::name has no return type
+receivers.php:128:9 missing-return-type Undeclared\Receivers\Twice::size has no return type
+receivers.php:133:9 missing-return-type Undeclared\Receivers\Twice::itself has no return type
+receivers.php:141:9 missing-return-type Undeclared\Receivers\Twice::name has no return type
+receivers.php:154:5 missing-return-type Undeclared\Receivers\Popular::label has no return type
+receivers.php:159:5 missing-return-type Undeclared\Receivers\Popular::name has no return type
+receivers.php:162:36 missing-return-type Undeclared\Receivers\Fan1::name has no return type
+receivers.php:163:36 missing-return-type Undeclared\Receivers\Fan2::name has no return type
+receivers.php:164:36 missing-return-type Undeclared\Receivers\Fan3::name has no return type
+receivers.php:165:36 missing-return-type Undeclared\Receivers\Fan4::name has no return type
+receivers.php:166:36 missing-return-type Undeclared\Receivers\Fan5::name has no return type
+receivers.php:167:36 missing-return-type Undeclared\Receivers\Fan6::name has no return type
+receivers.php:168:36 missing-return-type Undeclared\Receivers\Fan7::name has no return type
+receivers.php:169:36 missing-return-type Undeclared\Receivers\Fan8::name has no return type
+receivers.php:170:36 missing-return-type Undeclared\Receivers\Fan9::name has no return type
+receivers.php:171:37 missing-return-type Undeclared\Receivers\Fan10::name has no return type
+receivers.php:172:37 missing-return-type Undeclared\Receivers\Fan11::name has no return type
+receivers.php:173:37 missing-return-type Undeclared\Receivers\Fan12::name has no return type
+receivers.php:174:37 missing-return-type Undeclared\Receivers\Fan13::name has no return type
+receivers.php:175:37 missing-return-type Undeclared\Receivers\Fan14::name has no return type
+receivers.php:176:37 missing-return-type Undeclared\Receivers\Fan15::name has no return type
+receivers.php:177:37 missing-return-type Undeclared\Receivers\Fan16::name has no return type
+receivers.php:178:37 missing-return-type Undeclared\Receivers\Fan17::name has no return type
+receivers.php:180:1 missing-return-type Undeclared\Receivers\usesReceivers has no return type
+receivers.php:205:1 missing-return-type Undeclared\Receivers\takesReceivers has no return type
 refusedarrays.php:9 $reversed = array_reverse($list) => list<int>
 refusedarrays.php:10 $values = array_values($map) => list<float>
 refusedarrays.php:11 $keys = array_keys($map) => list<string>
@@ -1920,7 +1999,7 @@ writes.php:57 $chain = $this->chain() => $this(Undeclared\Writes\FluentChild)
 writes.php:58 $made = self::make() => Undeclared\Writes\FluentChild
 writes.php:59 $made = parent::make() => Undeclared\Writes\FluentChild
 writes.php:60 $class = $this->other() => class-string<Undeclared\Writes\FluentChild>
-writes.php:61 $hook = $this->hook() => mixed
+writes.php:61 $hook = $this->hook() => literal-string&lowercase-string&non-falsy-string
 writes.php:62 $named = parent::named() => mixed
 writes.php:63 $named = Fluent::named() => mixed
 writes.php:88 $this->divided /= 8 => __benevolent<float|int>

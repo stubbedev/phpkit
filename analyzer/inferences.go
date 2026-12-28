@@ -17,20 +17,24 @@ const (
 )
 
 // inferredKey names a body: a function, or a method as the class runs it. One
-// without a member is all of the class.
+// without a member is all of the class. One that is received runs on an object of
+// exactly that class.
 type inferredKey struct {
-	class  string
-	member codex.Member
+	class    string
+	member   codex.Member
+	received bool
 }
 
 func (k inferredKey) ofClass() bool { return k.member == codex.Member{} }
 
-// inference is what a body or a class gives.
+// inference is what a body or a class gives. A late one of a body may be another
+// where the class of the object is known, as the body calls what that may override.
 type inference struct {
 	made      sync.Once
 	typ       types.Type
 	overflows overflow
 	doubted   bool
+	late      bool
 	slots     map[memberSlot]slotValue
 }
 
@@ -240,6 +244,7 @@ type inferring struct {
 	stop    *inferenceStop
 	reader  *classReader
 	refers  bool
+	late    bool
 	assumed types.Type
 	recurs  bool
 	handsOn []ast.NodeID

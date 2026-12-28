@@ -160,7 +160,9 @@ type declared struct {
 	among bool
 	// construct tells that the language itself takes the arguments, which it does by value.
 	construct bool
-	ok        bool
+	// received tells that the body is read as the class of the receiver runs it.
+	received bool
+	ok       bool
 }
 
 func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {

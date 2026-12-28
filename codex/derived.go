@@ -181,6 +181,64 @@ func (c *Codebase) TakesReferences(method string) bool {
 	return ok || names.supplying
 }
 
+type heirsKey struct{}
+
+// heirs are the classes that each class is the parent of, all by their lower-case names,
+// and how many there are below those that were asked for.
+type heirs struct {
+	lock  sync.Mutex
+	of    map[string][]string
+	below map[string]int
+}
+
+// Heirs counts the classes that extend a class, directly or not. It is not known where
+// classes are supplied on demand, which may not be read yet.
+func (c *Codebase) Heirs(class string) (count int, known bool) {
+	if c.supplying {
+		return 0, false
+	}
+	held := c.Derived(heirsKey{}, func() any { return c.heirs() }).(*heirs)
+	key := token.ToLowerASCII(class)
+	held.lock.Lock()
+	defer held.lock.Unlock()
+	count, counted := held.below[key]
+	if !counted {
+		count = held.count(key)
+		held.below[key] = count
+	}
+	return count, true
+}
+
+func (c *Codebase) heirs() *heirs {
+	held := &heirs{of: map[string][]string{}, below: map[string]int{}}
+	for _, s := range c.files {
+		if s.file == nil {
+			continue
+		}
+		for class := range s.file.Classes() {
+			if parent := class.Parent(); parent != token.TextNone {
+				key := token.ToLowerASCII(parent)
+				held.of[key] = append(held.of[key], token.ToLowerASCII(class.Name()))
+			}
+		}
+	}
+	return held
+}
+
+func (h *heirs) count(class string) int {
+	seen := map[string]struct{}{class: {}}
+	below := []string{class}
+	for i := 0; i < len(below); i++ {
+		for _, heir := range h.of[below[i]] {
+			if _, known := seen[heir]; !known {
+				seen[heir] = struct{}{}
+				below = append(below, heir)
+			}
+		}
+	}
+	return len(below) - 1
+}
+
 type extendedKey struct{}
 
 // extended are the builtin classes that others are a subtype of, by their lower-case name,

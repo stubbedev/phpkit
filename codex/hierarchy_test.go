@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -32,6 +33,10 @@ const (
 	errLookedAgain = "asking about %d classes looks at %d names, not at %d"
 	extendedCases  = "extended.txt"
 	errExtended    = "Extended(%s) = %t, want %s"
+	heirsDir       = "testdata/heirs"
+	heirsCases     = "heirs.txt"
+	errHeirs       = "Heirs(%s) = %d, %t, want %s"
+	errHeirsKnown  = "Heirs(%s) is known where classes are supplied"
 	extendingDir   = "testdata/extending"
 	extendingSteps = "extending.txt"
 	extendingAsked = "extending/asked.txt"
@@ -134,6 +139,25 @@ func TestExtendedBuiltins(t *testing.T) {
 	for _, c := range casefile.Fixed(t, extendedCases, 2) {
 		if got := cb.Extended(c[0]); got != casefile.Bool(t, c[1]) {
 			t.Errorf(errExtended, c[0], got, c[1])
+		}
+	}
+}
+
+func TestHeirs(t *testing.T) {
+	cb, _ := codebase(t, heirsDir)
+	for _, c := range casefile.Fixed(t, heirsCases, 2) {
+		if got, known := cb.Heirs(c[0]); !known || strconv.Itoa(got) != c[1] {
+			t.Errorf(errHeirs, c[0], got, known, c[1])
+		}
+	}
+}
+
+func TestHeirsAreNotKnownWhereClassesAreSupplied(t *testing.T) {
+	w := newWorkspace()
+	w.cb.SupplyClasses(func(string) (string, string, bool) { return token.TextNone, token.TextNone, false })
+	for _, c := range casefile.Fixed(t, heirsCases, 2) {
+		if _, known := w.cb.Heirs(c[0]); known {
+			t.Errorf(errHeirsKnown, c[0])
 		}
 	}
 }

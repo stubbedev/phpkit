@@ -3,6 +3,7 @@ package analyzer
 import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -10,6 +11,7 @@ const (
 	inferredRounds = 6
 	preciseRounds  = 2
 	inferredBytes  = 1 << 16
+	receiversRead  = 16
 )
 
 func (a *Analyzer) infersUndeclared() bool { return a.features&FeatureInferUndeclared != 0 }
@@ -17,8 +19,12 @@ func (a *Analyzer) infersUndeclared() bool { return a.features&FeatureInferUndec
 // returnedBy gives the type a function or method returns: the declared one, or
 // what its body gives when it is certain that this body runs.
 func (a *Analyzer) returnedBy(d declared) types.Type {
-	if t := a.returnType(d); !t.IsNil() || !a.infersUndeclared() || !a.runsReadably(d) {
+	if t := a.returnType(d); !t.IsNil() || !a.infersUndeclared() {
 		return t
+	}
+	if !a.runsReadably(d) {
+		a.inferred.late = a.inferred.late || !d.exact && ofOwnObject(d)
+		return types.Type{}
 	}
 	if d.kind != FunctionCall {
 		if held, told := a.returnedInClass(d); told {
@@ -27,6 +33,13 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 		}
 	}
 	found := a.inferenceOf(d)
+	if found != nil && found.late {
+		if received, ok := a.asReceived(d); !ok {
+			a.inferred.late = a.inferred.late || ofOwnObject(d)
+		} else if own := a.inferenceOf(received); own != nil && !own.typ.IsNil() {
+			found = own
+		}
+	}
 	if found == nil || found.typ.IsNil() {
 		return types.Type{}
 	}
@@ -42,9 +55,70 @@ func (a *Analyzer) runsReadably(d declared) bool {
 	if d.kind == FunctionCall {
 		return a.cb.OnlyFunction(m.Name()) && a.readsShort(m)
 	}
-	return d.exact && !constructor(m) && d.look.Declaring().Kind() != symbols.Interface && a.cb.OnlyClass(d.look.Declaring().Name()) &&
+	return d.exact && !constructor(m) && d.look.Declaring().Kind() != symbols.Interface && a.inheritsCertainly(d) &&
 		a.visible(visibilityQuery{receiver: d.class, owner: d.look.Declaring(), kind: symbols.Method, name: d.look.Name()}, d.look.Visibility()) &&
 		a.readsShort(m)
+}
+
+// inheritsCertainly tells whether no other declaration of a class can give the object
+// another method.
+func (a *Analyzer) inheritsCertainly(d declared) bool {
+	declaring := d.look.Declaring()
+	if !a.cb.OnlyClass(d.class.Name()) || !a.cb.OnlyClass(declaring.Name()) {
+		return false
+	}
+	for above := range d.class.Ancestors() {
+		if above.Kind() == symbols.Class && !a.cb.OnlyClass(above.Name()) && a.cb.Extends(above.Name(), declaring.Name()) {
+			return false
+		}
+	}
+	return true
+}
+
+// ofOwnObject tells whether a method is called on the object that the code around
+// the call runs on.
+func ofOwnObject(d declared) bool {
+	return d.kind != FunctionCall && d.receiver.Kind() == types.KindNamed && d.receiver.Late() != types.Exact
+}
+
+// asReceived gives a method as an object runs it of which the very class is known. What
+// many classes inherit is read once for all of them.
+func (a *Analyzer) asReceived(d declared) (declared, bool) {
+	declaring := d.look.Declaring()
+	if d.kind == FunctionCall || d.received || declaring.Kind() != symbols.Class || d.member.Flags()&symbols.Static != 0 || d.member.Visibility() == symbols.Private || d.receiver.Kind() != types.KindNamed {
+		return declared{}, false
+	}
+	k, ok := a.classNamed(d.receiver.Class())
+	if !ok || !d.receiver.Instance() && !final(k.Decl()) || k.Decl().NumTemplates() > 0 {
+		return declared{}, false
+	}
+	if heirs, known := a.cb.Heirs(declaring.Name()); !known || heirs > receiversRead {
+		return declared{}, false
+	}
+	d.class, d.received = k, true
+	return d, a.inheritsCertainly(d) && a.keepsPrivates(k, declaring.Name())
+}
+
+// keepsPrivates tells whether a class declares nothing named as a private member of the
+// class it inherits from. Code of that one uses its own member, the object has the other.
+func (a *Analyzer) keepsPrivates(k codex.Class, ancestor string) bool {
+	from, ok := a.cb.Class(ancestor)
+	if !ok || from == k {
+		return ok
+	}
+	for own := range from.Members() {
+		if own.Visibility() != symbols.Private {
+			continue
+		}
+		find := codex.Class.Property
+		if own.Member().Kind() == symbols.Method {
+			find = codex.Class.Method
+		}
+		if look, ok := find(k, own.Name()); ok && look.Member() != own.Member() {
+			return false
+		}
+	}
+	return true
 }
 
 // readsShort asks for the file before it looks at the size, which changes with the
@@ -58,8 +132,8 @@ func inferredKeyOf(d declared) inferredKey {
 		return inferredKey{member: d.member}
 	}
 	declaring := d.look.Declaring()
-	if declaring.Kind() == symbols.Trait {
-		return inferredKey{class: d.class.Name(), member: d.member}
+	if d.received || declaring.Kind() == symbols.Trait {
+		return inferredKey{class: d.class.Name(), member: d.member, received: d.received}
 	}
 	return inferredKey{class: declaring.Name(), member: d.member}
 }
@@ -69,7 +143,7 @@ func (a *Analyzer) inferenceOf(d declared) *inference {
 		a.inferred.recurs = true
 		return &inference{typ: a.inferred.assumed}
 	}
-	return a.inferenceFor(neededInference{body: declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, ok: true}})
+	return a.inferenceFor(neededInference{body: declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, received: d.received, ok: true}})
 }
 
 // inferBody reads the body until what its calls to itself give holds what it
@@ -81,9 +155,10 @@ func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
 	for round := 1; round <= inferredRounds; round++ {
 		a.arena.Reset()
 		a.begin(in)
-		a.inferred.recurs = false
+		a.inferred.recurs, a.inferred.late = false, false
 		a.inferred.shared.visited.Add(1)
 		returned, ok := a.returnedFrom(d)
+		made.late = a.inferred.late
 		if !ok || a.inferred.stopped() {
 			break
 		}
@@ -141,6 +216,9 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 		return valued{}, false
 	}
 	defer a.release(s)
+	if d.received {
+		s.set(token.TextThis, certain(a.arena.Instance(d.class.Name())))
+	}
 	a.inferred.shared.bodies.Add(1)
 	a.inferred.shared.bytes.Add(int64(body.Span().End - body.Span().Start))
 	f.followed = true

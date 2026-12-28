@@ -23,3 +23,14 @@ remove lambda.php
 set taker.php giver.php
 set taker.php taker.php
 set taker.php giver.php
+set heir.php heir.php
+remove heir.php
+set heir.php heirbeneath.php
+remove heir.php
+set heir.php heirless.php
+set heir.php heirmade.php
+set heir.php heirless.php
+set heir.php childagain.php
+remove heir.php
+set popular.php popularprivate.php
+set popular.php popular.php

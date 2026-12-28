@@ -44,7 +44,7 @@ const (
 	sources      = "src"
 	opSet        = "set"
 	heldKey      = `resting\held`
-	lineRest     = "%s names %v, %s differ"
+	lineRest     = "%s names [%s], %s differ"
 	openGolden   = "testdata/opened.txt"
 	editedGolden = "testdata/edited.txt"
 	removed      = "testdata/removed.txt"
@@ -583,7 +583,8 @@ func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
 
 // What any code unsets, which classes have a __get(), what closures write and which methods
 // take a reference is asked of the whole project. A file that rests on the answer is found
-// again once another file changes it: without inference by the class it looked up.
+// again once another file changes it: without inference by the class it looked up. So is one
+// that reads a method as each of the classes that inherit it, while they are few.
 func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
 	var lines []string
 	for _, cfg := range [...]analyzer.Config{declaredConfig(), inferringConfig()} {
@@ -615,11 +616,12 @@ func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
 					continue
 				}
 				differ = append(differ, codextest.Rel(t, r.dir, file))
-				if !slices.Contains(change.Files, file) && (inferring || !slices.Contains(change.Classes, heldKey)) {
+				if !slices.Contains(change.Files, file) && (inferring || file != path && !slices.Contains(change.Classes, heldKey)) {
 					t.Errorf(errUnreached, what, file, found[file], fresh[file])
 				}
 			}
-			lines = append(lines, fmt.Sprintf(lineRest, what, change.Classes, strings.Join(differ, separator)))
+			classes := strings.ReplaceAll(strings.Join(change.Classes, separator), token.ToLowerASCII(r.dir), token.TextNone)
+			lines = append(lines, fmt.Sprintf(lineRest, what, classes, strings.Join(differ, separator)))
 			analysed(t, r.dir, r.s, r.s.Files(), found)
 			for file, want := range fresh {
 				if found[file] != want {
