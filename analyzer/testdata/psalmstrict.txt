@@ -1699,11 +1699,30 @@ stateditems.php:9:62 mixed-argument-coercion argument $callback of CallbackFilte
 stateditems.php:15:71 mixed-argument-coercion argument $callback of RecursiveCallbackFilterIterator::__construct expects callable(mixed, mixed, RecursiveIterator<mixed, mixed>): mixed, and nothing shows that callable is one
 stateditems.php:21:52 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array<string, callable> is one
 stateditems.php:22:52 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array{'/a/': callable, '/b/': Closure} is one
+steppednull.php:9:5 invalid-step-operand -- on int|null
+steppednull.php:9:5 non-numeric-operand -- expects a number, int|null given
+steppednull.php:16:5 invalid-step-operand -- on int|null
+steppednull.php:16:5 non-numeric-operand -- expects a number, int|null given
+steppednull.php:23:12 invalid-step-operand -- on int|null
+steppednull.php:23:12 non-numeric-operand -- expects a number, int|null given
+steppednull.php:31:5 invalid-step-operand -- on float|null
+steppednull.php:31:5 implicit-number-conversion -- converts float|null and 1 to one type of number
+steppednull.php:31:5 non-numeric-operand -- expects a number, float|null given
+steppednull.php:38:5 non-numeric-operand ++ expects a number, int|null given
+steppednull.php:40:12 impossible-condition $n === null is always false
+steppednull.php:36:1 too-wide-bool SteppedNull\raised is never true, so its type can be changed to false
+steppednull.php:45:5 non-numeric-operand - expects a number, int|null given
+steppednull.php:47:12 impossible-condition $n === null is always false
+steppednull.php:43:1 too-wide-bool SteppedNull\reduced is never true, so its type can be changed to false
+steppednull.php:52:5 invalid-step-operand ++ on bool
+steppednull.php:52:5 non-numeric-operand ++ expects a number, bool given
+steppednull.php:59:5 invalid-step-operand -- on mixed
+steppednull.php:59:5 mixed-assignment $n takes a value whose type is unknown
+steppednull.php:67:5 invalid-step-operand ++ on literal-string
 steppedtexts.php:7:5 invalid-step-operand ++ on string
 steppedtexts.php:8:5 invalid-step-operand ++ on string
 steppedtexts.php:9:5 invalid-step-operand ++ on int|string
 steppedtexts.php:11:5 invalid-step-operand ++ on 'az'
-steppedtexts.php:13:28 implicit-number-conversion . converts float|int to a string
 steppedtexts.php:21:5 implicit-number-conversion ++ converts float and 1 to one type of number
 steppedtexts.php:22:5 non-numeric-operand ++ expects a number, int|null given
 steppedtexts.php:26:31 implicit-number-conversion . converts float to a string

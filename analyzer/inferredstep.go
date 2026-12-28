@@ -18,6 +18,9 @@ func (a *Analyzer) steppedAtoms(op token.Kind, t types.Type) types.Type {
 		stepped := a.steppedAtom(op, t.Atom(i))
 		a.typeBuf = append(a.typeBuf, stepped)
 	}
+	if !t.Benevolent() && !a.anyOf(t, stringLike) {
+		return a.arena.Union(a.typeBuf[mark:]...)
+	}
 	return a.arena.Benevolent(a.typeBuf[mark:]...)
 }
 

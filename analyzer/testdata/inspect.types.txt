@@ -7977,11 +7977,11 @@ convertedproperties.php:38:9 invalid-property-assignment-value property $either 
 65:9 $n-- => int|null
 65:16 0 => 0
 65:9 $n-- > 0 => bool
-66:9 $null => int
-66:17 $n => int
-66:9 $null = $n => int
-66:9 scope $f: float, $n: int, $s: string, $float: float?
-65:19 scope $f: float, $n: int, $s: string, $float: float?
+66:9 $null => int|null
+66:17 $n => int|null
+66:9 $null = $n => int|null
+66:9 scope $f: float, $n: int|null, $s: string, $float: float?
+65:19 scope $f: float, $n: int|null, $s: string, $float: float?
 65:5 scope $f: float, $n: int|null, $s: string, $float: float?
 68:9 $s => string
 68:9 $s++ => string
@@ -7990,9 +7990,9 @@ convertedproperties.php:38:9 invalid-property-assignment-value property $either 
 69:9 $text => __benevolent<float|int|string>
 69:17 $s => __benevolent<float|int|string>
 69:9 $text = $s => __benevolent<float|int|string>
-69:9 scope $f: float, $n: int, $s: __benevolent<float|int|string>, $float: float?, $null: int?
-68:19 scope $f: float, $n: int, $s: __benevolent<float|int|string>, $float: float?, $null: int?
-68:5 scope $f: float, $n: int, $s: string, $float: float?, $null: int?
+69:9 scope $f: float, $n: int|null, $s: __benevolent<float|int|string>, $float: float?, $null: int|null?
+68:19 scope $f: float, $n: int|null, $s: __benevolent<float|int|string>, $float: float?, $null: int|null?
+68:5 scope $f: float, $n: int|null, $s: string, $float: float?, $null: int|null?
 countedsteps.php:8:9 unread-variable variable $kept is never read
 countedsteps.php:10:9 unread-variable variable $below is never read
 countedsteps.php:13:9 unread-variable variable $above is never read
@@ -26729,7 +26729,7 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 41:22 $numeric => numeric-string
 41:20 ++$numeric => __benevolent<float|int>
 41:34 $literal => literal-string
-41:32 ++$literal => literal-string
+41:32 ++$literal => __benevolent<float|int|string>
 41:46 $either => 'a'|'b'
 41:44 ++$either => 'b'|'c'
 41:57 $mixed => 5|'a'
@@ -26737,13 +26737,13 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 41:67 $any => string
 41:65 ++$any => __benevolent<float|int|string>
 41:75 $any => __benevolent<float|int|string>
-41:73 --$any => __benevolent<float|int>
+41:73 --$any => __benevolent<float|int|string>
 41:83 $count => int|null
 41:81 ++$count => int
 41:93 $flag => bool
 41:91 ++$flag => bool
 41:102 $key => int|string
-41:100 ++$key => mixed
+41:100 ++$key => __benevolent<float|int|string>
 41:5 scope $class: class-string, $numeric: numeric-string, $literal: literal-string, $either: 'a'|'b', $mixed: 5|'a', $any: string, $count: int|null, $flag: bool, $key: int|string, $letter: 'c', $was: 'a', $is: 'c', $carried: 'AAa', $next: 'AAa', $back: 'AAa', $empty: '1', $one: '1', $none: -1, $minus: -1, $digits: 6, $six: 6, $float: 2.5, $more: 2.5, $nothing: 1, $first: 1, $still: null, $null: null, $refused: , $unknown: mixed, $name: , $noName: mixed
 47:5 $column => 'A'
 47:15 'A' => 'A'
@@ -26751,13 +26751,13 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 47:5 scope $rows: list<int>
 48:14 $rows => list<int>
 48:23 $row => int
-49:9 $column => literal-string
-49:9 $column++ => literal-string
-49:9 scope $rows: non-empty-list<int>, $column: literal-string, $row: int
-48:29 scope $rows: non-empty-list<int>, $column: literal-string, $row: int
+49:9 $column => __benevolent<float|int|string>
+49:9 $column++ => __benevolent<float|int|string>
+49:9 scope $rows: non-empty-list<int>, $column: __benevolent<float|int|string>, $row: int
+48:29 scope $rows: non-empty-list<int>, $column: __benevolent<float|int|string>, $row: int
 48:5 scope $rows: list<int>, $column: 'A'
-51:12 $column => literal-string
-51:5 scope $rows: list<int>, $column: literal-string, $row: int?
+51:12 $column => __benevolent<float|int|string>
+51:5 scope $rows: list<int>, $column: __benevolent<float|int|string>, $row: int?
 steps.php:19:12 invalid-step-operand ++ on 'a'
 steps.php:20:11 invalid-step-operand ++ on 'b'
 steps.php:22:13 invalid-step-operand ++ on 'Zz'
@@ -26774,7 +26774,6 @@ steps.php:41:55 invalid-step-operand ++ on 5|'a'
 steps.php:41:65 invalid-step-operand ++ on string
 steps.php:41:91 invalid-step-operand ++ on bool
 steps.php:41:100 invalid-step-operand ++ on int|string
-steps.php:49:9 invalid-step-operand ++ on literal-string
 steps.php:48:23 unused-foreach-value foreach value $row is never read
 4:33 enforced int $j
 6:5 $n => 1

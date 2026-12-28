@@ -671,7 +671,7 @@ psalmstrict:
 - mixedclosures.php:26:7 missing-closure-return-type closure has no return type, and returns mixed
 - partlyreceivers.php:32:5 possibly-invalid-property-access property $count accessed on PartlyReceivers\Counter|string, which might not be an object
 - reusedkeys.php:41:47 possibly-invalid-array-offset array key $name might have the invalid type mixed
-- steppedtexts.php:13:28 implicit-number-conversion . converts float|int to a string
+- steppednull.php:59:5 mixed-assignment $n takes a value whose type is unknown
 - unknownvalues.php:33:16 invalid-operand + on 1 and mixed
 - unknownvalues.php:33:9 invalid-return-statement UnknownValues::steps returns mixed, declared int
 - unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown

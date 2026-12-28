@@ -309,24 +309,17 @@ func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
 	if next, constant := a.arena.MapConstants(t, step); constant {
 		return next
 	}
-	if a.infersUndeclared() {
-		return a.steppedAtoms(op, t)
+	if isUnknown(t) && !a.infersUndeclared() {
+		number := a.operation(by, t, one)
+		switch {
+		case op == token.Increment || a.neverNull(t):
+			return number
+		case isUnknown(number):
+			return a.arena.UnionInMixed(a.arena.Null(), number)
+		}
+		return a.arena.Benevolent(a.arena.Null(), number)
 	}
-	if !a.allOf(t, stringLike) {
-		return a.operation(by, t, one)
-	}
-	switch {
-	case a.allOf(t, literalString):
-		return a.arena.String(types.Literal)
-	case a.allOf(t, numericString):
-		return a.arena.Benevolent(a.arena.Int(), a.arena.Float())
-	}
-	return a.arena.Benevolent(a.arena.String(0), a.arena.Int(), a.arena.Float())
-}
-
-func literalString(t types.Type) bool {
-	flags, _ := types.StringFlagsOf(t)
-	return flags&types.Literal != 0
+	return a.steppedAtoms(op, t)
 }
 
 func (a *Analyzer) link(as ast.Assign, s *scope) {
