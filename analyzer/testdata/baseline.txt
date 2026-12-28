@@ -937,6 +937,8 @@
 1 template-argument-below-lower-bound "opaquetemplates.php" "type string in App\\OpaqueTemplates\\Floor<string> does not include the lower bound int of template type T of App\\OpaqueTemplates\\Floor"
 1 unread-property "opaquetemplates.php" "private property App\\OpaqueTemplates\\Box::$value is never read"
 1 unread-property "opaquetemplates.php" "private property App\\OpaqueTemplates\\Counter::$count is never read"
+1 undefined-array-index "openedshapes.php" "offset 'loop' does not exist on array{index: 1}"
+1 possibly-undefined-array-index "openedshapes.php" "offset 'loop' might not exist on array{index: int, ...<string, int>}"
 1 impossible-condition "operators.php" "$count > 2 is always false"
 1 possibly-undefined-array-index "operators.php" "offset int might not exist on array<string, int>"
 1 invalid-operand "operators.php" "- on 1 and string"

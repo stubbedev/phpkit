@@ -385,7 +385,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	if a.undefinedRead == definedRead && a.infersAsPsalm() && !constant(d.Array()) && a.allOf(key, a.validArrayKey) {
 		a.invalidKey(key, a.keyHeld(array, key), true, d.Dim())
 	}
-	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span()})
+	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span(), keepsOpen: a.keepsOpen(d.Array(), array, s)})
 }
 
 func (a *Analyzer) offsetInaccessible(array types.Type) bool {
@@ -415,6 +415,14 @@ type offsetLookup struct {
 	array types.Type
 	key   types.Type
 	at    ast.Span
+	// keepsOpen tells that writes under unknown keys opened the shape of the array.
+	keepsOpen bool
+}
+
+// keepsOpen tells whether the code before opened the shape of an array, which is no more
+// than an array with some known items where shapes are not sealed.
+func (a *Analyzer) keepsOpen(array ast.Expr, held types.Type, s *scope) bool {
+	return a.features&FeatureSealShapes == 0 && a.allOf(held, isOpenShape) && a.anyOf(a.quietly(array, s).native, isOpenShape)
 }
 
 func (a *Analyzer) missingOffset(l offsetLookup) {
@@ -426,7 +434,9 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 	case absent:
 		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
 	case maybePresent:
-		if !l.array.Benevolent() || a.allOf(l.array, isArray) {
+		if l.keepsOpen {
+			a.provenOffsets(l)
+		} else if !l.array.Benevolent() || a.allOf(l.array, isArray) {
 			a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
 		}
 	case present:

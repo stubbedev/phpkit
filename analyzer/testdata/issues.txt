@@ -1169,6 +1169,8 @@ opaquetemplates.php:115:24 invalid-argument argument $values of App\OpaqueTempla
 opaquetemplates.php:152:20 possibly-invalid-argument argument $key of App\OpaqueTemplates\Keyed::key expects TKey, int given
 opaquetemplates.php:153:21 invalid-argument argument $items of App\OpaqueTemplates\Keyed::from expects iterable<TKey, TValue>, array<int, TValue> given
 opaquetemplates.php:168:20 possibly-invalid-argument argument $count of App\OpaqueTemplates\Ranged::set expects T, int<0, max> given
+openedshapes.php:18:29 possibly-undefined-array-index offset 'loop' might not exist on array{index: int, ...<string, int>}
+openedshapes.php:31:30 undefined-array-index offset 'loop' does not exist on array{index: 1}
 operators.php:11:10 invalid-unary-operand unary + on string
 operators.php:12:10 invalid-unary-operand unary - on non-empty-string
 operators.php:16:10 invalid-operand - on 1 and string
