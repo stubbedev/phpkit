@@ -2235,6 +2235,23 @@ receivers.php:189:37 missing-return-type Undeclared\Receivers\Fan17::name has no
 receivers.php:191:1 missing-return-type Undeclared\Receivers\usesReceivers has no return type
 receivers.php:218:1 missing-return-type Undeclared\Receivers\takesReceivers has no return type
 receivers.php:54:9 unused-pure-result calling mark on its own has no effect: it is pure and its result is not used
+referencesreplaced.php:7 $list = [] => array{}
+referencesreplaced.php:8 $item = &$list['made'] => mixed
+referencesreplaced.php:9 $item = &$other => mixed
+referencesreplaced.php:11 $seen = $each => null
+referencesreplaced.php:12 $each = 1 => 1
+referencesreplaced.php:14 $left = $list => array{made: 1}
+referencesreplaced.php:21 $list = [] => array{}
+referencesreplaced.php:22 $item = &$list['made'] => mixed
+referencesreplaced.php:23 $item = &$other => mixed
+referencesreplaced.php:25 $item = 1 => 1
+referencesreplaced.php:27 $left = $list => array{made: null}
+referencesreplaced.php:28 $right = $other => mixed
+referencesreplaced.php:5:1 missing-return-type Undeclared\ReferencesReplaced\thenLooped has no return type
+referencesreplaced.php:9:14 undefined-variable variable $other is not defined
+referencesreplaced.php:19:1 missing-return-type Undeclared\ReferencesReplaced\thenJoined has no return type
+referencesreplaced.php:23:14 undefined-variable variable $other is not defined
+referencesreplaced.php:28:14 undefined-variable variable $other is not defined
 refusedarrays.php:9 $reversed = array_reverse($list) => list<int>
 refusedarrays.php:10 $values = array_values($map) => list<float>
 refusedarrays.php:11 $keys = array_keys($map) => list<string>

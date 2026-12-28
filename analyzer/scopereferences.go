@@ -10,7 +10,7 @@ import (
 
 func (s *scope) shareReferences(t *referenceTable) {
 	if t == nil {
-		s.vars.touched, s.vars.followed = s.vars.touched[:0], false
+		s.vars.touched, s.vars.followed, s.made = s.vars.touched[:0], false, madeSlot{}
 	} else {
 		t.owners++
 	}
