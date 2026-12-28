@@ -1610,6 +1610,8 @@ nullbytes.php:200:9 uncaught-error ValueError can be thrown here, and nothing ca
 nullbytes.php:211:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:226:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:233:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nulldefaults.php:21:12 invalid-property-default the default of property $text of NullDefaults\Wrapper is null, which string does not accept
+nulldefaults.php:24:20 invalid-property-default the default of property $shared of NullDefaults\Wrapper is null, which NullDefaults\Counted does not accept
 operandparts.php:4:58 unproven-operand nothing shows that - can be applied to array<int>|int
 operandparts.php:4:58 possible-integer-overflow 0 - array<int>|int can leave the integer range and become a float
 operandparts.php:4:49 mixed-conversion (string) cannot convert mixed

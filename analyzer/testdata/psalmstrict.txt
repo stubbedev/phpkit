@@ -1147,6 +1147,9 @@ newstatic.php:44:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: 
 newstatic.php:44:16 too-few-arguments NewStatic\Odds::__construct expects at least 1 arguments, 0 given
 newstatic.php:49:20 string-as-class the string string names a class without being a class-string
 newstatic.php:62:27 possibly-invalid-argument argument $size of NewStatic\Consistent::__construct expects int, int|null given
+nulldefaults.php:33:12 missing-override-attribute property NullDefaults\Wrapper::$count overrides an inherited member but is not marked #[Override]
+nulldefaults.php:21:12 invalid-property-default the default of property $text of NullDefaults\Wrapper is null, which string does not accept
+nulldefaults.php:24:20 invalid-property-default the default of property $shared of NullDefaults\Wrapper is null, which NullDefaults\Counted does not accept
 nulloffsets.php:8:12 possibly-undefined-array-index offset 0 might not exist on array{string}|null
 nulloffsets.php:8:5 possibly-invalid-return-statement PsalmStrict\NullOffsets\first returns string|null, declared string
 nulloffsets.php:6:31 invalid-return-declaration PsalmStrict\NullOffsets\first declares the return type string but returns string|null

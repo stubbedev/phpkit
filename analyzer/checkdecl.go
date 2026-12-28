@@ -1084,9 +1084,15 @@ func (a *Analyzer) holdsDefault(property, def types.Type) bool {
 	return a.accepts(a.boundsOnly(property), def) != acceptsNone
 }
 
+// startsNull tells whether the null of a property that only a docblock types passes for the
+// mark of a value that comes later, as PHPStan takes it.
+func (a *Analyzer) startsNull(m codex.Member, def types.Type) bool {
+	return m.Native().IsNil() && def.Kind() == types.KindNull && !a.infersAsPsalm() && !a.enabled.has(UnprovenWrite)
+}
+
 func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 	def := a.expand(a.arena.Import(m.Value()))
-	if def.IsNil() || !a.enabled.has(InvalidPropertyDefault) || m.Native().IsNil() && def.Kind() == types.KindNull || unresolved(def) {
+	if def.IsNil() || !a.enabled.has(InvalidPropertyDefault) || a.startsNull(m, def) || unresolved(def) {
 		return
 	}
 	declared := m.Type()
