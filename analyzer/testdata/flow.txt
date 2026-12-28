@@ -111,6 +111,7 @@ missableitems.php:315:23 unused-closure-parameter parameter $k is never read
 missableitems.php:316:9 impossible-condition $made($key) === null is always false
 missableitems.php:324:9 redundant-condition is_callable([new C(), 'go']) is always true
 missableitems.php:325:9 impossible-condition is_callable([$list[$n], 'missing']) is always false
+missableitems.php:335:9 impossible-condition @new C() === null is always false
 mixedsubtract.php:18:9 impossible-condition $m instanceof Widget is always false
 mixedsubtract.php:33:12 impossible-condition $m instanceof Widget is always false
 mixedsubtract.php:36:1 missing-parameter-type App\MixedSubtract\implicit has parameter $m with no type

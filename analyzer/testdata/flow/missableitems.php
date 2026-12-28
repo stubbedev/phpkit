@@ -324,3 +324,14 @@ function callables(array $list, int $n): void
     if (is_callable([new C(), 'go'])) { echo 'always'; }
     if (is_callable([$list[$n], 'missing'])) { echo 'never'; }
 }
+
+/** @param array<int, C> $map */
+function silenced(array $map, int $n): int
+{
+    if (@$map[$n] === null) { return 1; }
+    $kept = @$map[$n];
+    if ($kept !== null) { return 2; }
+    if (!@$map[$n] instanceof C) { return 3; }
+    if (@new C() === null) { return 4; }
+    return 5;
+}

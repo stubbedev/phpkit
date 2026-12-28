@@ -27,6 +27,9 @@ func (a *Analyzer) readsMissable(e ast.Expr, mark int) bool {
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
 		return as.Op() == token.Equals && a.evaluated(as.Value(), mark).missable
+	case ast.KindUnary:
+		u := ast.Narrow[ast.Unary](e)
+		return u.Op() == token.At && a.evaluated(u.Operand(), mark).missable
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
 		return b.Op().Canonical() == token.Coalesce && a.evaluated(b.Right(), mark).missable
