@@ -105,6 +105,33 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 	})
 }
 
+// ThrowReport lists what Throws gives of each body.
+func ThrowReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) []string {
+		var body ast.Node
+		switch n.Kind() {
+		case ast.KindFunctionDecl:
+			body = ast.Narrow[ast.FunctionDecl](n).Body().Node()
+		case ast.KindMethod:
+			body = ast.Narrow[ast.Method](n).Body().Node()
+		case ast.KindClosure:
+			body = ast.Narrow[ast.Closure](n).Body().Node()
+		case ast.KindArrowFunction:
+			body = ast.Narrow[ast.ArrowFunction](n).Body().Node()
+		default:
+			return nil
+		}
+		if body.IsNil() {
+			return nil
+		}
+		classes, all := result.Throws(body.ID())
+		if !all {
+			classes = append(classes, useUnknown)
+		}
+		return classes
+	})
+}
+
 func memberText(class, name string) string {
 	if class == token.TextNone {
 		return name

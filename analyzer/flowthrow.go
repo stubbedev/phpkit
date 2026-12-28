@@ -140,7 +140,7 @@ func (a *Analyzer) leaveTry(t ast.Try) *scope {
 func (a *Analyzer) uncaught(t ast.Try, outer throwFrame) {
 	implicit := a.flow.anything
 	a.flow.anything = outer.anything
-	if !a.enabled.intersects(throwPointCodes) {
+	if !a.followsThrows() {
 		return
 	}
 	throwable := a.arena.Named(token.TextThrowable, types.Exact)
@@ -260,7 +260,7 @@ func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 		}
 	}
 	a.flow.threw = true
-	if a.enabled.intersects(throwPointCodes) {
+	if a.followsThrows() {
 		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin, at: at})
 	}
 }
@@ -650,7 +650,7 @@ type catchClause struct {
 
 // deadCatches notes for each clause whether nothing reaches it.
 func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) {
-	if !a.enabled.intersects(throwPointCodes) {
+	if !a.followsThrows() {
 		a.flow.dead = append(a.flow.dead, make([]bool, t.Catches().Len())...)
 		return
 	}

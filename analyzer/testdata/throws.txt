@@ -1,0 +1,21 @@
+throws.php:8:1 function refuses(): void { throw new Refused('no'); } => Throws\Refused
+throws.php:12:1 function silent(): int { return strlen('x'); } => ?
+throws.php:16:1 function catchesOther(): void { try { refuses(); } catch (\LogicException) { } } => Throws\Refused
+throws.php:18:1 function direct(bool $b): void { if ($b) { throw new \LogicException('b'); } refuses(); } => LogicException, Throws\Refused
+throws.php:20:1 function undocumented(): int { return plain(1); } => ?
+throws.php:22:1 function rethrows(): void { try { refuses(); } catch (Refused $e) { throw new \DomainException('x', 0, $e); } } => DomainException
+throws.php:24:1 function overwrites(): int { try { refuses(); } finally { return 1; } } => Throws\Refused
+throws.php:26:1 function divides(int $a, int $b): int { return intdiv($a, $b); } => ArithmeticError
+throws.php:30:15 function (): void { throw new Refused('later'); } => Throws\Refused
+throws.php:31:14 fn(): int => throw new \LogicException('short') => LogicException
+throws.php:34:1 function never(callable $c): void { $c(); } => ?
+throws.php:38:5 public function fail(): never { throw new self('trait'); } => Throws\Third, Throws\Second, Throws\First
+throws.php:49:5 public function idle(): void {} => ?
+throws.php:54:1 function remainder(int $a, int $b): int { return $a % $b; } => DivisionByZeroError
+throws.php:58:1 function matches(int $a): int { return match ($a) { 1 => 2 }; } => UnhandledMatchError
+throws.php:60:1 function reads(object $o): mixed { return $o->any; } => ?
+throws.php:62:1 function loads(string $class): object { return new $class(); } => ?
+throws.php:64:1 function text(\Stringable $s): string { return "$s"; } => ?
+throws.php:66:1 function wrong(string $s): int { return plain($s); } => ?
+throws.php:76:1 function runs(Job $job): void { $job->run(); } => Throws\Refused
+throws.php:78:1 function idles(Job $job): void { $job->idle(); } => ?

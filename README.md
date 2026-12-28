@@ -848,6 +848,10 @@ s.InspectAll(func(path string, seen session.Inspection) {
 - A method is the one the class of the expression has. An object of a subclass
   may run another: `Codebase.Overrides` lists those.
 - `Callees(node)` gives only the calls that are written.
+- `Result.Throws(body)` gives the classes that may leave a function, by the ID of
+  its body, and whether these are all: they are not when it calls a function that
+  has no `@throws`. An `Error` that PHP raises itself for a value it does not
+  take, such as a `TypeError`, may be missing; `EnableProofRules` reports those.
 
 ### Extensions
 
