@@ -294,11 +294,11 @@ func (a *Analyzer) notesThrown(body ast.Node, f throwFrame, end bodyEnd) {
 	}
 	switch q := (quietCode{a: a, end: end, from: f}); {
 	case a.flow.open:
-		a.noteUnknown(bodyThrowsOpen)
+		a.noteMark(bodyThrowsOpen)
 	case q.raisesNothingElse(body):
-		a.noteUnknown(bodyThrowsAll)
+		a.noteMark(bodyThrowsAll)
 	default:
-		a.noteUnknown(bodyThrowsStated)
+		a.noteMark(bodyThrowsStated)
 	}
 }
 
@@ -307,7 +307,7 @@ func (a *Analyzer) noteEscaping(thrown types.Type) {
 		switch {
 		case atom.Kind() == types.KindNever:
 		case atom.Kind() != types.KindNamed || token.EqualFoldASCII(atom.Class(), token.TextThrowable):
-			a.noteUnknown(bodyThrowsOpen)
+			a.noteMark(bodyThrowsOpen)
 		default:
 			a.noteUse(bodyThrows, atom.Class(), token.TextNone)
 		}

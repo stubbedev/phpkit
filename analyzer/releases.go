@@ -72,8 +72,8 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 		}
 		return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction && n.Kind() != ast.KindFunctionDecl
 	})
-	if released.unknown {
-		a.noteUnknown(UseRelease)
+	for _, why := range released.unknown {
+		a.noteUnknown(UseRelease, why)
 	}
 	return released.unproven
 }
@@ -175,12 +175,21 @@ const (
 // there may be others than those noted, and unproven that PHP's own types do not show that
 // there are none.
 type releasedValues struct {
-	a                 *Analyzer
-	body              ast.NodeID
-	kind              UseKind
-	asked             releaseAsked
-	seen              []types.ID
-	unknown, unproven bool
+	a        *Analyzer
+	body     ast.NodeID
+	kind     UseKind
+	asked    releaseAsked
+	seen     []types.ID
+	unknown  []doubt
+	unproven bool
+}
+
+// doubts takes why there may be destructors that are not noted.
+func (r *releasedValues) doubts(why doubt) {
+	r.unproven = true
+	if !slices.Contains(r.unknown, why) {
+		r.unknown = append(r.unknown, why)
+	}
 }
 
 // heldDestroyed follows what the destructors write of the objects that one of the class may hold.
@@ -251,15 +260,17 @@ func (r *releasedValues) add(held types.Type) {
 		if held.IsNil() {
 			break
 		}
-		if r.a.anyUnnamedObject(held) {
-			r.unknown, r.unproven = true, true
+		for atom := range held.Atoms() {
+			if r.a.unnamedObject(atom) {
+				r.doubts(r.a.doubtOf(atom, token.TextDestructor))
+			}
 		}
 		if !r.a.anyOf(held, isArray) {
 			return
 		}
 		held = r.a.itemTypes(held)
 	}
-	r.unknown, r.unproven = true, true
+	r.doubts(doubt{why: UnknownValue, method: token.TextDestructor})
 }
 
 // closuresHeld tells whether all closures that a variable of a body is given are made in the
@@ -332,7 +343,10 @@ func (r *releasedValues) object(receiver types.Type, k codex.Class) {
 			r.a.noteLeavingFrom(r.a.inheritedThrows(look), calleeOn(class, look))
 		}
 	}
-	r.unknown, r.unproven = r.unknown || let.unknown, r.unproven || let.unproven
+	r.unproven = r.unproven || let.unproven
+	if let.unknown != token.TextNone {
+		r.doubts(doubt{why: UnknownHeld, class: let.unknown, method: token.TextDestructor})
+	}
 }
 
 // mayHoldObjects tells whether PHP's own types let an object of a class hold others.
@@ -355,10 +369,17 @@ type releasedObject struct {
 }
 
 // releasedClasses are the classes of the project with a destructor of which an object may be
-// let go together with another one, with what releasedValues tells of others.
+// let go together with another one. Unknown is the first that may hold any other.
 type releasedClasses struct {
-	classes           []codex.Class
-	unknown, unproven bool
+	classes  []codex.Class
+	unknown  string
+	unproven bool
+}
+
+// isProjectInterface tells whether an object of an interface is one of the subclasses that
+// the codebase lists, as far as it knows them all, and has nothing else of its own.
+func (a *Analyzer) isProjectInterface(k codex.Class) bool {
+	return k.Decl().Kind() == symbols.Interface && !a.cb.Builtin(k.Decl().File()) && !a.inheritsUnknown(k)
 }
 
 func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
@@ -369,7 +390,7 @@ func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 	}
 	var let releasedClasses
 	walk := heldClasses{a: a, seen: []codex.Class{k}}
-	for at := 0; at < len(walk.seen) && !let.unknown; at++ {
+	for at := 0; at < len(walk.seen) && let.unknown == token.TextNone; at++ {
 		held := walk.seen[at]
 		exactly := at == 0 && of.exactly
 		for _, class := range destructed.of[held.Name()] {
@@ -377,9 +398,11 @@ func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 				let.classes = append(let.classes, class)
 			}
 		}
-		let.unknown = walk.holdsUnnamed(held) || !exactly && walk.addsSubclasses(held)
+		if !a.isProjectInterface(held) && walk.holdsUnnamed(held) || !exactly && walk.addsSubclasses(held) {
+			let.unknown = held.Name()
+		}
 	}
-	let.unproven = let.unknown || !of.exactly && !a.cb.Final(k.Name()) || a.mayHoldObjects(k)
+	let.unproven = let.unknown != token.TextNone || !of.exactly && !a.cb.Final(k.Name()) || a.mayHoldObjects(k)
 	destructed.releases.Store(of, let)
 	return let
 }
@@ -393,7 +416,7 @@ func (a *Analyzer) notesAsked(d declared, args []argument) {
 	name := d.member.Name()
 	if d.kind == FunctionCall {
 		if name == functionUnserialize {
-			a.noteUnknown(UseImplicitCall)
+			a.noteUnknown(UseImplicitCall, doubt{why: UnknownName, method: token.TextUnserializeMethod})
 			return
 		}
 		if thrown, ok := builtins.ThrownBy(name); ok && thrown.RunsNone {
@@ -411,7 +434,9 @@ func (a *Analyzer) notesAsked(d declared, args []argument) {
 			continue
 		}
 		if a.runsUnasked(arg.typ) {
-			a.noteUnknown(UseImplicitCall)
+			if !a.noteUnnamed(UseImplicitCall, arg.typ, token.TextNone) {
+				a.noteUnknown(UseImplicitCall, doubt{why: UnknownHeld})
+			}
 			return
 		}
 	}

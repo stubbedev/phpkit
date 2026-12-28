@@ -242,7 +242,7 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	held := a.releasedValue(target, s)
 	if held.IsNil() && a.recordsRelease() != 0 {
 		if key, ok := a.stateKey(target); ok && s.find(key) >= 0 {
-			a.unknownNoted()
+			a.unknownNoted(doubt{why: UnknownValue, method: token.TextDestructor})
 		}
 	}
 	untold := held.IsNil() && a.forgetsAliases() && holdsUntold(target)
@@ -318,15 +318,19 @@ func (a *Analyzer) noteOutwritten(target ast.Expr, s *scope) {
 // letGo follows the destructors that run as a value is written over or unset.
 func (a *Analyzer) letGo(held types.Type, asked releaseAsked) {
 	released := releasedValues{a: a, kind: UseImplicitCall, asked: asked}
-	if released.add(held); released.unknown && asked&releaseNoted != 0 {
-		a.unknownNoted()
+	if released.add(held); asked&releaseNoted != 0 {
+		a.unknownNoted(released.unknown...)
 	}
 }
 
 // unknownNoted notes that a value which is let go may have a destructor that is not known.
-func (a *Analyzer) unknownNoted() {
-	a.noteUnknown(UseImplicitCall)
-	a.noteAnythingLeaving()
+func (a *Analyzer) unknownNoted(why ...doubt) {
+	for _, w := range why {
+		a.noteUnknown(UseImplicitCall, w)
+	}
+	if len(why) > 0 {
+		a.noteAnythingLeaving()
+	}
 }
 
 // recordsRelease asks for the destructors by name where they are recorded.
@@ -850,11 +854,11 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 	}
 	name, named := codex.PropertyName(p, a.src.Text)
 	if !named {
-		a.noteUnknown(accessUses[by])
+		a.noteUnknown(accessUses[by], doubt{why: UnknownName})
 	} else {
-		a.noteUnnamed(accessUses[by], object)
+		a.noteUnnamed(accessUses[by], object, token.TextNone)
 	}
-	a.unknownRuns(object)
+	a.unknownRuns(object, method)
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
 		k = a.reachedOn(k, name, codex.Class.Property)
 		held, ok := k.Property(name)
@@ -921,7 +925,7 @@ func (a *Analyzer) unnamedStaticWrites(k codex.Class, onThis bool, s *scope) {
 
 func (a *Analyzer) methodRuns(object types.Type, method string, at ast.Span) {
 	if a.followsImplicitCalls() {
-		a.unknownRuns(object)
+		a.unknownRuns(object, method)
 		a.eachDeclared(object, method, func(d declared) { a.implicitlyRun(d, at) })
 	}
 }
@@ -1121,7 +1125,7 @@ func (a *Analyzer) hookConverts(hook codex.Code) bool {
 // within, all the value holds.
 func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
 	a.anyImplicitly(by.within && a.forgetsRan() && a.reachesObject(t))
-	a.unknownRuns(t)
+	a.unknownRuns(t, by.method)
 	for depth := 0; depth <= deepestLeaves && a.carriesObject(t, depth); depth++ {
 		a.methodRuns(t, by.method, at)
 		if !by.within {
@@ -1186,8 +1190,8 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 		if compares {
 			a.eachDeclared(arg.typ, token.TextToString, a.implicitlyWrites)
 			a.eachDeclared(items, token.TextToString, a.implicitlyWrites)
-			a.unknownRuns(arg.typ)
-			a.unknownRuns(items)
+			a.unknownRuns(arg.typ, token.TextToString)
+			a.unknownRuns(items, token.TextToString)
 		}
 		if written && i >= from {
 			a.conversionRuns(arg.typ, arg.span)
@@ -1196,7 +1200,7 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 		}
 		accepted := a.arena.Import(p.Type())
 		if a.anyOf(accepted, isTraversable) {
-			a.unknownRuns(arg.typ)
+			a.unknownRuns(arg.typ, token.TextNone)
 			a.eachDeclared(arg.typ, methodGetIterator, a.implicitlyWrites)
 			for _, method := range iteratorMethods {
 				a.eachDeclared(arg.typ, method, a.implicitlyWrites)

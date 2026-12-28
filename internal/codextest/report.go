@@ -23,6 +23,7 @@ const (
 	linePlaced    = "%d `%s`"
 	lineText      = "%s %q"
 	refused       = "refused"
+	lineDoubt     = "%s %s"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
 	calleeSep     = ", "
@@ -96,6 +97,9 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
 		for _, u := range result.Uses(n.ID()) {
 			what := useUnknown
+			if u.Why != 0 {
+				what = strings.TrimSpace(fmt.Sprintf(lineDoubt, u.Why, memberText(u.Class, u.Method)))
+			}
 			if u.Closure != 0 {
 				what = placed(f, u.Closure)
 			}

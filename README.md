@@ -866,7 +866,7 @@ s.InspectAllUses(func(path string, seen session.Inspection) {
 				if of, ok := use.Declared(declared); ok {
 					fmt.Println(n.Span().Text(seen.Src), use.Kind, of.Member.Name(), of.Member.File().Path())
 				} else if !use.Known() {
-					fmt.Println(n.Span().Text(seen.Src), use.Kind, "something that is not known")
+					fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Why, use.Class, use.Method)
 				}
 			}
 			return true
@@ -879,7 +879,9 @@ s.InspectAllUses(func(path string, seen session.Inspection) {
   (`Known` is false) stands for whatever else may run or be touched there, as by
   `$name()` for any string, so a node without one runs nothing that is not
   listed, as far as its types are right. Only class loaders and error handlers
-  are left out, which may run anywhere.
+  are left out, which may run anywhere. `Why` tells what is missing, as
+  `UnknownClass` for a method of a `Class` that is not declared, and `Method` which
+  method that is.
 - The body of a function, and the program for a file, has uses of the kind
   `UseRelease`: the destructors that may run when it lets go of its variables and
   of what it was given by calls, also those of the objects that these hold in their
@@ -958,9 +960,11 @@ with it, whatever their case, with or without their namespace; pass what is type
 `Session.Graph()` answers what is reached from given code: `From(entries...)` walks the
 uses, through closures, overriding methods, hooks, included files and the code of the files that
 are loaded, and gives each step with the one that led to it (`Way`) and the places
-where something unknown is used (`Open`). Code that no walk reaches is dead as long as
-nothing is open, and a test needs to run again if its walk reaches the changed file. A
-class that is only named in a string is no use.
+where something unknown is used (`Open`), with the reason in `Use.Why`. A method called on
+a value without a type leads to every method of that name. The project is taken as
+installed: without its dependencies each call on an object of theirs is open, as
+`UnknownClass`. Code that no walk reaches is dead as long as nothing is open, and a test needs to run again if
+its walk reaches the changed file. A class that is only named in a string is no use.
 
 ### Extensions
 

@@ -2508,7 +2508,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		if !guarded(s, names.Function, name) {
 			a.report(named(NonExistentFunction, fetch.Span(), name))
 		}
-		a.noteUnknown(UseCall)
+		a.noteUnknown(UseCall, doubt{why: UnknownFunction, method: name})
 		a.unknownCallee(c.Span())
 		return types.Type{}
 	}
@@ -3111,6 +3111,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		return a.newDynamic(n, target, s)
 	case !ok:
 		a.instantiatedFrom(target.source, n.Class().Span())
+		a.noteUnknown(UseCall, a.doubtOfClass(n.Class(), token.TextConstructor))
 		a.unknownInstantiated(target.source, n.Span(), s)
 		a.unknownCallee(n.Span())
 		a.throwsAnything()
@@ -3165,7 +3166,7 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 	a.runForeign()
 	classes := a.instantiated(target)
 	if len(classes) == 0 || !a.allOf(target.source, a.tellsClass) {
-		a.noteUnknown(UseCall)
+		a.noteUnknown(UseCall, doubt{why: UnknownName, method: token.TextConstructor})
 	}
 	var callee declared
 	if len(classes) > 0 {
@@ -3599,7 +3600,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.provenName(named, m.Name(), accessedMethod)
 		switch {
 		case named.IsNil():
-			a.noteUnknown(UseCall)
+			a.noteUnknown(UseCall, doubt{why: UnknownName})
 			a.namelessCall(m, object, s)
 			a.unknownCallee(m.Span())
 			a.args(m.Args(), s)
@@ -3611,7 +3612,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		}
 		name = named.Literal()
 	}
-	a.noteUnnamed(UseCall, object)
+	a.noteUnnamed(UseCall, object, name)
 	d := a.methodDeclared(MethodCall, object, name, m.Span())
 	closure, invokes := a.invokedClosure(object, name)
 	if invokes = invokes && !m.Args().RestPlaceholder(); invokes {
@@ -4626,6 +4627,11 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		}
 		if missing, written := codex.ClassOf(c.Class(), a.src); named && written && !ok && !guarded(s, names.Class, missing.Name) {
 			a.methodOfLaterClass(missing.Name, name, c.Span())
+		}
+		if ok {
+			a.noteUnknown(UseCall, doubt{why: UnknownName})
+		} else {
+			a.noteUnknown(UseCall, a.doubtOfClass(c.Class(), name))
 		}
 		a.unknownCallee(c.Span())
 		a.args(c.Args(), s)

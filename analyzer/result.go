@@ -79,6 +79,8 @@ type calleeRef struct {
 	from   ast.NodeID
 	kind   UseKind
 	direct bool
+	// why is of a use that is not known, whose class and name are those of its doubt.
+	why Unknown
 }
 
 const nodesPerWord = 32
@@ -291,6 +293,7 @@ type resolution struct {
 	callee Callee
 	kind   UseKind
 	from   ast.NodeID
+	doubt  doubt
 }
 
 type callRange struct {
@@ -328,16 +331,19 @@ func (in *recorder) finishCalls() {
 	})
 	for end := len(in.sites); end > 0; {
 		node := in.sites[end-1].site.node
-		first := uint32(len(in.callees))
+		first, unresolved := uint32(len(in.callees)), false
 		for end > 0 && in.sites[end-1].site.node == node {
 			latest := in.sites[end-1].site
 			start := end - 1
 			for start > 0 && in.sites[start-1].site == latest {
 				start--
 			}
-			in.addCallees(start, end, first)
+			unresolved = in.addCallees(start, end, first) || unresolved
 			for end = start; latest.direct && end > 0 && in.sites[end-1].site.node == node && in.sites[end-1].site.direct && in.sites[end-1].site.user == latest.user; end-- {
 			}
+		}
+		if unresolved && !slices.ContainsFunc(in.callees[first:], func(c calleeRef) bool { return c.kind == UseCall && c.why != 0 }) {
+			in.addCallee(resolution{kind: UseCall, doubt: doubt{why: UnknownValue}}, first)
 		}
 		if last := uint32(len(in.callees)); last > first {
 			in.calls = append(in.calls, callRange{node: node, first: first, last: last})
@@ -346,9 +352,11 @@ func (in *recorder) finishCalls() {
 	slices.Reverse(in.calls)
 }
 
-func (in *recorder) addCallees(start, end int, first uint32) {
+// addCallees adds what one pass noted of a node, and tells whether that is a call of which it
+// found nothing.
+func (in *recorder) addCallees(start, end int, first uint32) (unresolved bool) {
 	sites := in.sites[start:end]
-	unresolved := sites[0].site.direct && in.writesCall(sites[0].site.node) && !in.callsValue(start)
+	unresolved = sites[0].site.direct && in.writesCall(sites[0].site.node) && !in.callsValue(start)
 	for _, r := range sites {
 		if r.site.direct {
 			if r.callee == (Callee{}) {
@@ -358,12 +366,10 @@ func (in *recorder) addCallees(start, end int, first uint32) {
 		}
 		in.addCallee(r, first)
 	}
-	if unresolved {
-		in.addCallee(resolution{kind: UseCall}, first)
-	}
 	if node := sites[0].site.node; in.nodes[node].fact&factModified != 0 {
 		in.addModified(first)
 	}
+	return unresolved
 }
 
 // callsValue tells whether the node of a site calls a value that is noted by itself.
@@ -381,9 +387,13 @@ func (in *recorder) callsValue(at int) bool {
 }
 
 func (in *recorder) addCallee(r resolution, first uint32) {
-	added := calleeRef{class: in.name(r.callee.Class), name: in.name(r.callee.Name), from: r.from, kind: r.kind, direct: r.site.direct}
+	named := r.callee
+	if r.doubt.why != 0 {
+		named = Callee{Class: r.doubt.class, Name: r.doubt.method}
+	}
+	added := calleeRef{class: in.name(named.Class), name: in.name(named.Name), from: r.from, kind: r.kind, direct: r.site.direct, why: r.doubt.why}
 	for i, c := range in.callees[first:] {
-		if c.kind == added.kind && c.from == added.from && c.class == added.class && c.name == added.name {
+		if c.kind == added.kind && c.from == added.from && c.class == added.class && c.name == added.name && c.why == added.why {
 			in.callees[int(first)+i].direct = c.direct || added.direct
 			return
 		}
@@ -631,6 +641,9 @@ func (r Result) Callees(n ast.NodeID) []Callee {
 }
 
 func (in *inspection) callee(c calleeRef) Callee {
+	if c.why != 0 {
+		return Callee{}
+	}
 	return Callee{Class: in.nameAt(c.class), Name: in.nameAt(c.name)}
 }
 

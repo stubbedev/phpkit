@@ -18,12 +18,12 @@ heldobjects.php:59:5 $box = null => implicitly calls Uses\Held\File::__destruct
 heldobjects.php:60:5 unset($room); => implicitly calls Uses\Held\File::__destruct
 heldobjects.php:65:38 { $n = $open->n; } => releases Uses\Held\File::__destruct
 heldobjects.php:65:45 $open->n => reads Uses\Held\Open::n
-heldobjects.php:67:26 { $any = new Any(); } => releases ?
+heldobjects.php:67:26 { $any = new Any(); } => releases object held by Uses\Held\Any::__destruct
 heldobjects.php:69:28 { $dates = new Dates(); } => releases Uses\Held\File::__destruct
-heldobjects.php:72:41 { $file = null; } => releases Uses\Held\File::__destruct, releases ?
-heldobjects.php:72:43 $file = null => implicitly calls Uses\Held\File::__destruct, implicitly calls ?
-heldobjects.php:76:1 { => releases Uses\Held\File::__destruct, releases ?
-heldobjects.php:77:5 $all['file'] = [$file] => implicitly calls ?
+heldobjects.php:72:41 { $file = null; } => releases Uses\Held\File::__destruct, releases undeclared class Nowhere\Missing::__destruct
+heldobjects.php:72:43 $file = null => implicitly calls Uses\Held\File::__destruct, implicitly calls undeclared class Nowhere\Missing::__destruct
+heldobjects.php:76:1 { => releases Uses\Held\File::__destruct, releases any value __destruct
+heldobjects.php:77:5 $all['file'] = [$file] => implicitly calls any value __destruct
 heldobjects.php:79:12 count($all) => calls count
 heldobjects.php:82:51 lone(1) => calls Uses\Held\lone
 heldobjects.php:82:67 $f() => calls 82 `fn(): int => lone(1)`
@@ -33,22 +33,22 @@ heldobjects.php:87:39 { return $held === null ? 1 : 2; } => releases Uses\Held\F
 heldobjects.php:89:12 $f() => calls 87 `function () use ($held): int { return $held === null ? 1 : 2; }`
 heldobjects.php:92:96 lone(...) => makes callable Uses\Held\lone
 heldobjects.php:92:116 $f(1) => calls Uses\Held\lone, calls 92 `fn(): int => 1`
-heldobjects.php:94:33 { $f = function (): void { static $kept; $kept = new File(''); }; $f(); } => releases ?
-heldobjects.php:94:58 { static $kept; $kept = new File(''); } => releases Uses\Held\File::__destruct, releases ?
-heldobjects.php:94:74 $kept = new File('') => implicitly calls ?
+heldobjects.php:94:33 { $f = function (): void { static $kept; $kept = new File(''); }; $f(); } => releases object held by Closure::__destruct
+heldobjects.php:94:58 { static $kept; $kept = new File(''); } => releases Uses\Held\File::__destruct, releases any value __destruct
+heldobjects.php:94:74 $kept = new File('') => implicitly calls any value __destruct
 heldobjects.php:94:82 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
 heldobjects.php:94:99 $f() => calls 94 `function (): void { static $kept; $kept = new File(''); }`
-heldobjects.php:96:35 { $x = 1; $f = function () use (&$x): void { $x = new File(''); }; $f(); } => releases Uses\Held\File::__destruct, releases ?
+heldobjects.php:96:35 { $x = 1; $f = function () use (&$x): void { $x = new File(''); }; $f(); } => releases Uses\Held\File::__destruct, releases object held by Closure::__destruct
 heldobjects.php:96:78 { $x = new File(''); } => releases Uses\Held\File::__destruct
 heldobjects.php:96:80 $x = new File('') => implicitly calls Uses\Held\File::__destruct
 heldobjects.php:96:85 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
 heldobjects.php:96:102 $f() => calls 96 `function () use (&$x): void { $x = new File(''); }`
-heldobjects.php:99:41 { return 1; } => releases ?
+heldobjects.php:99:41 { return 1; } => releases object held by Closure::__destruct
 heldobjects.php:102:34 { $held = new File(''); return fn(): bool => $held !== null; } => releases Uses\Held\File::__destruct
 heldobjects.php:102:44 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
-heldobjects.php:104:33 { $f = closureMade(); } => releases ?
+heldobjects.php:104:33 { $f = closureMade(); } => releases object held by Closure::__destruct, releases any value __destruct
 heldobjects.php:104:40 closureMade() => calls Uses\Held\closureMade
-heldobjects.php:106:32 { closureMade(); } => releases ?
+heldobjects.php:106:32 { closureMade(); } => releases any value __destruct
 heldobjects.php:106:34 closureMade() => calls Uses\Held\closureMade
 heldobjects.php:108:75 $f() => calls 108 `fn(): int => 1`
 heldobjects.php:108:97 $h() => calls 108 `fn(): int => $f()`
@@ -57,21 +57,21 @@ included.php:3:9 new \Uses\Magic() => calls Uses\Magic::__construct, implicitly 
 included.php:5:8 $made->real(1) => calls Uses\Magic::real
 includedobject.php:1:1 <?php => releases Uses\Magic::__destruct
 includedobject.php:3:11 new \Uses\Magic() => calls Uses\Magic::__construct, implicitly calls Uses\Magic::__destruct
-includes.php:5:25 { return require __DIR__ . '/included.php'; } => releases ?
+includes.php:5:25 { return require __DIR__ . '/included.php'; } => releases any value __destruct
 includes.php:5:34 require __DIR__ . '/included.php' => includes included.php
-includes.php:7:24 { return include_once __DIR__ . '/included.php'; } => releases ?
+includes.php:7:24 { return include_once __DIR__ . '/included.php'; } => releases any value __destruct
 includes.php:7:33 include_once __DIR__ . '/included.php' => includes included.php
-includes.php:9:29 { return include __DIR__ . '/includedany.php'; } => releases ?
+includes.php:9:29 { return include __DIR__ . '/includedany.php'; } => releases any value __destruct
 includes.php:9:38 include __DIR__ . '/includedany.php' => includes includedany.php
-includes.php:11:27 { return include __DIR__ . '/absent.php'; } => releases ?
-includes.php:11:36 include __DIR__ . '/absent.php' => includes ?
-includes.php:13:40 { return include $file; } => releases ?
-includes.php:13:49 include $file => includes ?
-includes.php:16:38 { return include __DIR__ . "/$name.php"; } => releases ?
-includes.php:16:47 include __DIR__ . "/$name.php" => includes ?
-includes.php:19:1 { => releases ?
+includes.php:11:27 { return include __DIR__ . '/absent.php'; } => releases any value __destruct
+includes.php:11:36 include __DIR__ . '/absent.php' => includes unknown file
+includes.php:13:40 { return include $file; } => releases any value __destruct
+includes.php:13:49 include $file => includes unknown file
+includes.php:16:38 { return include __DIR__ . "/$name.php"; } => releases any value __destruct
+includes.php:16:47 include __DIR__ . "/$name.php" => includes unknown file
+includes.php:19:1 { => releases any value __destruct
 includes.php:20:5 include __DIR__ . '/includedobject.php' => includes includedobject.php
-includes.php:26:1 { => releases ?
+includes.php:26:1 { => releases any value __destruct
 includes.php:27:5 include __DIR__ . '/includednumber.php' => includes includednumber.php
 uses.php:12:16 strtoupper($this->raw) => calls strtoupper
 uses.php:12:27 $this->raw => reads Uses\Magic::raw
@@ -81,12 +81,12 @@ uses.php:25:55 $this->data => tests Uses\Magic::data
 uses.php:27:61 $this->data => reads Uses\Magic::data, writes Uses\Magic::data
 uses.php:29:64 $this->data => reads Uses\Magic::data
 uses.php:31:57 $this->data => reads Uses\Magic::data, writes Uses\Magic::data
-uses.php:34:63 { return $name; } => releases ?
+uses.php:34:63 { return $name; } => releases any value __destruct
 uses.php:40:33 $this->raw => writes Uses\Magic::raw
-uses.php:42:55 { return true; } => releases ?
-uses.php:44:51 { return 1; } => releases ?
-uses.php:46:66 {} => releases ?
-uses.php:48:54 {} => releases ?
+uses.php:42:55 { return true; } => releases any value __destruct
+uses.php:44:51 { return 1; } => releases any value __destruct
+uses.php:46:66 {} => releases any value __destruct
+uses.php:48:54 {} => releases any value __destruct
 uses.php:51:60 new \ArrayIterator([1]) => calls ArrayIterator::__construct
 uses.php:72:37 intdiv($x, 2) => calls intdiv
 uses.php:75:1 { => releases Uses\Magic::__destruct
@@ -142,7 +142,7 @@ uses.php:136:5 clone $m => implicitly calls Uses\Magic::__clone
 uses.php:137:5 $m == 'magic' => implicitly calls Uses\Magic::__toString
 uses.php:138:5 foreach ($m as $key => $value) { => implicitly calls Uses\Magic::getIterator, implicitly calls ArrayIterator::rewind, implicitly calls ArrayIterator::valid, implicitly calls ArrayIterator::current, implicitly calls ArrayIterator::next, implicitly calls ArrayIterator::key
 uses.php:141:5 $m = null => implicitly calls Uses\Magic::__destruct
-uses.php:145:1 { => releases Uses\Magic::__destruct, releases ?
+uses.php:145:1 { => releases Uses\Magic::__destruct, releases any value __destruct
 uses.php:146:5 $m->real(1) => calls Uses\Magic::real
 uses.php:147:5 $m->undefined() => calls Uses\Magic::__call
 uses.php:148:5 $m(4) => calls Uses\Magic::__invoke
@@ -153,17 +153,18 @@ uses.php:154:5 array_map('Uses\double', [1, 2]) => calls array_map, makes callab
 uses.php:155:5 array_map(half(...), [1, 2]) => calls array_map, makes callable Uses\half, implicitly calls Uses\half
 uses.php:155:15 half(...) => makes callable Uses\half
 uses.php:157:5 $m->$method(1) => calls Uses\Magic::count, calls Uses\Magic::real
-uses.php:158:5 $m->$unknown() => calls ?
-uses.php:159:5 $unknown() => calls ?
-uses.php:160:5 $given() => calls ?
+uses.php:158:5 $m->$unknown() => calls computed name
+uses.php:159:5 $unknown() => calls callable from elsewhere
+uses.php:160:5 $given() => calls callable from elsewhere
+uses.php:161:5 new $unknown() => calls computed name __construct
 uses.php:162:5 new Magic() => calls Uses\Magic::__construct, implicitly calls Uses\Magic::__destruct
-uses.php:164:5 nowhere() => calls ?
-uses.php:169:1 { => releases Uses\Magic::__destruct, releases ?
+uses.php:164:5 nowhere() => calls undeclared function nowhere
+uses.php:169:1 { => releases Uses\Magic::__destruct, releases any value __destruct
 uses.php:170:5 $either->left => implicitly calls Uses\Magic::__get, reads Uses\Pair::left
-uses.php:171:5 $any->left => reads ?, implicitly calls ?
-uses.php:172:5 $some->run() => calls ?
-uses.php:173:5 "text $any" => implicitly calls ?
-uses.php:174:5 $any() => calls ?
+uses.php:171:5 $any->left => reads any value, implicitly calls any value __get
+uses.php:172:5 $some->run() => calls any value run
+uses.php:173:5 "text $any" => implicitly calls any value __toString
+uses.php:174:5 $any() => calls callable from elsewhere
 uses.php:178:1 { => releases Uses\Magic::__destruct
 uses.php:180:12 half(3) => calls Uses\half
 uses.php:181:9 $current?->real(1) => calls Uses\Magic::real
@@ -177,28 +178,28 @@ uses.php:235:15 new Magic() => calls Uses\Magic::__construct, implicitly calls U
 uses.php:238:39 new Magic() => calls Uses\Magic::__construct, implicitly calls Uses\Magic::__destruct
 uses.php:241:1 { => releases Uses\Magic::__destruct
 uses.php:242:5 makesMagic() => calls Uses\makesMagic
-uses.php:247:1 { => releases ?
+uses.php:247:1 { => releases object held by SplObjectStorage::__destruct, releases any value __destruct
 uses.php:248:5 usort($numbers, fn(int $a, int $b): int => $a <=> $b) => calls usort, makes callable 248 `fn(int $a, int $b): int => $a <=> $b`, implicitly calls 248 `fn(int $a, int $b): int => $a <=> $b`
 uses.php:249:5 array_map('Uses\half', $numbers) => calls array_map, makes callable Uses\half, implicitly calls Uses\half
 uses.php:250:5 register_shutdown_function('Uses\half', 1) => calls register_shutdown_function, makes callable Uses\half
 uses.php:251:5 json_encode($told) => calls json_encode, implicitly calls Uses\Told::jsonSerialize
 uses.php:252:5 serialize($told) => calls serialize, implicitly calls Uses\Told::__serialize
-uses.php:253:5 unserialize($file) => calls unserialize, implicitly calls ?
+uses.php:253:5 unserialize($file) => calls unserialize, implicitly calls computed name __unserialize
 uses.php:254:5 array_push($numbers, 1) => calls array_push
 uses.php:255:5 spl_object_id($told) => calls spl_object_id
-uses.php:256:5 include $file => includes ?
-uses.php:257:5 eval($file) => calls ?
-uses.php:262:1 { => releases ?
+uses.php:256:5 include $file => includes unknown file
+uses.php:257:5 eval($file) => calls code made at run time
+uses.php:262:1 { => releases any value __destruct
 uses.php:265:5 $twice(1) => calls 263 `fn(int $x): int => $x * 2`
 uses.php:267:5 $either(1) => calls 263 `fn(int $x): int => $x * 2`, calls 264 `function (int $x): int { return $x * 3; }`
-uses.php:269:5 $other(1) => calls 263 `fn(int $x): int => $x * 2`, calls ?
+uses.php:269:5 $other(1) => calls 263 `fn(int $x): int => $x * 2`, calls callable from elsewhere
 uses.php:270:24 half(...) => makes callable Uses\half
 uses.php:271:5 $mapped(1) => calls Uses\half, calls 263 `fn(int $x): int => $x * 2`
-uses.php:272:5 $thrice->__invoke(1) => calls ?, calls 264 `function (int $x): int { return $x * 3; }`
+uses.php:272:5 $thrice->__invoke(1) => calls any value __invoke, calls 264 `function (int $x): int { return $x * 3; }`
 uses.php:273:5 array_map($thrice, $list) => calls array_map, makes callable 264 `function (int $x): int { return $x * 3; }`, implicitly calls 264 `function (int $x): int { return $x * 3; }`
 uses.php:274:5 (function () { return 1; })() => calls 274 `function () { return 1; }`
-uses.php:278:1 { => releases ?
-uses.php:281:5 $twice(2) => calls 279 `fn(int $x): int => $x * 2`, calls ?
+uses.php:278:1 { => releases object held by Closure::__destruct
+uses.php:281:5 $twice(2) => calls 279 `fn(int $x): int => $x * 2`, calls callable from elsewhere
 uses.php:287:14 half(...) => makes callable Uses\half
 uses.php:289:14 double(...) => makes callable Uses\double
 uses.php:291:5 $f(1) => calls Uses\half, calls Uses\double
@@ -207,5 +208,13 @@ uses.php:292:27 double(...) => makes callable Uses\double
 uses.php:293:5 $g(1) => calls Uses\half, calls Uses\double
 uses.php:294:10 half(...) => makes callable Uses\half
 uses.php:296:9 $h(1) => calls Uses\half, calls Uses\double
-uses.php:297:9 $h = double(...) => implicitly calls ?
+uses.php:297:9 $h = double(...) => implicitly calls any value __destruct
 uses.php:297:14 double(...) => makes callable Uses\double
+uses.php:302:1 { => releases any value __destruct, releases undeclared class Uses\Absent::__destruct
+uses.php:303:5 new $class() => calls computed name __construct
+uses.php:304:5 new Absent(1) => calls undeclared class Uses\Absent::__construct
+uses.php:305:5 Absent::make() => calls undeclared class Uses\Absent::make
+uses.php:306:5 $class::make() => calls computed name make
+uses.php:307:5 Magic::$method() => calls computed name
+uses.php:308:5 new ($object::class)() => calls computed name __construct
+uses.php:309:5 new Absent(Magic::MADE) => calls undeclared class Uses\Absent::__construct

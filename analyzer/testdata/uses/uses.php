@@ -297,3 +297,14 @@ function callsEither(bool $b): void
         $h = double(...);
     }
 }
+
+function classes(string $class, object $object, string $method): void
+{
+    new $class();
+    new Absent(1);
+    Absent::make();
+    $class::make();
+    Magic::$method();
+    new ($object::class)();
+    new Absent(Magic::MADE);
+}

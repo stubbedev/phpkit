@@ -32,7 +32,7 @@ func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 		for _, name := range does.Names[use] {
 			left := a.variableOfInclude(read, name, e.Token(), s)
 			if use == codex.NameWritten && !a.holdsNoObject(left.typ) {
-				a.noteUnknown(includedObjects)
+				a.noteMark(includedObjects)
 			}
 			if !left.typ.IsNil() {
 				a.includedLeft(name, left, s)
@@ -49,17 +49,17 @@ func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 // notesIncluded notes which file is included, and which variables its code may write.
 func (a *Analyzer) notesIncluded(does codex.Included, known bool) {
 	if does.File == nil {
-		a.noteUnknown(UseInclude)
+		a.noteUnknown(UseInclude, doubt{why: UnknownFile})
 	} else {
 		a.noteUse(UseInclude, token.TextNone, does.File.Path())
 	}
 	if !known {
-		a.noteUnknown(includedWrites)
-		a.noteUnknown(includedObjects)
+		a.noteMark(includedWrites)
+		a.noteMark(includedObjects)
 		return
 	}
 	if does.Effects {
-		a.noteUnknown(includedRuns)
+		a.noteMark(includedRuns)
 	}
 	for _, use := range [...]codex.NameUse{codex.NameWritten, codex.NameLent} {
 		for _, name := range does.Names[use] {

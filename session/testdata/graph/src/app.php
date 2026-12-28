@@ -57,3 +57,26 @@ function fold(string $text): string { return \strrev($text); }
 function measure(): int { return 1; }
 function prepare(): void {}
 function neverCalled(): void { neverCalled(); }
+
+final class Label
+{
+    public function __construct(private Sender $sender) {}
+
+    public function __toString(): string { $this->sender->send('shown'); return 'label'; }
+}
+
+function untyped(mixed $object): void { $object->send('a'); $object->nothing(); }
+function undeclared(\Missing\Thing $thing): void { $thing->send('a'); $thing->size = 1; }
+function shows(Label $label): string { return "<$label>"; }
+function overwrites(Sender $sender, Meter $meter, \Missing\Thing $thing): void
+{
+    $sender = $meter;
+    $meter = $thing;
+    $thing = 1;
+}
+function builds(string $class): object { return new $class(); }
+function picks(Meter $meter, string $method): void { $meter->$method(); }
+function lacks(): void { absent(); }
+function evaluates(string $code): void { eval($code); }
+function keeps(array $tasks): void { foreach ($tasks as $task) { $task(); } }
+function invokes(object $task): void { $task->__invoke(); }

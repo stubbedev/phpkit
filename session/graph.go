@@ -49,7 +49,8 @@ type Step struct {
 	Node ast.NodeID
 }
 
-// OpenEnd is where a step uses something that is not known, or may use more than is known.
+// OpenEnd is where a step uses something that is not known, or may use more than is known:
+// Use.Why tells the reason, and Use.Class which class is not declared or may be extended.
 type OpenEnd struct {
 	By   int
 	Node ast.NodeID
@@ -84,7 +85,10 @@ func (w Walk) Way(step int) (way []int) {
 
 // From walks from entries. A call of a method leads to all that override it too, a member to its
 // class, a class to what it extends, implements and uses, and each of them to the code of its
-// file, which runs as the file is loaded.
+// file, which runs as the file is loaded. A method of an object of which nothing tells the
+// class leads to all of that name, and a value that is let go to all destructors. The project
+// is taken as installed: an object is of a class that it declares, and a call on one of another
+// class is Open.
 func (g *Graph) From(entries ...Code) Walk {
 	w := Walk{at: map[Code]int{}}
 	for _, e := range entries {
@@ -269,7 +273,7 @@ func (f *fileEdges) node(n ast.Node) {
 func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 	switch {
 	case !use.Known():
-		f.opens(use, at)
+		f.unknown(use, at)
 		return
 	case use.Closure != 0:
 		return
@@ -296,7 +300,36 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 		f.add(codeOfMember(look.Declaring(), look.Member()), at)
 	}
 	if !all {
+		use.Why = analyzer.UnknownSubclass
 		f.opens(use, at)
+	}
+}
+
+// unknown leads to every method of the project that a use may run when only the object is not
+// known. By a method that closures have the object may be one from anywhere.
+func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
+	classes, all := []codex.Class(nil), false
+	if use.Method != token.TextNone && (use.Why == analyzer.UnknownValue || use.Why == analyzer.UnknownHeld) {
+		if classes, all = f.in.Having(use.Method); use.Kind == analyzer.UseCall {
+			others, _ := f.in.Having(token.TextCall)
+			classes = slices.Concat(classes, others)
+		}
+	}
+	if closure, ok := f.in.Class(token.TextClosure); ok {
+		_, runs := closure.Method(use.Method)
+		all = all && !runs
+	}
+	if !all {
+		f.opens(use, at)
+	}
+	for _, k := range classes {
+		look, ok := k.Method(use.Method)
+		if !ok {
+			look, ok = k.Method(token.TextCall)
+		}
+		if ok {
+			f.add(codeOfMember(look.Declaring(), look.Member()), at)
+		}
 	}
 }
 

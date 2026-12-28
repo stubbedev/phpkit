@@ -89,10 +89,69 @@ func (k UseKind) String() string { return useKindTexts[k] }
 //
 // Closure is the ast.Closure or ast.ArrowFunction of the same file that is called or made
 // callable, which has no name.
+//
+// Why tells of a use that is not Known what is missing, and Class and Method which class or
+// method that is about, as far as that is known.
 type Use struct {
 	Kind        UseKind
 	Class, Name string
 	Closure     ast.NodeID
+	Why         Unknown
+	Method      string
+}
+
+// Unknown is why it is not known what is used.
+type Unknown uint8
+
+const (
+	// UnknownValue is of a value of which nothing tells the class: it is mixed or an object.
+	UnknownValue Unknown = iota + 1
+	// UnknownClass is of the Class that the project does not declare.
+	UnknownClass
+	// UnknownSubclass is of a Class that code outside the project may extend. Session.Graph
+	// gives it for a use whose Name is known.
+	UnknownSubclass
+	// UnknownHeld is of an object of the Class, which may hold any other.
+	UnknownHeld
+	// UnknownCallable is of a callable that comes from elsewhere.
+	UnknownCallable
+	// UnknownName is of a member or a class whose name is computed.
+	UnknownName
+	// UnknownFile is of a file whose path is computed, or that the project does not have.
+	UnknownFile
+	// UnknownFunction is of the function Method that the project does not declare.
+	UnknownFunction
+	// UnknownCode is of code that is made at run time, as by eval().
+	UnknownCode
+	// UnknownChange is of a file that changed since it was inspected.
+	UnknownChange
+	unknowns
+)
+
+const (
+	textUnknownValue    = "any value"
+	textUnknownClass    = "undeclared class"
+	textUnknownSubclass = "subclass from elsewhere"
+	textUnknownHeld     = "object held by"
+	textUnknownCallable = "callable from elsewhere"
+	textUnknownName     = "computed name"
+	textUnknownFile     = "unknown file"
+	textUnknownFunction = "undeclared function"
+	textUnknownCode     = "code made at run time"
+	textUnknownChange   = "changed file"
+)
+
+var unknownTexts = [unknowns]string{
+	UnknownValue: textUnknownValue, UnknownClass: textUnknownClass, UnknownSubclass: textUnknownSubclass, UnknownHeld: textUnknownHeld, UnknownCallable: textUnknownCallable,
+	UnknownName: textUnknownName, UnknownFile: textUnknownFile, UnknownFunction: textUnknownFunction, UnknownCode: textUnknownCode, UnknownChange: textUnknownChange,
+}
+
+func (u Unknown) String() string { return unknownTexts[u] }
+
+// doubt is what a use that is not known is recorded with.
+type doubt struct {
+	why           Unknown
+	class, method string
 }
 
 // Known tells whether it is known what is used. A call or an access that is not
@@ -175,7 +234,7 @@ func (r Result) Uses(n ast.NodeID) []Use {
 	}
 	if r.inspection.outdated {
 		if _, may := ast.As[ast.Expr](r.inspection.tree.Node(n)); may {
-			return []Use{{Kind: UseImplicitCall}}
+			return []Use{{Kind: UseImplicitCall, Why: UnknownChange}}
 		}
 		return nil
 	}
@@ -193,9 +252,11 @@ func (r Result) Uses(n ast.NodeID) []Use {
 		switch {
 		case c.kind == releasedClosures:
 			if !r.closuresHeld(c.from, r.inspection.nameAt(c.name)) {
-				add(Use{Kind: UseRelease})
+				add(Use{Kind: UseRelease, Why: UnknownHeld, Class: token.TextClosure, Method: token.TextDestructor})
 			}
 		case c.kind >= useKinds:
+		case c.why != 0:
+			add(Use{Kind: c.kind, Why: c.why, Class: r.inspection.nameAt(c.class), Method: r.inspection.nameAt(c.name)})
 		case c.from == 0:
 			add(Use{Kind: c.kind, Class: r.inspection.nameAt(c.class), Name: r.inspection.nameAt(c.name)})
 		default:
@@ -205,7 +266,7 @@ func (r Result) Uses(n ast.NodeID) []Use {
 				add(u)
 			}
 			if !all {
-				add(Use{Kind: c.kind})
+				add(Use{Kind: c.kind, Why: UnknownCallable})
 			}
 		}
 	}
@@ -284,20 +345,48 @@ func (a *Analyzer) noteUse(kind UseKind, class, name string) {
 }
 
 // noteUnnamed notes that an object is used of which it is not known what its class is.
-func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type) (noted bool) {
+// Method is what PHP runs of it, if that is one.
+func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type, method string) (noted bool) {
 	if !a.traces() || object.IsNil() {
 		return false
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
-	if noted = slices.ContainsFunc(a.typeBuf[mark:], a.unnamedObject); noted {
-		a.noteUnknown(kind)
+	for _, atom := range a.typeBuf[mark:] {
+		if a.unnamedObject(atom) {
+			a.noteUnknown(kind, a.doubtOf(atom, method))
+			noted = true
+		}
 	}
 	return noted
 }
 
-func (a *Analyzer) noteUnknown(kind UseKind) { a.noteUse(kind, token.TextNone, token.TextNone) }
+// doubtOf tells why it is not known of which class an object is.
+func (a *Analyzer) doubtOf(object types.Type, method string) doubt {
+	if object.Kind() == types.KindNamed {
+		return doubt{why: UnknownClass, class: object.Class(), method: method}
+	}
+	return doubt{why: UnknownValue, method: method}
+}
+
+// doubtOfClass tells why it is not known which class code refers to: it names one that is not
+// declared, or computes the name.
+func (a *Analyzer) doubtOfClass(class ast.Expr, method string) doubt {
+	if named, written := codex.ClassOf(class, a.src); written {
+		return doubt{why: UnknownClass, class: named.Name, method: method}
+	}
+	return doubt{why: UnknownName, method: method}
+}
+
+func (a *Analyzer) noteUnknown(kind UseKind, why doubt) {
+	if a.traces() {
+		a.rec.sites = append(a.rec.sites, resolution{site: a.useSite, kind: kind, doubt: why})
+	}
+}
+
+// noteMark notes what tells something of a body or an included file besides its uses.
+func (a *Analyzer) noteMark(kind UseKind) { a.noteUse(kind, token.TextNone, token.TextNone) }
 
 // noteValueCalled notes what a value that is called may be.
 func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type, from ast.Expr) {
@@ -309,7 +398,9 @@ func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type, from ast.E
 			a.noteUse(kind, className(d.class), d.member.Name())
 		} else if !isNull(atom) {
 			site := resolution{site: a.useSite, kind: kind}
-			if !from.IsNil() {
+			if from.IsNil() {
+				site.doubt.why = UnknownCallable
+			} else {
 				site.from = from.ID()
 			}
 			a.rec.sites = append(a.rec.sites, site)

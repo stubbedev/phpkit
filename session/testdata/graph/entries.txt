@@ -5,3 +5,13 @@ App\open
 App\later
 App\Letter::unused
 App\unit
+App\untyped
+App\undeclared
+App\shows
+App\overwrites
+App\builds
+App\picks
+App\lacks
+App\evaluates
+App\keeps
+App\invokes

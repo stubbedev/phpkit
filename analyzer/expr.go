@@ -368,7 +368,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.included(ast.Narrow[ast.Include](e), s)
 	case ast.KindEval:
 		a.compiles(ast.Narrow[ast.Eval](e), a.expr(ast.Narrow[ast.Eval](e).Operand(), s))
-		a.noteUnknown(UseCall)
+		a.noteUnknown(UseCall, doubt{why: UnknownCode})
 		a.unknownRan(s)
 	case ast.KindExit:
 		a.argsOf(declared{construct: true}, ast.Narrow[ast.Exit](e).Args(), s)

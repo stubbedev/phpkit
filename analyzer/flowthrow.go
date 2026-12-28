@@ -683,7 +683,7 @@ func (a *Analyzer) conversionRuns(t types.Type, at ast.Span) {
 		return
 	}
 	a.needsPlain(t)
-	a.unknownRuns(t)
+	a.unknownRuns(t, token.TextToString)
 	for atom := range t.Atoms() {
 		if atom.Kind() != types.KindNamed {
 			continue

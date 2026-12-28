@@ -65,7 +65,7 @@ const (
 	graphCalled        = `App\twice`
 	errNoCall          = "the reference to %s is a %s and not its call"
 	graphArrow         = " > "
-	graphOpen          = "\topen in %s: %s %s"
+	graphOpen          = "\topen in %s: %s %s: %s %s"
 	graphUnreached     = "\tnot reached: %s"
 	variablesGolden    = "testdata/variables.txt"
 	variablesProject   = "testdata/variables"
@@ -1204,7 +1204,7 @@ func TestGraph(t *testing.T) {
 			lines = append(lines, fmt.Sprintf(graphWay, strings.Join(way, graphArrow)))
 		}
 		for _, o := range walk.Open {
-			lines = append(lines, fmt.Sprintf(graphOpen, text(walk.Steps[o.By].Code), o.Use.Kind, o.Use.Name))
+			lines = append(lines, fmt.Sprintf(graphOpen, text(walk.Steps[o.By].Code), o.Use.Kind, o.Use.Name, o.Use.Why, strings.TrimPrefix(strings.TrimSuffix(o.Use.Class+token.TextDoubleColon+o.Use.Method, token.TextDoubleColon), token.TextDoubleColon)))
 		}
 		for _, c := range all {
 			if _, reached := walk.Reached(c); !reached {

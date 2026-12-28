@@ -27,6 +27,10 @@ App\main
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\read
 	not reached: App\made
 	not reached: App\unit
@@ -35,6 +39,16 @@ App\main
 	not reached: App\measure
 	not reached: App\prepare
 	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
 App\read
 	App\read
 	App\read > App\Meter
@@ -59,6 +73,10 @@ App\read
 	not reached: App\Meter::UNIT
 	not reached: class@anonymous/src/app.php:1133
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\main
 	not reached: App\made
 	not reached: App\unit
@@ -68,6 +86,16 @@ App\read
 	not reached: App\fold
 	not reached: App\prepare
 	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
 	not reached: App\LIMIT
 App\made
 	App\made
@@ -93,6 +121,10 @@ App\made
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\main
 	not reached: App\read
 	not reached: App\unit
@@ -102,6 +134,16 @@ App\made
 	not reached: App\fold
 	not reached: App\measure
 	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
 	not reached: App\LIMIT
 App\open
 	App\open
@@ -109,7 +151,7 @@ App\open
 	App\open > /src/app.php > App\DEFAULT_LIMIT
 	App\open > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
 	App\open > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
-	open in App\open: calls 
+	open in App\open: calls : callable from elsewhere 
 	not reached: App\Sender
 	not reached: App\Sender::send
 	not reached: App\Base
@@ -127,6 +169,10 @@ App\open
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -137,6 +183,16 @@ App\open
 	not reached: App\measure
 	not reached: App\prepare
 	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
 	not reached: App\LIMIT
 App\later
 	App\later
@@ -161,6 +217,10 @@ App\later
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -171,6 +231,16 @@ App\later
 	not reached: App\measure
 	not reached: App\prepare
 	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
 	not reached: App\LIMIT
 App\Letter::unused
 	App\Letter::unused
@@ -195,6 +265,10 @@ App\Letter::unused
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -205,6 +279,16 @@ App\Letter::unused
 	not reached: App\fold
 	not reached: App\measure
 	not reached: App\prepare
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
 	not reached: App\LIMIT
 App\unit
 	App\unit
@@ -229,6 +313,10 @@ App\unit
 	not reached: App\Meter::value
 	not reached: class@anonymous/src/app.php:1133
 	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -239,4 +327,505 @@ App\unit
 	not reached: App\measure
 	not reached: App\prepare
 	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\untyped
+	App\untyped
+	App\untyped > App\Sender::send
+	App\untyped > App\Letter::send
+	App\untyped > App\Mail::send
+	App\untyped > /src/app.php
+	App\untyped > App\Sender::send > App\Sender
+	App\untyped > App\Letter::send > App\fold
+	App\untyped > App\Letter::send > App\Letter
+	App\untyped > App\Mail::send > App\Base::log
+	App\untyped > App\Mail::send > App\Mail
+	App\untyped > App\Mail::send > App\Base
+	App\untyped > /src/app.php > App\DEFAULT_LIMIT
+	App\untyped > App\Letter::send > App\fold > strrev
+	App\untyped > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\untyped > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	not reached: App\Base::__construct
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\undeclared
+	App\undeclared
+	App\undeclared > /src/app.php
+	App\undeclared > /src/app.php > App\DEFAULT_LIMIT
+	App\undeclared > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\undeclared > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\undeclared: calls : undeclared class Missing\Thing::send
+	open in App\undeclared: writes : undeclared class Missing\Thing
+	open in App\undeclared: implicitly calls : undeclared class Missing\Thing::__set
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\shows
+	App\shows
+	App\shows > App\Label
+	App\shows > App\Label::__toString
+	App\shows > /src/app.php
+	App\shows > App\Label::__toString > App\Sender::send
+	App\shows > App\Label::__toString > App\Sender
+	App\shows > App\Label::__toString > App\Letter::send
+	App\shows > App\Label::__toString > App\Mail::send
+	App\shows > App\Label::__toString > App\Label::sender
+	App\shows > /src/app.php > App\DEFAULT_LIMIT
+	App\shows > App\Label::__toString > App\Letter::send > App\fold
+	App\shows > App\Label::__toString > App\Letter::send > App\Letter
+	App\shows > App\Label::__toString > App\Mail::send > App\Base::log
+	App\shows > App\Label::__toString > App\Mail::send > App\Mail
+	App\shows > App\Label::__toString > App\Mail::send > App\Base
+	App\shows > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\shows > App\Label::__toString > App\Letter::send > App\fold > strrev
+	App\shows > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	not reached: App\Base::__construct
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label::__construct
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\overwrites
+	App\overwrites
+	App\overwrites > App\Sender
+	App\overwrites > App\Meter
+	App\overwrites > /src/app.php
+	App\overwrites > App\Meter > App\Meter::WATT
+	App\overwrites > /src/app.php > App\DEFAULT_LIMIT
+	App\overwrites > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\overwrites > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\builds
+	App\builds
+	App\builds > /src/app.php
+	App\builds > /src/app.php > App\DEFAULT_LIMIT
+	App\builds > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\builds > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\builds: calls : computed name __construct
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\picks
+	App\picks
+	App\picks > App\Meter
+	App\picks > /src/app.php
+	App\picks > App\Meter > App\Meter::WATT
+	App\picks > /src/app.php > App\DEFAULT_LIMIT
+	App\picks > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\picks > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\picks: calls : computed name 
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\lacks
+	App\lacks
+	App\lacks > /src/app.php
+	App\lacks > /src/app.php > App\DEFAULT_LIMIT
+	App\lacks > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\lacks > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\lacks: calls : undeclared function absent
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\evaluates
+	App\evaluates
+	App\evaluates > /src/app.php
+	App\evaluates > /src/app.php > App\DEFAULT_LIMIT
+	App\evaluates > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\evaluates > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\evaluates: calls : code made at run time 
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\keeps
+	App\keeps
+	App\keeps > /src/app.php
+	App\keeps > /src/app.php > App\DEFAULT_LIMIT
+	App\keeps > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\keeps > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\keeps: calls : callable from elsewhere 
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\invokes
+	not reached: App\LIMIT
+App\invokes
+	App\invokes
+	App\invokes > /src/app.php
+	App\invokes > /src/app.php > App\DEFAULT_LIMIT
+	App\invokes > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\invokes > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\invokes: calls : any value __invoke
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
 	not reached: App\LIMIT
