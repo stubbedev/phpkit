@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -68,6 +69,9 @@ type declared struct {
 	askers  []*asker
 	answers [][]told
 	first   [][]told
+	classes []given
+	turn    int
+	again   askedAgain
 }
 
 // seenWhole is analysed with all that is told of each node.
@@ -116,9 +120,10 @@ func newDeclared(tb testing.TB, cfg analyzer.Config, shares, share int) *declare
 	d.now = maps.Clone(d.written)
 	seenWhole(tb, d.dir, s, s.Files(), d.found)
 	d.clean = maps.Clone(d.found)
-	d.askers = newAsking(d, textEdits(tb)).askers(shares, share)
+	a := newAsking(d, textEdits(tb))
+	d.classes, d.askers = a.kinds[ofClass], a.askers(shares, share)
 	d.first = answers(session.CodebaseOf(s), d.askers)
-	d.answers = d.first
+	d.answers, d.again = d.first, askedAll
 	return d
 }
 
@@ -133,17 +138,21 @@ func (d *declared) set(path, src string) []string {
 		delete(d.found, path)
 	}
 	cb := session.CodebaseOf(d.s)
-	was := cb.FileVersion(path)
+	was, rested := cb.FileVersion(path), lines(cb, d.classes)
 	change, err := update()
 	if err != nil {
 		d.Fatal(err)
 	}
 	seenWhole(d, d.dir, d.s, change.Files, d.found)
-	before := d.answers
-	if d.answers = d.first; !maps.Equal(d.now, d.written) {
-		d.answers = answers(cb, d.askers)
+	before, changed := d.answers, cb.Changed(path, was, cb.FileVersion(path))
+	if maps.Equal(d.now, d.written) {
+		askConcerned(cb, d.askers, before, changed)
+		d.answers = d.first
+	} else {
+		d.answers = d.again(cb, d.askers, before, touched(rested, lines(cb, d.classes), changed, d.turn))
+		d.turn++
 	}
-	d.heeds(before, cb.Changed(path, was, cb.FileVersion(path)), d.answers)
+	d.heeds(before, changed, d.answers)
 	return change.Files
 }
 
@@ -194,6 +203,7 @@ func (d *declared) edit(e textEdit) (named []string, applied bool) {
 	return d.set(path, src), true
 }
 
+// Each edit is taken back, so that all are made to what was written.
 func TestAChangedDeclarationNamesWhoAskedForIt(t *testing.T) {
 	for _, c := range [...]struct {
 		reached string
@@ -203,20 +213,24 @@ func TestAChangedDeclarationNamesWhoAskedForIt(t *testing.T) {
 		{declaringReached, provingConfig(), 1},
 		{declaringStated, declaredConfig(), askedShares},
 	} {
-		d := newDeclared(t, c.cfg, c.shares, 0)
-		var lines []string
-		for _, e := range textEdits(t) {
-			files, applied := d.edit(e)
-			if !applied {
-				t.Fatalf(errNoText, e.file, e.before, e.after)
+		t.Run(c.reached, func(t *testing.T) {
+			t.Parallel()
+			d := newDeclared(t, c.cfg, c.shares, 0)
+			d.again = askedWhereTouched
+			var lines []string
+			for _, e := range textEdits(t) {
+				files, applied := d.edit(e)
+				if !applied {
+					t.Fatalf(errNoText, e.file, e.before, e.after)
+				}
+				what := fmt.Sprintf(lineReplaced, e.file, e.before, e.after, named(t, d.dir, files, d.s.Files()))
+				lines = append(lines, what)
+				d.check(0, what, files)
+				path := d.path(e.file)
+				d.check(0, what, d.set(path, d.written[path]))
 			}
-			what := fmt.Sprintf(lineReplaced, e.file, e.before, e.after, named(t, d.dir, files, d.s.Files()))
-			lines = append(lines, what)
-			d.check(0, what, files)
-			path := d.path(e.file)
-			d.check(0, what, d.set(path, d.written[path]))
-		}
-		golden.Check(t, c.reached, strings.Join(lines, token.TextNewline))
+			golden.Check(t, c.reached, strings.Join(lines, token.TextNewline))
+		})
 	}
 }
 
@@ -225,22 +239,25 @@ func TestChangedDeclarationsInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
 	edits, asPsalm := textEdits(t), provingConfig()
 	asPsalm.EnablePsalmRules()
 	for seed, cfg := range []analyzer.Config{inferringConfig(), provingConfig(), asPsalm, declaredConfig()} {
-		random := rand.New(rand.NewPCG(uint64(seed), uint64(seed)))
-		d := newDeclared(t, cfg, askedShares, seed)
-		for range declaringSteps {
-			e := edits[random.IntN(len(edits))]
-			path := d.path(e.file)
-			_, there := d.now[path]
-			switch {
-			case !there:
-				d.check(seed, stepAdded, d.set(path, d.written[path]))
-			case random.IntN(removedEvery) == 0:
-				d.check(seed, stepRemoved, d.set(path, token.TextNone))
-			default:
-				if files, applied := d.edit(e); applied {
-					d.check(seed, e.file+separator+e.after, files)
+		t.Run(strconv.Itoa(seed), func(t *testing.T) {
+			t.Parallel()
+			random := rand.New(rand.NewPCG(uint64(seed), uint64(seed)))
+			d := newDeclared(t, cfg, askedShares, seed)
+			for range declaringSteps {
+				e := edits[random.IntN(len(edits))]
+				path := d.path(e.file)
+				_, there := d.now[path]
+				switch {
+				case !there:
+					d.check(seed, stepAdded, d.set(path, d.written[path]))
+				case random.IntN(removedEvery) == 0:
+					d.check(seed, stepRemoved, d.set(path, token.TextNone))
+				default:
+					if files, applied := d.edit(e); applied {
+						d.check(seed, e.file+separator+e.after, files)
+					}
 				}
 			}
-		}
+		})
 	}
 }

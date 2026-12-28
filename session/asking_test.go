@@ -45,8 +45,10 @@ const (
 	shape         = "Shape"
 	askedNumbers  = 2
 	askedShares   = 32
+	askedAnyway   = 16
 
 	ofClass         = "class"
+	ofAnyClass      = "any-class"
 	ofFunction      = "function"
 	ofConstant      = "constant"
 	ofMember        = "member"
@@ -83,15 +85,29 @@ var (
 // given are arguments by what they are called in every version of the project. Of gives
 // them, or nothing where this one has no such thing.
 type given struct {
-	name string
-	of   func(cb *codex.Codebase, dst *types.Arena) []any
+	name     string
+	of       func(cb *codex.Codebase, dst *types.Arena) []any
+	class    string
+	anywhere bool
+}
+
+// naming tells the class that an answer rests on by an argument.
+func (g given) naming(class string) given {
+	g.class = class
+	return g
+}
+
+// restingAnywhere tells that an answer may rest on any class by an argument.
+func (g given) restingAnywhere() given {
+	g.anywhere = true
+	return g
 }
 
 // noted is an argument that whoever asks has from the codebase itself.
 type noted func(cb *codex.Codebase) reflect.Value
 
 func one[T any](name string, of func(cb *codex.Codebase, dst *types.Arena) (T, bool)) given {
-	return given{name, func(cb *codex.Codebase, dst *types.Arena) []any {
+	return given{name: name, of: func(cb *codex.Codebase, dst *types.Arena) []any {
 		if v, ok := of(cb, dst); ok {
 			return []any{v}
 		}
@@ -164,7 +180,7 @@ func newAsking(d *declared, edits []textEdit) asking {
 				return codex.ClassLike{}, false
 			}
 			return k.Decl(), true
-		})
+		}).naming(name)
 	}
 	documented := func(i int) func(name string) given {
 		return func(name string) given {
@@ -174,7 +190,7 @@ func newAsking(d *declared, edits []textEdit) asking {
 					return types.Type{}, false
 				}
 				return dst.Import(f.Param(i).DocType()), true
-			})
+			}).restingAnywhere()
 		}
 	}
 	returned := func(name string) given {
@@ -184,10 +200,11 @@ func newAsking(d *declared, edits []textEdit) asking {
 				return types.Type{}, false
 			}
 			return dst.Import(f.GlobalReturn()), true
-		})
+		}).restingAnywhere()
 	}
 	a := asking{with: map[string][]string{}, kinds: map[string][]given{
-		ofClass: eachOf(classes, text), ofFunction: eachOf(functions, text), ofConstant: eachOf(constants, text), ofMember: eachOf(members, text),
+		ofClass: eachOf(classes, func(name string) given { return text(name).naming(name) }), ofFunction: eachOf(functions, text),
+		ofAnyClass: eachOf(classes, func(name string) given { return text(name).restingAnywhere() }), ofConstant: eachOf(constants, text), ofMember: eachOf(members, text),
 		ofFile: eachOf(slices.Sorted(maps.Keys(d.written)), text), ofCallable: eachOf(functions, text), ofClassLike: eachOf(classes, class),
 		ofAnywhere: {always(ofAnywhere, func(string) bool { return true })}, ofNumber: numbers(),
 		ofDecision: {always(ofDecision, func(native, doc types.Type) types.Type {
@@ -199,13 +216,13 @@ func newAsking(d *declared, edits []textEdit) asking {
 		ofType: append(eachOf(classes, func(name string) given {
 			return one(name, func(_ *codex.Codebase, dst *types.Arena) (types.Type, bool) {
 				return dst.Named(name, types.Exact), true
-			})
+			}).naming(name)
 		}), append(eachOf(functions, documented(0)), slices.Concat(eachOf(functions, documented(1)), eachOf(functions, returned))...)...),
 		ofConstantValue: eachOf(constants, func(name string) given {
 			return one(name, func(cb *codex.Codebase, _ *types.Arena) (codex.Constant, bool) { return cb.Constant(name) })
 		}),
 		ofDefinition: eachOf(constants, func(name string) given {
-			return given{name, func(cb *codex.Codebase, _ *types.Arena) []any {
+			return given{name: name, of: func(cb *codex.Codebase, _ *types.Arena) []any {
 				k, ok := cb.Constant(name)
 				if !ok {
 					return nil
@@ -222,18 +239,18 @@ func newAsking(d *declared, edits []textEdit) asking {
 					return types.Type{}, false
 				}
 				return dst.Template(k.Decl().Template(0).Name(), k.Decl().Name(), dst.Mixed(types.MixedAny)), true
-			}))
+			}).naming(name))
 		}
 	}
 	for _, k := range classes {
 		for _, m := range members {
-			a.kinds[ofCallable] = append(a.kinds[ofCallable], text(k+token.TextDoubleColon+m))
+			a.kinds[ofCallable] = append(a.kinds[ofCallable], text(k+token.TextDoubleColon+m).naming(k))
 			a.kinds[ofMemberValue] = append(a.kinds[ofMemberValue], one(k+token.TextDoubleColon+m, func(cb *codex.Codebase, _ *types.Arena) (codex.Member, bool) {
 				if decl, ok := cb.Class(k); ok && decl.Name() == k {
 					return decl.Decl().DeclaredMethod(codex.Unnoted{}, m)
 				}
 				return codex.Member{}, false
-			}))
+			}).naming(k))
 		}
 	}
 	for _, kind := range [...]symbols.MemberKind{symbols.Method, symbols.Property, symbols.Constant} {
@@ -257,7 +274,7 @@ func shownIn(classes, hidden []string) func(class string) []given {
 					return by.find(k, member)
 				}
 				for _, to := range classes {
-					all = append(all, given{fmt.Sprintf(askedWith, fmt.Sprintf(askedWith, by.kind, member), to), func(cb *codex.Codebase, _ *types.Arena) []any {
+					all = append(all, given{name: fmt.Sprintf(askedWith, fmt.Sprintf(askedWith, by.kind, member), to), class: to, of: func(cb *codex.Codebase, _ *types.Arena) []any {
 						found, ok := look(cb)
 						if !ok {
 							return nil
@@ -328,31 +345,64 @@ func numbers() []given {
 
 // question is one method with what it is asked with.
 type question struct {
-	method int
-	args   []given
+	*askable
+	args []given
 }
 
-// asker is what questions are asked of, by one way to find it.
-type asker struct {
-	name      string
-	class     string
-	of        reflect.Type
-	find      func(cb *codex.Codebase) (reflect.Value, bool)
-	questions []question
+// askable is a method as it is called, with its receiver first.
+type askable struct {
+	name  string
+	call  reflect.Value
+	takes []taking
 }
+
+type taking uint8
+
+const (
+	takesTold taking = iota
+	takesArena
+	takesReader
+)
+
+func askableOf(method reflect.Method) *askable {
+	of := &askable{name: method.Name, call: method.Func}
+	for p := range method.Type.Ins() {
+		switch {
+		case p == arenaType:
+			of.takes = append(of.takes, takesArena)
+		case handed(p):
+			of.takes = append(of.takes, takesReader)
+		default:
+			of.takes = append(of.takes, takesTold)
+		}
+	}
+	return of
+}
+
+// asker is what questions are asked of, by one way to find it. One question of so many is asked
+// as shares says, which is told by its place among all of them.
+type asker struct {
+	name          string
+	class         string
+	of            reflect.Type
+	find          func(cb *codex.Codebase) (reflect.Value, bool)
+	questions     []question
+	first         int
+	shares, share int
+}
+
+func (a *asker) picks(at int) bool { return (a.first+at)%a.shares == a.share }
 
 func (a *asker) label(q question) string {
-	label := a.name + methodOf + a.of.Method(q.method).Name
+	label := a.name + methodOf + q.name
 	for _, arg := range q.args {
 		label = fmt.Sprintf(askedWith, label, arg.name)
 	}
 	return label
 }
 
-// askers gives every question that the test may ask, of which each comes one in shares.
+// askers gives all that the test may ask.
 func (a asking) askers(shares, share int) []*asker {
-	n := 0
-	picked := func() bool { n++; return n%shares == share }
 	class := func(name string) func(*codex.Codebase) (codex.Class, bool) {
 		return func(cb *codex.Codebase) (codex.Class, bool) { return cb.Class(name) }
 	}
@@ -362,7 +412,7 @@ func (a asking) askers(shares, share int) []*asker {
 		all = append(all, &asker{name: fmt.Sprintf(askedWith, askedClass, g.name), class: g.name, of: askableTypes[1], find: func(cb *codex.Codebase) (reflect.Value, bool) {
 			k, ok := find(cb)
 			return reflect.ValueOf(k), ok
-		}}, &asker{name: fmt.Sprintf(askedWith, askedDecl, g.name), of: askableTypes[2], find: func(cb *codex.Codebase) (reflect.Value, bool) {
+		}}, &asker{name: fmt.Sprintf(askedWith, askedDecl, g.name), class: g.name, of: askableTypes[2], find: func(cb *codex.Codebase) (reflect.Value, bool) {
 			k, ok := find(cb)
 			if !ok {
 				return reflect.Value{}, false
@@ -371,7 +421,7 @@ func (a asking) askers(shares, share int) []*asker {
 		}})
 		for _, by := range lookedUpBy {
 			for _, member := range a.kinds[ofMember] {
-				all = append(all, &asker{name: fmt.Sprintf(askedLookup, g.name, by.kind, member.name), of: askableTypes[3], find: func(cb *codex.Codebase) (reflect.Value, bool) {
+				all = append(all, &asker{name: fmt.Sprintf(askedLookup, g.name, by.kind, member.name), class: g.name, of: askableTypes[3], find: func(cb *codex.Codebase) (reflect.Value, bool) {
 					k, ok := find(cb)
 					if !ok {
 						return reflect.Value{}, false
@@ -382,26 +432,39 @@ func (a asking) askers(shares, share int) []*asker {
 			}
 		}
 	}
+	same, n := map[reflect.Type][]question{}, 0
 	for _, on := range all {
-		for i := range on.of.NumMethod() {
-			with := a.with[typeName(on.of)+methodOf+on.of.Method(i).Name]
-			if len(with) > 0 && with[0] == notAsked {
-				continue
+		questions, known := same[on.of]
+		if !known {
+			var own bool
+			if questions, own = a.questions(on); !own {
+				same[on.of] = questions
 			}
-			kinds := make([][]given, len(with))
-			for at, kind := range with {
-				if kinds[at] = a.kinds[kind]; kind == ofShown {
-					kinds[at] = a.shown(on.class)
-				}
-			}
-			each(kinds, nil, func(args []given) {
-				if picked() {
-					on.questions = append(on.questions, question{i, slices.Clone(args)})
-				}
-			})
 		}
+		on.questions, on.first, on.shares, on.share = questions, n, shares, share
+		n += len(questions)
 	}
-	return slices.DeleteFunc(all, func(on *asker) bool { return len(on.questions) == 0 })
+	return all
+}
+
+// questions gives what is asked of one asker, and whether that differs from the others of its
+// type.
+func (a asking) questions(on *asker) (all []question, own bool) {
+	for method := range on.of.Methods() {
+		with := a.with[typeName(on.of)+methodOf+method.Name]
+		if len(with) > 0 && with[0] == notAsked {
+			continue
+		}
+		kinds := make([][]given, len(with))
+		for at, kind := range with {
+			if kinds[at] = a.kinds[kind]; kind == ofShown {
+				kinds[at], own = a.shown(on.class), true
+			}
+		}
+		of := askableOf(method)
+		each(kinds, nil, func(args []given) { all = append(all, question{of, slices.Clone(args)}) })
+	}
+	return all, own
 }
 
 // each calls use with one of each kind, in every combination.
@@ -422,6 +485,10 @@ type told struct {
 	asks  *codex.Asks
 }
 
+func (t told) concernedBy(changed codex.Changed) bool {
+	return t.asks != nil && changed.Concerns(t.asks)
+}
+
 // reading keeps nothing of the bodies that are read, which Config.Asked is told of.
 type reading struct{ *codex.Codebase }
 
@@ -432,65 +499,220 @@ type round struct {
 	view, plain *codex.Codebase
 	dst         *types.Arena
 	text        strings.Builder
+	values      []any
+	in          []reflect.Value
+	tells       map[reflect.Type][]*askable
 }
 
-// answers gives what each question of each asker gives.
+func newRound(cb *codex.Codebase) *round {
+	return &round{view: cb.View(nil), plain: cb.View(nil), dst: types.NewArena(), tells: map[reflect.Type][]*askable{}}
+}
+
+// answers gives what each question of each asker gives, and none for an asker that is not there.
 func answers(cb *codex.Codebase, askers []*asker) [][]told {
+	return onAllCores(cb, askers, func(r *round, i int) []told { return r.answers(askers[i]) })
+}
+
+func onAllCores(cb *codex.Codebase, askers []*asker, answers func(r *round, i int) []told) [][]told {
 	all := make([][]told, len(askers))
 	parallel.For(len(askers), 1, func(int) func(int) {
-		r := round{view: cb.View(nil), plain: cb.View(nil), dst: types.NewArena()}
-		return func(i int) { all[i] = r.answers(askers[i]) }
+		r := newRound(cb)
+		return func(i int) { all[i] = answers(r, i) }
 	})
 	return all
 }
 
 func (r *round) answers(on *asker) []told {
-	all := make([]told, len(on.questions))
 	if _, ok := on.find(r.plain); !ok {
-		return all
+		return nil
 	}
+	all := make([]told, len(on.questions))
 	for i, q := range on.questions {
-		all[i] = r.answer(on, q)
+		if on.picks(i) {
+			all[i] = r.answer(on, q)
+		}
 	}
 	return all
 }
 
-func (r *round) answer(on *asker, q question) told {
-	var values []any
-	for _, arg := range q.args {
-		of := arg.of(r.plain, r.dst)
-		if of == nil {
-			return told{}
+// askedAgain gives the answers after an update that touches some names.
+type askedAgain func(cb *codex.Codebase, askers []*asker, before [][]told, by touching) [][]told
+
+func askedAll(cb *codex.Codebase, askers []*asker, _ [][]told, _ touching) [][]told {
+	return answers(cb, askers)
+}
+
+// askedWhereTouched keeps the answers that are the same as before, with what was noted for them
+// then, so that only the others are asked with something to note in. It is for an update that
+// is taken back next: an answer that is the same may be found in another way.
+func askedWhereTouched(cb *codex.Codebase, askers []*asker, before [][]told, by touching) [][]told {
+	return onAllCores(cb, askers, func(r *round, i int) []told { return r.answeredAgain(askers[i], before[i], by) })
+}
+
+// askConcerned asks what an update concerns, as the codebase tells of a change only to who asked
+// since it last told of one.
+func askConcerned(cb *codex.Codebase, askers []*asker, before [][]told, changed codex.Changed) {
+	parallel.For(len(askers), 1, func(int) func(int) {
+		r := newRound(cb)
+		return func(i int) {
+			if _, ok := askers[i].find(r.plain); !ok {
+				return
+			}
+			for j, was := range before[i] {
+				if was.concernedBy(changed) {
+					r.ask(askers[i], askers[i].questions[j], nil)
+				}
+			}
 		}
-		values = append(values, of...)
+	})
+}
+
+func (r *round) answeredAgain(on *asker, before []told, by touching) []told {
+	if before == nil {
+		return r.answers(on)
 	}
+	if _, ok := on.find(r.plain); !ok {
+		return nil
+	}
+	after, copied := before, false
+	for i, q := range on.questions {
+		if !on.picks(i) || !by.reaches(on, q, on.first+i) && !before[i].concernedBy(by.changed) {
+			continue
+		}
+		asked := r.ask(on, q, nil)
+		if asked == (before[i].asks != nil) && (!asked || r.text.String() == before[i].gives) {
+			continue
+		}
+		if !copied {
+			after, copied = slices.Clone(before), true
+		}
+		after[i] = r.answer(on, q)
+	}
+	return after
+}
+
+// lines gives the declarations that each name rests on: those of the class, of what it extends,
+// implements, uses and mixes in, and of the function and the constant of that name.
+func lines(cb *codex.Codebase, names []given) map[string][]any {
+	all := make(map[string][]any, len(names))
+	for _, class := range names {
+		var line []any
+		for pending := []string{class.name}; len(pending) > 0; pending = pending[1:] {
+			k, ok := cb.Class(pending[0])
+			if !ok || slices.Contains(line, any(k.Decl())) {
+				continue
+			}
+			decl := k.Decl()
+			line = append(line, decl)
+			pending = slices.AppendSeq(slices.AppendSeq(append(pending, decl.Parent()), decl.Interfaces()), decl.Traits())
+			for mixin := range decl.Mixins() {
+				pending = append(pending, mixin.Class())
+			}
+		}
+		if f, ok := cb.Function(class.name); ok {
+			line = append(line, f)
+		}
+		if c, ok := cb.Constant(class.name); ok {
+			line = append(line, c)
+		}
+		all[class.name] = line
+	}
+	return all
+}
+
+// touching tells which questions an update may give another answer to, by the classes that they
+// name: those that rest on another declaration than before and, for what is asked of the whole
+// codebase, those on which these rest. Who is concerned by what changed asks again too. So that
+// nothing hangs on that alone, some of the other questions are asked each time, which are
+// others at each turn.
+type touching struct {
+	own, around map[string]bool
+	changed     codex.Changed
+	turn        int
+}
+
+func touched(was, is map[string][]any, changed codex.Changed, turn int) touching {
+	t := touching{own: map[string]bool{}, around: map[string]bool{}, changed: changed, turn: turn}
+	near := map[any]bool{}
+	for name := range is {
+		if slices.Equal(was[name], is[name]) {
+			continue
+		}
+		t.own[name], t.around[name] = true, true
+		for _, decl := range slices.Concat(was[name], is[name]) {
+			near[decl] = true
+		}
+	}
+	for _, all := range [...]map[string][]any{was, is} {
+		for name, line := range all {
+			if len(line) > 0 && near[line[0]] {
+				t.around[name] = true
+			}
+		}
+	}
+	return t
+}
+
+func (t touching) reaches(on *asker, q question, at int) bool {
+	among, named := t.own, on.class != token.TextNone
+	if !named {
+		among = t.around
+	}
+	reached := among[on.class]
+	for _, arg := range q.args {
+		if arg.anywhere {
+			return true
+		}
+		named = named || arg.class != token.TextNone
+		reached = reached || among[arg.class]
+	}
+	return reached || !named || (at+t.turn)%askedAnyway == 0
+}
+
+func (r *round) answer(on *asker, q question) told {
 	asks := codex.NewAsks()
-	r.view.Keep(asks)
-	self, _ := on.find(r.view)
-	r.text.Reset()
-	for _, out := range self.Method(q.method).Call(r.arguments(on.of.Method(q.method).Type, values)) {
-		r.describe(&r.text, out)
+	if !r.ask(on, q, asks) {
+		return told{}
 	}
 	return told{r.text.String(), asks}
 }
 
-func (r *round) arguments(method reflect.Type, values []any) []reflect.Value {
-	var in []reflect.Value
-	for i := 1; i < method.NumIn(); i++ {
-		switch p := method.In(i); {
-		case p == arenaType:
-			in = append(in, reflect.ValueOf(r.dst))
-		case handed(p):
-			in = append(in, reflect.ValueOf(reading{r.view}))
-		default:
+// ask writes what a question gives, and tells whether there was somebody to ask.
+func (r *round) ask(on *asker, q question, asks *codex.Asks) bool {
+	r.values = r.values[:0]
+	for _, arg := range q.args {
+		of := arg.of(r.plain, r.dst)
+		if of == nil {
+			return false
+		}
+		r.values = append(r.values, of...)
+	}
+	r.view.Keep(asks)
+	self, _ := on.find(r.view)
+	r.text.Reset()
+	for _, out := range q.call.Call(r.arguments(self, q.takes, r.values)) {
+		r.describe(&r.text, out)
+	}
+	return true
+}
+
+func (r *round) arguments(self reflect.Value, takes []taking, values []any) []reflect.Value {
+	r.in = append(r.in[:0], self)
+	for _, takes := range takes[1:] {
+		switch takes {
+		case takesArena:
+			r.in = append(r.in, reflect.ValueOf(r.dst))
+		case takesReader:
+			r.in = append(r.in, reflect.ValueOf(reading{r.view}))
+		case takesTold:
 			v := reflect.ValueOf(values[0])
 			if of, ok := values[0].(noted); ok {
 				v = of(r.view)
 			}
-			in, values = append(in, v), values[1:]
+			r.in, values = append(r.in, v), values[1:]
 		}
 	}
-	return in
+	return r.in
 }
 
 // describe writes what a value tells, but not where it is, as no other file is told of that.
@@ -560,17 +782,27 @@ func (r *round) fields(to *strings.Builder, v reflect.Value) {
 			r.describe(to, v.Field(i))
 		}
 	}
-	for i := range of.NumMethod() {
-		m := of.Method(i)
-		if len(taken(m.Type)) > 1 || m.Name == askedBody || m.Name == askedCode {
-			continue
-		}
-		to.WriteString(m.Name)
-		for _, out := range v.Method(i).Call(r.arguments(m.Type, nil)) {
+	for _, tells := range r.telling(of) {
+		to.WriteString(tells.name)
+		for _, out := range tells.call.Call(r.arguments(v, tells.takes, nil)) {
 			r.describe(to, out)
 		}
 		to.WriteString(separator)
 	}
+}
+
+// telling gives the methods that tell of a value without being told anything.
+func (r *round) telling(of reflect.Type) []*askable {
+	all, known := r.tells[of]
+	if !known {
+		for m := range of.Methods() {
+			if len(taken(m.Type)) == 1 && m.Name != askedBody && m.Name != askedCode {
+				all = append(all, askableOf(m))
+			}
+		}
+		r.tells[of] = all
+	}
+	return all
 }
 
 // heeds fails when a question has another answer after an update that is told to concern none
@@ -578,9 +810,12 @@ func (r *round) fields(to *strings.Builder, v reflect.Value) {
 func (d *declared) heeds(before [][]told, changed codex.Changed, after [][]told) {
 	d.Helper()
 	for i, on := range d.askers {
+		if before[i] == nil || after[i] == nil || &before[i][0] == &after[i][0] {
+			continue
+		}
 		for j, q := range on.questions {
 			was, now := before[i][j], after[i][j]
-			if was.asks != nil && now.asks != nil && now.gives != was.gives && !changed.Concerns(was.asks) {
+			if now.asks != nil && now.gives != was.gives && was.asks != nil && !was.concernedBy(changed) {
 				d.Errorf(errUnconcerned, on.label(q), now.gives, was.gives)
 			}
 		}

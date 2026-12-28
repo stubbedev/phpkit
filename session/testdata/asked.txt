@@ -32,8 +32,8 @@ Codebase.Keep - "changes the view"
 Codebase.Kept - "tells of the view"
 Codebase.LateConstant class constant
 Codebase.Lift type class
-Codebase.MayBeUnset class member
-Codebase.MovedCodeReaches class member
+Codebase.MayBeUnset any-class member
+Codebase.MovedCodeReaches any-class member
 Codebase.NamesCallable callable
 Codebase.OnlyClass class
 Codebase.OnlyFunction function
