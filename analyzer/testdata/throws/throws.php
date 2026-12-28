@@ -76,3 +76,53 @@ interface Job
 function runs(Job $job): void { $job->run(); }
 
 function idles(Job $job): void { $job->idle(); }
+
+/** @param positive-int $b */
+function trusted(int $a, int $b): int { return $a % $b; }
+
+/** @param positive-int $b */
+function trustedShift(int $a, int $b): int { return $a << $b; }
+
+/** @return int */
+function promised($x) { return $x * 2; }
+
+function big(int $a): int { return $a + 1; }
+
+function bigOrFloat(int $a): int|float { return $a + 1; }
+
+function text2(int $a, string $s, ?float $f): string { return "$a $s" . $f; }
+
+/** @param string $x */
+function guards($x): string { if (!is_string($x)) { throw new \InvalidArgumentException('x'); } return $x; }
+
+function chooses(bool $b, int $i): string { if ($b && $i > 3) { $x = 'a'; } else { $x = 'b'; } return $b ? $x : 'c'; }
+
+function falls(bool $b): int { if ($b) { return 1; } }
+
+function byReference(int &$x): void { $x = 1; }
+
+function throwsRefused(): never { throw new Refused('no', 1); }
+
+function wrongCode(string $code): never { throw new Refused('no', $code); }
+
+function matched(int $a): int { return match (true) { $a > 1 => 2, default => 3 }; }
+
+function repeated(int $times): string { return str_repeat('x', $times); }
+
+final class Loud
+{
+    public function __destruct() { throw new \LogicException('destroyed'); }
+
+    /** @throws \OutOfBoundsException */
+    public function __toString(): string { throw new \OutOfBoundsException('text'); }
+
+    public string $hooked { get { throw new \LogicException('hook'); } }
+}
+
+function overwritten(Loud $l): void { $l = null; }
+
+function converted(Loud $l): string { return 'a' . $l; }
+
+function readsHook(Loud $l): string { return $l->hooked; }
+
+function dropsUnknown(mixed $x): void { $x = null; }

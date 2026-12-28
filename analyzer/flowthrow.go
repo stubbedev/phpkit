@@ -80,8 +80,8 @@ type throwPoint struct {
 func (p throwPoint) open() bool { return p.origin >= thrownTagged }
 
 type throwFrame struct {
-	from     int
-	anything bool
+	from, leaving int
+	anything      bool
 }
 
 var (
@@ -226,12 +226,18 @@ func (a *Analyzer) uncovered() func() {
 
 func (a *Analyzer) openThrows() throwFrame {
 	f := throwFrame{from: len(a.flow.points), anything: a.flow.anything}
+	if a.rec != nil {
+		f.leaving = len(a.rec.leaving)
+	}
 	a.flow.anything = false
 	return f
 }
 
 func (a *Analyzer) closeThrows(f throwFrame) {
 	a.flow.points, a.flow.anything = a.flow.points[:f.from], f.anything
+	if a.rec != nil {
+		a.rec.leaving = a.rec.leaving[:f.leaving]
+	}
 }
 
 func (a *Analyzer) throwsAnything() { a.flow.anything, a.flow.threw = true, true }

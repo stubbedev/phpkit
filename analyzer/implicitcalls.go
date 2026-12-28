@@ -126,6 +126,7 @@ func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
 
 func (a *Analyzer) implicitlyWrites(d declared) {
 	a.noteUse(UseImplicitCall, d.class.Name(), d.look.Name())
+	a.noteLeavingFrom(a.inheritedThrows(d.look))
 	a.writesOnObject(d)
 }
 
@@ -286,6 +287,10 @@ func (a *Analyzer) destroys(held types.Type) {
 // is not known, whose destructor may do anything. Of code that is followed followedRelease
 // tells this.
 func (a *Analyzer) unknownDestroyed(held types.Type) {
+	if a.rec != nil && a.holdsUnnamed(held, 0) {
+		a.noteUnknown(UseImplicitCall)
+		a.noteAnythingLeaving()
+	}
 	if !a.fn.foreign && a.asksForeign(a.within) {
 		a.foreign.implicitly = a.foreign.implicitly || a.holdsUnnamed(held, 0)
 	}
@@ -603,6 +608,7 @@ func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 		return
 	}
 	a.noteUse(UseImplicitCall, d.class.Name(), hookName(hook, d.look.Name()))
+	a.noteLeavingFrom(hook.of(d.member))
 	if !a.mattersImplicitly() {
 		return
 	}

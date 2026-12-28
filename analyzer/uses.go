@@ -35,10 +35,12 @@ const (
 	useKinds
 
 	// offsetCall is what an offset of an object was typed by, bodyThrows what leaves a body and
-	// bodyThrowsKnown that nothing else does. Uses gives none of them.
+	// the others how much of that is known. Uses gives none of them.
 	offsetCall
 	bodyThrows
-	bodyThrowsKnown
+	bodyThrowsOpen
+	bodyThrowsStated
+	bodyThrowsAll
 )
 
 const (
@@ -145,32 +147,6 @@ func (r Result) Uses(n ast.NodeID) []Use {
 	return uses
 }
 
-// Throws gives the classes of what may leave a function, method, closure or hook, by the ID
-// of its body: what it throws and what its calls declare, less what it catches. They are all
-// only where nothing else runs that says not what it throws, such as a function without
-// @throws or an access that may run a magic method. An Error that PHP raises itself for a
-// value it does not take, such as a TypeError or the ArithmeticError of a negative shift,
-// may be missing: Config.EnableProofRules reports those.
-func (r Result) Throws(body ast.NodeID) (classes []string, all bool) {
-	if r.inspection == nil {
-		return nil, false
-	}
-	found, _ := r.inspection.called(body)
-	open := false
-	for _, c := range r.inspection.callees[found.first:found.last] {
-		switch class := r.inspection.arena.TextAt(c.class); {
-		case c.kind == bodyThrowsKnown:
-			all = true
-		case c.kind != bodyThrows:
-		case class == token.TextNone:
-			open = true
-		default:
-			classes = append(classes, class)
-		}
-	}
-	return classes, all && !open
-}
-
 func (in *inspection) called(n ast.NodeID) (callRange, bool) {
 	i, ok := slices.BinarySearchFunc(in.calls, n, func(c callRange, id ast.NodeID) int { return cmp.Compare(c.node, id) })
 	if !ok {
@@ -207,16 +183,17 @@ func (a *Analyzer) noteUse(kind UseKind, class, name string) {
 }
 
 // noteUnnamed notes that an object is used of which it is not known what its class is.
-func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type) {
+func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type) (noted bool) {
 	if a.rec == nil || object.IsNil() {
-		return
+		return false
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
-	if slices.ContainsFunc(a.typeBuf[mark:], a.unnamedObject) {
+	if noted = slices.ContainsFunc(a.typeBuf[mark:], a.unnamedObject); noted {
 		a.noteUnknown(kind)
 	}
+	return noted
 }
 
 func (a *Analyzer) noteUnknown(kind UseKind) { a.noteUse(kind, token.TextNone, token.TextNone) }
@@ -258,35 +235,6 @@ func (a *Analyzer) noteModified(target ast.Expr) {
 	if written := codex.OffsetsRemoved(target); isProperty(written) {
 		a.rec.nodes[written.ID()].fact |= factModified
 	}
-}
-
-// notesThrown notes what leaves a body that ends here.
-func (a *Analyzer) notesThrown(body ast.NodeID, points []throwPoint) {
-	if a.rec == nil {
-		return
-	}
-	defer a.leavesUse(a.entersUse(body))
-	if a.flow.anything {
-		a.noteUnknown(bodyThrows)
-	} else {
-		a.noteUnknown(bodyThrowsKnown)
-	}
-	for _, p := range points {
-		for atom := range p.typ.Atoms() {
-			switch atom.Kind() {
-			case types.KindNever:
-			case types.KindNamed:
-				a.noteUse(bodyThrows, atom.Class(), token.TextNone)
-			default:
-				a.noteUnknown(bodyThrows)
-			}
-		}
-	}
-}
-
-// followsThrows tells whether to keep what each part of the code may throw.
-func (a *Analyzer) followsThrows() bool {
-	return a.rec != nil || a.enabled.intersects(throwPointCodes)
 }
 
 // addModified adds that what the node reads is written too, as by $x->list[] = 1 and $x->n++.

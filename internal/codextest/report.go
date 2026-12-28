@@ -135,11 +135,8 @@ func ThrowReport(a *analyzer.Analyzer, files []File, label func(File) string) st
 		if body.IsNil() {
 			return nil
 		}
-		classes, all := result.Throws(body.ID())
-		if !all {
-			classes = append(classes, useUnknown)
-		}
-		return classes
+		classes, extent := result.Throws(body.ID())
+		return append(classes, extent.String())
 	})
 }
 

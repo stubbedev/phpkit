@@ -715,7 +715,7 @@ func (a *Analyzer) branchBody(body ast.Stmt, live, s *scope) {
 	a.liveExits = len(a.exits)
 	a.branchStmt(body, s)
 	a.liveExits = liveExits
-	a.closeThrows(throws)
+	a.dropsThrows(throws, s.nativeDead > live.nativeDead)
 }
 
 func (a *Analyzer) branchStmt(body ast.Stmt, s *scope) {
@@ -817,7 +817,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 			throws, left := a.openThrows(), len(a.flow.leaving)
 			a.block(c.Body().Stmts(), branch)
 			a.flow.leaving = a.flow.leaving[:left]
-			a.closeThrows(throws)
+			a.dropsThrows(throws, false)
 		} else {
 			a.block(c.Body().Stmts(), branch)
 		}

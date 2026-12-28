@@ -235,6 +235,7 @@ func (a *Analyzer) declaredResult(c callee, result types.Type) types.Type {
 }
 
 func (a *Analyzer) provenCaught(thrown types.Type, at ast.Span) {
+	a.noteLeaving(thrown)
 	if a.flow.unreached || !a.reports(codes(UncaughtError)) {
 		return
 	}
