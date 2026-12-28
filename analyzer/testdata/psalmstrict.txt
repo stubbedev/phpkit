@@ -1169,6 +1169,12 @@ objectitems.php:57:5 missing-override-attribute method ObjectItems\Keyed::offset
 objectitems.php:41:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
 objectitems.php:64:5 possibly-invalid-return-statement ObjectItems\own returns int|null, declared int
 objectitems.php:62:29 invalid-return-declaration ObjectItems\own declares the return type int but returns int|null
+objectmethods.php:13:22 possibly-null-method-call method a() called on object|null, which might be null
+objectmethods.php:13:22 non-existent-method method object::a() does not exist
+objectmethods.php:14:22 non-existent-method method object::a() does not exist
+objectmethods.php:15:22 possibly-null-method-call method b() called on object|null, which might be null
+objectmethods.php:15:22 non-existent-method method object::b() does not exist
+objectmethods.php:16:22 non-existent-method method object::c() does not exist
 offsetarguments.php:12:5 missing-override-attribute method App\OffsetArguments\Lines::offsetExists() overrides an inherited member but is not marked #[Override]
 offsetarguments.php:15:5 missing-override-attribute method App\OffsetArguments\Lines::offsetGet() overrides an inherited member but is not marked #[Override]
 offsetarguments.php:21:5 missing-override-attribute method App\OffsetArguments\Lines::offsetSet() overrides an inherited member but is not marked #[Override]

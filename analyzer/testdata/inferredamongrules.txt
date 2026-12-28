@@ -677,5 +677,6 @@ psalmstrict:
 - unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown
 + joinedreceivers.php:7:74 redundant-condition $l !== null is always true
 + joinedreceivers.php:7:131 impossible-condition is_array($l) is always false
++ objectmethods.php:23:13 redundant-condition $o !== null is always true
 trustedcallables:
 hints:

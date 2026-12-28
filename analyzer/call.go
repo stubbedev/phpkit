@@ -3990,7 +3990,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			}
 			if possiblyNull {
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
-				return types.Type{}
+				if !a.infersAsPsalm() {
+					return types.Type{}
+				}
 			}
 			if a.strict&StrictMaybes != 0 && (!x.kind.calls() || a.onlyObject(object)) && a.readsMissingProperty() {
 				a.report(member(accessCodesOf[x.kind].missing, x.at, token.TextObject, x.name))
