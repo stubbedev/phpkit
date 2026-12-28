@@ -217,18 +217,20 @@ type function struct {
 	inClass    bool
 	static     bool
 	// foreign tells that the body is followed to learn whether it runs foreign code.
-	foreign      bool
-	pure         bool
-	yields       [2]types.Type
-	yieldedFrom  int
-	returns      types.Type
-	declared     types.Type
-	sentReturn   types.Type
-	body         ast.Block
-	closure      bool
-	head         bodyHead
-	lambda       lambdaKind
-	followed     bool
+	foreign     bool
+	pure        bool
+	yields      [2]types.Type
+	yieldedFrom int
+	returns     types.Type
+	declared    types.Type
+	sentReturn  types.Type
+	body        ast.Block
+	closure     bool
+	head        bodyHead
+	lambda      lambdaKind
+	followed    bool
+	// received tells that the body is read as the class of the object runs it.
+	received     bool
 	delegating   ast.NodeID
 	generator    generator
 	returnsNew   bool

@@ -93,9 +93,9 @@ aliases.php:253 $sum = $one + $two => __benevolent<array|float|int>
 aliases.php:259 $sum = addsUp([1], [2, 3]) => __benevolent<array|float|int>
 aliases.php:260 $sum = addsUp(1, 2.5) => __benevolent<array|float|int>
 aliases.php:268 $n = 'x' => 'x'
-aliases.php:276 $a = counts() => __benevolent<bool|float|int|string>
-aliases.php:277 $a = counts() => __benevolent<bool|float|int|string>
-aliases.php:278 $a = counts() => __benevolent<bool|float|int|string>
+aliases.php:276 $a = counts() => __benevolent<float|int|string>
+aliases.php:277 $a = counts() => __benevolent<float|int|string>
+aliases.php:278 $a = counts() => __benevolent<float|int|string>
 aliases.php:283 $referred = new Referred() => Undeclared\Aliases\Referred
 aliases.php:290 $handed = new Handed() => Undeclared\Aliases\Handed
 aliases.php:297 $swept = new Swept() => Undeclared\Aliases\Swept
@@ -164,7 +164,6 @@ aliases.php:251:1 missing-return-type Undeclared\Aliases\addsUp has no return ty
 aliases.php:253:12 invalid-operand + on mixed and mixed
 aliases.php:257:1 missing-return-type Undeclared\Aliases\givesAddsUp has no return type
 aliases.php:263:1 missing-return-type Undeclared\Aliases\counts has no return type
-aliases.php:266:5 invalid-step-operand ++ on mixed
 aliases.php:274:1 missing-return-type Undeclared\Aliases\givesCounts has no return type
 aliases.php:281:1 missing-return-type Undeclared\Aliases\usesReferred has no return type
 aliases.php:288:1 missing-return-type Undeclared\Aliases\usesHanded has no return type
@@ -1514,7 +1513,7 @@ returns.php:480 $referenced = throughReference(0) => __benevolent<non-empty-list
 returns.php:487 $written = writtenByCallee() => mixed
 returns.php:494 $finally = [finallyWins(0), finallyWins(1), finallyWins(2)] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>}
 returns.php:501 $writes = finallyWrites() => int
-returns.php:508 $counted = [counted(), counted(), counted(), counted()] => array{__benevolent<array{}|bool|float|int|string>, __benevolent<array{}|bool|float|int|string>, __benevolent<array{}|bool|float|int|string>, __benevolent<array{}|bool|float|int|string>}
+returns.php:508 $counted = [counted(), counted(), counted(), counted()] => array{__benevolent<array{}|float|int|string>, __benevolent<array{}|float|int|string>, __benevolent<array{}|float|int|string>, __benevolent<array{}|float|int|string>}
 returns.php:515 $documented = documented(1) => int
 returns.php:522 $declared = declaredOnly(0) => int|null
 returns.php:529 $twice = twice() => mixed
@@ -1592,7 +1591,6 @@ returns.php:181:1 missing-parameter-type Undeclared\Returns\generated has parame
 returns.php:181:1 missing-return-type Undeclared\Returns\generated has no return type
 returns.php:192:1 missing-return-type Undeclared\Returns\delegated has no return type
 returns.php:199:1 missing-return-type Undeclared\Returns\counted has no return type
-returns.php:202:5 invalid-step-operand ++ on mixed
 returns.php:211:1 missing-parameter-type Undeclared\Returns\documented has parameter $n with no type
 returns.php:216:1 missing-parameter-type Undeclared\Returns\declaredOnly has parameter $n with no type
 returns.php:221:5 redundant-condition \PHP_VERSION_ID > 1 is always true
@@ -1828,15 +1826,15 @@ shared.php:200:5 unused-pure-result calling read on its own has no effect: it is
 shared.php:203:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:206:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-statics.php:8 $got = $n => mixed
+statics.php:8 $got = $n => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 statics.php:10 $n = 'x' => 'x'
-statics.php:19 $got = $n => mixed
+statics.php:19 $got = $n => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 statics.php:20 $n = 'x' => 'x'
 statics.php:22 $n = 1 => 1
-statics.php:50 $got = $n => mixed
+statics.php:50 $got = $n => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 statics.php:51 $n = 'x' => 'x'
 statics.php:55 $n = 1 => 1
-statics.php:62 $got = $n => mixed
+statics.php:62 $got = $n => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
 statics.php:63 $n = 'x' => 'x'
 statics.php:65 $n = null => null
 statics.php:72 $got = $n => mixed
@@ -1867,42 +1865,42 @@ statics.php:194 $got = $n => mixed
 statics.php:195 $$name = 'x' => 'x'
 statics.php:208 $got = $n => mixed
 statics.php:222 $got = $n => mixed
-statics.php:236 $got = $rows => mixed
+statics.php:236 $got = $rows => array
 statics.php:237 $values = [1, 2] => array{1, 2}
 statics.php:241 $rows = $values => non-empty-list<2|3>
 statics.php:242 $value = 'x' => 'x'
-statics.php:255 $got = $rows => mixed
-statics.php:256 [&$first] = $rows => mixed
+statics.php:255 $got = $rows => array
+statics.php:256 [&$first] = $rows => array
 statics.php:257 $first = 'x' => 'x'
-statics.php:272 $got = $rows => mixed
-statics.php:273 $first = $made => mixed
-statics.php:274 $second = $lent => mixed
+statics.php:272 $got = $rows => __benevolent<array|null>
+statics.php:273 $first = $made => __benevolent<array|null>
+statics.php:274 $second = $lent => __benevolent<array|null>
 statics.php:275 $item = &$rows['a'] => mixed
 statics.php:276 $item = 5 => 5
 statics.php:284 $keeper = new Keeper() => Undeclared\Statics\Keeper
 statics.php:286 $keeper->kept = 'x' => 'x'
 statics.php:287 $GLOBALS['undeclared statics'] = 'x' => 'x'
-statics.php:295 $got = $queue => mixed
+statics.php:295 $got = $queue => list<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>>
 statics.php:296 $copied = $copies => mixed
 statics.php:298 $queue[] = 1 => 1
-statics.php:301 $first = array_shift($queue) => mixed
-statics.php:311 $got = $found => mixed
-statics.php:312 $order = $sorted => mixed
-statics.php:323 $got = $items => mixed
-statics.php:324 $letters = $text => mixed
-statics.php:325 $one = $first => mixed
-statics.php:326 $two = $second => mixed
+statics.php:301 $first = array_shift($queue) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
+statics.php:311 $got = $found => __benevolent<array<string>|null>
+statics.php:312 $order = $sorted => non-empty-array<int<0, max>, literal-string&lowercase-string&non-falsy-string>
+statics.php:323 $got = $items => array<__benevolent<int|non-falsy-string>, non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<int<0, max>|string>>>
+statics.php:324 $letters = $text => non-empty-string
+statics.php:325 $one = $first => __benevolent<bool|float|int|null>
+statics.php:326 $two = $second => __benevolent<bool|float|int|null>
 statics.php:327 $items["k$key"]['count'] = strlen($key) => int<0, max>
 statics.php:328 $items['list'][] = $key => string
 statics.php:329 $text[0] = 'x' => 'x'
-statics.php:330 $text .= $key => string
-statics.php:331 [$first, $second] = [$second, $first] => array{mixed, mixed}
+statics.php:330 $text .= $key => non-empty-string
+statics.php:331 [$first, $second] = [$second, $first] => array{__benevolent<bool|float|int|null>, __benevolent<bool|float|int|null>}
 statics.php:343 $got = $n => mixed
 statics.php:354 $items[$k] = true => true
-statics.php:360 $got = $items => mixed
+statics.php:360 $got = $items => __benevolent<array<int, true>|null>
 statics.php:361 $items = [] => array{}
 statics.php:368 $items[$k] = 'x' => 'x'
-statics.php:374 $got = $items => mixed
+statics.php:374 $got = $items => array
 statics.php:381 $items[] = 1 => 1
 statics.php:382 $items = 'x' => 'x'
 statics.php:386 $items = [] => array{}
@@ -1911,45 +1909,45 @@ statics.php:393 $items = [] => array{}
 statics.php:403 $items[0] = 1 => 1
 statics.php:404 $GLOBALS['lent'] = &$items[0] => 1
 statics.php:410 $got = $items[0] ?? null => mixed
-statics.php:419 $got = $n => mixed
-statics.php:420 $left = $items => mixed
+statics.php:419 $got = $n => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
+statics.php:420 $left = $items => array{a?: int, b: int}
 statics.php:424 $n = 'x' => 'x'
 statics.php:427 $n = 1.5 => 1.5
-statics.php:437 $before = $calls => mixed
-statics.php:439 $made ??= new \ArrayObject() => nonnull
-statics.php:441 $first = $made => nonnull
-statics.php:446 $kept = $made => nonnull
-statics.php:453 $got = $n => mixed
+statics.php:437 $before = $calls => int<0, max>
+statics.php:439 $made ??= new \ArrayObject() => ArrayObject<never, never>
+statics.php:441 $first = $made => ArrayObject<never, never>
+statics.php:446 $kept = $made => ArrayObject<never, never>
+statics.php:453 $got = $n => __benevolent<array{}|int|LogicException|(literal-string&lowercase-string&non-falsy-string)|null>
 statics.php:455 $n = 'x' => 'x'
 statics.php:457 $n = null => null
 statics.php:459 $caught = $n => LogicException
 statics.php:462 $n = [] => array{}
-statics.php:471 $got = $n => mixed
+statics.php:471 $got = $n => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
 statics.php:473 $n = $n === 0 ? 'x' : 0 => 0|'x'
 statics.php:477 $n = 1.5 => 1.5
 statics.php:487 $got = $n => mixed
 statics.php:488 $n = $value => mixed
-statics.php:500 $got = $values => mixed
+statics.php:500 $got = $values => list
 statics.php:501 $values[] = $value => T
 statics.php:516 $got = $n => mixed
 statics.php:517 $n = $this->made() => mixed
-statics.php:524 $got = $n => mixed
+statics.php:524 $got = $n => __benevolent<Undeclared\Statics\Base|null>
 statics.php:525 $n = new static() => static(Undeclared\Statics\Base)
-statics.php:532 $got = $n => mixed
+statics.php:532 $got = $n => __benevolent<class-string<Undeclared\Statics\Base>|int>
 statics.php:533 $n = $this::class => class-string<$this(Undeclared\Statics\Base)>
 statics.php:558 $derived = new Derived() => Undeclared\Statics\Derived
 statics.php:559 $base = new Base() => Undeclared\Statics\Base
 statics.php:561 $first = $base->shared() => mixed
 statics.php:562 $second = $base->shared() => mixed
-statics.php:564 $late = Base::sharedLate() => mixed
-statics.php:565 $later = Derived::sharedLate() => mixed
-statics.php:567 $own = $base->callsOwn() => mixed
-statics.php:575 $got = $n => mixed
+statics.php:564 $late = Base::sharedLate() => __benevolent<Undeclared\Statics\Base|null>
+statics.php:565 $later = Derived::sharedLate() => __benevolent<Undeclared\Statics\Base|null>
+statics.php:567 $own = $base->callsOwn() => __benevolent<class-string<Undeclared\Statics\Base>|int>
+statics.php:575 $got = $n => __benevolent<Undeclared\Statics\First::class|Undeclared\Statics\Second::class|int>
 statics.php:576 $n = self::class => Undeclared\Statics\First::class|Undeclared\Statics\Second::class
-statics.php:594 $first = (new First())->remembered() => mixed
-statics.php:595 $second = (new Second())->remembered() => mixed
+statics.php:594 $first = (new First())->remembered() => __benevolent<Undeclared\Statics\First::class|int>
+statics.php:595 $second = (new Second())->remembered() => __benevolent<Undeclared\Statics\Second::class|int>
 statics.php:603 $got = $n => mixed
-statics.php:604 $kept = $unwritten => mixed
+statics.php:604 $kept = $unwritten => int
 statics.php:605 $n = 'x' => 'x'
 statics.php:600 $count = function () {
         static $n = 0;
@@ -2011,29 +2009,15 @@ statics.php:227:1 missing-return-type Undeclared\Statics\callsEvaluated has no r
 statics.php:233:1 missing-return-type Undeclared\Statics\itemReferred has no return type
 statics.php:246:1 missing-return-type Undeclared\Statics\callsItemReferred has no return type
 statics.php:252:1 missing-return-type Undeclared\Statics\destructuredByReference has no return type
-statics.php:256:5 invalid-destructuring destructuring mixed, which might be no array
 statics.php:261:1 missing-return-type Undeclared\Statics\callsDestructuredByReference has no return type
 statics.php:267:1 missing-parameter-type Undeclared\Statics\itemLent has parameter $keeper with no type
 statics.php:267:1 missing-return-type Undeclared\Statics\itemLent has no return type
-statics.php:275:14 mixed-array-access offset 'a' accessed on mixed
-statics.php:277:11 mixed-array-access offset 'b' accessed on mixed
-statics.php:278:19 mixed-array-access offset 'c' accessed on mixed
 statics.php:278:5 mixed-method-call method keep() called on mixed
 statics.php:282:1 missing-return-type Undeclared\Statics\callsItemLent has no return type
 statics.php:291:1 missing-iterable-value-type Undeclared\Statics\shiftedOut has parameter $values with no value type in iterable type array
 statics.php:291:1 missing-return-type Undeclared\Statics\shiftedOut has no return type
-statics.php:298:9 mixed-array-access offset [] accessed on mixed
-statics.php:299:20 invalid-argument argument $array of array_push expects array, mixed given
-statics.php:301:26 invalid-argument argument $array of array_shift expects array, mixed given
 statics.php:307:1 missing-return-type Undeclared\Statics\writtenByBuiltin has no return type
-statics.php:314:10 invalid-argument argument $array of sort expects array, mixed given
 statics.php:318:1 missing-return-type Undeclared\Statics\writtenInParts has no return type
-statics.php:327:5 mixed-array-access offset non-falsy-string accessed on mixed
-statics.php:327:5 mixed-array-access offset 'count' accessed on mixed
-statics.php:328:5 mixed-array-access offset 'list' accessed on mixed
-statics.php:328:5 mixed-array-access offset [] accessed on mixed
-statics.php:329:5 mixed-array-access offset 0 accessed on mixed
-statics.php:330:5 invalid-operand . on mixed and string
 statics.php:340:1 missing-return-type Undeclared\Statics\boundToStatement has no return type
 statics.php:357:1 missing-return-type Undeclared\Statics\filledByCallee has no return type
 statics.php:366:1 missing-iterable-value-type Undeclared\Statics\fillUntyped has parameter $items with no value type in iterable type array
@@ -2042,7 +2026,6 @@ statics.php:366:1 missing-return-type Undeclared\Statics\fillUntyped has no retu
 statics.php:368:12 possibly-invalid-array-offset array key $k might have the invalid type mixed
 statics.php:371:1 missing-parameter-type Undeclared\Statics\filledUntyped has parameter $k with no type
 statics.php:371:1 missing-return-type Undeclared\Statics\filledUntyped has no return type
-statics.php:375:17 invalid-argument argument $items of Undeclared\Statics\fillUntyped expects array, mixed given
 statics.php:379:1 missing-iterable-value-type Undeclared\Statics\replace has parameter $items with no value type in iterable type array
 statics.php:382:5 invalid-reference-assignment parameter &$items of Undeclared\Statics\replace expects array, 'x' given
 statics.php:389:1 missing-return-type Undeclared\Statics\replacedByCallee has no return type
@@ -2051,17 +2034,11 @@ statics.php:407:1 missing-return-type Undeclared\Statics\lentByCallee has no ret
 statics.php:410:12 mixed-array-access offset 0 accessed on mixed
 statics.php:411:14 invalid-argument argument $items of Undeclared\Statics\lendItem expects array, mixed given
 statics.php:415:1 missing-return-type Undeclared\Statics\removed has no return type
-statics.php:421:11 mixed-array-access offset 'a' accessed on mixed
 statics.php:431:1 missing-return-type Undeclared\Statics\counted has no return type
-statics.php:438:5 invalid-step-operand ++ on mixed
-statics.php:447:12 mixed-method-call method count() called on mixed
-statics.php:447:12 invalid-operand + on mixed and mixed
 statics.php:450:1 missing-return-type Undeclared\Statics\handled has no return type
 statics.php:468:1 missing-return-type Undeclared\Statics\ended has no return type
 statics.php:484:1 missing-parameter-type Undeclared\Statics\givenAnything has parameter $value with no type
 statics.php:484:1 missing-return-type Undeclared\Statics\givenAnything has no return type
-statics.php:501:5 mixed-array-access offset [] accessed on mixed
-statics.php:502:12 mixed-array-access offset 0 accessed on mixed
 statics.php:505:1 missing-return-type Undeclared\Statics\callsTemplated has no return type
 statics.php:513:5 missing-return-type Undeclared\Statics\Base::shared has no return type
 statics.php:521:5 missing-return-type Undeclared\Statics\Base::sharedLate has no return type
@@ -2114,7 +2091,7 @@ takenarguments.php:164 $kept = $either => string|Undeclared\TakenArguments\Taker
 takenarguments.php:170 $called = $taker => Undeclared\TakenArguments\Taker
 takenarguments.php:178 $changed = $shared => mixed
 takenarguments.php:184 $shared = [] => array{}
-takenarguments.php:191 $shownKept = $kept => mixed
+takenarguments.php:191 $shownKept = $kept => null
 takenarguments.php:193 $shownGiven = $given => mixed
 takenarguments.php:194 $alias = &$assigned => mixed
 takenarguments.php:196 $alias = [] => array{}
@@ -2236,7 +2213,7 @@ takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referr
 takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referred has parameter $rows with no type
 takenarguments.php:187:1 missing-return-type Undeclared\TakenArguments\referred has no return type
 takenarguments.php:190:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
-takenarguments.php:190:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:190:10 invalid-argument argument $string of trim expects string, null given
 takenarguments.php:192:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
 takenarguments.php:192:10 invalid-argument argument $string of trim expects string, mixed given
 takenarguments.php:195:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used

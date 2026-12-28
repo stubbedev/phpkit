@@ -30,7 +30,7 @@ type staticVar struct {
 func (v *staticVar) unsettled() bool { return !v.open && !v.constant }
 
 func (a *Analyzer) staticsFromUsages() bool {
-	return a.features&FeatureStaticVariablesFromUsages != 0
+	return a.features&(FeatureStaticVariablesFromUsages|FeatureInferUndeclared) != 0
 }
 
 // staticSites gives the static variables of a body. It leaves out those of a body that
@@ -235,9 +235,16 @@ func (a *Analyzer) usesOnlyItems(body ast.Block, name string) bool {
 }
 
 // inferStatics reads the body until what a call may find in its static variables covers all
-// that is written to them.
+// that is written to them. Where the body is read for one class nothing is known of them, as
+// PHP 8.1 has the classes that inherit a method share its variables. Nor does inference read
+// again what is read for what it leaves in the properties of its caller, which rarely depends
+// on them.
 func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) {
 	if !slices.ContainsFunc(sites, func(v staticVar) bool { return v.unsettled() }) {
+		return
+	}
+	if a.fn.received || a.fn.exit != nil && a.features&FeatureStaticVariablesFromUsages == 0 {
+		openStatics(sites)
 		return
 	}
 	defer a.observing()()
@@ -250,6 +257,9 @@ func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) {
 		a.release(pass)
 		a.fn = f
 		if !a.staticsGrow(sites) {
+			for i := range sites {
+				sites[i].held = a.inferredStatic(sites[i].held)
+			}
 			return
 		}
 	}
@@ -258,8 +268,22 @@ func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) {
 
 func openStatics(sites []staticVar) {
 	for i := range sites {
-		sites[i].open = true
+		sites[i].open = !sites[i].constant
 	}
+}
+
+// inferredStatic keeps of a static variable what inference does, unless another feature
+// asks for all that is known.
+func (a *Analyzer) inferredStatic(held valued) valued {
+	if a.features&FeatureStaticVariablesFromUsages != 0 {
+		return held
+	}
+	return held.each(func(t types.Type) types.Type {
+		if t.IsNil() {
+			return t
+		}
+		return a.arena.Inferred(t)
+	})
 }
 
 // withAnyItems leaves of an array only that it is one.
@@ -319,17 +343,22 @@ func (a *Analyzer) staticHeld(name string, declared types.Type) valued {
 		switch {
 		case v.open:
 			return certain(a.arena.Mixed(types.MixedAny))
-		case v.constant || v.held.typ.IsNil():
+		case v.constant:
+			return a.inferredStatic(certain(declared))
+		case v.held.typ.IsNil():
 			return certain(declared)
 		}
 		a.flow.doubts = a.flow.doubts || v.held.doubted
 		return v.held
 	}
 	typesUnwritten := a.infersAsPsalm() || a.fn.closure && a.staticsFromUsages()
-	if typesUnwritten && a.keepsInitializer(name) {
+	switch {
+	case !typesUnwritten || !a.keepsInitializer(name):
+		return certain(a.arena.Mixed(types.MixedAny))
+	case a.infersAsPsalm():
 		return certain(declared)
 	}
-	return certain(a.arena.Mixed(types.MixedAny))
+	return a.inferredStatic(certain(declared))
 }
 
 func (a *Analyzer) keepsInitializer(name string) bool {

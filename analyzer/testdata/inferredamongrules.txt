@@ -77,6 +77,7 @@ checks:
 + offsetwrites.php:127:15 invalid-offset-value Checks\OffsetWrites\Native does not accept float
 + offsetwrites.php:128:15 invalid-offset-value Checks\OffsetWrites\Native does not accept (float|int)
 + values.php:197:10 array-to-string-conversion echo converts 0|array<int> to a string
++ vartagnativevalues.php:107:40 mismatching-docblock-var-type @var of $a is string, which the assigned int does not allow
 strict:
 - closuresignatures.php:36:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable(int): string given
 - closuresignatures.php:37:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable given
@@ -108,6 +109,7 @@ agreed:
 + arraysorobjects.php:25:143 non-existent-method method object::zap() does not exist
 + arraysorobjects.php:26:96 impossible-condition class_exists($h) is always false
 + arraysorobjects.php:26:116 non-existent-method method object::zip() does not exist
++ closurestatics.php:8:9 possibly-invalid-return-statement function returns 5|(literal-string&non-falsy-string), declared string
 + countedmixed.php:16:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
 + countedmixed.php:16:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int} given
 + countedobjects.php:6:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given

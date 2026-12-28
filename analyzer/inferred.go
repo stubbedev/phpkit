@@ -244,7 +244,7 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 	}
 	a.inferred.shared.bodies.Add(1)
 	a.inferred.shared.bytes.Add(int64(body.Span().End - body.Span().Start))
-	f.followed = true
+	f.followed, f.received = true, d.received
 	a.inferred.declared, a.inferred.strict = a.inferred.declared[:0], false
 	if a.inferred.reader == nil {
 		for _, p := range a.declaredParams(d) {
