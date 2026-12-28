@@ -590,7 +590,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			return value.typ
 		}
 		var slots []slotReference
-		if name, refers := a.referenceTarget(as); refers {
+		toItself := a.refersToItself(as)
+		if name, refers := a.referenceTarget(as); refers && !toItself {
 			slots = a.referencedSlots(name, as.Value(), s)
 			for i := range slots {
 				slots[i].from = int32(as.Span().Start) + 1
@@ -613,7 +614,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if name, refers := a.referenceTarget(as); refers {
 			a.handedReferred(name, as.Value(), s)
 		}
-		a.storeReferences(as, s)
+		if !toItself {
+			a.storeReferences(as, s)
+		}
 		a.carryReferences(as, carried, s)
 		if !as.ByRef() && !passed && (!a.inClosure() || !a.fetchesOwnItem(as.Value())) {
 			a.mixedAssigned(as.Target(), value.typ, s)

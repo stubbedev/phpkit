@@ -1525,3 +1525,17 @@ func (a *Analyzer) referenceTarget(as ast.Assign) (string, bool) {
 	}
 	return ast.VariableName(a.src.Text, v), true
 }
+
+// refersToItself tells whether what is assigned by reference is the target.
+func (a *Analyzer) refersToItself(as ast.Assign) bool {
+	if !as.ByRef() {
+		return false
+	}
+	if name, variable := a.referenceTarget(as); variable {
+		source, ok := ast.As[ast.Variable](as.Value())
+		return ok && ast.VariableName(a.src.Text, source) == name
+	}
+	target, ok := a.pathOf(as.Target())
+	source, known := a.pathOf(as.Value())
+	return ok && known && target == source
+}

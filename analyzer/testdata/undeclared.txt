@@ -777,6 +777,35 @@ itemsset.php:81:1 unused-pure-result calling Undeclared\ItemsSet\removedUnderAno
 itemsset.php:83:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderItself on its own has no effect: it is pure and its result is not used
 itemsset.php:84:1 unused-pure-result calling Undeclared\ItemsSet\writtenUnderItself on its own has no effect: it is pure and its result is not used
 itemsset.php:85:1 unused-pure-result calling Undeclared\ItemsSet\changedKey on its own has no effect: it is pure and its result is not used
+itselfreferred.php:13 $value = 1 => 1
+itselfreferred.php:14 $other = &$value => 1
+itselfreferred.php:15 $value = &$value => 1
+itselfreferred.php:17 $value = $write => true
+itselfreferred.php:19 $result = [$other, $value] => array{1|true, 1|true}
+itselfreferred.php:26 $items = [1] => array{1}
+itselfreferred.php:27 $first = &$items[0] => 1
+itselfreferred.php:28 $items[0] = &$items[0] => 1
+itselfreferred.php:29 $first = 'a' => 'a'
+itselfreferred.php:30 $result = [$first, $items] => array{'a', array{'a'}}
+itselfreferred.php:37 $holder = new Holder() => Undeclared\ItselfReferred\Holder
+itselfreferred.php:38 $held = &$holder->held => int|string|null
+itselfreferred.php:39 $holder->held = &$holder->held => int|string|null
+itselfreferred.php:40 $held = 'a' => 'a'
+itselfreferred.php:41 $result = $holder->held => 'a'
+itselfreferred.php:48 $shared = &Holder::$shared => int|string|null
+itselfreferred.php:49 Holder::$shared = &Holder::$shared => int|string|null
+itselfreferred.php:50 $shared = 'a' => 'a'
+itselfreferred.php:51 $result = Holder::$shared => 'a'
+itselfreferred.php:58 $items = [1, 2] => array{1, 2}
+itselfreferred.php:59 $first = &$items[0] => 1
+itselfreferred.php:60 $items[0] = &$items[1] => 2
+itselfreferred.php:61 $first = 'a' => 'a'
+itselfreferred.php:62 $result = [$first, $items] => array{'a', array{2, 2}}
+itselfreferred.php:11:1 missing-return-type Undeclared\ItselfReferred\variable has no return type
+itselfreferred.php:24:1 missing-return-type Undeclared\ItselfReferred\item has no return type
+itselfreferred.php:35:1 missing-return-type Undeclared\ItselfReferred\property has no return type
+itselfreferred.php:46:1 missing-return-type Undeclared\ItselfReferred\shared has no return type
+itselfreferred.php:56:1 missing-return-type Undeclared\ItselfReferred\anotherItem has no return type
 keptinitself.php:12 $this->list[] = $this->list => list<list<list>>
 keptinitself.php:13 $this->rows[] = ['first' => $this->rows] => array{first: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
 keptinitself.php:18 $this->list[] = $this->list => list<list<list>>
