@@ -1751,14 +1751,16 @@ func (a *Analyzer) bothRan(b ast.Binary, s *scope, truthy bool) {
 	a.passTest(b.Right(), s, truthy)
 }
 
+// rerun evaluates an expression that has run already. What it may throw was noted then.
 func (a *Analyzer) rerun(e ast.Expr, s *scope) decision {
 	mark := len(a.flow.evaluated)
-	outer := a.rerunning
+	outer, threw, throws := a.rerunning, a.flow.threw, a.openThrows()
 	a.rerunning = true
 	a.quiet++
 	a.expr(e, s)
 	a.quiet--
-	a.rerunning = outer
+	a.rerunning, a.flow.threw = outer, threw
+	a.closeThrows(throws)
 	truth := a.truthAfter(e)
 	a.flow.evaluated = a.flow.evaluated[:mark]
 	return truth
