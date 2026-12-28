@@ -741,6 +741,33 @@ indexedpaths.php:38:16 invalid-array-access offset int accessed on list<string>|
 indexedpaths.php:46:25 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:47:26 possibly-invalid-array-offset array key $abstract might have the invalid type Closure|string
 indexedpaths.php:57:9 possibly-invalid-return-statement App\IndexedPaths\reassigned returns string|null, declared string
+inheritedclasses.php:8:25 non-existent-class class Issues\InheritedClasses\Missing does not exist
+inheritedclasses.php:8:5 non-existent-class class Issues\InheritedClasses\Gone does not exist
+inheritedclasses.php:11:28 non-existent-class class Issues\InheritedClasses\Missing does not exist
+inheritedclasses.php:11:39 non-existent-class class Issues\InheritedClasses\Gone does not exist
+inheritedclasses.php:14:25 non-existent-class class Issues\InheritedClasses\Missing does not exist
+inheritedclasses.php:14:5 non-existent-class class Issues\InheritedClasses\Gone does not exist
+inheritedclasses.php:15:28 non-existent-class class Issues\InheritedClasses\Missing does not exist
+inheritedclasses.php:15:39 non-existent-class class Issues\InheritedClasses\Gone does not exist
+inheritedclasses.php:14:31 invalid-return-statement Issues\InheritedClasses\Child::run returns Issues\InheritedClasses\Missing, declared Issues\InheritedClasses\Gone
+inheritedclasses.php:15:47 invalid-return-statement Issues\InheritedClasses\Child::native returns list<Issues\InheritedClasses\Missing>, declared list<Issues\InheritedClasses\Gone>
+inheritedclasses.php:18:28 non-existent-class class Issues\InheritedClasses\Missing does not exist
+inheritedclasses.php:18:39 non-existent-class class Issues\InheritedClasses\Gone does not exist
+inheritedclasses.php:25:28 non-existent-class class Issues\InheritedClasses\Missing does not exist
+inheritedclasses.php:25:39 non-existent-class class Issues\InheritedClasses\Gone does not exist
+inheritedclasses.php:25:47 invalid-return-statement Issues\InheritedClasses\Own::native returns list<Issues\InheritedClasses\Missing>, declared list<Issues\InheritedClasses\Gone>
+inheritedclasses.php:34:59 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:34:1 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:34:1 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:36:60 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:36:1 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:39:38 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:39:17 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:40:23 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:38:1 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:45:12 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:45:1 non-existent-class class Issues\InheritedClasses\Lost does not exist
+inheritedclasses.php:45:1 non-existent-class class Issues\InheritedClasses\Lost does not exist
 inheritedthrows.php:6:97 unused-method private method App\InheritedThrows\P0::d() is never called
 inheritedthrows.php:6:97 too-wide-throws-type App\InheritedThrows\P0::d never throws App\InheritedThrows\FooException, so it can be removed from the @throws tag
 inheritedthrows.php:31:29 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it

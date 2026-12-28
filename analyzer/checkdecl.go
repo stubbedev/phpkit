@@ -184,7 +184,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.docblockSignature(m, func(t types.Type) types.Type { return look.InClass(a.arena, t) }, memberHead(m))
 			a.assertTags(m, a.lookupParams(in, look), a.assertedThis(in, m), memberHead(m))
 			a.memberGenerics(in, m, memberHead(m))
-			a.knownClasses(m, memberHead(m))
+			a.knownInheritedClasses(look, memberHead(m))
 		case m.Kind() == symbols.Property:
 			look, ok := in.Property(m.Name())
 			if !ok || look.Member() != m {
@@ -328,6 +328,30 @@ func (a *Analyzer) knownAncestor(name string, head ast.Span, s *scope) {
 }
 
 func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
+	a.signatureClasses(m, at, func(i int) types.Type { return m.Param(i).DocType() }, m.DocType())
+}
+
+// knownInheritedClasses also looks at the types a method takes from the one it overrides. Psalm
+// reports those where they are written only.
+func (a *Analyzer) knownInheritedClasses(look codex.Lookup, at ast.Span) {
+	m := look.Member()
+	if a.infersAsPsalm() || !a.enabled.has(NonExistentClass) {
+		a.knownClasses(m, at)
+		return
+	}
+	returned := m.DocType()
+	if returned.IsNil() {
+		returned = look.Type(a.arena)
+	}
+	a.signatureClasses(m, at, func(i int) types.Type {
+		if doc := m.Param(i).DocType(); !doc.IsNil() {
+			return doc
+		}
+		return a.memberParamType(look, i)
+	}, returned)
+}
+
+func (a *Analyzer) signatureClasses(m codex.Member, at ast.Span, paramDoc func(i int) types.Type, returned types.Type) {
 	a.resolvableConstants(m, at)
 	if !a.enabled.has(NonExistentClass) {
 		return
@@ -336,18 +360,19 @@ func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
 	if m.Origin() != codex.Declared {
 		traitUse = InvalidDocblockTag
 	}
-	for p := range m.Params() {
+	for i := range m.NumParams() {
+		p := m.Param(i)
 		where := at
 		if m.Origin() == codex.Declared || p.Flags()&symbols.Promoted != 0 {
 			where = p.Span()
 		}
 		here := subject{class: m.Name(), name: p.Name()}
-		a.typeClasses(here, where, p.Native(), p.DocType(), traitUse)
+		a.typeClasses(here, where, p.Native(), paramDoc(i), traitUse)
 		a.docClasses(here, p.Out(), traitUse, where)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	if unknown := a.unknownClasses(m.Native(), m.DocType()); len(unknown) > 0 {
+	if unknown := a.unknownClasses(m.Native(), returned); len(unknown) > 0 {
 		a.reportUnknownClasses(subject{class: m.Name()}, a.returnTypeSpan(m, at), unknown, traitUse)
 	}
 }
@@ -452,6 +477,10 @@ func (a *Analyzer) collectUnknown(t types.Type) bool {
 		if body := a.expand(t); !types.Equal(body, t) {
 			body.Walk(a.visitUnknown)
 		}
+		return true
+	}
+	if t.Kind() == types.KindTemplate && !a.infersAsPsalm() {
+		t.Bound().Walk(a.visitUnknown)
 		return true
 	}
 	if t.Kind() != types.KindNamed || seenClass(a.typeBuf[a.unknownFrom:], t.Class()) {
