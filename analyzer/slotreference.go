@@ -1431,7 +1431,7 @@ func (a *Analyzer) joinReferences(dst, src *scope) {
 				continue
 			}
 			for _, r := range from.slotsOf(v.name) {
-				if len(r.keys) == 0 && r.property.IsNil() {
+				if len(r.keys) == 0 && r.property.IsNil() && from.findReference(r) == missing {
 					r.maybe, r.written, r.from = true, v.valued, -int32(v.alias)
 					r.stored = a.slotValue(r.slot, from)
 					from.addReference(r)
