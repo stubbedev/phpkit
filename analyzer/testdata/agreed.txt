@@ -1859,6 +1859,21 @@ resourcechecks.php:16:352 unreachable-code code after if is unreachable
 resourcechecks.php:17:102 redundant-condition is_resource($s) is always true
 resourcechecks.php:18:53 impossible-condition is_resource($s) is always false
 resourcechecks.php:18:96 unreachable-code code after if is unreachable
+searchedhaystacks.php:16:5 missing-iterable-value-type Agreed\Searchedhaystacks\Commands::known has parameter $maybe with no value type in iterable type array
+searchedhaystacks.php:9:29 invalid-argument argument $haystack of in_array expects array, mixed given
+searchedhaystacks.php:10:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+searchedhaystacks.php:13:9 invalid-return-statement Agreed\Searchedhaystacks\Commands::chosen returns mixed, declared string
+searchedhaystacks.php:17:26 invalid-argument argument $haystack of in_array expects array, mixed given
+searchedhaystacks.php:17:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+searchedhaystacks.php:18:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+searchedhaystacks.php:19:26 possibly-invalid-argument argument $haystack of in_array expects array, array<int>|string given
+searchedhaystacks.php:19:56 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int> given
+searchedhaystacks.php:19:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+searchedhaystacks.php:20:27 invalid-argument argument $haystack of in_array expects array, mixed given
+searchedhaystacks.php:20:56 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+searchedhaystacks.php:21:76 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
+searchedhaystacks.php:25:30 invalid-argument argument $haystack of in_array expects array, mixed given
+searchedhaystacks.php:5:20 too-wide-property-type property Agreed\Searchedhaystacks\Commands::$caps is never assigned array<string, mixed>, so it can be removed from the property type
 shapekeys.php:3:11 missing-parameter-type Agreed\Shapekeys\M::__get has parameter $k with no type
 shapekeys.php:3:11 missing-return-type Agreed\Shapekeys\M::__get has no return type
 shapekeys.php:6:1 required-template-after-optional template type Z of Agreed\Shapekeys\R has no default but follows A, which has one

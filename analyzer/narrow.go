@@ -2383,11 +2383,8 @@ func (a *Analyzer) narrowInArray(args ast.ArgList, s *scope) {
 	a.quiet++
 	values := a.expr(haystack, s)
 	a.quiet--
-	if !a.allOf(values, isArray) {
-		return
-	}
 	a.refineNonEmpty(haystack, s)
-	if !a.narrowable(needle) {
+	if !a.allOf(values, isArray) || !a.narrowable(needle) {
 		return
 	}
 	_, v := a.keyValue(values)
