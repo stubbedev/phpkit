@@ -1798,7 +1798,9 @@ func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
 	case types.KindUnion:
 		a.inferUnion(param, arg, binds)
 	case types.KindIntersection:
-		a.inferParts(param, binds, func(part types.Type, inner *[]bound) { a.infer(part, arg, inner) })
+		if !a.infersAsPsalm() {
+			a.inferParts(param, binds, func(part types.Type, inner *[]bound) { a.infer(part, arg, inner) })
+		}
 	default:
 		for i := range arg.NumAtoms() {
 			a.inferAtom(param, arg.Atom(i), binds)
