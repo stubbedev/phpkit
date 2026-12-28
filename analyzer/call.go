@@ -4621,6 +4621,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if !ok || !named {
 		if named {
 			a.memberOfUnknownClass(target.source, name, c.Span())
+			if !a.methodGuarded(c.Class(), name, s) {
+				a.methodOfTemplateClass(target.source, name, c.Span())
+			}
 			a.staticAccessOnOther(staticMethodAccess, name, target, c.Span())
 		}
 		if missing, written := codex.ClassOf(c.Class(), a.src); named && written && !ok && !guarded(s, names.Class, missing.Name) {

@@ -40,6 +40,17 @@ func (a *Analyzer) memberOfUnknownClass(source types.Type, method string, at ast
 	}
 }
 
+// methodOfTemplateClass reports a static method called on a class-string<T> whose T is any object,
+// in which nothing promises the method. Psalm says so of every such string, by memberOfUnknownClass.
+func (a *Analyzer) methodOfTemplateClass(source types.Type, method string, at ast.Span) {
+	if a.infersAsPsalm() || source.Kind() != types.KindClassString {
+		return
+	}
+	if of := source.Of(); isTemplate(of) && plainObject(of.Bound()) {
+		a.report(member(NonExistentMethod, at, of.Name(), method))
+	}
+}
+
 func namesUnknownClass(source types.Type) bool {
 	for atom := range source.Atoms() {
 		if atomNamesUnknownClass(atom) {
