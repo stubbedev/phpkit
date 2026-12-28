@@ -104,7 +104,7 @@ uses.php:238:39 new Magic() => calls Uses\Magic::__construct, implicitly calls U
 uses.php:241:1 { => releases Uses\Magic::__destruct, releases ?
 uses.php:242:5 makesMagic() => calls Uses\makesMagic
 uses.php:247:1 { => releases ?
-uses.php:248:5 usort($numbers, fn(int $a, int $b): int => $a <=> $b) => calls usort, makes callable ?, implicitly calls ?
+uses.php:248:5 usort($numbers, fn(int $a, int $b): int => $a <=> $b) => calls usort, makes callable 248 `fn(int $a, int $b): int => $a <=> $b`, implicitly calls 248 `fn(int $a, int $b): int => $a <=> $b`
 uses.php:249:5 array_map('Uses\half', $numbers) => calls array_map, makes callable Uses\half, implicitly calls Uses\half
 uses.php:250:5 register_shutdown_function('Uses\half', 1) => calls register_shutdown_function, makes callable Uses\half
 uses.php:251:5 json_encode($told) => calls json_encode, implicitly calls Uses\Told::jsonSerialize
@@ -114,3 +114,25 @@ uses.php:254:5 array_push($numbers, 1) => calls array_push
 uses.php:255:5 spl_object_id($told) => calls spl_object_id
 uses.php:256:5 include $file => calls ?
 uses.php:257:5 eval($file) => calls ?
+uses.php:262:1 { => releases ?
+uses.php:265:5 $twice(1) => calls 263 `fn(int $x): int => $x * 2`
+uses.php:267:5 $either(1) => calls 263 `fn(int $x): int => $x * 2`, calls 264 `function (int $x): int { return $x * 3; }`
+uses.php:269:5 $other(1) => calls 263 `fn(int $x): int => $x * 2`, calls ?
+uses.php:270:24 half(...) => makes callable Uses\half
+uses.php:271:5 $mapped(1) => calls Uses\half, calls 263 `fn(int $x): int => $x * 2`
+uses.php:272:5 $thrice->__invoke(1) => calls ?, calls 264 `function (int $x): int { return $x * 3; }`
+uses.php:273:5 array_map($thrice, $list) => calls array_map, makes callable 264 `function (int $x): int { return $x * 3; }`, implicitly calls 264 `function (int $x): int { return $x * 3; }`
+uses.php:274:5 (function () { return 1; })() => calls 274 `function () { return 1; }`
+uses.php:278:1 { => releases ?
+uses.php:281:5 $twice(2) => calls 279 `fn(int $x): int => $x * 2`, calls ?
+uses.php:285:1 { => releases ?
+uses.php:287:14 half(...) => makes callable Uses\half
+uses.php:289:14 double(...) => makes callable Uses\double
+uses.php:291:5 $f(1) => calls Uses\half, calls Uses\double
+uses.php:292:15 half(...) => makes callable Uses\half
+uses.php:292:27 double(...) => makes callable Uses\double
+uses.php:293:5 $g(1) => calls Uses\half, calls Uses\double
+uses.php:294:10 half(...) => makes callable Uses\half
+uses.php:296:9 $h(1) => calls Uses\half, calls Uses\double
+uses.php:297:9 $h = double(...) => implicitly calls ?
+uses.php:297:14 double(...) => makes callable Uses\double

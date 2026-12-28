@@ -256,3 +256,44 @@ function callsBack(array $numbers, Told $told, string $file, \SplObjectStorage $
     include $file;
     eval($file);
 }
+
+/** @param list<int> $list */
+function callsClosures(array $list, callable $given, int $n): void
+{
+    $twice = fn(int $x): int => $x * 2;
+    $thrice = function (int $x): int { return $x * 3; };
+    $twice(1);
+    $either = $n > 1 ? $twice : $thrice;
+    $either(1);
+    $other = $n > 2 ? $given : $twice;
+    $other(1);
+    $mapped = $n > 2 ? half(...) : $twice;
+    $mapped(1);
+    $thrice->__invoke(1);
+    array_map($thrice, $list);
+    (function () { return 1; })();
+}
+
+function callsLent(): void
+{
+    $twice = fn(int $x): int => $x * 2;
+    $lent = &$twice;
+    $twice(2);
+}
+
+function callsEither(bool $b): void
+{
+    if ($b) {
+        $f = half(...);
+    } else {
+        $f = double(...);
+    }
+    $f(1);
+    $g = $b ? half(...) : double(...);
+    $g(1);
+    $h = half(...);
+    while ($b) {
+        $h(1);
+        $h = double(...);
+    }
+}

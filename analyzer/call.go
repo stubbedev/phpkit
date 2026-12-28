@@ -2477,7 +2477,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			a.pureCallee = pureCall{id: c.Expr().ID()}
 			a.invokedPure(c)
 		}
-		a.valueThrows(callable, args, c.Span())
+		a.valueThrows(callable, c.Callee(), args, c.Span())
 		a.deprecatedCallback(callable, c.Span())
 		if a.allOf(callable, a.functionName) {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
@@ -2723,7 +2723,7 @@ func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
 	a.pipedByRef(callable, b.Right().Span())
-	a.valueThrows(callable, args, b.Span())
+	a.valueThrows(callable, b.Right(), args, b.Span())
 	if a.allOf(callable, a.functionName) {
 		a.namedRan(callable, args, b.Span(), s)
 		return a.calledByName(callable, args, b.Span())
@@ -3620,7 +3620,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.argumentsWritten(d, args, s)
 	}
 	if invokes {
-		a.valueThrows(closure, args, m.Span())
+		a.valueThrows(closure, m.Object(), args, m.Span())
 		a.outsideCalled(closure, s)
 	} else if bound, ok := a.closureHeld(object); ok && strings.EqualFold(name, token.TextCallClosure) {
 		a.outsideCalled(bound, s)

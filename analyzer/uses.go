@@ -70,14 +70,18 @@ func (k UseKind) String() string { return useKindTexts[k] }
 // Use is one thing that a node of the code may do with a function, a method, a
 // property or a constant. Class is the class it is found on, which may inherit it,
 // and empty for a function. A property hook is named as PHP does, $name::get.
+//
+// Closure is the ast.Closure or ast.ArrowFunction of the same file that is called or made
+// callable, which has no name.
 type Use struct {
 	Kind        UseKind
 	Class, Name string
+	Closure     ast.NodeID
 }
 
 // Known tells whether it is known what is used. A call or an access that is not
 // known may run any code.
-func (u Use) Known() bool { return u.Name != token.TextNone }
+func (u Use) Known() bool { return u.Name != token.TextNone || u.Closure != 0 }
 
 // Declarations is where a Use finds what it names. A codex.Codebase is one, and what
 // session.Session.Read lends.
@@ -144,12 +148,56 @@ func (r Result) Uses(n ast.NodeID) []Use {
 		return nil
 	}
 	uses := make([]Use, 0, len(found))
+	add := func(u Use) {
+		if !slices.Contains(uses, u) {
+			uses = append(uses, u)
+		}
+	}
 	for _, c := range found {
-		if c.kind < useKinds {
-			uses = append(uses, Use{Kind: c.kind, Class: r.inspection.arena.TextAt(c.class), Name: r.inspection.arena.TextAt(c.name)})
+		switch {
+		case c.kind >= useKinds:
+		case c.from == 0:
+			add(Use{Kind: c.kind, Class: r.inspection.arena.TextAt(c.class), Name: r.inspection.arena.TextAt(c.name)})
+		default:
+			made, all := r.made(c.from)
+			for _, u := range made {
+				u.Kind = c.kind
+				add(u)
+			}
+			if !all {
+				add(Use{Kind: c.kind})
+			}
 		}
 	}
 	return uses
+}
+
+// made gives the closures of the file that an expression may be, and what it may have made
+// callable as strlen(...) does, and whether it can be nothing else.
+func (r Result) made(e ast.NodeID) (made []Use, all bool) {
+	origins, all := r.Origins(e)
+	for _, n := range origins {
+		switch kind := r.inspection.tree.Node(n).Kind(); {
+		case kind == ast.KindClosure || kind == ast.KindArrowFunction:
+			made = append(made, Use{Closure: n})
+		case r.inspection.makesCallable(n):
+			for _, c := range r.inspection.uses(n) {
+				callee := r.inspection.callee(c)
+				made = append(made, Use{Class: callee.Class, Name: callee.Name})
+			}
+		default:
+			all = false
+		}
+	}
+	return made, all && len(made) > 0
+}
+
+// makesCallable tells whether a node only makes something callable that has a name.
+func (in *inspection) makesCallable(n ast.NodeID) bool {
+	uses := in.uses(n)
+	return len(uses) > 0 && !slices.ContainsFunc(uses, func(c calleeRef) bool {
+		return c.kind != UseCallable || c.from != 0 || in.callee(c) == Callee{}
+	})
 }
 
 func (in *inspection) uses(n ast.NodeID) []calleeRef {
@@ -212,7 +260,7 @@ func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type) (noted bool) {
 func (a *Analyzer) noteUnknown(kind UseKind) { a.noteUse(kind, token.TextNone, token.TextNone) }
 
 // noteValueCalled notes what a value that is called may be.
-func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type) {
+func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type, from ast.Expr) {
 	if a.rec == nil || callable.IsNil() {
 		return
 	}
@@ -220,7 +268,11 @@ func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type) {
 		if d, ok := a.calleeOf(atom); ok {
 			a.noteUse(kind, className(d.class), d.member.Name())
 		} else if !isNull(atom) {
-			a.noteUnknown(kind)
+			site := resolution{site: a.useSite, kind: kind}
+			if !from.IsNil() {
+				site.from = from.ID()
+			}
+			a.rec.sites = append(a.rec.sites, site)
 		}
 	}
 }

@@ -68,6 +68,8 @@ type calleeRef struct {
 	class, name types.TextRef
 	kind        UseKind
 	direct      bool
+	// from is the expression whose value is called, where that is a closure or not known.
+	from ast.NodeID
 }
 
 const nodesPerWord = 32
@@ -263,6 +265,7 @@ type resolution struct {
 	site   calleeSite
 	callee Callee
 	kind   UseKind
+	from   ast.NodeID
 }
 
 type callRange struct {
@@ -305,7 +308,7 @@ func (in *recorder) finishCalls() {
 			for start > 0 && in.sites[start-1].site == latest {
 				start--
 			}
-			in.addCallees(in.sites[start:end], first)
+			in.addCallees(start, end, first)
 			for end = start; latest.direct && end > 0 && in.sites[end-1].site.node == node && in.sites[end-1].site.direct && in.sites[end-1].site.user == latest.user; end-- {
 			}
 		}
@@ -316,8 +319,9 @@ func (in *recorder) finishCalls() {
 	slices.Reverse(in.calls)
 }
 
-func (in *recorder) addCallees(sites []resolution, first uint32) {
-	unresolved := sites[0].site.direct && in.writesCall(sites[0].site.node)
+func (in *recorder) addCallees(start, end int, first uint32) {
+	sites := in.sites[start:end]
+	unresolved := sites[0].site.direct && in.writesCall(sites[0].site.node) && !in.callsValue(start)
 	for _, r := range sites {
 		if r.site.direct {
 			if r.callee == (Callee{}) {
@@ -335,14 +339,28 @@ func (in *recorder) addCallees(sites []resolution, first uint32) {
 	}
 }
 
+// callsValue tells whether the node of a site calls a value that is noted by itself.
+func (in *recorder) callsValue(at int) bool {
+	node := in.sites[at].site.node
+	for _, r := range slices.Backward(in.sites[:at]) {
+		if r.site.node != node {
+			return false
+		}
+		if r.from != 0 && r.kind == UseCall {
+			return true
+		}
+	}
+	return false
+}
+
 func (in *recorder) addCallee(r resolution, first uint32) {
 	for i, c := range in.callees[first:] {
-		if c.kind == r.kind && in.callee(c) == r.callee {
+		if c.kind == r.kind && c.from == r.from && in.callee(c) == r.callee {
 			in.callees[int(first)+i].direct = c.direct || r.site.direct
 			return
 		}
 	}
-	in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name), kind: r.kind, direct: r.site.direct})
+	in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name), kind: r.kind, direct: r.site.direct, from: r.from})
 }
 
 type nodeFact uint8

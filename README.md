@@ -869,6 +869,9 @@ s.InspectAll(func(path string, seen session.Inspection) {
   a `UseImplicitCall`.
 - A method is the one the class of the expression has. An object of a subclass
   may run another: `Codebase.Overrides` lists those.
+- `$f()` has a use for each closure of the function that `$f` may hold, by the ID of
+  its `ast.Closure` or `ast.ArrowFunction` in `Closure`. A closure that comes from
+  elsewhere is not known.
 - `Callees(node)` gives only the calls that are written.
 - `Result.Throws(body)` gives the classes that may leave a function, by the ID of
   its body, with the errors PHP is known to raise in it, and a `ThrowsExtent`:

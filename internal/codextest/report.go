@@ -95,6 +95,9 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
 		for _, u := range result.Uses(n.ID()) {
 			what := useUnknown
+			if u.Closure != 0 {
+				what = placed(f, u.Closure)
+			}
 			if d, ok := u.Declared(cb); ok {
 				what = memberText(u.Class, u.Name)
 				if u.Class != token.TextNone && d.Class.Name() != u.Class {

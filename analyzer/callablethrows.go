@@ -34,8 +34,8 @@ func (a *Analyzer) throwsOf(d declared) codex.Code {
 	return a.inheritedThrows(d.look)
 }
 
-func (a *Analyzer) valueThrows(callable types.Type, args []argument, at ast.Span) {
-	a.noteValueCalled(UseCall, callable)
+func (a *Analyzer) valueThrows(callable types.Type, from ast.Expr, args []argument, at ast.Span) {
+	a.noteValueCalled(UseCall, callable, from)
 	for atom := range callable.Atoms() {
 		switch d, ok := a.calleeOf(atom); {
 		case !ok:
@@ -63,10 +63,10 @@ func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
 		if !ok || !a.handsCallback(d.member, i, arg) {
 			continue
 		}
-		a.noteValueCalled(UseCallable, arg.typ)
+		a.noteValueCalled(UseCallable, arg.typ, arg.value)
 		atOnce := a.callsAtOnce(d, p)
 		if atOnce && a.cb.Builtin(d.member.File()) {
-			a.noteValueCalled(UseImplicitCall, arg.typ)
+			a.noteValueCalled(UseImplicitCall, arg.typ, arg.value)
 		}
 		for atom := range arg.typ.Atoms() {
 			switch callback, ok := a.calleeOf(atom); {
