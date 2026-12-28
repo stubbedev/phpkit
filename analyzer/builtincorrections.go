@@ -84,6 +84,14 @@ func characterOf(c Call) (types.Type, bool) {
 	return c.from.without(c.Returns, types.KindFalse), true
 }
 
+// substituteCharacter leaves out the bool that only setting the character gives.
+func substituteCharacter(c Call) (types.Type, bool) {
+	if set, ok := c.arg(0); len(c.args) > 0 && (!ok || !c.from.allOf(set, isNull)) {
+		return types.Type{}, false
+	}
+	return c.from.without(c.Returns, types.KindBool), true
+}
+
 func unshiftedCount(c Call) (types.Type, bool) {
 	if len(c.args) > 1 && !c.args[1].unpack {
 		return types.Type{}, false

@@ -1926,6 +1926,10 @@ stubbedfunctions.php:21:19 invalid-argument argument $type of Agreed\shown expec
 stubbedfunctions.php:22:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
 stubbedfunctions.php:23:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 stubbedfunctions.php:31:16 invalid-argument argument $connection of pg_execute expects PgSql\Connection|string, 5 given
+substitutecharacters.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+substitutecharacters.php:12:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool|int|string given
+substitutecharacters.php:13:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+substitutecharacters.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool|int|string given
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-empty-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
 switchedclasses.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Switchedclasses\Node given

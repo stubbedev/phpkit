@@ -36,6 +36,7 @@ const (
 	functionPregSplit           = "preg_split"
 	functionMbOrd               = "mb_ord"
 	functionMbChr               = "mb_chr"
+	functionMbSubstitute        = "mb_substitute_character"
 	functionIteratorToArray     = "iterator_to_array"
 	functionArrayKeyFirst       = "array_key_first"
 	functionArrayKeyLast        = "array_key_last"
@@ -115,6 +116,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionPregSplit:           pregSplit,
 	functionMbOrd:               mbEncoded,
 	functionMbChr:               characterOf,
+	functionMbSubstitute:        substituteCharacter,
 	functionIteratorToArray:     iteratorToArray,
 	functionArrayKeyFirst:       edgeRead{at: firstEdge, key: true, missing: (*types.Arena).Null}.returns,
 	functionArrayKeyLast:        edgeRead{at: lastEdge, key: true, missing: (*types.Arena).Null}.returns,
