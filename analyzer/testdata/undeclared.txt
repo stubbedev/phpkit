@@ -1570,6 +1570,11 @@ members.php:265:5 unused-pure-result calling read on its own has no effect: it i
 members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:361:5 unused-pure-result calling path on its own has no effect: it is pure and its result is not used
+mergedlengths.php:11 $merged = array_merge($given, $given, ['a']) => non-empty-list<'a'|int>
+mergedlengths.php:12 $result = [$merged, count($merged)] => array{non-empty-list<'a'|int>, int<1, max>}
+mergedlengths.php:20 $result = array_merge($given, [1]) => non-empty-list<int>
+mergedlengths.php:6:1 missing-return-type Undeclared\MergedLengths\twice has no return type
+mergedlengths.php:18:1 missing-return-type Undeclared\MergedLengths\withAnyLength has no return type
 nextkeys.php:7 $items = [$first, $second] => array{int, string}
 nextkeys.php:9 $items[] = 'new' => 'new'
 nextkeys.php:16 $items = [1, 2] => array{1, 2}

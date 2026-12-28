@@ -647,6 +647,8 @@ func (c Call) mergedBoundedLists() (types.Type, bool) {
 	keys := make([]types.Type, 0, len(c.Args))
 	values := make([]types.Type, 0, len(c.Args))
 	general, nonEmpty := false, false
+	one := c.Arena.IntLit(1)
+	last := c.Arena.IntLit(-1)
 	for _, t := range c.Args {
 		if t.IsNil() || !c.from.allOf(t, types.Type.IsList) {
 			return types.Type{}, false
@@ -655,8 +657,9 @@ func (c Call) mergedBoundedLists() (types.Type, bool) {
 		nonEmpty = nonEmpty || c.from.allOf(t, types.Type.NonEmpty)
 		key, value := c.from.keyValue(t)
 		keys, values = append(keys, key), append(values, value)
+		last = c.from.arithmetic(token.Plus, c.from.arithmetic(token.Plus, last, key), one)
 	}
-	bound, ok := intBounds(c.Arena.Union(keys...))
+	bound, ok := intBounds(c.Arena.Union(append(keys, last)...))
 	if !general || !ok || !bound.HasMax {
 		return types.Type{}, false
 	}
