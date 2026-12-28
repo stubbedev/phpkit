@@ -64,6 +64,10 @@ const (
 	heldScale       = 4
 	heldLimit       = 5
 	errHeld         = "%d heirs hold %d members, %d hold %d"
+	manyCases       = "manyancestors.txt"
+	manyTimes       = 400
+	manyLooked      = 4
+	errLooks        = "finding %d ancestors looks at %d"
 )
 
 type plainScope struct{}
@@ -246,6 +250,21 @@ func TestAnyBuiltinMayBeExtendedWhereClassesAreSupplied(t *testing.T) {
 		if !w.cb.Extended(name) {
 			t.Errorf(errMayExtend, name)
 		}
+	}
+}
+
+// TestAncestorsAreFoundByName has classes with many ancestors, of which each is found without
+// looking at the others.
+func TestAncestorsAreFoundByName(t *testing.T) {
+	for _, c := range casefile.Fixed(t, manyCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			b := codextest.NewBuilder(t, nil, token.PHP84)
+			for class := range b.Add(heldSource, casefile.Repeated(c[1], c[2], manyTimes)).Scan.Classes() {
+				if looked, held := b.Codebase.Declared(class).AncestorsLooked(); looked > manyLooked*max(held, manyTimes) {
+					t.Errorf(errLooks, held, looked)
+				}
+			}
+		})
 	}
 }
 

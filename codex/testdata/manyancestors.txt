@@ -1,0 +1,4 @@
+# name source statement: as in heldmembers.txt
+chain `<?php class C0 {} /* repeated */` `class C@ extends C~ {}`
+interfaces `<?php interface X {} /* repeated */ class A implements /* repeated */ X {}` `interface I@ {}/* repeated */I@,`
+traits `<?php /* repeated */ class A { /* repeated */ }` `trait T@ {}/* repeated */use T@;`

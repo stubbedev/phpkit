@@ -413,6 +413,7 @@ type class struct {
 	key       string
 	decl      ClassLike
 	ancestors []ancestor
+	places    ancestorPlaces
 	args      []types.Type
 	parents   []*class
 	members   memberTable
@@ -634,6 +635,7 @@ func (cl *class) addAncestor(p *class, args list) bool {
 		return false
 	}
 	cl.ancestors = append(cl.ancestors, ancestor{p, args})
+	cl.places = placeAncestor(cl.places, cl.ancestors)
 	return true
 }
 
@@ -646,13 +648,20 @@ func (cl *class) bindTrait(p *class, args list) bool {
 }
 
 func (cl *class) ancestorIndex(name string) int {
+	if cl.places != nil {
+		return cl.places.find(cl.ancestors, name)
+	}
 	for i := range cl.ancestors {
-		decl := cl.ancestors[i].cls.decl
-		if int(decl.r().name.length) == len(name) && token.EqualFoldASCII(decl.Name(), name) {
+		if cl.ancestors[i].named(name) {
 			return i
 		}
 	}
 	return ownClass
+}
+
+func (a *ancestor) named(name string) bool {
+	decl := a.cls.decl
+	return int(decl.r().name.length) == len(name) && token.EqualFoldASCII(decl.Name(), name)
 }
 
 func (cl *class) inheritsTyped(parent string) bool {
