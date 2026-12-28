@@ -838,7 +838,7 @@ capturedkeys.php:16:43 invalid-argument argument $values of PHPStan\dumpType exp
 capturedkeys.php:17:15 possibly-invalid-array-offset array key $im might have the invalid type mixed
 capturedkeys.php:17:28 possibly-invalid-array-offset array key $m might have the invalid type mixed
 capturedkeys.php:18:23 possibly-invalid-array-offset array key $im might have the invalid type mixed
-capturedkeys.php:18:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<1> given
+capturedkeys.php:18:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: 1, ...<array-key, 1>} given
 capturedkeys.php:7:3 unread-variable variable $f is never read
 capturedkeys.php:17:12 unused-assignment value assigned to $w[$im] is never read
 capturedkeys.php:17:25 unused-assignment value assigned to $w[$m] is never read

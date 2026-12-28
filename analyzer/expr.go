@@ -1447,7 +1447,7 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 			return ar.String(types.NonEmpty), true
 		case types.KeyedShape(atom) && literalKey(key):
 			return a.arena.WithItem(atom, key, value), true
-		case types.KeyedShape(atom) && (atom.Unsealed() || a.oneOfKeys(key)):
+		case types.KeyedShape(atom) && (atom.Unsealed() || atom.Len() > 0 && !atom.IsList() || a.oneOfKeys(key)):
 			return a.withSomeItem(atom, key, value), true
 		}
 		k, v := a.keyValue(atom)
@@ -1493,7 +1493,11 @@ func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 		}
 	}
 	if !a.allOf(key, literalKey) {
-		spec.RestKey, spec.RestValue = ar.WithRest(shape, key, value)
+		spec.Unsealed = true
+		spec.RestKey, spec.RestValue = key, value
+		if shape.Unsealed() {
+			spec.RestKey, spec.RestValue = ar.WithRest(shape, key, value)
+		}
 		return ar.Shape(spec)
 	}
 	for literal := range key.Atoms() {

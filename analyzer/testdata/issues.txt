@@ -936,7 +936,7 @@ nestedoffsetwrites.php:72:17 invalid-array-access offset 'a' accessed on bool
 nestedoffsetwrites.php:83:13 undefined-variable variable $undefined is not defined
 nestedoffsetwrites.php:84:5 undefined-variable variable $joined is not defined
 nestedoffsetwrites.php:85:5 absent-coalesced-offset $defaulted['a']['b'] on the left side of ?? is never set
-nestedoffsetwrites.php:124:13 invalid-array-access offset 'z' accessed on 1|array{0?: int, z: 1}|array{int}|true
+nestedoffsetwrites.php:124:13 invalid-array-access offset 'z' accessed on 1|array{0: int, z?: 1}
 nestedoffsetwrites.php:93:24 too-wide-property-type property App\NestedOffsetWrites\Collector::$data is never assigned App\NestedOffsetWrites\Data, so it can be removed from the property type
 nestedtries.php:23:14 dead-catch Exception is caught, but the try block never throws it
 nestedtries.php:35:14 dead-catch RuntimeException is caught, but the try block never throws it
@@ -1738,7 +1738,7 @@ unrolledforeach.php:25:132 undefined-array-index offset 3 does not exist on arra
 unrolledforeach.php:26:147 undefined-array-index offset 2 does not exist on array{1, 2}
 unrolledforeach.php:28:84 impossible-condition $n < 2 is always false
 unrolledforeach.php:30:127 undefined-array-index offset 0|1 does not exist on array{2: 'x'}
-unrolledforeach.php:32:112 undefined-array-index offset 0 does not exist on non-empty-array<string, int>
+unrolledforeach.php:32:112 undefined-array-index offset 0 does not exist on array{a: int, ...<string, int>}
 unrolledoptional.php:11:10 possibly-undefined-variable variable $k might not be defined
 unserializethrows.php:9:14 dead-catch TypeError is caught, but the try block never throws it
 unserializethrows.php:11:14 dead-catch ValueError is caught, but the try block never throws it

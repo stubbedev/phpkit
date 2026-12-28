@@ -2,8 +2,8 @@
 14:14 [8.3] $d => non-empty-array<1>
 16:14 [8.3] $d => array<1>
 19:8 [8.3] possibly-invalid-array-offset array key $m might have the invalid type mixed
-20:14 [8.3] $e => non-empty-array<1>
-22:14 [8.3] $e => array<1>
+20:14 [8.3] $e => array{q: 1, ...<array-key, 1>}
+22:14 [8.3] $e => array{...<array-key, 1>}
 24:14 [8.3] $n => non-empty-array<int, int>
 26:14 [8.3] $n => array<int, int>
 28:14 [8.3] $l => array<int<1, max>, int>

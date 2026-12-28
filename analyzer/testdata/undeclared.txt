@@ -598,10 +598,10 @@ excludedvalues.php:7:26 invalid-argument argument $data of unserialize expects s
 excludedvalues.php:15:1 missing-parameter-type Undeclared\ExcludedValues\unwrapped has parameter $text with no type
 excludedvalues.php:15:1 missing-return-type Undeclared\ExcludedValues\unwrapped has no return type
 itemsset.php:7 $seen = [] => array{}
-itemsset.php:9 $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
-itemsset.php:9 [$x, $y] = $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
-itemsset.php:10 $seen[$other] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
-itemsset.php:10 [$u, $v] = $seen[$other] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, non-empty-array<'c'|'d'>}
+itemsset.php:9 $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
+itemsset.php:9 [$x, $y] = $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
+itemsset.php:10 $seen[$other] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
+itemsset.php:10 [$u, $v] = $seen[$other] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
 itemsset.php:11 $seen[$file][2][$name] = 'd' => 'd'
 itemsset.php:18 $seen = [] => array{}
 itemsset.php:19 $seen[$file] = 1 => 1

@@ -2465,7 +2465,7 @@ nestedpropertywrites.php:22:77 invalid-argument argument $type of Nestedproperty
 nestedpropertywrites.php:23:37 invalid-property-assignment-value property $deep of Nestedpropertywrites\U expects array<int, array<int, int>>, non-empty-array<int, array<int, 'a'|int>> given
 nestedpropertywrites.php:23:69 invalid-argument argument $type of Nestedpropertywrites\show expects Nestedpropertywrites\Nothing, non-empty-array<int, array<int, 'a'|int>> given
 nestedpropertywrites.php:24:52 invalid-array-access offset int accessed on 5
-nestedpropertywrites.php:24:81 invalid-argument argument $type of Nestedpropertywrites\show expects Nestedpropertywrites\Nothing, non-empty-array<int, 5|non-empty-array<int, 1>> given
+nestedpropertywrites.php:24:81 invalid-argument argument $type of Nestedpropertywrites\show expects Nestedpropertywrites\Nothing, array{1: 5|non-empty-array<int, 1>, ...<int, non-empty-array<int, 1>>} given
 nestedpropertywrites.php:25:37 invalid-property-assignment-value property $ints of Nestedpropertywrites\U expects array<int, int>, non-empty-array<int, 'a'|int> given
 nestedpropertywrites.php:25:73 invalid-argument argument $type of Nestedpropertywrites\show expects Nestedpropertywrites\Nothing, non-empty-array<int, 'a'|int> given
 nestedpropertywrites.php:25:87 invalid-property-assignment-value property $ints of Nestedpropertywrites\U expects array<int, int>, non-empty-array<int, int|non-empty-string> given

@@ -2341,6 +2341,13 @@ unknowncallees.php:59:5 unproven-call nothing shows that callable accepts these 
 unknownclass.php:6:17 non-existent-class class Not\Known does not exist
 unknownclass.php:8:16 unproven-member nothing shows that a class class-string<Not\Known> names can be created with these arguments
 unknownclass.php:12:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+unknownkey.php:8:11 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+unknownkey.php:10:38 possibly-undefined-array-index offset 'c' might not exist on array{a: 1|3, b: 2|3, ...<string, 3>}
+unknownkey.php:16:11 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+unknownkey.php:18:5 possibly-invalid-return-statement App\UnknownKey\joined returns 1|'x', declared int
+unknownkey.php:15:24 unused-array-item offset 'b' of the assigned array is never read
+unknownkey.php:26:12 redundant-condition $kept['a'] === 1 is always true
+unknownkey.php:23:24 unused-array-item offset 5 of the assigned array is never read
 unnamedparameters.php:8:21 unproven-call nothing shows that callable can be called the way Closure(int, callable(int): string): string calls #2, which is callable(int): string
 unpackeddefaults.php:18:5 unproven-return nothing shows that Proof\UnpackedDefaults\which returns ($x is null ? string : int) in the case where it returns 'none'|int
 unpackeddefaults.php:42:12 impossible-condition first(...$list) === null is always false

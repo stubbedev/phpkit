@@ -853,7 +853,7 @@ filteredtypes.php:74:65 invalid-argument argument $type of Agreed\shown expects 
 filteredtypes.php:74:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{self: int, st: list<SR>}> given
 filteredtypes.php:74:167 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{self: int, q: string}> given
 filteredtypes.php:79:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, b: int, workers: non-empty-list<int>} given
-filteredtypes.php:80:5 invalid-property-assignment-value property $pool of Agreed\Filteredtypes\R expects array{a: int, b: int, workers: list<int>}|null, non-empty-array<string, int|list<int>> given
+filteredtypes.php:80:5 invalid-property-assignment-value property $pool of Agreed\Filteredtypes\R expects array{a: int, b: int, workers: list<int>}|null, array{a: int, b: int, workers: 5|list<int>, ...<string, 5>} given
 filteredtypes.php:82:51 possibly-invalid-property-assignment-value property $pool of Agreed\Filteredtypes\R expects array{a: int, b: int, workers: list<int>}|null, array{a: 5, b: int, workers: list<int>}|array{a: 5} given
 filteredtypes.php:83:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 5, b: int, workers: list<int>}|array{a: 5} given
 filteredtypes.php:95:4 unresolvable-template-type Agreed\Filteredtypes\R::timed cannot infer its template type TR from the arguments
@@ -1703,8 +1703,8 @@ propertyoffsets.php:32:33 possibly-invalid-property-assignment-value property $i
 propertyoffsets.php:32:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 7, b: int, workers: list<int>}|array{a: 7} given
 propertyoffsets.php:33:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 7, b: int, workers: list<int>} given
 propertyoffsets.php:34:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 7, b: int, workers: list<int>} given
-propertyoffsets.php:35:6 invalid-property-assignment-value property $ip of Agreed\Propertyoffsets\R expects array{a: int, b: int, workers: list<int>}|null, non-empty-array<string, int|list<int>> given
-propertyoffsets.php:35:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, int|list<int>> given
+propertyoffsets.php:35:6 invalid-property-assignment-value property $ip of Agreed\Propertyoffsets\R expects array{a: int, b: int, workers: list<int>}|null, array{a: int, b: int, workers: 7|list<int>, ...<string, 7>} given
+propertyoffsets.php:35:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 7, b: int, workers: 7|list<int>, ...<string, 7>} given
 provenmembers.php:8:62 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
 provenmembers.php:9:21 invalid-method-call method getKey() called on class-string|object
 provenmembers.php:19:21 non-existent-method method object::getKey() does not exist
