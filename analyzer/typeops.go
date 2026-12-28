@@ -1122,7 +1122,7 @@ func (a *Analyzer) keyedApart(declared, list types.Type) bool {
 }
 
 func neverArray(t types.Type) bool {
-	return scalarOrNull(t) || t.Kind() == types.KindNamed || onlyClosure(t)
+	return scalarOrNull(t) || isObject(t) || onlyClosure(t)
 }
 
 func (a *Analyzer) plainKeyFits(declared, array types.Type) bool {
