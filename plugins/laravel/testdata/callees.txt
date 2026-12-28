@@ -58,59 +58,31 @@ built.php:39:16 Built\ByAttribute::onWriteConnection() => App\Models\Built\ByAtt
 built.php:40:13 Built\ByAttribute::with('x') => App\Models\Built\ByAttribute::with
 built.php:41:19 $hasBuilder->newQuery() => App\Models\Built\ByHasBuilder::newQuery
 built.php:42:18 Built\ByHasBuilder::with('x') => App\Models\Built\ByHasBuilder::with
-chunks.php:12:5 $query->chunk(100, function (Collection $rows): void {
-        $typedRows = $rows;
-    }) => Illuminate\Database\Query\Builder::chunk
-chunks.php:15:5 $query->chunkById(100, function ($rows): void {
-        $byId = $rows;
-    }, 'id', 'alias') => Illuminate\Database\Query\Builder::chunkById
-chunks.php:18:5 $query->each(function ($row): void {
-        $eachRow = $row;
-    }) => Illuminate\Database\Query\Builder::each
-chunks.php:21:5 $users->chunk(100, function ($rows): void {
-        $userChunk = $rows;
-    }) => Illuminate\Database\Eloquent\Builder::chunk
-chunks.php:24:5 $users->chunkByIdDesc(100, function ($rows): void {
-        $userRows = $rows;
-    }) => Illuminate\Database\Eloquent\Builder::chunkByIdDesc
-chunks.php:27:5 $users->each(function ($user): void {
-        $eachUser = $user;
-    }) => Illuminate\Database\Eloquent\Builder::each
-chunks.php:30:5 User::chunk(100, function ($rows): void {
-        $staticRows = $rows;
-    }) => Illuminate\Database\Eloquent\Builder::chunk
-chunks.php:33:5 Comment::chunk(100, function ($rows): void {
-        $commentRows = $rows;
-    }) => App\Builders\CommentBuilder::chunk
-chunks.php:36:5 Comment::each(function ($comment): void {
-        $eachComment = $comment;
-    }) => App\Builders\CommentBuilder::each
-chunks.php:39:5 $users->chunk(100, function (\Illuminate\Database\Eloquent\Collection $rows): void {
-        $eloquentRows = $rows->load('posts');
-    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:12:5 $query->chunk(100, function (Collection $rows): void { => Illuminate\Database\Query\Builder::chunk
+chunks.php:15:5 $query->chunkById(100, function ($rows): void { => Illuminate\Database\Query\Builder::chunkById
+chunks.php:18:5 $query->each(function ($row): void { => Illuminate\Database\Query\Builder::each
+chunks.php:21:5 $users->chunk(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:24:5 $users->chunkByIdDesc(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunkByIdDesc
+chunks.php:27:5 $users->each(function ($user): void { => Illuminate\Database\Eloquent\Builder::each
+chunks.php:30:5 User::chunk(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:33:5 Comment::chunk(100, function ($rows): void { => App\Builders\CommentBuilder::chunk
+chunks.php:36:5 Comment::each(function ($comment): void { => App\Builders\CommentBuilder::each
+chunks.php:39:5 $users->chunk(100, function (\Illuminate\Database\Eloquent\Collection $rows): void { => Illuminate\Database\Eloquent\Builder::chunk
 chunks.php:40:25 $rows->load('posts') => Illuminate\Database\Eloquent\Collection::load
-chunks.php:42:5 $users->chunk(100, function ($rows): void {
-        $loaded = $rows->load('posts');
-    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:42:5 $users->chunk(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunk
 chunks.php:43:19 $rows->load('posts') => Illuminate\Database\Eloquent\Collection::load
 chunks.php:45:15 $users->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:46:13 \App\Models\Tag::query()->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:46:13 \App\Models\Tag::query() => App\Models\Tag::query
-chunks.php:47:5 \App\Models\Tag::chunk(100, function ($rows): void {
-        $tagRows = $rows;
-    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:47:5 \App\Models\Tag::chunk(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunk
 chunks.php:50:14 \App\Models\Note::query()->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:50:14 \App\Models\Note::query() => App\Models\Note::query
-chunks.php:51:5 \App\Models\Note::chunk(100, function ($rows): void {
-        $noteRows = $rows;
-    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:51:5 \App\Models\Note::chunk(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunk
 chunks.php:54:14 \App\Models\Memo::query()->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:54:14 \App\Models\Memo::query() => App\Models\Memo::query
 chunks.php:55:15 \App\Models\Label::query()->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:55:15 \App\Models\Label::query() => App\Models\Label::query
-chunks.php:56:5 \App\Models\Label::chunk(100, function ($rows): void {
-        $labelRows = $rows;
-    }) => Illuminate\Database\Eloquent\Builder::chunk
+chunks.php:56:5 \App\Models\Label::chunk(100, function ($rows): void { => Illuminate\Database\Eloquent\Builder::chunk
 chunks.php:59:17 \App\Models\Legacy::query()->get() => Illuminate\Database\Eloquent\Builder::get
 chunks.php:59:17 \App\Models\Legacy::query() => App\Models\Legacy::query
 container.php:10:17 $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter::assertExists
@@ -207,14 +179,9 @@ keys.php:37:16 app($key) => app
 keys.php:38:18 app() => app
 keys.php:39:22 $app['nothing'] => Illuminate\Foundation\Application::offsetGet
 keys.php:40:16 app(\Disputed::class) => app
-macros.php:9:5 TestResponse::macro('assertTeapot', function (): TestResponse {
-        $response = $this;
-        return $this->assertBrewing();
-    }) => Illuminate\Testing\TestResponse::macro
+macros.php:9:5 TestResponse::macro('assertTeapot', function (): TestResponse { => Illuminate\Testing\TestResponse::macro
 macros.php:11:16 $this->assertBrewing() => Illuminate\Testing\TestResponse::__call
-macros.php:13:5 Auth::macro('tidy', function (): void {
-        $manager = $this;
-    }) => Illuminate\Support\Facades\Auth::__callStatic
+macros.php:13:5 Auth::macro('tidy', function (): void { => Illuminate\Support\Facades\Auth::__callStatic
 refusals.php:22:5 Article::query()->active()->nothing() => Illuminate\Database\Eloquent\Builder::__call
 refusals.php:22:5 Article::query()->active() => App\Models\Scoped\Article::scopeActive
 refusals.php:22:5 Article::query() => App\Models\Scoped\Article::query
@@ -262,11 +229,7 @@ relations.php:11:5 $post->comments()->visible()->first()?->approve() => App\Mode
 relations.php:11:5 $post->comments()->visible()->first() => App\Builders\CommentBuilder::first
 relations.php:11:5 $post->comments()->visible() => App\Models\Comment::scopeVisible
 relations.php:11:5 $post->comments() => App\Models\Post::comments
-relations.php:12:16 Comment::chunk(10, function ($comments) {
-        foreach ($comments as $comment) {
-            $comment->approve();
-        }
-    }) => App\Builders\CommentBuilder::chunk
+relations.php:12:16 Comment::chunk(10, function ($comments) { => App\Builders\CommentBuilder::chunk
 relations.php:14:13 $comment->approve() => App\Models\Comment::approve
 relations.php:17:15 Comment::chunk(10, fn ($comments, $page) => $page) => App\Builders\CommentBuilder::chunk
 relations.php:23:16 $post->notes()->get() => Illuminate\Database\Eloquent\Relations\HasMany::get

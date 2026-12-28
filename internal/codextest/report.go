@@ -20,6 +20,7 @@ const (
 	lineFiltered  = "%s:%d:%d filtered %s %s"
 	lineCallees   = "%s:%d:%d %s => %s"
 	lineUse       = "%s %s"
+	linePlaced    = "%d `%s`"
 	unreached     = "not reached"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
@@ -80,7 +81,7 @@ func AppendResult(lines []string, name string, tree *ast.File, src string, resul
 
 // CalleeReport lists what Callees gives of each node.
 func CalleeReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
-	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) (named []string) {
+	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
 		for _, c := range result.Callees(n.ID()) {
 			named = append(named, memberText(c.Class, c.Name))
 		}
@@ -91,7 +92,7 @@ func CalleeReport(a *analyzer.Analyzer, files []File, label func(File) string) s
 // UseReport lists what Uses gives of each node, with the class that declares it where that
 // is another one.
 func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label func(File) string) string {
-	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) (named []string) {
+	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
 		for _, u := range result.Uses(n.ID()) {
 			what := useUnknown
 			if d, ok := u.Declared(cb); ok {
@@ -106,9 +107,38 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 	})
 }
 
+// OriginReport lists the origins of what each return gives.
+func OriginReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
+		st, ok := ast.As[ast.Return](n)
+		if !ok || st.Value().IsNil() {
+			return nil
+		}
+		origins, all := result.Origins(st.Value().ID())
+		for _, id := range origins {
+			named = append(named, placed(f, id))
+		}
+		if !all {
+			named = append(named, useUnknown)
+		}
+		return named
+	})
+}
+
+func placed(f File, id ast.NodeID) string {
+	n := f.Tree.Node(id)
+	line, _ := ast.NewLines(f.Src).Position(n.Span().Start)
+	return fmt.Sprintf(linePlaced, line+1, firstLine(n, f))
+}
+
+func firstLine(n ast.Node, f File) string {
+	text, _, _ := strings.Cut(n.Span().Text(f.Src), token.TextNewline)
+	return text
+}
+
 // UnreachedReport lists the echo statements that Reached denies.
 func UnreachedReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
-	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) []string {
+	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) []string {
 		if n.Kind() != ast.KindEcho || result.Reached(n.ID()) {
 			return nil
 		}
@@ -118,7 +148,7 @@ func UnreachedReport(a *analyzer.Analyzer, files []File, label func(File) string
 
 // ThrowReport lists what Throws gives of each body.
 func ThrowReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
-	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) []string {
+	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) []string {
 		var body ast.Node
 		switch n.Kind() {
 		case ast.KindFunctionDecl:
@@ -147,20 +177,19 @@ func memberText(class, name string) string {
 	return class + token.TextDoubleColon + name
 }
 
-func nodeReport(a *analyzer.Analyzer, files []File, label func(File) string, tell func(analyzer.Result, ast.Node) []string) string {
+func nodeReport(a *analyzer.Analyzer, files []File, label func(File) string, tell func(File, analyzer.Result, ast.Node) []string) string {
 	var lines []string
 	for _, f := range files {
 		name := label(f)
 		result := a.Inspect(f.Input(), types.NewArena())
 		positions := ast.NewLines(f.Src)
 		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
-			named := tell(result, n)
+			named := tell(f, result, n)
 			if len(named) == 0 {
 				return true
 			}
 			line, col := positions.Position(n.Span().Start)
-			text, _, _ := strings.Cut(n.Span().Text(f.Src), token.TextNewline)
-			lines = append(lines, fmt.Sprintf(lineCallees, name, line+1, col+1, text, strings.Join(named, calleeSep)))
+			lines = append(lines, fmt.Sprintf(lineCallees, name, line+1, col+1, firstLine(n, f), strings.Join(named, calleeSep)))
 			return true
 		})
 	}

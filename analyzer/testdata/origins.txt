@@ -1,0 +1,31 @@
+origins.php:10:5 return $x; => 8 `2`
+origins.php:20:9 return $given; => 13 `string $given`
+origins.php:23:5 return $x; => 16 `'a'`, 18 `strtoupper($given)`
+origins.php:31:5 return match (true) { => 26 `int $k`, 26 `?int $n`, 28 `5`, 33 `7`
+origins.php:49:13 return $y; => 40 `0`, 43 `3`, 47 `4`
+origins.php:53:5 return $x; => 40 `0`, 43 `3`, 47 `4`
+origins.php:65:9 return $first; => 63 `$first`
+origins.php:68:5 return $last; => 59 `0`, 60 `foreach ($all as $key => $value) {`
+origins.php:78:9 return count($list); => 78 `count($list)`
+origins.php:81:9 return $list['a']; => 81 `$list['a']`
+origins.php:84:5 return $n; => 74 `$n += 2`
+origins.php:93:5 return $list; => 90 `[]`, 91 `$list['a']`
+origins.php:100:5 return $match; => 98 `$match`
+origins.php:112:9 return $k; => 109 `0`, 110 `$k`
+origins.php:115:5 return $n; => 107 `0`, ?
+origins.php:123:5 return $n; => 120 `0`, ?
+origins.php:131:5 return $n; => 128 `0`, ?
+origins.php:139:5 return $count; => ?
+origins.php:150:9 return $x; => 144 `1`, 146 `2`, 148 `3`
+origins.php:153:13 return $x; => 144 `1`, 146 `2`, 148 `3`
+origins.php:157:5 return $x; => 148 `3`
+origins.php:166:13 return $by; => ?
+origins.php:169:9 return $k; => 162 `3`
+origins.php:173:9 return $inner; => 164 `function () use ($k, &$by): int {`
+origins.php:176:5 return $n > 0 ? $short : fn() => $k; => 171 `fn(int $p): int => $p + $n`, 176 `fn() => $k`
+origins.php:187:5 return $x; => 181 `1`
+origins.php:195:9 return $x; => 192 `1`, 197 `2`
+origins.php:206:5 return $x ?? null; => 206 `null`
+origins.php:222:9 return $me; => 220 `$this`
+origins.php:229:40 return $x * 3; => 229 `$x * 3`
+origins.php:238:5 return $f($n); => 238 `$f($n)`

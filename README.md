@@ -876,6 +876,11 @@ s.InspectAll(func(path string, seen session.Inspection) {
   function without `@throws`; `ThrowsStated` when all of it says so, but an `Error`
   for a value that a tag got wrong may be missing; and `ThrowsAll` when PHP's own
   types show that nothing else can leave.
+- `Result.Origins(expr)` follows an expression back to what may have made its value,
+  as far as the function goes: `$x` to the expressions it was assigned, through `??`,
+  `?:`, `match` and the variables a closure captures, or to its `ast.Param`, and
+  tells whether these are all. They are not where something may write the variable
+  without naming it, as a reference, `$$name`, `extract()` or `global`.
 - `Result.Reached(stmt)` tells whether control gets to a statement.
 
 ### Extensions

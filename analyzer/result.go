@@ -50,6 +50,7 @@ type entryRange struct{ first, last uint32 }
 
 type inspection struct {
 	tree    *ast.File
+	src     string
 	arena   *types.Arena
 	types   nodeTypes
 	natives []nativeType
@@ -155,13 +156,13 @@ type recorder struct {
 
 type issueTexts struct{ name, class, subject types.TextRef }
 
-func (in *recorder) begin(tree *ast.File, from, dst *types.Arena) {
+func (in *recorder) begin(of Input, from, dst *types.Arena) {
 	to := dst
 	if dst.Empty() {
 		to = in.staged
 	}
-	in.tree, in.arena = tree, to
-	in.nodes = slices.Grow(in.nodes[:0], tree.NumNodes())[:tree.NumNodes()]
+	in.tree, in.src, in.arena = of.Tree, of.Src, to
+	in.nodes = slices.Grow(in.nodes[:0], of.Tree.NumNodes())[:of.Tree.NumNodes()]
 	clear(in.nodes)
 	in.imports.Reset(from, to)
 }
@@ -185,7 +186,7 @@ func (in *recorder) finish(issues []Issue, dst *types.Arena) Result {
 }
 
 func (in *inspection) packed() *inspection {
-	kept := &inspection{tree: in.tree, arena: in.arena}
+	kept := &inspection{tree: in.tree, src: in.src, arena: in.arena}
 	rest := packed.Block(in.size())
 	rest = packed.Move(&kept.types.words, rest, in.types.words)
 	rest = packed.Move(&kept.types.ids, rest, in.types.ids)
@@ -353,6 +354,10 @@ const (
 	factDocumented
 	factEvaluated
 	factModified
+	// factReferred is of an argument that the callee takes by reference.
+	factReferred
+	// factReferenceKept is of one whose reference may outlive the call.
+	factReferenceKept
 	passingFacts = factEvaluated | factModified
 )
 

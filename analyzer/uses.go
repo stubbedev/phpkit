@@ -139,18 +139,25 @@ func (r Result) Uses(n ast.NodeID) []Use {
 	if r.inspection == nil {
 		return nil
 	}
-	found, ok := r.inspection.called(n)
+	found := r.inspection.uses(n)
+	if len(found) == 0 {
+		return nil
+	}
+	uses := make([]Use, 0, len(found))
+	for _, c := range found {
+		if c.kind < useKinds {
+			uses = append(uses, Use{Kind: c.kind, Class: r.inspection.arena.TextAt(c.class), Name: r.inspection.arena.TextAt(c.name)})
+		}
+	}
+	return uses
+}
+
+func (in *inspection) uses(n ast.NodeID) []calleeRef {
+	found, ok := in.called(n)
 	if !ok {
 		return nil
 	}
-	uses := make([]Use, 0, found.last-found.first)
-	for _, c := range r.inspection.callees[found.first:found.last] {
-		if c.kind >= useKinds {
-			continue
-		}
-		uses = append(uses, Use{Kind: c.kind, Class: r.inspection.arena.TextAt(c.class), Name: r.inspection.arena.TextAt(c.name)})
-	}
-	return uses
+	return in.callees[found.first:found.last]
 }
 
 func (in *inspection) called(n ast.NodeID) (callRange, bool) {

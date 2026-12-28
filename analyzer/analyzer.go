@@ -316,7 +316,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 		a.rec = nil
 		a.leaveFile()
 	}()
-	a.rec.begin(in.Tree, a.arena, dst)
+	a.rec.begin(in, a.arena, dst)
 	a.run(in)
 	return a.rec.finish(a.issues, dst)
 }
