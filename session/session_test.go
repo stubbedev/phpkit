@@ -26,78 +26,84 @@ import (
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	pluginName   = "facts"
-	fixture      = "testdata/project"
-	untyped      = "testdata/untyped"
-	untypedEdits = "testdata/untypededits"
-	edits        = "testdata/edits"
-	reflecting   = "testdata/reflecting"
-	extending    = "testdata/reflectingedits"
-	resting      = "testdata/resting"
-	restingEdits = "testdata/restingedits"
-	restingSteps = "restingsteps.txt"
-	restingFound = "testdata/resting.txt"
-	sources      = "src"
-	opSet        = "set"
-	heldKey      = `resting\held`
-	lineRest     = "%s names [%s], %s differ"
-	openGolden   = "testdata/opened.txt"
-	editedGolden = "testdata/edited.txt"
-	removed      = "testdata/removed.txt"
-	allGolden    = "testdata/all.txt"
-	untypedFound = "testdata/untyped.txt"
-	untypedAfter = "testdata/untypededited.txt"
-	reachGolden  = "testdata/untypedreach.txt"
-	getters      = "testdata/getters"
-	getterEdits  = "testdata/getteredits"
-	counterFile  = "src/Counter.php"
-	labelFile    = "src/Label.php"
-	loneFile     = "src/Lone.php"
-	bodyEdits    = "testdata/bodies.txt"
-	priceFile    = "src/Price.php"
-	entityFile   = "src/Entity.php"
-	invoiceFile  = "src/Invoice.php"
-	reportFile   = "src/Report.php"
-	refundFile   = "src/refund.php"
-	ratesFile    = "src/rates.php"
-	drawingFile  = "src/drawing.php"
-	drawerFile   = "src/Drawer.php"
-	addedFile    = "src/Added.php"
-	mineFile     = "src/Mine.php"
-	nestedFile   = "src/nested.php"
-	readerFile   = "src/Reader.php"
-	aliasesFile  = "src/aliases.php"
-	clockFile    = "vendor/acme/clock/src/Clock.php"
-	missingDir   = "missing"
-	classEntity  = `App\Entity`
-	classAdded   = `App\Added`
-	classAlias   = `App\Bill`
-	classLone    = `Shop\Lone`
-	classClock   = `Acme\Clock\Clock`
-	parameterKey = "reflectionparameter"
-	needleID     = "$id"
-	typeInt      = "int"
-	typeString   = "string"
-	lineChanged  = "%s changes %s\n"
-	lineFile     = "%s\n"
-	lineReach    = "%s: %s"
-	lineEdit     = "%s %s => %s"
-	lineStep     = "%s %s"
-	stepRestored = "restored"
-	stepRemoved  = "removed"
-	stepAdded    = "added"
-	everyFile    = "all"
-	separator    = " "
-	lookups      = 4
-	rounds       = 25
-	shuffles     = 4
-	randomEdits  = 60
-	chainedFiles = 1000
-	looksPerFile = 5
+	pluginName      = "facts"
+	fixture         = "testdata/project"
+	untyped         = "testdata/untyped"
+	untypedEdits    = "testdata/untypededits"
+	edits           = "testdata/edits"
+	reflecting      = "testdata/reflecting"
+	extending       = "testdata/reflectingedits"
+	resting         = "testdata/resting"
+	restingEdits    = "testdata/restingedits"
+	restingSteps    = "restingsteps.txt"
+	restingFound    = "testdata/resting.txt"
+	sources         = "src"
+	effectsProject  = "testdata/effects"
+	effectsGolden   = "testdata/effects.txt"
+	effectLine      = "%s %v at %d"
+	effectsLine     = "%v => %s"
+	effectSeparator = ", "
+	opSet           = "set"
+	heldKey         = `resting\held`
+	lineRest        = "%s names [%s], %s differ"
+	openGolden      = "testdata/opened.txt"
+	editedGolden    = "testdata/edited.txt"
+	removed         = "testdata/removed.txt"
+	allGolden       = "testdata/all.txt"
+	untypedFound    = "testdata/untyped.txt"
+	untypedAfter    = "testdata/untypededited.txt"
+	reachGolden     = "testdata/untypedreach.txt"
+	getters         = "testdata/getters"
+	getterEdits     = "testdata/getteredits"
+	counterFile     = "src/Counter.php"
+	labelFile       = "src/Label.php"
+	loneFile        = "src/Lone.php"
+	bodyEdits       = "testdata/bodies.txt"
+	priceFile       = "src/Price.php"
+	entityFile      = "src/Entity.php"
+	invoiceFile     = "src/Invoice.php"
+	reportFile      = "src/Report.php"
+	refundFile      = "src/refund.php"
+	ratesFile       = "src/rates.php"
+	drawingFile     = "src/drawing.php"
+	drawerFile      = "src/Drawer.php"
+	addedFile       = "src/Added.php"
+	mineFile        = "src/Mine.php"
+	nestedFile      = "src/nested.php"
+	readerFile      = "src/Reader.php"
+	aliasesFile     = "src/aliases.php"
+	clockFile       = "vendor/acme/clock/src/Clock.php"
+	missingDir      = "missing"
+	classEntity     = `App\Entity`
+	classAdded      = `App\Added`
+	classAlias      = `App\Bill`
+	classLone       = `Shop\Lone`
+	classClock      = `Acme\Clock\Clock`
+	parameterKey    = "reflectionparameter"
+	needleID        = "$id"
+	typeInt         = "int"
+	typeString      = "string"
+	lineChanged     = "%s changes %s\n"
+	lineFile        = "%s\n"
+	lineReach       = "%s: %s"
+	lineEdit        = "%s %s => %s"
+	lineStep        = "%s %s"
+	stepRestored    = "restored"
+	stepRemoved     = "removed"
+	stepAdded       = "added"
+	everyFile       = "all"
+	separator       = " "
+	lookups         = 4
+	rounds          = 25
+	shuffles        = 4
+	randomEdits     = 60
+	chainedFiles    = 1000
+	looksPerFile    = 5
 
 	errVariables   = "variables at %s: %v"
 	errDiffers     = "%s differs:\n%s"
@@ -895,6 +901,45 @@ func TestInspectAllGivesWhatInspectDoesInOrder(t *testing.T) {
 	if want := s.Files(); !slices.Equal(paths, want) {
 		t.Errorf(errContext, paths, want)
 	}
+}
+
+func TestEffects(t *testing.T) {
+	_, s := openAt(t, effectsProject, analyzer.Configure(analyzer.DefaultLevel))
+	var members []codex.Member
+	s.Read(func(in session.Declarations) {
+		for _, path := range s.Files() {
+			seen, err := s.Inspect(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for class := range seen.Scan.Classes() {
+				for m := range class.Members() {
+					if m.Kind() == symbols.Method && m.Flags()&symbols.Abstract == 0 {
+						members = append(members, m)
+					}
+				}
+			}
+			members = slices.AppendSeq(members, seen.Scan.Functions())
+		}
+	})
+	var lines []string
+	for _, m := range members {
+		name := analyzer.Callee{Name: m.Name()}
+		if class, _ := m.File().Around(m.Span().Start); class != (codex.ClassLike{}) {
+			name.Class = class.Name()
+		}
+		var does []string
+		for _, e := range s.Effects(m) {
+			seen, err := s.Inspect(e.Path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			line, _ := ast.NewLines(seen.Src).Position(seen.Tree.Node(e.Node).Span().Start)
+			does = append(does, fmt.Sprintf(effectLine, e.Kind, analyzer.Callee{Class: e.Use.Class, Name: e.Use.Name}, line+1))
+		}
+		lines = append(lines, fmt.Sprintf(effectsLine, name, strings.Join(does, effectSeparator)))
+	}
+	golden.Check(t, effectsGolden, strings.Join(lines, token.TextNewline))
 }
 
 func TestUseMayUpdate(t *testing.T) {

@@ -890,6 +890,14 @@ s.InspectAll(func(path string, seen session.Inspection) {
   `/lang/`, the expression `$name`, whose type tells the rest, and `.php`.
 - `Result.Reached(stmt)` tells whether control gets to a statement.
 
+`Session.Effects(function)` tells what running a function may do, by itself and by
+all it calls: the properties it reads and writes, printing, exiting, global and
+static variables, the functions of PHP it runs, and code that is not known. It
+follows overriding methods, closures and hooks through all files, and has
+nothing for a function that only gives a result. Of PHP's own functions it
+leaves out those that `builtins.Effectless` knows: the ones PHP's source marks
+as safe to run while compiling. The rest it names, `strlen` too.
+
 ### Extensions
 
 Extensions teach the analyzer what code does at run time. Each

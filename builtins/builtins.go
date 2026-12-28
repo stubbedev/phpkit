@@ -27,6 +27,7 @@ const (
 	Syntax         = token.Latest
 	permanentPath  = stubfile.Dir + "/permanent.txt"
 	deprecatedPath = stubfile.Dir + "/deprecated.txt"
+	effectlessPath = stubfile.Dir + "/effectless.txt"
 	KindClass      = "class"
 	KindFunction   = "function"
 	KindConstant   = "constant"
@@ -70,6 +71,7 @@ var extensionStubs = sync.OnceValue(func() []string {
 var (
 	permanent  = sync.OnceValue(func() string { return symbolList(permanentPath) })
 	deprecated = sync.OnceValue(func() string { return symbolList(deprecatedPath) })
+	effectless = sync.OnceValue(func() string { return symbolList(effectlessPath) })
 )
 
 func symbolList(path string) string {
@@ -111,6 +113,14 @@ func DeprecatedSince(kind, name string) (token.Version, bool) {
 		panic(fmt.Sprintf(errDeprecated, name, err))
 	}
 	return v, true
+}
+
+// Effectless reports whether PHP's own source says that it may run the function while it
+// compiles, so that a call does nothing but give a result that its arguments tell. Of the
+// others it says nothing.
+func Effectless(function string) bool {
+	_, ok := listed(effectless(), token.ToLowerASCII(function)+token.TextNewline)
+	return ok
 }
 
 func DeprecatedSymbol(kind, name string, since token.Version) string {

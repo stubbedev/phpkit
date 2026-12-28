@@ -114,6 +114,16 @@ func (u Use) Declared(in Declarations) (Declared, bool) {
 	return Declared{Class: look.Declaring(), Member: look.Member()}, true
 }
 
+// Hook gives the accessor, get or set, where what is called is a property hook.
+func (u Use) Hook() (accessor string, ok bool) {
+	hook, ok := strings.CutPrefix(u.Name, token.TextVariablePrefix)
+	if !ok {
+		return token.TextNone, false
+	}
+	_, accessor, ok = strings.Cut(hook, token.TextDoubleColon)
+	return accessor, ok
+}
+
 func (u Use) member(k codex.Class) (codex.Lookup, bool) {
 	switch u.Kind {
 	case UseRead, UseWrite, UseTest, UseUnset:
