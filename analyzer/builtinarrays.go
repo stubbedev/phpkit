@@ -603,6 +603,8 @@ func arrayMerge(c Call) (types.Type, bool) {
 	merged := c.Returns
 	if key, value := c.from.keyValue(merged); c.from.allOf(key, isInt) {
 		merged = c.Arena.List(value, types.MaybeEmpty)
+	} else {
+		merged = c.Arena.Array(c.from.recountedKey(key), value, types.MaybeEmpty)
 	}
 	if len(c.args) != len(c.Args) {
 		return merged, true

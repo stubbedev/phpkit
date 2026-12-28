@@ -135,6 +135,17 @@ func (a *Analyzer) renumberedKeys(array types.Type, size types.Size) types.Type 
 	return a.arena.Array(key, value, size)
 }
 
+// recountedKey gives the keys of an array once the items that have no string as key are
+// counted anew behind others, so that nothing tells how many come first.
+func (a *Analyzer) recountedKey(key types.Type) types.Type {
+	return a.arena.Map(key, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() == types.KindIntLit || atom.Kind() == types.KindInt && !types.Equal(atom, a.arena.Int()) {
+			return a.arena.IntRange(types.Range{HasMin: true}), true
+		}
+		return atom, true
+	})
+}
+
 func (a *Analyzer) reorderedShape(shape types.Type) types.Type {
 	if shape.Len() < 2 {
 		return shape

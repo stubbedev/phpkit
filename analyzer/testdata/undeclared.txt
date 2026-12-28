@@ -2307,6 +2307,19 @@ receivers.php:189:37 missing-return-type Undeclared\Receivers\Fan17::name has no
 receivers.php:191:1 missing-return-type Undeclared\Receivers\usesReceivers has no return type
 receivers.php:218:1 missing-return-type Undeclared\Receivers\takesReceivers has no return type
 receivers.php:54:9 unused-pure-result calling mark on its own has no effect: it is pure and its result is not used
+recountedkeys.php:7 $items = [1, 2] => array{1, 2}
+recountedkeys.php:8 $items['s' . $name] = 3 => 3
+recountedkeys.php:9 $spread = [...$items, null] => non-empty-array<int<0, max>|non-falsy-string, 1|2|3|null>
+recountedkeys.php:10 $merged = array_merge($items, [['x']]) => non-empty-array<__benevolent<int<0, max>|non-falsy-string>, 1|2|3|array{'x'}>
+recountedkeys.php:17 $first = [1, 2] => array{1, 2}
+recountedkeys.php:18 $both = [...$first, ...array_keys($names)] => non-empty-list<array-key>
+recountedkeys.php:19 $merged = array_merge($first, [3]) => array{1, 2, 3}
+recountedkeys.php:26 $options = ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+recountedkeys.php:27 $merged = array_merge($options, ['b' => $name]) => array{a: 1, b: string}
+recountedkeys.php:5:1 missing-return-type Undeclared\RecountedKeys\spreadWithNames has no return type
+recountedkeys.php:15:1 missing-iterable-value-type Undeclared\RecountedKeys\spreadLists has parameter $names with no value type in iterable type array
+recountedkeys.php:15:1 missing-return-type Undeclared\RecountedKeys\spreadLists has no return type
+recountedkeys.php:24:1 missing-return-type Undeclared\RecountedKeys\mergedOptions has no return type
 referencesreplaced.php:7 $list = [] => array{}
 referencesreplaced.php:8 $item = &$list['made'] => mixed
 referencesreplaced.php:9 $item = &$other => mixed

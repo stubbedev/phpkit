@@ -1964,6 +1964,8 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 			renumbered := a.renumbers() || a.allOf(k, isInt)
 			if renumbered {
 				k = ar.Int()
+			} else {
+				k = a.recountedKey(k)
 			}
 			shaped, implicit, filled = false, implicit && renumbered, filled || a.allOf(value, nonEmptyArray)
 			a.typeBuf = append(a.typeBuf, types.Type{}, k, v)
