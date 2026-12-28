@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -52,40 +53,95 @@ func (outputHandlerChecking) CheckCall(c Call) {
 	}
 }
 
-// outputHandled reports the first call in the code of an output handler that PHP refuses there:
-// where it is written in a lambda, and else at the handler, which may be registered elsewhere too.
+// outputHandled reports the first call that PHP refuses in what an output handler runs, as far
+// as it is known: where it starts in a lambda, and else at the handler, which may be registered
+// elsewhere too.
 func (a *Analyzer) outputHandled(handler argument) {
 	site, ok := a.handlerSite(handler)
 	if !ok {
 		return
 	}
-	named := !isLambda(handler.value)
-	reported := false
+	run := handlerRun{a: a}
+	name, at, refused := run.refusedIn(site)
+	if !refused {
+		return
+	}
+	span := handler.span
+	if isLambda(handler.value) {
+		span = at.Span()
+	}
+	a.reportFormatted(BufferingInOutputHandler, span, []any{name})
+}
+
+// handlerRun looks through what runs in an output handler, each function once.
+type handlerRun struct {
+	a    *Analyzer
+	seen []calleeKey
+}
+
+// refusedIn gives the first call that PHP refuses in a body or in what it certainly calls.
+func (r *handlerRun) refusedIn(site bodySite) (name string, at ast.Node, refused bool) {
 	ast.Walk(site.body, func(n ast.Node) bool {
-		if name, refused := a.refusedInHandler(site, n); refused && !reported {
-			at := n.Span()
-			if named {
-				at = handler.span
-			}
-			a.reportFormatted(BufferingInOutputHandler, at, []any{name})
-			reported = true
-		}
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindClassDecl, ast.KindFunctionDecl:
 			return false
 		}
-		return !reported
+		if refused {
+			return false
+		}
+		if name, refused = r.refuses(site, n); refused {
+			at = n
+		}
+		return !refused
 	})
+	return name, at, refused
+}
+
+func (r *handlerRun) refuses(site bodySite, n ast.Node) (string, bool) {
+	var few [fewTargets]declared
+	targets, resolved := r.a.siteTargets(site, n, few[:0])
+	if !resolved || len(targets) != 1 {
+		return token.TextNone, false
+	}
+	target := targets[0]
+	if r.a.cb.Builtin(target.member.File()) {
+		return refusedInHandler(site, n, target.member.Name())
+	}
+	key := calleeKey{class: className(target.class), member: target.member}
+	if !namesExactly(site, n, target) && !runsExactly(target) || slices.Contains(r.seen, key) {
+		return token.TextNone, false
+	}
+	r.seen = append(r.seen, key)
+	called, ok := r.a.siteOf(target)
+	if !ok {
+		return token.TextNone, false
+	}
+	name, _, refused := r.refusedIn(called)
+	return name, refused
+}
+
+// namesExactly tells whether a call runs its target, whatever subclasses there are.
+func namesExactly(site bodySite, call ast.Node, target declared) bool {
+	switch call.Kind() {
+	case ast.KindCall:
+		return true
+	case ast.KindMethodCall:
+		return ast.Narrow[ast.MethodCall](call).Object().Kind() == ast.KindNew
+	case ast.KindStaticCall:
+		late := strings.EqualFold(ast.Narrow[ast.StaticCall](call).Class().Span().Text(site.src.Text), token.TextStatic)
+		return !late && (target.class != site.class || site.class == site.declaring)
+	}
+	return false
 }
 
 // handlerSite gives the body of a written lambda, or of the function or method that a handler
 // names.
 func (a *Analyzer) handlerSite(handler argument) (bodySite, bool) {
 	if closure, ok := ast.As[ast.Closure](handler.value); ok {
-		return bodySite{body: closure.Body().Node(), src: a.src}, true
+		return a.lambdaSite(closure.Body().Node()), true
 	}
 	if arrow, ok := ast.As[ast.ArrowFunction](handler.value); ok {
-		return bodySite{body: arrow.Body().Node(), src: a.src}, true
+		return a.lambdaSite(arrow.Body().Node()), true
 	}
 	if d, ok := a.calleeOf(handler.typ); ok && !a.cb.Builtin(d.member.File()) {
 		return a.siteOf(d)
@@ -93,17 +149,19 @@ func (a *Analyzer) handlerSite(handler argument) (bodySite, bool) {
 	return bodySite{}, false
 }
 
-func (a *Analyzer) refusedInHandler(site bodySite, n ast.Node) (string, bool) {
+func (a *Analyzer) lambdaSite(body ast.Node) bodySite {
+	site := bodySite{body: body, src: a.src}
+	if a.fn.inClass {
+		site.class, site.declaring = a.fn.class, a.declaring
+	}
+	return site
+}
+
+func refusedInHandler(site bodySite, n ast.Node, name string) (string, bool) {
 	call, ok := ast.As[ast.Call](n)
 	if !ok {
 		return token.TextNone, false
 	}
-	var few [fewTargets]declared
-	targets, resolved := a.siteTargets(site, n, few[:0])
-	if !resolved || !a.cb.Builtin(targets[0].member.File()) {
-		return token.TextNone, false
-	}
-	name := targets[0].member.Name()
 	switch buffersOutput[name] {
 	case buffersAlways:
 		return name, true

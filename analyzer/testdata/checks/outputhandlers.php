@@ -77,3 +77,95 @@ function starts(): void
     ob_start(null);
     ob_start();
 }
+
+function helped(string $buffer): string
+{
+    return nested($buffer);
+}
+
+function counted(string $buffer): string
+{
+    return strlen($buffer) > 1 ? counted(substr($buffer, 1)) : $buffer;
+}
+
+class Extended
+{
+    public function run(string $buffer): string
+    {
+        return $this->ends($buffer);
+    }
+
+    public function ends(string $buffer): string
+    {
+        ob_get_clean();
+
+        return $buffer;
+    }
+
+    public static function named(string $buffer): string
+    {
+        return self::cleaned($buffer);
+    }
+
+    public static function late(string $buffer): string
+    {
+        return static::cleaned($buffer);
+    }
+
+    public static function cleaned(string $buffer): string
+    {
+        ob_get_clean();
+
+        return $buffer;
+    }
+
+    private function own(string $buffer): string
+    {
+        ob_get_clean();
+
+        return $buffer;
+    }
+
+    public function registers(): void
+    {
+        ob_start(function (string $buffer): string {
+            return $this->own($buffer);
+        });
+        ob_start(function (string $buffer): string {
+            return $this->ends($buffer);
+        });
+    }
+}
+
+final class Quiet extends Extended
+{
+    public function ends(string $buffer): string
+    {
+        return $buffer;
+    }
+
+    public static function cleaned(string $buffer): string
+    {
+        return $buffer;
+    }
+}
+
+function calls(): void
+{
+    ob_start('OutputHandlers\helped');
+    ob_start(fn(string $buffer): string => nested($buffer));
+    ob_start(fn(string $buffer): string => (new Extended())->ends($buffer));
+    ob_start([Extended::class, 'named']);
+    ob_start([Extended::class, 'late']);
+    ob_start([new Quiet(), 'run']);
+    ob_start([Quiet::class, 'late']);
+    ob_start('OutputHandlers\counted');
+}
+
+function callsGiven(Extended $extended): void
+{
+    ob_start(function (string $buffer) use ($extended): string {
+        return $extended->ends($buffer);
+    });
+    ob_start(fn(string $buffer): string => $extended->ends($buffer));
+}

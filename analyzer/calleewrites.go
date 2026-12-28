@@ -257,10 +257,11 @@ func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class,
 	case ast.KindVariable:
 		name := ast.VariableName(site.src.Text, ast.Narrow[ast.Variable](object))
 		uses, kept := a.receiverUses(site, name)
+		if !kept || site.member == (codex.Member{}) {
+			return nil, false
+		}
 		param, isParam := parameterNamed(site.member, name)
 		switch {
-		case !kept:
-			return nil, false
 		case !isParam && uses.assignments == 1:
 			return a.siteReceivers(site, uses.value)
 		case isParam && uses.assignments == 0 && param.Flags()&(symbols.ByRef|symbols.Variadic) == 0:

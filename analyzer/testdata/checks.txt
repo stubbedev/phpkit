@@ -1248,6 +1248,11 @@ outputhandlers.php:69:51 buffering-in-output-handler ob_end_clean runs in what o
 outputhandlers.php:70:14 buffering-in-output-handler ob_start runs in what ob_start registers, where PHP refuses it with a fatal error
 outputhandlers.php:71:14 buffering-in-output-handler highlight_string runs in what ob_start registers, where PHP refuses it with a fatal error
 outputhandlers.php:72:14 buffering-in-output-handler output_add_rewrite_var runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:132:20 buffering-in-output-handler ob_get_clean runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:155:14 buffering-in-output-handler ob_start runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:156:44 buffering-in-output-handler ob_start runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:157:44 buffering-in-output-handler ob_get_clean runs in what ob_start registers, where PHP refuses it with a fatal error
+outputhandlers.php:158:14 buffering-in-output-handler ob_get_clean runs in what ob_start registers, where PHP refuses it with a fatal error
 overfedcallbacks.php:13:25 too-many-arguments strlen expects at most 1 arguments, 2 given
 overfedcallbacks.php:14:25 too-many-arguments strlen expects at most 1 arguments, 2 given
 overfedcallbacks.php:16:35 too-many-arguments strlen expects at most 1 arguments, 2 given
