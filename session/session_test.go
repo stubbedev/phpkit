@@ -876,6 +876,27 @@ func TestPluginFacts(t *testing.T) {
 	}
 }
 
+func TestInspectAllGivesWhatInspectDoesInOrder(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	var paths []string
+	s.InspectAll(func(path string, seen session.Inspection) {
+		paths = append(paths, path)
+		alone, err := s.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			if got, want := fmt.Sprint(seen.TypeOf(n.ID()), seen.Callees(n.ID())), fmt.Sprint(alone.TypeOf(n.ID()), alone.Callees(n.ID())); got != want {
+				t.Errorf(errPosition, n.Span().Text(seen.Src), path, got, want)
+			}
+			return true
+		})
+	})
+	if want := s.Files(); !slices.Equal(paths, want) {
+		t.Errorf(errContext, paths, want)
+	}
+}
+
 func TestUseMayUpdate(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	if err := s.Issues(at(t, reportFile), func(string, []analyzer.Issue) { set(t, s, entityFile) }); err != nil {

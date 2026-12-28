@@ -121,6 +121,8 @@ fmt.Println("reanalyze users of", change.Classes)
   running lookups and hold back the next.
 - `Check` analyzes all files on all cores and hands them over one at a time,
   sorted by path; `Issues` analyzes one.
+- `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
+  all files on all cores and hands them over one at a time, sorted by path.
 - `Issues` and `Check` lend the issues until their callback returns. An `Inspection` is a
   snapshot: it stays valid, and unchanged, after its file is updated or
   removed.

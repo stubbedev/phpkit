@@ -434,6 +434,24 @@ func (s *Session) Inspect(path string) (Inspection, error) {
 	return Inspection{Result: result, Src: f.input.Src, Tree: f.input.Tree, Names: f.input.Names, Scan: f.input.Scan}, nil
 }
 
+// InspectAll inspects every file on all cores and hands each Inspection to use, one at a
+// time in the order of Files. Those that use keeps stay valid. A file removed meanwhile is
+// left out.
+func (s *Session) InspectAll(use func(path string, seen Inspection)) {
+	paths := s.Files()
+	parallel.Ordered(len(paths), func(i int) *Inspection {
+		seen, err := s.Inspect(paths[i])
+		if err != nil {
+			return nil
+		}
+		return &seen
+	}, func(i int, seen *Inspection) {
+		if seen != nil {
+			use(paths[i], *seen)
+		}
+	})
+}
+
 // Declarations looks up what the project declares.
 type Declarations interface {
 	Class(name string) (codex.Class, bool)
