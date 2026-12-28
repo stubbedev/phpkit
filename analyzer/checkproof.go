@@ -521,11 +521,8 @@ func (a *Analyzer) provenTags(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) tagsReplaced(k, of codex.Class, head ast.Span) {
-	for tag := range of.Members() {
+	for _, tag := range a.handsDown(of, taggedInheritance) {
 		origin := tag.Member().Origin()
-		if origin == codex.Declared {
-			continue
-		}
 		find := k.Property
 		if origin == codex.PseudoMethod {
 			find = k.Method

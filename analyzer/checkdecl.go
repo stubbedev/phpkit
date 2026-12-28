@@ -835,7 +835,7 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 		return
 	}
 	postpones := decl.Kind() == symbols.Class && decl.Flags()&symbols.Abstract != 0
-	for look := range k.Members() {
+	for look := range a.unchecked(k, unfinishedInheritance) {
 		m := look.Member()
 		private := look.Visibility() == symbols.Private && look.Declaring().Kind() == symbols.Trait
 		if postpones && !private || private && a.inherits(k, look) {
@@ -902,6 +902,17 @@ func (a *Analyzer) unimplementedHooks(k codex.Class, look codex.Lookup, head ast
 	if a.cb.Version() < token.PHP84 || !a.enabled.has(UnimplementedProperty) {
 		return
 	}
+	needs := a.hooksLacked(k, look)
+	if needs.getter != token.TextNone {
+		a.breach(UnimplementedProperty, head, msgUnimplementedProperty, k.Name(), token.TextHookGet, needs.getter, look.Name())
+	}
+	if needs.setter != token.TextNone {
+		a.breach(UnimplementedProperty, head, msgUnimplementedProperty, k.Name(), token.TextHookSet, needs.setter, look.Name())
+	}
+}
+
+// hooksLacked tells which hooks of a property no declaration of it gives.
+func (a *Analyzer) hooksLacked(k codex.Class, look codex.Lookup) hookNeeds {
 	var needs hookNeeds
 	needs.declaration(look)
 	for _, interfaces := range [...]bool{false, true} {
@@ -918,12 +929,7 @@ func (a *Analyzer) unimplementedHooks(k codex.Class, look codex.Lookup, head ast
 			}
 		}
 	}
-	if needs.getter != token.TextNone {
-		a.breach(UnimplementedProperty, head, msgUnimplementedProperty, k.Name(), token.TextHookGet, needs.getter, look.Name())
-	}
-	if needs.setter != token.TextNone {
-		a.breach(UnimplementedProperty, head, msgUnimplementedProperty, k.Name(), token.TextHookSet, needs.setter, look.Name())
-	}
+	return needs
 }
 
 func descendsFromEnum(k codex.Class) bool {

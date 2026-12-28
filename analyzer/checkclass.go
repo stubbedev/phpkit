@@ -258,8 +258,8 @@ func (a *Analyzer) ambiguousConstants(k codex.Class, head ast.Span) {
 	if !a.enabled.has(AmbiguousConstantInheritance) {
 		return
 	}
-	for look := range k.Members() {
-		if look.Member().Kind() != symbols.Constant || look.Declaring() == k.Decl() || look.Visibility() == symbols.Private {
+	for look := range a.unchecked(k, ambiguousInheritance) {
+		if look.Declaring() == k.Decl() {
 			continue
 		}
 		if other, ok := a.otherConstant(k, look); ok {
@@ -269,15 +269,16 @@ func (a *Analyzer) ambiguousConstants(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) otherConstant(k codex.Class, look codex.Lookup) (codex.ClassLike, bool) {
+	if look.Member().Kind() != symbols.Constant || look.Visibility() == symbols.Private {
+		return codex.ClassLike{}, false
+	}
 	from := look.Declaring()
 	for anc := range k.Ancestors() {
 		if anc == from || anc.Kind() == symbols.Trait || a.cb.Extends(from.Name(), anc.Name()) || a.cb.Extends(anc.Name(), from.Name()) {
 			continue
 		}
-		for m := range anc.Members() {
-			if m.Kind() == symbols.Constant && m.Name() == look.Name() && m.Visibility() != symbols.Private {
-				return anc, true
-			}
+		if other, ok := a.cb.Declared(anc).Constant(look.Name()); ok && other.Declaring() == anc && other.Visibility() != symbols.Private {
+			return anc, true
 		}
 	}
 	return codex.ClassLike{}, false

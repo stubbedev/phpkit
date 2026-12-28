@@ -119,8 +119,8 @@ func (a *Analyzer) returnsAsBuiltin() bool {
 	if a.fn.closure || a.fn.class == (codex.Class{}) || !a.fn.member.DocType().IsNil() {
 		return false
 	}
-	for ancestor := range a.fn.class.Ancestors() {
-		if _, ok := ancestor.DeclaredMethod(a.fn.member.Name()); ok && a.cb.Builtin(ancestor.File()) {
+	for ancestor := range a.fn.class.DeclaredAbove(a.fn.member.Name()) {
+		if a.cb.Builtin(ancestor.File()) {
 			return true
 		}
 	}

@@ -82,7 +82,7 @@ func (a *Analyzer) usedContracts(k codex.Class, head ast.Span) {
 	if !a.enabled.has(ImmutableDependency) {
 		return
 	}
-	for look := range k.Members() {
+	for look := range a.unchecked(k, usedInheritance) {
 		if look.Member().Kind() != symbols.Method || look.Declaring().Kind() != symbols.Trait || constructor(look.Member()) {
 			continue
 		}
@@ -96,12 +96,8 @@ func (a *Analyzer) usedContracts(k codex.Class, head ast.Span) {
 // name may change less.
 func (a *Analyzer) looserThan(k codex.Class, look codex.Lookup, compared func(symbols.ClassKind) bool) (codex.ClassLike, codex.Member, bool) {
 	own := contractOf(look.Member(), look.Declaring())
-	for ancestor := range k.Ancestors() {
-		if !compared(ancestor.Kind()) {
-			continue
-		}
-		m, ok := ancestor.DeclaredMethod(look.Name())
-		if !ok || m == look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) && m.Capabilities() == 0 || contractOf(m, ancestor).Allows(own) {
+	for ancestor, m := range k.DeclaredAbove(look.Name()) {
+		if !compared(ancestor.Kind()) || m == look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) && m.Capabilities() == 0 || contractOf(m, ancestor).Allows(own) {
 			continue
 		}
 		return ancestor, m, true

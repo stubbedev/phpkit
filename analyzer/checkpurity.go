@@ -224,11 +224,11 @@ func (a *Analyzer) purityOf(m codex.Member, class codex.Class) (pure, known bool
 	if look, ok := class.Method(m.Name()); ok {
 		owner = look.Declaring().Doc()
 	}
-	for ancestor := range class.Ancestors() {
+	for _, overridden := range class.DeclaredAbove(m.Name()) {
 		if doc&(codex.Pure|codex.Impure) != 0 || !a.inheritsPurity() {
 			break
 		}
-		if overridden, ok := ancestor.DeclaredMethod(m.Name()); ok && overridden.Visibility() != symbols.Private && !a.cb.Builtin(overridden.File()) {
+		if overridden.Visibility() != symbols.Private && !a.cb.Builtin(overridden.File()) {
 			doc |= overridden.Doc()
 		}
 	}

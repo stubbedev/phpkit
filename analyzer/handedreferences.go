@@ -293,7 +293,7 @@ func (a *Analyzer) handedWritten(target ast.Expr, s *scope) {
 // handedProperties gives the names of the properties that the methods of a class hand out
 // by reference, which any code may write to then.
 func (a *Analyzer) handedProperties(class codex.Class) (names []string, unnamed bool) {
-	for look := range class.Members() {
+	for look := range a.unchecked(class, referredInheritance) {
 		m := look.Member()
 		if m.Kind() != symbols.Method || m.Flags()&symbols.ByRef == 0 || a.cb.Builtin(m.File()) {
 			continue

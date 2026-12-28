@@ -1,0 +1,4 @@
+# name source statement: /* repeated */ stands for the repetitions of the statement and @ for the number of one; a statement of several parts, with that text between them, is repeated in as many places
+properties `<?php class A { /* repeated */ } /* repeated */` `public int $p@ = 1;/* repeated */class C@ extends A { public function f(): int { return $this->p@; } }`
+constants `<?php class A { /* repeated */ } /* repeated */` `const P@ = 1;/* repeated */class C@ extends A { public function f(): int { return self::P@; } }`
+methods `<?php class A { /* repeated */ } /* repeated */` `public function m@(): int { return @; }/* repeated */class C@ extends A { }`

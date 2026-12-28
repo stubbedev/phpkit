@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
@@ -57,6 +58,12 @@ const (
 	errContains     = "%s contains %s: got %v, want %v"
 	errAncestors    = "%s extends %v, want %s"
 	errDocType      = "%s: %v"
+	heldCases       = "heldmembers.txt"
+	heldSource      = "heldmembers.php"
+	heldTimes       = 100
+	heldScale       = 4
+	heldLimit       = 5
+	errHeld         = "%d heirs hold %d members, %d hold %d"
 )
 
 type plainScope struct{}
@@ -239,5 +246,26 @@ func TestAnyBuiltinMayBeExtendedWhereClassesAreSupplied(t *testing.T) {
 		if !w.cb.Extended(name) {
 			t.Errorf(errMayExtend, name)
 		}
+	}
+}
+
+// TestHeirsHoldWhatTheyAdd has many classes that inherit as many members, which only the class
+// that declares them keeps.
+func TestHeirsHoldWhatTheyAdd(t *testing.T) {
+	for _, c := range casefile.Fixed(t, heldCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			held := func(times int) int {
+				b := codextest.NewBuilder(t, nil, token.PHP84)
+				n := 0
+				for class := range b.Add(heldSource, casefile.Repeated(c[1], c[2], times)).Scan.Classes() {
+					n += b.Codebase.Declared(class).MembersHeld()
+				}
+				return n
+			}
+			few, many := held(heldTimes), held(heldScale*heldTimes)
+			if few < heldTimes || many > heldLimit*few {
+				t.Errorf(errHeld, heldTimes, few, heldScale*heldTimes, many)
+			}
+		})
 	}
 }

@@ -289,9 +289,9 @@ func (a *Analyzer) inferClass(k codex.Class, inputs []Input, before *inference) 
 
 func (r *classReader) collect() {
 	a := r.a
-	for look := range r.class.Members() {
+	for look := range r.class.OwnMembers() {
 		m := look.Member()
-		if look.Visibility() != symbols.Private || m.Origin() != codex.Declared || !ownCode(r.class, look) {
+		if look.Visibility() != symbols.Private || m.Origin() != codex.Declared {
 			continue
 		}
 		switch m.Kind() {
@@ -315,9 +315,9 @@ func (r *classReader) collect() {
 // collectOthers adds the methods that are not private, as code of the class calls
 // them too.
 func (r *classReader) collectOthers() {
-	for look := range r.class.Members() {
+	for look := range r.class.OwnMembers() {
 		if m := look.Member(); m.Kind() == symbols.Method && m.Origin() == codex.Declared && m.Flags()&symbols.Abstract == 0 &&
-			r.numberOf(m) == missing && ownCode(r.class, look) && r.a.memberType(look).IsNil() {
+			r.numberOf(m) == missing && r.a.memberType(look).IsNil() {
 			r.add(m, false, nil)
 		}
 	}

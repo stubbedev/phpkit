@@ -371,13 +371,12 @@ func (a *Analyzer) leaveWalk(outer walking) {
 }
 
 func (c *classScan) empty() {
-	methods := c.methods[:cap(c.methods)]
-	for i := range methods {
-		methods[i].empty()
+	for i := range c.methods {
+		c.methods[i].empty()
 	}
 	c.closures.empty()
 	*c = classScan{
-		methods: methods[:0], positions: c.positions[:0], ranked: emptied(c.ranked), closures: c.closures,
+		methods: c.methods[:0], positions: c.positions[:0], ranked: emptied(c.ranked), closures: c.closures,
 		nonPlain: emptied(c.nonPlain), handedOut: emptied(c.handedOut), contained: c.contained[:0], overrides: emptied(c.overrides),
 	}
 }
@@ -437,8 +436,8 @@ func classDeclAt(tree *ast.File, at ast.Span) symbols.ClassDecl {
 func (a *Analyzer) overrideWrites(c *classScan) {
 	k := a.walking.class
 	var properties []string
-	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Property && ownCode(k, look) && look.Member().Flags()&symbols.Static == 0 && ownWritten(k, look) {
+	for look := range k.OwnMembers() {
+		if look.Member().Kind() == symbols.Property && look.Member().Flags()&symbols.Static == 0 && ownWritten(k, look) {
 			properties = append(properties, look.Name())
 		}
 	}

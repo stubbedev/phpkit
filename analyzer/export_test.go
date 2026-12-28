@@ -86,6 +86,7 @@ const (
 	Evaluations      = "evaluations"
 	CopiesPassed     = "copies"
 	TypesJoined      = "joined"
+	MembersChecked   = "checked"
 )
 
 // comparingHierarchy counts how often the checker asks whether a class extends
@@ -114,7 +115,7 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	related, passed, joined := a.arena.PairsRelated(), a.arena.PartsPassed(), a.arena.TypesJoined()
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - related, PartsPassed: a.arena.PartsPassed() - passed, FactsHandled: a.factsWeighed + a.listed.pairs.linked + a.cascade.subjects.linked, ChunksCopied: a.chunks.copied, Evaluations: a.flow.sought, CopiesPassed: a.writeFlow.passed, TypesJoined: a.arena.TypesJoined() - joined}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - related, PartsPassed: a.arena.PartsPassed() - passed, FactsHandled: a.factsWeighed + a.listed.pairs.linked + a.cascade.subjects.linked, ChunksCopied: a.chunks.copied, Evaluations: a.flow.sought, CopiesPassed: a.writeFlow.passed, TypesJoined: a.arena.TypesJoined() - joined, MembersChecked: a.membersChecked()}
 	if a.infersUndeclared() {
 		inferred := a.inferences()
 		work[SlotsVisited], work[BodiesRead], work[BytesRead] = int(inferred.visited.Load()), int(inferred.bodies.Load()), int(inferred.bytes.Load())
@@ -126,6 +127,20 @@ func (a *Analyzer) Work(in Input) map[string]int {
 		work[MemberNames] += a.spareUses[i].names.sought
 	}
 	return work
+}
+
+// membersChecked counts the members that the checks of all kinds go through in the classes of
+// the file.
+func (a *Analyzer) membersChecked() int {
+	checked := 0
+	for c := range a.file.Classes() {
+		for of := range inheritances {
+			for range a.unchecked(a.cb.Declared(c), of) {
+				checked++
+			}
+		}
+	}
+	return checked
 }
 
 // WorkWideningDeep counts the pairs of types and the levels that a fresh analyzer

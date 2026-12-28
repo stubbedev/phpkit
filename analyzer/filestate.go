@@ -27,6 +27,7 @@ func (a *Analyzer) leaveFile() {
 	a.chunks.wipe()
 	a.declaredNames.reset()
 	a.methodUses.reset()
+	clear(a.handedDown)
 }
 
 func wipe[T any](buffer *[]T) {

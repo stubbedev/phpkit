@@ -50,7 +50,7 @@ func (a *Analyzer) uninitializedProperties(k codex.Class, head ast.Span) {
 	if constructed = constructed && !a.cb.Builtin(constructor.Declaring().File()); constructed {
 		run.follow(constructor)
 	}
-	for look := range k.Members() {
+	for look := range a.unchecked(k, unsetInheritance) {
 		m := look.Member()
 		if awaits := a.awaitsValue(look) || own && run.leavesPromoted(look); m.Kind() != symbols.Property || !awaits {
 			continue
@@ -89,7 +89,7 @@ func (a *Analyzer) readBeforeSet(k codex.Class, members ast.Nodes[ast.Member]) {
 	if constructor.IsNil() {
 		return
 	}
-	for look := range k.Members() {
+	for look := range a.unchecked(k, unsetInheritance) {
 		if look.Member().Kind() == symbols.Property && a.awaitsValue(look) {
 			run := constructorRun{a: a, read: UninitializedRead, message: msgUninitializedRead, class: k.Name(), property: look.Name()}
 			run.run(constructor.Stmts())
@@ -108,7 +108,7 @@ func (a *Analyzer) awaitsValue(look codex.Lookup) bool {
 func startsUnset(m codex.Member) bool { return m.Flags()&neverAwaitsValue == 0 && m.Value().IsNil() }
 
 func (a *Analyzer) awaitsPrivately(k codex.Class) bool {
-	for look := range k.Members() {
+	for look := range a.unchecked(k, unsetInheritance) {
 		m := look.Member()
 		if m.Kind() == symbols.Property && look.Visibility() == symbols.Private && (look.Declaring().Name() == k.Name() || look.Declaring().Kind() == symbols.Trait) &&
 			a.staysUnset(m) {
@@ -126,7 +126,7 @@ func (a *Analyzer) initializesProperties() bool {
 	if a.inClosure() || !a.fn.head.constructs {
 		return false
 	}
-	for look := range a.fn.class.Members() {
+	for look := range a.unchecked(a.fn.class, unsetInheritance) {
 		if m := look.Member(); m.Kind() == symbols.Property && a.staysUnset(m) {
 			return true
 		}

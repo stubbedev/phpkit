@@ -354,9 +354,8 @@ func mayHaveSideEffects(m codex.Member) bool {
 func isThisType(t types.Type) bool { return t.Kind() == types.KindNamed && t.Late() == types.This }
 
 func inheritsPurity(k codex.Class, name string) bool {
-	for ancestor := range k.Ancestors() {
-		m, ok := ancestor.DeclaredMethod(name)
-		if ok && (ancestor.Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || !constructor(m) && !mayHaveSideEffects(m)) {
+	for ancestor, m := range k.DeclaredAbove(name) {
+		if ancestor.Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || !constructor(m) && !mayHaveSideEffects(m) {
 			return true
 		}
 	}

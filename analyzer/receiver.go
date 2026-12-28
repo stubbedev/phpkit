@@ -612,8 +612,8 @@ func (w *ownWalk) call(k codex.Class, calls []scannedCall) {
 
 func (w *ownWalk) thisLetOut(by codex.BodyReader, k codex.Class) {
 	letOut := false
-	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Member().Body(by).Flags()&codex.LetsThisOut != 0 {
+	for look := range k.OwnMembers() {
+		if look.Member().Kind() == symbols.Method && look.Member().Body(by).Flags()&codex.LetsThisOut != 0 {
 			letOut = true
 			break
 		}
@@ -624,8 +624,8 @@ func (w *ownWalk) thisLetOut(by codex.BodyReader, k codex.Class) {
 }
 
 func (w *ownWalk) reachable(k codex.Class) {
-	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Visibility() != symbols.Private && !strings.EqualFold(look.Name(), token.TextConstructor) {
+	for look := range k.OwnMembers() {
+		if look.Member().Kind() == symbols.Method && look.Visibility() != symbols.Private && !strings.EqualFold(look.Name(), token.TextConstructor) {
 			w.pending = append(w.pending, ownCall{look: look, exact: true})
 		}
 	}
@@ -661,9 +661,9 @@ func (a *Analyzer) traitsFollowed(k codex.Class) bool {
 }
 
 func (a *Analyzer) lambdaWritten(k codex.Class, property string) bool {
-	for look := range k.Members() {
+	for look := range k.OwnMembers() {
 		m := look.Member()
-		if m.Kind() != symbols.Method || !ownCode(k, look) {
+		if m.Kind() != symbols.Method {
 			continue
 		}
 		for written := range m.Body(a).LambdaWrites() {

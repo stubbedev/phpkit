@@ -94,7 +94,7 @@ func (a *Analyzer) runsForProperties(receiver types.Type, k codex.Class) bool {
 	if a.accessesProperties(receiver, k) {
 		return true
 	}
-	for look := range k.Members() {
+	for look := range a.unchecked(k, hookedInheritance) {
 		if look.Member().Stated()&codex.HookedProperty != 0 {
 			return true
 		}

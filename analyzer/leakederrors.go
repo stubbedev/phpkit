@@ -35,7 +35,7 @@ func (a *Analyzer) overrideHookThrows(k codex.Class, head ast.Span) {
 	if !a.reports(codes(UncaughtError)) {
 		return
 	}
-	for look := range k.Members() {
+	for look := range a.unchecked(k, hookedInheritance) {
 		m := look.Member()
 		if m.Kind() != symbols.Property || m.Stated()&codex.HookedProperty == 0 {
 			continue
