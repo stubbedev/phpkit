@@ -1622,6 +1622,9 @@ negatedchecks.php:17:9 impossible-condition !is_string(($i = $l)) is always fals
 negatedchecks.php:18:10 redundant-condition ($j = $this) instanceof V is always true
 negatedchecks.php:19:9 impossible-condition !is_string($k = $l) is always false
 negatedchecks.php:20:10 impossible-condition !is_string($n = $l) is always false
+negatedsums.php:6:5 missing-iterable-value-type Agreed\Negatedsums\Limits::last return type with no value type in iterable type array
+negatedsums.php:8:9 unused-pure-result calling array_slice on its own has no effect: it is pure and its result is not used
+negatedsums.php:8:28 possibly-invalid-argument argument $offset of array_slice expects int, float|int given
 nestedtraitself.php:15:9 mismatching-docblock-var-type @var of $held is Agreed\NestedTraitSelf\Named, which the assigned Agreed\NestedTraitSelf\Item does not allow
 neverclass.php:7:10 redundant-condition $c instanceof \Countable is always true
 neverreceivers.php:6:2 missing-iterable-value-type Agreed\Neverreceivers\R::k has parameter $z with no value type in iterable type array

@@ -2775,7 +2775,7 @@ func (a *Analyzer) unaryResult(op token.Kind, operand types.Type) types.Type {
 			if ints.Kind() == types.KindNever {
 				return a.negatedFloats(operand)
 			}
-			return ar.Union(a.arithmetic(token.Minus, ints, ints), a.negatedFloats(operand))
+			return a.resultOfBoth(operand, operand, a.arithmetic(token.Minus, ints, ints), a.negatedFloats(operand))
 		}
 		return a.arithmetic(token.Minus, ar.IntLit(0), operand)
 	case token.Plus:
