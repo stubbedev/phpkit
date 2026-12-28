@@ -3774,6 +3774,19 @@ writes.php:408:5 unused-pure-result calling read on its own has no effect: it is
 writes.php:414:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:416:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:430:5 unused-pure-result calling run on its own has no effect: it is pure and its result is not used
+writtenaliases.php:7 $text = 'abc' => 'abc'
+writtenaliases.php:8 $found = [] => array{}
+writtenaliases.php:10 $item = &$text => 'abc'|'x'|null
+writtenaliases.php:16 $found = [1, 2, 3] => array{1, 2, 3}
+writtenaliases.php:19 $text = 1 => 1
+writtenaliases.php:21 $name = '' => ''
+writtenaliases.php:29 $fields = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+writtenaliases.php:30 $kept = [$count, $text] => array{int, string}
+writtenaliases.php:32 $item = &$value => 'x'|bool|null
+writtenaliases.php:35 $text = $text . 'a' => non-falsy-string
+writtenaliases.php:37 $kept[] = $text => non-falsy-string
+writtenaliases.php:5:1 missing-return-type Undeclared\WrittenAliases\writtenByAnotherName has no return type
+writtenaliases.php:27:1 missing-return-type Undeclared\WrittenAliases\writtenByALoop has no return type
 writtenbyname.php:11 $r = &$x => mixed
 writtenbyname.php:20 $got = $n => mixed
 writtenbyname.php:28 $got = $n => mixed

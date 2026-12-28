@@ -204,7 +204,7 @@ func (s *scope) setVariable(name string, t valued) {
 	}
 	for _, name := range aliases {
 		s.forgetReading(name)
-		s.unlinkSource(name)
+		s.unlink(name)
 	}
 }
 
@@ -568,16 +568,11 @@ func (s *scope) buffer(level types.Type) {
 }
 
 func (s *scope) unlink(name string) {
-	s.unlinkSource(name)
-	if len(s.facts) == 0 {
-		return
-	}
-	s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.subject == name || f.variable == name })
-}
-
-func (s *scope) unlinkSource(name string) {
 	if s.vars.count(linkedVariable) > 0 {
 		s.dropLinksTo(s.vars.names.find(name), func(source string) bool { return source == name })
+	}
+	if len(s.facts) > 0 {
+		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.subject == name || f.variable == name })
 	}
 }
 
