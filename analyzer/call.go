@@ -168,7 +168,9 @@ type declared struct {
 	received bool
 	// left is the parameter of which the body is read for what it leaves in it.
 	left leftParam
-	ok   bool
+	// included is the file of which the code outside of its functions is read, if any.
+	included *codex.File
+	ok       bool
 }
 
 func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {

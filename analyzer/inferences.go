@@ -11,12 +11,14 @@ import (
 
 // inferredKey names a body: a function, or a method as the class runs it. One
 // without a member is all of the class. One that is received runs on an object of
-// exactly that class. One with a left parameter is of what the body leaves in that.
+// exactly that class. One with a left parameter is of what the body leaves in that. One with
+// a file is of the code outside of its functions.
 type inferredKey struct {
 	class    string
 	member   codex.Member
 	received bool
 	left     leftParam
+	included *codex.File
 }
 
 // inference is what a body or a class gives. A late one of a body may be another

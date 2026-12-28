@@ -160,7 +160,18 @@ func (a *Analyzer) readsShort(m codex.Member) bool {
 	return a.readable(m.File()) && m.Span().End-m.Span().Start <= inferredBytes
 }
 
+// file gives where the body is.
+func (d declared) file() *codex.File {
+	if d.included != nil {
+		return d.included
+	}
+	return d.member.File()
+}
+
 func inferredKeyOf(d declared) inferredKey {
+	if d.included != nil {
+		return inferredKey{included: d.included}
+	}
 	if d.kind == FunctionCall {
 		return inferredKey{member: d.member, left: d.left}
 	}
@@ -260,6 +271,9 @@ func keptApart(t types.Type) types.Type {
 }
 
 func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
+	if d.included != nil {
+		return a.leftByFile()
+	}
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {
 		return valued{}, false

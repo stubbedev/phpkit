@@ -29,31 +29,33 @@ const (
 	undeclaredGroups = "undeclaredgroups"
 	// undeclaredReferences returns references, which a run that notes values cannot.
 	undeclaredReferences = "undeclaredreferences"
-	undeclaredChange     = "undeclaredchange"
-	undeclaredEdited     = "edited"
-	undeclaredCaller     = "caller.php"
-	undeclaredBetween    = "between.php"
-	undeclaredGiven      = "given.php"
-	readingsProject      = "readings"
-	unloadedProject      = "unloaded"
-	undeclaredSupplied   = "undeclaredsupplied"
-	undeclaredAccepted   = "undeclaredaccepted"
-	undeclaredUnions     = "declaredunions.php"
-	provenUnions         = "provenunions.txt"
-	lineUndeclaredLevel  = "level %d"
-	suppliedFile         = "supplied/Filler.php"
-	suppliedClass        = `Undeclared\Supplied\Filler`
-	errLoaded            = "%s is loaded, but no body of it can be inferred from"
-	lineRead             = "%s: %d bodies of %d bytes, read %d times and %d bytes"
-	readingLimits        = "readings/limits.txt"
-	errUnlimited         = "%s has no limit for %s"
-	errRead              = "%s: inference reads %d bytes for %d bytes of bodies, more than %d times as much"
-	lineAssigned         = "%s:%d %s => %s"
-	inferredAmongRules   = "inferredamongrules.txt"
-	lineConfiguration    = "%s:"
-	lineLeftOut          = "- %s"
-	lineFound            = "+ %s"
-	errOrderShows        = "%s depends on what else is analysed:\n%s"
+	// undeclaredIncludes asks for what other files return and set.
+	undeclaredIncludes  = "undeclaredincludes"
+	undeclaredChange    = "undeclaredchange"
+	undeclaredEdited    = "edited"
+	undeclaredCaller    = "caller.php"
+	undeclaredBetween   = "between.php"
+	undeclaredGiven     = "given.php"
+	readingsProject     = "readings"
+	unloadedProject     = "unloaded"
+	undeclaredSupplied  = "undeclaredsupplied"
+	undeclaredAccepted  = "undeclaredaccepted"
+	undeclaredUnions    = "declaredunions.php"
+	provenUnions        = "provenunions.txt"
+	lineUndeclaredLevel = "level %d"
+	suppliedFile        = "supplied/Filler.php"
+	suppliedClass       = `Undeclared\Supplied\Filler`
+	errLoaded           = "%s is loaded, but no body of it can be inferred from"
+	lineRead            = "%s: %d bodies of %d bytes, read %d times and %d bytes"
+	readingLimits       = "readings/limits.txt"
+	errUnlimited        = "%s has no limit for %s"
+	errRead             = "%s: inference reads %d bytes for %d bytes of bodies, more than %d times as much"
+	lineAssigned        = "%s:%d %s => %s"
+	inferredAmongRules  = "inferredamongrules.txt"
+	lineConfiguration   = "%s:"
+	lineLeftOut         = "- %s"
+	lineFound           = "+ %s"
+	errOrderShows       = "%s depends on what else is analysed:\n%s"
 )
 
 func inferring(load func(string) analyzer.Input) analyzer.Config {
@@ -112,7 +114,7 @@ func assignedLines(tb testing.TB, a *analyzer.Analyzer, f codextest.File) []stri
 }
 
 func TestUndeclared(t *testing.T) {
-	for _, project := range [...]string{undeclaredProject, undeclaredReferences, undeclaredGroups} {
+	for _, project := range [...]string{undeclaredProject, undeclaredReferences, undeclaredGroups, undeclaredIncludes} {
 		t.Run(project, func(t *testing.T) {
 			cb, files := codextest.Load(t, filepath.Join(testdata, project))
 			a := analyzer.New(cb, inferring(codextest.Loader(t, files)))
@@ -231,6 +233,10 @@ func TestUndeclaredFromAnywhere(t *testing.T) {
 
 func TestUndeclaredGroupsFromAnywhere(t *testing.T) {
 	sameFromAnywhere(t, undeclaredGroups, 1)
+}
+
+func TestUndeclaredIncludesFromAnywhere(t *testing.T) {
+	sameFromAnywhere(t, undeclaredIncludes, 1)
 }
 
 // sameFromAnywhere has different files ask first for what all of them ask.

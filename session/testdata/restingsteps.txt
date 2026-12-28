@@ -39,3 +39,6 @@ set includedagain.php includedplain.php
 set includedagain.php includedwriting.php
 set includedagain.php includedplain.php
 remove includedagain.php
+set config.php confignumber.php
+set config.php configtext.php
+remove config.php

@@ -705,7 +705,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   both. What a body gives counts only where that body is certain to run, so
   not for a method that a subclass may override. A method that is called on an
   object of a known class is read as that class runs it, unless more than 16
-  classes extend the one that declares it. Where a body only hands an
+  classes extend the one that declares it. An `include` of a file whose path is known
+  gives what the code of that file returns and leaves in its variables. Where a body only hands an
   undeclared parameter on, as in `return [$value]`, or returns what calling it gives,
   as in `return $callback()`, what it returns follows what each call passes. A union that inference joins itself passes where one of its
   members does; one that a declaration in the body or an argument gives is as strict

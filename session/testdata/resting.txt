@@ -38,6 +38,9 @@ set includedagain.php includedplain.php names [], src/includes.php differ
 set includedagain.php includedwriting.php names [], src/includes.php differ
 set includedagain.php includedplain.php names [], src/includes.php differ
 remove includedagain.php names [], src/includes.php differ
+set config.php confignumber.php names [],  differ
+set config.php configtext.php names [],  differ
+remove config.php names [],  differ
 set lazy.php magic.php names [],  differ
 set drop.php length.php names [],  differ
 set drop.php size.php names [resting\held resting\lazy], src/Reader.php differ
@@ -78,3 +81,6 @@ set includedagain.php includedplain.php names [], src/includes.php differ
 set includedagain.php includedwriting.php names [], src/includes.php differ
 set includedagain.php includedplain.php names [], src/includes.php differ
 remove includedagain.php names [], src/includes.php differ
+set config.php confignumber.php names [], src/configured.php src/configuredfrom.php differ
+set config.php configtext.php names [], src/configured.php src/configuredfrom.php differ
+remove config.php names [], src/configured.php src/configuredfrom.php differ

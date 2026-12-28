@@ -4,16 +4,19 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 // included lets the code of a file do to the variables here what it does. A file that is
-// known writes the variables that it names, and any other one may write all of them.
-func (a *Analyzer) included(e ast.Include, s *scope) {
+// known writes the variables that it names, and any other one may write all of them. It gives
+// the value of the expression.
+func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 	does, known := a.cb.Included(a, a.file.Path(), e.Span())
 	if !known {
 		a.unknownRan(s)
-		return
+		return types.Type{}
 	}
+	read := a.readIncluded(does.File)
 	if does.Effects {
 		s.dropPath(bufferKey)
 		a.anythingRan(s)
@@ -23,12 +26,27 @@ func (a *Analyzer) included(e ast.Include, s *scope) {
 			}
 		}
 	}
-	for _, name := range does.Names[codex.NameLent] {
-		a.mayBeWritten(name, a.anyWritten(), s)
+	leave := func(use codex.NameUse, unknown func(name string)) {
+		for _, name := range does.Names[use] {
+			if left := a.variableOfInclude(read, name, e.Token()); !left.typ.IsNil() {
+				a.includedLeft(name, left, s)
+			} else {
+				unknown(name)
+			}
+		}
 	}
-	for _, name := range does.Names[codex.NameWritten] {
-		a.includedWrote(name, s)
+	leave(codex.NameLent, func(name string) { a.mayBeWritten(name, a.anyWritten(), s) })
+	leave(codex.NameWritten, func(name string) { a.includedWrote(name, s) })
+	return a.valueOfInclude(read, e.Token())
+}
+
+// includedLeft sets a variable to what included code surely leaves in it.
+func (a *Analyzer) includedLeft(name string, left valued, s *scope) {
+	if name == token.TextThis || superglobals[name] {
+		return
 	}
+	s.set(name, left)
+	s.holderWritten(name)
 }
 
 // includedWrote leaves nothing known of a variable that included code writes. It is not

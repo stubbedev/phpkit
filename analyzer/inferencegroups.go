@@ -336,7 +336,7 @@ func (a *Analyzer) makeInference(needed neededInference, r *groupReading, before
 	defer all.giveBack(reader)
 	reader.inferred = inferring{shared: all, chain: a.inferred.chain, reading: r}
 	if needed.body.ok {
-		return reader.inferBody(needed.body, a.fileInput(needed.body.member.File()), before, change)
+		return reader.inferBody(needed.body, a.fileInput(needed.body.file()), before, change)
 	}
 	return reader.inferClass(needed.class, a.classInputs(needed.class), before)
 }

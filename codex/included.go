@@ -141,6 +141,7 @@ func (c *Codebase) IncludesAlike(path string, now *File) bool {
 // Included is what including a file does to the code that includes it. A file has effects
 // if it may change more than the variables that it names.
 type Included struct {
+	File    *File
 	Names   [numNameUses][]string
 	Effects bool
 }
@@ -163,6 +164,9 @@ func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, 
 		by.ReadsBodies(f)
 		if f.scope.flags&WritesUnnamed != 0 {
 			return Included{}, false
+		}
+		if found.File == nil {
+			found.File = f
 		}
 		found.add(f)
 		table, _ := c.index.Table(path)

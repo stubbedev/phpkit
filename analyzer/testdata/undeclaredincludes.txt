@@ -1,0 +1,26 @@
+includedgiven.php:3:5 undefined-variable variable $given is not defined
+includedsettings.php:3 $level = 3 => 3
+includedsettings.php:4 $title = 'Level ' . $level => 'Level 3'
+includedsettings.php:6 $sometimes = 1.5 => 1.5
+includedshared.php:3 $one = 1 => 1
+includedshared.php:4 $other = &$one => 1
+includedvalue.php:7 $config = require __DIR__ . '/includedconfig.php' => array{name: literal-string&lowercase-string&non-falsy-string, sizes: array{int, int}, debug: bool}
+includedvalue.php:19 $level = null => null
+includedvalue.php:27 $level = null => null
+includedvalue.php:52 $configured = configured() => array{literal-string&lowercase-string&non-falsy-string, array{int, int}}
+includedvalue.php:53 $once = once() => __benevolent<array{name: literal-string&lowercase-string&non-falsy-string, sizes: array{int, int}, debug: bool}|true>
+includedvalue.php:54 $settings = settings() => array{int, literal-string&non-falsy-string, mixed}
+includedvalue.php:55 $settingsOnce = settingsOnce() => mixed
+includedvalue.php:56 $nothing = nothing() => int
+includedvalue.php:57 $given = given('a') => __benevolent<array{nonnull, int}|int>
+includedvalue.php:58 $shared = shared() => array{mixed, mixed}
+includedvalue.php:5:1 missing-return-type Undeclared\IncludedValue\configured has no return type
+includedvalue.php:12:1 missing-return-type Undeclared\IncludedValue\once has no return type
+includedvalue.php:17:1 missing-return-type Undeclared\IncludedValue\settings has no return type
+includedvalue.php:25:1 missing-return-type Undeclared\IncludedValue\settingsOnce has no return type
+includedvalue.php:33:1 missing-return-type Undeclared\IncludedValue\nothing has no return type
+includedvalue.php:38:1 missing-parameter-type Undeclared\IncludedValue\given has parameter $given with no type
+includedvalue.php:38:1 missing-return-type Undeclared\IncludedValue\given has no return type
+includedvalue.php:43:1 missing-return-type Undeclared\IncludedValue\shared has no return type
+includesback.php:3 $back = include __DIR__ . '/includesinturn.php' => mixed
+includesinturn.php:3 $x = 1 => 1
