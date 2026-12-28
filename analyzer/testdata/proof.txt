@@ -1392,6 +1392,43 @@ lambdathrows.php:18:10 uncaught-error Error can be thrown here, and nothing catc
 lambdathrows.php:19:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
+lastingproperties.php:5:95 possible-integer-overflow int + 1 can leave the integer range and become a float
+lastingproperties.php:9:19 unread-property private property LastingProperties\Made::$other is never read
+lastingproperties.php:21:91 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+lastingproperties.php:22:99 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+lastingproperties.php:25:121 possibly-invalid-return-statement LastingProperties\Made::resets returns LastingProperties\Clock|null, declared LastingProperties\Clock
+lastingproperties.php:27:102 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+lastingproperties.php:27:153 unproven-offset nothing shows that the offset string exists on array<string, LastingProperties\Clock>
+lastingproperties.php:46:93 possibly-invalid-return-statement LastingProperties\Loses::other returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:49:101 possibly-invalid-return-statement LastingProperties\Loses::reference returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:52:91 possibly-invalid-return-statement LastingProperties\Loses::loop returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:56:91 possibly-invalid-return-statement LastingProperties\Loses::call returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:58:5 too-wide-reference-type LastingProperties\Loses::clears never assigns LastingProperties\Tick to &$tick, so it can be removed from the parameter type
+lastingproperties.php:60:97 possibly-invalid-return-statement LastingProperties\Loses::closure returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:63:93 possibly-invalid-return-statement LastingProperties\Loses::unset returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:66:101 possibly-invalid-return-statement LastingProperties\Loses::parameter returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:78:89 possibly-invalid-return-statement LastingProperties\Remakes::made returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:98:28 implicitly-nullable-parameter parameter $tick is implicitly nullable through its default null, which PHP 8.4 deprecates
+lastingproperties.php:94:95 possibly-invalid-return-statement LastingProperties\ThroughVariables::emptied returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:95:87 redundant-assignment $a is assigned the value it already has
+lastingproperties.php:95:96 redundant-assignment $b is assigned the value it already has
+lastingproperties.php:97:93 possibly-invalid-return-statement LastingProperties\ThroughVariables::preset returns LastingProperties\Tick|null, declared LastingProperties\Tick
+lastingproperties.php:103:19 unread-property private property LastingProperties\Crowded::$p0 is never read
+lastingproperties.php:104:19 unread-property private property LastingProperties\Crowded::$p1 is never read
+lastingproperties.php:105:19 unread-property private property LastingProperties\Crowded::$p2 is never read
+lastingproperties.php:107:19 unread-property private property LastingProperties\Crowded::$p4 is never read
+lastingproperties.php:108:19 unread-property private property LastingProperties\Crowded::$p5 is never read
+lastingproperties.php:109:19 unread-property private property LastingProperties\Crowded::$p6 is never read
+lastingproperties.php:110:19 unread-property private property LastingProperties\Crowded::$p7 is never read
+lastingproperties.php:111:19 unread-property private property LastingProperties\Crowded::$p8 is never read
+lastingproperties.php:112:19 unread-property private property LastingProperties\Crowded::$p9 is never read
+lastingproperties.php:113:19 unread-property private property LastingProperties\Crowded::$p10 is never read
+lastingproperties.php:114:19 unread-property private property LastingProperties\Crowded::$p11 is never read
+lastingproperties.php:115:19 unread-property private property LastingProperties\Crowded::$p12 is never read
+lastingproperties.php:116:19 unread-property private property LastingProperties\Crowded::$p13 is never read
+lastingproperties.php:117:19 unread-property private property LastingProperties\Crowded::$p14 is never read
+lastingproperties.php:118:19 unread-property private property LastingProperties\Crowded::$p15 is never read
+lastingproperties.php:119:19 unread-property private property LastingProperties\Crowded::$p16 is never read
 lastkeyconstant.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 lastkeyconstant.php:8:5 unused-assignment value assigned to $items[] is never read
 lastkeyconstant.php:16:5 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -2575,7 +2612,6 @@ thrownwrites.php:32:27 missing-type-arguments ThrownWrites\Holder::$rows type wi
 thrownwrites.php:34:5 missing-type-arguments ThrownWrites\Holder::rows return type with generic ArrayObject but no type arguments
 thrownwrites.php:36:31 missing-throws-docblock ThrownWrites\Holder::rows can throw ThrownWrites\Missing, which it does not declare
 thrownwrites.php:44:17 redundant-condition $this->state === 1 is always true
-thrownwrites.php:46:16 possibly-null-method-call method count() called on ArrayObject|null, which might be null
 thrownwrites.php:52:13 missing-throws-docblock ThrownWrites\Holder::refuse can throw ThrownWrites\Refusal, which it does not declare
 thrownwrites.php:71:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
 thrownwrites.php:124:13 missing-throws-docblock ThrownWrites\Counter::refuse can throw ThrownWrites\Counted, which it does not declare

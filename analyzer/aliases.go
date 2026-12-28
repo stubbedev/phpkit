@@ -63,7 +63,7 @@ func (a *Analyzer) reachableWritten(s *scope) {
 	if a.strict&StrictAliases == 0 {
 		return
 	}
-	a.forgetMembers(s, []string{token.TextNone}, a.reachable(s))
+	a.keepsLasting(s, func() { a.forgetMembers(s, []string{token.TextNone}, a.reachable(s)) })
 }
 
 // reachableWrittenBefore forgets the properties that code outside of a lambda can write before
