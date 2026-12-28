@@ -77,9 +77,13 @@ func (u *variableUses) call(c ast.Call) {
 	if !ok {
 		return
 	}
+	if codex.WritesByName(name, args) {
+		u.opaque = true
+		return
+	}
 	var buf [foldBuffer]byte
 	switch string(token.AppendLowerASCII(buf[:0], name)) {
-	case token.TextExtract, token.TextGetDefinedVars:
+	case token.TextGetDefinedVars:
 		u.opaque = true
 	case token.TextFuncGetArgs, token.TextFuncGetArg, token.TextFuncNumArgs:
 		u.args = true

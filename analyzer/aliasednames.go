@@ -6,7 +6,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
-	"github.com/stubbedev/phpkit/token"
 )
 
 // aliasedNames are the variables of a function that may change where the function does not
@@ -88,7 +87,7 @@ func (a *Analyzer) collectAliased(into *aliasedNames, code ast.Node) {
 		case ast.KindArrowFunction:
 			a.aliasedParams(into, ast.Narrow[ast.ArrowFunction](n).Params())
 		case ast.KindCall:
-			if a.callsNamed(ast.Narrow[ast.Call](n), token.TextExtract) {
+			if a.writesByName(ast.Narrow[ast.Call](n)) {
 				into.every = true
 			}
 		case ast.KindInclude, ast.KindEval:

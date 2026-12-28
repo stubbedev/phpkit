@@ -316,7 +316,7 @@ func (site bodySite) receiverUses(variable string) (objectUses, bool) {
 		case ast.KindVariable:
 			kept = kept && (ast.VariableName(site.src.Text, ast.Narrow[ast.Variable](n)) != variable || slices.Contains(held, n.ID()))
 		case ast.KindCall:
-			kept = kept && !codex.CallsExtract(ast.Narrow[ast.Call](n), site.src.Text)
+			kept = kept && !codex.CallsByName(ast.Narrow[ast.Call](n), site.src.Text)
 		}
 		return kept
 	})

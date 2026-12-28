@@ -133,16 +133,29 @@ func (a *Analyzer) silencedArguments(name string) codeSet {
 	return codeSet{}
 }
 
-func (a *Analyzer) callsNamed(c ast.Call, function string) bool {
-	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
-	if !ok {
+// writesByName tells whether a call may write to any variable of the function it is in.
+func (a *Analyzer) writesByName(c ast.Call) bool {
+	name, ok := a.calleeName(c)
+	if !ok || !codex.WritesByName(name, c.Args()) {
 		return false
 	}
-	name := fetch.Name().Span().Text(a.src.Text)
-	if r, ok := a.src.Names.Lookup(fetch.Name().ID()); ok {
-		name = r.Effective()
+	called, _, found := a.calledFunction(c.Expr())
+	return found && codex.WritesByName(called, c.Args())
+}
+
+func (a *Analyzer) calleeName(c ast.Call) (string, bool) {
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return token.TextNone, false
 	}
-	if !strings.EqualFold(name, function) {
+	if r, ok := a.src.Names.Lookup(fetch.Name().ID()); ok {
+		return r.Effective(), true
+	}
+	return fetch.Name().Span().Text(a.src.Text), true
+}
+
+func (a *Analyzer) callsNamed(c ast.Call, function string) bool {
+	if name, ok := a.calleeName(c); !ok || !strings.EqualFold(name, function) {
 		return false
 	}
 	called, _, found := a.calledFunction(c.Expr())

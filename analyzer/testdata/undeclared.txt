@@ -2554,3 +2554,20 @@ writes.php:408:5 unused-pure-result calling read on its own has no effect: it is
 writes.php:414:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:416:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:430:5 unused-pure-result calling run on its own has no effect: it is pure and its result is not used
+writtenbyname.php:11 $r = &$x => mixed
+writtenbyname.php:20 $got = $n => mixed
+writtenbyname.php:28 $got = $n => mixed
+writtenbyname.php:36 $got = $n => int
+writtenbyname.php:44 $got = $n => mixed
+writtenbyname.php:9:1 missing-parameter-type Undeclared\WrittenByName\parsed has parameter $x with no type
+writtenbyname.php:9:1 missing-return-type Undeclared\WrittenByName\parsed has no return type
+writtenbyname.php:12:14 invalid-argument argument $n of Undeclared\WrittenByName\takesInt expects int, mixed given
+writtenbyname.php:13:5 too-few-arguments parse_str expects at least 2 arguments, 1 given
+writtenbyname.php:17:1 missing-return-type Undeclared\WrittenByName\parsedStatic has no return type
+writtenbyname.php:21:5 too-few-arguments parse_str expects at least 2 arguments, 1 given
+writtenbyname.php:25:1 missing-return-type Undeclared\WrittenByName\parsedMultibyte has no return type
+writtenbyname.php:29:5 too-few-arguments mb_parse_str expects at least 2 arguments, 1 given
+writtenbyname.php:30:12 invalid-operand . on mixed and mixed
+writtenbyname.php:33:1 missing-return-type Undeclared\WrittenByName\parsedIntoArray has no return type
+writtenbyname.php:41:1 missing-iterable-value-type Undeclared\WrittenByName\extractedStatic has parameter $all with no value type in iterable type array
+writtenbyname.php:41:1 missing-return-type Undeclared\WrittenByName\extractedStatic has no return type

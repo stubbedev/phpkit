@@ -289,6 +289,7 @@ const (
 	TextCompact               = "compact"
 	TextGetDefinedVars        = "get_defined_vars"
 	TextParseStr              = "parse_str"
+	TextMbParseStr            = "mb_parse_str"
 	TextDirectorySeparator    = "DIRECTORY_SEPARATOR"
 	TextPathSeparatorConstant = "PATH_SEPARATOR"
 	TextEOLConstant           = "PHP_EOL"

@@ -147,8 +147,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if s.references.live() > 0 {
 		a.followChanges(e, s)
 	}
-	if a.extracts(e) {
-		a.extract(ast.Narrow[ast.Call](e), mark, s)
+	if c, ok := ast.As[ast.Call](e); ok && a.writesByName(c) {
+		a.extract(c, mark, s)
 	}
 	if delta, ok := a.bufferDelta(e); ok {
 		level, known := s.buffering()
@@ -305,22 +305,9 @@ func literalString(t types.Type) bool {
 	return flags&types.Literal != 0
 }
 
-func (a *Analyzer) extracts(e ast.Expr) bool {
-	c, ok := ast.As[ast.Call](e)
-	if !ok {
-		return false
-	}
-	callee := c.Callee().Span().Text(a.src.Text)
-	if len(callee) < len(token.TextExtract) || !strings.EqualFold(callee[len(callee)-len(token.TextExtract):], token.TextExtract) {
-		return false
-	}
-	name, _, ok := a.calledFunction(e)
-	return ok && name == token.TextExtract
-}
-
 func (a *Analyzer) extract(c ast.Call, mark int, s *scope) {
 	args := c.Args().Args()
-	if args.Len() == 0 {
+	if args.Len() == 0 || !a.callsNamed(c, token.TextExtract) {
 		s.extract()
 		return
 	}

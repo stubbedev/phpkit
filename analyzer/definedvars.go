@@ -57,7 +57,7 @@ func (a *Analyzer) createsUnnamed() bool {
 		case ast.KindVariableVariable, ast.KindInclude, ast.KindEval:
 			found = true
 		case ast.KindCall:
-			found = found || a.callsNamed(ast.Narrow[ast.Call](n), token.TextExtract)
+			found = found || a.writesByName(ast.Narrow[ast.Call](n))
 		}
 		return !found
 	})

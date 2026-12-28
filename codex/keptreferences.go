@@ -210,10 +210,17 @@ func LeavesInReference(c ast.Closure, name, src string) (left ast.Expr, ok bool)
 	return left, !left.IsNil() && !mayReturnWithout(c.Body().Node(), name, src)
 }
 
-// CallsExtract tells so of a call that may write to any variable of its function.
-func CallsExtract(c ast.Call, src string) bool {
+// WritesByName tells whether a builtin function may write to any variable of the function
+// that calls it: extract, and before PHP 8 parse_str without an array for the result.
+func WritesByName(function string, args ast.ArgList) bool {
+	return strings.EqualFold(function, token.TextExtract) ||
+		args.Args().Len() == 1 && (strings.EqualFold(function, token.TextParseStr) || strings.EqualFold(function, token.TextMbParseStr))
+}
+
+// CallsByName tells so of a call by the name it is written with.
+func CallsByName(c ast.Call, src string) bool {
 	callee := c.Callee().Span().Text(src)
-	return strings.EqualFold(callee[strings.LastIndexByte(callee, token.CharBackslash)+1:], token.TextExtract)
+	return WritesByName(callee[strings.LastIndexByte(callee, token.CharBackslash)+1:], c.Args())
 }
 
 func isLiteral(e ast.Expr, src string) bool {
@@ -234,7 +241,7 @@ func mayReturnWithout(body ast.Node, name, src string) bool {
 		case ast.KindReturn, ast.KindYield, ast.KindYieldFrom, ast.KindGoto, ast.KindVariableVariable, ast.KindInclude, ast.KindEval:
 			may = true
 		case ast.KindCall:
-			may = may || CallsExtract(ast.Narrow[ast.Call](n), src)
+			may = may || CallsByName(ast.Narrow[ast.Call](n), src)
 		case ast.KindVariable:
 			if ast.VariableName(src, ast.Narrow[ast.Variable](n)) == name {
 				named++

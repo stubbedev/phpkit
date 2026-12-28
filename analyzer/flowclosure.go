@@ -291,7 +291,7 @@ func (a *Analyzer) opensScope(n ast.Node) bool {
 		return ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == token.TextGlobals
 	case ast.KindCall:
 		call := ast.Narrow[ast.Call](n)
-		return a.callsNamed(call, token.TextCompact) || a.callsNamed(call, token.TextExtract) || a.callsNamed(call, token.TextGetDefinedVars)
+		return a.callsNamed(call, token.TextCompact) || a.writesByName(call) || a.callsNamed(call, token.TextGetDefinedVars)
 	}
 	return false
 }
