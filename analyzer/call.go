@@ -4352,6 +4352,9 @@ func (a *Analyzer) callMethod(k codex.Class, receiver types.Type, x access) (typ
 	switch {
 	case ok:
 		a.nameCase(look.Name(), x.name, x.at)
+		if !x.guarded {
+			a.provenMethod(kind, k, receiver, look.Name(), x.at)
+		}
 		a.impure(look.Member(), k, x.args, x.at)
 		return a.callLookup(methodCalled(kind, k, look, receiver, x.at), x.args), true
 	case x.guarded:
@@ -4361,7 +4364,10 @@ func (a *Analyzer) callMethod(k codex.Class, receiver types.Type, x access) (typ
 }
 
 func (a *Analyzer) foundMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) types.Type {
-	if t, ok := a.addedMethod(kind, x, args, at); ok {
+	if t, ok := a.extendedMethod(kind, x, args, at); ok {
+		return t
+	}
+	if t, ok := a.mixinMethod(x, args, at); ok {
 		return t
 	}
 	return a.arena.Mixed(types.MixedAny)
@@ -4383,13 +4389,17 @@ func (a *Analyzer) forwardedReturn(c Call, to Callee, args []argument, at ast.Sp
 
 var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextCallStatic}
 
-func (a *Analyzer) addedMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
+func (a *Analyzer) extendedMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	if m, ok := a.extensionCalled(x); ok {
 		call := missingCall(kind, x)
 		call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
 		call.Returns = a.forwardedReturn(call, m.Callee, args, at)
 		return a.methodHooks(call, x.Class, args, at), true
 	}
+	return types.Type{}, false
+}
+
+func (a *Analyzer) mixinMethod(x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	return a.viaMixin(access{kind: methodAccess, name: x.Name, args: args, at: at}, x.Class, x.Receiver)
 }
 
@@ -4398,7 +4408,11 @@ func missingCall(kind CallKind, x MemberAccess) Call {
 }
 
 func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
-	if t, ok := a.addedMethod(kind, x, args, at); ok {
+	if t, ok := a.extendedMethod(kind, x, args, at); ok {
+		return t, true
+	}
+	if t, ok := a.mixinMethod(x, args, at); ok {
+		a.provenMethod(kind, x.Class, x.Receiver, x.Name, at)
 		return t, true
 	}
 	look, t, ok := a.magicMethod(kind, x, at)
@@ -4437,6 +4451,9 @@ func (a *Analyzer) absentMethod(x MemberAccess, at ast.Span) types.Type {
 
 func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access) (types.Type, bool) {
 	if look, ok := a.callableMethod(k, receiver, x.name); ok {
+		if !x.guarded {
+			a.provenMethod(MethodCall, k, receiver, look.Name(), x.at)
+		}
 		a.methodAccess(k, look, x.at)
 		a.memberUsed(k, look, x.at)
 		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true}), true
@@ -4446,6 +4463,9 @@ func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access
 		return a.closureOf(m.Callable), true
 	}
 	if t, ok := a.viaMixin(x, k, receiver); ok {
+		if !x.guarded {
+			a.provenMethod(MethodCall, k, receiver, x.name, x.at)
+		}
 		return t, true
 	}
 	a.magicMethod(MethodCall, of, x.at)
@@ -4655,6 +4675,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
 		return t
 	}
+	if !a.methodGuarded(c.Class(), name, s) {
+		a.provenMethod(StaticCall, k, receiver, look.Name(), c.Span())
+	}
 	a.staticAccess(k, look, c.Span(), s)
 	if a.abstractCalled(c.Class(), k, look, c.Span(), s) {
 		outer := a.silence(codes(InaccessibleMethod))
@@ -4705,6 +4728,7 @@ func (a *Analyzer) staticCallNamed(c ast.StaticCall, target classTarget, named t
 			t, _ := a.missingMethod(StaticCall, accessOf(k, receiver, name), args, c.Span())
 			return t
 		}
+		a.provenMethod(StaticCall, k, receiver, look.Name(), c.Span())
 		a.staticAccess(k, look, c.Span(), s)
 		a.impure(look.Member(), k, args, c.Span())
 		return a.callLookup(methodCalled(StaticCall, k, look, receiver, c.Span()), args)
@@ -5054,6 +5078,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		return t, true
 	}
 	if t, ok := a.viaMixin(access{kind: propertyAccess, name: name, at: at}, k, receiver); ok {
+		a.provenProperty(k, receiver, name, at)
 		return t, true
 	}
 	if open(k) {

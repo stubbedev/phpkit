@@ -27,6 +27,7 @@ const (
 	msgUnprovenCall    = "nothing shows that %s accepts these arguments"
 	msgUnprovenPassed  = "nothing shows that %s can be called the way %s calls %s, which is %s"
 	msgUnprovenMember  = "nothing shows that %s names %s that exists"
+	msgUnprovenTag     = "only a tag names %s: nothing shows that %s answers for it"
 	msgUnprovenNew     = "nothing shows that a class %s names can be created with these arguments"
 	msgUnprovenSetter  = "%s::__set() does not have to make $%s a property that can be read"
 	msgUnprovenWritten = "%s cannot be written from everywhere, while %s can"
@@ -279,6 +280,41 @@ func (a *Analyzer) provenName(names types.Type, name ast.Expr, accessed string) 
 	if names.IsNil() && a.enabled.has(UnprovenMember) {
 		a.breach(UnprovenMember, name.Span(), msgUnprovenMember, name.Span().Text(a.src.Text), accessed)
 	}
+}
+
+var answersOf = [...]answers{MethodCall: (*Analyzer).answersCalls, StaticCall: (*Analyzer).answersStaticCalls}
+
+// trustsTags reports whether a method that only a tag of the class names can be called.
+func (a *Analyzer) trustsTags(kind CallKind, k codex.Class) bool {
+	return !a.enabled.has(UnprovenMember) || answersOf[kind](a, k)
+}
+
+// provenMethod reports the call of a method that a tag names and that nothing declares or
+// answers for.
+func (a *Analyzer) provenMethod(kind CallKind, k codex.Class, receiver types.Type, name string, at ast.Span) {
+	if a.enabled.has(UnprovenMember) {
+		a.provenTagged(NonExistentMethod, MemberAccess{Class: k, Receiver: receiver, Name: name}, codex.Class.Method, answersOf[kind], at)
+	}
+}
+
+func (a *Analyzer) provenProperty(k codex.Class, receiver types.Type, name string, at ast.Span) {
+	if a.enabled.has(UnprovenMember) && a.undefinedRead == definedRead {
+		a.provenTagged(NonExistentProperty, MemberAccess{Class: k, Receiver: receiver, Name: name}, codex.Class.Property, (*Analyzer).holdsUndeclared, at)
+	}
+}
+
+func (a *Analyzer) provenTagged(missing Code, x MemberAccess, find findMember, answered answers, at ast.Span) {
+	if open(x.Class) || answered(a, x.Class) {
+		return
+	}
+	if _, ok := a.owned(x.Class, x.Name, find, answered); ok {
+		return
+	}
+	if final(x.Class.Decl()) || x.Receiver.Instance() {
+		a.report(member(missing, at, x.Class.Name(), x.Name))
+		return
+	}
+	a.breach(UnprovenMember, at, msgUnprovenTag, subject{class: x.Class.Name(), name: x.Name}, x.Class.Name())
 }
 
 // provenNew reports the creation of a class that a string names, which may be

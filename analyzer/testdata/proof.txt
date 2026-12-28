@@ -2200,6 +2200,32 @@ sweptkeys.php:12:18 mixed-iterator foreach over mixed, which is not iterable
 sweptkeys.php:13:22 mixed-iterator foreach over mixed, which is not iterable
 sweptkeys.php:14:29 mixed-array-access offset [] accessed on mixed
 sweptkeys.php:14:46 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+taggedcalls.php:32:41 unproven-member only a tag names TaggedCalls\OpenTagged::take: nothing shows that TaggedCalls\OpenTagged answers for it
+taggedcalls.php:33:50 unproven-member only a tag names TaggedCalls\OpenTagged::make: nothing shows that TaggedCalls\OpenTagged answers for it
+taggedcalls.php:40:52 non-existent-method method TaggedCalls\ObjectOnly::make() does not exist
+taggedcalls.php:53:60 unproven-member only a tag names TaggedCalls\Asked::take: nothing shows that TaggedCalls\Asked answers for it
+taggedcalls.php:75:56 possible-integer-overflow int + int can leave the integer range and become a float
+taggedcalls.php:76:51 possible-integer-overflow int + int can leave the integer range and become a float
+taggedcalls.php:76:51 possible-integer-overflow int + int can leave the integer range and become a float
+taggedcalls.php:82:9 non-existent-method method TaggedCalls\OnlyKnown::take() does not exist
+taggedcalls.php:83:14 non-existent-property property TaggedCalls\OnlyKnown::$size does not exist
+taggedcalls.php:84:9 non-existent-method method TaggedCalls\OnlyKnown::make() does not exist
+taggedcalls.php:85:9 non-existent-method method TaggedCalls\OnlyKnown::take() does not exist
+taggedcalls.php:85:9 unused-pure-result calling $a->take(...) on its own has no effect: it is pure and its result is not used
+taggedcalls.php:86:9 unproven-member only a tag names TaggedCalls\OpenKnown::take: nothing shows that TaggedCalls\OpenKnown answers for it
+taggedcalls.php:87:14 unproven-member only a tag names TaggedCalls\OpenKnown::size: nothing shows that TaggedCalls\OpenKnown answers for it
+taggedcalls.php:91:9 non-existent-method method TaggedCalls\OnlyTagged::take() does not exist
+taggedcalls.php:92:9 non-existent-method method TaggedCalls\OnlyTagged::make() does not exist
+taggedcalls.php:93:19 invalid-argument argument $callback of array_map expects (callable(1): int)|null, array{TaggedCalls\OnlyTagged, 'take'} given
+taggedcalls.php:94:19 possibly-invalid-argument argument $callback of array_map expects (callable(1): int)|null, array{TaggedCalls\OpenTagged, 'take'} given
+taggedcalls.php:96:19 invalid-argument argument $callback of array_map expects (callable(1): int)|null, array{'TaggedCalls\\OnlyTagged', 'make'} given
+taggedcalls.php:97:9 unproven-member only a tag names TaggedCalls\OpenTagged::take: nothing shows that TaggedCalls\OpenTagged answers for it
+taggedcalls.php:98:9 unproven-member only a tag names TaggedCalls\OpenTagged::make: nothing shows that TaggedCalls\OpenTagged answers for it
+taggedcalls.php:99:9 non-existent-method method TaggedCalls\ObjectOnly::make() does not exist
+taggedcalls.php:100:9 non-existent-method method TaggedCalls\ClassOnly::take() does not exist
+taggedcalls.php:101:9 unproven-member only a tag names TaggedCalls\Taking::take: nothing shows that TaggedCalls\Taking answers for it
+taggedcalls.php:102:9 unproven-member only a tag names TaggedCalls\Asked::take: nothing shows that TaggedCalls\Asked answers for it
+taggedcalls.php:107:9 non-existent-method method TaggedCalls\OpenTagged::take() does not exist
 textthrows.php:6:42 missing-throws-docblock TextThrows\inArray can throw RuntimeException, which it does not declare
 textthrows.php:7:1 too-wide-return-type TextThrows\search never returns string, so it can be removed from the return type
 textthrows.php:7:53 missing-throws-docblock TextThrows\search can throw RuntimeException, which it does not declare

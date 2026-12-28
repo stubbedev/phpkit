@@ -131,18 +131,25 @@ func (a *Analyzer) reachedProperty(k codex.Class, name, magic string) (codex.Loo
 	return look, true
 }
 
-// ownedProperty gives a property that an object of the class can have. A tag names
-// none where nothing answers for it, so what a parent declares is left.
-func (a *Analyzer) ownedProperty(k codex.Class, name string) (codex.Lookup, bool) {
-	look, ok := k.Property(name)
-	if !ok || look.Member().Origin() == codex.Declared || a.holdsUndeclared(k) {
+// answers reports whether something of a class answers for a member that it does not declare.
+type answers func(a *Analyzer, k codex.Class) bool
+
+// owned gives a member that a class can have. A tag names none where nothing answers
+// for it, so what a parent declares is left.
+func (a *Analyzer) owned(k codex.Class, name string, find findMember, answered answers) (codex.Lookup, bool) {
+	look, ok := find(k, name)
+	if !ok || look.Member().Origin() == codex.Declared || answered(a, k) {
 		return look, ok
 	}
 	parent, ok := a.classNamed(k.Decl().Parent())
 	if !ok {
 		return codex.Lookup{}, false
 	}
-	return a.ownedProperty(parent, name)
+	return a.owned(parent, name, find, answered)
+}
+
+func (a *Analyzer) ownedProperty(k codex.Class, name string) (codex.Lookup, bool) {
+	return a.owned(k, name, codex.Class.Property, (*Analyzer).holdsUndeclared)
 }
 
 // holdsUndeclared reports whether an object of the class can have a property that
@@ -159,23 +166,51 @@ func (a *Analyzer) holdsUndeclared(k codex.Class) bool {
 			return true
 		}
 	}
-	if a.requiresHolder(k.Decl()) || allowsDynamicProperties(k.Decl()) {
+	if allowsDynamicProperties(k.Decl()) {
 		return true
 	}
 	for ancestor := range k.Ancestors() {
-		if a.requiresHolder(ancestor) || allowsDynamicProperties(ancestor) {
+		if allowsDynamicProperties(ancestor) {
+			return true
+		}
+	}
+	return a.requires(k, (*Analyzer).holdsUndeclared)
+}
+
+// answersCalls reports whether __call() runs for a method that an object of the class lacks.
+func (a *Analyzer) answersCalls(k codex.Class) bool {
+	_, ok := declaredMethod(k, token.TextCall)
+	return ok || a.requires(k, (*Analyzer).answersCalls)
+}
+
+// answersStaticCalls reports whether a static call from here of a method that the class
+// lacks runs __callStatic(), or __call() on the object of the code around.
+func (a *Analyzer) answersStaticCalls(k codex.Class) bool {
+	if _, ok := declaredMethod(k, token.TextCallStatic); ok {
+		return true
+	}
+	return a.fn.inClass && !a.fn.static && a.withinHierarchyOf(k) && a.answersCalls(k) || a.requires(k, (*Analyzer).answersStaticCalls)
+}
+
+// requires reports whether a class that every user of the class has to extend answers.
+func (a *Analyzer) requires(k codex.Class, answered answers) bool {
+	if a.requiresOne(k.Decl(), answered) {
+		return true
+	}
+	for ancestor := range k.Ancestors() {
+		if a.requiresOne(ancestor, answered) {
 			return true
 		}
 	}
 	return false
 }
 
-func (a *Analyzer) requiresHolder(c codex.ClassLike) bool {
+func (a *Analyzer) requiresOne(c codex.ClassLike, answered answers) bool {
 	for h := range c.Inherits() {
 		if h.Kind() != codex.InheritRequireExtends {
 			continue
 		}
-		if required, ok := a.classNamed(h.Name()); !ok || a.holdsUndeclared(required) {
+		if required, ok := a.classNamed(h.Name()); !ok || answered(a, required) {
 			return true
 		}
 	}

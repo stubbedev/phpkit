@@ -293,10 +293,15 @@ func (a *Analyzer) classResponds(class string, receiver types.Type, method strin
 	if !ok {
 		return response{method: trinaryMaybe}
 	}
-	if look, ok := k.Method(method); ok {
+	kind := StaticCall
+	if isObject(receiver) {
+		kind = MethodCall
+	}
+	tagged := a.trustsTags(kind, k)
+	if look, ok := k.Method(method); ok && (tagged || look.Member().Origin() == codex.Declared) {
 		return response{trinaryYes, look.Member().Flags()&symbols.Static != 0}
 	}
-	if _, ok := a.extensionMethod(accessOf(k, receiver, method)); ok || a.mixesInMethod(k, receiver, method) {
+	if _, ok := a.extensionMethod(accessOf(k, receiver, method)); ok || tagged && a.mixesInMethod(k, receiver, method) {
 		return response{trinaryYes, true}
 	}
 	if k.Decl().Flags()&symbols.Final != 0 {
