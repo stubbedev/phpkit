@@ -333,7 +333,7 @@ func (a *Analyzer) importedName(use ast.Use, item ast.UseItem, namespace string)
 	}
 	space := importedSpace(use, item)
 	if space == classNames {
-		a.prefixedClass(full, item.Span())
+		a.importedCase(full, item.Span())
 	}
 	last := strings.LastIndexByte(full, token.CharBackslash) + 1
 	name, origin := full[last:], nameImported

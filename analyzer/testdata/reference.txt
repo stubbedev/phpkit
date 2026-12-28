@@ -3098,6 +3098,15 @@ implieddifferences.php:42:20 impossible-condition $found === null is always fals
 implieddifferences.php:26:17 unread-variable variable $was is never read
 implieddifferences.php:66:9 non-boolean-condition if expects a boolean, list<1> given
 implieddifferences.php:54:17 unread-variable variable $was is never read
+importedcase.php:5:5 incorrect-name-case DOMDocument is written as DomDocument
+importedcase.php:6:5 incorrect-class-case Importedcase\Known is written as Importedcase\known
+importedcase.php:14:15 incorrect-name-case DOMDocument is written as DomDocument
+importedcase.php:14:45 non-existent-class class Importedcase\Missing does not exist
+importedcase.php:14:58 incorrect-class-case Importedcase\Known is written as Importedcase\known
+importedcase.php:16:16 incorrect-class-case Importedcase\Known is written as Importedcase\known
+importedcase.php:14:27 unused-local-parameter Importedcase\made never uses its parameter $d
+importedcase.php:14:41 unused-local-parameter Importedcase\made never uses its parameter $c
+importedcase.php:14:53 unused-local-parameter Importedcase\made never uses its parameter $m
 impossiblecases.php:16:9 switch-type-mismatch a case of type 'c' never matches a subject of type 'a'|'b'
 impossiblecases.php:16:9 impossible-switch-case a case of type 'c' never matches the subject, which is 'a'|'b' here
 impossiblecases.php:20:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a' given
