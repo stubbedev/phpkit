@@ -9,8 +9,9 @@ and none is to be added.
 ## Direction
 
 The repo grows a semantic layer on top of the parser, equivalent to what mago's
-codex and analyzer provide, with PHPStan/Psalm semantics as the reference rather
-than mago specifically:
+codex and analyzer provide. PHPStan and Psalm are the floor: what they rightly
+report, phpkit reports too. Where PHP itself shows them wrong, PHP decides. The
+layer has these parts:
 
 - `types`: the type model (atomic types, unions, subtyping, template
   substitution, expansion).
