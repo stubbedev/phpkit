@@ -1323,6 +1323,15 @@ madeitems.php:5:1 missing-return-type Undeclared\MadeItems\goneOver has no retur
 madeitems.php:17:1 missing-return-type Undeclared\MadeItems\setToNullAgain has no return type
 madeitems.php:26:1 missing-return-type Undeclared\MadeItems\setPerhapsToNull has no return type
 madeitems.php:35:1 missing-return-type Undeclared\MadeItems\setToAnother has no return type
+madeonce.php:9 $this->size = $this->size() => mixed
+madeonce.php:22 $made = new Reader() => App\MadeOnce\Reader
+madeonce.php:33 $done = true => true
+madeonce.php:7:13 missing-property-type property App\MadeOnce\Reader::$size has no type
+madeonce.php:11:5 missing-return-type App\MadeOnce\Reader::size has no return type
+madeonce.php:13:5 missing-return-type App\MadeOnce\Reader::counted has no return type
+madeonce.php:7:13 unread-property private property App\MadeOnce\Reader::$size is never read
+madeonce.php:16:1 missing-return-type App\MadeOnce\reader has no return type
+madeonce.php:27:1 missing-return-type App\MadeOnce\prepared has no return type
 maybearrays.php:8 $items[-3] = 1 => 1
 maybearrays.php:10 $items[] = 'new' => 'new'
 maybearrays.php:18 $items['some'] = 1 => 1

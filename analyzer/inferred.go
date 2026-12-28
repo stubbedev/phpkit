@@ -139,8 +139,11 @@ func ofOwnObject(d declared) bool {
 // asReceived gives a method as an object runs it of which the very class is known. What
 // many classes inherit is read once for all of them.
 func (a *Analyzer) asReceived(d declared) (declared, bool) {
+	if d.kind == FunctionCall {
+		return declared{}, false
+	}
 	declaring := d.look.Declaring()
-	if d.kind == FunctionCall || d.received || declaring.Kind() != symbols.Class || d.member.Flags()&symbols.Static != 0 || d.member.Visibility() == symbols.Private || d.receiver.Kind() != types.KindNamed {
+	if d.received || declaring.Kind() != symbols.Class || d.member.Flags()&symbols.Static != 0 || d.member.Visibility() == symbols.Private || d.receiver.Kind() != types.KindNamed {
 		return declared{}, false
 	}
 	k, ok := a.classNamed(d.receiver.Class())
