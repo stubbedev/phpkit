@@ -25,6 +25,27 @@ heldobjects.php:72:43 $file = null => implicitly calls Uses\Held\File::__destruc
 heldobjects.php:76:1 { => releases Uses\Held\File::__destruct, releases ?
 heldobjects.php:77:5 $all['file'] = [$file] => implicitly calls ?
 heldobjects.php:79:12 count($all) => calls count
+included.php:1:1 <?php => releases Uses\Magic::__destruct
+included.php:3:9 new \Uses\Magic() => calls Uses\Magic::__construct, implicitly calls Uses\Magic::__destruct
+included.php:5:8 $made->real(1) => calls Uses\Magic::real
+includedobject.php:1:1 <?php => releases Uses\Magic::__destruct
+includedobject.php:3:11 new \Uses\Magic() => calls Uses\Magic::__construct, implicitly calls Uses\Magic::__destruct
+includes.php:5:25 { return require __DIR__ . '/included.php'; } => releases ?
+includes.php:5:34 require __DIR__ . '/included.php' => includes included.php
+includes.php:7:24 { return include_once __DIR__ . '/included.php'; } => releases ?
+includes.php:7:33 include_once __DIR__ . '/included.php' => includes included.php
+includes.php:9:29 { return include __DIR__ . '/includedany.php'; } => releases ?
+includes.php:9:38 include __DIR__ . '/includedany.php' => includes includedany.php
+includes.php:11:27 { return include __DIR__ . '/absent.php'; } => releases ?
+includes.php:11:36 include __DIR__ . '/absent.php' => includes ?
+includes.php:13:40 { return include $file; } => releases ?
+includes.php:13:49 include $file => includes ?
+includes.php:16:38 { return include __DIR__ . "/$name.php"; } => releases ?
+includes.php:16:47 include __DIR__ . "/$name.php" => includes ?
+includes.php:19:1 { => releases ?
+includes.php:20:5 include __DIR__ . '/includedobject.php' => includes includedobject.php
+includes.php:26:1 { => releases ?
+includes.php:27:5 include __DIR__ . '/includednumber.php' => includes includednumber.php
 uses.php:12:16 strtoupper($this->raw) => calls strtoupper
 uses.php:12:27 $this->raw => reads Uses\Magic::raw
 uses.php:13:30 $this->raw => writes Uses\Magic::raw
@@ -138,7 +159,7 @@ uses.php:252:5 serialize($told) => calls serialize, implicitly calls Uses\Told::
 uses.php:253:5 unserialize($file) => calls unserialize, implicitly calls ?
 uses.php:254:5 array_push($numbers, 1) => calls array_push
 uses.php:255:5 spl_object_id($told) => calls spl_object_id
-uses.php:256:5 include $file => calls ?
+uses.php:256:5 include $file => includes ?
 uses.php:257:5 eval($file) => calls ?
 uses.php:262:1 { => releases ?
 uses.php:265:5 $twice(1) => calls 263 `fn(int $x): int => $x * 2`

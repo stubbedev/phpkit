@@ -22,6 +22,8 @@ const (
 	EffectExit
 	// EffectBuiltin is of a function or method of PHP that is not builtins.Effectless.
 	EffectBuiltin
+	// EffectInclude is of a file, which declares what is in it. The effects of its code follow.
+	EffectInclude
 	// EffectUnknown is of code that is not known, which may do anything.
 	EffectUnknown
 	effectKinds
@@ -34,18 +36,19 @@ const (
 	textEffectShare   = "shares a variable"
 	textEffectExit    = "exits"
 	textEffectBuiltin = "runs"
+	textEffectInclude = "includes"
 	textEffectUnknown = "runs unknown code"
 )
 
 var effectKindTexts = [effectKinds]string{
 	EffectRead: textEffectRead, EffectWrite: textEffectWrite, EffectPrint: textEffectPrint, EffectShare: textEffectShare,
-	EffectExit: textEffectExit, EffectBuiltin: textEffectBuiltin, EffectUnknown: textEffectUnknown,
+	EffectExit: textEffectExit, EffectBuiltin: textEffectBuiltin, EffectInclude: textEffectInclude, EffectUnknown: textEffectUnknown,
 }
 
 func (k EffectKind) String() string { return effectKindTexts[k] }
 
 // Effect is one thing that running a function may do besides giving its result. Use names
-// the property or the builtin, where there is one. Path and Node tell where it was seen
+// the property, the builtin or the file, where there is one. Path and Node tell where it was seen
 // first, which may be in a function that is called.
 type Effect struct {
 	Kind EffectKind
@@ -55,7 +58,7 @@ type Effect struct {
 }
 
 // Effects gives what running a function or method of the project may do, by itself and by
-// all it calls: one Effect for each property and builtin, and one of each other kind. A
+// all it calls: one Effect for each property, builtin and file, and one of each other kind. A
 // method runs what the classes of the project override. None means that only its result
 // tells that it ran, and what it throws, which analyzer.Result.Throws gives. What a
 // constructor does to its new object is no effect of new. A parameter that is taken by
@@ -76,12 +79,14 @@ type effectKey struct {
 	class, name string
 }
 
-// ranCode is a function, a closure or a hook that runs. Fresh tells that its $this is new.
+// ranCode is a function, a closure or a hook that runs, or the code of a whole file. Fresh
+// tells that its $this is new.
 type ranCode struct {
 	path  string
 	at    ast.Span
 	hook  string
 	fresh bool
+	whole bool
 }
 
 func codeOf(m codex.Member, fresh bool) ranCode {
@@ -153,6 +158,9 @@ func (w *effectWalk) follow(code ranCode) {
 
 // codeAt gives the node of the code that runs.
 func codeAt(seen Inspection, code ranCode) (found ast.Node) {
+	if code.whole {
+		return seen.Tree.Program().Node()
+	}
 	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 		if span := n.Span(); span.Start > code.at.Start && code.hook == token.TextNone || span.End < code.at.Start || span.Start > code.at.End {
 			return false
@@ -215,8 +223,19 @@ func (e effectSite) note() {
 			e.property(EffectWrite, use)
 		case analyzer.UseCall, analyzer.UseImplicitCall, analyzer.UseRelease:
 			e.call(use)
+		case analyzer.UseInclude:
+			e.include(use)
 		}
 	}
+}
+
+func (e effectSite) include(use analyzer.Use) {
+	if !use.Known() {
+		e.effect(EffectUnknown, analyzer.Use{})
+		return
+	}
+	e.effect(EffectInclude, analyzer.Use{Kind: use.Kind, Name: use.Name})
+	e.run(ranCode{path: use.Name, whole: true})
 }
 
 func (e effectSite) property(kind EffectKind, use analyzer.Use) {

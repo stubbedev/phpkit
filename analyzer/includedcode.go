@@ -12,6 +12,7 @@ import (
 // the value of the expression.
 func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 	does, known := a.cb.Included(a, a.file.Path(), e.Span())
+	a.notesIncluded(does, known)
 	if !known {
 		a.unknownRan(s)
 		return types.Type{}
@@ -28,7 +29,11 @@ func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 	}
 	leave := func(use codex.NameUse, unknown func(name string)) {
 		for _, name := range does.Names[use] {
-			if left := a.variableOfInclude(read, name, e.Token(), s); !left.typ.IsNil() {
+			left := a.variableOfInclude(read, name, e.Token(), s)
+			if use == codex.NameWritten && !a.holdsNoObject(left.typ) {
+				a.noteUnknown(includedObjects)
+			}
+			if !left.typ.IsNil() {
 				a.includedLeft(name, left, s)
 			} else {
 				unknown(name)
@@ -38,6 +43,28 @@ func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 	leave(codex.NameLent, func(name string) { a.mayBeWritten(name, a.anyWritten(), s) })
 	leave(codex.NameWritten, func(name string) { a.includedWrote(name, s) })
 	return a.valueOfInclude(read, e.Token())
+}
+
+// notesIncluded notes which file is included, and which variables its code may write.
+func (a *Analyzer) notesIncluded(does codex.Included, known bool) {
+	if does.File == nil {
+		a.noteUnknown(UseInclude)
+	} else {
+		a.noteUse(UseInclude, token.TextNone, does.File.Path())
+	}
+	if !known {
+		a.noteUnknown(includedWrites)
+		a.noteUnknown(includedObjects)
+		return
+	}
+	if does.Effects {
+		a.noteUnknown(includedRuns)
+	}
+	for _, use := range [...]codex.NameUse{codex.NameWritten, codex.NameLent} {
+		for _, name := range does.Names[use] {
+			a.noteUse(includedWrites, token.TextNone, name)
+		}
+	}
 }
 
 // includedLeft sets a variable to what included code surely leaves in it.

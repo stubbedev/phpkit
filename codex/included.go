@@ -147,7 +147,8 @@ type Included struct {
 }
 
 // Included gives what the include at a place of a file does, with that of the files that
-// file includes in turn, or tells that any of it is not known.
+// file includes in turn, or tells that any of it is not known. File is there wherever it is
+// known which one is included.
 func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, bool) {
 	path, ok := c.index.IncludedAt(file, at)
 	if !ok {
@@ -159,14 +160,14 @@ func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, 
 		path, paths = paths[len(paths)-1], paths[:len(paths)-1]
 		f, ok := c.file(path)
 		if !ok {
-			return Included{}, false
-		}
-		by.ReadsBodies(f)
-		if f.scope.flags&WritesUnnamed != 0 {
-			return Included{}, false
+			return Included{File: found.File}, false
 		}
 		if found.File == nil {
 			found.File = f
+		}
+		by.ReadsBodies(f)
+		if f.scope.flags&WritesUnnamed != 0 {
+			return Included{File: found.File}, false
 		}
 		found.add(f)
 		table, _ := c.index.Table(path)
@@ -176,7 +177,7 @@ func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, 
 			}
 			to, ok := c.index.IncludedAt(path, inc.Span())
 			if !ok {
-				return Included{}, false
+				return Included{File: found.File}, false
 			}
 			if _, known := seen[hostfs.Key(to)]; !known {
 				seen[hostfs.Key(to)] = struct{}{}

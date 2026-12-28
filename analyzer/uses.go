@@ -36,11 +36,19 @@ const (
 	// UseRelease is of the destructor of an object that a body lets go of when it ends or
 	// drops the result of a call. The body itself has it, or the program for a file.
 	UseRelease
+	// UseInclude runs the code of a file, whose path is the Name: what that does is told by
+	// the uses of the nodes of that file, and Result.Uses of its program.
+	UseInclude
 	useKinds
 
-	// offsetCall is what an offset of an object was typed by, bodyThrows what leaves a body and
-	// the others how much of that is known. Uses gives none of them.
+	// offsetCall is what an offset of an object was typed by, includedWrites a variable that
+	// included code may write, or any without a name, includedRuns tells that it may run other
+	// code and includedObjects that it may leave an object in a variable. bodyThrows is what leaves a body and the others how much of that is known.
+	// Uses gives none of them.
 	offsetCall
+	includedWrites
+	includedRuns
+	includedObjects
 	bodyThrows
 	bodyThrowsOpen
 	bodyThrowsStated
@@ -57,12 +65,13 @@ const (
 	textUseUnset        = "unsets"
 	textUseConstant     = "fetches"
 	textUseRelease      = "releases"
+	textUseInclude      = "includes"
 )
 
 var useKindTexts = [useKinds]string{
 	UseCall: textUseCall, UseImplicitCall: textUseImplicitCall, UseCallable: textUseCallable, UseRead: textUseRead,
 	UseWrite: textUseWrite, UseTest: textUseTest, UseUnset: textUseUnset, UseConstant: textUseConstant,
-	UseRelease: textUseRelease,
+	UseRelease: textUseRelease, UseInclude: textUseInclude,
 }
 
 func (k UseKind) String() string { return useKindTexts[k] }
@@ -97,8 +106,12 @@ type Declared struct {
 	Member codex.Member
 }
 
-// Declared gives the declaration of what is used: of a property for one of its hooks.
+// Declared gives the declaration of what is used: of a property for one of its hooks. A file
+// has none.
 func (u Use) Declared(in Declarations) (Declared, bool) {
+	if u.Kind == UseInclude {
+		return Declared{}, false
+	}
 	if u.Class == token.TextNone {
 		fn, ok := in.Function(u.Name)
 		return Declared{Member: fn}, ok

@@ -126,3 +126,7 @@ function converted(Loud $l): string { return 'a' . $l; }
 function readsHook(Loud $l): string { return $l->hooked; }
 
 function dropsUnknown(mixed $x): void { $x = null; }
+
+function includesKnown(): void { include __DIR__ . '/included.php'; }
+
+function includesUnknown(string $file): void { include $file; }

@@ -44,3 +44,5 @@ throws.php:122:1 function overwritten(Loud $l): void { $l = null; } => open
 throws.php:124:1 function converted(Loud $l): string { return 'a' . $l; } => OutOfBoundsException, open
 throws.php:126:1 function readsHook(Loud $l): string { return $l->hooked; } => open
 throws.php:128:1 function dropsUnknown(mixed $x): void { $x = null; } => open
+throws.php:130:1 function includesKnown(): void { include __DIR__ . '/included.php'; } => open
+throws.php:132:1 function includesUnknown(string $file): void { include $file; } => open

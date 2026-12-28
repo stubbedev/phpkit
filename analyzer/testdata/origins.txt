@@ -1,3 +1,5 @@
+includes.php:6:5 return $x; => 3 `1`
+includes.php:10:1 return $x; => 3 `1`, ?
 origins.php:10:5 return $x; => 8 `2`
 origins.php:20:9 return $given; => 13 `string $given`
 origins.php:23:5 return $x; => 16 `'a'`, 18 `strtoupper($given)`
@@ -29,3 +31,11 @@ origins.php:206:5 return $x ?? null; => 206 `null`
 origins.php:222:9 return $me; => 220 `$this`
 origins.php:229:40 return $x * 3; => 229 `$x * 3`
 origins.php:238:5 return $f($n); => 238 `$f($n)`
+origins.php:247:5 return $n > 1 ? $x : $level; => 243 `1`, 244 `2`, 245 `include __DIR__ . '/config.php'`, ?
+origins.php:255:5 return $x; => 252 `1`, ?
+origins.php:263:5 return $x; => 260 `1`, ?
+origins.php:271:5 return $x; => 268 `1`, ?
+origins.php:284:5 return $n > 1 ? $x : ($n > 2 ? $z : 4); => 276 `1`, 281 `3`, 284 `4`, ?
+origins.php:291:9 return $x; => 289 `1`
+origins.php:295:5 return 2; => 295 `2`
+origins.php:306:5 return $copy; => 301 `[1]`, ?

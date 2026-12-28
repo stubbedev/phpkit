@@ -20,7 +20,8 @@ import (
 // ast.Catch that sets it, the ast.ArrayItem of a destructuring, the ast.ArrayDimFetch of an
 // item that was written, or the ast.Arg of a call that takes it by reference. They are not
 // all where code may write the variable without naming it: by a reference, $$name, extract(),
-// global, static or an included file.
+// global, static or an included file that is not known. A known one gives its ast.Include for
+// each variable that it names to write or to lend, of which it may keep a reference.
 func (r Result) Origins(e ast.NodeID) (origins []ast.NodeID, all bool) {
 	if r.inspection == nil {
 		return nil, false
@@ -119,9 +120,9 @@ func (o *originSearch) variable(v ast.Variable) {
 		} else {
 			assigned = f.value(f.captured[owners[i+1].ID()], name)
 		}
-		o.open = o.open || f.openAll || f.open[name]
+		o.open = o.open || f.open[name]
 		for _, id := range assigned {
-			if id == beforeFile {
+			if id == unnamedWrite {
 				o.open = true
 			} else {
 				o.from(id)
@@ -162,14 +163,19 @@ func (o *originSearch) flow(owner ast.Node) *assignmentFlow {
 	if f, ok := o.flows[owner.ID()]; ok {
 		return f
 	}
-	f := &assignmentFlow{r: o.r, src: o.r.inspection.src, owner: owner, reads: map[ast.NodeID][]ast.NodeID{}, captured: map[ast.NodeID]assignments{}, open: map[string]bool{}, within: map[ast.NodeID][]storedBy{}}
+	f := &assignmentFlow{r: o.r, src: o.r.inspection.src, owner: owner, reads: map[ast.NodeID][]ast.NodeID{}, captured: map[ast.NodeID]assignments{}, open: map[string]bool{}, writes: map[ast.NodeID][]storedBy{}}
 	o.flows[owner.ID()] = f
 	f.run()
 	return f
 }
 
-// beforeFile stands for what a variable of a file held before the file ran.
-const beforeFile ast.NodeID = 0
+const (
+	// unnamedWrite stands for whatever other code wrote to a variable: before the file ran that
+	// it is a variable of, or by code that is not known.
+	unnamedWrite ast.NodeID = 0
+	// unnamedVariables is held once code ran that may have written any variable, or may do so later.
+	unnamedVariables = token.TextNone
+)
 
 // assignments are the nodes that may have set each variable. Code that is not reached has none.
 type assignments map[string][]ast.NodeID
@@ -188,10 +194,9 @@ type assignmentFlow struct {
 	reads    map[ast.NodeID][]ast.NodeID
 	captured map[ast.NodeID]assignments
 	open     map[string]bool
-	openAll  bool
 	jumps    bool
 	log      []storedBy
-	within   map[ast.NodeID][]storedBy
+	writes   map[ast.NodeID][]storedBy
 }
 
 func (f *assignmentFlow) run() {
@@ -249,7 +254,10 @@ func (f *assignmentFlow) run() {
 func (f *assignmentFlow) value(held assignments, name string) []ast.NodeID {
 	set, ok := held[name]
 	if !ok && held != nil && f.owner.Kind() == ast.KindProgram {
-		return []ast.NodeID{beforeFile}
+		return []ast.NodeID{unnamedWrite}
+	}
+	if _, ran := held[unnamedVariables]; ran && !slices.Contains(set, unnamedWrite) {
+		return append(slices.Clip(set), unnamedWrite)
 	}
 	return set
 }
@@ -301,12 +309,12 @@ func (f *assignmentFlow) widened(n ast.Node, held assignments) assignments {
 	if held == nil {
 		return nil
 	}
-	set, known := f.within[n.ID()]
+	set, known := f.writes[n.ID()]
 	if !known {
 		mark := len(f.log)
 		f.parts(n, maps.Clone(held), f.node)
 		set = slices.Clone(f.log[mark:])
-		f.within[n.ID()] = set
+		f.writes[n.ID()] = set
 	}
 	held = maps.Clone(held)
 	for _, a := range set {
@@ -334,18 +342,39 @@ func (f *assignmentFlow) branch(held assignments, nodes ...ast.Node) assignments
 	return f.nodes(maps.Clone(held), nodes...)
 }
 
+// anythingRan follows code that may write any variable.
+func (f *assignmentFlow) anythingRan(held assignments) assignments {
+	f.partly(held, unnamedVariables, unnamedWrite)
+	return held
+}
+
 func (f *assignmentFlow) node(n ast.Node, held assignments) assignments {
-	f.openAll = f.openAll || f.owner.Kind() == ast.KindProgram && f.runsOthers(n)
 	if onlyDeclares(n) {
 		return held
 	}
+	if f.owner.Kind() != ast.KindProgram || !f.runsOthers(n) {
+		return f.within(n, held)
+	}
+	if !takesArguments(n) {
+		held = f.anythingRan(held)
+	}
+	return f.anythingRan(f.within(n, held))
+}
+
+// takesArguments tells whether what a node runs only runs after all that is in it.
+func takesArguments(n ast.Node) bool {
+	return n.Kind() == ast.KindInclude || !ast.ArgsOf(n).IsNil()
+}
+
+func (f *assignmentFlow) within(n ast.Node, held assignments) assignments {
 	switch n.Kind() {
 	case ast.KindVariable:
 		v := ast.Narrow[ast.Variable](n)
 		f.reads[n.ID()] = f.value(held, ast.VariableName(f.src, v))
-	case ast.KindVariableVariable, ast.KindInclude, ast.KindEval:
-		f.openAll = true
-		return f.parts(n, held, f.node)
+	case ast.KindVariableVariable, ast.KindEval:
+		return f.anythingRan(f.parts(n, held, f.node))
+	case ast.KindInclude:
+		return f.included(n, f.parts(n, held, f.node))
 	case ast.KindAssign:
 		return f.assign(ast.Narrow[ast.Assign](n), held)
 	case ast.KindPostfix:
@@ -418,7 +447,30 @@ func (f *assignmentFlow) node(n ast.Node, held assignments) assignments {
 // runsOthers tells whether a node runs other code, which may write the variables of a file
 // as they are global.
 func (f *assignmentFlow) runsOthers(n ast.Node) bool {
-	return slices.ContainsFunc(f.r.inspection.uses(n.ID()), func(u calleeRef) bool { return u.kind == UseCall || u.kind == UseImplicitCall })
+	return slices.ContainsFunc(f.r.inspection.uses(n.ID()), func(u calleeRef) bool {
+		return u.kind == UseCall || u.kind == UseImplicitCall || u.kind == includedRuns
+	})
+}
+
+// included follows what the code of an included file writes.
+func (f *assignmentFlow) included(n ast.Node, held assignments) assignments {
+	noted := f.r.inspection.uses(n.ID())
+	if len(noted) == 0 {
+		return f.anythingRan(held)
+	}
+	for _, u := range noted {
+		if u.kind != includedWrites {
+			continue
+		}
+		name := f.r.inspection.callee(u).Name
+		if name == token.TextNone {
+			held = f.anythingRan(held)
+			continue
+		}
+		f.open[name] = true
+		f.partly(held, name, n.ID())
+	}
+	return held
 }
 
 // onlyDeclares tells whether a node declares code that has variables of its own.
@@ -478,17 +530,16 @@ func (f *assignmentFlow) write(target ast.Expr, by ast.NodeID, held assignments)
 	}
 	held = f.parts(target.Node(), held, f.node)
 	if target.Kind() == ast.KindVariableVariable {
-		f.openAll = true
+		held = f.anythingRan(held)
 	}
 	if v, ok := ast.As[ast.Variable](codex.OffsetsRemoved(target)); ok {
-		f.partly(held, v, target.ID())
+		f.partly(held, ast.VariableName(f.src, v), target.ID())
 	}
 	return held
 }
 
 // partly notes that a node may have written a variable, or a part of it.
-func (f *assignmentFlow) partly(held assignments, v ast.Variable, by ast.NodeID) {
-	name := ast.VariableName(f.src, v)
+func (f *assignmentFlow) partly(held assignments, name string, by ast.NodeID) {
 	f.log = append(f.log, storedBy{name: name, by: by})
 	f.add(held, name, by)
 }
@@ -522,15 +573,17 @@ func (f *assignmentFlow) call(n ast.Node, held assignments) assignments {
 		}
 		written, kept := f.r.passed(n, i, arg)
 		if written {
-			f.partly(held, v, arg.ID())
+			f.partly(held, ast.VariableName(f.src, v), arg.ID())
 		}
 		if kept {
 			f.open[ast.VariableName(f.src, v)] = true
 		}
 	}
-	f.openAll = f.openAll || slices.ContainsFunc(f.r.inspection.uses(n.ID()), func(u calleeRef) bool {
+	if slices.ContainsFunc(f.r.inspection.uses(n.ID()), func(u calleeRef) bool {
 		return u.kind == UseCall && f.r.inspection.callee(u) == Callee{Name: token.TextExtract}
-	})
+	}) {
+		held = f.anythingRan(held)
+	}
 	if m, ok := ast.As[ast.MethodCall](n); ok && m.Nullsafe() {
 		return f.join(before, held)
 	}

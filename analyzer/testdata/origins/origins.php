@@ -237,3 +237,71 @@ function calls(int $n, callable $given): int
 
     return $f($n);
 }
+
+function includesKnown(int $n): int
+{
+    $x = 1;
+    $level = 2;
+    include __DIR__ . '/config.php';
+
+    return $n > 1 ? $x : $level;
+}
+
+function includesUnknown(string $file): int
+{
+    $x = 1;
+    include $file;
+
+    return $x;
+}
+
+function evaluates(string $code): int
+{
+    $x = 1;
+    eval($code);
+
+    return $x;
+}
+
+function includesAny(): int
+{
+    $x = 1;
+    include __DIR__ . '/any.php';
+
+    return $x;
+}
+
+function includesLater(string $file, int $n): int
+{
+    $x = 1;
+    $y = $x;
+    while ($n-- > 0) {
+        $z = $y;
+        include $file;
+        $y = 3;
+    }
+
+    return $n > 1 ? $x : ($n > 2 ? $z : 4);
+}
+
+function readsBefore(string $file): int
+{
+    $x = 1;
+    if ($file === '') {
+        return $x;
+    }
+    include $file;
+
+    return 2;
+}
+
+/** @return list<int> */
+function copyOfReferred(): array
+{
+    $list = [1];
+    $first = &$list[0];
+    $copy = $list;
+    $first = 2;
+
+    return $copy;
+}

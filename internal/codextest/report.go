@@ -98,6 +98,9 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 			if u.Closure != 0 {
 				what = placed(f, u.Closure)
 			}
+			if u.Kind == analyzer.UseInclude && u.Known() {
+				what = filepath.Base(u.Name)
+			}
 			if d, ok := u.Declared(cb); ok {
 				what = memberText(u.Class, u.Name)
 				if u.Class != token.TextNone && d.Class.Name() != u.Class {

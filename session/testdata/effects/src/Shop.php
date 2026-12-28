@@ -109,6 +109,12 @@ final class Branch extends Shop
 
 function plain(int $a): int { return $a + Pure::twice($a); }
 
+function configured(): mixed { return require __DIR__ . '/settings.php'; }
+
+function included(string $file): mixed { return include $file; }
+
+function greets(Shop $shop): void { include_once __DIR__ . '/greeting.php'; }
+
 final class Pure
 {
     public static function twice(int $x): int { return max($x, 2) * 2; }

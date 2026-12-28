@@ -24,3 +24,7 @@
 {App\Branch owner} => runs { getenv} at 107
 {App\Pure twice} => 
 { App\plain} => 
+{ App\configured} => includes { settings.php} at 112, runs { getenv} at 5
+{ App\included} => runs unknown code { } at 114
+{ App\greets} => includes { greeting.php} at 116, prints { } at 7, runs unknown code { } at 8
+{ greeting} => 

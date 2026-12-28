@@ -941,7 +941,11 @@ func TestEffects(t *testing.T) {
 				t.Fatal(err)
 			}
 			line, _ := ast.NewLines(seen.Src).Position(seen.Tree.Node(e.Node).Span().Start)
-			does = append(does, fmt.Sprintf(effectLine, e.Kind, analyzer.Callee{Class: e.Use.Class, Name: e.Use.Name}, line+1))
+			used := analyzer.Callee{Class: e.Use.Class, Name: e.Use.Name}
+			if e.Kind == session.EffectInclude {
+				used.Name = filepath.Base(used.Name)
+			}
+			does = append(does, fmt.Sprintf(effectLine, e.Kind, used, line+1))
 		}
 		lines = append(lines, fmt.Sprintf(effectsLine, name, strings.Join(does, effectSeparator)))
 	}

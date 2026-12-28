@@ -365,7 +365,6 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.setTruth(a.checkSet(operand, emptyCheck, s), ar.False(), ar.True())
 	case ast.KindInclude:
 		a.expr(ast.Narrow[ast.Include](e).Operand(), s)
-		a.noteUnknown(UseCall)
 		return a.included(ast.Narrow[ast.Include](e), s)
 	case ast.KindEval:
 		a.compiles(ast.Narrow[ast.Eval](e), a.expr(ast.Narrow[ast.Eval](e).Operand(), s))

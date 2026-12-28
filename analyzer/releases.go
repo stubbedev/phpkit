@@ -62,6 +62,12 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 			if n.ID() != given {
 				released.addRecorded(a.rec.nodes[n.ID()].typ)
 			}
+		case ast.KindInclude:
+			if a.rec.noted(n.ID(), includedObjects) {
+				released.add(types.Type{})
+			}
+		case ast.KindEval:
+			released.add(types.Type{})
 		}
 		return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction && n.Kind() != ast.KindFunctionDecl
 	})
@@ -101,6 +107,10 @@ func (in *recorder) bodiesBefore(from int) int {
 }
 
 type scopeRange struct{ first, last int }
+
+func (in *recorder) noted(n ast.NodeID, kind UseKind) bool {
+	return slices.ContainsFunc(in.sites, func(r resolution) bool { return r.site.node == n && r.kind == kind })
+}
 
 // destructedClasses are the classes of the project that have a destructor, by the name of
 // each class that an object of them is of too. Releases holds what letsGo found, by the

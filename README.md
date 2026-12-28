@@ -868,7 +868,10 @@ s.InspectAll(func(path string, seen session.Inspection) {
   are left out, which may run anywhere.
 - The body of a function, and the program for a file, has uses of the kind
   `UseRelease`: the destructors that may run when it lets go of its variables and
-  of what it was given by calls. There are none in a project without destructors.
+  of what it was given by calls, also those of the objects that these hold in their
+  properties. There are none in a project without destructors.
+- An `include` has a `UseInclude` with the path of the file, whose nodes tell what
+  running it does, and one that is not known where the path or the file is not.
 - A callable handed to a builtin that calls it at once is both a `UseCallable` and
   a `UseImplicitCall`.
 - A method is the one the class of the expression has. An object of a subclass
@@ -880,14 +883,15 @@ s.InspectAll(func(path string, seen session.Inspection) {
 - `Result.Throws(body)` gives the classes that may leave a function, by the ID of
   its body, with the errors PHP is known to raise in it, and a `ThrowsExtent`:
   `ThrowsOpen` when it runs something that does not say what it throws, such as a
-  function without `@throws`; `ThrowsStated` when all of it says so, but an `Error`
-  for a value that a tag got wrong may be missing; and `ThrowsAll` when PHP's own
-  types show that nothing else can leave.
+  function without `@throws` or an included file; `ThrowsStated` when all of it says
+  so, but an `Error` for a value that a tag got wrong may be missing; and
+  `ThrowsAll` when PHP's own types show that nothing else can leave.
 - `Result.Origins(expr)` follows an expression back to what may have made its value,
   as far as the function goes: `$x` to the expressions it was assigned, through `??`,
   `?:`, `match` and the variables a closure captures, or to its `ast.Param`, and
   tells whether these are all. They are not where something may write the variable
-  without naming it, as a reference, `$$name`, `extract()` or `global`.
+  without naming it, as a reference, `$$name`, `extract()`, `global` or an included
+  file that is not known. One that is known only does so to the variables it names.
 - `Result.Text(expr)` splits the text an expression has into its parts, as for the
   path of an `include` or the name in `new $class` and `$object->$name`:
   `__DIR__ . "/lang/$name.php"`, also from a variable, is a `consteval.PartDir`,
@@ -898,8 +902,8 @@ s.InspectAll(func(path string, seen session.Inspection) {
 
 `Session.Effects(function)` tells what running a function may do, by itself and by
 all it calls: the properties it reads and writes, printing, exiting, global and
-static variables, the functions of PHP it runs, and code that is not known. It
-follows overriding methods, closures and hooks through all files, and has
+static variables, the files it includes, the functions of PHP it runs, and code that
+is not known. It follows overriding methods, closures, hooks and included files, and has
 nothing for a function that only gives a result. Of PHP's own functions it
 leaves out those that `builtins.Effectless` knows: the ones PHP's source marks
 as safe to run while compiling. The rest it names, `strlen` too.
