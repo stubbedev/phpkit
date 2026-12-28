@@ -16,6 +16,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/token"
@@ -28,8 +29,8 @@ const (
 	programsFlag  = "programs"
 	programsUsage = "how many files of generated programs to run in each profile"
 
-	fixedSeed      = 6
-	fixedPrograms  = 28
+	fixedSeed      = 1
+	fixedPrograms  = 250
 	programsAtOnce = 100
 	inspectLimit   = 20 * time.Second
 
@@ -39,6 +40,10 @@ const (
 	generatedName = "%04d"
 	analyzerFrame = `/analyzer/(\w+\.go:\d+)|/types/(\w+\.go:\d+)`
 
+	knownFaults      = "generated/known.txt"
+	knownFaultFields = 3
+
+	errGone      = "%s lists a fault of program %d that is not there: %s"
 	errFound     = "seed %d, program %d: %s\n%s"
 	msgRefused   = "PHP refuses it: %s"
 	msgCrash     = "the analyzer panics: %v at %s"
@@ -48,7 +53,7 @@ const (
 	msgMissed    = "nothing is reported on line %d, where PHP says: %s"
 	logGenerated = "%d functions, %d expressions, %d values: %d programs with faults"
 	usualRules   = "usual"
-	logFound     = "program %d has %d faults, the first: %s"
+	logFound     = "%s %d %q"
 	proofRules   = "proof"
 )
 
@@ -84,6 +89,56 @@ type found struct {
 
 func (f found) like(other found) bool { return f.kind == other.kind && f.site == other.site }
 
+// known has the faults that the programs of the fixed seed are known to have, and whether
+// each was found.
+type known map[string]map[int]map[string]bool
+
+func readKnown(t *testing.T) known {
+	t.Helper()
+	out := known{}
+	if *seed != fixedSeed {
+		return out
+	}
+	for _, c := range casefile.Fixed(t, knownFaults, knownFaultFields) {
+		number := casefile.Int(t, c[1])
+		if number >= *programs {
+			continue
+		}
+		if out[c[0]] == nil {
+			out[c[0]] = map[int]map[string]bool{}
+		}
+		if out[c[0]][number] == nil {
+			out[c[0]][number] = map[string]bool{}
+		}
+		out[c[0]][number][c[2]] = false
+	}
+	return out
+}
+
+// unknown leaves out the faults of a program that are listed.
+func (k known) unknown(profile string, number int, faults []found) []found {
+	listed := k[profile][number]
+	return slices.DeleteFunc(faults, func(f found) bool {
+		_, ok := listed[f.message]
+		if ok {
+			listed[f.message] = true
+		}
+		return ok
+	})
+}
+
+// checkGone fails for the faults of a profile that are listed and were not found.
+func (k known) checkGone(t *testing.T, profile string) {
+	t.Helper()
+	for number, faults := range k[profile] {
+		for message, met := range faults {
+			if !met {
+				t.Errorf(errGone, knownFaults, number, message)
+			}
+		}
+	}
+}
+
 type profile struct {
 	name    string
 	context []string
@@ -95,13 +150,13 @@ var profiles = [...]profile{{name: profileAssumed}, {name: profileFull, context:
 type checked struct{ functions, expressions, values int }
 
 func TestGeneratedPrograms(t *testing.T) {
-	php, g := phpref.ImagePHP(t), readGrammar(t)
+	php, g, listed := phpref.ImagePHP(t), readGrammar(t), readKnown(t)
 	for _, kind := range profiles {
-		t.Run(kind.name, func(t *testing.T) { kind.search(t, php, g) })
+		t.Run(kind.name, func(t *testing.T) { kind.search(t, php, g, listed) })
 	}
 }
 
-func (k profile) search(t *testing.T, php phpref.PHP, g grammar) {
+func (k profile) search(t *testing.T, php phpref.PHP, g grammar, listed known) {
 	var seen checked
 	check := func(programs []*tree) [][]found { return k.check(t, php, programs, &seen) }
 	made := make([]*tree, *programs)
@@ -113,14 +168,17 @@ func (k profile) search(t *testing.T, php phpref.PHP, g grammar) {
 	numbers := map[*reduction]int{}
 	for some := range slices.Chunk(made, programsAtOnce) {
 		for i, faults := range check(some) {
-			if len(faults) > 0 {
+			if faults = listed.unknown(k.name, first+i, faults); len(faults) > 0 {
 				r := &reduction{program: some[i], fault: faults[0], done: faults[0].kind == slowFault}
 				reductions, numbers[r] = append(reductions, r), first+i
-				t.Logf(logFound, first+i, len(faults), r.fault.message)
+				for _, f := range faults {
+					t.Logf(logFound, k.name, first+i, f.message)
+				}
 			}
 		}
 		first += len(some)
 	}
+	listed.checkGone(t, k.name)
 	t.Logf(logGenerated, seen.functions, seen.expressions, seen.values, len(reductions))
 	g.reduce(check, reductions)
 	for _, r := range reductions {

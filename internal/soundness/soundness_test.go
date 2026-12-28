@@ -7,6 +7,10 @@
 //
 //	go test ./internal/soundness -run TestGeneratedPrograms -seed 7 -programs 250
 //
+// The faults that the fixed programs are known to have are listed in
+// testdata/generated/known.txt. The test fails for any other one, and for one that is
+// listed and gone. A change of the grammar changes the programs and so the list.
+//
 // A program with a fault is made smaller until every part that is left is
 // needed for it, and is printed with the fault. One that keeps the analyzer busy
 // for too long is printed whole, since each attempt would take as long. It belongs in the fixtures of

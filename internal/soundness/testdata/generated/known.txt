@@ -1,0 +1,14 @@
+# The faults of the programs of the fixed seed: profile, number of the program, fault. The
+# test logs a new one like this.
+#
+# Integers that overflow to floats, which the README says are trusted not to:
+full 220 "90:5 `is_int($e)` is true as proof, but holds false"
+full 220 "90:5 is_int($e) is always true, but `is_int($e)` holds false"
+full 220 "90:5 `is_int($e)` is true as usual, but holds false"
+full 220 "90:5 is_int($e) is always true, but `is_int($e)` holds false"
+full 249 "273:10 `$i . (is_scalar($c) ? $c : null)` is lowercase-string&non-falsy-string&uppercase-string as proof, but holds \"92233720368547758079.2233720368548E+18\""
+full 249 "273:10 `$i . (is_scalar($c) ? $c : null)` is lowercase-string&non-falsy-string&uppercase-string as usual, but holds \"92233720368547758079.2233720368548E+18\""
+full 249 "274:10 `$m` is non-empty-array<int, 1|2|array{}|(lowercase-string&non-falsy-string&uppercase-string)> as proof, but holds [0 => 1, 1 => \"92233720368547758079.2233720368548E+18\", 9223372036854775807 => []]"
+full 249 "274:10 `$m` is non-empty-array<int, 1|2|array{}|(lowercase-string&non-falsy-string&uppercase-string)> as usual, but holds [0 => 1, 1 => \"92233720368547758079.2233720368548E+18\", 9223372036854775807 => []]"
+full 249 "276:12 `$a` is 1|2|array{}|(lowercase-string&non-falsy-string&uppercase-string) as proof, but holds \"92233720368547758079.2233720368548E+18\""
+full 249 "276:12 `$a` is 1|2|array{}|(lowercase-string&non-falsy-string&uppercase-string) as usual, but holds \"92233720368547758079.2233720368548E+18\""
