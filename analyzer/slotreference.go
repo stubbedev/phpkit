@@ -1228,7 +1228,7 @@ func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
 		return
 	}
 	var keys autoKeys
-	for _, item := range array.Items().All() {
+	for i, item := range array.Items().All() {
 		if item.IsNil() {
 			continue
 		}
@@ -1236,7 +1236,7 @@ func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
 		switch {
 		case item.Unpack():
 			keys.most++
-			a.referLoosely(a.referencesGiven(item.Value(), s), at, s)
+			a.spreadReferences(item.Value(), i == array.Items().Len()-1, at, s)
 			continue
 		case !item.Key().IsNil():
 			key = a.arena.CastKey(a.quietly(item.Key(), s).typ)
@@ -1257,6 +1257,48 @@ func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
 	}
 }
 
+// spreadReferences makes what refers into an array refer into one that takes its items. The
+// keys that are texts stay as they are, and items that come later may replace theirs.
+func (a *Analyzer) spreadReferences(value ast.Expr, last bool, at slotReference, s *scope) {
+	given := a.itemsGiven(value, s)
+	loose := given.loose
+	if given.placed {
+		at.maybe = at.maybe || !last
+		for _, r := range a.referencesInside(given.from, s) {
+			if r.keys[len(given.from.keys)].Kind() == types.KindStringLit {
+				a.copyReference(r, given.from, at, s)
+			} else {
+				loose = append(loose, r)
+			}
+		}
+	}
+	a.referLoosely(loose, at, s)
+}
+
+// combineReferences makes what refers into the arrays that + or array_merge() put together
+// refer into the result, and tells whether the value is such a one.
+func (a *Analyzer) combineReferences(value ast.Expr, at slotReference, s *scope) bool {
+	if b, ok := ast.As[ast.Binary](value); ok && b.Op() == token.Plus {
+		a.referWithin(b.Left(), at, s)
+		at.maybe = true
+		a.referWithin(b.Right(), at, s)
+		return true
+	}
+	name, args, ok := a.calledFunction(value)
+	if !ok || name != functionArrayMerge {
+		return false
+	}
+	given := args.Args()
+	for i, arg := range given.All() {
+		if arg.Unpack() {
+			a.referLoosely(a.referencesGiven(arg.Value(), s), at, s)
+			continue
+		}
+		a.spreadReferences(arg.Value(), i == given.Len()-1, at, s)
+	}
+	return true
+}
+
 func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 	if s.references.live() == 0 {
 		return
@@ -1264,6 +1306,9 @@ func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 	eachCarried(value, !at.maybe, func(carried ast.Expr, certain bool) {
 		to := at
 		to.maybe = !certain
+		if a.combineReferences(carried, to, s) {
+			return
+		}
 		if carried.ID() != value.ID() && carried.Kind() == ast.KindArray {
 			a.referWithin(carried, to, s)
 			return
@@ -1280,11 +1325,15 @@ func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 // copySlot makes what refers into one slot refer to the same place in a copy of it.
 func (a *Analyzer) copySlot(from slot, at slotReference, s *scope) {
 	for _, r := range a.referencesInside(from, s) {
-		keys := append(slices.Clip(at.keys), r.keys[len(from.keys):]...)
-		r.slot, r.keys, r.maybe = at.slot, keys, r.maybe || at.maybe
-		r.path = token.TextNone
-		a.register(r, s)
+		a.copyReference(r, from, at, s)
 	}
+}
+
+func (a *Analyzer) copyReference(r slotReference, from slot, at slotReference, s *scope) {
+	keys := append(slices.Clip(at.keys), r.keys[len(from.keys):]...)
+	r.slot, r.keys, r.maybe = at.slot, keys, r.maybe || at.maybe
+	r.path = token.TextNone
+	a.register(r, s)
 }
 
 // referencesInside gives the references to what is in a slot, which are doubtful where

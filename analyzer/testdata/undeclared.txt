@@ -526,6 +526,47 @@ closuresmade.php:22:5 missing-return-type Undeclared\ClosuresMade\Counter::next 
 closuresmade.php:27:5 missing-return-type Undeclared\ClosuresMade\Counter::last has no return type
 closuresmade.php:33:1 missing-return-type Undeclared\ClosuresMade\counted has no return type
 closuresmade.php:40:1 missing-return-type Undeclared\ClosuresMade\made has no return type
+copieditems.php:7 $items = [] => array{}
+copieditems.php:8 $last = &$items[1] => mixed
+copieditems.php:9 $all = [...$items, $last] => array{null, null}
+copieditems.php:10 $last = [] => array{}
+copieditems.php:17 $items = ['a' => 1] => array{a: 1}
+copieditems.php:18 $last = &$items['a'] => 1
+copieditems.php:19 $all = array_merge($items, ['b' => 2]) => array{a: 1, b: 2}
+copieditems.php:20 $last = 'text' => 'text'
+copieditems.php:27 $items = ['a' => 1] => array{a: 1}
+copieditems.php:28 $last = &$items['a'] => 1
+copieditems.php:29 $before = $items + ['b' => 2] => array{a: 1, b: 2}
+copieditems.php:30 $after = ['b' => 2] + $items => array{b: 2, a: 1}
+copieditems.php:31 $last = 'text' => 'text'
+copieditems.php:38 $items = ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+copieditems.php:39 $last = &$items['a'] => 1
+copieditems.php:40 $all = ['a' => 1.5] + $items => array{a: 1.5, b: 2}
+copieditems.php:41 $last = 'text' => 'text'
+copieditems.php:48 $items = ['a' => 1] => array{a: 1}
+copieditems.php:49 $last = $items['a'] => 1
+copieditems.php:50 $all = [...$items, 'b' => 2] => array{a: 1, b: 2}
+copieditems.php:51 $last = 'text' => 'text'
+copieditems.php:58 $items = ['a' => 1] => array{a: 1}
+copieditems.php:59 $last = &$items['b'] => mixed
+copieditems.php:60 $items = $items => array{a: 1, b: null}
+copieditems.php:61 $last = $value => float
+copieditems.php:62 $items = [...$items, 1] => array{a: 1, b: null, 0: 1}
+copieditems.php:63 $before = $items => array{a: 1, b: null, 0: 1}
+copieditems.php:64 $last = 'text' => 'text'
+copieditems.php:71 $items = ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+copieditems.php:72 $last = &$items['b'] => 2
+copieditems.php:73 $values = array_values($items) => array{1, 2}
+copieditems.php:74 $end = array_slice($items, 1) => array{b: 2}
+copieditems.php:75 $turned = array_reverse($items) => non-empty-array<'a'|'b', 1|2>
+copieditems.php:76 $last = 'text' => 'text'
+copieditems.php:5:1 missing-return-type Undeclared\CopiedItems\spread has no return type
+copieditems.php:15:1 missing-return-type Undeclared\CopiedItems\merged has no return type
+copieditems.php:25:1 missing-return-type Undeclared\CopiedItems\added has no return type
+copieditems.php:36:1 missing-return-type Undeclared\CopiedItems\covered has no return type
+copieditems.php:46:1 missing-return-type Undeclared\CopiedItems\unreferred has no return type
+copieditems.php:56:1 missing-return-type Undeclared\CopiedItems\putInPlaceOfItself has no return type
+copieditems.php:69:1 missing-return-type Undeclared\CopiedItems\passedOn has no return type
 declaredunions.php:48 $held = self::declared($some > 0) => array|string
 declaredunions.php:55 $held = null => null
 declaredunions.php:57 $held = 1 => 1

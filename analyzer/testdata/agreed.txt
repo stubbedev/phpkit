@@ -226,9 +226,9 @@ assignedcounts.php:5:70 invalid-argument argument $type of Agreed\shown expects 
 assignedcounts.php:6:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string, string}|array{string} given
 assignedcounts.php:7:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string, string} given
 assignedcounts.php:7:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 3 given
-assignedcounts.php:8:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string, string}|list{0: string, 1?: int|string} given
+assignedcounts.php:8:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: string, 1?: int|string}|array{string, string, string} given
 assignedcounts.php:8:68 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2 given
-assignedcounts.php:9:60 possibly-undefined-array-index offset 2 might not exist on array{string, string, string}|list{0: string, 1?: int|string}
+assignedcounts.php:9:60 possibly-undefined-array-index offset 2 might not exist on array{0: string, 1?: int|string}|array{string, string, string}
 assignedcounts.php:13:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<string> given
 assignedcounts.php:13:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<1, max> given
 assignedcounts.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given

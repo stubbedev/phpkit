@@ -2053,12 +2053,16 @@ senttophp.php:8:46 unproven-offset nothing shows that the offset 'a' exists on a
 senttophp.php:10:39 too-many-arguments is_string expects at most 1 arguments, 2 given
 senttophp.php:11:44 too-many-arguments is_string expects at most 1 arguments, 2 given
 senttophp.php:12:42 too-many-arguments is_string expects at most 1 arguments, 2 given
+sharedcopies.php:15:13 impossible-condition $r === 1 is always false
 sharedcopies.php:15:23 impossible-condition $later() === [] is always false
 sharedcopies.php:28:23 impossible-condition $later() === [] is always false
 sharedcopies.php:43:23 impossible-condition $made === $later() is always false
 sharedcopies.php:54:13 redundant-condition $r === 1 is always true
 sharedcopies.php:54:23 impossible-condition $made === $later() is always false
+sharedcopies.php:66:21 impossible-condition $b['k'] === 1 is always false
+sharedcopies.php:66:36 impossible-condition $b === ['k' => 1] is always false
 sharedcopies.php:66:55 impossible-condition $later() === [] is always false
+sharedcopies.php:78:19 impossible-condition $b['k'] === 1 is always false
 sharedcopies.php:78:34 impossible-condition $later() === [] is always false
 sharedresources.php:10:9 missing-throws-docblock SharedResources\open can throw RuntimeException, which it does not declare
 sharedresources.php:20:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
