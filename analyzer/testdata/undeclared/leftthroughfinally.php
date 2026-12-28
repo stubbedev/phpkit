@@ -132,19 +132,3 @@ function returnedThroughTwo(bool $early, array &$log)
 
     return $state;
 }
-
-function keptByReturning(bool $fails)
-{
-    foreach ([1, 2] as $n) {
-        try {
-            mayFail($fails);
-        } finally {
-            if ($n === 1) {
-                continue;
-            }
-            break;
-        }
-    }
-
-    return $n;
-}

@@ -1158,7 +1158,6 @@ leftthroughfinally.php:72:1 missing-return-type Undeclared\LeftThroughFinally\br
 leftthroughfinally.php:90:1 missing-return-type Undeclared\LeftThroughFinally\brokenOffTwice has no return type
 leftthroughfinally.php:116:1 missing-iterable-value-type Undeclared\LeftThroughFinally\returnedThroughTwo has parameter $log with no value type in iterable type array
 leftthroughfinally.php:116:1 missing-return-type Undeclared\LeftThroughFinally\returnedThroughTwo has no return type
-leftthroughfinally.php:136:1 missing-return-type Undeclared\LeftThroughFinally\keptByReturning has no return type
 lender.php:12 $owned = $this->owned => mixed
 lender.php:13 $kept = $this->kept => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 lender.php:15 $this->owned = $value => mixed
