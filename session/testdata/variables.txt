@@ -1,0 +1,267 @@
+class { Names\Point}
+	names.php:5:13 declares Point
+	names.php:34:18 names Point
+	names.php:102:17 names Point
+variable { left}
+	names.php:8:20 names left
+	names.php:11:46 declares left
+	names.php:13:16 names left
+	names.php:13:24 names left
+	names.php:19:31 names left
+	names.php:34:24 names left
+variable { top}
+	names.php:9:20 names top
+	names.php:11:57 declares top
+	names.php:13:32 names top
+	names.php:34:33 names top
+method {Names\Point __construct}
+	names.php:11:21 declares __construct
+	names.php:34:14 implies new Point(left: 1, top: 2)
+property {Names\Point left}
+	names.php:8:20 names left
+	names.php:11:46 declares left
+	names.php:13:16 names left
+	names.php:13:24 names left
+	names.php:19:31 names left
+	names.php:34:24 names left
+variable { wide}
+	names.php:16:19 names wide
+	names.php:17:33 declares wide
+	names.php:19:17 names wide
+	names.php:37:71 names wide
+method {Names\Point moved}
+	names.php:17:21 declares moved
+	names.php:37:65 names moved
+property {Names\Point text}
+	names.php:22:20 declares text
+	names.php:24:37 names text
+variable { text}
+	names.php:23:16 declares text
+	names.php:23:36 names text
+variable { given}
+	names.php:24:21 declares given
+	names.php:24:45 names given
+class { Names\Mover}
+	names.php:28:11 declares Mover
+	names.php:30:29 names Mover
+	names.php:32:16 names Mover
+method {Names\Mover by}
+	names.php:28:35 declares by
+	names.php:30:53 declares by
+	names.php:37:20 names by
+	names.php:37:42 names by
+variable { steps}
+	names.php:28:43 declares steps
+	names.php:37:23 names steps
+	names.php:37:45 may name steps
+class { Names\Slow}
+	names.php:30:13 declares Slow
+	names.php:35:17 names Slow
+method {Names\Slow by}
+	names.php:28:35 declares by
+	names.php:30:53 declares by
+	names.php:37:20 names by
+	names.php:37:42 names by
+variable { steps}
+	names.php:30:61 declares steps
+	names.php:30:83 names steps
+	names.php:37:23 may name steps
+	names.php:37:45 names steps
+function { Names\makes}
+	names.php:32:10 declares makes
+variable { mover}
+	names.php:32:23 declares mover
+	names.php:37:13 names mover
+variable { point}
+	names.php:34:6 declares point
+	names.php:37:58 names point
+variable { slow}
+	names.php:35:6 declares slow
+	names.php:37:36 names slow
+function { Names\captures}
+	names.php:40:10 declares captures
+variable { n}
+	names.php:40:24 declares n
+	names.php:44:39 names n
+	names.php:46:11 names n
+variable { total}
+	names.php:42:6 declares total
+	names.php:43:37 names total
+	names.php:43:66 names total
+	names.php:44:44 names total
+	names.php:45:58 names total
+	names.php:48:20 names total
+variable { add}
+	names.php:43:6 declares add
+	names.php:46:6 names add
+variable { n}
+	names.php:43:27 declares n
+	names.php:43:62 names n
+variable { inner}
+	names.php:43:53 declares inner
+	names.php:43:76 names inner
+variable { twice}
+	names.php:44:6 declares twice
+	names.php:48:13 names twice
+variable { x}
+	names.php:44:22 declares x
+	names.php:44:34 names x
+variable { nested}
+	names.php:45:6 declares nested
+	names.php:48:30 names nested
+variable { n}
+	names.php:45:23 declares n
+	names.php:45:53 names n
+class { Closure}
+	names.php:45:28 names Closure
+variable { list}
+	names.php:51:23 names list
+	names.php:52:22 declares list
+	names.php:56:15 names list
+	names.php:61:37 names list
+function { Names\sums}
+	names.php:52:10 declares sums
+variable { calls}
+	names.php:54:13 declares calls
+	names.php:66:41 names calls
+variable { sum}
+	names.php:55:6 declares sum
+	names.php:58:10 names sum
+	names.php:66:13 names sum
+variable { at}
+	names.php:56:24 declares at
+	names.php:58:26 names at
+variable { item}
+	names.php:56:31 declares item
+	names.php:57:23 names item
+	names.php:58:18 names item
+variable { first}
+	names.php:61:11 declares first
+	names.php:63:10 names first
+	names.php:66:20 names first
+variable { second}
+	names.php:61:26 declares second
+	names.php:63:19 names second
+	names.php:66:29 names second
+class { Throwable}
+	names.php:62:15 names Throwable
+variable { e}
+	names.php:62:26 declares e
+	names.php:63:29 names e
+method {Throwable getLine}
+	names.php:63:32 names getLine
+function { Names\packs}
+	names.php:69:10 declares packs
+variable { name}
+	names.php:69:24 declares name
+	names.php:73:21 names name
+	names.php:73:47 may name $key
+variable { key}
+	names.php:69:38 declares key
+	names.php:73:47 may name $key
+	names.php:73:48 names key
+variable { age}
+	names.php:71:6 declares age
+	names.php:73:30 names age
+	names.php:73:47 may name $key
+function { compact}
+	names.php:73:12 names compact
+	names.php:73:39 names compact
+function { Names\unpacks}
+	names.php:76:10 declares unpacks
+variable { data}
+	names.php:76:25 declares data
+	names.php:78:5 may name extract($data)
+	names.php:78:14 names data
+	names.php:79:15 names data
+	names.php:81:12 may name $$title
+function { extract}
+	names.php:78:5 names extract
+variable { title}
+	names.php:78:5 may name extract($data)
+	names.php:79:6 declares title
+	names.php:81:12 may name $$title
+	names.php:81:14 names title
+	names.php:81:23 names title
+function { Names\shares}
+	names.php:84:10 declares shares
+	page.php:4:16 names shares
+variable { counter}
+	names.php:86:13 declares counter
+	names.php:87:15 names counter
+	names.php:87:35 may name counter
+	other.php:3:15 may name counter
+	other.php:4:2 may name counter
+	page.php:3:2 may name counter
+	page.php:4:28 may name counter
+variable { local}
+	names.php:87:6 declares local
+	names.php:89:13 names local
+variable { counter}
+	names.php:86:13 may name counter
+	names.php:87:35 names counter
+	other.php:3:15 may name counter
+	other.php:4:2 may name counter
+	page.php:3:2 may name counter
+	page.php:4:28 may name counter
+function { Names\declares}
+	names.php:92:10 declares declares
+variable { n}
+	names.php:92:29 declares n
+	names.php:92:116 names n
+variable { o}
+	names.php:92:37 declares o
+	names.php:92:110 names o
+method {class@anonymous/src/names.php:1975 n}
+	names.php:92:69 declares n
+	names.php:92:113 names n
+variable { n}
+	names.php:92:76 declares n
+	names.php:92:94 names n
+class { Names\Kinds}
+	names.php:95:13 declares Kinds
+property {Names\Kinds count}
+	names.php:95:40 declares count
+	names.php:95:115 names count
+method {Names\Kinds next}
+	names.php:95:74 declares next
+variable { which}
+	names.php:95:87 declares which
+	names.php:95:133 names which
+function { Names\undefined}
+	names.php:97:10 declares undefined
+variable { nothing}
+	names.php:97:37 names nothing
+variable { call}
+	names.php:99:39 names call
+	names.php:100:26 declares call
+	names.php:100:47 names call
+function { Names\calls}
+	names.php:100:10 declares calls
+variable { points}
+	names.php:102:25 names points
+	names.php:103:24 declares points
+	names.php:103:53 names points
+function { Names\counts}
+	names.php:103:10 declares counts
+function { count}
+	names.php:103:46 names count
+variable { counter}
+	names.php:86:13 may name counter
+	names.php:87:35 may name counter
+	other.php:3:15 names counter
+	other.php:4:2 declares counter
+	page.php:3:2 may name counter
+	page.php:4:28 may name counter
+variable { counter}
+	names.php:86:13 may name counter
+	names.php:87:35 may name counter
+	other.php:3:15 may name counter
+	other.php:4:2 may name counter
+	page.php:3:2 declares counter
+	page.php:4:28 names counter
+	page.php:5:1 may name include __DIR__ . '/other.php'
+variable { shown}
+	page.php:4:2 declares shown
+	page.php:5:1 may name include __DIR__ . '/other.php'
+	page.php:6:7 names shown

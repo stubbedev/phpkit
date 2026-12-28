@@ -41,6 +41,7 @@ property {App\Box width}
 	Box.php:43:38 names width
 	functions.php:29:23 names width
 property {App\Box inner}
+	Box.php:23:26 names inner
 	Box.php:24:68 declares inner
 	functions.php:31:22 names inner
 	functions.php:34:11 names inner

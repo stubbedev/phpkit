@@ -2,6 +2,7 @@ package session
 
 import (
 	"cmp"
+	"iter"
 	"slices"
 	"strings"
 
@@ -25,6 +26,8 @@ const (
 	SymbolProperty
 	// SymbolClassConstant is of a constant of a class or a case of an enum.
 	SymbolClassConstant
+	// SymbolVariable is of a variable or a parameter. $this and the superglobals are none.
+	SymbolVariable
 	symbolKinds
 )
 
@@ -35,11 +38,13 @@ const (
 	textSymbolMethod        = "method"
 	textSymbolProperty      = "property"
 	textSymbolClassConstant = "class constant"
+	textSymbolVariable      = "variable"
 )
 
 var symbolKindTexts = [symbolKinds]string{
 	SymbolClass: textSymbolClass, SymbolFunction: textSymbolFunction, SymbolConstant: textSymbolConstant,
 	SymbolMethod: textSymbolMethod, SymbolProperty: textSymbolProperty, SymbolClassConstant: textSymbolClassConstant,
+	SymbolVariable: textSymbolVariable,
 }
 
 func (k SymbolKind) String() string { return symbolKindTexts[k] }
@@ -51,15 +56,18 @@ var memberSymbols = map[symbols.MemberKind]SymbolKind{
 var namedSymbols = map[names.Symbol]SymbolKind{names.Class: SymbolClass, names.Function: SymbolFunction, names.Constant: SymbolConstant}
 
 // Symbol is something that code declares under a name. Class is the class, interface,
-// trait or enum that declares a member, and empty for the rest.
+// trait or enum that declares a member, and empty for the rest. Scope is the code that has a
+// variable: a function, method, hook or closure, an arrow function for its parameters, and
+// the whole file for what is outside of them. A closure shares what it takes by use.
 type Symbol struct {
 	Kind        SymbolKind
 	Class, Name string
+	Scope       Location
 }
 
 func (s Symbol) sameName(name string) bool {
 	switch s.Kind {
-	case SymbolProperty, SymbolClassConstant, SymbolConstant:
+	case SymbolProperty, SymbolClassConstant, SymbolConstant, SymbolVariable:
 		return s.Name == name
 	}
 	return token.EqualFoldASCII(s.Name, name)
@@ -71,7 +79,7 @@ func (s Symbol) writes(name string) bool {
 	return s.sameName(name)
 }
 
-// Location is where a name is written, without the $ of a property and the namespace.
+// Location is where a name is written, without the $ of a variable and the namespace.
 type Location struct {
 	Path string
 	Span ast.Span
@@ -89,7 +97,8 @@ const (
 	// computed, or of a method that PHP calls by itself.
 	ReferenceImplies
 	// ReferenceMayName is of the same name on an object that is not known, and of a string
-	// with the name of the class.
+	// with the name of the class. For a variable it is of what may use any by its name, as
+	// $$name, extract(), eval() and an include do, and of a global one in other code.
 	ReferenceMayName
 	referenceKinds
 )
@@ -117,8 +126,7 @@ type Reference struct {
 }
 
 // SymbolsAt gives what the name at an offset of a file declares or stands for: several
-// where an object may be of several classes, and none for a variable. A name in a docblock
-// has none.
+// where an object may be of several classes. In a docblock it knows classes and variables.
 func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 	seen, err := s.Inspect(path)
 	if err != nil {
@@ -144,6 +152,11 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 			if !holds(n.Span()) {
 				return false
 			}
+			for _, arg := range ast.ArgsOf(n).Args().All() {
+				if !arg.Name().IsNil() && holds(arg.Name().Span()) {
+					parametersNamed(seen, n, arg.Name().Span().Text(seen.Src), in, add)
+				}
+			}
 			if r, ok := seen.Names.Lookup(n.ID()); ok {
 				add(Symbol{Kind: namedSymbols[r.Symbol], Name: resolvedName(r, in)})
 				return true
@@ -158,12 +171,26 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 			}
 			return true
 		})
+		for at, name := range namesInDocs(seen) {
+			if k, ok := in.Class(name); ok && holds(at) {
+				add(Symbol{Kind: SymbolClass, Name: k.Name()})
+			}
+		}
 	})
+	for _, v := range variablesOf(seen) {
+		if holds(v.at) && v.named() {
+			add(v.symbol(path))
+		}
+	}
 	return found, nil
 }
 
 // Declaration tells where the project or PHP's own stubs declare a symbol.
+// A variable is where the code first gives it a value: as a parameter, or by a write.
 func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
+	if of.Kind == SymbolVariable {
+		return s.variableDeclared(of)
+	}
 	s.Read(func(in Declarations) {
 		switch of.Kind {
 		case SymbolClass:
@@ -193,28 +220,60 @@ func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
 // Files. A rename writes the new name at each that ReferenceDeclares or ReferenceNames;
 // those that ReferenceImplies keep working or have to be looked at, and those that
 // ReferenceMayName are not known. A member comes with those it overrides, implements or
-// that do so to it, as they have to keep the same name.
+// that do so to it, as they have to keep the same name, and a promoted property with the
+// parameter that it is.
 func (s *Session) References(of ...Symbol) []Reference {
-	search := referenceSearch{of: of, members: map[Location]bool{}, constructors: map[Location]Symbol{}}
-	s.Read(func(in Declarations) {
-		for _, sym := range of {
-			search.widen(sym, in)
+	search := referenceSearch{of: slices.Clone(of), members: map[Location]bool{}, parameters: map[Location][]string{}, related: map[Location][]string{}, globals: map[Symbol]bool{}}
+	for widened := 0; widened < len(search.of); {
+		next := search.of[widened]
+		widened++
+		if next.Kind == SymbolVariable {
+			s.widenVariable(&search, next)
+			continue
 		}
-	})
-	s.InspectAll(func(path string, seen Inspection) {
+		s.Read(func(in Declarations) { search.widen(next, in) })
+	}
+	find := func(path string, seen Inspection) {
 		s.Read(func(in Declarations) {
 			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in}.find()
 		})
-	})
+	}
+	if path, ok := search.onlyIn(); ok {
+		if seen, err := s.Inspect(path); err == nil {
+			find(path, seen)
+		}
+		return search.found
+	}
+	s.InspectAll(find)
 	return search.found
 }
 
 type referenceSearch struct {
 	of      []Symbol
 	members map[Location]bool
-	// constructors holds the property that each constructor declares among its parameters.
-	constructors map[Location]Symbol
-	found        []Reference
+	// parameters holds the names of parameters by the function or method that has them, and
+	// related by the methods that may run in its place or for which it does.
+	parameters, related map[Location][]string
+	// globals tells of the variables whether other files may mean the same.
+	globals map[Symbol]bool
+	found   []Reference
+}
+
+// onlyIn gives the file that has all there is to find: that of the variables of its functions.
+func (r *referenceSearch) onlyIn() (path string, ok bool) {
+	if len(r.of) == 0 || len(r.parameters) > 0 {
+		return token.TextNone, false
+	}
+	path = r.of[0].Scope.Path
+	return path, !slices.ContainsFunc(r.of, func(of Symbol) bool {
+		return of.Kind != SymbolVariable || r.globals[of] || of.Scope.Path != path
+	})
+}
+
+func (r *referenceSearch) include(of Symbol) {
+	if !slices.Contains(r.of, of) {
+		r.of = append(r.of, of)
+	}
 }
 
 // widen takes in all declarations that have to keep the name of a member.
@@ -241,7 +300,7 @@ func (r *referenceSearch) widen(of Symbol, in Declarations) {
 		r.members[memberAt(look.Member())] = true
 		if of.Kind == SymbolProperty && look.Member().Flags()&symbols.Promoted != 0 {
 			if constructor, ok := k.Method(token.TextConstructor); ok {
-				r.constructors[memberAt(constructor.Member())] = of
+				r.include(Symbol{Kind: SymbolVariable, Name: of.Name, Scope: codeAtMember(constructor.Member())})
 			}
 		}
 		pending = append(pending, look.Declaring().Name())
@@ -273,6 +332,7 @@ func (f fileReferences) find() {
 	f.declarations()
 	f.namesResolved()
 	f.docblocks()
+	f.variables()
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
 		f.used(n)
 		return true
@@ -341,13 +401,24 @@ func (f fileReferences) docblocks() {
 	if !slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolClass }) {
 		return
 	}
-	for comment := range f.seen.Tree.Docs() {
+	for at, name := range namesInDocs(f.seen) {
+		for _, of := range f.of {
+			if of.Kind == SymbolClass && of.sameName(name) {
+				f.named(of, at, 0)
+			}
+		}
+	}
+}
+
+// namesInDocs gives the names that types in the docblocks of a file have, as those of classes.
+func namesInDocs(seen Inspection) iter.Seq2[ast.Span, string] {
+	return func(yield func(ast.Span, string) bool) {
 		var doc phpdoc.Doc
-		doc.Parse(f.seen.Src, comment.Doc)
-		for name := range doc.Names() {
-			for _, of := range f.of {
-				if of.Kind == SymbolClass && of.sameName(f.seen.Names.Class(name.Text(), comment.Next)) {
-					f.named(of, name.Span(), 0)
+		for comment := range seen.Tree.Docs() {
+			doc.Parse(seen.Src, comment.Doc)
+			for name := range doc.Names() {
+				if !yield(name.Span(), seen.Names.Class(name.Text(), comment.Next)) {
+					return
 				}
 			}
 		}
@@ -368,9 +439,8 @@ func (f fileReferences) used(n ast.Node) {
 			continue
 		}
 		declaration := memberAt(of.Member)
-		if promoted, ok := f.constructors[declaration]; ok {
-			f.argumentsNamed(n, promoted.Name)
-		}
+		f.argumentsNamed(ReferenceNames, n, f.parameters[declaration])
+		f.argumentsNamed(ReferenceMayName, n, f.related[declaration])
 		switch {
 		case !f.members[declaration]:
 		case use.Kind != analyzer.UseImplicitCall && symbolOf(of.Class, of.Member).writes(written):
@@ -380,10 +450,7 @@ func (f fileReferences) used(n ast.Node) {
 			f.add(ReferenceImplies, n.Span(), n.ID())
 		}
 	}
-	switch n.Kind() {
-	case ast.KindMethod:
-		f.promoted(ast.Narrow[ast.Method](n))
-	case ast.KindLiteral:
+	if n.Kind() == ast.KindLiteral {
 		text, _ := lexer.Unquote(n.Span().Text(f.seen.Src))
 		for _, of := range f.of {
 			if of.Kind == SymbolClass && of.sameName(strings.TrimPrefix(text, token.TextNamespaceSeparator)) {
@@ -393,50 +460,13 @@ func (f fileReferences) used(n ast.Node) {
 	}
 }
 
-// promoted adds the variables of a constructor that hold what its property is given.
-func (f fileReferences) promoted(m ast.Method) {
-	of, ok := f.constructors[Location{Path: f.path, Span: m.Name().Span()}]
-	if !ok {
+func (f fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameters []string) {
+	if len(parameters) == 0 {
 		return
 	}
-	codex.WalkOwnCode(m.Body().Node(), func(n ast.Node) bool {
-		if !sharesVariable(n, of.Name, f.seen.Src) {
-			return false
-		}
-		if v, ok := ast.As[ast.Variable](n); ok && ast.VariableName(f.seen.Src, v) == of.Name {
-			f.add(ReferenceNames, withoutDollar(v.Span(), f.seen.Src), n.ID())
-		}
-		return true
-	})
-}
-
-// sharesVariable tells whether a variable of the code around n is the same in n: a function
-// has its own, a closure takes those it names, and an arrow function all but its parameters.
-func sharesVariable(n ast.Node, name, src string) bool {
-	switch n.Kind() {
-	case ast.KindFunctionDecl:
-		return false
-	case ast.KindClosure:
-		for _, use := range ast.Narrow[ast.Closure](n).Uses().All() {
-			if ast.VariableName(src, use.Var()) == name {
-				return true
-			}
-		}
-		return false
-	case ast.KindArrowFunction:
-		for _, param := range ast.Narrow[ast.ArrowFunction](n).Params().All() {
-			if ast.VariableName(src, param.Var()) == name {
-				return false
-			}
-		}
-	}
-	return true
-}
-
-func (f fileReferences) argumentsNamed(n ast.Node, name string) {
 	for _, arg := range ast.ArgsOf(n).Args().All() {
-		if !arg.Name().IsNil() && arg.Name().Span().Text(f.seen.Src) == name {
-			f.add(ReferenceNames, arg.Name().Span(), n.ID())
+		if !arg.Name().IsNil() && slices.Contains(parameters, arg.Name().Span().Text(f.seen.Src)) {
+			f.add(kind, arg.Name().Span(), n.ID())
 		}
 	}
 }
@@ -461,7 +491,7 @@ func (f fileReferences) handed(n ast.Node, of Symbol) (found bool) {
 	return found
 }
 
-var mayUse = [symbolKinds][analyzer.UseRelease + 1]bool{
+var mayUse = [symbolKinds]map[analyzer.UseKind]bool{
 	SymbolMethod:        {analyzer.UseCall: true, analyzer.UseCallable: true},
 	SymbolProperty:      {analyzer.UseRead: true, analyzer.UseWrite: true, analyzer.UseTest: true, analyzer.UseUnset: true},
 	SymbolClassConstant: {analyzer.UseConstant: true},

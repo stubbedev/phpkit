@@ -915,16 +915,24 @@ nothing for a function that only gives a result. Of PHP's own functions it
 leaves out those that `builtins.Effectless` knows: the ones PHP's source marks
 as safe to run while compiling. The rest it names, `strlen` too.
 
-`Session.SymbolsAt(path, offset)` gives the classes, functions, constants and
-members that a name in the code stands for, `Session.Declaration(symbol)` where one
+`Session.SymbolsAt(path, offset)` gives the classes, functions, constants, members
+and variables that a name in the code or a docblock stands for, `Session.Declaration(symbol)` where one
 is declared, and `Session.References(symbols...)` where the project declares and uses
 them. A rename is to write the new name at each `ReferenceDeclares` and
 `ReferenceNames`: they span the name alone, also in docblock types, in callables like
-`[$object, 'name']`, in imports and in named arguments of a constructor, and take
+`[$object, 'name']`, in imports and in named arguments, and take
 in every method that overrides, implements or is overridden. `ReferenceImplies` is a
 use without the name, as under an alias or by `$object->$name`, and
-`ReferenceMayName` the same name on an object of an unknown class. Variables are no
-symbols.
+`ReferenceMayName` the same name on an object of an unknown class.
+
+A variable is a symbol with the code that has it as its `Scope`: a function, a closure,
+or the file for code outside of them. What a closure takes by `use` and an arrow
+function from the code around it is the same variable. A parameter comes with its
+`@param`, its named arguments and the property that it is where it is promoted. What
+may use any variable, as `$$name`, `extract()`, `compact($names)`, `eval()` and an
+`include` do, is a `ReferenceMayName`: without one the list is complete. So are the
+places of a global variable in other files and functions, as nothing tells which files
+run together.
 
 ### Extensions
 

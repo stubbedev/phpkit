@@ -208,6 +208,30 @@ func (d *Doc) Names() iter.Seq[Type] {
 	}
 }
 
+// Variables gives where the comment names a variable of the code: in a tag for one, and as
+// what a conditional type asks about. A @property is none, nor is a parameter of a callable.
+func (d *Doc) Variables() iter.Seq[ast.Span] {
+	return func(yield func(ast.Span) bool) {
+		for i := range d.Tags {
+			switch t := &d.Tags[i]; t.Kind {
+			case TagProperty, TagPropertyRead, TagPropertyWrite:
+			default:
+				if t.Variable.Start < t.Variable.End && !yield(t.Variable) {
+					return
+				}
+			}
+		}
+		for id := range d.nodes {
+			if d.nodes[id].kind != KindConditional {
+				continue
+			}
+			if subject := (Type{d, TypeID(id)}).Subject(); subject.Kind() == KindVariable && !yield(subject.Span()) {
+				return
+			}
+		}
+	}
+}
+
 func (d *Doc) TagsOf(kind TagKind) iter.Seq[*Tag] { return d.tagsWith(kind, 0) }
 
 func (d *Doc) TagsMatchingGlobals(kind TagKind) iter.Seq[*Tag] {

@@ -23,6 +23,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
@@ -31,25 +32,27 @@ import (
 )
 
 const (
-	pluginName      = "facts"
-	fixture         = "testdata/project"
-	untyped         = "testdata/untyped"
-	untypedEdits    = "testdata/untypededits"
-	edits           = "testdata/edits"
-	reflecting      = "testdata/reflecting"
-	extending       = "testdata/reflectingedits"
-	resting         = "testdata/resting"
-	restingEdits    = "testdata/restingedits"
-	restingSteps    = "restingsteps.txt"
-	restingFound    = "testdata/resting.txt"
-	sources         = "src"
-	effectsProject  = "testdata/effects"
-	throwsProject   = "testdata/throws"
-	throwsGolden    = "testdata/throws.txt"
-	effectsGolden   = "testdata/effects.txt"
-	effectLine      = "%s %v at %d"
-	effectsLine     = "%v => %s"
-	effectSeparator = ", "
+	pluginName       = "facts"
+	fixture          = "testdata/project"
+	untyped          = "testdata/untyped"
+	untypedEdits     = "testdata/untypededits"
+	edits            = "testdata/edits"
+	reflecting       = "testdata/reflecting"
+	extending        = "testdata/reflectingedits"
+	resting          = "testdata/resting"
+	restingEdits     = "testdata/restingedits"
+	restingSteps     = "restingsteps.txt"
+	restingFound     = "testdata/resting.txt"
+	sources          = "src"
+	effectsProject   = "testdata/effects"
+	variablesGolden  = "testdata/variables.txt"
+	variablesProject = "testdata/variables"
+	throwsProject    = "testdata/throws"
+	throwsGolden     = "testdata/throws.txt"
+	effectsGolden    = "testdata/effects.txt"
+	effectLine       = "%s %v at %d"
+	effectsLine      = "%v => %s"
+	effectSeparator  = ", "
 
 	referencesProject = "testdata/references"
 	referencesGolden  = "testdata/references.txt"
@@ -973,6 +976,50 @@ func TestEffects(t *testing.T) {
 	golden.Check(t, effectsGolden, strings.Join(lines, token.TextNewline))
 }
 
+func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []string {
+	t.Helper()
+	var lines []string
+	for _, of := range asked {
+		name := analyzer.Callee{Class: of.Class, Name: of.Name}
+		lines = append(lines, fmt.Sprintf(symbolLine, of.Kind, name))
+		for _, r := range s.References(of) {
+			seen, err := s.Inspect(r.Path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			line, col := ast.NewLines(seen.Src).Position(r.Span.Start)
+			lines = append(lines, fmt.Sprintf(referenceLine, filepath.Base(r.Path), line+1, col+1, r.Kind, r.Span.Text(seen.Src)))
+		}
+	}
+	return lines
+}
+
+func TestVariables(t *testing.T) {
+	root, s := openAt(t, variablesProject, analyzer.Configure(analyzer.DefaultLevel))
+	var asked []session.Symbol
+	for _, path := range s.Files() {
+		seen, err := s.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for at := range seen.Src {
+			if !lexer.IsLabel(seen.Src[at:at+1]) || at > 0 && lexer.IsLabelChar(seen.Src[at-1]) {
+				continue
+			}
+			found, err := s.SymbolsAt(path, uint32(at))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, of := range found {
+				if !slices.Contains(asked, of) {
+					asked = append(asked, of)
+				}
+			}
+		}
+	}
+	golden.Check(t, variablesGolden, strings.ReplaceAll(strings.Join(referenceLines(t, s, asked), token.TextNewline), root.Dir, token.TextNone))
+}
+
 func TestReferences(t *testing.T) {
 	_, s := openAt(t, referencesProject, analyzer.Configure(analyzer.DefaultLevel))
 	declared := map[session.Symbol]bool{}
@@ -1006,23 +1053,12 @@ func TestReferences(t *testing.T) {
 			declares(path, c.NameSpan())
 		}
 	}
-	var lines []string
 	for _, of := range asked {
-		name := analyzer.Callee{Class: of.Class, Name: of.Name}
-		lines = append(lines, fmt.Sprintf(symbolLine, of.Kind, name))
 		if _, ok := s.Declaration(of); !ok {
 			t.Errorf(errNotDeclared, of)
 		}
-		for _, r := range s.References(of) {
-			seen, err := s.Inspect(r.Path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			line, col := ast.NewLines(seen.Src).Position(r.Span.Start)
-			lines = append(lines, fmt.Sprintf(referenceLine, filepath.Base(r.Path), line+1, col+1, r.Kind, r.Span.Text(seen.Src)))
-		}
 	}
-	golden.Check(t, referencesGolden, strings.Join(lines, token.TextNewline))
+	golden.Check(t, referencesGolden, strings.Join(referenceLines(t, s, asked), token.TextNewline))
 }
 
 func TestUseMayUpdate(t *testing.T) {
