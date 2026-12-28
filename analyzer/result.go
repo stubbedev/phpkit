@@ -138,18 +138,19 @@ type recordedNode struct {
 
 type recorder struct {
 	inspection
-	nodes   []recordedNode
-	imports types.Importer
-	nameIDs map[string]uint32
-	sites   []resolution
-	places  []int32
-	passes  uint32
-	user    uint32
-	use     traitUse
-	staged  *types.Arena
-	texts   []issueTexts
-	held    []variable
-	leaving []types.Type
+	nodes      []recordedNode
+	imports    types.Importer
+	nameIDs    map[string]uint32
+	sites      []resolution
+	places     []int32
+	passes     uint32
+	user       uint32
+	use        traitUse
+	staged     *types.Arena
+	texts      []issueTexts
+	held       []variable
+	leaving    []types.Type
+	destructed destructedClasses
 }
 
 type issueTexts struct{ name, class, subject types.TextRef }
@@ -224,7 +225,7 @@ func (in *recorder) release() {
 	in.staged.Reset()
 	in.nodes, in.texts = packed.Emptied(in.nodes), in.texts[:0]
 	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
-	in.sites, in.passes, in.leaving = in.sites[:0], 0, in.leaving[:0]
+	in.sites, in.passes, in.leaving, in.destructed = in.sites[:0], 0, in.leaving[:0], destructedClasses{}
 }
 
 func (in *recorder) keepIssue(i *Issue) {

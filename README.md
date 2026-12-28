@@ -616,8 +616,8 @@ classes using a trait, directly or through other traits, and
 `Subtypes` lists the classes, interfaces and enums that extend or implement
 one, through others and through names given by `class_alias` too, and
 `Overrides` the methods that may run in place of one when the object is of a
-subtype. Both tell whether that is all of them: it is not while classes are read
-on demand.
+subtype. `Having` lists the classes whose objects have a method. All tell whether that is
+all of them: it is not while classes are read on demand.
 
 ```go
 overrides, all := cb.Overrides(`App\Shape`, "area")
@@ -860,16 +860,22 @@ s.InspectAll(func(path string, seen session.Inspection) {
 - A node has one use for each class its object may have. A use without a name
   (`Known` is false) stands for whatever else may run or be touched there, as by
   `$name()` for any string, so a node without one runs nothing that is not
-  listed, as far as its types are right. Two things are never listed: the
-  destructors of variables that go out of scope, and the callbacks that a builtin
-  function runs, which are uses of the kind `UseCallable` where they are given.
+  listed, as far as its types are right. Only class loaders and error handlers
+  are left out, which may run anywhere.
+- The body of a function, and the program for a file, has uses of the kind
+  `UseRelease`: the destructors that may run when it lets go of its variables and
+  of what it was given by calls. There are none in a project without destructors.
+- A callable handed to a builtin that calls it at once is both a `UseCallable` and
+  a `UseImplicitCall`.
 - A method is the one the class of the expression has. An object of a subclass
   may run another: `Codebase.Overrides` lists those.
 - `Callees(node)` gives only the calls that are written.
 - `Result.Throws(body)` gives the classes that may leave a function, by the ID of
-  its body, and whether these are all: they are not when it calls a function that
-  has no `@throws`. An `Error` that PHP raises itself for a value it does not
-  take, such as a `TypeError`, may be missing; `EnableProofRules` reports those.
+  its body, with the errors PHP is known to raise in it, and a `ThrowsExtent`:
+  `ThrowsOpen` when it runs something that does not say what it throws, such as a
+  function without `@throws`; `ThrowsStated` when all of it says so, but an `Error`
+  for a value that a tag got wrong may be missing; and `ThrowsAll` when PHP's own
+  types show that nothing else can leave.
 - `Result.Reached(stmt)` tells whether control gets to a statement.
 
 ### Extensions

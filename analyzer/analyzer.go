@@ -419,6 +419,7 @@ func (a *Analyzer) run(in Input) {
 	a.block(stmts, top)
 	a.dropJumps()
 	a.reportMixedAssignments(mixed)
+	a.notesReleased(in.Tree.Program().Node(), 0, top)
 	a.leaveBody(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
 		c := a.anonymous[n-1].Node()

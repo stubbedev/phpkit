@@ -18,7 +18,8 @@ const (
 	ThrowsOpen ThrowsExtent = iota
 	// ThrowsStated is for code where all that runs says what it throws: by throwing it, by a
 	// @throws tag, or as a builtin. An Error may be missing that PHP raises itself, such as a
-	// TypeError for a value that a tag promised to be another.
+	// TypeError for a value that a tag promised to be another, and what the destructor throws
+	// of an object that is let go and not known, for which Uses has a UseRelease.
 	ThrowsStated
 	// ThrowsAll is for code that PHP's own types show to throw nothing else, whatever tags say.
 	// An error handler or a signal handler that throws is not counted.
@@ -113,8 +114,12 @@ func (a *Analyzer) dropsThrows(f throwFrame, natively bool) {
 	a.closeThrows(f)
 }
 
+// bodyEnd is how a body ends: whether control falls off its end, and whether it lets go of
+// objects whose destructors are not known.
+type bodyEnd struct{ falls, released bool }
+
 // notesThrown notes what leaves a body that ends here.
-func (a *Analyzer) notesThrown(body ast.Node, f throwFrame, ends bool) {
+func (a *Analyzer) notesThrown(body ast.Node, f throwFrame, end bodyEnd) {
 	if a.rec == nil {
 		return
 	}
@@ -125,7 +130,7 @@ func (a *Analyzer) notesThrown(body ast.Node, f throwFrame, ends bool) {
 	for _, t := range a.rec.leaving[f.leaving:] {
 		a.noteEscaping(t)
 	}
-	switch q := (quietCode{a: a, ends: ends, from: f}); {
+	switch q := (quietCode{a: a, end: end, from: f}); {
 	case a.flow.anything:
 		a.noteUnknown(bodyThrowsOpen)
 	case q.raisesNothingElse(body):
@@ -150,7 +155,7 @@ func (a *Analyzer) noteEscaping(thrown types.Type) {
 // quietCode proves from native types alone that code raises no error that is not noted.
 type quietCode struct {
 	a    *Analyzer
-	ends bool
+	end  bodyEnd
 	from throwFrame
 	// overflows tells that an integer may have become a float, which some types refuse.
 	overflows bool
@@ -160,7 +165,7 @@ type quietCode struct {
 
 func (q *quietCode) raisesNothingElse(body ast.Node) bool {
 	fn := q.a.fn.member
-	if fn == (codex.Member{}) || !q.a.inClosure() && q.ends && !q.returnsNothing() {
+	if fn == (codex.Member{}) || q.a.inClosure() || q.end.released || q.end.falls && !q.returnsNothing() {
 		return false
 	}
 	for p := range fn.Params() {
@@ -168,7 +173,7 @@ func (q *quietCode) raisesNothingElse(body ast.Node) bool {
 			return false
 		}
 	}
-	return !q.a.inClosure() && q.quiet(body) && (!q.overflows || !q.refuses)
+	return q.quiet(body) && (!q.overflows || !q.refuses)
 }
 
 // lists tells whether an error is among what is known to leave.

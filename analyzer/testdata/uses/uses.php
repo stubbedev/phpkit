@@ -209,3 +209,50 @@ final class Till
 
     public static function saw(self $till): void {}
 }
+
+final class Plain
+{
+    public int $n = 0;
+}
+
+final class Told implements \JsonSerializable
+{
+    public function jsonSerialize(): mixed { return 1; }
+
+    public function __serialize(): array { return []; }
+}
+
+function holdsPlain(int $n): int
+{
+    $plain = new Plain();
+    $numbers = [$n];
+
+    return $plain->n + count($numbers);
+}
+
+function holdsMagic(): void
+{
+    $magic = [new Magic()];
+}
+
+function makesMagic(): Magic { return new Magic(); }
+
+function dropsMagic(): void
+{
+    makesMagic();
+}
+
+/** @param list<int> $numbers */
+function callsBack(array $numbers, Told $told, string $file, \SplObjectStorage $kept): void
+{
+    usort($numbers, fn(int $a, int $b): int => $a <=> $b);
+    array_map('Uses\half', $numbers);
+    register_shutdown_function('Uses\half', 1);
+    json_encode($told);
+    serialize($told);
+    unserialize($file);
+    array_push($numbers, 1);
+    spl_object_id($told);
+    include $file;
+    eval($file);
+}

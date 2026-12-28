@@ -454,7 +454,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	outside := a.flow.leftThrown
 	a.flow.leftThrown = outside[len(outside):]
 	defer func() { a.flow.leftThrown = outside }()
-	throws := a.openThrows()
+	throws, scopes := a.openThrows(), a.recordedScopes()
 	notes := a.flow.notes.nest()
 	a.resetReferences()
 	endsFrom, unreturned := a.flow.endsFrom, len(a.flow.unreturned)
@@ -504,7 +504,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])
-	a.notesThrown(body.Node(), throws, !s.exited)
+	a.notesThrown(body.Node(), throws, bodyEnd{falls: !s.exited, released: a.notesReleased(body.Node(), scopes, s)})
 	a.closeThrows(throws)
 	a.flow.thrown, a.flow.base = a.flow.thrown[:thrown], base
 	a.unused(body)

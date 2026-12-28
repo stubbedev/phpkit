@@ -317,6 +317,60 @@ func (c *Codebase) Overrides(class, method string) (overrides []Lookup, all bool
 	return overrides, all
 }
 
+type declaringKey struct{ method string }
+
+// Having gives the classes and enums of the project whose objects have a method, their
+// own, from a trait or inherited, by name, and whether these are all, as Subtypes does.
+func (c *Codebase) Having(method string) (classes []Class, all bool) {
+	key := token.ToLowerASCII(method)
+	declaring := c.Derived(declaringKey{key}, func() any { return c.declaring(key) }).([]ClassLike)
+	seen := map[string]struct{}{}
+	add := func(k Class) {
+		if _, known := seen[k.Name()]; !known && k.Decl().Kind() != symbols.Interface {
+			seen[k.Name()] = struct{}{}
+			classes = append(classes, k)
+		}
+	}
+	below := func(class string) {
+		if k, ok := c.Class(class); ok {
+			add(k)
+		}
+		subtypes, _ := c.Subtypes(class)
+		for _, k := range subtypes {
+			add(k)
+		}
+	}
+	for _, class := range declaring {
+		if class.Kind() != symbols.Trait {
+			below(class.Name())
+			continue
+		}
+		for _, user := range c.TraitUsers(class.Name()) {
+			below(user.Class.Name())
+		}
+	}
+	slices.SortFunc(classes, func(x, y Class) int { return strings.Compare(x.Name(), y.Name()) })
+	return classes, !c.supplying
+}
+
+// declaring gives what declares a method, by its lower-case name.
+func (c *Codebase) declaring(method string) []ClassLike {
+	var found []ClassLike
+	for _, s := range c.files {
+		if s.file == nil || c.Builtin(s.file) {
+			continue
+		}
+		for class := range s.file.Classes() {
+			for m := range class.Members() {
+				if m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), method) {
+					found = append(found, class)
+				}
+			}
+		}
+	}
+	return found
+}
+
 type extendedKey struct{}
 
 // extended are the builtin classes that others are a subtype of, by their lower-case name,

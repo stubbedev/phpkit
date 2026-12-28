@@ -159,7 +159,8 @@ func nodeReport(a *analyzer.Analyzer, files []File, label func(File) string, tel
 				return true
 			}
 			line, col := positions.Position(n.Span().Start)
-			lines = append(lines, fmt.Sprintf(lineCallees, name, line+1, col+1, n.Span().Text(f.Src), strings.Join(named, calleeSep)))
+			text, _, _ := strings.Cut(n.Span().Text(f.Src), token.TextNewline)
+			lines = append(lines, fmt.Sprintf(lineCallees, name, line+1, col+1, text, strings.Join(named, calleeSep)))
 			return true
 		})
 	}

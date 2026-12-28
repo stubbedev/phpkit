@@ -8,11 +8,7 @@ throws.php:20:1 function undocumented(): int { return plain(1); } => open
 throws.php:22:1 function rethrows(): void { try { refuses(); } catch (Refused $e) { throw new \DomainException('x', 0, $e); } } => DomainException, stated
 throws.php:24:1 function overwrites(): int { try { refuses(); } finally { return 1; } } => Throws\Refused, stated
 throws.php:26:1 function divides(int $a, int $b): int { return intdiv($a, $b); } => ArithmeticError, stated
-throws.php:28:1 function lambdas(): void
-{
-    $throws = function (): void { throw new Refused('later'); };
-    $short = fn(): int => throw new \LogicException('short');
-} => all
+throws.php:28:1 function lambdas(): void => stated
 throws.php:30:15 function (): void { throw new Refused('later'); } => Throws\Refused, stated
 throws.php:31:14 fn(): int => throw new \LogicException('short') => LogicException, stated
 throws.php:34:1 function never(callable $c): void { $c(); } => open

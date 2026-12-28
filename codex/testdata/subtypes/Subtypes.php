@@ -60,3 +60,17 @@ final class Lonely
 $sheet = new class extends Square {
     public function area(): float { return 9.0; }
 };
+
+class Room
+{
+    use Lit;
+}
+
+final class Cellar extends Room
+{
+}
+
+trait Lit
+{
+    public function light(): void {}
+}

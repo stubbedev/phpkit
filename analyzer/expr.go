@@ -365,9 +365,11 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.setTruth(a.checkSet(operand, emptyCheck, s), ar.False(), ar.True())
 	case ast.KindInclude:
 		a.expr(ast.Narrow[ast.Include](e).Operand(), s)
+		a.noteUnknown(UseCall)
 		return a.included(ast.Narrow[ast.Include](e), s)
 	case ast.KindEval:
 		a.compiles(ast.Narrow[ast.Eval](e), a.expr(ast.Narrow[ast.Eval](e).Operand(), s))
+		a.noteUnknown(UseCall)
 		a.unknownRan(s)
 	case ast.KindExit:
 		a.argsOf(declared{construct: true}, ast.Narrow[ast.Exit](e).Args(), s)
@@ -3729,7 +3731,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.yielded = a.flow.yielded[:a.fn.yieldedFrom]
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom, a.fn.head, a.fn.templates = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.yieldedFrom, enclosing.head, enclosing.templates
 	a.flow.base = base
-	a.notesThrown(f.Body().Node(), throws, false)
+	a.notesThrown(f.Body().Node(), throws, bodyEnd{released: a.notesReleased(f.Body().Node(), a.recordedScopes(), inner)})
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	if writesShared {

@@ -44,6 +44,8 @@ const (
 	noneListed      = "-"
 	anonymousListed = "anonymous"
 	listSeparator   = ","
+	havingCases     = "having.txt"
+	errHaving       = "Having(%s) = %s, %t, want %s"
 	errSubtypes     = "Subtypes(%s) = %s, %t, want %s"
 	errOverrides    = "Overrides(%s, %s) = %s, %t, want %s"
 	extendingDir    = "testdata/extending"
@@ -181,28 +183,44 @@ func TestHeirsAreNotKnownWhereClassesAreSupplied(t *testing.T) {
 	}
 }
 
+func listedNames(names []string) string {
+	if len(names) == 0 {
+		return noneListed
+	}
+	return strings.Join(names, listSeparator)
+}
+
+func listedClasses(classes []codex.Class) string {
+	var names []string
+	for _, k := range classes {
+		names = append(names, listedName(k.Name()))
+	}
+	return listedNames(names)
+}
+
+func TestHaving(t *testing.T) {
+	cb, _ := codebase(t, subtypesDir)
+	for _, c := range casefile.Fixed(t, havingCases, 2) {
+		classes, all := cb.Having(c[0])
+		if got := listedClasses(classes); got != c[1] || !all {
+			t.Errorf(errHaving, c[0], got, all, c[1])
+		}
+	}
+}
+
 func TestSubtypesAndOverrides(t *testing.T) {
 	cb, _ := codebase(t, subtypesDir)
-	listed := func(names []string) string {
-		if len(names) == 0 {
-			return noneListed
-		}
-		return strings.Join(names, listSeparator)
-	}
 	for _, c := range casefile.Fixed(t, subtypesCases, 4) {
-		var below, by []string
 		subtypes, all := cb.Subtypes(c[0])
-		for _, k := range subtypes {
-			below = append(below, listedName(k.Name()))
-		}
-		if got := listed(below); got != c[2] || !all {
+		if got := listedClasses(subtypes); got != c[2] || !all {
 			t.Errorf(errSubtypes, c[0], got, all, c[2])
 		}
+		var by []string
 		overrides, all := cb.Overrides(c[0], c[1])
 		for _, look := range overrides {
 			by = append(by, listedName(look.Declaring().Name()))
 		}
-		if got := listed(by); got != c[3] || !all {
+		if got := listedNames(by); got != c[3] || !all {
 			t.Errorf(errOverrides, c[0], c[1], got, all, c[3])
 		}
 	}

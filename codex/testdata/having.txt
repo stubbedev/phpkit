@@ -1,0 +1,4 @@
+# A method, then the classes of testdata/subtypes whose objects have it.
+AREA Subtypes\Base,Subtypes\Crate,Subtypes\Disc,Subtypes\Square,Subtypes\Tile,Subtypes\Unit,anonymous
+light Subtypes\Cellar,Subtypes\Room
+none -

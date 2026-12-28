@@ -20,7 +20,8 @@ const (
 	UseCall UseKind = iota
 	// UseImplicitCall is a call that PHP makes without the code writing it: of a
 	// method such as __toString(), __get(), offsetGet() or getIterator(), of a
-	// property hook, or of the destructor of what is overwritten or unset.
+	// property hook, of a callable that a builtin function is given to call, or of the
+	// destructor of what is overwritten or unset.
 	UseImplicitCall
 	// UseCallable makes or hands on a callable, which may be called later.
 	UseCallable
@@ -32,6 +33,9 @@ const (
 	UseUnset
 	// UseConstant is of a class constant or an enum case.
 	UseConstant
+	// UseRelease is of the destructor of an object that a body lets go of when it ends or
+	// drops the result of a call. The body itself has it, or the program for a file.
+	UseRelease
 	useKinds
 
 	// offsetCall is what an offset of an object was typed by, bodyThrows what leaves a body and
@@ -52,11 +56,13 @@ const (
 	textUseTest         = "tests"
 	textUseUnset        = "unsets"
 	textUseConstant     = "fetches"
+	textUseRelease      = "releases"
 )
 
 var useKindTexts = [useKinds]string{
 	UseCall: textUseCall, UseImplicitCall: textUseImplicitCall, UseCallable: textUseCallable, UseRead: textUseRead,
 	UseWrite: textUseWrite, UseTest: textUseTest, UseUnset: textUseUnset, UseConstant: textUseConstant,
+	UseRelease: textUseRelease,
 }
 
 func (k UseKind) String() string { return useKindTexts[k] }
@@ -127,8 +133,8 @@ var accessUses = [accesses]UseKind{accessRead: UseRead, accessWrite: UseWrite, a
 // nodes in it do: one Use for each class its object may have, and one that is not
 // Known when there may be others. Of a method, a subclass may have its own, which
 // codex.Codebase.Overrides lists. Code that never runs has none, nor does a trait that
-// no analysed class uses. Destructors that run when variables go out of scope are left
-// out, and so is what a builtin function does with a callable it is given.
+// no analysed class uses. Class loaders and error handlers are left out: they may run
+// anywhere.
 func (r Result) Uses(n ast.NodeID) []Use {
 	if r.inspection == nil {
 		return nil

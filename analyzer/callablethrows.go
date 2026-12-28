@@ -57,6 +57,7 @@ func (a *Analyzer) takesCallable(p codex.Param) bool {
 }
 
 func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
+	a.notesAsked(d, args)
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
 		if !ok || !a.handsCallback(d.member, i, arg) {
@@ -64,6 +65,9 @@ func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
 		}
 		a.noteValueCalled(UseCallable, arg.typ)
 		atOnce := a.callsAtOnce(d, p)
+		if atOnce && a.cb.Builtin(d.member.File()) {
+			a.noteValueCalled(UseImplicitCall, arg.typ)
+		}
 		for atom := range arg.typ.Atoms() {
 			switch callback, ok := a.calleeOf(atom); {
 			case !ok || a.cb.Builtin(callback.member.File()):
