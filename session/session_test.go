@@ -1059,14 +1059,13 @@ func TestGraph(t *testing.T) {
 	g := s.Graph()
 	var lines []string
 	text := func(c session.Code) string {
-		if c.Symbol == (session.Symbol{}) {
-			return strings.TrimPrefix(c.Path, root.Dir)
+		switch {
+		case c.Symbol == (session.Symbol{}):
+			return c.Path
+		case c.Symbol.Class == token.TextNone:
+			return c.Symbol.Name
 		}
-		name := strings.Replace(c.Symbol.Name, root.Dir, token.TextNone, 1)
-		if c.Symbol.Class == token.TextNone {
-			return name
-		}
-		return strings.Replace(c.Symbol.Class, root.Dir, token.TextNone, 1) + token.TextDoubleColon + name
+		return c.Symbol.Class + token.TextDoubleColon + c.Symbol.Name
 	}
 	all := g.In(filepath.Join(root.Dir, graphFile))
 	for name := range strings.Lines(string(entries)) {
@@ -1093,7 +1092,12 @@ func TestGraph(t *testing.T) {
 			}
 		}
 	}
-	golden.Check(t, graphGolden, strings.Join(lines, token.TextNewline))
+	golden.Check(t, graphGolden, fromRoot(strings.Join(lines, token.TextNewline), root, s))
+}
+
+// fromRoot writes the paths of a project as they are below its root, on any system.
+func fromRoot(text string, root project.Root, s *session.Session) string {
+	return strings.ReplaceAll(codextest.SlashPaths(text, s.Files()...), filepath.ToSlash(root.Dir), token.TextNone)
 }
 
 // A tool that changes a call finds its arguments by the reference.
@@ -1141,7 +1145,7 @@ func TestVariables(t *testing.T) {
 			}
 		}
 	}
-	golden.Check(t, variablesGolden, strings.ReplaceAll(strings.Join(referenceLines(t, s, asked), token.TextNewline), root.Dir, token.TextNone))
+	golden.Check(t, variablesGolden, fromRoot(strings.Join(referenceLines(t, s, asked), token.TextNewline), root, s))
 }
 
 func TestReferences(t *testing.T) {
