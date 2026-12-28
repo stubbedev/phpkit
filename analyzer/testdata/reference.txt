@@ -3802,7 +3802,6 @@ loopedreferences.php:151:5 possibly-invalid-return-statement LoopedReferences\so
 loopedreferences.php:180:9 possibly-invalid-return-statement LoopedReferences\insideLoop returns non-empty-array<LoopedReferences\Node>, declared T
 loopedreferences.php:195:9 invalid-return-statement LoopedReferences\insidePlainLoop returns non-empty-list<LoopedReferences\Leaf|LoopedReferences\Node>, declared list<LoopedReferences\Leaf>
 loosecomparisons.php:4:1 missing-template-parameter Traversable is generic but its type arguments are not given
-loosecomparisons.php:24:3 missing-iterable-value-type Loosecomparisons\C::a has parameter $l with no value type in iterable type Traversable
 loosecomparisons.php:24:3 missing-iterable-value-type Loosecomparisons\C::a has parameter $m with no value type in iterable type array
 loosecomparisons.php:46:3 missing-iterable-value-type Loosecomparisons\C::p has parameter $na with no value type in iterable type array
 loosecomparisons.php:25:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int> given

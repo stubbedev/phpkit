@@ -1824,6 +1824,43 @@ unsetvariables.php:7:31 impossible-isset $all in isset() is never set
 unsetvariables.php:7:9 impossible-condition isset($year) || isset($all) is always false
 unsetvariables.php:8:22 impossible-isset $year in isset() is never set
 unsetvariables.php:8:31 undefined-variable variable $year is not defined
+unstatedvalues.php:13:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:18:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:23:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:28:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:34:1 missing-template-parameter Iterator is generic but its type arguments are not given
+unstatedvalues.php:38:1 missing-template-parameter Traversable is generic but its type arguments are not given
+unstatedvalues.php:42:1 missing-template-parameter ArrayIterator is generic but its type arguments are not given
+unstatedvalues.php:46:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:54:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:62:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:70:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:78:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:86:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:88:5 missing-iterable-value-type Issues\UnstatedValues\OverCursor::getIterator return type with no value type in iterable type Issues\UnstatedValues\Cursor
+unstatedvalues.php:94:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:104:5 incompatible-tentative-return Issues\UnstatedValues\OverNullable::getIterator returns Issues\UnstatedValues\Listed|null, which the tentative return type Traversable does not cover
+unstatedvalues.php:102:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:110:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:118:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:126:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:134:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:151:1 missing-template-parameter Iterator is generic but its type arguments are not given
+unstatedvalues.php:161:5 incompatible-tentative-return Issues\UnstatedValues\OverNullableTraversable::getIterator returns Traversable|null, which the tentative return type Traversable does not cover
+unstatedvalues.php:159:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:167:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:169:5 missing-iterable-value-type Issues\UnstatedValues\OverCountable::getIterator return type with no value type in iterable type Traversable&Countable
+unstatedvalues.php:175:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:185:5 incompatible-tentative-return Issues\UnstatedValues\OverNullableRows::getIterator returns Issues\UnstatedValues\Rows|null, which the tentative return type Traversable does not cover
+unstatedvalues.php:183:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:193:5 missing-type-arguments Issues\UnstatedValues\OverArrayIterator::getIterator return type with generic ArrayIterator but no type arguments
+unstatedvalues.php:191:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:199:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+unstatedvalues.php:227:1 missing-iterable-value-type Issues\UnstatedValues\withCursor has parameter $x with no value type in iterable type Issues\UnstatedValues\Cursor
+unstatedvalues.php:255:1 missing-iterable-value-type Issues\UnstatedValues\withOverCursor has parameter $x with no value type in iterable type Issues\UnstatedValues\OverCursor
+unstatedvalues.php:263:1 missing-iterable-value-type Issues\UnstatedValues\withOverNullable has parameter $x with no value type in iterable type Issues\UnstatedValues\OverNullable
+unstatedvalues.php:299:1 missing-iterable-value-type Issues\UnstatedValues\withOverCountable has parameter $x with no value type in iterable type Issues\UnstatedValues\OverCountable
+unstatedvalues.php:307:1 missing-iterable-value-type Issues\UnstatedValues\withOverNullableRows has parameter $x with no value type in iterable type Issues\UnstatedValues\OverNullableRows
 unusedconstructors.php:29:5 unused-constructor-parameter UnusedConstructors\Plain::__construct never uses its parameter $unread
 unusedexpressions.php:13:24 impure-without-effects App\UnusedExpressions\impure is marked as impure but has no effects
 unusedexpressions.php:18:1 missing-iterable-value-type App\UnusedExpressions\f has parameter $arr with no value type in iterable type array

@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -184,7 +185,7 @@ func (a *Analyzer) iterableValues(t types.Type, m missingType) {
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	a.typeBuf = valueless(a.withoutAliases(t), a.typeBuf)
+	a.typeBuf = a.valueless(a.withoutAliases(t), a.typeBuf)
 	for i, it := range a.typeBuf[mark:] {
 		if !seenType(a.typeBuf[mark:mark+i], it) {
 			a.report(Issue{Code: MissingIterableValueType, Span: m.at, subject: m.where, name: m.what.in(a.arena), types: [2]types.Type{it}})
@@ -213,22 +214,25 @@ func seenType(ts []types.Type, t types.Type) bool {
 	return false
 }
 
-func valueless(t types.Type, out []types.Type) []types.Type {
+func (a *Analyzer) valueless(t types.Type, out []types.Type) []types.Type {
 	switch t.Kind() {
 	case types.KindUnion:
+		stated := a.anyOf(t, statesElements)
 		for atom := range t.Atoms() {
-			out = valueless(atom, out)
+			if !stated || atom.Kind() != types.KindNamed || atom.Len() > 0 {
+				out = a.valueless(atom, out)
+			}
 		}
 	case types.KindConditional:
-		out = valueless(t.Then(), out)
-		out = valueless(t.Else(), out)
+		out = a.valueless(t.Then(), out)
+		out = a.valueless(t.Else(), out)
 	case types.KindArray, types.KindIterable:
 		if isImplicit(t.Value()) {
 			out = append(out, t)
 		}
 		if !t.NonEmpty() {
-			out = valueless(t.Key(), out)
-			out = valueless(t.Value(), out)
+			out = a.valueless(t.Key(), out)
+			out = a.valueless(t.Value(), out)
 		}
 	case types.KindList:
 		if isImplicit(t.Value()) {
@@ -236,33 +240,70 @@ func valueless(t types.Type, out []types.Type) []types.Type {
 		}
 	case types.KindClassString:
 		if of := t.Of(); !of.IsNil() {
-			out = valueless(of, out)
+			out = a.valueless(of, out)
 		}
 	case types.KindShape, types.KindObjectShape:
 		for item := range t.Elems() {
-			out = valueless(item.Value(), out)
+			out = a.valueless(item.Value(), out)
 		}
 	case types.KindNamed:
-		if bareTraversable(t) {
+		if a.iteratesUnstated(t, nil) {
 			out = append(out, t)
 		}
 		for arg := range t.Elems() {
-			out = valueless(arg, out)
+			out = a.valueless(arg, out)
 		}
 	case types.KindCallable:
 		for p := range t.Elems() {
-			out = valueless(p.ParamType(), out)
+			out = a.valueless(p.ParamType(), out)
 		}
-		out = valueless(t.Return(), out)
+		out = a.valueless(t.Return(), out)
 	case types.KindIntersection:
-		for part := range t.Elems() {
-			if bareTraversable(part) {
-				out = append(out, t)
-				break
-			}
+		if a.iteratesUnstated(t, nil) {
+			out = append(out, t)
 		}
 	}
 	return out
+}
+
+// statesElements tells whether a type is an array of something, as in Collection|Item[], where
+// PHPStan takes it for what the collection beside it holds.
+func statesElements(t types.Type) bool {
+	return t.Kind() == types.KindArray && !isImplicit(t.Value())
+}
+
+// iteratesUnstated tells whether something is iterated without a word on what it yields. within
+// are the classes whose getIterator() led to it.
+func (a *Analyzer) iteratesUnstated(t types.Type, within []string) bool {
+	switch t.Kind() {
+	case types.KindUnion:
+		return a.anyOf(t, func(atom types.Type) bool { return !a.iterable(atom) || a.iteratesUnstated(atom, within) })
+	case types.KindArray, types.KindIterable, types.KindList:
+		return isImplicit(t.Value())
+	case types.KindIntersection:
+		for part := range t.Elems() {
+			if bareTraversable(part) {
+				return true
+			}
+		}
+	case types.KindNamed:
+		return bareTraversable(t) || a.aggregatesUnstated(t, within)
+	}
+	return false
+}
+
+// aggregatesUnstated is iteratesUnstated for a class. Only what getIterator() returns can leave
+// it open, as current() always has a type, be it that of Iterator.
+func (a *Analyzer) aggregatesUnstated(t types.Type, within []string) bool {
+	k, ok := a.classNamed(t.Class())
+	if !ok || a.cb.Builtin(k.Decl().File()) || !k.Extends(token.TextTraversable) || k.Extends(token.TextIterator) || slices.Contains(within, k.Name()) || a.statesIterated(k) {
+		return false
+	}
+	if !k.Extends(token.TextIteratorAggregate) {
+		return true
+	}
+	getter, ok := k.Method(methodGetIterator)
+	return ok && !a.cb.Builtin(getter.Member().File()) && !bareTraversable(getter.Type(a.arena)) && a.iteratesUnstated(getter.Type(a.arena), append(within, k.Name()))
 }
 
 func bareTraversable(t types.Type) bool {
