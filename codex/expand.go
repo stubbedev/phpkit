@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"iter"
 	"math"
 	"slices"
 	"strings"
@@ -408,10 +409,7 @@ const constantsBuffer = 8
 func (k Class) constants(dst *types.Arena, pattern string, typeOf func(Lookup, *types.Arena) types.Type) (types.Type, bool) {
 	var buf [constantsBuffer]types.Type
 	found := buf[:0]
-	for l := range k.Members() {
-		if !matches(pattern, l.Name()) {
-			continue
-		}
+	for l := range k.matching(pattern) {
 		switch l.Member().Kind() {
 		case symbols.Case:
 			found = append(found, dst.EnumCase(l.Declaring().Name(), l.Name()))
@@ -425,6 +423,26 @@ func (k Class) constants(dst *types.Arena, pattern string, typeOf func(Lookup, *
 		return types.Type{}, false
 	}
 	return dst.Union(found...), true
+}
+
+// matching gives the constants and cases of a name, or the members of all names that a pattern
+// stands for.
+func (k Class) matching(pattern string) iter.Seq[Lookup] {
+	return func(yield func(Lookup) bool) {
+		if !strings.Contains(pattern, wildcard) {
+			for _, kind := range [...]symbols.MemberKind{symbols.Constant, symbols.Case} {
+				if l, ok := k.member(kind, pattern); ok && !yield(l) {
+					return
+				}
+			}
+			return
+		}
+		for l := range k.Members() {
+			if matches(pattern, l.Name()) && !yield(l) {
+				return
+			}
+		}
+	}
 }
 
 func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types.Type, bool) {
