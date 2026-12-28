@@ -205,6 +205,12 @@ assignedconditions.php:20:11 redundant-condition is_string($i = $l) is always tr
 assignedconditions.php:21:10 redundant-condition method_exists($o = $this, 'a') is always true
 assignedconditions.php:22:17 redundant-condition is_string($i = $l) is always true
 assignedconditions.php:22:9 impossible-condition !$z && !is_string($i = $l) is always false
+assignedhooks.php:14:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+assignedhooks.php:34:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+assignedhooks.php:41:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+assignedhooks.php:46:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+assignedhooks.php:48:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+assignedhooks.php:50:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 4 given
 assignedsources.php:5:2 missing-iterable-value-type Agreed\Assignedsources\P::a has parameter $r with no value type in iterable type array
 assignedsources.php:6:32 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
 assignedsources.php:6:60 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ''|'0'|null given

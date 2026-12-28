@@ -5322,10 +5322,33 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		stored := func(t types.Type) types.Type { return a.storedProperty(object, p, t) }
 		s.setPath(key, a.refinedBy(value, stored, stored))
 		a.wroteProperty(p, key)
-		if a.infersAsPsalm() && isUnknown(a.openly(object)) {
+		if a.infersAsPsalm() && isUnknown(a.openly(object)) || a.assignsThroughHook(object, p) {
 			s.dropPath(key)
 		}
 	}
+}
+
+// assignsThroughHook tells whether a hook may decide what the property gives after it is
+// assigned: the set hook what it stores and the get hook what it returns of that.
+func (a *Analyzer) assignsThroughHook(object types.Type, p ast.PropertyFetch) bool {
+	name, ok := codex.PropertyName(p, a.src.Text)
+	if !ok || a.fn.hooked == name && codex.IsThis(p.Object(), a.src.Text) {
+		return false
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(object, a.typeBuf)
+	return slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			return false
+		}
+		look, ok := a.reachedOn(k, name, codex.Class.Property).Property(name)
+		return ok && look.Member().Stated()&(codex.GetHook|codex.SetHook) != 0
+	})
 }
 
 func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value types.Type) types.Type {

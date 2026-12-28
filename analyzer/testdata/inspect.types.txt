@@ -3850,11 +3850,10 @@ callables.php:53:9 unread-variable variable $ran is never read
 712:9 $this->assigns() => void
 712:9 enforced $this->assigns()
 712:9 scope $this: $this(CalledAssigns\Hooked)
-712:9 paths $this->x: null
 714:16 $this => $this(CalledAssigns\Hooked)
-714:16 $this->x => 1
+714:16 $this->x => int|null
+714:16 enforced $this->x
 714:9 scope $this: $this(CalledAssigns\Hooked)
-714:9 paths $this->x: 1
 725:9 $this => $this(CalledAssigns\SelfOut)
 725:9 $this->x => int|null
 725:20 1 => 1
@@ -28624,7 +28623,7 @@ written.php:19:13 unread-variable variable $k is never read
 139:9 paths $this->handler: WrittenBack\Handler
 141:16 $this => $this(WrittenBack\Indirect)
 141:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
-141:9 paths $this->handler: WrittenBack\Handler, $this->hooked: null
+141:9 paths $this->handler: WrittenBack\Handler
 144:38 enforced Handler $handler
 146:9 $this => $this(WrittenBack\Indirect)
 146:9 $this->handler => WrittenBack\Handler|null
@@ -28638,7 +28637,6 @@ written.php:19:13 unread-variable variable $k is never read
 147:9 paths $this->handler: WrittenBack\Handler
 149:16 $this => $this(WrittenBack\Indirect)
 149:9 scope $this: $this(WrittenBack\Indirect), $handler: WrittenBack\Handler
-149:9 paths $this->hooked: null
 154:9 $this => $this(WrittenBack\Indirect)
 154:9 $this->hooked => WrittenBack\Handler|null
 154:25 null => null
