@@ -1625,6 +1625,8 @@ operandparts.php:24:127 possible-integer-overflow __benevolent<array|float|int> 
 outsidewrites.php:8:5 unproven-call nothing shows that Closure accepts these arguments
 outsidewrites.php:9:5 invalid-return-statement OutsideWritesProven\kept returns mixed, declared int
 outsidewrites.php:14:5 unproven-call nothing shows that Closure accepts these arguments
+overridablewrites.php:55:16 impossible-condition $this->open ? 'open' : 'closed' is always false
+overridablewrites.php:174:16 impossible-condition $door->open ? 'open' : 'closed' is always false
 ownitems.php:22:52 redundant-function-call array_filter() keeps every value of array<int, Generator<int, int, mixed, mixed>>, which holds no falsy values
 ownitems.php:24:112 missing-throws-docblock OwnItems\selfMergedTwice can throw Exception, which it does not declare
 ownitems.php:34:150 missing-throws-docblock OwnItems\selfWalkedThenSliced can throw Exception, which it does not declare
@@ -2447,3 +2449,5 @@ usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue
 foreigncalls.php:71:5 unused-pure-result calling ForeignCallsProven\twice on its own has no effect: it is pure and its result is not used
 foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it is pure and its result is not used
 leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used
+overridablewrites.php:53:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
+overridablewrites.php:172:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
