@@ -23,10 +23,13 @@ const (
 )
 
 // useAsk is what is asked about a method, and the one file whose bodies may be read to
-// learn what it lends, if there is such a limit.
+// learn what it lends, if there is such a limit. With a view it is asked for all classes that
+// inherit the method and have that in common, and the properties are the names of the methods
+// of such a class that come to be called.
 type useAsk struct {
 	kind ownUseKind
 	in   *codex.File
+	view heirView
 }
 
 type methodUseKey struct {
@@ -47,15 +50,17 @@ type methodUse struct {
 func (w *methodUse) walked() bool { return w.lowest == missing }
 
 type methodUses struct {
-	places  map[methodUseKey]int
-	found   []methodUse
-	walking []int
+	places    map[methodUseKey]int
+	found     []methodUse
+	walking   []int
+	inherited inheritedUses
 }
 
 func (w *methodUses) reset() {
 	clear(w.places)
 	clear(w.found)
 	w.found = w.found[:0]
+	w.inherited.reset()
 }
 
 func (w *ownUse) join(x ownUse) {
@@ -135,6 +140,9 @@ func walkable(class codex.Class, look codex.Lookup) bool {
 func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	w, m := &a.methodUses, look.Member()
 	key := methodUseKey{class: class.Name(), member: m, useAsk: ask}
+	if ask.view != noView {
+		key.class = token.TextNone
+	}
 	if at, ok := w.places[key]; ok {
 		if w.found[at].lends {
 			a.readsTwin(class.Decl().File())
@@ -144,14 +152,17 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	at, depth := len(w.found), len(w.walking)
 	w.places[key], w.found, w.walking = at, append(w.found, methodUse{}), append(w.walking, at)
 	own, body := methodUse{lowest: depth}, m.Body(a)
-	calls := body.Calls()
+	calls, shared := body.Calls(), false
 	switch ask.kind {
 	case propertiesWritten:
-		calls = a.callsAndAccesses(class, look, ask.in)
 		if !ownCode(class, look) {
 			own.escapes = true
+			if calls, shared = a.sharedUse(class, look, ask, &own); !shared {
+				calls = a.callsAndAccesses(class, look, ask.in)
+			}
 			break
 		}
+		calls = a.callsAndAccesses(class, look, ask.in)
 		own.lends = body.LendsProperties()
 		own.bodyWrites(a, class, look, func(k codex.Class, method codex.Lookup) calleeWrites {
 			if ask.in != nil && method.Member().File() != ask.in {
@@ -164,6 +175,12 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		own.lends = true
 		own.ownUse = a.bodyReads(class, look)
 	case onlyReading:
+		if !ownCode(class, look) {
+			if calls, shared = a.sharedUse(class, look, ask, &own); shared {
+				break
+			}
+			calls = body.Calls()
+		}
 		own.unknown, own.bodies = body.Flags()&codex.OnlyReads == 0, body.Flags()
 	case propertiesAssigned:
 		calls = body.CallsAnywhere()
@@ -177,7 +194,14 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		if own.unknown {
 			break
 		}
-		called, ok := a.methodRunFrom(class, look, name)
+		if ask.view != noView {
+			if replaced, ok := a.replacedCall(class, look, name, ask.view); ok {
+				own.properties = addName(own.properties, replaced)
+				w.found[at] = own
+				continue
+			}
+		}
+		called, ok := a.calledBy(class, look, name, shared)
 		if ask.kind == propertiesAssigned && ok && !walkable(class, called) {
 			continue
 		}
@@ -205,6 +229,18 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	}
 	w.walking = w.walking[:depth]
 	return at
+}
+
+// calledBy gives the method that runs for a call: of the class itself where its inherited
+// code was followed for all classes alike.
+func (a *Analyzer) calledBy(class codex.Class, look codex.Lookup, name string, shared bool) (codex.Lookup, bool) {
+	if !shared {
+		return a.methodRunFrom(class, look, name)
+	}
+	if look, ok := class.Method(name); ok {
+		return runBy(class, look)
+	}
+	return class.Method(token.TextCall)
 }
 
 // callsAndAccesses names the methods of its own object that a method calls, also by the
