@@ -1,7 +1,11 @@
 aaemnnosttv
+asm89
+brick
 cakephp
 carbonphp
+cebe
 codeigniter4
+composer
 dflydev
 doctrine
 dragonmantank
@@ -30,11 +34,14 @@ phpdocumentor
 phpoption
 phpspec
 php-tuf
+phpstan
 phpunit
 psr
 ramsey
 revolt
+roots/wordpress-no-content wp-admin/includes/class-core-upgrader.php wp-admin/includes/class-wp-comments-list-table.php wp-admin/includes/class-wp-ms-sites-list-table.php wp-admin/includes/class-wp-upgrader.php wp-includes/class-wp-xmlrpc-server.php wp-includes/comment-template.php wp-includes/rest-api/endpoints/class-wp-rest-view-config-controller.php
 sebastian
+staabm
 symfony
 theseer
 tijsverkoyen
