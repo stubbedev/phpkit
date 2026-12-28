@@ -2082,6 +2082,20 @@ templateshapes.php:3:11 missing-return-type Agreed\Templateshapes\M::__get has n
 templateshapes.php:9:24 unwritten-property private property Agreed\Templateshapes\R::$m is never written
 templateshapes.php:10:47 invalid-return-statement Agreed\Templateshapes\R::a returns T, declared T&object{b: U}
 templateshapes.php:16:51 invalid-return-statement Agreed\Templateshapes\R::g returns Agreed\Templateshapes\M, declared object{b: int}
+ternaryconditions.php:5:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<mixed, mixed>|Traversable given
+ternaryconditions.php:8:18 mixed-iterator foreach over mixed, which is not iterable
+ternaryconditions.php:10:56 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+ternaryconditions.php:11:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+ternaryconditions.php:11:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+ternaryconditions.php:12:58 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+ternaryconditions.php:13:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
+ternaryconditions.php:13:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+ternaryconditions.php:14:43 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+ternaryconditions.php:14:62 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+ternaryconditions.php:18:17 mixed-array-access offset 0 accessed on mixed
+ternaryconditions.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<min, -1>|int<1, max>|non-falsy-string given
+ternaryconditions.php:23:45 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+ternaryconditions.php:24:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 textconversions.php:17:155 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<Agreed\Textconversions\Scalar>, list<Agreed\Textconversions\Boolean>, list<Agreed\Textconversions\Double>, list<Agreed\Textconversions\Number>, list<Agreed\Textconversions\Numeric>, list<Agreed\Textconversions\Integer>, list<Agreed\Textconversions\Resource>, list<Agreed\Textconversions\Scalar>, list<Agreed\Textconversions\Integer>, list<never>, list<Agreed\Textconversions\Nothing>, list<Agreed\Textconversions\Callback>} given
 textconversions.php:23:1 missing-type-arguments Agreed\Textconversions\c has parameter $s with generic SplObjectStorage but no type arguments
 textconversions.php:23:1 unknown-param-tag @param references $st, which is not a parameter

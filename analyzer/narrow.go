@@ -94,6 +94,8 @@ func (a *Analyzer) narrowEach(cond ast.Expr, s *scope, truthy bool) {
 		}
 	case ast.KindBinary:
 		a.narrowBinary(ast.Narrow[ast.Binary](cond), s, truthy)
+	case ast.KindTernary:
+		a.narrowTernary(ast.Narrow[ast.Ternary](cond), s, truthy)
 	case ast.KindInstanceOf:
 		a.narrowInstanceOf(ast.Narrow[ast.InstanceOf](cond), s, truthy)
 	case ast.KindIsset:
@@ -894,7 +896,7 @@ func root(e ast.Expr) (ast.Variable, bool) {
 }
 
 func (a *Analyzer) narrowTo(current, target types.Type) types.Type {
-	if isUnknown(current) {
+	if isUnknown(current) && (current.IsNil() || current.Mixed() != types.MixedTruthy) {
 		return target
 	}
 	return a.check.Intersect(a.arena, current, target)
@@ -1749,6 +1751,31 @@ func (a *Analyzer) rerun(e ast.Expr, s *scope) decision {
 	truth := a.truthAfter(e)
 	a.flow.evaluated = a.flow.evaluated[:mark]
 	return truth
+}
+
+// narrowTernary joins what holds after each arm whose value may be as tested.
+func (a *Analyzer) narrowTernary(t ast.Ternary, s *scope, truthy bool) {
+	recorded := slices.Clone(a.flow.replaced)
+	otherwise := a.clone(s)
+	if t.Then().IsNil() {
+		a.passTest(t.Cond(), s, true)
+		s.exited = s.exited || !truthy
+	} else {
+		a.takeArm(t.Cond(), t.Then(), s, true, truthy)
+	}
+	a.takeArm(t.Cond(), t.Else(), otherwise, false, truthy)
+	a.absorb(s, otherwise)
+	a.release(otherwise)
+	a.flow.replaced = append(a.flow.replaced[:0], recorded...)
+}
+
+func (a *Analyzer) takeArm(cond, arm ast.Expr, s *scope, taken, truthy bool) {
+	a.restoreReplaced(arm, s)
+	a.passTest(cond, s, taken)
+	if a.rerun(arm, s).truth == ordered(!truthy, truthy) {
+		s.exited = true
+	}
+	a.narrow(arm, s, truthy)
 }
 
 func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
