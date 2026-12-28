@@ -10,9 +10,15 @@ fixedversion.php:32:9 impossible-condition version_compare(PHP_VERSION, '8.3.0',
 fixedversion.php:35:9 redundant-condition version_compare(PHP_VERSION, '8.3.0') < 0 is always true
 fixedversion.php:42:9 redundant-condition PHP_VERSION_ID < 80200 is always true
 fixedversion.php:45:5 unreachable-code code after if is unreachable
+fixedversion.php:52:9 impossible-condition version_compare(PHP_VERSION, '8.4.7', '>=') is always false
+fixedversion.php:55:9 impossible-condition version_compare(PHP_VERSION, '8.4.7', '==') is always false
+fixedversion.php:66:9 impossible-condition version_compare($tagged, '8.0', '>=') is always false
 fixedversion.php:12:9 echo 'only 8.2'; => unreached
-fixedversion.php:33:9 echo 'newer'; => reached against tags
+fixedversion.php:33:9 echo 'newer'; => unreached
 fixedversion.php:45:5 echo 'after'; => unreached
+fixedversion.php:53:9 echo 'some release of 8.4'; => unreached
+fixedversion.php:56:9 echo 'one release of 8.4'; => unreached
+fixedversion.php:67:9 echo 'only against the tag'; => reached against tags
 8.4
 fixedversion.php:7 $id = PHP_VERSION_ID => int<80400, 80499>
 fixedversion.php:8:9 impossible-condition PHP_VERSION_ID < 80200 is always false
@@ -27,7 +33,9 @@ fixedversion.php:27:5 unreachable-code code after if is unreachable
 fixedversion.php:32:9 redundant-condition version_compare(PHP_VERSION, '8.3.0', '>=') is always true
 fixedversion.php:35:9 impossible-condition version_compare(PHP_VERSION, '8.3.0') < 0 is always false
 fixedversion.php:42:9 impossible-condition PHP_VERSION_ID < 80200 is always false
+fixedversion.php:66:9 impossible-condition version_compare($tagged, '8.0', '>=') is always false
 fixedversion.php:9:9 echo 'older'; => unreached
 fixedversion.php:12:9 echo 'only 8.2'; => unreached
 fixedversion.php:15:9 echo 'one release of 8.1'; => unreached
-fixedversion.php:36:9 echo 'older'; => reached against tags
+fixedversion.php:36:9 echo 'older'; => unreached
+fixedversion.php:67:9 echo 'only against the tag'; => reached against tags

@@ -2603,7 +2603,11 @@ func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []ar
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
 	call.Returns = a.undeclaredReturn(c.returns, call.Returns)
-	a.returnedNatively(c, args, t, binds)
+	if a.comparesCertainVersions(c, args) {
+		a.sourceDeclared(fn.Native(), call.Returns)
+	} else {
+		a.returnedNatively(c, args, t, binds)
+	}
 	return call
 }
 

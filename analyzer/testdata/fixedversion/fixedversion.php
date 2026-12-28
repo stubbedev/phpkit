@@ -46,3 +46,24 @@ function chosen(): string
 
     return 'b';
 }
+
+function sameMinor(string $wanted): void
+{
+    if (version_compare(PHP_VERSION, '8.4.7', '>=')) {
+        echo 'some release of 8.4';
+    }
+    if (version_compare(PHP_VERSION, '8.4.7', '==')) {
+        echo 'one release of 8.4';
+    }
+    if (version_compare(PHP_VERSION, $wanted, '>=')) {
+        echo 'as asked for';
+    }
+}
+
+/** @param '7.4' $tagged */
+function tagged(string $tagged): void
+{
+    if (version_compare($tagged, '8.0', '>=')) {
+        echo 'only against the tag';
+    }
+}

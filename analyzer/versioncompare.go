@@ -3,6 +3,7 @@ package analyzer
 import (
 	"cmp"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -210,4 +211,10 @@ func (c Call) comparedVersions() (types.Type, bool) {
 		}
 	}
 	return c.Arena.Union(c.from.typeBuf[mark:]...), true
+}
+
+// comparesCertainVersions tells whether what version_compare() gives rests on nothing that a tag
+// says. Its stub leaves the type to its arguments.
+func (a *Analyzer) comparesCertainVersions(c callee, args []argument) bool {
+	return c.member.Name() == functionVersionCompare && a.builtin(c) && !slices.ContainsFunc(args, func(arg argument) bool { return !arg.certain() })
 }
