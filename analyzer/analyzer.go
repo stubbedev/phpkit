@@ -596,7 +596,7 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 	if !declaresClass && !declaresFunction {
 		return false
 	}
-	if a.quiet > 0 {
+	if a.quiet > 0 || a.fn.followed {
 		return true
 	}
 	outer := a.otherVersion

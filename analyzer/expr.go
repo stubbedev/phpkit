@@ -1491,13 +1491,16 @@ func literalKey(t types.Type) bool {
 
 func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 	ar := a.arena
-	spec := shape.Spec()
-	spec.NonEmpty = true
-	for i, item := range spec.Items {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for item := range shape.Elems() {
 		if a.check.MayBeKey(key, item.Key()) {
-			spec.Items[i] = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
+			item = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
 		}
+		a.typeBuf = append(a.typeBuf, item)
 	}
+	spec := shape.SpecWith(a.typeBuf[mark:])
+	spec.NonEmpty = true
 	if !a.allOf(key, literalKey) {
 		spec.Unsealed = true
 		spec.RestKey, spec.RestValue = key, value
@@ -1508,9 +1511,10 @@ func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 	}
 	for literal := range key.Atoms() {
 		if _, ok := a.shapeItem(shape, literal); !ok {
-			spec.Items = append(spec.Items, ar.ShapeItem(literal, value, true))
+			a.typeBuf = append(a.typeBuf, ar.ShapeItem(literal, value, true))
 		}
 	}
+	spec.Items = a.typeBuf[mark:]
 	added := len(spec.Items) - shape.Len()
 	spec.List = shape.IsList() && (added == 0 || added == 1 && !hasOptionalItem(shape) && isList(spec.Items))
 	spec.UnorderedKeys = !shape.KeyOrderKnown() || added > 1 || hasOptionalItem(shape)
@@ -1870,6 +1874,8 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	shaped, implicit, filled, items := true, true, false, 0
 	indexed, keyed := true, len(a.keySpans)
 	defer func() { a.keySpans = a.keySpans[:keyed] }()
+	a.typeBuf = slices.Grow(a.typeBuf, arr.Items().Len()*(arrayEntry+1))
+	a.keySpans = slices.Grow(a.keySpans, arr.Items().Len())
 	var target ast.Expr
 	for _, item := range arr.Items().All() {
 		if item.IsNil() {
