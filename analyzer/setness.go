@@ -397,6 +397,9 @@ func (a *Analyzer) constructorSets(property codex.Lookup) bool {
 	if property.Member().Flags()&symbols.Promoted != 0 {
 		return true
 	}
+	if strings.EqualFold(a.fn.subject.name, token.TextConstructor) {
+		return false
+	}
 	for _, m := range w.members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && strings.EqualFold(method.Name().Span().Text(a.src.Text), token.TextConstructor) {
 			return a.sets(method.Body(), property.Name())
