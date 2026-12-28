@@ -357,7 +357,7 @@ func (a *Analyzer) seesProperty(object types.Type, p ast.PropertyFetch) bool {
 	visible := true
 	return named && a.eachProperty(object, name, func(look codex.Lookup) {
 		k, ok := a.classNamed(look.Declaring().Name())
-		visible = visible && ok && a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: name}, look.Visibility())
+		visible = visible && ok && a.visible(k, look, look.Visibility())
 	}) && visible
 }
 

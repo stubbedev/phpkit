@@ -121,7 +121,7 @@ func (a *Analyzer) propertyReferenced(e ast.Expr, s *scope) {
 	case !ok:
 	case e.Kind() != ast.KindPropertyFetch || !readonlyMember(p.look):
 		a.referenceModifies(p, e.Span())
-	case !a.visible(p.query(), p.look.Visibility()) || a.propertyWritable(p.class, p.look, e.Span()):
+	case !a.visible(p.class, p.look, p.look.Visibility()) || a.propertyWritable(p.class, p.look, e.Span()):
 		a.report(member(readonlyCode(p.look), e.Span(), p.look.Declaring().Name(), p.look.Name()))
 	}
 }
@@ -133,16 +133,12 @@ func (a *Analyzer) referenceModifies(p fetchedProperty, at ast.Span) {
 }
 
 func (a *Analyzer) modified(p fetchedProperty, at ast.Span) {
-	if !a.visible(p.query(), p.look.Visibility()) {
+	if !a.visible(p.class, p.look, p.look.Visibility()) {
 		return
 	}
 	if a.propertyWritable(p.class, p.look, at) {
 		a.readonlyWrite(p.class, p.look, p.receiver, at)
 	}
-}
-
-func (p fetchedProperty) query() visibilityQuery {
-	return propertyQuery(p.class, p.look)
 }
 
 func (a *Analyzer) accessedProperty(e ast.Expr, s *scope) (fetchedProperty, bool) {

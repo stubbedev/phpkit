@@ -698,7 +698,7 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
 		k = a.reachedOn(k, name, codex.Class.Property)
 		held, ok := k.Property(name)
-		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
+		if named && ok && a.visible(k, held, held.Visibility()) {
 			a.noteUse(accessUses[by], k.Name(), held.Name())
 			a.hookWrites(declaredOn(receiver, k, held), accessHooks[by])
 			a.unsetRuns(receiver, k, name, method)

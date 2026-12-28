@@ -509,7 +509,7 @@ func (a *Analyzer) hiddenFrom(c callee, name types.Type) bool {
 	}
 	owner := named.look.Declaring()
 	if a.cb.Builtin(c.member.File()) {
-		return !a.visible(visibilityQuery{receiver: named.class, owner: owner, kind: symbols.Method, name: named.look.Name()}, named.look.Visibility())
+		return !a.visible(named.class, named.look, named.look.Visibility())
 	}
 	return c.class == (codex.Class{}) || !c.class.Extends(owner.Name())
 }

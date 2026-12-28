@@ -207,7 +207,7 @@ func (a *Analyzer) callableMethod(k codex.Class, receiver types.Type, name strin
 	if look.Visibility() == symbols.Public && !untyped {
 		return look, true
 	}
-	if !untyped && a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility()) {
+	if !untyped && a.visible(k, look, look.Visibility()) {
 		return look, true
 	}
 	if _, extended := a.extensionMethod(accessOf(k, receiver, name)); extended {

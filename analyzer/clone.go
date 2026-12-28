@@ -95,7 +95,7 @@ func (a *Analyzer) cloneAccess(object types.Type, at ast.Span) {
 			continue
 		}
 		look, ok := k.Method(token.TextCloneMethod)
-		if ok && !a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility()) {
+		if ok && !a.visible(k, look, look.Visibility()) {
 			a.report(member(InaccessibleMethod, at, k.Name(), look.Name()))
 		}
 	}

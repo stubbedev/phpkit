@@ -111,7 +111,7 @@ func (a *Analyzer) runsReadably(d declared) bool {
 		return a.cb.OnlyFunction(m.Name()) && a.readsShort(m)
 	}
 	return d.exact && !constructor(m) && d.look.Declaring().Kind() != symbols.Interface && a.inheritsCertainly(d) &&
-		a.visible(visibilityQuery{receiver: d.class, owner: d.look.Declaring(), kind: symbols.Method, name: d.look.Name()}, d.look.Visibility()) &&
+		a.visible(d.class, d.look, d.look.Visibility()) &&
 		a.readsShort(m)
 }
 

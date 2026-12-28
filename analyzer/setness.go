@@ -378,10 +378,9 @@ func (a *Analyzer) mayBeUninitialized(e ast.Expr, p fetchedProperty, s *scope) b
 
 func (a *Analyzer) fetchable(e ast.Expr, p fetchedProperty) bool {
 	m := p.look.Member()
-	q := p.query()
 	static := m.Flags()&symbols.Static != 0
 	return m.Origin() == codex.Declared && static == (e.Kind() == ast.KindStaticPropertyFetch) &&
-		(q.owner.Name() == p.class.Name() || a.visible(q, p.look.Visibility()))
+		(p.look.Declaring().Name() == p.class.Name() || a.visible(p.class, p.look, p.look.Visibility()))
 }
 
 func isThis(e ast.Expr, src string) bool {
