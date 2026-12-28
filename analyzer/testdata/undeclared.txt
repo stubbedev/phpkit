@@ -2199,6 +2199,33 @@ patterns.php:412:5 unused-pure-result calling read on its own has no effect: it 
 patterns.php:413:5 unused-pure-result calling copy on its own has no effect: it is pure and its result is not used
 patterns.php:415:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 patterns.php:421:5 unused-pure-result calling log on its own has no effect: it is pure and its result is not used
+placesofkeys.php:7 $items = [] => array{}
+placesofkeys.php:9 $items[0] = 1 => 1
+placesofkeys.php:12 $items['name'] = 2 => 2
+placesofkeys.php:14 $spread = [...$items, 'x'] => array{0: 1|'x', name?: 2, 1?: 'x'}
+placesofkeys.php:15 $merged = array_merge($items, ['x']) => array{0: 1|'x', name?: 2, 1?: 'x'}
+placesofkeys.php:16 $front = array_key_first($spread) => 0|1|'name'
+placesofkeys.php:17 $same = array_key_first($merged) => 0|1|'name'
+placesofkeys.php:24 $items = [] => array{}
+placesofkeys.php:26 $items['name'] = 1 => 1
+placesofkeys.php:28 $items['other'] = 2 => 2
+placesofkeys.php:29 $spread = [...$items, 'name' => 3] => array{name: 3, other: 2}
+placesofkeys.php:30 $merged = array_merge($items, ['name' => 3]) => array{name: 3, other: 2}
+placesofkeys.php:31 $replaced = array_replace($items, ['name' => 3]) => array{name: 3, other: 2}
+placesofkeys.php:32 $front = array_key_first($spread) => 'name'|'other'
+placesofkeys.php:33 $same = array_key_first($merged) => 'name'|'other'
+placesofkeys.php:34 $equal = array_key_first($replaced) => 'name'|'other'
+placesofkeys.php:41 $items = $turned ? ['b' => 1, 'a' => 2] : ['a' => 1, 'b' => 2] => array{a: 1, b: 2}|array{b: 1, a: 2}
+placesofkeys.php:42 $spread = [...$items, 3] => array{a: 1|2, b: 1|2, 0: 3}
+placesofkeys.php:43 $front = array_key_first($spread) => 0|'a'|'b'
+placesofkeys.php:50 $spread = [...[$first, 'name' => 2], 3] => array{0: int, name: 2, 1: 3}
+placesofkeys.php:51 $front = array_key_first($spread) => 0
+placesofkeys.php:52 $replaced = [...['a' => 1, 'b' => 2], 'a' => 3] => array{a: 3, b: 2}
+placesofkeys.php:53 $same = array_key_first($replaced) => 'a'
+placesofkeys.php:5:1 missing-return-type Undeclared\PlacesOfKeys\countedAnew has no return type
+placesofkeys.php:22:1 missing-return-type Undeclared\PlacesOfKeys\givenAgain has no return type
+placesofkeys.php:39:1 missing-return-type Undeclared\PlacesOfKeys\eitherOrder has no return type
+placesofkeys.php:48:1 missing-return-type Undeclared\PlacesOfKeys\knownOrder has no return type
 privates.php:20 $this->kept = $kept => T
 privates.php:30 $secret = $safe->secret() => literal-string&lowercase-string&non-falsy-string
 privates.php:31 $kind = $safe->kind => literal-string&lowercase-string&non-falsy-string

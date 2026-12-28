@@ -2015,7 +2015,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	a.duplicateKeys(a.typeBuf[mark:], a.keySpans[keyed:])
 	oversized := items > arrayCountLimit
 	if shaped {
-		shape := a.entriesShape(mark)
+		shape := a.countedShape(mark, &keys)
 		if !oversized {
 			return a.guardedPair(target, shape, s)
 		}
@@ -2036,8 +2036,13 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 }
 
 func (a *Analyzer) entriesShape(mark int) types.Type {
-	items := a.lastByKey(a.entryColumn(mark, len(a.typeBuf)-mark, entryItem))
-	return a.arena.Shape(types.ShapeSpec{Items: items, List: isList(items) && len(items) > 0})
+	var keys autoKeys
+	return a.countedShape(mark, &keys)
+}
+
+// countedShape gives the shape of the entries from a mark on whose keys were counted.
+func (a *Analyzer) countedShape(mark int, keys *autoKeys) types.Type {
+	return a.lastByKey(a.entryColumn(mark, len(a.typeBuf)-mark, entryItem), keys.unordered)
 }
 
 func (a *Analyzer) guardedPair(target ast.Expr, shape types.Type, s *scope) types.Type {
@@ -2066,7 +2071,9 @@ func (a *Analyzer) stringKeysUnpacked(t types.Type, at ast.Span, into string, si
 	}
 }
 
-func (a *Analyzer) lastByKey(items []types.Type) []types.Type {
+// lastByKey gives the shape of items of which a later one replaces an earlier one with its
+// key, in the place of that one unless it may be absent.
+func (a *Analyzer) lastByKey(items []types.Type, unordered bool) types.Type {
 	out := items[:0]
 	var places map[types.Type]int
 	if len(items) > arrayCountLimit {
@@ -2081,6 +2088,7 @@ func (a *Analyzer) lastByKey(items []types.Type) []types.Type {
 			repeated = at >= 0
 		}
 		if repeated {
+			unordered = unordered || out[at].Optional() && at < len(out)-1
 			if item.Optional() {
 				item = a.arena.ShapeItem(item.Key(), a.arena.Union(out[at].Value(), item.Value()), out[at].Optional())
 			}
@@ -2092,7 +2100,8 @@ func (a *Analyzer) lastByKey(items []types.Type) []types.Type {
 		}
 		out = append(out, item)
 	}
-	return out
+	list := isList(out) && len(out) > 0
+	return a.arena.Shape(types.ShapeSpec{Items: out, List: list, UnorderedKeys: unordered && !list})
 }
 
 const (

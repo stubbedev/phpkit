@@ -581,8 +581,7 @@ func (c Call) replacedShapes() (types.Type, bool) {
 	if len(items) > arrayCountLimit {
 		return types.Type{}, false
 	}
-	items = c.from.lastByKey(items)
-	return c.Arena.Shape(types.ShapeSpec{Items: items, List: isList(items) && len(items) > 0}), true
+	return c.from.lastByKey(items, slices.ContainsFunc(c.Args, func(t types.Type) bool { return !t.KeyOrderKnown() })), true
 }
 
 func arrayMerge(c Call) (types.Type, bool) {
@@ -638,7 +637,7 @@ func (c Call) mergedShapes() (types.Type, bool) {
 	if (len(a.typeBuf)-mark)/arrayEntry > arrayCountLimit {
 		return types.Type{}, false
 	}
-	return a.entriesShape(mark), true
+	return a.countedShape(mark, &keys), true
 }
 
 func (c Call) mergedBoundedLists() (types.Type, bool) {

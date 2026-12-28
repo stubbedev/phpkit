@@ -27,10 +27,13 @@ var unpacksArgs = map[builtinMethod]bool{
 	{token.TextReflectionMethod, methodInvokeArgs}:     true,
 }
 
+// autoKeys counts the keys of the items that are given none. They are unordered once an
+// item may be in one of several places among the others.
 type autoKeys struct {
 	least, most   int64
 	resumes, used bool
 	renumbers     bool
+	unordered     bool
 }
 
 func (k *autoKeys) taken(key int64) {
@@ -63,7 +66,7 @@ func (a *Analyzer) spreadShape(value types.Type, mark int, keys *autoKeys) bool 
 	}
 	slots := make([]spreadSlot, 0, value.Atom(0).Len())
 	for atom := range value.Atoms() {
-		slots = a.spreadSlots(atom, slots, keys.renumbers)
+		slots = a.spreadSlots(atom, slots, keys)
 	}
 	for _, slot := range slots {
 		optional := slot.optional || slot.present < value.NumAtoms()
@@ -76,17 +79,18 @@ func (a *Analyzer) spreadShape(value types.Type, mark int, keys *autoKeys) bool 
 	return true
 }
 
-func (a *Analyzer) spreadSlots(shape types.Type, slots []spreadSlot, renumbers bool) []spreadSlot {
+func (a *Analyzer) spreadSlots(shape types.Type, slots []spreadSlot, keys *autoKeys) []spreadSlot {
 	var anyValue types.Type
 	required := shape.Len()
 	if !shape.KeyOrderKnown() {
-		anyValue, required = a.renumberedValues(shape, renumbers)
+		anyValue, required = a.renumberedValues(shape, keys.renumbers)
+		keys.unordered = true
 	}
-	position := 0
+	position, last := 0, 0
 	for item := range shape.Elems() {
 		slot := spreadSlot{key: item.Key(), value: item.Value(), present: 1, optional: item.Optional()}
 		var at int
-		if renumbers || slot.key.Kind() == types.KindIntLit {
+		if keys.renumbers || slot.key.Kind() == types.KindIntLit {
 			slot.key = types.Type{}
 			if !anyValue.IsNil() {
 				slot.value, slot.optional = anyValue, position >= required
@@ -97,9 +101,11 @@ func (a *Analyzer) spreadSlots(shape types.Type, slots []spreadSlot, renumbers b
 			at = slices.IndexFunc(slots, func(s spreadSlot) bool { return !s.key.IsNil() && types.Equal(s.key, slot.key) })
 		}
 		if at < 0 {
+			last = len(slots)
 			slots = append(slots, slot)
 			continue
 		}
+		keys.unordered, last = keys.unordered || at < last, at
 		slots[at].value = a.arena.Union(slots[at].value, slot.value)
 		slots[at].present++
 		slots[at].optional = slots[at].optional || slot.optional
@@ -142,7 +148,7 @@ func (a *Analyzer) appendItem(value types.Type, optional bool, mark int, keys *a
 	open := keys.least < keys.most
 	keys.used = true
 	for key := keys.least; key < keys.most; key++ {
-		a.mayFill(key, value, optional || key > keys.least, mark)
+		keys.unordered = a.mayFill(key, value, optional || key > keys.least, mark) || keys.unordered
 	}
 	key := a.arena.IntLit(keys.most)
 	a.typeBuf = append(a.typeBuf, a.arena.ShapeItem(key, value, optional || open), key, value)
@@ -155,17 +161,22 @@ func (a *Analyzer) appendItem(value types.Type, optional bool, mark int, keys *a
 	}
 }
 
-func (a *Analyzer) mayFill(key int64, value types.Type, optional bool, mark int) {
-	for at := len(a.typeBuf) - arrayEntry; at >= mark; at -= arrayEntry {
+// mayFill gives the item of a key what an item without one may be there, and tells whether
+// that leaves two places for it.
+func (a *Analyzer) mayFill(key int64, value types.Type, optional bool, mark int) (elsewhere bool) {
+	behind := len(a.typeBuf) - arrayEntry
+	for at := behind; at >= mark; at -= arrayEntry {
 		held := a.typeBuf[at+entryKey]
 		if held.Kind() != types.KindIntLit || held.IntValue() != key {
 			continue
 		}
 		value = a.arena.Union(a.typeBuf[at+entryValue], value)
-		a.typeBuf[at+entryItem] = a.arena.ShapeItem(held, value, optional && a.typeBuf[at+entryItem].Optional())
+		missing := a.typeBuf[at+entryItem].Optional()
+		a.typeBuf[at+entryItem] = a.arena.ShapeItem(held, value, optional && missing)
 		a.typeBuf[at+entryValue] = value
-		return
+		return missing && at < behind
 	}
+	return false
 }
 
 func (a *Analyzer) refusesUnpacking(t types.Type) (reason string, refused bool) {
