@@ -444,17 +444,19 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 		}
 	}
 	var returned ast.Expr
-	returnsThis, returnsOther := false, false
+	returnsThis, returnsOther, givesThis := false, false, false
 	s.chained = s.chained[:0]
 	scanThis := func(n ast.Node) {
 		ThisOperands(n, src, holdThis)
 		if !IsThis(ast.Narrow[ast.Expr](n), s.src) || s.holdsThis(n.ID()) {
 			return
 		}
-		flags |= WritesThis | WritesAnyProperty | LetsThisOut
-		if returned.IsNil() || n.ID() != returned.ID() {
-			flags |= HandsThisOut | WritesUnnamed
+		flags |= WritesThis | LetsThisOut
+		if !returned.IsNil() && n.ID() == returned.ID() {
+			givesThis = true
+			return
 		}
+		flags |= HandsThisOut | writesUnnamed
 	}
 	if !body.IsNil() {
 		onlyReads, thrown := true, uint32(0)
@@ -532,6 +534,9 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 		})
 		if onlyReads {
 			flags |= OnlyReads
+		}
+		if givesThis && flags&HandsThisOut != 0 {
+			flags |= WritesAnyProperty
 		}
 	}
 	switch {

@@ -843,6 +843,10 @@ func (a *Analyzer) linkStored(to objectHolder, value ast.Expr, held types.Type, 
 
 func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool, s *scope) {
 	eachCarried(value, certain, func(value ast.Expr, certain bool) {
+		if a.fluent.certain && a.fluent.call == value {
+			s.linkObjects(name, a.fluent.object, aliasTrust{certain: certain, partly: !certain})
+			return
+		}
 		if key, ok := a.stateKey(value); ok && readsThrough(key, name) {
 			s.bind(name, boundUntraced)
 			return

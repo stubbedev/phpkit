@@ -94,44 +94,72 @@ func (a *Analyzer) objectWritten(object ast.Expr, d declared, s *scope) {
 		}
 		return
 	}
+	key, keyed := a.stateKey(object)
 	switch a.receiverEffect(d) {
 	case writesReceiver:
-		if key, ok := a.stateKey(object); ok {
+		if keyed {
 			a.stateWritten(key, s)
 		}
 		a.untracedReceiverWritten(object, s, token.TextNone)
 	case mayWriteReceiver:
-		var own ownUse
-		a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
-		if own.unknown {
-			return
-		}
-		if key, ok := a.stateKey(object); ok {
+		own := a.seenWritten(d.class, d.look)
+		if keyed {
 			a.namedWritten(key, d.class, d.look.Name(), own, s)
 		}
 		a.untracedReceiverWritten(object, s, own.properties...)
 	}
 }
 
-func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
+// fluentWritten forgets what a method writes on the object that the calls before it in a
+// chain gave.
+func (a *Analyzer) fluentWritten(key string, d declared, s *scope) {
+	switch {
+	case key == token.TextThis && a.fn.inClass:
+		a.thisWritten(d, runsExactly(d), s)
+	case a.trustsDeclaredWrites():
+		a.declaredWritten(key, d, s)
+	case a.receiverEffect(d) == writesReceiver:
+		a.stateWritten(key, s)
+	case a.receiverEffect(d) == mayWriteReceiver:
+		a.namedWritten(key, d.class, d.look.Name(), a.seenWritten(d.class, d.look), s)
+	}
+}
+
+func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) {
 	d.exact = exactly
 	if a.trustsDeclaredWrites() {
-		return a.declaredWritten(token.TextThis, d, s)
+		a.declaredWritten(token.TextThis, d, s)
+		return
 	}
-	effect := a.receiverEffect(d)
-	if effect == keepsReceiver {
-		return true
+	switch a.receiverEffect(d) {
+	case writesReceiver:
+		a.ownPropertiesWritten(a.ownWrites(d, exactly), s)
+	case mayWriteReceiver:
+		a.namedWritten(token.TextThis, a.fn.class, d.look.Name(), a.seenWritten(a.fn.class, d.look), s)
 	}
-	own := a.ownWrites(d, exactly)
+}
+
+// ownWritesKnown tells whether a call to a method of $this is known to write no other
+// properties than those named.
+func (a *Analyzer) ownWritesKnown(d declared, exactly bool) bool {
+	d.exact = exactly
 	switch {
-	case own.unknown && effect == writesReceiver:
-		a.stateWritten(token.TextThis, s)
-	case effect == writesReceiver:
-		a.ownPropertiesWritten(own, s)
-	default:
-		a.namedWritten(token.TextThis, a.fn.class, d.look.Name(), own, s)
+	case a.receiverEffect(d) == keepsReceiver:
+		return true
+	case a.trustsDeclaredWrites():
+		return !a.declaredWrites(d.class, d.look).unknown
 	}
-	return !own.unknown
+	return !a.ownWrites(d, exactly).unknown
+}
+
+// seenWritten gives the properties that a method is seen to write on its object, by the code
+// that its class inherits too. It escapes where the method may write others.
+func (a *Analyzer) seenWritten(class codex.Class, look codex.Lookup) ownUse {
+	look, ok := runBy(class, look)
+	if !ok || !walkable(class, look) && !a.inheritedCode(look) {
+		return ownUse{escapes: true}
+	}
+	return a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesSeenWritten, in: a.file})].ownUse
 }
 
 // namedWritten forgets the properties a call writes, and the results of other methods
@@ -174,10 +202,10 @@ func (a *Analyzer) trustsDeclaredWrites() bool {
 	return a.infersAsPsalm() && a.fn.exit == nil
 }
 
-func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
+func (a *Analyzer) declaredWritten(key string, d declared, s *scope) {
 	effect := a.receiverEffect(d)
 	if effect == keepsReceiver {
-		return true
+		return
 	}
 	own := a.declaredWrites(d.class, d.look)
 	own.writtenTo(key, effect == writesReceiver || len(own.properties) > 0, s)
@@ -187,7 +215,6 @@ func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
 	if own.unknown && a.withinHierarchyOf(d.class) {
 		a.forgetStaticState(d.class, s)
 	}
-	return !own.unknown
 }
 
 func (w ownUse) writtenTo(key string, results bool, s *scope) {

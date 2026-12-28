@@ -28,11 +28,19 @@ func (b Body) r() *bodyRecord {
 
 func (b Body) Flags() BodyFlags { return b.m.r().bodyFlags }
 
+// GivesThis tells whether a return in the body names $this.
+func (b Body) GivesThis() bool {
+	return b.Flags()&(LetsThisOut|HandsThisOut) == LetsThisOut || b.Flags()&(HandsThisOut|WritesAnyProperty) == HandsThisOut|WritesAnyProperty
+}
+
 func (b Body) Writes() iter.Seq[string] { return b.names(b.r().writes) }
 
 func (b Body) Replaces() iter.Seq[string] { return b.names(b.r().replaces) }
 
 func (b Body) Calls() iter.Seq[string] { return b.names(b.r().calls) }
+
+// CallsOwn tells whether the body names a method that it calls on its object.
+func (b Body) CallsOwn() bool { return b.r().calls.count > 0 }
 
 func (b Body) LambdaWrites() iter.Seq[string] { return b.names(b.r().lambdaWrites) }
 

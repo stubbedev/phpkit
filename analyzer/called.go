@@ -44,11 +44,14 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 		return
 	}
 	exactly := !late || runsExactly(d)
-	known := true
 	if a.fn.inClass && d.member.Flags()&symbols.Static == 0 {
-		known = a.thisWritten(d, exactly, s)
+		a.thisWritten(d, exactly, s)
 	}
 	exit := a.calledExitOf(d, exactly)
+	if exit.from == exit.to {
+		return
+	}
+	known := !a.fn.inClass || a.ownWritesKnown(d, exactly)
 	for _, w := range a.calledPaths[exit.from:exit.to] {
 		if a.fn.exit != nil {
 			a.writes = append(a.writes, w.variable)

@@ -692,6 +692,12 @@ excesstypearguments.php:52:1 excess-type-arguments App\ExcessTypeArguments\Box<i
 excesstypearguments.php:59:17 excess-type-arguments App\ExcessTypeArguments\Box<int, int> gives 2 type arguments, but App\ExcessTypeArguments\Box takes 1
 extraoffsets.php:10:76 invalid-array-access offset 0 accessed on DOMElement
 falsymixed.php:12:5 invalid-return-statement App\FalsyMixed\opened returns 0|0.0|''|'0'|array{}|false, declared resource
+fluentwrites.php:36:16 redundant-condition $this->size === 3 is always true
+fluentwrites.php:43:16 redundant-condition $this->size === 3 is always true
+fluentwrites.php:50:16 redundant-condition $this->size === 3 is always true
+fluentwrites.php:57:16 redundant-condition $this->size === 3 is always true
+fluentwrites.php:65:16 impossible-condition $this->size === 3 is always false
+fluentwrites.php:73:12 redundant-condition $counter->size === 3 is always true
 functionnames.php:10:21 possibly-invalid-argument argument $callback of call_user_func expects callable, non-falsy-string given
 functionnames.php:11:21 possibly-invalid-argument argument $callback of call_user_func expects callable, string given
 functionnames.php:12:27 possibly-invalid-argument argument $callback of call_user_func_array expects callable, string given
@@ -1474,7 +1480,6 @@ thisescapes.php:72:5 unused-method private method App\ThisEscapes\CalledBack::no
 thisescapes.php:69:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:42:21 too-wide-property-type property App\ThisEscapes\CalledBack::$name is never assigned string, so it can be removed from the property type
 thisescapes.php:82:17 unread-property private property App\ThisEscapes\FluentThis::$count is never read
-thisescapes.php:97:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 thisescapes.php:80:21 too-wide-property-type property App\ThisEscapes\FluentThis::$name is never assigned string, so it can be removed from the property type
 thisescapes.php:105:17 unread-property private property App\ThisEscapes\Kept::$count is never read
 thisescapes.php:121:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -1629,6 +1634,7 @@ unknownparams.php:11:9 non-existent-class class Vendor\Absent\Client does not ex
 unknownparams.php:9:5 unused-constructor-parameter App\UnknownParams\Repository::__construct never uses its parameter $client
 unknownsummary.php:23:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+unknownsummary.php:44:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:89:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -1996,6 +2002,7 @@ writtenresults.php:277:18 redundant-condition $this->isFramed() ? 'open' : 'shut
 argumentwrites.php:90:9 unused-pure-result calling peek on its own has no effect: it is pure and its result is not used
 argumentwrites.php:127:9 unused-pure-result calling App\ArgumentWrites\peek on its own has no effect: it is pure and its result is not used
 argumentwrites.php:181:9 unused-pure-result calling passed on its own has no effect: it is pure and its result is not used
+fluentwrites.php:35:9 unused-pure-result calling same on its own has no effect: it is pure and its result is not used
 memberasserts.php:45:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 memberasserts.php:48:9 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used
 memberasserts.php:56:5 unused-pure-result calling App\MemberAsserts\takesInt on its own has no effect: it is pure and its result is not used

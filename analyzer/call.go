@@ -3687,6 +3687,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	held := slices.Clone(s.setters)
 	if runs.ok {
 		a.receiverWritten(m.Object(), runs, s)
+		if inner.certain && inner.call == m.Object() {
+			a.fluentWritten(inner.object, runs, s)
+		}
 	}
 	if codex.IsThis(m.Object(), a.src.Text) {
 		if !d.ok && !guarded && a.fn.inClass {
@@ -3694,17 +3697,17 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		}
 		a.calledOnThis(d, true, s)
 	}
-	if a.rec != nil {
+	if on, ok := a.setterReceiver(m.Object(), inner); ok {
 		called := d
 		called.ok = d.ok && object.NumAtoms() == 1
-		if on, ok := a.setterReceiver(m.Object(), inner); ok {
+		on.certain = on.certain && called.ok && !m.Nullsafe()
+		if a.rec != nil {
 			s.setters = a.settersKept(held, on.object, called)
-			on.certain = on.certain && called.ok && !m.Nullsafe()
 			if on.certain {
 				a.setterCalled(on.object, d, args, s)
 			}
-			a.fluent = a.fluentReturned(m.Expr(), on, called, t)
 		}
+		a.fluent = a.fluentReturned(m.Expr(), on, called, t)
 	}
 	return a.recalled(m.Expr(), d, t, s)
 }
@@ -4678,8 +4681,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		if a.rec != nil {
 			s.setters = a.settersKept(held, token.TextThis, d)
 			a.setterCalled(token.TextThis, d, args, s)
-			a.fluent = a.fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
 		}
+		a.fluent = a.fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
 	}
 	t = a.recalled(c.Expr(), d, t, s)
 	a.staticStateWritten(k, look, s)

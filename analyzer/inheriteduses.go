@@ -100,7 +100,7 @@ func (a *Analyzer) viewOf(class codex.Class, look codex.Lookup, kind ownUseKind)
 		return noView
 	}
 	base, h := a.heirOf(class, look)
-	if h == nil || kind == propertiesWritten && len(h.own) > 0 && (a.writesThrough(class, token.TextSet) || a.writesThrough(class, token.TextGet)) {
+	if h == nil || (kind == propertiesWritten || kind == propertiesSeenWritten) && len(h.own) > 0 && (a.writesThrough(class, token.TextSet) || a.writesThrough(class, token.TextGet)) {
 		return noView
 	}
 	if h.view == noView {
@@ -127,11 +127,15 @@ func (a *Analyzer) sharedUse(class codex.Class, look codex.Lookup, ask useAsk, o
 	}
 	w := &a.methodUses
 	if ask.kind == propertiesWritten && len(w.inherited.views[ask.view-1]) == 0 {
-		return slices.Values[[]string](nil), true
+		return nil, true
 	}
 	shared := w.found[a.useOf(class, look, ask)]
 	own.escapes, own.unknown, own.bodies = own.escapes || shared.escapes, shared.unknown, shared.bodies
-	return slices.Values(shared.properties), true
+	own.properties, own.givesThis = slices.Clip(shared.properties), own.givesThis || shared.givesThis
+	if len(shared.replacements) == 0 {
+		return nil, true
+	}
+	return slices.Values(shared.replacements), true
 }
 
 // replacedCall names the method that a class with the view has of its own for a call in an
