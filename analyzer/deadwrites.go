@@ -129,7 +129,7 @@ func (a *Analyzer) reportsWrites(feature Feature, found codeSet) bool {
 }
 
 func (a *Analyzer) noteSame(target ast.Expr, value valued, written bool, s *scope) {
-	if a.tracksWrites() && a.quiet == 0 {
+	if a.tracksWrites() && a.tells() {
 		a.flow.notes.same.remember(target.ID(), !written && a.alreadyHeld(target, value, s))
 	}
 }

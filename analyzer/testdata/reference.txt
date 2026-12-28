@@ -1238,7 +1238,7 @@ collectedunderguard.php:51:17 non-boolean-condition ! expects a boolean, Closure
 collectedunderguard.php:57:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
 collectedunderguard.php:66:17 non-boolean-condition ! expects a boolean, Closure|null given
 collectedunderguard.php:74:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
-collectedunderguard.php:84:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
+collectedunderguard.php:84:14 invalid-function-call invoking null, which is not callable
 collectedunderguard.php:94:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
 comparedoffsets.php:4:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:4:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -5564,7 +5564,6 @@ partialreads.php:15:28 invalid-argument argument $values of PHPStan\dumpType exp
 partialreads.php:16:28 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int>|ArrayObject<int, int> given
 partialreads.php:17:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 partialreads.php:18:9 non-boolean-condition if expects a boolean, array<int>|false given
-partialreads.php:18:45 mixed-array-access offset 1 accessed on mixed
 partialreads.php:18:67 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 partialreads.php:19:14 mixed-iterator foreach over mixed, which is not iterable
 partialreads.php:19:20 unused-foreach-value foreach value $x is never read

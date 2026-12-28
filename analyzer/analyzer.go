@@ -253,6 +253,7 @@ type function struct {
 	effects      *effects
 	references   *references
 	unrollFactor int
+	judgingItems bool
 	given        *givenValues
 	templates    []types.Type
 	asksVersion  bool
@@ -560,6 +561,9 @@ func (a *Analyzer) mayBeAbsent(k codex.ClassLike) bool {
 func (a *Analyzer) leaveUndefinedRead(outer undefinedReadScope) {
 	a.silent, a.outsideRead, a.undefinedRead = outer.silent, outer.outside, outer.read
 }
+
+// tells tells whether this walk of the code is the one that decides what is said of it.
+func (a *Analyzer) tells() bool { return a.quiet == 0 && !a.fn.judgingItems }
 
 func (a *Analyzer) reports(cs codeSet) bool { return a.quiet == 0 && a.enabled.intersects(cs) }
 

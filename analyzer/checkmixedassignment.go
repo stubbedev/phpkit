@@ -122,7 +122,7 @@ func (a *Analyzer) mixedAssigned(target ast.Expr, value types.Type, s *scope) {
 	}
 	assignment, made := m.find(target)
 	if !isUnknown(value) && (!m.summed || !destructures(target)) || !a.insideKnownClass() || !a.assignmentKeepsType(target, s) {
-		if made && a.quiet == 0 {
+		if made && a.tells() {
 			m.made[assignment].reported = false
 		}
 		return
@@ -131,7 +131,7 @@ func (a *Analyzer) mixedAssigned(target ast.Expr, value types.Type, s *scope) {
 		assignment = uint32(len(m.made))
 		m.made = append(m.made, mixedAssignment{target: target})
 	}
-	if a.quiet == 0 {
+	if a.tells() {
 		m.made[assignment].reported = true
 	}
 	if v, ok := ast.As[ast.Variable](target); ok {

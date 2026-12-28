@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -12,7 +14,7 @@ const (
 )
 
 func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) {
-	if a.infersAsPsalm() || f.ByRef() || f.Value().Kind() != ast.KindVariable || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
+	if a.infersAsPsalm() || f.ByRef() || f.Value().Kind() != ast.KindVariable && !destructures(f.Value()) || takesParts(f.Value()) || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
 		return 0, false
 	}
 	keys := 0
@@ -109,7 +111,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	a.rereads.add(reading, u.keys)
 	var body, ends *scope
 	for shape := range iterated.typ.Atoms() {
-		entries, end := a.unrolledShape(f, valued{typ: shape, native: iterated.native, overflows: iterated.overflows, doubted: iterated.doubted}, start)
+		entries, end := a.unrolledShape(f, iterated.as(shape), start, 1)
 		if entries == nil {
 			continue
 		}
@@ -127,16 +129,19 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	breaks := a.exits[len(a.exits)-1].scope
 	a.exits[len(a.exits)-1].scope = nil
 	a.itemsAgain(f, body)
+	reported := len(a.issues)
+	if destructures(f.Value()) {
+		a.takenApart(f, iterated, start)
+	}
 	a.stmt(f.Body(), body)
 	a.release(body)
+	if !a.anyOf(iterated.typ, types.Type.Unsealed) {
+		a.judgeEachItem(f, iterated, start, reported)
+	}
 	last := a.exits[len(a.exits)-1]
 	a.exits = a.exits[:len(a.exits)-1]
 	a.leaveJumps()
-	for _, dropped := range [...]*scope{last.scope, last.next} {
-		if dropped != nil {
-			a.release(dropped)
-		}
-	}
+	a.releaseAll(last.scope, last.next)
 	if breaks != nil {
 		a.collect(originOfEarlier, &ends, breaks)
 		a.release(breaks)
@@ -159,6 +164,100 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	}
 	last.iterated = iterated.typ
 	a.itemsHandled(f, last, s)
+}
+
+// takenApart judges once how the loop takes its items apart, for all of them together.
+func (a *Analyzer) takenApart(f ast.Foreach, iterated valued, start *scope) {
+	var all iteration
+	all.key, all.value = a.iterateValue(iterated)
+	outer := a.exits[len(a.exits)-1]
+	parts := a.clone(start)
+	a.bindIteration(f, all, parts)
+	a.release(parts)
+	a.exits[len(a.exits)-1] = outer
+}
+
+func (v valued) as(t types.Type) valued {
+	v.typ = t
+	return v
+}
+
+// judgeEachItem keeps what the body was found to do wrong with all items at once where it
+// does so with one of them, for only there each key goes with its own value.
+func (a *Analyzer) judgeEachItem(f ast.Foreach, iterated valued, start *scope, reported int) {
+	if a.quiet > 0 || !slices.ContainsFunc(a.issues[reported:], restsOnItem) {
+		return
+	}
+	joined := slices.Clone(a.issues[reported:])
+	a.issues = a.issues[:reported]
+	thrown, points := len(a.flow.thrown), len(a.flow.points)
+	e := &a.exits[len(a.exits)-1]
+	outer := *e
+	e.scope, e.next = nil, nil
+	leave := a.observing()
+	a.quiet--
+	outerJudging := a.fn.judgingItems
+	a.fn.judgingItems = true
+	for shape := range iterated.typ.Atoms() {
+		entries, end := a.unrolledShape(f, iterated.as(shape), start, 0)
+		a.releaseAll(entries, end)
+	}
+	a.fn.judgingItems = outerJudging
+	a.quiet++
+	leave()
+	e = &a.exits[len(a.exits)-1]
+	a.releaseAll(e.scope, e.next)
+	*e = outer
+	a.flow.thrown, a.flow.points = a.flow.thrown[:thrown], a.flow.points[:points]
+	kept := joined[:0]
+	for _, issue := range joined {
+		if !restsOnItem(issue) {
+			kept = append(kept, issue)
+			continue
+		}
+		if judged, ok := issue.ofItems(a.issues[reported:]); ok {
+			kept = append(kept, judged)
+		}
+	}
+	a.issues = append(a.issues[:reported], kept...)
+}
+
+func (a *Analyzer) releaseAll(scopes ...*scope) {
+	for _, s := range scopes {
+		if s != nil {
+			a.release(s)
+		}
+	}
+}
+
+func restsOnItem(i Issue) bool { return !consensusCodes.has(i.Code) }
+
+// ofItems gives what to report for an issue of all items at once: that of the only item to
+// which it applies, itself for several of them, and nothing where it applies to none.
+func (i Issue) ofItems(each []Issue) (Issue, bool) {
+	first, found := i, false
+	for _, item := range each {
+		switch {
+		case !i.concernsSame(item):
+		case !found:
+			first, found = item, true
+		case !first.tellsSame(item):
+			return i, true
+		}
+	}
+	return first, found
+}
+
+// concernsSame tells whether two issues are about the same thing at the same place.
+func (i Issue) concernsSame(other Issue) bool {
+	if i.Span != other.Span {
+		return false
+	}
+	switch codeTable[i.Code].shape {
+	case shapeArgument, shapeParameter, shapeMember:
+		return i.subject.class == other.subject.class && i.subject.name == other.subject.name && i.name == other.name && i.position == other.position
+	}
+	return true
 }
 
 func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope, reading rereadAt) {
@@ -196,20 +295,26 @@ func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope,
 	a.release(head)
 }
 
-func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope) (entries, end *scope) {
+func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope, quiet int) (entries, end *scope) {
 	chain := a.clone(s)
 	walked := 0
 	var held iteration
 	for item := range shape.typ.Elems() {
 		iter := a.clone(chain)
 		held = a.itemIteration(shape, item)
+		apart := 0
+		if destructures(f.Value()) {
+			apart = quiet
+		}
+		a.quiet += apart
 		a.bindIteration(f, held, iter)
+		a.quiet -= apart
 		a.collect(originOfBoth, &entries, iter)
 		walked++
-		a.quiet++
+		a.quiet += quiet
 		a.stmt(f.Body(), iter)
 		a.continued(iter)
-		a.quiet--
+		a.quiet -= quiet
 		a.bodyEnded(f.Stmt(), iter)
 		switch {
 		case iter.exited && item.Optional():

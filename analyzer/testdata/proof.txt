@@ -202,7 +202,7 @@ checkeditems.php:11:9 missing-throws-docblock CheckedItems\after can throw Logic
 checkeditems.php:18:9 possibly-undefined-array-index offset 'limit' might not exist on array{size: int, limit?: int}
 checkeditems.php:19:14 redundant-condition is_int($c['size']) is always true
 checkeditems.php:20:13 missing-throws-docblock CheckedItems\within can throw LogicException, which it does not declare
-checkeditems.php:29:13 possibly-undefined-array-index offset 'limit'|'size' might not exist on array{size: int, limit?: int}
+checkeditems.php:29:13 possibly-undefined-array-index offset 'limit' might not exist on array{size: int, limit?: int}
 checkeditems.php:29:13 redundant-condition $c[$k] !== null is always true
 checkeditems.php:33:9 impossible-condition !is_int($c['size']) is always false
 checkeditems.php:34:9 missing-throws-docblock CheckedItems\looped can throw LogicException, which it does not declare
@@ -507,6 +507,17 @@ dynamicproperties.php:71:23 possibly-invalid-argument argument $string of strlen
 dynamicproperties.php:81:23 unproven-offset nothing shows that the offset int exists on array<int, string|null>
 dynamicproperties.php:81:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:91:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+eachitem.php:15:9 invalid-property-assignment-value property $x of App\EachItem\Point expects int, 'one' given
+eachitem.php:22:9 non-existent-property property App\EachItem\Point::$missing does not exist
+eachitem.php:22:9 invalid-property-assignment-value property $name of App\EachItem\Point expects string, 3 given
+eachitem.php:22:9 invalid-property-assignment-value property $x of App\EachItem\Point expects int, 'one' given
+eachitem.php:29:9 possibly-invalid-property-assignment-value property $x of App\EachItem\Point expects int, 1|'one'|'three'|'two' given
+eachitem.php:35:42 possibly-undefined-array-index offset 1 might not exist on array{'x', 1}|array{'y'}|array{'z'}
+eachitem.php:36:21 mixed-conversion echo cannot convert mixed
+eachitem.php:43:14 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+eachitem.php:46:14 invalid-operand + on 'given'|'own' and 1
+eachitem.php:46:14 mixed-conversion echo cannot convert mixed
+eachitem.php:44:13 missing-throws-docblock App\EachItem\made can throw RuntimeException, which it does not declare
 emptynames.php:4:1 missing-type-arguments EmptyNames\opened return type with generic Iterator but no type arguments
 emptynames.php:4:56 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 emptynames.php:6:1 missing-type-arguments EmptyNames\openedHere return type with generic Iterator but no type arguments
@@ -2077,7 +2088,7 @@ singlerounds.php:299:11 missing-throws-docblock SingleRounds\afterTestedAfter ca
 singlerounds.php:307:15 missing-throws-docblock SingleRounds\testedAfterTwice can throw Exception, which it does not declare
 singlerounds.php:320:15 missing-throws-docblock SingleRounds\addedTwice can throw Exception, which it does not declare
 singlerounds.php:331:11 missing-throws-docblock SingleRounds\namedInTheRound can throw Exception, which it does not declare
-singlerounds.php:341:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
+singlerounds.php:341:16 invalid-argument argument $stream of fclose expects resource, closed-resource given
 sometimeselsewhere.php:13:5 mixed-array-access offset int|string accessed on mixed
 sometimeselsewhere.php:13:10 possibly-numeric-key the key int|string may be a decimal integer, which PHP stores as an int
 sometimeselsewhere.php:37:11 mixed-array-access offset 'a' accessed on mixed
