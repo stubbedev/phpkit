@@ -2878,6 +2878,8 @@ func (a *Analyzer) withItems(shape types.Type, held func(item types.Type) types.
 	return a.arena.Shape(shape.SpecWith(a.typeBuf[mark:])), true
 }
 
+// rememberCondition links what an assigned test says of other variables to the
+// variable it is assigned to. The arms of a ternary would have to run again for it.
 func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok || s.exited {
@@ -2886,7 +2888,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	subject := ast.VariableName(a.src.Text, v)
 	a.rememberNotFalse(as.Value(), v, s)
 	a.rememberEdge(as.Value(), as.Target(), s)
-	if !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) && !castsToBool(as.Value()) {
+	if as.Value().Kind() == ast.KindTernary || !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) && !castsToBool(as.Value()) {
 		return
 	}
 	for _, truthy := range [...]bool{true, false} {
