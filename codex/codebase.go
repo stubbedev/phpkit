@@ -1492,6 +1492,9 @@ func (l Lookup) ParamOut(dst *types.Arena, i int) types.Type {
 }
 
 func (l Lookup) documented(p Param) types.Type {
+	if p.Doc()&TypedByProperty != 0 {
+		return types.Type{}
+	}
 	if doc := p.Documented(); !doc.IsNil() || !l.c.cb.Builtin(p.f) || l.c.cb.Builtin(l.Member().File()) {
 		return doc
 	}

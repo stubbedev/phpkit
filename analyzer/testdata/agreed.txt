@@ -2212,6 +2212,14 @@ traitsignatures.php:14:33 incompatible-override Agreed\TraitSignatures\Q::other(
 traitsignatures.php:15:15 incompatible-override Agreed\TraitSignatures\W::other() returns Agreed\TraitSignatures\W|int, which Agreed\TraitSignatures\P does not cover, unlike the overridden method of Agreed\TraitSignatures\P
 traitsignatures.php:17:23 incompatible-override Agreed\TraitSignatures\Own::likes() takes Agreed\TraitSignatures\Own as parameter #1 $x, which does not cover Agreed\TraitSignatures\P, unlike the overridden method of Agreed\TraitSignatures\P
 traittemplates.php:30:12 missing-template-parameter Agreed\Traittemplates\TK is generic but its type arguments are not given
+typedpromotions.php:21:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+typedpromotions.php:22:29 invalid-argument argument $class of Agreed\Typedpromotions\Maker::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
+typedpromotions.php:31:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string<Agreed\Typedpromotions\Node> given
+typedpromotions.php:46:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string<Agreed\Typedpromotions\Node> given
+typedpromotions.php:64:15 invalid-argument argument $class of Agreed\Typedpromotions\Maker::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
+typedpromotions.php:66:14 invalid-argument argument $class of Agreed\Typedpromotions\Said::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
+typedpromotions.php:67:19 invalid-argument argument $class of Agreed\Typedpromotions\Following::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
+typedpromotions.php:68:20 invalid-argument argument $class of Agreed\Typedpromotions\Inheriting::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
 typelessparams.php:15:30 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:16:20 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:17:28 invalid-docblock phpdoc: expected a variable, found "Pre-generated"
@@ -2443,3 +2451,7 @@ templatearguments.php:63:3 unused-pure-result calling wrap on its own has no eff
 templatearguments.php:64:3 unused-pure-result calling wrap2 on its own has no effect: it is pure and its result is not used
 textconversions.php:39:48 unused-pure-result calling Agreed\Textconversions\Id3 on its own has no effect: it is pure and its result is not used
 textconversions.php:41:109 unused-pure-result calling Agreed\Textconversions\Id3 on its own has no effect: it is pure and its result is not used
+typedpromotions.php:55:5 unused-pure-result calling Agreed\Typedpromotions\Maker on its own has no effect: it is pure and its result is not used
+typedpromotions.php:59:5 unused-pure-result calling Agreed\Typedpromotions\Inheriting on its own has no effect: it is pure and its result is not used
+typedpromotions.php:64:5 unused-pure-result calling Agreed\Typedpromotions\Maker on its own has no effect: it is pure and its result is not used
+typedpromotions.php:68:5 unused-pure-result calling Agreed\Typedpromotions\Inheriting on its own has no effect: it is pure and its result is not used
