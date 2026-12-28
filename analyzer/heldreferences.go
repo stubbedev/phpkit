@@ -264,6 +264,7 @@ func (a *Analyzer) keptWrittenBut(s *scope, known func(name string) bool) {
 			join = a.itemsJoined
 		}
 		s.renew(name, held.with(v.valued, join))
+		s.keepFromVariables(name, held.valued)
 		if held.maybe {
 			s.possibly(name)
 		}

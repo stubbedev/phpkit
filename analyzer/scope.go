@@ -970,10 +970,10 @@ func (a *Analyzer) enforce(s *scope, i int, f fact) {
 	}
 }
 
-func (s *scope) unset(name string) {
+func (a *Analyzer) unsetName(name string, s *scope) {
 	s.replacing(name, func() {
 		s.replaceSlots(name)
-		s.replaceObject(name)
+		a.replaceObject(name, s)
 		s.letGo(name)
 		s.forgetVariable(name)
 	})

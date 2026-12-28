@@ -120,6 +120,7 @@ mixedsubtract.php:49:9 impossible-condition $m === 'a' is always false
 mixedsubtract.php:52:12 redundant-condition $m !== 'a' is always true
 objectsubtract.php:22:9 impossible-condition $o instanceof Widget is always false
 objectsubtract.php:36:12 impossible-condition $o instanceof Widget is always false
+sharedslots.php:48:12 impossible-condition $kept->count === 'three' is always false
 thisundefined.php:7:12 undefined-variable variable $this is not defined
 thisundefined.php:10:8 possibly-undefined-variable variable $this might not be defined
 thisundefined.php:13:12 undefined-variable variable $this is not defined

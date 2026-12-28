@@ -124,12 +124,12 @@ func capturedAt(made []madeCapture, name string, s *scope) (variable, bool) {
 }
 
 // restoreMade gives the variables that a lambda captured what they held where it was made.
-func (s *scope) restoreMade(made []madeCapture) {
+func (a *Analyzer) restoreMade(made []madeCapture, s *scope) {
 	for _, m := range made {
 		switch {
 		case s.find(m.name) < 0 || !m.written && m.held:
 		case !m.held:
-			s.unset(m.name)
+			a.unsetName(m.name, s)
 		default:
 			s.set(m.name, m.valued)
 			s.vars.edit(s.find(m.name)).maybe = m.maybe

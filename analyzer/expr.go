@@ -3650,7 +3650,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	a.keepAliases(inner, s, names, cl.atOnce)
 	inner.copyFacts(s)
 	inner.copyLinks(s)
-	inner.restoreMade(cl.made)
+	a.restoreMade(cl.made, inner)
 	for _, ref := range cl.refs {
 		inner.set(ref.variable, ref.doubting(ref.doubted || cl.doubts))
 		if !cl.atOnce || s.reachedElsewhere(ref.variable) {
@@ -3805,10 +3805,10 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	inner.forgetStatics()
 	made := a.takeMade()
 	defer func() { a.made = made }()
-	inner.restoreMade(made)
+	a.restoreMade(made, inner)
 	switch {
 	case f.Static():
-		inner.unset(token.TextThis)
+		a.unsetName(token.TextThis, inner)
 		inner.forgetPath(lateClassPath)
 		a.keepAliases(inner, s, names, atOnce)
 	case bound:

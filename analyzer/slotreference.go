@@ -348,7 +348,7 @@ func (a *Analyzer) objectReplaced(target ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	s.objectShared(key)
+	a.objectShared(key, s)
 	for _, i := range slices.Clone(s.readers(key)) {
 		s.ownReferences().doubt(int(i))
 		if r := *s.references.at(int(i)); r.stored != (valued{}) {
@@ -453,8 +453,8 @@ func (s *scope) slotsWritten(places []int32) {
 
 // replaceObject ends the references to properties of what a path held, which
 // stay with the object that was there, where another one is there now.
-func (s *scope) replaceObject(path string) {
-	s.objectShared(path)
+func (a *Analyzer) replaceObject(path string, s *scope) {
+	a.objectShared(path, s)
 	for _, i := range s.readers(path) {
 		if leadsThrough(s.references.at(int(i)).root, path) {
 			s.ownReferences().drop(int(i))
@@ -463,13 +463,22 @@ func (s *scope) replaceObject(path string) {
 }
 
 // objectShared notes that what refers to properties of the object that a path holds may also
-// be reached through one that is not known.
-func (s *scope) objectShared(path string) {
+// be reached through one that is not known, which writes what the property is meant to hold.
+func (a *Analyzer) objectShared(path string, s *scope) {
 	for _, i := range s.readers(path) {
 		if r := s.references.at(int(i)); leadsThrough(r.root, path) {
-			s.reachMembers(r.name, s.propertyRead(r.root), documented(s.arena.Mixed(types.MixedAny)))
+			s.reachMembers(r.name, s.propertyRead(r.root), a.meantForSlot(r))
 		}
 	}
+}
+
+// meantForSlot gives what may be written to the slot of a reference to a property as it is
+// declared.
+func (a *Analyzer) meantForSlot(r *slotReference) valued {
+	if declared := a.keptWithin(a.expand(r.declared), r.keys); !isUnknown(declared) {
+		return documented(declared)
+	}
+	return a.anyWritten()
 }
 
 // propertyRead gives the literal name of the property that a path ends in.
@@ -967,8 +976,8 @@ func (a *Analyzer) readThrough(r *slotReference, stored, held valued) valued {
 		return documented(a.arena.ExplicitMixed())
 	}
 	if isUnknown(stored.typ) && !r.declared.IsNil() {
-		if declared := a.keptWithin(a.expand(r.declared), r.keys); !isUnknown(declared) {
-			stored = documented(declared)
+		if meant := a.meantForSlot(r); !isUnknown(meant.typ) {
+			stored = meant
 		}
 	}
 	if r.maybe || !r.fixed() {
@@ -993,6 +1002,22 @@ func (s *scope) keepApart(r *slotReference, before valued) {
 	held, _ := s.get(r.name)
 	for i, o := range s.references.named(s.vars.names.find(r.name)) {
 		if r.excludes(o) && o.written == before {
+			own := s.ownReferences()
+			own.at(i).written = held.valued
+			own.narrowed(i)
+		}
+	}
+}
+
+// keepFromVariables leaves what a write to a property of an object that is not known made of a
+// variable out of the variables that it refers to instead, if it does.
+func (s *scope) keepFromVariables(name string, before valued) {
+	if property, member := s.get(memberKey + name); !member || property.typ.Kind() != types.KindStringLit {
+		return
+	}
+	held, _ := s.get(name)
+	for i, r := range s.references.named(s.vars.names.find(name)) {
+		if r.root == token.TextNone && r.written == before {
 			own := s.ownReferences()
 			own.at(i).written = held.valued
 			own.narrowed(i)
@@ -1130,11 +1155,11 @@ func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
 	}
 	byRef := as.ByRef() && as.Target().Kind() != ast.KindVariable
 	if source, ok := a.stateKey(cloned(as.Value())); ok && s.references.live() > 0 && as.Value().Kind() == ast.KindClone {
-		s.objectShared(source)
+		a.objectShared(source, s)
 	}
 	if makesObject(as.Value()) && s.references.live() > 0 {
 		if key, ok := a.stateKey(as.Target()); ok {
-			s.replaceObject(key)
+			a.replaceObject(key, s)
 		}
 	}
 	array, literal := ast.As[ast.Array](as.Value())

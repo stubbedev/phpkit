@@ -612,7 +612,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				held, _ := s.get(name)
 				a.noteReleased(v, held.typ)
 				a.keepShared(name, v.Span(), s)
-				s.unset(name)
+				a.unsetName(name, s)
 				a.runsLater(later)
 				a.implicitlyRan(s, v.Node())
 				continue

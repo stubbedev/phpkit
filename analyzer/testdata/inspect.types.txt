@@ -21466,12 +21466,12 @@ paths.php:76:13 unread-variable variable $lost is never read
 280:5 $size = 'large' => 'large'
 280:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: int|string
 280:5 paths $holder->part: Inspect\PendingReferences\Part
-282:13 $size => mixed
+282:13 $size => int|string
 282:20 $holder => Inspect\PendingReferences\Holder
 282:20 $holder->part => Inspect\PendingReferences\Part
 282:20 $holder->part->size => int|string
-282:12 [$size, $holder->part->size] => array{mixed, int|string}
-282:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: mixed
+282:12 [$size, $holder->part->size] => array{int|string, int|string}
+282:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: int|string
 282:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
 285:18 enforced Holder $holder
 287:5 $holder => Inspect\PendingReferences\Holder
@@ -21575,17 +21575,15 @@ paths.php:76:13 unread-variable variable $lost is never read
 328:17 $each->statements = [] => array{}
 328:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
 328:17 paths $each->statements: null
-329:17 $target => array{}
+329:17 $target => mixed
 329:28 $each => Inspect\PendingReferences\Block
-329:28 $each->statements => array{}
-329:17 $target = &$each->statements => array{}
+329:28 $each->statements => mixed
+329:17 $target = &$each->statements => mixed
 329:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
-329:17 paths $each->statements: array{}
 330:17 $result => mixed
 330:29 $each => Inspect\PendingReferences\Block
 330:17 $result[] = $each => Inspect\PendingReferences\Block
-330:17 scope $all: non-empty-array, $result: mixed, $target: array{}, $each: Inspect\PendingReferences\Block
-330:17 paths $each->statements: array{}
+330:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
 327:45 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
 327:45 paths $each->statements: null
 332:17 $result => mixed
@@ -21688,9 +21686,9 @@ paths.php:76:13 unread-variable variable $lost is never read
 400:35 $last => Inspect\PendingReferences\Space
 400:21 $this->finish($last) => void
 400:21 enforced $this->finish($last)
-400:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Space
-399:37 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Space
-399:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+400:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Space
+399:37 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Space
+399:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 402:21 $node => Inspect\PendingReferences\Space
 402:21 $node->nodes => list<Inspect\PendingReferences\Node>
 402:38 null => null
@@ -21699,47 +21697,47 @@ paths.php:76:13 unread-variable variable $lost is never read
 403:21 $node->nodes => list<Inspect\PendingReferences\Node>
 403:36 [] => array{}
 403:21 $node->nodes = [] => array{}
-403:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+403:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 403:21 paths $node->nodes: never
 404:21 $target => array{}
 404:32 $node => Inspect\PendingReferences\Space
 404:32 $node->nodes => array{}
 404:21 $target = &$node->nodes => array{}
-404:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+404:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 404:21 paths $node->nodes: array{}
-405:21 $result => mixed
+405:21 $result => list<Inspect\PendingReferences\Node>
 405:33 $node => Inspect\PendingReferences\Space
 405:21 $result[] = $node => Inspect\PendingReferences\Space
-405:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: array{}, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+405:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: array{}, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 405:21 paths $node->nodes: array{}
-402:44 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+402:44 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 402:44 paths $node->nodes: never
-407:21 $result => mixed
+407:21 $result => list<Inspect\PendingReferences\Node>
 407:33 $node => Inspect\PendingReferences\Space
 407:21 $result[] = $node => Inspect\PendingReferences\Space
-407:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+407:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 407:21 paths $node->nodes: list<Inspect\PendingReferences\Node>
-408:21 $target => mixed
-408:32 $result => mixed
-408:21 $target = &$result => mixed
-408:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+408:21 $target => non-empty-list<Inspect\PendingReferences\Node>
+408:32 $result => non-empty-list<Inspect\PendingReferences\Node>
+408:21 $target = &$result => non-empty-list<Inspect\PendingReferences\Node>
+408:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: non-empty-list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 408:21 paths $node->nodes: list<Inspect\PendingReferences\Node>
-406:24 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+406:24 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 406:24 paths $node->nodes: list<Inspect\PendingReferences\Node>
-402:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+402:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 410:17 $last => Inspect\PendingReferences\Space
 410:25 $node => Inspect\PendingReferences\Space
 410:17 $last = $node => Inspect\PendingReferences\Space
-410:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+410:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: non-empty-list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
 410:17 paths $node->nodes: list<Inspect\PendingReferences\Node>
-398:41 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
-412:17 $target => mixed
+398:41 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+412:17 $target => list<Inspect\PendingReferences\Node>
 412:29 $node => Inspect\PendingReferences\Node
 412:17 $target[] = $node => Inspect\PendingReferences\Node
-412:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
-411:20 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
-398:13 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
-397:33 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+412:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+411:20 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+398:13 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+397:33 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
 397:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: array{}, $target: array{}, $last: null
 415:13 $last => Inspect\PendingReferences\Space|null
 415:23 null => null
@@ -21748,11 +21746,11 @@ paths.php:76:13 unread-variable variable $lost is never read
 416:27 $last => Inspect\PendingReferences\Space
 416:13 $this->finish($last) => void
 416:13 enforced $this->finish($last)
-416:13 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Node
-415:29 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Node
-415:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node?
-419:16 $result => mixed
-419:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: mixed, $target: mixed, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node?
+416:13 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Node
+415:29 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Node
+415:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node?
+419:16 $result => list<Inspect\PendingReferences\Node>
+419:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node?
 423:27 enforced Box $box
 423:37 enforced bool $flag
 425:5 $items => array{a: 1}

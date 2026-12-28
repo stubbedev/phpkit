@@ -84,7 +84,7 @@ func (a *Analyzer) includedWrote(name string, s *scope) {
 		return
 	}
 	if !s.surelyHolds(name) {
-		s.unset(name)
+		a.unsetName(name, s)
 		s.maySet(name)
 		return
 	}
