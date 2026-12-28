@@ -260,7 +260,6 @@ func (c *Codebase) namedConstant(dst *types.Arena, atom types.Type) (types.Type,
 	if atom.Len() > 0 || atom.Late() != types.Exact || !constantShaped(name) {
 		return types.Type{}, false
 	}
-	c.noteName(ofClass, name)
 	if _, ok := c.d.index.Class(name); ok {
 		return types.Type{}, false
 	}

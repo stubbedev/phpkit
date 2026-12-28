@@ -57,6 +57,7 @@ const (
 	ofDecision      = "decision"
 	ofTemplate      = "template"
 	ofType          = "type"
+	ofGlobals       = "global return"
 	ofConstantValue = "constant-value"
 	ofDefinition    = "definition"
 	ofMemberValue   = "member-value"
@@ -175,6 +176,15 @@ func newAsking(d *declared, edits []textEdit) asking {
 			})
 		}
 	}
+	returned := func(name string) given {
+		return one(fmt.Sprintf(askedWith, name, ofGlobals), func(cb *codex.Codebase, dst *types.Arena) (types.Type, bool) {
+			f, ok := cb.Function(name)
+			if !ok || f.GlobalReturn().IsNil() {
+				return types.Type{}, false
+			}
+			return dst.Import(f.GlobalReturn()), true
+		})
+	}
 	a := asking{with: map[string][]string{}, kinds: map[string][]given{
 		ofClass: eachOf(classes, text), ofFunction: eachOf(functions, text), ofConstant: eachOf(constants, text), ofMember: eachOf(members, text),
 		ofFile: eachOf(slices.Sorted(maps.Keys(d.written)), text), ofCallable: eachOf(functions, text), ofClassLike: eachOf(classes, class),
@@ -189,7 +199,7 @@ func newAsking(d *declared, edits []textEdit) asking {
 			return one(name, func(_ *codex.Codebase, dst *types.Arena) (types.Type, bool) {
 				return dst.Named(name, types.Exact), true
 			})
-		}), append(eachOf(functions, documented(0)), eachOf(functions, documented(1))...)...),
+		}), append(eachOf(functions, documented(0)), slices.Concat(eachOf(functions, documented(1)), eachOf(functions, returned))...)...),
 		ofConstantValue: eachOf(constants, func(name string) given {
 			return one(name, func(cb *codex.Codebase, _ *types.Arena) (codex.Constant, bool) { return cb.Constant(name) })
 		}),

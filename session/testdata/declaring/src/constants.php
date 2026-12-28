@@ -17,13 +17,22 @@ function pattern($of, Suit $suit)
 }
 
 /**
- * @param list<LIMIT_*> $any
  * @param LIMIT $one
  */
-function named(array $any, $one)
+function named($one)
 {
-    $first = $any[0];
-    $second = $one;
+    $first = $one;
 
-    return [$first, $second];
+    return [$first];
+}
+
+/** @return list<LIMIT_*> */
+function limits(): array
+{
+    return [];
+}
+
+function limited()
+{
+    return limits()[0];
 }

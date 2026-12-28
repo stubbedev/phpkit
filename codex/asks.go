@@ -213,9 +213,7 @@ func (Unnoted) ReadsBodies(*File)      {}
 func (Unnoted) ReadsMembers(ClassLike) {}
 
 func (c *Codebase) ReadsMembers(of ClassLike) {
-	class := ofClass.about(of.Name())
-	c.note(class)
-	c.note(ofMembers.of(class))
+	c.note(ofMembers.of(ofClass.about(of.Name())))
 }
 
 // DeclaredMethod gives the method of a name that the class or trait itself declares.
