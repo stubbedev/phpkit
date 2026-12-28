@@ -228,7 +228,7 @@ func (a *Analyzer) eachProperty(object types.Type, name string, visit func(codex
 		if !ok {
 			return false
 		}
-		look, ok := k.Property(name)
+		look, ok := a.reachedOn(k, name, codex.Class.Property).Property(name)
 		if !ok {
 			return false
 		}

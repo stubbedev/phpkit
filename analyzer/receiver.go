@@ -525,7 +525,7 @@ func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownUse) {
 		own.replaced = addNames(own.replaced, slices.Values(own.bodyWrites(a, class, call.look, a.calleeWritesAnalysed)))
 		own.replaced = addNames(own.replaced, m.Body(a).Replaces())
 		for name := range m.Body(a).Calls() {
-			if called, ok := class.Method(name); ok {
+			if called, ok := a.methodRunFrom(class, call.look, name); ok {
 				w.pending = append(w.pending, ownCall{look: called})
 			}
 		}

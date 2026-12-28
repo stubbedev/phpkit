@@ -373,6 +373,7 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 	name, named := codex.PropertyName(p, a.src.Text)
 	a.unknownRuns(object)
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
+		k = a.reachedOn(k, name, codex.Class.Property)
 		held, ok := k.Property(name)
 		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
 			a.hookWrites(declaredOn(receiver, k, held), accessHooks[by])
@@ -455,6 +456,7 @@ func (a *Analyzer) eachReceived(object types.Type, method string, visit func(k c
 
 func (a *Analyzer) eachDeclared(object types.Type, method string, visit func(d declared)) {
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
+		k = a.reachedOn(k, method, codex.Class.Method)
 		if look, ok := k.Method(method); ok {
 			visit(declaredOn(receiver, k, look))
 		}

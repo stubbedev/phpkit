@@ -30,6 +30,41 @@ func (a *Analyzer) vantage() vantage {
 	return vantageOutside
 }
 
+// findMember finds a member of a class by its name, which may be inherited.
+type findMember func(k codex.Class, name string) (codex.Lookup, bool)
+
+// ownPrivate finds a private member that the code of a class has in the class itself.
+func ownPrivate(k codex.Class, name string, find findMember) (codex.Lookup, bool) {
+	look, ok := find(k, name)
+	return look, ok && look.Visibility() == symbols.Private && ownCode(k, look)
+}
+
+// reachedOn gives the class whose member the code around reaches on an object of a class.
+func (a *Analyzer) reachedOn(k codex.Class, name string, find findMember) codex.Class {
+	if a.vantage() != vantageClass {
+		return k
+	}
+	return reachedFrom(a.fn.class, k, name, find)
+}
+
+// reachedFrom gives the class whose member code of the scope reaches on an object of a class.
+// To an ancestor that is the ancestor itself, where it has a private one of the name: what the
+// object has instead does not replace that. The private ones of a trait are those of the
+// classes that use it.
+func reachedFrom(scope, k codex.Class, name string, find findMember) codex.Class {
+	if scope.Decl().Kind() == symbols.Trait || strings.EqualFold(scope.Name(), k.Name()) || !k.Extends(scope.Name()) {
+		return k
+	}
+	own, private := ownPrivate(scope, name, find)
+	if !private {
+		return k
+	}
+	if look, ok := find(k, name); ok && look.Member() == own.Member() && look.Declaring().Kind() != symbols.Trait {
+		return k
+	}
+	return scope
+}
+
 type visibilityQuery struct {
 	receiver codex.Class
 	owner    codex.ClassLike

@@ -1089,6 +1089,64 @@ patterns.php:412:5 unused-pure-result calling read on its own has no effect: it 
 patterns.php:413:5 unused-pure-result calling copy on its own has no effect: it is pure and its result is not used
 patterns.php:415:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 patterns.php:421:5 unused-pure-result calling log on its own has no effect: it is pure and its result is not used
+privates.php:20 $this->kept = $kept => T
+privates.php:30 $secret = $safe->secret() => literal-string&lowercase-string&non-falsy-string
+privates.php:31 $kind = $safe->kind => literal-string&lowercase-string&non-falsy-string
+privates.php:32 $safe->rate = 2.5 => 2.5
+privates.php:33 $rate = $safe->rate => 2.5
+privates.php:34 $kept = $safe->kept => int
+privates.php:35 $hidden = $safe->hidden() => literal-string&lowercase-string&non-falsy-string
+privates.php:36 $again = (function () use ($safe) {
+            return $safe->secret();
+        })() => literal-string&lowercase-string&non-falsy-string
+privates.php:39 $called = [$safe, 'secret']() => mixed
+privates.php:40 $bound = $safe->secret(...) => Closure(): mixed
+privates.php:41 $given = $bound() => mixed
+privates.php:42 $isSet = isset($safe->rate) ? 'set' : 'unset' => 'set'|'unset'
+privates.php:43 $either = (rand(0, 1) ? $safe : new Vault('other'))->secret() => literal-string&lowercase-string&non-falsy-string
+privates.php:44 $static = $safe::hidden() => mixed
+privates.php:56 $code = $safe->code() => string
+privates.php:57 $label = $safe->label => string
+privates.php:58 $paired = [$safe, 'code']() => string
+privates.php:59 $bound = $safe->code(...) => Closure(): string
+privates.php:60 $given = $bound() => string
+privates.php:61 $mapped = array_map([$safe, 'code'], [1]) => array{string}
+privates.php:62 $called = call_user_func([$safe, 'code']) => string
+privates.php:63 $static = $safe::made() => int
+privates.php:164 $this->held = 1 => 1
+privates.php:166 $held = $this->held => mixed
+privates.php:173 $held = 'filled' => 'filled'
+privates.php:179 $safe = new Safe(3) => Undeclared\Privates\Safe
+privates.php:180 $opened = Vault::opened($safe) => array{literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-falsy-string, float, int, literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-falsy-string, mixed, mixed, literal-string&lowercase-string&non-falsy-string, literal-string&lowercase-string&non-falsy-string, mixed}
+privates.php:181 $coded = Vault::coded($safe) => array
+privates.php:182 $seen = $safe->seen() => literal-string&lowercase-string&non-falsy-string
+privates.php:183 $own = $safe->own() => int
+privates.php:184 $outside = $safe->secret() => int
+privates.php:185 $kind = $safe->kind => mixed
+privates.php:186 $filled = (new Filled())->filled() => mixed
+privates.php:187 $named = Keeper::named(new Kept()) => Undeclared\Privates\Keeper::class
+privates.php:8:13 missing-property-type property Undeclared\Privates\Vault::$kind has no type
+privates.php:23:5 missing-return-type Undeclared\Privates\Vault::seen has no return type
+privates.php:28:5 missing-return-type Undeclared\Privates\Vault::opened has no return type
+privates.php:49:5 missing-return-type Undeclared\Privates\Vault::secret has no return type
+privates.php:54:5 missing-iterable-value-type Undeclared\Privates\Vault::coded return type with no value type in iterable type array
+privates.php:78:5 missing-return-type Undeclared\Privates\Vault::hidden has no return type
+privates.php:10:20 too-wide-property-type property Undeclared\Privates\Vault::$rate is never assigned null, so it can be removed from the property type
+privates.php:87:12 missing-property-type property Undeclared\Privates\Safe::$kind has no type
+privates.php:89:12 missing-property-type property Undeclared\Privates\Safe::$rate has no type
+privates.php:93:12 missing-property-type property Undeclared\Privates\Safe::$kept has no type
+privates.php:95:5 missing-return-type Undeclared\Privates\Safe::secret has no return type
+privates.php:100:5 missing-return-type Undeclared\Privates\Safe::hidden has no return type
+privates.php:115:5 missing-return-type Undeclared\Privates\Safe::own has no return type
+privates.php:123:5 missing-return-type Undeclared\Privates\Keeper::name has no return type
+privates.php:123:5 missing-return-type Undeclared\Privates\Kept::name has no return type
+privates.php:133:5 missing-return-type Undeclared\Privates\Keeper::named has no return type
+privates.php:146:5 missing-return-type Undeclared\Privates\Filled::fill has no return type
+privates.php:160:13 missing-property-type property Undeclared\Privates\Filled::$held has no type
+privates.php:162:5 missing-return-type Undeclared\Privates\Filled::filled has no return type
+privates.php:171:5 missing-parameter-type Undeclared\Privates\Filled::put has parameter $held with no type
+privates.php:171:5 missing-return-type Undeclared\Privates\Filled::put has no return type
+privates.php:177:1 missing-return-type Undeclared\Privates\usesPrivates has no return type
 properties.php:17 $this->name = $name => string
 properties.php:19 self::$byName[$name] = $this => $this(Undeclared\Properties\Node)
 properties.php:24 $child->parent = $this => $this(Undeclared\Properties\Node)

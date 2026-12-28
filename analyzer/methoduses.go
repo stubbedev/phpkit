@@ -101,7 +101,7 @@ func methodRun(class codex.Class, name string) (codex.Lookup, bool) {
 func (a *Analyzer) methodRunFrom(class codex.Class, caller codex.Lookup, name string) (codex.Lookup, bool) {
 	if !ownCode(class, caller) {
 		if declaring, ok := a.cb.Class(caller.Declaring().Name()); ok {
-			if look, ok := declaring.Method(name); ok && look.Visibility() == symbols.Private && ownCode(declaring, look) {
+			if look, ok := ownPrivate(declaring, name, codex.Class.Method); ok {
 				return look, true
 			}
 		}

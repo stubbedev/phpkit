@@ -1235,7 +1235,14 @@ func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 		if !ok {
 			return namedCallee{}, false
 		}
-		callee, ok := a.namedMethod(class, method.Literal())
+		k, ok := a.classNamed(class)
+		if !ok {
+			return namedCallee{}, false
+		}
+		if target.Kind() != types.KindClassString {
+			k = a.reachedOn(k, method.Literal(), codex.Class.Method)
+		}
+		callee, ok := methodCallee(k, method.Literal())
 		return callee, ok && (target.Kind() != types.KindClassString || callee.member.Flags()&symbols.Static != 0)
 	}
 	return namedCallee{}, false
@@ -1274,6 +1281,10 @@ func (a *Analyzer) namedMethod(class, method string) (namedCallee, bool) {
 	if !ok {
 		return namedCallee{}, false
 	}
+	return methodCallee(k, method)
+}
+
+func methodCallee(k codex.Class, method string) (namedCallee, bool) {
 	look, ok := k.Method(method)
 	if !ok {
 		return namedCallee{}, false

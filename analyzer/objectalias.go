@@ -963,7 +963,7 @@ func (a *Analyzer) allProperties(holder types.Type, name string, holds func(code
 		if !ok {
 			return false
 		}
-		look, ok := k.Property(name)
+		look, ok := a.reachedOn(k, name, codex.Class.Property).Property(name)
 		return ok && holds(look.Member())
 	})
 }

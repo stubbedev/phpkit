@@ -178,6 +178,11 @@ func (a *Analyzer) siteTargets(site bodySite, n ast.Node, targets []declared) ([
 		if !ok {
 			return nil, false
 		}
+		if name, named := codex.MemberName(call.Name(), site.src.Text); named {
+			for i, k := range classes {
+				classes[i] = reachedFrom(site.declaring, k, name, codex.Class.Method)
+			}
+		}
 		return methodsNamed(classes, call.Name(), site.src.Text, targets)
 	case ast.KindStaticCall:
 		call := ast.Narrow[ast.StaticCall](n)

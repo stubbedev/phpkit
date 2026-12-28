@@ -341,7 +341,7 @@ func (a *Analyzer) fetchedProperty(e ast.Expr, s *scope) (fetchedProperty, bool)
 		if !known {
 			return p, false
 		}
-		name, p.class = written, class
+		name, p.class = written, a.reachedOn(class, written, codex.Class.Property)
 	case ast.KindStaticPropertyFetch:
 		fetch := ast.Narrow[ast.StaticPropertyFetch](e)
 		if _, byName := codex.ClassOf(fetch.Class(), a.src); !byName {

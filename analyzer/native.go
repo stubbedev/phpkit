@@ -534,7 +534,10 @@ func (a *Analyzer) memberNatively(receiver types.Type, x access) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	look, ok := x.lookup(k)
+	if x.onObject() {
+		k = a.reachedOn(k, x.name, x.finds())
+	}
+	look, ok := x.finds()(k, x.name)
 	if !ok {
 		return types.Type{}
 	}

@@ -3803,16 +3803,22 @@ func (x access) describing(object types.Type) types.Type {
 	return x.described
 }
 
-func (x access) lookup(k codex.Class) (codex.Lookup, bool) {
+func (x access) finds() findMember {
 	switch x.kind {
 	case methodAccess, staticMethodAccess, methodReference:
-		return k.Method(x.name)
+		return codex.Class.Method
 	}
-	return k.Property(x.name)
+	return codex.Class.Property
+}
+
+// onObject tells whether the member is one of an object, not of the class that an object or
+// a name stands for.
+func (x access) onObject() bool {
+	return x.kind != staticMethodAccess && x.kind != staticPropertyAccess
 }
 
 func (x access) has(k codex.Class) bool {
-	_, ok := x.lookup(k)
+	_, ok := x.finds()(k, x.name)
 	return ok
 }
 
@@ -3990,6 +3996,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.unionOpened = joins
 		if receiver == atom {
 			receiver = templateReceiver(object, atom)
+		}
+		if x.onObject() {
+			k = a.reachedOn(k, x.name, x.finds())
 		}
 		t, ok := a.member(x, k, receiver)
 		a.unionOpened = false
@@ -4480,6 +4489,9 @@ func (a *Analyzer) methodDeclared(kind CallKind, object types.Type, name string,
 		k, ok := a.classNamed(class)
 		if !ok {
 			continue
+		}
+		if kind == MethodCall {
+			k = a.reachedOn(k, name, codex.Class.Method)
 		}
 		d := a.declaredMethod(kind, k, atom, name, at)
 		if d.ok {
@@ -5303,7 +5315,7 @@ func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value 
 		if child, ok := a.xmlChild(k, name); ok {
 			return child
 		}
-		if stored, ok = a.nativelyStored(k, name, stored); !ok {
+		if stored, ok = a.nativelyStored(a.reachedOn(k, name, codex.Class.Property), name, stored); !ok {
 			return value
 		}
 	}

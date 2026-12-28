@@ -444,7 +444,7 @@ func (a *Analyzer) hookMayThrow(fetch ast.PropertyFetch, hook hookKind, mark int
 		if !ok {
 			return undeclared
 		}
-		look, ok := k.Property(name)
+		look, ok := a.reachedOn(k, name, codex.Class.Property).Property(name)
 		if !ok {
 			return undeclared
 		}
