@@ -1314,6 +1314,8 @@ leakedthrowables.php:41:42 uncaught-error Error can be thrown here, and nothing 
 leakedthrowables.php:47:14 dead-catch Throwable is caught, but the try block never throws it
 leakedthrowables.php:49:9 missing-throws-docblock LeakedThrowables\cleansUp can throw Throwable, which it does not declare
 leakedthrowables.php:54:43 missing-throws-docblock LeakedThrowables\exception can throw Exception, which it does not declare
+learnedreferences.php:37:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+learnedreferences.php:46:23 unproven-write a write through a reference leaves $this->count holding int|null, declared int
 leftbyerrors.php:8:9 missing-throws-docblock LeftByErrors\leaf can throw ValueError, which it does not declare
 leftbyerrors.php:16:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 leftbyerrors.php:21:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it

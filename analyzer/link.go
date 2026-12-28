@@ -321,7 +321,7 @@ type propagations struct {
 
 func (a *Analyzer) propagate(s *scope, i int, p propagation) {
 	if narrowed := a.propagated(p); narrowed != p.held {
-		s.vars.edit(i).valued = narrowed
+		s.learn(i, narrowed)
 		s.vars.edit(i).implied()
 		a.settled(s, i, narrowed.typ)
 	}

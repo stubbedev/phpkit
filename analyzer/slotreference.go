@@ -401,6 +401,23 @@ func (s *scope) variableWritten(name string) {
 	}
 }
 
+// learn makes a variable hold what is learned of it, which writes nothing to the slots that
+// it perhaps refers to.
+func (s *scope) learn(number int, learned valued) {
+	before := s.vars.at(number).valued
+	s.vars.edit(number).valued = learned
+	if s.references.live() == 0 {
+		return
+	}
+	for i, r := range s.references.named(number) {
+		if r.maybe && !r.owed && r.written == before && learned != before {
+			own := s.ownReferences()
+			own.at(i).written = learned
+			own.narrowed(i)
+		}
+	}
+}
+
 // slotsWritten notes that something else than their variables may have been
 // written to the slots of references, even where their types stay the same.
 // Only those that hold something else than the type of the slot do not tell from it.

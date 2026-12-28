@@ -318,7 +318,7 @@ func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 	if changed.typ != s.vars.at(i).typ {
 		s.vars.edit(i).by = narrowedDirectly
 	}
-	s.vars.edit(i).valued = changed
+	s.learn(i, changed)
 	a.settled(s, i, changed.typ)
 }
 
@@ -350,7 +350,8 @@ func (a *Analyzer) settled(s *scope, at int, t types.Type) {
 
 func (a *Analyzer) learnedFrom(s *scope, i int, learned valued) {
 	before, t := *s.vars.at(i), learned.typ
-	s.vars.edit(i).valued, s.vars.edit(i).maybe = learned, false
+	s.vars.edit(i).maybe = false
+	s.learn(i, learned)
 	if before.maybe || !before.typ.IsNil() && !t.IsNil() && !a.check.Contains(t, before.typ) {
 		s.vars.edit(i).implied()
 		a.settled(s, i, t)
