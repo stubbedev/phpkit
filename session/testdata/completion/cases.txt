@@ -1,0 +1,53 @@
+function f(Cart $cart) { $cart->|> }
+function f(Cart $cart) { $cart->pr|>; $x = 1; }
+function f(Cart $cart) { $cart->held()->|>; }
+function f(Cart|Item $any) { $any->|>; }
+function f(?Cart $cart) { $cart?->|>; }
+function f($any) { $any->|>; }
+function f() { Cart::|>; }
+function f() { Holder::$|>; }
+function f() { Size::S|>; }
+class C extends Holder { function f() { parent::|>; } }
+class C extends Holder { function f() { $this->|>; } }
+class C extends Holder { function f() { self::$m|>; } }
+function f() { new |>; }
+function f() { new Ca|>; }
+class C extends |> {}
+class C implements |> {}
+interface I extends |> {}
+class C { use |>; }
+function f() { try { } catch (|>) { } }
+function f($x) { return $x instanceof |>; }
+function f(|>) {}
+function f(int $a, ?|> $b) {}
+function f(Cart|It|> $b) {}
+function f(): |> {}
+class C { private |> $x; }
+function f(int $a) { $b = 'x'; |> }
+function f(int $a) { $b = 'x'; |> $c = 2; }
+function f(int $a) { $b = 'x'; if ($a) { $c = 1; $b = 2; } |> }
+function f(int $a) { $b = 'x'; if ($a) { $c = 1; } else { |> } }
+function f(array $list) { foreach ($list as $at => $item) { |> } }
+function f(int $a) { $g = function (int $x) use ($a) { |> }; }
+function f(int $a) { $g = fn(int $x) => $|>; }
+class C { function f(int $a) { |> } }
+function f(Item $item) { buy(|>); }
+function f(Item $item) { buy($item, co|>); }
+function f(Item $item) { buy(count: 1, |>); }
+function f() { return 'buy |>'; }
+function f() { return 1; // buy |>
+function |>
+class C { |> }
+$top = 1; $t|>
+echo RA|>;
+class C extends Holder { function f(int $a) { $x = 1; $|> } }
+class C { function f(int $a) { $g = function (self $x) use ($a) { $|> }; } }
+class C { static function f(Item ...$a) { $|> } }
+class C { public function f() { return fn(Item $i) => $i->|>; } }
+function f(Item $a) { $a = $|>; }
+function f(Item $a) { $b = clone $a; $b->we|> }
+function f(string $class) { if ($class === Cart::class) { $class::|> } }
+abstract class C { abstract function f(|>); }
+function f() { $x = [Size::|>, 1]; }
+class C { function f() { return Cart::LIMIT + Holder::|>; } }
+function f() { $s = Size::Small; $s->|>; }

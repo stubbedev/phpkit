@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -454,6 +455,7 @@ func (s *Session) InspectAll(use func(path string, seen Inspection)) {
 
 // Declarations looks up what the project declares.
 type Declarations interface {
+	Files() iter.Seq[*codex.File]
 	Class(name string) (codex.Class, bool)
 	Function(name string) (codex.Member, bool)
 	Constant(name string) (codex.Constant, bool)

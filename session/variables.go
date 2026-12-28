@@ -20,9 +20,16 @@ type variablePlace struct {
 	at    ast.Span
 	node  ast.NodeID
 	scope ast.Span
+	// owner is the innermost code around that is no arrow function, and code any of which it
+	// is a parameter or a variable that a closure takes.
+	owner, code ast.NodeID
+	// by is the node that sets it by writing to it.
+	by ast.NodeID
 	// sets is of a place that gives the variable its value, and global of one that means the
 	// variable of the program whose code runs outside of functions.
 	sets, global bool
+	// given is of a place that sets it, or that takes it into a closure.
+	given bool
 }
 
 func (v variablePlace) named() bool { return v.name != token.TextNone }
@@ -38,6 +45,7 @@ type variableSearch struct {
 	around []ast.Node
 	scopes []ast.Node
 	roles  map[ast.NodeID]variableRole
+	by     map[ast.NodeID]ast.NodeID
 	found  []variablePlace
 }
 
@@ -46,23 +54,27 @@ type variableRole uint8
 const (
 	variableSet variableRole = 1 << iota
 	variableGlobal
+	// variableTaken is of what code is given as it is called or made.
+	variableTaken
 	// namesProperty is of a node that is written as a variable but is the name of a property.
 	namesProperty
 )
 
-func variablesOf(seen Inspection) []variablePlace {
-	v := variableSearch{seen: seen, roles: map[ast.NodeID]variableRole{}}
+func variablesOf(seen Inspection) []variablePlace { return searchVariables(seen).found }
+
+func searchVariables(seen Inspection) *variableSearch {
+	v := &variableSearch{seen: seen, around: []ast.Node{seen.Tree.Program().Node()}, roles: map[ast.NodeID]variableRole{}, by: map[ast.NodeID]ast.NodeID{}}
 	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 		v.enter(n)
 		v.node(n)
 		return true
 	})
 	v.docblocks()
-	return v.found
+	return v
 }
 
 func (v *variableSearch) enter(n ast.Node) {
-	for len(v.around) > 0 && n.Span().Start >= v.around[len(v.around)-1].Span().End {
+	for len(v.around) > 1 && n.Span().Start >= v.around[len(v.around)-1].Span().End {
 		v.around = v.around[:len(v.around)-1]
 	}
 	switch n.Kind() {
@@ -75,7 +87,7 @@ func (v *variableSearch) enter(n ast.Node) {
 // the code around it, and an arrow function all but its parameters.
 func (v *variableSearch) scopeOf(name string, around []ast.Node) ast.Span {
 	for _, n := range slices.Backward(around) {
-		if ownsVariable(n, name, v.seen.Src) {
+		if n.Kind() != ast.KindProgram && ownsVariable(n, name, v.seen.Src) {
 			return n.Span()
 		}
 	}
@@ -118,7 +130,9 @@ func (v *variableSearch) node(n ast.Node) {
 	}
 	codex.WriteTargets(n, func(target ast.Expr) {
 		if n.Kind() != ast.KindUnset && !target.IsNil() {
-			v.roles[codex.OffsetsRemoved(target).ID()] |= variableSet
+			target = codex.OffsetsRemoved(target)
+			v.roles[target.ID()] |= variableSet
+			v.by[target.ID()] = n.ID()
 		}
 	})
 	switch n.Kind() {
@@ -127,7 +141,9 @@ func (v *variableSearch) node(n ast.Node) {
 	case ast.KindStaticPropertyFetch:
 		v.roles[ast.Narrow[ast.StaticPropertyFetch](n).Name().ID()] |= namesProperty
 	case ast.KindParam:
-		v.roles[ast.Narrow[ast.Param](n).Var().ID()] |= variableSet
+		v.roles[ast.Narrow[ast.Param](n).Var().ID()] |= variableSet | variableTaken
+	case ast.KindClosureUse:
+		v.roles[ast.Narrow[ast.ClosureUse](n).Var().ID()] |= variableTaken
 	case ast.KindCatch:
 		v.roles[ast.Narrow[ast.Catch](n).Var().ID()] |= variableSet
 	case ast.KindStaticVar:
@@ -137,7 +153,7 @@ func (v *variableSearch) node(n ast.Node) {
 			v.roles[shared.ID()] |= variableSet | variableGlobal
 		}
 	case ast.KindVariable:
-		v.add(variablePlace{name: ast.VariableName(v.seen.Src, ast.Narrow[ast.Variable](n)), at: withoutDollar(n.Span(), v.seen.Src), node: n.ID(), sets: v.roles[n.ID()]&variableSet != 0, global: v.roles[n.ID()]&variableGlobal != 0}, v.around)
+		v.variable(ast.Narrow[ast.Variable](n))
 	case ast.KindArrayDimFetch:
 		v.globalsItem(ast.Narrow[ast.ArrayDimFetch](n))
 	case ast.KindVariableVariable, ast.KindEval, ast.KindInclude:
@@ -145,6 +161,19 @@ func (v *variableSearch) node(n ast.Node) {
 	case ast.KindCall:
 		v.call(ast.Narrow[ast.Call](n))
 	}
+}
+
+func (v *variableSearch) variable(n ast.Variable) {
+	role := v.roles[n.ID()]
+	var code ast.NodeID
+	if role&variableTaken != 0 {
+		code = v.around[len(v.around)-1].ID()
+	}
+	v.add(variablePlace{
+		name: ast.VariableName(v.seen.Src, n), at: withoutDollar(n.Span(), v.seen.Src), node: n.ID(), code: code, by: v.by[n.ID()],
+		owner: owning(v.around).ID(),
+		sets:  role&variableSet != 0, global: role&variableGlobal != 0, given: role&(variableSet|variableTaken) != 0,
+	}, v.around)
 }
 
 func (v *variableSearch) globalsItem(item ast.ArrayDimFetch) {

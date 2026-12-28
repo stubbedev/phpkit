@@ -17,6 +17,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -32,27 +33,36 @@ import (
 )
 
 const (
-	pluginName       = "facts"
-	fixture          = "testdata/project"
-	untyped          = "testdata/untyped"
-	untypedEdits     = "testdata/untypededits"
-	edits            = "testdata/edits"
-	reflecting       = "testdata/reflecting"
-	extending        = "testdata/reflectingedits"
-	resting          = "testdata/resting"
-	restingEdits     = "testdata/restingedits"
-	restingSteps     = "restingsteps.txt"
-	restingFound     = "testdata/resting.txt"
-	sources          = "src"
-	effectsProject   = "testdata/effects"
-	variablesGolden  = "testdata/variables.txt"
-	variablesProject = "testdata/variables"
-	throwsProject    = "testdata/throws"
-	throwsGolden     = "testdata/throws.txt"
-	effectsGolden    = "testdata/effects.txt"
-	effectLine       = "%s %v at %d"
-	effectsLine      = "%v => %s"
-	effectSeparator  = ", "
+	pluginName         = "facts"
+	fixture            = "testdata/project"
+	untyped            = "testdata/untyped"
+	untypedEdits       = "testdata/untypededits"
+	edits              = "testdata/edits"
+	reflecting         = "testdata/reflecting"
+	extending          = "testdata/reflectingedits"
+	resting            = "testdata/resting"
+	restingEdits       = "testdata/restingedits"
+	restingSteps       = "restingsteps.txt"
+	restingFound       = "testdata/resting.txt"
+	sources            = "src"
+	effectsProject     = "testdata/effects"
+	completionProject  = "testdata/completion"
+	completionFile     = "src/cursor.php"
+	completionCases    = "testdata/completion/cases.txt"
+	completionGolden   = "testdata/completion.txt"
+	completionMark     = "|>"
+	completionHead     = "<?php namespace Shop; "
+	completionLine     = "\t%s %v: %v argument %v possibly %v"
+	completionBuiltins = "\tbuiltins %v"
+	builtinsListed     = 1
+	variablesGolden    = "testdata/variables.txt"
+	variablesProject   = "testdata/variables"
+	throwsProject      = "testdata/throws"
+	throwsGolden       = "testdata/throws.txt"
+	effectsGolden      = "testdata/effects.txt"
+	effectLine         = "%s %v at %d"
+	effectsLine        = "%v => %s"
+	effectSeparator    = ", "
 
 	referencesProject = "testdata/references"
 	referencesGolden  = "testdata/references.txt"
@@ -992,6 +1002,42 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 		}
 	}
 	return lines
+}
+
+func TestCompletions(t *testing.T) {
+	root, s := openAt(t, completionProject, analyzer.Configure(analyzer.DefaultLevel))
+	path := filepath.Join(root.Dir, completionFile)
+	cases, err := os.ReadFile(completionCases)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []string
+	for code := range strings.Lines(string(cases)) {
+		before, after, _ := strings.Cut(strings.TrimSpace(code), completionMark)
+		if _, err := s.Set(path, completionHead+before+after); err != nil {
+			t.Fatal(err)
+		}
+		lines = append(lines, strings.TrimSpace(code))
+		found, err := s.CompletionsAt(path, uint32(len(completionHead)+len(before)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		builtin := map[session.SymbolKind]int{}
+		for _, c := range found {
+			if at, _ := s.Declaration(c.Symbol); at.Path == builtins.Path {
+				builtin[c.Symbol.Kind]++
+				continue
+			}
+			lines = append(lines, fmt.Sprintf(completionLine, c.Symbol.Kind, analyzer.Callee{Class: c.Symbol.Class, Name: c.Symbol.Name}, c.Type, c.Argument, c.Possibly))
+		}
+		for kind, n := range builtin {
+			if n > builtinsListed {
+				builtin[kind] = builtinsListed
+			}
+		}
+		lines = append(lines, fmt.Sprintf(completionBuiltins, builtin))
+	}
+	golden.Check(t, completionGolden, strings.Join(lines, token.TextNewline))
 }
 
 func TestVariables(t *testing.T) {

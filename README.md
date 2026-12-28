@@ -934,6 +934,14 @@ may use any variable, as `$$name`, `extract()`, `compact($names)`, `eval()` and 
 places of a global variable in other files and functions, as nothing tells which files
 run together.
 
+`Session.CompletionsAt(path, offset)` gives what can stand at a position, also in code
+that is not finished: each symbol with its type. After `->` and `::` these are the members
+that the code there may use, with the templates of the object filled in, after `new`,
+`extends` and in a type the classes that fit, and in an expression the parameters
+an argument can still name, the variables that are set, functions, classes and
+constants. `Possibly` marks a variable that may not be set and a member that not
+every class of the object has. What is typed so far does not narrow them.
+
 ### Extensions
 
 Extensions teach the analyzer what code does at run time. Each

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"iter"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -319,6 +320,20 @@ func scanSupplied(path, src string, version token.Version) (*File, error) {
 
 // Builtins is the file that declares what PHP and its extensions define.
 func (c *Codebase) Builtins() *File { return c.builtins }
+
+// Files gives all that is declared: PHP's own stubs, then the files of the project by path.
+func (c *Codebase) Files() iter.Seq[*File] {
+	return func(yield func(*File) bool) {
+		if !yield(c.builtins) {
+			return
+		}
+		for _, path := range slices.Sorted(maps.Keys(c.files)) {
+			if f := c.files[path].file; f != nil && !yield(f) {
+				return
+			}
+		}
+	}
+}
 
 // Builtin tells whether f holds the declarations of PHP itself.
 func (c *Codebase) Builtin(f *File) bool { return f == c.builtins }
