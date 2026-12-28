@@ -623,6 +623,9 @@ for _, look := range overrides {
 }
 ```
 
+`File.Around(offset)` gives the class and the function or member that hold a
+position in the source.
+
 `codex.New` scans PHP's own declarations once per process. A caller with a
 cache can keep them there with `codex.EncodeBuiltins` and pass what
 `codex.DecodeBuiltins` reads back to `codex.NewWithBuiltins`. The symbol table

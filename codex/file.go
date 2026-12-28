@@ -496,6 +496,30 @@ func (f *File) FunctionAt(at ast.Span) (Member, bool) {
 	return Member{f, uint32(i), fileFunctions}, ok
 }
 
+// Around gives the class and the function, or the member of the class, whose declaration
+// holds the offset, the innermost where they are nested. Each is none where there is none.
+func (f *File) Around(offset uint32) (class ClassLike, member Member) {
+	holds := func(at ast.Span) bool { return at.Start <= offset && offset < at.End }
+	for c := range f.Classes() {
+		if holds(c.Span()) {
+			class = c
+		}
+	}
+	if class != (ClassLike{}) {
+		for m := range class.Members() {
+			if m.Origin() == Declared && holds(m.Span()) && (member == (Member{}) || m.Kind() == symbols.Method) {
+				member = m
+			}
+		}
+	}
+	for fn := range f.Functions() {
+		if holds(fn.Span()) && (class == (ClassLike{}) || fn.Span().Start > class.Span().Start) {
+			class, member = ClassLike{}, fn
+		}
+	}
+	return class, member
+}
+
 func (f *File) Constants() iter.Seq[Constant] {
 	return all(int(f.sections.constants.count), func(i uint32) Constant { return Constant{f, i} })
 }

@@ -1,0 +1,41 @@
+<?php                                              class=false member=false 
+namespace Around;                                  class=false member=false 
+$top = 1;                                          class=false member=false 
+function outer(): void                             class=false member=true Around\outer
+{                                                  class=false member=true Around\outer
+$a = 1;                                            class=false member=true Around\outer
+function inner(): void                             class=false member=true Around\inner
+{                                                  class=false member=true Around\inner
+$b = 2;                                            class=false member=true Around\inner
+}                                                  class=false member=true Around\inner
+$c = new class {                                   class=false member=true Around\outer
+public int $held = 1;                              class=true member=true class@anonymoustestdata/around/around.php:142::held
+public function run(): void                        class=true member=true class@anonymoustestdata/around/around.php:142::run
+{                                                  class=true member=true class@anonymoustestdata/around/around.php:142::run
+$d = 3;                                            class=true member=true class@anonymoustestdata/around/around.php:142::run
+}                                                  class=true member=true class@anonymoustestdata/around/around.php:142::run
+};                                                 class=true member=false class@anonymoustestdata/around/around.php:142
+$e = 4;                                            class=false member=true Around\outer
+}                                                  class=false member=true Around\outer
+final class Order                                  class=true member=false Around\Order
+{                                                  class=true member=false Around\Order
+const LIMIT = 3;                                   class=true member=true Around\Order::LIMIT
+public string $label {                             class=true member=true Around\Order::label
+get {                                              class=true member=true Around\Order::label
+return 'label';                                    class=true member=true Around\Order::label
+}                                                  class=true member=true Around\Order::label
+}                                                  class=true member=true Around\Order::label
+public function __construct(                       class=true member=true Around\Order::__construct
+private int $id,                                   class=true member=true Around\Order::__construct
+) {                                                class=true member=true Around\Order::__construct
+$this->id = 1;                                     class=true member=true Around\Order::__construct
+if ($id) {                                         class=true member=true Around\Order::__construct
+class Late                                         class=true member=false Around\Late
+{                                                  class=true member=false Around\Late
+public function late(): void {}                    class=true member=true Around\Late::late
+}                                                  class=true member=false Around\Late
+}                                                  class=true member=true Around\Order::__construct
+$f = 1;                                            class=true member=true Around\Order::__construct
+}                                                  class=true member=true Around\Order::__construct
+}                                                  class=true member=false Around\Order
+$after = 1;                                        class=false member=false 

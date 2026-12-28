@@ -413,6 +413,7 @@ type Inspection struct {
 	Src   string
 	Tree  *ast.File
 	Names *names.Table
+	Scan  *codex.File
 }
 
 // Inspect analyses the file at path and records its types. Keep the Inspection
@@ -430,7 +431,7 @@ func (s *Session) Inspect(path string) (Inspection, error) {
 	result := a.Inspect(f.input, arena)
 	s.pool.put(a)
 	arena.Freeze()
-	return Inspection{Result: result, Src: f.input.Src, Tree: f.input.Tree, Names: f.input.Names}, nil
+	return Inspection{Result: result, Src: f.input.Src, Tree: f.input.Tree, Names: f.input.Names, Scan: f.input.Scan}, nil
 }
 
 // Declarations looks up what the project declares.

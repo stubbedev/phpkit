@@ -96,9 +96,41 @@ const errNoClass = "class %s is not in the codebase"
 const (
 	anonymousSource = "testdata/scan/anonymous.php"
 	anonymousGolden = "testdata/anonymous.txt"
+	aroundSource    = "testdata/around/around.php"
+	aroundGolden    = "testdata/around.txt"
+	lineAround      = "%-50s class=%t member=%t %s"
 	lineAnonymous   = "  anonymous path=%s start=%d ok=%t"
 	errAnonymous    = "AnonymousClassName(%s, %d) = %s, want %s"
 )
+
+func TestAround(t *testing.T) {
+	src, err := os.ReadFile(aroundSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := codextest.NewBuilder(t, nil, token.Latest).Add(aroundSource, string(src))
+	var lines []string
+	offset := uint32(0)
+	for line := range strings.Lines(string(src)) {
+		if text := strings.TrimSpace(line); text != token.TextNone {
+			class, member := f.Scan.Around(offset + uint32(strings.Index(line, text)))
+			lines = append(lines, fmt.Sprintf(lineAround, text, class != (codex.ClassLike{}), member != (codex.Member{}), nameAround(class, member)))
+		}
+		offset += uint32(len(line))
+	}
+	golden.Check(t, aroundGolden, strings.Join(lines, token.TextNewline))
+}
+
+func nameAround(class codex.ClassLike, member codex.Member) string {
+	var names []string
+	if class != (codex.ClassLike{}) {
+		names = append(names, class.Name())
+	}
+	if member != (codex.Member{}) {
+		names = append(names, member.Name())
+	}
+	return strings.Join(names, token.TextDoubleColon)
+}
 
 func TestAnonymousClasses(t *testing.T) {
 	src, err := os.ReadFile(anonymousSource)
