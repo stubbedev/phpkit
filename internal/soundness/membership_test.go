@@ -74,7 +74,7 @@ func (m *membership) holds(t types.Type, v value) bool {
 	}
 	switch t.Kind() {
 	case types.KindMixed:
-		return !m.subtracts(t, v) && inMixed(t.Mixed(), v)
+		return !m.subtracts(t, v) && inMixed(t.Mixed(), v) || m.overflown(v) && m.holds(t, value{kind: intValue, integer: math.MaxInt64})
 	case types.KindNever:
 		return false
 	case types.KindTemplate:
