@@ -392,6 +392,13 @@ func (in *recorder) evaluated(e ast.Expr, t valued) {
 	in.expr(e, t)
 }
 
+// defined notes what a variable holds where it is given a value.
+func (a *Analyzer) defined(v ast.Variable, value valued) {
+	if a.rec != nil {
+		a.rec.evaluated(v.Expr(), value)
+	}
+}
+
 func (in *recorder) reevaluated(e ast.Expr, t valued) {
 	if in.nodes[e.ID()].fact&factEvaluated == 0 {
 		in.expr(e, t)

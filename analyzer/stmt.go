@@ -809,7 +809,9 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, a.statesOf(clauses+i, states))
 		if !c.Var().IsNil() {
-			branch.set(ast.VariableName(a.src.Text, c.Var()), certain(a.caught(c)))
+			caught := certain(a.caught(c))
+			branch.set(ast.VariableName(a.src.Text, c.Var()), caught)
+			a.defined(c.Var(), caught)
 			a.referenceAssigned(c.Var().Expr(), branch)
 			a.thisNamed(ast.VariableName(a.src.Text, c.Var()), useCaught, c.Var().Span())
 		}

@@ -951,6 +951,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	if before, ok := s.get(name); !ok || before.maybe {
 		a.flow.introduced = as.ID()
 	}
+	a.defined(v, value)
 	own, spent := a.ownItems(name, as.Value(), value.typ, s)
 	a.assign(as.Target(), value, s)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)

@@ -133,6 +133,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	if destructures(f.Value()) {
 		a.takenApart(f, iterated, start)
 	}
+	a.iterationDefined(f, body)
 	a.stmt(f.Body(), body)
 	a.release(body)
 	if !a.anyOf(iterated.typ, types.Type.Unsealed) {
@@ -347,6 +348,16 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope, quiet in
 	return entries, chain
 }
 
+// iterationDefined notes what the variables of a loop hold where its body starts.
+func (a *Analyzer) iterationDefined(f ast.Foreach, body *scope) {
+	for _, target := range [...]ast.Expr{f.Key(), f.Value()} {
+		if v, ok := ast.As[ast.Variable](target); ok && a.rec != nil {
+			held, _ := body.get(ast.VariableName(a.src.Text, v))
+			a.defined(v, held.valued)
+		}
+	}
+}
+
 func endsWithLastItem(iterated types.Type) bool {
 	if iterated.IsUnion() || iterated.Unsealed() {
 		return false
@@ -396,6 +407,7 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 		a.itemsHandled(f, e, body)
 	}
 	a.assign(f.Value(), it.value, body)
+	a.iterationDefined(f, body)
 	a.itemTaken(f, it.value.typ, body)
 	if e := &a.exits[len(a.exits)-1]; e.unrolled {
 		e.item = a.unrolledItem(f, it.key.typ)

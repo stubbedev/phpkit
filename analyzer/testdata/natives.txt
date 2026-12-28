@@ -50,6 +50,7 @@ decisions.php:24:56 $r => never, natively mixed~NativeDecisions\A
 decisions.php:24:35 ! $r instanceof A && $r instanceof B => false, natively bool
 decisions.php:25:9 $z => NativeDecisions\A, natively mixed
 decisions.php:25:9 $z ? 'a' : 'b' => 'a', natively 'a'|'b'
+decisions.php:29:23 $k => callable, natively mixed
 decisions.php:29:28 $c => array<int, callable>, natively array
 decisions.php:29:28 $c[$n] => callable, natively mixed
 decisions.php:29:23 $k = $c[$n] => callable, natively mixed
@@ -108,6 +109,7 @@ documentedarms.php:29:10 $also => false, natively bool
 documentedarms.php:45:20 $id => string, natively mixed
 documentedarms.php:45:10 is_string($id) => true, natively bool
 documentedarms.php:45:9 !is_string($id) => false, natively bool
+documentedarms.php:55:5 $m => 1|2, natively 1|2|3
 documentedarms.php:55:17 $kind => 'a'|'b', natively mixed
 documentedarms.php:55:10 match ($kind) {
         'a' => 1,
@@ -120,6 +122,7 @@ documentedarms.php:55:5 $m = match ($kind) {
         'b' => 2,
     } => 1|2, natively 1|2|3
 documentedarms.php:60:10 $m => 1|2, natively 1|2|3
+documentedarms.php:61:5 $t => 'other'|'text', natively 'text'
 documentedarms.php:62:19 $kind => 'a'|'b', natively 'a'|'b'|'c'
 documentedarms.php:61:10 match (true) {
         is_string($kind) => 'text',
@@ -199,11 +202,14 @@ flow.php:50:12 $l => list<string>, natively array
 flow.php:50:32 $l => non-empty-list<string>, natively non-empty-array
 flow.php:51:15 $ds => string, natively mixed
 flow.php:52:11 $l => list<string>, natively array
+flow.php:52:17 $k => int<0, max>, natively array-key
+flow.php:52:23 $v => string, natively mixed
 flow.php:52:38 $k => int<0, max>, natively array-key
 flow.php:52:52 $v => string, natively mixed
 flow.php:52:57 $l2 => non-empty-list<string>, natively non-empty-list
 flow.php:52:65 $v => string, natively mixed
 flow.php:52:57 $l2[] = $v => string, natively mixed
+flow.php:52:69 $s => string, natively mixed
 flow.php:52:74 $v => string, natively mixed
 flow.php:52:69 $s = $v => string, natively mixed
 flow.php:53:11 $l2 => non-empty-list<string>, natively non-empty-list
@@ -211,13 +217,17 @@ flow.php:53:11 $l2 ?? null => non-empty-list<string>|null, natively non-empty-li
 flow.php:54:11 $s => string, natively mixed
 flow.php:54:11 $s ?? null => string|null, natively mixed
 flow.php:55:11 $sh => array{a: int, b?: string}, natively array
+flow.php:55:18 $k => 'a'|'b', natively array-key
+flow.php:55:24 $v => int|string, natively mixed
 flow.php:55:39 $k => 'a'|'b', natively array-key
 flow.php:55:53 $v => int|string, natively mixed
 flow.php:56:15 $i => int<1, max>, natively int
 flow.php:56:11 [1, $i] => array{1, int<1, max>}, natively array{1, int}
+flow.php:56:22 $v => int<1, max>, natively int
 flow.php:56:37 $v => int<1, max>, natively int
 flow.php:57:22 $i => int<1, max>, natively int
 flow.php:59:22 $l => list<string>, natively array
+flow.php:59:28 $v => string, natively mixed
 flow.php:59:39 $x => string|null, natively mixed
 flow.php:59:53 $v => string, natively mixed
 flow.php:59:58 $x => string, natively nonnull
@@ -227,6 +237,7 @@ flow.php:59:34 $x = $x === null ? $v : $x . $v => string, natively mixed
 flow.php:59:78 $x => string|null, natively mixed
 flow.php:60:6 rand(0,1) => int<0, 1>, natively int
 flow.php:61:6 rand(0,1) => int<0, 1>, natively int
+flow.php:61:19 $z => string, natively mixed
 flow.php:61:24 $ds => string, natively mixed
 flow.php:61:19 $z = $ds => string, natively mixed
 flow.php:61:40 $z => int<1, max>|string, natively mixed
@@ -248,10 +259,12 @@ flow.php:67:2 ['a' => $p3] => array{a: int, b?: string}, natively array
 flow.php:67:17 $sh => array{a: int, b?: string}, natively array
 flow.php:67:2 ['a' => $p3] = $sh => array{a: int, b?: string}, natively array
 flow.php:67:31 $p3 => int, natively mixed
+flow.php:69:35 $an => string, natively mixed
 flow.php:69:41 $ds => string, natively mixed
 flow.php:69:35 $an = $ds => string, natively mixed
 flow.php:69:55 $an => non-empty-string, natively mixed
 flow.php:70:49 $an => int<1, max>, natively mixed
+flow.php:71:27 $an => int<1, max>, natively mixed
 flow.php:71:33 rand(0, 5) => int<0, 5>, natively int
 flow.php:71:27 $an = rand(0, 5) => int<0, 5>, natively int
 flow.php:71:54 $an => int<1, max>, natively mixed
@@ -271,16 +284,20 @@ flow.php:76:65 $e => array{a: array{b: int<1, max>}, 0: string}, natively array{
 flow.php:78:22 $ds => string, natively mixed
 flow.php:78:14 $nn ??= $ds => string, natively mixed
 flow.php:78:36 $nn => string, natively mixed
+flow.php:81:8 $r => null, natively mixed
 flow.php:81:13 $f => callable(int<1, max>): void, natively mixed
 flow.php:81:13 $f(1) => void, natively mixed
 flow.php:81:8 $r = $f(1) => null, natively mixed
 flow.php:82:8 $sh => array{a: int, b?: string, c: 1}, natively non-empty-array
 flow.php:82:8 $sh['a'] => int, natively mixed
 flow.php:82:28 $sh => array{b?: string, c: 1}, natively non-empty-array
+flow.php:83:2 $y => string, natively mixed
+flow.php:83:7 $ref => string, natively mixed
 flow.php:83:14 $ds => string, natively mixed
 flow.php:83:7 $ref = $ds => string, natively mixed
 flow.php:83:2 $y = $ref = $ds => string, natively mixed
 flow.php:83:28 $ref => string, natively mixed
+flow.php:83:35 $al => string, natively mixed
 flow.php:83:42 $y => string, natively mixed
 flow.php:83:35 $al = &$y => string, natively mixed
 flow.php:84:20 $ds => string, natively mixed
@@ -297,6 +314,7 @@ matched.php:19:13 $this->label => non-empty-string, natively string
 matched.php:19:28 $given => non-empty-string, natively string
 matched.php:19:28 $given === '' => false, natively bool
 matched.php:26:10 gettype($v) => 'array'|'boolean'|'double'|'integer'|'NULL'|'object'|'resource'|'resource (closed)'|'string'|'unknown type', natively string
+matched.php:37:5 $a => int<1, 9>, natively int
 matched.php:37:17 $key => 'a'|'b', natively string
 matched.php:38:16 $number => int<1, 9>, natively int
 matched.php:37:10 match ($key) {
@@ -308,6 +326,7 @@ matched.php:37:5 $a = match ($key) {
         'b' => 1,
     } => int<1, 9>, natively int
 matched.php:41:10 $a => int<1, 9>, natively int
+matched.php:42:5 $c => list<string>|null, natively array|null
 matched.php:43:15 $list => list<string>, natively array
 matched.php:42:10 match (true) {
         $b => $list,
@@ -318,6 +337,7 @@ matched.php:42:5 $c = match (true) {
         default => null,
     } => list<string>|null, natively array|null
 matched.php:46:10 $c => list<string>|null, natively array|null
+matched.php:47:5 $d => int<0, max>, natively int
 matched.php:47:17 $maybe => int<1, max>|null, natively int|null
 matched.php:49:20 $maybe => int<1, max>, natively int
 matched.php:47:10 match ($maybe) {
@@ -330,6 +350,7 @@ matched.php:47:5 $d = match ($maybe) {
     } => int<0, max>, natively int
 matched.php:51:10 $d => int<0, max>, natively int
 matched.php:52:17 $number => int<1, 9>, natively int
+matched.php:57:5 $f => 1|'other', natively 1
 matched.php:57:10 match ($key) {
         'a', 'b' => 1,
         default => 'other',
@@ -349,11 +370,13 @@ matched.php:71:10 $h->next?->size => int<1, 5>|null, natively int|null
 matched.php:72:9 $h->next?->size => int<1, 5>|null, natively int|null
 matched.php:76:9 $h->next?->label => non-empty-string|null, natively string|null
 matched.php:78:14 $h->next->label => non-empty-string, natively string
+matched.php:80:5 $o => object{a: int<1, 9>}&stdClass, natively object{a: int}&stdClass
 matched.php:80:27 $number => int<1, 9>, natively int
 matched.php:80:19 ['a' => $number] => array{a: int<1, 9>}, natively array{a: int}
 matched.php:80:10 (object) ['a' => $number] => object{a: int<1, 9>}&stdClass, natively object{a: int}&stdClass
 matched.php:80:5 $o = (object) ['a' => $number] => object{a: int<1, 9>}&stdClass, natively object{a: int}&stdClass
 matched.php:81:10 $o => object{a: int<1, 9>}&stdClass, natively object{a: int}&stdClass
+matched.php:84:5 $n => int<1, 9>, natively int
 matched.php:84:10 $number => int<1, 9>, natively int
 matched.php:84:5 $n = $number => int<1, 9>, natively int
 matched.php:85:7 $n => int<1, 9>, natively int
@@ -386,10 +409,12 @@ nullsafe.php:6:29 on PHPDoc: unnecessary-nullsafe ?-> on NativeNullsafe\A is unn
 nullsafe.php:6:42 on PHPDoc: unnecessary-nullsafe ?-> on NativeNullsafe\A is unnecessary: use -> instead
 nullsafe.php:6:55 on PHPDoc: unnecessary-nullsafe ?-> on NativeNullsafe\A is unnecessary: use -> instead
 nullsafe.php:6:70 on PHPDoc: unnecessary-nullsafe ?-> on NativeNullsafe\A is unnecessary: use -> instead
+piped.php:18:5 $a => non-empty-string, natively string
 piped.php:18:10 $v |> 'Natives\Piped\label' => non-empty-string, natively string
 piped.php:18:5 $a = $v |> 'Natives\Piped\label' => non-empty-string, natively string
 piped.php:19:10 $a => non-empty-string, natively string
 piped.php:20:10 $a => non-empty-string, natively string
+piped.php:22:5 $c => 1, natively int<0, max>
 piped.php:22:10 'x' |> 'strlen' => 1, natively int<0, max>
 piped.php:22:5 $c = 'x' |> 'strlen' => 1, natively int<0, max>
 piped.php:23:10 $c => 1, natively int<0, max>
