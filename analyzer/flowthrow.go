@@ -97,14 +97,13 @@ func (a *Analyzer) afterFinally(body ast.Block, f finalizing, walks bool) {
 	}
 }
 
-// finalized walks a finally for one of the states that left its try. What it throws was
-// noted when it was walked for all of them.
+// finalized walks a finally again for one state. What it may throw is told by the walk for all.
 func (a *Analyzer) finalized(body ast.Block, s *scope) {
-	leaving, open := len(a.flow.leaving), a.flow.open
+	leaving, anything, open := len(a.flow.leaving), a.flow.anything, a.flow.open
 	a.quiet++
 	a.block(body.Stmts(), s)
 	a.quiet--
-	a.flow.leaving, a.flow.open = a.flow.leaving[:leaving], open
+	a.flow.leaving, a.flow.anything, a.flow.open = a.flow.leaving[:leaving], anything, open
 }
 
 type throwSite struct {
