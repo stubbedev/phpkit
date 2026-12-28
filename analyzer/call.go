@@ -2596,7 +2596,7 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true}), member: fn, extra: fn.Stated()&codex.ReadsArguments != 0}
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true}), member: fn, extra: takesExtra(fn)}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
@@ -3415,7 +3415,7 @@ func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object ty
 	a.memberUsed(k, ctor, at)
 	a.deprecatedMethodCall(MethodCall, ctor, object, args, at)
 	a.deprecatedCallbacks(ctor.Member(), args)
-	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object, member: ctor.Member()}, args, at)
+	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object, member: ctor.Member(), extra: takesExtra(ctor.Member())}, args, at)
 	return binds
 }
 
@@ -3459,6 +3459,9 @@ func (a *Analyzer) declaredProperty(class string, receiver types.Type, name stri
 	}
 	return a.propertyType(k, look, receiver)
 }
+
+// takesExtra tells whether a function reads more arguments than it declares parameters.
+func takesExtra(m codex.Member) bool { return m.Stated()&codex.ReadsArguments != 0 }
 
 func (a *Analyzer) constructorless(k codex.Class, late types.Late, args []argument, at ast.Span) {
 	decl := k.Decl()
@@ -4480,7 +4483,7 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	a.inferredCalled(look, params, args, at)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.returnedBy(d), member: look.Member(),
-		receiver: receiver, class: k, extra: look.Member().Stated()&codex.ReadsArguments != 0,
+		receiver: receiver, class: k, extra: takesExtra(look.Member()),
 	}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)

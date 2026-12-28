@@ -546,6 +546,9 @@ corpus.php:18:5 unused-constructor-parameter App\Corpus\Lottery::__construct nev
 corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
 corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns static(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
+countedarguments.php:46:5 too-many-arguments CountedArguments\Own::__construct expects at most 0 arguments, 1 given
+countedarguments.php:47:5 too-few-arguments CountedArguments\Numbered::__construct expects at least 1 arguments, 0 given
+countedarguments.php:48:18 invalid-argument argument $first of CountedArguments\Numbered::__construct expects int, 'a' given
 createelement.php:9:14 dead-catch DOMException is caught, but the try block never throws it
 createelement.php:19:14 dead-catch DOMException is caught, but the try block never throws it
 datethrows.php:9:14 dead-catch Exception is caught, but the try block never throws it
