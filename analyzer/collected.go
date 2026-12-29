@@ -775,9 +775,5 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared, s *scope) {
 }
 
 func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {
-	fetch, ok := ast.As[ast.ConstFetch](c.Class())
-	if !ok || !strings.EqualFold(fetch.Name().Span().Text(a.src.Text), token.TextStatic) {
-		return false
-	}
-	return !exactTarget(d.member, d.look.Declaring()) && !final(d.class.Decl())
+	return namesLateClass(c, a.src.Text) && !exactTarget(d.member, d.look.Declaring()) && !final(d.class.Decl())
 }

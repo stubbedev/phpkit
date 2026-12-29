@@ -520,9 +520,14 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.impurity |= outer
 		a.endDiscard(unused)
 		if t.Kind() == types.KindNever && ends(e) && !a.onNever(e, s) && (s.dead == 0 || !a.passesExcluded(e, s)) {
-			a.exitPoint(st, outsideJumps, s)
-			a.escapes(a.fn.exits, false)
-			s.leaves(a.after(e, t).native.Kind() == types.KindNever)
+			held := a.after(e, t)
+			if a.endingOf(e, held, s) == endsByTag {
+				a.leaveDocumented(s, false)
+			} else {
+				a.exitPoint(st, outsideJumps, s)
+				a.escapes(a.fn.exits, false)
+				s.leaves(held.native.Kind() == types.KindNever)
+			}
 		}
 		if a.asserts(e) {
 			a.typedByCall(s, func() {

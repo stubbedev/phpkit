@@ -755,10 +755,13 @@ func (a *Analyzer) fallback(c coalescing, s *scope) valued {
 	outer := a.excludeEvaluated(c.held == alwaysSet, !c.reached, s)
 	value := a.evaluate(right, s)
 	s.exclusion = outer
-	if value.typ.Kind() == types.KindNever && ends(right) {
+	switch a.endingOf(right, value, s) {
+	case endsHere:
 		a.replace(s, skipped)
 		a.isSet(left, s)
 		return value
+	case endsByTag:
+		a.leaveDocumented(s, false)
 	}
 	if !s.vars.equal(&skipped.vars) {
 		a.isSet(left, skipped)
@@ -2506,13 +2509,18 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		a.riskyOperand(left, taken)
 		a.riskyOperand(right, a.takenType(right, continued, s))
 	}
+	ended := a.endingOf(right, a.after(right, continued), rest)
 	var excluded *scope
 	if awaited && rest.dead != s.dead {
 		excluded = a.clone(rest)
 	}
 	switch {
-	case continued.Kind() == types.KindNever && ends(right):
+	case ended == endsHere:
 		a.narrow(left, s, !continueWhen)
+	case ended == endsByTag:
+		a.narrow(left, s, !continueWhen)
+		a.leaveDocumented(rest, false)
+		a.absorbWith(originOfEarlier, s, rest)
 	case a.atFileLevel():
 		entry := a.clone(s)
 		a.narrow(left, s, !continueWhen)
@@ -3099,8 +3107,8 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.closureParams, a.closurePlace = branchParams(t.Else(), expected), lambdaPlace{}
 	otherwise := a.evaluate(t.Else(), whenFalse)
 	a.closureParams = nil
-	whenTrue.exited = whenTrue.exited || then.typ.Kind() == types.KindNever && ends(thenExpr)
-	whenFalse.exited = whenFalse.exited || otherwise.typ.Kind() == types.KindNever && ends(t.Else())
+	a.endArm(thenExpr, then, whenTrue)
+	a.endArm(t.Else(), otherwise, whenFalse)
 	if !target.IsNil() {
 		a.assign(target, a.annotatedTarget(target, then), whenTrue)
 		a.assign(target, a.annotatedTarget(target, otherwise), whenFalse)

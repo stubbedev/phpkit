@@ -69,7 +69,7 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 			a.nativeBuf = append(a.nativeBuf, body.native)
 			overflows |= body.overflows & overflowsNatively
 		}
-		branch.exited = branch.exited || body.typ.Kind() == types.KindNever && ends(arm.Body())
+		a.endArm(arm.Body(), body, branch)
 		joined = a.pile(joined, branch)
 	}
 	a.dropPostponed(&matched.postponed)

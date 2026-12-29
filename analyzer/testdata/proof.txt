@@ -2817,6 +2817,24 @@ taggedcalls.php:100:9 non-existent-method method TaggedCalls\ClassOnly::take() d
 taggedcalls.php:101:9 unproven-member only a tag names TaggedCalls\Taking::take: nothing shows that TaggedCalls\Taking answers for it
 taggedcalls.php:102:9 unproven-member only a tag names TaggedCalls\Asked::take: nothing shows that TaggedCalls\Asked answers for it
 taggedcalls.php:107:9 non-existent-method method TaggedCalls\OpenTagged::take() does not exist
+taggednevers.php:23:9 missing-return-statement TaggedNevers\ComesBack::stop can end without returning never
+taggednevers.php:32:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:38:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:44:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:50:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:59:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:65:5 unreachable-code code after $stopping->stop() is unreachable
+taggednevers.php:65:5 non-existent-method method TaggedNevers\Items::missing() does not exist
+taggednevers.php:75:12 possibly-undefined-variable variable $count might not be defined
+taggednevers.php:80:5 missing-return-statement TaggedNevers\unanswered can end without returning int
+taggednevers.php:106:9 unreachable-code code after $this->stop() is unreachable
+taggednevers.php:106:9 non-existent-method method TaggedNevers\Items::missing() does not exist
+taggednevers.php:112:9 unreachable-code code after static::halt() is unreachable
+taggednevers.php:112:9 non-existent-method method TaggedNevers\Items::missing() does not exist
+taggednevers.php:119:5 missing-return-statement TaggedNevers\sometimes can end without returning never
+taggednevers.php:129:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:135:9 unproven-call nothing shows that Closure accepts these arguments
+taggednevers.php:221:5 missing-throws-docblock TaggedNevers\byBuiltin can throw JsonException, which it does not declare
 textoffsets.php:8:11 uncaught-error Error can be thrown here, and nothing catches or declares it
 textoffsets.php:13:14 uncaught-error Error can be thrown here, and nothing catches or declares it
 textoffsets.php:18:16 unproven-offset nothing shows that the offset 0 exists on string

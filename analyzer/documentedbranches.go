@@ -14,6 +14,12 @@ type exclusion struct {
 	byTag bool
 }
 
+// doubtsTags tells whether code is analysed that only a tag keeps from running. What a body
+// gives is inferred with its tags taken at their word.
+func (a *Analyzer) doubtsTags() bool {
+	return a.strict&StrictNativeBranches != 0 && a.inferred.reading == nil
+}
+
 func (a *Analyzer) onlyDocumented(d decision) bool {
 	return a.strict&StrictNativeBranches != 0 && d.truth != types.MaybeTruthy && d.natively != d.truth
 }
