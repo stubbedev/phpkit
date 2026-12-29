@@ -2476,7 +2476,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.handed = handedOver
 		now := a.calledNow
 		a.calledNow = c.Callee().Span()
+		captures := a.capturesOfCall(c, s)
 		callable := a.expr(c.Callee(), s)
+		a.closureRead(&captures, s)
 		a.handed, a.calledNow = handed, now
 		a.invocable(callable, c.Callee().Span(), s)
 		if object := a.without(callable, types.KindNull); a.allOf(object, a.invokableObject) {
@@ -2493,6 +2495,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		called.lambda = c.Callee()
 		args := a.arguments(c.Args(), s, called)
 		defer a.dropArguments(args)
+		a.holdAgain(captures.behind, s)
 		a.valuesHanded(called, args, s)
 		a.referencesKept(called, args, s)
 		a.observeCaptures(c.Callee(), s)

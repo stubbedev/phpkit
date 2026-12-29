@@ -11330,16 +11330,17 @@ escapedcaptures.php:173:5 possibly-invalid-function-call invoking (Closure(): mi
 9:19 $x => int
 9:9 $inside = $x => int
 9:9 scope $x: int
-10:9 $x => int
-10:9 $x++ => int
+10:9 $x => 2
+10:14 2 => 2
+10:9 $x = 2 => 2
 10:9 scope $x: int, $inside: int
 8:6 function () use (&$x): void {
         $inside = $x;
-        $x++;
+        $x = 2;
     } => Closure(): void
 8:5 (function () use (&$x): void {
         $inside = $x;
-        $x++;
+        $x = 2;
     })() => void
 8:5 scope $x: int, $data: array<string, mixed>
 12:5 $between => int
@@ -11478,221 +11479,281 @@ escapedcaptures.php:173:5 possibly-invalid-function-call invoking (Closure(): mi
         $inside = $x;
     })(extract($data)) => void
 65:5 scope $x: int, $data: array<string, mixed>
-71:24 $x => int
-71:20 enforced int $x
-71:34 $data => array<string, mixed>
-73:5 $values => Generator<int, mixed, mixed, void>
-73:34 $x => mixed
-74:9 $inside => mixed
-74:19 $x => mixed
-74:9 $inside = $x => mixed
-74:9 scope $x: 
-75:15 $inside => mixed
-75:9 yield $inside => mixed
-75:9 scope $x: , $inside: mixed
-73:16 function () use (&$x): \Generator {
+70:29 $x => int
+70:25 enforced int $x
+72:23 $given => string
+72:16 enforced string $given
+72:37 $x => 'text'
+73:9 $inside => 'text'
+73:19 $x => 'text'
+73:9 $inside = $x => 'text'
+73:9 scope $x: 'text', $given: string
+72:6 function (string $given) use (&$x): void {
+        $inside = $x;
+    } => Closure(string $given): void
+74:8 $x => 'text'
+74:13 'text' => 'text'
+74:8 $x = 'text' => 'text'
+72:5 (function (string $given) use (&$x): void {
+        $inside = $x;
+    })($x = 'text') => void
+72:5 scope $x: int
+75:5 $after => 'text'
+75:14 $x => 'text'
+75:5 $after = $x => 'text'
+75:5 scope $x: 'text'
+78:29 $x => int
+78:25 enforced int $x
+80:23 $given => string
+80:16 enforced string $given
+80:37 $x => 1.5|'text'
+81:9 $inside => 1.5|'text'
+81:19 $x => 1.5|'text'
+81:9 $inside = $x => 1.5|'text'
+81:9 scope $x: 1.5|'text', $given: string
+82:9 $x => 1.5
+82:14 1.5 => 1.5
+82:9 $x = 1.5 => 1.5
+82:9 scope $x: 1.5|'text', $given: string, $inside: 1.5|'text'
+80:6 function (string $given) use (&$x): void {
+        $inside = $x;
+        $x = 1.5;
+    } => Closure(string $given): void
+83:8 $x => 'text'
+83:13 'text' => 'text'
+83:8 $x = 'text' => 'text'
+80:5 (function (string $given) use (&$x): void {
+        $inside = $x;
+        $x = 1.5;
+    })($x = 'text') => void
+80:5 scope $x: int
+84:5 $after => 1.5|'text'
+84:14 $x => 1.5|'text'
+84:5 $after = $x => 1.5|'text'
+84:5 scope $x: 1.5|'text'
+88:24 $x => int
+88:20 enforced int $x
+88:34 $data => array<string, mixed>
+90:5 $values => Generator<int, mixed, mixed, void>
+90:34 $x => mixed
+91:9 $inside => mixed
+91:19 $x => mixed
+91:9 $inside = $x => mixed
+91:9 scope $x: 
+92:15 $inside => mixed
+92:9 yield $inside => mixed
+92:9 scope $x: , $inside: mixed
+90:16 function () use (&$x): \Generator {
         $inside = $x;
         yield $inside;
     } => Closure(): Generator<int, mixed, mixed, void>
-73:15 (function () use (&$x): \Generator {
+90:15 (function () use (&$x): \Generator {
         $inside = $x;
         yield $inside;
     })() => Generator<int, mixed, mixed, void>
-73:5 $values = (function () use (&$x): \Generator {
+90:5 $values = (function () use (&$x): \Generator {
         $inside = $x;
         yield $inside;
     })() => Generator<int, mixed, mixed, void>
-73:5 scope $x: int, $data: array<string, mixed>
-77:13 $data => array<string, mixed>
-77:5 extract($data) => int<0, max>
-77:5 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>
-78:14 $values => Generator<int, mixed, mixed, void>
-78:25 $value => mixed
-79:9 $seen => mixed
-79:17 $value => mixed
-79:9 $seen = $value => mixed
-79:9 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>, $value: mixed, $seen: mixed?
-78:33 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>, $value: mixed, $seen: mixed?
-78:5 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>
-84:19 $x => int
-84:15 enforced int $x
-84:29 $data => array<string, mixed>
-86:5 $read => Closure(): mixed
-86:31 $x => mixed
-87:9 $inside => mixed
-87:19 $x => mixed
-87:9 $inside = $x => mixed
-87:9 scope $x: 
-89:16 $inside => mixed
-89:9 scope $x: , $inside: mixed
-86:13 function () use (&$x): mixed {
+90:5 scope $x: int, $data: array<string, mixed>
+94:13 $data => array<string, mixed>
+94:5 extract($data) => int<0, max>
+94:5 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>
+95:14 $values => Generator<int, mixed, mixed, void>
+95:25 $value => mixed
+96:9 $seen => mixed
+96:17 $value => mixed
+96:9 $seen = $value => mixed
+96:9 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>, $value: mixed, $seen: mixed?
+95:33 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>, $value: mixed, $seen: mixed?
+95:5 scope $x: int, $data: array<string, mixed>, $values: Generator<int, mixed, mixed, void>
+101:19 $x => int
+101:15 enforced int $x
+101:29 $data => array<string, mixed>
+103:5 $read => Closure(): mixed
+103:31 $x => mixed
+104:9 $inside => mixed
+104:19 $x => mixed
+104:9 $inside = $x => mixed
+104:9 scope $x: 
+106:16 $inside => mixed
+106:9 scope $x: , $inside: mixed
+103:13 function () use (&$x): mixed {
         $inside = $x;
 
         return $inside;
     } => Closure(): mixed
-86:5 $read = function () use (&$x): mixed {
+103:5 $read = function () use (&$x): mixed {
         $inside = $x;
 
         return $inside;
     } => Closure(): mixed
-86:5 scope $x: int, $data: array<string, mixed>
-91:13 $data => array<string, mixed>
-91:5 extract($data) => int<0, max>
-91:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): mixed
-92:5 $read => Closure(): mixed
-92:5 $read() => mixed
-92:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): mixed
-96:21 $x => int
-96:17 enforced int $x
-96:31 $data => array<string, mixed>
-98:5 $read => Closure(): int
-98:32 $x => int
-99:34 $x => int
-100:13 $inside => int
-100:23 $x => int
-100:13 $inside = $x => int
-100:13 scope $x: int
-102:20 $inside => int
-102:13 scope $x: int, $inside: int
-99:16 function () use (&$x): mixed {
+103:5 scope $x: int, $data: array<string, mixed>
+108:13 $data => array<string, mixed>
+108:5 extract($data) => int<0, max>
+108:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): mixed
+109:5 $read => Closure(): mixed
+109:5 $read() => mixed
+109:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): mixed
+113:21 $x => int
+113:17 enforced int $x
+113:31 $data => array<string, mixed>
+115:5 $read => Closure(): int
+115:32 $x => int
+116:34 $x => int
+117:13 $inside => int
+117:23 $x => int
+117:13 $inside = $x => int
+117:13 scope $x: int
+119:20 $inside => int
+119:13 scope $x: int, $inside: int
+116:16 function () use (&$x): mixed {
             $inside = $x;
 
             return $inside;
         } => Closure(): int
-99:9 scope $x: int
-98:14 function () use (&$x): \Closure {
+116:9 scope $x: int
+115:14 function () use (&$x): \Closure {
         return function () use (&$x): mixed {
             $inside = $x;
 
             return $inside;
         };
     } => Closure(): Closure(): int
-98:13 (function () use (&$x): \Closure {
+115:13 (function () use (&$x): \Closure {
         return function () use (&$x): mixed {
             $inside = $x;
 
             return $inside;
         };
     })() => Closure(): int
-98:5 $read = (function () use (&$x): \Closure {
+115:5 $read = (function () use (&$x): \Closure {
         return function () use (&$x): mixed {
             $inside = $x;
 
             return $inside;
         };
     })() => Closure(): int
-98:5 scope $x: int, $data: array<string, mixed>
-105:13 $data => array<string, mixed>
-105:5 extract($data) => int<0, max>
-105:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): int
-106:5 $read => Closure(): int
-106:5 $read() => int
-106:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): int
-109:20 $x => int
-109:16 enforced int $x
-111:24 $x => int
-112:9 $inside => int
-112:19 $x => int
-112:9 $inside = $x => int
-112:9 scope $x: int
-111:6 function () use (&$x): void {
+115:5 scope $x: int, $data: array<string, mixed>
+122:13 $data => array<string, mixed>
+122:5 extract($data) => int<0, max>
+122:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): int
+123:5 $read => Closure(): int
+123:5 $read() => int
+123:5 scope $x: int, $data: array<string, mixed>, $read: Closure(): int
+126:20 $x => int
+126:16 enforced int $x
+128:24 $x => int
+129:9 $inside => int
+129:19 $x => int
+129:9 $inside = $x => int
+129:9 scope $x: int
+128:6 function () use (&$x): void {
         $inside = $x;
     } => Closure(): void
-111:5 (function () use (&$x): void {
+128:5 (function () use (&$x): void {
         $inside = $x;
     })() => void
-111:5 scope $x: int
-114:5 $name => 'x'
-114:13 'x' => 'x'
-114:5 $name = 'x' => 'x'
-114:5 scope $x: int
-115:6 $name => 'x'
-115:14 'text' => 'text'
-115:5 $$name = 'text' => 'text'
-115:5 scope $x: int, $name: 'x'
-116:5 $after => 'text'
-116:14 $x => 'text'
-116:5 $after = $x => 'text'
-116:5 scope $x: 'text', $name: 'x'
-120:20 $x => int
-120:16 enforced int $x
-122:24 $x => int
-123:9 $inside => int
-123:19 $x => int
-123:9 $inside = $x => int
-123:9 scope $x: int
-122:6 function () use (&$x): void {
+128:5 scope $x: int
+131:5 $name => 'x'
+131:13 'x' => 'x'
+131:5 $name = 'x' => 'x'
+131:5 scope $x: int
+132:6 $name => 'x'
+132:14 'text' => 'text'
+132:5 $$name = 'text' => 'text'
+132:5 scope $x: int, $name: 'x'
+133:5 $after => 'text'
+133:14 $x => 'text'
+133:5 $after = $x => 'text'
+133:5 scope $x: 'text', $name: 'x'
+137:20 $x => int
+137:16 enforced int $x
+139:24 $x => int
+140:9 $inside => int
+140:19 $x => int
+140:9 $inside = $x => int
+140:9 scope $x: int
+139:6 function () use (&$x): void {
         $inside = $x;
     } => Closure(): void
-122:5 (function () use (&$x): void {
+139:5 (function () use (&$x): void {
         $inside = $x;
     })() => void
-122:5 scope $x: int
-126:20 'x' => 'x'
-126:12 compact('x') => array{x: int}
-126:5 scope $x: int
-129:1 $data => array{x: 'text', data: array{x: 'text'}}
-129:10 'x' => 'x'
-129:17 'text' => 'text'
-129:25 'data' => 'data'
-129:36 'x' => 'x'
-129:43 'text' => 'text'
-129:35 ['x' => 'text'] => array{x: 'text'}
-129:9 ['x' => 'text', 'data' => ['x' => 'text']] => array{x: 'text', data: array{x: 'text'}}
-129:1 $data = ['x' => 'text', 'data' => ['x' => 'text']] => array{x: 'text', data: array{x: 'text'}}
-129:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-130:14 1 => 1
-130:17 $data => array{x: 'text', data: array{x: 'text'}}
-130:1 calledBefore(1, $data) => void
-130:1 enforced calledBefore(1, $data)
-130:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-131:13 1 => 1
-131:16 $data => array{x: 'text', data: array{x: 'text'}}
-131:1 calledAfter(1, $data) => void
-131:1 enforced calledAfter(1, $data)
-131:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-132:14 1 => 1
-132:17 $data => array{x: 'text', data: array{x: 'text'}}
-132:1 calledInLoop(1, $data) => void
-132:1 enforced calledInLoop(1, $data)
-132:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-133:13 1 => 1
-133:16 $data => array{x: 'text', data: array{x: 'text'}}
-133:1 calledAgain(1, $data) => void
-133:1 enforced calledAgain(1, $data)
-133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-134:8 1 => 1
-134:11 $data => array{x: 'text', data: array{x: 'text'}}
-134:1 mapped(1, $data) => void
-134:1 enforced mapped(1, $data)
-134:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-135:17 1 => 1
-135:20 $data => array{x: 'text', data: array{x: 'text'}}
-135:1 extractedInCall(1, $data) => void
-135:1 enforced extractedInCall(1, $data)
-135:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-136:11 1 => 1
-136:14 $data => array{x: 'text', data: array{x: 'text'}}
-136:1 generated(1, $data) => void
-136:1 enforced generated(1, $data)
-136:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-137:6 1 => 1
-137:9 $data => array{x: 'text', data: array{x: 'text'}}
-137:1 held(1, $data) => void
-137:1 enforced held(1, $data)
-137:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-138:8 1 => 1
-138:11 $data => array{x: 'text', data: array{x: 'text'}}
-138:1 nested(1, $data) => void
-138:1 enforced nested(1, $data)
-138:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-139:7 1 => 1
-139:1 named(1) => void
-139:1 enforced named(1)
-139:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
-140:7 1 => 1
-140:1 taken(1) => array<string, mixed>
-140:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+139:5 scope $x: int
+143:20 'x' => 'x'
+143:12 compact('x') => array{x: int}
+143:5 scope $x: int
+146:1 $data => array{x: 'text', data: array{x: 'text'}}
+146:10 'x' => 'x'
+146:17 'text' => 'text'
+146:25 'data' => 'data'
+146:36 'x' => 'x'
+146:43 'text' => 'text'
+146:35 ['x' => 'text'] => array{x: 'text'}
+146:9 ['x' => 'text', 'data' => ['x' => 'text']] => array{x: 'text', data: array{x: 'text'}}
+146:1 $data = ['x' => 'text', 'data' => ['x' => 'text']] => array{x: 'text', data: array{x: 'text'}}
+146:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+147:14 1 => 1
+147:17 $data => array{x: 'text', data: array{x: 'text'}}
+147:1 calledBefore(1, $data) => void
+147:1 enforced calledBefore(1, $data)
+147:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+148:13 1 => 1
+148:16 $data => array{x: 'text', data: array{x: 'text'}}
+148:1 calledAfter(1, $data) => void
+148:1 enforced calledAfter(1, $data)
+148:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+149:14 1 => 1
+149:17 $data => array{x: 'text', data: array{x: 'text'}}
+149:1 calledInLoop(1, $data) => void
+149:1 enforced calledInLoop(1, $data)
+149:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+150:13 1 => 1
+150:16 $data => array{x: 'text', data: array{x: 'text'}}
+150:1 calledAgain(1, $data) => void
+150:1 enforced calledAgain(1, $data)
+150:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+151:8 1 => 1
+151:11 $data => array{x: 'text', data: array{x: 'text'}}
+151:1 mapped(1, $data) => void
+151:1 enforced mapped(1, $data)
+151:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+152:17 1 => 1
+152:20 $data => array{x: 'text', data: array{x: 'text'}}
+152:1 extractedInCall(1, $data) => void
+152:1 enforced extractedInCall(1, $data)
+152:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+153:16 1 => 1
+153:1 assignedInCall(1) => void
+153:1 enforced assignedInCall(1)
+153:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+154:16 1 => 1
+154:1 assignedInBoth(1) => void
+154:1 enforced assignedInBoth(1)
+154:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+155:11 1 => 1
+155:14 $data => array{x: 'text', data: array{x: 'text'}}
+155:1 generated(1, $data) => void
+155:1 enforced generated(1, $data)
+155:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+156:6 1 => 1
+156:9 $data => array{x: 'text', data: array{x: 'text'}}
+156:1 held(1, $data) => void
+156:1 enforced held(1, $data)
+156:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+157:8 1 => 1
+157:11 $data => array{x: 'text', data: array{x: 'text'}}
+157:1 nested(1, $data) => void
+157:1 enforced nested(1, $data)
+157:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+158:7 1 => 1
+158:1 named(1) => void
+158:1 enforced named(1)
+158:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
+159:7 1 => 1
+159:1 taken(1) => array<string, mixed>
+159:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $data: array{x: 'text', data: array{x: 'text'}}
 extractedlater.php:9:9 unread-variable variable $inside is never read
 extractedlater.php:14:5 unused-assignment value assigned to $after is never read
 extractedlater.php:22:9 unread-variable variable $inside is never read
@@ -11700,9 +11761,13 @@ extractedlater.php:31:13 unread-variable variable $inside is never read
 extractedlater.php:43:9 unread-variable variable $inside is never read
 extractedlater.php:55:9 unread-variable variable $inside is never read
 extractedlater.php:66:9 unread-variable variable $inside is never read
-extractedlater.php:79:9 unused-assignment value assigned to $seen is never read
-extractedlater.php:112:9 unread-variable variable $inside is never read
-extractedlater.php:123:9 unread-variable variable $inside is never read
+extractedlater.php:73:9 unread-variable variable $inside is never read
+extractedlater.php:75:5 unread-variable variable $after is never read
+extractedlater.php:81:9 unread-variable variable $inside is never read
+extractedlater.php:84:5 unread-variable variable $after is never read
+extractedlater.php:96:9 unused-assignment value assigned to $seen is never read
+extractedlater.php:129:9 unread-variable variable $inside is never read
+extractedlater.php:140:9 unread-variable variable $inside is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:23 $any => int
 9:19 enforced int $any

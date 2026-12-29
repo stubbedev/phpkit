@@ -7,7 +7,7 @@ function calledBefore(int $x, array $data): void
 {
     (function () use (&$x): void {
         $inside = $x;
-        $x++;
+        $x = 2;
     })();
     $between = $x;
     extract($data);
@@ -65,6 +65,23 @@ function extractedInCall(int $x, array $data): void
     (function (int $count) use (&$x): void {
         $inside = $x;
     })(extract($data));
+}
+
+function assignedInCall(int $x): void
+{
+    (function (string $given) use (&$x): void {
+        $inside = $x;
+    })($x = 'text');
+    $after = $x;
+}
+
+function assignedInBoth(int $x): void
+{
+    (function (string $given) use (&$x): void {
+        $inside = $x;
+        $x = 1.5;
+    })($x = 'text');
+    $after = $x;
 }
 
 /** @param array<string, mixed> $data */
@@ -133,6 +150,8 @@ calledInLoop(1, $data);
 calledAgain(1, $data);
 mapped(1, $data);
 extractedInCall(1, $data);
+assignedInCall(1);
+assignedInBoth(1);
 generated(1, $data);
 held(1, $data);
 nested(1, $data);
