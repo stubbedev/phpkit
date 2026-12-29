@@ -149,7 +149,7 @@ func (m *membership) inScalar(t types.Type, v value) bool {
 	case types.KindNumeric:
 		return v.kind == intValue || v.kind == floatValue || v.kind == stringValue && numeric.MatchString(v.text)
 	case types.KindArrayKey:
-		return v.kind == intValue || v.kind == stringValue
+		return m.overflown(v) || v.kind == intValue || v.kind == stringValue
 	case types.KindResource:
 		return v.kind == resourceValue
 	}

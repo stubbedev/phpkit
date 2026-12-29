@@ -38,16 +38,17 @@ const (
 
 func holdsInt(t types.Type) bool {
 	for atom := range t.Atoms() {
-		if isInt(atom) {
+		if isInt(atom) || isArrayKey(atom) {
 			return true
 		}
 	}
 	return false
 }
 
-func mayOverflow(t types.Type) bool {
-	return holdsWithin(t, func(part types.Type) bool { return part.Kind() == types.KindInt })
-}
+func mayOverflow(t types.Type) bool { return holdsWithin(t, holdsAnyInteger) }
+
+// holdsAnyInteger tells of a type that holds what an operation gives where its result is an integer.
+func holdsAnyInteger(atom types.Type) bool { return atom.Kind() == types.KindInt || isArrayKey(atom) }
 
 func holdsWithin(t types.Type, wanted func(types.Type) bool) bool {
 	found := false
@@ -69,7 +70,7 @@ func holdsKeyText(t types.Type) bool {
 
 // mayBeBeside tells whether a value of a type, or an item in it, may be what the type does not say.
 func mayBeBeside(t types.Type) bool {
-	return holdsWithin(t, func(part types.Type) bool { return part.Kind() == types.KindInt || mayBecomeInteger(part) })
+	return holdsWithin(t, func(part types.Type) bool { return holdsAnyInteger(part) || mayBecomeInteger(part) })
 }
 
 // accepted leaves out what a declared type refuses or converts.
