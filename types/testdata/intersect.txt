@@ -98,3 +98,5 @@ callable-string 'trim'|'nope' 'trim'
 callable 'trim' 'trim'
 callable 'nope' never
 Closure 'trim' never
+class-string<Base> 'child' 'child'
+class-string<Child> 'base' never

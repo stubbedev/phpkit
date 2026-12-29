@@ -38,4 +38,6 @@ function keys(Application $app, Container $container, string $key): void
     $container = app();
     $offsetUnknown = $app['nothing'];
     $aliased = app(\Disputed::class);
+    $listed = app('listed');
+    $listedAsDeclared = app('Listed');
 }

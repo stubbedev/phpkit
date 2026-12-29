@@ -173,3 +173,8 @@ Closure 'trim' no
 "list<string>|object" "iterable<int, string>" no
 array "iterable<int, string>" no
 "array|Countable" "iterable<int, string>" no
+class-string 'Child' yes
+class-string 'child' no
+class-string<Base> 'Child' yes
+class-string<Base> 'child' no
+class-string<Child> 'Base' no

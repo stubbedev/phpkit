@@ -1,0 +1,11 @@
+# A name, then whether PHP certainly finds a class of testdata/found by it.
+`App\User` true
+`\App\User` true
+`App\USER` false
+`App\Loaded` true
+`app\loaded` true
+`App\Perhaps` true
+`app\perhaps` false
+`App\Person` true
+`App\person` false
+`App\Missing` false

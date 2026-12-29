@@ -248,14 +248,16 @@ type hierarchy struct {
 	permitted  map[string][]string
 	covariant  map[string][]string
 	callables  map[string]types.Truth
+	declared   map[string]string
 }
 
 func loadHierarchy(tb testing.TB) hierarchy {
 	tb.Helper()
-	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}, callables: map[string]types.Truth{}}
+	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}, callables: map[string]types.Truth{}, declared: map[string]string{}}
 	for _, c := range casefile.Fixed(tb, hierarchyFile, 2) {
 		key := strings.ToLower(c[0])
 		h.parents[key] = append(h.parents[key], c[1])
+		h.declared[key] = c[0]
 	}
 	for _, name := range casefile.Strings(tb, interfacesFile) {
 		h.interfaces[strings.ToLower(name)] = true
@@ -303,6 +305,14 @@ func (h hierarchy) Filter(class string) types.ClassFilter {
 
 func (hierarchy) Final(string) bool     { return false }
 func (hierarchy) Invokable(string) bool { return false }
+
+// NamesClass is certain of all names but those of a class in another case.
+func (h hierarchy) NamesClass(text string) types.Truth {
+	if declared, ok := h.declared[strings.ToLower(text)]; ok && declared != text {
+		return types.MaybeTruthy
+	}
+	return types.AlwaysTruthy
+}
 
 func (h hierarchy) NamesCallable(name string) types.Truth { return h.callables[name] }
 

@@ -22,6 +22,7 @@ func (exact) Filter(string) ClassFilter           { return AnyClass }
 func (exact) Final(string) bool                   { return false }
 func (exact) Invokable(string) bool               { return false }
 func (exact) NamesCallable(string) Truth          { return MaybeTruthy }
+func (exact) NamesClass(string) Truth             { return AlwaysTruthy }
 func (exact) Invoked(*Arena, Type) (Type, bool)   { return Type{}, false }
 func (exact) Variance(string, int) Variance       { return Invariant }
 

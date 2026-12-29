@@ -36,6 +36,7 @@ Codebase.Lift type class
 Codebase.MayBeUnset any-class member
 Codebase.MovedCodeReaches any-class member
 Codebase.NamesCallable callable
+Codebase.NamesClass class
 Codebase.OnlyClass class
 Codebase.OnlyFunction function
 Codebase.Overrides class member

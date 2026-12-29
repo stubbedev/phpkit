@@ -182,6 +182,8 @@ keys.php:37 $dynamic = app($key) => mixed
 keys.php:38 $container = app() => Illuminate\Foundation\Application
 keys.php:39 $offsetUnknown = $app['nothing'] => mixed
 keys.php:40 $aliased = app(\Disputed::class) => App\Services\Clock
+keys.php:41 $listed = app('listed') => mixed
+keys.php:42 $listedAsDeclared = app('Listed') => App\Services\Clock
 macros.php:10 $response = $this => Illuminate\Testing\TestResponse
 macros.php:14 $manager = $this => Illuminate\Auth\AuthManager
 packages.php:9 $plan = $subscription->plan => string

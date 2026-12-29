@@ -59,6 +59,21 @@ func (c *Codebase) Invokable(class string) bool {
 	return ok
 }
 
+// NamesClass tells whether PHP finds a class by the text. A class that is loaded is found in
+// any case, but a class loader looks for the file or the alias by the name as it is written:
+// in another case than declared it is only certain of what is loaded before all else.
+func (c *Codebase) NamesClass(text string) types.Truth {
+	text = lexer.TrimLeadingSeparator(text)
+	k, ok := c.Class(text)
+	switch {
+	case !ok:
+		return types.AlwaysFalsy
+	case k.Name() == text, c.d.builtin(k.Decl().File()), c.d.index.FindsClass(text):
+		return types.AlwaysTruthy
+	}
+	return types.MaybeTruthy
+}
+
 func (c *Codebase) NamesCallable(name string) types.Truth {
 	if name == token.TextNone {
 		return types.AlwaysFalsy

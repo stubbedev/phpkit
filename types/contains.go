@@ -21,6 +21,9 @@ type Hierarchy interface {
 	Final(class string) bool
 	Invokable(class string) bool
 	NamesCallable(name string) Truth
+	// NamesClass tells whether PHP finds a class by the text, which depends on what is loaded
+	// where the code writes the name in another case.
+	NamesClass(text string) Truth
 	Invoked(dst *Arena, named Type) (Type, bool)
 	Lift(dst *Arena, named Type, ancestor string) (Type, bool)
 	Variance(class string, i int) Variance
@@ -582,30 +585,39 @@ func scalarIn(y, x Type) bool {
 func filterIn(want, got ClassFilter) bool { return want == AnyClass || want == got }
 
 func (c *Checker) inClassString(y, x Type) bool {
+	if x.Kind() != KindClassString {
+		names := c.namesIn(y, x)
+		return names == AlwaysTruthy || names == MaybeTruthy && c.accepting
+	}
+	if !filterIn(y.Filter(), x.Filter()) {
+		return false
+	}
+	of, given := y.Of(), x.Of()
+	if given.IsNil() {
+		given = c.known.object
+	}
+	return of.IsNil() || isMixed(of) || c.contains(of, given)
+}
+
+// namesIn tells whether a string names one of the classes that a class-string may.
+func (c *Checker) namesIn(classString, x Type) Truth {
+	names, class := AlwaysTruthy, x
 	switch x.Kind() {
 	case KindStringLit:
-		class := lexer.TrimLeadingSeparator(x.Literal())
-		if !c.h.Extends(class, class) {
-			return false
+		name := lexer.TrimLeadingSeparator(x.Literal())
+		if names = c.h.NamesClass(name); names == AlwaysFalsy {
+			return AlwaysFalsy
 		}
-		return c.inClassString(y, c.scratch.ClassStringLit(class))
+		class = c.scratch.ClassStringLit(name)
 	case KindClassStringLit:
-		if !filterIn(y.Filter(), c.h.Filter(x.Class())) {
-			return false
-		}
-		of := y.Of()
-		return of.IsNil() || c.atomIn(of, c.scratch.Named(x.Class(), Exact))
-	case KindClassString:
-		if !filterIn(y.Filter(), x.Filter()) {
-			return false
-		}
-		of, given := y.Of(), x.Of()
-		if given.IsNil() {
-			given = c.known.object
-		}
-		return of.IsNil() || isMixed(of) || c.contains(of, given)
+	default:
+		return AlwaysFalsy
 	}
-	return false
+	of := classString.Of()
+	if !filterIn(classString.Filter(), c.h.Filter(class.Class())) || !of.IsNil() && !c.atomIn(of, c.scratch.Named(class.Class(), Exact)) {
+		return AlwaysFalsy
+	}
+	return names
 }
 
 func (c *Checker) inNamed(y, x Type) bool {

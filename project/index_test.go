@@ -28,6 +28,9 @@ const (
 	vendorOutsideDir    = "vendor_outside"
 	includesDir         = "includes"
 	polyfillsDir        = "polyfills"
+	foundDir            = "found"
+	foundClassCases     = "found_classes.txt"
+	errFound            = "FindsClass(%s) = %t"
 	wordpressDir        = "wordpress"
 	drupalDir           = "drupal"
 	drupalModules       = "drupal_modules.txt"
@@ -306,6 +309,15 @@ func TestIncludesThroughConstants(t *testing.T) {
 		t.Errorf(errCycle, v)
 	}
 	checkLinks(t, x, includesLinkCases)
+}
+
+func TestClassesFoundByTheCaseOfAName(t *testing.T) {
+	x, _ := index(t, token.Latest, foundDir, nil)
+	for _, c := range casefile.Fixed(t, foundClassCases, 2) {
+		if got := x.FindsClass(c[0]); got != casefile.Bool(t, c[1]) {
+			t.Errorf(errFound, c[0], got)
+		}
+	}
 }
 
 func TestBuiltinsWinOverPolyfills(t *testing.T) {

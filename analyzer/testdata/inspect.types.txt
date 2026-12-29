@@ -5023,6 +5023,70 @@ capturedreferences.php:42:9 unread-variable variable $unset is never read
 capturedreferences.php:43:9 unread-variable variable $created is never read
 capturedreferences.php:47:9 unread-variable variable $again is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:13 Behind::class => CasedNames\Behind::class
+13:28 'CasedNames\Alias' => 'CasedNames\\Alias'
+13:1 class_alias(Behind::class, 'CasedNames\Alias') => bool
+13:1 enforced class_alias(Behind::class, 'CasedNames\Alias')
+13:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+20:23 $abstract => class-string<T>|string|null
+22:9 $abstract => class-string<T>|string|null
+22:23 null => null
+22:9 $abstract === null => bool
+23:16 0 => 0
+23:9 scope $abstract: null
+22:29 scope $abstract: null
+22:5 scope $abstract: class-string<T>|string|null
+26:25 $abstract => class-string<T>|string
+26:12 class_exists($abstract) => bool
+26:12 enforced class_exists($abstract)
+26:42 $abstract => class-string|class-string<T>
+26:38 new $abstract() => object|T
+26:56 $abstract => class-string<T>|string
+26:12 class_exists($abstract) ? new $abstract() : $abstract => class-string<T>|object|string|T
+26:5 scope $abstract: class-string<T>|string
+30:23 $class => class-string
+32:12 $class => class-string
+32:5 scope $class: class-string
+39:9 'as declared' => 'as declared'
+39:31 'CasedNames\Listed' => 'CasedNames\\Listed'
+39:26 made('CasedNames\Listed') => CasedNames\Listed
+40:9 'in another case' => 'in another case'
+40:35 'casednames\listed' => 'casednames\\listed'
+40:30 made('casednames\listed') => mixed
+40:30 enforced made('casednames\listed')
+41:9 'of PHP itself' => 'of PHP itself'
+41:33 'arrayobject' => 'arrayobject'
+41:28 made('arrayobject') => ArrayObject
+42:9 'an alias' => 'an alias'
+42:28 'CasedNames\Alias' => 'CasedNames\\Alias'
+42:23 made('CasedNames\Alias') => CasedNames\Behind
+43:9 'an alias in another case' => 'an alias in another case'
+43:44 'CasedNames\ALIAS' => 'CasedNames\\ALIAS'
+43:39 made('CasedNames\ALIAS') => mixed
+43:39 enforced made('CasedNames\ALIAS')
+44:9 'no class' => 'no class'
+44:28 'unlisted' => 'unlisted'
+44:23 made('unlisted') => mixed
+44:23 enforced made('unlisted')
+45:9 'taken' => 'taken'
+45:27 'casednames\listed' => 'casednames\\listed'
+45:21 named('casednames\listed') => string
+45:21 enforced named('casednames\listed')
+45:55 'CasedNames\ALIAS' => 'CasedNames\\ALIAS'
+45:49 named('CasedNames\ALIAS') => string
+45:49 enforced named('CasedNames\ALIAS')
+45:20 [named('casednames\listed'), named('CasedNames\ALIAS')] => array{string, string}
+38:12 [
+        'as declared' => made('CasedNames\Listed'),
+        'in another case' => made('casednames\listed'),
+        'of PHP itself' => made('arrayobject'),
+        'an alias' => made('CasedNames\Alias'),
+        'an alias in another case' => made('CasedNames\ALIAS'),
+        'no class' => made('unlisted'),
+        'taken' => [named('casednames\listed'), named('CasedNames\ALIAS')],
+    ] => array{'as declared': CasedNames\Listed, 'in another case': mixed, 'of PHP itself': ArrayObject, 'an alias': CasedNames\Behind, 'an alias in another case': mixed, 'no class': mixed, taken: array{string, string}}
+38:5 scope 
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:9 IsNamed::direct() => void
 9:9 enforced IsNamed::direct()
 9:9 scope $this: $this(ChildWrites\NamesItsChild)

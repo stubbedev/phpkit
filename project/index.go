@@ -334,6 +334,17 @@ func (x *Index) Aliases(name string) []Decl[symbols.AliasSymbol] {
 	return x.declarations().aliases.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
+// FindsClass tells whether PHP certainly finds a class that the project has by a name in the case it
+// is written in: one that is declared so, as a class or by class_alias(), or that the files
+// declare which run before all others.
+func (x *Index) FindsClass(name string) bool {
+	name = lexer.TrimLeadingSeparator(name)
+	return slices.ContainsFunc(x.Classes(name), func(d Decl[symbols.ClassSymbol]) bool {
+		_, first := x.loadOrder[hostfs.Key(d.Path)]
+		return d.Symbol.Name() == name || first && unguarded(d.Symbol)
+	}) || slices.ContainsFunc(x.Aliases(name), func(d Decl[symbols.AliasSymbol]) bool { return d.Symbol.Name() == name })
+}
+
 // OnlyClass tells whether a class has one declaration, and no more.
 func (x *Index) OnlyClass(name string) bool {
 	name = lexer.TrimLeadingSeparator(name)

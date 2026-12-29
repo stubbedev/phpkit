@@ -436,7 +436,7 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		}
 		return dst.refineCallable(x, CallableSpec{Form: Closure}), true
 	case xk == KindClassString && classNames.has(yk):
-		if !c.contains(dst.ClassString(x.Filter(), dst.nameable(x.Of())), y) {
+		if c.namesIn(dst.ClassString(x.Filter(), dst.nameable(x.Of())), y) == AlwaysFalsy {
 			return dst.Never(), true
 		}
 		return dst.Import(y), true
