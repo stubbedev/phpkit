@@ -9,8 +9,34 @@ import (
 // propertySet holds names of properties by their numbers. It never changes, so that the
 // methods of a class that call each other share what they come to write.
 type propertySet struct {
-	names *numbering
+	names *propertyNames
 	words []uint64
+}
+
+const fewestSetWords = 256
+
+// propertyNames numbers the names of properties and has room for the sets of them.
+type propertyNames struct {
+	numbering
+	room []uint64
+}
+
+func (p *propertyNames) reset() {
+	p.numbering.reset()
+	p.room = p.room[:0]
+}
+
+// copied gives a set of its own with the words of another, of at least so many.
+func (p *propertyNames) copied(words []uint64, least int) propertySet {
+	n := max(least, len(words))
+	if cap(p.room)-len(p.room) < n {
+		p.room = make([]uint64, 0, max(fewestSetWords, 2*cap(p.room), n))
+	}
+	from := len(p.room)
+	p.room = p.room[:from+n]
+	own := p.room[from : from+n : from+n]
+	clear(own[copy(own, words):])
+	return propertySet{names: p, words: own}
 }
 
 func (s propertySet) empty() bool { return len(s.words) == 0 }
@@ -59,7 +85,7 @@ func (s propertySet) with(x propertySet) propertySet {
 	case len(s.words) < len(x.words):
 		s, x = x, s
 	}
-	joined := propertySet{names: s.names, words: slices.Clone(s.words)}
+	joined := s.names.copied(s.words, 0)
 	for i, word := range x.words {
 		joined.words[i] |= word
 	}
@@ -80,7 +106,13 @@ func (s propertySet) all() iter.Seq[string] {
 }
 
 func (a *Analyzer) withProperty(s propertySet, name string) propertySet {
-	return a.withProperties(s, slices.Values([]string{name}))
+	n := a.propertyNames.number(name)
+	if s.holds(n) {
+		return s
+	}
+	s = a.propertyNames.copied(s.words, n/bits.UintSize+1)
+	s.words[n/bits.UintSize] |= 1 << (n % bits.UintSize)
+	return s
 }
 
 func (a *Analyzer) withProperties(s propertySet, added iter.Seq[string]) propertySet {
@@ -91,9 +123,7 @@ func (a *Analyzer) withProperties(s propertySet, added iter.Seq[string]) propert
 			continue
 		}
 		if words := n/bits.UintSize + 1; !own || words > len(s.words) {
-			grown := make([]uint64, max(words, len(s.words)))
-			copy(grown, s.words)
-			s, own = propertySet{names: &a.propertyNames, words: grown}, true
+			s, own = a.propertyNames.copied(s.words, words), true
 		}
 		s.words[n/bits.UintSize] |= 1 << (n % bits.UintSize)
 	}

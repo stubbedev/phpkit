@@ -205,7 +205,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		own.escapes, own.unknown = own.escapes || own.unknown, false
 		a.parentWrites(class, look, ask, &own)
 	case propertiesDeclaredWritten:
-		a.declaredUse(class, look, ask, &own)
+		own = a.declaredUse(class, look, ask, own)
 	}
 	w.found[at] = own
 	if calls != nil {
@@ -224,32 +224,22 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 
 // declaredUse adds what a body names as written, and what the methods do that it calls on its
 // object. Where they may write more, what is named is kept.
-func (a *Analyzer) declaredUse(class codex.Class, look codex.Lookup, ask useAsk, own *methodUse) {
+func (a *Analyzer) declaredUse(class codex.Class, look codex.Lookup, ask useAsk, own methodUse) methodUse {
 	m := look.Member()
 	if a.cb.Builtin(m.File()) {
 		a.builtinOwnWrites(&own.ownUse, class, m)
-		return
-	}
-	follow := func(called codex.Lookup, ok bool) {
-		if !ok {
-			return
-		}
-		next := &a.methodUses.found[a.useOf(class, called, ask)]
-		if !next.walked() {
-			own.lowest = min(own.lowest, next.lowest)
-		}
-		own.unknown = own.unknown || next.unknown
-		own.replacements = addNames(own.replacements, slices.Values(next.replacements))
-		own.properties, own.replaced = own.properties.with(next.properties), own.replaced.with(next.replaced)
+		return own
 	}
 	if !ownCode(class, look) {
-		if replacing, shared := a.sharedUse(class, look, ask, own); shared {
+		if replacing, shared := a.sharedUse(class, look, ask, &own); shared {
 			if replacing != nil {
 				for name := range replacing {
-					follow(a.calledBy(class, look, name, shared))
+					if called, ok := a.calledBy(class, look, name, shared); ok {
+						a.declaredFollowed(class, called, ask, &own)
+					}
 				}
 			}
-			return
+			return own
 		}
 	}
 	body := m.Body(a)
@@ -262,11 +252,26 @@ func (a *Analyzer) declaredUse(class codex.Class, look codex.Lookup, ask useAsk,
 				continue
 			}
 		}
-		follow(a.methodRunFrom(class, look, name))
+		if called, ok := a.methodRunFrom(class, look, name); ok {
+			a.declaredFollowed(class, called, ask, &own)
+		}
 	}
 	for name := range body.ParentCalls() {
-		follow(a.parentMethod(class, look, name))
+		if called, ok := a.parentMethod(class, look, name); ok {
+			a.declaredFollowed(class, called, ask, &own)
+		}
 	}
+	return own
+}
+
+func (a *Analyzer) declaredFollowed(class codex.Class, called codex.Lookup, ask useAsk, own *methodUse) {
+	next := &a.methodUses.found[a.useOf(class, called, ask)]
+	if !next.walked() {
+		own.lowest = min(own.lowest, next.lowest)
+	}
+	own.unknown = own.unknown || next.unknown
+	own.replacements = addNames(own.replacements, slices.Values(next.replacements))
+	own.properties, own.replaced = own.properties.with(next.properties), own.replaced.with(next.replaced)
 }
 
 // lentWithin gives what the callees of a method write of what it lends them, of the one file

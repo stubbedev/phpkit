@@ -36,6 +36,9 @@ const (
 	traitUsers      = 250
 	usersScale      = 4
 	usersLimit      = 6
+	allocatingCases = "allocating.txt"
+	allocatingTimes = 200
+	allocatingLimit = allocatingTimes / 2
 	aliasSource     = "aliases.php"
 	aliasCases      = "aliases.txt"
 	aliasRepeats    = 20
@@ -91,6 +94,7 @@ const (
 	fewestJoins     = 4
 	mostJoins       = 16
 	joinsLimit      = 4
+	errAllocating   = "analysing %d repetitions again allocates %v times"
 	errAliases      = "analysing %d aliases of an object again allocates %v times"
 	errGrowth       = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes        = "a condition of %d operands takes %d bytes, one of %d takes %d"
@@ -224,6 +228,21 @@ func TestAliasesAllocateNothingPerStatement(t *testing.T) {
 		t.Run(c[0], func(t *testing.T) {
 			if got := testing.AllocsPerRun(aliasRuns, aliasing(t, source, c)); got > aliasLimit {
 				t.Errorf(errAliases, aliasRepeats, got)
+			}
+		})
+	}
+}
+
+// TestRepeatedCodeAllocatesNothingAgain has an analyzer that knows the code already.
+func TestRepeatedCodeAllocatesNothingAgain(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
+	for _, c := range casefile.Fixed(t, allocatingCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			a, in := growing(t, c[1], repeated(c[2], token.TextNewline, allocatingTimes))
+			again := func() { a.File(in) }
+			again()
+			if got := testing.AllocsPerRun(aliasRuns, again); got > allocatingLimit {
+				t.Errorf(errAllocating, allocatingTimes, got)
 			}
 		})
 	}

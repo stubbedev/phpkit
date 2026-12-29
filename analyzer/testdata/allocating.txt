@@ -1,0 +1,2 @@
+# name source repeated: @ is the number of the repetition and ~ that of the one before
+methods `<?php final class C { public int $n = 0; public function m0(): void { $this->n = 1; } /* repeated */ }` `public int $p@ = 0; public function m@(): int { $this->p@ = @; $this->m~(); return 1; } public function c@(C $c): int { if ($c->p@ > 3) { $c->m@(); return $c->p@; } return 1; }`
