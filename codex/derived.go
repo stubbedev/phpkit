@@ -1,12 +1,15 @@
 package codex
 
 import (
+	"cmp"
+	"iter"
 	"maps"
 	"slices"
 	"strings"
 	"sync"
 
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -216,94 +219,170 @@ func (c *Codebase) TakesReferences(method string) bool {
 	return ok || names.supplying
 }
 
-type heirsKey struct{}
+type (
+	hierarchyKey struct{}
 
-// heirs are the classes that each class is the parent of, all by their lower-case names,
-// and how many there are below those that were asked for.
-type heirs struct {
-	lock  sync.Mutex
-	of    map[string][]string
-	below map[string]int
+	// heir is a class or trait that names another one that it is built on.
+	heir struct {
+		class ClassLike
+		above ask
+		as    kinship
+	}
+
+	// heirs are sorted by the class that they name.
+	heirs []heir
+)
+
+func heirsIn(files ...*File) heirs {
+	classes := 0
+	for _, f := range files {
+		classes += len(f.classes)
+	}
+	found := make(heirs, 0, 2*classes)
+	for _, f := range files {
+		for class := range f.Classes() {
+			for name, as := range class.builtOn {
+				found = append(found, heir{class, ofClass.about(lexer.TrimLeadingSeparator(name)), as})
+			}
+		}
+	}
+	slices.SortFunc(found, func(x, y heir) int { return cmp.Compare(x.above, y.above) })
+	return found
 }
 
-// Heirs counts the classes that extend a class, directly or not. It is not known where
-// classes are supplied on demand, which may not be read yet.
+// of gives the classes and traits that name a class to be built on it in one of the ways.
+func (h heirs) of(name string, as kinship) iter.Seq[ClassLike] {
+	return func(yield func(ClassLike) bool) {
+		above := ofClass.about(name)
+		at, _ := slices.BinarySearchFunc(h, above, func(k heir, of ask) int { return cmp.Compare(k.above, of) })
+		for ; at < len(h) && h[at].above == above; at++ {
+			if k := h[at]; k.as&as != 0 && k.class.names(name, k.as) && !yield(k.class) {
+				return
+			}
+		}
+	}
+}
+
+func (c ClassLike) names(above string, built kinship) bool {
+	for name, as := range c.builtOn {
+		if as == built && token.EqualFoldASCII(lexer.TrimLeadingSeparator(name), above) {
+			return true
+		}
+	}
+	return false
+}
+
+// builtOn gives the names of all that the class is built on, also of what PHP itself makes
+// it implement.
+func (c ClassLike) builtOn(yield func(name string, as kinship) bool) {
+	if parent := c.Parent(); parent != token.TextNone && !yield(parent, extending) {
+		return
+	}
+	for name := range c.Interfaces() {
+		if !yield(name, implementing) {
+			return
+		}
+	}
+	for _, name := range implicitInterfaces(c, token.Latest) {
+		if !yield(name, implementing) {
+			return
+		}
+	}
+	for name := range c.Traits() {
+		if !yield(name, using) {
+			return
+		}
+	}
+}
+
+// hierarchy is which classes and traits of the project are built on what. Builtin are those of
+// PHP itself. Aliases are the lower-case names that class_alias() gives to each class, by its
+// own in lower case. Counted holds how many extend those that were asked for.
+type hierarchy struct {
+	project, builtin heirs
+	aliases          map[string][]string
+	builtins         *File
+	lock             sync.Mutex
+	counted          map[string]int
+}
+
+// hierarchy is not noted: who asks for what is below a class is told when these are others.
+func (c *Codebase) hierarchy() *hierarchy {
+	return c.d.onceAsked(hierarchyKey{}, func() any {
+		files := make([]*File, 0, len(c.d.files))
+		for _, s := range c.d.files {
+			if s.file != nil {
+				files = append(files, s.file)
+			}
+		}
+		return &hierarchy{project: heirsIn(files...), builtin: c.d.builtinHeirs(), aliases: c.d.view().aliasesOf(), builtins: c.d.builtins, counted: map[string]int{}}
+	}).(*hierarchy)
+}
+
+func (h *hierarchy) isBuiltin(class ClassLike) bool { return class.File() == h.builtins }
+
+// descend visits once each declaration that is built on a class in one of the ways, and what is
+// built on that as long as visit tells to go on below.
+func (h *hierarchy) descend(class string, as kinship, visit func(ClassLike) bool) {
+	from := token.ToLowerASCII(class)
+	seen := map[ClassLike]struct{}{}
+	reached := []string{from}
+	for next := 0; next < len(reached); {
+		above := reached[next]
+		next++
+		for _, name := range append(slices.Clip(h.aliases[above]), above) {
+			for _, held := range [...]heirs{h.project, h.builtin} {
+				for below := range held.of(name, as) {
+					if _, known := seen[below]; known {
+						continue
+					}
+					seen[below] = struct{}{}
+					if key := token.ToLowerASCII(below.Name()); key != from && visit(below) {
+						reached = append(reached, key)
+					}
+				}
+			}
+		}
+	}
+}
+
+// Heirs counts the classes of the project that extend a class, directly or not. It is not known
+// where classes are supplied on demand, which may not be read yet.
 func (c *Codebase) Heirs(class string) (count int, known bool) {
 	if c.d.supplying {
 		return 0, false
 	}
+	h := c.hierarchy()
+	class = c.unaliased(h, class)
 	c.note(ofHeirs.of(ofClass.about(class)))
-	held := c.d.derived.once(heirsKey{}, func() any { return c.d.heirs(ClassLike.extended) }).(*heirs)
-	key := token.ToLowerASCII(class)
-	held.lock.Lock()
-	defer held.lock.Unlock()
-	count, counted := held.below[key]
-	if !counted {
-		count = held.count(key)
-		held.below[key] = count
-	}
-	return count, true
+	return h.count(token.ToLowerASCII(class)), true
 }
 
-func (c *declarations) heirs(above func(ClassLike, func(string) bool)) *heirs {
-	held := &heirs{of: map[string][]string{}, below: map[string]int{}}
-	for _, s := range c.files {
-		if s.file != nil {
-			held.add(s.file, above)
+func (c *Codebase) unaliased(h *hierarchy, class string) string {
+	if len(h.aliases) > 0 {
+		if original, aliased := c.Aliased(class); aliased {
+			return original
 		}
 	}
-	return held
+	return lexer.TrimLeadingSeparator(class)
 }
 
-func (h *heirs) add(f *File, above func(ClassLike, func(string) bool)) {
-	for class := range f.Classes() {
-		above(class, func(parent string) bool {
-			key := token.ToLowerASCII(parent)
-			h.of[key] = append(h.of[key], class.Name())
-			return true
-		})
+func (h *hierarchy) count(class string) int {
+	h.lock.Lock()
+	defer h.lock.Unlock()
+	count, known := h.counted[class]
+	if known {
+		return count
 	}
-}
-
-func (c ClassLike) extended(yield func(string) bool) {
-	if parent := c.Parent(); parent != token.TextNone {
-		yield(parent)
-	}
-}
-
-func (h *heirs) count(class string) int {
-	seen := map[string]struct{}{class: {}}
-	below := []string{class}
-	for i := 0; i < len(below); i++ {
-		for _, heir := range h.of[below[i]] {
-			heir = token.ToLowerASCII(heir)
-			if _, known := seen[heir]; !known {
-				seen[heir] = struct{}{}
-				below = append(below, heir)
-			}
+	names := map[string]struct{}{}
+	h.descend(class, extending, func(heir ClassLike) bool {
+		if !h.isBuiltin(heir) {
+			names[token.ToLowerASCII(heir.Name())] = struct{}{}
 		}
-	}
-	return len(below) - 1
-}
-
-type (
-	subtypesKey      struct{}
-	builtinHeirsKey  struct{}
-	implicitHeirsKey struct{ name string }
-)
-
-// hierarchy is what extends or implements what. Aliases are the lower-case names that
-// class_alias() gives to each class.
-type hierarchy struct {
-	below   *heirs
-	aliases map[string][]string
-}
-
-// hierarchy is not noted: who asks for the subtypes of a class is told when these are others.
-func (c *Codebase) hierarchy() hierarchy {
-	return c.d.onceAsked(subtypesKey{}, func() any {
-		return hierarchy{below: c.d.heirs(ClassLike.supertypes), aliases: c.d.view().aliasesOf()}
-	}).(hierarchy)
+		return true
+	})
+	h.counted[class] = len(names)
+	return len(names)
 }
 
 // Subtypes gives the classes, interfaces and enums that extend or implement a class or an
@@ -317,86 +396,37 @@ func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
 	return c.hierarchy().subtypes(c, asked), !c.d.supplying
 }
 
-func (h hierarchy) subtypes(c *Codebase, asked Class) []Class {
+// subtypes goes through traits too below a class of PHP's own, as that may be what a trait has
+// its users implement.
+func (h *hierarchy) subtypes(c *Codebase, asked Class) []Class {
 	c.note(ofSubtypes.of(ofClass.about(asked.Name())))
-	builtin := c.d.declaresBuiltin(asked)
-	if !builtin && len(h.aliases[asked.Name()]) == 0 && len(h.below.of[token.ToLowerASCII(asked.Name())]) == 0 {
-		return nil
+	as := subtyping
+	if h.isBuiltin(asked.Decl()) {
+		as |= using
 	}
-	seen := map[string]struct{}{asked.Name(): {}}
-	below := []Class{asked}
-	add := func(heirs []string) {
-		for _, heir := range heirs {
-			k, ok := c.Class(heir)
-			if !ok || !k.Extends(asked.Name()) {
-				continue
-			}
-			if _, known := seen[k.Name()]; !known {
-				seen[k.Name()] = struct{}{}
+	var below []Class
+	seen := map[string]struct{}{}
+	h.descend(asked.Name(), as, func(heir ClassLike) bool {
+		k, ok := c.Class(heir.Name())
+		if !ok || !k.Extends(asked.Name()) {
+			return false
+		}
+		if _, known := seen[k.Name()]; !known {
+			seen[k.Name()] = struct{}{}
+			if !h.isBuiltin(k.Decl()) && k.Decl().Kind() != symbols.Trait {
 				below = append(below, k)
 			}
 		}
-	}
-	for next := 0; next < len(below); {
-		k := below[next]
-		next++
-		for _, name := range append(slices.Clip(h.aliases[k.Name()]), token.ToLowerASCII(k.Name())) {
-			add(h.below.of[name])
-		}
-		switch {
-		case c.d.declaresBuiltin(k):
-			add(c.d.builtinHeirs().of[token.ToLowerASCII(k.Name())])
-			add(c.d.implicitHeirs(k.Name()))
-		case builtin && k.Decl().Kind() == symbols.Trait:
-			for _, user := range c.TraitUsers(k.Name()) {
-				add([]string{user.Class.Name()})
-			}
-		}
-	}
-	below = slices.DeleteFunc(below[1:], func(k Class) bool {
-		return c.d.declaresBuiltin(k) || k.Decl().Kind() == symbols.Trait
+		return true
 	})
 	slices.SortFunc(below, byClassName)
 	return below
 }
 
-func (c *declarations) declaresBuiltin(k Class) bool { return k.Decl().File() == c.builtins }
-
-func (c *declarations) builtinHeirs() *heirs {
-	return c.derived.once(builtinHeirsKey{}, func() any {
-		held := &heirs{of: map[string][]string{}}
-		held.add(c.builtins, ClassLike.supertypes)
-		return held
-	}).(*heirs)
-}
-
-// implicitHeirs gives the classes and traits of the project that PHP itself makes implement a
-// builtin interface, as it does with an enum.
-func (c *declarations) implicitHeirs(name string) []string {
-	switch name {
-	case token.TextUnitEnum, token.TextBackedEnum, token.TextStringable:
-	default:
-		return nil
-	}
-	return c.derived.once(implicitHeirsKey{name}, func() any {
-		var heirs []string
-		for _, s := range c.files {
-			if s.file == nil {
-				continue
-			}
-			for class := range s.file.Classes() {
-				if slices.Contains(implicitInterfaces(class, token.Latest), name) {
-					heirs = append(heirs, class.Name())
-				}
-			}
-		}
-		return heirs
-	}).([]string)
-}
-
 func byClassName(x, y Class) int { return strings.Compare(x.Name(), y.Name()) }
 
-// aliasesOf gives the lower-case names that class_alias() gives to each class.
+// aliasesOf gives the lower-case names that class_alias() gives to each class, by its own in
+// lower case.
 func (c *Codebase) aliasesOf() map[string][]string {
 	c.d.mu.Lock()
 	names := slices.Collect(maps.Keys(c.d.aliases))
@@ -404,7 +434,8 @@ func (c *Codebase) aliasesOf() map[string][]string {
 	of := make(map[string][]string, len(names))
 	for _, alias := range names {
 		if original, ok := c.Aliased(alias); ok {
-			of[original] = append(of[original], alias)
+			key := token.ToLowerASCII(original)
+			of[key] = append(of[key], alias)
 		}
 	}
 	return of

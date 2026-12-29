@@ -35,3 +35,25 @@ class Circle extends Round
 class Round extends Circle
 {
 }
+
+class Refused extends \RuntimeException
+{
+}
+
+final class Overdue extends Refused
+{
+}
+
+class Shelf extends \ArrayObject
+{
+}
+
+class_alias(Shelf::class, 'Heirs\Rack');
+
+final class Drawer extends Rack
+{
+}
+
+enum Suit
+{
+}

@@ -1,4 +1,4 @@
-# A class of testdata/heirs, then how many classes extend it, directly or not.
+# A class of testdata/heirs or of PHP, then how many classes of testdata/heirs extend it, directly or not.
 Heirs\Root 3
 heirs\root 3
 Heirs\Middle 2
@@ -6,3 +6,11 @@ Heirs\Leaf 0
 Heirs\Named 0
 Heirs\Circle 1
 Heirs\Missing 0
+RuntimeException 2
+exception 2
+Throwable 0
+ArrayObject 2
+ArrayAccess 0
+Heirs\Shelf 1
+Heirs\Rack 1
+UnitEnum 0

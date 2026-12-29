@@ -6,7 +6,6 @@ import (
 
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
-	"github.com/stubbedev/phpkit/token"
 )
 
 // kinship tells how a class is built on another one.
@@ -55,21 +54,9 @@ func (f *File) kin(held []kin) []kin {
 	}
 	for class := range f.Classes() {
 		k := kin{below: ofClass.about(class.Name()), adapts: class.NumAdaptations() > 0, trait: class.Kind() == symbols.Trait}
-		add := func(name string, as kinship) {
+		for name, as := range class.builtOn {
 			k.above, k.as = ofClass.about(lexer.TrimLeadingSeparator(name)), as
 			held = append(held, k)
-		}
-		if parent := class.Parent(); parent != token.TextNone {
-			add(parent, extending)
-		}
-		for name := range class.Interfaces() {
-			add(name, implementing)
-		}
-		for _, name := range implicitInterfaces(class, token.Latest) {
-			add(name, implementing)
-		}
-		for name := range class.Traits() {
-			add(name, using)
 		}
 	}
 	return held

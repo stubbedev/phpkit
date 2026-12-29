@@ -280,7 +280,7 @@ func (d *difference) kin(was, is *File) {
 		}
 	}
 	above(extending, ofHeirs)
-	above(subtyping, ofSubtypes)
+	above(subtyping|using, ofSubtypes)
 	above(using, ofTraitUsers)
 }
 

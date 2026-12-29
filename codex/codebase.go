@@ -49,13 +49,15 @@ type Codebase struct {
 
 // declarations are what the views of a codebase share.
 type declarations struct {
-	index     *project.Index
-	builtins  *File
-	version   token.Version
-	supplying bool
-	supplies  []string
-	supplied  map[string]*File
-	files     map[string]source
+	index    *project.Index
+	builtins *File
+	// builtinHeirs is which of the builtins are built on what.
+	builtinHeirs func() heirs
+	version      token.Version
+	supplying    bool
+	supplies     []string
+	supplied     map[string]*File
+	files        map[string]source
 	// sorted is the keys of files, until one is added or taken out.
 	sorted     atomic.Pointer[[]string]
 	read       atomic.Pointer[classMap]
@@ -85,7 +87,7 @@ func New(index *project.Index, version token.Version) *Codebase {
 // NewWithBuiltins creates a codebase on builtins a caller kept from an earlier
 // process, see DecodeBuiltins, instead of scanning them.
 func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
-	d := &declarations{index: index, builtins: builtins, version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
+	d := &declarations{index: index, builtins: builtins, builtinHeirs: sync.OnceValue(func() heirs { return heirsIn(builtins) }), version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
 	d.read.Store(&classMap{})
 	return d.view()
 }
