@@ -116,7 +116,7 @@ func BenchmarkClasses(b *testing.B) {
 	}
 	b.ReportAllocs()
 	for b.Loop() {
-		index.SupplyClasses(w.app.Classes(index))
+		index.SupplyClasses(w.app.Classes(index), nil)
 		for _, name := range names {
 			index.Class(name)
 		}

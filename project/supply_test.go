@@ -7,8 +7,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -39,6 +42,8 @@ const (
 	bindingClass        = `Zoo\Binding`
 	ownBindingClass     = `Zoo\OwnBinding`
 	lineSupplyFailure   = "%s class=%s"
+	errNotSupplied      = "%s is not supplied"
+	errSupplyReads      = "%s was read %d times, want %d"
 )
 
 func TestSuppliedClasses(t *testing.T) {
@@ -76,7 +81,7 @@ func TestSuppliedClasses(t *testing.T) {
 		}
 	}
 	describe(stepStart)
-	x.SupplyClasses(source)
+	x.SupplyClasses(source, nil)
 	describe(stepSupplied)
 	if err := x.Parse(rooted(load(t, supplyRealDir)), abs(dogFactoryFile)); err != nil {
 		t.Fatal(err)
@@ -89,7 +94,7 @@ func TestSuppliedClasses(t *testing.T) {
 	if err := x.Parse(rooted(load(t, supplyDir)), abs(dogFile)); err != nil {
 		t.Fatal(err)
 	}
-	x.SupplyClasses(nil)
+	x.SupplyClasses(nil, nil)
 	describe(stepUnsupplied)
 	golden.Check(t, filepath.Join(testdata, supplyGolden), strings.Join(lines, token.TextNewline)+token.TextNewline)
 }
@@ -103,7 +108,7 @@ func TestSuppliedClassFailures(t *testing.T) {
 			t.Fatal(err)
 		}
 		return filepath.ToSlash(path), string(src), true
-	})
+	}, nil)
 	var lines []string
 	for _, name := range [...]string{brokenClass, elsewhereClass, bindingClass, ownBindingClass} {
 		d, ok := x.Class(name)
@@ -111,4 +116,41 @@ func TestSuppliedClassFailures(t *testing.T) {
 	}
 	lines = append(lines, x.SupplyErrors().Error())
 	golden.Check(t, filepath.Join(testdata, supplyFailingGolden), strings.Join(lines, token.TextNewline)+token.TextNewline)
+}
+
+type suppliedPath string
+
+func (p suppliedPath) Path() string { return string(p) }
+
+func TestSuppliedFileIsReadOncePerSource(t *testing.T) {
+	path := filepath.Join(testdata, supplyRealDir, filepath.FromSlash(dogFactoryFile))
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, reads := string(content), 0
+	x := project.New(nil, token.Latest)
+	x.SupplyClasses(func(string) (string, string, bool) { return path, src, true }, func(path, _ string, _ *ast.File, _ *names.Table, _ *symbols.Table) project.SuppliedFile {
+		reads++
+		return suppliedPath(path)
+	})
+	ask := func(want int) {
+		t.Helper()
+		if err := x.Parse(rooted(load(t, supplyDir)), abs(dogFile)); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := x.Class(dogFactory); !ok {
+			t.Fatalf(errNotSupplied, dogFactory)
+		}
+		if f, ok := x.SuppliedFile(path); !ok || f.Path() != path {
+			t.Errorf(errNotSupplied, path)
+		}
+		if reads != want {
+			t.Errorf(errSupplyReads, path, reads, want)
+		}
+	}
+	ask(1)
+	ask(1)
+	src += token.TextNewline
+	ask(2)
 }

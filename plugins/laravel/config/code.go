@@ -32,8 +32,14 @@ type code struct {
 	codebase *codex.Codebase
 	config   analyzer.Config
 	sources  map[string]*source
+	classes  map[string]classFile
 	// apart are the directories of the packages whose code does not know of the configuration.
 	apart []string
+}
+
+type classFile struct {
+	path, src string
+	ok        bool
 }
 
 type source struct {
@@ -53,7 +59,7 @@ func newCode(p plugins.Project) (*code, error) {
 		return nil, err
 	}
 	index := project.New(p.Autoload, p.Version)
-	c := &code{project: p, index: index, codebase: codex.New(index, p.Version), config: analyzer.Configure(analyzer.DefaultLevel), sources: map[string]*source{}}
+	c := &code{project: p, index: index, codebase: codex.New(index, p.Version), config: analyzer.Configure(analyzer.DefaultLevel), sources: map[string]*source{}, classes: map[string]classFile{}}
 	for _, installed := range p.Packages {
 		if !slices.ContainsFunc(installed.Requires, ofLaravel) {
 			c.apart = append(c.apart, p.Autoload.Physical(installed.Dir)+string(filepath.Separator))
@@ -89,12 +95,21 @@ func ofLaravel(name string) bool {
 
 // class gives the source of a class in the first of the files that Composer looks for it in.
 func (c *code) class(name string) (path, src string, ok bool) {
+	f, seen := c.classes[name]
+	if !seen {
+		f = c.find(name)
+		c.classes[name] = f
+	}
+	return f.path, f.src, f.ok
+}
+
+func (c *code) find(name string) classFile {
 	for path := range c.project.Autoload.Candidates(name) {
 		if src, err := hostfs.ReadString(c.project.Host.FS, path); err == nil {
-			return path, src, true
+			return classFile{path, src, true}
 		}
 	}
-	return path, src, false
+	return classFile{}
 }
 
 func parse(path, src string, p plugins.Project) (analyzer.Input, error) {
