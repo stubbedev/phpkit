@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -88,12 +87,9 @@ func (u *variableUses) call(c ast.Call) {
 	case token.TextFuncGetArgs, token.TextFuncGetArg, token.TextFuncNumArgs:
 		u.args = true
 	case token.TextCompact:
-		for _, arg := range args.Args().All() {
-			if lit, ok := ast.As[ast.Literal](arg.Value()); ok {
-				if t := codex.LiteralType(u.a.arena, lit, u.a.src.Text); t.Kind() == types.KindStringLit {
-					u.readName(t.Literal())
-				}
-			}
+		names, _ := u.a.compactedNames(args)
+		for _, name := range names {
+			u.readName(name)
 		}
 	}
 }

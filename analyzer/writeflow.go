@@ -860,35 +860,45 @@ func (w *writeFlow) call(c ast.Call) {
 	case w.a.callsNamed(c, token.TextFuncGetArgs), w.a.callsNamed(c, token.TextFuncGetArg):
 		w.argumentsRead = true
 	case w.a.callsNamed(c, token.TextCompact):
-		for _, arg := range c.Args().Args().All() {
-			w.compacted(arg.Value())
+		names, all := w.a.compactedNames(c.Args())
+		for _, named := range names {
+			if name, ok := w.named(named); ok {
+				w.names[name].read = true
+				w.add(flowNode{kind: flowRead, name: name, slot: slotWhole})
+			}
 		}
+		w.opaque = w.opaque || !all
 	}
 }
 
-func (w *writeFlow) compacted(e ast.Expr) {
-	switch e.Kind() {
-	case ast.KindLiteral:
-		t := codex.LiteralType(w.a.arena, ast.Narrow[ast.Literal](e), w.src())
-		if t.Kind() != types.KindStringLit {
-			break
-		}
-		if name, ok := w.named(t.Literal()); ok {
-			w.names[name].read = true
-			w.add(flowNode{kind: flowRead, name: name, slot: slotWhole})
-		}
-		return
-	case ast.KindArray:
-		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
-			if item.IsNil() || item.Unpack() {
-				w.opaque = true
+// compactedNames gives the variables that a call of compact() names, and tells whether it
+// names no others.
+func (a *Analyzer) compactedNames(args ast.ArgList) (names []string, all bool) {
+	all = true
+	var read func(e ast.Expr)
+	read = func(e ast.Expr) {
+		switch e.Kind() {
+		case ast.KindLiteral:
+			if t := codex.LiteralType(a.arena, ast.Narrow[ast.Literal](e), a.src.Text); t.Kind() == types.KindStringLit {
+				names = append(names, t.Literal())
 				return
 			}
-			w.compacted(item.Value())
+		case ast.KindArray:
+			for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+				if item.IsNil() || item.Unpack() {
+					all = false
+					continue
+				}
+				read(item.Value())
+			}
+			return
 		}
-		return
+		all = false
 	}
-	w.opaque = true
+	for _, arg := range args.Args().All() {
+		read(arg.Value())
+	}
+	return names, all
 }
 
 func (w *writeFlow) match(m ast.Match, arm, cond int) {

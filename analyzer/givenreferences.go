@@ -94,6 +94,12 @@ func (a *Analyzer) referencesGiven(value ast.Expr, s *scope) []slotReference {
 				}
 				return false
 			}
+			if call, ok := ast.As[ast.Call](n); ok && a.callsNamed(call, token.TextCompact) {
+				names, _ := a.compactedNames(call.Args())
+				for _, name := range names {
+					given = append(given, a.referencesInside(slot{variable: name}, s)...)
+				}
+			}
 		}
 		return true
 	})

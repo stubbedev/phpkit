@@ -613,6 +613,25 @@ closuresmade.php:22:5 missing-return-type Undeclared\ClosuresMade\Counter::next 
 closuresmade.php:27:5 missing-return-type Undeclared\ClosuresMade\Counter::last has no return type
 closuresmade.php:33:1 missing-return-type Undeclared\ClosuresMade\counted has no return type
 closuresmade.php:40:1 missing-return-type Undeclared\ClosuresMade\made has no return type
+compactedreferences.php:7 $items = [1, 2] => array{1, 2}
+compactedreferences.php:8 $item = &$items[0] => 1
+compactedreferences.php:9 $all = compact('items') => array{items: array{1, 2}}
+compactedreferences.php:10 $item = 'text' => 'text'
+compactedreferences.php:11 $result = $all => array{items: non-empty-array<1|2|'text'>, ...<array-key, non-empty-array<1|2|'text'>>}
+compactedreferences.php:18 $items = [1, 2] => array{1, 2}
+compactedreferences.php:19 $item = &$items[0] => 1
+compactedreferences.php:20 $all = compact([['items']]) => array<string, mixed>
+compactedreferences.php:21 $item = 'text' => 'text'
+compactedreferences.php:22 $result = $all => array<mixed>
+compactedreferences.php:29 $items = [1, 2] => array{1, 2}
+compactedreferences.php:30 $others = [3, 4] => array{3, 4}
+compactedreferences.php:31 $item = &$items[0] => 1
+compactedreferences.php:32 $all = compact('others') => array{others: array{3, 4}}
+compactedreferences.php:33 $item = 'text' => 'text'
+compactedreferences.php:34 $result = $all => array{others: array{3, 4}}
+compactedreferences.php:5:1 missing-return-type CompactedReferences\named has no return type
+compactedreferences.php:16:1 missing-return-type CompactedReferences\nested has no return type
+compactedreferences.php:27:1 missing-return-type CompactedReferences\another has no return type
 copieditems.php:7 $items = [] => array{}
 copieditems.php:8 $last = &$items[1] => mixed
 copieditems.php:9 $all = [...$items, $last] => array{null, null}
