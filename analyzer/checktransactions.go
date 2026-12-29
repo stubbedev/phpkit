@@ -86,7 +86,7 @@ func (a *Analyzer) rolledBack(t ast.Try) (subject string, caught []ast.Name, at 
 			return token.TextNone, nil, ast.Span{}
 		}
 		rolls := false
-		codex.WalkOwnCode(c.Body().Node(), func(n ast.Node) bool {
+		ast.WalkOwnCode(c.Body().Node(), func(n ast.Node) bool {
 			if step, on := a.transactionStep(n); step == stepRollBack && (subject == token.TextNone || subject == on) {
 				subject = on
 				rolls = true
@@ -159,7 +159,7 @@ func (a *Analyzer) transactionStep(n ast.Node) (transactionStep, string) {
 func (a *Analyzer) releasedOtherwise(around ast.Node, t ast.Try, subject string) bool {
 	root, _, _ := strings.Cut(subject, token.TextObjectOperator)
 	released := false
-	codex.WalkOwnCode(around, func(n ast.Node) bool {
+	ast.WalkOwnCode(around, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindTry:
 			other := ast.Narrow[ast.Try](n)
@@ -189,7 +189,7 @@ func (a *Analyzer) transactionIn(around ast.Node, t ast.Try, subject string) (as
 			within.Start = max(body.Start, n.Span().End)
 		}
 	}
-	codex.WalkOwnCode(around, func(n ast.Node) bool {
+	ast.WalkOwnCode(around, func(n ast.Node) bool {
 		if as, ok := ast.As[ast.Assign](n); ok && as.Target().Span().Text(a.src.Text) == subject {
 			if step, _ := a.transactionStep(as.Value().Node()); step == stepBegin {
 				begins(n)
@@ -218,7 +218,7 @@ func (a *Analyzer) runsCode(body ast.Node, within ast.Span, subject string, afte
 		a.closeThrows(throws)
 	}()
 	runs := false
-	codex.WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		if step, on := a.transactionStep(n); n.Span().Start >= within.Start && n.Span().End <= within.End && (step == stepNone || on != subject) {
 			switch n.Kind() {
 			case ast.KindMethodCall:

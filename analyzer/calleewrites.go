@@ -74,7 +74,7 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 		return calleeWrites{unnamed: true}
 	}
 	var c calleeWrites
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
 			c.ancestor = true
 		} else if ok && a.callsOwnMethod(site, call) {

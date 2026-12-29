@@ -194,7 +194,7 @@ func (w *leakWalk) walk(n ast.Node) {
 	if n.IsNil() {
 		return
 	}
-	codex.WalkOwnCode(n, func(n ast.Node) bool {
+	ast.WalkOwnCode(n, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 			return false
@@ -226,7 +226,7 @@ func (w *leakWalk) walk(n ast.Node) {
 }
 
 func (w *leakWalk) try(t ast.Try) {
-	if !overridesThrow(t.Finally()) {
+	if last := t.Finally(); last.IsNil() || !ast.HasReturn(last) {
 		outer, mark := w.leaked, len(w.caught)
 		w.leaked = nil
 		w.walk(t.Body().Node())
@@ -269,17 +269,6 @@ func (w *leakWalk) catch(c ast.Catch, thrown []string) (caughtError, []string) {
 		}
 	}
 	return caught, left
-}
-
-func overridesThrow(b ast.Block) bool {
-	found := false
-	if !b.IsNil() {
-		codex.WalkOwnCode(b.Node(), func(n ast.Node) bool {
-			found = found || n.Kind() == ast.KindReturn
-			return !found && n.Kind() != ast.KindClosure && n.Kind() != ast.KindFunctionDecl
-		})
-	}
-	return found
 }
 
 func (w *leakWalk) add(names ...string) {
@@ -586,7 +575,7 @@ func (w *leakWalk) assignments() map[string][]ast.Expr {
 		return w.assigned
 	}
 	w.assigned = map[string][]ast.Expr{}
-	codex.WalkOwnCode(w.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(w.body, func(n ast.Node) bool {
 		if as, ok := ast.As[ast.Assign](n); ok {
 			if v, ok := ast.As[ast.Variable](as.Target()); ok {
 				name := ast.VariableName(w.src.Text, v)

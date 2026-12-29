@@ -263,7 +263,7 @@ func (f *flowReader) visit(n ast.Node) {
 }
 
 func (f *flowReader) enter(n ast.Node) {
-	code := &flowCode{node: n, at: n.ID(), start: n.Span().Start, generator: yields(n), refers: ast.ReturnsReference(n)}
+	code := &flowCode{node: n, at: n.ID(), start: n.Span().Start, generator: ast.HasYield(n), refers: ast.ReturnsReference(n)}
 	outer := f.now()
 	class, member := f.seen.Scan.Around(n.Span().Start)
 	if class != (codex.ClassLike{}) {
@@ -329,19 +329,6 @@ func (f *flowReader) forwardedByAny(code *flowCode, params ast.Nodes[ast.Param])
 		f.connect(keyedEdge{from: cellKey{kind: cellCalls, name: calls}, to: to, kind: FlowArgument, pass: passCall})
 	}
 	f.anywhere(cellKey{kind: cellReturn, path: f.path, at: code.start}, cellKey{kind: cellAnswers, name: callsOfCallables}, FlowResult)
-}
-
-func yields(code ast.Node) (found bool) {
-	ast.Walk(code, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindYield, ast.KindYieldFrom:
-			found = true
-		case ast.KindFunctionDecl, ast.KindMethod, ast.KindPropertyHook, ast.KindClosure, ast.KindArrowFunction:
-			return n.ID() == code.ID()
-		}
-		return !found
-	})
-	return found
 }
 
 // calledFromElsewhere tells of a method that overrides one whose code is not analysed.

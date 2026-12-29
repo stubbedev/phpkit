@@ -287,7 +287,7 @@ func (r *reader) built(v value) (string, bool) {
 		if class, ok := f.TypeName(fn.ReturnType()); ok {
 			return class, true
 		}
-		return r.returnedNew(v.src, fn.Body().Node())
+		return r.returnedNew(v.src, fn.Body())
 	case ast.KindStaticCall:
 		call := ast.Narrow[ast.StaticCall](v.x)
 		args := call.Args().Args()
@@ -299,18 +299,11 @@ func (r *reader) built(v value) (string, bool) {
 	return token.TextNone, false
 }
 
-func (r *reader) returnedNew(src *source, body ast.Node) (string, bool) {
-	class := token.TextNone
-	ast.Walk(body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
-			return n.ID() == body.ID()
-		case ast.KindReturn:
-			if c, ok := r.built(value{src: src, x: ast.Narrow[ast.Return](n).Value()}); ok && class == token.TextNone {
-				class = c
-			}
+func (r *reader) returnedNew(src *source, body ast.Block) (string, bool) {
+	for returned := range ast.Returns(body) {
+		if class, ok := r.built(value{src: src, x: returned.Value()}); ok {
+			return class, true
 		}
-		return class == token.TextNone
-	})
-	return class, class != token.TextNone
+	}
+	return token.TextNone, false
 }

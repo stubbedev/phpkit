@@ -337,7 +337,7 @@ func (a *Analyzer) writtenOnOthers(class codex.Class, look codex.Lookup) iter.Se
 				more = more && yield(name)
 			}
 		}
-		codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+		ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 			codex.WriteTargets(n, written)
 			return more
 		})
@@ -526,7 +526,7 @@ func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 		return ownUse{unknown: true}
 	}
 	var own ownUse
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindPropertyFetch:
 			if fetch := ast.Narrow[ast.PropertyFetch](n); codex.IsThis(fetch.Object(), site.src.Text) {

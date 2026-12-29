@@ -150,7 +150,7 @@ func (w *effectWalk) follow(code ranCode) {
 		return
 	}
 	w.s.Read(func(in Declarations) {
-		codex.WalkOwnCode(root, func(n ast.Node) bool {
+		ast.WalkOwnCode(root, func(n ast.Node) bool {
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 				if n.ID() != root.ID() {

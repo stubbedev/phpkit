@@ -43,7 +43,7 @@ func (r *classReader) scanCode(in Input, decl codex.ClassLike) {
 			r.defaults(p)
 		}
 		r.touched, r.refers = nil, true
-		codex.WalkOwnCode(m.Node(), r.visit)
+		ast.WalkOwnCode(m.Node(), r.visit)
 		if len(r.touched) > 0 {
 			r.openEverything()
 		}
@@ -86,7 +86,7 @@ func (r *classReader) scanMethod(in Input, m ast.Method) {
 		}
 	}
 	r.touched, r.refers = nil, m.ByRef() || refersWithin(m.Body())
-	codex.WalkOwnCode(m.Node(), r.visit)
+	ast.WalkOwnCode(m.Node(), r.visit)
 	if number != missing {
 		r.members[number].body = len(r.bodies)
 	}
@@ -96,7 +96,7 @@ func (r *classReader) scanMethod(in Input, m ast.Method) {
 // refersWithin tells whether a function in the body returns references.
 func refersWithin(body ast.Block) bool {
 	found := false
-	codex.WalkOwnCode(body.Node(), func(n ast.Node) bool {
+	ast.WalkOwnCode(body.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure:
 			found = found || ast.Narrow[ast.Closure](n).ByRef()

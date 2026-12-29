@@ -2,7 +2,6 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -59,7 +58,7 @@ func (a *Analyzer) createsUnnamed() bool {
 		return a.fn.creating
 	}
 	found := false
-	codex.WalkOwnCode(a.functionRoot(), func(n ast.Node) bool {
+	ast.WalkOwnCode(a.functionRoot(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindFunctionDecl, ast.KindClosure:
 			return false

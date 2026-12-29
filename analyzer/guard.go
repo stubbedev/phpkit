@@ -163,7 +163,7 @@ func (a *Analyzer) callsNamed(c ast.Call, function string) bool {
 }
 
 func (a *Analyzer) constructedBy(k codex.Class, constructor ast.Block, s *scope, dst []variable) []variable {
-	if s.exited || rebuilt(k) || returns(constructor.Stmt()) || clonesWith(a.walking.members) {
+	if s.exited || rebuilt(k) || ast.HasReturn(constructor) || clonesWith(a.walking.members) {
 		return dst
 	}
 	for _, v := range s.vars.of(pathVariable) {

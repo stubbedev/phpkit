@@ -1265,29 +1265,15 @@ func mayYield(text string) bool {
 }
 
 func generates(n ast.Node) generator {
-	if yields(n, func(c ast.Node) bool {
-		switch c.Kind() {
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
-			return c.ID() == n.ID()
-		}
-		return !isDeclaration(c)
-	}) {
+	if ast.HasYield(n) {
 		return generatorYes
 	}
-	if yields(n, func(ast.Node) bool { return true }) {
-		return generatorNested
-	}
-	return generatorNo
-}
-
-func yields(n ast.Node, enters func(ast.Node) bool) bool {
-	found := false
+	found := generatorNo
 	ast.Walk(n, func(c ast.Node) bool {
-		switch c.Kind() {
-		case ast.KindYield, ast.KindYieldFrom:
-			found = true
+		if c.Kind() == ast.KindYield || c.Kind() == ast.KindYieldFrom {
+			found = generatorNested
 		}
-		return !found && enters(c)
+		return found == generatorNo
 	})
 	return found
 }

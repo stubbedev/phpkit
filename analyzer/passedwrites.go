@@ -80,7 +80,7 @@ func (w *passedWalk) follow(object passedObject) {
 		return
 	}
 	w.a.searches(site.body.Node())
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		w.enter(site, object.param, n)
 		return !w.own.unknown
 	})

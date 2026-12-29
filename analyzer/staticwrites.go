@@ -129,7 +129,7 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 	}
 	buffer := u.targets[:0]
 	u.targets = nil
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		codex.WriteTargets(n, write)
 		yields = yields || n.Kind() == ast.KindYield || n.Kind() == ast.KindYieldFrom
 		if targets, resolved := targetsOf(site, n, buffer[:0]); resolved {

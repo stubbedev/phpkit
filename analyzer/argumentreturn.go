@@ -130,7 +130,7 @@ type handingOn struct {
 func (a *Analyzer) handingOnIn(body ast.Node) *handingOn {
 	h := &handingOn{a: a}
 	a.collectAliased(&h.changed, body)
-	codex.WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		if n.Kind() == ast.KindVariableVariable {
 			h.changed.every = true
 		}

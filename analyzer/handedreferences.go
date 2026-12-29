@@ -201,14 +201,18 @@ func (a *Analyzer) slotsHandedBy(d declared) (slots []lentSlot) {
 	defer func() { a.fn = enclosing }()
 	f.body = body
 	a.fn = f
-	eachReturned(body.Node(), func(value ast.Expr) {
+	for returned := range ast.Returns(body) {
+		value := returned.Value()
+		if value.IsNil() {
+			continue
+		}
 		for _, slot := range a.slotsReturned(offsetBase(value), inner) {
 			if slot = slot.item(value, a); slot.declared.IsNil() && !isUnknown(f.returns) {
 				slot.declared = f.returns
 			}
 			slots = append(slots, slot)
 		}
-	})
+	}
 	return slots
 }
 
@@ -245,7 +249,7 @@ func (a *Analyzer) slotOutside(name string, s *scope) (slot lentSlot, ok bool) {
 		return is && ast.VariableName(a.src.Text, v) == name
 	}
 	refers := false
-	codex.WalkOwnCode(a.fn.body.Node(), func(n ast.Node) bool {
+	ast.WalkOwnCode(a.fn.body.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindAssign:
 			as := ast.Narrow[ast.Assign](n)
@@ -284,20 +288,6 @@ func (a *Analyzer) statedOutside(st ast.Stmt, name string, only bool, s *scope) 
 		return declared, true
 	}
 	return types.Type{}, false
-}
-
-func eachReturned(body ast.Node, visit func(value ast.Expr)) {
-	codex.WalkOwnCode(body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
-			return false
-		case ast.KindReturn:
-			if value := ast.Narrow[ast.Return](n).Value(); !value.IsNil() {
-				visit(value)
-			}
-		}
-		return true
-	})
 }
 
 // handedReferred notes what a variable is a reference to that a call gave. Where it may be
@@ -460,7 +450,11 @@ func (a *Analyzer) handedProperties(class codex.Class) (names []string, unnamed 
 			return nil, true
 		}
 		leave := a.enterFile(m.File())
-		eachReturned(declarationAt[ast.Method](a.tree, m.Span()).Body().Node(), func(value ast.Expr) {
+		for returned := range ast.Returns(declarationAt[ast.Method](a.tree, m.Span()).Body()) {
+			value := returned.Value()
+			if value.IsNil() {
+				continue
+			}
 			switch state := codex.StateOf(value, token.TextThis, a.src.Text); {
 			case state.Written == 0:
 			case state.Property == token.TextNone:
@@ -468,7 +462,7 @@ func (a *Analyzer) handedProperties(class codex.Class) (names []string, unnamed 
 			case !slices.Contains(names, state.Property):
 				names = append(names, strings.Clone(state.Property))
 			}
-		})
+		}
 		leave()
 	}
 	return names, unnamed

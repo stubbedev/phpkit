@@ -5,7 +5,6 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -120,20 +119,4 @@ func ConstructorArgs(n ast.New) ast.ArgList {
 		return anonymous.Args()
 	}
 	return n.Args()
-}
-
-// WalkOwnCode walks the code that runs as part of a function, not that of closures, functions
-// and classes declared in it.
-func WalkOwnCode(root ast.Node, enter func(ast.Node) bool) {
-	var own func(ast.Node) bool
-	own = func(n ast.Node) bool {
-		if _, ok := symbols.ClassDeclOf(n); !ok || n.ID() == root.ID() {
-			return enter(n)
-		}
-		if decl, ok := ast.As[ast.ClassDecl](n); ok && !decl.Args().IsNil() {
-			ast.Walk(decl.Args(), own)
-		}
-		return false
-	}
-	ast.Walk(root, own)
 }

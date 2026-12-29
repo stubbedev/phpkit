@@ -61,7 +61,7 @@ func (a *Analyzer) bodyTouched(body int32, property string, s *scope) {
 		code, params, _ = lambdaParts(b.lambda)
 		site = a.lambdaSite(code)
 	}
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		codex.WriteTargets(n, func(target ast.Expr) {
 			p, ok := ast.As[ast.PropertyFetch](offsetBase(target))
 			if !ok {

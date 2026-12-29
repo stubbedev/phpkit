@@ -248,7 +248,7 @@ func (s *scanner) paramOf(x ast.Expr) (uint32, bool) {
 
 func leaves(st ast.Stmt) bool {
 	left := false
-	WalkOwnCode(st.Node(), func(n ast.Node) bool {
+	ast.WalkOwnCode(st.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 			return false
@@ -288,7 +288,7 @@ func (s *scanner) onlyOnce(body ast.Block, handed []handedRecord) []handedRecord
 			return true
 		}
 		target, times := string(s.text[h.target.at:h.target.at+h.target.length]), 0
-		WalkOwnCode(body.Node(), func(n ast.Node) bool {
+		ast.WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			if h.arg != handedStored {
 				if name, ok := s.callsThrough(n, h.via); ok && strings.EqualFold(name, target) {
 					times++

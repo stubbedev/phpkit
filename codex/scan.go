@@ -463,7 +463,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 	}
 	if !body.IsNil() {
 		onlyReads, thrown := true, uint32(0)
-		WalkOwnCode(body.Node(), func(n ast.Node) bool {
+		ast.WalkOwnCode(body.Node(), func(n ast.Node) bool {
 			switch end := n.Span().End; {
 			case !changesState(n, s.src):
 			case end <= thrown:
@@ -482,7 +482,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 			flags |= lentToCall(n, s.src)
 			switch n.Kind() {
 			case ast.KindClosure, ast.KindArrowFunction:
-				WalkOwnCode(n, func(c ast.Node) bool {
+				ast.WalkOwnCode(n, func(c ast.Node) bool {
 					if c.Kind() == ast.KindFunctionDecl {
 						return false
 					}
@@ -584,7 +584,7 @@ func (s *scanner) alwaysCallsThis(body ast.Block) bool {
 		if statement.Kind() != ast.KindExprStmt {
 			continue
 		}
-		WalkOwnCode(statement.Node(), func(n ast.Node) bool {
+		ast.WalkOwnCode(statement.Node(), func(n ast.Node) bool {
 			call, ok := ast.As[ast.MethodCall](n)
 			found = found || ok && IsThis(call.Object(), s.src)
 			return !found
@@ -733,7 +733,7 @@ func OnlyReadsIn(body ast.Node, src string) bool {
 // changes nothing.
 func OnlyReadsBeside(body ast.Node, src string, harmless func(ast.Node) bool) bool {
 	reads := !body.IsNil()
-	WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		reads = reads && (harmless(n) || !changesState(n, src) && n.Kind() != ast.KindMethodCall)
 		return reads
 	})
@@ -767,7 +767,7 @@ func changesState(n ast.Node, src string) bool {
 // the value is an object.
 func AsksValuesIn(body ast.Node, src string) bool {
 	asks := false
-	WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		asks = asks || asksValue(n, src)
 		return !asks
 	})

@@ -61,7 +61,7 @@ func (s *scanner) runsInScope(program ast.Program) {
 		}
 	}
 	for st := range program.TopLevel() {
-		WalkOwnCode(st.Node(), func(n ast.Node) bool { return s.runInScope(n, name) })
+		ast.WalkOwnCode(st.Node(), func(n ast.Node) bool { return s.runInScope(n, name) })
 	}
 	s.keepScopeNames()
 }

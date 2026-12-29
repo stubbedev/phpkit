@@ -221,7 +221,7 @@ func (i *constructorRun) untouched(root ast.Node) bool {
 	if i.touched(root) {
 		return false
 	}
-	codex.WalkOwnCode(root, func(n ast.Node) bool {
+	ast.WalkOwnCode(root, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindIsset, ast.KindEmpty, ast.KindClosure, ast.KindArrowFunction:
 			return false
@@ -240,7 +240,7 @@ func (i *constructorRun) untouched(root ast.Node) bool {
 func (i *constructorRun) touched(root ast.Node) bool {
 	src, found := i.a.src.Text, false
 	var settled ast.NodeID
-	codex.WalkOwnCode(root, func(n ast.Node) bool {
+	ast.WalkOwnCode(root, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindPropertyFetch:
 			fetch := ast.Narrow[ast.PropertyFetch](n)
@@ -276,7 +276,7 @@ func (i *constructorRun) assignedAgain(statement ast.Stmt) {
 	if i.read != UninitializedReadonlyProperty {
 		return
 	}
-	codex.WalkOwnCode(statement.Node(), func(n ast.Node) bool {
+	ast.WalkOwnCode(statement.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction:
 			return false

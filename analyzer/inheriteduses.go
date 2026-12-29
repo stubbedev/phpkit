@@ -320,7 +320,7 @@ func (a *Analyzer) namedInherited(base codex.Class, look codex.Lookup, c *inheri
 	if !ok || !owned {
 		return
 	}
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		call, ok := ast.As[ast.StaticCall](n)
 		if !ok {
 			return true

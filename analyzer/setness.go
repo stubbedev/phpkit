@@ -427,7 +427,7 @@ func (a *Analyzer) sets(body ast.Block, property string) bool {
 		if a.assignsOwn(statement, property) {
 			return true
 		}
-		if returns(statement) {
+		if ast.HasReturn(statement) {
 			return false
 		}
 	}
@@ -464,15 +464,6 @@ func (a *Analyzer) targetsOwn(target ast.Expr, property string) bool {
 	}
 	name, ok := codex.PropertyName(fetch, a.src.Text)
 	return ok && name == property
-}
-
-func returns(statement ast.Stmt) bool {
-	found := false
-	ast.Walk(statement, func(n ast.Node) bool {
-		found = found || n.Kind() == ast.KindReturn
-		return !found && n.Kind() != ast.KindClosure
-	})
-	return found
 }
 
 func (a *Analyzer) offsetContainer(atom types.Type) bool {

@@ -50,7 +50,7 @@ func (c compiler) program(tree *ast.File) *Program {
 			ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
 		default:
 			c.push(taintStep)
-			mayReturn = mayReturn || containsReturn(s.Node())
+			mayReturn = mayReturn || ast.HasReturn(s)
 		}
 	}
 	if mayReturn {
@@ -82,18 +82,4 @@ func (p *Program) Run(opts Options) (Value, bool) {
 		m.eval(&p.code, step)
 	}
 	return m.eval(&p.code, p.result), true
-}
-
-func containsReturn(n ast.Node) bool {
-	found := false
-	ast.Walk(n, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindReturn:
-			found = true
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl, ast.KindClassDecl:
-			return false
-		}
-		return !found
-	})
-	return found
 }

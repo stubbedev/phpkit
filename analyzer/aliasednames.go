@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 )
 
@@ -99,7 +98,7 @@ func (a *Analyzer) aliasedByInclude(into *aliasedNames, include ast.Node) {
 // collectAliased notes the variables that code has references to.
 func (a *Analyzer) collectAliased(into *aliasedNames, code ast.Node) {
 	into.known = true
-	codex.WalkOwnCode(code, func(n ast.Node) bool {
+	ast.WalkOwnCode(code, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindFunctionDecl:
 			return false

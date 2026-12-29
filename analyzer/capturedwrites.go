@@ -118,7 +118,7 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 		return a.fn.captured
 	}
 	a.fn.capturedKnown = true
-	codex.WalkOwnCode(a.functionRoot(), func(n ast.Node) bool {
+	ast.WalkOwnCode(a.functionRoot(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindFunctionDecl:
 			return false

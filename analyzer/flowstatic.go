@@ -64,7 +64,7 @@ func (a *Analyzer) staticSites(body ast.Block) []staticVar {
 		openStatics(sites)
 		return sites
 	}
-	codex.WalkOwnCode(body.Node(), l.visit)
+	ast.WalkOwnCode(body.Node(), l.visit)
 	written := a.variablesWritten(body)
 	for i := range sites {
 		sites[i].constant = !sites[i].open && !written[sites[i].name]
@@ -214,7 +214,7 @@ func (a *Analyzer) fillsParam(d declared, p codex.Param) bool {
 	}
 	param := [1]staticVar{{name: p.Name()}}
 	l := staticLeaks{a: a, sites: param[:]}
-	codex.WalkOwnCode(body.Node(), l.visit)
+	ast.WalkOwnCode(body.Node(), l.visit)
 	return !param[0].open && !param[0].shares && len(param[0].written) == 0
 }
 

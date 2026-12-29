@@ -173,7 +173,7 @@ func (a *Analyzer) lendsOnlyToCalls(body ast.Block, param leftParam) (reading le
 		return ok && ast.VariableName(a.src.Text, v) == param.name
 	}
 	ok = true
-	codex.WalkOwnCode(body.Node(), func(n ast.Node) bool {
+	ast.WalkOwnCode(body.Node(), func(n ast.Node) bool {
 		codex.WriteTargets(n, func(target ast.Expr) {
 			if !names(target) {
 				return

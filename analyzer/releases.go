@@ -51,7 +51,7 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 		}
 	}
 	given := body.ID()
-	codex.WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindThrow:
 			given = ast.Narrow[ast.Throw](n).Operand().ID()
@@ -320,7 +320,7 @@ func (r Result) mayHold(n ast.NodeID) bool {
 }
 
 func keepsStatics(body ast.Node) (keeps bool) {
-	codex.WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		keeps = keeps || n.Kind() == ast.KindStatic
 		return !keeps
 	})

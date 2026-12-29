@@ -155,7 +155,7 @@ func (p *prefixSources) everyReturn() bool {
 }
 
 func (p *prefixSources) ownCode(visit func(ast.Node)) {
-	codex.WalkOwnCode(p.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(p.body, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 			return false

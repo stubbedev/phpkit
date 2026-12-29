@@ -1,0 +1,4 @@
+# A function of testdata/own/code.php, then what it returns itself and what it yields.
+plain 1,$closure,none -
+constructing $made 'argument',$made->method()
+quiet - -

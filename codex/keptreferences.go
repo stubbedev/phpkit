@@ -59,7 +59,7 @@ func (r *referenceKeeper) follow(body ast.Block) {
 }
 
 func (r *referenceKeeper) walk(body ast.Block, visit func(ast.Node)) {
-	WalkOwnCode(body.Node(), func(n ast.Node) bool {
+	ast.WalkOwnCode(body.Node(), func(n ast.Node) bool {
 		visit(n)
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:

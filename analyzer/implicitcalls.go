@@ -462,7 +462,7 @@ func (a *Analyzer) replacesGiven(d declared, p codex.Param) bool {
 		v, ok := ast.As[ast.Variable](offsetBase(e))
 		replaces = replaces || ok && ast.VariableName(site.src.Text, v) == p.Name()
 	}
-	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
 		codex.WriteTargets(n, names)
 		if arg, ok := ast.As[ast.Arg](n); ok {
 			names(arg.Value())
@@ -1325,7 +1325,7 @@ func (a *Analyzer) hookRan(hook codex.Code) ranHook {
 		in := a.fileInput(hook.File())
 		body := bodyOf(in, hook)
 		ran.plainly = codex.OnlyReadsIn(body, in.Src) && !codex.AsksValuesIn(body, in.Src) && !a.hookConverts(hook)
-		codex.WalkOwnCode(body, func(n ast.Node) bool {
+		ast.WalkOwnCode(body, func(n ast.Node) bool {
 			codex.WriteTargets(n, func(target ast.Expr) {
 				if state := codex.StateOf(target, token.TextThis, in.Src); state.Written == codex.WritesThis && state.Property != hook.Name() {
 					ran.writes = addName(ran.writes, state.Property)

@@ -209,10 +209,10 @@ func (a *Analyzer) followsParams(d declared, said telling) []string {
 		return nil
 	}
 	r := returnSources{a: a, body: d, pastCalls: said == toldLittle}
-	codex.WalkOwnCode(body.Node(), r.returned)
+	ast.WalkOwnCode(body.Node(), r.returned)
 	for known := -1; known < len(r.names.names); {
 		known = len(r.names.names)
-		codex.WalkOwnCode(body.Node(), r.assigned)
+		ast.WalkOwnCode(body.Node(), r.assigned)
 	}
 	var follows []string
 	for _, p := range params {
@@ -273,7 +273,7 @@ func told(t types.Type) telling {
 // call may have passed.
 func holdsStatics(body ast.Node) bool {
 	found := false
-	codex.WalkOwnCode(body, func(n ast.Node) bool {
+	ast.WalkOwnCode(body, func(n ast.Node) bool {
 		found = found || n.Kind() == ast.KindStatic
 		return !found
 	})
