@@ -64,10 +64,29 @@ func (a *Analyzer) narrowExcerpt(b ast.Binary, s *scope, positive bool) {
 		}
 		other = b.Left()
 	}
-	held, empty := a.quietly(other, s).typ, a.arena.StringLit(token.TextNone)
-	if positive && a.allOf(held, stringLike) && a.check.Disjoint(held, empty) || !positive && types.Equal(held, empty) {
-		a.refine(text, s, refinement{removed: empty})
+	if a.leavesText(other, positive, s) {
+		a.refine(text, s, refinement{removed: a.arena.StringLit(token.TextNone)})
 	}
+}
+
+// narrowCastText learns from a value whose text is not empty that it is none of those that have
+// an empty one.
+func (a *Analyzer) narrowCastText(b ast.Binary, s *scope, positive bool) {
+	text, other := b.Left(), b.Right()
+	if text.Kind() != ast.KindCast {
+		text, other = other, text
+	}
+	c, ok := ast.As[ast.Cast](text)
+	if !ok || c.Token() != token.StringCast || !a.refinable(c.Operand()) || !a.leavesText(other, positive, s) {
+		return
+	}
+	a.refine(c.Operand(), s, refinement{removed: a.arena.Union(a.arena.StringLit(token.TextNone), a.arena.False(), a.arena.Null())})
+}
+
+// leavesText tells whether a text that equals another value, or does not, is not empty.
+func (a *Analyzer) leavesText(other ast.Expr, equals bool, s *scope) bool {
+	held, empty := a.quietly(other, s).typ, a.arena.StringLit(token.TextNone)
+	return equals && a.allOf(held, stringLike) && a.check.Disjoint(held, empty) || !equals && types.Equal(held, empty)
 }
 
 func (a *Analyzer) narrowTruthyExcerpt(call ast.Expr, s *scope) {

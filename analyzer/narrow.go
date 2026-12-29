@@ -967,6 +967,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 	case token.IsIdentical, token.IsNotIdentical:
 		a.narrowLength(b, s, truthy)
 		a.narrowExcerpt(b, s, (b.Op() == token.IsIdentical) == truthy)
+		a.narrowCastText(b, s, (b.Op() == token.IsIdentical) == truthy)
 	case token.IsEqual, token.IsNotEqual:
 		a.narrowLength(b, s, truthy)
 		a.definesCompared(b.Left(), b.Right(), s)
@@ -975,6 +976,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		a.equalOffset(b.Right(), b.Left(), s)
 		positive := (b.Op() == token.IsEqual) == truthy
 		a.narrowExcerpt(b, s, positive)
+		a.narrowCastText(b, s, positive)
 		if positive {
 			a.countsEqual(b, s)
 		}

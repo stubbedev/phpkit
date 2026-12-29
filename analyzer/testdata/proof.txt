@@ -205,6 +205,8 @@ capturedclosures.php:64:38 unused-closure-use function never uses the $held it c
 capturedclosures.php:80:35 unused-closure-use function never uses the $walk it captures
 capturedclosures.php:80:42 unused-closure-use function never uses the $held it captures
 capturedclosures.php:83:17 redundant-condition $same is always true
+casttext.php:33:5 possibly-invalid-return-statement Proof\CastText\empties returns string|null, declared string
+casttext.php:38:5 possibly-invalid-return-statement Proof\CastText\another returns string|null, declared string
 caughtagain.php:12:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 caughtagain.php:21:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 caughtagain.php:30:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
