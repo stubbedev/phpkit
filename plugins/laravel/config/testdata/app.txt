@@ -1,0 +1,247 @@
+provider Alpha\AlphaServiceProvider
+provider Alpha\ExtraServiceProvider
+provider Beta\Providers\BetaServiceProvider
+provider Beta\NamedServiceProvider
+provider App\Providers\RouteProvider
+provider App\Providers\AppServiceProvider
+provider App\Providers\LateProvider
+provider App\Providers\LazyProvider
+provider App\Providers\ComputedProvider
+provider App\Providers\DriversProvider
+app.name is 1 unknown: __benevolent<bool|string|null>
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:547-573
+  at config/app.php:30-56
+  at app/Providers/AppServiceProvider.php:490-499
+app.env is 1 "production": 'production'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:1026-1054
+  at config/app.php:71-99
+app.timezone is 1 "UTC": 'UTC'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:2573-2578
+  at config/app.php:187-192
+app.locale is 1 "da": 'da'
+  at app/Providers/AppServiceProvider.php:716-720
+app.fallback_locale is 1 "nb": 'nb'
+  at app/Providers/DriversProvider.php:543-547
+app.key is 1 "base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=": 'base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s='
+  at config/app.php:114-167
+app.providers.0 is 1 "Illuminate\\Auth\\AuthServiceProvider": 'Illuminate\\Auth\\AuthServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.1 is 1 "Illuminate\\Broadcasting\\BroadcastServiceProvider": 'Illuminate\\Broadcasting\\BroadcastServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.2 is 1 "Illuminate\\Bus\\BusServiceProvider": 'Illuminate\\Bus\\BusServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.3 is 1 "Illuminate\\Cache\\CacheServiceProvider": 'Illuminate\\Cache\\CacheServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.4 is 1 "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider": 'Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.5 is 1 "Illuminate\\Concurrency\\ConcurrencyServiceProvider": 'Illuminate\\Concurrency\\ConcurrencyServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.6 is 1 "Illuminate\\Cookie\\CookieServiceProvider": 'Illuminate\\Cookie\\CookieServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.7 is 1 "Illuminate\\Database\\DatabaseServiceProvider": 'Illuminate\\Database\\DatabaseServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.8 is 1 "Illuminate\\Encryption\\EncryptionServiceProvider": 'Illuminate\\Encryption\\EncryptionServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.9 is 1 "Illuminate\\Filesystem\\FilesystemServiceProvider": 'Illuminate\\Filesystem\\FilesystemServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.10 is 1 "Illuminate\\Image\\ImageServiceProvider": 'Illuminate\\Image\\ImageServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.11 is 1 "Illuminate\\Foundation\\Providers\\FoundationServiceProvider": 'Illuminate\\Foundation\\Providers\\FoundationServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.12 is 1 "Illuminate\\Hashing\\HashServiceProvider": 'Illuminate\\Hashing\\HashServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.13 is 1 "Illuminate\\Mail\\MailServiceProvider": 'Illuminate\\Mail\\MailServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.14 is 1 "Illuminate\\Notifications\\NotificationServiceProvider": 'Illuminate\\Notifications\\NotificationServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.15 is 1 "Illuminate\\Pagination\\PaginationServiceProvider": 'Illuminate\\Pagination\\PaginationServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.16 is 1 "Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider": 'Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.17 is 1 "Illuminate\\Pipeline\\PipelineServiceProvider": 'Illuminate\\Pipeline\\PipelineServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.18 is 1 "Illuminate\\Queue\\QueueServiceProvider": 'Illuminate\\Queue\\QueueServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.19 is 1 "Illuminate\\Redis\\RedisServiceProvider": 'Illuminate\\Redis\\RedisServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.20 is 1 "Illuminate\\Session\\SessionServiceProvider": 'Illuminate\\Session\\SessionServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.21 is 1 "Illuminate\\Translation\\TranslationServiceProvider": 'Illuminate\\Translation\\TranslationServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.22 is 1 "Illuminate\\Validation\\ValidationServiceProvider": 'Illuminate\\Validation\\ValidationServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.23 is 1 "Illuminate\\View\\ViewServiceProvider": 'Illuminate\\View\\ViewServiceProvider'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.24 is 1 "App\\Providers\\RouteProvider": 'App\\Providers\\RouteProvider'
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.25 is 1 "App\\Providers\\AppServiceProvider": 'App\\Providers\\AppServiceProvider'
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.26 is 1 "App\\Providers\\LateProvider": 'App\\Providers\\LateProvider'
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.27 is 1 "App\\Providers\\LazyProvider": 'App\\Providers\\LazyProvider'
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.28 is 1 "App\\Providers\\ComputedProvider": 'App\\Providers\\ComputedProvider'
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.providers.29 is 1 "App\\Providers\\DriversProvider": 'App\\Providers\\DriversProvider'
+  at bootstrap/app.php:317-339
+  at bootstrap/providers.php:14-267
+app.level is 1 "high": 'high'
+  at config/app.php:209-232
+app.nowhere is 1 false: false
+  at config/app.php:251-284
+app.token is 1 unknown: non-empty-string
+  at config/app.php:301-325
+auth.defaults.guard is 1 "web": 'web'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/auth.php:488-512
+  at app/Providers/DriversProvider.php:574-579
+auth.defaults.passwords is 1 "others": 'others'
+  at app/Providers/DriversProvider.php:617-625
+broadcasting.default is 1 "log": 'log'
+  at app/Providers/DriversProvider.php:664-669
+cache.default is 1 "array": 'array'
+  at config/cache.php:33-40
+cache.stores.own.driver is 1 "array": 'array'
+  at config/cache.php:81-88
+concurrency.default is 1 "sync": 'sync'
+  at app/Providers/DriversProvider.php:877-883
+concurrency.driver is 1 "sync": 'sync'
+  at app/Providers/DriversProvider.php:877-883
+database.default is 1 "mysql": 'mysql'
+  at app/Providers/AppServiceProvider.php:676-683
+logging.default is 1 "stderr": 'stderr'
+  at app/Providers/DriversProvider.php:743-751
+logging.channels.alpha.driver is 1 "single": 'single'
+  at packages/alpha/config/channels.php:39-47
+logging.channels.alpha.path is 1 "/storage/logs/alpha.log": '/storage/logs/alpha.log'
+  at packages/alpha/config/channels.php:59-89
+mail.default is 1 "log": 'log'
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/mail.php:533-558
+  at app/Providers/DriversProvider.php:829-834
+mail.driver is 2 "log": 'log'
+  at app/Providers/DriversProvider.php:829-834
+queue.default is 1 "sync": 'sync'
+  at app/Providers/DriversProvider.php:704-710
+session.driver is 1 "array": 'array'
+  at app/Providers/DriversProvider.php:788-795
+alpha.nested.package is 1 "deep": 'deep'
+  at packages/alpha/config/deep.php:41-47
+alpha.nested.more.0 is 1 1: 1
+  at packages/alpha/config/deep.php:59-65
+alpha.nested.more.1 is 1 2: 2
+  at packages/alpha/config/deep.php:59-65
+alpha.nested.app is 1 true: true
+  at config/alpha.php:56-60
+alpha.shared is 1 "app": 'app'
+  at config/alpha.php:27-32
+alpha.own is 1 1: 1
+  at packages/alpha/config/alpha.php:47-48
+alpha.first.is is 1 "first": 'first'
+  at packages/alpha/config/first.php:23-30
+alpha.second.is is 1 "second": 'second'
+  at packages/alpha/config/second.php:23-31
+alpha.extra is 1 "last": 'last'
+  at app/Providers/LateProvider.php:191-197
+alpha.aliased is 1 "registered": 'registered'
+  at packages/alpha/src/ExtraServiceProvider.php:289-301
+alpha.uncached is 1 true: true
+  at packages/alpha/src/AlphaServiceProvider.php:722-726
+alpha.order is 1 "route, booted": 'route, booted'
+  at app/Providers/RouteProvider.php:286-320
+beta.is is 1 "beta": 'beta'
+  at packages/beta/config/beta.php:23-29
+beta.list.0 is 1 "z": 'z'
+  at packages/beta/src/Providers/BetaServiceProvider.php:535-538
+beta.list.1 is 1 "a": 'a'
+  at packages/beta/src/Providers/BetaServiceProvider.php:535-538
+beta.list.2 is 1 "b": 'b'
+  at packages/beta/src/Providers/BetaServiceProvider.php:535-538
+beta.seen_at_boot is 1 "beta": 'beta'
+  at packages/alpha/src/AlphaServiceProvider.php:1007-1024
+beta.offset is 1 "set": 'set'
+  at packages/beta/src/Providers/BetaServiceProvider.php:642-647
+nested.deep.is is 1 "nested": 'nested'
+  at packages/beta/config/nested/deep.php:23-31
+named.is is 1 "named": 'named'
+  at packages/beta/config/named.php:23-30
+tuned.function.a is 1 1: 1
+  at app/helpers.php:67-83
+tuned.static is 1 "static": 'static'
+  at app/Support/Tuner.php:259-264
+tuned.object is 1 true: true
+  at app/Support/Tuner.php:357-361
+tuned.many is 1 1: 1
+  at app/Support/Tuner.php:408-409
+tuned.more is 1 2: 2
+  at app/Support/Tuner.php:427-428
+console.only is 2 true: true
+  at app/Providers/AppServiceProvider.php:470-474
+lazy.registered is 2 true: true
+  at app/Providers/LazyProvider.php:282-286
+after.boot is 2 "booted": 'booted'
+  at app/Providers/AppServiceProvider.php:841-849
+late.a.b is 1 1: 1
+  at app/Providers/LateProvider.php:225-226
+late.a.c is 1 2: 2
+  at app/Providers/LateProvider.php:262-263
+late.returned is 2 true: true
+  at app/Providers/LateProvider.php:402-406
+computed.value is 1 unknown or another: 
+  at app/Providers/ComputedProvider.php:253-269
+computed.time is 1 unknown or another: 
+  at app/Providers/ComputedProvider.php:290-305
+routes.loaded is 2 true: true
+  at routes/web.php:108-112
+open "computed." calls  config "" later false at app/Providers/ComputedProvider.php:177-214

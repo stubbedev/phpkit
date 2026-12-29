@@ -1,0 +1,16 @@
+alpha.shared gives "app" of type 'app'
+from app/config/alpha.php 27
+all is known: true
+app.name gives unknown of type __benevolent<bool|string|null>
+from testdata/frameworks/vendor/laravel/framework/config/app.php 547
+from app/config/app.php 30
+from app/app/Providers/AppServiceProvider.php 490
+all is known: false
+alpha.nested gives ["package" => "deep", "more" => [0 => 1, 1 => 2], "app" => true] of type array{package: 'deep', more: array{1, 2}, app: true}
+from app/config/alpha.php 46
+from app/packages/alpha/config/alpha.php 62
+from app/packages/alpha/config/deep.php 27
+all is known: true
+computed.value gives unknown of type 
+from app/app/Providers/ComputedProvider.php 253
+all is known: false

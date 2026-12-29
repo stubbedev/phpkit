@@ -3,20 +3,20 @@ package laravel
 import (
 	"errors"
 	"io/fs"
-	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/hostfs"
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
 
-const msgNoHostname = "a migration path does not depend on the host"
+const msgNoHostname = "the name of the host is not known"
 
 var errNoHostname = errors.New(msgNoHostname)
 
@@ -31,15 +31,20 @@ type migrationSources struct {
 }
 
 func migrationsOf(p plugins.Project) migrationSources {
-	root := p.Autoload.Dir()
-	return migrationSources{
-		env: discovery.Environment{Root: root, Env: p.Host.Environ.Lookup, Version: p.Version, Host: consteval.Host{
-			Realpath: func(path string) (string, error) { return filepath.Clean(path), nil },
-			Hostname: func() (string, error) { return token.TextNone, errNoHostname },
-		}},
-		packaged: p.Autoload.Vendored,
-		paths:    []string{discovery.MigrationsDir(root)},
-	}
+	return migrationSources{env: EnvironmentOf(p), packaged: p.Autoload.Vendored, paths: []string{discovery.MigrationsDir(p.Autoload.Dir())}}
+}
+
+// EnvironmentOf gives what the code of a project may read of where it runs, but the name of the
+// host, which is not known.
+func EnvironmentOf(p plugins.Project) discovery.Environment {
+	return discovery.Environment{Root: p.Autoload.Dir(), Env: p.Host.Environ.Lookup, Version: p.Version, Host: consteval.Host{
+		Realpath: func(path string) (string, error) {
+			path = p.Autoload.Physical(path)
+			_, err := fs.Stat(p.Host.FS, hostfs.Name(path))
+			return path, err
+		},
+		Hostname: func() (string, error) { return token.TextNone, errNoHostname },
+	}}
 }
 
 func (m *migrationSources) scan(f *phpfile.File) {

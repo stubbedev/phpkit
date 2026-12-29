@@ -76,6 +76,7 @@ func Strict(minArgs, maxArgs int, call func(args []Value) Value) Function {
 // Host is what functions such as realpath() read of the machine.
 type Host struct {
 	Realpath func(path string) (string, error)
+	// Hostname fails where the name is not known, which gethostname() then is not either.
 	Hostname func() (string, error)
 	Platform Platform
 }
@@ -120,7 +121,7 @@ func Builtins(h Host, v token.Version) Functions {
 		gethostnameName: Strict(0, 0, func([]Value) Value {
 			name, err := h.Hostname()
 			if err != nil {
-				return BoolValue(false)
+				return UnknownValue()
 			}
 			return StringValue(name)
 		}),

@@ -1,0 +1,209 @@
+package config
+
+import (
+	"errors"
+	"io/fs"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/hostfs"
+	discovery "github.com/stubbedev/phpkit/laravel"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/laravel"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+// code reads the files that the providers run, and of all others only the classes that these
+// name.
+type code struct {
+	project  plugins.Project
+	index    *project.Index
+	codebase *codex.Codebase
+	config   analyzer.Config
+	sources  map[string]*source
+	// apart are the directories of the packages whose code does not know of the configuration.
+	apart []string
+}
+
+type source struct {
+	*phpfile.File
+	input analyzer.Input
+	// traits tells that the file has any, of which the analyzer sees what the known users make of it.
+	traits bool
+	// found has what the analyzer finds, for a trait by the class that it was asked for.
+	found map[string]analyzer.Result
+	nodes map[uint32]ast.Node
+}
+
+func newCode(p plugins.Project) (*code, error) {
+	p.Sources = nil
+	facts, err := plugins.Set{laravel.Plugin()}.Discover(p)
+	if err != nil {
+		return nil, err
+	}
+	index := project.New(p.Autoload, p.Version)
+	c := &code{project: p, index: index, codebase: codex.New(index, p.Version), config: analyzer.Configure(analyzer.DefaultLevel), sources: map[string]*source{}}
+	for _, installed := range p.Packages {
+		if !slices.ContainsFunc(installed.Requires, ofLaravel) {
+			c.apart = append(c.apart, p.Autoload.Physical(installed.Dir)+string(filepath.Separator))
+		}
+	}
+	c.codebase.SupplyClasses(c.class)
+	for _, f := range facts {
+		for _, src := range f.Declared {
+			in, err := parse(src.Path, src.Src, p)
+			if err != nil {
+				return nil, err
+			}
+			c.declare(in)
+		}
+		c.config.Extenders = append(c.config.Extenders, f.Extend(c.codebase))
+	}
+	for _, path := range p.Autoload.Files() {
+		s, err := c.read(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		c.declare(s.input)
+	}
+	return c, nil
+}
+
+func ofLaravel(name string) bool {
+	return strings.HasPrefix(name, laravelVendor) || strings.HasPrefix(name, illuminateNames)
+}
+
+// class gives the source of a class in the first of the files that Composer looks for it in.
+func (c *code) class(name string) (path, src string, ok bool) {
+	for path := range c.project.Autoload.Candidates(name) {
+		if src, err := hostfs.ReadString(c.project.Host.FS, path); err == nil {
+			return path, src, true
+		}
+	}
+	return path, src, false
+}
+
+func parse(path, src string, p plugins.Project) (analyzer.Input, error) {
+	tree, err := parser.Parse(src, p.Version)
+	if err != nil {
+		return analyzer.Input{}, parser.FileError(path, err)
+	}
+	if err := tree.Err(path, src); err != nil {
+		return analyzer.Input{}, err
+	}
+	resolved := names.Resolve(tree, src)
+	return analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: codex.Scan(path, tree, src, resolved, symbols.Build(tree, src, resolved))}, nil
+}
+
+func (c *code) declare(in analyzer.Input) {
+	path := in.Scan.Path()
+	c.index.Set(path, symbols.Build(in.Tree, in.Src, in.Names))
+	c.codebase.Set(path, in.Scan)
+}
+
+func (c *code) read(path string) (*source, error) {
+	if s, ok := c.sources[path]; ok {
+		return s, nil
+	}
+	src, err := hostfs.ReadString(c.project.Host.FS, path)
+	if err != nil {
+		return nil, hostfs.ReadError(path, err)
+	}
+	in, err := parse(path, src, c.project)
+	if err != nil {
+		return nil, err
+	}
+	s := &source{File: phpfile.New(path, src, in.Tree, in.Names), input: in}
+	for k := range in.Scan.Classes() {
+		s.traits = s.traits || k.Kind() == symbols.Trait
+	}
+	c.sources[path] = s
+	return s, nil
+}
+
+// inspected gives what the analyzer finds in a file, where the traits are those of an object.
+func (c *code) inspected(s *source, of string) analyzer.Result {
+	if !s.traits {
+		of = token.TextNone
+	}
+	found, ok := s.found[of]
+	if !ok {
+		c.declare(s.input)
+		found = analyzer.New(c.codebase, c.config).InspectUses(s.input, types.NewArena())
+		if s.found == nil {
+			s.found = map[string]analyzer.Result{}
+		}
+		s.found[of] = found
+	}
+	return found
+}
+
+func (r *reader) inspected(f *frame) analyzer.Result { return r.code.inspected(f.src, f.object) }
+
+// declared gives the function, method, property or constant that has its name at an offset.
+func (s *source) declared(at uint32) (ast.Node, bool) {
+	if s.nodes == nil {
+		s.nodes = map[uint32]ast.Node{}
+		ast.Walk(s.Tree.Program(), func(n ast.Node) bool {
+			switch n.Kind() {
+			case ast.KindMethod:
+				s.nodes[ast.Narrow[ast.Method](n).Name().Span().Start] = n
+			case ast.KindFunctionDecl:
+				s.nodes[ast.Narrow[ast.FunctionDecl](n).Name().Span().Start] = n
+			case ast.KindPropertyItem:
+				s.nodes[ast.Narrow[ast.PropertyItem](n).Var().Span().Start] = n
+			case ast.KindConstItem:
+				s.nodes[ast.Narrow[ast.ConstItem](n).Name().Span().Start] = n
+			}
+			return true
+		})
+	}
+	n, ok := s.nodes[at]
+	return n, ok
+}
+
+// framework tells whether a class or function is of the framework, by where it is declared.
+func (r *reader) framework(path string) bool {
+	return strings.HasPrefix(path, r.shippedDir)
+}
+
+func (r *reader) knowsConfig(path string) bool {
+	return !slices.ContainsFunc(r.code.apart, func(dir string) bool { return strings.HasPrefix(path, dir) })
+}
+
+// value evaluates what a file returns, in the state so far.
+func (r *reader) value(path string) (consteval.Value, *source, error) {
+	s, err := r.code.read(path)
+	if err != nil {
+		return consteval.Value{}, nil, err
+	}
+	v, returned := consteval.Prepare(s.Tree, s.Src, s.Names).Run(r.options(&frame{src: s}))
+	if !returned {
+		return consteval.UnknownValue(), s, nil
+	}
+	return r.withProviders(s, v), s, nil
+}
+
+func (r *reader) exists(path string) bool {
+	info, err := fs.Stat(r.code.project.Host.FS, hostfs.Name(path))
+	return err == nil && info.Mode().IsRegular()
+}
+
+func (r *reader) installation() (discovery.Installation, error) {
+	p := r.code.project
+	return discovery.Project{FS: p.Host.FS, Autoload: p.Autoload, Env: p.Host.Environ.Lookup, Packages: p.Packages}.Installation()
+}

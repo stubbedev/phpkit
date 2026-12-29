@@ -60,6 +60,12 @@ type Environment struct {
 func (e Environment) Options(file string) consteval.Options {
 	functions := consteval.Builtins(e.Host, e.Version)
 	maps.Copy(functions, e.helpers())
+	return e.OptionsWith(file, functions)
+}
+
+// OptionsWith is Options for a caller that keeps the functions, which Options makes anew, or adds
+// to them.
+func (e Environment) OptionsWith(file string, functions consteval.Functions) consteval.Options {
 	return consteval.Options{
 		File:      consteval.StringValue(filepath.ToSlash(file)),
 		Functions: functions,

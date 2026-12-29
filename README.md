@@ -41,6 +41,7 @@ go get github.com/stubbedev/phpkit
 | `types` | Build, combine and compare PHP types |
 | `codex` | Get classes, members and functions with their types across inheritance |
 | `analyzer` | Report type errors, and get the type of any expression |
+| `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |
 | `plugins/...` | Give the analyzer the run-time behaviour of frameworks and test libraries |
 
 ## From a project to issues and types
@@ -291,6 +292,32 @@ func namespace(root, dir string) error {
 	name, ruled := rules.Autoload.Namespace(dir)
 	_, dev := rules.AutoloadDev.Namespace(dir)
 	fmt.Println("namespace", name, ruled, "for development", dev)
+	return nil
+}
+```
+
+`plugins/laravel/config` reads the configuration of a Laravel application without a session. It goes
+through the providers in the order in which Laravel registers and boots them, with
+`mergeConfigFrom()`, `spatie/laravel-package-tools`, `config([...])` and `Config::set()`. `Open()` gives
+the code that may set more than is known, and `MayChange(key)` whether that is while the application
+boots or only later; `Get(key).Is` tells whether a key is there at all.
+
+```go
+// What does config($key) give once the providers have booted, and from where?
+func configured(root, key string) error {
+	p, err := plugins.Read(project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP85})
+	if err != nil {
+		return err
+	}
+	c, err := config.Read(p)
+	if err != nil {
+		return err
+	}
+	fmt.Println(key, "gives", c.Get(key).Value, "of type", c.Type(key))
+	for _, at := range c.Places(key) {
+		fmt.Println("from", at.Path, at.Span.Start)
+	}
+	fmt.Println("all is known:", c.All(key))
 	return nil
 }
 ```

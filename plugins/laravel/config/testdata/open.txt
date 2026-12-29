@@ -1,0 +1,21 @@
+provider Open\Providers\OpenProvider
+app.name is 1 "Open" or another: 
+  at config/app.php:30-36
+app.env is 1 "production" or another: 
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:1026-1054
+  at config/app.php:51-63
+app.timezone is 1 "UTC" or another: 
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:2573-2578
+  at config/app.php:151-156
+app.key is 1 "base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=" or another: 
+  at config/app.php:78-131
+app.providers is 1 unknown or another: 
+  at ../../../../../testdata/frameworks/vendor/laravel/framework/config/app.php:5796-6090
+  at bootstrap/app.php:183-215
+open.known is 1 true or another: 
+  at app/Providers/OpenProvider.php:263-267
+open.family is 2 "Linux" or another: 
+  at app/Providers/OpenProvider.php:654-661
+open "" calls   "undeclared class" later false at bootstrap/app.php:183-215
+open "" implicitly calls   "callable from elsewhere" later false at app/Providers/OpenProvider.php:279-306
+open "" calls   "callable from elsewhere" later true at app/Providers/OpenProvider.php:543-558

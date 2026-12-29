@@ -1,0 +1,13 @@
+{
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Alpha\\": "packages/alpha/src/",
+            "Beta\\": "packages/beta/src/",
+            "Spatie\\LaravelPackageTools\\": "packages/tools/src/"
+        },
+        "files": [
+            "app/helpers.php"
+        ]
+    }
+}

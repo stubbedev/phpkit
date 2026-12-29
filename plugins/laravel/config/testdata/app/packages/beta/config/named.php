@@ -1,0 +1,3 @@
+<?php
+
+return ['is' => 'named'];

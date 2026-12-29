@@ -1,0 +1,33 @@
+provider Cached\Providers\CachedProvider
+app.name is 1 "Cached": 'Cached'
+  at bootstrap/cache/config.php:49-57
+app.env is 1 "production": 'production'
+  at bootstrap/cache/config.php:76-88
+app.key is 1 "base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s=": 'base64:a2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s='
+  at bootstrap/cache/config.php:107-160
+app.timezone is 1 "UTC": 'UTC'
+  at bootstrap/cache/config.php:184-189
+app.locale is 1 "en": 'en'
+  at bootstrap/cache/config.php:211-215
+app.fallback_locale is 1 "en": 'en'
+  at bootstrap/cache/config.php:246-250
+app.providers.0 is 1 "Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider": 'Illuminate\\Foundation\\Providers\\ConsoleSupportServiceProvider'
+  at bootstrap/cache/config.php:275-636
+app.providers.1 is 1 "Illuminate\\Foundation\\Providers\\FoundationServiceProvider": 'Illuminate\\Foundation\\Providers\\FoundationServiceProvider'
+  at bootstrap/cache/config.php:275-636
+app.providers.2 is 1 "Illuminate\\Filesystem\\FilesystemServiceProvider": 'Illuminate\\Filesystem\\FilesystemServiceProvider'
+  at bootstrap/cache/config.php:275-636
+app.providers.3 is 1 "Illuminate\\Translation\\TranslationServiceProvider": 'Illuminate\\Translation\\TranslationServiceProvider'
+  at bootstrap/cache/config.php:275-636
+app.providers.4 is 1 "Cached\\Providers\\CachedProvider": 'Cached\\Providers\\CachedProvider'
+  at bootstrap/cache/config.php:275-636
+logging.default is 1 "null": 'null'
+  at bootstrap/cache/config.php:676-682
+logging.channels.null.driver is 1 "monolog": 'monolog'
+  at bootstrap/cache/config.php:722-731
+logging.channels.null.handler is 1 "Monolog\\Handler\\NullHandler": 'Monolog\\Handler\\NullHandler'
+  at bootstrap/cache/config.php:746-780
+cached.from is 1 "cache": 'cache'
+  at bootstrap/cache/config.php:812-819
+cached.written is 1 unknown: 'cached'|'read'
+  at app/Providers/CachedProvider.php:289-344
