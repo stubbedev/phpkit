@@ -1,0 +1,4 @@
+{
+    "name": "acme/orders",
+    "autoload": {"files": ["orders.php"]}
+}

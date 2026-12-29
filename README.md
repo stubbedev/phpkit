@@ -162,6 +162,66 @@ A tool that only looks up where things are declared needs no session:
 index, err := project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}.Index()
 ```
 
+## What a tool can ask
+
+A linter gets by with `Check`. These answer what is otherwise known only once the
+code runs; [What code uses](#what-code-uses) has the rest and what each answer leaves open.
+
+```go
+// Which code does none of the entries reach?
+func neverRun(s *session.Session, entries ...session.Code) {
+	graph := s.Graph()
+	walk := graph.From(entries...)
+	for _, path := range s.Files() {
+		for _, code := range graph.In(path) {
+			_, reached := walk.Reached(code)
+			if _, may := walk.MayReach(code); !reached && !may {
+				fmt.Println("never runs", code.Symbol.Class, code.Symbol.Name)
+			}
+		}
+	}
+}
+```
+
+```go
+// Where may the value of an expression come from, through the whole project?
+func sources(s *session.Session, path string, expr ast.NodeID) {
+	walk, err := s.Flow().Origins(path, expr, nil)
+	for i, step := range walk.Steps {
+		if seen, _ := s.Inspect(step.Path); step.End && step.Node != 0 {
+			fmt.Println("from", seen.Tree.Node(step.Node).Span().Text(seen.Src), "in", len(walk.Way(i)), "steps")
+		}
+	}
+	fmt.Println("all known:", err == nil && len(walk.Open) == 0)
+}
+```
+
+```go
+// What does running a method do besides giving a result, and what does it throw?
+func effects(s *session.Session, class, method string) {
+	s.Read(func(in session.Declarations) {
+		k, _ := in.Class(class)
+		look, _ := k.Method(method)
+		for _, effect := range s.Effects(look.Member()) {
+			fmt.Println(effect.Kind, effect.Use.Class, effect.Use.Name)
+		}
+		fmt.Println(s.Throws(look.Member()))
+	})
+}
+```
+
+```go
+// What has to be written anew to rename what stands at an offset?
+func rename(s *session.Session, path string, offset uint32, name string) {
+	symbols, _ := s.SymbolsAt(path, offset)
+	for _, at := range s.References(symbols...) {
+		if at.Kind == session.ReferenceDeclares || at.Kind == session.ReferenceNames {
+			fmt.Println("write", name, "at", at.Span)
+		}
+	}
+}
+```
+
 ## The pipeline by hand
 
 A session wires the packages below. Wire them yourself to choose the files or
@@ -600,6 +660,8 @@ fmt.Println(maybeID, users, checker.Contains(maybeID, t.IntLit(5)))
 - A type belongs to its arena; `Import` copies it into another.
 - `Arena.FromDoc(tag.Type, scope)` converts a doc type; the `types.Scope`
   you pass resolves class names, templates and aliases.
+- `Type.Constants()` gives the constant scalars among the values of a type, and
+  `Type.Constant()` whether these are all.
 - `Type.Prefix()` gives the literal text every string of the type starts with
   (up to `types.PrefixLimit` bytes): the text itself for a literal, and for a
   built string such as `__NAMESPACE__ . '\\' . $name` or `sprintf('App\%s', $name)`
@@ -654,6 +716,28 @@ if all, ok := repo.Method("all"); ok {
 	}
 }
 fmt.Println(cb.Expand(dst, dst.ClassConst(`App\Order`, "STATUS_*")))
+```
+
+`Fitting.Misfits` tells by the rules of PHP why a method cannot override another, or why
+the new version of a function does not take the calls that the old one took; `Renames`
+adds the parameters that calls by name miss:
+
+```go
+// Does a method of a new version still take the calls that the old one took?
+func breaks(before, after *session.Session, class, method string) {
+	before.Read(func(was session.Declarations) {
+		after.Read(func(is session.Declarations) {
+			fits := codex.NewFitting(types.NewChecker(is), token.PHP85)
+			old, _ := was.Class(class)
+			now, _ := is.Class(class)
+			wanted, _ := old.Method(method)
+			given, _ := now.Method(method)
+			for misfit := range fits.Misfits(given.Signature(), wanted.Signature()) {
+				fmt.Println(method, misfit)
+			}
+		})
+	})
+}
 ```
 
 When a file changes, update the index first, then the codebase:
@@ -877,22 +961,20 @@ an iterator for `foreach`, a property hook or a destructor, and functions and
 methods named by strings and arrays that are passed as callables.
 
 ```go
-s.InspectAllUses(func(path string, seen session.Inspection) {
-	s.Read(func(declared session.Declarations) {
+// What does each piece of code run, read and write, also where PHP calls something unasked?
+func uses(s *session.Session) {
+	s.InspectAllUses(func(path string, seen session.Inspection) {
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			for _, use := range seen.Uses(n.ID()) {
-				if of, ok := use.Declared(declared); ok {
-					fmt.Println(n.Span().Text(seen.Src), use.Kind, of.Member.Name(), of.Member.File().Path())
-				} else if !use.Known() {
-					fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Why, use.Class, use.Method)
-				}
+				fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why)
 			}
 			return true
 		})
 	})
-})
+}
 ```
 
+- `Use.Declared` gives the member of the project or of PHP that a use is of.
 - A node has one use for each class its object may have. A use without a name
   (`Known` is false) stands for whatever else may run or be touched there, as by
   `$name()` for any string, so a node without one runs nothing that is not

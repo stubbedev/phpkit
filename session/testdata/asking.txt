@@ -1,0 +1,28 @@
+$this->found reads Acme\Orders found 
+$this->found writes Acme\Orders found 
+$this->found tests Acme\Orders found 
+$this->db->query("select name from orders where id = $id order by $order")->fetchColumn() calls PDOStatement fetchColumn 
+$this->db->query("select name from orders where id = $id order by $order") calls PDO query 
+$this->db reads Acme\Orders db 
+$this->found reads Acme\Orders found 
+$this->found reads Acme\Orders found 
+$this->found writes Acme\Orders found 
+$orders->find(1, trim($order)) calls Acme\Orders find 
+trim($order) calls  trim 
+trim($order) implicitly calls   any value
+never runs Acme\Orders __construct
+never runs Acme\Orders forget
+from 'id' in 3 steps
+from 'id' in 6 steps
+from $_GET in 7 steps
+all known: true
+reads Acme\Orders found
+writes Acme\Orders found
+runs PDOStatement fetchColumn
+runs PDO query
+reads Acme\Orders db
+[PDOException] open
+write fetch at {195 199}
+write fetch at {601 605}
+find requires parameter #2 $order
+find returns string|null, which string does not cover
