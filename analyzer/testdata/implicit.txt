@@ -956,7 +956,7 @@ existingmethods.php:12:47 invalid-method-call method foo() called on class-strin
 existingmethods.php:12:58 invalid-method-call method foo() called on class-string|object
 existingmethods.php:13:43 invalid-argument argument $type of Existingmethods\show expects Existingmethods\Nothing, class-string|object given
 existingmethods.php:13:49 invalid-method-call method foo() called on class-string|object
-existingmethods.php:14:42 invalid-argument argument $type of Existingmethods\show expects Existingmethods\Nothing, string given
+existingmethods.php:14:42 invalid-argument argument $type of Existingmethods\show expects Existingmethods\Nothing, class-string given
 existingmethods.php:15:23 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, Existingmethods\R|null given
 existingmethods.php:15:42 invalid-argument argument $type of Existingmethods\show expects Existingmethods\Nothing, Existingmethods\R given
 existingmethods.php:16:23 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given

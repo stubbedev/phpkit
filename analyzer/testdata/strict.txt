@@ -47,6 +47,7 @@ enteredloops.php:66:14 possibly-undefined-array-index offset 'all' might not exi
 enteredloops.php:75:14 possibly-invalid-iterator foreach over array<int>|null, which might not be iterable
 enteredloops.php:78:18 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, array<int>|null given
 enteredloops.php:97:18 possibly-invalid-iterator foreach over array<int>|null, which might not be iterable
+foundmembers.php:32:76 invalid-argument argument $class of ReflectionProperty::__construct expects class-string|object, string given
 instanceoftargets.php:20:1 missing-parameter-type Strict\Instanceof\f has parameter $im with no type
 instanceoftargets.php:22:24 invalid-instanceof $u is U, which instanceof cannot test against
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against

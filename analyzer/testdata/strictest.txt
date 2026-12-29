@@ -82,8 +82,8 @@ optionalfetches.php:35:80 unused-pure-result calling strlen on its own has no ef
 optionalfetches.php:35:87 possibly-invalid-argument argument $string of strlen expects string, class-string|object given
 optionalfetches.php:35:102 invalid-iterator foreach over class-string|object, which is not iterable
 optionalfetches.php:36:45 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, object given
-optionalfetches.php:37:45 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, string given
-optionalfetches.php:37:50 invalid-method-call method handle() called on string
+optionalfetches.php:37:45 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, class-string given
+optionalfetches.php:37:50 invalid-method-call method handle() called on class-string
 optionalfetches.php:38:46 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, class-string|Optionalfetches\U given
 optionalfetches.php:38:52 invalid-method-call method handle() called on class-string|Optionalfetches\U
 optionalfetches.php:39:9 non-boolean-condition && expects a boolean, mixed given

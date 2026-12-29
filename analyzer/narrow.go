@@ -2720,6 +2720,7 @@ func (a *Analyzer) objectPath(object ast.Expr) (string, bool) {
 
 func (a *Analyzer) propertyExists(args ast.ArgList, s *scope) {
 	object, member := args.Args().At(0).Value(), args.Args().At(1).Value()
+	a.holdsMember(object, a.quietly(object, s).typ, s)
 	base, name, ok := a.memberNamed(object, member, s)
 	if !ok {
 		if base, held := a.objectPath(object); held && a.narrowable(member) {
@@ -2745,6 +2746,7 @@ func (a *Analyzer) holdsMethod(object, member ast.Expr, s *scope) {
 		if base, ok := a.objectPath(object); ok {
 			s.narrowPath(methodGuard(base, token.TextNone), valued{})
 		}
+		a.holdsMember(object, a.quietly(object, s).typ, s)
 		return
 	}
 	s.narrowPath(methodGuard(base, name), valued{})
@@ -2761,7 +2763,17 @@ func (a *Analyzer) holdsMethod(object, member ast.Expr, s *scope) {
 			a.refine(object, s, refinement{to: a.arena.Callable(types.CallableSpec{})})
 		}
 	case !a.allOf(current, stringLike):
-		a.refine(object, s, refinement{to: a.arena.Union(a.arena.Object(), a.arena.ClassString(types.AnyClass, types.Type{}))})
+		a.refine(object, s, refinement{to: classNameOrObject(a)})
+	default:
+		a.holdsMember(object, current, s)
+	}
+}
+
+// holdsMember takes text for the name of a class once a member is found in the class.
+func (a *Analyzer) holdsMember(object ast.Expr, held types.Type, s *scope) {
+	named := func(atom types.Type) bool { return isString(atom) && !isTextLiteral(atom) && !isClassString(atom) }
+	if a.anyOf(held, named) && a.allOf(held, func(atom types.Type) bool { return isObject(atom) || stringLike(atom) }) {
+		a.refine(object, s, refinement{to: classNameOrObject(a)})
 	}
 }
 

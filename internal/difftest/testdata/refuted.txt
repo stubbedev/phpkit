@@ -544,3 +544,4 @@ phpstan vendor/guzzlehttp/guzzle/src/Handler/HeaderProcessor.php 260 cast.useles
 phpstan vendor/guzzlehttp/guzzle/src/Handler/HeaderProcessor.php 303 cast.useless numberedheaders.php
 phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 746 cast.useless numberedheaders.php
 phpstan vendor/symfony/process/Process.php 374 cast.useless numberedenvironment.php
+psalm vendor/laravel/framework/src/Illuminate/Support/DateFactory.php 240 InvalidStringClass datednames.php
