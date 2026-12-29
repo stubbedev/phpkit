@@ -544,11 +544,22 @@ func (a *Analyzer) appendedItems(array types.Type, items []addedItem) types.Type
 	for _, item := range items {
 		added := a.appended(array, item.value)
 		if item.repeated {
-			added = a.unshaped(a.arena.Unbounded(added))
+			added = a.countedOn(a.unshaped(a.arena.Unbounded(added)))
 		}
 		array = a.unlessOptional(array, added, item.optional)
 	}
 	return array
+}
+
+// countedOn gives arrays that any number of further items may have been appended to.
+func (a *Analyzer) countedOn(arrays types.Type) types.Type {
+	return a.arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindArray || atom.IsList() {
+			return atom, true
+		}
+		key, value := a.keyValue(atom)
+		return a.arena.Array(a.arena.Union(key, a.appendedKeys(atom, key)), value, types.NonEmptySize), true
+	})
 }
 
 func (a *Analyzer) unlessOptional(without, with types.Type, optional bool) types.Type {

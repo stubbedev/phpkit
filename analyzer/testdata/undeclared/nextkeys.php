@@ -202,3 +202,48 @@ function countsNumbered(array $items): int
 {
     return count($items);
 }
+
+function keysPushedAfterSome(bool $drop, string ...$more)
+{
+    $items = ['a', 'b', 'c'];
+    if ($drop) {
+        unset($items[2]);
+    }
+    unset($items[0]);
+    array_push($items, ...$more);
+
+    $keys = array_keys($items);
+
+    return $keys;
+}
+
+function keysPushedAfterANegativeOne(string ...$more)
+{
+    $items = [-5 => 'a'];
+    array_push($items, 'b', ...$more);
+
+    $keys = array_keys($items);
+
+    return $keys;
+}
+
+function keysPushedAfterAllWereGone(string ...$more)
+{
+    $items = ['a'];
+    unset($items[0]);
+    array_push($items, ...$more);
+
+    $keys = array_keys($items);
+
+    return $keys;
+}
+
+/** @param array{4?: string, name?: string} $items */
+function keysPushedAfterOptionalOnes(array $items, string ...$more)
+{
+    array_push($items, ...$more);
+
+    $keys = array_keys($items);
+
+    return $keys;
+}

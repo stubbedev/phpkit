@@ -2330,6 +2330,13 @@ nextkeys.php:180 $items[-3] = 1 => 1
 nextkeys.php:182 $items[] = 2 => 2
 nextkeys.php:189 $items = ['a', 'b', 'c'] => array{'a', 'b', 'c'}
 nextkeys.php:195 $count = countsNumbered($items) => int
+nextkeys.php:208 $items = ['a', 'b', 'c'] => array{'a', 'b', 'c'}
+nextkeys.php:215 $keys = array_keys($items) => non-empty-list<int<1, max>>
+nextkeys.php:222 $items = [-5 => 'a'] => array{-5: 'a'}
+nextkeys.php:225 $keys = array_keys($items) => non-empty-list<int<-5, max>>
+nextkeys.php:232 $items = ['a'] => array{'a'}
+nextkeys.php:236 $keys = array_keys($items) => list<int<0, max>>
+nextkeys.php:246 $keys = array_keys($items) => list<'name'|int<0, max>>
 nextkeys.php:5:1 missing-return-type Undeclared\NextKeys\afterTheLast has no return type
 nextkeys.php:14:1 missing-return-type Undeclared\NextKeys\afterAny has no return type
 nextkeys.php:23:1 missing-return-type Undeclared\NextKeys\afterAll has no return type
@@ -2347,6 +2354,10 @@ nextkeys.php:146:1 missing-return-type Undeclared\NextKeys\withoutNames has no r
 nextkeys.php:167:1 missing-return-type Undeclared\NextKeys\listAfterUnset has no return type
 nextkeys.php:176:1 missing-return-type Undeclared\NextKeys\afterANegativeKeyPerhaps has no return type
 nextkeys.php:187:1 missing-return-type Undeclared\NextKeys\pushedAfterSome has no return type
+nextkeys.php:206:1 missing-return-type Undeclared\NextKeys\keysPushedAfterSome has no return type
+nextkeys.php:220:1 missing-return-type Undeclared\NextKeys\keysPushedAfterANegativeOne has no return type
+nextkeys.php:230:1 missing-return-type Undeclared\NextKeys\keysPushedAfterAllWereGone has no return type
+nextkeys.php:242:1 missing-return-type Undeclared\NextKeys\keysPushedAfterOptionalOnes has no return type
 onlyinstance.php:14 self::$only = new Node() => Undeclared\OnlyInstance\Node
 onlyinstance.php:9:20 missing-property-type property Undeclared\OnlyInstance\Node::$only has no type
 onlyinstance.php:11:5 missing-return-type Undeclared\OnlyInstance\Node::only has no return type

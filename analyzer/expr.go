@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strings"
@@ -1712,6 +1713,29 @@ func (a *Analyzer) appendedKey(array, held types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = append(a.typeBuf, integers)
+	a.pushNextKeys(array, held, integers)
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+// appendedKeys is appendedKey for any number of items.
+func (a *Analyzer) appendedKeys(array, held types.Type) types.Type {
+	key := a.appendedKey(array, held)
+	if !a.allOf(key, isInt) {
+		return key
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.pushNextKeys(array, held, a.filter(held, isInt))
+	next := a.typeBuf[mark:]
+	if len(next) == 0 {
+		return key
+	}
+	least := slices.MinFunc(next, func(x, y types.Type) int { return cmp.Compare(x.IntValue(), y.IntValue()) })
+	return a.arena.Union(key, a.arena.IntRange(types.Range{Min: least.IntValue(), HasMin: true}))
+}
+
+// pushNextKeys puts the keys that may follow the held integers onto typeBuf.
+func (a *Analyzer) pushNextKeys(array, held, integers types.Type) {
 	if !array.NonEmpty() || !a.allOf(held, isInt) || a.cb.Version() < token.PHP83 && a.anyOf(integers, mayBeNegative) {
 		a.typeBuf = append(a.typeBuf, a.arena.IntLit(0))
 	}
@@ -1720,7 +1744,6 @@ func (a *Analyzer) appendedKey(array, held types.Type) types.Type {
 			a.typeBuf = append(a.typeBuf, a.arena.IntLit(bound.Max+1))
 		}
 	}
-	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func mayBeNegative(integer types.Type) bool {
