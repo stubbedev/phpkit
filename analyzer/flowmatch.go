@@ -28,9 +28,14 @@ type coverage struct {
 // leavesNothing tells whether no value of the subject reaches the next arm.
 func (m matching) leavesNothing() bool { return m.settled || m.exhausted && !m.remaining.missable }
 
-func (c *coverage) cover(truth types.Truth, remaining types.Type) {
+func (c *coverage) cover(truth types.Truth, remaining valued) {
 	c.settled = c.settled || truth == types.AlwaysTruthy
-	c.exhausted = c.exhausted || c.settled || remaining.Kind() == types.KindNever
+	c.exhausted = c.exhausted || c.settled || !remaining.doubted && remaining.native.Kind() == types.KindNever
+}
+
+// usedUp tells whether no value of a subject is left. One that is doubted may be any other.
+func usedUp(remaining valued) bool {
+	return !remaining.doubted && remaining.typ.Kind() == types.KindNever
 }
 
 type armReach struct {
@@ -150,8 +155,8 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 		taken.documented = taken.documented || d.truth != types.AlwaysFalsy && !m.settled
 		taken.natively = taken.natively || d.natively != types.AlwaysFalsy && !m.natively.settled
 		m.settled = m.settled || d.truth == types.AlwaysTruthy
-		m.exhausted = m.exhausted || m.settled || m.remaining.typ.Kind() == types.KindNever
-		m.natively.cover(d.natively, m.remaining.native)
+		m.exhausted = m.exhausted || m.settled || usedUp(m.remaining)
+		m.natively.cover(d.natively, m.remaining)
 		if branch == nil {
 			branch = next
 			continue
@@ -163,7 +168,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 }
 
 func (a *Analyzer) remainingAfter(remaining, matched valued) valued {
-	left := remaining.with(matched, func(t, value types.Type) types.Type {
+	left := remaining.doubting(false).with(matched, func(t, value types.Type) types.Type {
 		if value.IsNil() || !constantValue(value) {
 			return t
 		}
@@ -172,7 +177,7 @@ func (a *Analyzer) remainingAfter(remaining, matched valued) valued {
 	if matched.native.IsNil() {
 		left.native = remaining.native
 	}
-	return left.missing(remaining.missable && matched.typ.Kind() != types.KindNull)
+	return left.doubting(comparesDoubted(remaining, matched)).missing(remaining.missable && matched.typ.Kind() != types.KindNull)
 }
 
 func (a *Analyzer) leftOf(t, removed types.Type) types.Type {
@@ -185,15 +190,15 @@ func (a *Analyzer) leftOf(t, removed types.Type) types.Type {
 func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) decision {
 	switch {
 	case m.settled:
-		return certainly(types.MaybeTruthy)
+		return undecidable
 	case a.tests(m, v.typ):
 		d := a.truthAfter(cond)
 		if !a.checked(cond) {
 			a.condition(cond, d)
 		}
 		return d
-	case a.dynamic(m.subject) || a.dynamic(cond):
-		return certainly(types.MaybeTruthy)
+	case a.dynamic(m.subject) || a.dynamic(cond) || comparesDoubted(m.remaining, v):
+		return undecidable
 	}
 	relation := func(held, with types.Type) types.Truth {
 		truth := a.identical(held, with)
@@ -225,16 +230,21 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 	a.report(typed(MatchNotExhaustive, m.Subject().Span(), m.Subject().Span().Text(a.src.Text), remaining))
 }
 
-// comparesDoubted tells whether the subject was doubted when PHP read it, which it does once and
-// before the arms, or what an arm compares it with.
-func (a *Analyzer) comparesDoubted(m ast.Match, mark int) bool {
-	if a.evaluated(m.Subject(), mark).doubted {
+// comparesDoubted tells whether what is compared was doubted on either side, so that nothing tells
+// how that ends.
+func comparesDoubted(subject, value valued) bool { return subject.doubted || value.doubted }
+
+// matchesDoubted tells whether an arm compares what is doubted: the subject, as it was when PHP read
+// it, once and before the arms, or the value of the arm.
+func (a *Analyzer) matchesDoubted(m ast.Match, mark int) bool {
+	subject := a.evaluated(m.Subject(), mark)
+	if subject.doubted {
 		return true
 	}
 	evaluated := a.evaluationsInTurn(mark)
 	for _, arm := range m.Arms().All() {
 		for _, cond := range arm.Conds().All() {
-			if ev, ok := evaluated(cond); ok && ev.doubted {
+			if ev, ok := evaluated(cond); ok && comparesDoubted(subject, ev.valued) {
 				return true
 			}
 		}

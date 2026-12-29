@@ -115,6 +115,9 @@ strict.php:98:22 implicit-array-creation array $a is created implicitly
 strict.php:98:32 implicit-array-creation array $b is created implicitly
 strict.php:98:22 unused-assignment value assigned to $a[] is never read
 strict.php:98:32 unused-assignment value assigned to $b["x"]["y"] is never read
+switchesdoubted.php:35:9 switch-type-mismatch a case of type 'text' never matches a subject of type 1
+switchesdoubted.php:35:9 impossible-switch-case a case of type 'text' never matches the subject, which is 1 here
+switchesdoubted.php:45:9 impossible-condition 'text' is always false
 undeclared.php:9:14 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
 undeclared.php:16:16 non-existent-property property Strict\Undeclared\Holder::$other does not exist
 undeclared.php:21:14 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
