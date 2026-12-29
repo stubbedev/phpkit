@@ -5078,7 +5078,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	a.dynamicPropertyNamed(p, object, dynamic)
 	names := constantNames(dynamic)
 	a.provenName(names, p.Name(), accessedProperty)
-	if names.IsNil() || a.infersAsPsalm() && p.Name().Kind() == ast.KindLiteral || !a.findsByName(object) {
+	if names.IsNil() || a.unreadQuoted(p.Name(), object) || !a.findsByName(object) {
 		a.namelessFetch(p, object)
 		return a.arena.Mixed(types.MixedAny)
 	}
@@ -5094,6 +5094,12 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 // on an object of which nothing else is known, and follows no isset() of such a property.
 func (a *Analyzer) findsByName(object types.Type) bool {
 	return !a.infersAsPsalm() || !a.allOf(object, func(atom types.Type) bool { return isNull(atom) || atom.Kind() == types.KindObject })
+}
+
+// unreadQuoted tells whether what a name gives is unknown as it needs its quotes. For Psalm it
+// is, but in XML, where every name is an element.
+func (a *Analyzer) unreadQuoted(name ast.Expr, object types.Type) bool {
+	return a.infersAsPsalm() && name.Kind() == ast.KindLiteral && !a.anyOf(object, a.holdsXML)
 }
 
 func (a *Analyzer) namelessCall(m ast.MethodCall, held types.Type, s *scope) {

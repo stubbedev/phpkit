@@ -1476,6 +1476,9 @@ promisedreturns.php:39:9 invalid-return-statement PromisedReturns\Reader::make r
 promisedreturns.php:49:9 invalid-return-statement PromisedReturns\Reader::handed returns mixed, declared ($id is class-string<T> ? T : mixed)
 promisedreturns.php:55:9 invalid-return-statement PromisedReturns\Reader::option returns mixed, declared ($id is null ? array<string, mixed> : mixed)
 promisedreturns.php:61:9 invalid-return-statement PromisedReturns\Reader::either returns mixed, declared ($id is null ? mixed : mixed)
+quotedelements.php:21:49 non-existent-method method SimpleXMLElement::missing() does not exist
+quotedelements.php:21:5 invalid-return-statement QuotedElements\misused returns mixed, declared int
+quotedelements.php:31:45 mixed-property-access property $next accessed on mixed
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int
