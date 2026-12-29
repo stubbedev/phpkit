@@ -111,3 +111,28 @@ function given(Countable $count): void
 {
     $count->added = 1;
 }
+
+final class Hidden
+{
+    private string $path = '';
+
+    public function path(): string
+    {
+        return $this->path;
+    }
+}
+
+final class Reaches
+{
+    public function into(Hidden $hidden): void
+    {
+        (function (): void {
+            $this->path = 'bound';
+        })->bindTo($hidden, $hidden)();
+        $own = function (Bag $bag): void {
+            $bag->further = 1;
+        };
+        $own(new Bag());
+        $this->path = 'own';
+    }
+}

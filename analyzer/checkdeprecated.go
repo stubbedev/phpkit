@@ -140,10 +140,14 @@ func (a *Analyzer) endedBySemicolon(c ast.Case) {
 }
 
 // createsProperty is for a write to a property that no class declares. A readonly class and those of
-// PHP that are final throw at it instead.
+// PHP that are final throw at it instead. The $this of a closure may be bound to an object of another
+// class.
 func (a *Analyzer) createsProperty(k codex.Class, x access) {
 	flags, kind := k.Decl().Flags(), k.Decl().Kind()
 	if flags&symbols.Readonly != 0 || flags&symbols.Final != 0 && a.cb.Builtin(k.Decl().File()) || kind == symbols.Interface || kind == symbols.Trait {
+		return
+	}
+	if (a.fn.closure || a.fn.lambda != noLambda) && codex.IsThis(x.object, a.src.Text) {
 		return
 	}
 	if !a.silent.has(NonExistentProperty) && !a.holdsUndeclared(k) && !a.inheritsUnknown(k) {
