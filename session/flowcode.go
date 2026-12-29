@@ -24,9 +24,13 @@ const (
 	// anyStatic stands for a class that has the static properties and constants of all, which
 	// no object holds.
 	anyStatic = token.TextStatic
-	// anyRestored stands for the classes that unserialize() makes objects of. It is no name that a
-	// class can have.
-	anyRestored = "unserialize()"
+	// anyRestored stands for the classes that unserialize() makes objects of, anyArguments and
+	// anyAttribute for the arguments and the objects of attributes, and anyDefault for the
+	// defaults of parameters. None of them is a name that a class can have.
+	anyRestored  = "unserialize()"
+	anyArguments = "#[()]"
+	anyAttribute = "#[]"
+	anyDefault   = token.TextDefault
 
 	callsOfCallables    = "callable"
 	callsOfConstructors = "new"
@@ -375,6 +379,7 @@ func (f *flowReader) param(i int, p ast.Param, calls string) {
 	f.writes = append(f.writes, flowWrite{of: v, from: at, kind: FlowIs})
 	if !p.Default().IsNil() {
 		f.same(f.valueOf(p.Default()), at, FlowDefault)
+		f.anywhere(f.valueOf(p.Default()), reflected(anyDefault), FlowDefault)
 	}
 	if p.ByRef() {
 		f.shared[v] = true
@@ -672,6 +677,8 @@ func (f *flowReader) node(n ast.Node) {
 		}
 	case ast.KindInclude:
 		f.include(n)
+	case ast.KindAttribute:
+		f.attribute(ast.Narrow[ast.Attribute](n))
 	case ast.KindEval:
 		f.exports[f.now().at] = true
 		use := analyzer.Use{Kind: analyzer.UseCall, Why: analyzer.UnknownCode}

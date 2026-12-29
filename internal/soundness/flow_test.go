@@ -99,7 +99,7 @@ func (m *marked) markFile(cb *codex.Codebase, file int, f codextest.File) string
 	var visit func(n ast.Node)
 	visit = func(n ast.Node) {
 		switch n.Kind() {
-		case ast.KindAttributeGroup, ast.KindDeclareDirective, ast.KindInclude, ast.KindEval:
+		case ast.KindDeclareDirective, ast.KindInclude, ast.KindEval:
 			return
 		case ast.KindBinary:
 			switch ast.Narrow[ast.Binary](n).Op() {

@@ -805,7 +805,7 @@ func reflectsValues(method string) bool {
 // runsBuiltinMethod follows what an object of PHP keeps of what it is given.
 func (f *flowReader) runsBuiltinMethod(n ast.Node, use analyzer.Use) {
 	at := f.value(n.ID())
-	reflects := strings.HasPrefix(use.Class, reflections) && reflectsValues(use.Name)
+	reflects := !f.readsReflected(use, at) && strings.HasPrefix(use.Class, reflections) && reflectsValues(use.Name)
 	if of, ok := use.Declared(f.in); ok {
 		f.writesArguments(n, of.Member)
 	}

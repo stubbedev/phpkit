@@ -2,6 +2,9 @@
 
 namespace App\Restored;
 
+use Attribute;
+use ReflectionClass;
+
 use function App\sink;
 
 class Plain
@@ -55,6 +58,23 @@ final class Heir extends Base
 {
 }
 
+#[Attribute]
+final class Marked
+{
+    public function __construct(public string $name = 'unmarked', public string $label = 'unlabelled')
+    {
+    }
+}
+
+#[Marked('marked', label: 'labelled')]
+final class Subject
+{
+    public function greeted(string $greeting = 'hello'): string
+    {
+        return $greeting;
+    }
+}
+
 function properties(): void
 {
     sink((new Plain())->kept . '');
@@ -77,4 +97,15 @@ function restored(): void
     $restored = unserialize(serialize(new ByHand()));
     sink($restored);
     sink($restored->kept . '');
+}
+
+function reflected(): void
+{
+    $attribute = (new ReflectionClass(Subject::class))->getAttributes()[0];
+    sink($attribute->getArguments()[0] . '');
+    sink($attribute->getArguments()['label'] . '');
+    $marked = $attribute->newInstance();
+    sink($marked->name . '');
+    sink($marked->label . '');
+    sink((new ReflectionClass(Subject::class))->getMethods()[0]->getParameters()[0]->getDefaultValue());
 }

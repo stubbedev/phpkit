@@ -67,8 +67,7 @@ func (k FlowKind) String() string { return flowKindTexts[k] }
 //
 // The project is taken as installed, as Graph does. What decides whether code runs is no part of
 // a value, and an object is itself: ask for its properties by their fetches. Nothing tells of
-// what leaves the program and is read back, as from a file or the output buffer, nor of what
-// reflection reads of attributes and of the defaults of parameters.
+// what leaves the program and is read back, as from a file or the output buffer.
 type Flow struct {
 	s      *Session
 	mu     sync.Mutex
