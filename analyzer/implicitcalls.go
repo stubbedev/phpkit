@@ -261,7 +261,7 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if untold {
 		held = a.arena.Mixed(types.MixedAny)
 	}
-	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, held, s) || a.heldByForeach(target, s) {
+	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, held, s) || a.heldByForeach(target, s) || a.holdsNoObjects(target) {
 		return
 	}
 	if doubts && a.anyOf(held, isCallable) {

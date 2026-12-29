@@ -1940,6 +1940,20 @@ passedresources.php:36:29 unread-variable variable $b is never read
 passedresources.php:38:89 spent-value $a->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 passedresources.php:43:49 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:45:69 spent-value $kept is left holding a resource that may be closed, and whatever reads it next cannot use that
+plainproperties.php:15:9 unproven-call nothing shows that Closure accepts these arguments
+plainproperties.php:21:26 missing-iterable-value-type PlainProperties\Plain::$known type with no value type in iterable type array
+plainproperties.php:23:19 missing-iterable-value-type PlainProperties\Plain::$parts type with no value type in iterable type array
+plainproperties.php:30:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+plainproperties.php:44:29 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+plainproperties.php:57:22 redundant-isset $this->parts[1] in isset() is always set and never null
+plainproperties.php:63:19 missing-iterable-value-type PlainProperties\Filled::$held type with no value type in iterable type array
+plainproperties.php:67:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+plainproperties.php:88:19 missing-iterable-value-type PlainProperties\Lent::$held type with no value type in iterable type array
+plainproperties.php:90:5 missing-iterable-value-type PlainProperties\Lent::items return type with no value type in iterable type array
+plainproperties.php:113:5 missing-iterable-value-type PlainProperties\Promoted::__construct has parameter $held with no value type in iterable type array
+plainproperties.php:135:19 missing-iterable-value-type PlainProperties\Gathered::$held type with no value type in iterable type array
+plainproperties.php:165:18 missing-iterable-value-type PlainProperties\Box::$held type with no value type in iterable type array
+plainproperties.php:170:19 missing-iterable-value-type PlainProperties\Swapped::$held type with no value type in iterable type array
 possiblyclosed.php:7:9 impossible-condition is_resource($a) is always false
 possiblyclosed.php:10:14 impossible-condition is_resource($a) is always false
 possiblyclosed.php:19:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given

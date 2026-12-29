@@ -11,12 +11,13 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// propertyLosses names the properties that the code of a class may make null or unset, and
-// those that it may take items out of. What none of it does no other code can do to a property
-// that only the class can write.
+// propertyLosses names the properties that the code of a class may make null or unset, those
+// that it may take items out of, and those that it may store an object in, or an array with
+// one. What none of it does no other code can do to a property that only the class can write.
 type propertyLosses struct {
 	nulled  []string
 	emptied []string
+	filled  []string
 	unknown bool
 }
 
@@ -27,10 +28,14 @@ func (l *propertyLosses) add(property string, loses loss) {
 	if loses&losesItems != 0 {
 		l.emptied = addName(l.emptied, property)
 	}
+	if loses&takesObject != 0 {
+		l.filled = addName(l.filled, property)
+	}
 }
 
 func (l *propertyLosses) join(other propertyLosses) {
 	l.nulled, l.emptied = addNames(l.nulled, slices.Values(other.nulled)), addNames(l.emptied, slices.Values(other.emptied))
+	l.filled = addNames(l.filled, slices.Values(other.filled))
 	l.unknown = l.unknown || other.unknown
 }
 
@@ -42,14 +47,24 @@ func (l *propertyLosses) keepsItems(property string) bool {
 	return l.keepsValue(property) && !slices.Contains(l.emptied, property)
 }
 
+// holdsNoObject tells whether a property never held an object, nor an array with one.
+func (l *propertyLosses) holdsNoObject(property string) bool {
+	return !l.unknown && !slices.Contains(l.filled, property)
+}
+
+// loss is what a write may do to what is known of a property.
 type loss uint8
 
 const (
 	losesValue loss = 1 << iota
 	losesItems
+	takesObject
 )
 
-const losesAny = losesValue | losesItems
+const (
+	losesHeld = losesValue | losesItems
+	losesAny  = losesHeld | takesObject
+)
 
 // lossesOf gives what the code of a class may take from its properties.
 func (a *Analyzer) lossesOf(k codex.Class) *propertyLosses {
@@ -76,6 +91,8 @@ type lossWalk struct {
 	found   propertyLosses
 	making  propertyLosses
 	remakes bool
+	// asked are the variables that are being asked what they hold.
+	asked []string
 }
 
 var lifeMethods = [...]string{token.TextConstructor, token.TextCloneMethod, token.TextWakeup, token.TextUnserializeMethod, token.TextDestructor}
@@ -93,6 +110,9 @@ func (w *lossWalk) walkClass() {
 		m := look.Member()
 		if m.Stated()&codex.HookedProperty != 0 {
 			w.found.unknown = true
+		}
+		if m.Kind() == symbols.Property && m.Flags()&symbols.Promoted != 0 {
+			w.found.add(look.Name(), takesObject)
 		}
 		if m.Kind() != symbols.Method || m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 {
 			continue
@@ -154,6 +174,7 @@ func (w *lossWalk) enter(n ast.Node, in lossFrame) {
 	case ast.KindForeach:
 		if f := ast.Narrow[ast.Foreach](n); f.ByRef() {
 			w.iterated(f)
+			w.lost(f.Subject(), takesObject, in)
 			w.lost(f.Value(), losesAny, in)
 			return
 		}
@@ -186,23 +207,26 @@ func (w *lossWalk) called(name ast.Expr) {
 	w.remakes = w.remakes || !named || beginsOrEnds(method)
 }
 
-// assigned tells what a property loses that is assigned as a whole.
+// assigned tells what a property loses, or takes, that is assigned as a whole.
 func (w *lossWalk) assigned(as ast.Assign) loss {
+	loses := losesItems
 	switch as.Op() {
 	case token.PlusEqual:
-		return 0
+		loses = 0
 	case token.Equals:
 		if !w.a.neverNullValue(w.site, as.Value()) {
-			return losesAny
+			loses = losesHeld
 		}
-		return losesItems
 	case token.CoalesceEqual:
+		loses = 0
 		if !w.a.neverNullValue(w.site, as.Value()) {
-			return losesValue
+			loses = losesValue
 		}
-		return 0
 	}
-	return losesItems
+	if !w.givesNoObject(as.Value(), itemRoot(as.Target())) {
+		loses |= takesObject
+	}
+	return loses
 }
 
 // iterated follows a loop by reference, which leads to the properties of an object.
@@ -223,7 +247,7 @@ func (w *lossWalk) iterated(f ast.Foreach) {
 func (w *lossWalk) taken(v ast.Expr, in lossFrame) {
 	d, ok := ast.As[ast.ArrayDimFetch](v)
 	if !ok {
-		w.lost(v, losesAny, in)
+		w.lost(v, losesHeld, in)
 		return
 	}
 	if isProperty(d.Array()) {
@@ -233,13 +257,21 @@ func (w *lossWalk) taken(v ast.Expr, in lossFrame) {
 
 // lent follows what a call may be given by reference.
 func (w *lossWalk) lent(n ast.Node, in lossFrame) {
-	w.a.eachLent(w.site, n, isProperty, func(e ast.Expr) { w.lost(e, losesAny, in) })
+	w.a.eachLent(w.site, n, isWithinProperty, func(e ast.Expr) { w.lost(e, losesAny, in) })
 }
 
-// lost notes what a property loses that is written as a whole. A write to an item takes none
+func isWithinProperty(e ast.Expr) bool { return isProperty(itemRoot(e)) }
+
+// lost notes what a property loses, or takes, that is written. A write to an item takes none
 // away.
 func (w *lossWalk) lost(target ast.Expr, loses loss, in lossFrame) {
-	if target.IsNil() || loses == 0 || !isProperty(target) {
+	if target.IsNil() {
+		return
+	}
+	if target.Kind() == ast.KindArrayDimFetch {
+		target, loses = itemRoot(target), loses&takesObject
+	}
+	if loses == 0 || !isProperty(target) {
 		return
 	}
 	src, into := w.site.src.Text, &w.found
@@ -256,10 +288,15 @@ func (w *lossWalk) lost(target ast.Expr, loses loss, in lossFrame) {
 	if !own && w.elsewhere(p.Object()) {
 		return
 	}
+	name, named := codex.PropertyName(p, src)
 	if own && in.making {
 		into = &w.making
+		if named {
+			w.found.add(name, loses&takesObject)
+		} else {
+			w.found.unknown = true
+		}
 	}
-	name, named := codex.PropertyName(p, src)
 	if !named {
 		into.unknown = true
 		return
@@ -285,13 +322,147 @@ func (w *lossWalk) elsewhere(object ast.Expr) bool {
 	})
 }
 
+// givesNoObject tells whether an expression is written so that it gives no object and no array
+// with one, if the property that it is stored in holds none.
+func (w *lossWalk) givesNoObject(e, into ast.Expr) bool {
+	each := func(of ...ast.Expr) bool {
+		return !slices.ContainsFunc(of, func(e ast.Expr) bool { return !w.givesNoObject(e, into) })
+	}
+	switch e.Kind() {
+	case ast.KindMagicConst, ast.KindInterpolatedString, ast.KindIsset, ast.KindEmpty, ast.KindInstanceOf:
+		return true
+	case ast.KindLiteral, ast.KindConstFetch:
+		return codex.IsLiteral(e, w.site.src.Text)
+	case ast.KindCast:
+		c := ast.Narrow[ast.Cast](e)
+		return c.Token() != token.ObjectCast && (c.Token() != token.ArrayCast || each(c.Operand()))
+	case ast.KindUnary:
+		u := ast.Narrow[ast.Unary](e)
+		return u.Op() != token.At || each(u.Operand())
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](e)
+		return b.Op() != token.Pipe && (b.Op() != token.Coalesce && b.Op() != token.Plus || each(b.Left(), b.Right()))
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		return each(t.Else()) && (t.Then().IsNil() && each(t.Cond()) || !t.Then().IsNil() && each(t.Then()))
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](e).Arms().All() {
+			if !each(arm.Body()) {
+				return false
+			}
+		}
+		return true
+	case ast.KindAssign:
+		return each(ast.Narrow[ast.Assign](e).Value())
+	case ast.KindArray:
+		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+			if !item.IsNil() && (item.ByRef() || !each(item.Value())) {
+				return false
+			}
+		}
+		return true
+	case ast.KindArrayDimFetch:
+		return each(itemRoot(e))
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		return w.sameProperty(e, into)
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		return w.callGivesNoObject(e, into)
+	case ast.KindVariable:
+		return w.variableHoldsNoObject(ast.VariableName(w.site.src.Text, ast.Narrow[ast.Variable](e)), into)
+	}
+	return false
+}
+
+// sameProperty tells whether an expression reads the property that is written, of an object
+// that runs the code or of the class.
+func (w *lossWalk) sameProperty(e, into ast.Expr) bool {
+	if p, ok := ast.As[ast.PropertyFetch](e); ok && !isThis(p.Object(), w.site.src.Text) {
+		return false
+	}
+	return e.Kind() == into.Kind() && e.Span().Text(w.site.src.Text) == into.Span().Text(w.site.src.Text)
+}
+
+func (w *lossWalk) callGivesNoObject(e, into ast.Expr) bool {
+	var few [fewTargets]declared
+	targets, resolved := w.a.siteTargets(w.site, e.Node(), few[:0])
+	if !resolved || len(targets) == 0 {
+		return false
+	}
+	for _, d := range targets {
+		if !w.targetGivesNoObject(d, e, into) {
+			return false
+		}
+	}
+	return true
+}
+
+func (w *lossWalk) targetGivesNoObject(d declared, call, into ast.Expr) bool {
+	if d.kind != FunctionCall {
+		return w.a.namesNoObject(w.a.memberType(d.look))
+	}
+	given := w.a.functionReturnType(d.member)
+	return w.a.namesNoObject(given) || w.a.allOf(given, isPlainOrArray) && passesOn[d.builtinName()] && w.argumentsHoldNoObject(call, into)
+}
+
+// passesOn are the functions of PHP whose array has nothing in it but plain values and what they
+// are given.
+var passesOn = map[string]bool{
+	functionArraySlice: true, functionArrayMerge: true, functionArrayFilter: true, functionArrayUnique: true, functionArrayReverse: true, functionArrayValues: true,
+	functionUnpack: true,
+}
+
+func isPlainOrArray(atom types.Type) bool { return isScalar(atom) || isNull(atom) || isArray(atom) }
+
+func (w *lossWalk) argumentsHoldNoObject(e, into ast.Expr) bool {
+	for _, arg := range handedArgs(e.Node()).All() {
+		if !w.givesNoObject(arg.Value(), into) {
+			return false
+		}
+	}
+	return true
+}
+
+// namesNoObject tells whether a type leaves no room for an object, also not in an array.
+func (a *Analyzer) namesNoObject(t types.Type) bool {
+	return !t.IsNil() && a.allOf(t, isPlainOrArray) && !a.holdsUnnamed(t, 0) && !a.carriesObject(t, 0)
+}
+
+// variableHoldsNoObject tells whether everything that a variable is given, as a whole or as an
+// item, is written so that it gives no object. What it is given of itself adds nothing.
+func (w *lossWalk) variableHoldsNoObject(name string, into ast.Expr) bool {
+	if slices.Contains(w.asked, name) {
+		return true
+	}
+	if name == token.TextThis {
+		return false
+	}
+	w.asked = append(w.asked, name)
+	defer func() { w.asked = w.asked[:len(w.asked)-1] }()
+	p, given := parameterNamed(w.site.member, name)
+	if given && (p.Flags()&symbols.ByRef != 0 || !w.a.namesNoObject(w.a.arena.Import(p.Native()))) {
+		return false
+	}
+	values, all := w.a.valuesStored(w.site, func(e ast.Expr) bool { return w.a.rootedIn(w.site, e, name) })
+	return all && (given || len(values) > 0) && !slices.ContainsFunc(values, func(e ast.Expr) bool { return !w.givesNoObject(e, into) })
+}
+
+func (a *Analyzer) rootedIn(site bodySite, e ast.Expr, name string) bool {
+	v, ok := dimRoot(e)
+	return ok && ast.VariableName(site.src.Text, v) == name
+}
+
 // valuesAssigned gives what a body assigns to a variable, and whether nothing else can write
 // it.
 func (a *Analyzer) valuesAssigned(site bodySite, name string) (values []ast.Expr, all bool) {
-	names := func(e ast.Expr) bool {
+	return a.valuesStored(site, func(e ast.Expr) bool {
 		v, ok := ast.As[ast.Variable](e)
 		return ok && ast.VariableName(site.src.Text, v) == name
-	}
+	})
+}
+
+// valuesStored gives what a body assigns to the targets that are asked for, and whether nothing
+// else can write them.
+func (a *Analyzer) valuesStored(site bodySite, names func(ast.Expr) bool) (values []ast.Expr, all bool) {
 	all = true
 	writes := func(target ast.Expr) { all = all && !names(target) }
 	ast.Walk(site.body, func(n ast.Node) bool {
@@ -539,4 +710,19 @@ func (a *Analyzer) writtenByClass(look codex.Lookup) bool {
 		return k.Decl().Flags()&symbols.Final != 0 && k.Decl().Parent() == token.TextNone
 	}
 	return false
+}
+
+// holdsNoObjects tells whether a target is a property, or an item in one, in which nothing that
+// can write it ever stores an object.
+func (a *Analyzer) holdsNoObjects(target ast.Expr) bool {
+	root := itemRoot(target)
+	if !a.fn.inClass || !isProperty(root) {
+		return false
+	}
+	path, ok := a.stateKey(root)
+	if !ok {
+		return false
+	}
+	look, _, ok := a.propertyOnPath(path)
+	return ok && a.writtenByClass(look) && a.lossesOf(a.fn.class).holdsNoObject(look.Name())
 }

@@ -196,7 +196,7 @@ func LeavesInReference(c ast.Closure, name, src string) (left ast.Expr, ok bool)
 			return ast.Expr{}, false
 		}
 		as, assigns := ast.As[ast.Assign](st.Expr())
-		if !assigns || as.ByRef() || as.Op() != token.Equals || !isLiteral(as.Value(), src) {
+		if !assigns || as.ByRef() || as.Op() != token.Equals || !IsLiteral(as.Value(), src) {
 			return ast.Expr{}, false
 		}
 		v, isVariable := ast.As[ast.Variable](as.Target())
@@ -227,7 +227,9 @@ func calledAs(c ast.Call, src string) string {
 	return callee[strings.LastIndexByte(callee, token.CharBackslash)+1:]
 }
 
-func isLiteral(e ast.Expr, src string) bool {
+// IsLiteral tells whether an expression is a literal, or one of the words for true, false and
+// null.
+func IsLiteral(e ast.Expr, src string) bool {
 	switch e.Kind() {
 	case ast.KindLiteral:
 		return true
