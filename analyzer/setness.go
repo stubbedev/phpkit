@@ -107,11 +107,26 @@ func (a *Analyzer) unrecorded() func() {
 func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
 	defer a.unrecorded()()
 	for _, v := range vars.All() {
-		if a.setness(v, issetCheck, maybeSet, s) != alwaysSet || a.doubtful(v, s) || a.quietly(v, s).missable {
+		if !a.issetGives(alwaysSet, v, s) || a.quietly(v, s).missable {
 			return false
 		}
 	}
 	return true
+}
+
+// oneUnset tells whether one of the expressions is surely not set.
+func (a *Analyzer) oneUnset(vars ast.Nodes[ast.Expr], s *scope) bool {
+	defer a.unrecorded()()
+	for _, v := range vars.All() {
+		if a.issetGives(neverSet, v, s) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) issetGives(found setness, e ast.Expr, s *scope) bool {
+	return a.setness(e, issetCheck, maybeSet, s) == found && !a.doubtful(e, s)
 }
 
 func (a *Analyzer) doubtful(e ast.Expr, s *scope) bool {

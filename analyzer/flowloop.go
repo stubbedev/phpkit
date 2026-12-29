@@ -47,6 +47,14 @@ type exit struct {
 	// overlaid tells that a foreach in the body puts its own keys or items in a variable
 	// of this one.
 	overlaid bool
+	// primed tells that the body is walked for the first time, with what was there before the
+	// loop, only to learn what it leaves for the next walk.
+	primed bool
+}
+
+// primes tells whether the body of a loop is walked for the first time.
+func (a *Analyzer) primes() bool {
+	return slices.ContainsFunc(a.exits[a.fn.exits:], func(e exit) bool { return e.primed })
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -120,7 +128,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.rereads.again(reading)
 		primed := a.clone(start)
 		a.quiet++
+		a.exits[len(a.exits)-1].primed = true
 		back, out := a.pass(st, primed)
+		a.exits[len(a.exits)-1].primed = false
 		a.quiet--
 		a.sweepWritten(back, first)
 		a.bodyEnded(st, back)

@@ -111,6 +111,10 @@ func (a *Analyzer) narrowEach(cond ast.Expr, s *scope, truthy bool) {
 			}
 			return
 		}
+		if a.primes() && a.oneUnset(vars, s) {
+			s.exited = true
+			return
+		}
 		for _, v := range vars.All() {
 			a.isSet(v, s)
 		}
