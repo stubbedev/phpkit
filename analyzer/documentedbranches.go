@@ -43,7 +43,7 @@ func (a *Analyzer) excludeEvaluated(documented, natively bool, s *scope) exclusi
 }
 
 func (a *Analyzer) onlyDocumentedSet(e ast.Expr, v valued, held setness, s *scope) bool {
-	return a.strict&StrictNativeBranches != 0 && held == alwaysSet && (isUnknown(v.native) || a.anyOf(v.native, isNull) || !a.staysInitialized(e, s))
+	return a.strict&StrictNativeBranches != 0 && held == alwaysSet && ((isUnknown(v.native) || a.anyOf(v.native, isNull)) && !a.neverNull(v.native) || !a.staysInitialized(e, s))
 }
 
 func (a *Analyzer) staysInitialized(e ast.Expr, s *scope) bool {

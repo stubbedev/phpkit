@@ -609,6 +609,25 @@ documentedfallback.php:17:45 possibly-invalid-return-statement DocumentedFallbac
 documentedfallback.php:20:36 non-nullable-coalesce $x on the left side of ?? is always set and never null
 documentedfallback.php:22:39 non-nullable-coalesce $x on the left side of ?? is always set and never null
 documentedfallback.php:24:42 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedkeys.php:16:16 redundant-isset $options['limit'] in isset() is always set and never null
+documentedkeys.php:17:9 non-existent-method method DocumentedKeys\Items::missing() does not exist
+documentedkeys.php:25:15 redundant-isset $options['limit'] in isset() is always set and never null
+documentedkeys.php:28:5 unreachable-code code after if is unreachable
+documentedkeys.php:28:5 non-existent-method method DocumentedKeys\Items::missing() does not exist
+documentedkeys.php:35:16 redundant-isset $limit in isset() is always set and never null
+documentedkeys.php:36:9 non-existent-method method DocumentedKeys\Items::missing() does not exist
+documentedkeys.php:43:19 redundant-isset $options['page']['limit'] in isset() is always set and never null
+documentedkeys.php:44:9 non-existent-method method DocumentedKeys\Items::missing() does not exist
+documentedkeys.php:51:9 unproven-call nothing shows that Closure accepts these arguments
+documentedkeys.php:57:21 invalid-argument argument $options of DocumentedKeys\refused expects array{limit: int}, array{} given
+documentedkeys.php:58:18 invalid-argument argument $options of DocumentedKeys\late expects array{limit: int}, array{} given
+documentedkeys.php:59:21 invalid-argument argument $limit of DocumentedKeys\untyped expects int, null given
+documentedkeys.php:60:20 invalid-argument argument $options of DocumentedKeys\nested expects array{page: array{limit: int}}, array{} given
+documentedkeys.php:66:18 redundant-isset $options['limit'] in isset() is always set and never null
+documentedkeys.php:72:16 redundant-isset $options['limit'] in isset() is always set and never null
+documentedkeys.php:81:16 redundant-isset $options['limit'] in isset() is always set and never null
+documentedkeys.php:84:16 redundant-isset $options['limit'] in isset() is always set and never null
+documentedkeys.php:101:16 redundant-isset $limit in isset() is always set and never null
 domnullbytes.php:5:73 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 domnullbytes.php:6:64 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 domnullbytes.php:7:63 uncaught-error ValueError can be thrown here, and nothing catches or declares it

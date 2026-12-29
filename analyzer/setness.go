@@ -107,7 +107,10 @@ func (a *Analyzer) unrecorded() func() {
 func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
 	defer a.unrecorded()()
 	for _, v := range vars.All() {
-		if !a.issetGives(alwaysSet, v, s) || a.quietly(v, s).missable {
+		if !a.issetGives(alwaysSet, v, s) {
+			return false
+		}
+		if held := a.quietly(v, s); held.missable || a.doubtsTags() && a.onlyDocumentedSet(v, held, alwaysSet, s) {
 			return false
 		}
 	}
