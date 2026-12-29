@@ -2016,6 +2016,40 @@ privatelykept.php:171:109 unproven-call nothing shows that fwrite accepts these 
 privatelykept.php:173:83 missing-throws-docblock PrivatelyKept\walking can throw Exception, which it does not declare
 privatelykept.php:175:74 unproven-call nothing shows that fwrite accepts these arguments
 privatelykept.php:177:64 unproven-call nothing shows that fwrite accepts these arguments
+promises.php:5:35 unproven-assertion nothing shows that $x is string where Promises\nothing returns, as @phpstan-assert of Promises\nothing says: it is mixed
+promises.php:7:102 unproven-assertion nothing shows that $x is string where Promises\wrongBranch returns, as @phpstan-assert of Promises\wrongBranch says: it is mixed~string
+promises.php:7:61 missing-throws-docblock Promises\wrongBranch can throw InvalidArgumentException, which it does not declare
+promises.php:9:59 unproven-assertion nothing shows that $x is string where Promises\early returns, as @phpstan-assert of Promises\early says: it is mixed
+promises.php:9:91 missing-throws-docblock Promises\early can throw InvalidArgumentException, which it does not declare
+promises.php:11:35 unproven-assertion nothing shows that $x is string where Promises\always returns, as @phpstan-assert-if-true of Promises\always says: it is mixed
+promises.php:13:34 unproven-assertion nothing shows that $x is string where Promises\other returns, as @phpstan-assert-if-true of Promises\other says: it is int
+promises.php:15:37 unproven-assertion nothing shows that $x is string where Promises\reversed returns, as @phpstan-assert-if-false of Promises\reversed says: it is mixed~string
+promises.php:17:96 unproven-assertion nothing shows that $x is not null where Promises\denied returns, as @phpstan-assert of Promises\denied says: it is mixed~false
+promises.php:17:55 missing-throws-docblock Promises\denied can throw InvalidArgumentException, which it does not declare
+promises.php:19:98 unproven-assertion nothing shows that $x is non-empty-string where Promises\weaker returns, as @phpstan-assert of Promises\weaker says: it is string
+promises.php:19:57 missing-throws-docblock Promises\weaker can throw InvalidArgumentException, which it does not declare
+promises.php:21:50 unproven-assertion nothing shows that $x is string where Promises\replaced returns, as @phpstan-assert of Promises\replaced says: it is 'text'
+promises.php:21:37 unread-variable variable $x is never read
+promises.php:23:33 unproven-assertion nothing shows that $x->name is string where Promises\member returns, as @phpstan-assert of Promises\member says: it is string|null
+promises.php:26:56 missing-throws-docblock Promises\shown can throw InvalidArgumentException, which it does not declare
+promises.php:41:55 missing-throws-docblock Promises\present can throw InvalidArgumentException, which it does not declare
+promises.php:43:58 missing-throws-docblock Promises\named can throw InvalidArgumentException, which it does not declare
+promises.php:47:81 missing-throws-docblock Promises\instance can throw InvalidArgumentException, which it does not declare
+promises.php:50:48 missing-throws-docblock Promises\ints can throw InvalidArgumentException, which it does not declare
+promises.php:51:51 missing-throws-docblock Promises\ints can throw InvalidArgumentException, which it does not declare
+promises.php:54:35 missing-throws-docblock Promises\stops can throw InvalidArgumentException, which it does not declare
+promises.php:69:51 unproven-assertion nothing shows that $given is string where Promises\Anything::accepts returns, as @phpstan-assert-if-true of Promises\Check::accepts says: it is nonnull
+promises.php:70:48 unproven-assertion nothing shows that $given is string where Promises\Anything::check returns, as @phpstan-assert of Promises\Base::check says: it is mixed
+promises.php:75:64 missing-throws-docblock Promises\Holder::open can throw LogicException, which it does not declare
+promises.php:81:35 unproven-assertion nothing shows that $this->leaf is not null where Promises\Holder::had returns, as @phpstan-assert-if-true of Promises\Holder::had says: it is Promises\Leaf|null
+promises.php:83:57 unproven-assertion nothing shows that $this->leaf is not null where Promises\Holder::close returns, as @phpstan-assert of Promises\Holder::close says: it is null
+promises.php:98:39 unproven-assertion nothing shows that $this->first() is T where Promises\Items::isEmpty returns, as @phpstan-assert-if-false of Promises\Bag::isEmpty says: it is T|null
+promises.php:106:110 unproven-assertion nothing shows that $x is string where Promises\UsesTexts::text returns, as @phpstan-assert of Promises\UsesTexts::text says: it is mixed~int
+promises.php:106:69 missing-throws-docblock Promises\UsesTexts::text can throw InvalidArgumentException, which it does not declare
+promises.php:110:1 missing-type-arguments Promises\later return type with generic Generator but no type arguments
+promises.php:110:112 unproven-assertion nothing shows that $x is string where Promises\later returns, as @phpstan-assert of Promises\later says: it is string
+promises.php:110:62 missing-throws-docblock Promises\later can throw InvalidArgumentException, which it does not declare
+promises.php:117:65 unproven-assertion nothing shows that $this->ended is not null where Promises\Owner::renew returns, as @phpstan-assert of Promises\Owner::renew says: it is Promises\Ended|null
 promoteditems.php:16:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 promoteditems.php:13:21 unproven-write a write through a reference leaves $this->data holding array<mixed>, declared array<string, mixed>
 promoteditems.php:21:34 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

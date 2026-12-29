@@ -250,6 +250,7 @@ type function struct {
 	yields      [2]types.Type
 	yieldedFrom int
 	returns     types.Type
+	promises    []promise
 	declared    types.Type
 	sentReturn  types.Type
 	body        ast.Block
@@ -707,6 +708,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 	a.docblockSignature(fn, a.arena.Import, memberHead(fn))
 	a.assertTags(fn, a.memberParams(fn), types.Type{}, memberHead(fn))
 	f, s := a.functionEntry(fn, fd)
+	f.promises = a.promises(fn, f.subject, a.arena.Import)
 	a.purityTags(fn, codex.Class{})
 	f.effects = a.functionEffects(fn, fd.Body())
 	a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
@@ -1063,6 +1065,9 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 		f.effects = a.methodEffects(k, f.member, m.Body())
 	}
 	defer a.leaveBody(s)
+	if look, ok := k.Method(f.subject.name); ok && !m.Body().IsNil() {
+		f.promises = a.methodPromises(look, f.subject)
+	}
 	constructs := strings.EqualFold(f.subject.name, token.TextConstructor)
 	if !constructs && !f.static {
 		s.vars.putAll(a.walking.guards)

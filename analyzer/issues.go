@@ -396,6 +396,7 @@ const (
 	UnprovenCast
 	UnprovenWrite
 	UnprovenOperand
+	UnprovenAssertion
 	SpentValue
 	KeptReference
 	NonPublicMagicMethod
@@ -798,6 +799,7 @@ const (
 	codeUnprovenCast                           = "unproven-cast"
 	codeUnprovenWrite                          = "unproven-write"
 	codeUnprovenOperand                        = "unproven-operand"
+	codeUnprovenAssertion                      = "unproven-assertion"
 	codeSpentValue                             = "spent-value"
 	codeRefusedByPHP                           = "refused-by-php"
 	codeKeptReference                          = "kept-reference"
@@ -1164,6 +1166,7 @@ const (
 	psalmUnprovenCast                           = ""
 	psalmUnprovenWrite                          = ""
 	psalmUnprovenOperand                        = ""
+	psalmUnprovenAssertion                      = ""
 	psalmSpentValue                             = ""
 	psalmRefusedByPHP                           = ""
 	psalmKeptReference                          = ""
@@ -1808,6 +1811,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UnprovenCast:                           {codeUnprovenCast, psalmUnprovenCast, proofRules, shapeFormatted, msgSpecific},
 	UnprovenWrite:                          {codeUnprovenWrite, psalmUnprovenWrite, proofRules, shapeFormatted, msgSpecific},
 	UnprovenOperand:                        {codeUnprovenOperand, psalmUnprovenOperand, proofRules, shapeFormatted, msgSpecific},
+	UnprovenAssertion:                      {codeUnprovenAssertion, psalmUnprovenAssertion, proofRules, shapeFormatted, msgSpecific},
 	SpentValue:                             {codeSpentValue, psalmSpentValue, proofRules, shapeFormatted, msgSpecific},
 	RefusedByPHP:                           {codeRefusedByPHP, psalmRefusedByPHP, proofRules, shapeFormatted, msgSpecific},
 	KeptReference:                          {codeKeptReference, psalmKeptReference, proofRules, shapeFormatted, msgSpecific},

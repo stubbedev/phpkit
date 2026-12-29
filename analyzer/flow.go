@@ -484,6 +484,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.dropJumps()
 	s.exited = s.exited || s.nativeDead > 0 && a.infersAsPsalm()
 	a.reportMixedAssignments(mixed)
+	if !s.exited {
+		a.provenPromises(ast.Expr{}, a.arena.Null(), a.fn.end(), s)
+	}
 	a.endReferences(s)
 	if !s.exited {
 		a.spentLeft(a.fn.end(), s)

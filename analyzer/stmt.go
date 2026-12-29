@@ -972,6 +972,7 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.escapes(a.fn.exits, false)
 	if r.Value().IsNil() {
+		a.provenPromises(ast.Expr{}, a.arena.Null(), r.Span(), s)
 		a.exitPoint(r.Stmt(), outsideJumps, s)
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 		a.referencesLeft(s)
@@ -992,6 +993,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	t := a.expand(a.annotated(token.TextNone, held.typ))
 	a.handed, a.closurePlace, a.closureParams = handed, lambdaPlace{}, nil
 	a.provenReturn(t, r.Span(), s)
+	a.provenPromises(r.Value(), t, r.Span(), s)
 	a.exitPoint(r.Stmt(), outsideJumps, s)
 	if !a.skipsReturn(s) {
 		a.noteReturned(t)
