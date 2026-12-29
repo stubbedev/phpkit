@@ -5196,6 +5196,9 @@ func (a *Analyzer) mayHoldUndeclared(object types.Type) bool {
 }
 
 func (a *Analyzer) magicProperty(k codex.Class, name string, at ast.Span) {
+	if _, hidden := k.Property(name); hidden {
+		return
+	}
 	if a.features&FeatureReportMagicProperties == 0 || k.Extends(token.TextStdClass) || a.features&FeatureReportDynamicProperties == 0 && a.undeclaredHandled(k) {
 		return
 	}

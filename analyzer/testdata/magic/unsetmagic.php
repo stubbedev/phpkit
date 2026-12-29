@@ -44,3 +44,20 @@ function drop(Bag $bag, Readable $readable, Plain $plain): void
     unset($plain->missing);
     echo $bag->first;
 }
+
+final class Hiding
+{
+    private string $held = 'held';
+
+    public function __get(string $name): string
+    {
+        return $this->held . $name;
+    }
+}
+
+function hidden(Hiding $hiding): string
+{
+    return $hiding->held . $hiding->absent;
+}
+
+print(hidden(new Hiding()));

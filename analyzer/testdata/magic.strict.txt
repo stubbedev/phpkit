@@ -6,3 +6,4 @@ unsetmagic.php:41:24 non-existent-magic-property property UnsetMagic\Bag::$secon
 unsetmagic.php:42:11 non-existent-magic-property property UnsetMagic\Readable::$first does not exist
 unsetmagic.php:44:11 non-existent-property property UnsetMagic\Plain::$missing does not exist
 unsetmagic.php:45:10 non-existent-magic-property property UnsetMagic\Bag::$first does not exist
+unsetmagic.php:60:28 non-existent-magic-property property UnsetMagic\Hiding::$absent does not exist
