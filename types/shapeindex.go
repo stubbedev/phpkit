@@ -22,7 +22,9 @@ const (
 
 type postingKind uint64
 
-func (k postingKind) at(hash uint64) uint64 { return mix(hash, uint64(k)) }
+// at gives where a kind of posting is for a hash. The kind is mixed first: beside a number
+// as small as itself it would only change that into another small one.
+func (k postingKind) at(hash uint64) uint64 { return mix(mix(0, uint64(k)), hash) }
 
 // shapeIndex finds the shapes held by a union that another shape may join
 // with. Two sealed shapes join only when they agree on a required item, or
@@ -349,7 +351,7 @@ func (a *Arena) valueAt(key uint32, value ID) uint64 {
 // equalAt hashes a key with its value so that equal values hash alike.
 func (a *Arena) equalAt(item node) uint64 {
 	value := ID(item.b)
-	h := mix(uint64(item.a), a.equalHash(value))
+	h := mix(mix(0, uint64(item.a)), a.equalHash(value))
 	if layouts[a.nodes[value].kind].has(listCD) {
 		for _, id := range a.list(a.nodes[value]) {
 			h = mix(h, a.equalHash(id))

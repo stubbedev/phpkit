@@ -22,6 +22,7 @@ const (
 	errGrown      = "adding a class to a union of %d compared %d classes, to one of %d compared %d"
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
 	manyClasses   = 512
+	numberedApart = 8
 	shorterItems  = 8
 	longerItems   = 200
 
@@ -54,6 +55,7 @@ const (
 	errContained   = "%s is contained in a set of %s: got %t, want %t"
 	errDeep        = "joining arrays of %d levels relates %d pairs and passes %d parts, of %d levels %d and %d"
 	errLonger      = "joining a shape of %d items with one of %d relates %d pairs, one of %d with one of %d relates %d"
+	errNumbered    = "joining %d shapes whose keys were numbered %d apart passes %d parts, joining %d passes %d"
 	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
 )
 
@@ -88,6 +90,38 @@ func TestJoiningShapesGrowsLinearly(t *testing.T) {
 	once, twice := comparedJoining(manyShapes), comparedJoining(2*manyShapes)
 	if twice > linearGrowth*once {
 		t.Errorf(errGrowth, manyShapes, once, 2*manyShapes, twice)
+	}
+}
+
+// passedJoiningNumbered joins shapes that differ in both of their items, of which so many
+// types were made between the two keys.
+func passedJoiningNumbered(shapes, apart int) int {
+	a := types.NewArena()
+	id := a.StringLit(selfClass)
+	for i := range apart {
+		a.IntLit(int64(i))
+	}
+	of := a.StringLit(unknownClass)
+	joined := make([]types.Type, shapes)
+	for i := range joined {
+		joined[i] = a.Shape(types.ShapeSpec{Items: []types.Type{
+			a.ShapeItem(id, a.IntLit(int64(i)), false),
+			a.ShapeItem(of, a.Named(strconv.Itoa(i), types.Exact), false),
+		}})
+	}
+	before := a.PartsPassed()
+	a.Union(joined...)
+	return a.PartsPassed() - before
+}
+
+// TestKeysNumberedCloselyAreToldApart has two keys whose numbers differ by little: a hash that
+// takes one for the other finds each shape held to be one that another may join with.
+func TestKeysNumberedCloselyAreToldApart(t *testing.T) {
+	for apart := range numberedApart {
+		once, twice := passedJoiningNumbered(classes, apart), passedJoiningNumbered(2*classes, apart)
+		if twice > linearGrowth*once {
+			t.Errorf(errNumbered, classes, apart, once, 2*classes, twice)
+		}
 	}
 }
 
