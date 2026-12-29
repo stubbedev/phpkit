@@ -513,7 +513,7 @@ func (a *Arena) join(j joining, x Type) (Type, bool) {
 		if (rel.within|same|1<<KindMixed)&(1<<k) == 0 || a.unlike(j, x.id, id) {
 			continue
 		}
-		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Equal(a.Type(id), x) || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
+		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Equal(a.Type(id), x) || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) && !withoutArguments(x, a.Type(id)) {
 			a.scratch[mark+i] = a.absorbed(a.Type(id), x).id
 			return x, false
 		}
@@ -522,7 +522,7 @@ func (a *Arena) join(j joining, x Type) (Type, bool) {
 	all := everything(x)
 	for _, id := range a.scratch[mark:] {
 		ny := &nodes[id]
-		if !all && ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || a.unlike(j, x.id, id) || !a.contains(x.id, id)) {
+		if !all && ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || a.unlike(j, x.id, id) || !a.contains(x.id, id) || withoutArguments(a.Type(id), x)) {
 			kept = append(kept, id)
 			continue
 		}
@@ -551,6 +551,12 @@ func (a *Arena) join(j joining, x Type) (Type, bool) {
 	}
 	a.scratch = append(a.scratch, x.id)
 	return x, false
+}
+
+// withoutArguments tells whether a type is the class of a generic one with nothing said of its
+// arguments, which each of the two is taken to hold the other of.
+func withoutArguments(t, generic Type) bool {
+	return t.Kind() == KindNamed && generic.Kind() == KindNamed && t.Len() == 0 && generic.Len() > 0 && t.Late() == generic.Late() && strings.EqualFold(t.Class(), generic.Class())
 }
 
 func (a *Arena) absorbed(container, x Type) Type {
@@ -827,6 +833,9 @@ func wholeFloats(r Range) bool {
 }
 
 func (a *Arena) mergeNamed(y, x Type) (Type, bool) {
+	if withoutArguments(y, x) || withoutArguments(x, y) {
+		return a.named(y.Class(), y.Late(), y.n().flags&x.n().flags&flagInstance, nil), true
+	}
 	if !sameGeneric(y, x) || y.Len() == 0 {
 		return Type{}, false
 	}

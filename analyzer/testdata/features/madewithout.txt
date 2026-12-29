@@ -1,0 +1,3 @@
+12:1 [8.3] excess-type-arguments Features\MadeWithout\Box<int> gives 1 type arguments, but Features\MadeWithout\Box takes 0
+14:14 [8.3] $made ? new Box() : $given => Features\MadeWithout\Box
+15:14 [8.3] $made ? $given : new Box() => Features\MadeWithout\Box

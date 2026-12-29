@@ -13,3 +13,9 @@ int|5 int
 "int<1, max>|-5" "-5|int<1, max>"
 "int<min, 1>|int<5, max>|7" "int<min, 1>|int<5, max>"
 "int<min, 1>|int<5, max>|3" "3|int<min, 1>|int<5, max>"
+# A generic class and the class alone, which tells nothing of the arguments, in
+# either order.
+Foo<int>|Foo Foo
+Foo|Foo<int> Foo
+Producer<int>|Producer<string>|Producer Producer
+Producer<int>|Producer|Producer<string> Producer
