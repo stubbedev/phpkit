@@ -20,6 +20,8 @@ divergingoperands.php:37:5 non-boolean-condition && expects a boolean, string gi
 divergingoperands.php:38:5 non-boolean-condition || expects a boolean, int<min, -1>|int<1, max> given
 divergingoperands.php:38:5 redundant-condition $i is always true
 divergingoperands.php:43:5 disallowed-construct the short ternary operator is not allowed
+lentnulls.php:30:18 possibly-invalid-argument argument $value of count expects array<int>|Countable, array<int>|null given
+lentnulls.php:30:5 invalid-return-statement LentNulls\items returns mixed, declared int
 optionalfetches.php:7:66 missing-iterable-value-type Optionalfetches\V::$arr type with no value type in iterable type array
 optionalfetches.php:7:44 unread-property private property Optionalfetches\V::$pr is never read
 optionalfetches.php:34:3 missing-parameter-type Optionalfetches\U::b has parameter $im with no type

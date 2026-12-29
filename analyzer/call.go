@@ -4126,7 +4126,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		return types.Type{}
 	}
 	if object.Benevolent() && others > 0 {
-		nulls, invalid = 0, types.Type{}
+		invalid = types.Type{}
+		if !nullsafe {
+			nulls = 0
+		}
 	}
 	if !invalid.IsNil() && others == 0 {
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
