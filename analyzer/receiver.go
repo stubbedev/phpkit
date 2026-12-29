@@ -63,7 +63,8 @@ func (a *Analyzer) receiverEffect(d declared) receiverEffect {
 	if effect != mayWriteReceiver || !a.infersUndeclared() || !d.member.Type().IsNil() {
 		return effect
 	}
-	if d.exact = d.exact || runsExactly(d); isNull(a.returnedBy(d)) {
+	d.exact = d.exact || runsExactly(d)
+	if returned, _ := a.returnedBy(d); isNull(returned) {
 		return writesReceiver
 	}
 	return effect

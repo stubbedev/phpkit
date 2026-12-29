@@ -20,25 +20,25 @@ const (
 func (a *Analyzer) infersUndeclared() bool { return a.features&FeatureInferUndeclared != 0 }
 
 // returnedBy gives the type a function or method returns: the declared one, or
-// what its body gives when it is certain that this body runs.
-func (a *Analyzer) returnedBy(d declared) types.Type {
+// what its body gives when it is certain that this body runs, which may follow from the arguments.
+func (a *Analyzer) returnedBy(d declared) (types.Type, looseReturn) {
 	t := a.returnType(d)
 	switch {
 	case !a.infersUndeclared():
-		return t
+		return t, looseReturn{}
 	case d.kind != FunctionCall && a.leavesItemsUntold(d.look, t):
-		return a.withItemsTold(d, t)
+		return a.withItemsTold(d, t), looseReturn{}
 	case !t.IsNil():
-		return t
+		return t, looseReturn{}
 	}
 	if !a.runsReadably(d) {
 		a.inferred.late = a.inferred.late || !d.exact && ofOwnObject(d)
-		return types.Type{}
+		return types.Type{}, looseReturn{}
 	}
 	if d.kind != FunctionCall {
 		if held, told := a.returnedInClass(d); told {
 			a.inferredSource(held)
-			return a.provenUnions(held.typ)
+			return a.provenUnions(held.typ), looseReturn{}
 		}
 	}
 	found := a.inferenceOf(d)
@@ -46,14 +46,15 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 		if received, ok := a.asReceived(d); !ok {
 			a.inferred.late = a.inferred.late || ofOwnObject(d)
 		} else if own := a.inferenceOf(received); own != nil && !own.typ.IsNil() {
-			found = own
+			found, d = own, received
 		}
 	}
+	loose := a.looseIn(d, found)
 	if found == nil || found.typ.IsNil() {
-		return types.Type{}
+		return types.Type{}, loose
 	}
 	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted, missable: found.missable})
-	return a.provenUnions(a.arena.Import(found.typ))
+	return a.provenUnions(a.arena.Import(found.typ)), loose
 }
 
 // leavesItemsUntold tells whether a private method says of what it returns only that it is an
@@ -176,13 +177,13 @@ func inferredKeyOf(d declared) inferredKey {
 		return inferredKey{included: d.included}
 	}
 	if d.kind == FunctionCall {
-		return inferredKey{member: d.member, left: d.left}
+		return inferredKey{member: d.member, left: d.left, given: d.given.named()}
 	}
 	declaring := d.look.Declaring()
 	if d.received || declaring.Kind() == symbols.Trait {
-		return inferredKey{class: d.class.Name(), member: d.member, received: d.received, left: d.left}
+		return inferredKey{class: d.class.Name(), member: d.member, received: d.received, left: d.left, given: d.given.named()}
 	}
-	return inferredKey{class: declaring.Name(), member: d.member, left: d.left}
+	return inferredKey{class: declaring.Name(), member: d.member, left: d.left, given: d.given.named()}
 }
 
 func (a *Analyzer) inferenceOf(d declared) *inference {
@@ -191,7 +192,7 @@ func (a *Analyzer) inferenceOf(d declared) *inference {
 
 // bodyRun leaves of a call what tells which body runs.
 func bodyRun(d declared) declared {
-	return declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, received: d.received, ok: true}
+	return declared{member: d.member, look: d.look, class: d.class, name: d.name, kind: d.kind, exact: d.exact, received: d.received, given: d.given, ok: true}
 }
 
 // inferBody reads the body, and adds what it returns to what is known before the change.
@@ -208,6 +209,7 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	if !ok || a.inferred.stopped() {
 		return gives, false
 	}
+	gives.follows = a.followsParams(d, returned.typ)
 	was := a.arena.Import(before.typ)
 	t := a.grown(was, returned.typ, change)
 	if a.inferred.strict || strictUnion(was) {
@@ -223,7 +225,7 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 		return gives, false
 	}
 	gives.typ, gives.overflows, gives.doubted, gives.missable = t, before.overflows|returned.overflows, before.doubted || returned.doubted, before.missable || returned.missable
-	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.late == before.late {
+	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.late == before.late && slices.Equal(gives.follows, before.follows) {
 		return before, false
 	}
 	gives.typ = keptApart(t)
@@ -293,6 +295,7 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 		return a.leftFrom(f, body, d.left, s)
 	}
 	if a.inferred.reader == nil {
+		a.setGiven(d, s)
 		for _, p := range a.declaredParams(d) {
 			if held, _ := s.get(p.name); strictUnion(held.typ) {
 				a.inferred.declared = append(a.inferred.declared, held.typ)
@@ -334,12 +337,23 @@ func (a *Analyzer) noteDeclared(e ast.Expr, t types.Type, undeclared bool) {
 }
 
 // noteReturned tells the inference when a body returns a union that somebody declared, on its
-// own or joined with others.
+// own or joined with others. What a call passes is found in what is made of it too.
 func (a *Analyzer) noteReturned(t types.Type) {
-	if a.inferred.reading == nil || a.inClosure() || a.inferred.strict || !t.IsUnion() {
+	if a.inferred.reading == nil || a.inClosure() || a.inferred.strict {
 		return
 	}
-	a.inferred.strict = slices.ContainsFunc(a.inferred.declared, func(declared types.Type) bool {
+	if a.inferred.given == nil {
+		a.inferred.strict = a.joinsDeclared(t)
+		return
+	}
+	t.Walk(func(part types.Type) bool {
+		a.inferred.strict = a.inferred.strict || a.joinsDeclared(part)
+		return !a.inferred.strict
+	})
+}
+
+func (a *Analyzer) joinsDeclared(t types.Type) bool {
+	return t.IsUnion() && slices.ContainsFunc(a.inferred.declared, func(declared types.Type) bool {
 		return a.allOf(declared, func(atom types.Type) bool {
 			return a.anyOf(t, func(given types.Type) bool { return types.Equal(given, atom) })
 		})

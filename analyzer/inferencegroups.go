@@ -74,6 +74,9 @@ type groupReading struct {
 // uncertain tells whether what the reading does not know may be known once others give more.
 func (r *groupReading) uncertain() bool { return r.lent && !r.strict }
 
+// seesUncertain tells whether what the reading has seen so far may change yet.
+func (r *groupReading) seesUncertain() bool { return r != nil && r.lent }
+
 func (m *groupMember) last() *inference {
 	if len(m.values) == 0 {
 		return unmadeInference
@@ -334,7 +337,7 @@ func (a *Analyzer) makeInference(needed neededInference, r *groupReading, before
 	all := a.inferred.shared
 	reader := all.borrow(a)
 	defer all.giveBack(reader)
-	reader.inferred = inferring{shared: all, chain: a.inferred.chain, reading: r}
+	reader.inferred = inferring{shared: all, chain: a.inferred.chain, reading: r, given: needed.body.given}
 	if needed.body.ok {
 		in := a.fileInput(needed.body.file())
 		defer a.notingIn(in.Asks)()

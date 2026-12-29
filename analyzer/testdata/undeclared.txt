@@ -115,8 +115,8 @@ aliases.php:223 $value = $value => mixed
 aliases.php:232 $this->borrowed = 'x' => 'x'
 aliases.php:247 $borrowed = $this->borrowed => mixed
 aliases.php:253 $sum = $one + $two => __benevolent<array|float|int>
-aliases.php:259 $sum = addsUp([1], [2, 3]) => __benevolent<array|float|int>
-aliases.php:260 $sum = addsUp(1, 2.5) => __benevolent<array|float|int>
+aliases.php:259 $sum = addsUp([1], [2, 3]) => array{int, int}
+aliases.php:260 $sum = addsUp(1, 2.5) => float
 aliases.php:268 $n = 'x' => 'x'
 aliases.php:276 $a = counts() => __benevolent<float|int|string>
 aliases.php:277 $a = counts() => __benevolent<float|int|string>
@@ -390,8 +390,8 @@ callbacks.php:75:1 missing-return-type Undeclared\Callbacks\calledBack has no re
 callbacks.php:98:5 possibly-invalid-return-statement Undeclared\Callbacks\takesInt returns int|null, declared int
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
-castobjects.php:37 $kept = castUndeclared(new Kept()) => object
-castobjects.php:38 $wrapped = castUndeclared(1) => object
+castobjects.php:37 $kept = castUndeclared(new Kept()) => Undeclared\CastObjects\Kept
+castobjects.php:38 $wrapped = castUndeclared(1) => stdClass
 castobjects.php:39 $mixed = castMixed(new Kept()) => object
 castobjects.php:40 $iterable = castIterable(new \ArrayObject([1])) => object
 castobjects.php:41 $callable = castCallable(static fn () => 1) => object
@@ -744,6 +744,98 @@ excludedvalues.php:5:1 missing-return-type Undeclared\ExcludedValues\wrapped has
 excludedvalues.php:7:26 invalid-argument argument $data of unserialize expects string, mixed given
 excludedvalues.php:15:1 missing-parameter-type Undeclared\ExcludedValues\unwrapped has parameter $text with no type
 excludedvalues.php:15:1 missing-return-type Undeclared\ExcludedValues\unwrapped has no return type
+followedbyuse.php:44 $name = $o->name => mixed
+followedbyuse.php:71 $names = [] => array{}
+followedbyuse.php:73 $names[] = $one->go() => mixed
+followedbyuse.php:101 $o = new Walk() => Undeclared\FollowedByUse\Walk
+followedbyuse.php:108 $other = &$o => mixed
+followedbyuse.php:109 $other = new Walk() => Undeclared\FollowedByUse\Walk
+followedbyuse.php:116 $int = ran(new Go()) => int
+followedbyuse.php:117 $string = ran(new Walk()) => string
+followedbyuse.php:118 $both = ran($either) => int|string
+followedbyuse.php:119 $name = named(new Go()) => string
+followedbyuse.php:120 $empty = named(new Walk()) => int|null
+followedbyuse.php:121 $item = itemOf(['k' => 1.5]) => float
+followedbyuse.php:122 $class = madeOf(Go::class) => Undeclared\FollowedByUse\Go
+followedbyuse.php:123 $written = madeOf('Undeclared\FollowedByUse\Walk') => Undeclared\FollowedByUse\Walk
+followedbyuse.php:124 $made = madeBy(Go::class) => Undeclared\FollowedByUse\Go
+followedbyuse.php:125 $sum = added(1.5) => float
+followedbyuse.php:126 $sums = added(1, 2) => int
+followedbyuse.php:127 $names = each([new Go()]) => __benevolent<array{}|array{int}>
+followedbyuse.php:128 $one = handing(new Go()) => array{int}
+followedbyuse.php:129 $two = deep(new Go()) => array{int}
+followedbyuse.php:130 $three = deeper(new Go()) => array{mixed}
+followedbyuse.php:131 $rounds = again(new Go(), 3) => int
+followedbyuse.php:132 $walk = replaced(new Go()) => string
+followedbyuse.php:133 $walks = changed(new Go()) => string
+followedbyuse.php:134 $method = (new Go())->same(new Walk()) => string
+followedbyuse.php:142 $before = $last => mixed
+followedbyuse.php:143 $last = $o->go() => mixed
+followedbyuse.php:154 $before = $this->kept => mixed
+followedbyuse.php:155 $this->kept = $o->go() => mixed
+followedbyuse.php:177 $first = lastOf(new Go()) => mixed
+followedbyuse.php:178 $second = lastOf(new Walk()) => mixed
+followedbyuse.php:179 $kept = $keeping->keep(new Go()) => array{mixed, int}
+followedbyuse.php:180 $after = $keeping->keep(new Walk()) => array{mixed, string}
+followedbyuse.php:181 $int = tested(1) => int
+followedbyuse.php:182 $length = tested('a') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+followedbyuse.php:183 $float = tested(1.5) => __benevolent<float|int>
+followedbyuse.php:184 $held = heldIn($either)['held'] => int|string
+followedbyuse.php:21:5 missing-parameter-type Undeclared\FollowedByUse\Go::same has parameter $o with no type
+followedbyuse.php:21:5 missing-return-type Undeclared\FollowedByUse\Go::same has no return type
+followedbyuse.php:23:16 mixed-method-call method go() called on mixed
+followedbyuse.php:37:1 missing-parameter-type Undeclared\FollowedByUse\ran has parameter $o with no type
+followedbyuse.php:37:1 missing-return-type Undeclared\FollowedByUse\ran has no return type
+followedbyuse.php:39:12 mixed-method-call method go() called on mixed
+followedbyuse.php:42:1 missing-parameter-type Undeclared\FollowedByUse\named has parameter $o with no type
+followedbyuse.php:42:1 missing-return-type Undeclared\FollowedByUse\named has no return type
+followedbyuse.php:44:13 mixed-property-access property $name accessed on mixed
+followedbyuse.php:49:1 missing-parameter-type Undeclared\FollowedByUse\itemOf has parameter $a with no type
+followedbyuse.php:49:1 missing-parameter-type Undeclared\FollowedByUse\itemOf has parameter $k with no type
+followedbyuse.php:49:1 missing-return-type Undeclared\FollowedByUse\itemOf has no return type
+followedbyuse.php:51:12 mixed-array-access offset 'k' accessed on mixed
+followedbyuse.php:54:1 missing-parameter-type Undeclared\FollowedByUse\madeOf has parameter $class with no type
+followedbyuse.php:54:1 missing-return-type Undeclared\FollowedByUse\madeOf has no return type
+followedbyuse.php:59:1 missing-parameter-type Undeclared\FollowedByUse\madeBy has parameter $class with no type
+followedbyuse.php:59:1 missing-return-type Undeclared\FollowedByUse\madeBy has no return type
+followedbyuse.php:61:12 mixed-method-call method make() called on mixed
+followedbyuse.php:64:1 missing-parameter-type Undeclared\FollowedByUse\added has parameter $a with no type
+followedbyuse.php:64:1 missing-parameter-type Undeclared\FollowedByUse\added has parameter $b with no type
+followedbyuse.php:64:1 missing-return-type Undeclared\FollowedByUse\added has no return type
+followedbyuse.php:66:12 invalid-operand + on mixed and mixed
+followedbyuse.php:69:1 missing-parameter-type Undeclared\FollowedByUse\each has parameter $all with no type
+followedbyuse.php:69:1 missing-return-type Undeclared\FollowedByUse\each has no return type
+followedbyuse.php:72:14 mixed-iterator foreach over mixed, which is not iterable
+followedbyuse.php:73:20 mixed-method-call method go() called on mixed
+followedbyuse.php:79:1 missing-parameter-type Undeclared\FollowedByUse\handing has parameter $o with no type
+followedbyuse.php:79:1 missing-return-type Undeclared\FollowedByUse\handing has no return type
+followedbyuse.php:84:1 missing-parameter-type Undeclared\FollowedByUse\deep has parameter $o with no type
+followedbyuse.php:84:1 missing-return-type Undeclared\FollowedByUse\deep has no return type
+followedbyuse.php:89:1 missing-parameter-type Undeclared\FollowedByUse\deeper has parameter $o with no type
+followedbyuse.php:89:1 missing-return-type Undeclared\FollowedByUse\deeper has no return type
+followedbyuse.php:94:1 missing-parameter-type Undeclared\FollowedByUse\again has parameter $o with no type
+followedbyuse.php:94:1 missing-parameter-type Undeclared\FollowedByUse\again has parameter $n with no type
+followedbyuse.php:94:1 missing-return-type Undeclared\FollowedByUse\again has no return type
+followedbyuse.php:96:31 invalid-operand - on mixed and 1
+followedbyuse.php:96:41 mixed-method-call method go() called on mixed
+followedbyuse.php:99:1 missing-parameter-type Undeclared\FollowedByUse\replaced has parameter $o with no type
+followedbyuse.php:99:1 missing-return-type Undeclared\FollowedByUse\replaced has no return type
+followedbyuse.php:106:1 missing-parameter-type Undeclared\FollowedByUse\changed has parameter $o with no type
+followedbyuse.php:106:1 missing-return-type Undeclared\FollowedByUse\changed has no return type
+followedbyuse.php:114:1 missing-iterable-value-type Undeclared\FollowedByUse\calls return type with no value type in iterable type array
+followedbyuse.php:139:1 missing-parameter-type Undeclared\FollowedByUse\lastOf has parameter $o with no type
+followedbyuse.php:139:1 missing-return-type Undeclared\FollowedByUse\lastOf has no return type
+followedbyuse.php:143:13 mixed-method-call method go() called on mixed
+followedbyuse.php:150:13 missing-property-type property Undeclared\FollowedByUse\Keeping::$kept has no type
+followedbyuse.php:152:5 missing-parameter-type Undeclared\FollowedByUse\Keeping::keep has parameter $o with no type
+followedbyuse.php:152:5 missing-return-type Undeclared\FollowedByUse\Keeping::keep has no return type
+followedbyuse.php:155:23 mixed-method-call method go() called on mixed
+followedbyuse.php:161:1 missing-parameter-type Undeclared\FollowedByUse\tested has parameter $value with no type
+followedbyuse.php:161:1 missing-return-type Undeclared\FollowedByUse\tested has no return type
+followedbyuse.php:170:1 missing-parameter-type Undeclared\FollowedByUse\heldIn has parameter $value with no type
+followedbyuse.php:170:1 missing-return-type Undeclared\FollowedByUse\heldIn has no return type
+followedbyuse.php:172:42 invalid-operand . on mixed and mixed
+followedbyuse.php:175:1 missing-iterable-value-type Undeclared\FollowedByUse\keeps return type with no value type in iterable type array
 fractionalkeys.php:7 $items = [] => array{}
 fractionalkeys.php:8 $items[1.7] = 'a' => 'a'
 fractionalkeys.php:9 $items[-1.7] = 'b' => 'b'
@@ -2196,8 +2288,8 @@ passedon.php:176 $v = 'words' => 'words'
 passedon.php:234 $circle = identity(new Circle()) => Undeclared\PassedOn\Circle
 passedon.php:235 $wrapped = wrap(3) => array{int}
 passedon.php:236 $wrappedTwice = wrap(wrap('a')) => array{array{literal-string&lowercase-string&non-falsy-string}}
-passedon.php:237 $chosen = either(null, 1.5) => __benevolent<float|null>
-passedon.php:238 $default = either(null) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+passedon.php:237 $chosen = either(null, 1.5) => float
+passedon.php:238 $default = either(null) => literal-string&lowercase-string&non-falsy-string
 passedon.php:239 $named = swapped(b: 1, a: 'words') => array{first: int, second: literal-string&lowercase-string&non-falsy-string}
 passedon.php:240 $unpacked = swapped(...[1, 'words']) => array{first: mixed, second: mixed}
 passedon.php:241 $deep = nested(1, 2) => __benevolent<array{mixed}|int>
@@ -2211,11 +2303,11 @@ passedon.php:248 $method = called([new Overrides(), 'always']) => __benevolent<(
 passedon.php:249 $some = withoutNull('a') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 passedon.php:254 $padded = padded(7) => string
 passedon.php:255 $searched = searched(7) => __benevolent<int|literal-string>
-passedon.php:256 $increased = increased('z') => __benevolent<bool|float|int|string>
-passedon.php:257 $filled = filled([1]) => mixed
-passedon.php:258 $emptied = emptied(['a' => 1]) => mixed
-passedon.php:259 $sorted = sorted(['b' => 1]) => list
-passedon.php:260 $written = eachWritten([1]) => mixed
+passedon.php:256 $increased = increased('z') => __benevolent<float|int|string>
+passedon.php:257 $filled = filled([1]) => array{0: int, k: literal-string&lowercase-string&non-falsy-string}
+passedon.php:258 $emptied = emptied(['a' => 1]) => array{}
+passedon.php:259 $sorted = sorted(['b' => 1]) => non-empty-list<int>
+passedon.php:260 $written = eachWritten([1]) => array{literal-string&lowercase-string&non-falsy-string}
 passedon.php:261 $aliased = throughAlias(1) => literal-string&lowercase-string&non-falsy-string
 passedon.php:262 $captured = throughCapture(1) => literal-string&lowercase-string&non-falsy-string
 passedon.php:263 $named = throughName(1) => literal-string&lowercase-string&non-falsy-string
@@ -2226,7 +2318,7 @@ passedon.php:267 $referred = byReference($one) => literal-string&lowercase-strin
 passedon.php:268 $gathered = gathered(1, 'words') => array<__benevolent<int|string>, mixed>
 passedon.php:269 $arguments = everyArgument(1) => list<mixed>
 passedon.php:270 $compacted = compacted(1) => array{v: int}
-passedon.php:271 $merged = merged([1]) => array
+passedon.php:271 $merged = merged([1]) => array{int, literal-string&lowercase-string&non-falsy-string}
 passedon.php:272 $typed = typed('a') => string
 passedon.php:277 $one = 1 => 1
 passedon.php:278 $list = [&$one] => array{1}
@@ -2432,17 +2524,17 @@ patterns.php:432 $made = alternates(1) => __benevolent<int|(literal-string&lower
 patterns.php:433 $made = alternates(6) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 patterns.php:434 $made = shifts(0) => __benevolent<array{int, int}|array{non-falsy-string, __benevolent<int|non-falsy-string>}>
 patterns.php:435 $made = shifts(5) => __benevolent<array{int, int}|array{non-falsy-string, __benevolent<int|non-falsy-string>}>
-patterns.php:436 $made = reads(['name' => 'a', 0 => 1]) => non-empty-array
-patterns.php:437 $made = reads(['name' => '5']) => non-empty-array
+patterns.php:436 $made = reads(['name' => 'a', 0 => 1]) => non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<int|null>>
+patterns.php:437 $made = reads(['name' => '5']) => non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, null>
 patterns.php:438 $made = parsed('1-a') => __benevolent<array{__benevolent<float|int|string|null>, __benevolent<float|int|string|null>}|float|int|string|null>
 patterns.php:439 $made = parsed('x') => __benevolent<array{__benevolent<float|int|string|null>, __benevolent<float|int|string|null>}|float|int|string|null>
 patterns.php:440 $made = converts('5') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string)>
 patterns.php:441 $made = defaults() => array{int, nonnull}
-patterns.php:442 $made = defaults('a', 'b') => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, nonnull}
-patterns.php:443 $made = defaults(0) => array{int, nonnull}
-patterns.php:444 $made = negatives('4') => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, non-falsy-string, bool}
-patterns.php:445 $made = negatives(3) => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, non-falsy-string, bool}
-patterns.php:446 $made = negatives(PHP_INT_MAX) => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, non-falsy-string, bool}
+patterns.php:442 $made = defaults('a', 'b') => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<array{}|(literal-string&lowercase-string&non-falsy-string)>}
+patterns.php:443 $made = defaults(0) => array{__benevolent<int<min, -1>|int<1, max>>, array{}}
+patterns.php:444 $made = negatives('4') => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, literal-string&lowercase-string&non-falsy-string&uppercase-string, false}
+patterns.php:445 $made = negatives(3) => array{int, int, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, lowercase-string&non-falsy-string&numeric-string&uppercase-string, bool}
+patterns.php:446 $made = negatives(PHP_INT_MAX) => array{int, int, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, lowercase-string&non-falsy-string&numeric-string&uppercase-string, bool}
 patterns.php:447 $made = untilThrow(0) => __benevolent<int|RuntimeException>
 patterns.php:448 $made = untilThrow(1) => __benevolent<int|RuntimeException>
 patterns.php:449 $made = unsets() => mixed
@@ -3100,7 +3192,7 @@ returns.php:394 $few = (new Few())->amounts() => int
 returns.php:395 $many = (new Many())->amounts() => array{literal-string&lowercase-string&non-falsy-string}
 returns.php:396 $named = (new Many())->named() => Undeclared\Returns\Many::class
 returns.php:403 $total = total([1, 2]) => int<0, max>
-returns.php:410 $factorial = factorial(5) => __benevolent<float|int>
+returns.php:410 $factorial = factorial(5) => int
 returns.php:417 $untilA = untilA(1) => literal-string&lowercase-string&non-falsy-string
 returns.php:424 $deepening = deepening(0) => __benevolent<array{}|array{__benevolent<array{}|array{mixed}>}>
 returns.php:431 $even = isEven(3) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|true>
@@ -4277,11 +4369,11 @@ writes.php:323 $set = function () use (&$made) {
         $made = 'x';
     } => Closure(): void
 writes.php:332 $made = $object?->count() => mixed
-writes.php:347 $key = finds(['a' => 1, '5' => 2], 2) => mixed
-writes.php:348 $key = finds(['a' => 1], 1) => mixed
+writes.php:347 $key = finds(['a' => 1, '5' => 2], 2) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|false>
+writes.php:348 $key = finds(['a' => 1], 1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|false>
 writes.php:349 $key = finds([], 1) => mixed
-writes.php:354 $negated = negates(1) => __benevolent<float|int>
-writes.php:355 $negated = negates(1.5) => __benevolent<float|int>
+writes.php:354 $negated = negates(1) => int
+writes.php:355 $negated = negates(1.5) => float
 writes.php:356 $negated = negates('3') => __benevolent<float|int>
 writes.php:361 $made = switches(1) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
 writes.php:362 $made = switches(2) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
@@ -4293,8 +4385,8 @@ writes.php:375 $made = extracts() => literal-string&lowercase-string&non-falsy-s
 writes.php:376 $made = named() => literal-string&lowercase-string&non-falsy-string
 writes.php:377 $made = globals() => mixed
 writes.php:378 $made = captures() => literal-string&lowercase-string&non-falsy-string
-writes.php:383 $made = nullsafe(null) => mixed
-writes.php:384 $made = nullsafe(new \ArrayObject([1])) => mixed
+writes.php:383 $made = nullsafe(null) => null
+writes.php:384 $made = nullsafe(new \ArrayObject([1])) => int<0, max>
 writes.php:389 $made = matches(1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
 writes.php:390 $made = matches('a') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
 writes.php:391 $made = matches([]) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>

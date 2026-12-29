@@ -12,13 +12,15 @@ import (
 // inferredKey names a body: a function, or a method as the class runs it. One
 // without a member is all of the class. One that is received runs on an object of
 // exactly that class. One with a left parameter is of what the body leaves in that. One with
-// a file is of the code outside of its functions.
+// a file is of the code outside of its functions. One with given parameters is of the body as
+// the calls run it that pass those.
 type inferredKey struct {
 	class    string
 	member   codex.Member
 	received bool
 	left     leftParam
 	included *codex.File
+	given    string
 }
 
 // inference is what a body or a class gives. A late one of a body may be another
@@ -31,7 +33,9 @@ type inference struct {
 	missable  bool
 	late      bool
 	unmade    bool
-	slots     map[memberSlot]heldSlot
+	// follows are the parameters of a body that may tell more of what it returns.
+	follows []string
+	slots   map[memberSlot]heldSlot
 }
 
 // neededInference is an inference to make: of a body, or of all of the class when
@@ -248,6 +252,8 @@ type inferring struct {
 	// strict tells that the body returns one of them.
 	strict bool
 	left   *leftReading
+	// given is what the body is read with, if anything.
+	given *givenParams
 }
 
 func (i *inferring) forget() { i.shared, i.refers = nil, false }

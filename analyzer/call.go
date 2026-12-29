@@ -93,6 +93,8 @@ type callee struct {
 	callable types.Type
 	member   codex.Member
 	extra    bool
+	// loose is the body that runs if what it returns follows from the arguments.
+	loose looseReturn
 }
 
 func (c callee) defaultOf(template types.Type) types.Type {
@@ -170,7 +172,9 @@ type declared struct {
 	left leftParam
 	// included is the file of which the code outside of its functions is read, if any.
 	included *codex.File
-	ok       bool
+	// given is what a call passes that the body is read with, if anything.
+	given *givenParams
+	ok    bool
 }
 
 func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {
@@ -1065,6 +1069,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	a.observeCall(c, matched, at)
+	if told := a.returnedGiven(c.loose, c, args, matched); !told.IsNil() {
+		c.returns, returns = told, told
+	}
 	binds = slices.DeleteFunc(binds, bound.absorbed)
 	if returns.IsNil() {
 		return types.Type{}, a.keepBinds(binds)
@@ -2613,7 +2620,8 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true}), member: fn, extra: takesExtra(fn)}
+	returns, loose := a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true})
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: returns, member: fn, extra: takesExtra(fn), loose: loose}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
@@ -4506,9 +4514,10 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	a.deprecatedCallbacks(look.Member(), args)
 	params := a.retypedParams(d, a.lookupParams(k, look), args)
 	a.inferredCalled(look, params, args, at)
+	returns, loose := a.returnedBy(d)
 	c := callee{
-		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.returnedBy(d), member: look.Member(),
-		receiver: receiver, class: k, extra: takesExtra(look.Member()),
+		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: returns, member: look.Member(),
+		receiver: receiver, class: k, extra: takesExtra(look.Member()), loose: loose,
 	}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)

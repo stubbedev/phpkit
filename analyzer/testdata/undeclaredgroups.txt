@@ -148,11 +148,11 @@ members.php:115:54 invalid-operand - on mixed and 1
 members.php:124:5 missing-parameter-type Undeclared\Groups\Filler::fill has parameter $n with no type
 members.php:124:5 missing-return-type Undeclared\Groups\Filler::fill has no return type
 members.php:126:46 invalid-operand - on mixed and 1
-nested.php:7 $inner = inner(3) => __benevolent<array{}|array{__benevolent<array{in: mixed}|null>}>
+nested.php:7 $inner = inner(3) => __benevolent<array{}|array{__benevolent<array{in: __benevolent<array{}|array{__benevolent<array{in: __benevolent<array{}|array{mixed}>}|null>}>}|null>}>
 nested.php:8 $asked = (new Seller())->asked() => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
 nested.php:9 $raises = raises(3) => int
 nested.php:5:1 missing-return-type Undeclared\Groups\nestedAsks has no return type
-nesting.php:7 $outer = outer(3) => __benevolent<array{in: __benevolent<array{}|array{mixed}>}|null>
+nesting.php:7 $outer = outer(3) => __benevolent<array{in: __benevolent<array{}|array{__benevolent<array{in: __benevolent<array{}|array{__benevolent<array{in: mixed}|null>}>}|null>}>}|null>
 nesting.php:8 $counts = counts(3) => int
 nesting.php:9 $down = (new LongWalk())->down(4) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 nesting.php:5:1 missing-return-type Undeclared\Groups\nestingAsks has no return type

@@ -729,7 +729,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   classes extend the one that declares it. An `include` of a file whose path is known
   gives what the code of that file returns and leaves in its variables. Where a body only hands an
   undeclared parameter on, as in `return [$value]`, or returns what calling it gives,
-  as in `return $callback()`, what it returns follows what each call passes. A union that inference joins itself passes where one of its
+  as in `return $callback()`, what it returns follows what each call passes. Where it uses one for what it returns,
+  as in `return $value->name`, `return new $class()` or `return $a + $b`, it is read once more for each kind of
+  arguments that calls pass, unless it is longer than 4 KiB or has static variables. A union that inference joins itself passes where one of its
   members does; one that a declaration in the body or an argument gives is as strict
   as it was, and with the proof rules every one is. Bodies in other files are read
   when `Config.Load` gives them. The first run over code without types takes
