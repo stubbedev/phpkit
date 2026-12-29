@@ -628,7 +628,7 @@ func (a *Analyzer) unrelated(x, y types.Type) bool {
 }
 
 func (a *Analyzer) disjointSignatures(x, y types.Type) bool {
-	if a.unrelated(x, y) {
+	if a.unrelated(x, y) || inSomeBranch(x, y, a.disjointSignatures) {
 		return true
 	}
 	if x.Kind() != types.KindCallable || y.Kind() != types.KindCallable || !x.HasSignature() || !y.HasSignature() {
@@ -646,7 +646,7 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 	if a.features&FeatureReportMaybesInSignatures == 0 {
 		return false
 	}
-	if a.missesConditional(wide, narrow) || !a.infersAsPsalm() && a.missesBranch(wide, narrow) {
+	if a.missesConditional(wide, narrow) || !a.infersAsPsalm() && (a.missesBranch(wide, narrow) || inSomeBranch(wide, narrow, a.exceedsSignature)) {
 		return true
 	}
 	replaced := isTemplate
@@ -661,6 +661,27 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 		return false
 	}
 	return !a.infersAsPsalm() || !a.check.Contains(a.withBounds(wide, func(atom types.Type) bool { return isTemplate(atom) && unboundTemplate(atom) }), narrow)
+}
+
+// inSomeBranch tells whether two types that depend on the same question about an argument
+// relate so for one of its answers.
+func inSomeBranch(x, y types.Type, relate func(x, y types.Type) bool) bool {
+	if !isConditional(x) || !isConditional(y) || !types.Equal(x.Subject(), y.Subject()) || !types.Equal(x.Target(), y.Target()) {
+		return false
+	}
+	met, unmet := whereHeld(y)
+	if x.Negated() {
+		met, unmet = unmet, met
+	}
+	return relate(x.Then(), met) || relate(x.Else(), unmet)
+}
+
+// whereHeld gives what a conditional type is where its condition holds, and where it does not.
+func whereHeld(t types.Type) (met, unmet types.Type) {
+	if t.Negated() {
+		return t.Else(), t.Then()
+	}
+	return t.Then(), t.Else()
 }
 
 func declaredByMember(atom types.Type) bool {

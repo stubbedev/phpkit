@@ -75,3 +75,84 @@ final class Kept implements Lenient
         return class_exists($type) ? new $type() : null;
     }
 }
+
+interface Asked
+{
+    /** @return ($deep is true ? array<string, int> : string) */
+    public function other(bool $deep): array|string;
+
+    /** @return ($deep is true ? array<string, int> : string) */
+    public function swapped(bool $deep): array|string;
+
+    /** @return ($deep is true ? array<string, int> : string) */
+    public function wider(bool $deep): array|string;
+
+    /** @return ($deep is true ? array<string, int> : string) */
+    public function negated(bool $deep): array|string;
+}
+
+final class Answered implements Asked
+{
+    /** @return ($deep is true ? array<string, string> : string) */
+    public function other(bool $deep): array|string
+    {
+        return $deep ? ['a' => 'b'] : 'a';
+    }
+
+    /** @return ($deep is true ? string : array<string, int>) */
+    public function swapped(bool $deep): array|string
+    {
+        return $deep ? 'a' : ['a' => 1];
+    }
+
+    /** @return ($deep is true ? array<string, int|string> : string) */
+    public function wider(bool $deep): array|string
+    {
+        return $deep ? ['a' => 'b'] : 'a';
+    }
+
+    /** @return ($deep is not true ? array<string, int> : string) */
+    public function negated(bool $deep): array|string
+    {
+        return $deep ? 'a' : ['a' => 1];
+    }
+}
+
+final class Agreeing implements Asked
+{
+    /** @return ($deep is true ? array<string, int> : string) */
+    public function other(bool $deep): array|string
+    {
+        return $deep ? ['a' => 1] : 'a';
+    }
+
+    /** @return ($deep is true ? array{a: int} : 'a') */
+    public function swapped(bool $deep): array|string
+    {
+        return $deep ? ['a' => 1] : 'a';
+    }
+
+    /** @return ($deep is not true ? string : array<string, int>) */
+    public function wider(bool $deep): array|string
+    {
+        return $deep ? ['a' => 1] : 'a';
+    }
+
+    /** @return ($deep is true ? array<string, positive-int> : non-empty-string) */
+    public function negated(bool $deep): array|string
+    {
+        return $deep ? ['a' => 1] : 'a';
+    }
+}
+
+/** @return array<string, int> */
+function sums(Asked $asked): array
+{
+    return array_map(static fn (int $n): int => $n + 1, $asked->other(true));
+}
+
+try {
+    sums(new Answered());
+} catch (\TypeError $error) {
+    echo $error->getMessage(), "\n";
+}

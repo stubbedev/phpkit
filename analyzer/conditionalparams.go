@@ -18,10 +18,7 @@ func (a *Analyzer) relateConditionalParams(params []parameter, s *scope) {
 		if !ok || subject == p.name {
 			continue
 		}
-		within, apart := conditional.Then(), conditional.Else()
-		if conditional.Negated() {
-			within, apart = apart, within
-		}
+		within, apart := whereHeld(conditional)
 		target := a.expand(conditional.Target())
 		a.addFacts(s, []fact{
 			{subject: subject, variable: p.name, typ: a.branches(within), guard: target, narrows: true},
