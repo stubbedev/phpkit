@@ -650,6 +650,23 @@ foreachholds.php:149:20 unused-foreach-value foreach value $c is never read
 foreachholds.php:200:9 unproven-offset nothing shows that the offset 0 exists on array<int, ForeachHolds\D>
 foreachholds.php:201:9 overwritten-assignment value assigned to $c[5] is overwritten before it is read
 foreachholds.php:259:20 unused-foreach-value foreach value $c is never read
+foreachwrites.php:10:47 unproven-write a write through a reference leaves $this->leaves holding non-empty-list<ForeachWrites\Leaf|ForeachWrites\Node>, declared list<ForeachWrites\Leaf>
+foreachwrites.php:11:53 unproven-write a write through a reference leaves $this->leaves holding non-empty-list<ForeachWrites\Leaf|ForeachWrites\Node>, declared list<ForeachWrites\Leaf>
+foreachwrites.php:12:44 unproven-write a write through a reference leaves $this->counts holding non-empty-array<string, int|decimal-int-string>, declared array<string, int>
+foreachwrites.php:13:46 unproven-write a write through a reference leaves $this->leaves holding non-empty-list<ForeachWrites\Leaf|ForeachWrites\Node>, declared list<ForeachWrites\Leaf>
+foreachwrites.php:13:63 unused-foreach-key foreach key $i is never read
+foreachwrites.php:14:78 invalid-property-assignment-value property $leaves of ForeachWrites\Tree expects list<ForeachWrites\Leaf>, non-empty-list<ForeachWrites\Leaf|ForeachWrites\Node> given
+foreachwrites.php:15:94 foreach-reference-overwrite $leaf still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachwrites.php:15:57 unproven-write a write through a reference leaves $this->leaves holding list<ForeachWrites\Leaf|ForeachWrites\Node>, declared list<ForeachWrites\Leaf>
+foreachwrites.php:15:37 unread-variable variable $l is never read
+foreachwrites.php:15:84 unread-variable variable $l is never read
+foreachwrites.php:17:72 possible-integer-overflow int + 1 can leave the integer range and become a float
+foreachwrites.php:18:81 possible-integer-overflow int + int can leave the integer range and become a float
+foreachwrites.php:19:78 possible-integer-overflow int + int can leave the integer range and become a float
+foreachwrites.php:22:52 unproven-write a write through a reference leaves self::$all holding non-empty-list<ForeachWrites\Leaf|ForeachWrites\Node>, declared list<ForeachWrites\Leaf>
+foreachwrites.php:25:47 unproven-write a write through a reference leaves $this->deep holding non-empty-array<string, list<ForeachWrites\Leaf|ForeachWrites\Node>>, declared array<string, list<ForeachWrites\Leaf>>
+foreachwrites.php:26:53 unproven-write a write through a reference leaves $this->deep holding non-empty-array<string, list<ForeachWrites\Leaf|ForeachWrites\Node>>, declared array<string, list<ForeachWrites\Leaf>>
+foreachwrites.php:31:87 invalid-return-statement ForeachWrites\local returns list<ForeachWrites\Node>, declared list<ForeachWrites\Leaf>
 foreigncalls.php:42:1 missing-iterable-value-type ForeignCallsProven\replace has parameter $all with no value type in iterable type array
 foreigncalls.php:52:1 missing-iterable-value-type ForeignCallsProven\choose has parameter $all with no value type in iterable type array
 foreigncalls.php:54:14 uncaught-error Error can be thrown here, and nothing catches or declares it
