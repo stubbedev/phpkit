@@ -877,6 +877,9 @@ func (r edgeRead) returns(c Call) (types.Type, bool) {
 	return c.Arena.Union(found, missing), true
 }
 
+// paddedItemsLimit is up to how many items array_pad() is taken to give by their positions.
+const paddedItemsLimit = 8
+
 func arrayPad(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
 	value, okValue := c.arg(2)
@@ -889,7 +892,15 @@ func arrayPad(c Call) (types.Type, bool) {
 	if !a.list {
 		return c.Arena.Array(c.Arena.Union(a.key, c.Arena.Int()), padded.value, sizeOf(nonEmpty)), true
 	}
-	return c.renumbered(padded, nonEmpty), true
+	list := c.renumbered(padded, nonEmpty)
+	if !known || length == 0 || max(length, -length) > paddedItemsLimit {
+		return list, true
+	}
+	list = c.from.holding(list, int(max(length, -length)))
+	if length > 0 && a.nonEmpty {
+		list = c.Arena.WithItem(list, c.Arena.IntLit(0), a.value)
+	}
+	return list, true
 }
 
 func arrayValues(c Call) (types.Type, bool) {

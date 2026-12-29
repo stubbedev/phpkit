@@ -1911,6 +1911,11 @@ packedvalues.php:10:37 unproven-call nothing shows that pack accepts these argum
 packedvalues.php:11:50 unproven-call nothing shows that pack accepts these arguments
 packedvalues.php:11:50 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 packedvalues.php:12:46 unproven-call nothing shows that pack accepts these arguments
+paddedlists.php:11:38 possibly-invalid-return-statement PaddedLists\before returns string|null, declared string
+paddedlists.php:13:38 possibly-invalid-return-statement PaddedLists\second returns string|null, declared string
+paddedlists.php:14:46 possibly-undefined-array-index offset 2 might not exist on array{string, string|null, ...<int<0, max>, string|null>}
+paddedlists.php:16:37 possibly-invalid-return-statement PaddedLists\first returns string|null, declared string
+paddedlists.php:18:41 unproven-offset nothing shows that the offset 1 exists on non-empty-array<int|string, int>
 passedorder.php:7:40 unused-constructor-parameter Proof\PassedOrder\Taking::__construct never uses its parameter $given
 passedorder.php:15:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 passedorder.php:15:71 invalid-argument-unpacking the arguments of call_user_func_array unpack array<int>, which may have an int key after a string key
