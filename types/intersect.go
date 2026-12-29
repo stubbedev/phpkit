@@ -584,17 +584,24 @@ func (c *Checker) intersectNamed(dst *Arena, x, y Type) (Type, bool) {
 	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
+	mayGiveNone := c.traverses(x)
 	for i := range x.Len() {
 		arg := x.At(i)
 		if i < y.Len() {
 			arg = c.intersect(dst, arg, y.At(i))
 		}
-		if arg.Kind() == KindNever {
+		if arg.Kind() == KindNever && !mayGiveNone {
 			return dst.Never(), true
 		}
 		dst.parts = append(dst.parts, dst.Import(arg))
 	}
 	return dst.named(x.Class(), max(x.Late(), y.Late()), (x.n().flags|y.n().flags)&flagInstance, dst.parts[mark:]), true
+}
+
+// traverses tells whether an object gives items one by one, which is of any type of items when it
+// gives none.
+func (c *Checker) traverses(t Type) bool {
+	return strings.EqualFold(t.Class(), token.TextTraversable) || c.h.Extends(t.Class(), token.TextTraversable)
 }
 
 func (c *Checker) mayBeCallableArray(callable, array Type) bool {
@@ -665,6 +672,9 @@ func (c *Checker) intersectArrays(dst *Arena, x, y Type) Type {
 	ky, vy := c.iterableParams(y)
 	key, value := c.intersectKeys(dst, kx, ky), c.intersect(dst, vx, vy)
 	nonEmpty := x.NonEmpty() || y.NonEmpty()
+	if xk == KindIterable && yk == KindIterable {
+		return dst.Iterable(key, value)
+	}
 	if key.Kind() == KindNever || value.Kind() == KindNever {
 		if nonEmpty {
 			return dst.Never()
@@ -675,10 +685,8 @@ func (c *Checker) intersectArrays(dst *Arena, x, y Type) Type {
 	switch {
 	case xk == KindList || yk == KindList:
 		return dst.List(value, s)
-	case xk == KindArray || yk == KindArray:
-		return dst.Array(key, value, s)
 	}
-	return dst.Iterable(key, value)
+	return dst.Array(key, value, s)
 }
 
 func (c *Checker) intersectKeys(dst *Arena, x, y Type) Type {

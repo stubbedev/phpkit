@@ -18,6 +18,15 @@ final class Lone {}
 
 class Open {}
 
+/** @implements \IteratorAggregate<int, Lone> */
+class Bag implements \IteratorAggregate
+{
+    public function getIterator(): \Iterator
+    {
+        return new \ArrayIterator([]);
+    }
+}
+
 enum Suit
 {
     case Hearts;
