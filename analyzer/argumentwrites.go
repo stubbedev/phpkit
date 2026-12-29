@@ -50,6 +50,9 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 		}
 		mayWrite := writes || ok && passedWritten(p)
 		if !mayWrite && (!ok || !a.trustsDeclaredWrites()) {
+			if ok {
+				a.passedTouched(arg.value, passedObject{to: d, param: p}, s)
+			}
 			continue
 		}
 		if key, held := a.stateKey(arg.value); held {
@@ -353,6 +356,26 @@ func (a *Analyzer) objectPassed(key string, passed passedObject, mayWrite bool, 
 	if mayWrite && key == token.TextThis && a.fn.inClass {
 		a.forgetStaticState(a.fn.class, s)
 	}
+}
+
+// passedTouched doubts the properties that a function writes on an object it is passed, although
+// it does not tell that it writes any.
+func (a *Analyzer) passedTouched(given ast.Expr, passed passedObject, s *scope) {
+	if a.forgetsAliases() || s.vars.count(undoubtedPath) == 0 {
+		return
+	}
+	key, named := a.stateKey(given)
+	if !named {
+		return
+	}
+	own := a.passedWrites(passed)
+	if own.properties.empty() && own.computed.empty() {
+		return
+	}
+	a.doubtWrites(key, func(rest string) bool {
+		property, isProperty := propertyOf(rest)
+		return isProperty && (own.properties.has(property) || own.computed.has(property))
+	}, s)
 }
 
 func (a *Analyzer) callbacksCalled(d declared, args []argument, s *scope) {
