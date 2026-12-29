@@ -136,7 +136,8 @@ func (a *Analyzer) withUnknownItems(t types.Type) types.Type {
 }
 
 // referLoosely makes the variables of references that something handed on refer to the
-// outermost items of what it was put in that may hold what they do.
+// outermost items of what it was put in that may hold what they do, and without
+// StrictAliases, which forgets all that is below those, to the ones further down as well.
 func (a *Analyzer) referLoosely(given []slotReference, at slotReference, s *scope) {
 	if len(given) > 0 {
 		a.referBelow(given, a.slotValue(at.slot, s).typ, at, s)
@@ -200,7 +201,9 @@ func (a *Analyzer) referBelow(given []slotReference, put types.Type, at slotRefe
 			loose.keys = append(loose.keys, a.arena.ArrayKey())
 			if a.mayBeSame(items, held.typ) || len(loose.keys) == slotDepthLimit-1 && a.anyOf(items, mayHoldItems) {
 				a.register(loose, s)
-				break
+				if a.forgetsAliases() {
+					break
+				}
 			}
 		}
 	}
@@ -208,33 +211,28 @@ func (a *Analyzer) referBelow(given []slotReference, put types.Type, at slotRefe
 
 // syncLoosely lets a write to a variable or to the array that a loose reference is to
 // reach the other one, and tells whether it did. Which item it is of is not known: what
-// is held is doubted, and forgotten with StrictAliases.
+// is held is forgotten with StrictAliases, and may else be what was written.
 func (a *Analyzer) syncLoosely(at int, r slotReference, stored valued, s *scope) bool {
 	held, _ := s.get(r.name)
 	toSlot := r.owed || a.replacedValue(r.written, held.valued)
 	toVariable := r.stored == (valued{}) || a.replacedValue(r.stored, stored)
-	if a.strict&StrictAliases != 0 {
-		toSlot = toSlot && !a.forgotten(at, stored)
-		toVariable = toVariable && !a.forgotten(at, held.valued)
-	}
+	toSlot = toSlot && !a.forgotten(at, stored)
+	toVariable = toVariable && !a.forgotten(at, held.valued)
 	if toSlot {
 		a.itemsWritten = true
-		if a.strict&StrictAliases != 0 {
-			unknown := r
-			unknown.deep = true
-			a.fill(unknown, held.valued, s)
-			s.slotWritten(r.slot)
-		} else {
-			a.doubtThroughout(r.base(), s)
-		}
+		unknown := r
+		unknown.deep = a.forgetsAliases()
+		a.fill(unknown, held.valued, s)
+		s.slotWritten(r.slot)
 	}
 	if toVariable {
-		if a.strict&StrictAliases != 0 {
-			s.assignCell(r.name, a.anyWritten())
-			s.doubtBeneath(r.name)
+		if a.forgetsAliases() {
+			held.valued = a.anyWritten()
 		} else {
-			a.doubtThroughout(r.name, s)
+			held.valued = held.with(stored, a.either)
 		}
+		s.assignCell(r.name, held.valued)
+		s.doubtBeneath(r.name)
 	}
 	r.maybe, r.moved = true, false
 	held, _ = s.get(r.name)

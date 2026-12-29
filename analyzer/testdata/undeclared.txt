@@ -638,8 +638,8 @@ copieditems.php:58 $items = ['a' => 1] => array{a: 1}
 copieditems.php:59 $last = &$items['b'] => mixed
 copieditems.php:60 $items = $items => array{a: 1, b: null}
 copieditems.php:61 $last = $value => float
-copieditems.php:62 $items = [...$items, 1] => array{a: 1, b: null, 0: 1}
-copieditems.php:63 $before = $items => array{a: 1, b: null, 0: 1}
+copieditems.php:62 $items = [...$items, 1] => non-empty-array<1|float|null>
+copieditems.php:63 $before = $items => non-empty-array<1|float|null>
 copieditems.php:64 $last = 'text' => 'text'
 copieditems.php:71 $items = ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
 copieditems.php:72 $last = &$items['b'] => 2
@@ -788,6 +788,35 @@ handedbymethod.php:71:1 missing-return-type Undeclared\HandedByMethod\ofStatic h
 handedbymethod.php:83:1 missing-return-type Undeclared\HandedByMethod\inOneBranch has no return type
 handedbymethod.php:98:1 missing-return-type Undeclared\HandedByMethod\givenUp has no return type
 handedbymethod.php:110:1 missing-return-type Undeclared\HandedByMethod\valueOnly has no return type
+handedonreferences.php:7 $items = [1, 2] => array{1, 2}
+handedonreferences.php:8 $item = &$items[0] => 1
+handedonreferences.php:9 $all = array_merge($items, [3]) => array{1, 2, 3}
+handedonreferences.php:10 $item = 'text' => 'text'
+handedonreferences.php:11 $result = $all => non-empty-array<1|2|3|'text'>
+handedonreferences.php:18 $items = [1, 2] => array{1, 2}
+handedonreferences.php:19 $item = &$items[0] => 1
+handedonreferences.php:20 $all = array_reverse($items) => non-empty-list<1|2>
+handedonreferences.php:21 $item = 'text' => 'text'
+handedonreferences.php:22 $result = $all => non-empty-array<1|2|'text'>
+handedonreferences.php:29 $items = [1, 2] => array{1, 2}
+handedonreferences.php:32 $all = array_values($items) => array{1, 2}
+handedonreferences.php:33 $item = 'text' => 'text'
+handedonreferences.php:34 $result = $all => non-empty-array<1|2|'text'>
+handedonreferences.php:41 $items = [1, 2] => array{1, 2}
+handedonreferences.php:42 $item = &$items[0] => 1
+handedonreferences.php:43 $all = [0, ...$items] => array{0, 1, 2}
+handedonreferences.php:44 $item = 'text' => 'text'
+handedonreferences.php:45 $result = $all => non-empty-array<0|1|2|'text'>
+handedonreferences.php:52 $items = [1, 2] => array{1, 2}
+handedonreferences.php:53 $all = array_merge($items, [3]) => array{1, 2, 3}
+handedonreferences.php:54 $items[0] = 'text' => 'text'
+handedonreferences.php:55 $result = $all => array{1, 2, 3}
+handedonreferences.php:5:1 missing-return-type HandedOnReferences\merged has no return type
+handedonreferences.php:16:1 missing-return-type HandedOnReferences\reversed has no return type
+handedonreferences.php:27:1 missing-return-type HandedOnReferences\iterated has no return type
+handedonreferences.php:32:25 array-values-of-list array_values of array{1, 2}, which is already a list, has no effect
+handedonreferences.php:39:1 missing-return-type HandedOnReferences\spread has no return type
+handedonreferences.php:50:1 missing-return-type HandedOnReferences\copied has no return type
 itemsset.php:7 $seen = [] => array{}
 itemsset.php:9 $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
 itemsset.php:9 [$x, $y] = $seen[$file] ??= ['a', 1, ['b' => 'c']] => array{'a', 1, array{b: 'c'|'d', ...<array-key, 'd'>}}
