@@ -5,6 +5,13 @@ arrows.php:12:9 fn() => fn() => $kept => 12 `fn() => $kept`
 arrows.php:12:17 fn() => $kept => 7 `$given . 'kept'`
 includes.php:6:5 return $x; => 3 `1`
 includes.php:10:1 return $x; => 3 `1`, ?
+keys.php:8:5 return $key; => 3 `string $name`
+keys.php:16:5 return $read; => 14 `$name . '.'`
+keys.php:24:5 return $key; => 22 `'last'`
+keys.php:33:5 return $key; => 31 `'late'`
+keys.php:40:5 return $read; => 36 `string $name`
+keys.php:46:9 return $at; => 45 `foreach (['a' => 'x'] as $all[$at] => $at) {`
+keys.php:49:5 return ''; => 49 `''`
 origins.php:10:5 return $x; => 8 `2`
 origins.php:20:9 return $given; => 13 `string $given`
 origins.php:23:5 return $x; => 16 `'a'`, 18 `strtoupper($given)`

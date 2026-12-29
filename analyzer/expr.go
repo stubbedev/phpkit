@@ -787,16 +787,18 @@ func (a *Analyzer) keysFirst(target, value ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) keyFirst(key, value ast.Expr, s *scope) {
-	if key.IsNil() {
-		return
-	}
-	switch key.Kind() {
-	case ast.KindVariable, ast.KindLiteral, ast.KindIdentifierExpr, ast.KindConstFetch, ast.KindClassConstFetch:
-		return
-	}
-	if changes(key) || a.rewrites(value, key) {
+	if !key.IsNil() && !readLate(key) && (changes(key) || a.rewrites(value, key)) {
 		a.evaluateFirst(key, s)
 	}
+}
+
+// readLate tells whether PHP reads a key or a name in what is assigned to only when it writes.
+func readLate(key ast.Expr) bool {
+	switch key.Kind() {
+	case ast.KindVariable, ast.KindLiteral, ast.KindIdentifierExpr, ast.KindConstFetch, ast.KindClassConstFetch:
+		return true
+	}
+	return false
 }
 
 // evaluateFirst evaluates what comes to its place in a statement only later, and which holds

@@ -509,23 +509,61 @@ func (f *assignmentFlow) assign(as ast.Assign, held assignments) assignments {
 	switch {
 	case as.Op() == token.CoalesceEqual:
 		held = f.node(target.Node(), held)
-		return f.join(held, f.write(target, as.Value().ID(), f.branch(held, as.Value().Node())))
-	case as.Op() != token.Equals:
-		return f.write(target, as.ID(), f.nodes(held, target.Node(), as.Value().Node()))
+		return f.join(held, f.store(target, as.Value().ID(), f.branch(held, as.Value().Node())))
+	case codex.Destructured(target).Len() > 0:
+		return f.write(target, as.Value().ID(), f.node(as.Value().Node(), held))
 	}
-	return f.write(target, as.Value().ID(), f.node(as.Value().Node(), held))
+	held = f.node(as.Value().Node(), f.place(target, false, held))
+	if as.Op() != token.Equals {
+		return f.store(target, as.ID(), f.place(target, true, held))
+	}
+	if target.Kind() != ast.KindVariable {
+		held = f.place(target, true, held)
+	}
+	return f.store(target, as.Value().ID(), held)
+}
+
+// place follows the parts of what is written to. PHP evaluates its keys and names before the
+// value, but for those that it reads late, once it writes.
+func (f *assignmentFlow) place(target ast.Expr, late bool, held assignments) assignments {
+	part := func(e ast.Expr) {
+		if !e.IsNil() && readLate(e) == late {
+			held = f.node(e.Node(), held)
+		}
+	}
+	within := func(e ast.Expr) {
+		held = f.place(e, late, held)
+		if late && (e.Kind() == ast.KindVariableVariable || f.owner.Kind() == ast.KindProgram && f.runsOthers(e.Node())) {
+			held = f.anythingRan(held)
+		}
+	}
+	switch target.Kind() {
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](target)
+		within(d.Array())
+		part(d.Dim())
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](target)
+		within(p.Object())
+		part(p.Name())
+	case ast.KindStaticPropertyFetch:
+		p := ast.Narrow[ast.StaticPropertyFetch](target)
+		part(p.Class())
+		part(p.Name())
+	case ast.KindVariableVariable:
+		part(ast.Narrow[ast.VariableVariable](target).Name())
+	default:
+		part(target)
+	}
+	return held
 }
 
 func (f *assignmentFlow) changes(target ast.Expr, by ast.Node, held assignments) assignments {
-	return f.write(target, by.ID(), f.node(target.Node(), held))
+	return f.store(target, by.ID(), f.node(target.Node(), held))
 }
 
 // write follows a write to a variable, to an item of one or to each part of a list.
 func (f *assignmentFlow) write(target ast.Expr, by ast.NodeID, held assignments) assignments {
-	if v, ok := ast.As[ast.Variable](target); ok {
-		f.set(held, v, by)
-		return held
-	}
 	if items := codex.Destructured(target); items.Len() > 0 {
 		for _, item := range items.All() {
 			if item.IsNil() {
@@ -541,7 +579,18 @@ func (f *assignmentFlow) write(target ast.Expr, by ast.NodeID, held assignments)
 		}
 		return held
 	}
-	held = f.parts(target.Node(), held, f.node)
+	if target.Kind() != ast.KindVariable {
+		held = f.parts(target.Node(), held, f.node)
+	}
+	return f.store(target, by, held)
+}
+
+// store follows a write to a variable or to an item of one, whose parts were followed.
+func (f *assignmentFlow) store(target ast.Expr, by ast.NodeID, held assignments) assignments {
+	if v, ok := ast.As[ast.Variable](target); ok {
+		f.set(held, v, by)
+		return held
+	}
 	if target.Kind() == ast.KindVariableVariable {
 		held = f.anythingRan(held)
 	}
@@ -688,10 +737,11 @@ func (f *assignmentFlow) foreach(loop ast.Foreach, held assignments) assignments
 		f.refer(loop.Subject())
 	}
 	set := func(held assignments) assignments {
-		if !loop.Key().IsNil() {
-			held = f.write(loop.Key(), loop.ID(), held)
+		held = f.write(loop.Value(), loop.ID(), held)
+		if loop.Key().IsNil() {
+			return held
 		}
-		return f.write(loop.Value(), loop.ID(), held)
+		return f.write(loop.Key(), loop.ID(), held)
 	}
 	mark := len(f.log)
 	set(maps.Clone(held))
