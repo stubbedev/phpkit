@@ -1044,6 +1044,41 @@ failing.php:174:1 missing-return-type Undeclared\Failing\keeps has no return typ
 failing.php:176:1 missing-parameter-type Undeclared\Failing\keepsOther has parameter $n with no type
 failing.php:176:1 missing-return-type Undeclared\Failing\keepsOther has no return type
 failing.php:176:52 invalid-operand + on mixed and int
+failingdocumented.php:38 $o = 1 => 1
+failingdocumented.php:41 $this->o = 1 => 1
+failingdocumented.php:44 $list = [1] => array{1}
+failingdocumented.php:46 $m = PHP_INT_MAX => 2147483647|9223372036854775807
+failingdocumented.php:7:1 missing-parameter-type Undeclared\FailingDocumented\needs has parameter $o with no type
+failingdocumented.php:7:1 missing-return-type Undeclared\FailingDocumented\needs has no return type
+failingdocumented.php:7:29 mixed-method-call method go() called on mixed
+failingdocumented.php:10:1 missing-return-type Undeclared\FailingDocumented\saysInt has no return type
+failingdocumented.php:13:1 missing-return-type Undeclared\FailingDocumented\onlySaid has no return type
+failingdocumented.php:18:1 missing-return-type Undeclared\FailingDocumented\given has no return type
+failingdocumented.php:20:1 missing-return-type Undeclared\FailingDocumented\three has no return type
+failingdocumented.php:22:1 missing-return-type Undeclared\FailingDocumented\inferred has no return type
+failingdocumented.php:22:36 failing-argument argument $o of Undeclared\FailingDocumented\needs is int, for which every call fails: go() is called on it in Undeclared\FailingDocumented\needs
+failingdocumented.php:25:1 missing-return-type Undeclared\FailingDocumented\half has no return type
+failingdocumented.php:28:1 missing-return-type Undeclared\FailingDocumented\takesGo has no return type
+failingdocumented.php:28:31 impossible-condition is_int($n) is always false
+failingdocumented.php:30:1 missing-return-type Undeclared\FailingDocumented\said has no return type
+failingdocumented.php:30:27 invalid-argument argument $n of Undeclared\FailingDocumented\takesGo expects Undeclared\FailingDocumented\Go, 1 given
+failingdocumented.php:30:64 invalid-argument argument $n of Undeclared\FailingDocumented\half expects int<1, max>, 0 given
+failingdocumented.php:33:1 missing-iterable-value-type Undeclared\FailingDocumented\missing has parameter $kept with no value type in iterable type array
+failingdocumented.php:33:1 missing-return-type Undeclared\FailingDocumented\missing has no return type
+failingdocumented.php:33:1 invalid-docblock-tag the @var tag above a function has no effect
+failingdocumented.php:36:1 missing-return-type Undeclared\FailingDocumented\item has no return type
+failingdocumented.php:38:1 missing-return-type Undeclared\FailingDocumented\replaced has no return type
+failingdocumented.php:40:23 missing-property-type property Undeclared\FailingDocumented\Holder::$o has no type
+failingdocumented.php:41:3 missing-return-type Undeclared\FailingDocumented\Holder::run has no return type
+failingdocumented.php:42:3 missing-return-type Undeclared\FailingDocumented\Holder::documented has no return type
+failingdocumented.php:44:1 missing-iterable-value-type Undeclared\FailingDocumented\byRef has parameter $list with no value type in iterable type array
+failingdocumented.php:44:1 missing-return-type Undeclared\FailingDocumented\byRef has no return type
+failingdocumented.php:46:1 missing-return-type Undeclared\FailingDocumented\overflow has no return type
+failingdocumented.php:47:1 missing-parameter-type Undeclared\FailingDocumented\floats has parameter $f with no type
+failingdocumented.php:47:1 missing-return-type Undeclared\FailingDocumented\floats has no return type
+failingdocumented.php:47:30 invalid-operand % on mixed and 2
+failingdocumented.php:30:19 unused-pure-result calling Undeclared\FailingDocumented\takesGo on its own has no effect: it is pure and its result is not used
+failingdocumented.php:30:59 unused-pure-result calling Undeclared\FailingDocumented\half on its own has no effect: it is pure and its result is not used
 failingunknown.php:7:1 non-existent-class class Undeclared\Elsewhere\Response does not exist
 failingunknown.php:13:9 non-existent-class class Undeclared\Elsewhere\Codes does not exist
 failingunknown.php:16:1 non-existent-class class Undeclared\Elsewhere\Promises does not exist

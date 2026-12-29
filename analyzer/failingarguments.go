@@ -109,17 +109,40 @@ func (a *Analyzer) failingArguments(d declared, c callee, args []argument, at as
 		if p.flags&(symbols.ByRef|symbols.Variadic) != 0 {
 			continue
 		}
-		passed, place := a.expand(p.def), at
+		passed, place := certain(a.expand(p.def)), at
 		if i := slices.IndexFunc(matched, func(m pairing) bool { return m.param.name == p.name }); i >= 0 {
-			passed, place = matched[i].arg.typ, matched[i].arg.span
+			passed, place = matched[i].arg.valued, matched[i].arg.span
 		}
-		if passed.IsNil() || isUnknown(passed) || !p.native.IsNil() && !a.check.Contains(p.native, passed) {
+		if passed.doubted || passed.typ.IsNil() || isUnknown(passed.typ) || !p.native.IsNil() && !a.check.Contains(p.native, passed.typ) {
 			continue
 		}
-		if first := a.firstRefused(a.demandsOf(d), p.name, passed); first != nil && a.runsBody(d) {
-			a.breach(FailingArgument, place, msgFailingArgument, p.name, c.subject, passed, first.text(), first.in)
+		if first := a.surelyRefused(a.demandsOf(d), p.name, passed); first != nil && a.runsBody(d) {
+			a.breach(FailingArgument, place, msgFailingArgument, p.name, c.subject, passed.typ, first.text(), first.in)
 		}
 	}
+}
+
+// surelyRefused gives what fails first for a value, if something does whatever its declared
+// types and the items that it was read from let it be.
+func (a *Analyzer) surelyRefused(demands []demanded, param string, passed valued) *demanded {
+	first := a.firstRefused(demands, param, passed.typ)
+	if first == nil {
+		return nil
+	}
+	for possible := range a.whichever(passed.typ, passed.overflows&overflowsTyped != 0, passed.missable) {
+		if a.firstRefused(demands, param, possible) == nil {
+			return nil
+		}
+	}
+	if passed.certain() || passed.native.IsNil() {
+		return first
+	}
+	for possible := range a.whichever(passed.native, passed.overflows&overflowsNatively != 0, passed.missable) {
+		if a.firstRefused(demands, param, possible) == nil {
+			return nil
+		}
+	}
+	return first
 }
 
 // firstRefused gives what fails first for a value, if something does for all that it may be.
