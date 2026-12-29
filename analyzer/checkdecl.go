@@ -931,6 +931,9 @@ func (n *hookNeeds) declaration(look codex.Lookup) {
 	}
 }
 
+// settled tells whether no declaration further out can add to what is known.
+func (n *hookNeeds) settled() bool { return n.provided|n.missing == abstractHooks }
+
 func (a *Analyzer) unimplementedHooks(k codex.Class, look codex.Lookup, head ast.Span) {
 	if a.cb.Version() < token.PHP84 || !a.enabled.has(UnimplementedProperty) {
 		return
@@ -950,6 +953,10 @@ func (a *Analyzer) hooksLacked(k codex.Class, look codex.Lookup) hookNeeds {
 	needs.declaration(look)
 	for _, interfaces := range [...]bool{false, true} {
 		for anc := range k.Ancestors() {
+			if needs.settled() {
+				return needs
+			}
+			a.hooksSought++
 			if (anc.Kind() == symbols.Interface) != interfaces {
 				continue
 			}

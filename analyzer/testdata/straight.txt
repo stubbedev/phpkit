@@ -1,5 +1,6 @@
 # name source statement sought times faster: /* repeated */ stands for the repetitions of the statement, @ for the number of one and ~ for the one before; a statement of several parts, with that text between them, is repeated in as many places
 # each repetition looks at what is sought so many times at least, and nothing is looked at more often as the code grows, but for what still grows faster
+heirs `<?php class C0 { public int $n = 0; public ?string $s = null; } /* repeated */` `class C@ extends C~ {}` checked 1 -
 variables `<?php function f(int $n): void { /* repeated */ }` `$v@ = $n + @;` names 1 -
 chain `<?php function f(int $v0): void { /* repeated */ }` `$v@ = $v~ + 1;` names 1 -
 toplevel `<?php $v0 = 1; /* repeated */` `$v@ = $v~ + 1;` names 1 -
