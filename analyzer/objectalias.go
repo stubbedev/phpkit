@@ -313,19 +313,12 @@ func splitPropertyPath(key string) (string, string, bool) {
 }
 
 func fetchedFrom(key, object string) (string, bool) {
-	if key == object {
-		return token.TextNone, true
-	}
-	for prefix := key; ; {
-		outer, _, ok := splitPropertyPath(prefix)
-		if !ok {
-			return token.TextNone, false
-		}
-		if outer == object {
+	for from, ok := key, true; ok; from, _, ok = splitPropertyPath(from) {
+		if from == object {
 			return key[len(object):], true
 		}
-		prefix = outer
 	}
+	return token.TextNone, false
 }
 
 func (o aliasedObject) joins(object, names string) bool {
@@ -633,7 +626,12 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 
 func replacedBy(keys []string) func(side string) bool {
 	return func(side string) bool {
-		return slices.ContainsFunc(keys, func(key string) bool { _, ok := fetchedFrom(side, key); return ok })
+		for from, ok := side, true; ok; from, _, ok = splitPropertyPath(from) {
+			if slices.Contains(keys, from) {
+				return true
+			}
+		}
+		return false
 	}
 }
 
