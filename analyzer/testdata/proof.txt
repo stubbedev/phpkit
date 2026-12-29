@@ -1916,6 +1916,24 @@ paddedlists.php:13:38 possibly-invalid-return-statement PaddedLists\second retur
 paddedlists.php:14:46 possibly-undefined-array-index offset 2 might not exist on array{string, string|null, ...<int<0, max>, string|null>}
 paddedlists.php:16:37 possibly-invalid-return-statement PaddedLists\first returns string|null, declared string
 paddedlists.php:18:41 unproven-offset nothing shows that the offset 1 exists on non-empty-array<int|string, int>
+passedonassertions.php:5:103 missing-throws-docblock PassedOnAssertions\Assert::text can throw InvalidArgumentException, which it does not declare
+passedonassertions.php:9:100 missing-throws-docblock PassedOnAssertions\Assert::same can throw InvalidArgumentException, which it does not declare
+passedonassertions.php:12:68 invalid-argument argument $message of PassedOnAssertions\Assert::text expects string, mixed given
+passedonassertions.php:14:54 invalid-argument argument $message of PassedOnAssertions\Assert::text expects string, mixed given
+passedonassertions.php:21:62 invalid-argument argument $message of PassedOnAssertions\Assert::text expects string, mixed given
+passedonassertions.php:21:83 unproven-assertion nothing shows that $x is string where PassedOnAssertions\second returns, as @phpstan-assert of PassedOnAssertions\second says: it is mixed
+passedonassertions.php:23:70 unproven-assertion nothing shows that $x is string where PassedOnAssertions\leftOut returns, as @phpstan-assert of PassedOnAssertions\leftOut says: it is mixed
+passedonassertions.php:25:66 missing-throws-docblock PassedOnAssertions\spare can throw InvalidArgumentException, which it does not declare
+passedonassertions.php:27:52 unproven-call nothing shows that PassedOnAssertions\Assert::text accepts these arguments
+passedonassertions.php:27:65 invalid-argument argument $message of PassedOnAssertions\Assert::text expects string, mixed given
+passedonassertions.php:27:96 unproven-assertion nothing shows that $x is string where PassedOnAssertions\within returns, as @phpstan-assert of PassedOnAssertions\within says: it is mixed
+passedonassertions.php:29:66 unproven-call nothing shows that PassedOnAssertions\Assert::text accepts these arguments
+passedonassertions.php:29:79 invalid-argument argument $message of PassedOnAssertions\Assert::text expects string, mixed given
+passedonassertions.php:29:113 unproven-assertion nothing shows that $x is string where PassedOnAssertions\enclosed returns, as @phpstan-assert of PassedOnAssertions\enclosed says: it is mixed
+passedonassertions.php:31:37 unproven-call nothing shows that PassedOnAssertions\Assert::text accepts these arguments
+passedonassertions.php:31:50 invalid-argument argument $message of PassedOnAssertions\Assert::text expects string, mixed given
+passedonassertions.php:31:86 unproven-assertion nothing shows that $x is string where PassedOnAssertions\reversed returns, as @phpstan-assert of PassedOnAssertions\reversed says: it is mixed
+passedonassertions.php:36:1 impossible-condition second('a', 1) is always false
 passedorder.php:7:40 unused-constructor-parameter Proof\PassedOrder\Taking::__construct never uses its parameter $given
 passedorder.php:15:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 passedorder.php:15:71 invalid-argument-unpacking the arguments of call_user_func_array unpack array<int>, which may have an int key after a string key

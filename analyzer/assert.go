@@ -283,6 +283,9 @@ func (a *Analyzer) withCallTypes(e ast.Expr, s *scope, apply func(call asserting
 	for _, arg := range site.args.Args().All() {
 		a.typeBuf = append(a.typeBuf, a.expr(arg.Value(), probe))
 	}
+	for _, param := range a.passedOn(site.args) {
+		a.typeBuf = append(a.typeBuf, a.quietly(param.Var().Expr(), probe).typ)
+	}
 	var receiver types.Type
 	if !site.object.IsNil() {
 		receiver = a.expr(site.object, probe)
@@ -291,6 +294,26 @@ func (a *Analyzer) withCallTypes(e ast.Expr, s *scope, apply func(call asserting
 	a.release(probe)
 	apply(call, site, a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)], receiver)
 	a.typeBuf = a.typeBuf[:mark]
+}
+
+// passedOn gives the parameters that the last argument of a call, ...func_get_args(), passes on
+// with what they hold: up to the first one that the caller may have left out.
+func (a *Analyzer) passedOn(args ast.ArgList) []ast.Param {
+	n := args.Args().Len()
+	if n == 0 || a.inClosure() || !args.Args().At(n-1).Unpack() {
+		return nil
+	}
+	if name, _, ok := a.calledFunction(args.Args().At(n - 1).Value()); !ok || name != token.TextFuncGetArgs {
+		return nil
+	}
+	params := make([]ast.Param, 0, a.fn.head.params.Len())
+	for _, p := range a.fn.head.params.All() {
+		if !p.Default().IsNil() || p.Variadic() {
+			break
+		}
+		params = append(params, p)
+	}
+	return params
 }
 
 func (a *Analyzer) assertions(call asserting, site callSite, argTypes []types.Type, s *scope, want codex.AssertKind) {
@@ -464,14 +487,20 @@ type assertionArguments struct {
 func (a *Analyzer) assertionArguments(call asserting, site callSite, argTypes []types.Type) assertionArguments {
 	given := assertionArguments{c: callee{params: a.declaredParams(call.declared), receiver: call.declared.receiver, class: call.declared.class}}
 	mark := len(a.pairs)
+	pair := func(i int, name string, value ast.Expr, held int) {
+		if p, ok := given.c.paramFor(i, name); ok && held < len(argTypes) {
+			a.pairs = append(a.pairs, pairing{param: p, arg: argument{value: value, typ: argTypes[held]}, position: i + 1})
+			a.infer(p.typ, argTypes[held], &given.binds)
+		}
+	}
 	for i, arg := range site.args.Args().All() {
 		if arg.Unpack() {
+			for j, param := range a.passedOn(site.args) {
+				pair(i+j, token.TextNone, param.Var().Expr(), i+j+1)
+			}
 			break
 		}
-		if p, ok := given.c.paramFor(i, a.argumentName(arg)); ok && i < len(argTypes) {
-			a.pairs = append(a.pairs, pairing{param: p, arg: argument{value: arg.Value(), typ: argTypes[i]}, position: i + 1})
-			a.infer(p.typ, argTypes[i], &given.binds)
-		}
+		pair(i, a.argumentName(arg), arg.Value(), i)
 	}
 	given.matched = a.pairs[mark:]
 	return given
