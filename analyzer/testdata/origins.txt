@@ -1,3 +1,8 @@
+arrows.php:9:5 return [ => 9 `[`
+arrows.php:10:9 fn() => $kept => 7 `$given . 'kept'`
+arrows.php:11:9 fn(string $own) => $own => 11 `string $own`
+arrows.php:12:9 fn() => fn() => $kept => 12 `fn() => $kept`
+arrows.php:12:17 fn() => $kept => 7 `$given . 'kept'`
 includes.php:6:5 return $x; => 3 `1`
 includes.php:10:1 return $x; => 3 `1`, ?
 origins.php:10:5 return $x; => 8 `2`
@@ -23,13 +28,17 @@ origins.php:153:13 return $x; => 144 `1`, 146 `2`, 148 `3`
 origins.php:157:5 return $x; => 148 `3`
 origins.php:166:13 return $by; => ?
 origins.php:169:9 return $k; => 162 `3`
+origins.php:171:14 fn(int $p): int => $p + $n => 171 `$p + $n`
 origins.php:173:9 return $inner; => 164 `function () use ($k, &$by): int {`
 origins.php:176:5 return $n > 0 ? $short : fn() => $k; => 171 `fn(int $p): int => $p + $n`, 176 `fn() => $k`
+origins.php:176:30 fn() => $k => 162 `3`
 origins.php:187:5 return $x; => 181 `1`
 origins.php:195:9 return $x; => 192 `1`, 197 `2`
 origins.php:206:5 return $x ?? null; => 206 `null`
 origins.php:222:9 return $me; => 220 `$this`
+origins.php:228:14 fn(int $x): int => $x * 2 => 228 `$x * 2`
 origins.php:229:40 return $x * 3; => 229 `$x * 3`
+origins.php:232:14 static fn(int $a, int $b): int => $a <=> $b => 232 `$a <=> $b`
 origins.php:238:5 return $f($n); => 238 `$f($n)`
 origins.php:247:5 return $n > 1 ? $x : $level; => 243 `1`, 244 `2`, 245 `include __DIR__ . '/config.php'`, ?
 origins.php:255:5 return $x; => 252 `1`, ?

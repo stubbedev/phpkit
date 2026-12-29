@@ -138,11 +138,11 @@ func TextReport(a *analyzer.Analyzer, files []File, label func(File) string) str
 // OriginReport lists the origins of what each return gives.
 func OriginReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
 	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
-		st, ok := ast.As[ast.Return](n)
-		if !ok || st.Value().IsNil() {
+		value := returnedAt(n)
+		if value.IsNil() {
 			return nil
 		}
-		origins, all := result.Origins(st.Value().ID())
+		origins, all := result.Origins(value.ID())
 		for _, id := range origins {
 			named = append(named, placed(f, id))
 		}
@@ -151,6 +151,17 @@ func OriginReport(a *analyzer.Analyzer, files []File, label func(File) string) s
 		}
 		return named
 	})
+}
+
+// returnedAt gives the expression that a return or an arrow function returns.
+func returnedAt(n ast.Node) ast.Expr {
+	switch n.Kind() {
+	case ast.KindReturn:
+		return ast.Narrow[ast.Return](n).Value()
+	case ast.KindArrowFunction:
+		return ast.Narrow[ast.ArrowFunction](n).Body()
+	}
+	return ast.Expr{}
 }
 
 func placed(f File, id ast.NodeID) string {

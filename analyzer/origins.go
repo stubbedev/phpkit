@@ -251,6 +251,10 @@ func (f *assignmentFlow) run() {
 	if f.jumps {
 		held = f.widened(body, held)
 	}
+	if _, expr := ast.As[ast.Expr](body); expr {
+		f.node(body, held)
+		return
+	}
 	f.parts(body, held, f.node)
 }
 
