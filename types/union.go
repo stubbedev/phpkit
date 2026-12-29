@@ -967,13 +967,14 @@ func (a *Arena) mergeShapes(y, x Type) Type {
 		match, _ := inX.item(item.Key(), at)
 		a.mergeItem(item, match, x, &absorbed)
 	}
+	shared := len(a.parts)
 	for at := range x.Len() {
 		if item := x.At(at); !inY.holds(item.Key(), at) {
 			a.mergeItem(item, Type{}, y, &absorbed)
 		}
 	}
 	spec := ShapeSpec{Items: a.parts[mark:], List: y.IsList() && x.IsList(), Unsealed: y.Unsealed() || x.Unsealed(), NonEmpty: y.NonEmpty() && x.NonEmpty(), UnorderedKeys: !sharesKeyOrder(y, x), NextKey: a.NextKeys(y, x)}
-	if !spec.UnorderedKeys && len(spec.Items) > y.Len() {
+	if !spec.UnorderedKeys && len(a.parts) > shared {
 		inKeyOrder(spec.Items, interleavedKeys(y, x))
 	}
 	if spec.Unsealed && !restless(y) && !restless(x) {
