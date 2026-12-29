@@ -470,9 +470,13 @@ func (s *scope) dropping(dropped func(name string) bool) func(at int, v *variabl
 
 func (s *scope) forgetRelated(forgotten func(key string) bool) {
 	s.forgetSetters(forgotten)
-	if len(s.facts) > 0 {
-		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && forgotten(f.variable) || forgotten(f.subject) })
-	}
+	about, gone := token.TextNone, false
+	s.facts = withoutFacts(s.facts, func(f *fact) bool {
+		if f.subject != about {
+			about, gone = f.subject, forgotten(f.subject)
+		}
+		return gone || f.path && forgotten(f.variable)
+	})
 }
 
 // checksResource tells whether a path holds whether a resource is open, which any
@@ -575,16 +579,30 @@ func (s *scope) unlink(name string) {
 	if s.vars.count(linkedVariable) > 0 {
 		s.dropLinksTo(s.vars.names.find(name), func(source string) bool { return source == name })
 	}
-	if len(s.facts) > 0 {
-		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.subject == name || f.variable == name })
-	}
+	s.facts = withoutFacts(s.facts, func(f *fact) bool { return f.subject == name || f.variable == name })
 }
 
 func (s *scope) forgetFactsOn(object string) {
-	s.facts = slices.DeleteFunc(s.facts, func(f fact) bool {
+	s.facts = withoutFacts(s.facts, func(f *fact) bool {
 		rest, ok := strings.CutPrefix(f.subject, object)
 		return ok && strings.HasPrefix(rest, pathSeparator)
 	})
+}
+
+// withoutFacts gives the facts that are not gone, of which it asks once for each, in order.
+func withoutFacts(facts []fact, gone func(f *fact) bool) []fact {
+	kept := 0
+	for i := range facts {
+		if gone(&facts[i]) {
+			continue
+		}
+		if kept < i {
+			facts[kept] = facts[i]
+		}
+		kept++
+	}
+	clear(facts[kept:])
+	return facts[:kept]
 }
 
 func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []fact {
