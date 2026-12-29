@@ -317,6 +317,16 @@ convertingcallbacks.php:148:38 impossible-condition $made === null is always fal
 convertingcallbacks.php:161:13 redundant-condition $r === 1 is always true
 convertingcallbacks.php:161:23 redundant-condition $b['k'] === 1 is always true
 convertingcallbacks.php:161:38 impossible-condition $made === null is always false
+countedindexes.php:15:84 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
+countedindexes.php:17:98 possible-integer-overflow int<1, max> + 1 can leave the integer range and become a float
+countedindexes.php:17:94 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
+countedindexes.php:19:76 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+countedindexes.php:19:72 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
+countedindexes.php:21:86 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+countedindexes.php:23:85 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+countedindexes.php:25:81 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-array<int, string>
+countedindexes.php:28:80 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+countedindexes.php:30:73 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
 countedkeys.php:17:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 countedkeys.php:19:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 countedkeys.php:36:20 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

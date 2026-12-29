@@ -50,6 +50,8 @@ func (a *Analyzer) appendMargins(margins []indexMargin, e ast.Expr, s *scope) []
 		if operand, _, steps := stepped(e); steps {
 			return a.appendMargins(margins, operand, s)
 		}
+	case ast.KindPostfix:
+		return a.appendMarginsBefore(margins, ast.Narrow[ast.Postfix](e), s)
 	case ast.KindCall:
 		if of, ok := a.measured(e, s); ok {
 			return a.appendMarginsOf(append(margins, indexMargin{array: of, by: atCount}), of, s)
@@ -73,6 +75,21 @@ func (a *Analyzer) appendLeastMargins(margins []indexMargin, call ast.Expr, s *s
 			return margins[:from]
 		}
 		margins = a.appendMargins(margins, arg.Value(), s)
+	}
+	return margins
+}
+
+// appendMarginsBefore lists the arrays that a variable stayed within before it was counted up or
+// down.
+func (a *Analyzer) appendMarginsBefore(margins []indexMargin, step ast.Postfix, s *scope) []indexMargin {
+	from := len(margins)
+	margins = a.appendMargins(margins, step.Operand(), s)
+	for i := range margins[from:] {
+		if step.Op() == token.Increment {
+			margins[from+i].by++
+		} else {
+			margins[from+i].by--
+		}
 	}
 	return margins
 }
@@ -304,6 +321,19 @@ func (a *Analyzer) staysBelow(index, limit ast.Expr, below int64, s *scope) {
 		margins[i].by += below
 	}
 	a.keepsWithin(name, margins, s)
+}
+
+// keyIterated remembers that the key of a list stays below its count, unless the loop writes to
+// the list, of which it goes through a copy.
+func (a *Analyzer) keyIterated(f ast.Foreach, key string, s *scope) {
+	list, ok := ast.As[ast.Variable](f.Subject())
+	if !a.provesIndexes() || !ok || !a.allOf(a.quietly(f.Subject(), s).typ, types.Type.IsList) {
+		return
+	}
+	name := ast.VariableName(a.src.Text, list)
+	if !a.writesVariable(f.Body().Node(), name) {
+		a.keepsWithin(key, []indexMargin{{array: name, by: lastIndex}}, s)
+	}
 }
 
 // boundedName gives the variable that holds an index, or the one that is counted.

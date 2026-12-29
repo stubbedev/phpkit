@@ -449,7 +449,9 @@ func (a *Analyzer) trackIteration(f ast.Foreach, value valued, body *scope) {
 	if !ok {
 		return
 	}
-	body.bind(ast.VariableName(a.src.Text, key), boundByForeach)
+	name := ast.VariableName(a.src.Text, key)
+	body.bind(name, boundByForeach)
+	a.keyIterated(f, name, body)
 	if dim := a.exits[len(a.exits)-1].dim; dim != token.TextNone && !value.typ.IsNil() {
 		body.narrowPath(dim, value)
 	}
