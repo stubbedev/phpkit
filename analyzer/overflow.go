@@ -9,14 +9,19 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// overflow tells what a value may be for PHP beside what its types say: a float where an integer
+// left its range, or an int where a string such as "5" was the key of an array.
 type overflow uint8
 
 const (
 	overflowsTyped overflow = 1 << iota
 	overflowsNatively
+	readAsKey
 
 	inRange       overflow = 0
 	overflowsBoth          = overflowsTyped | overflowsNatively
+	besideTyped            = overflowsTyped | readAsKey
+	besideNative           = overflowsNatively | readAsKey
 )
 
 func holdsInt(t types.Type) bool {
@@ -29,22 +34,60 @@ func holdsInt(t types.Type) bool {
 }
 
 func mayOverflow(t types.Type) bool {
+	return holdsWithin(t, func(part types.Type) bool { return part.Kind() == types.KindInt })
+}
+
+func holdsWithin(t types.Type, wanted func(types.Type) bool) bool {
 	found := false
 	t.WalkValues(func(part types.Type) bool {
-		found = found || part.Kind() == types.KindInt
+		found = found || wanted(part) || isGenerator(part) && part.Len() > generatorValue && holdsWithin(part.At(generatorValue), wanted)
 		return !found
 	})
 	return found
 }
 
-func (o overflow) returnedAs(native types.Type, documented bool) overflow {
-	switch {
-	case !letsOverflowIn(native):
+func holdsKeyText(t types.Type) bool {
+	for atom := range t.Atoms() {
+		if mayBecomeInteger(atom) {
+			return true
+		}
+	}
+	return false
+}
+
+// mayBeBeside tells whether a value of a type, or an item in it, may be what the type does not say.
+func mayBeBeside(t types.Type) bool {
+	return holdsWithin(t, func(part types.Type) bool { return part.Kind() == types.KindInt || mayBecomeInteger(part) })
+}
+
+// accepted leaves out what a declared type refuses or converts.
+func (o overflow) accepted(native types.Type) overflow {
+	if !letsOverflowIn(native) {
 		return inRange
-	case documented:
-		return o & overflowsNatively
+	}
+	if o&readAsKey != 0 && !letsKeyIn(native) {
+		o &^= readAsKey
 	}
 	return o
+}
+
+func letsKeyIn(native types.Type) bool {
+	if native.IsNil() {
+		return true
+	}
+	for atom := range native.Atoms() {
+		if !isString(atom) && !isNull(atom) {
+			return true
+		}
+	}
+	return false
+}
+
+func (o overflow) returnedAs(native types.Type, documented bool) overflow {
+	if documented {
+		o &= overflowsNatively
+	}
+	return o.accepted(native)
 }
 
 var givesCallbackResult = map[string]bool{
@@ -85,6 +128,9 @@ func (o overflow) of(typ, native types.Type) overflow {
 	if !mayOverflow(native) {
 		o &^= overflowsNatively
 	}
+	if o&readAsKey != 0 && !holdsWithin(typ, mayBecomeInteger) {
+		o &^= readAsKey
+	}
 	return o
 }
 
@@ -92,11 +138,36 @@ var passesOverflow = map[string]bool{
 	functionAbs: true, functionArraySum: true, functionArrayProduct: true, functionMax: true, functionMin: true,
 }
 
-func (a *Analyzer) orOverflown(t types.Type, overflows bool) types.Type {
-	if !overflows || !holdsInt(t) {
+// givesKeysOf tells of which argument a function gives keys.
+var givesKeysOf = map[string]int{
+	functionArrayKeyFirst: 0, functionArrayKeyLast: 0, functionKey: 0, functionArrayKeys: 0, functionArrayFlip: 0,
+	functionArrayRand: 0, functionArrayFindKey: 0, functionArraySearch: 1,
+}
+
+// besideHanded gives what the arguments beside a lambda may hand on to it that their types do not say.
+func (a *Analyzer) besideHanded(lambda int, args []argument) overflow {
+	beside := inRange
+	for i := range args {
+		if given := &args[i]; i != lambda && !given.typ.IsNil() && a.anyOf(given.typ, isArray) {
+			key, _ := a.iterateValue(given.valued)
+			beside |= (key.overflows | given.overflows) & readAsKey
+		}
+	}
+	return beside
+}
+
+func (a *Analyzer) orOverflown(t types.Type, beside overflow) types.Type {
+	if beside == inRange {
 		return t
 	}
-	return a.arena.Union(t, a.arena.Float())
+	float, integer := beside&overflowsBoth != 0 && holdsInt(t), beside&readAsKey != 0 && holdsKeyText(t)
+	if float {
+		t = a.arena.Union(t, a.arena.Float())
+	}
+	if integer {
+		t = a.arena.Union(t, a.arena.Int())
+	}
+	return t
 }
 
 const (
@@ -104,9 +175,11 @@ const (
 	maxArrayItems      = 1 << 31
 )
 
-func (a *Analyzer) whichever(t types.Type, overflows, missable bool) iter.Seq[types.Type] {
+func (a *Analyzer) whichever(t types.Type, beside overflow, missable bool) iter.Seq[types.Type] {
 	return func(yield func(types.Type) bool) {
-		if !yield(t) || missable && !yield(a.arena.Null()) || !overflows || !holdsInt(t) {
+		if !yield(t) || missable && !yield(a.arena.Null()) ||
+			beside&readAsKey != 0 && holdsKeyText(t) && !yield(a.arena.Int()) ||
+			beside&overflowsBoth == 0 || !holdsInt(t) {
 			return
 		}
 		if yield(a.arena.FloatRange(types.FloatRange{Min: math.Inf(-1), Max: -firstAboveIntegers})) {
@@ -116,16 +189,16 @@ func (a *Analyzer) whichever(t types.Type, overflows, missable bool) iter.Seq[ty
 }
 
 func (a *Analyzer) related(l, r valued, natively bool, relation func(l, r types.Type) types.Truth) types.Truth {
-	left, right, bit := l.typ, r.typ, overflowsTyped
+	left, right, beside := l.typ, r.typ, besideTyped
 	if natively {
-		left, right, bit = a.orMixed(l.native), a.orMixed(r.native), overflowsNatively
+		left, right, beside = a.orMixed(l.native), a.orMixed(r.native), besideNative
 	}
 	truth := relation(left, right)
-	if truth == types.MaybeTruthy || (l.overflows|r.overflows)&bit == 0 && !l.missable && !r.missable {
+	if truth == types.MaybeTruthy || (l.overflows|r.overflows)&beside == 0 && !l.missable && !r.missable {
 		return truth
 	}
-	for x := range a.whichever(left, l.overflows&bit != 0, l.missable) {
-		for y := range a.whichever(right, r.overflows&bit != 0, r.missable) {
+	for x := range a.whichever(left, l.overflows&beside, l.missable) {
+		for y := range a.whichever(right, r.overflows&beside, r.missable) {
 			if relation(x, y) != truth {
 				return types.MaybeTruthy
 			}
@@ -135,56 +208,75 @@ func (a *Analyzer) related(l, r valued, natively bool, relation func(l, r types.
 }
 
 func (a *Analyzer) withOverflow(v valued) types.Type {
-	return a.orOverflown(v.typ, v.overflows&overflowsTyped != 0)
+	return a.orOverflown(v.typ, v.overflows&besideTyped)
 }
 
 func (a *Analyzer) withNativeOverflow(v valued) types.Type {
-	return a.orOverflown(v.native, v.overflows&overflowsNatively != 0)
+	return a.orOverflown(v.native, v.overflows&besideNative)
 }
 
 func (a *Analyzer) refinedBy(v valued, typed, natively func(types.Type) types.Type) valued {
-	t, typedOverflow := a.refinedOverflown(v.typ, v.overflows&overflowsTyped, typed)
-	native, nativeOverflow := a.refinedOverflown(v.native, v.overflows&overflowsNatively, natively)
+	t, typedOverflow := a.refinedOverflown(v.typ, v.overflows&besideTyped, typed)
+	native, nativeOverflow := a.refinedOverflown(v.native, v.overflows&besideNative, natively)
 	return normalized(t, native).overflowing(typedOverflow | nativeOverflow).doubting(v.doubted).missing(v.missable && typed(a.arena.Null()).Kind() != types.KindNever)
 }
 
 func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive func(types.Type) types.Type) (types.Type, overflow) {
 	derived := derive(t)
-	switch {
-	case overflows == inRange || derived.IsNil():
+	if overflows == inRange || derived.IsNil() {
 		return derived, inRange
-	case !holdsInt(t):
-		return derived, overflows
 	}
-	left := a.check.Intersect(a.arena, derive(a.arena.Float()), a.arena.Float())
+	derived, float := a.refinedBeside(t, derived, overflows&overflowsBoth, holdsInt, a.arena.Float(), derive)
+	derived, integer := a.refinedBeside(t, derived, overflows&readAsKey, holdsKeyText, a.arena.Int(), derive)
+	return derived, float | integer
+}
+
+// refinedBeside adds to what is left of a type what is left of that which a value may be beside
+// it, where nothing is left that tells of that.
+func (a *Analyzer) refinedBeside(t, derived types.Type, beside overflow, tells func(types.Type) bool, other types.Type, derive func(types.Type) types.Type) (types.Type, overflow) {
+	if beside == inRange || !tells(t) {
+		return derived, beside
+	}
+	left := a.check.Intersect(a.arena, derive(other), other)
 	switch {
 	case left.Kind() == types.KindNever:
 		return derived, inRange
-	case holdsInt(derived):
-		return derived, overflows
+	case tells(derived):
+		return derived, beside
 	}
 	return a.arena.Union(derived, left), inRange
 }
 
 func (a *Analyzer) intersected(v, known valued) valued {
-	t := a.check.Intersect(a.arena, v.typ, known.typ)
-	if (v.overflows|known.overflows)&overflowsTyped == 0 || !holdsInt(v.typ) {
+	t, beside := a.check.Intersect(a.arena, v.typ, known.typ), v.overflows|known.overflows
+	if beside&besideTyped == 0 {
 		return v.learned(t)
 	}
-	narrowed := overflowsTyped
-	if v.certain() {
-		narrowed |= overflowsNatively
+	both := a.check.Intersect(a.arena, a.withOverflow(v), a.withOverflow(known))
+	if beside&overflowsTyped != 0 && holdsInt(v.typ) {
+		narrowed := overflowsTyped
+		if v.certain() {
+			narrowed |= overflowsNatively
+		}
+		t, v.overflows = a.intersectedBeside(t, both, v.overflows, narrowed, holdsInt, isFloat)
 	}
-	left := a.filter(a.check.Intersect(a.arena, a.withOverflow(v), a.withOverflow(known)), isFloat)
-	v.overflows &^= narrowed
+	if beside&readAsKey != 0 && holdsKeyText(v.typ) {
+		t, v.overflows = a.intersectedBeside(t, both, v.overflows, readAsKey, holdsKeyText, isInt)
+	}
+	return v.learned(t)
+}
+
+func (a *Analyzer) intersectedBeside(t, both types.Type, held, narrowed overflow, tells, other func(types.Type) bool) (types.Type, overflow) {
+	held &^= narrowed
+	left := a.filter(both, other)
 	switch {
-	case left.Kind() == types.KindNever, a.anyOf(t, isFloat):
-	case holdsInt(t):
-		v.overflows |= narrowed
+	case left.Kind() == types.KindNever, a.anyOf(t, other):
+	case tells(t):
+		held |= narrowed
 	default:
 		t = a.arena.Union(t, left)
 	}
-	return v.learned(t)
+	return t, held
 }
 
 func beyondFloat(integer, float types.Type) bool {
@@ -321,20 +413,29 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 
 func (a *Analyzer) calledOverflows(call ast.Expr, mark int) overflow {
 	name, args, ok := a.calledFunction(call)
-	if !ok || !passesOverflow[name] {
+	if !ok {
 		return inRange
 	}
-	passed := inRange
-	for _, arg := range args.Args().All() {
-		passed |= a.evaluated(arg.Value(), mark).overflows
+	passed := args.Args()
+	given := func(i int) valued { return a.evaluated(passed.At(i).Value(), mark) }
+	if keyed, gives := givesKeysOf[name]; gives && keyed < passed.Len() {
+		key, _ := a.iterateValue(given(keyed))
+		return key.overflows & readAsKey
 	}
-	if args.Args().Len() != 1 {
-		return passed
+	items := inRange
+	for i, end := itemsHandedOn(name, passed.Len()); i < end; i++ {
+		items |= given(i).overflows & readAsKey
 	}
-	if a.resultStaysInteger(name, a.evaluated(args.Args().At(0).Value(), mark).typ) {
-		return passed
+	if !passesOverflow[name] {
+		return items
 	}
-	return overflowsBoth
+	for i := range passed.Len() {
+		items |= given(i).overflows
+	}
+	if passed.Len() != 1 || a.resultStaysInteger(name, given(0).typ) {
+		return items
+	}
+	return items | overflowsBoth
 }
 
 func (a *Analyzer) resultStaysInteger(name string, given types.Type) bool {
@@ -408,7 +509,7 @@ func (a *Analyzer) testedArgument(conditional types.Type, name string, s conditi
 	}
 	for i := range s.matched {
 		if m := &s.matched[i]; m.param.name == name {
-			return a.orMissed(a.orOverflown(given, m.arg.overflows&overflowsTyped != 0 && letsOverflowIn(m.param.native)), m.arg.missable)
+			return a.orMissed(a.orOverflown(given, m.arg.overflows.accepted(m.param.native)&besideTyped), m.arg.missable)
 		}
 	}
 	return given

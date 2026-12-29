@@ -63,3 +63,8 @@ inspect/slotreferences.php:84:16 $this->stored => non-empty-array<string, mixed>
 inspect/uniontemplates.php:51:56 kind($iterable) => 'array'|'other', and the proof rules report nothing in that function
 inspect/uniontemplates.php:51:86 kind($callback) => 'array'|'other', and the proof rules report nothing in that function
 inspect/uniontemplates.php:51:14 [kind($either), kind($any), kind($mixed), kind($iterable), kind($item), kind($callback)] => array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}, and the proof rules report nothing in that function
+undeclared/yieldedkeys.php:7:14 [$key => 1] => non-empty-array<string, 1>
+undeclared/yieldedkeys.php:8:15 $k => string
+undeclared/yieldedkeys.php:22:13 [$key => 1] => non-empty-array<string, 1>
+undeclared/yieldedkeys.php:23:12 array_key_first($kept) => string
+undeclared/yieldedkeys.php:28:19 firstOf($key) => string, and the proof rules report nothing in that function

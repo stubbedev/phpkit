@@ -440,12 +440,13 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		if arg.Value().Kind() == ast.KindClosure {
 			args[i].priced = a.withoutStandIns(a.closurePriced)
 		}
-		a.closureParams, a.closurePlace, a.closurePriced, a.made, a.runsAtOnce = nil, lambdaPlace{}, types.Type{}, nil, false
+		a.closureParams, a.closureBeside, a.closurePlace, a.closurePriced, a.made, a.runsAtOnce = nil, inRange, lambdaPlace{}, types.Type{}, nil, false
 	}
 	return args
 }
 
 func (a *Analyzer) frameLambda(d declared, i int, args []argument) {
+	a.closureBeside = a.besideHanded(i, args)
 	a.staticClosure(d, i, args[i])
 	if this, scope, ok := a.closureBinding(d, i, args); ok {
 		a.closureThis, a.closureScope = this, scope
@@ -767,7 +768,7 @@ func (a *Analyzer) probeClosure(value ast.Expr, params []types.Type, s *scope) t
 	if inferred := a.closurePriced; value.Kind() == ast.KindClosure && !inferred.IsNil() {
 		closure = inferred
 	}
-	a.closureParams, a.closurePriced = nil, types.Type{}
+	a.closureParams, a.closureBeside, a.closurePriced = nil, inRange, types.Type{}
 	a.release(probe)
 	a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
 	return closure

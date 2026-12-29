@@ -5509,3 +5509,9 @@ writtensince.php:29:1 missing-return-type WrittenSince\repeated has no return ty
 writtensince.php:45:1 missing-return-type WrittenSince\unwritten has no return type
 writtensince.php:56:1 missing-return-type WrittenSince\given has no return type
 writtensince.php:69:1 missing-return-type WrittenSince\givenAtOnce has no return type
+yieldedkeys.php:22 $kept = [$key => 1] => non-empty-array<string, 1>
+yieldedkeys.php:5:1 missing-return-type YieldedKeys\keysOf has no return type
+yieldedkeys.php:12:1 missing-return-type YieldedKeys\isInt has no return type
+yieldedkeys.php:20:1 missing-return-type YieldedKeys\firstOf has no return type
+yieldedkeys.php:26:1 missing-return-type YieldedKeys\firstIsInt has no return type
+yieldedkeys.php:32:1 unused-pure-result calling YieldedKeys\firstIsInt on its own has no effect: it is pure and its result is not used

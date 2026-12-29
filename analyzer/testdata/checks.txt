@@ -1637,6 +1637,11 @@ setness.php:212:5 absent-coalesced-offset $ar['x'] on the left side of ?? is nev
 setness.php:213:5 non-nullable-coalesce $ar['x'] on the left side of ?? is always set and never null
 setness.php:218:12 redundant-isset $t in isset() is always set and never null
 setness.php:220:6 array-to-string-conversion echo converts 1|non-empty-list<string> to a string
+settledkeys.php:10:18 impossible-condition is_int($k) is always false
+settledkeys.php:13:14 impossible-condition is_int($joined) is always false
+settledkeys.php:15:14 impossible-condition is_int($cast) is always false
+settledkeys.php:17:18 impossible-condition is_int($value) is always false
+settledkeys.php:20:18 impossible-condition is_int($name) is always false
 spllists.php:11:18 invalid-argument argument $value of SplStack::push expects int, 'a' given
 spllists.php:12:19 invalid-argument argument $value of SplHeap::insert expects int, 'a' given
 spllists.php:14:54 invalid-argument argument $string of strlen expects string, int given

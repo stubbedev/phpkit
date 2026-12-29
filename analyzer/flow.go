@@ -160,7 +160,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 			a.exhaustive(m, mark)
 		}
 	} else {
-		t, truth = a.concludeWithKeys(e, t, mark, s)
+		t, truth = a.conclude(e, t, mark, s)
 	}
 	v = a.concluded(v, t, truth)
 	v.doubted = v.doubted || doubted && !givesOwn(e)
@@ -926,6 +926,7 @@ func (a *Analyzer) yieldedPart(e ast.Expr, t types.Type, absent func(*types.Aren
 }
 
 const (
+	generatorValue  = 1
 	generatorSend   = 2
 	generatorReturn = 3
 )

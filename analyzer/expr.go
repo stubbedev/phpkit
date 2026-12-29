@@ -313,7 +313,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.deprecatedCast(c)
 		mark := len(a.flow.evaluated)
 		operand := a.expr(c.Operand(), s)
-		a.uselessCast(c, a.withOverflow(a.evaluated(c.Operand(), mark)), s)
+		a.uselessCast(c, a.withOverflow(a.evaluated(c.Operand(), mark)))
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
@@ -399,6 +399,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		value := a.yieldedPart(y.Value(), a.givenBack(y.Value(), s, a.yieldTarget), (*types.Arena).Null)
 		a.yielded(y.Span(), key, value)
 		a.generate(key, value)
+		if !y.Value().IsNil() {
+			a.flow.overflown |= a.after(y.Value(), value).overflows
+		}
 		a.handedOver(s)
 		return a.orNext(a.generatorPart(a.expand(a.fn.returns), generatorSend))
 	case ast.KindYieldFrom:
@@ -3616,7 +3619,7 @@ func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], b
 func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
-	expected, sent, site, place := a.closureParams, a.closureReturn, a.closureSite, a.closurePlace
+	expected, beside, sent, site, place := a.closureParams, a.closureBeside, a.closureReturn, a.closureSite, a.closurePlace
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
@@ -3635,7 +3638,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 		thrown = &thrownCaptures{atOnce: atOnce}
 	}
 	pass := func() (valued, []valued) {
-		a.closureParams, a.closureSite, a.closurePlace = expected, site, place
+		a.closureParams, a.closureBeside, a.closureSite, a.closurePlace = expected, beside, site, place
 		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made, thrown: thrown})
 	}
 	held, settled := valued{}, false
@@ -4071,13 +4074,13 @@ func (a *Analyzer) returning(t types.Type) func() {
 }
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead) []types.Type {
-	expected, site := a.closureParams, a.closureSite
-	a.closureParams, a.closureSite = nil, nil
+	expected, beside, site := a.closureParams, a.closureBeside, a.closureSite
+	a.closureParams, a.closureBeside, a.closureSite = nil, inRange, nil
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
 		a.untypedLambdaParam(p, head, i)
 		native := codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)
-		t, local := native, native
+		t, local, held := native, native, inRange
 		name := ast.VariableName(a.src.Text, p.Var())
 		if declared := a.lambdaParam(head, name); !declared.IsNil() {
 			t = a.narrowed(a.orMixed(native), declared)
@@ -4086,12 +4089,12 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 			if t.IsNil() {
 				t = expected[i]
 			}
-			local = a.narrowed(t, expected[i])
+			local, held = a.narrowed(t, expected[i]), beside.accepted(native)
 			if native.IsNil() && isUnknown(t) {
 				t = types.Type{}
 			}
 		}
-		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }))
+		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }).overflowing(held))
 		if p.Variadic() {
 			s.bind(name, boundByVariadic)
 		}

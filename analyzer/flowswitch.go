@@ -98,7 +98,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	if later = later && a.postponeCase(m, value); !later {
 		a.takePostponedCases(m, rest)
 	}
-	a.caseMatches(a.keyRead(m.subject, documented(subject), rest).typ, value.typ, c.Span())
+	a.caseMatches(a.orOverflown(subject, m.remaining.overflows&readAsKey), value.typ, c.Span())
 	a.needsPlain(subject)
 	a.needsPlain(value.typ)
 	a.implicitlyRan(rest, m.subject.Node())
@@ -150,10 +150,9 @@ func (a *Analyzer) caseTruth(m *switched, cond ast.Expr, value valued, rest *sco
 		}
 		return truth
 	}
-	remaining := a.keyRead(m.subject, m.remaining, rest)
-	d := certainly(a.related(remaining, value, false, relation))
-	if d.truth != types.MaybeTruthy && (!remaining.certain() || !value.certain()) {
-		d.natively = a.related(remaining, value, true, relation)
+	d := certainly(a.related(m.remaining, value, false, relation))
+	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !value.certain()) {
+		d.natively = a.related(m.remaining, value, true, relation)
 	}
 	return d
 }

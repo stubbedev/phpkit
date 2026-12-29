@@ -62,12 +62,12 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 		a.flow.unused = a.flow.unused[:len(a.flow.unused)-1]
 		if taken.documented {
 			a.typeBuf = append(a.typeBuf, body.typ)
-			overflows |= body.overflows & overflowsTyped
+			overflows |= body.overflows & besideTyped
 			missable = missable || body.missable
 		}
 		if taken.natively {
 			a.nativeBuf = append(a.nativeBuf, body.native)
-			overflows |= body.overflows & overflowsNatively
+			overflows |= body.overflows & besideNative
 		}
 		a.endArm(arm.Body(), body, branch)
 		joined = a.pile(joined, branch)
@@ -201,10 +201,9 @@ func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) d
 		}
 		return truth
 	}
-	remaining := a.keyRead(m.subject, m.remaining, rest)
-	d := certainly(a.related(remaining, v, false, relation))
-	if d.truth != types.MaybeTruthy && (!remaining.certain() || !v.certain()) {
-		d.natively = a.related(remaining, v, true, relation)
+	d := certainly(a.related(m.remaining, v, false, relation))
+	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !v.certain()) {
+		d.natively = a.related(m.remaining, v, true, relation)
 	}
 	a.condition(cond, d)
 	return d

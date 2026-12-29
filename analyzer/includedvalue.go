@@ -32,7 +32,7 @@ func (a *Analyzer) readIncluded(file *codex.File) includedFile {
 		return includedFile{}
 	}
 	a.flow.doubts = true
-	return includedFile{found: a.provenUnions(a.arena.Import(found.typ)), overflows: found.overflows & overflowsTyped}
+	return includedFile{found: a.provenUnions(a.arena.Import(found.typ)), overflows: found.overflows & besideTyped}
 }
 
 func (f includedFile) at(key types.Type) valued {
