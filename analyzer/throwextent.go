@@ -212,6 +212,10 @@ func (a *Analyzer) propertyThrows() {
 // readThrows takes a property that is read. One that no hook and no __get() stands in for throws
 // no more than the Error for having no value yet.
 func (a *Analyzer) readThrows(p ast.PropertyFetch, mark int) {
+	if !a.tellsThrowsApart() {
+		a.propertyThrows()
+		return
+	}
 	object, ok := a.evaluatedType(p.Object(), mark)
 	look, unhandled := a.readUnhandled(object, p)
 	if !ok || !unhandled {
@@ -221,6 +225,12 @@ func (a *Analyzer) readThrows(p ast.PropertyFetch, mark int) {
 	m := look.Member()
 	awaitsValue := !m.Native().IsNil() && (startsUnset(m) || a.cb.MayBeUnset(look.Declaring().Name(), look.Name()))
 	a.notePoint(throwPoint{typ: a.arena.Named(token.TextError, types.Exact), origin: thrownImplicitly, at: p.Span(), unstated: !awaitsValue})
+}
+
+// tellsThrowsApart tells whether anything asks what is thrown here, and not only whether
+// something is.
+func (a *Analyzer) tellsThrowsApart() bool {
+	return a.traces() || !a.flow.anything && a.followsThrows() && (a.catching() || a.fn.throws != (codex.Code{}) && tagged(a.fn.throws))
 }
 
 // readUnhandled finds the property that is read where PHP runs no other code to read it.

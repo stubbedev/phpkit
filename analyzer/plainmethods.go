@@ -23,20 +23,41 @@ type plainMethod struct {
 	returned ast.Expr
 }
 
-func (a *Analyzer) plainMethodOf(m ast.MethodCall, s *scope) (plainMethod, bool) {
+// plainMethodOf gives the plain method that is called on an object at a path, and the path.
+func (a *Analyzer) plainMethodOf(m ast.MethodCall, s *scope) (p plainMethod, base string, ok bool) {
 	name, ok := codex.MemberName(m.Name(), a.src.Text)
 	if !ok || m.Args().RestPlaceholder() || m.Args().Args().Len() > 0 {
-		return plainMethod{}, false
+		return plainMethod{}, token.TextNone, false
 	}
 	object := a.quietlyApart(m.Object(), s).typ
 	if object.IsNil() || object.NumAtoms() != 1 {
-		return plainMethod{}, false
+		return plainMethod{}, token.TextNone, false
 	}
-	return a.plainDeclared(a.methodDeclared(MethodCall, object, name, m.Span()))
+	if object.Kind() == types.KindNamed && !a.declaresPlain(object.Class(), name) {
+		return plainMethod{}, token.TextNone, false
+	}
+	if p, ok = a.plainDeclared(a.methodDeclared(MethodCall, object, name, m.Span())); !ok {
+		return plainMethod{}, token.TextNone, false
+	}
+	base, ok = a.objectPath(m.Object())
+	return p, base, ok
+}
+
+func (a *Analyzer) declaresPlain(class, method string) bool {
+	k, ok := a.classNamed(class)
+	if !ok {
+		return false
+	}
+	look, ok := k.Method(method)
+	return ok && mayBePlain(look.Member(), k)
+}
+
+func mayBePlain(m codex.Member, class codex.Class) bool {
+	return m.NumParams() == 0 && m.Flags()&(symbols.Static|symbols.Abstract) == 0 && m.Doc()&codex.Impure == 0 && runsExactly(declared{member: m, class: class})
 }
 
 func (a *Analyzer) plainDeclared(d declared) (plainMethod, bool) {
-	if !d.ok || d.kind == FunctionCall || !runsExactly(d) || d.member.NumParams() > 0 || d.member.Flags()&(symbols.Static|symbols.Abstract) != 0 || d.member.Doc()&codex.Impure != 0 {
+	if !d.ok || d.kind == FunctionCall || !mayBePlain(d.member, d.class) {
 		return plainMethod{}, false
 	}
 	site, ok := a.siteOf(d)
@@ -252,9 +273,9 @@ func (a *Analyzer) plainlyReads(d declared) bool {
 	return ok && (!read.counts || a.allOf(a.expand(look.Type(a.arena)), isArray))
 }
 
-// plainlyHeld gives what a method of the object at a path returns when it is a plain one and more
-// is known of the property that it reads or counts than what that is declared as.
-func (a *Analyzer) plainlyHeld(base string, d declared, t types.Type, s *scope) types.Type {
+// plainlyHeld gives what a method of an object returns when it is a plain one and more is known of
+// the property that it reads or counts than what that is declared as.
+func (a *Analyzer) plainlyHeld(object ast.Expr, d declared, t types.Type, s *scope) types.Type {
 	if t.IsNil() {
 		return t
 	}
@@ -262,6 +283,14 @@ func (a *Analyzer) plainlyHeld(base string, d declared, t types.Type, s *scope) 
 	if !ok {
 		return t
 	}
+	base, ok := a.objectPath(object)
+	if !ok {
+		return t
+	}
+	return a.plainlyHeldAt(base, read, t, s)
+}
+
+func (a *Analyzer) plainlyHeldAt(base string, read plainRead, t types.Type, s *scope) types.Type {
 	held, known := s.get(a.plainKey(base, read.property))
 	switch {
 	case !known || held.typ.IsNil():
@@ -306,11 +335,7 @@ func (a *Analyzer) toldOfProperties(tested ast.Expr, result types.Type, s *scope
 	if !ok {
 		return
 	}
-	p, ok := a.plainMethodOf(m, s)
-	if !ok {
-		return
-	}
-	base, ok := a.objectPath(m.Object())
+	p, base, ok := a.plainMethodOf(m, s)
 	if !ok {
 		return
 	}

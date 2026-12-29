@@ -208,8 +208,11 @@ func (a *Analyzer) promisedHeld(p promise, s *scope) (types.Type, bool) {
 	}
 	member, _ := a.assertedMember(a.orMixed(on.typ), x)
 	held := a.orMixed(a.expand(member))
-	if p.path.call {
-		held = a.plainlyHeld(p.path.target, a.methodDeclared(MethodCall, a.orMixed(on.typ), p.path.member, a.fn.body.Span()), held, s)
+	if !p.path.call {
+		return held, passed
+	}
+	if read, ok := a.plainReadOf(a.methodDeclared(MethodCall, a.orMixed(on.typ), p.path.member, a.fn.body.Span())); ok {
+		held = a.plainlyHeldAt(p.path.target, read, held, s)
 	}
 	return held, passed
 }

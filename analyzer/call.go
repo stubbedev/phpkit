@@ -3750,9 +3750,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		}
 		a.fluent = a.fluentReturned(m.Expr(), on, called, t)
 	}
-	if base, ok := a.objectPath(m.Object()); ok {
-		t = a.plainlyHeld(base, d, t, s)
-	}
+	t = a.plainlyHeld(m.Object(), d, t, s)
 	return a.recalled(m.Expr(), d, t, s)
 }
 
