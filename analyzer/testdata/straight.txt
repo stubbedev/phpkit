@@ -5,7 +5,8 @@ variables `<?php function f(int $n): void { /* repeated */ }` `$v@ = $n + @;` na
 chain `<?php function f(int $v0): void { /* repeated */ }` `$v@ = $v~ + 1;` names 1 -
 toplevel `<?php $v0 = 1; /* repeated */` `$v@ = $v~ + 1;` names 1 -
 try `<?php function f(string $s): int { try { /* repeated */ } catch (Exception $e) { return 1; } return 2; }` `$x@ = strlen($s);` names 1 -
-tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 "facts names"
+tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 "facts names passed"
+triesassigned `<?php function f(int $n): int { /* repeated */ return $n; }` `try { $v@ = strlen((string) $n); } catch (Exception $e@) { $v@ = 0; }` names 1 -
 closures `<?php function f(int $n): int { /* repeated */ return $n; }` `$f@ = function () use (&$n): void { $n = @; }; $f@();` declared 3 -
 escapedclosures `<?php function f(int $x): array { $l = []; /* repeated */ return $l; }` `$l[] = function () use (&$x) { return $x; }; $x = @;` declared 1 -
 escapedwrites `<?php function f(int $x): array { $l = [function () use (&$x) { return $x; }]; /* repeated */ return $l; }` `$x = @; $x = 'a@';` names 1 -
@@ -40,7 +41,7 @@ instances `<?php function f(mixed $m): mixed { /* repeated */ return $m; }` `if 
 instancesofdeclared `<?php /* repeated */ function f(mixed $m): mixed { /* repeated */ return $m; }` `class A@ {} /* repeated */ if ($m instanceof A@) { return @; }` classes 1 types
 conditions `<?php function f(array $a): int { if (/* repeated */ true) { return 1; } return 0; }` "$a['k@'] === @ &&" names 1 -
 links `<?php function f(array $a): void { foreach ($a as $v) { /* repeated */ } }` `$x@ = $v;` names 1 -
-ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 facts
+ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 "facts passed"
 references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` names 1 -
 itemreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a['k@'] = &$v@;` names 1 -
 referencewrites `<?php /** @param array<string, int> $a */ function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = $n;` references 1 -
@@ -90,10 +91,10 @@ definedwritten `<?php function f(int $n): void { /* repeated */ }` `$x@ = get_de
 definedpassed `<?php function g(array $a): void {} function f(int $n): void { /* repeated */ }` `$x@ = $n + @; g(get_defined_vars());` names 1 -
 outsidewrites `<?php function f(\Closure $f, int &$n): void { /* repeated */ }` `global $g@; $g@ = 1; $f();` names 1 -
 outsideitems `<?php /** @param array<string, int> $a */ function f(\Closure $f, array &$a): void { /* repeated */ }` `$a['k@'] = 1; $f();` names 1 -
-lambdasatonce `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 -
-lambdaslater `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = fn (int $i) => $this->p@ + $i; }` evaluations 1 -
+lambdasatonce `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 passed
+lambdaslater `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = fn (int $i) => $this->p@ + $i; }` evaluations 1 passed
 lambdasofanother `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($o->p@ !== null) { $x@ = array_map(fn (int $i) => $o->p@ + $i, $a); }` evaluations 1 -
-lambdaswithreference `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { $r = &$a['k']; /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 -
+lambdaswithreference `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { $r = &$a['k']; /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 passed
 lambdasofshared `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `$b@ = [1]; $r@ = &$b@['k']; $x@ = array_map(fn (int $i) => $b@ + [$i], $a);` evaluations 1 -
 closuresatonce `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(function (int $i) use ($o) { return $this->p@ + $i; }, $a); }` evaluations 1 -
 calledmethods `<?php final class C { private int $n = 0; private function m0(): int { return $this->n; } /* repeated */ }` `public function m@(): int { return $this->m~() + 1; }` names 1 -
@@ -117,8 +118,8 @@ releasedobjects `<?php class A { public int $n = 0; } function f(): void { /* re
 heldmixed `<?php function f(array $l): void { /* repeated */ }` `foreach ($l as $k => $v) { $v->n = @; }` names 0 -
 fluentchain `<?php final class Q { public function m(int $i): static { return $this; } } function f(Q $q): Q { return $q/* repeated */; }` `->m(@)` keys 1 -
 returnedcalls `<?php final class Q { public function m0(): int { return 1; } /* repeated */ }` `public function m@(): int { return $this->m~(); }` returns 1 -
-helditems `<?php class C { public int $n = 0; public function go(): bool { $this->n = 2; return true; } } /** @param list<C> $a */ function each(array $a): bool { foreach ($a as $x) { $x->n = 2; } return true; } function f(array $v): void { /* repeated */ }` `$c@ = $v['k@']; if ($c@ instanceof C) { $c@->n = 1; each([$c@]); }` names 1 -
-heldunnamed `<?php class C { public int $n = 0; public function go(): bool { $this->n = 2; return true; } } function f(array $v): void { /* repeated */ }` `$c@ = $v['k@']; if ($c@ instanceof C) { $c@->n = 1; array_map(fn ($x) => $x->go(), [$c@]); }` names 1 -
+helditems `<?php class C { public int $n = 0; public function go(): bool { $this->n = 2; return true; } } /** @param list<C> $a */ function each(array $a): bool { foreach ($a as $x) { $x->n = 2; } return true; } function f(array $v): void { /* repeated */ }` `$c@ = $v['k@']; if ($c@ instanceof C) { $c@->n = 1; each([$c@]); }` names 1 passed
+heldunnamed `<?php class C { public int $n = 0; public function go(): bool { $this->n = 2; return true; } } function f(array $v): void { /* repeated */ }` `$c@ = $v['k@']; if ($c@ instanceof C) { $c@->n = 1; array_map(fn ($x) => $x->go(), [$c@]); }` names 1 passed
 heldbeneath `<?php class C { public int $n = 0; public function go(): bool { $this->n = 2; return true; } } class H { public C $o; } function beneath(H $h): bool { $h->o->n = 2; return true; } function f(C $c, H $h): void { /* repeated */ }` `$h->o = $c; $c->n = @; beneath($h);` searched 1 -
 heldcalls `<?php class C { public int $n = 0; public function go(): bool { $this->n = 2; return true; } } function g($x) { /* repeated */ return 1; } function f(C $c): void { $c->n = 1; g([$c]); echo $c->n; }` `$c@(); foreach ($x as $y@) { $y@->go(); }` searched 1 -
 heldwrites `<?php class M { /* repeated */ } function g(M $m, array $a) { /* repeated */ return 1; } function f(M $m): void { /* repeated */ g($m, [$m]); }` `public int $p@ = 0;/* repeated */$m->p@ = 2;/* repeated */$m->p@ = 1;` searched 1 -

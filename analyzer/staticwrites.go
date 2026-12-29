@@ -429,7 +429,7 @@ func (u *staticUses) writesReached(from int32, own spread) {
 // holdsStatics tells whether anything is known of a static property, or follows from what
 // else is known.
 func (s *scope) holdsStatics() bool {
-	if slices.ContainsFunc(s.facts, func(f fact) bool { return f.path && readsStatic(f.variable) }) {
+	if s.vars.names.tellsStatics && slices.ContainsFunc(s.facts, func(f fact) bool { return f.path && readsStatic(f.variable) }) {
 		return true
 	}
 	if s.references.toStatics() {
@@ -444,7 +444,7 @@ func (s *scope) holdsStatics() bool {
 func (a *Analyzer) staticsForgotten(reach staticReach, s *scope) {
 	if reach.unknown {
 		a.staticsDoubted(s, func(string, string) bool { return true })
-		s.forgetRelated(readsStatic)
+		s.forgetRelatedToStatics()
 	}
 	writes := reach.writes
 	if writes.empty() {

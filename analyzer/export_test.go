@@ -153,6 +153,7 @@ const (
 	BodiesRead       = "bodies"
 	BytesRead        = "bytes"
 	FactsHandled     = "facts"
+	FactsPassed      = "passed"
 	ChunksCopied     = "chunks"
 	Evaluations      = "evaluations"
 	CopiesPassed     = "copies"
@@ -202,7 +203,7 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	related, passed, joined := a.arena.PairsRelated(), a.arena.PartsPassed(), a.arena.TypesJoined()
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - related, PartsPassed: a.arena.PartsPassed() - passed, FactsHandled: a.factsWeighed + a.listed.pairs.linked + a.cascade.subjects.linked, ChunksCopied: a.chunks.copied, Evaluations: a.flow.sought, CopiesPassed: a.writeFlow.passed, TypesJoined: a.arena.TypesJoined() - joined, MembersChecked: a.membersChecked(), CodeSearched: a.codeSearched, MixedHeld: a.flow.mixed.added, HooksSought: a.hooksSought, KeyBytes: a.keyed, ReturnsFollowed: a.returnsFollowed, NamesInherited: a.namesInherited, SiblingsRead: a.siblingsRead, BodiesMet: a.staticUses.met}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - related, PartsPassed: a.arena.PartsPassed() - passed, FactsHandled: a.factsWeighed + a.listed.pairs.linked + a.cascade.subjects.linked, FactsPassed: a.chunks.passedFacts, ChunksCopied: a.chunks.copied, Evaluations: a.flow.sought, CopiesPassed: a.writeFlow.passed, TypesJoined: a.arena.TypesJoined() - joined, MembersChecked: a.membersChecked(), CodeSearched: a.codeSearched, MixedHeld: a.flow.mixed.added, HooksSought: a.hooksSought, KeyBytes: a.keyed, ReturnsFollowed: a.returnsFollowed, NamesInherited: a.namesInherited, SiblingsRead: a.siblingsRead, BodiesMet: a.staticUses.met}
 	if a.infersUndeclared() {
 		inferred := a.inferences()
 		work[SlotsVisited], work[BodiesRead], work[BytesRead] = int(inferred.visited.Load()), int(inferred.bodies.Load()), int(inferred.bytes.Load())

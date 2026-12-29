@@ -91,14 +91,16 @@ type variableChunk struct {
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
 // since the pool was last wiped. Visited counts the variables looked at in
-// search of some, and copied the chunks copied to write to them. Found is what the last
+// search of some, copied the chunks copied to write to them, and
+// passedFacts the facts looked at to drop some. Found is what the last
 // search gave.
 type chunkPool struct {
-	spare   []*variableChunk
-	written int
-	visited int
-	copied  int
-	found   []int32
+	spare       []*variableChunk
+	written     int
+	visited     int
+	passedFacts int
+	copied      int
+	found       []int32
 }
 
 func (p *chunkPool) take() *variableChunk {

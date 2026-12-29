@@ -267,7 +267,7 @@ func (s *scope) forgetReading(name string) {
 	}
 	s.vars.dropAs(readsThis, reads)
 	s.dropLinksReading(name, reads)
-	s.forgetRelated(reads)
+	s.forgetRelatedTo(name, reads)
 }
 
 func indexedBy(key, name string) bool {
@@ -416,6 +416,7 @@ func (s *scope) copyFacts(from *scope) {
 	}
 	for _, f := range from.facts {
 		if !f.path && s.find(f.subject) >= 0 && s.find(f.variable) >= 0 {
+			s.vars.names.tell(&f)
 			s.facts = append(s.facts, f)
 		}
 	}
@@ -434,20 +435,24 @@ func (s *scope) forgetPaths(key, property string, forgotten func(rest string) bo
 	}
 	s.vars.names.readingMember(property, s.vars.heldPath(s.dropping(under)))
 	s.dropLinksReadingMember(property, under)
-	s.forgetRelated(under)
+	s.forgetRelatedTo(key, under)
 }
 
 func (s *scope) forgetWhere(forgotten func(key string) bool) {
+	s.forgetPathsWhere(forgotten)
+	s.forgetRelated(forgotten)
+}
+
+func (s *scope) forgetPathsWhere(forgotten func(key string) bool) {
 	s.vars.drop(pathVariable, func(v *variable) bool { return forgotten(v.name) })
 	s.dropLinks(forgotten)
-	s.forgetRelated(forgotten)
 }
 
 // forgetReached forgets the paths a key reaches of which forgotten tells so.
 func (s *scope) forgetReached(key string, forgotten func(key string) bool) {
 	s.dropPathsReading(key, forgotten)
 	s.dropLinksReading(key, forgotten)
-	s.forgetRelated(forgotten)
+	s.forgetRelatedTo(key, forgotten)
 }
 
 func (s *scope) dropPathsReading(key string, dropped func(name string) bool) {
@@ -468,10 +473,22 @@ func (s *scope) dropping(dropped func(name string) bool) func(at int, v *variabl
 	}
 }
 
+// forgetRelatedTo is forgetRelated for what lies under a key or reads what it names.
+func (s *scope) forgetRelatedTo(key string, forgotten func(key string) bool) {
+	s.forgetSetters(forgotten)
+	if len(s.facts) <= searchedFacts || s.vars.names.tellsReading(key) {
+		s.forgetFacts(forgotten)
+	}
+}
+
 func (s *scope) forgetRelated(forgotten func(key string) bool) {
 	s.forgetSetters(forgotten)
+	s.forgetFacts(forgotten)
+}
+
+func (s *scope) forgetFacts(forgotten func(key string) bool) {
 	about, gone := token.TextNone, false
-	s.facts = withoutFacts(s.facts, func(f *fact) bool {
+	s.dropFacts(func(f *fact) bool {
 		if f.subject != about {
 			about, gone = f.subject, forgotten(f.subject)
 		}
@@ -488,7 +505,8 @@ func checksResource(key string) bool {
 
 func (s *scope) forgetStatics() {
 	if !s.vars.manyPaths() && s.vars.count(linkedVariable) <= scannedPaths {
-		s.forgetWhere(readsStatic)
+		s.forgetPathsWhere(readsStatic)
+		s.forgetRelatedToStatics()
 		return
 	}
 	names := s.vars.names
@@ -502,7 +520,14 @@ func (s *scope) forgetStatics() {
 		}
 		s.dropLinksTo(at, readsStatic)
 	}
-	s.forgetRelated(readsStatic)
+	s.forgetRelatedToStatics()
+}
+
+func (s *scope) forgetRelatedToStatics() {
+	s.forgetSetters(readsStatic)
+	if s.vars.names.tellsStatics {
+		s.forgetFacts(readsStatic)
+	}
 }
 
 func (s *scope) forgetMethodResults(object string) {
@@ -579,30 +604,33 @@ func (s *scope) unlink(name string) {
 	if s.vars.count(linkedVariable) > 0 {
 		s.dropLinksTo(s.vars.names.find(name), func(source string) bool { return source == name })
 	}
-	s.facts = withoutFacts(s.facts, func(f *fact) bool { return f.subject == name || f.variable == name })
+	if len(s.facts) <= searchedFacts || s.vars.names.tellsOf(name, asName) {
+		s.dropFacts(func(f *fact) bool { return f.subject == name || f.variable == name })
+	}
 }
 
 func (s *scope) forgetFactsOn(object string) {
-	s.facts = withoutFacts(s.facts, func(f *fact) bool {
+	s.dropFacts(func(f *fact) bool {
 		rest, ok := strings.CutPrefix(f.subject, object)
 		return ok && strings.HasPrefix(rest, pathSeparator)
 	})
 }
 
 // withoutFacts gives the facts that are not gone, of which it asks once for each, in order.
-func withoutFacts(facts []fact, gone func(f *fact) bool) []fact {
+func (s *scope) dropFacts(gone func(f *fact) bool) {
+	s.vars.pool.passedFacts += len(s.facts)
 	kept := 0
-	for i := range facts {
-		if gone(&facts[i]) {
+	for i := range s.facts {
+		if gone(&s.facts[i]) {
 			continue
 		}
 		if kept < i {
-			facts[kept] = facts[i]
+			s.facts[kept] = s.facts[i]
 		}
 		kept++
 	}
-	clear(facts[kept:])
-	return facts[:kept]
+	clear(s.facts[kept:])
+	s.facts = s.facts[:kept]
 }
 
 func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []fact {
@@ -812,7 +840,7 @@ func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 
 func (a *Analyzer) addFact(facts *factList, f fact) {
 	oldest, held := 0, 0
-	for i := facts.after(f, noFact); i != noFact; i = facts.after(f, i) {
+	for i := a.firstAbout(facts, f); i != noFact; i = facts.after(f, i) {
 		known := &facts.facts[i]
 		if held++; held == 1 {
 			oldest = i
@@ -834,8 +862,16 @@ func (a *Analyzer) addFact(facts *factList, f fact) {
 	if facts.full() {
 		return
 	}
-	a.names.tell(f.subject)
+	a.names.tell(&f)
 	facts.append(f)
+}
+
+// firstAbout gives the first fact about what f is about, or noFact.
+func (a *Analyzer) firstAbout(facts *factList, f fact) int {
+	if len(facts.facts) > searchedFacts && (!a.names.tellsOf(f.variable, asName) || !a.names.tellsOf(f.subject, asSubject)) {
+		return noFact
+	}
+	return facts.after(f, noFact)
 }
 
 func (a *Analyzer) addFacts(s *scope, learned []fact) {
@@ -858,11 +894,13 @@ func zeroed[T any](buf []T, n int) []T {
 }
 
 func (a *Analyzer) joinFacts(own, other *scope) []fact {
+	alike := alikeFacts(own.facts, other.facts)
 	facts, held := own.facts, len(own.facts)
 	matched := zeroed(a.matched, held)
 	a.matched = matched
-	next, ours, asked := 0, a.listed.over(facts), factGivers{held: other, other: own}
-	for at, f := range other.facts {
+	next, ours, asked := alike, a.listed.over(facts), factGivers{held: other, other: own}
+	for at := alike; at < len(other.facts); at++ {
+		f := other.facts[at]
 		if i := ours.matching(f, next); i != noFact {
 			next = i + 1
 			if matched[i] == 0 {
@@ -872,9 +910,10 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 			facts = append(facts, f)
 		}
 	}
-	joined := facts[:0]
+	joined := facts[:alike]
 	asked = factGivers{held: own, other: other}
-	for at, f := range facts[:held] {
+	for at := alike; at < held; at++ {
+		f := facts[at]
 		i := int(matched[at]) - 1
 		switch {
 		case i == noFact && !a.outlivesJoin(f, &asked):
@@ -898,6 +937,16 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 		a.addFact(all, f)
 	}
 	return all.facts
+}
+
+// alikeFacts gives how many facts two lists start with that are the same, as those do that
+// were known before the ways parted.
+func alikeFacts(x, y []fact) int {
+	n := 0
+	for n < len(x) && n < len(y) && x[n] == y[n] {
+		n++
+	}
+	return n
 }
 
 // factGivers are the scope that holds a fact and the one it is joined with, and
