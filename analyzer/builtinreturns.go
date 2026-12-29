@@ -1634,7 +1634,11 @@ func strSplit(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	return c.Arena.List(c.Arena.String(types.NonEmpty), sizeOf(c.from.allOf(subject, nonEmptyString))), true
+	full := c.from.allOf(subject, nonEmptyString)
+	if !full && c.from.cb.Version() < token.PHP82 && token.EqualFoldASCII(c.Callee.Name, functionStrSplit) {
+		return c.Arena.List(c.Arena.String(0), types.NonEmptySize), true
+	}
+	return c.Arena.List(c.Arena.String(types.NonEmpty), sizeOf(full)), true
 }
 
 func parseURL(c Call) (types.Type, bool) {

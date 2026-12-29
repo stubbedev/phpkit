@@ -42,6 +42,7 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 	after.exited = true
 	fallen := Unreached
 	for _, c := range sw.Cases().All() {
+		a.endedBySemicolon(c)
 		branch := a.caseBranch(&matched, c, subject.typ, rest)
 		a.absorb(branch, after)
 		reached := max(fallen, matched.reach)

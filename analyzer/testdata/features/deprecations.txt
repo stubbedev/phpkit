@@ -36,9 +36,13 @@
 88:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::getIterator returns an undeclared type, which the tentative return type Traversable does not cover
 93:5 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] incompatible-tentative-return Features\Deprecations\Tentative::count returns an undeclared type, which the tentative return type int does not cover
 101:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] final-private-method private method Features\Deprecations\FinalPrivate::f() cannot be final: no class can override it
+117:5 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage creating the dynamic property Features\Deprecations\DynamicProperties::$x is deprecated
 117:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] non-existent-property property Features\Deprecations\DynamicProperties::$x does not exist
 120:17 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] ignored-argument define ignores its parameter $case_insensitive
 122:18 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] ignored-argument define ignores its parameter $case_insensitive
+126:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ${} in a string is deprecated
+126:21 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ${} in a string is deprecated
+132:9 [8.5, 8.6] deprecated-usage a semicolon after a case is deprecated
 139:1 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Features\Deprecations\funcs has parameter $pairs with no value type in iterable type array
 141:5 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
 141:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling utf8_encode on its own has no effect: it is pure and its result is not used

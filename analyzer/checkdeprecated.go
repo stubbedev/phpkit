@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -15,6 +16,9 @@ const (
 	paramCaseInsensitive  = "case_insensitive"
 	defineCaseInsensitive = 2
 	placeReturn           = "the return value"
+	writtenBraces         = "${} in a string"
+	writtenSemicolon      = "a semicolon after a case"
+	writtenDynamic        = "creating the dynamic property %s::$%s"
 	msgDefinedMember      = "define() cannot make %s, a constant of a class"
 )
 
@@ -110,6 +114,40 @@ func (a *Analyzer) deprecatedCast(c ast.Cast) {
 		if strings.EqualFold(word, name) {
 			a.deprecatedSyntax(c.Span(), token.TextLeftParen+name+token.TextRightParen, token.PHP85)
 		}
+	}
+}
+
+// deprecates reports whether the code runs as a version of PHP that deprecates something since one.
+func (a *Analyzer) deprecates(since token.Version) bool {
+	return a.cb.Version() >= since && !a.elsewhere.only
+}
+
+// deprecatedForm reports a way to write code that PHP deprecated since a version.
+func (a *Analyzer) deprecatedForm(at ast.Span, written string, since token.Version) {
+	if a.deprecates(since) {
+		a.report(named(DeprecatedUsage, at, written))
+	}
+}
+
+func (a *Analyzer) endedBySemicolon(c ast.Case) {
+	head := c.Span().Start + uint32(len(token.TextDefault))
+	if !c.Cond().IsNil() {
+		head = c.Cond().OuterSpan().End
+	}
+	if rest := strings.TrimLeft(a.src.Text[head:], token.TextSpaces); rest != token.TextNone && rest[0] == token.CharSemicolon {
+		a.deprecatedForm(c.Span(), writtenSemicolon, token.PHP85)
+	}
+}
+
+// createsProperty is for a write to a property that no class declares. A readonly class and those of
+// PHP that are final throw at it instead.
+func (a *Analyzer) createsProperty(k codex.Class, x access) {
+	flags, kind := k.Decl().Flags(), k.Decl().Kind()
+	if flags&symbols.Readonly != 0 || flags&symbols.Final != 0 && a.cb.Builtin(k.Decl().File()) || kind == symbols.Interface || kind == symbols.Trait {
+		return
+	}
+	if !a.silent.has(NonExistentProperty) && !a.holdsUndeclared(k) && !a.inheritsUnknown(k) {
+		a.deprecatedForm(x.at, fmt.Sprintf(writtenDynamic, k.Name(), x.name), token.PHP82)
 	}
 }
 

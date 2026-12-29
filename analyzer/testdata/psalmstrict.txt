@@ -755,7 +755,9 @@ lackingproperties.php:20:14 non-existent-property property App\LackingProperties
 lackingproperties.php:20:26 non-existent-property property App\LackingProperties\Gap::$size does not exist
 lackingproperties.php:20:26 non-existent-property property Closure::$size does not exist
 lackingproperties.php:20:5 forbidden-function var_dump() is a debugging or shell function
+lackingproperties.php:21:5 deprecated-usage creating the dynamic property App\LackingProperties\Gap::$size is deprecated
 lackingproperties.php:21:5 non-existent-property property App\LackingProperties\Gap::$size does not exist
+lackingproperties.php:21:5 deprecated-usage creating the dynamic property App\LackingProperties\Hole::$size is deprecated
 lackingproperties.php:21:5 non-existent-property property App\LackingProperties\Hole::$size does not exist
 lambdadocs.php:16:31 invalid-argument argument $callback of LambdaDocs\take expects callable(string): int, Closure(int): 1 given
 lambdadocs.php:17:31 invalid-argument argument $callback of LambdaDocs\take expects callable(string): int, Closure(int): 1 given

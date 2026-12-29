@@ -1,0 +1,19 @@
+27:14 [8.2, 8.4, 8.5] deprecated-usage ${} in a string is deprecated
+27:22 [8.2, 8.4, 8.5] deprecated-usage ${} in a string is deprecated
+29:9 [8.2, 8.4, 8.5] deprecated-usage ${} in a string is deprecated
+32:9 [8.5] deprecated-usage a semicolon after a case is deprecated
+34:9 [8.5] deprecated-usage a semicolon after a case is deprecated
+38:9 [8.5] deprecated-usage a semicolon after a case is deprecated
+47:5 [8.2, 8.4, 8.5] deprecated-usage creating the dynamic property Bag::$added is deprecated
+47:5 [8.1, 8.2, 8.4, 8.5] non-existent-property property Bag::$added does not exist
+50:5 [8.1, 8.2, 8.4, 8.5] non-existent-property property Heir::$added does not exist
+63:13 [8.5] deprecated-usage array_key_exists() of the key null is deprecated
+63:30 [8.1, 8.2, 8.4, 8.5] invalid-argument argument $key of array_key_exists expects int|string, null given
+63:46 [8.5] deprecated-usage key_exists() of the key null is deprecated
+63:57 [8.1, 8.2, 8.4, 8.5] invalid-argument argument $key of key_exists expects int|string, null given
+63:90 [8.1, 8.2, 8.4, 8.5] possibly-invalid-argument argument $key of array_key_exists expects int|string, string|null given
+70:13 [8.2, 8.4, 8.5] impossible-condition $part === '' is always false
+82:9 [8.1, 8.2, 8.4, 8.5] non-existent-property property Bag::$older does not exist
+88:1 [8.1, 8.2, 8.4, 8.5] non-existent-class class Elsewhere does not exist
+92:9 [8.1, 8.2, 8.4, 8.5] non-existent-property property Derived::$added does not exist
+112:5 [8.1, 8.2, 8.4, 8.5] non-existent-property property Countable::$added does not exist

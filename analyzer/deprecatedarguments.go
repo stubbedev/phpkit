@@ -48,6 +48,7 @@ const (
 	writtenManyBytes   = "%s() of a string that is not one byte"
 	writtenNotCallable = "%s() with a string that is not callable"
 	writtenZeroPower   = "%s() of 0 with a negative exponent"
+	writtenNullKey     = "%s() of the key null"
 	writtenNoConstant  = "ReflectionClass::getConstant() of a missing constant"
 	writtenSerialized  = "%s::%s() in the mode PDO::FETCH_SERIALIZE"
 	writtenNoEscape    = "SplFileObject::%s() without $escape"
@@ -66,9 +67,12 @@ type argumentRule struct {
 
 var (
 	encodingRule    = argumentRule{writtenEncoding, token.PHP82, givesNoCharacters}
+	nullKeyRule     = argumentRule{writtenNullKey, token.PHP85, looksForNull}
 	notCallableRule = argumentRule{writtenNotCallable, token.PHP84, givesNoCallable}
 
 	argumentRules = map[string]argumentRule{
+		functionArrayKeyExists:          nullKeyRule,
+		functionKeyExists:               nullKeyRule,
 		functionOrd:                     {writtenManyBytes, token.PHP85, givesManyBytes},
 		functionPow:                     {writtenZeroPower, token.PHP84, givesZeroPower},
 		functionXMLElementHandler:       notCallableRule,
@@ -99,7 +103,7 @@ func argumentRuleOf(fn string) (argumentRule, bool) {
 
 func (a *Analyzer) deprecatedArguments(fn codex.Member, args []argument, at ast.Span) {
 	rule, ok := argumentRuleOf(fn.Name())
-	if ok && a.cb.Version() >= rule.since && rule.holds(a, fn, args) {
+	if ok && a.deprecates(rule.since) && rule.holds(a, fn, args) {
 		a.report(named(DeprecatedUsage, at, fmt.Sprintf(rule.written, fn.Name())))
 	}
 }
@@ -144,6 +148,10 @@ func givesManyBytes(a *Analyzer, _ codex.Member, args []argument) bool {
 	return len(args) == 1 && !args[0].unpack && a.surely(args[0].typ, func(t types.Type) bool {
 		return isTextLiteral(t) && len(t.Literal()) != 1 || !a.strictTypes && isIntLit(t) && (t.IntValue() < 0 || t.IntValue() > largestDigit)
 	})
+}
+
+func looksForNull(a *Analyzer, _ codex.Member, args []argument) bool {
+	return len(args) > 0 && !args[0].unpack && a.surely(args[0].typ, isNull)
 }
 
 func givesZeroPower(a *Analyzer, fn codex.Member, args []argument) bool {
@@ -245,7 +253,7 @@ func (a *Analyzer) serializesFetch(mode types.Type) bool {
 }
 
 func (a *Analyzer) csvWithoutEscape(m ast.MethodCall, name string, object types.Type, args []argument) {
-	if a.cb.Version() < token.PHP84 || !a.reports(codes(DeprecatedUsage)) || a.elsewhere.only || !a.surely(object, freshFile) {
+	if !a.deprecates(token.PHP84) || !a.reports(codes(DeprecatedUsage)) || !a.surely(object, freshFile) {
 		return
 	}
 	name = strings.ToLower(name)

@@ -225,6 +225,9 @@ func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
 		t := a.expr(part, s)
 		if part.Kind() != ast.KindStringPart {
 			a.convertsToString(t, conversionInterpolation, part.Span())
+			if start := part.Span().Start; strings.HasPrefix(a.src.Text[start:], token.TextDollarOpenCurlyBraces) && a.src.Text[start-1] != token.CharLeftBrace {
+				a.deprecatedForm(part.Span(), writtenBraces, token.PHP82)
+			}
 		}
 		return a.objectsAsText(t)
 	})

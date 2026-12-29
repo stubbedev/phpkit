@@ -15,12 +15,14 @@
 43:5 [8.5, 8.6] invalid-clone cloning $n, which is Features\Pipes\Money|null and not an object
 43:5 [8.5, 8.6] unused-expression the result of this expression is not used
 44:5 [8.5, 8.6] unused-expression the result of this expression is not used
+45:15 [8.5, 8.6] deprecated-usage creating the dynamic property Features\Pipes\Money::$missing is deprecated
 45:15 [8.5, 8.6] non-existent-property property Features\Pipes\Money::$missing does not exist
 46:15 [8.5, 8.6] invalid-property-assignment-value property $currency of Features\Pipes\Money expects string, 5 given
 47:15 [8.5, 8.6] inaccessible-property property Features\Pipes\Money::$secret is not visible here
 48:15 [8.5, 8.6] inaccessible-property property Features\Pipes\Money::$amount is not visible here
 49:15 [8.5, 8.6] invalid-argument argument $withProperties of clone expects array, 5 given
 50:11 [8.5, 8.6] invalid-argument argument $object of clone expects object, int given
+51:15 [8.5, 8.6] deprecated-usage creating the dynamic property Features\Pipes\Money::$0 is deprecated
 51:15 [8.5, 8.6] non-existent-property property Features\Pipes\Money::$0 does not exist
 63:5 [8.5, 8.6] inaccessible-method method Features\Pipes\PrivateClone::__clone() is not visible here
 63:5 [8.5, 8.6] unused-expression the result of this expression is not used

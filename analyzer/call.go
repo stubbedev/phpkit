@@ -5381,6 +5381,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 			a.report(member(UnwritableProperty, x.at, k.Name(), x.name))
 			return t, true
 		}
+		a.createsProperty(k, x)
 		return a.property(k, receiver, x.name, x.at)
 	}
 	if width := a.widths.find(k, x.name); width != nil {
