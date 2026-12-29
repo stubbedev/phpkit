@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -86,6 +87,7 @@ const (
 	packageB       = "acme/b"
 	packageADir    = "vendor/acme/a"
 	packageBDir    = "/opt/b"
+	platformPHP    = "php"
 	packageAExtra  = `{"x": 1}`
 	noManifest     = "no manifest"
 	missingOther   = "other manifest missing"
@@ -554,8 +556,8 @@ func TestInstalled(t *testing.T) {
 		if err != nil {
 			t.Fatalf(errInstalled, name, err)
 		}
-		want := []composer.Package{{Name: packageA, Dir: abs(packageADir), Extra: []byte(packageAExtra)}, {Name: packageB, Dir: abs(packageBDir)}}
-		if len(got) != len(want) || got[0].Name != want[0].Name || got[0].Dir != want[0].Dir || string(got[0].Extra) != string(want[0].Extra) || got[1].Dir != want[1].Dir {
+		want := []composer.Package{{Name: packageA, Dir: abs(packageADir), Requires: []string{packageB, platformPHP}, Extra: []byte(packageAExtra)}, {Name: packageB, Dir: abs(packageBDir)}}
+		if !reflect.DeepEqual(got, want) {
 			t.Errorf(errInstalledWant, name, got, want)
 		}
 	}
