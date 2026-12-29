@@ -1,10 +1,6 @@
 Zend/tests/anon/gh13097_a.phpt	class@anonymous%s ...now you don't!
 Zend/tests/attributes/016_custom_attribute_validation.phpt	Only classes can be marked with #[ZendTestAttribute]
-Zend/tests/backtrace/fatal_error_backtraces_001.phpt	Cannot redeclare class Foo (%s)
-Zend/tests/backtrace/fatal_error_backtraces_002.phpt	Cannot redeclare class Foo (%s)
-Zend/tests/backtrace/fatal_error_backtraces_003.phpt	Cannot redeclare class Foo (%s)
 Zend/tests/bug38779.phpt	%s error%sin Loader://qqq.php on line %d
-Zend/tests/bug55007.phpt	Cannot use [] for reading
 Zend/tests/bug69640.phpt	I mess everything up! :trollface:
 Zend/tests/coalesce/gh11108.phpt	Cannot use [] for reading
 Zend/tests/debug_info/debug_info-error-0.0.phpt	__debuginfo() must return an array
@@ -23,10 +19,7 @@ Zend/tests/fibers/fatal-error-in-fiber.phpt	Fatal error in fiber
 Zend/tests/fibers/fatal-error-in-nested-fiber.phpt	Fatal error in nested fiber
 Zend/tests/fibers/fatal-error-with-multiple-fibers.phpt	Fatal error in fiber
 Zend/tests/fibers/gh10437.phpt	Bailout in fiber
-Zend/tests/gh13931.phpt	'break' not in the 'loop' or 'switch' context
 Zend/tests/gh19844.phpt	Bail
-Zend/tests/gh8841.phpt	A void function must not return a value
-Zend/tests/inheritance/gh9407.phpt	Declaration of B::duplicate(): A must be compatible with A::duplicate(): static
 Zend/tests/line_numbers/gh16509.phpt	Cannot redeclare function test() (previously declared
 Zend/tests/multibyte/multibyte_encoding_006.phpt	Could not convert the script from the detected encoding "UTF-32LE" to a compatible encoding in Unknown on line 0
 Zend/tests/name_collision/declare_already_in_use.phpt	Cannot redeclare class A (previously declared
@@ -45,7 +38,6 @@ ext/opcache/tests/preload_parse_error.phpt	syntax error, unexpected identifier "
 ext/openssl/tests/openssl_libctx_with_zts_argon.phpt	PHP Startup: OpenSSL libctx "default" cannot be used in this configuration in Unknown on line 0
 ext/phar/tests/031.phpt	%s in phar://%s031.phar.php/a.php on line %d
 ext/phar/tests/fatal_error_webphar.phpt	syntax error, unexpected %s, expecting %s in phar://%r([A-Za-z]:)?%r/%sfatal_error_webphar.php/Web/View.php on line 380
-ext/session/tests/gh12504.phpt	Default value for property of type int may not be null. Use the nullable type ?int to allow null default value
 ext/session/tests/user_session_module/bug60860.phpt	PHP Startup: Session save handler "user" cannot be set by ini_set() in Unknown on line 0
 ext/session/tests/user_session_module/session_set_save_handler_class_014.phpt	PHP Startup: Session save handler "user" cannot be set by ini_set() in Unknown on line 0
 ext/snmp/tests/snmp-object-errno-errstr.phpt	Unknown user name"
@@ -56,7 +48,6 @@ ext/soap/tests/interop/Round3/GroupF/r3_groupF_extreq_001w.phpt	SOAP-ERROR: Pars
 ext/soap/tests/schema/schema068.phpt	SOAP-ERROR: Encoding: Attribute 'int' has fixed value '5' (value '4' is not allowed)
 ext/spl/tests/bug67247.phpt	Possible integer overflow in memory allocation (%d * %d + 0)
 ext/standard/tests/array/array_fill_error2.phpt	Possible integer overflow in memory allocation (%d * %d + %d)
-ext/standard/tests/general_functions/error_get_last_002.phpt	Cannot redeclare class Foo (%s)
 ext/standard/tests/general_functions/get_cfg_var_variation8.phpt	Directive 'magic_quotes_gpc' is no longer available in PHP in Unknown on line 0
 ext/standard/tests/streams/user-stream-dir-open-bailout.phpt	Bailout
 ext/standard/tests/streams/user-stream-open-bailout.phpt	Bailout

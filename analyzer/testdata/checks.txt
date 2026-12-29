@@ -665,9 +665,10 @@ dynamicproperties.php:67:24 unread-property private property Checks\DynamicPrope
 dynamicproperties.php:79:17 unwritten-property private property Checks\DynamicProperties\ReadOnlyNames::$first is never written
 dynamicproperties.php:92:19 unread-property private property Checks\DynamicProperties\AppendedNames::$first is never read
 dynamicproperties.php:104:17 unread-property private property Checks\DynamicProperties\NarrowedNames::$second is never read
-evaluated.php:9:10 invalid-eval eval cannot compile this code: cannot use 'self' as a class name as it is reserved
+evaluated.php:9:17 invalid-eval eval cannot compile this code: cannot use 'self' as a class name as it is reserved
 evaluated.php:10:10 invalid-eval eval cannot compile this code: syntax error, unexpected '', expected ';'
-evaluated.php:11:10 invalid-eval eval cannot compile this code: syntax error, unexpected '<', expected an expression
+evaluated.php:11:11 invalid-eval eval cannot compile this code: syntax error, unexpected '<', expected an expression
+evaluated.php:16:13 invalid-eval eval cannot compile this code: break is used outside of a loop or a switch
 evaluated.php:20:10 invalid-eval eval cannot compile this code: syntax error, unexpected end of file, expected ';'
 failingcalls.php:17:30 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
 failingcalls.php:18:27 invalid-argument argument $values of array_combine expects array{}, array{x: 1} given
@@ -1394,6 +1395,64 @@ redeclared.php:102:11 missing-return-type Redeclared\Case23\C::__autoload has no
 redeclaredglobal.php:5:14 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
 redeclaredglobal.php:9:14 duplicate-function __autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()
 redeclaredglobal.php:5:5 nested-function function assert is declared inside another function
+refusedevals.php:4:43 invalid-eval eval cannot compile this code: fn returns 1, but its return type is void
+refusedevals.php:6:50 invalid-eval eval cannot compile this code: f returns 1, but its return type is void
+refusedevals.php:7:50 invalid-eval eval cannot compile this code: f returns null, but its return type is void
+refusedevals.php:8:51 invalid-eval eval cannot compile this code: f should never return, but has a return statement
+refusedevals.php:9:49 invalid-eval eval cannot compile this code: f should return int, but the return statement is empty
+refusedevals.php:10:29 invalid-eval eval cannot compile this code: $a[] reads from an offset that only a write can create
+refusedevals.php:12:34 invalid-eval eval cannot compile this code: $a[] reads from an offset that only a write can create
+refusedevals.php:13:34 invalid-eval eval cannot compile this code: $a[] reads from an offset that only a write can create
+refusedevals.php:16:30 invalid-eval eval cannot compile this code: $a[] reads from an offset that only a write can create
+refusedevals.php:20:30 invalid-eval eval cannot compile this code: cannot use [] for reading
+refusedevals.php:21:36 invalid-eval eval cannot compile this code: cannot use [] for reading
+refusedevals.php:23:52 invalid-eval eval cannot compile this code: the default of property $x of TC is 'a', which int does not accept
+refusedevals.php:26:52 invalid-eval eval cannot compile this code: the default of property $x of TF is null, which int does not accept
+refusedevals.php:27:52 invalid-eval eval cannot compile this code: the default of property $x of TG is 2.5, which int does not accept
+refusedevals.php:28:52 invalid-eval eval cannot compile this code: the default of property $x of TH is 'ab', which int does not accept
+refusedevals.php:29:41 invalid-eval eval cannot compile this code: the default of $x of g is 'a', which int does not accept
+refusedevals.php:31:39 invalid-eval eval cannot compile this code: PHP has a function strlen, so it cannot be declared
+refusedevals.php:34:52 invalid-eval eval cannot compile this code: self is used outside of a class
+refusedevals.php:36:30 invalid-eval eval cannot compile this code: label a does not exist
+refusedevals.php:39:67 invalid-eval eval cannot compile this code: an abstract method cannot have a body
+refusedevals.php:40:49 invalid-eval eval cannot compile this code: the number of parameters of __get() must be 1
+refusedevals.php:41:40 invalid-eval eval cannot compile this code: method __construct() cannot be static
+refusedevals.php:42:61 invalid-eval eval cannot compile this code: a method of an interface must be public
+refusedevals.php:43:50 invalid-eval eval cannot compile this code: constant V::X has the type int, which does not accept its value 'a'
+refusedevals.php:44:63 invalid-eval eval cannot compile this code: method __toString() can only declare the return type string
+refusedevals.php:46:50 invalid-eval eval cannot compile this code: Bar cannot be declared, because the name is already in use
+refusedevals.php:47:45 invalid-eval eval cannot compile this code: parameter $x is declared twice
+refusedevals.php:51:38 invalid-eval eval cannot compile this code: strict_types must be declared by the first statement
+refusedevals.php:53:38 invalid-eval eval cannot compile this code: namespace declaration statement has to be the very first statement or after any declare call in the script
+refusedevals.php:54:30 invalid-eval eval cannot compile this code: $this cannot be the target of an assignment
+refusedevals.php:55:41 invalid-eval eval cannot compile this code: the default of $c of l is 'x', which callable does not accept
+refusedevals.php:58:59 invalid-eval eval cannot compile this code: only an abstract class can have an abstract method
+refusedevals.php:59:59 invalid-eval eval cannot compile this code: property S2::$a is declared more than once
+refusedevals.php:61:30 invalid-eval eval cannot compile this code: cannot use the final modifier on an abstract class
+refusedevals.php:62:57 invalid-eval eval cannot compile this code: a readonly property must have a type
+refusedevals.php:63:30 invalid-eval eval cannot compile this code: S5 implements Traversable, which only Iterator and IteratorAggregate can
+refusedevals.php:64:30 invalid-eval eval cannot compile this code: S6 implements DateTimeInterface, which only DateTime and DateTimeImmutable can
+refusedevals.php:65:30 invalid-eval eval cannot compile this code: class S7 does not implement method count()
+refusedevals.php:66:62 invalid-eval eval cannot compile this code: S8::count() requires parameter #1 $x, unlike the overridden method of Countable
+refusedevals.php:67:30 invalid-eval eval cannot compile this code: class Closure is final and cannot be extended
+refusedevals.php:68:36 invalid-eval eval cannot compile this code: cannot use 'iterable' as a class name as it is reserved
+refusedevals.php:70:45 invalid-eval eval cannot compile this code: mixed can only be used as a standalone type
+refusedevals.php:71:52 invalid-eval eval cannot compile this code: duplicate declaration of static variable $a
+refusedevals.php:73:45 invalid-eval eval cannot compile this code: $this cannot be a global statement
+refusedevals.php:74:30 invalid-eval eval cannot compile this code: a destructuring pattern cannot be empty
+refusedevals.php:75:36 invalid-eval eval cannot compile this code: cannot unset $this
+refusedevals.php:76:30 invalid-eval eval cannot compile this code: break is used outside of a loop or a switch
+refusedevals.php:79:98 invalid-eval eval cannot compile this code: T3::m() returns string, which int does not cover, unlike the overridden method of TT
+refusedevals.php:80:44 invalid-eval eval cannot compile this code: type static can only be used in a class
+refusedevals.php:82:41 invalid-eval eval cannot compile this code: type self can only be used in a class
+refusedevals.php:84:29 invalid-eval eval cannot compile this code: method T4::z() is marked #[Override] but overrides nothing
+refusedevals.php:85:69 invalid-eval eval cannot compile this code: B::duplicate() returns RefusedEvals\Near, which static(B) does not cover, unlike the overridden method of RefusedEvals\Near
+refusedevals.php:87:70 invalid-eval eval cannot compile this code: method RefusedEvals\Near::last() is final and cannot be overridden
+refusedevals.php:88:50 invalid-eval eval cannot compile this code: Foo cannot be declared, because the name is already in use
+refusedevals.php:104:32 invalid-eval eval cannot compile this code: qd returns mixed, but its return type is void
+refusedevals.php:111:20 invalid-eval eval cannot compile this code: property In::$a is declared more than once
+refusedevals.php:115:45 invalid-eval eval cannot compile this code: break is used outside of a loop or a switch
+refusedevals.php:116:82 invalid-eval eval cannot compile this code: break is used outside of a loop or a switch
 refusingcallbacks.php:32:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'phpversion'} given
 refusingcallbacks.php:33:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'strtolower'} given
 refusingcallbacks.php:34:38 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'RefusingCallbacks\\number'} given

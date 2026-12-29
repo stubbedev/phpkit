@@ -32,6 +32,7 @@ type Analyzer struct {
 	check      *types.Checker
 	arena      *types.Arena
 	cases      closedClasses
+	evals      *evalCompiler
 	severities [MaxCodes]Severity
 	enabled    codeSet
 	strict     Strictness
