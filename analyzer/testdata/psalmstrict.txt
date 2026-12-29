@@ -93,6 +93,10 @@ checkedassignments.php:97:34 possibly-invalid-array-offset array key $option mig
 checkedassignments.php:97:20 mixed-array-offset the key used on self::OPTIONS has an unknown type
 checkedassignments.php:96:9 mixed-assignment $option takes a value whose type is unknown
 checkedassignments.php:105:9 mixed-assignment $group takes a value whose type is unknown
+classrelations.php:31:5 possibly-invalid-return-statement ClassRelations\unloaded returns array<class-string, class-string>|false, declared array<string, string>
+classrelations.php:27:4 invalid-return-declaration ClassRelations\unloaded declares the return type array<string, string> but returns array<class-string, class-string>|false
+classrelations.php:37:5 possibly-invalid-return-statement ClassRelations\anyText returns array<class-string, class-string>|false, declared array<string, string>
+classrelations.php:34:5 invalid-return-declaration ClassRelations\anyText declares the return type array<string, string> but returns array<class-string, class-string>|false
 closedresources.php:9:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 closedresources.php:18:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
 closedresources.php:29:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
@@ -2383,6 +2387,7 @@ yieldedrules.php:30:9 invalid-yield YieldedKeys\Rules::generator yields 1, decla
 yieldedrules.php:86:14 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
 yieldedrules.php:87:14 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
 yieldedrules.php:96:14 missing-closure-return-type closure has no return type, and returns Generator<stdClass, string, mixed, void>
+classrelations.php:42:5 unused-pure-result calling ClassRelations\anyText on its own has no effect: it is pure and its result is not used
 coercedarguments.php:154:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
 coercedarguments.php:155:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
 coercedarguments.php:156:9 unused-pure-result calling writtenAnyKey on its own has no effect: it is pure and its result is not used

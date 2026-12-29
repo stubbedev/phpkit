@@ -1768,8 +1768,10 @@ func classRelations(c Call) (types.Type, bool) {
 		return returns, typed
 	case len(c.Args) > classAutoloadArg && c.Args[classAutoloadArg].Kind() != types.KindTrue:
 		return returns, true
+	case c.from.infersAsPsalm():
+		return c.from.without(returns, types.KindFalse), true
 	}
-	return c.from.oneOf(returns), true
+	return c.Arena.Benevolent(returns), true
 }
 
 func mbConvertEncoding(c Call) (types.Type, bool) {
