@@ -10,7 +10,7 @@ import (
 )
 
 // capturedWrite is a write to a property of an object that a closure captured, or a method that
-// it calls on the object.
+// it calls on the object. One without either writes or calls what is not known.
 type capturedWrite struct {
 	variable string
 	property string
@@ -42,23 +42,30 @@ func (a *Analyzer) capturedWritten(s *scope) {
 	}
 }
 
-// methodRan forgets what the method that a closure calls writes on the object it captured.
+// methodRan forgets what the method that a closure calls writes on the object it captured, and
+// all that is known of the object where it may be one whose method is not known.
 func (a *Analyzer) methodRan(call capturedWrite, s *scope) {
-	held, ok := s.get(call.variable)
-	if !ok || held.typ.IsNil() {
-		return
+	held, _ := s.get(call.variable)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(held.typ, a.typeBuf)
+	unknown := len(a.typeBuf) == mark
+	for _, atom := range a.typeBuf[mark:] {
+		if cannotHoldObject(atom) {
+			continue
+		}
+		runs := a.methodDeclared(MethodCall, atom, call.method, ast.Span{})
+		if !runs.ok {
+			runs = a.methodDeclared(MethodCall, atom, token.TextCall, ast.Span{})
+		}
+		if runs.ok {
+			a.fluentWritten(call.variable, runs, s)
+		} else {
+			unknown = true
+		}
 	}
-	for atom := range held.typ.Atoms() {
-		if !isNamed(atom) {
-			continue
-		}
-		class, known := a.classNamed(atom.Class())
-		if !known {
-			continue
-		}
-		if look, found := class.Method(call.method); found {
-			a.fluentWritten(call.variable, declared{member: look.Member(), look: look, class: class, kind: MethodCall, ok: true}, s)
-		}
+	if unknown && !a.trustsDeclaredWrites() {
+		a.stateWritten(call.variable, s)
 	}
 }
 
@@ -129,11 +136,11 @@ func (a *Analyzer) writesWithin(body ast.Node, captured func(variable string) bo
 
 func (a *Analyzer) methodCalledOn(call ast.MethodCall) (write capturedWrite, ok bool) {
 	object, variable := ast.As[ast.Variable](call.Object())
-	name, named := codex.MemberName(call.Name(), a.src.Text)
-	if !variable || !named {
+	if !variable {
 		return capturedWrite{}, false
 	}
-	write.variable, write.method = ast.VariableName(a.src.Text, object), name
+	write.variable = ast.VariableName(a.src.Text, object)
+	write.method, _ = codex.MemberName(call.Name(), a.src.Text)
 	return write, write.variable != token.TextThis
 }
 

@@ -960,9 +960,65 @@ lambdacallsmethod.php:37 $result = $counter->n => int|string
 lambdacallsmethod.php:44 $counter->kept = 5 => 5
 lambdacallsmethod.php:45 $read = fn () => $counter->read() => Closure(): (int|string)
 lambdacallsmethod.php:47 $result = $counter->kept => 5
+lambdacallsmethod.php:61 $this->n = 'x' => 'x'
+lambdacallsmethod.php:71 $this->n = $name => string
+lambdacallsmethod.php:83 $this->n = 'x' => 'x'
+lambdacallsmethod.php:88 $me = $this => $this(LambdaCallsMethod\Owner)
+lambdacallsmethod.php:89 $me->n = 5 => 5
+lambdacallsmethod.php:91 $result = $me->n => int|string
+lambdacallsmethod.php:99 $given->n = 5 => 5
+lambdacallsmethod.php:101 $result = $given->n => mixed
+lambdacallsmethod.php:108 $given->n = 5 => 5
+lambdacallsmethod.php:110 $result = $given->n => mixed
+lambdacallsmethod.php:117 $given->n = 5 => 5
+lambdacallsmethod.php:119 $result = $given->n => mixed
+lambdacallsmethod.php:126 $given->n = 5 => 5
+lambdacallsmethod.php:128 $result = $given->n => mixed
+lambdacallsmethod.php:135 $given->n = 5 => 5
+lambdacallsmethod.php:137 $result = $given->n => int|string
+lambdacallsmethod.php:144 $given->n = 5 => 5
+lambdacallsmethod.php:146 $result = $given->n => int|string
+lambdacallsmethod.php:155 $given->n = 5 => 5
+lambdacallsmethod.php:157 $result = $given->n => int|string
+lambdacallsmethod.php:166 $given->n = 5 => 5
+lambdacallsmethod.php:168 $result = $given->n => mixed
+lambdacallsmethod.php:175 $given->n = 5 => 5
+lambdacallsmethod.php:177 $result = $given->n => int|string
+lambdacallsmethod.php:184 $given->n = 5 => 5
+lambdacallsmethod.php:186 $result = $given->n => int|string
 lambdacallsmethod.php:21:1 missing-return-type LambdaCallsMethod\atOnce has no return type
 lambdacallsmethod.php:32:1 missing-return-type LambdaCallsMethod\arrow has no return type
 lambdacallsmethod.php:42:1 missing-return-type LambdaCallsMethod\reads has no return type
+lambdacallsmethod.php:69:5 missing-iterable-value-type LambdaCallsMethod\Magic::__call has parameter $arguments with no value type in iterable type array
+lambdacallsmethod.php:86:5 missing-return-type LambdaCallsMethod\Owner::own has no return type
+lambdacallsmethod.php:97:1 missing-return-type LambdaCallsMethod\anyObject has no return type
+lambdacallsmethod.php:99:5 non-existent-property property object::$n does not exist
+lambdacallsmethod.php:100:15 non-existent-method method object::bump() does not exist
+lambdacallsmethod.php:101:15 non-existent-property property object::$n does not exist
+lambdacallsmethod.php:106:1 missing-return-type LambdaCallsMethod\anything has no return type
+lambdacallsmethod.php:108:5 mixed-property-access property $n accessed on mixed
+lambdacallsmethod.php:109:15 mixed-method-call method bump() called on mixed
+lambdacallsmethod.php:110:15 mixed-property-access property $n accessed on mixed
+lambdacallsmethod.php:115:1 missing-parameter-type LambdaCallsMethod\untyped has parameter $given with no type
+lambdacallsmethod.php:115:1 missing-return-type LambdaCallsMethod\untyped has no return type
+lambdacallsmethod.php:117:5 mixed-property-access property $n accessed on mixed
+lambdacallsmethod.php:118:15 mixed-method-call method bump() called on mixed
+lambdacallsmethod.php:119:15 mixed-property-access property $n accessed on mixed
+lambdacallsmethod.php:124:23 non-existent-class class LambdaCallsMethod\Absent does not exist
+lambdacallsmethod.php:124:1 missing-return-type LambdaCallsMethod\unknownClass has no return type
+lambdacallsmethod.php:126:5 non-existent-class class LambdaCallsMethod\Absent does not exist
+lambdacallsmethod.php:127:15 non-existent-class class LambdaCallsMethod\Absent does not exist
+lambdacallsmethod.php:128:15 non-existent-class class LambdaCallsMethod\Absent does not exist
+lambdacallsmethod.php:133:1 missing-return-type LambdaCallsMethod\onlyBelow has no return type
+lambdacallsmethod.php:136:15 non-existent-method method LambdaCallsMethod\Base::bump() does not exist
+lambdacallsmethod.php:142:1 missing-return-type LambdaCallsMethod\magic has no return type
+lambdacallsmethod.php:153:1 missing-return-type LambdaCallsMethod\bounded has no return type
+lambdacallsmethod.php:164:1 missing-return-type LambdaCallsMethod\unbounded has no return type
+lambdacallsmethod.php:166:5 non-existent-property property object::$n does not exist
+lambdacallsmethod.php:168:15 non-existent-property property object::$n does not exist
+lambdacallsmethod.php:173:1 missing-return-type LambdaCallsMethod\oneOfTwo has no return type
+lambdacallsmethod.php:176:15 non-existent-method method LambdaCallsMethod\Base::bump() does not exist
+lambdacallsmethod.php:182:1 missing-return-type LambdaCallsMethod\namedLater has no return type
 lastitemkept.php:7 $items = [$number, $text] => array{int, string}
 lastitemkept.php:13 $last = $item => int|string
 lastitemkept.php:20 $items = [$number, $text] => array{int, string}
