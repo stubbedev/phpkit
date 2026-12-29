@@ -62,10 +62,11 @@ func (g *givenParams) depth() int {
 // properties settle, and bodies that call each other until all of them do: what they pass
 // changes meanwhile, and following that costs more than it tells.
 func (a *Analyzer) looseIn(d declared, found *inference) *looseReturn {
-	if given := a.inferred.given; !given.of(d.member) && (given.depth() >= givenNesting || a.inferred.reading.seesUncertain()) {
+	if found == nil || len(found.follows) == 0 || a.inferred.reader != nil {
 		return nil
 	}
-	if found == nil || len(found.follows) == 0 || a.inferred.reader != nil {
+	if given := a.inferred.given; !given.of(d.member) && (given.depth() >= givenNesting || a.inferred.reading.uncertain()) {
+		a.inferred.withheld = true
 		return nil
 	}
 	return &looseReturn{body: d, follows: found.follows}

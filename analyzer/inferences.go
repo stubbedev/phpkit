@@ -254,6 +254,8 @@ type inferring struct {
 	left   *leftReading
 	// given is what the body is read with, if anything.
 	given *givenParams
+	// withheld tells that a call was not followed with what it passes, as that may change yet.
+	withheld bool
 }
 
 func (i *inferring) forget() { i.shared, i.refers = nil, false }

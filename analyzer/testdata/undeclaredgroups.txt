@@ -92,13 +92,13 @@ functions.php:142:1 missing-return-type Undeclared\Groups\onlyLeft has no return
 functions.php:147:1 missing-parameter-type Undeclared\Groups\onlyRight has parameter $w with no type
 functions.php:147:1 missing-return-type Undeclared\Groups\onlyRight has no return type
 given.php:7 $given = given(1) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
-given.php:8 $filled = (new Filled())->fill(2) => mixed
+given.php:8 $filled = (new Filled())->fill(2) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
 given.php:5:1 missing-return-type Undeclared\Groups\givenAsks has no return type
 green.php:7 $green = green(5) => __benevolent<float|int>
 green.php:8 $kept = (new Buyer())->kept() => __benevolent<array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}|null>
 green.php:5:1 missing-return-type Undeclared\Groups\greenAsks has no return type
 handed.php:7 $handed = handed(1) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
-handed.php:8 $filler = (new Filler())->fill(2) => mixed
+handed.php:8 $filler = (new Filler())->fill(2) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
 handed.php:5:1 missing-return-type Undeclared\Groups\handedAsks has no return type
 left.php:7 $turned = turnsLeft(1, 'words', 3) => __benevolent<array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}|int|(literal-string&lowercase-string&non-falsy-string)>
 left.php:8 $wrapped = wrapsIn(1.5, 3) => __benevolent<non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, mixed>|float>

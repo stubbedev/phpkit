@@ -72,10 +72,7 @@ type groupReading struct {
 }
 
 // uncertain tells whether what the reading does not know may be known once others give more.
-func (r *groupReading) uncertain() bool { return r.lent && !r.strict }
-
-// seesUncertain tells whether what the reading has seen so far may change yet.
-func (r *groupReading) seesUncertain() bool { return r != nil && r.lent }
+func (r *groupReading) uncertain() bool { return r != nil && r.lent && !r.strict }
 
 func (m *groupMember) last() *inference {
 	if len(m.values) == 0 {

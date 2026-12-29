@@ -251,7 +251,7 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	if onlyBool(before.typ, returned.typ) {
 		t, returned.doubted = returned.typ, true
 	}
-	if isUnknown(t) && a.inferred.reading.uncertain() {
+	if (isUnknown(t) || a.inferred.withheld && told(t) == toldLittle) && a.inferred.reading.uncertain() {
 		return before, true
 	}
 	if !settles(was, t, change) {
