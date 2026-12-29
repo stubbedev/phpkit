@@ -681,6 +681,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			value = value.with(assigned, a.unionOf)
 		}
 		silenced := codes(InvalidOffsetValue)
+		filled := a.flow.filled
+		a.flow.filled = as.Target().ID()
 		if isPropertyFetch(as.Target()) {
 			a.overwrite(as.Target(), assigned, s)
 			if !checked {
@@ -691,6 +693,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		values := a.silence(silenced)
 		passed := a.passedBefore(as.Value(), s)
 		a.filling(as, value.typ, held != alwaysSet, s, func() { a.assignRead(as.Target(), value, read, s) })
+		a.flow.filled = filled
+		a.provenFill(as.Target(), s)
 		a.addReferences(as, s)
 		if held != alwaysSet && !passed && !a.initialized(as.Target(), current.typ, s) {
 			a.mixedAssigned(as.Target(), a.either(value.typ, assigned.typ), s)

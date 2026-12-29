@@ -444,17 +444,27 @@ func settlesReadonly(method string) bool {
 }
 
 func (a *Analyzer) provenWrite(p ast.PropertyFetch, name string, s *scope) {
-	if !a.reports(codes(UnprovenWrite)) || !codex.IsThis(p.Object(), a.src.Text) || !a.fn.inClass || a.reportedWithin(p.Span(), codes(ReadonlyPropertyWrite), p.Span()) {
+	look, ok := a.ownReadonly(p, name)
+	if !ok {
 		return
 	}
-	look, ok := a.fn.class.Property(name)
-	if !ok || look.Member().Flags()&symbols.Readonly == 0 {
+	if _, named := codex.PropertyName(p, a.src.Text); named && a.flow.filled == p.ID() {
 		return
 	}
 	if a.inClosure() || a.inLoop() || s.find(unsetKey+name) < 0 {
 		a.breach(UnprovenWrite, p.Span(), msgUnprovenWrite, look.Declaring().Name(), name)
 	}
 	s.dropPath(unsetKey + name)
+}
+
+// ownReadonly gives the readonly property of $this that is written, where nothing was reported
+// of the write yet.
+func (a *Analyzer) ownReadonly(p ast.PropertyFetch, name string) (codex.Lookup, bool) {
+	if !a.reports(codes(UnprovenWrite)) || !codex.IsThis(p.Object(), a.src.Text) || !a.fn.inClass || a.reportedWithin(p.Span(), codes(ReadonlyPropertyWrite), p.Span()) {
+		return codex.Lookup{}, false
+	}
+	look, ok := a.fn.class.Property(name)
+	return look, ok && look.Member().Flags()&symbols.Readonly != 0
 }
 
 // provenSettling reports a call of a method that sets readonly properties, like __clone(), where
@@ -474,7 +484,7 @@ func (a *Analyzer) provenSettling(d declared, at ast.Span) {
 func (a *Analyzer) readonlySet(d declared) (string, bool) {
 	isReadonly := func(name string) bool {
 		property, ok := d.class.Property(name)
-		return ok && property.Member().Flags()&symbols.Readonly != 0
+		return ok && property.Member().Flags()&symbols.Readonly != 0 && !a.onlyFills(d.class, property)
 	}
 	for p := range d.member.Params() {
 		if p.Flags()&symbols.Promoted != 0 && isReadonly(p.Name()) {
@@ -491,6 +501,67 @@ func (a *Analyzer) readonlySet(d declared) (string, bool) {
 		}
 	}
 	return token.TextNone, false
+}
+
+// provenFill is provenWrite for a target of ??=, which leaves a property alone that is set to
+// anything but null.
+func (a *Analyzer) provenFill(target ast.Expr, s *scope) {
+	p, ok := ast.As[ast.PropertyFetch](target)
+	if !ok {
+		return
+	}
+	name, ok := codex.PropertyName(p, a.src.Text)
+	if !ok {
+		return
+	}
+	if look, ok := a.ownReadonly(p, name); ok && a.fillsOnce(look) {
+		s.dropPath(unsetKey + name)
+		return
+	}
+	a.provenWrite(p, name, s)
+}
+
+// fillsOnce tells whether ??= never writes a property that is set: one that takes no null holds
+// none once it was written.
+func (a *Analyzer) fillsOnce(property codex.Lookup) bool {
+	return a.neverNull(property.Native(a.arena))
+}
+
+// onlyFills tells whether all the code of a class that writes a property does so by ??=, which
+// leaves it alone when it runs again.
+func (a *Analyzer) onlyFills(k codex.Class, property codex.Lookup) bool {
+	if !a.fillsOnce(property) {
+		return false
+	}
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() != symbols.Method || m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 || !slices.Contains(slices.Collect(m.Body(a).WritesAnywhere()), property.Name()) {
+			continue
+		}
+		if site, ok := a.methodSite(k, look); !ok || !fillsOnly(site, property.Name()) {
+			return false
+		}
+	}
+	return true
+}
+
+func fillsOnly(site bodySite, property string) bool {
+	fills := true
+	ast.Walk(site.body, func(n ast.Node) bool {
+		if as, ok := ast.As[ast.Assign](n); ok && as.Op() == token.CoalesceEqual {
+			return fills
+		}
+		codex.WriteTargets(n, func(target ast.Expr) {
+			p, ok := ast.As[ast.PropertyFetch](itemRoot(target))
+			if !ok {
+				return
+			}
+			name, named := codex.PropertyName(p, site.src.Text)
+			fills = fills && named && name != property
+		})
+		return fills
+	})
+	return fills
 }
 
 func (a *Analyzer) provenOperands(op token.Kind, l, r types.Type, at ast.Span) {

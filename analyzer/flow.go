@@ -56,6 +56,8 @@ type flow struct {
 	// computed is a target that is given what is computed from its own value, or what was
 	// written to a part of it or through a reference: no object is let go for that.
 	computed ast.NodeID
+	// filled is a target of ??=, of whose write provenFill tells.
+	filled ast.NodeID
 	// fresh is a target that is given a value where it surely holds nothing.
 	fresh ast.NodeID
 	// spared is the path of a target that lets nothing go where the next statement writes it.

@@ -632,6 +632,19 @@ excludedthrows.php:81:42 non-nullable-coalesce $this->held on the left side of ?
 excludedthrows.php:89:42 non-nullable-coalesce $this->size on the left side of ?? is always set and never null
 excludedthrows.php:98:13 redundant-condition is_string($one) is always true
 excludedthrows.php:99:24 missing-throws-docblock ExcludedThrows\lastArm can throw LogicException, which it does not declare
+filledonce.php:6:29 uninitialized-readonly-property readonly property FilledOnce\Constant::$late is never initialized
+filledonce.php:9:9 non-nullable-coalesce $this->n on the left side of ?? is always set and never null
+filledonce.php:12:45 readonly-property-write property FilledOnce\Constant::$late is readonly here
+filledonce.php:13:37 readonly-property-write property FilledOnce\Constant::$name is readonly here
+filledonce.php:5:30 too-wide-property-type property FilledOnce\Constant::$name is never assigned null, so it can be removed from the property type
+filledonce.php:20:9 readonly-property-write property FilledOnce\Told::$n is readonly here
+filledonce.php:25:28 missing-iterable-value-type FilledOnce\Space::$made type with no value type in iterable type array
+filledonce.php:25:28 uninitialized-readonly-property readonly property FilledOnce\Space::$made is never initialized
+filledonce.php:27:36 readonly-property-write property FilledOnce\Space::$made is readonly here
+filledonce.php:33:37 non-nullable-coalesce $this->root on the left side of ?? is always set and never null
+filledonce.php:33:37 readonly-property-write property FilledOnce\Given::$root is readonly here
+filledonce.php:36:59 unproven-write nothing shows that the readonly property FilledOnce\Given::$root is not set yet
+filledonce.php:45:57 unproven-member nothing shows that $name names a property that exists
 filterflags.php:7:47 missing-throws-docblock FilterFlags\thrown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:8:53 missing-throws-docblock FilterFlags\thrownJoined can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:9:55 missing-throws-docblock FilterFlags\thrownOptioned can throw Filter\FilterFailedException, which it does not declare
