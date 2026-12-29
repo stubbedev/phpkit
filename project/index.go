@@ -327,6 +327,22 @@ func (x *Index) Aliases(name string) []Decl[symbols.AliasSymbol] {
 	return x.declarations().aliases.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
+// OnlyClass tells whether a class has one declaration, and no more.
+func (x *Index) OnlyClass(name string) bool {
+	name = lexer.TrimLeadingSeparator(name)
+	d := x.declarations().classes
+	if _, _, declared := d.matching(x.files, d.heads[d.hash(name)], name); declared {
+		return d.once(x.files, name)
+	}
+	_, supplied := x.supplied(name)
+	return supplied
+}
+
+// OnlyFunction is OnlyClass for a function.
+func (x *Index) OnlyFunction(name string) bool {
+	return x.declarations().functions.once(x.files, lexer.TrimLeadingSeparator(name))
+}
+
 // Functions gives every declaration of a function.
 func (x *Index) Functions(name string) []Decl[symbols.FunctionSymbol] {
 	return x.declarations().functions.matches(x.files, lexer.TrimLeadingSeparator(name))

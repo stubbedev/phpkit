@@ -1492,6 +1492,13 @@ failingways.php:15:39 unused-pure-result calling quiet on its own has no effect:
 failingways.php:52:27 unused-pure-result calling Undeclared\FailingWays\plain on its own has no effect: it is pure and its result is not used
 failingways.php:61:30 unused-pure-result calling Undeclared\FailingWays\takesText on its own has no effect: it is pure and its result is not used
 failingways.php:63:31 unused-pure-result calling Undeclared\FailingWays\givesText on its own has no effect: it is pure and its result is not used
+failingwhole.php:9 $failing = [static fn () => given([1])] => array{static-Closure(): string}
+failingwhole.php:10 $right = [static fn () => takesText('a')] => array{static-Closure(): string}
+failingwhole.php:6:1 missing-iterable-value-type Undeclared\FailingWhole\named has parameter $names with no value type in iterable type array
+failingwhole.php:6:57 invalid-argument argument $text of Undeclared\FailingWhole\takesText expects string, array given
+failingwhole.php:7:1 missing-iterable-value-type Undeclared\FailingWhole\given has parameter $names with no value type in iterable type array
+failingwhole.php:7:53 failing-argument argument $names of Undeclared\FailingWhole\named is array, for which every call fails: $text of Undeclared\FailingWhole\takesText takes string in Undeclared\FailingWhole\named
+failingwhole.php:9:35 failing-argument argument $names of Undeclared\FailingWhole\given is array{1}, for which every call fails: $text of Undeclared\FailingWhole\takesText takes string in Undeclared\FailingWhole\named
 followedbyuse.php:44 $name = $o->name => mixed
 followedbyuse.php:71 $names = [] => array{}
 followedbyuse.php:73 $names[] = $one->go() => mixed

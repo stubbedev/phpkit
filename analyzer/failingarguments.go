@@ -88,9 +88,9 @@ type demanded struct {
 	// taken are the values that a parameter of a native type takes, and by whom.
 	taken  types.Type
 	native types.Type
-	taker  string
+	taker  subject
 	// in is the function that has the code which asks it.
-	in string
+	in subject
 	// both are what two ways ask of which every run goes one.
 	both *[2]demanded
 }
@@ -109,7 +109,7 @@ func (d *demanded) text() string {
 	return text
 }
 
-func (d *demanded) asker() string {
+func (d *demanded) asker() subject {
 	if d.what == demandBoth {
 		return d.both[0].asker()
 	}
@@ -294,9 +294,10 @@ func startsNumber(text string) bool {
 
 func (a *Analyzer) refusesObjectFor(d *demanded, atom types.Type) bool {
 	k, ok := a.classNamed(atom.Class())
-	if !ok || !a.cb.OnlyClass(k.Name()) || a.inheritsUnknown(k) || a.implementsUnknown(k) {
-		return false
-	}
+	return ok && a.refusesClassFor(d, atom, k) && a.cb.OnlyClass(k.Name()) && !a.inheritsUnknown(k) && !a.implementsUnknown(k)
+}
+
+func (a *Analyzer) refusesClassFor(d *demanded, atom types.Type, k codex.Class) bool {
 	switch d.what {
 	case demandNumber, demandBits, demandStep, demandNoArray:
 		return k.Name() == token.TextClosure || k.Decl().Kind() == symbols.Class && a.onlyWritten(k)
@@ -351,9 +352,8 @@ type demandsKey struct {
 	cut bool
 }
 
-// valueParams are the parameters that hold what a call passes for them alone.
-func valueParams(m codex.Member) []string {
-	var named []string
+// appendValueParams appends the parameters that hold what a call passes for them alone.
+func appendValueParams(named []string, m codex.Member) []string {
 	for p := range m.Params() {
 		if p.Flags()&(symbols.ByRef|symbols.Variadic) == 0 {
 			named = append(named, p.Name())
@@ -393,16 +393,38 @@ func (a *Analyzer) demandsWithin(d declared, outer *demandWalk) []demanded {
 		a.demands[key] = nil
 		return nil
 	}
-	w := &demandWalk{a: a, site: site, body: d, outer: outer, live: valueParams(d.member)}
+	w := a.demandWalk(d, site, outer)
+	defer a.endDemandWalk(w)
 	if generates(site.body) == generatorNo {
 		w.stmts(ast.Narrow[ast.Block](site.body).Stmts())
 	}
+	var asked []demanded
+	if len(w.found) > 0 {
+		asked = slices.Clone(w.found)
+	}
 	if key.cut = w.cut; !w.cut || outer == nil {
-		a.demands[key] = w.found
+		a.demands[key] = asked
 	} else {
 		outer.cut = true
 	}
-	return w.found
+	return asked
+}
+
+func (a *Analyzer) demandWalk(d declared, site bodySite, outer *demandWalk) *demandWalk {
+	w := &demandWalk{}
+	if last := len(a.spareDemandWalks) - 1; last >= 0 {
+		w, a.spareDemandWalks = a.spareDemandWalks[last], a.spareDemandWalks[:last]
+	}
+	*w = demandWalk{a: a, site: site, body: d, outer: outer, live: appendValueParams(w.live, d.member), found: w.found}
+	return w
+}
+
+// endDemandWalk keeps the buffers of a walk, and nothing of the file that it went through.
+func (a *Analyzer) endDemandWalk(w *demandWalk) {
+	clear(w.live)
+	clear(w.found)
+	*w = demandWalk{live: w.live[:0], found: w.found[:0]}
+	a.spareDemandWalks = append(a.spareDemandWalks, w)
 }
 
 // ending is how code can end that fails with an Error or ends in one of these ways.
@@ -453,7 +475,7 @@ func (a *Analyzer) readAskedByPHP(d declared) []demanded {
 	at := 0
 	for limited := range accepting.Params() {
 		if p, ok := memberParam(d.member, at, token.TextNone); ok && !p.Native().IsNil() && refused.Has(at) {
-			asked = append(asked, demanded{param: p.Name(), what: demandAccepted, name: p.Name(), native: limited.DocType(), taken: p.Native(), taker: name})
+			asked = append(asked, demanded{param: p.Name(), what: demandAccepted, name: p.Name(), native: limited.DocType(), taken: p.Native(), taker: subject{name: name}})
 		}
 		at++
 	}
@@ -767,7 +789,7 @@ func (w *demandWalk) asks(e ast.Expr, d demanded) {
 		return
 	}
 	d.param = name
-	if d.in == token.TextNone {
+	if d.in == (subject{}) {
 		d.in = w.body.described()
 	}
 	w.found = append(w.found, d)
@@ -1274,7 +1296,9 @@ func (a *Analyzer) returnsSurely(d declared, outer *demandWalk) bool {
 	}
 	comes := generates(site.body) == generatorYes
 	if generates(site.body) == generatorNo {
-		w := &demandWalk{a: a, site: site, body: d, outer: outer, live: valueParams(d.member), toEnd: true}
+		w := a.demandWalk(d, site, outer)
+		defer a.endDemandWalk(w)
+		w.toEnd = true
 		comes = w.stmts(ast.Narrow[ast.Block](site.body).Stmts())&^(endGoesOn|endReturns) == 0
 		if !comes && w.cut {
 			outer.cut = true
@@ -1333,11 +1357,11 @@ func (w *demandWalk) passes(d declared, args ast.ArgList, builtin bool) {
 	}
 }
 
-func (d declared) described() string {
+func (d declared) described() subject {
 	if d.kind == FunctionCall {
-		return d.member.Name()
+		return subject{name: d.member.Name()}
 	}
-	return subject{class: d.class.Name(), name: d.look.Name()}.String()
+	return subject{class: d.class.Name(), name: d.look.Name()}
 }
 
 func (w *demandWalk) argumentName(arg ast.Arg) string {
@@ -1358,11 +1382,7 @@ func (a *Analyzer) takenBy(native types.Type, builtin, strict bool) types.Type {
 // returnsQuietly tells whether a builtin function runs no code of the program and changes
 // nothing that is passed.
 func (w *demandWalk) returnsQuietly(d declared, args ast.ArgList) bool {
-	if pure, _ := w.a.purityOf(d.member, codex.Class{}); !pure {
-		return false
-	}
-	thrown, known := builtins.ThrownBy(d.member.Name())
-	if !known || slices.ContainsFunc(thrown.Classes, func(class string) bool { return !w.a.isError(w.a.arena.Named(class, types.Exact)) }) {
+	if !w.a.onlyFails(d.member) {
 		return false
 	}
 	for i, arg := range args.Args().All() {
@@ -1372,6 +1392,20 @@ func (w *demandWalk) returnsQuietly(d declared, args ast.ArgList) bool {
 		}
 	}
 	return true
+}
+
+// onlyFails tells whether a builtin function changes nothing, and throws nothing but an Error.
+func (a *Analyzer) onlyFails(m codex.Member) bool {
+	fails, known := a.failsOnly[m]
+	if known {
+		return fails
+	}
+	if pure, _ := a.purityOf(m, codex.Class{}); pure {
+		thrown, probed := builtins.ThrownBy(m.Name())
+		fails = probed && !slices.ContainsFunc(thrown.Classes, func(class string) bool { return !a.isError(a.arena.Named(class, types.Exact)) })
+	}
+	a.failsOnly[m] = fails
+	return fails
 }
 
 // runsNothing tells whether no value that a native type takes has code that taking it runs.

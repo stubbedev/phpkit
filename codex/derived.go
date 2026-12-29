@@ -77,14 +77,14 @@ func (c *declarations) onceAsked(key any, create func() any) any {
 // place of the one the codebase chose.
 func (c *Codebase) OnlyFunction(name string) bool {
 	c.noteName(ofFunction, name)
-	return len(c.d.index.Functions(name)) == 1
+	return c.d.index.OnlyFunction(name)
 }
 
 // OnlyClass is OnlyFunction for a class.
 func (c *Codebase) OnlyClass(name string) bool {
 	c.noteName(ofClass, name)
 	_, _, anonymous := ParseAnonymousClassName(name)
-	return anonymous || len(c.d.index.Classes(name)) == 1
+	return anonymous || c.d.index.OnlyClass(name)
 }
 
 // memberNames holds what is told of members by their names. Renamed are the names
