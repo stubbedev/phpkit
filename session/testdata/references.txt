@@ -2,8 +2,8 @@ class { App\Named}
 	Box.php:5:7 declares Named
 	Box.php:19:9 names Named
 property {App\Named label}
-	Box.php:7:23 declares label
-	Box.php:11:16 names label
+	Box.php:7:23 declares label = ''
+	Box.php:11:16 names label = $label
 	Box.php:48:23 names label
 	Box.php:71:23 names label
 method {App\Named rename}
@@ -21,7 +21,7 @@ class { App\Box}
 	functions.php:47:40 names Box
 	functions.php:47:78 names Box
 property {App\Box made}
-	Box.php:21:24 declares made
+	Box.php:21:24 declares made = 0
 	Box.php:26:16 names made
 	functions.php:31:47 names made
 method {App\Box __construct}
@@ -33,18 +33,18 @@ method {App\Box __construct}
 property {App\Box width}
 	Box.php:24:48 declares width
 	Box.php:27:14 names width
-	Box.php:28:14 names width
+	Box.php:28:14 names width = 0
 	Box.php:30:36 names width
 	Box.php:31:21 names width
 	Box.php:37:50 names width
 	Box.php:43:23 names width
 	Box.php:43:38 names width
-	functions.php:29:23 names width
+	functions.php:29:23 names width = 3
 property {App\Box inner}
 	Box.php:23:26 names inner
-	Box.php:24:68 declares inner
+	Box.php:24:68 declares inner = null
 	functions.php:31:22 names inner
-	functions.php:34:11 names inner
+	functions.php:34:11 names inner = new \App\Box(1)
 method {App\Box area}
 	Box.php:41:21 declares area
 	Box.php:53:23 names area
@@ -106,13 +106,13 @@ class { App\Size}
 	functions.php:31:53 names Size
 	functions.php:47:90 names Size
 class constant {App\Size Small}
-	Box.php:90:10 declares Small
+	Box.php:90:10 declares Small = 's'
 	Box.php:93:27 names Small
 	functions.php:31:59 names Small
 class constant {App\Size Large}
-	Box.php:91:10 declares Large
+	Box.php:91:10 declares Large = 'l'
 class constant {App\Size DEFAULT}
-	Box.php:93:11 declares DEFAULT
+	Box.php:93:11 declares DEFAULT = self::Small
 	functions.php:47:96 names DEFAULT
 class { App\Shape}
 	Box.php:17:22 names Shape
@@ -120,7 +120,7 @@ class { App\Shape}
 	functions.php:11:16 names Shape
 class constant {App\Shape UNIT}
 	Box.php:48:37 names UNIT
-	Shape.php:7:11 declares UNIT
+	Shape.php:7:11 declares UNIT = 'cm'
 method {App\Shape area}
 	Box.php:41:21 declares area
 	Box.php:53:23 names area
@@ -148,5 +148,5 @@ function { App\areas}
 function { App\sizes}
 	functions.php:45:10 declares sizes
 constant { App\LIMIT}
-	functions.php:9:7 declares LIMIT
+	functions.php:9:7 declares LIMIT = 10
 	functions.php:18:22 names LIMIT

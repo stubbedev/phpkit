@@ -118,11 +118,14 @@ var referenceKindTexts = [referenceKinds]string{
 func (k ReferenceKind) String() string { return referenceKindTexts[k] }
 
 // Reference is one place of a symbol. Node is what names or uses it there, as the
-// call of a function or a method, and none in a declaration and a docblock.
+// call of a function or a method, and none in a declaration and a docblock. Value is the
+// expression that gives the symbol its value there, if one does: what is assigned to it, what
+// a call gives the parameter by its name, or the default or value in the declaration.
 type Reference struct {
 	Location
-	Kind ReferenceKind
-	Node ast.NodeID
+	Kind  ReferenceKind
+	Node  ast.NodeID
+	Value ast.NodeID
 }
 
 // SymbolsAt gives what the name at an offset of a file declares or stands for: several
@@ -235,7 +238,7 @@ func (s *Session) References(of ...Symbol) []Reference {
 	}
 	find := func(path string, seen Inspection) {
 		s.Read(func(in Declarations) {
-			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}}.find()
+			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}}.find()
 		})
 	}
 	if path, ok := search.onlyIn(); ok {
@@ -327,6 +330,8 @@ type fileReferences struct {
 	in   Declarations
 	// calls are those of functions, by the name they call.
 	calls map[ast.NodeID]ast.NodeID
+	// values are the expressions that give something its value, by where the name of that ends.
+	values map[uint32]ast.NodeID
 }
 
 func (f fileReferences) find() {
@@ -336,14 +341,53 @@ func (f fileReferences) find() {
 	f.variables()
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
 		f.used(n)
+		f.gives(n)
 		return true
 	})
 	f.namesResolved()
 	here := f.found[first:]
+	for i, r := range here {
+		here[i].Value = f.values[r.Span.End]
+	}
 	slices.SortStableFunc(here, func(x, y Reference) int {
 		return cmp.Or(cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
 	})
 	f.found = append(f.found[:first], slices.CompactFunc(here, func(x, y Reference) bool { return x.Span == y.Span })...)
+}
+
+// gives notes the expressions that a node gives to something with a name as its value.
+func (f fileReferences) gives(n ast.Node) {
+	given := func(name ast.Span, value ast.Expr) {
+		if !value.IsNil() {
+			f.values[name.End] = value.ID()
+		}
+	}
+	switch n.Kind() {
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](n)
+		if name, written := writtenName(as.Target().Node(), f.seen.Src); as.Op() == token.Equals && (written != token.TextNone || as.Target().Kind() == ast.KindVariable) {
+			given(name, as.Value())
+		}
+	case ast.KindArg:
+		if arg := ast.Narrow[ast.Arg](n); !arg.Name().IsNil() {
+			given(arg.Name().Span(), arg.Value())
+		}
+	case ast.KindParam:
+		p := ast.Narrow[ast.Param](n)
+		given(p.Var().Span(), p.Default())
+	case ast.KindStaticVar:
+		v := ast.Narrow[ast.StaticVar](n)
+		given(v.Var().Span(), v.Default())
+	case ast.KindPropertyItem:
+		item := ast.Narrow[ast.PropertyItem](n)
+		given(item.Var().Span(), item.Default())
+	case ast.KindConstItem:
+		item := ast.Narrow[ast.ConstItem](n)
+		given(item.Name().Span(), item.Value())
+	case ast.KindEnumCase:
+		c := ast.Narrow[ast.EnumCase](n)
+		given(c.Name().Span(), c.Value())
+	}
 }
 
 func (f fileReferences) add(kind ReferenceKind, at ast.Span, node ast.NodeID) {

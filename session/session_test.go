@@ -80,6 +80,7 @@ const (
 	referencesGolden  = "testdata/references.txt"
 	symbolLine        = "%v %v"
 	referenceLine     = "\t%s:%d:%d %v %s"
+	valueMark         = " = "
 	errNotDeclared    = "no declaration of %v"
 	opSet             = "set"
 	lineRest          = "%s names [%s], %s differ"
@@ -1084,6 +1085,9 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 			}
 			line, col := ast.NewLines(seen.Src).Position(r.Span.Start)
 			lines = append(lines, fmt.Sprintf(referenceLine, filepath.Base(r.Path), line+1, col+1, r.Kind, r.Span.Text(seen.Src)))
+			if r.Value != 0 {
+				lines[len(lines)-1] += valueMark + seen.Tree.Node(r.Value).Span().Text(seen.Src)
+			}
 		}
 	}
 	return lines
