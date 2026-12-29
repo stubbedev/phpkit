@@ -1,0 +1,2 @@
+52:12 [8.1, 8.5] redundant-condition $pair->left === 1 is always true
+71:12 [8.1, 8.5] redundant-condition $one->left === 1 is always true
