@@ -22,11 +22,15 @@ const (
 	takenFromKey
 	// leftOfKey tells that a test found that such a string is no integer.
 	leftOfKey
+	// takenFromDoubt tells that a doubted value was found to be null or falsy against what is known
+	// of it. Unlike a test for another type that tells nothing of what it holds.
+	takenFromDoubt
 	// integerOfItsOwn tells, while notes are gathered, that a value has integers that were not.
 	integerOfItsOwn
 
 	inRange       overflow = 0
 	testedKey              = takenFromKey | leftOfKey
+	testNotes              = testedKey | takenFromDoubt
 	overflowsBoth          = overflowsTyped | overflowsNatively
 	besideTyped            = overflowsTyped | readAsKey
 	besideNative           = overflowsNatively | readAsKey
@@ -229,7 +233,7 @@ func (a *Analyzer) withNativeOverflow(v valued) types.Type {
 func (a *Analyzer) refinedBy(v valued, typed, natively func(types.Type) types.Type) valued {
 	t, typedOverflow := a.refinedOverflown(v.typ, v.overflows&besideTyped, typed)
 	native, nativeOverflow := a.refinedOverflown(v.native, v.overflows&besideNative, natively)
-	return normalized(t, native).overflowing(typedOverflow | nativeOverflow | v.overflows&testedKey).doubting(v.doubted).missing(v.missable && typed(a.arena.Null()).Kind() != types.KindNever)
+	return normalized(t, native).overflowing(typedOverflow | nativeOverflow | v.overflows&testNotes).doubting(v.doubted).missing(v.missable && typed(a.arena.Null()).Kind() != types.KindNever)
 }
 
 func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive func(types.Type) types.Type) (types.Type, overflow) {
@@ -366,7 +370,7 @@ func (a *Analyzer) operationOverflows(op token.Kind, l, r valued) overflow {
 	default:
 		return inRange
 	}
-	overflows := (l.overflows | r.overflows) &^ testedKey
+	overflows := (l.overflows | r.overflows) &^ testNotes
 	if overflows&overflowsTyped == 0 && !a.staysInteger(op, l.typ, r.typ) {
 		overflows |= overflowsTyped
 	}
@@ -451,7 +455,7 @@ func (a *Analyzer) calledOverflows(call ast.Expr, mark int) overflow {
 		return items
 	}
 	for i := range passed.Len() {
-		items |= given(i).overflows &^ testedKey
+		items |= given(i).overflows &^ testNotes
 	}
 	if passed.Len() != 1 || a.resultStaysInteger(name, given(0).typ) {
 		return items

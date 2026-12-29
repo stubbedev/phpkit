@@ -14,9 +14,22 @@ func keyTested(before, left types.Type) overflow {
 	return inRange
 }
 
+// beforeTest gives the one of two values from which a test took the other. The test opens a
+// condition, and tells nothing of the value behind it.
+func (v valued) beforeTest(other valued) (valued, bool) {
+	taken := v.overflows&takenFromDoubt != 0
+	if !v.doubted || !other.doubted || taken == (other.overflows&takenFromDoubt != 0) {
+		return valued{}, false
+	}
+	if taken {
+		return other, true
+	}
+	return v, true
+}
+
 // gathered gives what a value may be beside its type, to be put together with that of others.
 func (v valued) gathered() overflow {
-	o := v.overflows
+	o := v.overflows &^ takenFromDoubt
 	if o&takenFromKey == 0 && holdsInt(v.typ) {
 		o |= integerOfItsOwn
 	}

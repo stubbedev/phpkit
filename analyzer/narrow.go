@@ -229,6 +229,7 @@ func (a *Analyzer) refined(v valued, r refinement) valued {
 		natively.to = r.native
 	}
 	typedBy := func(t types.Type) types.Type { return a.refinedType(t, r) }
+	contradicted := false
 	if v.doubted && typedBy(v.typ).Kind() == types.KindNever {
 		if a.quiet > 0 || v.typ.Kind() == types.KindNever {
 			return v.each(typedBy)
@@ -237,12 +238,17 @@ func (a *Analyzer) refined(v valued, r refinement) valued {
 		if !ok {
 			return v
 		}
-		v = held
+		v, contradicted = held, true
 	}
 	if v.overflows == inRange && natively.to == r.to {
-		return v.each(typedBy)
+		v = v.each(typedBy)
+	} else {
+		v = a.refinedBy(v, typedBy, func(t types.Type) types.Type { return a.refinedType(t, natively) })
 	}
-	return a.refinedBy(v, typedBy, func(t types.Type) types.Type { return a.refinedType(t, natively) })
+	if contradicted && types.Truthiness(v.typ) == types.AlwaysFalsy {
+		v.overflows |= takenFromDoubt
+	}
+	return v
 }
 
 // heldInstead gives what a doubted value may be where what is known of it says that this is

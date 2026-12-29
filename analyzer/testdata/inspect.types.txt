@@ -31128,19 +31128,19 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 199:9 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
 198:23 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
 198:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
-201:10 $held => 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+201:10 $held => Inspect\UnknownCallees\Held
 201:9 !$held => bool
 202:14 "falsy\n" => "falsy\n"
 202:9 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
 201:17 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
-201:5 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
-204:10 $held => 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+201:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+204:10 $held => Inspect\UnknownCallees\Held
 204:10 $held instanceof Held => bool
 204:9 !$held instanceof Held => bool
 205:14 "no object\n" => "no object\n"
-205:9 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
-204:33 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
-204:5 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+205:9 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+204:33 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+204:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
 209:27 $callable => callable
 209:18 enforced callable $callable
 209:43 $calls => bool

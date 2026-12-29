@@ -83,10 +83,16 @@ func (v valued) yielding(missable bool) valued {
 }
 
 func (v valued) with(other valued, combine func(x, y types.Type) types.Type) valued {
+	if before, ok := v.beforeTest(other); ok {
+		return before
+	}
 	if joined, ok := joinedMissable(v, other, combine); ok {
 		return joined
 	}
 	joined, notes := valued{}, v.overflows|other.overflows
+	if v.overflows&other.overflows&takenFromDoubt == 0 {
+		notes &^= takenFromDoubt
+	}
 	switch {
 	case notes&takenFromKey != 0:
 		joined, notes = v.joinedKeys(other, combine)
