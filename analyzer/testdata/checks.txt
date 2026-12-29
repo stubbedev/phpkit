@@ -762,6 +762,8 @@ generictags.php:82:24 incomplete-type-arguments Checks\GenericTags\Two<int> does
 guardedconstants.php:8:13 duplicate-declaration PHP has a constant E_ALL, so it cannot be declared
 hiddenbyget.php:26:9 possibly-invalid-return-statement Checks\HiddenByGet\Lazy::known returns Checks\HiddenByGet\Item|null, declared Checks\HiddenByGet\Item
 hiddenbyget.php:57:12 possibly-null-method-call method run() called on Checks\HiddenByGet\Item|null, which might be null
+hiddencallbacks.php:78:43 invalid-argument argument $callback of array_filter expects (callable(string): bool)|null, array{$this(Checks\HiddenCallbacks\Words), 'holdsAny'} given
+hiddencallbacks.php:84:32 invalid-argument argument $callback of array_map expects (callable(string): int)|null, array{'Checks\\HiddenCallbacks\\Words', 'negated'} given
 hookaliases.php:46:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 hookaliases.php:56:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 implementations.php:13:1 ambiguous-constant-inheritance Implementations\Case2\K inherits the constant A from both Implementations\Case2\I and Implementations\Case2\J

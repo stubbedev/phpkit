@@ -2,7 +2,6 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -78,7 +77,7 @@ func (a *Analyzer) nameAcceptedBy(callable, name types.Type, certainty trinary) 
 
 func (a *Analyzer) reachableCallee(name types.Type) (namedCallee, bool) {
 	c, ok := a.namedCallee(name)
-	return c, ok && (c.class == (codex.Class{}) || c.look.Visibility() == symbols.Public)
+	return c, ok && (c.class == (codex.Class{}) || a.visible(c.class, c.look, c.look.Visibility()))
 }
 
 func (a *Analyzer) covers(declared, value types.Type) bool {
