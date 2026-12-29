@@ -243,7 +243,7 @@ func (a *Analyzer) followLinks(s *scope, i int) {
 }
 
 func (a *Analyzer) followFacts(s *scope, reached []int) {
-	if len(s.facts) == 0 {
+	if len(s.facts) == 0 || !slices.ContainsFunc(reached, s.vars.names.tells) {
 		return
 	}
 	places := a.places

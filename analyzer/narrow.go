@@ -385,7 +385,7 @@ func (a *Analyzer) throughUnknownCall(unknown ast.Expr, s *scope) bool {
 
 func (a *Analyzer) settled(s *scope, at int, t types.Type) {
 	a.guarded(s, at, t)
-	if s.linked {
+	if s.linked || !s.vars.names.tells(at) {
 		return
 	}
 	name := s.vars.at(at).name

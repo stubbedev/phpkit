@@ -1067,6 +1067,9 @@ func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
 		a.followLinks(s, at)
 		return
 	}
+	if !s.vars.names.tells(at) {
+		return
+	}
 	a.enforceAbout(s, s.vars.at(at).name, func(f *fact) bool { return !f.guard.IsNil() && a.check.Contains(f.guard, t) })
 }
 
