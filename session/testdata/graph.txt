@@ -49,6 +49,9 @@ App\main
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 App\read
 	App\read
 	App\read > App\Meter
@@ -96,6 +99,9 @@ App\read
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\made
 	App\made
@@ -144,6 +150,9 @@ App\made
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\open
 	App\open
@@ -153,46 +162,49 @@ App\open
 	App\open > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
 	open in App\open: calls : callable from elsewhere 
 	not reached: App\Sender
-	not reached: App\Sender::send
+	not reached: App\Sender::send, but maybe by App\open
 	not reached: App\Base
-	not reached: App\Base::__construct
-	not reached: App\Base::log
+	not reached: App\Base::__construct, but maybe by App\open
+	not reached: App\Base::log, but maybe by App\open
 	not reached: App\Mail
-	not reached: App\Mail::send
+	not reached: App\Mail::send, but maybe by App\open
 	not reached: App\Letter
-	not reached: App\Letter::send
-	not reached: App\Letter::unused
+	not reached: App\Letter::send, but maybe by App\open
+	not reached: App\Letter::unused, but maybe by App\open
 	not reached: App\Meter
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\open
 	not reached: App\Label
-	not reached: App\Label::__construct
+	not reached: App\Label::__construct, but maybe by App\open
 	not reached: App\Label::sender
-	not reached: App\Label::__toString
-	not reached: App\main
-	not reached: App\read
-	not reached: App\made
-	not reached: App\unit
-	not reached: App\later
-	not reached: App\twice
-	not reached: App\fold
-	not reached: App\measure
-	not reached: App\prepare
-	not reached: App\neverCalled
-	not reached: App\untyped
-	not reached: App\undeclared
-	not reached: App\shows
-	not reached: App\overwrites
-	not reached: App\builds
-	not reached: App\picks
-	not reached: App\lacks
-	not reached: App\evaluates
-	not reached: App\keeps
-	not reached: App\invokes
+	not reached: App\Label::__toString, but maybe by App\open
+	not reached: App\main, but maybe by App\open
+	not reached: App\read, but maybe by App\open
+	not reached: App\made, but maybe by App\open
+	not reached: App\unit, but maybe by App\open
+	not reached: App\later, but maybe by App\open
+	not reached: App\twice, but maybe by App\open
+	not reached: App\fold, but maybe by App\open
+	not reached: App\measure, but maybe by App\open
+	not reached: App\prepare, but maybe by App\open
+	not reached: App\neverCalled, but maybe by App\open
+	not reached: App\untyped, but maybe by App\open
+	not reached: App\undeclared, but maybe by App\open
+	not reached: App\shows, but maybe by App\open
+	not reached: App\overwrites, but maybe by App\open
+	not reached: App\builds, but maybe by App\open
+	not reached: App\picks, but maybe by App\open
+	not reached: App\lacks, but maybe by App\open
+	not reached: App\evaluates, but maybe by App\open
+	not reached: App\keeps, but maybe by App\open
+	not reached: App\invokes, but maybe by App\open
+	not reached: App\reads, but maybe by App\open
+	not reached: App\fetches, but maybe by App\open
+	not reached: App\names, but maybe by App\open
 	not reached: App\LIMIT
 App\later
 	App\later
@@ -241,6 +253,9 @@ App\later
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\Letter::unused
 	App\Letter::unused
@@ -289,6 +304,9 @@ App\Letter::unused
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\unit
 	App\unit
@@ -337,6 +355,9 @@ App\unit
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\untyped
 	App\untyped
@@ -386,6 +407,9 @@ App\untyped
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\undeclared
 	App\undeclared
@@ -394,7 +418,7 @@ App\undeclared
 	App\undeclared > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
 	App\undeclared > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
 	open in App\undeclared: calls : undeclared class Missing\Thing::send
-	open in App\undeclared: writes : undeclared class Missing\Thing
+	open in App\undeclared: writes : undeclared class Missing\Thing::size
 	open in App\undeclared: implicitly calls : undeclared class Missing\Thing::__set
 	not reached: App\Sender
 	not reached: App\Sender::send
@@ -437,6 +461,9 @@ App\undeclared
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\shows
 	App\shows
@@ -486,6 +513,9 @@ App\shows
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\overwrites
 	App\overwrites
@@ -534,6 +564,9 @@ App\overwrites
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\builds
 	App\builds
@@ -542,25 +575,25 @@ App\builds
 	App\builds > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
 	App\builds > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
 	open in App\builds: calls : computed name __construct
-	not reached: App\Sender
+	not reached: App\Sender, but maybe by App\builds
 	not reached: App\Sender::send
-	not reached: App\Base
-	not reached: App\Base::__construct
+	not reached: App\Base, but maybe by App\builds
+	not reached: App\Base::__construct, but maybe by App\builds
 	not reached: App\Base::log
-	not reached: App\Mail
+	not reached: App\Mail, but maybe by App\builds
 	not reached: App\Mail::send
-	not reached: App\Letter
+	not reached: App\Letter, but maybe by App\builds
 	not reached: App\Letter::send
 	not reached: App\Letter::unused
-	not reached: App\Meter
+	not reached: App\Meter, but maybe by App\builds
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133, but maybe by App\builds
 	not reached: class@anonymous/src/app.php:1133::run
-	not reached: App\Label
-	not reached: App\Label::__construct
+	not reached: App\Label, but maybe by App\builds
+	not reached: App\Label::__construct, but maybe by App\builds
 	not reached: App\Label::sender
 	not reached: App\Label::__toString
 	not reached: App\main
@@ -583,6 +616,9 @@ App\builds
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\picks
 	App\picks
@@ -594,44 +630,47 @@ App\picks
 	App\picks > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
 	open in App\picks: calls : computed name 
 	not reached: App\Sender
-	not reached: App\Sender::send
+	not reached: App\Sender::send, but maybe by App\picks
 	not reached: App\Base
-	not reached: App\Base::__construct
-	not reached: App\Base::log
+	not reached: App\Base::__construct, but maybe by App\picks
+	not reached: App\Base::log, but maybe by App\picks
 	not reached: App\Mail
-	not reached: App\Mail::send
+	not reached: App\Mail::send, but maybe by App\picks
 	not reached: App\Letter
-	not reached: App\Letter::send
-	not reached: App\Letter::unused
+	not reached: App\Letter::send, but maybe by App\picks
+	not reached: App\Letter::unused, but maybe by App\picks
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\picks
 	not reached: App\Label
-	not reached: App\Label::__construct
+	not reached: App\Label::__construct, but maybe by App\picks
 	not reached: App\Label::sender
-	not reached: App\Label::__toString
-	not reached: App\main
-	not reached: App\read
-	not reached: App\made
-	not reached: App\unit
-	not reached: App\open
-	not reached: App\later
-	not reached: App\twice
-	not reached: App\fold
-	not reached: App\measure
-	not reached: App\prepare
-	not reached: App\neverCalled
-	not reached: App\untyped
-	not reached: App\undeclared
-	not reached: App\shows
-	not reached: App\overwrites
-	not reached: App\builds
-	not reached: App\lacks
-	not reached: App\evaluates
-	not reached: App\keeps
-	not reached: App\invokes
+	not reached: App\Label::__toString, but maybe by App\picks
+	not reached: App\main, but maybe by App\picks
+	not reached: App\read, but maybe by App\picks
+	not reached: App\made, but maybe by App\picks
+	not reached: App\unit, but maybe by App\picks
+	not reached: App\open, but maybe by App\picks
+	not reached: App\later, but maybe by App\picks
+	not reached: App\twice, but maybe by App\picks
+	not reached: App\fold, but maybe by App\picks
+	not reached: App\measure, but maybe by App\picks
+	not reached: App\prepare, but maybe by App\picks
+	not reached: App\neverCalled, but maybe by App\picks
+	not reached: App\untyped, but maybe by App\picks
+	not reached: App\undeclared, but maybe by App\picks
+	not reached: App\shows, but maybe by App\picks
+	not reached: App\overwrites, but maybe by App\picks
+	not reached: App\builds, but maybe by App\picks
+	not reached: App\lacks, but maybe by App\picks
+	not reached: App\evaluates, but maybe by App\picks
+	not reached: App\keeps, but maybe by App\picks
+	not reached: App\invokes, but maybe by App\picks
+	not reached: App\reads, but maybe by App\picks
+	not reached: App\fetches, but maybe by App\picks
+	not reached: App\names, but maybe by App\picks
 	not reached: App\LIMIT
 App\lacks
 	App\lacks
@@ -681,6 +720,9 @@ App\lacks
 	not reached: App\evaluates
 	not reached: App\keeps
 	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
 App\evaluates
 	App\evaluates
@@ -689,48 +731,51 @@ App\evaluates
 	App\evaluates > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
 	App\evaluates > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
 	open in App\evaluates: calls : code made at run time 
-	not reached: App\Sender
-	not reached: App\Sender::send
-	not reached: App\Base
-	not reached: App\Base::__construct
-	not reached: App\Base::log
-	not reached: App\Mail
-	not reached: App\Mail::send
-	not reached: App\Letter
-	not reached: App\Letter::send
-	not reached: App\Letter::unused
-	not reached: App\Meter
-	not reached: App\Meter::value
-	not reached: App\Meter::count
-	not reached: App\Meter::UNIT
-	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
-	not reached: App\Label
-	not reached: App\Label::__construct
-	not reached: App\Label::sender
-	not reached: App\Label::__toString
-	not reached: App\main
-	not reached: App\read
-	not reached: App\made
-	not reached: App\unit
-	not reached: App\open
-	not reached: App\later
-	not reached: App\twice
-	not reached: App\fold
-	not reached: App\measure
-	not reached: App\prepare
-	not reached: App\neverCalled
-	not reached: App\untyped
-	not reached: App\undeclared
-	not reached: App\shows
-	not reached: App\overwrites
-	not reached: App\builds
-	not reached: App\picks
-	not reached: App\lacks
-	not reached: App\keeps
-	not reached: App\invokes
-	not reached: App\LIMIT
+	not reached: App\Sender, but maybe by App\evaluates
+	not reached: App\Sender::send, but maybe by App\evaluates
+	not reached: App\Base, but maybe by App\evaluates
+	not reached: App\Base::__construct, but maybe by App\evaluates
+	not reached: App\Base::log, but maybe by App\evaluates
+	not reached: App\Mail, but maybe by App\evaluates
+	not reached: App\Mail::send, but maybe by App\evaluates
+	not reached: App\Letter, but maybe by App\evaluates
+	not reached: App\Letter::send, but maybe by App\evaluates
+	not reached: App\Letter::unused, but maybe by App\evaluates
+	not reached: App\Meter, but maybe by App\evaluates
+	not reached: App\Meter::value, but maybe by App\evaluates
+	not reached: App\Meter::count, but maybe by App\evaluates
+	not reached: App\Meter::UNIT, but maybe by App\evaluates
+	not reached: App\Meter::WATT, but maybe by App\evaluates
+	not reached: class@anonymous/src/app.php:1133, but maybe by App\evaluates
+	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\evaluates
+	not reached: App\Label, but maybe by App\evaluates
+	not reached: App\Label::__construct, but maybe by App\evaluates
+	not reached: App\Label::sender, but maybe by App\evaluates
+	not reached: App\Label::__toString, but maybe by App\evaluates
+	not reached: App\main, but maybe by App\evaluates
+	not reached: App\read, but maybe by App\evaluates
+	not reached: App\made, but maybe by App\evaluates
+	not reached: App\unit, but maybe by App\evaluates
+	not reached: App\open, but maybe by App\evaluates
+	not reached: App\later, but maybe by App\evaluates
+	not reached: App\twice, but maybe by App\evaluates
+	not reached: App\fold, but maybe by App\evaluates
+	not reached: App\measure, but maybe by App\evaluates
+	not reached: App\prepare, but maybe by App\evaluates
+	not reached: App\neverCalled, but maybe by App\evaluates
+	not reached: App\untyped, but maybe by App\evaluates
+	not reached: App\undeclared, but maybe by App\evaluates
+	not reached: App\shows, but maybe by App\evaluates
+	not reached: App\overwrites, but maybe by App\evaluates
+	not reached: App\builds, but maybe by App\evaluates
+	not reached: App\picks, but maybe by App\evaluates
+	not reached: App\lacks, but maybe by App\evaluates
+	not reached: App\keeps, but maybe by App\evaluates
+	not reached: App\invokes, but maybe by App\evaluates
+	not reached: App\reads, but maybe by App\evaluates
+	not reached: App\fetches, but maybe by App\evaluates
+	not reached: App\names, but maybe by App\evaluates
+	not reached: App\LIMIT, but maybe by App\evaluates
 App\keeps
 	App\keeps
 	App\keeps > /src/app.php
@@ -739,46 +784,49 @@ App\keeps
 	App\keeps > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
 	open in App\keeps: calls : callable from elsewhere 
 	not reached: App\Sender
-	not reached: App\Sender::send
+	not reached: App\Sender::send, but maybe by App\keeps
 	not reached: App\Base
-	not reached: App\Base::__construct
-	not reached: App\Base::log
+	not reached: App\Base::__construct, but maybe by App\keeps
+	not reached: App\Base::log, but maybe by App\keeps
 	not reached: App\Mail
-	not reached: App\Mail::send
+	not reached: App\Mail::send, but maybe by App\keeps
 	not reached: App\Letter
-	not reached: App\Letter::send
-	not reached: App\Letter::unused
+	not reached: App\Letter::send, but maybe by App\keeps
+	not reached: App\Letter::unused, but maybe by App\keeps
 	not reached: App\Meter
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
 	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\keeps
 	not reached: App\Label
-	not reached: App\Label::__construct
+	not reached: App\Label::__construct, but maybe by App\keeps
 	not reached: App\Label::sender
-	not reached: App\Label::__toString
-	not reached: App\main
-	not reached: App\read
-	not reached: App\made
-	not reached: App\unit
-	not reached: App\open
-	not reached: App\later
-	not reached: App\twice
-	not reached: App\fold
-	not reached: App\measure
-	not reached: App\prepare
-	not reached: App\neverCalled
-	not reached: App\untyped
-	not reached: App\undeclared
-	not reached: App\shows
-	not reached: App\overwrites
-	not reached: App\builds
-	not reached: App\picks
-	not reached: App\lacks
-	not reached: App\evaluates
-	not reached: App\invokes
+	not reached: App\Label::__toString, but maybe by App\keeps
+	not reached: App\main, but maybe by App\keeps
+	not reached: App\read, but maybe by App\keeps
+	not reached: App\made, but maybe by App\keeps
+	not reached: App\unit, but maybe by App\keeps
+	not reached: App\open, but maybe by App\keeps
+	not reached: App\later, but maybe by App\keeps
+	not reached: App\twice, but maybe by App\keeps
+	not reached: App\fold, but maybe by App\keeps
+	not reached: App\measure, but maybe by App\keeps
+	not reached: App\prepare, but maybe by App\keeps
+	not reached: App\neverCalled, but maybe by App\keeps
+	not reached: App\untyped, but maybe by App\keeps
+	not reached: App\undeclared, but maybe by App\keeps
+	not reached: App\shows, but maybe by App\keeps
+	not reached: App\overwrites, but maybe by App\keeps
+	not reached: App\builds, but maybe by App\keeps
+	not reached: App\picks, but maybe by App\keeps
+	not reached: App\lacks, but maybe by App\keeps
+	not reached: App\evaluates, but maybe by App\keeps
+	not reached: App\invokes, but maybe by App\keeps
+	not reached: App\reads, but maybe by App\keeps
+	not reached: App\fetches, but maybe by App\keeps
+	not reached: App\names, but maybe by App\keeps
 	not reached: App\LIMIT
 App\invokes
 	App\invokes
@@ -828,4 +876,164 @@ App\invokes
 	not reached: App\lacks
 	not reached: App\evaluates
 	not reached: App\keeps
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
 	not reached: App\LIMIT
+App\reads
+	App\reads
+	App\reads > /src/app.php
+	App\reads > /src/app.php > App\DEFAULT_LIMIT
+	App\reads > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\reads > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\reads: reads : any value value
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value, but maybe by App\reads
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\fetches
+	not reached: App\names
+	not reached: App\LIMIT
+App\fetches
+	App\fetches
+	App\fetches > App\Label::__toString
+	App\fetches > /src/app.php
+	App\fetches > App\Label::__toString > App\Sender::send
+	App\fetches > App\Label::__toString > App\Sender
+	App\fetches > App\Label::__toString > App\Letter::send
+	App\fetches > App\Label::__toString > App\Mail::send
+	App\fetches > App\Label::__toString > App\Label::sender
+	App\fetches > App\Label::__toString > App\Label
+	App\fetches > /src/app.php > App\DEFAULT_LIMIT
+	App\fetches > App\Label::__toString > App\Letter::send > App\fold
+	App\fetches > App\Label::__toString > App\Letter::send > App\Letter
+	App\fetches > App\Label::__toString > App\Mail::send > App\Base::log
+	App\fetches > App\Label::__toString > App\Mail::send > App\Mail
+	App\fetches > App\Label::__toString > App\Mail::send > App\Base
+	App\fetches > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\fetches > App\Label::__toString > App\Letter::send > App\fold > strrev
+	App\fetches > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\fetches: fetches : computed name UNIT
+	not reached: App\Base::__construct
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT, but maybe by App\fetches
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label::__construct
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\names
+	not reached: App\LIMIT
+App\names
+	App\names
+	App\names > App\Meter
+	App\names > /src/app.php
+	App\names > App\Meter > App\Meter::WATT
+	App\names > /src/app.php > App\DEFAULT_LIMIT
+	App\names > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\names > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\names: fetches : computed name 
+	not reached: App\Sender
+	not reached: App\Sender::send
+	not reached: App\Base
+	not reached: App\Base::__construct
+	not reached: App\Base::log
+	not reached: App\Mail
+	not reached: App\Mail::send
+	not reached: App\Letter
+	not reached: App\Letter::send
+	not reached: App\Letter::unused
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT, but maybe by App\names
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label
+	not reached: App\Label::__construct
+	not reached: App\Label::sender
+	not reached: App\Label::__toString
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\fold
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\LIMIT, but maybe by App\names

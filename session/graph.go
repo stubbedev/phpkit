@@ -71,6 +71,45 @@ func (w Walk) Reached(c Code) (step int, ok bool) {
 	return step, ok
 }
 
+// MayReach gives the first open end that may lead to code: one that is after its name, computes a
+// name, or runs what is not known. Code that is neither Reached nor may be is dead, unless
+// something outside of the project names it.
+func (w Walk) MayReach(c Code) (end int, ok bool) {
+	end = slices.IndexFunc(w.Open, func(o OpenEnd) bool { return mayLeadTo(o.Use, c.Symbol) })
+	return end, end >= 0
+}
+
+func mayLeadTo(use analyzer.Use, of Symbol) bool {
+	kind := of.Kind
+	switch kind {
+	case SymbolFunction:
+		kind = SymbolMethod
+	case SymbolConstant:
+		kind = SymbolClassConstant
+	}
+	fits := mayUse[kind][written(use.Kind)]
+	switch use.Why {
+	case analyzer.UnknownCode, analyzer.UnknownFile, analyzer.UnknownChange:
+		return true
+	case analyzer.UnknownCallable:
+		return fits
+	case analyzer.UnknownValue, analyzer.UnknownHeld:
+		return fits && use.Method != token.TextNone && of.sameName(use.Method)
+	case analyzer.UnknownName:
+		makes := kind == SymbolClass && of.Name != token.TextNone && use.Method == token.TextConstructor
+		return makes || fits && (use.Method == token.TextNone || of.sameName(use.Method))
+	}
+	return false
+}
+
+// written gives the kind of use by which code does what PHP does by itself in others.
+func written(kind analyzer.UseKind) analyzer.UseKind {
+	if kind == analyzer.UseImplicitCall || kind == analyzer.UseRelease {
+		return analyzer.UseCall
+	}
+	return kind
+}
+
 // Way gives the steps that lead to one, from an entry on: a shortest way there is.
 func (w Walk) Way(step int) (way []int) {
 	for {
@@ -309,7 +348,7 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 // known. By a method that closures have the object may be one from anywhere.
 func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 	classes, all := []codex.Class(nil), false
-	if use.Method != token.TextNone && (use.Why == analyzer.UnknownValue || use.Why == analyzer.UnknownHeld) {
+	if mayUse[SymbolMethod][written(use.Kind)] && use.Method != token.TextNone && (use.Why == analyzer.UnknownValue || use.Why == analyzer.UnknownHeld) {
 		if classes, all = f.in.Having(use.Method); use.Kind == analyzer.UseCall {
 			others, _ := f.in.Having(token.TextCall)
 			classes = slices.Concat(classes, others)

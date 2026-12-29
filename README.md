@@ -972,7 +972,7 @@ are loaded, and gives each step with the one that led to it (`Way`) and the plac
 where something unknown is used (`Open`), with the reason in `Use.Why`. A method called on
 a value without a type leads to every method of that name. The project is taken as
 installed: without its dependencies each call on an object of theirs is open, as
-`UnknownClass`. Code that no walk reaches is dead as long as nothing is open, and a test needs to run again if
+`UnknownClass`. Code that no walk reaches is dead unless `MayReach` gives an open end that may lead to it, and a test needs to run again if
 its walk reaches the changed file. A class that is only named in a string is no use.
 
 `Session.Flow()` follows values through the whole project. `Origins(path, expr, follow)`

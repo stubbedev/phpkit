@@ -15,3 +15,6 @@ App\lacks
 App\evaluates
 App\keeps
 App\invokes
+App\reads
+App\fetches
+App\names

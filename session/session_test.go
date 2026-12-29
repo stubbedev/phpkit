@@ -67,6 +67,7 @@ const (
 	graphArrow         = " > "
 	graphOpen          = "\topen in %s: %s %s: %s %s"
 	graphUnreached     = "\tnot reached: %s"
+	graphMayReach      = ", but maybe by %s"
 	variablesGolden    = "testdata/variables.txt"
 	variablesProject   = "testdata/variables"
 	throwsProject      = "testdata/throws"
@@ -1205,9 +1206,14 @@ func TestGraph(t *testing.T) {
 			lines = append(lines, fmt.Sprintf(graphOpen, text(walk.Steps[o.By].Code), o.Use.Kind, o.Use.Name, o.Use.Why, strings.TrimPrefix(strings.TrimSuffix(o.Use.Class+token.TextDoubleColon+o.Use.Method, token.TextDoubleColon), token.TextDoubleColon)))
 		}
 		for _, c := range all {
-			if _, reached := walk.Reached(c); !reached {
-				lines = append(lines, fmt.Sprintf(graphUnreached, text(c)))
+			if _, reached := walk.Reached(c); reached {
+				continue
 			}
+			line := fmt.Sprintf(graphUnreached, text(c))
+			if end, may := walk.MayReach(c); may {
+				line += fmt.Sprintf(graphMayReach, text(walk.Steps[walk.Open[end].By].Code))
+			}
+			lines = append(lines, line)
 		}
 	}
 	golden.Check(t, graphGolden, fromRoot(strings.Join(lines, token.TextNewline), root, s))

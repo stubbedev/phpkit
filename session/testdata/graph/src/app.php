@@ -80,3 +80,6 @@ function lacks(): void { absent(); }
 function evaluates(string $code): void { eval($code); }
 function keeps(array $tasks): void { foreach ($tasks as $task) { $task(); } }
 function invokes(object $task): void { $task->__invoke(); }
+function reads(object $meter): int { return $meter->value; }
+function fetches(string $class): string { return $class::UNIT; }
+function names(string $constant): mixed { return Meter::{$constant}; }
