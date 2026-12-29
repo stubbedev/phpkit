@@ -1246,6 +1246,10 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 	current, _ := s.get(name)
 	held := a.heldOrMissing(current)
 	a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value, count: at.count}, s, func() {
+		if held.nothingKnown() {
+			s.set(name, held)
+			return
+		}
 		s.set(name, a.storedIn(at, held, key, value))
 	})
 }
@@ -3589,6 +3593,9 @@ func (a *Analyzer) anyCaptured(refs []written) {
 }
 
 func (a *Analyzer) joinedCapture(before, after types.Type, round int) types.Type {
+	if before.IsNil() || after.IsNil() {
+		return types.Type{}
+	}
 	joined := a.arena.Union(before, after)
 	switch {
 	case types.Equal(joined, before):

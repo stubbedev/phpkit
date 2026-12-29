@@ -180,6 +180,12 @@ func (a *Analyzer) keep(lent ast.Expr, written valued, d declared, s *scope) {
 
 func (a *Analyzer) anyWritten() valued { return documented(a.arena.Mixed(types.MixedAny)) }
 
+// nothingKnown is what a variable holds that other code may have written, as opposed to one
+// that is not there.
+func nothingKnown() valued { return valued{doubted: true} }
+
+func (v valued) nothingKnown() bool { return v.typ.IsNil() && v.doubted }
+
 func (s *scope) keepReference(name string, written valued) {
 	s.put(variable{name: s.arena.Text(keptKey, name), valued: written, path: true})
 }
@@ -247,6 +253,7 @@ func (a *Analyzer) membersWritten(s *scope) {
 
 // keptWrittenBut lets the references that code outside keeps be written, but for those of
 // variables of which it is known what they hold.
+// Only StrictAliases tells of what may be anything then as mixed, the other rules know nothing.
 func (a *Analyzer) keptWrittenBut(s *scope, known func(name string) bool) {
 	var keptBuf [aliasBuffer]variable
 	kept := keptBuf[:0]
@@ -263,7 +270,11 @@ func (a *Analyzer) keptWrittenBut(s *scope, known func(name string) bool) {
 		if within {
 			join = a.itemsJoined
 		}
-		s.renew(name, held.with(v.valued, join))
+		written := held.with(v.valued, join)
+		if isUnknown(v.typ) && !a.forgetsAliases() {
+			written = nothingKnown()
+		}
+		s.renew(name, written)
 		a.keepFromVariables(name, held.valued, s)
 		if held.maybe {
 			s.possibly(name)

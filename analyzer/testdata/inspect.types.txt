@@ -21579,7 +21579,7 @@ paths.php:76:13 unread-variable variable $lost is never read
 329:28 $each => Inspect\PendingReferences\Block
 329:28 $each->statements => mixed
 329:17 $target = &$each->statements => mixed
-329:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+329:17 scope $all: non-empty-array, $result: mixed, $target: , $each: Inspect\PendingReferences\Block
 330:17 $result => mixed
 330:29 $each => Inspect\PendingReferences\Block
 330:17 $result[] = $each => Inspect\PendingReferences\Block
@@ -26059,7 +26059,7 @@ slotreferences.php:78:5 missing-iterable-value-type SlotStore::append return typ
 26:45 $gave => mixed
 26:52 $left => mixed
 26:44 [$gave, $left] => array{mixed, mixed}
-26:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: mixed, $give: Closure(mixed $given): mixed, $gave: mixed
+26:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: , $give: Closure(mixed $given): mixed, $gave: mixed
 17:46 function () use ($x): array {
                                     $left = 0;
                                     $give = function ($given) use (&$left) {
