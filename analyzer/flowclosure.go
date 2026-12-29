@@ -18,10 +18,12 @@ type closureSite struct {
 	resolved  bool
 	escapes   bool
 	generates bool
-	span      ast.Span
-	params    []types.Type
-	captures  []written
-	since     []int
+	// atOnce tells that the closure is called where it is written, and nowhere else.
+	atOnce   bool
+	span     ast.Span
+	params   []types.Type
+	captures []written
+	since    []int
 }
 
 const (
@@ -42,9 +44,9 @@ type closureSites struct {
 	open    bool
 }
 
-func (a *Analyzer) closureSites(body ast.Block) []closureSite {
+func (a *Analyzer) closureSites(body ast.Node) []closureSite {
 	c := closureSites{a: a}
-	ast.Walk(body.Node(), c.visit)
+	ast.Walk(body, c.visit)
 	if len(c.sites) == 0 {
 		return nil
 	}
@@ -53,7 +55,7 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	c.referenced(a.fn.head.params)
 	c.captured(a.fn.head.uses)
 	c.shared = slices.Clone(c.byRef)
-	ast.Walk(body.Node(), c.scan)
+	ast.Walk(body, c.scan)
 	c.escaping()
 	if !c.a.listsCaptured() {
 		c.dropEscaped()
@@ -143,7 +145,10 @@ func (a *Analyzer) capturesListed(c ast.Closure, refs []written) []written {
 }
 
 func (c *closureSites) unlisted(site *closureSite) {
-	site.marked, site.escapes, site.resolved = 0, true, c.open
+	site.escapes = true
+	if !site.atOnce {
+		site.marked, site.resolved = 0, c.open
+	}
 	for j := range site.captures {
 		site.captures[j].valued = c.a.anyWritten()
 	}
@@ -157,6 +162,8 @@ func (c *closureSites) visit(n ast.Node) bool {
 		}
 	case ast.KindForeach:
 		c.hold(ast.Narrow[ast.Foreach](n).Subject(), token.TextNone)
+	case ast.KindCall:
+		c.calledAtOnce(ast.Narrow[ast.Call](n))
 	case ast.KindClosure:
 		c.capturing(ast.Narrow[ast.Closure](n))
 		return false
@@ -166,6 +173,17 @@ func (c *closureSites) visit(n ast.Node) bool {
 		ast.Walk(ast.Narrow[ast.ClassDecl](n).Args().Node(), c.visit)
 	}
 	return !isDeclaration(n)
+}
+
+func (c *closureSites) calledAtOnce(call ast.Call) {
+	if !c.a.infersUndeclared() || !closureLiteral(call.Callee()) || call.Args().RestPlaceholder() {
+		return
+	}
+	from := len(c.sites)
+	c.site(call.Callee(), token.TextNone)
+	for i := range c.sites[from:] {
+		c.sites[from+i].atOnce = true
+	}
 }
 
 func (c *closureSites) capturing(closure ast.Closure) {
@@ -388,7 +406,68 @@ func lambdaParams(e ast.Expr) ast.Nodes[ast.Param] {
 }
 
 func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) []closureSite {
-	reading := a.enterRereads(body.ID())
+	return a.observedClosures(body.Node(), body.Stmts(), s, sites, func(pass *scope) { a.walkBody(body, pass) })
+}
+
+// closuresOfFile gives what the closures are called with that the code of a file outside of its
+// functions makes, if no function can reach the variables that hold them.
+func (a *Analyzer) closuresOfFile(program ast.Program, s *scope) []closureSite {
+	if !a.infersUndeclared() {
+		return nil
+	}
+	sites := a.closureSites(program.Node())
+	if len(sites) == 0 {
+		return nil
+	}
+	reached := a.globalsReached(program.Node())
+	sites = slices.DeleteFunc(sites, func(site closureSite) bool {
+		return site.arity() == 0 || !site.atOnce && reached.has(site.name)
+	})
+	if len(sites) == 0 {
+		return nil
+	}
+	for i := range sites {
+		sites[i].escapes, sites[i].captures = true, nil
+	}
+	return a.observedClosures(program.Node(), program.Stmts(), s, sites, func(pass *scope) {
+		flowing := a.flow
+		a.flow = a.innerFlow()
+		a.fileCode(program, pass)
+		a.flow = flowing
+	})
+}
+
+// globalsReached gives the variables of a file that its functions may refer to.
+func (a *Analyzer) globalsReached(program ast.Node) (reached aliasedNames) {
+	ast.Walk(program, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindGlobal:
+			for _, declared := range ast.Narrow[ast.Global](n).Vars().All() {
+				if v, ok := ast.As[ast.Variable](declared); ok {
+					reached.add(ast.VariableName(a.src.Text, v))
+				} else {
+					reached.every = true
+				}
+			}
+		case ast.KindVariable:
+			reached.every = reached.every || ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == token.TextGlobals
+		}
+		return !reached.every
+	})
+	return reached
+}
+
+// fileCode follows the code of a file outside of its functions.
+func (a *Analyzer) fileCode(program ast.Program, s *scope) {
+	a.jumpsBack(program.Node(), program.Stmts(), s)
+	a.block(program.Stmts(), s)
+	a.dropJumps()
+}
+
+// observedClosures follows code once for what it calls its closures with and what it writes to
+// what they capture.
+func (a *Analyzer) observedClosures(code ast.Node, stmts ast.Nodes[ast.Stmt], s *scope, sites []closureSite, follow func(pass *scope)) []closureSite {
+	reading := a.enterRereads(code.ID())
 	defer a.leaveRereads()
 	if resolved := a.rereads.keptClosures(reading); resolved != nil {
 		a.givenAnything(resolved)
@@ -401,10 +480,10 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	}
 	f, inferring := a.fn, a.inferring
 	a.fn.closures, a.inferring = sites, sites
-	watched := watchCaptures(sites, a.repeatsLabel(body.Stmts()))
+	watched := watchCaptures(sites, a.repeatsLabel(stmts))
 	pass := a.clone(s)
 	pass.watched.log = watched
-	a.walkBody(body, pass)
+	follow(pass)
 	a.release(pass)
 	watched.settle(a.join)
 	a.fn, a.inferring = f, inferring
@@ -428,7 +507,11 @@ func (a *Analyzer) givenAnything(sites []closureSite) {
 	}
 }
 
-func (a *Analyzer) observesClosures() bool { return len(a.inferring) > 0 && !a.inferring[0].resolved }
+func (a *Analyzer) observesClosures() bool { return !allResolved(a.inferring) }
+
+func allResolved(sites []closureSite) bool {
+	return !slices.ContainsFunc(sites, func(site closureSite) bool { return !site.resolved })
+}
 
 func (a *Analyzer) closureMarker(site *closureSite, i int) types.Type {
 	if site == nil || i >= site.arity() || site.marked&(1<<i) == 0 {

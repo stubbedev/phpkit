@@ -94,9 +94,7 @@ func (a *Analyzer) leftByFile() (valued, bool) {
 	exit.exited = true
 	a.fn = function{exit: exit, followed: true}
 	s.extract()
-	a.jumpsBack(program.Node(), program.Stmts(), s)
-	a.block(program.Stmts(), s)
-	a.dropJumps()
+	a.fileCode(program, s)
 	if !s.exited {
 		a.flow.returned = append(a.flow.returned, a.arena.IntLit(1))
 		a.absorb(exit, s)

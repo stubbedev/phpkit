@@ -1068,6 +1068,49 @@ lambdacallsmethod.php:168:15 non-existent-property property object::$n does not 
 lambdacallsmethod.php:173:1 missing-return-type LambdaCallsMethod\oneOfTwo has no return type
 lambdacallsmethod.php:176:15 non-existent-method method LambdaCallsMethod\Base::bump() does not exist
 lambdacallsmethod.php:182:1 missing-return-type LambdaCallsMethod\namedLater has no return type
+lambdascalled.php:7 $doubled = fn($n) => $n * 2 => pure-Closure(int $n): int
+lambdascalled.php:8 $two = $doubled(1) => int
+lambdascalled.php:9 $named = function ($name, $times = 2) {
+    return [$name, $times];
+} => pure-Closure(literal-string&lowercase-string&non-falsy-string $name, __benevolent<float|int> $times=): array{literal-string&lowercase-string&non-falsy-string, __benevolent<float|int>}
+lambdascalled.php:12 $pair = $named('a') => array{literal-string&lowercase-string&non-falsy-string, __benevolent<float|int>}
+lambdascalled.php:13 $pairs = [$named('b', 3.5)] => array{array{literal-string&lowercase-string&non-falsy-string, __benevolent<float|int>}}
+lambdascalled.php:14 $most = array_map(fn($n) => $n, [1, 2]) => array{1, 2}
+lambdascalled.php:16 $made = (function ($n) {
+    return $n;
+})(5) => int
+lambdascalled.php:19 $quoted = (fn($text) => $text)('a') => literal-string&lowercase-string&non-falsy-string
+lambdascalled.php:21 $reached = fn($n) => $n => pure-Closure(mixed $n): mixed
+lambdascalled.php:22 $known = $reached(1) => mixed
+lambdascalled.php:23 $handed = fn($n) => $n => pure-Closure(__benevolent<int|(literal-string&lowercase-string&non-falsy-string)> $n): (__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>)
+lambdascalled.php:24 $first = $handed(1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lambdascalled.php:25 $others = array_map($handed, ['a']) => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
+lambdascalled.php:26 $captured = fn($n) => $n => pure-Closure(__benevolent<int|(literal-string&lowercase-string&non-falsy-string)> $n): (__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>)
+lambdascalled.php:27 $own = $captured(1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lambdascalled.php:28 $later = function () use ($captured) {
+    return $captured('a');
+} => pure-Closure(): (__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>)
+lambdascalled.php:31 $text = $later() => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lambdascalled.php:32 $copied = fn($n) => $n => pure-Closure(__benevolent<int|(literal-string&lowercase-string&non-falsy-string)> $n): (__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>)
+lambdascalled.php:33 $number = $copied(1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lambdascalled.php:34 $copy = $copied => pure-Closure(__benevolent<int|(literal-string&lowercase-string&non-falsy-string)> $n): (__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>)
+lambdascalled.php:35 $letter = $copy('a') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lambdascalled.php:36 $referred = fn($n) => $n => pure-Closure(int $n): int
+lambdascalled.php:37 $one = $referred(1) => int
+lambdascalled.php:38 $reference = &$referred => pure-Closure(int $n): int
+lambdascalled.php:39 $reference = fn($n) => 'a' => pure-Closure(mixed $n): 'a'
+lambdascalled.php:44 $given = $reached('a') => mixed
+lambdascalled.php:52 $n = 'a' => 'a'
+lambdascalled.php:51 $made = (function ($given) use (&$n) {
+        $n = 'a';
+
+        return $given;
+    })($n) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lambdascalled.php:56 $after = $n => 'a'|int
+lambdascalled.php:57 $summed = (fn($x, ...$rest) => $x)(1.5, 2) => float
+lambdascalled.php:58 $nested = (fn($x) => (fn($y) => $y)($x))('a') => mixed
+lambdascalled.php:44:14 possibly-invalid-function-call invoking mixed, which might not be callable
+lambdascalled.php:49:1 missing-iterable-value-type Undeclared\LambdasCalled\called return type with no value type in iterable type array
 lastitemkept.php:7 $items = [$number, $text] => array{int, string}
 lastitemkept.php:13 $last = $item => int|string
 lastitemkept.php:20 $items = [$number, $text] => array{int, string}

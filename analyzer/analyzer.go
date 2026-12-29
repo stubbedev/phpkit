@@ -476,11 +476,9 @@ func (a *Analyzer) run(in Input) {
 	a.namesInUse(in.Tree.Program())
 	a.fileWhitespace(in.Tree.Program().Stmts())
 	a.tagNames(in.Tree.Program())
+	a.fn.closures = a.closuresOfFile(in.Tree.Program(), top)
 	mixed := a.flow.mixed.nest()
-	stmts := in.Tree.Program().Stmts()
-	a.jumpsBack(in.Tree.Program().Node(), stmts, top)
-	a.block(stmts, top)
-	a.dropJumps()
+	a.fileCode(in.Tree.Program(), top)
 	a.reportMixedAssignments(mixed)
 	a.notesReleased(in.Tree.Program().Node(), 0, top, everyVariable)
 	a.leaveBody(top)
@@ -1204,10 +1202,8 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 		a.fn.statics = a.staticSites(body)
 		a.inferStatics(body, s, a.fn.statics)
 	}
-	if sites := a.closureSites(body); len(sites) > 0 && sites[0].resolved {
-		a.fn.closures = sites
-	} else if len(sites) > 0 {
-		a.fn.closures = a.inferClosures(body, s, sites)
+	if a.fn.closures = a.closureSites(body.Node()); !allResolved(a.fn.closures) {
+		a.fn.closures = a.inferClosures(body, s, a.fn.closures)
 	}
 	statement, voided, finallies := a.flow.statement, a.flow.voided, a.flow.finallies
 	a.flow.finallies = 0
