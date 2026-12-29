@@ -3497,7 +3497,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	defer func() { a.declared = a.declared[:mark] }()
 	made, atOnce := a.takeMade(), a.takeAtOnce() || a.calledNow == c.Span()
 	defer func() { a.made = made }()
-	refs, forgets := a.capturedReferences(c, s), a.strict&StrictCallees != 0
+	refs, forgets := a.capturedReferences(c, s), a.listsCaptured()
 	for i := range refs {
 		a.captureWritten(refs[i].variable, s)
 		if forgets && s.watched.unlisted && !atOnce {

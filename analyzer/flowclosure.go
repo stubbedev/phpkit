@@ -55,7 +55,7 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	c.shared = slices.Clone(c.byRef)
 	ast.Walk(body.Node(), c.scan)
 	c.escaping()
-	if c.a.strict&StrictCallees == 0 {
+	if !c.a.listsCaptured() {
 		c.dropEscaped()
 	}
 	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity() == 0 && len(site.captures) == 0 })
@@ -101,6 +101,10 @@ func (c *closureSites) escaping() {
 		}
 	}
 }
+
+// listsCaptured tells whether what is written to the variables that an escaped closure captures
+// is listed, so that they are known at any time, and not only doubted.
+func (a *Analyzer) listsCaptured() bool { return a.strict&(StrictCallees|StrictAliases) != 0 }
 
 // dropEscaped lists no writes for the closures that only doubt what they capture.
 func (c *closureSites) dropEscaped() {

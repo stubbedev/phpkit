@@ -4393,3 +4393,40 @@ writtenbyname.php:30:12 invalid-operand . on mixed and mixed
 writtenbyname.php:33:1 missing-return-type Undeclared\WrittenByName\parsedIntoArray has no return type
 writtenbyname.php:41:1 missing-iterable-value-type Undeclared\WrittenByName\extractedStatic has parameter $all with no value type in iterable type array
 writtenbyname.php:41:1 missing-return-type Undeclared\WrittenByName\extractedStatic has no return type
+writtenlater.php:8 $values = [] => array{}
+writtenlater.php:14 $values[] = $this->one() => WrittenLater\Part
+writtenlater.php:9 $prepare = function ($item, $key, $root = null) use (&$values, &$prepare) {
+            if (is_array($item)) {
+                array_walk($item, $prepare, $key);
+                return;
+            }
+            $values[] = $this->one();
+        } => Closure(mixed $item, array-key $key, mixed $root=): void
+writtenlater.php:21 $n = 0 => 0
+writtenlater.php:22 $add = function () use (&$n) { $n++; } => Closure(): void
+writtenlater.php:28 $from = 1 => 1
+writtenlater.php:29 $to = null => null
+writtenlater.php:30 $to = $from => 1
+writtenlater.php:30 $copy = function () use (&$from, &$to) { $to = $from; } => Closure(): void
+writtenlater.php:31 $from = 's' => 's'
+writtenlater.php:37 $n = 0 => 0
+writtenlater.php:38 $hand = function () use (&$n) { change($n); } => Closure(): void
+writtenlater.php:44 $n = 0 => 0
+writtenlater.php:45 $n = 1 => 1
+writtenlater.php:45 $set = function () use (&$n) { $n = 1; } => Closure(): void
+writtenlater.php:46 $$name = 'x' => 'x'
+writtenlater.php:52 $x = 'c' => 'c'
+writtenlater.php:53 $form = new Form() => WrittenLater\Form
+writtenlater.php:54 $run = fn(callable $f) => $f() => Closure(callable $f): mixed
+writtenlater.php:6:5 missing-iterable-value-type WrittenLater\Form::parts has parameter $fields with no value type in iterable type array
+writtenlater.php:7:5 missing-iterable-value-type WrittenLater\Form::prepare has parameter $fields with no value type in iterable type array
+writtenlater.php:7:5 missing-iterable-value-type WrittenLater\Form::prepare return type with no value type in iterable type array
+writtenlater.php:20:5 missing-return-type WrittenLater\Form::count has no return type
+writtenlater.php:27:5 missing-iterable-value-type WrittenLater\Form::between has parameter $all with no value type in iterable type array
+writtenlater.php:27:5 missing-return-type WrittenLater\Form::between has no return type
+writtenlater.php:35:5 missing-iterable-value-type WrittenLater\Form::copied has parameter $all with no value type in iterable type array
+writtenlater.php:36:5 missing-return-type WrittenLater\Form::changed has no return type
+writtenlater.php:43:5 missing-return-type WrittenLater\Form::named has no return type
+writtenlater.php:42:50 invalid-return-statement WrittenLater\Form::handed returns mixed, declared int
+writtenlater.php:47:9 possibly-invalid-function-call invoking 'x'|callable, which might not be callable
+writtenlater.php:50:50 invalid-return-statement WrittenLater\Form::byName returns mixed, declared int
