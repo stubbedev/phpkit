@@ -924,8 +924,8 @@ func (a *Analyzer) yieldTarget() types.Type {
 }
 
 // holdsLambda tells whether an array literal holds a lambda that learns its parameters from
-// what the array is expected to be. Without
-// inference one that a condition chooses is none, as for PHPStan.
+// what the array is expected to be. Without inference one that a condition chooses is none, as
+// for PHPStan.
 func (a *Analyzer) holdsLambda(e ast.Expr) bool {
 	if a.infersUndeclared() {
 		return e.Kind() == ast.KindArray && givesLambda(e)
