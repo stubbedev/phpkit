@@ -1046,11 +1046,11 @@ classstringoffsets.php:16:7 undefined-array-index offset 'x' does not exist on a
 classstringoffsets.php:16:7 mixed-conversion echo cannot convert mixed
 classstringoffsets.php:16:21 undefined-array-index offset '' does not exist on array<non-empty-string, int>
 classstringoffsets.php:16:21 mixed-conversion echo cannot convert mixed
-classstringreads.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array<string, class-string>|false) given
-classstringreads.php:7:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
-classstringreads.php:8:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+classstringreads.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array<class-string, class-string>|false) given
+classstringreads.php:7:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, interface-string|null given
+classstringreads.php:8:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string|null given
 classstringreads.php:9:12 disallowed-construct the short ternary operator is not allowed
-classstringreads.php:9:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+classstringreads.php:9:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'class'|interface-string given
 classstringreads.php:10:9 disallowed-construct the short ternary operator is not allowed
 classstringreads.php:10:9 disallowed-construct the short ternary operator is not allowed
 classstringreads.php:10:3 unread-variable variable $x is never read
@@ -3311,10 +3311,10 @@ introspection.php:58:3 missing-iterable-value-type Introspection\C::g has parame
 introspection.php:7:18 unread-property private property Introspection\C::$res is never read
 introspection.php:8:17 unread-property private property Introspection\C::$h is never read
 introspection.php:11:23 unread-property private property Introspection\C::$fmt is never read
-introspection.php:16:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, interface-string>|false given
-introspection.php:17:14 possibly-invalid-iterator foreach over array<string, interface-string>|false, which might not be iterable
-introspection.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, interface-string>|false given
-introspection.php:19:5 possibly-invalid-return-statement Introspection\C::own returns array<string, interface-string>|false, declared array<string>
+introspection.php:16:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<interface-string, interface-string>|false given
+introspection.php:17:14 possibly-invalid-iterator foreach over array<interface-string, interface-string>|false, which might not be iterable
+introspection.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<interface-string, interface-string>|false given
+introspection.php:19:5 possibly-invalid-return-statement Introspection\C::own returns array<interface-string, interface-string>|false, declared array<string>
 introspection.php:22:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<callable(string): void> given
 introspection.php:23:9 impossible-condition !\is_array($f = spl_autoload_functions()) is always false
 introspection.php:24:31 disallowed-construct the short ternary operator is not allowed
@@ -3322,8 +3322,8 @@ introspection.php:24:31 invalid-argument argument $parent of Introspection\C::ow
 introspection.php:25:12 non-boolean-condition ? expects a boolean, mixed given
 introspection.php:25:39 invalid-argument argument $object_or_class of class_implements expects object|string, mixed given
 introspection.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string> given
-introspection.php:26:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, interface-string>|false given
-introspection.php:26:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, trait-string>|false given
+introspection.php:26:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<interface-string, interface-string>|false given
+introspection.php:26:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<trait-string, trait-string>|false given
 introspection.php:26:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string> given
 introspection.php:28:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 introspection.php:23:20 unread-variable variable $f is never read

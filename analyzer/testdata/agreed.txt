@@ -1753,8 +1753,8 @@ propertynulls.php:14:37 void-return-value Agreed\Propertynulls\Vo::c returns nul
 propertynulls.php:15:39 possibly-invalid-return-statement Agreed\Propertynulls\Vo::d returns object|null, declared object
 propertynulls.php:17:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
 propertynulls.php:19:56 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{bool, bool, bool, bool, bool} given
-propertynulls.php:21:22 possibly-invalid-iterator foreach over array<string, interface-string>|false, which might not be iterable
-propertynulls.php:21:108 possibly-invalid-iterator foreach over array<string, interface-string>|false, which might not be iterable
+propertynulls.php:21:22 possibly-invalid-iterator foreach over array<interface-string, interface-string>|false, which might not be iterable
+propertynulls.php:21:108 possibly-invalid-iterator foreach over array<interface-string, interface-string>|false, which might not be iterable
 propertynulls.php:22:121 unsafe-new-static new static() in Agreed\Propertynulls\Ul is unsafe: a subclass can change the constructor
 propertynulls.php:24:85 unsafe-new-static new static() in Agreed\Propertynulls\Mxu is unsafe: a subclass can change the constructor
 propertynulls.php:24:75 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{Agreed\Propertynulls\Mxu, static(Agreed\Propertynulls\Mxu)} given

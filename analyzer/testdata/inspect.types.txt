@@ -2180,27 +2180,27 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 202:43 $name => class-string
 202:57 $text => string
 202:50 enforced string $text
-204:5 $ofObject => array<string, interface-string>
+204:5 $ofObject => array<interface-string, interface-string>
 204:34 $object => object
-204:17 class_implements($object) => array<string, interface-string>
-204:5 $ofObject = class_implements($object) => array<string, interface-string>
+204:17 class_implements($object) => array<interface-string, interface-string>
+204:5 $ofObject = class_implements($object) => array<interface-string, interface-string>
 204:5 scope $object: object, $name: class-string, $text: string
-205:5 $ofName => __benevolent<array<string, interface-string>|false>
+205:5 $ofName => __benevolent<array<interface-string, interface-string>|false>
 205:32 $name => class-string
-205:15 class_implements($name) => __benevolent<array<string, interface-string>|false>
-205:5 $ofName = class_implements($name) => __benevolent<array<string, interface-string>|false>
-205:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>
-206:5 $loaded => array<string, class-string>|false
+205:15 class_implements($name) => __benevolent<array<interface-string, interface-string>|false>
+205:5 $ofName = class_implements($name) => __benevolent<array<interface-string, interface-string>|false>
+205:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<interface-string, interface-string>
+206:5 $loaded => array<class-string, class-string>|false
 206:29 $name => class-string
 206:36 false => false
-206:15 class_parents($name, false) => array<string, class-string>|false
-206:5 $loaded = class_parents($name, false) => array<string, class-string>|false
-206:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<array<string, interface-string>|false>
-207:5 $ofText => array<string, trait-string>|false
+206:15 class_parents($name, false) => array<class-string, class-string>|false
+206:5 $loaded = class_parents($name, false) => array<class-string, class-string>|false
+206:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<interface-string, interface-string>, $ofName: __benevolent<array<interface-string, interface-string>|false>
+207:5 $ofText => array<trait-string, trait-string>|false
 207:26 $text => string
-207:15 class_uses($text) => array<string, trait-string>|false
-207:5 $ofText = class_uses($text) => array<string, trait-string>|false
-207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<string, interface-string>, $ofName: __benevolent<array<string, interface-string>|false>, $loaded: array<string, class-string>|false
+207:15 class_uses($text) => array<trait-string, trait-string>|false
+207:5 $ofText = class_uses($text) => array<trait-string, trait-string>|false
+207:5 scope $object: object, $name: class-string, $text: string, $ofObject: array<interface-string, interface-string>, $ofName: __benevolent<array<interface-string, interface-string>|false>, $loaded: array<class-string, class-string>|false
 211:26 $lines => list<non-empty-string>
 211:41 $text => string
 211:34 enforced string $text

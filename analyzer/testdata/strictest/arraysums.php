@@ -50,3 +50,21 @@ function wrong(array|false $some): array
 {
     return $some + [1];
 }
+
+final class Excluded
+{
+    /** @var array<class-string, class-string> */
+    private array $classes = [];
+
+    /** @param class-string $class */
+    public function add(string $class): void
+    {
+        $this->classes += class_parents($class) + class_implements($class) + [$class => $class];
+    }
+
+    /** @return array<class-string, class-string> */
+    public function all(): array
+    {
+        return $this->classes;
+    }
+}
