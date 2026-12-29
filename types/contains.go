@@ -441,7 +441,7 @@ func (c *Checker) inMixed(k MixedKind, x Type) bool {
 		return true
 	case MixedNonNull:
 		switch x.Kind() {
-		case KindNull, KindVoid:
+		case KindNull, KindVoid, KindRecursive:
 			return false
 		case KindMixed:
 			return x.Mixed() == MixedNonNull || x.Mixed() == MixedTruthy
