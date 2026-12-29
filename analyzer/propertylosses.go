@@ -361,7 +361,7 @@ func (a *Analyzer) neverNullValue(site bodySite, e ast.Expr) bool {
 		return true
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
-		return b.Op() != token.Coalesce || each(b.Right())
+		return b.Op() != token.Pipe && (b.Op() != token.Coalesce || each(b.Right()))
 	case ast.KindTernary:
 		t := ast.Narrow[ast.Ternary](e)
 		return (t.Then().IsNil() || each(t.Then())) && each(t.Else())

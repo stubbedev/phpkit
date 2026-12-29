@@ -1,0 +1,1 @@
+pipedlosses.php:38:9 possibly-invalid-return-statement PipedLosses\Name::textAfter returns string|null, declared string
