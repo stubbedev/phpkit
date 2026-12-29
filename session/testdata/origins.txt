@@ -2912,6 +2912,17 @@ operators.php:26 $text . '.' . ($text = $later)
 	operators.php:26 '.' (computes, computes)
 	operators.php:24 'later' (computes, is, is)
 	operators.php:25 'sooner' (computes, computes, is)
+operators.php:44 $sum
+	operators.php:38 1 (is, computes, is)
+	operators.php:42 100 (is, computes, result)
+	operators.php:40 10 (is, computes, shares)
+operators.php:51 $rest
+	operators.php:49 1 (is, computes, is)
+	operators.php:33 100 (is, computes, result)
+	operators.php:31 10 (is, computes, is, argument)
+operators.php:62 $read
+	operators.php:56 'sooner' (is, item, is, item)
+	operators.php:58 'later' (is, item, shares, item)
 scopes.php:12 $config
 	scopes.php:13 'set by a function' (shares)
 	scopes.php:7 'of the program' (shares)

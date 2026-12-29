@@ -3274,6 +3274,25 @@ operators.php:25 'sooner'
 	operators.php:26 $text . '.' . ($text = $later) (is, computes, computes)
 operators.php:26 '.'
 	operators.php:26 $text . '.' . ($text = $later) (computes, computes)
+operators.php:29 int &$number
+	operators.php:51 $rest (argument, is, computes, is)
+operators.php:31 10
+	operators.php:51 $rest (argument, is, computes, is)
+operators.php:33 100
+	operators.php:51 $rest (result, computes, is)
+operators.php:38 1
+	operators.php:44 $sum (is, computes, is)
+operators.php:40 10
+	operators.php:44 $sum (shares, computes, is)
+operators.php:42 100
+	operators.php:44 $sum (result, computes, is)
+operators.php:49 1
+	operators.php:51 $rest (is, computes, is)
+operators.php:56 'sooner'
+	operators.php:62 $read (item, is, item, is)
+operators.php:58 'later'
+	operators.php:62 $read (item, shares, item, is)
+operators.php:60 0
 scopes.php:7 'of the program'
 	scopes.php:78 $config (is)
 	scopes.php:15 $GLOBALS['config'] (shares, item)

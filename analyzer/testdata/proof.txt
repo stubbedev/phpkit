@@ -376,6 +376,12 @@ convertingcallbacks.php:148:38 impossible-condition $made === null is always fal
 convertingcallbacks.php:161:13 redundant-condition $r === 1 is always true
 convertingcallbacks.php:161:23 redundant-condition $b['k'] === 1 is always true
 convertingcallbacks.php:161:38 impossible-condition $made === null is always false
+countedbounds.php:6:30 possibly-invalid-argument argument $value of count expects array<int<0, max>, string>|Countable, list<string>|false given
+countedbounds.php:6:18 unproven-operand nothing shows that < can compare int<0, max> with mixed
+countedbounds.php:16:25 possibly-invalid-argument argument $value of count expects array<int<0, max>, string>|Countable, list<string>|false given
+countedbounds.php:16:18 unproven-operand nothing shows that > can compare mixed with int<0, max>
+countedbounds.php:29:24 possibly-invalid-argument argument $value of count expects array<int<0, max>, string>|Countable, list<string>|null given
+countedbounds.php:29:12 unproven-operand nothing shows that < can compare int<0, max> with mixed
 countedindexes.php:15:84 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
 countedindexes.php:17:98 possible-integer-overflow int<1, max> + 1 can leave the integer range and become a float
 countedindexes.php:17:94 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>

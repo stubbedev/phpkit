@@ -102,8 +102,8 @@ func (in *instrumenter) receiver(e ast.Expr) {
 	}
 }
 
-// readLate leaves a variable that PHP reads after what follows it wrote to it: the call that
-// records it would read it before.
+// readLate leaves a variable that PHP reads after what follows it may have written to it: the call
+// that records it would read it before.
 func (in *instrumenter) readLate(first, following ast.Expr) {
 	v, ok := ast.As[ast.Variable](first)
 	if !ok || following.IsNil() {
@@ -111,11 +111,24 @@ func (in *instrumenter) readLate(first, following ast.Expr) {
 	}
 	name := ast.VariableName(in.src, v)
 	ast.Walk(following, func(n ast.Node) bool {
-		if written, ok := ast.As[ast.Variable](writtenBy(n)); ok && ast.VariableName(in.src, written) == name {
+		if written, ok := ast.As[ast.Variable](writtenBy(n)); ok && ast.VariableName(in.src, written) == name || in.calledWith(n, name) {
 			in.skip(first)
 		}
 		return !in.skipped[first.ID()]
 	})
+}
+
+// calledWith tells whether a call may write to a variable by a reference: one that it is given, or
+// one that something in the file takes.
+func (in *instrumenter) calledWith(n ast.Node, name string) bool {
+	switch n.Kind() {
+	case ast.KindArg:
+		given, ok := ast.As[ast.Variable](ast.Narrow[ast.Arg](n).Value())
+		return ok && ast.VariableName(in.src, given) == name
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
+		return strings.Contains(in.src, string(rune(token.CharAmpersand))+token.TextVariablePrefix+name)
+	}
+	return false
 }
 
 func writtenBy(n ast.Node) ast.Expr {

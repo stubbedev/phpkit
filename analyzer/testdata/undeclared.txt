@@ -3815,6 +3815,65 @@ readlast.php:16:37 mixed-array-access offset [] accessed on mixed
 readlast.php:16:54 invalid-return-statement ReadLast\appendedToNamed returns mixed, declared array
 readlast.php:17:36 undefined-variable variable $made is not defined
 readlast.php:17:36 invalid-operand . on mixed and 'x'
+readlastwritten.php:6 $this->kept = 10 => 10
+readlastwritten.php:8 $n = 10 => 10
+readlastwritten.php:9 $k = 1 => 1
+readlastwritten.php:9 $k = 10 => 10
+readlastwritten.php:9 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:9 $x = $k + $f() => 101|110
+readlastwritten.php:10 $k = 'a' => 'a'
+readlastwritten.php:10 $k = 'b' => 'b'
+readlastwritten.php:10 $f = function () use (&$k) { $k = 'b'; return 'x'; } => Closure(): 'x'
+readlastwritten.php:10 $x = $k . $f() => literal-string&lowercase-string&non-falsy-string
+readlastwritten.php:11 $k = 1 => 1
+readlastwritten.php:11 $k = 10 => 10
+readlastwritten.php:11 $x = $k + (function () use (&$k) { $k = 10; return 100; })() => 101|110
+readlastwritten.php:12 $k = 1 => 1
+readlastwritten.php:12 $x = $k - tenth($k) => int
+readlastwritten.php:13 $k = 1 => 1
+readlastwritten.php:13 $x = $k - (new Keeper($k))->tenth() => int
+readlastwritten.php:14 $k = 1 => 1
+readlastwritten.php:14 $o = new Keeper($k) => ReadLastWritten\Keeper
+readlastwritten.php:14 $x = $k + $o->tenth() => int
+readlastwritten.php:15 $k = 1 => 1
+readlastwritten.php:15 $k = 100 => 100
+readlastwritten.php:15 $f = function () use (&$k) { $k = 100; return 100; } => Closure(): 100
+readlastwritten.php:15 $x = $k === $f() => bool
+readlastwritten.php:16 $k = 1 => 1
+readlastwritten.php:16 $k = 10 => 10
+readlastwritten.php:16 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:16 $x = $k + $f() + $k => 102|111|120
+readlastwritten.php:17 $k = [1, 2] => array{1, 2}
+readlastwritten.php:17 $k = [3, 4] => array{3, 4}
+readlastwritten.php:17 $f = function () use (&$k) { $k = [3, 4]; return 0; } => Closure(): 0
+readlastwritten.php:17 $x = $k[$f()] => 1|3
+readlastwritten.php:18 $k = 1 => 1
+readlastwritten.php:18 $k = 10 => 10
+readlastwritten.php:18 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:18 $k += $f() => 101|110
+readlastwritten.php:19 $k = [1] => array{1}
+readlastwritten.php:19 $k = [10] => array{10}
+readlastwritten.php:19 $f = function () use (&$k) { $k = [10]; return 100; } => Closure(): 100
+readlastwritten.php:19 $x = $k[0] + $f() => 101|110
+readlastwritten.php:20 $k = 1 => 1
+readlastwritten.php:20 $k = 10 => 10
+readlastwritten.php:20 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:20 $x = (int) $k + $f() => 101|110
+readlastwritten.php:21 $k = 1 => 1
+readlastwritten.php:21 $k = 10 => 10
+readlastwritten.php:21 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:21 $x = [$k, $f()] => array{1|10, 100}
+readlastwritten.php:22 $k = 1 => 1
+readlastwritten.php:22 $k = 10 => 10
+readlastwritten.php:22 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:22 $x = $f() + $k => 101|110
+readlastwritten.php:23 $k = 0 => 0
+readlastwritten.php:23 $k = 10 => 10
+readlastwritten.php:23 $f = function () use (&$k) { $k = 10; return 100; } => Closure(): 100
+readlastwritten.php:23 $x = $k && $f() => bool
+readlastwritten.php:5:33 unread-property private property ReadLastWritten\Keeper::$kept is never read
+readlastwritten.php:21:1 missing-iterable-value-type ReadLastWritten\listed return type with no value type in iterable type array
+readlastwritten.php:23:100 redundant-condition $f() is always true
 receivers.php:53 $this->kind = 'again' => 'again'
 receivers.php:120 $this->kind = 8 => 8
 receivers.php:193 $label = (new Circle())->label() => literal-string&lowercase-string&non-falsy-string

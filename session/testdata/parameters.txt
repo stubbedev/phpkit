@@ -75,6 +75,7 @@ $offset 0 of Method {App\Objects\Slots offsetSet}
 $value 1 of Method {App\Objects\Slots offsetSet}
 $offset 0 of Method {App\Objects\Slots offsetUnset}
 $text 0 of Method {App\Objects\Text __construct}
+$number 0 of FunctionDecl { App\Operators\tenth}
 $name 0 of FunctionDecl { App\Scopes\named}
 $so 0 of FunctionDecl { App\Scopes\branches}
 $times 1 of FunctionDecl { App\Scopes\branches}

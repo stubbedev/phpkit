@@ -337,6 +337,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.readLast(i.Operand(), i.Class(), s)
 		a.expr(i.Operand(), s)
 		target, known := a.class(i.Class(), s)
+		s.cameToItsPlace(i.Class())
 		if known && !target.dynamic {
 			a.traitAsClass(target.class, i.Class().Span(), InvalidTraitUse)
 		}
@@ -811,12 +812,33 @@ func readLate(key ast.Expr) bool {
 	return false
 }
 
-// readLast evaluates what follows a plain variable that it writes to first, for PHP reads that one
-// only when it comes to the operator between them.
+// readLast evaluates what follows a plain variable that it may write to first, for PHP reads that
+// one only when it comes to the operator between them. Code that it calls may write to it by a
+// reference.
 func (a *Analyzer) readLast(first, following ast.Expr, s *scope) {
-	if first.Kind() == ast.KindVariable && !following.IsNil() && a.rewrites(following, first) {
+	if first.Kind() != ast.KindVariable || following.IsNil() {
+		return
+	}
+	if evaluates(following, func(inner ast.Expr) bool { return runsOtherCode(inner) || a.writesTo(inner, first) }) {
 		a.evaluateFirst(following, s)
 	}
+}
+
+// cameToItsPlace no longer holds what an expression gave that was evaluated first, unless it
+// writes: a test of it learns more once the call in it has checked its arguments.
+func (s *scope) cameToItsPlace(e ast.Expr) {
+	at := slices.IndexFunc(s.effects, func(taken evaluation) bool { return taken.id == e.ID() })
+	if at >= 0 && !changes(e) {
+		s.effects = slices.Delete(s.effects, at, at+1)
+	}
+}
+
+func runsOtherCode(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindNew, ast.KindInclude, ast.KindEval:
+		return true
+	}
+	return isCall(e)
 }
 
 // evaluateFirst evaluates what comes to its place in a statement only later, and which holds
@@ -830,27 +852,39 @@ func (a *Analyzer) evaluateFirst(e ast.Expr, s *scope) {
 
 // changes tells whether evaluating an expression writes to a variable.
 func changes(e ast.Expr) bool {
-	return anyWrite(e, func(ast.Expr) bool { return true })
+	return evaluates(e, func(inner ast.Expr) bool { return !writtenBy(inner).IsNil() })
 }
 
 // rewrites tells whether evaluating an expression writes to a variable that another one has.
 func (a *Analyzer) rewrites(e, other ast.Expr) bool {
-	return anyWrite(e, func(target ast.Expr) bool { return a.sharesVariable(target, other) })
+	return evaluates(e, func(inner ast.Expr) bool { return a.writesTo(inner, other) })
 }
 
-// anyWrite tells whether there is such a target among those that an expression writes to.
-func anyWrite(e ast.Expr, such func(target ast.Expr) bool) bool {
+func (a *Analyzer) writesTo(e, other ast.Expr) bool {
+	target := writtenBy(e)
+	return !target.IsNil() && a.sharesVariable(target, other)
+}
+
+// writtenBy gives what an assignment or a step writes to.
+func writtenBy(e ast.Expr) ast.Expr {
+	if as, assigns := ast.As[ast.Assign](e); assigns {
+		return as.Target()
+	}
+	if target, _, steps := stepped(e); steps {
+		return target
+	}
+	return ast.Expr{}
+}
+
+// evaluates tells whether there is such an expression among those that evaluating one evaluates.
+func evaluates(e ast.Expr, such func(inner ast.Expr) bool) bool {
 	found := false
 	ast.Walk(e, func(n ast.Node) bool {
 		inner, ok := ast.As[ast.Expr](n)
 		if found || !ok {
 			return !found
 		}
-		target, _, writes := stepped(inner)
-		if as, assigns := ast.As[ast.Assign](inner); assigns {
-			target, writes = as.Target(), true
-		}
-		found = writes && such(target)
+		found = such(inner)
 		return !found && !isLambda(inner)
 	})
 	return found
@@ -2349,6 +2383,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	}
 	a.readLast(left, right, s)
 	l, r := a.expr(left, s), a.expr(right, s)
+	s.cameToItsPlace(right)
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	if !appends(left) {
 		a.operands(op, l, r, at)
@@ -3226,7 +3261,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	a.readLast(d.Array(), d.Dim(), s)
 	link := a.enterLink()
 	array := a.receiver(d.Array(), s)
-	return a.leaveLink(link, a.dimFetchOn(d, array, s))
+	item := a.dimFetchOn(d, array, s)
+	s.cameToItsPlace(d.Dim())
+	return a.leaveLink(link, item)
 }
 
 func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) types.Type {
