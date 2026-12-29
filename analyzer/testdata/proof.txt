@@ -2856,6 +2856,16 @@ taggednevers.php:119:5 missing-return-statement TaggedNevers\sometimes can end w
 taggednevers.php:129:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
 taggednevers.php:135:9 unproven-call nothing shows that Closure accepts these arguments
 taggednevers.php:221:5 missing-throws-docblock TaggedNevers\byBuiltin can throw JsonException, which it does not declare
+taggednevers.php:237:17 redundant-condition $seconds === 1 is always true
+taggednevers.php:240:13 unreachable-code code after if is unreachable
+taggednevers.php:257:15 possible-integer-overflow int - 1 can leave the integer range and become a float
+taggednevers.php:256:5 missing-return-statement TaggedNevers\gaveUp can end without returning never
+taggednevers.php:267:19 possible-integer-overflow int - 1 can leave the integer range and become a float
+taggednevers.php:266:5 missing-return-statement TaggedNevers\gaveUpInside can end without returning never
+taggednevers.php:277:5 missing-return-statement TaggedNevers\waitsFor can end without returning never
+taggednevers.php:307:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:315:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:323:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
 textoffsets.php:8:11 uncaught-error Error can be thrown here, and nothing catches or declares it
 textoffsets.php:13:14 uncaught-error Error can be thrown here, and nothing catches or declares it
 textoffsets.php:18:16 unproven-offset nothing shows that the offset 0 exists on string
@@ -3125,3 +3135,5 @@ foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it 
 leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used
 overridablewrites.php:53:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
 overridablewrites.php:172:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
+taggednevers.php:305:9 unused-pure-result calling TaggedNevers\gaveUp on its own has no effect: it is pure and its result is not used
+taggednevers.php:313:9 unused-pure-result calling TaggedNevers\gaveUpInside on its own has no effect: it is pure and its result is not used

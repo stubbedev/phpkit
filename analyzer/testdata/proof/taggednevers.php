@@ -220,3 +220,105 @@ function byBuiltin(): int
 {
     json_decode('{', false, 512, JSON_THROW_ON_ERROR);
 }
+
+/** @return never */
+function waits()
+{
+    while (true) {
+        sleep(1);
+    }
+}
+
+/** @return never */
+function waitsInside()
+{
+    for (;;) {
+        foreach ([1, 2] as $seconds) {
+            if ($seconds === 1) {
+                continue 2;
+            }
+            break;
+        }
+    }
+}
+
+/** @return never */
+function waitsAfter()
+{
+    do {
+        sleep(1);
+    } while (1);
+}
+
+/** @return never */
+function gaveUp(int $tries)
+{
+    while (true) {
+        if (--$tries < 0) {
+            break;
+        }
+    }
+}
+
+/** @return never */
+function gaveUpInside(int $tries)
+{
+    while (true) {
+        switch (--$tries) {
+            case 0:
+                break 2;
+        }
+    }
+}
+
+/** @return never */
+function waitsFor(bool $open)
+{
+    while ($open) {
+        sleep(1);
+    }
+}
+
+function byWaiting(?Items $items): int
+{
+    if ($items === null) {
+        waits();
+    }
+    return $items->count();
+}
+
+function byWaitingInside(?Items $items): int
+{
+    $items ?? waitsInside();
+    return $items->count();
+}
+
+function byWaitingAfter(?Items $items): int
+{
+    $items !== null || waitsAfter();
+    return $items->count();
+}
+
+function byGivingUp(?Items $items): int
+{
+    if ($items === null) {
+        gaveUp(3);
+    }
+    return $items->count();
+}
+
+function byGivingUpInside(?Items $items): int
+{
+    if ($items === null) {
+        gaveUpInside(3);
+    }
+    return $items->count();
+}
+
+function byWaitingFor(?Items $items): int
+{
+    if ($items === null) {
+        waitsFor(true);
+    }
+    return $items->count();
+}
