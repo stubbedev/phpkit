@@ -1701,6 +1701,10 @@ matchedafter.php:55:28 match-not-exhaustive match on $type does not handle int<m
 matchedafter.php:55:21 missing-throws-docblock App\MatchedAfter\Written::item can throw UnhandledMatchError, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+mixedbytes.php:10:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+mixedbytes.php:10:5 unproven-offset nothing shows that mixed is a single byte, and a string offset stores no more than that
+mixedbytes.php:19:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+mixedbytes.php:19:5 unproven-offset nothing shows that mixed is a single byte, and a string offset stores no more than that
 mongoencryption.php:9:71 missing-throws-docblock MongoEncryption\providers can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
 mongoencryption.php:10:179 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 mongoencryption.php:10:64 missing-throws-docblock MongoEncryption\tls can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare

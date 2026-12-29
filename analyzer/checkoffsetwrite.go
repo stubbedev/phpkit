@@ -162,9 +162,7 @@ func (a *Analyzer) checkWrittenValue(d ast.ArrayDimFetch, container, value types
 // provenByte reports what a string offset cannot store as it is: PHP throws for
 // an empty string and drops all but the first byte of a longer one.
 func (a *Analyzer) provenByte(value types.Type, at ast.Span) {
-	if isUnknown(value) {
-		return
-	}
+	value = a.orMixed(value)
 	text := a.arena.ToString(value)
 	if !a.allOf(text, nonEmptyText) {
 		a.throwingEffect()
