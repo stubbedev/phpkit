@@ -699,6 +699,9 @@ filenames.php:59:19 invalid-argument argument $name of Checks\FileNames\named ex
 filenames.php:66:13 invalid-method-call method onString() called on string
 filenames.php:68:13 invalid-method-call method onInt() called on int
 filenames.php:72:13 invalid-method-call method onInt() called on int
+filledbycallee.php:34:16 possibly-null-method-call method count() called on Checks\FilledByCallee\Item|null, which might be null
+filledbycallee.php:41:16 impossible-condition self::$item === null is always false
+filledbycallee.php:79:12 impossible-condition $box->item === null is always false
 filtercallbacks.php:37:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:38:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:39:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used

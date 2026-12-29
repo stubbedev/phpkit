@@ -17,22 +17,23 @@ import (
 type touchedProperty struct {
 	property string
 	object   ast.Expr
+	effect   writeEffect
 }
 
-func (u *staticUses) noteTouched(site bodySite, target ast.Expr) {
+func (u *staticUses) noteTouched(site bodySite, target ast.Expr, effect writeEffect) {
 	p, ok := ast.As[ast.PropertyFetch](offsetBase(target))
 	if !ok || codex.IsThis(p.Object(), site.src.Text) && site.member != (codex.Member{}) && constructor(site.member) {
 		return
 	}
 	property, _ := codex.PropertyName(p, site.src.Text)
-	u.touched = append(u.touched, touchedProperty{property, p.Object()})
+	u.touched = append(u.touched, touchedProperty{property, p.Object(), effect})
 }
 
 // touchedOnce leaves one of the properties, from a place on, that are written on what is written
 // alike.
 func (u *staticUses) touchedOnce(from int32, src string) {
 	compare := func(x, y touchedProperty) int {
-		return cmp.Or(strings.Compare(x.property, y.property), strings.Compare(x.object.Span().Text(src), y.object.Span().Text(src)))
+		return cmp.Or(strings.Compare(x.property, y.property), strings.Compare(x.object.Span().Text(src), y.object.Span().Text(src)), cmp.Compare(x.effect, y.effect))
 	}
 	own := u.touched[from:]
 	slices.SortStableFunc(own, compare)
@@ -138,6 +139,9 @@ func (a *Analyzer) touchedOn(site bodySite, params ast.Nodes[ast.Param], touched
 		classes, known = a.siteReceivers(site, object, few[:0])
 	}
 	a.pathsDoubted(property, func(path string) bool {
+		if a.propertyLeftByWrite(path, property, touched.effect, s) {
+			return false
+		}
 		return !known && a.readsOn(path, property, types.Type{}, s) ||
 			slices.ContainsFunc(classes, func(class codex.Class) bool { return a.readsOn(path, property, a.arena.Class(class.Name()), s) })
 	}, s)

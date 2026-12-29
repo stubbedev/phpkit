@@ -18,6 +18,12 @@ type staticWrite struct {
 	property  string
 }
 
+// staticWritten is a write to a static property.
+type staticWritten struct {
+	staticWrite
+	effect writeEffect
+}
+
 // spread is a part of a list that many share.
 type spread struct{ from, to int32 }
 
@@ -71,7 +77,7 @@ type staticBody struct {
 type staticUses struct {
 	places  map[staticKey]int32
 	bodies  []staticBody
-	writes  []staticWrite
+	writes  []staticWritten
 	touched []touchedProperty
 	touches []int32
 	calls   []int32
@@ -137,13 +143,16 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 	u := &a.staticUses
 	writes, touches, calls := int32(len(u.writes)), int32(len(u.touched)), int32(len(u.calls))
 	unknown, unnamed, yields, onResults := false, false, false, false
+	var by ast.Node
 	write := func(target ast.Expr) {
-		a.staticTarget(site, target)
-		u.noteTouched(site, target)
+		effect := writeEffectOf(by, target)
+		a.staticTarget(site, target, effect)
+		u.noteTouched(site, target, effect)
 	}
 	buffer := u.targets[:0]
 	u.targets = nil
 	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
+		by = n
 		codex.WriteTargets(n, write)
 		yields = yields || n.Kind() == ast.KindYield || n.Kind() == ast.KindYieldFrom
 		if targets, resolved := targetsOf(site, n, buffer[:0]); resolved {
@@ -291,7 +300,7 @@ func (a *Analyzer) staticCallee(d declared) {
 	}
 }
 
-func (a *Analyzer) staticTarget(site bodySite, target ast.Expr) {
+func (a *Analyzer) staticTarget(site bodySite, target ast.Expr, effect writeEffect) {
 	p, ok := ast.As[ast.StaticPropertyFetch](offsetBase(target))
 	if !ok {
 		return
@@ -303,7 +312,7 @@ func (a *Analyzer) staticTarget(site bodySite, target ast.Expr) {
 	}
 	property := ast.VariableName(site.src.Text, name)
 	if declaring, ok := a.staticDeclaring(k, property); ok {
-		a.staticUses.writes = append(a.staticUses.writes, staticWrite{declaring: declaring, property: property})
+		a.staticUses.writes = append(a.staticUses.writes, staticWritten{staticWrite{declaring: declaring, property: property}, effect})
 	}
 }
 
@@ -443,7 +452,7 @@ func (a *Analyzer) staticsForgotten(reach staticReach, s *scope) {
 	}
 	written := func(owner, member string) bool {
 		for _, w := range a.staticUses.writes[writes.from:writes.to] {
-			if memberName(member) == w.property && a.mayNameStatic(owner, w) {
+			if memberName(member) == w.property && a.mayNameStatic(owner, w.staticWrite) && !a.staticLeftByWrite(owner, member, w.effect, s) {
 				return true
 			}
 		}
@@ -469,8 +478,8 @@ func (a *Analyzer) objectsKept(writes spread, s *scope) {
 			return
 		}
 		for _, w := range a.staticUses.writes[writes.from:writes.to] {
-			if memberName(member) == w.property && a.mayNameStatic(owner, w) {
-				a.objectKept(w, v.typ)
+			if memberName(member) == w.property && a.mayNameStatic(owner, w.staticWrite) && !a.staticLeftByWrite(owner, member, w.effect, s) {
+				a.objectKept(w.staticWrite, v.typ)
 			}
 		}
 	})
