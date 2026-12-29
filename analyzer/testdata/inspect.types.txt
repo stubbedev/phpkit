@@ -27094,6 +27094,137 @@ settersmissed.php:453:5 unused-expression the result of this expression is not u
 settersmissed.php:455:5 unused-expression the result of this expression is not used
 settersmissed.php:457:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:28 $steps => list<callable(): bool>
+8:5 $index => 0
+8:14 0 => 0
+8:5 $index = 0 => 0
+8:5 scope $steps: list<callable(): bool>
+9:5 $back => false
+9:13 false => false
+9:5 $back = false => false
+9:5 scope $steps: list<callable(): bool>, $index: 0
+10:12 $index => int
+10:27 $steps => list<callable(): bool>
+10:21 count($steps) => int<0, max>
+10:12 $index < count($steps) => bool
+11:13 $back => bool
+11:22 $index => int
+11:31 0 => 0
+11:22 $index > 0 => bool
+11:13 $back && $index > 0 => bool
+12:13 $index => int<1, max>
+12:13 $index-- => int<1, max>
+12:13 scope $steps: list<callable(): bool>, $index: int<1, max>, $back: true
+13:13 scope $steps: list<callable(): bool>, $index: int<0, max>, $back: true
+11:34 scope $steps: list<callable(): bool>, $index: int<1, max>, $back: true
+11:9 scope $steps: list<callable(): bool>, $index: int, $back: bool
+15:9 $back => bool
+15:17 $steps => list<callable(): bool>
+15:24 $index => int
+15:17 $steps[$index] => callable(): bool
+15:17 $steps[$index]() => bool
+15:9 $back = $steps[$index]() => bool
+15:9 scope $steps: list<callable(): bool>, $index: int, $back: bool
+16:9 $back => bool
+16:17 $index => int
+16:17 $index-- => int
+16:28 $index => int
+16:28 $index++ => int
+16:9 $back ? $index-- : $index++ => int
+16:9 scope $steps: list<callable(): bool>, $index: int, $back: bool
+10:36 scope $steps: list<callable(): bool>, $index: int, $back: bool
+10:5 scope $steps: list<callable(): bool>, $index: 0, $back: false
+19:12 $index => int
+19:5 scope $steps: list<callable(): bool>, $index: int, $back: bool
+26:24 $tagged => array<string, list<array{method?: scalar}>>
+28:5 $methods => array{}
+28:16 [] => array{}
+28:5 $methods = [] => array{}
+28:5 scope $tagged: array<string, list<array{method?: scalar}>>
+29:14 $tagged => array<string, list<array{method?: scalar}>>
+29:25 $id => string
+29:32 $tags => list<array{method?: scalar}>
+30:18 $tags => list<array{method?: scalar}>
+30:27 $attributes => array{method?: scalar}
+31:24 $attributes => array{method?: scalar}
+31:36 'method' => 'method'
+31:24 $attributes['method'] => scalar
+31:18 isset($attributes['method']) => bool
+31:17 !isset($attributes['method']) => bool
+32:45 $id => string
+32:23 new \RuntimeException($id) => RuntimeException
+32:17 throw new \RuntimeException($id) => never
+32:17 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{}
+32:17 paths $tagged[$id]: list<array{method?: scalar}>
+31:48 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{}
+31:48 paths $tagged[$id]: list<array{method?: scalar}>
+31:13 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{method?: scalar}
+31:13 paths $tagged[$id]: list<array{method?: scalar}>
+34:24 $methods => array<string, list<scalar>>
+34:33 $id => string
+34:24 $methods[$id] => list<scalar>
+34:18 isset($methods[$id]) => bool
+34:17 !isset($methods[$id]) => bool
+35:17 $methods => array<string, list<scalar>>
+35:26 $id => string
+35:33 [] => array{}
+35:17 $methods[$id] = [] => array{}
+35:17 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{method: scalar}
+35:17 paths $tagged[$id]: list<array{method?: scalar}>, $attributes['method']: scalar
+34:40 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{method: scalar}
+34:40 paths $tagged[$id]: list<array{method?: scalar}>, $attributes['method']: scalar
+34:13 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{method: scalar}
+34:13 paths $tagged[$id]: list<array{method?: scalar}>, $attributes['method']: scalar
+37:13 $methods => non-empty-array<string, list<scalar>>
+37:22 $id => string
+37:13 $methods[$id] => list<scalar>
+37:13 $methods[$id][] => scalar
+37:31 $attributes => array{method: scalar}
+37:43 'method' => 'method'
+37:31 $attributes['method'] => scalar
+37:31 offset exists $attributes['method']
+37:13 $methods[$id][] = $attributes['method'] => scalar
+37:13 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: non-empty-array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{method: scalar}
+37:13 paths $tagged[$id]: list<array{method?: scalar}>, $attributes['method']: scalar, $methods[$id]: list<scalar>
+30:40 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: non-empty-list<array{method?: scalar}>, $attributes: array{method?: scalar}
+30:40 paths $tagged[$id]: list<array{method?: scalar}>
+30:9 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: list<array{method?: scalar}>, $attributes: array{method: scalar}?
+30:9 paths $tagged[$id]: list<array{method?: scalar}>
+29:39 scope $tagged: non-empty-array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string, $tags: list<array{method?: scalar}>, $attributes: array{method: scalar}?
+29:39 paths $tagged[$id]: list<array{method?: scalar}>
+29:5 scope $tagged: array<string, list<array{method?: scalar}>>, $methods: array{}
+41:12 $methods => array<string, list<scalar>>
+41:5 scope $tagged: array<string, list<array{method?: scalar}>>, $methods: array<string, list<scalar>>, $id: string?, $tags: list<array{method: scalar}>?, $attributes: array{method: scalar}?
+58:13 self::$active => array<string, Inspect\SettledLoops\Watcher>|null
+58:31 null => null
+58:13 self::$active === null => bool
+59:13 self::$active => array<string, Inspect\SettledLoops\Watcher>|null
+59:30 $this => $this(Inspect\SettledLoops\Signals)
+59:30 $this->signals => array<string, Inspect\SettledLoops\Watcher>
+59:13 self::$active = &$this->signals => array<string, Inspect\SettledLoops\Watcher>
+59:13 scope $this: $this(Inspect\SettledLoops\Signals)
+59:13 paths $self::$active: null
+58:37 scope $this: $this(Inspect\SettledLoops\Signals)
+58:37 paths $self::$active: null
+58:9 scope $this: $this(Inspect\SettledLoops\Signals)
+65:9 self::$active => array<string, Inspect\SettledLoops\Watcher>|null
+65:26 $this => $this(Inspect\SettledLoops\Signals)
+65:26 $this->signals => array<string, Inspect\SettledLoops\Watcher>
+65:9 self::$active = &$this->signals => array<string, Inspect\SettledLoops\Watcher>
+65:9 scope $this: $this(Inspect\SettledLoops\Signals)
+66:18 $this => $this(Inspect\SettledLoops\Signals)
+66:18 $this->signals => array<string, Inspect\SettledLoops\Watcher>
+66:36 $signal => Inspect\SettledLoops\Watcher
+67:13 $signal => Inspect\SettledLoops\Watcher
+67:13 $signal->start() => void
+67:13 enforced $signal->start()
+67:13 scope $this: $this(Inspect\SettledLoops\Signals), $signal: Inspect\SettledLoops\Watcher
+67:13 paths $self::$active: array<string, Inspect\SettledLoops\Watcher>, $this->signals: non-empty-array<string, Inspect\SettledLoops\Watcher>
+66:45 scope $this: $this(Inspect\SettledLoops\Signals), $signal: Inspect\SettledLoops\Watcher
+66:45 paths $self::$active: array<string, Inspect\SettledLoops\Watcher>, $this->signals: non-empty-array<string, Inspect\SettledLoops\Watcher>
+66:9 scope $this: $this(Inspect\SettledLoops\Signals)
+66:9 paths $self::$active: array<string, Inspect\SettledLoops\Watcher>, $this->signals: array<string, Inspect\SettledLoops\Watcher>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\SiblingOffsets\Holder)
 12:23 $this->values => array<mixed>
 12:37 'a' => 'a'

@@ -381,6 +381,10 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 // InspectUses is Inspect for a caller that is going to ask what the code uses.
 func (a *Analyzer) InspectUses(in Input, dst *types.Arena) Result { return a.inspect(in, dst, true) }
 
+// Unsettled tells how often a loop, or a jump back, of the files analysed so far still changed what
+// is known after its last round. Variables whose types it changed hold any value of their kinds then.
+func (a *Analyzer) Unsettled() int { return a.unsettled }
+
 func (a *Analyzer) inspect(in Input, dst *types.Arena, traced bool) Result {
 	a.normalize(dst)
 	a.arena.Reset()

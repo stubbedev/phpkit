@@ -1,0 +1,3 @@
+frameworks/vendor/codeigniter4/framework/system/Commands/Utilities/Routes/AutoRouterImproved/AutoRouteCollector.php
+frameworks/vendor/composer/semver/src/Intervals.php
+frameworks/vendor/laravel/serializable-closure/src/Support/ReflectionClosure.php

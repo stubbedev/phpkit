@@ -13,6 +13,11 @@ import (
 const (
 	widenAfter = 2
 	maxPasses  = 6
+
+	// narrowsUntil is the last round after which a loop may know more than before it. From then on
+	// what its variables may hold only grows and what they tell of each other only shrinks, as two
+	// rounds that undo each other would go on without end.
+	narrowsUntil = widenAfter + 1
 )
 
 type exit struct {
@@ -190,8 +195,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		next = a.rejoin(start, back)
 		var widened []variable
 		if round >= widenAfter {
-			widened = a.widen(next, head)
+			widened = a.widen(next, head, round)
 			a.widenFacts(next, start, widened)
+			next.limitFacts(head, round)
 		}
 		final := &a.exits[len(a.exits)-1].final
 		settled := *final || !more && (a.same(head, next) || resumed && !a.rereads.exact(reading) && a.knowsNoMore(head, next))
@@ -935,13 +941,17 @@ func (a *Analyzer) alike(x, y *scope, links func(x, y uint32) bool) bool {
 
 // widen makes what a round of a loop changes change only a limited number of times more, and gives
 // what it did that for as it was before, until it is asked again.
-func (a *Analyzer) widen(next, head *scope) []variable {
+func (a *Analyzer) widen(next, head *scope, round int) []variable {
 	a.widenedFrom = a.widenedFrom[:0]
+	pass := a.widenedPass
+	if round > narrowsUntil {
+		pass = a.grownPass
+	}
 	next.keepSetters(head)
 	for i, v := range next.vars.apart(&head.vars) {
 		switch j := head.find(v.name); {
 		case j >= 0:
-			widened := a.together(head.vars.at(j).valued, v.valued, a.widenedPass)
+			widened := a.together(head.vars.at(j).valued, v.valued, pass)
 			if widened.typ != v.typ {
 				a.widenedFrom = append(a.widenedFrom, *v)
 			}
@@ -1003,6 +1013,14 @@ func (a *Analyzer) widenedPass(before, after types.Type) types.Type {
 		return a.arena.WithoutPrefix(after)
 	}
 	return a.widened(before, after)
+}
+
+// grownPass is widenedPass for a round that takes back nothing of what the one before it gave.
+func (a *Analyzer) grownPass(before, after types.Type) types.Type {
+	if after.IsNil() {
+		return after
+	}
+	return a.widenedPass(before, a.join(before, after))
 }
 
 func (a *Analyzer) widened(before, after types.Type) types.Type {

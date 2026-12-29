@@ -646,7 +646,8 @@ func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope)
 		if round >= widenAfter {
 			for i, j := range back {
 				if k := slices.IndexFunc(a.fn.back, j.sameLabel); k >= 0 {
-					a.widen(back[i].scope, a.fn.back[k].scope)
+					a.widen(back[i].scope, a.fn.back[k].scope, round)
+					back[i].scope.limitFacts(a.fn.back[k].scope, round)
 				}
 			}
 		}

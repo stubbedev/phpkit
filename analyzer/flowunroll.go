@@ -282,7 +282,8 @@ func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope,
 		}
 		a.absorb(body, back)
 		if round >= widenAfter {
-			a.widen(back, head)
+			a.widen(back, head, round)
+			back.limitFacts(head, round)
 		}
 		settled := a.same(head, back)
 		if !settled && !a.goesOn(reading, round) {

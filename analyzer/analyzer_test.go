@@ -212,7 +212,7 @@ func TestAnalyzer(t *testing.T) {
 			}
 			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(t, a, files), token.TextNewline))
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
-			if analyzer.Unsettled(a) > 0 {
+			if a.Unsettled() > 0 {
 				t.Errorf(errUnsettled, c[0], true, false)
 			}
 		})
@@ -578,9 +578,9 @@ func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, ar
 	t.Helper()
 	var lines []string
 	for _, f := range files {
-		earlier := analyzer.Unsettled(a)
+		earlier := a.Unsettled()
 		result := a.Inspect(f.Input(), arena())
-		if got, want := analyzer.Unsettled(a) > earlier, filepath.Base(f.Path) == unsettledFile; got != want {
+		if got, want := a.Unsettled() > earlier, filepath.Base(f.Path) == unsettledFile; got != want {
 			t.Errorf(errUnsettled, f.Path, got, want)
 		}
 		positions := ast.NewLines(f.Src)

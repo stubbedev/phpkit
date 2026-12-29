@@ -42,8 +42,9 @@ var crashConfigurations = map[string]func(*analyzer.Config){
 }
 
 // CrashNothing inspects files, which takes the ways of an analysis and those of what is
-// recorded of it, and fails for each that the analyzer does not come back from.
-func CrashNothing(t *testing.T, cb *codex.Codebase, files []File, configure func() analyzer.Config) {
+// recorded of it, and fails for each that the analyzer does not come back from. It gives those
+// with a loop that did not settle.
+func CrashNothing(t *testing.T, cb *codex.Codebase, files []File, configure func() analyzer.Config) (unsettled []string) {
 	t.Helper()
 	for name, enable := range crashConfigurations {
 		t.Run(name, func(t *testing.T) {
@@ -52,8 +53,13 @@ func CrashNothing(t *testing.T, cb *codex.Codebase, files []File, configure func
 			a, arena := analyzer.New(cb, cfg), types.NewArena()
 			for _, f := range files {
 				arena.Reset()
+				earlier := a.Unsettled()
 				if !comesBack(t, f, func() { a.Inspect(f.Input(), arena) }) {
 					a, arena = analyzer.New(cb, cfg), types.NewArena()
+					continue
+				}
+				if a.Unsettled() > earlier {
+					unsettled = append(unsettled, f.Path)
 				}
 			}
 			for _, f := range files {
@@ -61,6 +67,7 @@ func CrashNothing(t *testing.T, cb *codex.Codebase, files []File, configure func
 			}
 		})
 	}
+	return unsettled
 }
 
 func comesBack(t *testing.T, f File, run func()) (whole bool) {
