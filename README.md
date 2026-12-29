@@ -113,7 +113,8 @@ fmt.Println("analyze again", change.Files)
 ```
 
 - `Config.Analysed` picks the files to analyze, by default those outside
-  Composer's vendor directory. Only these keep their source, tree and names in
+  Composer's vendor directory and the packages linked into it from outside of
+  the project. Only these keep their source, tree and names in
   memory; `Set` adds its file to them. Asking about another file gives
   `session.ErrNotAnalysed`.
 - Every method may be called from any goroutine. Lookups run side by side, each
@@ -520,6 +521,12 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
   working directory with its symbolic links resolved, as `getcwd()` gives it
   to Composer, even when `COMPOSER` names a manifest elsewhere;
   `Layout.VendorDir` is resolved the same way.
+- A file is known by one path, which goes through no symbolic link to the
+  project, its vendor directory or a package, as `__FILE__` has it. The rules,
+  `Workspace.Sources` and the session give that path also for a package that
+  Composer linked into `vendor` from a `path` repository; `Autoload.Physical`
+  gives it for any other. `Autoload.Vendored` tells the files of dependencies,
+  which a package linked from within the project is not.
 - `Locate` finds the project root and vendor dir the same way without reading
   the maps, for `Installed` or when only the layout is needed.
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file

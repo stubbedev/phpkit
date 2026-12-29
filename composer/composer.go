@@ -82,6 +82,7 @@ type Autoload struct {
 	files         []string
 	includePaths  []string
 	extra         json.RawMessage
+	links         links
 }
 
 func isAbsolute(p string) bool {
@@ -98,7 +99,7 @@ func resolve(base, p string) string {
 // Load reads how Composer finds the classes of the project at dir, an absolute path: from
 // the maps in its vendor directory, or from its composer.json when there are none.
 func Load(host Host, dir string) (*Autoload, error) {
-	layout, m, err := locate(host, dir)
+	layout, m, paths, err := locate(host, dir)
 	if err != nil {
 		return nil, err
 	}
@@ -108,6 +109,9 @@ func Load(host Host, dir string) (*Autoload, error) {
 		a.source = Manifest
 		a.addManifest(layout.Dir, m)
 	case err != nil:
+		return nil, err
+	}
+	if err := a.followLinks(paths); err != nil {
 		return nil, err
 	}
 	return a, nil
@@ -138,7 +142,7 @@ func (a *Autoload) AddPSR4(prefix string, dirs ...string) error {
 		if !filepath.IsAbs(dir) {
 			return fmt.Errorf(errRelativeDir, dir, prefix, ErrRule)
 		}
-		clean[i] = filepath.Clean(dir)
+		clean[i] = a.Physical(dir)
 	}
 	a.addPSR4(prefix, clean)
 	return nil
@@ -149,7 +153,7 @@ func (a *Autoload) AddClassMap(class, file string) error {
 	if !filepath.IsAbs(file) {
 		return fmt.Errorf(errRelativeFile, file, class, ErrRule)
 	}
-	a.mapClass(lexer.TrimLeadingSeparator(class), filepath.Clean(file))
+	a.mapClass(lexer.TrimLeadingSeparator(class), a.Physical(file))
 	return nil
 }
 

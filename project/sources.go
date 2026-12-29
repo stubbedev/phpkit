@@ -31,13 +31,13 @@ func (w Workspace) Sources() ([]string, error) {
 	if !filepath.IsAbs(w.Dir) {
 		return nil, fmt.Errorf(errNotAbsolute, w.Dir)
 	}
-	w.Dir = filepath.Clean(w.Dir)
+	w.Dir = physical(w.Autoload, w.Dir)
 	skip := make(map[string]bool, len(w.Excludes)+1)
 	for _, e := range w.Excludes {
 		if !filepath.IsAbs(e) {
 			e = filepath.Join(w.Dir, e)
 		}
-		skip[hostfs.Key(filepath.Clean(e))] = true
+		skip[hostfs.Key(physical(w.Autoload, e))] = true
 	}
 	var files []string
 	walk := func(root string) error {
@@ -75,6 +75,13 @@ func (w Workspace) Sources() ([]string, error) {
 	}
 	slices.Sort(files)
 	return slices.Compact(files), nil
+}
+
+func physical(autoload *composer.Autoload, p string) string {
+	if autoload == nil {
+		return filepath.Clean(p)
+	}
+	return autoload.Physical(p)
 }
 
 func within(dir, p string) bool {

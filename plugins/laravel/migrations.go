@@ -10,7 +10,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/consteval"
-	"github.com/stubbedev/phpkit/hostfs"
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
@@ -22,12 +21,13 @@ const msgNoHostname = "a migration path does not depend on the host"
 var errNoHostname = errors.New(msgNoHostname)
 
 // migrationSources are where the application keeps its migrations. unread is
-// set when a provider registers a path its source does not tell.
+// set when a provider registers a path its source does not tell. What a file that
+// is packaged registers counts only when its provider runs, which loadedBy tells.
 type migrationSources struct {
-	env    discovery.Environment
-	vendor string
-	paths  []string
-	unread bool
+	env      discovery.Environment
+	packaged func(path string) bool
+	paths    []string
+	unread   bool
 }
 
 func migrationsOf(p plugins.Project) migrationSources {
@@ -37,16 +37,9 @@ func migrationsOf(p plugins.Project) migrationSources {
 			Realpath: func(path string) (string, error) { return filepath.Clean(path), nil },
 			Hostname: func() (string, error) { return token.TextNone, errNoHostname },
 		}},
-		vendor: p.Autoload.VendorDir(),
-		paths:  []string{discovery.MigrationsDir(root)},
+		packaged: p.Autoload.Vendored,
+		paths:    []string{discovery.MigrationsDir(root)},
 	}
-}
-
-// packaged reports whether a package holds the file. What it registers counts
-// only when its provider runs, which loadedBy tells.
-func (m *migrationSources) packaged(path string) bool {
-	_, packaged := hostfs.Within(m.vendor, path)
-	return packaged
 }
 
 func (m *migrationSources) scan(f *phpfile.File) {

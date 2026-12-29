@@ -1,0 +1,6 @@
+# A source of the project, whether it is of a dependency, and a path that leads to it from the directory of the project.
+/proj/packages/lib/functions.php own vendor/acme/lib/functions.php
+/proj/packages/lib/src/Lib.php own vendor/acme/lib/src/Lib.php
+/proj/packages/mapped/Mapped.php own vendor/acme/mapped/Mapped.php
+/proj/src/Main.php own src/Main.php
+/shared/other/src/Other.php dependency vendor/acme/other/src/Other.php

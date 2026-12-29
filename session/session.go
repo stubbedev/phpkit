@@ -122,11 +122,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	added, autoload := combine(read.Sources, found), read.Autoload
 	analysed := cfg.Analysed
 	if analysed == nil {
-		vendor := autoload.VendorDir()
-		analysed = func(path string) bool {
-			_, vendored := hostfs.Within(vendor, path)
-			return !vendored
-		}
+		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
 	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
@@ -302,7 +298,7 @@ func (s *Session) renewAnalyzers() {
 // Set gives the file at path new contents, or adds it, and analyses it from
 // now on.
 func (s *Session) Set(path, src string) (Change, error) {
-	path, err := absolute(path)
+	path, err := s.physical(path)
 	if err != nil {
 		return Change{}, fmt.Errorf(errSet, path, err)
 	}
@@ -318,7 +314,7 @@ func (s *Session) Set(path, src string) (Change, error) {
 // Remove forgets the file at path and returns what Set does. Removing a file
 // the session does not hold changes nothing.
 func (s *Session) Remove(path string) (Change, error) {
-	path, err := absolute(path)
+	path, err := s.physical(path)
 	if err != nil {
 		return Change{}, fmt.Errorf(errRemove, path, err)
 	}
@@ -333,11 +329,11 @@ func (s *Session) Remove(path string) (Change, error) {
 	})
 }
 
-func absolute(path string) (string, error) {
+func (s *Session) physical(path string) (string, error) {
 	if !filepath.IsAbs(path) {
 		return path, ErrNotAbsolute
 	}
-	return filepath.Clean(path), nil
+	return s.index.Physical(path), nil
 }
 
 func (s *Session) update(step, path string, apply func() update) (Change, error) {
@@ -374,6 +370,9 @@ func (s *Session) sorted() []string {
 
 func (s *Session) file(path string) (*file, error) {
 	id, ok := s.at[hostfs.Key(path)]
+	if !ok {
+		id, ok = s.at[hostfs.Key(s.index.Physical(path))]
+	}
 	if !ok {
 		return nil, ErrNotAnalysed
 	}

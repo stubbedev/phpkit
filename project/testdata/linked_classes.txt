@@ -1,0 +1,5 @@
+# A class of the project and the one file that declares it.
+`App\Main` /proj/src/Main.php
+`Acme\Lib` /proj/packages/lib/src/Lib.php
+Mapped /proj/packages/mapped/Mapped.php
+`Other\Other` /shared/other/src/Other.php

@@ -66,10 +66,9 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 	if err := app.readApplication(p.Host.FS, p.Autoload); err != nil {
 		return nil, err
 	}
-	vendor := p.Autoload.VendorDir()
 	own := make([]string, 0, len(p.Sources))
 	for _, path := range p.Sources {
-		if _, inVendor := hostfs.Within(vendor, path); !inVendor {
+		if !p.Autoload.Vendored(path) {
 			own = append(own, path)
 		}
 	}

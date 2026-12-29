@@ -1,0 +1,5 @@
+# A symbolic and its target, relative to the directory of the link.
+/way proj
+/proj/vendor/acme/lib ../../packages/lib
+/proj/vendor/acme/mapped ../../packages/mapped
+/proj/vendor/acme/other ../../../shared/other

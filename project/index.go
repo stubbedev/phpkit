@@ -112,10 +112,17 @@ func (x *Index) Set(path string, t *symbols.Table) {
 func (x *Index) indexed(path string) (indexed, bool) {
 	id, ok := x.ids[hostfs.Key(path)]
 	if !ok {
+		id, ok = x.ids[hostfs.Key(x.Physical(path))]
+	}
+	if !ok {
 		return indexed{}, false
 	}
 	return x.files[id], true
 }
+
+// Physical gives the path under which a file is to be set, for one that may lead through the
+// symbolic links of the project.
+func (x *Index) Physical(path string) string { return physical(x.autoload, path) }
 
 func (x *Index) declare(id fileID) {
 	d := &x.decls
