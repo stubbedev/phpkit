@@ -291,9 +291,11 @@ func (a *Arena) instantiated(of Type) (Type, bool) {
 			a.parts = append(a.parts, a.Named(atom.Class(), Exact))
 		case KindClassString:
 			if atom.Of().IsNil() {
-				return Type{}, false
+				return a.Object(), true
 			}
 			a.parts = append(a.parts, a.Import(atom.Of()))
+		case KindString:
+			return a.Object(), true
 		default:
 			return Type{}, false
 		}
