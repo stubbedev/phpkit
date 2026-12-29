@@ -73,6 +73,7 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 		a.misaccessed(InvalidArrayAccess, d, key, container)
 	} else {
 		a.checkWrittenKey(d, container, key)
+		a.provenPosition(d, container, key)
 		a.checkWrittenValue(d, container, value)
 	}
 	for {
@@ -157,6 +158,37 @@ func (a *Analyzer) checkWrittenValue(d ast.ArrayDimFetch, container, value types
 	if !isUnknown(value) && a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.valueFit(atom, value) }) {
 		a.report(typed(InvalidOffsetValue, d.Span(), container.Describe(), value))
 	}
+}
+
+// provenPosition reports a write to a string at what may be a position before its start: PHP
+// warns and leaves the string as it is. It makes a string longer to write past the end.
+func (a *Analyzer) provenPosition(d ast.ArrayDimFetch, container, key types.Type) {
+	if !a.anyOf(key, mayCountFromEnd) || !a.reports(codes(UnprovenOffset)) {
+		return
+	}
+	for atom := range container.Atoms() {
+		if isString(atom) && !a.startsAfter(atom, key) {
+			a.breach(UnprovenOffset, d.Span(), msgUnprovenOffset, key, container)
+			return
+		}
+	}
+}
+
+func mayCountFromEnd(key types.Type) bool { return isInt(key) && !nonNegative(key) }
+
+// startsAfter tells whether a string is long enough for a position counted from its end.
+func (a *Analyzer) startsAfter(text, key types.Type) bool {
+	length := int64(0)
+	switch {
+	case text.Kind() == types.KindStringLit:
+		length = int64(len(text.Literal()))
+	case text.NonEmpty():
+		length = 1
+	}
+	return a.allOf(key, func(atom types.Type) bool {
+		within, bounded := intBounds(atom)
+		return !bounded || within.HasMin && within.Min >= -length
+	})
 }
 
 // provenByte reports what a string offset cannot store as it is: PHP throws for

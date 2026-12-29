@@ -621,6 +621,7 @@ domnullbytes.php:13:71 uncaught-error ValueError can be thrown here, and nothing
 dynamicproperties.php:21:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:41:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:54:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+dynamicproperties.php:70:9 unproven-offset nothing shows that the offset int exists on array<int, string|null>|string|null
 dynamicproperties.php:70:9 uncaught-error Error can be thrown here, and nothing catches or declares it
 dynamicproperties.php:70:9 unproven-offset nothing shows that null is a single byte, and a string offset stores no more than that
 dynamicproperties.php:71:23 unproven-offset nothing shows that the offset int exists on array<int, string|null>
@@ -2098,6 +2099,10 @@ plainproperties.php:113:5 missing-iterable-value-type PlainProperties\Promoted::
 plainproperties.php:135:19 missing-iterable-value-type PlainProperties\Gathered::$held type with no value type in iterable type array
 plainproperties.php:165:18 missing-iterable-value-type PlainProperties\Box::$held type with no value type in iterable type array
 plainproperties.php:170:19 missing-iterable-value-type PlainProperties\Swapped::$held type with no value type in iterable type array
+positionsfromend.php:7:5 unproven-offset nothing shows that the offset -3 exists on string
+positionsfromend.php:16:5 unproven-offset nothing shows that the offset -1 exists on string
+positionsfromend.php:23:5 unproven-offset nothing shows that the offset int exists on string
+positionsfromend.php:31:5 unproven-offset nothing shows that the offset -4 exists on 'abc'
 possiblyclosed.php:7:9 impossible-condition is_resource($a) is always false
 possiblyclosed.php:10:14 impossible-condition is_resource($a) is always false
 possiblyclosed.php:19:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
