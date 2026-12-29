@@ -3526,6 +3526,17 @@ statics.php:628:1 missing-return-type Undeclared\Statics\destructuredInClosure h
 statics.php:634:9 invalid-destructuring destructuring mixed, which might be no array
 statics.php:645:1 missing-return-type Undeclared\Statics\generated has no return type
 statics.php:652:1 missing-return-type Undeclared\Statics\callsGenerated has no return type
+staticsreferred.php:13 Kept::$shared = 'text' => 'text'
+staticsreferred.php:18 $x = &Kept::$shared => int|string
+staticsreferred.php:19 $x = 5 => 5
+staticsreferred.php:21 $result = $x => int|string
+staticsreferred.php:22 $read = Kept::$shared => int|string
+staticsreferred.php:29 $x = &Kept::$other => int|string
+staticsreferred.php:30 $x = 5 => 5
+staticsreferred.php:32 $result = $x => 5
+staticsreferred.php:33 $read = Kept::$other => 5
+staticsreferred.php:16:1 missing-return-type StaticsReferred\referred has no return type
+staticsreferred.php:27:1 missing-return-type StaticsReferred\untouched has no return type
 takenarguments.php:48 $value = [] => array{}
 takenarguments.php:56 $whole = $value => bool|float|int|numeric-string
 takenarguments.php:64 $shownText = $text => mixed~array

@@ -6006,7 +6006,7 @@ rethrown.php:26:145 invalid-argument argument $values of PHPStan\dumpType expect
 rethrown.php:26:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
 rethrown.php:27:16 invalid-argument argument $array of key expects array|object, int|null given
 rethrown.php:27:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
-rethrown.php:31:136 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+rethrown.php:31:136 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 rethrown.php:31:158 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 rethrown.php:32:114 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 rethrown.php:32:133 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given

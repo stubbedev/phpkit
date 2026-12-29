@@ -519,7 +519,7 @@ func readsStaticWhere(key string, matches func(owner, member string) bool) bool 
 		if !found {
 			return false
 		}
-		if _, tail := splitLabel(member); strings.HasPrefix(member, token.TextVariablePrefix) || strings.HasPrefix(tail, token.TextLeftParen) {
+		if _, tail := splitLabel(member); namesProperty(member) || strings.HasPrefix(tail, token.TextLeftParen) {
 			owner := len(before)
 			for owner > 0 && inClassName(before[owner-1]) {
 				owner--

@@ -487,6 +487,7 @@ func (s *scope) forgetStaticPaths(written func(owner, property string) bool) {
 	for _, key := range keys {
 		s.dropPath(key)
 	}
+	s.forgetRelated(reads)
 	s.propertiesWritten(reads)
 }
 

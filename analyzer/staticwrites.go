@@ -175,8 +175,12 @@ func (a *Analyzer) staticsWritten(d declared) spread {
 	return b.reached
 }
 
-// holdsStatics tells whether anything is known of a static property.
+// holdsStatics tells whether anything is known of a static property, or follows from what
+// else is known.
 func (s *scope) holdsStatics() bool {
+	if slices.ContainsFunc(s.facts, func(f fact) bool { return f.path && readsStatic(f.variable) }) {
+		return true
+	}
 	if s.vars.count(pathVariable) == 0 {
 		return false
 	}
@@ -185,8 +189,10 @@ func (s *scope) holdsStatics() bool {
 	return holds
 }
 
-// doubtStatics doubts what is known of the static properties that other code wrote.
-func (a *Analyzer) doubtStatics(writes spread, s *scope) {
+// staticsForgotten forgets what is known of the static properties that other code wrote. What a
+// method gave that is named like one is only doubted: most that write what they give fill it in
+// once.
+func (a *Analyzer) staticsForgotten(writes spread, s *scope) {
 	if writes.empty() {
 		return
 	}
@@ -199,12 +205,16 @@ func (a *Analyzer) doubtStatics(writes spread, s *scope) {
 		return false
 	}
 	s.vars.ofClasses(func(at int, v *variable) {
-		if !v.doubted && readsStaticWhere(v.name, written) {
+		if !v.doubted && readsStaticWhere(v.name, func(owner, member string) bool { return !namesProperty(member) && written(owner, member) }) {
 			s.vars.doubt(at)
 			a.flow.doubts = true
 		}
 	})
+	s.forgetStaticPaths(func(owner, member string) bool { return namesProperty(member) && written(owner, member) })
 }
+
+// namesProperty tells whether what follows the class in a static access is a property.
+func namesProperty(member string) bool { return strings.HasPrefix(member, token.TextVariablePrefix) }
 
 func memberName(member string) string {
 	return strings.TrimPrefix(propertyLabel(member), token.TextVariablePrefix)

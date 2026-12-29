@@ -29,7 +29,7 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 			a.handlesReplaced(a.fn.globals, s)
 		}
 		if d.ok && s.holdsStatics() {
-			a.doubtStatics(a.staticsWritten(d), s)
+			a.staticsForgotten(a.staticsWritten(d), s)
 		}
 	case !a.keepsState(d, args) && !a.runsNothingElse(d, s):
 		a.stateWrittenOutside(s)

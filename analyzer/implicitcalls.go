@@ -184,7 +184,7 @@ func (a *Analyzer) implicitlyRan(s *scope, within ast.Node) {
 		return
 	}
 	for _, w := range a.implicitWrites {
-		a.doubtStatics(w.statics, s)
+		a.staticsForgotten(w.statics, s)
 	}
 	ast.Walk(within, func(n ast.Node) bool {
 		switch n.Kind() {
