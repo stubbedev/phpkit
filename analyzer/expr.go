@@ -395,7 +395,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		y := ast.Narrow[ast.Yield](e)
 		a.yieldPlace(y.Span())
 		key := a.yieldedPart(y.Key(), a.expr(y.Key(), s), (*types.Arena).Int)
-		value := a.yieldedPart(y.Value(), a.sendExpr(y.Value(), s, a.yieldTarget), (*types.Arena).Null)
+		value := a.yieldedPart(y.Value(), a.givenBack(y.Value(), s, a.yieldTarget), (*types.Arena).Null)
 		a.yielded(y.Span(), key, value)
 		a.generate(key, value)
 		a.handedOver(s)
@@ -1178,14 +1178,28 @@ func (a *Analyzer) writeTarget(target ast.Expr, value valued, s *scope) {
 }
 
 func (a *Analyzer) createdBy(written ast.Expr, s *scope) valued {
-	outer := a.creating
-	defer func() { a.creating = outer }()
-	a.creating = ast.Expr{}
+	defer a.leaveCreating(a.enterCreating(written))
+	return a.evaluate(written, s)
+}
+
+// givenBack evaluates what a function returns or yields. By reference that creates what is not
+// there yet.
+func (a *Analyzer) givenBack(value ast.Expr, s *scope, target func() types.Type) types.Type {
+	if a.fn.head.returnsRef && !value.IsNil() {
+		defer a.leaveCreating(a.enterCreating(value))
+	}
+	return a.sendExpr(value, s, target)
+}
+
+func (a *Analyzer) enterCreating(written ast.Expr) (outer ast.Expr) {
+	outer, a.creating = a.creating, ast.Expr{}
 	if k := written.Kind(); k == ast.KindArrayDimFetch || k == ast.KindVariable {
 		a.creating = written
 	}
-	return a.evaluate(written, s)
+	return outer
 }
+
+func (a *Analyzer) leaveCreating(outer ast.Expr) { a.creating = outer }
 
 func fetchesConstant(e ast.Expr) bool {
 	return e.Kind() == ast.KindConstFetch || e.Kind() == ast.KindClassConstFetch
@@ -3077,7 +3091,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	outer := a.leaveReadChain()
 	key := a.expr(d.Dim(), s)
 	a.leaveUndefinedRead(outer)
-	if d.Dim().IsNil() {
+	if d.Dim().IsNil() && !a.creates(d.Expr()) {
 		a.breach(AppendRead, d.Span(), msgAppendRead, d.Span().Text(a.src.Text))
 	}
 	a.noteKey(d.Dim(), key)
@@ -3920,12 +3934,12 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = a.covering()
 	enclosing := a.fn
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom = returns, types.Type{}, [2]types.Type{}, len(a.flow.yielded)
-	a.fn.head.returns = a.lambdaReturnSpan(f.ReturnType(), head, f.Span())
+	a.fn.head.returns, a.fn.head.returnsRef = a.lambdaReturnSpan(f.ReturnType(), head, f.Span()), f.ByRef()
 	a.fn.templates = head.templates
 	leaveGiven := a.arrowParametersGiven(f, inner)
 	unused := a.discard(f.Body())
 	a.closureParams, a.closureReturn = a.returnedParams(f.Body()), a.returnedReturn(f.Body())
-	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
+	inferred := a.givenBack(f.Body(), inner, func() types.Type { return sent })
 	a.closureParams = nil
 	returned := a.after(f.Body(), inferred)
 	a.endDiscard(unused)

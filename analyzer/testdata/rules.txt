@@ -53,7 +53,6 @@ appendreads.php:24:3 non-existent-function function unknown does not exist
 appendreads.php:16:20 unused-foreach-value foreach value $z is never read
 appendreads.php:20:10 unread-variable variable $q is never read
 appendreads.php:26:1 missing-iterable-value-type Rules\AppendReads\r has parameter $a with no value type in iterable type array
-appendreads.php:26:40 append-read $a[] reads from an offset that only a write can create
 arrays.php:19:1 missing-iterable-value-type Arrays\duplicates has parameter $list with no value type in iterable type array
 arrays.php:21:11 duplicate-array-key the array has more than one item with key 'a'
 arrays.php:22:14 duplicate-array-key the array has more than one item with key 1
@@ -482,14 +481,12 @@ generators.php:7:5 misplaced-yield yield is used in a function that returns int,
 generators.php:10:1 missing-iterable-value-type Generators\arrayReturn return type with no value type in iterable type array
 generators.php:12:5 misplaced-yield yield is used in a function that returns array, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:17:5 misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
-generators.php:27:5 misplaced-yield yield is used in a function that returns object, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:30:1 missing-iterable-value-type Generators\iterableReturn return type with no value type in iterable type iterable
 generators.php:35:1 missing-type-arguments Generators\iteratorReturn return type with generic Iterator but no type arguments
 generators.php:40:1 missing-type-arguments Generators\nullableReturn return type with generic Generator but no type arguments
-generators.php:42:5 misplaced-yield yield is used in a function that returns Generator|null, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:45:1 missing-type-arguments Generators\unionReturn return type with generic Generator but no type arguments
-generators.php:47:5 misplaced-yield yield is used in a function that returns Generator|int, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:50:1 missing-type-arguments Generators\arrayIterator return type with generic ArrayIterator but no type arguments
+generators.php:52:5 misplaced-yield yield is used in a function that returns ArrayIterator, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:56:1 missing-iterable-value-type Generators\from has parameter $maybe with no value type in iterable type array
 generators.php:56:1 missing-iterable-value-type Generators\from has parameter $t with no value type in iterable type Traversable
 generators.php:58:16 invalid-iterator foreach over int, which is not iterable
@@ -732,6 +729,16 @@ referencesleft.php:148:20 unused-foreach-key foreach key $k is never read
 referencesleft.php:164:16 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
 referencesleft.php:165:5 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
 referencesleft.php:166:11 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, array<int<1, max>, 1|string> given
+refusedfunctions.php:16:12 append-read $items[] reads from an offset that only a write can create
+refusedfunctions.php:52:11 append-read $items[] reads from an offset that only a write can create
+refusedfunctions.php:58:19 append-read $held[] reads from an offset that only a write can create
+refusedfunctions.php:60:3 invalid-attribute-target #[Attribute] cannot be used on a function
+refusedfunctions.php:65:3 invalid-attribute-target #[Override] cannot be used on a function
+refusedfunctions.php:70:17 invalid-attribute-target #[Override] cannot be used on a function
+refusedfunctions.php:74:5 misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
+refusedfunctions.php:79:5 misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+refusedfunctions.php:85:5 misplaced-yield yield is used in a function that returns IteratorAggregate<int, int>, not a Generator, an Iterator, a Traversable or an iterable
+refusedfunctions.php:91:5 misplaced-yield yield is used in a function that returns ArrayIterator<int, int>, not a Generator, an Iterator, a Traversable or an iterable
 replacements.php:13:10 too-few-replacements str_replace replaces array{'a', 'b'} with only array{'c'}
 replacements.php:17:10 too-few-replacements str_ireplace replaces array{string, string} with only array{'c'}
 replacements.php:18:10 too-few-replacements preg_replace replaces array{'/a/', '/b/', '/c/'} with only array{'c', 'd'}

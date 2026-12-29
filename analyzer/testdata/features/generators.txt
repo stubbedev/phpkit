@@ -3,7 +3,6 @@
 14:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns array, not a Generator, an Iterator, a Traversable or an iterable
 19:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
 24:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns Features\Generators\Yields, not a Generator, an Iterator, a Traversable or an iterable
-29:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns Generator|null, not a Generator, an Iterator, a Traversable or an iterable
 32:5 [7.4, 8.6] missing-iterable-value-type Features\Generators\Yields::iterable_ return type with no value type in iterable type iterable
 45:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
 51:32 [7.4, 8.6] misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable

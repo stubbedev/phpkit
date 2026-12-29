@@ -22,24 +22,30 @@ const evaluatedSuffix = " : eval()'d code"
 var refusedCodes = codes(
 	AmbiguousConstantInheritance, AppendRead, DuplicateDeclaration, DuplicateFunction, DuplicateMember, EmptyReturn,
 	ExtendFinalClass, IncompatibleConstantOverride, IncompatibleOverride, IncompatiblePropertyOverride, InvalidAssignmentTarget,
+	InvalidAttributeTarget,
 	InvalidConstantValue, InvalidDeclare, InvalidEnumMember, InvalidImplementation, InvalidJump, InvalidNativeType,
 	InvalidOverrideAttribute, InvalidParamDefault, InvalidPropertyDefault, InvalidSetHookParameter, InvalidTraitComposition, InvalidTraversableImplementation, InvalidVariableName, LessVisibleOverride,
-	NeverReturnStatement, OutsideClassScope, OverrideFinalMethod, ReadonlyMismatch, UnimplementedAbstractMethod, UnimplementedProperty, VoidReturnValue,
+	MisplacedYield, NeverReturnStatement, OutsideClassScope, OverrideFinalMethod, ReadonlyMismatch, RepeatedAttribute, UnimplementedAbstractMethod, UnimplementedProperty, VoidReturnValue,
 )
 
 var refusedWhere = map[Code]func(code evaluatedCode, at ast.Span) bool{
 	AppendRead:               readAlone,
+	InvalidAttributeTarget:   ownAttribute,
 	InvalidConstantValue:     valueWritten,
 	InvalidOverrideAttribute: onMethod,
 	InvalidParamDefault:      valueWritten,
 	InvalidPropertyDefault:   valueWritten,
 	NeverReturnStatement:     returnedByStatement,
 	OutsideClassScope:        inNamedFunction,
+	RepeatedAttribute:        ownAttribute,
 }
 
 type evaluatedCode struct {
 	src  string
 	tree *ast.File
+	// around is the codebase of the file, which has what PHP declares.
+	around *codex.Codebase
+	names  *names.Table
 }
 
 // evalCompiler analyses the text that eval() is given like a file of its own, in a codebase that
@@ -64,9 +70,9 @@ func newEvalCompiler(builtins *codex.File, version token.Version) *evalCompiler 
 
 // refusal gives the first thing in the code that PHP does not compile.
 func (e *evalCompiler) refusal(path string, code evaluatedCode, supply project.ClassSource) (Issue, bool) {
-	resolved := names.Resolve(code.tree, code.src)
-	table := symbols.Build(code.tree, code.src, resolved)
-	scan := codex.Scan(path, code.tree, code.src, resolved, table)
+	code.names = names.Resolve(code.tree, code.src)
+	table := symbols.Build(code.tree, code.src, code.names)
+	scan := codex.Scan(path, code.tree, code.src, code.names, table)
 	e.index.Set(path, table)
 	e.cb.Set(path, scan)
 	e.cb.SupplyClasses(supply)
@@ -77,7 +83,7 @@ func (e *evalCompiler) refusal(path string, code evaluatedCode, supply project.C
 	}()
 	var first Issue
 	found := false
-	for _, i := range e.analyzer.File(Input{Tree: code.tree, Src: code.src, Names: resolved, Scan: scan}).issues {
+	for _, i := range e.analyzer.File(Input{Tree: code.tree, Src: code.src, Names: code.names, Scan: scan}).issues {
 		if where := refusedWhere[i.Code]; (where == nil || where(code, i.Span)) && (!found || i.Span.Start < first.Span.Start) {
 			first, found = i, true
 		}
@@ -97,7 +103,7 @@ func (a *Analyzer) compiles(e ast.Eval, code types.Type) {
 		if err != nil {
 			panic(err)
 		}
-		if at, message, refused := a.refusedCode(evaluatedCode{src: src, tree: tree}); refused {
+		if at, message, refused := a.refusedCode(evaluatedCode{src: src, tree: tree, around: a.cb}); refused {
 			a.reportFormatted(InvalidEval, a.evaluatedAt(e.Operand(), src, at), []any{message})
 		}
 		if err := tree.Close(); err != nil {
@@ -187,6 +193,12 @@ func readAlone(code evaluatedCode, at ast.Span) bool {
 			for _, e := range ast.Narrow[ast.Echo](n).Exprs().All() {
 				read(e)
 			}
+		case ast.KindReturn:
+			if value := ast.Narrow[ast.Return](n).Value(); !value.IsNil() {
+				read(value)
+			}
+		case ast.KindArrowFunction:
+			read(ast.Narrow[ast.ArrowFunction](n).Body())
 		}
 		return !alone
 	})
@@ -240,6 +252,60 @@ func valueWritten(code evaluatedCode, at ast.Span) bool {
 		return written
 	})
 	return written
+}
+
+// ownAttribute tells whether an attribute is one of PHP itself: only of those it reads the
+// targets when it compiles, unless it is told to wait. That some classes cannot take
+// #[Attribute], which targets them, it reads there from 8.5 on.
+func ownAttribute(code evaluatedCode, at ast.Span) bool {
+	class, ok := code.ownAttributeAt(at)
+	if !ok || code.delaysTargets() {
+		return false
+	}
+	on, _ := code.innermost(at, attributed...)
+	return !strings.EqualFold(class, token.TextAttributeClass) || code.around.Version() >= token.PHP85 || !classLike(on.Kind())
+}
+
+// attributed are the declarations that take attributes.
+var attributed = []ast.Kind{
+	ast.KindArrowFunction, ast.KindClassConst, ast.KindClassDecl, ast.KindClosure, ast.KindConst, ast.KindEnumCase, ast.KindEnumDecl, ast.KindFunctionDecl,
+	ast.KindInterfaceDecl, ast.KindMethod, ast.KindParam, ast.KindProperty, ast.KindPropertyHook, ast.KindTraitDecl,
+}
+
+func classLike(k ast.Kind) bool {
+	switch k {
+	case ast.KindClassDecl, ast.KindEnumDecl, ast.KindInterfaceDecl, ast.KindTraitDecl:
+		return true
+	}
+	return false
+}
+
+func (c evaluatedCode) ownAttributeAt(at ast.Span) (class string, ok bool) {
+	n, ok := c.innermost(at, ast.KindAttribute)
+	if !ok {
+		return token.TextNone, false
+	}
+	ref, ok := codex.ClassNamed(ast.Narrow[ast.Attribute](n).Name(), codex.Source{Text: c.src, Names: c.names})
+	if !ok {
+		return token.TextNone, false
+	}
+	k, ok := c.around.Class(lexer.TrimLeadingSeparator(ref.Name))
+	if !ok || !c.around.Builtin(k.Decl().File()) {
+		return token.TextNone, false
+	}
+	return k.Name(), true
+}
+
+func (c evaluatedCode) delaysTargets() bool {
+	delays := false
+	ast.Walk(c.tree.Program(), func(n ast.Node) bool {
+		if n.Kind() == ast.KindAttribute && !delays {
+			class, ok := c.ownAttributeAt(n.Span())
+			delays = ok && strings.EqualFold(class, token.TextDelayedTargets)
+		}
+		return !delays
+	})
+	return delays
 }
 
 func onMethod(code evaluatedCode, at ast.Span) bool {
