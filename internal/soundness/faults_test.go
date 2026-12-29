@@ -144,6 +144,7 @@ func (p *program) unreported(file int) []fault {
 	}
 	unsetReads(f, lines, proven, known)
 	thrownLines(f, lines, known)
+	unreturnedLines(f, lines, proven, known)
 	declarationLines(f, lines, known)
 	var out []fault
 	for _, at := range p.faults(f) {
@@ -224,6 +225,27 @@ func thrownLines(f codextest.File, lines ast.Lines, out map[int]bool) {
 		}
 		return true
 	})
+}
+
+var bodied = [...]ast.Kind{ast.KindFunctionDecl, ast.KindMethod, ast.KindClosure}
+
+// unreturnedLines marks the line that each function reported to return nothing ends on, where
+// PHP refuses that.
+func unreturnedLines(f codextest.File, lines ast.Lines, r analyzer.Result, out map[int]bool) {
+	for _, i := range r.Issues() {
+		if i.Code != analyzer.MissingReturnStatement {
+			continue
+		}
+		var ends uint32
+		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+			if slices.Contains(bodied[:], n.Kind()) && covers(n.Span(), i.Span) {
+				ends = n.Span().End
+			}
+			return true
+		})
+		last, _ := lines.Position(ends)
+		out[last+1] = true
+	}
 }
 
 func mark(marked map[int]bool, lines ast.Lines, s ast.Span) {

@@ -1,7 +1,6 @@
 checks/attributedproperties.php:17 Cannot use string as default value for property Checks\AttributedProperties\T::$x of type int
 checks/attributedproperties.php:21 Cannot use string as default value for property Checks\AttributedProperties\T::$p2 of type int
 checks/builtinclasses.php:7 Cannot redeclare interface Stringable
-checks/implementations.php:140 TypeError: Implementations\Case30\C::__toString(): Return value must be of type string, none returned
 checks/inheritedsignatures.php:59 Declaration of InheritedSignatures\Case10\C::f(string $a) must be compatible with InheritedSignatures\Case10\P::f(int $a)
 checks/inheritedsignatures.php:71 Cannot override final method InheritedSignatures\Case12\P::f()
 checks/inheritedsignatures.php:79 The modifiers of the trait method f() are changed, but this method does not exist. Error
@@ -18,7 +17,5 @@ checks/inheritedsignatures.php:200 Access level to InheritedSignatures\Case34\P:
 checks/inheritedsignatures.php:206 Declaration of InheritedSignatures\Case35\P::f() must be compatible with InheritedSignatures\Case35\I::f(): int
 checks/inheritedsignatures.php:240 Declaration of InheritedSignatures\Case41\P::__construct() must be compatible with InheritedSignatures\Case41\I::__construct($a)
 checks/usednames.php:13 Cannot redeclare function UsedNames\Case3\f() (previously declared in /usednames.php:13)
-features/nevers.php:17 TypeError: Features\Nevers\falls(): never-returning function must not implicitly return
-features/nevers.php:21 TypeError: Features\Nevers\empty_(): never-returning function must not implicitly return
 features/overridden.php:13 Class Features\Inheritance\E2 contains 1 abstract method and must therefore be declared abstract or implement the remaining method (Countable::count)
 features/readonly.php:99 Error: Cannot modify readonly property Features\Readonlys\Written::$n
