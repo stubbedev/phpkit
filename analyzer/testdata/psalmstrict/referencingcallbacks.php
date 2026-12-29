@@ -84,3 +84,27 @@ function builtins(array $numbers): array
         return $number;
     }, $numbers);
 }
+
+interface Item
+{
+}
+
+interface Save
+{
+    public function __invoke(Item $item, bool &$save): mixed;
+}
+
+interface Pool
+{
+    /** @param (callable(Item, bool): int)|Save $callback */
+    public function get(callable $callback): mixed;
+
+    /** @param callable(Item, bool): mixed $callback */
+    public function only(callable $callback): mixed;
+}
+
+function pooled(Pool $pool, Save $save): void
+{
+    $pool->get($save);
+    $pool->only($save);
+}

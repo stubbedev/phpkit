@@ -38,6 +38,11 @@ func (a *Analyzer) referencingCallback(c callee, passed Issue) {
 		return
 	}
 	for callback := range passed.types[1].Atoms() {
+		if callback.Kind() == types.KindNamed && a.anyOf(passed.types[0], func(wanted types.Type) bool {
+			return wanted.Kind() == types.KindNamed && a.check.Contains(wanted, callback)
+		}) {
+			continue
+		}
 		for wanted := range passed.types[0].Atoms() {
 			if position := a.takenByReference(wanted, callback); position > 0 {
 				a.breach(CallbackTakesReference, passed.Span, msgCallbackTakesReference, passed.parameter(), passed.subject, position)

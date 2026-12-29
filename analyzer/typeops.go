@@ -1231,6 +1231,8 @@ type namedCallee struct {
 	member codex.Member
 	class  codex.Class
 	look   codex.Lookup
+	// object is the type of the object that is called itself, if one is.
+	object types.Type
 }
 
 func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
@@ -1241,6 +1243,12 @@ func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 		}
 		fn, ok := a.functionSeen(atom.Literal())
 		return namedCallee{member: fn}, ok
+	case types.KindNamed:
+		if a.invokableObject(atom) {
+			callee, ok := a.namedMethod(atom.Class(), token.TextInvoke)
+			callee.object = atom
+			return callee, ok
+		}
 	case types.KindShape:
 		target, method, ok := callableParts(atom)
 		if !ok || method.Kind() != types.KindStringLit {
@@ -1327,7 +1335,21 @@ func (a *Analyzer) calleeCallable(c namedCallee, spec types.CallableSpec) types.
 	if c.class == (codex.Class{}) {
 		return a.callableFrom(spec, a.calleeParams(c), a.expand(a.functionReturnType(c.member)))
 	}
-	return a.callableFrom(spec, a.calleeParams(c), a.expand(a.bind(a.memberType(c.look), nil, callee{receiver: a.arena.Named(c.class.Name(), types.Exact), class: c.class})))
+	on := callee{receiver: c.object, class: c.class}
+	if spec.Origin != (types.CallableOrigin{}) {
+		on.callable = a.firstClass()
+	}
+	if c.object.IsNil() {
+		on.receiver = a.arena.Named(c.class.Name(), types.Exact)
+		return a.callableFrom(spec, a.calleeParams(c), a.expand(a.bind(a.memberType(c.look), nil, on)))
+	}
+	mark := len(a.params)
+	defer func() { a.params = a.params[:mark] }()
+	for _, p := range a.calleeParams(c) {
+		p.typ = a.bindArgument(p.typ, nil, on)
+		a.params = append(a.params, p)
+	}
+	return a.callableFrom(spec, a.params[mark:], a.expand(a.bind(a.memberType(c.look), nil, on)))
 }
 
 func (c namedCallee) origin() types.CallableOrigin {

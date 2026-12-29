@@ -1022,6 +1022,15 @@ instantiation.php:52:5 inaccessible-method method Checks\Instantiation\Vault::__
 instantiation.php:53:5 enum-instantiation enum Checks\Instantiation\Suit cannot be instantiated
 instantiation.php:54:5 abstract-instantiation class Checks\Instantiation\Shape is abstract and cannot be instantiated
 instantiation.php:57:16 invalid-argument argument $text of Checks\Instantiation\Comment::__construct expects string, 1 given
+invokableobjects.php:6:32 too-few-arguments Closure(int, int): int expects at least 2 arguments, 1 given
+invokableobjects.php:7:32 too-few-arguments Closure(int, int): int expects at least 2 arguments, 1 given
+invokableobjects.php:8:58 invalid-argument argument $a of Closure(int, int): int expects int, 'x' given
+invokableobjects.php:24:28 invalid-argument argument $c of InvokableObjects\p expects callable(string): int, InvokableObjects\C given
+invokableobjects.php:32:54 invalid-argument argument $callback of array_map expects (callable(int): int)|null, InvokableObjects\D given
+invokableobjects.php:34:64 unread-property private property InvokableObjects\H::$x is never read
+invokableobjects.php:39:51 invalid-argument argument $y of Closure(int): int expects int, 'x' given
+invokableobjects.php:44:28 invalid-argument argument $c of InvokableObjects\p expects callable(string): int, InvokableObjects\H<int> given
+invokableobjects.php:51:29 invalid-return-statement InvokableObjects\ac returns 1, declared string
 lambdaaccess.php:58:5 missing-iterable-value-type Checks\LambdaAccess\R::__unserialize has parameter $d with no value type in iterable type array
 lambdaaccess.php:35:13 readonly-property-write property Checks\LambdaAccess\R::$a is readonly here
 lambdaaccess.php:37:22 readonly-property-write property Checks\LambdaAccess\R::$a is readonly here
