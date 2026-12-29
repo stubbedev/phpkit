@@ -3055,7 +3055,9 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 			if ok && !before.maybe && before.typ == narrowed.typ || !ok && !narrowed.path {
 				continue
 			}
-			a.addFact(facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, overflows: narrowed.overflows, truthy: truthy, narrows: true, path: narrowed.path})
+			f := a.factOf(narrowed)
+			f.subject, f.truthy, f.narrows = subject, truthy, true
+			a.addFact(facts, f)
 		}
 		s.facts = facts.facts
 		a.release(branch)

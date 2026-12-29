@@ -148,6 +148,34 @@ documentedarms.php:23:5 on PHPDoc: redundant-condition is_string($id) is always 
 documentedarms.php:26:18 on PHPDoc: redundant-condition is_string($id) is always true
 documentedarms.php:45:10 on PHPDoc: redundant-condition is_string($id) is always true
 documentedarms.php:57:9 on PHPDoc: impossible-condition 'c' is always false
+facts.php:27:27 rand(0, 9) => int<0, 9>, natively int
+facts.php:27:13 $this->held = rand(0, 9) => int<0, 9>, natively int
+facts.php:30:18 $this->held => int<0, 9>, natively int
+facts.php:35:41 $given => int<1, max>, natively mixed
+facts.php:38:27 $given => int<1, max>, natively mixed
+facts.php:38:13 $this->held = $given => int<1, max>, natively mixed
+facts.php:39:13 $this->loose => int, natively mixed
+facts.php:39:28 $given => int<1, max>, natively mixed
+facts.php:39:13 $this->loose = $given => int<1, max>, natively mixed
+facts.php:42:18 $this->held => int<1, max>, natively int
+facts.php:42:31 $this->loose => int<1, max>, natively mixed
+facts.php:47:48 $given => int, natively mixed
+facts.php:50:13 $this->loose => int, natively mixed
+facts.php:50:37 $given => int, natively mixed
+facts.php:50:28 $c ? 1 : $given => int, natively mixed
+facts.php:50:13 $this->loose = $c ? 1 : $given => int, natively mixed
+facts.php:52:13 $this->loose => int, natively mixed
+facts.php:55:18 $this->loose => int, natively mixed
+facts.php:58:18 $this->loose => 2, natively mixed
+facts.php:67:30 $this->name => non-empty-string, natively string
+facts.php:67:23 strlen($this->name) => int<1, max>, natively int<0, max>
+facts.php:67:9 $this->held = strlen($this->name) => int<1, max>, natively int<0, max>
+facts.php:69:18 $this->held => int<1, max>, natively int<0, max>
+facts.php:74:34 $given => list<int>, natively array
+facts.php:76:18 $given => list<int>, natively array
+facts.php:76:28 $i => int, natively mixed
+facts.php:78:31 $i => int, natively mixed
+facts.php:78:17 $this->held = $i => int, natively mixed
 flow.php:8:24 $i => int<1, max>, natively int
 flow.php:8:28 $ds => string, natively mixed
 flow.php:8:35 $b => NativeFlow\B, natively NativeFlow\A

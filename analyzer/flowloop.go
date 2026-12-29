@@ -959,11 +959,11 @@ func (a *Analyzer) widen(next, head *scope) []variable {
 // tell the widened ones, as joining them in another round does.
 func (a *Analyzer) widenFacts(s, start *scope, from []variable) {
 	for _, v := range from {
-		held := s.surely(v.name)
-		if held.IsNil() {
+		held, ok := s.get(v.name)
+		if !ok || held.maybe || held.typ.IsNil() {
 			continue
 		}
-		was, now := a.gained(v.typ, held, start.surely(v.name))
+		was, now := a.gained(v.typ, held.typ, start.surely(v.name))
 		for i := range s.facts {
 			f := &s.facts[i]
 			if f.subject == v.name && !f.guard.IsNil() && types.Equal(f.guard, was) {
@@ -972,9 +972,11 @@ func (a *Analyzer) widenFacts(s, start *scope, from []variable) {
 			switch {
 			case f.variable != v.name || f.typ.IsNil():
 			case types.Equal(f.typ, v.typ):
-				f.typ = held
+				f.typ = held.typ
+				a.widenNative(f, held.native)
 			case types.Equal(f.typ, was):
 				f.typ = now
+				a.widenNative(f, held.native)
 			}
 		}
 	}

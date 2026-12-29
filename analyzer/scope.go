@@ -98,6 +98,35 @@ type fact struct {
 	truthy    bool
 	narrows   bool
 	path      bool
+	// native is the type of a path as far as PHP itself holds it to one, in the arena of the analyzer.
+	native types.ID
+}
+
+// fact gives the fact that a variable holds what it does, of which it is left open when.
+func (v *variable) fact() fact {
+	return fact{variable: v.name, typ: v.typ, overflows: v.overflows, path: v.path}
+}
+
+// factOf gives the fact that a variable or a path holds what it does.
+func (a *Analyzer) factOf(v *variable) fact {
+	f := v.fact()
+	if v.path && !v.native.IsNil() {
+		f.native = a.arena.Import(v.native).ID()
+	}
+	return f
+}
+
+// widenNative lets what a fact tells natively be a type as well.
+func (a *Analyzer) widenNative(f *fact, native types.Type) {
+	if f.native != 0 {
+		f.native = a.join(a.arena.Type(f.native), native).ID()
+	}
+}
+
+// alsoFrom makes a fact hold for what another one that says the same is from as well.
+func (a *Analyzer) alsoFrom(f, other *fact) {
+	f.overflows |= other.overflows
+	a.widenNative(f, a.arena.Type(other.native))
 }
 
 type guard struct {
@@ -650,7 +679,9 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 			continue
 		}
 		if other, ok := otherwise.get(v.name); !ok || other.maybe {
-			facts = append(facts, fact{subject: subject, variable: v.name, typ: v.typ, overflows: v.overflows, truthy: truthy})
+			f := v.fact()
+			f.subject, f.truthy = subject, truthy
+			facts = append(facts, f)
 		}
 	}
 	return facts
@@ -817,7 +848,9 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 				return
 			}
 			if t.subject != v.name && (!v.path || t.scalar) {
-				a.addFact(facts, fact{subject: t.subject, variable: v.name, typ: v.typ, overflows: v.overflows, truthy: t.truthy, path: v.path})
+				f := a.factOf(v)
+				f.subject, f.truthy = t.subject, t.truthy
+				a.addFact(facts, f)
 			}
 		}
 	}
@@ -840,7 +873,9 @@ func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 				return
 			}
 			if g.subject != v.name && (!v.path || g.tellsPaths || isExclusionKey(v.name) || !shared && pathUnder(v.name, g.subject)) {
-				a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, overflows: v.overflows, guard: g.typ, narrows: v.path || shared && !theirs.maybe, path: v.path})
+				f := a.factOf(v)
+				f.subject, f.guard, f.narrows = g.subject, g.typ, v.path || shared && !theirs.maybe
+				a.addFact(facts, f)
 			}
 		}
 	}
@@ -857,10 +892,11 @@ func (a *Analyzer) addFact(facts *factList, f fact) {
 		case !types.Equal(known.typ, f.typ):
 			continue
 		case f.guard.IsNil(), a.check.Contains(known.guard, f.guard):
-			known.overflows |= f.overflows
+			a.alsoFrom(known, &f)
 			return
 		case a.check.Contains(f.guard, known.guard):
-			known.guard, known.overflows = f.guard, known.overflows|f.overflows
+			known.guard = f.guard
+			a.alsoFrom(known, &f)
 			return
 		}
 	}
@@ -930,7 +966,7 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 			f.typ = a.arena.WithoutPrefix(f.typ)
 		}
 		if i != noFact {
-			f.overflows |= other.facts[i].overflows
+			a.alsoFrom(&f, &other.facts[i])
 		}
 		joined = append(joined, f)
 	}
@@ -1037,7 +1073,7 @@ func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
 func (a *Analyzer) enforce(s *scope, i int, f fact) {
 	switch {
 	case i < 0 && f.path:
-		s.narrowPath(f.variable, documented(f.typ).overflowing(f.overflows))
+		s.narrowPath(f.variable, normalized(f.typ, a.arena.Type(f.native)).overflowing(f.overflows))
 	case i < 0:
 	case s.vars.at(i).maybe:
 		a.learnedFrom(s, i, s.vars.at(i).learned(f.typ).overflowing(f.overflows))
