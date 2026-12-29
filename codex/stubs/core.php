@@ -644,6 +644,13 @@ class ReflectionClass implements Reflector, Stringable
     public function isSubclassOf(ReflectionClass|string $class): bool {}
 
     /**
+     * @template TInterface of string
+     * @param TInterface|ReflectionClass<object> $interface
+     * @phpstan-assert-if-true =class-string<new<TInterface>> $this->getName()
+     */
+    public function implementsInterface(ReflectionClass|string $interface): bool {}
+
+    /**
      * @template TAttribute of object
      * @return ($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>)
      */

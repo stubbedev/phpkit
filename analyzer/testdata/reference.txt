@@ -76,6 +76,7 @@ anyobjectstatic.php:3:43 non-existent-method method object::bump() does not exis
 anyobjectstatic.php:6:46 non-existent-method method T::bump() does not exist
 anyobjectstatic.php:8:43 non-existent-method method object::bump() does not exist
 anyobjectstatic.php:9:46 non-existent-property property object::$count does not exist
+anyobjectstatic.php:28:57 non-existent-method method object::bump() does not exist
 apartitems.php:17:16 loose-function-call array_filter compares loosely without a callback
 appendedwhile.php:10:68 impossible-condition $v === 9 is always false
 appendedwhile.php:10:97 unused-assignment value assigned to $a[] is never read
