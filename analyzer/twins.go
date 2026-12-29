@@ -214,7 +214,7 @@ func (a *Analyzer) twinMethods(decl symbols.ClassDecl) []twinMethod {
 // other comes to write the same properties.
 func (a *Analyzer) reachAlike(k codex.Class, x codex.Member, l codex.Class, y codex.Member) bool {
 	mine, theirs := a.reach(k, x), a.reach(l, y)
-	return mine.unknown == theirs.unknown && mine.escapes == theirs.escapes && slices.Equal(mine.properties, theirs.properties)
+	return mine.unknown == theirs.unknown && mine.escapes == theirs.escapes && mine.properties.equal(theirs.properties)
 }
 
 func (a *Analyzer) reach(k codex.Class, m codex.Member) ownUse {
@@ -224,7 +224,6 @@ func (a *Analyzer) reach(k codex.Class, m codex.Member) ownUse {
 	}
 	var own ownUse
 	a.callsWrite(k, []ownCall{{look: look, exact: true}}, nil, &own)
-	own.properties = slices.Sorted(slices.Values(own.properties))
 	return own
 }
 

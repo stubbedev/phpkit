@@ -485,12 +485,12 @@ func (a *Analyzer) readonlySet(d declared) (string, bool) {
 	if !ok || !walkable(d.class, look) {
 		return token.TextNone, false
 	}
-	written := a.methodUses.found[a.useOf(d.class, look, useAsk{kind: propertiesWritten})].properties
-	i := slices.IndexFunc(written, isReadonly)
-	if i < 0 {
-		return token.TextNone, false
+	for name := range a.methodUses.found[a.useOf(d.class, look, useAsk{kind: propertiesWritten})].properties.all() {
+		if isReadonly(name) {
+			return name, true
+		}
 	}
-	return written[i], true
+	return token.TextNone, false
 }
 
 func (a *Analyzer) provenOperands(op token.Kind, l, r types.Type, at ast.Span) {

@@ -81,7 +81,7 @@ func (a *Analyzer) objectMayThrow(key string, d declared, thrown thrownAtMost, s
 	}
 	var own ownUse
 	a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, within, &own)
-	if !own.unknown && len(own.properties) == 0 || own.unknown && a.receiverEffect(d) != writesReceiver {
+	if !own.unknown && own.properties.empty() || own.unknown && a.receiverEffect(d) != writesReceiver {
 		a.mayThrowAtMost(s, thrown)
 		return
 	}

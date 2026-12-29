@@ -343,8 +343,8 @@ func (a *Analyzer) objectPassed(key string, passed passedObject, mayWrite bool, 
 		}
 		return
 	}
-	own.writtenTo(key, len(own.properties)+len(own.computed) > 0, s)
-	if len(own.computed) > 0 {
+	own.writtenTo(key, !own.properties.empty() || !own.computed.empty(), s)
+	if !own.computed.empty() {
 		s.writeObject(key, token.TextNone, own.computes, certain(a.arena.Mixed(types.MixedNonNull)))
 	}
 	if mayWrite && key == token.TextThis && a.fn.inClass {

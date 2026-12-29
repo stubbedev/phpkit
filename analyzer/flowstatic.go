@@ -374,9 +374,15 @@ func (a *Analyzer) keepsInitializer(name string) bool {
 	return !a.variablesWritten(a.fn.body)[name]
 }
 
+// searches counts code that is walked for one question.
+func (a *Analyzer) searches(code ast.Node) {
+	span := code.Span()
+	a.codeSearched += int(span.End - span.Start)
+}
+
 // variablesWritten gives the names of the variables that a body may write.
 func (a *Analyzer) variablesWritten(body ast.Block) map[string]bool {
-	a.bodiesSearched++
+	a.searches(body.Node())
 	w := writtenNames{a: a, names: map[string]bool{}}
 	ast.Walk(body.Node(), w.visit)
 	return w.names

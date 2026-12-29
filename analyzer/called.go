@@ -2,7 +2,6 @@ package analyzer
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -112,13 +111,14 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 	a.quiet--
 	a.absorb(exit, s)
 	from := len(a.calledPaths)
+	a.calledNames.reset()
 	for _, key := range a.writes[mark:] {
-		if slices.ContainsFunc(a.calledPaths[from:], func(w written) bool { return w.variable == key }) {
+		if a.calledNames.number(key) < len(a.calledPaths)-from {
 			continue
 		}
 		w := written{variable: key}
 		property, _ := propertyOf(strings.TrimPrefix(key, token.TextThis))
-		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) && !a.lambdaWritten(a.walking.class, property) {
+		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) && !a.lambdaWritten(a.walking.class).has(property) {
 			w.valued = v.valued
 		}
 		a.calledPaths = append(a.calledPaths, w)

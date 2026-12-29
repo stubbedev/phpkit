@@ -309,20 +309,22 @@ func (a *Analyzer) untracedWritten(w aliasWrite, property string, s *scope) {
 
 // untracedReceiverWritten doubts what a method writes on its receiver on the other objects
 // that may be the receiver.
-func (a *Analyzer) untracedReceiverWritten(object ast.Expr, s *scope, properties ...string) {
+func (a *Analyzer) untracedReceiverWritten(object ast.Expr, properties propertySet, s *scope) {
+	if !a.tracesNot(object) {
+		return
+	}
+	for property := range properties.all() {
+		a.untracedWritten(aliasWrite{object: object, spelled: property, names: a.arena.StringLit(property)}, property, s)
+	}
+}
+
+// tracesNot tells whether other names of an object are doubted that a method is called on.
+func (a *Analyzer) tracesNot(object ast.Expr) bool {
 	if a.strict&StrictAliases != 0 {
-		return
+		return false
 	}
-	if _, ok := a.stateKey(object); !ok && object.Kind() != ast.KindArrayDimFetch {
-		return
-	}
-	for _, property := range properties {
-		w := aliasWrite{object: object, spelled: property}
-		if property != token.TextNone {
-			w.names = a.arena.StringLit(property)
-		}
-		a.untracedWritten(w, property, s)
-	}
+	_, ok := a.stateKey(object)
+	return ok || object.Kind() == ast.KindArrayDimFetch
 }
 
 func (a *Analyzer) untraced(object ast.Expr, s *scope) bool {

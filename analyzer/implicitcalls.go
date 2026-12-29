@@ -168,7 +168,7 @@ func (a *Analyzer) anyImplicitly(ran bool) {
 }
 
 func (a *Analyzer) implicitlyWritten(w implicitWrite) {
-	if !w.own.unknown && len(w.own.properties) > 0 || !w.statics.empty() {
+	if !w.own.unknown && !w.own.properties.empty() || !w.statics.empty() {
 		a.implicitWrites = append(a.implicitWrites, w)
 	}
 }
@@ -1265,7 +1265,7 @@ func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 	if a.forgetsAliases() {
 		return
 	}
-	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: ownUse{properties: ran.writes}})
+	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: ownUse{properties: a.withProperties(propertySet{}, slices.Values(ran.writes))}})
 }
 
 // ranHook is what running the body of a hook does.

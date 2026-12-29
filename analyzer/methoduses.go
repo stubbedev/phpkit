@@ -15,6 +15,7 @@ import (
 // ownUseKind is what is asked about a method: which properties of its own object it
 // writes, which it reads, which of them a walk of its body may find assigned, or those it is
 // seen to write: by what the class inherits too, and also where not all it writes is known.
+// What it is declared to write counts what its body names, whatever else that may do.
 type ownUseKind uint8
 
 const (
@@ -23,6 +24,7 @@ const (
 	onlyReading
 	propertiesAssigned
 	propertiesSeenWritten
+	propertiesDeclaredWritten
 )
 
 // useAsk is what is asked about a method, and the one file whose bodies may be read to
@@ -60,6 +62,8 @@ type methodUses struct {
 	found     []methodUse
 	walking   []int
 	inherited inheritedUses
+	// lambdas holds what the closures of a class write, by its name.
+	lambdas map[string]propertySet
 }
 
 func (w *methodUses) reset() {
@@ -67,6 +71,7 @@ func (w *methodUses) reset() {
 	clear(w.found)
 	w.found = w.found[:0]
 	w.inherited.reset()
+	clear(w.lambdas)
 }
 
 func (w *ownUse) join(x ownUse) {
@@ -75,11 +80,7 @@ func (w *ownUse) join(x ownUse) {
 		return
 	}
 	w.escapes = w.escapes || x.escapes
-	if len(w.properties) == 0 {
-		w.properties = slices.Clip(x.properties)
-		return
-	}
-	w.properties = addNames(w.properties, slices.Values(x.properties))
+	w.properties = w.properties.with(x.properties)
 }
 
 // callsWrite adds what calls to methods of a class come to write.
@@ -156,7 +157,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		return at
 	}
 	at, depth := len(w.found), len(w.walking)
-	w.places[key], w.found, w.walking = at, append(w.found, methodUse{}), append(w.walking, at)
+	w.places[key], w.found, w.walking = at, append(w.found, methodUse{lowest: depth}), append(w.walking, at)
 	own, body := methodUse{lowest: depth}, m.Body(a)
 	own.givesThis = body.GivesThis()
 	var calls iter.Seq[string]
@@ -172,7 +173,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		}
 		calls = a.callsAndAccesses(class, look, ask.in)
 		own.lends = body.LendsProperties()
-		own.bodyWrites(a, class, look, a.lentWithin(ask.in))
+		a.bodyWrites(&own.ownUse, class, look, a.lentWithin(ask.in))
 		own.escapes = own.escapes || body.Flags()&codex.RunsOutside != 0
 	case propertiesRead:
 		calls, own.lends = ownCalls(body), true
@@ -188,8 +189,8 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	case propertiesAssigned:
 		calls = body.CallsAnywhere()
 		own.lends = body.LendsProperties()
-		own.bodyWrites(a, class, look, a.calleeWritesOf)
-		own.properties = addNames(own.properties, body.LambdaWrites())
+		a.bodyWrites(&own.ownUse, class, look, a.calleeWritesOf)
+		own.properties = a.withProperties(own.properties, body.LambdaWrites())
 		own.unknown = own.unknown || body.Flags()&codex.WritesUnnamed != 0
 	case propertiesSeenWritten:
 		if !ownCode(class, look) {
@@ -200,9 +201,11 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		}
 		calls = a.callsAndAccesses(class, look, ask.in)
 		own.lends = body.LendsProperties()
-		own.bodyWrites(a, class, look, a.lentWithin(ask.in))
+		a.bodyWrites(&own.ownUse, class, look, a.lentWithin(ask.in))
 		own.escapes, own.unknown = own.escapes || own.unknown, false
 		a.parentWrites(class, look, ask, &own)
+	case propertiesDeclaredWritten:
+		a.declaredUse(class, look, ask, &own)
 	}
 	w.found[at] = own
 	if calls != nil {
@@ -217,6 +220,53 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	}
 	w.walking = w.walking[:depth]
 	return at
+}
+
+// declaredUse adds what a body names as written, and what the methods do that it calls on its
+// object. Where they may write more, what is named is kept.
+func (a *Analyzer) declaredUse(class codex.Class, look codex.Lookup, ask useAsk, own *methodUse) {
+	m := look.Member()
+	if a.cb.Builtin(m.File()) {
+		a.builtinOwnWrites(&own.ownUse, class, m)
+		return
+	}
+	follow := func(called codex.Lookup, ok bool) {
+		if !ok {
+			return
+		}
+		next := &a.methodUses.found[a.useOf(class, called, ask)]
+		if !next.walked() {
+			own.lowest = min(own.lowest, next.lowest)
+		}
+		own.unknown = own.unknown || next.unknown
+		own.replacements = addNames(own.replacements, slices.Values(next.replacements))
+		own.properties, own.replaced = own.properties.with(next.properties), own.replaced.with(next.replaced)
+	}
+	if !ownCode(class, look) {
+		if replacing, shared := a.sharedUse(class, look, ask, own); shared {
+			if replacing != nil {
+				for name := range replacing {
+					follow(a.calledBy(class, look, name, shared))
+				}
+			}
+			return
+		}
+	}
+	body := m.Body(a)
+	own.replaced = a.withProperties(own.replaced, slices.Values(a.bodyWrites(&own.ownUse, class, look, a.calleeWritesAnalysed)))
+	own.replaced = a.withProperties(own.replaced, body.Replaces())
+	for name := range body.Calls() {
+		if ask.view != noView {
+			if replaced, ok := a.replacedCall(class, look, name, ask.view); ok {
+				own.replacements = addName(own.replacements, replaced)
+				continue
+			}
+		}
+		follow(a.methodRunFrom(class, look, name))
+	}
+	for name := range body.ParentCalls() {
+		follow(a.parentMethod(class, look, name))
+	}
 }
 
 // lentWithin gives what the callees of a method write of what it lends them, of the one file
@@ -259,7 +309,7 @@ func (a *Analyzer) resultUsed(class codex.Class, look codex.Lookup, called strin
 	}
 	if ask.kind == propertiesSeenWritten {
 		own.escapes = true
-		own.properties = addNames(own.properties, a.writtenOnOthers(class, look))
+		own.properties = a.withProperties(own.properties, a.writtenOnOthers(class, look))
 		return
 	}
 	own.ownUse = ownUse{unknown: true}
@@ -477,7 +527,7 @@ func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 			if fetch := ast.Narrow[ast.PropertyFetch](n); codex.IsThis(fetch.Object(), site.src.Text) {
 				name, named := codex.PropertyName(fetch, site.src.Text)
 				own.unknown = !named || !storedIn(class, name)
-				own.properties = addName(own.properties, name)
+				own.properties = a.withProperty(own.properties, name)
 			}
 		case ast.KindStaticCall:
 			own.unknown = a.callsAncestorMethod(site, ast.Narrow[ast.StaticCall](n))
@@ -494,18 +544,18 @@ func storedIn(class codex.Class, property string) bool {
 }
 
 // readsAny tells whether a method is known to read one of the properties.
-func (a *Analyzer) readsAny(class codex.Class, method string, properties []string) bool {
+func (a *Analyzer) readsAny(class codex.Class, method string, properties propertySet) bool {
 	look, ok := class.Method(method)
 	if !ok || !walkable(class, look) {
 		return false
 	}
 	read := a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesRead})]
-	return !read.unknown && slices.ContainsFunc(read.properties, func(p string) bool { return slices.Contains(properties, p) })
+	return !read.unknown && read.properties.meets(properties)
 }
 
 // assignsNothing tells whether walking a method and those it calls is known to find no
 // property of $this assigned.
 func (a *Analyzer) assignsNothing(class codex.Class, look codex.Lookup) bool {
 	assigned := a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesAssigned})]
-	return !assigned.unknown && len(assigned.properties) == 0
+	return !assigned.unknown && assigned.properties.empty()
 }
