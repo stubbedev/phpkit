@@ -2,6 +2,7 @@ package codex_test
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
@@ -136,19 +138,24 @@ func nameAround(class codex.ClassLike, member codex.Member) string {
 }
 
 // The files differ in the case of their names alone, and so do the names of the classes in them.
+// Where the file system ignores that, the second takes the place of the first.
 func TestAnonymousClassesOfPathsThatDifferInCase(t *testing.T) {
 	b := codextest.NewBuilder(t, nil, token.Latest)
-	var names []string
+	held := map[string][]string{}
 	for _, c := range casefile.Fixed(t, anonymousCased, 2) {
+		var names []string
 		for class := range b.Add(c[0], c[1]).Scan.Classes() {
 			if class.Name() != casedBase {
 				names = append(names, class.Name())
 			}
 		}
+		held[hostfs.Key(c[0])] = names
 	}
+	names := slices.Concat(slices.Collect(maps.Values(held))...)
 	for _, name := range names {
-		if _, ok := b.Codebase.Class(strings.ToLower(name)); ok != slices.Contains(names, strings.ToLower(name)) {
-			t.Errorf(errCased, strings.ToLower(name), ok)
+		lower := strings.ToLower(name)
+		if _, ok := b.Codebase.Class(lower); ok != slices.Contains(names, lower) {
+			t.Errorf(errCased, lower, ok)
 		}
 		if k, ok := b.Codebase.Class(name); !ok || k.Name() != name {
 			t.Errorf(errCased, name, ok)

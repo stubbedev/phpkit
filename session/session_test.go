@@ -660,8 +660,8 @@ func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
 					t.Errorf(errUnreached, what, file, found[file], fresh[file])
 				}
 			}
-			classes := strings.ReplaceAll(strings.Join(change.Classes, separator), token.ToLowerASCII(r.dir), token.TextNone)
-			classes = codextest.SlashPaths(classes, token.ToLowerASCII(strings.TrimPrefix(path, r.dir)))
+			classes := strings.ReplaceAll(strings.Join(change.Classes, separator), r.dir, token.TextNone)
+			classes = codextest.SlashPaths(classes, strings.TrimPrefix(path, r.dir))
 			lines = append(lines, fmt.Sprintf(lineRest, what, classes, strings.Join(differ, separator)))
 			analysed(t, r.dir, r.s, r.s.Files(), found)
 			for file, want := range fresh {
