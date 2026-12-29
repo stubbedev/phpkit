@@ -723,12 +723,16 @@ func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []t
 
 func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 	binds := a.open(l, seed, func(types.Type) types.Type { return a.arena.Never() })
-	for round := range maxPasses {
+	for round := 0; ; round++ {
 		next := a.inferLambdaReturn(l, binds, a.probeLambda(l, binds, s))
 		if round >= widenAfter {
+			widen := a.widened
+			if round >= maxPasses {
+				widen = a.joinedForm
+			}
 			for k := range next {
 				if k < len(binds) {
-					next[k].raw = a.widened(binds[k].raw, next[k].raw)
+					next[k].raw = widen(binds[k].raw, next[k].raw)
 				}
 			}
 		}
@@ -737,7 +741,6 @@ func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 		}
 		binds = next
 	}
-	return seed
 }
 
 func (a *Analyzer) probeLambda(l lambda, binds []bound, s *scope) types.Type {

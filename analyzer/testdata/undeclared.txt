@@ -1,3 +1,9 @@
+accumulatedforms.php:8 $all = array_reduce($items, fn ($carry, $item) => [$carry, $item], null) => array{array{array{array{mixed, int}|null, int}|null, int}|null, int}|null
+accumulatedforms.php:16 $sum = array_reduce($items, fn ($carry, $item) => $carry + $item, 0) => int
+accumulatedforms.php:24 $text = array_reduce($items, fn ($carry, $item) => $carry . $item, '') => lowercase-string&uppercase-string
+accumulatedforms.php:6:1 missing-return-type AccumulatedForms\nested has no return type
+accumulatedforms.php:14:1 missing-return-type AccumulatedForms\summed has no return type
+accumulatedforms.php:22:1 missing-return-type AccumulatedForms\joined has no return type
 aliasedbyname.php:11 $r = &$$name => mixed
 aliasedbyname.php:13 $r = [] => array{}
 aliasedbyname.php:21 $all['x'] = [] => array{}
