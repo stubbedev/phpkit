@@ -100,3 +100,44 @@ final class Box
         return $this->item !== null && rand(0, 1) === 1;
     }
 }
+
+abstract class Size
+{
+    /** @phpstan-assert-if-true Known $this */
+    public function isKnown(): bool
+    {
+        return false;
+    }
+
+    /** @phpstan-assert-if-true Large $this */
+    public function isLarge(): bool
+    {
+        return false;
+    }
+
+    /** @phpstan-assert-if-true Forgetful $this */
+    public function forgets(): bool
+    {
+        return false;
+    }
+}
+
+class Known extends Size
+{
+    public function isKnown(): bool
+    {
+        return true;
+    }
+}
+
+final class Large extends Known
+{
+    public function isLarge(): bool
+    {
+        return true;
+    }
+}
+
+final class Forgetful extends Size
+{
+}

@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
@@ -58,7 +60,7 @@ func (a *Analyzer) methodPromises(look codex.Lookup, by subject) []promise {
 	for above := range look.Overridden() {
 		found = a.promised(found, m, above.Member(), subject{class: above.Declaring().Name(), name: above.Name()}, func(t types.Type) types.Type { return above.InClass(a.arena, t) })
 	}
-	return found
+	return slices.DeleteFunc(found, func(p promise) bool { return p.implied && a.overriddenByDenied(p, look) })
 }
 
 func (a *Analyzer) promises(m codex.Member, by subject, declared func(types.Type) types.Type) []promise {
@@ -89,6 +91,22 @@ func (a *Analyzer) promised(found []promise, m, promising codex.Member, by subje
 		}
 	}
 	return found
+}
+
+// overriddenByDenied tells whether an assertion denies classes for $this that each have a method
+// of their own in place of the one whose body is read, so that a call on them never runs it.
+func (a *Analyzer) overriddenByDenied(p promise, look codex.Lookup) bool {
+	return p.negated && p.path == assertedPath{target: token.TextThis} && a.allOf(p.typ, func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return false
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok || !k.Extends(look.Declaring().Name()) {
+			return false
+		}
+		own, ok := k.Method(look.Name())
+		return ok && own.Member() != look.Member()
+	})
 }
 
 // provenPromises reports the assertions that nothing shows where the body returns a value, or

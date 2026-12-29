@@ -1976,6 +1976,7 @@ otherresult.php:46:5 unproven-assertion nothing shows that $value is not int whe
 otherresult.php:58:5 unproven-assertion nothing shows that $value is null where Proof\OtherResult\truthy returns, as @phpstan-assert-if-true of Proof\OtherResult\truthy says without an = before the type: it is 0|''|'0'|null
 otherresult.php:70:5 unproven-assertion nothing shows that $value is not null where Proof\OtherResult\presentAndOdd returns, as @phpstan-assert-if-false of Proof\OtherResult\presentAndOdd says without an = before the type: it is int|null
 otherresult.php:100:9 unproven-assertion nothing shows that $this->item is not Proof\OtherResult\Item where Proof\OtherResult\Box::mayHaveItem returns, as @phpstan-assert-if-true of Proof\OtherResult\Box::mayHaveItem says without an = before the type: it is Proof\OtherResult\Item|null
+otherresult.php:121:9 unproven-assertion nothing shows that $this is not Proof\OtherResult\Forgetful where Proof\OtherResult\Size::forgets returns, as @phpstan-assert-if-true of Proof\OtherResult\Size::forgets says without an = before the type: it is $this(Proof\OtherResult\Size)
 outsidewrites.php:8:5 unproven-call nothing shows that Closure accepts these arguments
 outsidewrites.php:9:5 invalid-return-statement OutsideWritesProven\kept returns mixed, declared int
 outsidewrites.php:14:5 unproven-call nothing shows that Closure accepts these arguments
