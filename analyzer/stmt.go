@@ -995,7 +995,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.returnedReference(r.Value())
 	a.hiddenReturn(t, r.Value())
 	a.returnsUndeclared(r.Value(), t)
-	a.returnsConverted(t)
+	a.returnsConverted(t, r.Span())
 	if isVoid(t) {
 		t = a.arena.Null()
 	}

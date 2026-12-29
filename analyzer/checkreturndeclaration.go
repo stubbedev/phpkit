@@ -127,7 +127,10 @@ func (a *Analyzer) returnsAsBuiltin() bool {
 	return false
 }
 
-func (a *Analyzer) returnsConverted(t types.Type) {
+func (a *Analyzer) returnsConverted(t types.Type, at ast.Span) {
+	if a.followsImplicitCalls() && !a.strictTypes && !a.fn.returns.IsNil() && !a.generator() {
+		a.textRuns(a.declaredReturn(), t, at)
+	}
 	if a.quiet > 0 || !a.enabled.has(ImplicitStringCast) || a.strictTypes || !a.declaresReturn() || !a.anyOf(a.declaredReturn(), isPlainString) {
 		return
 	}
@@ -162,7 +165,7 @@ func (a *Analyzer) arrowDeclaration(value ast.Expr, t types.Type) {
 	undeclared, converted := a.flow.undeclared, a.flow.converted
 	a.flow.undeclared, a.flow.converted = types.Type{}, types.Type{}
 	a.returnsUndeclared(value, t)
-	a.returnsConverted(t)
+	a.returnsConverted(t, value.Span())
 	a.returnDeclaration([]types.Type{t})
 	a.flow.undeclared, a.flow.converted = undeclared, converted
 }

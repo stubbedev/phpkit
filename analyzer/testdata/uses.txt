@@ -93,6 +93,9 @@ linked.php:24:32 $sibling->parent => reads Uses\Linked\Node::parent
 linked.php:25:13 $sibling->parent->next = $sibling => implicitly calls Uses\Linked\Node::__destruct
 linked.php:25:13 $sibling->parent->next => writes Uses\Linked\Node::next
 linked.php:25:13 $sibling->parent => reads Uses\Linked\Node::parent
+returned.php:20:5 return new Text(); => implicitly calls Uses\Returned\Text::__toString
+returned.php:25:5 return $text; => implicitly calls Uses\Returned\Text::__toString
+returned.php:35:12 fn(): string => $text => implicitly calls Uses\Returned\Text::__toString
 uses.php:12:16 strtoupper($this->raw) => calls strtoupper
 uses.php:12:27 $this->raw => reads Uses\Magic::raw
 uses.php:13:30 $this->raw => writes Uses\Magic::raw
