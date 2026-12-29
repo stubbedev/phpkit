@@ -54,10 +54,16 @@ const (
 	functionJoin                = "join"
 	functionSubstrReplace       = "substr_replace"
 	functionStrtr               = "strtr"
+	functionNumberFormat        = "number_format"
 	functionClassImplements     = "class_implements"
 	functionClassUses           = "class_uses"
 	functionClassParents        = "class_parents"
 	classAutoloadArg            = 1
+	decimalPointArg             = 2
+	thousandsArg                = 3
+	writtenInfinity             = "inf"
+	writtenNegativeInfinity     = "-inf"
+	writtenNaN                  = "nan"
 	functionMbConvertEncoding   = "mb_convert_encoding"
 	encodingFromArg             = 2
 	encodingDetect              = "auto"
@@ -215,6 +221,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionJSONEncode:          jsonThrowing(jsonEncodeFlagsArg),
 	functionJSONDecode:          jsonDecoded,
 	functionObGetFlush:          buffered,
+	functionNumberFormat:        groupedNumber,
 	functionClassImplements:     classRelations,
 	functionClassUses:           classRelations,
 	functionClassParents:        classRelations,
@@ -1772,6 +1779,27 @@ func classRelations(c Call) (types.Type, bool) {
 		return c.from.without(returns, types.KindFalse), true
 	}
 	return c.Arena.Benevolent(returns), true
+}
+
+// groupedNumber is number_format(). What it writes is a number again where nothing stands
+// between the thousands, and nothing or a dot before the decimals, but for a float that is
+// not finite.
+func groupedNumber(c Call) (types.Type, bool) {
+	point, pointed := c.arg(decimalPointArg)
+	between, grouped := c.arg(thousandsArg)
+	if !pointed || !grouped || !c.from.allOf(point, separatesDecimals) || !c.from.allOf(between, isEmptyText) {
+		return types.Type{}, false
+	}
+	ar := c.Arena
+	numeric := ar.String(types.Numeric)
+	if number, ok := c.arg(0); ok && c.from.allOf(number, isInt) {
+		return numeric, true
+	}
+	return c.from.oneOf(numeric, ar.StringLit(writtenInfinity), ar.StringLit(writtenNegativeInfinity), ar.StringLit(writtenNaN)), true
+}
+
+func separatesDecimals(atom types.Type) bool {
+	return isNull(atom) || isEmptyText(atom) || isTextLiteral(atom) && atom.Literal() == token.Dot.Text()
 }
 
 func mbConvertEncoding(c Call) (types.Type, bool) {
