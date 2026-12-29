@@ -500,7 +500,7 @@ func (a *Analyzer) willOverwrite(target ast.Expr, value valued) {
 }
 
 func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
-	a.sweptWritten(target)
+	a.sweptWritten(target, s)
 	a.overwriteReferred(target, value, s)
 }
 

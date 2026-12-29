@@ -216,7 +216,7 @@ func dimRoot(e ast.Expr) (ast.Variable, bool) {
 }
 
 func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
-	a.sweptWritten(target)
+	a.sweptWritten(target, s)
 	a.put(target, value, s)
 }
 

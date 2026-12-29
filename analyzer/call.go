@@ -491,7 +491,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	v, isVariable := ast.As[ast.Variable](arg.Value())
 	if held, ok := dimRoot(arg.Value()); ok && d.mayRefer(i, at.name) {
 		a.captureWritten(ast.VariableName(a.src.Text, held), s)
-		a.sweptWritten(arg.Value())
+		a.sweptWritten(arg.Value(), s)
 	}
 	switch {
 	case isVariable && a.readsReference(d, i, at.name):

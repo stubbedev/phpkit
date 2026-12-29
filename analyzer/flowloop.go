@@ -44,6 +44,9 @@ type exit struct {
 	// swept is what a foreach goes over, where it comes to items that were written on the
 	// way otherwise than through its variable.
 	swept ast.Expr
+	// shared has the variables that refer to items of what a foreach by value goes over still
+	// after its variable was given something else.
+	shared []string
 	// overlaid tells that a foreach in the body puts its own keys or items in a variable
 	// of this one.
 	overlaid bool
@@ -241,12 +244,15 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 // is news.
 func (a *Analyzer) sweepWritten(back *scope, round int) bool {
 	e := &a.exits[len(a.exits)-1]
-	if e.swept.IsNil() || back.exited {
+	if e.swept.IsNil() && len(e.shared) == 0 || back.exited {
 		return false
 	}
-	key, value := a.iterateValue(a.quietly(e.swept, back))
 	before := iteration{e.key, e.value}
-	e.key, e.value = e.key.with(key.each(a.orArrayKey), a.either), e.value.with(a.mixedOr(value), a.either)
+	if !e.swept.IsNil() {
+		key, value := a.iterateValue(a.quietly(e.swept, back))
+		e.key, e.value = e.key.with(key.each(a.orArrayKey), a.either), e.value.with(a.mixedOr(value), a.either)
+	}
+	e.value = a.withShared(e.value, e.shared, back)
 	if round >= widenAfter {
 		e.key, e.value = before.key.with(e.key, a.widenedPass), before.value.with(e.value, a.widenedPass)
 	}
@@ -255,14 +261,40 @@ func (a *Analyzer) sweepWritten(back *scope, round int) bool {
 
 // sweptWritten notes that something is written to an array that a foreach goes over by
 // reference, or to a part of it, by its name.
-func (a *Analyzer) sweptWritten(target ast.Expr) {
+func (a *Analyzer) sweptWritten(target ast.Expr, s *scope) {
+	whole := target
 	target = itemRoot(target)
 	for i := range a.exits[a.fn.exits:] {
 		e := &a.exits[a.fn.exits+i]
+		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && s.references.live() > 0 && a.sameState(f.Subject(), whole) {
+			a.keepSweptItems(e, f.Subject(), s)
+		}
 		if subject, ok := a.sweeping(e.stmt); ok && e.swept.IsNil() && a.sameState(itemRoot(subject), target) {
 			e.swept = subject
 		}
 	}
+}
+
+// keepSweptItems notes what refers to items of what a foreach goes over, before its variable is
+// given something else.
+func (a *Analyzer) keepSweptItems(e *exit, subject ast.Expr, s *scope) {
+	for _, over := range a.placesOf(subject, s) {
+		for _, r := range a.referencesInside(over.slot, s) {
+			if !slices.Contains(e.shared, r.name) {
+				e.shared = append(e.shared, r.name)
+			}
+		}
+	}
+}
+
+// withShared gives an item with what the variables that refer to one may have put in it.
+func (a *Analyzer) withShared(item valued, names []string, s *scope) valued {
+	for _, name := range names {
+		if held, ok := s.get(name); ok {
+			item = item.with(a.mixedOr(held.valued), a.either)
+		}
+	}
+	return item
 }
 
 // sharedWritten notes that something is written to an item that a variable refers to. A
@@ -297,8 +329,11 @@ func (a *Analyzer) sweptMade(r *slotReference, s *scope) {
 // sharedItem gives what an item that a variable refers to holds by now, which a foreach by
 // value over a copy of the array finds in it as well.
 func (a *Analyzer) sharedItem(f ast.Foreach, it iteration, s *scope) valued {
-	value := it.value
-	if f.ByRef() || s.references.live() == 0 {
+	if f.ByRef() {
+		return it.value
+	}
+	value := a.withShared(it.value, a.exits[len(a.exits)-1].shared, s)
+	if s.references.live() == 0 {
 		return value
 	}
 	for _, over := range a.placesOf(f.Subject(), s) {
