@@ -3356,7 +3356,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range k.Decl().Templates() {
-		value := a.unconstrained(t, unknown)
+		value := a.unconstrained(t, unknown, binds)
 		var inferred types.Type
 		for _, b := range binds {
 			if b.template.Name() == t.Name() && strings.EqualFold(b.template.Owner(), k.Name()) {
@@ -3399,10 +3399,10 @@ func boundedTemplates(k codex.Class) bool {
 	return false
 }
 
-func (a *Analyzer) unconstrained(t codex.Template, unknown types.Type) types.Type {
+func (a *Analyzer) unconstrained(t codex.Template, unknown types.Type, binds []bound) types.Type {
 	for _, limit := range [...]types.Type{t.Default(), t.Bound()} {
 		if !limit.IsNil() {
-			return a.arena.Import(limit)
+			return a.resolvedBound(a.arena.Import(limit), binds)
 		}
 	}
 	return unknown

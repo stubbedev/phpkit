@@ -11,5 +11,5 @@
 76:22 [8.3] $callback => (Closure(Templatebounds\Builder<TModel>): mixed)|Closure
 79:9 [8.3] invalid-return-statement Templatebounds\Relations::query returns Templatebounds\Builder<Templatebounds\Model>, declared Templatebounds\Builder<TModel>
 104:18 [8.3] $relationship => mixed
-106:18 [8.3] $made => Templatebounds\Pending<Templatebounds\Model, $this(Templatebounds\Relations), Templatebounds\Many<TIntermediate, TDeclaring>>
+106:18 [8.3] $made => Templatebounds\Pending<Templatebounds\Model, $this(Templatebounds\Relations), Templatebounds\Many<Templatebounds\Model, $this(Templatebounds\Relations)>>
 180:18 [8.3] $reduced => non-empty-array|ArrayAccess

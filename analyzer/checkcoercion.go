@@ -261,7 +261,7 @@ func (a *Analyzer) withoutTold(named types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for template := range k.Decl().Templates() {
-		a.typeBuf = append(a.typeBuf, a.unconstrained(template, a.arena.UnresolvedMixed()))
+		a.typeBuf = append(a.typeBuf, a.unconstrained(template, a.arena.UnresolvedMixed(), nil))
 	}
 	return a.arena.Named(named.Class(), types.Exact, a.typeBuf[mark:]...)
 }
