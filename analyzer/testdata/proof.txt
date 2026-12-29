@@ -1736,6 +1736,8 @@ matchedafter.php:55:21 missing-throws-docblock App\MatchedAfter\Written::item ca
 matchedagain.php:20:9 possibly-invalid-return-statement MatchedAgain\Range::clamp returns DateTimeImmutable|null, declared DateTimeImmutable
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+missingelements.php:14:17 possibly-invalid-argument argument $element of MissingElements\size expects SimpleXMLElement, SimpleXMLElement|null given
+missingelements.php:21:17 possibly-invalid-argument argument $element of MissingElements\size expects SimpleXMLElement, SimpleXMLElement|null given
 mixedbytes.php:10:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 mixedbytes.php:10:5 unproven-offset nothing shows that mixed is a single byte, and a string offset stores no more than that
 mixedbytes.php:19:5 uncaught-error Error can be thrown here, and nothing catches or declares it

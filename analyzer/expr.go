@@ -730,7 +730,10 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		}
 	}
 	mark := len(a.flow.evaluated)
+	pursued := a.pursued
+	a.pursued = as.Target()
 	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
+	a.pursued = pursued
 	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark)).doubting(a.flow.doubts && a.doubtedSince(mark))
 	if holdsInt(result) {
 		value = value.overflowing(a.operationOverflows(compoundOps[op], a.evaluated(as.Target(), mark), a.evaluated(as.Value(), mark)))

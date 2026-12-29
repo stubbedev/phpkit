@@ -59,6 +59,7 @@ type surroundings struct {
 	mappedInAll     int
 	mixedOrigin     mixedOrigin
 	creating        ast.Expr
+	pursued         ast.Expr
 	writing         offsetWriteBack
 	declaredFrom    int
 	liveExits       int

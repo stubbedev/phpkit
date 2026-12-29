@@ -5124,8 +5124,30 @@ func (a *Analyzer) checksNameless(object ast.Expr, held types.Type) bool {
 	return a.infersAsPsalm() && !a.uncheckedMixed(held) && !isThis(object, a.src.Text)
 }
 
+// fetchNamed reads a property by its name. PHP gives an empty element for a child that an XML
+// element does not have, and null for what is read from that one.
 func (a *Analyzer) fetchNamed(p ast.PropertyFetch, object types.Type, name string, linked bool, s *scope) types.Type {
-	return a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span(), object: p.Object(), linked: linked}, s)
+	child := a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyAccess, name: name, at: p.Span(), object: p.Object(), linked: linked}, s)
+	if !a.mayBeMissing(p.Object(), object) || a.undefinedRead != definedRead || a.leadsToWrite(p) {
+		return child
+	}
+	return a.failing(child)
+}
+
+// mayBeMissing tells whether an XML element is one that its parent may not have. What children()
+// and attributes() give is there for every element that is, which only a proof asks for.
+func (a *Analyzer) mayBeMissing(element ast.Expr, held types.Type) bool {
+	return (element.Kind() == ast.KindPropertyFetch || a.strict&StrictBuiltins != 0) &&
+		held.Benevolent() && a.anyOf(held, isNull) && a.anyOf(held, a.holdsXML)
+}
+
+// leadsToWrite tells whether a property is read on the way to what is written.
+func (a *Analyzer) leadsToWrite(p ast.PropertyFetch) bool {
+	if a.pursued.IsNil() {
+		return false
+	}
+	read, written := p.Span(), a.pursued.Span()
+	return read.Start == written.Start && read.End <= written.End
 }
 
 func (a *Analyzer) extensionProperty(x MemberAccess) (types.Type, bool) {

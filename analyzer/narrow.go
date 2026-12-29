@@ -709,7 +709,9 @@ func (a *Analyzer) throughDynamicName(e ast.Expr) bool {
 	for ; !e.IsNil(); e = inner(e) {
 		switch e.Kind() {
 		case ast.KindPropertyFetch:
-			if _, named := codex.PropertyName(ast.Narrow[ast.PropertyFetch](e), a.src.Text); !named {
+			name := ast.Narrow[ast.PropertyFetch](e).Name()
+			_, written := codex.MemberName(name, a.src.Text)
+			if _, quoted := ast.StringValue(name, a.src.Text); !written && !quoted {
 				return true
 			}
 		case ast.KindStaticPropertyFetch:

@@ -831,6 +831,10 @@ lowered.php:12:38 redundant-function-call strtolower() keeps 'lax'|'strict' as i
 lowered.php:18:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
 lowered.php:23:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
 magicreturns.php:10:8 missing-return-statement PsalmStrict\MagicReturns\Documented::__set can end without returning mixed
+missingelements.php:14:17 possibly-invalid-argument argument $element of MissingElements\size expects SimpleXMLElement, SimpleXMLElement|null given
+missingelements.php:19:12 possibly-null-method-call method getName() called on SimpleXMLElement|null, which might be null
+missingelements.php:25:14 possibly-invalid-iterator foreach over SimpleXMLElement|null, which might not be iterable
+missingelements.php:78:5 implicit-string-cast SimpleXMLElement is converted to a string by its __toString() method
 mixedclosures.php:5:24 uninitialized-property property MixedClosures\A::$m has no default value and the constructor does not always set it
 mixedclosures.php:8:3 missing-return-type MixedClosures\A::un has no return type
 mixedclosures.php:10:3 missing-return-type MixedClosures\A::stu has no return type
