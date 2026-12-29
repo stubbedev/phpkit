@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 
@@ -14,6 +15,7 @@ import (
 )
 
 const (
+	functionChr                     = "chr"
 	functionOrd                     = "ord"
 	functionPow                     = "pow"
 	functionMbDetectOrder           = "mb_detect_order"
@@ -46,6 +48,7 @@ const (
 
 	writtenEncoding    = "%s() with an encoding that is not of characters"
 	writtenManyBytes   = "%s() of a string that is not one byte"
+	writtenNoByte      = "%s() of a number that is not from 0 to 255"
 	writtenNotCallable = "%s() with a string that is not callable"
 	writtenZeroPower   = "%s() of 0 with a negative exponent"
 	writtenNullKey     = "%s() of the key null"
@@ -73,6 +76,7 @@ var (
 	argumentRules = map[string]argumentRule{
 		functionArrayKeyExists:          nullKeyRule,
 		functionKeyExists:               nullKeyRule,
+		functionChr:                     {writtenNoByte, token.PHP85, givesNoByte},
 		functionOrd:                     {writtenManyBytes, token.PHP85, givesManyBytes},
 		functionPow:                     {writtenZeroPower, token.PHP84, givesZeroPower},
 		functionXMLElementHandler:       notCallableRule,
@@ -142,6 +146,17 @@ func (a *Analyzer) namesNothingCallable(t types.Type) bool {
 	}
 	_, found := a.cb.Function(t.Literal())
 	return !found && !strings.Contains(t.Literal(), token.TextDoubleColon)
+}
+
+func givesNoByte(a *Analyzer, _ codex.Member, args []argument) bool {
+	return len(args) == 1 && !args[0].unpack && a.surely(args[0].typ, func(t types.Type) bool {
+		if isInt(t) {
+			held := t.Range()
+			return held.HasMax && held.Max < 0 || held.HasMin && held.Min > math.MaxUint8
+		}
+		number, ok := scalarNumber(t)
+		return ok && !a.strictTypes && (number <= -1 || number >= math.MaxUint8+1)
+	})
 }
 
 func givesManyBytes(a *Analyzer, _ codex.Member, args []argument) bool {

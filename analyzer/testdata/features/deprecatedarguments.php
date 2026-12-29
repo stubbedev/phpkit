@@ -142,3 +142,12 @@ final class Arguments
         $file->setCsvControl(',', '"', '');
     }
 }
+
+/**
+ * @param int<0, 255> $byte
+ * @param int<256, max> $large
+ */
+function characters(int $any, int $byte, int $large): string
+{
+    return chr(256) . chr(-1) . chr($large) . chr($any) . chr($byte) . chr(255) . chr(0);
+}
