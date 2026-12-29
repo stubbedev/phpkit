@@ -203,12 +203,17 @@ func (a *Analyzer) fluentReturned(call ast.Expr, on fluentCall, called declared,
 	return fluentCall{call: call, object: on.object, certain: on.certain}
 }
 
+// longestReturned is the most methods that hand on what another one of them returns, up to one
+// that returns $this, for which that is found out.
+const longestReturned = 16
+
 func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup, through []codex.Member) bool {
+	a.returnsFollowed++
 	m := look.Member()
 	if m.Body(a).Flags()&codex.ReturnsThis != 0 {
 		return true
 	}
-	if m.Flags()&symbols.Static != 0 || slices.Contains(through, m) {
+	if m.Flags()&symbols.Static != 0 || len(through) == longestReturned || slices.Contains(through, m) {
 		return false
 	}
 	chained := false
@@ -226,10 +231,8 @@ func (a *Analyzer) dispatchedFrom(k codex.Class, caller, called codex.Lookup) bo
 	if called.Visibility() == symbols.Private {
 		return strings.EqualFold(called.Declaring().Name(), caller.Declaring().Name())
 	}
-	for m := range caller.Declaring().Members(a) {
-		if m.Kind() == symbols.Method && m.Visibility() == symbols.Private && strings.EqualFold(m.Name(), called.Name()) {
-			return false
-		}
+	if own, ok := caller.Declaring().DeclaredMethod(a, called.Name()); ok && own.Visibility() == symbols.Private {
+		return false
 	}
 	return final(k.Decl()) || called.Member().Flags()&symbols.Final != 0
 }
