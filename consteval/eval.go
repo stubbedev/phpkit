@@ -27,6 +27,8 @@ type Options struct {
 	Self      string
 	Functions Functions
 	Constant  func(name names.Resolved) (Value, bool)
+	// Member gives what a class has, which the evaluator does not know by itself.
+	Member    func(Member) (Value, bool)
 	IndexRule IndexRule
 }
 
@@ -120,6 +122,9 @@ func (e *Evaluator) Eval(x ast.Expr) Value {
 	return v
 }
 
+// Bind gives a variable a value, as a parameter gets one from a call.
+func (e *Evaluator) Bind(name string, v Value) { e.set(name, v) }
+
 func (e *Evaluator) drop(name string) {
 	if e.opaque {
 		delete(e.vars, name)
@@ -168,30 +173,22 @@ func knownConstant(name string) (Value, bool) {
 	return Value{}, false
 }
 
-func (c compiler) classConstant(fetch ast.ClassConstFetch) Value {
+func (c compiler) classConstant(fetch ast.ClassConstFetch) int32 {
 	id, ok := ast.As[ast.IdentifierExpr](fetch.Name())
-	if !ok || !strings.EqualFold(id.Span().Text(c.src), token.TextClass) {
-		return UnknownValue()
+	class, named := c.memberClass(fetch.Class())
+	if !ok || !named {
+		return c.unknown()
 	}
-	if class, ok := ast.As[ast.ConstFetch](fetch.Class()); ok && c.self != token.TextNone && strings.EqualFold(class.Span().Text(c.src), token.TextSelf) {
-		return StringValue(c.self)
+	name := id.Span().Text(c.src)
+	if strings.EqualFold(name, token.TextClass) {
+		if c.self != token.TextNone && strings.EqualFold(class, token.TextSelf) {
+			return c.constant(StringValue(c.self))
+		}
+		if !token.IsClassFetchWord(class) {
+			return c.constant(StringValue(class))
+		}
 	}
-	if class, ok := className(c.names, fetch.Class()); ok {
-		return StringValue(class)
-	}
-	return UnknownValue()
-}
-
-func className(table *names.Table, x ast.Expr) (string, bool) {
-	class, ok := ast.As[ast.ConstFetch](x)
-	if !ok {
-		return token.TextNone, false
-	}
-	r, ok := table.Lookup(class.Name().ID())
-	if !ok || token.IsClassFetchWord(r.Name) {
-		return token.TextNone, false
-	}
-	return r.Name, true
+	return c.member(Member{Kind: MemberConstant, Class: class, Name: name}, ast.ArgList{})
 }
 
 func concat(left, right Value) Value {

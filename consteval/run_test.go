@@ -1,9 +1,11 @@
 package consteval_test
 
 import (
+	"fmt"
 	"io/fs"
 	"testing"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -26,6 +28,10 @@ const (
 	indexCases   = "next_index.txt"
 	urlCases     = "url.txt"
 	errURL       = "%s on PHP %s\n got %s\nwant %s"
+	memberCases  = "member.txt"
+	memberFormat = "%d|%s|%s|%v"
+	memberNone   = "unknown"
+	boundName    = "bound"
 	errIndex     = "%s under index rule %d\n got %s\nwant %s"
 )
 
@@ -75,6 +81,31 @@ func TestRun(t *testing.T) {
 		if got := constevaltest.Interpret(t, src, opts); got != want {
 			t.Errorf(errRun, prelude, expr, got, want)
 		}
+	}
+}
+
+// The member is asked for by its kind, class, name and arguments, and none by the name of unknown.
+func TestMembers(t *testing.T) {
+	opts := runOptions(consteval.IndexRuleFor(token.Latest))
+	opts.Member = func(m consteval.Member) (consteval.Value, bool) {
+		return consteval.StringValue(fmt.Sprintf(memberFormat, m.Kind, m.Class, m.Name, m.Args)), m.Name != memberNone
+	}
+	for _, c := range casefile.Fixed(t, memberCases, 2) {
+		if got := constevaltest.Interpret(t, sourcePrefix+returnPrefix+c[0]+returnSuffix, opts); got != c[1] {
+			t.Errorf(errRun, memberCases, c[0], got, c[1])
+		}
+	}
+}
+
+func TestBind(t *testing.T) {
+	src := sourcePrefix + string(rune(token.CharDollar)) + boundName + returnSuffix
+	tree, err := parser.Parse(src, token.Latest)
+	tree = treetest.Keep(t, tree, err)
+	in := consteval.New(src, names.Resolve(tree, src), runOptions(consteval.IndexRuleUnknown))
+	in.Bind(boundName, consteval.StringValue(hostName))
+	stmt, _ := ast.As[ast.ExprStmt](tree.Program().Stmts().At(0))
+	if got, _ := in.Eval(stmt.Expr()).Text(); got != hostName {
+		t.Errorf(errRun, boundName, src, got, hostName)
 	}
 }
 

@@ -93,6 +93,8 @@ func (m *machine) eval(c *code, i int32) Value {
 		return m.match(c, c.kids[o.a:], o.b, o.c)
 	case opCall:
 		return m.call(c, o)
+	case opMember:
+		return m.member(c, o)
 	case opDiscard:
 		for _, k := range c.kids[o.a : o.a+o.b] {
 			m.eval(c, k)
@@ -240,6 +242,19 @@ func (m *machine) call(c *code, o *op) Value {
 	if !ok {
 		return UnknownValue()
 	}
+	return m.callWith(c, o, fn)
+}
+
+func (m *machine) callWith(c *code, o *op, fn Function) Value {
+	return m.withArgs(c, o, func(args []Value) Value {
+		if !fn.accepts(len(args)) {
+			return UnknownValue()
+		}
+		return fn.Call(args)
+	})
+}
+
+func (m *machine) withArgs(c *code, o *op, call func(args []Value) Value) Value {
 	if m.argStack == nil {
 		m.argStack = make([]Value, 0, argStackSize)
 	}
@@ -249,8 +264,8 @@ func (m *machine) call(c *code, o *op) Value {
 		m.argStack, weight = append(m.argStack, value), weight+int(value.weight)
 	}
 	result := UnknownValue()
-	if o.whole && fn.accepts(int(o.b)) && weight <= m.limit {
-		result = fn.Call(m.argStack[mark:])
+	if o.whole && weight <= m.limit {
+		result = call(m.argStack[mark:])
 	}
 	clear(m.argStack[mark:])
 	m.argStack = m.argStack[:mark]
