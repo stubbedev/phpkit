@@ -251,9 +251,9 @@ type hierarchy struct {
 	declared   map[string]string
 }
 
-func loadHierarchy(tb testing.TB) hierarchy {
+func loadHierarchy(tb testing.TB) *hierarchy {
 	tb.Helper()
-	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}, callables: map[string]types.Truth{}, declared: map[string]string{}}
+	h := &hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}, callables: map[string]types.Truth{}, declared: map[string]string{}}
 	for _, c := range casefile.Fixed(tb, hierarchyFile, 2) {
 		key := strings.ToLower(c[0])
 		h.parents[key] = append(h.parents[key], c[1])

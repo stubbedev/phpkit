@@ -37,6 +37,7 @@ keysinloop `<?php function f($a) { foreach ($a as $v) { /* repeated */ } return 
 paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
 returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 -
 instances `<?php function f(mixed $m): mixed { /* repeated */ return $m; }` `if ($m instanceof A@) { return @; }` classes 1 types
+instancesofdeclared `<?php /* repeated */ function f(mixed $m): mixed { /* repeated */ return $m; }` `class A@ {} /* repeated */ if ($m instanceof A@) { return @; }` classes 1 types
 conditions `<?php function f(array $a): int { if (/* repeated */ true) { return 1; } return 0; }` "$a['k@'] === @ &&" names 1 -
 links `<?php function f(array $a): void { foreach ($a as $v) { /* repeated */ } }` `$x@ = $v;` names 1 -
 ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 facts

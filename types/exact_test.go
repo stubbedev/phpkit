@@ -26,7 +26,7 @@ const (
 
 // valueTypes gives the types from the tables of containers and inputs and of
 // unions that some value has.
-func valueTypes(t *testing.T, h hierarchy, a *types.Arena) []types.Type {
+func valueTypes(t *testing.T, h *hierarchy, a *types.Arena) []types.Type {
 	var held []types.Type
 	for _, row := range slices.Concat(casefile.Fixed(t, containsCases, 3), casefile.Fixed(t, unionCases, 2)) {
 		for atom := range a.Union(h.convert(t, a, row[0]), h.convert(t, a, row[1])).Atoms() {
