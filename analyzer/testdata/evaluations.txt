@@ -11,12 +11,12 @@ negated 3 `if (!$this->g()) { $t = 1; }`
 compared 3 `if ($this->g() === null) { $t = 1; }`
 assignedtested 3 `if (($x = $this->g()) !== null) { $t = $x->n; }`
 instance 3 `if ($this->g() instanceof A) { $t = 1; }`
-andright 5 `if ($b && $this->g()) { $t = 1; }`
-andleft 5 `if ($this->g() && $b) { $t = 1; }`
-andmany 5 `if ($b && $c && $i > 3 && $this->g()) { $t = 1; }`
-andfirst 5 `if ($this->g() && $b && $c && $i > 3) { $t = 1; }`
-orright 5 `if ($b || $this->g()) { $t = 1; }`
-ormany 5 `if ($b || $c || $i > 3 || $this->g()) { $t = 1; }`
+andright 4 `if ($b && $this->g()) { $t = 1; }`
+andleft 4 `if ($this->g() && $b) { $t = 1; }`
+andmany 4 `if ($b && $c && $i > 3 && $this->g()) { $t = 1; }`
+andfirst 4 `if ($this->g() && $b && $c && $i > 3) { $t = 1; }`
+orright 4 `if ($b || $this->g()) { $t = 1; }`
+ormany 4 `if ($b || $c || $i > 3 || $this->g()) { $t = 1; }`
 andvalue 5 `$x = $b && $this->g();`
 ternarytest 3 `$x = $this->g() ? 1 : 2;`
 ternarybranch 1 `$x = $b ? $this->g() : null;`

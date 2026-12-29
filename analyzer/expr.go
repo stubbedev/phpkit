@@ -2497,9 +2497,12 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	ruled := a.truthAfter(left)
 	a.booleanOperand(held, op.Text(), at)
 	taken := a.takenType(left, held, s)
-	rest := a.passed
-	a.passed = nil
-	if !chained || rest == nil {
+	before := a.chainEnd
+	a.chainEnd = chainEnd{}
+	var rest *scope
+	if chained && before.reached != nil {
+		rest = a.passed(before)
+	} else {
 		rest = a.clone(s)
 		a.passTest(left, rest, continueWhen)
 	}
@@ -2508,7 +2511,12 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		a.loopTail = conjoinedTail(right)
 	}
 	outer := a.excludeEvaluated(false, ruled.natively == skipping(continueWhen), rest)
-	continued := a.optionalOperand(right, s, rest)
+	continued := a.optionalOperand(right, rest)
+	var replaced []replacedValue
+	if awaited {
+		replaced = slices.Clone(a.flow.replaced)
+	}
+	a.replacedBefore(right, s)
 	rest.exclusion = outer
 	a.booleanOperand(continued, op.Text(), at)
 	if !conjoined {
@@ -2541,11 +2549,62 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 			a.release(rest)
 			rest = excluded
 		}
-		a.passTest(right, rest, continueWhen)
-		a.passed = rest
+		a.chainEnd = chainEnd{last: right, and: continueWhen, reached: rest, replaced: replaced}
 		return
 	}
 	a.release(rest)
+}
+
+// chainEnd is what the evaluation of a chain leaves where all of its operands but the last are
+// known to have passed, with the values that its assignments replaced there.
+type chainEnd struct {
+	last     ast.Expr
+	and      bool
+	reached  *scope
+	replaced []replacedValue
+}
+
+// passed gives the scope in which the last operand passed as well.
+func (a *Analyzer) passed(end chainEnd) *scope {
+	outer := a.flow.replaced
+	a.flow.replaced = end.replaced
+	a.passTest(end.last, end.reached, end.and)
+	a.flow.replaced = outer
+	return end.reached
+}
+
+// test evaluates a condition, and gives what it leaves if it is a chain.
+func (a *Analyzer) test(cond ast.Expr, s *scope) (types.Type, chainEnd) {
+	if chain, ok := ast.As[ast.Binary](cond); ok && shortCircuitOperator(chain.Op()) {
+		a.awaited = chain.Right()
+	}
+	held := a.expr(cond, s)
+	end := a.chainEnd
+	a.awaited, a.chainEnd = ast.Expr{}, chainEnd{}
+	if end.reached != nil {
+		end.reached.exclusion = s.exclusion
+	}
+	return held, end
+}
+
+// parted gives the scope in which a condition holds, and leaves in s what is known where it does
+// not.
+func (a *Analyzer) parted(cond ast.Expr, end chainEnd, s *scope) *scope {
+	if end.reached != nil && !end.and {
+		holds := a.clone(s)
+		a.narrow(cond, holds, true)
+		a.replace(s, a.passed(end))
+		return holds
+	}
+	var holds *scope
+	if end.reached != nil {
+		holds = a.passed(end)
+	} else {
+		holds = a.clone(s)
+		a.narrow(cond, holds, true)
+	}
+	a.narrow(cond, s, false)
+	return holds
 }
 
 func conjoinedTail(test ast.Expr) ast.Expr {
@@ -3087,7 +3146,7 @@ func skipping(continueWhen bool) types.Truth {
 func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	target, expected := a.branchTarget, a.closureParams
 	a.branchTarget, a.closureParams = ast.Expr{}, nil
-	cond := a.expr(t.Cond(), s)
+	cond, end := a.test(t.Cond(), s)
 	condition := a.after(t.Cond(), cond)
 	if t.Then().IsNil() {
 		a.breach(DisallowedConstruct, t.Span(), msgDisallowed, constructShortTernary)
@@ -3096,10 +3155,9 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	}
 	a.riskyOperand(t.Cond(), a.takenType(t.Cond(), cond, s))
 	truth := a.truthAfter(t.Cond())
-	whenTrue, whenFalse := a.clone(s), a.clone(s)
+	whenFalse := a.clone(s)
 	untracked := a.untrackedItems(t.Cond(), s, branching)
-	a.narrow(t.Cond(), whenTrue, true)
-	a.narrow(t.Cond(), whenFalse, false)
+	whenTrue := a.parted(t.Cond(), end, whenFalse)
 	a.forgetUntracked(untracked, whenTrue, whenFalse)
 	a.typedByLastAlternatives(t.Cond(), whenFalse)
 	excludeArm(truth, whenTrue, whenFalse)

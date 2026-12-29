@@ -776,17 +776,15 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	if s.exited {
 		return a.clone(s)
 	}
-	held := a.expr(cond, s)
+	held, end := a.test(cond, s)
 	a.booleanOperand(held, token.If.Text(), cond.Span())
 	a.riskyOperand(cond, a.takenType(cond, held, s))
 	truth := a.truthAfter(cond)
 	if !a.checked(cond) {
 		a.condition(cond, truth)
 	}
-	then := a.clone(s)
 	untracked := a.untrackedItems(cond, s, branching)
-	a.narrow(cond, then, true)
-	a.narrow(cond, s, false)
+	then := a.parted(cond, end, s)
 	a.forgetUntracked(untracked, then, s)
 	a.typedByLastAlternatives(cond, s)
 	excludeArm(truth, then, s)

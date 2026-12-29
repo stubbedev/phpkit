@@ -387,6 +387,10 @@ assignedmembers.php:75:68 non-boolean-condition && expects a boolean, AssignedMe
 assignedmembers.php:75:68 non-boolean-condition && expects a boolean, string|null given
 assignedmembers.php:75:68 redundant-condition $one = $two is always true
 assignedmembers.php:76:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+assignedmembers.php:82:16 non-boolean-condition && expects a boolean, Closure|string|null given
+assignedmembers.php:82:34 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:87:16 non-boolean-condition ! expects a boolean, Closure|string|null given
+assignedmembers.php:87:71 non-boolean-condition ! expects a boolean, string|null given
 assignedreferences.php:19:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
 assignedreferences.php:33:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 assignedreferences.php:35:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
@@ -5382,7 +5386,6 @@ operandsonce.php:28:45 impossible-condition is_string($row['n']) is always false
 operandsonce.php:28:22 redundant-condition !is_int($row['k']) || !is_string($row['n']) is always true
 operandsonce.php:28:22 redundant-condition !is_int($row['k']) || !is_string($row['n']) || $x !== 2 is always true
 operandsonce.php:31:10 invalid-argument argument $given of OperandsOnce\told expects object, array{1|3} given
-operandsonce.php:37:43 redundant-condition is_int($row['n']) is always true
 operandsonce.php:37:43 redundant-condition is_int($row['n']) is always true
 operandsonce.php:38:14 invalid-argument argument $given of OperandsOnce\told expects object, array{1|2|3} given
 optionalcallables.php:14:29 unused-local-parameter Optionalcallables\a never uses its parameter $callback

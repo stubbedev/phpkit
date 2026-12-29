@@ -831,14 +831,10 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 	if s.exited {
 		return a.clone(s), tested{decision: undecidable}
 	}
-	held := a.expr(cond, s)
+	held, end := a.test(cond, s)
 	condition := tested{decision: a.truthAfter(cond), held: held, checked: a.checked(cond)}
-	body := a.clone(s)
 	untracked := a.untrackedItems(cond, s, looping)
-	a.narrow(cond, body, true)
-	a.quiet++
-	a.narrow(cond, s, false)
-	a.quiet--
+	body := a.parted(cond, end, s)
 	a.forgetUntracked(untracked, body, s)
 	switch {
 	case a.excludeDocumented(condition.decision, body, s):

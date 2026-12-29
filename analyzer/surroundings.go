@@ -28,7 +28,7 @@ type surroundings struct {
 	rerunning      bool
 	disjuncts      int
 	awaited        ast.Expr
-	passed         *scope
+	chainEnd       chainEnd
 	silent         codeSet
 	loopTail       ast.Expr
 	undefinedRead  undefinedRead

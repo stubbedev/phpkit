@@ -76,4 +76,14 @@ final class Links
             dumpType($one->format);
         }
     }
+
+    public function readNext(int $n): bool
+    {
+        return $this->format && (!$this->format instanceof \Closure || $this->format = $this->made()) && strlen($this->format) > $n;
+    }
+
+    public function readNextOtherwise(int $n): bool
+    {
+        return !$this->format || $this->format instanceof \Closure && !($this->format = $this->made()) || strlen($this->format) > $n;
+    }
 }
