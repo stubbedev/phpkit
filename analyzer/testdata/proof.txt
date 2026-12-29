@@ -728,6 +728,8 @@ filterflags.php:9:55 missing-throws-docblock FilterFlags\thrownOptioned can thro
 filterflags.php:11:82 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:11:132 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:13:53 missing-throws-docblock FilterFlags\thrownListed can throw Filter\FilterFailedException, which it does not declare
+finishedpositions.php:74:12 impossible-condition (new Own())->current() === null is always false
+finishedpositions.php:72:1 too-wide-bool FinishedPositions\own is never true, so its type can be changed to false
 firstwrites.php:18:13 impossible-condition $this->n !== 1 is always false
 firstwrites.php:34:13 impossible-condition $this->n !== 1 is always false
 firstwrites.php:51:13 missing-throws-docblock FirstWrites\Given::__construct can throw LogicException, which it does not declare

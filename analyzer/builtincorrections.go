@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -182,8 +183,16 @@ var onlyReads = map[string]bool{
 	functionMysqliStmtBindParams: true, methodBindParams: true, methodBindParam: true, token.TextExtract: true,
 }
 
+var positionMethods = [...]string{methodCurrent, methodKey, methodSend, methodThrow}
+
 func readsPosition(c callee) bool {
-	return c.subject.class != token.TextNone && (strings.EqualFold(c.subject.name, methodCurrent) || strings.EqualFold(c.subject.name, methodKey))
+	return c.subject.class != token.TextNone && givesPositionBy(c.subject.name)
+}
+
+// givesPositionBy tells of the methods that give what an iterator is at, or a generator once it
+// has run on.
+func givesPositionBy(method string) bool {
+	return slices.ContainsFunc(positionMethods[:], func(name string) bool { return strings.EqualFold(name, method) })
 }
 
 func (a *Analyzer) pastEnd(c callee, result types.Type) types.Type {

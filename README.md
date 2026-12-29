@@ -847,7 +847,7 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   closures. No level includes either.
 - `Config.EnableProofRules` reports what the analyzer otherwise takes on trust:
   integer arithmetic that can overflow to a float, reads of array and string
-  offsets nothing shows to exist, string keys PHP may turn into integers,
+  offsets nothing shows to exist, what an iterator gives past its end, string keys PHP may turn into integers,
   `@var` tags the value does not bear out, returns that a conditional
   `@return` type may not allow, results of builtins that PHP declares can be
   `null` or `false` although their type says otherwise, and properties left

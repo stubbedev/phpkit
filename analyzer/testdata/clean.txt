@@ -48,6 +48,7 @@ destructorstatics.php:354:33 redundant-condition $holds === null is always true
 destructorstatics.php:360:28 redundant-condition $gone instanceof Dies is always true
 destructorstatics.php:374:12 redundant-condition Dies::$dead === 0 is always true
 directwrites.php:14:21 too-wide-property-type property DirectWrites\Kept::$value is never assigned string, so it can be removed from the property type
+finishedpositions.php:74:12 impossible-condition (new Own())->current() === null is always false
 foreachholds.php:21:12 redundant-condition D::$dead === 0 is always true
 foreachholds.php:83:11 undefined-variable variable $c is not defined
 foreachholds.php:123:14 redundant-condition $n is always true

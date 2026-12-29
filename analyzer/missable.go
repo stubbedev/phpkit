@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -23,7 +24,8 @@ func (a *Analyzer) readsMissable(e ast.Expr, mark int) bool {
 		return a.evaluated(ast.Narrow[ast.PropertyFetch](e).Object(), mark).missable
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
-		return m.Nullsafe() && a.evaluated(m.Object(), mark).missable
+		object := a.evaluated(m.Object(), mark)
+		return m.Nullsafe() && object.missable || a.givesPosition(m, object.typ)
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
 		return as.Op() == token.Equals && a.evaluated(as.Value(), mark).missable
@@ -35,6 +37,16 @@ func (a *Analyzer) readsMissable(e ast.Expr, mark int) bool {
 		return b.Op().Canonical() == token.Coalesce && a.evaluated(b.Right(), mark).missable
 	}
 	return false
+}
+
+// givesPosition tells whether a method gives what a generator or another iterator of PHP is at,
+// which is null once it is past the end.
+func (a *Analyzer) givesPosition(m ast.MethodCall, iterator types.Type) bool {
+	name, named := codex.MemberName(m.Name(), a.src.Text)
+	return named && givesPositionBy(name) && !iterator.IsNil() && a.anyOf(iterator, func(atom types.Type) bool {
+		d := a.methodDeclared(MethodCall, atom, name, ast.Span{})
+		return d.ok && a.cb.Builtin(d.member.File())
+	})
 }
 
 func (a *Analyzer) mayLackItem(container, key types.Type) bool {
