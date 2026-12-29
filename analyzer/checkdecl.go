@@ -628,7 +628,7 @@ func (a *Analyzer) unrelated(x, y types.Type) bool {
 }
 
 func (a *Analyzer) disjointSignatures(x, y types.Type) bool {
-	if a.unrelated(x, y) || inSomeBranch(x, y, a.disjointSignatures) {
+	if a.unrelated(x, y) || inSomeBranch(x, y, a.disjointSignatures) || a.disjointItems(x, y) {
 		return true
 	}
 	if x.Kind() != types.KindCallable || y.Kind() != types.KindCallable || !x.HasSignature() || !y.HasSignature() {
@@ -640,6 +640,12 @@ func (a *Analyzer) disjointSignatures(x, y types.Type) bool {
 		}
 	}
 	return !x.Return().IsNil() && !y.Return().IsNil() && a.disjointSignatures(a.boundsOnly(x.Return()), a.boundsOnly(y.Return()))
+}
+
+// disjointItems tells whether only the empty array is of both types, which no signature means.
+func (a *Analyzer) disjointItems(x, y types.Type) bool {
+	return generalArray(x) && generalArray(y) &&
+		(a.disjointSignatures(x.Key(), y.Key()) || a.disjointSignatures(x.Value(), y.Value()))
 }
 
 func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
