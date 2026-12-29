@@ -841,19 +841,27 @@ func (a *Analyzer) send(value ast.Expr, target func() types.Type, from int, s *s
 			a.send(item, target, from, s)
 			a.typeBuf = a.typeBuf[:len(a.typeBuf)-1]
 		})
+	default:
+		eachChosen(value, func(chosen ast.Expr) { a.send(chosen, target, from, s) })
+	}
+}
+
+// eachChosen visits the expressions of which an expression gives one just as it is.
+func eachChosen(e ast.Expr, visit func(chosen ast.Expr)) {
+	switch e.Kind() {
 	case ast.KindTernary:
-		t := ast.Narrow[ast.Ternary](value)
+		t := ast.Narrow[ast.Ternary](e)
 		if !t.Then().IsNil() {
-			a.send(t.Then(), target, from, s)
+			visit(t.Then())
 		}
-		a.send(t.Else(), target, from, s)
+		visit(t.Else())
 	case ast.KindMatch:
-		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
-			a.send(arm.Body(), target, from, s)
+		for _, arm := range ast.Narrow[ast.Match](e).Arms().All() {
+			visit(arm.Body())
 		}
 	case ast.KindAssign:
-		if as := ast.Narrow[ast.Assign](value); as.Op() == token.Equals {
-			a.send(as.Value(), target, from, s)
+		if as := ast.Narrow[ast.Assign](e); as.Op() == token.Equals {
+			visit(as.Value())
 		}
 	}
 }
@@ -890,13 +898,23 @@ func (a *Analyzer) yieldTarget() types.Type {
 	return a.sentValue(a.expand(a.fn.returns))
 }
 
-func holdsLambda(e ast.Expr) bool {
+// holdsLambda tells whether an array literal holds a lambda that learns its parameters from
+// what the array is expected to be. Without
+// inference one that a condition chooses is none, as for PHPStan.
+func (a *Analyzer) holdsLambda(e ast.Expr) bool {
+	if a.infersUndeclared() {
+		return e.Kind() == ast.KindArray && givesLambda(e)
+	}
+	return writesLambda(e)
+}
+
+func writesLambda(e ast.Expr) bool {
 	array, ok := ast.As[ast.Array](e)
 	if !ok {
 		return false
 	}
 	for _, item := range array.Items().All() {
-		if !item.IsNil() && !item.Unpack() && (closureLiteral(item.Value()) || holdsLambda(item.Value())) {
+		if !item.IsNil() && !item.Unpack() && (closureLiteral(item.Value()) || writesLambda(item.Value())) {
 			return true
 		}
 	}
@@ -915,20 +933,11 @@ func givesLambda(e ast.Expr) bool {
 				return true
 			}
 		}
-	case ast.KindTernary:
-		t := ast.Narrow[ast.Ternary](e)
-		return !t.Then().IsNil() && givesLambda(t.Then()) || givesLambda(t.Else())
-	case ast.KindMatch:
-		for _, arm := range ast.Narrow[ast.Match](e).Arms().All() {
-			if givesLambda(arm.Body()) {
-				return true
-			}
-		}
-	case ast.KindAssign:
-		as := ast.Narrow[ast.Assign](e)
-		return as.Op() == token.Equals && givesLambda(as.Value())
+		return false
 	}
-	return false
+	gives := false
+	eachChosen(e, func(chosen ast.Expr) { gives = gives || givesLambda(chosen) })
+	return gives
 }
 
 func onlyLambdas(e ast.Expr) bool {
@@ -980,16 +989,23 @@ func (a *Analyzer) withUnbound(binds []bound, t types.Type, c callee) []bound {
 
 func (a *Analyzer) expectItems(literal ast.Expr, container types.Type, s *scope) {
 	a.eachKeyed(ast.Narrow[ast.Array](literal), s, func(item ast.Expr, key types.Type) {
-		switch value := a.expectedItem(container, key); {
-		case value.IsNil():
-		case holdsLambda(item):
-			a.expectItems(item, value, s)
-		case closureLiteral(item):
-			if signature, ok := a.commonSignature(value); ok {
-				a.sends = append(a.sends, lambdaSend{lambda: item.ID(), params: a.boundParams(signature, nil, callee{})})
-			}
+		if value := a.expectedItem(container, key); !value.IsNil() {
+			a.expectItem(item, value, s)
 		}
 	})
+}
+
+func (a *Analyzer) expectItem(item ast.Expr, value types.Type, s *scope) {
+	switch {
+	case closureLiteral(item):
+		if signature, ok := a.commonSignature(value); ok {
+			a.sends = append(a.sends, lambdaSend{lambda: item.ID(), params: a.boundParams(signature, nil, callee{})})
+		}
+	case a.holdsLambda(item):
+		a.expectItems(item, value, s)
+	case a.infersUndeclared():
+		eachChosen(item, func(chosen ast.Expr) { a.expectItem(chosen, value, s) })
+	}
 }
 
 // eachKeyed visits what an array literal holds that is written out, with its keys.

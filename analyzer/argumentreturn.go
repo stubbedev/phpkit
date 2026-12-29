@@ -213,7 +213,7 @@ func (h *handingOn) value(e ast.Expr) {
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		h.exprs = append(h.exprs, e.ID())
 		for _, arg := range handedArgs(e.Node()).All() {
-			if !isLambda(arg.Value()) && !holdsLambda(arg.Value()) {
+			if !isLambda(arg.Value()) && !h.a.holdsLambda(arg.Value()) {
 				h.value(arg.Value())
 			}
 		}

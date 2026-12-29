@@ -340,6 +340,8 @@ reference:
 - accumulators.php:94:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 - accumulators.php:94:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 - accumulators.php:94:168 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+- argumentshapes.php:31:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- argumentshapes.php:31:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 - arraykeysof.php:8:81 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
 - arraykeysof.php:9:42 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
 - arraykeysof.php:10:42 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
@@ -530,6 +532,8 @@ reference:
 + accumulators.php:94:102 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|(R&PHPStan\Probe) given
 + accumulators.php:94:134 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|(R&PHPStan\Probe) given
 + accumulators.php:94:168 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a'|(R&PHPStan\Probe) given
++ argumentshapes.php:31:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
++ argumentshapes.php:31:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 + arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{PHPStan\Probe} given
 + callableoffsets.php:6:85 non-existent-method method PHPStan\Probe::m() does not exist
 + callablereturns.php:65:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string given

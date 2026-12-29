@@ -1523,6 +1523,10 @@ lambdascalled.php:57 $summed = (fn($x, ...$rest) => $x)(1.5, 2) => float
 lambdascalled.php:58 $nested = (fn($x) => (fn($y) => $y)($x))('a') => mixed
 lambdascalled.php:44:14 possibly-invalid-function-call invoking mixed, which might not be callable
 lambdascalled.php:49:1 missing-iterable-value-type Undeclared\LambdasCalled\called return type with no value type in iterable type array
+lambdaschosen.php:36 $made = static fn ($n) => $n + 1 => static-pure-Closure(int $n): int
+lambdaschosen.php:29:12 invalid-argument argument $on of Undeclared\LambdasChosen\listen expects array{done?: callable(string): void}, array{done: Closure(string): 1} given
+lambdaschosen.php:30:11 invalid-argument argument $on of Undeclared\LambdasChosen\heard expects callable(string): void, Closure(string): 1 given
+lambdaschosen.php:31:11 invalid-argument argument $on of Undeclared\LambdasChosen\heard expects callable(string): void, Closure(string): 1 given
 lastitemkept.php:7 $items = [$number, $text] => array{int, string}
 lastitemkept.php:13 $last = $item => int|string
 lastitemkept.php:20 $items = [$number, $text] => array{int, string}

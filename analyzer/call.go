@@ -400,7 +400,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	for i, arg := range list.Args().All() {
 		at := argument{name: a.argumentName(arg), unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: a.strict&StrictUnpacking != 0 && a.holdsArguments(arg.Value(), s)}
 		a.noteArgument(d, i, arg)
-		literal := !arg.Unpack() && holdsLambda(arg.Value())
+		literal := !arg.Unpack() && a.holdsLambda(arg.Value())
 		at.lambda = isLambda(arg.Value())
 		if at.lambda || literal && onlyLambdas(arg.Value()) {
 			at.made = a.capturesMade(d, list.Args(), i, s)
