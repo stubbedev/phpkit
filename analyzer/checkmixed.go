@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -138,6 +139,9 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	head.hinted = place.hinted
 	if a.handed == handedInArray {
 		head.hinted = a.itemPlace.hinted
+		if slices.Contains(a.strays, lambda.ID()) {
+			head.hinted = a.unexpectedPlace().hinted
+		}
 	}
 	return head
 }

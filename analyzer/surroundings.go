@@ -12,33 +12,35 @@ import (
 // noted for that code while it is evaluated. What reads a body anew in the middle of an
 // evaluation puts others in their place.
 type surroundings struct {
-	sources         nativeSources
-	sourced         nativeSources
-	fluent          fluentCall
-	impurity        impurity
-	handed          handing
-	pureCallee      pureCall
-	throwingCall    ast.NodeID
-	explicitThrows  int
-	quiet           int
-	otherVersion    bool
-	elsewhere       elsewhere
-	versions        versionChecks
-	performing      int
-	rerunning       bool
-	disjuncts       int
-	awaited         ast.Expr
-	passed          *scope
-	silent          codeSet
-	loopTail        ast.Expr
-	undefinedRead   undefinedRead
-	reread          issueRange
-	testedWhole     ast.NodeID
-	outsideRead     codeSet
-	madeCaptures    []madeCapture
-	closurePriced   types.Type
-	pricing         bool
-	sends           []lambdaSend
+	sources        nativeSources
+	sourced        nativeSources
+	fluent         fluentCall
+	impurity       impurity
+	handed         handing
+	pureCallee     pureCall
+	throwingCall   ast.NodeID
+	explicitThrows int
+	quiet          int
+	otherVersion   bool
+	elsewhere      elsewhere
+	versions       versionChecks
+	performing     int
+	rerunning      bool
+	disjuncts      int
+	awaited        ast.Expr
+	passed         *scope
+	silent         codeSet
+	loopTail       ast.Expr
+	undefinedRead  undefinedRead
+	reread         issueRange
+	testedWhole    ast.NodeID
+	outsideRead    codeSet
+	madeCaptures   []madeCapture
+	closurePriced  types.Type
+	pricing        bool
+	sends          []lambdaSend
+	// strays are the lambdas in an array literal whose keys what takes the array does not declare.
+	strays          []ast.NodeID
 	branchTarget    ast.Expr
 	assigning       pendingAssignment
 	newProperty     types.Type
@@ -76,7 +78,7 @@ type surroundings struct {
 
 // apart gives surroundings that can be added to without writing over what is added to s.
 func (s surroundings) apart() surroundings {
-	s.madeCaptures, s.sends, s.constants = slices.Clip(s.madeCaptures), slices.Clip(s.sends), slices.Clip(s.constants)
+	s.madeCaptures, s.sends, s.strays, s.constants = slices.Clip(s.madeCaptures), slices.Clip(s.sends), slices.Clip(s.strays), slices.Clip(s.constants)
 	s.implicitWrites, s.taken.holders = slices.Clip(s.implicitWrites), slices.Clip(s.taken.holders)
 	return s
 }

@@ -958,7 +958,7 @@ func fixedKey(key ast.Expr) bool {
 }
 
 func (a *Analyzer) lambdaLiteral(d declared, i int, args []argument, s *scope) {
-	mark, params, reserved := len(a.sends), len(a.params), len(a.bindBuf)
+	mark, strays, params, reserved := len(a.sends), len(a.strays), len(a.params), len(a.bindBuf)
 	place := a.itemPlace
 	a.itemPlace = a.unexpectedPlace()
 	if c, want, binds, ok := a.expectation(d, i, args); ok {
@@ -970,7 +970,7 @@ func (a *Analyzer) lambdaLiteral(d declared, i int, args []argument, s *scope) {
 	a.handed = handedInArray
 	args[i].typ, args[i].lambda = a.expr(args[i].value, s), true
 	a.handed, a.itemPlace = handed, place
-	a.sends = a.sends[:mark]
+	a.sends, a.strays = a.sends[:mark], a.strays[:strays]
 }
 
 func (a *Analyzer) withUnbound(binds []bound, t types.Type, c callee) []bound {
@@ -991,6 +991,8 @@ func (a *Analyzer) expectItems(literal ast.Expr, container types.Type, s *scope)
 	a.eachKeyed(ast.Narrow[ast.Array](literal), s, func(item ast.Expr, key types.Type) {
 		if value := a.expectedItem(container, key); !value.IsNil() {
 			a.expectItem(item, value, s)
+		} else if closureLiteral(item) {
+			a.strays = append(a.strays, item.ID())
 		}
 	})
 }

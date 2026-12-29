@@ -74,6 +74,12 @@ final class Handing
         new \ArrayObject(['a' => function ($item): void { echo gettype($item); }]);
     }
 
+    public function undeclaredKeys(): void
+    {
+        hooked(['done' => function ($item): void { echo $item; }, 'gone' => function ($item): void { echo gettype($item); }]);
+        nestedHooks([['a' => fn ($item) => $item], 'b' => fn ($item) => $item]);
+    }
+
     /** @param mixed $service */
     public function unknownItems($service): void
     {

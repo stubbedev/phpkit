@@ -98,7 +98,10 @@ handedclosures.php:71:28 missing-closure-parameter-type closure has parameter $i
 handedclosures.php:72:29 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:73:24 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:74:44 missing-closure-parameter-type closure has parameter $item with no type
-handedclosures.php:80:41 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:79:87 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:80:63 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:80:59 missing-closure-return-type closure has no return type, and returns mixed
+handedclosures.php:86:41 missing-closure-parameter-type closure has parameter $item with no type
 initialized.php:5:23 uninitialized-property property PromotesRoutes::$late has no default value and the constructor does not always set it
 initialized.php:21:1 unset-property property KeepsRoutesUnset::$routes has no default value and the constructor does not always set it
 initialized.php:43:5 missing-override-attribute method HidesTokens::settle() overrides an inherited member but is not marked #[Override]
@@ -191,6 +194,8 @@ handedclosures.php:70:9 unused-pure-result calling App\HandedClosures\nestedHook
 handedclosures.php:71:9 unused-pure-result calling App\HandedClosures\anything on its own has no effect: it is pure and its result is not used
 handedclosures.php:72:9 unused-pure-result calling App\HandedClosures\anything on its own has no effect: it is pure and its result is not used
 handedclosures.php:73:9 unused-pure-result calling App\HandedClosures\same on its own has no effect: it is pure and its result is not used
+handedclosures.php:79:9 unused-pure-result calling App\HandedClosures\hooked on its own has no effect: it is pure and its result is not used
+handedclosures.php:80:9 unused-pure-result calling App\HandedClosures\nestedHooks on its own has no effect: it is pure and its result is not used
 purity.php:93:9 unused-pure-result calling computed on its own has no effect: it is pure and its result is not used
 purity.php:94:9 unused-pure-result calling kept on its own has no effect: it is pure and its result is not used
 runtime.php:40:9 unused-pure-result calling malformed on its own has no effect: it is pure and its result is not used
