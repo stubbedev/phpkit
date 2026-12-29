@@ -983,6 +983,7 @@ failing.php:125:78 failing-argument argument $x of Undeclared\Failing\useIt is a
 failing.php:125:97 failing-argument argument $x of Undeclared\Failing\useIt is Undeclared\Failing\Go, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
 failing.php:125:122 failing-argument argument $x of Undeclared\Failing\useIt is 1.5, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
 failing.php:125:142 failing-argument argument $x of Undeclared\Failing\useIt is true, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:163 failing-argument argument $x of Undeclared\Failing\useIt is pure-Closure(): 1, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
 failing.php:126:19 failing-argument argument $o of Undeclared\Failing\needs is null, for which every call fails: go() is called on it in Undeclared\Failing\needs
 failing.php:126:40 failing-argument argument $o of Undeclared\Failing\needs is Undeclared\Failing\Words, for which every call fails: go() is called on it in Undeclared\Failing\needs
 failing.php:127:20 failing-argument argument $s of Undeclared\Failing\mustBe is 'abc', for which every call fails: $num1 of intdiv takes int in Undeclared\Failing\mustBe
@@ -1098,6 +1099,259 @@ failingunknown.php:40:6 mixed-conversion echo cannot convert mixed
 failingunknown.php:43:11 failing-argument argument $response of Undeclared\FailingUnknown\code is Undeclared\FailingUnknown\Plain, for which every call fails: getStatusCode() is called on it in Undeclared\FailingUnknown\code
 failingunknown.php:43:6 mixed-conversion echo cannot convert mixed
 failingunknown.php:44:11 failing-argument argument $list of Undeclared\FailingUnknown\size is Undeclared\FailingUnknown\Plain, for which every call fails: $value of count takes array|Countable in Undeclared\FailingUnknown\size
+failingways.php:11 $this->count += $by => int
+failingways.php:23 $r = $o->go() => mixed
+failingways.php:23 $r = $o->other() => mixed
+failingways.php:23 $r = $o->go() => mixed
+failingways.php:32 $sum = 0 => 0
+failingways.php:32 $sum += $n => 1|2|3
+failingways.php:33 $sum = 0 => 0
+failingways.php:33 $sum += $n => 1
+failingways.php:37 $sum = 0 => 0
+failingways.php:37 $i = 0 => 0
+failingways.php:37 $sum += $i => int<0, max>
+failingways.php:44 $n = 0 => 0
+failingways.php:44 $n = intdiv(4, 2) => int
+failingways.php:44 $n = 1 => 1
+failingways.php:47 $n = intdiv(1, 0) => int
+failingways.php:48 $n = intdiv(1, 0) => int
+failingways.php:49 $n = 1 => 1
+failingways.php:57 $o = new Go() => Undeclared\FailingWays\Go
+failingways.php:70 $n = 2 => 2
+failingways.php:70 $n = 3 => 3
+failingways.php:71 $n = 3 => 3
+failingways.php:75 $go = new Go() => Undeclared\FailingWays\Go
+failingways.php:76 $failing = [
+    static fn () => twoWays(1, true),
+    static fn () => allWays('a', 1),
+    static fn () => split(1),
+    static fn () => picks([], true),
+    static fn () => matches(1, 1),
+    static fn () => matches(1, 9),
+    static fn () => afterLoop(1),
+    static fn () => afterBreak(1),
+    static fn () => afterList(1, [1]),
+    static fn () => afterFor(1),
+    static fn () => afterWhile(1, 2),
+    static fn () => afterOnce(1, 2),
+    static fn () => afterTry(1),
+    static fn () => finallyAsks(1),
+    static fn () => afterPlain(1),
+    static fn () => afterYields(1),
+    static fn () => creates(1),
+    static fn () => switches(1, 1),
+    static fn () => $go->counts(1),
+    static fn () => Go::make(1),
+    static fn () => calls(static fn () => 1),
+    static fn () => adds(static fn () => 1),
+] => array{static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): (__benevolent<float|int>), static-Closure(): (__benevolent<float|int>), static-Closure(): mixed, static-Closure(): (__benevolent<float|int>), static-Closure(): mixed, static-Closure(): mixed, static-Closure(): (__benevolent<float|int>), static-Closure(): int, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): (__benevolent<float|int>)}
+failingways.php:100 $right = [
+    static fn () => twoWays(new Go(), true),
+    static fn () => threeWays(1, 1),
+    static fn () => allWays(new Go(), 1),
+    static fn () => oneWay(1, false),
+    static fn () => apart(1),
+    static fn () => apart(new Go()),
+    static fn () => split('4'),
+    static fn () => picksOne(1, false),
+    static fn () => matchesOne(1, 3),
+    static fn () => afterReturn(1),
+    static fn () => replacedIn(1),
+    static fn () => replacedByKey([]),
+    static fn () => endless(1, true),
+    static fn () => caughtAway(1),
+    static fn () => returnsInTry(1),
+    static fn () => returnsInCatch(1),
+    static fn () => caughtAs(1),
+    static fn () => afterWrites(1),
+    static fn () => switchesOut(1, 1),
+    static fn () => afterItems(new Go(), [1]),
+] => array{static-Closure(): int, static-Closure(): mixed, static-Closure(): int, static-Closure(): int, static-Closure(): mixed, static-Closure(): int, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): int, static-Closure(): int, static-Closure(): int, static-Closure(): int, static-Closure(): int, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): int, static-Closure(): mixed, static-Closure(): int}
+failingways.php:122 $leaving = [
+    static fn () => afterThrowing(1),
+    static fn () => afterSometimes(1),
+    static fn () => afterText(1, new Text()),
+    static fn () => $go->leaves(1),
+    static fn () => parses(1),
+] => array{static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): mixed, static-Closure(): never}
+failingways.php:7:18 missing-iterable-value-type Undeclared\FailingWays\Go::$kept type with no value type in iterable type array
+failingways.php:12:5 missing-parameter-type Undeclared\FailingWays\Go::counts has parameter $o with no type
+failingways.php:12:5 missing-return-type Undeclared\FailingWays\Go::counts has no return type
+failingways.php:13:5 missing-parameter-type Undeclared\FailingWays\Go::leaves has parameter $o with no type
+failingways.php:13:5 missing-return-type Undeclared\FailingWays\Go::leaves has no return type
+failingways.php:15:5 missing-parameter-type Undeclared\FailingWays\Go::make has parameter $o with no type
+failingways.php:15:5 missing-return-type Undeclared\FailingWays\Go::make has no return type
+failingways.php:12:58 mixed-method-call method go() called on mixed
+failingways.php:13:56 mixed-method-call method go() called on mixed
+failingways.php:15:62 mixed-method-call method go() called on mixed
+failingways.php:21:1 missing-parameter-type Undeclared\FailingWays\twoWays has parameter $o with no type
+failingways.php:21:1 missing-return-type Undeclared\FailingWays\twoWays has no return type
+failingways.php:21:56 mixed-method-call method go() called on mixed
+failingways.php:21:82 mixed-method-call method other() called on mixed
+failingways.php:22:1 missing-parameter-type Undeclared\FailingWays\threeWays has parameter $o with no type
+failingways.php:22:1 missing-return-type Undeclared\FailingWays\threeWays has no return type
+failingways.php:22:55 mixed-method-call method go() called on mixed
+failingways.php:22:92 mixed-method-call method other() called on mixed
+failingways.php:23:1 missing-parameter-type Undeclared\FailingWays\allWays has parameter $o with no type
+failingways.php:23:1 missing-return-type Undeclared\FailingWays\allWays has no return type
+failingways.php:23:51 mixed-method-call method go() called on mixed
+failingways.php:23:86 mixed-method-call method other() called on mixed
+failingways.php:23:113 mixed-method-call method go() called on mixed
+failingways.php:24:1 missing-parameter-type Undeclared\FailingWays\oneWay has parameter $o with no type
+failingways.php:24:1 missing-return-type Undeclared\FailingWays\oneWay has no return type
+failingways.php:24:48 mixed-method-call method go() called on mixed
+failingways.php:25:1 missing-parameter-type Undeclared\FailingWays\apart has parameter $o with no type
+failingways.php:25:1 missing-return-type Undeclared\FailingWays\apart has no return type
+failingways.php:25:64 mixed-method-call method go() called on mixed
+failingways.php:26:1 missing-parameter-type Undeclared\FailingWays\split has parameter $o with no type
+failingways.php:26:1 missing-return-type Undeclared\FailingWays\split has no return type
+failingways.php:26:47 invalid-method-call method go() called on int
+failingways.php:26:73 invalid-operand + on mixed and 1
+failingways.php:27:1 missing-parameter-type Undeclared\FailingWays\picks has parameter $o with no type
+failingways.php:27:1 missing-return-type Undeclared\FailingWays\picks has no return type
+failingways.php:27:49 mixed-method-call method go() called on mixed
+failingways.php:27:60 mixed-method-call method other() called on mixed
+failingways.php:28:1 missing-parameter-type Undeclared\FailingWays\picksOne has parameter $o with no type
+failingways.php:28:1 missing-return-type Undeclared\FailingWays\picksOne has no return type
+failingways.php:28:52 mixed-method-call method go() called on mixed
+failingways.php:29:1 missing-parameter-type Undeclared\FailingWays\matches has parameter $o with no type
+failingways.php:29:1 missing-return-type Undeclared\FailingWays\matches has no return type
+failingways.php:29:57 mixed-method-call method go() called on mixed
+failingways.php:29:75 mixed-method-call method other() called on mixed
+failingways.php:29:46 match-not-exhaustive match on $n does not handle int<min, 0>|int<4, max>
+failingways.php:30:1 missing-parameter-type Undeclared\FailingWays\matchesOne has parameter $o with no type
+failingways.php:30:1 missing-return-type Undeclared\FailingWays\matchesOne has no return type
+failingways.php:30:60 mixed-method-call method go() called on mixed
+failingways.php:32:1 missing-parameter-type Undeclared\FailingWays\afterLoop has parameter $o with no type
+failingways.php:32:1 missing-return-type Undeclared\FailingWays\afterLoop has no return type
+failingways.php:32:82 mixed-method-call method go() called on mixed
+failingways.php:32:82 invalid-operand + on mixed and 3
+failingways.php:33:1 missing-parameter-type Undeclared\FailingWays\afterBreak has parameter $o with no type
+failingways.php:33:1 missing-return-type Undeclared\FailingWays\afterBreak has no return type
+failingways.php:33:106 mixed-method-call method go() called on mixed
+failingways.php:33:106 invalid-operand + on mixed and 1
+failingways.php:34:1 missing-parameter-type Undeclared\FailingWays\afterReturn has parameter $o with no type
+failingways.php:34:1 missing-return-type Undeclared\FailingWays\afterReturn has no return type
+failingways.php:34:81 unreachable-code code after foreach is unreachable
+failingways.php:35:1 missing-parameter-type Undeclared\FailingWays\afterItems has parameter $o with no type
+failingways.php:35:1 missing-parameter-type Undeclared\FailingWays\afterItems has parameter $all with no type
+failingways.php:35:1 missing-return-type Undeclared\FailingWays\afterItems has no return type
+failingways.php:35:42 mixed-iterator foreach over mixed, which is not iterable
+failingways.php:35:65 mixed-method-call method go() called on mixed
+failingways.php:36:1 missing-parameter-type Undeclared\FailingWays\afterList has parameter $o with no type
+failingways.php:36:1 missing-iterable-value-type Undeclared\FailingWays\afterList has parameter $all with no value type in iterable type array
+failingways.php:36:1 missing-return-type Undeclared\FailingWays\afterList has no return type
+failingways.php:36:76 mixed-method-call method go() called on mixed
+failingways.php:37:1 missing-parameter-type Undeclared\FailingWays\afterFor has parameter $o with no type
+failingways.php:37:1 missing-return-type Undeclared\FailingWays\afterFor has no return type
+failingways.php:37:85 mixed-method-call method go() called on mixed
+failingways.php:37:85 invalid-operand + on mixed and int<0, max>
+failingways.php:38:1 missing-parameter-type Undeclared\FailingWays\afterWhile has parameter $o with no type
+failingways.php:38:1 missing-return-type Undeclared\FailingWays\afterWhile has no return type
+failingways.php:38:67 mixed-method-call method go() called on mixed
+failingways.php:39:1 missing-parameter-type Undeclared\FailingWays\afterOnce has parameter $o with no type
+failingways.php:39:1 missing-return-type Undeclared\FailingWays\afterOnce has no return type
+failingways.php:39:70 mixed-method-call method go() called on mixed
+failingways.php:40:1 missing-parameter-type Undeclared\FailingWays\replacedIn has parameter $o with no type
+failingways.php:40:1 missing-return-type Undeclared\FailingWays\replacedIn has no return type
+failingways.php:41:1 missing-parameter-type Undeclared\FailingWays\replacedByKey has parameter $o with no type
+failingways.php:41:1 missing-return-type Undeclared\FailingWays\replacedByKey has no return type
+failingways.php:42:1 missing-parameter-type Undeclared\FailingWays\endless has parameter $o with no type
+failingways.php:42:1 missing-return-type Undeclared\FailingWays\endless has no return type
+failingways.php:42:74 unreachable-code code after while is unreachable
+failingways.php:44:1 missing-parameter-type Undeclared\FailingWays\afterTry has parameter $o with no type
+failingways.php:44:1 missing-return-type Undeclared\FailingWays\afterTry has no return type
+failingways.php:44:67 dead-catch Error is caught, but the try block never throws it
+failingways.php:44:97 mixed-method-call method go() called on mixed
+failingways.php:44:97 invalid-operand + on mixed and int
+failingways.php:45:1 missing-parameter-type Undeclared\FailingWays\caughtAway has parameter $o with no type
+failingways.php:45:1 missing-return-type Undeclared\FailingWays\caughtAway has no return type
+failingways.php:45:33 mixed-method-call method go() called on mixed
+failingways.php:46:1 missing-parameter-type Undeclared\FailingWays\returnsInTry has parameter $o with no type
+failingways.php:46:1 missing-return-type Undeclared\FailingWays\returnsInTry has no return type
+failingways.php:46:54 dead-catch Error is caught, but the try block never throws it
+failingways.php:46:76 mixed-method-call method go() called on mixed
+failingways.php:47:1 missing-parameter-type Undeclared\FailingWays\returnsInCatch has parameter $o with no type
+failingways.php:47:1 missing-return-type Undeclared\FailingWays\returnsInCatch has no return type
+failingways.php:47:97 mixed-method-call method go() called on mixed
+failingways.php:48:1 missing-parameter-type Undeclared\FailingWays\caughtAs has parameter $o with no type
+failingways.php:48:1 missing-return-type Undeclared\FailingWays\caughtAs has no return type
+failingways.php:48:91 mixed-method-call method go() called on mixed
+failingways.php:49:1 missing-parameter-type Undeclared\FailingWays\finallyAsks has parameter $o with no type
+failingways.php:49:1 missing-return-type Undeclared\FailingWays\finallyAsks has no return type
+failingways.php:49:54 mixed-method-call method go() called on mixed
+failingways.php:52:1 missing-parameter-type Undeclared\FailingWays\afterPlain has parameter $o with no type
+failingways.php:52:1 missing-return-type Undeclared\FailingWays\afterPlain has no return type
+failingways.php:52:44 mixed-method-call method go() called on mixed
+failingways.php:54:1 missing-parameter-type Undeclared\FailingWays\afterThrowing has parameter $o with no type
+failingways.php:54:1 missing-return-type Undeclared\FailingWays\afterThrowing has no return type
+failingways.php:54:49 mixed-method-call method go() called on mixed
+failingways.php:56:1 missing-parameter-type Undeclared\FailingWays\afterSometimes has parameter $o with no type
+failingways.php:56:1 missing-return-type Undeclared\FailingWays\afterSometimes has no return type
+failingways.php:56:55 mixed-method-call method go() called on mixed
+failingways.php:57:1 missing-parameter-type Undeclared\FailingWays\writes has parameter $o with no type
+failingways.php:58:1 missing-parameter-type Undeclared\FailingWays\afterWrites has parameter $o with no type
+failingways.php:58:1 missing-return-type Undeclared\FailingWays\afterWrites has no return type
+failingways.php:61:1 missing-parameter-type Undeclared\FailingWays\afterText has parameter $o with no type
+failingways.php:61:1 missing-parameter-type Undeclared\FailingWays\afterText has parameter $t with no type
+failingways.php:61:1 missing-return-type Undeclared\FailingWays\afterText has no return type
+failingways.php:61:40 invalid-argument argument $s of Undeclared\FailingWays\takesText expects string, mixed given
+failingways.php:61:52 mixed-method-call method go() called on mixed
+failingways.php:62:1 missing-parameter-type Undeclared\FailingWays\givesText has parameter $t with no type
+failingways.php:62:34 invalid-return-statement Undeclared\FailingWays\givesText returns mixed, declared string
+failingways.php:63:1 missing-parameter-type Undeclared\FailingWays\afterGiven has parameter $o with no type
+failingways.php:63:1 missing-parameter-type Undeclared\FailingWays\afterGiven has parameter $t with no type
+failingways.php:63:1 missing-return-type Undeclared\FailingWays\afterGiven has no return type
+failingways.php:63:53 mixed-method-call method go() called on mixed
+failingways.php:64:1 missing-return-type Undeclared\FailingWays\yields has no return type
+failingways.php:65:1 missing-parameter-type Undeclared\FailingWays\afterYields has parameter $o with no type
+failingways.php:65:1 missing-return-type Undeclared\FailingWays\afterYields has no return type
+failingways.php:65:45 mixed-method-call method go() called on mixed
+failingways.php:66:1 missing-parameter-type Undeclared\FailingWays\creates has parameter $o with no type
+failingways.php:66:1 missing-return-type Undeclared\FailingWays\creates has no return type
+failingways.php:66:24 unused-pure-result calling Undeclared\FailingWays\Go on its own has no effect: it is pure and its result is not used
+failingways.php:66:41 mixed-method-call method go() called on mixed
+failingways.php:68:1 missing-parameter-type Undeclared\FailingWays\afterAround has parameter $o with no type
+failingways.php:68:1 missing-return-type Undeclared\FailingWays\afterAround has no return type
+failingways.php:68:46 mixed-method-call method go() called on mixed
+failingways.php:69:1 missing-parameter-type Undeclared\FailingWays\parses has parameter $o with no type
+failingways.php:69:1 missing-return-type Undeclared\FailingWays\parses has no return type
+failingways.php:69:74 unreachable-code code after json_decode is unreachable
+failingways.php:70:1 missing-parameter-type Undeclared\FailingWays\switches has parameter $o with no type
+failingways.php:70:1 missing-return-type Undeclared\FailingWays\switches has no return type
+failingways.php:70:96 mixed-method-call method go() called on mixed
+failingways.php:71:1 missing-parameter-type Undeclared\FailingWays\switchesOut has parameter $o with no type
+failingways.php:71:1 missing-return-type Undeclared\FailingWays\switchesOut has no return type
+failingways.php:71:94 mixed-method-call method go() called on mixed
+failingways.php:72:1 missing-parameter-type Undeclared\FailingWays\calls has parameter $f with no type
+failingways.php:72:1 missing-return-type Undeclared\FailingWays\calls has no return type
+failingways.php:72:29 mixed-method-call method go() called on mixed
+failingways.php:73:1 missing-parameter-type Undeclared\FailingWays\adds has parameter $f with no type
+failingways.php:73:1 missing-return-type Undeclared\FailingWays\adds has no return type
+failingways.php:73:28 invalid-operand + on mixed and 1
+failingways.php:77:29 failing-argument argument $o of Undeclared\FailingWays\twoWays is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\twoWays
+failingways.php:78:29 failing-argument argument $o of Undeclared\FailingWays\allWays is 'a', for which every call fails: go() is called on it in Undeclared\FailingWays\allWays
+failingways.php:80:27 failing-argument argument $o of Undeclared\FailingWays\picks is array{}, for which every call fails: go() is called on it in Undeclared\FailingWays\picks
+failingways.php:81:29 failing-argument argument $o of Undeclared\FailingWays\matches is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\matches
+failingways.php:82:29 failing-argument argument $o of Undeclared\FailingWays\matches is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\matches
+failingways.php:83:31 failing-argument argument $o of Undeclared\FailingWays\afterLoop is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterLoop
+failingways.php:85:31 failing-argument argument $o of Undeclared\FailingWays\afterList is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterList
+failingways.php:86:30 failing-argument argument $o of Undeclared\FailingWays\afterFor is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterFor
+failingways.php:87:32 failing-argument argument $o of Undeclared\FailingWays\afterWhile is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterWhile
+failingways.php:89:30 failing-argument argument $o of Undeclared\FailingWays\afterTry is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterTry
+failingways.php:90:33 failing-argument argument $o of Undeclared\FailingWays\finallyAsks is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\finallyAsks
+failingways.php:91:32 failing-argument argument $o of Undeclared\FailingWays\afterPlain is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterPlain
+failingways.php:92:33 failing-argument argument $o of Undeclared\FailingWays\afterYields is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\afterYields
+failingways.php:93:29 failing-argument argument $o of Undeclared\FailingWays\creates is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\creates
+failingways.php:94:30 failing-argument argument $o of Undeclared\FailingWays\switches is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\switches
+failingways.php:95:33 failing-argument argument $o of Undeclared\FailingWays\Go::counts is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\Go::counts
+failingways.php:96:30 failing-argument argument $o of Undeclared\FailingWays\Go::make is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\Go::make
+failingways.php:97:27 failing-argument argument $f of Undeclared\FailingWays\calls is static-pure-Closure(): 1, for which every call fails: go() is called on it in Undeclared\FailingWays\calls
+failingways.php:98:26 failing-argument argument $f of Undeclared\FailingWays\adds is static-pure-Closure(): 1, for which every call fails: + takes numbers in Undeclared\FailingWays\adds
+failingways.php:15:39 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used
+failingways.php:52:27 unused-pure-result calling Undeclared\FailingWays\plain on its own has no effect: it is pure and its result is not used
+failingways.php:61:30 unused-pure-result calling Undeclared\FailingWays\takesText on its own has no effect: it is pure and its result is not used
+failingways.php:63:31 unused-pure-result calling Undeclared\FailingWays\givesText on its own has no effect: it is pure and its result is not used
 followedbyuse.php:44 $name = $o->name => mixed
 followedbyuse.php:71 $names = [] => array{}
 followedbyuse.php:73 $names[] = $one->go() => mixed
@@ -3166,7 +3420,7 @@ properties.php:57 $this->text .= $key => string
 properties.php:58 $this->label[0] = 'y' => 'y'
 properties.php:59 [$this->label] = [$key] => array{string}
 properties.php:64 $rows = $this->rows => array<__benevolent<int|string>, array{value: int, twice?: non-empty-list<int>}>
-properties.php:65 $counts = $this->counts => __benevolent<array{a?: int, b: int}|array{b: int, c?: float}>
+properties.php:65 $counts = $this->counts => mixed
 properties.php:66 $text = $this->text => string
 properties.php:67 $label = $this->label => string
 properties.php:89 $referred = &$this->referred => mixed
@@ -3239,6 +3493,8 @@ properties.php:48:13 missing-property-type property Undeclared\Properties\Nested
 properties.php:49:13 missing-property-type property Undeclared\Properties\Nested::$label has no type
 properties.php:51:5 missing-return-type Undeclared\Properties\Nested::fill has no return type
 properties.php:62:5 missing-return-type Undeclared\Properties\Nested::read has no return type
+properties.php:55:15 mixed-array-access offset 'a' accessed on mixed
+properties.php:56:9 mixed-array-access offset 'c' accessed on mixed
 properties.php:73:13 missing-property-type property Undeclared\Properties\Written::$sorted has no type
 properties.php:74:13 missing-property-type property Undeclared\Properties\Written::$matches has no type
 properties.php:75:13 missing-property-type property Undeclared\Properties\Written::$referred has no type
@@ -3297,6 +3553,7 @@ properties.php:344:1 missing-return-type Undeclared\Properties\usesLazy has no r
 properties.php:353:20 missing-property-type property Undeclared\Properties\Defaults::$count has no type
 properties.php:354:13 missing-property-type property Undeclared\Properties\Defaults::$counts has no type
 properties.php:358:5 missing-return-type Undeclared\Properties\Defaults::count has no return type
+properties.php:361:21 possibly-invalid-function-call invoking mixed, which might not be callable
 properties.php:281:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:283:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
@@ -4676,7 +4933,7 @@ writes.php:117 $joined = $this->joined => __benevolent<int|non-empty-string>
 writes.php:118 $coalesced = $this->coalesced => __benevolent<string|null>
 writes.php:119 $bits = $this->bits => int
 writes.php:120 $list = $this->list => array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<array{er: non-empty-list<int>}|string>>
-writes.php:121 $counts = $this->counts => array<__benevolent<int|string>, __benevolent<bool|float|int|string>>
+writes.php:121 $counts = $this->counts => mixed
 writes.php:122 $sum = $this->sum => array<__benevolent<int|string>, __benevolent<float|int>>
 writes.php:123 $union = $this->union => array{a: int, b?: literal-string&lowercase-string&non-falsy-string}
 writes.php:124 $looped = $this->looped => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
@@ -4793,6 +5050,8 @@ writes.php:83:13 missing-property-type property Undeclared\Writes\Compound::$cau
 writes.php:84:13 missing-property-type property Undeclared\Writes\Compound::$tested has no type
 writes.php:86:5 missing-return-type Undeclared\Writes\Compound::write has no return type
 writes.php:113:5 missing-return-type Undeclared\Writes\Compound::read has no return type
+writes.php:95:9 mixed-array-access offset string accessed on mixed
+writes.php:95:9 invalid-step-operand ++ on mixed
 writes.php:136:13 missing-property-type property Undeclared\Writes\BuiltinWrites::$values has no type
 writes.php:137:13 missing-property-type property Undeclared\Writes\BuiltinWrites::$walked has no type
 writes.php:138:13 missing-property-type property Undeclared\Writes\BuiltinWrites::$matches has no type

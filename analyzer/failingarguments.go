@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
@@ -17,6 +18,8 @@ const (
 	msgFailingArgument = "argument $%s of %s is %s, for which every call fails: %s in %s"
 
 	demandNesting = 4
+	// demandWays is how many pairs are kept of what two ways ask.
+	demandWays = 16
 
 	needsMethod    = "%s() is called on it"
 	needsProperty  = "$%s is written on it"
@@ -56,6 +59,8 @@ const (
 	demandText
 	demandIterable
 	demandNative
+	// demandBoth is asked where each way that a body can go asks something else.
+	demandBoth
 )
 
 var demandTexts = [...]string{
@@ -78,9 +83,14 @@ type demanded struct {
 	taker  string
 	// in is the function that has the code which asks it.
 	in string
+	// both are what two ways ask of which every run goes one.
+	both *[2]demanded
 }
 
 func (d *demanded) text() string {
+	if d.what == demandBoth {
+		return d.both[0].text()
+	}
 	text := demandTexts[d.what]
 	switch d.what {
 	case demandNative:
@@ -89,6 +99,13 @@ func (d *demanded) text() string {
 		return fmt.Sprintf(text, d.name)
 	}
 	return text
+}
+
+func (d *demanded) asker() string {
+	if d.what == demandBoth {
+		return d.both[0].asker()
+	}
+	return d.in
 }
 
 // tellsFailing tells whether calls are reported that fail within what they call, which neither
@@ -117,7 +134,7 @@ func (a *Analyzer) failingArguments(d declared, c callee, args []argument, at as
 			continue
 		}
 		if first := a.surelyRefused(a.demandsOf(d), p.name, passed); first != nil && a.runsBody(d) {
-			a.breach(FailingArgument, place, msgFailingArgument, p.name, c.subject, passed.typ, first.text(), first.in)
+			a.breach(FailingArgument, place, msgFailingArgument, p.name, c.subject, passed.typ, first.text(), first.asker())
 		}
 	}
 }
@@ -175,6 +192,8 @@ func (a *Analyzer) runsBody(d declared) bool {
 
 func (a *Analyzer) refuses(d *demanded, atom types.Type) bool {
 	switch {
+	case d.what == demandBoth:
+		return a.refuses(&d.both[0], atom) && a.refuses(&d.both[1], atom)
 	case isNull(atom):
 		return a.refusesNullFor(d)
 	case isArray(atom):
@@ -185,6 +204,8 @@ func (a *Analyzer) refuses(d *demanded, atom types.Type) bool {
 		return a.refusesStringFor(d, atom)
 	case atom.Kind() == types.KindNamed:
 		return a.refusesObjectFor(d, atom)
+	case isClosure(atom):
+		return a.refusesObjectFor(d, a.arena.Named(token.TextClosure, types.Exact))
 	}
 	return false
 }
@@ -246,7 +267,7 @@ func (a *Analyzer) refusesObjectFor(d *demanded, atom types.Type) bool {
 	}
 	switch d.what {
 	case demandNumber, demandBits, demandStep, demandNoArray:
-		return k.Decl().Kind() == symbols.Class && a.onlyWritten(k)
+		return k.Name() == token.TextClosure || k.Decl().Kind() == symbols.Class && a.onlyWritten(k)
 	case demandKey:
 		return true
 	}
@@ -298,6 +319,25 @@ type demandsKey struct {
 	cut bool
 }
 
+// valueParams are the parameters that hold what a call passes for them alone.
+func valueParams(m codex.Member) []string {
+	var named []string
+	for p := range m.Params() {
+		if p.Flags()&(symbols.ByRef|symbols.Variadic) == 0 {
+			named = append(named, p.Name())
+		}
+	}
+	return named
+}
+
+func demandsKeyOf(d declared) demandsKey {
+	key := demandsKey{member: d.member}
+	if d.kind != FunctionCall {
+		key.class = d.class.Name()
+	}
+	return key
+}
+
 // demandsOf gives what a body asks of its parameters. That of bodies which call each other is
 // worked out again by each who asks, as it is left out where it leads back.
 func (a *Analyzer) demandsOf(d declared) []demanded {
@@ -306,10 +346,7 @@ func (a *Analyzer) demandsOf(d declared) []demanded {
 }
 
 func (a *Analyzer) demandsWithin(d declared, outer *demandWalk) []demanded {
-	key := demandsKey{member: d.member}
-	if d.kind != FunctionCall {
-		key.class = d.class.Name()
-	}
+	key := demandsKeyOf(d)
 	if known, ok := a.demands[key]; ok {
 		return known
 	}
@@ -321,13 +358,8 @@ func (a *Analyzer) demandsWithin(d declared, outer *demandWalk) []demanded {
 		a.demands[key] = nil
 		return nil
 	}
-	w := &demandWalk{a: a, site: site, body: d, outer: outer}
+	w := &demandWalk{a: a, site: site, body: d, outer: outer, live: valueParams(d.member)}
 	if generates(site.body) == generatorNo {
-		for p := range d.member.Params() {
-			if p.Flags()&(symbols.ByRef|symbols.Variadic) == 0 {
-				w.live = append(w.live, p.Name())
-			}
-		}
 		w.stmts(ast.Narrow[ast.Block](site.body).Stmts())
 	}
 	if key.cut = w.cut; !w.cut || outer == nil {
@@ -336,6 +368,25 @@ func (a *Analyzer) demandsWithin(d declared, outer *demandWalk) []demanded {
 		outer.cut = true
 	}
 	return w.found
+}
+
+// ending is how code can end that fails with an Error or ends in one of these ways.
+type ending uint8
+
+const (
+	endGoesOn ending = 1 << iota
+	endReturns
+	// endBreaks tells that it leaves the loop or switch around it, or goes on with the next item.
+	endBreaks
+	// endUnsure tells that anything may happen.
+	endUnsure
+)
+
+func endsIf(runsOn bool) ending {
+	if runsOn {
+		return endGoesOn
+	}
+	return endUnsure
 }
 
 // demandWalk goes through what every run of a body does, in that order, up to where the first
@@ -349,6 +400,10 @@ type demandWalk struct {
 	found []demanded
 	// cut tells that something was left out for how deep it lies.
 	cut bool
+	// locals tells how the variables of the body are written, once that is asked.
+	locals map[string]localWrite
+	// toEnd lets it go on where only some runs do, to tell all the ways that code can end.
+	toEnd bool
 }
 
 func (w *demandWalk) leadsBack(m codex.Member) bool {
@@ -361,60 +416,138 @@ func (w *demandWalk) leadsBack(m codex.Member) bool {
 	return false
 }
 
-func (w *demandWalk) stmts(stmts ast.Nodes[ast.Stmt]) bool {
+func (w *demandWalk) stmts(stmts ast.Nodes[ast.Stmt]) ending {
+	ways := endGoesOn
 	for _, s := range stmts.All() {
-		if !w.stmt(s) {
-			return false
+		ways = ways&^endGoesOn | w.stmt(s)
+		switch {
+		case ways == endGoesOn:
+		case ways&endUnsure != 0, ways&endGoesOn == 0:
+			return ways
+		case !w.toEnd:
+			return endUnsure
 		}
 	}
-	return true
+	return ways
 }
 
-// stmt tells whether what comes next surely runs too.
-func (w *demandWalk) stmt(s ast.Stmt) bool {
+func (w *demandWalk) stmt(s ast.Stmt) ending {
 	if s.IsNil() {
-		return true
+		return endGoesOn
 	}
 	switch s.Kind() {
 	case ast.KindExprStmt:
-		return w.expr(ast.Narrow[ast.ExprStmt](s).Expr())
+		return endsIf(w.expr(ast.Narrow[ast.ExprStmt](s).Expr()))
 	case ast.KindBlock:
 		return w.stmts(ast.Narrow[ast.Block](s).Stmts())
 	case ast.KindNop, ast.KindInlineHTML:
-		return true
+		return endGoesOn
 	case ast.KindEcho:
 		for _, e := range ast.Narrow[ast.Echo](s).Exprs().All() {
 			if !w.expr(e) || !w.text(e) {
-				return false
+				return endUnsure
 			}
 		}
-		return true
+		return endGoesOn
 	case ast.KindReturn:
-		w.expr(ast.Narrow[ast.Return](s).Value())
+		return w.returned(ast.Narrow[ast.Return](s).Value())
 	case ast.KindIf:
 		return w.branches(ast.Narrow[ast.If](s))
 	case ast.KindStatic:
-		return w.kept(ast.Narrow[ast.Static](s))
+		return endsIf(w.kept(ast.Narrow[ast.Static](s)))
 	case ast.KindUnset:
-		return w.unset(ast.Narrow[ast.Unset](s))
+		return endsIf(w.unset(ast.Narrow[ast.Unset](s)))
+	case ast.KindBreak:
+		return innermost(ast.Narrow[ast.Break](s).Levels())
+	case ast.KindContinue:
+		return innermost(ast.Narrow[ast.Continue](s).Levels())
 	case ast.KindWhile:
-		w.expr(ast.Narrow[ast.While](s).Cond())
+		loop := ast.Narrow[ast.While](s)
+		if !w.expr(loop.Cond()) || loop.Cond().Kind() == ast.KindLiteral || loop.Cond().Kind() == ast.KindConstFetch {
+			return endUnsure
+		}
+		return w.repeated(loop.Body())
 	case ast.KindDoWhile:
-		w.stmt(ast.Narrow[ast.DoWhile](s).Body())
+		loop := ast.Narrow[ast.DoWhile](s)
+		if w.stmt(loop.Body()) != endGoesOn {
+			return endUnsure
+		}
+		return endsIf(w.expr(loop.Cond()))
 	case ast.KindForeach:
-		w.expr(ast.Narrow[ast.Foreach](s).Subject())
+		return w.iterated(ast.Narrow[ast.Foreach](s))
 	case ast.KindSwitch:
-		w.expr(ast.Narrow[ast.Switch](s).Subject())
+		return w.chosen(ast.Narrow[ast.Switch](s))
 	case ast.KindFor:
-		w.loop(ast.Narrow[ast.For](s))
+		return w.counted(ast.Narrow[ast.For](s))
+	case ast.KindTry:
+		return w.tried(ast.Narrow[ast.Try](s))
 	}
-	return false
+	return endUnsure
 }
 
-func (w *demandWalk) loop(loop ast.For) {
-	if w.every(loop.Init()) {
-		w.every(loop.Cond())
+// innermost takes a break or continue without a number.
+func innermost(levels ast.Expr) ending {
+	if levels.IsNil() {
+		return endBreaks
 	}
+	return endUnsure
+}
+
+func (w *demandWalk) returned(value ast.Expr) ending {
+	if !w.expr(value) || !value.IsNil() && w.converts(w.body.member.Native(), value) {
+		return endUnsure
+	}
+	return endReturns
+}
+
+// converts tells whether a value may be an object of which code runs to make it a string.
+func (w *demandWalk) converts(native types.Type, value ast.Expr) bool {
+	return !native.IsNil() && w.a.anyOf(native, isString) && !w.scalar(value)
+}
+
+// repeated goes through the body of a loop, which may run often or never.
+func (w *demandWalk) repeated(body ast.Stmt) ending {
+	return w.unasked(func() ending { return w.stmt(body) })&^endBreaks | endGoesOn
+}
+
+// unasked goes to the end of code that not every run comes to.
+func (w *demandWalk) unasked(run func() ending) ending {
+	mark, toEnd := len(w.found), w.toEnd
+	w.toEnd = true
+	ways := run()
+	w.toEnd, w.found = toEnd, w.found[:mark]
+	return ways
+}
+
+func (w *demandWalk) iterated(loop ast.Foreach) ending {
+	key, value := loop.Key(), loop.Value()
+	if !w.expr(loop.Subject()) || !w.holdsNoObject(loop.Subject()) || value.Kind() != ast.KindVariable || !key.IsNil() && key.Kind() != ast.KindVariable {
+		return endUnsure
+	}
+	w.replaced(value)
+	if !key.IsNil() {
+		w.replaced(key)
+	}
+	if loop.ByRef() {
+		w.replaced(loop.Subject())
+	}
+	return w.repeated(loop.Body())
+}
+
+func (w *demandWalk) holdsNoObject(e ast.Expr) bool {
+	if e.Kind() == ast.KindArray || w.scalar(e) {
+		return true
+	}
+	p, ok := parameterNamed(w.body.member, w.nameOf(e))
+	return ok && slices.Contains(w.live, p.Name()) && !p.Native().IsNil() && w.a.allOf(p.Native(), runsNothing) && p.Native().Kind() != types.KindMixed
+}
+
+func (w *demandWalk) counted(loop ast.For) ending {
+	if !w.every(loop.Init()) || loop.Cond().Len() == 0 || !w.every(loop.Cond()) {
+		return endUnsure
+	}
+	ways := w.repeated(loop.Body())
+	return ways | w.unasked(func() ending { return endsIf(w.every(loop.Loop())) })
 }
 
 func (w *demandWalk) every(exprs ast.Nodes[ast.Expr]) bool {
@@ -426,15 +559,90 @@ func (w *demandWalk) every(exprs ast.Nodes[ast.Expr]) bool {
 	return true
 }
 
-func (w *demandWalk) branches(s ast.If) bool {
+func (w *demandWalk) chosen(s ast.Switch) ending {
+	if !w.expr(s.Subject()) || !w.scalar(s.Subject()) {
+		return endUnsure
+	}
+	ways := endGoesOn
+	for _, c := range s.Cases().All() {
+		ways |= w.unasked(func() ending {
+			if !c.Cond().IsNil() && (!w.expr(c.Cond()) || !w.scalar(c.Cond())) {
+				return endUnsure
+			}
+			return w.stmts(c.Stmts())
+		})
+	}
+	return ways &^ endBreaks
+}
+
+// tried goes past a try, whose catches may take what the code in it fails with.
+func (w *demandWalk) tried(s ast.Try) ending {
+	ways := w.unasked(func() ending { return w.stmts(s.Body().Stmts()) })
+	for _, c := range s.Catches().All() {
+		ways |= w.unasked(func() ending {
+			if !c.Var().IsNil() {
+				w.replaced(c.Var().Expr())
+			}
+			return w.stmts(c.Body().Stmts())
+		})
+	}
+	if !s.Finally().IsNil() && w.stmts(s.Finally().Stmts()) != endGoesOn {
+		return endUnsure
+	}
+	return ways
+}
+
+func (w *demandWalk) branches(s ast.If) ending {
 	if !w.expr(s.Cond()) {
-		return false
+		return endUnsure
 	}
-	runsOn := w.aside(func() bool { return w.stmt(s.Then()) })
-	for _, other := range s.ElseIfs().All() {
-		runsOn = w.aside(func() bool { return w.expr(other.Cond()) && w.stmt(other.Body()) }) && runsOn
+	ways, others := ending(0), s.ElseIfs()
+	w.eachWay(others.Len()+2, func(i int) {
+		switch {
+		case i == 0:
+			ways |= w.stmt(s.Then())
+		case i <= others.Len():
+			for before := range i - 1 {
+				w.expr(others.At(before).Cond())
+			}
+			if other := others.At(i - 1); w.expr(other.Cond()) {
+				ways |= w.stmt(other.Body())
+			} else {
+				ways |= endUnsure
+			}
+		default:
+			ways |= w.stmt(s.Else())
+		}
+	})
+	return ways
+}
+
+// eachWay goes through the ways that a run can go, and asks what each of them asks.
+func (w *demandWalk) eachWay(ways int, run func(way int)) {
+	mark := len(w.found)
+	var common []demanded
+	for i := range ways {
+		run(i)
+		if i == 0 {
+			common = slices.Clone(w.found[mark:])
+		} else {
+			common = askedByBoth(common, w.found[mark:])
+		}
+		w.found = w.found[:mark]
 	}
-	return w.aside(func() bool { return w.stmt(s.Else()) }) && runsOn
+	w.found = append(w.found, common...)
+}
+
+func askedByBoth(one, other []demanded) []demanded {
+	var both []demanded
+	for _, d := range one {
+		for _, e := range other {
+			if d.param == e.param && len(both) < demandWays {
+				both = append(both, demanded{param: d.param, what: demandBoth, both: &[2]demanded{d, e}})
+			}
+		}
+	}
+	return both
 }
 
 // aside goes through what only some runs do, of which nothing is asked of all.
@@ -539,17 +747,17 @@ func (w *demandWalk) expr(e ast.Expr) bool {
 		c, known := codex.ClassOf(ast.Narrow[ast.ClassConstFetch](e).Class(), w.site.src)
 		return owned && known && c.Late == types.Static
 	case ast.KindMethodCall:
-		w.methodCall(ast.Narrow[ast.MethodCall](e))
+		return w.methodCall(ast.Narrow[ast.MethodCall](e))
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](e)
 		if w.expr(c.Class()) {
 			w.asks(c.Class(), demanded{what: demandClass})
-			w.called(e.Node(), c.Args())
+			return w.called(e.Node(), c.Args())
 		}
 	case ast.KindNew:
 		if n := ast.Narrow[ast.New](e); n.Anonymous().IsNil() && w.expr(n.Class()) {
 			w.asks(n.Class(), demanded{what: demandClass})
-			w.called(e.Node(), n.Args())
+			return w.called(e.Node(), n.Args())
 		}
 	case ast.KindCall:
 		return w.call(ast.Narrow[ast.Call](e))
@@ -567,7 +775,7 @@ func (w *demandWalk) expr(e ast.Expr) bool {
 		p := ast.Narrow[ast.Print](e)
 		return w.expr(p.Operand()) && w.text(p.Operand())
 	case ast.KindMatch:
-		w.expr(ast.Narrow[ast.Match](e).Subject())
+		return w.matched(ast.Narrow[ast.Match](e))
 	case ast.KindInclude:
 		w.expr(ast.Narrow[ast.Include](e).Operand())
 	}
@@ -623,10 +831,81 @@ func (w *demandWalk) scalar(e ast.Expr) bool {
 			return true
 		}
 	case ast.KindVariable:
-		p, ok := parameterNamed(w.body.member, w.nameOf(e))
-		return ok && slices.Contains(w.live, p.Name()) && !p.Native().IsNil() && w.a.allOf(p.Native(), isPlainScalar)
+		name := w.nameOf(e)
+		if p, ok := parameterNamed(w.body.member, name); ok {
+			return slices.Contains(w.live, name) && !p.Native().IsNil() && w.a.allOf(p.Native(), isPlainScalar)
+		}
+		return w.plainLocal(name)
 	}
 	return false
+}
+
+// plainLocal tells whether every write to a local variable gives it neither an object nor an
+// array.
+func (w *demandWalk) plainLocal(name string) bool {
+	if name == token.TextNone || name == token.TextThis {
+		return false
+	}
+	if w.locals == nil {
+		w.locals = w.localsWritten()
+	}
+	return w.locals[name] == writtenPlain
+}
+
+type localWrite uint8
+
+const (
+	writtenPlain localWrite = iota + 1
+	writtenOtherwise
+)
+
+func (w *demandWalk) localsWritten() map[string]localWrite {
+	written := map[string]localWrite{}
+	note := func(e ast.Expr, how localWrite) {
+		if v, ok := root(e); ok {
+			name := ast.VariableName(w.site.src.Text, v)
+			written[name] = max(written[name], how)
+		}
+	}
+	read := map[ast.NodeID]bool{}
+	ast.Walk(w.site.body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindAssign:
+			as := ast.Narrow[ast.Assign](n)
+			op := compoundOps[as.Op()]
+			operates := op != 0 && op != token.Coalesce
+			if operates {
+				read[as.Value().ID()] = true
+			}
+			if as.Target().Kind() == ast.KindVariable && !as.ByRef() && (operates || as.Op() == token.Equals && alwaysPlain(as.Value())) {
+				note(as.Target(), writtenPlain)
+				read[as.Target().ID()] = true
+			}
+		case ast.KindPostfix:
+			read[ast.Narrow[ast.Postfix](n).Operand().ID()] = true
+		case ast.KindUnary:
+			read[ast.Narrow[ast.Unary](n).Operand().ID()] = true
+		case ast.KindBinary:
+			b := ast.Narrow[ast.Binary](n)
+			read[b.Left().ID()], read[b.Right().ID()] = true, true
+		case ast.KindEcho:
+			for _, e := range ast.Narrow[ast.Echo](n).Exprs().All() {
+				read[e.ID()] = true
+			}
+		case ast.KindReturn:
+			read[ast.Narrow[ast.Return](n).Value().ID()] = true
+		case ast.KindVariable:
+			if v := ast.Narrow[ast.Variable](n); !read[v.ID()] {
+				note(v.Expr(), writtenOtherwise)
+			}
+		}
+		return true
+	})
+	return written
+}
+
+func alwaysPlain(e ast.Expr) bool {
+	return e.Kind() == ast.KindLiteral || e.Kind() == ast.KindInterpolatedString || e.Kind() == ast.KindIsset || e.Kind() == ast.KindInstanceOf
 }
 
 func isPlainScalar(t types.Type) bool { return isNull(t) || isScalar(t) }
@@ -706,7 +985,34 @@ func (w *demandWalk) added(e, other ast.Expr) {
 }
 
 func (w *demandWalk) ternary(t ast.Ternary) bool {
-	return w.expr(t.Cond()) && w.aside(func() bool { return w.expr(t.Then()) }) && w.aside(func() bool { return w.expr(t.Else()) })
+	if !w.expr(t.Cond()) {
+		return false
+	}
+	runsOn := true
+	w.eachWay(2, func(way int) {
+		if way == 0 {
+			runsOn = w.expr(t.Then())
+		} else {
+			runsOn = w.expr(t.Else()) && runsOn
+		}
+	})
+	return runsOn
+}
+
+// matched goes through a match, which fails where no arm is taken.
+func (w *demandWalk) matched(m ast.Match) bool {
+	if !w.expr(m.Subject()) {
+		return false
+	}
+	runsOn, arms := true, m.Arms()
+	for _, arm := range arms.All() {
+		runsOn = w.aside(func() bool { return w.every(arm.Conds()) }) && runsOn
+	}
+	if !runsOn {
+		return false
+	}
+	w.eachWay(arms.Len(), func(way int) { runsOn = w.expr(arms.At(way).Body()) && runsOn })
+	return runsOn
 }
 
 func (w *demandWalk) array(a ast.Array) bool {
@@ -756,7 +1062,8 @@ func (w *demandWalk) assign(as ast.Assign) bool {
 		return target.Kind() == ast.KindVariable && as.Value().Kind() == ast.KindVariable
 	}
 	if op := compoundOps[as.Op()]; op != 0 {
-		runsOn := target.Kind() == ast.KindVariable && op != token.Coalesce && w.expr(as.Value()) && w.operation(op, target, as.Value())
+		runsOn := (target.Kind() == ast.KindVariable || target.Kind() == ast.KindPropertyFetch) && op != token.Coalesce &&
+			w.expr(target) && w.expr(as.Value()) && w.operation(op, target, as.Value())
 		w.replaced(target)
 		return runsOn
 	}
@@ -783,7 +1090,12 @@ func (w *demandWalk) written(p ast.PropertyFetch, value ast.Expr) bool {
 		return false
 	}
 	w.asks(p.Object(), demanded{what: demandProperty, name: name})
-	return w.ownProperty(p)
+	if !w.ownProperty(p) {
+		return false
+	}
+	owner, _ := w.site.owner()
+	look, _ := owner.class.Property(name)
+	return !w.converts(look.Member().Native(), value)
 }
 
 func (w *demandWalk) itemWritten(d ast.ArrayDimFetch, value ast.Expr) bool {
@@ -795,19 +1107,17 @@ func (w *demandWalk) itemWritten(d ast.ArrayDimFetch, value ast.Expr) bool {
 	return false
 }
 
-func (w *demandWalk) methodCall(c ast.MethodCall) {
+func (w *demandWalk) methodCall(c ast.MethodCall) bool {
 	name, named := codex.MemberName(c.Name(), w.site.src.Text)
 	if !named || !w.expr(c.Object()) {
-		return
+		return false
 	}
 	what := demandMethod
 	if c.Nullsafe() {
 		what = demandNullOrMethod
 	}
 	w.asks(c.Object(), demanded{what: what, name: name})
-	if !c.Nullsafe() {
-		w.called(c.Node(), c.Args())
-	}
+	return !c.Nullsafe() && w.called(c.Node(), c.Args())
 }
 
 func (w *demandWalk) call(c ast.Call) bool {
@@ -829,8 +1139,7 @@ func (w *demandWalk) called(n ast.Node, args ast.ArgList) bool {
 	var few [fewTargets]declared
 	targets, known := w.a.siteTargets(w.site, n, few[:0])
 	if !known || len(targets) != 1 {
-		w.arguments(args)
-		return false
+		return w.arguments(args) && known && n.Kind() == ast.KindNew
 	}
 	d := targets[0]
 	d.exact = n.Kind() == ast.KindNew || w.namesOther(n)
@@ -844,7 +1153,59 @@ func (w *demandWalk) called(n ast.Node, args ast.ArgList) bool {
 		return false
 	}
 	w.passes(d, args, builtin)
-	return builtin && d.kind == FunctionCall && w.returnsQuietly(d, args)
+	if builtin {
+		return d.kind == FunctionCall && w.returnsQuietly(d, args)
+	}
+	return (len(w.live) > 0 || w.toEnd) && w.comesBack(d, args)
+}
+
+// comesBack tells whether a call of a body of the program surely returns, unless it fails with
+// an Error.
+func (w *demandWalk) comesBack(d declared, args ast.ArgList) bool {
+	given := args.Args()
+	for i, arg := range given.All() {
+		p, ok := memberParam(d.member, i, w.argumentName(arg))
+		switch {
+		case !ok:
+		case p.Flags()&symbols.ByRef != 0:
+			w.replaced(arg.Value())
+		case w.converts(w.a.paramNative(d, p), arg.Value()):
+			return false
+		}
+	}
+	for p := range d.member.Params() {
+		if def := p.Default(); !def.IsNil() && !w.a.allOf(def, cannotHoldObject) {
+			return false
+		}
+	}
+	return w.a.returnsSurely(d, w)
+}
+
+// returnsSurely tells whether every run of a body returns, or fails with an Error.
+func (a *Analyzer) returnsSurely(d declared, outer *demandWalk) bool {
+	key := demandsKeyOf(d)
+	if known, ok := a.surelyReturns[key]; ok {
+		return known
+	}
+	if outer.leadsBack(d.member) {
+		outer.cut = true
+		return false
+	}
+	site, ok := a.siteOf(d)
+	if !ok {
+		return false
+	}
+	comes := generates(site.body) == generatorYes
+	if generates(site.body) == generatorNo {
+		w := &demandWalk{a: a, site: site, body: d, outer: outer, live: valueParams(d.member), toEnd: true}
+		comes = w.stmts(ast.Narrow[ast.Block](site.body).Stmts())&^(endGoesOn|endReturns) == 0
+		if !comes && w.cut {
+			outer.cut = true
+			return false
+		}
+	}
+	a.surelyReturns[key] = comes
+	return comes
 }
 
 func (w *demandWalk) arguments(args ast.ArgList) bool {
@@ -921,6 +1282,10 @@ func (a *Analyzer) takenBy(native types.Type, builtin, strict bool) types.Type {
 // nothing that is passed.
 func (w *demandWalk) returnsQuietly(d declared, args ast.ArgList) bool {
 	if pure, _ := w.a.purityOf(d.member, codex.Class{}); !pure {
+		return false
+	}
+	thrown, known := builtins.ThrownBy(d.member.Name())
+	if !known || slices.ContainsFunc(thrown.Classes, func(class string) bool { return !w.a.isError(w.a.arena.Named(class, types.Exact)) }) {
 		return false
 	}
 	for i, arg := range args.Args().All() {
