@@ -414,6 +414,7 @@ const (
 	ExponentialPattern
 	OpenTransaction
 	FailingArgument
+	ChangedBehaviour
 	numCodes
 )
 
@@ -808,6 +809,7 @@ const (
 	codeExponentialPattern                     = "exponential-pattern"
 	codeOpenTransaction                        = "open-transaction"
 	codeFailingArgument                        = "failing-argument"
+	codeChangedBehaviour                       = "changed-behaviour"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
 	codeUnimplementedProperty                  = "unimplemented-property"
@@ -1175,6 +1177,7 @@ const (
 	psalmSwappedArguments                       = ""
 	psalmOpenTransaction                        = ""
 	psalmFailingArgument                        = ""
+	psalmChangedBehaviour                       = ""
 	psalmExponentialPattern                     = ""
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
@@ -1322,6 +1325,7 @@ const (
 	msgInvalidOffsetValue              = "%s does not accept %s"
 	msgInvalidAncestorType             = "%s in @%s is no generic class"
 	msgInvalidRegex                    = "regex %s cannot be compiled: %s"
+	msgChangedBehaviour                = "%s() %s since PHP %s"
 	msgExponentialPattern              = "%s() tries exponentially many ways to match %s and fails on %s"
 	msgUnwrittenProperty               = "private property %s::$%s is never written"
 	msgExcessTypeArguments             = "%s gives %d type arguments, but %s takes %d"
@@ -1822,6 +1826,7 @@ var codeTable = [MaxCodes]codeInfo{
 	ExponentialPattern:                     {codeExponentialPattern, psalmExponentialPattern, optional, shapeFormatted, msgExponentialPattern},
 	OpenTransaction:                        {codeOpenTransaction, psalmOpenTransaction, optional, shapeFormatted, msgSpecific},
 	FailingArgument:                        {codeFailingArgument, psalmFailingArgument, 0, shapeFormatted, msgSpecific},
+	ChangedBehaviour:                       {codeChangedBehaviour, psalmChangedBehaviour, optional, shapeFormatted, msgChangedBehaviour},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},

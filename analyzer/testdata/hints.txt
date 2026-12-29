@@ -1,3 +1,17 @@
+changedbehaviour.php:9:9 changed-behaviour range() gives another array for these arguments since PHP 8.3
+changedbehaviour.php:10:9 changed-behaviour range() gives another array for these arguments since PHP 8.3
+changedbehaviour.php:11:9 changed-behaviour range() gives another array for these arguments since PHP 8.3
+changedbehaviour.php:12:9 changed-behaviour range() gives another array for these arguments since PHP 8.3
+changedbehaviour.php:13:9 changed-behaviour range() gives another array for these arguments since PHP 8.3
+changedbehaviour.php:14:9 changed-behaviour range() warns of these arguments since PHP 8.3
+changedbehaviour.php:15:9 changed-behaviour range() warns of these arguments since PHP 8.3
+changedbehaviour.php:16:9 changed-behaviour range() warns of these arguments since PHP 8.3
+changedbehaviour.php:17:9 changed-behaviour range() warns of these arguments since PHP 8.3
+changedbehaviour.php:36:5 changed-behaviour ksort() puts these keys in another order since PHP 8.2
+changedbehaviour.php:40:5 changed-behaviour krsort() puts these keys in another order since PHP 8.2
+changedbehaviour.php:44:5 changed-behaviour ksort() puts these keys in another order since PHP 8.2
+changedbehaviour.php:49:5 changed-behaviour ksort() may put integer and text keys in another order since PHP 8.2
+changedbehaviour.php:50:5 changed-behaviour krsort() may put integer and text keys in another order since PHP 8.2
 exponentialpatterns.php:9:12 exponential-pattern preg_match() tries exponentially many ways to match /^([a-z0-9]+([._][a-z0-9])* ?)+$/ and fails on "a" . str_repeat("a", 28) . "-"
 exponentialpatterns.php:14:13 exponential-pattern preg_match() tries exponentially many ways to match /^(\w+\s?)*$/ and fails on "a" . str_repeat("a", 28) . "-"
 exponentialpatterns.php:19:12 exponential-pattern preg_replace() tries exponentially many ways to match ~^(?:/?[^/]+)+/?$~ and fails on "/" . str_repeat("aa/", 27) . "/a"

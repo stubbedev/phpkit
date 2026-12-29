@@ -697,6 +697,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
     `tree($node, $index, $size)` for `tree($node, $size, $index)`. Not reported where the
     function also makes the call in the right order, or where the name of the
     caller or callee says so, such as `reverse`.
+  - `ChangedBehaviour`: a call that does something else since a version of PHP, up to the
+    configured one: `range()` since 8.3, also where it warns since then, and `ksort()` and
+    `krsort()` of integer and text keys since 8.2.
   - `ExponentialPattern`: a literal pattern that takes exponentially long on some
     input, which the message gives. PHP gives up on it, so `preg_match()` returns
     `false` and a filter that refuses what matches lets it through.

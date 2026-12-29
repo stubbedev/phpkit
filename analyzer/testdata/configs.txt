@@ -27,4 +27,4 @@ trustedcallables 10 strict-rules,bleeding-edge,psalm-rules,trust-callables -
 proof 10 bleeding-edge,proof-rules -
 mixedproof 10 bleeding-edge,proof-rules mixed-assignment
 mixedproof.psalm 10 bleeding-edge,psalm-rules,proof-rules -
-hints 8 - swapped-arguments,exponential-pattern,open-transaction
+hints 8 - swapped-arguments,exponential-pattern,open-transaction,changed-behaviour
