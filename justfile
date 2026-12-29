@@ -57,8 +57,13 @@ builtin_functions := "TestBuiltinTypesHoldAtRunTime"
 builtin_methods := "TestBuiltinMethodTypesHoldAtRunTime"
 builtin_suites := "^(" + builtin_functions + "|" + builtin_methods + ")$"
 
-# Install the corpus, then run the tests, which compare with it. The suites of `builtins` are left out.
-compare: corpus (test "-skip" quote(builtin_suites) "./...")
+soundness_package := "./internal/soundness"
+
+# Install the corpus, then run the tests, which compare with it, but those of `soundness` and `builtins`.
+compare: corpus (run "bridge" "go" "mod" "download") (run "none" "bash" "-c" quote("packages=$(go list ./... | grep -vx \"$(go list " + soundness_package + ")\") && go test $packages"))
+
+# Install the corpus, then compare what PHP gives with the types of the fixtures and of generated programs.
+soundness: corpus (test "-skip" quote(builtin_suites) soundness_package)
 
 reports := justfile_directory() / "testdata/reports"
 
@@ -75,4 +80,4 @@ builtin-functions: (builtin-suite builtin_functions)
 builtin-methods: (builtin-suite builtin_methods)
 
 [private]
-builtin-suite suite: (test "-timeout" "40m" "-run" quote("^" + suite + "$") "./internal/soundness")
+builtin-suite suite: (test "-timeout" "40m" "-run" quote("^" + suite + "$") soundness_package)
