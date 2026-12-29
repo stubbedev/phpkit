@@ -20,7 +20,7 @@ type mixedAssignment struct {
 	reported bool
 }
 
-type mixedHolding struct{ assignment, next uint32 }
+type mixedHolding struct{ assignment, next, size uint32 }
 
 type typedLater struct {
 	variable   string
@@ -31,6 +31,7 @@ type mixedAssignments struct {
 	mixedBody
 	made     []mixedAssignment
 	holdings []mixedHolding
+	added    int
 }
 
 func (m *mixedAssignments) find(target ast.Expr) (uint32, bool) {
@@ -43,8 +44,17 @@ func (m *mixedAssignments) find(target ast.Expr) (uint32, bool) {
 }
 
 func (m *mixedAssignments) hold(assignment, next uint32) uint32 {
-	m.holdings = append(m.holdings, mixedHolding{assignment, next})
+	m.added++
+	m.holdings = append(m.holdings, mixedHolding{assignment, next, m.size(next) + 1})
 	return uint32(len(m.holdings))
+}
+
+// size gives how many assignments a holding is made of.
+func (m *mixedAssignments) size(id uint32) uint32 {
+	if id == 0 {
+		return 0
+	}
+	return m.holdings[id-1].size
 }
 
 func (m *mixedAssignments) held(id uint32) iter.Seq[uint32] {
@@ -69,8 +79,14 @@ func (m *mixedAssignments) holds(id, assignment uint32) bool {
 }
 
 func (m *mixedAssignments) joined(x, y uint32) uint32 {
-	if x == y {
+	if m.extends(x, y) {
 		return x
+	}
+	if m.extends(y, x) {
+		return y
+	}
+	if m.size(x) < m.size(y) {
+		x, y = y, x
 	}
 	for assignment := range m.held(y) {
 		if !m.holds(x, assignment) {
@@ -78,6 +94,15 @@ func (m *mixedAssignments) joined(x, y uint32) uint32 {
 		}
 	}
 	return x
+}
+
+// extends tells whether one holding is another with assignments added to it, which are held
+// after those of what they are added to.
+func (m *mixedAssignments) extends(id, base uint32) bool {
+	for id > base {
+		id = m.holdings[id-1].next
+	}
+	return id == base
 }
 
 func (m *mixedAssignments) shared(x, y uint32) bool {
@@ -110,7 +135,9 @@ func (m *mixedAssignments) nest() (outer mixedBody) {
 	return outer
 }
 
-func (m *mixedAssignments) reset() { *m = mixedAssignments{made: m.made[:0], holdings: m.holdings[:0]} }
+func (m *mixedAssignments) reset() {
+	*m = mixedAssignments{made: m.made[:0], holdings: m.holdings[:0], added: m.added}
+}
 
 func (a *Analyzer) mixedAssigned(target ast.Expr, value types.Type, s *scope) {
 	if !a.enabled.has(MixedAssignment) {

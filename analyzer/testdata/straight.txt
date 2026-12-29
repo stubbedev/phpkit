@@ -112,3 +112,4 @@ passedwrites `<?php final class B { public int $q = 0; public function s0(): voi
 closurestatics `<?php function f(): \Closure { return function (): int { /* repeated */ return 1; }; }` `static $s@ = @; $s@++;` names 1 -
 testedmethods `<?php function f(string $c): void { /* repeated */ }` `$x@ = $c::m@();` names 1 -
 releasedobjects `<?php class A { public int $n = 0; } function f(): void { /* repeated */ }` `$x = new A;` evaluations 1 -
+heldmixed `<?php function f(array $l): void { /* repeated */ }` `foreach ($l as $k => $v) { $v->n = @; }` names 0 -
