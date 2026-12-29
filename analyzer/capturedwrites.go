@@ -9,9 +9,12 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// capturedWrite is a write to a property of an object that a closure captured, or a method that
+// it calls on the object.
 type capturedWrite struct {
 	variable string
 	property string
+	method   string
 	within   bool
 }
 
@@ -27,11 +30,35 @@ func (a *Analyzer) capturedWritten(s *scope) {
 		return
 	}
 	for _, write := range writes {
+		if write.method != token.TextNone {
+			a.methodRan(write, s)
+			continue
+		}
 		var written valued
 		if write.within {
 			written = certain(a.arena.MixedArray(types.MaybeEmpty))
 		}
 		s.writeObject(write.variable, token.TextNone, write.reaches, written)
+	}
+}
+
+// methodRan forgets what the method that a closure calls writes on the object it captured.
+func (a *Analyzer) methodRan(call capturedWrite, s *scope) {
+	held, ok := s.get(call.variable)
+	if !ok || held.typ.IsNil() {
+		return
+	}
+	for atom := range held.typ.Atoms() {
+		if !isNamed(atom) {
+			continue
+		}
+		class, known := a.classNamed(atom.Class())
+		if !known {
+			continue
+		}
+		if look, found := class.Method(call.method); found {
+			a.fluentWritten(call.variable, declared{member: look.Member(), look: look, class: class, kind: MethodCall, ok: true}, s)
+		}
 	}
 }
 
@@ -86,15 +113,28 @@ func (a *Analyzer) takes(params ast.Nodes[ast.Param], variable string) bool {
 }
 
 func (a *Analyzer) writesWithin(body ast.Node, captured func(variable string) bool) {
+	note := func(write capturedWrite, ok bool) {
+		if ok && captured(write.variable) && !slices.Contains(a.fn.captured, write) {
+			a.fn.captured = append(a.fn.captured, write)
+		}
+	}
 	ast.Walk(body, func(n ast.Node) bool {
-		codex.WriteTargets(n, func(target ast.Expr) {
-			write, ok := a.propertyWritten(target)
-			if ok && captured(write.variable) && !slices.Contains(a.fn.captured, write) {
-				a.fn.captured = append(a.fn.captured, write)
-			}
-		})
+		codex.WriteTargets(n, func(target ast.Expr) { note(a.propertyWritten(target)) })
+		if call, ok := ast.As[ast.MethodCall](n); ok {
+			note(a.methodCalledOn(call))
+		}
 		return true
 	})
+}
+
+func (a *Analyzer) methodCalledOn(call ast.MethodCall) (write capturedWrite, ok bool) {
+	object, variable := ast.As[ast.Variable](call.Object())
+	name, named := codex.MemberName(call.Name(), a.src.Text)
+	if !variable || !named {
+		return capturedWrite{}, false
+	}
+	write.variable, write.method = ast.VariableName(a.src.Text, object), name
+	return write, write.variable != token.TextThis
 }
 
 func (a *Analyzer) propertyWritten(target ast.Expr) (write capturedWrite, ok bool) {

@@ -932,6 +932,18 @@ keystested.php:5:1 missing-return-type Undeclared\KeysTested\byNothing has no re
 keystested.php:9:25 undefined-variable variable $missing is not defined
 keystested.php:9:25 possibly-invalid-array-offset array key $missing might have the invalid type mixed
 keystested.php:20:1 missing-return-type Undeclared\KeysTested\byParameter has no return type
+lambdacallsmethod.php:12 $this->n = 'x' . $by => lowercase-string&non-falsy-string
+lambdacallsmethod.php:23 $counter->n = 5 => 5
+lambdacallsmethod.php:27 $result = $counter->n => int|string
+lambdacallsmethod.php:34 $counter->n = 5 => 5
+lambdacallsmethod.php:35 $bump = fn () => $counter->bump(1) => Closure(): void
+lambdacallsmethod.php:37 $result = $counter->n => int|string
+lambdacallsmethod.php:44 $counter->kept = 5 => 5
+lambdacallsmethod.php:45 $read = fn () => $counter->read() => Closure(): (int|string)
+lambdacallsmethod.php:47 $result = $counter->kept => 5
+lambdacallsmethod.php:21:1 missing-return-type LambdaCallsMethod\atOnce has no return type
+lambdacallsmethod.php:32:1 missing-return-type LambdaCallsMethod\arrow has no return type
+lambdacallsmethod.php:42:1 missing-return-type LambdaCallsMethod\reads has no return type
 lastitemkept.php:7 $items = [$number, $text] => array{int, string}
 lastitemkept.php:13 $last = $item => int|string
 lastitemkept.php:20 $items = [$number, $text] => array{int, string}
