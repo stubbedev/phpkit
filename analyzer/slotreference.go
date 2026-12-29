@@ -814,14 +814,14 @@ func (a *Analyzer) store(r slotReference, value valued, s *scope) types.Type {
 		s.set(r.variable, filled)
 		return types.Type{}
 	}
+	a.quiet++
+	a.overwriteReferred(r.property, filled, s)
+	a.quiet--
 	if isUnknown(filled.typ) {
 		s.forgetPath(r.root)
 		s.noteTouched((*scope).pendChanged)
 		return types.Type{}
 	}
-	a.quiet++
-	a.overwriteReferred(r.property, filled, s)
-	a.quiet--
 	return filled.typ
 }
 
@@ -969,7 +969,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		var before valued
 		made := false
 		switch {
-		case (r.owed || held.valued != r.written) && (!r.existing || held.bound != boundByForeach):
+		case (r.owed || held.valued != r.written && (stored == r.stored || !held.onlyDoubts(r.written))) && (!r.existing || held.bound != boundByForeach):
 			before, made = a.unmake(i, s)
 			r.nulled = r.nulled && !r.maybe
 			a.fill(r, held.valued, s)

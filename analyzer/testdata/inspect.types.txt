@@ -22739,50 +22739,50 @@ paths.php:76:13 unread-variable variable $lost is never read
 328:17 $each => Inspect\PendingReferences\Block
 328:37 [] => array{}
 328:17 $each->statements = [] => array{}
-328:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+328:17 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Block
 328:17 paths $each->statements: null
 329:17 $target => mixed
 329:28 $each => Inspect\PendingReferences\Block
 329:28 $each->statements => mixed
 329:17 $target = &$each->statements => mixed
-329:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
-330:17 $result => mixed
+329:17 scope $all: non-empty-array, $result: list, $target: mixed, $each: Inspect\PendingReferences\Block
+330:17 $result => list
 330:29 $each => Inspect\PendingReferences\Block
 330:17 $result[] = $each => Inspect\PendingReferences\Block
-330:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
-327:45 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+330:17 scope $all: non-empty-array, $result: list, $target: mixed, $each: Inspect\PendingReferences\Block
+327:45 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Block
 327:45 paths $each->statements: null
-332:17 $result => mixed
+332:17 $result => list
 332:29 $each => Inspect\PendingReferences\Block
 332:17 $result[] = $each => Inspect\PendingReferences\Block
-332:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+332:17 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Block
 332:17 paths $each->statements: nonnull
-333:17 $target => mixed
-333:28 $result => mixed
-333:17 $target = &$result => mixed
-333:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+333:17 $target => non-empty-list
+333:28 $result => non-empty-list
+333:17 $target = &$result => non-empty-list
+333:17 scope $all: non-empty-array, $result: non-empty-list, $target: , $each: Inspect\PendingReferences\Block
 333:17 paths $each->statements: nonnull
-331:20 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+331:20 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Block
 331:20 paths $each->statements: nonnull
-327:13 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
-326:37 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
+327:13 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Block
+326:37 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Block
 335:19 $each => mixed~Inspect\PendingReferences\Block
 335:19 $each instanceof Statement => bool
-336:13 $result => mixed
+336:13 $result => list
 336:25 $each => Inspect\PendingReferences\Statement
 336:13 $result[] = $each => Inspect\PendingReferences\Statement
-336:13 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Statement
-335:47 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Statement
-338:13 $target => mixed
+336:13 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Statement
+335:47 scope $all: non-empty-array, $result: list, $target: , $each: Inspect\PendingReferences\Statement
+338:13 $target => array{}|array{mixed}
 338:25 $each => mixed~Inspect\PendingReferences\Statement
 338:13 $target[] = $each => mixed~Inspect\PendingReferences\Statement
-338:13 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: mixed~Inspect\PendingReferences\Statement
-337:16 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: mixed~Inspect\PendingReferences\Statement
-326:9 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: mixed
-325:29 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: mixed
+338:13 scope $all: non-empty-array, $result: list, $target: , $each: mixed~Inspect\PendingReferences\Statement
+337:16 scope $all: non-empty-array, $result: list, $target: , $each: mixed~Inspect\PendingReferences\Statement
+326:9 scope $all: non-empty-array, $result: list, $target: , $each: mixed
+325:29 scope $all: non-empty-array, $result: list, $target: , $each: mixed
 325:5 scope $all: array, $result: array{}, $target: array{}
-342:12 $result => mixed
-342:5 scope $all: array, $result: mixed, $target: mixed, $each: mixed?
+342:12 $result => list
+342:5 scope $all: array, $result: list, $target: , $each: mixed?
 357:24 $all => non-empty-list<Inspect\PendingReferences\Adaptation>
 359:5 $adapted => array{}
 359:16 [] => array{}
@@ -32628,6 +32628,126 @@ writtenback.php:169:5 unused-expression the result of this expression is not use
 writtenback.php:213:5 unused-expression the result of this expression is not used
 writtenback.php:215:5 unused-expression the result of this expression is not used
 writtenback.php:217:5 unused-expression the result of this expression is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:28 $items => array<mixed>
+10:14 $items => array<mixed>
+10:24 $key => array-key
+10:32 $_ => mixed
+11:9 $items => non-empty-array<mixed>
+11:16 $key => array-key
+11:24 'w' => 'w'
+11:9 $items[$key] = 'w' => 'w'
+11:9 scope $items: non-empty-array<mixed>, $key: array-key, $_: mixed
+11:9 paths $items[$key]: mixed
+10:36 scope $items: non-empty-array<mixed>, $key: array-key, $_: mixed
+10:36 paths $items[$key]: mixed
+10:5 scope $items: array<mixed>
+17:5 $b => 1
+17:10 1 => 1
+17:5 $b = 1 => 1
+17:5 scope 
+18:5 $items => array{1}
+18:16 $b => 1
+18:14 [&$b] => array{1}
+18:5 $items = [&$b] => array{1}
+18:5 scope $b: 1
+19:16 $items => array{1}
+19:5 replaceAll($items) => void
+19:5 enforced replaceAll($items)
+19:5 scope $b: 1, $items: array{1}
+21:19 $b => mixed
+21:12 strlen($b) => int<0, max>
+21:5 scope $b: mixed, $items: array<mixed>
+26:5 $b => 1
+26:10 1 => 1
+26:5 $b = 1 => 1
+26:5 scope 
+27:5 $items => array{1}
+27:16 $b => 1
+27:14 [&$b] => array{1}
+27:5 $items = [&$b] => array{1}
+27:5 scope $b: 1
+28:16 $items => array{1}
+28:41 $value => 1
+29:9 $value => 'k'
+29:18 'k' => 'k'
+29:9 $value = 'k' => 'k'
+29:9 scope $value: 1
+28:24 function (mixed &$value): void {
+        $value = 'k';
+    } => Closure(mixed &$value): void
+28:5 array_walk($items, function (mixed &$value): void {
+        $value = 'k';
+    }) => true
+28:5 enforced array_walk($items, function (mixed &$value): void {
+        $value = 'k';
+    })
+28:5 scope $b: 1, $items: array{1}
+32:19 $b => 1|'k'
+32:12 strlen($b) => 1
+32:5 scope $b: 1|'k', $items: array{'k'}
+37:5 $items => array{1, 2}
+37:15 1 => 1
+37:18 2 => 2
+37:14 [1, 2] => array{1, 2}
+37:5 $items = [1, 2] => array{1, 2}
+37:5 scope 
+38:14 $items => array{1, 2}
+38:25 $b => 1|2
+39:9 $b => 5
+39:14 5 => 5
+39:9 $b = 5 => 5
+39:9 scope $items: non-empty-list<1|2|5>, $b: 1|2
+38:29 scope $items: non-empty-list<1|2|5>, $b: 1|2
+38:5 scope $items: array{1, 2}
+41:16 $items => non-empty-list<5>
+41:41 $value => 5
+42:9 $value => 'k'
+42:18 'k' => 'k'
+42:9 $value = 'k' => 'k'
+42:9 scope $value: 5
+41:24 function (mixed &$value): void {
+        $value = 'k';
+    } => Closure(mixed &$value): void
+41:5 array_walk($items, function (mixed &$value): void {
+        $value = 'k';
+    }) => true
+41:5 enforced array_walk($items, function (mixed &$value): void {
+        $value = 'k';
+    })
+41:5 scope $items: non-empty-list<5>, $b: 5
+45:19 $b => 5|'k'
+45:12 strlen($b) => 1
+45:5 scope $items: non-empty-list<'k'>, $b: 5|'k'
+50:5 $items => array{1, 2}
+50:15 1 => 1
+50:18 2 => 2
+50:14 [1, 2] => array{1, 2}
+50:5 $items = [1, 2] => array{1, 2}
+50:5 scope 
+51:5 $b => 1
+51:11 $items => array{1, 2}
+51:18 0 => 0
+51:11 $items[0] => 1
+51:11 offset exists $items[0]
+51:5 $b = &$items[0] => 1
+51:5 scope $items: array{1, 2}
+52:5 $b => 5
+52:10 5 => 5
+52:5 $b = 5 => 5
+52:5 scope $items: array{1, 2}, $b: 1
+52:5 paths $items[0]: 1
+53:16 $items => array{5, 2}
+53:5 replaceAll($items) => void
+53:5 enforced replaceAll($items)
+53:5 scope $items: array{5, 2}, $b: 5
+53:5 paths $items[0]: 5
+55:19 $b => mixed
+55:12 strlen($b) => int<0, max>
+55:5 scope $items: array<mixed>, $b: mixed
+writtenitems.php:32:19 possibly-invalid-argument argument $string of strlen expects string, 1|'k' given
+writtenitems.php:45:19 possibly-invalid-argument argument $string of strlen expects string, 5|'k' given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:26 $q => SplQueue<int>
 8:9 $q => SplQueue<int>

@@ -47,6 +47,11 @@ func (v valued) learned(t types.Type) valued {
 	return valued{typ: t, native: native, overflows: v.overflows.of(t, native), doubted: v.doubted, missable: v.missable, yieldsMissable: v.yieldsMissable}
 }
 
+// onlyDoubts tells whether a value is the one before, but in doubt now.
+func (v valued) onlyDoubts(before valued) bool {
+	return v.doubted && !before.doubted && v.doubting(false) == before
+}
+
 func (v valued) each(derive func(types.Type) types.Type) valued {
 	t := derive(v.typ)
 	if v.certain() {
