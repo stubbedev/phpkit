@@ -1,0 +1,20 @@
+14:5 [8.3] non-existent-function function dumpType does not exist
+14:14 [8.3] $kept => array<string, float>
+30:5 [8.3] non-existent-function function dumpType does not exist
+30:14 [8.3] $kept => array<string, float>
+43:5 [8.3] non-existent-function function dumpType does not exist
+43:14 [8.3] $kept => array<string, float>
+57:5 [8.3] non-existent-function function dumpType does not exist
+57:14 [8.3] $kept => array{first: float, ...<string, float>}
+69:9 [8.3] non-existent-function function dumpType does not exist
+69:18 [8.3] $kept => non-empty-array<string, float>
+70:9 [8.3] non-existent-function function dumpType does not exist
+70:18 [8.3] is_int($key) ? [$key => $value] : [$key => $value] => non-empty-array<string, float>
+86:5 [8.3] non-existent-function function dumpType does not exist
+86:14 [8.3] $kept => array<int|string, float>
+103:5 [8.3] non-existent-function function dumpType does not exist
+103:14 [8.3] $kept => array<int|string, float>
+104:5 [8.3] non-existent-function function dumpType does not exist
+104:14 [8.3] $literal => array<int|string, float>
+116:5 [8.3] non-existent-function function dumpType does not exist
+116:14 [8.3] $kept => array<int, float>

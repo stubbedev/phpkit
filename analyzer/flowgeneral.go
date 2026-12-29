@@ -32,7 +32,7 @@ func (a *Analyzer) generalizeUnsettled(next, head *scope) (settled bool) {
 		case v.path:
 			next.vars.remove(i)
 		default:
-			next.vars.edit(i).valued = held.with(v.valued, a.joinedForm)
+			next.vars.edit(i).valued = a.together(held.valued, v.valued, a.joinedForm)
 		}
 	}
 	a.settleReferences(next)

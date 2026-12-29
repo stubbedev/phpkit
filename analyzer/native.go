@@ -89,7 +89,7 @@ func (v valued) with(other valued, combine func(x, y types.Type) types.Type) val
 	if joined, ok := joinedMissable(v, other, combine); ok {
 		return joined
 	}
-	joined, notes := valued{}, v.overflows|other.overflows
+	joined, notes := valued{}, (v.overflows|other.overflows)&^keyedByTaken
 	if v.overflows&other.overflows&takenFromDoubt == 0 {
 		notes &^= takenFromDoubt
 	}
@@ -310,7 +310,8 @@ func (a *Analyzer) annotationHeld(tag written, s *scope) valued {
 }
 
 func (a *Analyzer) storedIn(d offsetTarget, container, key, value valued) valued {
-	t, overflows := a.stored(d, container.typ, key.typ, value.typ), container.overflows|value.overflows
+	container, keyed := a.keyedFor(container, key)
+	t, overflows := a.stored(d, container.typ, key.typ, value.typ), container.overflows&^keyedByTaken|value.overflows&^(takenFromKey|keyedByTaken)|keyed
 	switch {
 	case container.certain() && key.certain() && value.certain():
 		return certain(t).overflowing(overflows)
@@ -356,10 +357,13 @@ func (a *Analyzer) nativeItem(native, item types.Type) (key, value valued) {
 // strings, one such as "5" is an int for PHP; where ints are declared too, a string is one that a
 // test left over.
 func (v valued) given(key, value valued) (valued, valued) {
-	if v.keyedByText(key.typ) {
+	switch {
+	case v.overflows&keyedByTaken != 0:
+		key = key.overflowing(takenFromKey)
+	case v.keyedByText(key.typ):
 		key = key.overflowing(readAsKey)
 	}
-	return key.doubting(v.doubted), value.overflowing(v.overflows).doubting(v.doubted)
+	return key.doubting(v.doubted), value.overflowing(v.overflows &^ keyedByTaken).doubting(v.doubted)
 }
 
 // onlyKeyText tells whether a key is always a string, of which some are an int for PHP.
@@ -407,6 +411,9 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 	value := normalized(t, a.nativeOf(e, t, sources, mark, s)).doubting(sources.doubted).missing(!a.anyOf(t, isNull) && (sources.missable || a.readsMissable(e, mark)))
 	if mayBeBeside(t) {
 		value = value.overflowing(a.overflowsOf(e, mark) | sources.overflows)
+	}
+	if e.Kind() == ast.KindArray && keyedByInteger(t) {
+		value = value.overflowing(value.overflows | a.keyedInLiteral(ast.Narrow[ast.Array](e), mark))
 	}
 	return value
 }

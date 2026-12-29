@@ -430,7 +430,7 @@ func (a *Analyzer) double(i int, own, other valued) {
 }
 
 func differ(x, y valued) bool {
-	return !x.typ.IsNil() && !y.typ.IsNil() && !types.Equal(x.typ, y.typ)
+	return !x.typ.IsNil() && !y.typ.IsNil() && !x.keyedAlikeBy(y) && !types.Equal(x.typ, y.typ)
 }
 
 func (a *Analyzer) joinedPair(x, y valued) valued {
@@ -440,7 +440,7 @@ func (a *Analyzer) joinedPair(x, y valued) valued {
 	pair := [2]valued{x, y}
 	joined, ok := a.joinedPairs[pair]
 	if !ok {
-		joined = x.with(y, a.join)
+		joined = a.together(x, y, a.join)
 		a.joinedPairs[pair] = joined
 	}
 	return a.withMixedOrigin(joined, x.typ, y.typ)

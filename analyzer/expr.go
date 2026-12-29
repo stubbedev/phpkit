@@ -3270,7 +3270,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.release(whenFalse)
 	whenTrue.exclusion = s.exclusion
 	a.replace(s, whenTrue)
-	joined := then.with(otherwise, a.either)
+	joined := a.together(then, otherwise, a.either)
 	result := valued{
 		typ:    reached(a.reaching(truth), then.typ, otherwise.typ, joined.typ),
 		native: reached(truth.natively, then.native, otherwise.native, joined.native),

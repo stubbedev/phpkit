@@ -349,3 +349,17 @@ function dropped(array $s): void
     }
     take($s);
 }
+
+/** @param array<string, Sender> $s */
+function writtenInBoth(array $s): void
+{
+    $n = [];
+    foreach ($s as $alias => $sender) {
+        if (is_int($alias)) {
+            $n[$alias] = $sender;
+        } else {
+            $n[$alias] = $sender;
+        }
+    }
+    take($n);
+}

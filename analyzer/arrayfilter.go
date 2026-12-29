@@ -149,7 +149,7 @@ func (c Call) conditionFilter(params ast.Nodes[ast.Param], cond ast.Expr, by fil
 }
 
 func (c Call) filteredItem(e arrayEntryType) valued {
-	return documented(e.value).overflowing(c.args[iteratedArg].overflows)
+	return documented(e.value).overflowing(c.args[iteratedArg].overflows &^ keyedByTaken)
 }
 
 func (e arrayEntryType) keyRead() valued {

@@ -27,10 +27,12 @@ const (
 	takenFromDoubt
 	// integerOfItsOwn tells, while notes are gathered, that a value has integers that were not.
 	integerOfItsOwn
+	// keyedByTaken tells that all integers that an array has for keys are such integers.
+	keyedByTaken
 
 	inRange       overflow = 0
 	testedKey              = takenFromKey | leftOfKey
-	testNotes              = testedKey | takenFromDoubt
+	testNotes              = testedKey | keyedByTaken | takenFromDoubt
 	overflowsBoth          = overflowsTyped | overflowsNatively
 	besideTyped            = overflowsTyped | readAsKey
 	besideNative           = overflowsNatively | readAsKey
@@ -146,6 +148,9 @@ func (o overflow) of(typ, native types.Type) overflow {
 	}
 	if o&takenFromKey != 0 && !holdsInt(typ) {
 		o &^= takenFromKey
+	}
+	if o&keyedByTaken != 0 && !keyedByInteger(typ) {
+		o &^= keyedByTaken
 	}
 	return o
 }
@@ -397,13 +402,13 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 			return a.stepOverflows(u.Op(), operand)
 		}
 	case ast.KindArrayDimFetch:
-		return a.evaluated(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark).overflows
+		return a.evaluated(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark).overflows &^ keyedByTaken
 	case ast.KindArray:
 		items, evaluated := inRange, a.evaluationsInTurn(mark)
 		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
 			if !item.IsNil() {
 				ev, _ := evaluated(item.Value())
-				items |= ev.overflows
+				items |= ev.overflows &^ (takenFromKey | keyedByTaken)
 			}
 		}
 		return items

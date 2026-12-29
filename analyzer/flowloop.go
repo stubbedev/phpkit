@@ -941,7 +941,7 @@ func (a *Analyzer) widen(next, head *scope) []variable {
 	for i, v := range next.vars.apart(&head.vars) {
 		switch j := head.find(v.name); {
 		case j >= 0:
-			widened := head.vars.at(j).with(v.valued, a.widenedPass)
+			widened := a.together(head.vars.at(j).valued, v.valued, a.widenedPass)
 			if widened.typ != v.typ {
 				a.widenedFrom = append(a.widenedFrom, *v)
 			}
