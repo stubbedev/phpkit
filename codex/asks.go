@@ -27,6 +27,7 @@ const (
 	ofDeclaring
 	ofMembers
 	ofSubtypes
+	ofBelow
 	ofHeirs
 	ofTraitUsers
 	ofExtended

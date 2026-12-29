@@ -22,6 +22,7 @@ import (
 )
 
 const (
+	lineBelow         = "%s in %s"
 	incrementalDir    = "testdata/incremental"
 	incrementalSteps  = "incremental/steps.txt"
 	incrementalAsked  = "incremental/builtins.txt"
@@ -91,6 +92,14 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 			names = append(names, user.Class.Name())
 		}
 		slices.Sort(names)
+		return strings.Join(names, listSep)
+	},
+	func(cb *codex.Codebase, name string) string {
+		below, _ := cb.Below(name)
+		names := make([]string, len(below))
+		for i, k := range below {
+			names[i] = fmt.Sprintf(lineBelow, k.Name(), k.File().Path())
+		}
 		return strings.Join(names, listSep)
 	},
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },

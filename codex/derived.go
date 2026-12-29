@@ -423,6 +423,27 @@ func (h *hierarchy) subtypes(c *Codebase, asked Class) []Class {
 	return below
 }
 
+// Below gives each declaration in the project of a class, interface, enum or trait that extends,
+// implements or uses one of a name, directly or not, by name and place, and whether these are
+// all, as Subtypes does. Of a name that is declared several times it is not decided which one
+// PHP loads: all of them are given, and what is built on any of them. What the members do of
+// the declarations given is not asked for by this.
+func (c *Codebase) Below(name string) (below []ClassLike, all bool) {
+	h := c.hierarchy()
+	name = c.unaliased(h, name)
+	c.note(ofBelow.of(ofClass.about(name)))
+	h.descend(name, subtyping|using, func(k ClassLike) bool {
+		if !h.isBuiltin(k) {
+			below = append(below, k)
+		}
+		return true
+	})
+	slices.SortFunc(below, func(x, y ClassLike) int {
+		return cmp.Or(strings.Compare(x.Name(), y.Name()), strings.Compare(x.File().Path(), y.File().Path()), cmp.Compare(x.Span().Start, y.Span().Start))
+	})
+	return below, !c.d.supplying
+}
+
 func byClassName(x, y Class) int { return strings.Compare(x.Name(), y.Name()) }
 
 // aliasesOf gives the lower-case names that class_alias() gives to each class, by its own in

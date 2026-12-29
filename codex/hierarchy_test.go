@@ -1,6 +1,7 @@
 package codex_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -44,6 +45,10 @@ const (
 	noneListed      = "-"
 	anonymousListed = "anonymous"
 	listSeparator   = ","
+	belowDir        = "testdata/below"
+	belowCases      = "below.txt"
+	errBelow        = "Below(%s) = %s, %t, want %s"
+	lineDeclared    = "%s@%s"
 	havingCases     = "having.txt"
 	errHaving       = "Having(%s) = %s, %t, want %s"
 	errSubtypes     = "Subtypes(%s) = %s, %t, want %s"
@@ -196,6 +201,20 @@ func listedClasses(classes []codex.Class) string {
 		names = append(names, listedName(k.Name()))
 	}
 	return listedNames(names)
+}
+
+func TestBelow(t *testing.T) {
+	cb, _ := codebase(t, belowDir)
+	for _, c := range casefile.Fixed(t, belowCases, 2) {
+		below, all := cb.Below(c[0])
+		var declared []string
+		for _, k := range below {
+			declared = append(declared, fmt.Sprintf(lineDeclared, listedName(k.Name()), filepath.Base(k.File().Path())))
+		}
+		if got := listedNames(declared); got != c[1] || !all {
+			t.Errorf(errBelow, c[0], got, all, c[1])
+		}
+	}
 }
 
 func TestHaving(t *testing.T) {

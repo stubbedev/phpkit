@@ -5,6 +5,7 @@
 Codebase.Aliased class
 Codebase.Ancestors class
 Codebase.BodiesRead - "keeps what was asked itself"
+Codebase.Below class
 Codebase.Builtin - "tells of a file by itself"
 Codebase.Builtins - "no file of the project changes it"
 Codebase.Changed - "tells what changed"

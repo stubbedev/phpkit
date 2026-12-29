@@ -261,11 +261,24 @@ func unlikeKeys[V comparable](x, y map[string]V) []string {
 }
 
 // kin adds the asks of what is built on the classes on which something came to be built, or
-// ceased to be.
+// ceased to be. A class that is declared by the name of an alias takes what is built on that from
+// the class that the alias stands for.
 func (d *difference) kin(was, is *File) {
 	x, y := was.kin(nil), is.kin(nil)
+	var hidden []ask
+	if len(d.classes) > 0 {
+		held := d.d.lineageOf()
+		for _, k := range held {
+			if k.as == standingFor && d.isOther(k.below) && len(held.under(k.below)) > 0 {
+				hidden = append(hidden, k.below)
+			}
+		}
+	}
 	above := func(as kinship, asked question) {
 		classes := map[ask]struct{}{}
+		for _, alias := range hidden {
+			classes[alias] = struct{}{}
+		}
 		for _, k := range unlike(x, y, func(k kin) kin { return k }, func(kin, kin) bool { return true }) {
 			if k.as&as != 0 {
 				classes[k.above] = struct{}{}
@@ -281,6 +294,7 @@ func (d *difference) kin(was, is *File) {
 	}
 	above(extending, ofHeirs)
 	above(subtyping|using, ofSubtypes)
+	above(subtyping|using, ofBelow)
 	above(using, ofTraitUsers)
 }
 

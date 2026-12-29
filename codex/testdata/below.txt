@@ -1,0 +1,15 @@
+# A class, interface or trait of testdata/below or of PHP, then the declarations below it, each with its file.
+Below\Base Below\Built@twice.php,Below\Child@base.php,Below\Grand@base.php,Below\Twice@twice.php
+Below\Alias Below\Built@twice.php,Below\Child@base.php,Below\Grand@base.php,Below\Twice@twice.php
+\below\base Below\Built@twice.php,Below\Child@base.php,Below\Grand@base.php,Below\Twice@twice.php
+Below\Other Below\Built@twice.php,Below\TWICE@twicemore.php
+Below\Named Below\Counted@traits.php,Below\Grand@base.php,anonymous@traits.php
+Below\Counted Below\Grand@base.php
+Below\Dealt Below\Suit@traits.php
+Below\LoopA Below\LoopB@base.php
+Below\Missing Below\Orphan@base.php
+Below\Suit -
+Countable Below\Grand@base.php
+Traversable -
+Stringable Below\Counted@traits.php,Below\Grand@base.php,Below\Named@traits.php,anonymous@traits.php
+UnitEnum Below\Suit@traits.php
