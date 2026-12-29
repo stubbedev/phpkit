@@ -408,7 +408,7 @@ func (s *scope) variableWritten(name string) {
 	}
 	found := s.referred.found[:0]
 	for i, r := range s.references.named(s.vars.names.find(name)) {
-		if r.written != r.stored || !r.fixed() || !r.property.IsNil() {
+		if r.written != r.stored || !r.fixed() || !r.property.IsNil() && s.namedElsewhere(r.path) {
 			found = append(found, int32(i))
 		}
 	}

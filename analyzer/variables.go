@@ -633,12 +633,12 @@ func (x *variables) undoubtedReader(property string) bool {
 	if named, dynamic, ok := x.readersOf(property); ok {
 		return named.size+dynamic.size > 0
 	}
-	for _, v := range x.of(undoubtedPath) {
-		if !v.doubted && readsProperty(v.name, property) {
-			return true
-		}
-	}
-	return false
+	found := false
+	x.undoubtedOnProperty(property, func(int, *variable) bool {
+		found = true
+		return false
+	})
+	return found
 }
 
 // undoubtedReading gives the paths that undoubtedReader asks for.
@@ -654,9 +654,28 @@ func (x *variables) undoubtedReading(property string, visit func(at int, v *vari
 		x.names.readers.each(dynamic, held)
 		return
 	}
-	for at, v := range x.of(undoubtedPath) {
-		if readsProperty(v.name, property) {
-			undoubted(at, v)
+	x.undoubtedOnProperty(property, func(at int, v *variable) bool {
+		visit(at, v)
+		return true
+	})
+}
+
+// undoubtedOnProperty visits the paths that read a property and are not doubted until told to
+// stop, and notes of the chunks where no path reads a member that they hold none.
+func (x *variables) undoubtedOnProperty(property string, visit func(at int, v *variable) bool) {
+	for k, c := range x.chunks {
+		if c == nil || c.memberless || c.held[undoubtedPath] == 0 {
+			continue
+		}
+		memberless := true
+		if !x.visit(k, undoubtedPath, func(at int, v *variable) bool {
+			memberless = memberless && !readsMember(v.name)
+			return v.doubted || !readsProperty(v.name, property) || visit(at, v)
+		}) {
+			return
+		}
+		if memberless && x.visit(k, pathVariable, func(_ int, v *variable) bool { return !readsMember(v.name) }) {
+			c.memberless = true
 		}
 	}
 }

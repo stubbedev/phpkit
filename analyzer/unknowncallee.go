@@ -108,12 +108,11 @@ func (a *Analyzer) doubtWrites(key string, written func(rest string) bool, s *sc
 func (s *scope) undoubtedBeneath(key string) bool {
 	named := s.pushAliasesOf(key)
 	defer s.popAliasClass(named)
-	for _, v := range s.vars.of(undoubtedPath) {
-		if !v.doubted && slices.ContainsFunc(named, func(o aliasedObject) bool { return strings.HasPrefix(v.name, o.key) }) {
-			return true
-		}
+	found := false
+	for _, o := range named {
+		s.vars.undoubtedUnder(o.key, func(int) { found = true })
 	}
-	return false
+	return found
 }
 
 // doubt doubts what a key holds, and with it what refers to its slots and the slots that it

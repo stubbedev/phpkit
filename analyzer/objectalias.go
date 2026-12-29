@@ -689,6 +689,13 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 	s.popAliases(edges)
 }
 
+// namedElsewhere tells whether another name may give the object that a path leads through.
+func (s *scope) namedElsewhere(path string) bool {
+	edges := s.pushAliasesJoined(path)
+	s.popAliases(edges)
+	return len(edges) > 0
+}
+
 // refersInto tells whether something refers to what a path holds or to something in it.
 func (s *scope) refersInto(path string) bool {
 	return s.references.live() > 0 && s.references.variable(s.vars.names.find(path)) != nil
