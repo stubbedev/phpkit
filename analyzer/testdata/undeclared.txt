@@ -1840,6 +1840,59 @@ keptinitself.php:34:5 missing-return-type Undeclared\KeptInItself\Nested::read h
 keptinitself.php:41:1 missing-return-type Undeclared\KeptInItself\usesNested has no return type
 keptinitself.php:44:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 keptinitself.php:50:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+keysbeforevalues.php:4 $key = $name => string
+keysbeforevalues.php:4 $counts[$key = $name] = ($counts[$key] ?? 0) + 1 => int
+keysbeforevalues.php:6 $key = 'k' . $name => non-falsy-string
+keysbeforevalues.php:6 $texts[$key = 'k' . $name] ??= $key => string
+keysbeforevalues.php:8 $key = $name . '!' => non-falsy-string
+keysbeforevalues.php:8 $texts[$key = $name . '!'] = $key => non-falsy-string
+keysbeforevalues.php:8 $texts[$key] .= $key => non-falsy-string
+keysbeforevalues.php:9 $all = [] => array{}
+keysbeforevalues.php:9 $outer = 'k' . $name => non-falsy-string
+keysbeforevalues.php:9 $inner = $outer . '.' => non-falsy-string
+keysbeforevalues.php:9 $all[$outer = 'k' . $name][$inner = $outer . '.'] = $outer . $inner => non-falsy-string
+keysbeforevalues.php:10 $all = [] => array{}
+keysbeforevalues.php:10 $key = $name => string
+keysbeforevalues.php:10 $all[$key][$key = $name] = 1 => 1
+keysbeforevalues.php:11 $all = ['a' => 'x'] => array{a: 'x'}
+keysbeforevalues.php:11 $key = $name => string
+keysbeforevalues.php:11 $all[$key] .= $key = $name => non-falsy-string
+keysbeforevalues.php:12 $all = [] => array{}
+keysbeforevalues.php:12 $key = 'k' . $name => non-falsy-string
+keysbeforevalues.php:12 $all[strtoupper($key = 'k' . $name)] = $key => non-falsy-string
+keysbeforevalues.php:13 $property = $name => string
+keysbeforevalues.php:13 $of->{$property = $name} = $property => string
+keysbeforevalues.php:14 $name = 'made' => 'made'
+keysbeforevalues.php:14 ${$name = 'made'} = $name => 'made'
+keysbeforevalues.php:15 $all = [] => array{}
+keysbeforevalues.php:15 $key = 'k' . $name => non-falsy-string
+keysbeforevalues.php:15 $all[$key = 'k' . $name] = &$key => non-falsy-string
+keysbeforevalues.php:16 $all = [] => array{}
+keysbeforevalues.php:16 $key = $name => string
+keysbeforevalues.php:16 $key = 5 => 5
+keysbeforevalues.php:16 $all[($key = $name) . '.'] = $key = 5 => 5
+keysbeforevalues.php:17 $all = [] => array{}
+keysbeforevalues.php:17 $key = 'late' => 'late'
+keysbeforevalues.php:17 $all[$key ?? 'none'] = $key = 'late' => 'late'
+keysbeforevalues.php:18 $key = 'k' . $name => non-falsy-string
+keysbeforevalues.php:18 [$all[$key = 'k' . $name], $all[$key . '.']] = [1, 2] => array{1, 2}
+keysbeforevalues.php:19 $key = $name => string
+keysbeforevalues.php:19 [$all[$key = $name]] = [$key] => array{mixed}
+keysbeforevalues.php:6:1 missing-iterable-value-type KeysBeforeValues\filled return type with no value type in iterable type array
+keysbeforevalues.php:8:1 missing-iterable-value-type KeysBeforeValues\joined return type with no value type in iterable type array
+keysbeforevalues.php:9:1 missing-iterable-value-type KeysBeforeValues\nested return type with no value type in iterable type array
+keysbeforevalues.php:10:1 missing-iterable-value-type KeysBeforeValues\lateInner return type with no value type in iterable type array
+keysbeforevalues.php:10:54 mixed-array-access offset string accessed on mixed
+keysbeforevalues.php:11:1 missing-iterable-value-type KeysBeforeValues\lateKey return type with no value type in iterable type array
+keysbeforevalues.php:12:1 missing-iterable-value-type KeysBeforeValues\calledFirst return type with no value type in iterable type array
+keysbeforevalues.php:15:1 missing-iterable-value-type KeysBeforeValues\referred return type with no value type in iterable type array
+keysbeforevalues.php:16:1 missing-iterable-value-type KeysBeforeValues\writtenSince return type with no value type in iterable type array
+keysbeforevalues.php:17:1 missing-iterable-value-type KeysBeforeValues\asked return type with no value type in iterable type array
+keysbeforevalues.php:17:43 impossible-coalesce $key on the left side of ?? is always null or undefined
+keysbeforevalues.php:18:1 missing-iterable-value-type KeysBeforeValues\listed return type with no value type in iterable type array
+keysbeforevalues.php:19:1 missing-iterable-value-type KeysBeforeValues\listedLate return type with no value type in iterable type array
+keysbeforevalues.php:19:68 undefined-variable variable $key is not defined
+keysbeforevalues.php:20:1 missing-iterable-value-type KeysBeforeValues\valueBeforeKey return type with no value type in iterable type array
 keystested.php:7 $list = [1, 2] => array{1, 2}
 keystested.php:8 $test = function () use (&$list) {
         if (empty($list[$missing])) {

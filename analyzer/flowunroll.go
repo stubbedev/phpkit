@@ -394,11 +394,41 @@ func (a *Analyzer) entered(st ast.Stmt, s *scope) *scope {
 	return start
 }
 
+func (a *Analyzer) bindKey(f ast.Foreach, key valued, body *scope) {
+	if f.Key().IsNil() {
+		return
+	}
+	a.assign(f.Key(), key, body)
+	a.implicitlyRan(body, f.Key().Node())
+}
+
+// sharesVariable tells whether two targets have a variable in common, so that it matters which
+// of them is assigned to first.
+func (a *Analyzer) sharesVariable(x, y ast.Expr) bool {
+	shares := false
+	eachVariable(x, func(v ast.Variable) {
+		eachVariable(y, func(other ast.Variable) {
+			shares = shares || ast.VariableName(a.src.Text, v) == ast.VariableName(a.src.Text, other)
+		})
+	})
+	return shares
+}
+
+func eachVariable(e ast.Expr, visit func(ast.Variable)) {
+	ast.Walk(e, func(n ast.Node) bool {
+		if v, ok := ast.As[ast.Variable](n); ok {
+			visit(v)
+		}
+		return true
+	})
+}
+
+// bindIteration assigns what a foreach gives to its targets. PHP comes to the key after the value.
 func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	outer := a.silence(iterationTargetCodes)
-	if !f.Key().IsNil() {
-		a.assign(f.Key(), it.key, body)
-		a.implicitlyRan(body, f.Key().Node())
+	keyLast := a.sharesVariable(f.Key(), f.Value())
+	if !keyLast {
+		a.bindKey(f, it.key, body)
 	}
 	element, refers := ast.As[ast.Variable](f.Value())
 	refers = refers && f.ByRef()
@@ -418,6 +448,9 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 		a.assign(f.Value(), it.value, body)
 	}
 	a.flow.iterating = 0
+	if keyLast {
+		a.bindKey(f, it.key, body)
+	}
 	a.followReferences(body)
 	a.iterationDefined(f, body)
 	a.itemTaken(f, it.value.typ, body)

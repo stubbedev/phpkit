@@ -562,6 +562,9 @@ func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 
 func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	op := as.Op()
+	if op != token.Equals {
+		a.keysFirst(as.Target(), as.Value(), s)
+	}
 	if op == token.Equals {
 		a.implicitArray(as, s)
 		branched := as.Target().Kind() == ast.KindVariable && as.Value().Kind() == ast.KindTernary
@@ -574,7 +577,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if perName {
 			before = a.clone(s)
 		}
-		a.stepKeys(as.Target(), s)
+		a.keysFirst(as.Target(), as.Value(), s)
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
 		introduces := a.introduces(as.Target(), s)
@@ -708,6 +711,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.sourced = heldSource(value)
 		return value.typ
 	}
+	if writes(as.Value()) {
+		a.evaluateFirst(as.Value(), s)
+	}
 	a.onlyAssigned(as.Target(), s)
 	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
 	if appends(as.Target()) {
@@ -761,27 +767,71 @@ func (a *Analyzer) fallback(c coalescing, s *scope) valued {
 	return value
 }
 
-func (a *Analyzer) stepKeys(target ast.Expr, s *scope) {
-	d, ok := ast.As[ast.ArrayDimFetch](target)
-	if !ok {
-		return
+// keysFirst evaluates the keys and names in what is assigned to before the value, as PHP does.
+// It reads those that are plain variables only when it writes.
+func (a *Analyzer) keysFirst(target, value ast.Expr, s *scope) {
+	switch target.Kind() {
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](target)
+		a.keysFirst(d.Array(), value, s)
+		a.keyFirst(d.Dim(), value, s)
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](target)
+		a.keysFirst(p.Object(), value, s)
+		a.keyFirst(p.Name(), value, s)
+	case ast.KindStaticPropertyFetch:
+		a.keyFirst(ast.Narrow[ast.StaticPropertyFetch](target).Name(), value, s)
+	case ast.KindVariableVariable:
+		a.keyFirst(ast.Narrow[ast.VariableVariable](target).Name(), value, s)
 	}
-	a.stepKeys(d.Array(), s)
-	a.stepWithin(d.Dim(), s)
 }
 
-func (a *Analyzer) stepWithin(key ast.Expr, s *scope) {
+func (a *Analyzer) keyFirst(key, value ast.Expr, s *scope) {
 	if key.IsNil() {
 		return
 	}
-	if _, _, steps := stepped(key); steps {
-		a.expr(key, s)
+	switch key.Kind() {
+	case ast.KindVariable, ast.KindLiteral, ast.KindIdentifierExpr, ast.KindConstFetch, ast.KindClassConstFetch:
 		return
 	}
-	if b, ok := ast.As[ast.Binary](key); ok && arithmeticOperators[b.Op()] {
-		a.stepWithin(b.Left(), s)
-		a.stepWithin(b.Right(), s)
+	if changes(key) || a.rewrites(value, key) {
+		a.evaluateFirst(key, s)
 	}
+}
+
+// evaluateFirst evaluates what comes to its place in a statement only later, and which holds
+// there what it gives now.
+func (a *Analyzer) evaluateFirst(e ast.Expr, s *scope) {
+	a.flow.first = e.ID()
+	a.expr(e, s)
+}
+
+// changes tells whether evaluating an expression writes to a variable.
+func changes(e ast.Expr) bool {
+	return anyWrite(e, func(ast.Expr) bool { return true })
+}
+
+// rewrites tells whether evaluating an expression writes to a variable that another one has.
+func (a *Analyzer) rewrites(e, other ast.Expr) bool {
+	return anyWrite(e, func(target ast.Expr) bool { return a.sharesVariable(target, other) })
+}
+
+// anyWrite tells whether there is such a target among those that an expression writes to.
+func anyWrite(e ast.Expr, such func(target ast.Expr) bool) bool {
+	found := false
+	ast.Walk(e, func(n ast.Node) bool {
+		inner, ok := ast.As[ast.Expr](n)
+		if found || !ok {
+			return !found
+		}
+		target, _, writes := stepped(inner)
+		if as, assigns := ast.As[ast.Assign](inner); assigns {
+			target, writes = as.Target(), true
+		}
+		found = writes && such(target)
+		return !found && !isLambda(inner)
+	})
+	return found
 }
 
 func (a *Analyzer) newForProperty(as ast.Assign, s *scope) {

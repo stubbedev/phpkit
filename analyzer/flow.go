@@ -50,6 +50,8 @@ type flow struct {
 	noted    []ast.NodeID
 	throwing ast.NodeID
 	escaped  ast.NodeID
+	// first is what is evaluated before it comes to its place in the statement.
+	first ast.NodeID
 	// iterating is what a foreach gives the next item of an array, which it still holds with
 	// the ones before.
 	iterating ast.NodeID
@@ -126,7 +128,7 @@ func (a *Analyzer) namesMissing(e ast.Expr) bool {
 
 func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
-	if taken, ok := s.effectOf(e); ok {
+	if taken, ok := s.effectOf(e); ok && (writes(e) || !a.rerunning) {
 		a.flow.evaluated = append(a.flow.evaluated, taken)
 		if a.rerunning {
 			a.writeAgain(e, taken, s)
@@ -209,7 +211,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if a.quiet > 0 {
 		a.rereads.keepExpr(result)
 	}
-	if (steps || compounds(e)) && !a.peeking() {
+	if (steps || compounds(e) || a.flow.first == e.ID()) && !a.peeking() {
 		s.effects = append(s.effects, result)
 	}
 	return v.typ
