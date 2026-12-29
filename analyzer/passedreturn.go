@@ -26,6 +26,13 @@ const (
 type looseReturn struct {
 	body    declared
 	follows []string
+	// joined is what the parameters of a private method hold for all calls, which it says nothing
+	// to pass again.
+	joined []givenParam
+}
+
+func (l *looseReturn) tells(name string, passed types.Type) bool {
+	return !slices.ContainsFunc(l.joined, func(p givenParam) bool { return p.name == name && !p.typ.IsNil() && types.Equal(p.typ, passed) })
 }
 
 type givenParam struct {
@@ -61,15 +68,15 @@ func (g *givenParams) depth() int {
 // looseIn gives a body to be read again with what a call passes. A class is read until its
 // properties settle, and bodies that call each other until all of them do: what they pass
 // changes meanwhile, and following that costs more than it tells.
-func (a *Analyzer) looseIn(d declared, found *inference) *looseReturn {
-	if found == nil || len(found.follows) == 0 || a.inferred.reader != nil {
+func (a *Analyzer) looseIn(d declared, follows []string) *looseReturn {
+	if len(follows) == 0 || a.inferred.reader != nil {
 		return nil
 	}
 	if given := a.inferred.given; !given.of(d.member) && (given.depth() >= givenNesting || a.inferred.reading.uncertain()) {
 		a.inferred.withheld = true
 		return nil
 	}
-	return &looseReturn{body: d, follows: found.follows}
+	return &looseReturn{body: d, follows: follows}
 }
 
 // returnedGiven reads a body with what a call passes, and gives what it then returns.
@@ -84,7 +91,7 @@ func (a *Analyzer) returnedGiven(loose *looseReturn, c callee, args []argument, 
 			continue
 		}
 		v := a.passedFor(p, args, matched)
-		if t := a.keptGiven(a.namingClass(p, v.typ, matched)); !t.IsNil() {
+		if t := a.keptGiven(a.namingClass(p, v.typ, matched)); !t.IsNil() && loose.tells(p.name, t) {
 			params = append(params, givenParam{name: p.name, typ: t})
 			passed.overflows |= v.overflows & overflowsTyped
 			passed.doubted, passed.missable = passed.doubted || v.doubted, passed.missable || v.missable

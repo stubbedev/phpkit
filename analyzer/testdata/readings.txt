@@ -62,7 +62,7 @@ circles.php:65:5 missing-return-type Readings\Circles\Right::make has no return 
 circles.php:71:5 missing-return-type Readings\Circles\Right::made has no return type
 circles.php:68:44 invalid-operand - on mixed and 1
 circles.php:77:1 missing-return-type Readings\Circles\usesCircles has no return type
-classes.php: 19 bodies of 1673 bytes, read 51 times and 4945 bytes
+classes.php: 19 bodies of 1673 bytes, read 44 times and 4172 bytes
 classes.php:14 $this->currency = strtoupper($currency) => uppercase-string
 classes.php:15 $this->rounding = new Rounding() => Readings\Classes\Rounding
 classes.php:20 $this->lines[] = $this->line($name, $count) => array{name: mixed, price: int, at: int}

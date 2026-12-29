@@ -3235,7 +3235,7 @@ patterns.php:158 $name = 'dynamic' => 'dynamic'
 patterns.php:161 $bound = $this->bound(...) => Closure(mixed $value): mixed
 patterns.php:166 $class = static::class => Undeclared\Patterns\Calls::class
 patterns.php:173 $sorted = [3, 1] => array{3, 1}
-patterns.php:175 $mapped = array_map(fn($x) => $this->mapped($x), ['a', null]) => array{mixed, mixed}
+patterns.php:175 $mapped = array_map(fn($x) => $this->mapped($x), ['a', null]) => array{literal-string&lowercase-string&non-falsy-string, null}
 patterns.php:176 $lazy = $this->lazily() => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)|null>, mixed, void>
 patterns.php:195 $a = $a => mixed
 patterns.php:196 $b = $b => mixed
