@@ -4743,13 +4743,13 @@ calledassigns.php:842:29 too-wide-property-type property CalledAssigns\ClearsAno
 46:5 $recursive => Closure(int $n): int
 46:32 $n => int
 46:28 enforced int $n
-46:42 $recursive => Closure
-47:9 $again => Closure
-47:18 $recursive => Closure
-47:9 $again = $recursive => Closure
-47:9 scope $n: int, $recursive: Closure
+46:42 $recursive => Closure(int $n): int
+47:9 $again => Closure(int $n): int
+47:18 $recursive => Closure(int $n): int
+47:9 $again = $recursive => Closure(int $n): int
+47:9 scope $n: int, $recursive: Closure(int $n): int
 49:16 $n => int
-49:9 scope $n: int, $recursive: Closure, $again: Closure
+49:9 scope $n: int, $recursive: Closure(int $n): int, $again: Closure(int $n): int
 46:18 function (int $n) use (&$recursive): int {
         $again = $recursive;
 
@@ -6566,18 +6566,18 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 200:5 paths $ks['a']: Closure(1 $x): void
 213:5 $d3 => Closure(1|false $x): void
 213:21 $x => 1|false
-213:31 $d3 => Closure
+213:31 $d3 => Closure(mixed $x): mixed
 214:14 $x => 1|false
 214:9 seen($x) => void
 214:9 enforced seen($x)
-214:9 scope $d3: Closure, $x: 1|false
+214:9 scope $d3: Closure(mixed $x): mixed, $x: 1|false
 215:13 $x => 1|false
-216:13 $d3 => Closure
+216:13 $d3 => Closure(mixed $x): mixed
 216:17 false => false
 216:13 $d3(false) => mixed
-216:13 scope $d3: Closure, $x: 1
-215:17 scope $d3: Closure, $x: 1
-215:9 scope $d3: Closure, $x: 1|false
+216:13 scope $d3: Closure(mixed $x): mixed, $x: 1
+215:17 scope $d3: Closure(mixed $x): mixed, $x: 1
+215:9 scope $d3: Closure(mixed $x): mixed, $x: 1|false
 213:11 function ($x) use (&$d3) {
         seen($x);
         if ($x) {
@@ -6601,22 +6601,22 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 223:5 scope 
 224:5 $d3 => Closure(__benevolent<float|int> $x): void
 224:21 $x => __benevolent<float|int>
-224:31 $d3 => Closure
+224:31 $d3 => Closure(mixed $x): mixed
 225:14 $x => __benevolent<float|int>
 225:9 seen($x) => void
 225:9 enforced seen($x)
-225:9 scope $d3: Closure, $x: __benevolent<float|int>
+225:9 scope $d3: Closure(mixed $x): mixed, $x: __benevolent<float|int>
 226:13 $x => __benevolent<float|int>
 226:18 0 => 0
 226:13 $x > 0 => bool
-227:13 $d3 => Closure
+227:13 $d3 => Closure(mixed $x): mixed
 227:17 $x => __benevolent<float<5.0E-324, max>|int<1, max>>
 227:22 1 => 1
 227:17 $x - 1 => __benevolent<float<-1.0, max>|int<0, max>>
 227:13 $d3($x - 1) => mixed
-227:13 scope $d3: Closure, $x: __benevolent<float<5.0E-324, max>|int<1, max>>
-226:21 scope $d3: Closure, $x: __benevolent<float<5.0E-324, max>|int<1, max>>
-226:9 scope $d3: Closure, $x: __benevolent<float|int>
+227:13 scope $d3: Closure(mixed $x): mixed, $x: __benevolent<float<5.0E-324, max>|int<1, max>>
+226:21 scope $d3: Closure(mixed $x): mixed, $x: __benevolent<float<5.0E-324, max>|int<1, max>>
+226:9 scope $d3: Closure(mixed $x): mixed, $x: __benevolent<float|int>
 224:11 function ($x) use (&$d3) {
         seen($x);
         if ($x > 0) {
@@ -6636,19 +6636,19 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 230:5 scope $d3: Closure(__benevolent<float|int> $x): void
 234:5 $d3 => Closure(mixed $x): void
 234:21 $x => mixed
-234:31 $d3 => Closure
+234:31 $d3 => Closure(mixed $x): mixed
 235:14 $x => mixed
 235:9 seen($x) => void
 235:9 enforced seen($x)
-235:9 scope $d3: Closure, $x: mixed
+235:9 scope $d3: Closure(mixed $x): mixed, $x: mixed
 236:18 $x => mixed
 236:24 $y => mixed
-237:13 $d3 => Closure
+237:13 $d3 => Closure(mixed $x): mixed
 237:17 $y => mixed
 237:13 $d3($y) => mixed
-237:13 scope $d3: Closure, $x: mixed, $y: mixed
-236:28 scope $d3: Closure, $x: mixed, $y: mixed
-236:9 scope $d3: Closure, $x: mixed
+237:13 scope $d3: Closure(mixed $x): mixed, $x: mixed, $y: mixed
+236:28 scope $d3: Closure(mixed $x): mixed, $x: mixed, $y: mixed
+236:9 scope $d3: Closure(mixed $x): mixed, $x: mixed
 234:11 function ($x) use (&$d3) {
         seen($x);
         foreach ($x as $y) {
@@ -15700,18 +15700,18 @@ lambdamade.php:171:25 unread-variable variable $old is never read
 384:5 $walk => static-Closure(list<int> $items, string $prefix): void
 384:30 $items => list<int>
 384:38 $prefix => string
-384:53 $walk => Closure
+384:53 $walk => static-Closure(mixed $items, mixed $prefix): void
 385:18 $items => list<int>
 385:28 $item => int
-386:13 $walk => Closure
+386:13 $walk => static-Closure(mixed $items, mixed $prefix): void
 386:19 [] => array{}
 386:23 $prefix => string
 386:33 $item => int
 386:23 $prefix . $item => non-empty-string
-386:13 $walk([], $prefix . $item) => mixed
-386:13 scope $walk: Closure, $items: non-empty-list<int>, $prefix: string, $item: int
-385:35 scope $walk: Closure, $items: non-empty-list<int>, $prefix: string, $item: int
-385:9 scope $walk: Closure, $items: list<int>, $prefix: string
+386:13 $walk([], $prefix . $item) => void
+386:13 scope $walk: static-Closure(mixed $items, mixed $prefix): void, $items: non-empty-list<int>, $prefix: string, $item: int
+385:35 scope $walk: static-Closure(mixed $items, mixed $prefix): void, $items: non-empty-list<int>, $prefix: string, $item: int
+385:9 scope $walk: static-Closure(mixed $items, mixed $prefix): void, $items: list<int>, $prefix: string
 384:13 static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
             $walk([], $prefix . $item);

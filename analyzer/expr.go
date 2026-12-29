@@ -3441,8 +3441,8 @@ func (a *Analyzer) capturedReference(name string, s *scope) valued {
 	if name != a.assigning.variable {
 		return t
 	}
-	if a.assigning.value.Kind() == ast.KindClosure {
-		return documented(a.firstClass())
+	if closure, ok := ast.As[ast.Closure](a.assigning.value); ok {
+		return documented(a.enforcedClosure(closure))
 	}
 	d := a.assigning.callee
 	if d.name == token.TextConstructor {
@@ -3454,6 +3454,22 @@ func (a *Analyzer) capturedReference(name string, s *scope) valued {
 	c, _ := a.expectingCallee(d, nil)
 	return t.with(documented(a.templateBounds(a.branches(a.bind(a.expand(a.returnType(d)), nil, c)))), a.either)
 }
+
+// enforcedClosure gives a closure the signature that PHP enforces, which is known before its body is
+// read and so to the calls that the body makes of it.
+func (a *Analyzer) enforcedClosure(c ast.Closure) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, p := range c.Params().All() {
+		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
+			Type: a.orMixed(codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)), Name: ast.VariableName(a.src.Text, p.Var()),
+			ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: optionalParam(p),
+		}))
+	}
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Purity: types.Impure, Signature: true, Params: a.typeBuf[mark:], Return: a.orMixed(a.native(c.ReturnType()))})
+}
+
+func optionalParam(p ast.Param) bool { return !p.Default().IsNil() || p.Variadic() }
 
 func (a *Analyzer) returnType(d declared) types.Type {
 	if d.kind == FunctionCall {
@@ -3974,7 +3990,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 			t = marker
 		}
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
-			Type: a.orMixed(t), Name: name, ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: !p.Default().IsNil() || p.Variadic(),
+			Type: a.orMixed(t), Name: name, ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: optionalParam(p),
 		}))
 	}
 	return a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)]
