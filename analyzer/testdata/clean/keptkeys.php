@@ -198,3 +198,46 @@ function filteredKeys(array $t): bool
 {
     return array_filter(array_keys($t), 'is_int') !== [];
 }
+
+/** @param array<string, string> $t */
+function walked(array $t): bool
+{
+    $found = false;
+    array_walk($t, function ($value, $key) use (&$found): void {
+        $found = $found || is_int($key);
+    });
+    return $found;
+}
+
+/** @param array<int, array<string, string>> $t */
+function walkedWithin(array $t): bool
+{
+    $found = false;
+    array_walk_recursive($t, function ($value, $key) use (&$found): void {
+        $found = $found || is_int($key);
+    });
+    return $found;
+}
+
+/** @param array<string, string> $t */
+function filteredByBoth(array $t): bool
+{
+    return array_filter($t, fn($value, $key) => is_int($key), ARRAY_FILTER_USE_BOTH) !== [];
+}
+
+/** @param array<string, string> $t */
+function sortedByKey(array $t): bool
+{
+    $found = false;
+    uksort($t, function ($x, $y) use (&$found): int {
+        $found = $found || is_int($x) || is_int($y);
+        return 0;
+    });
+    return $found;
+}
+
+/** @param array<string, string> $t */
+function reducedKeys(array $t): bool
+{
+    return array_reduce(array_keys($t), fn($found, $key) => $found || is_int($key), false);
+}

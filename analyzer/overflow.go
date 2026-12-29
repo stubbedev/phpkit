@@ -159,18 +159,6 @@ var givesKeysOf = map[string]int{
 	functionArrayRand: 0, functionArrayFindKey: 0, functionArraySearch: 1,
 }
 
-// besideHanded gives what the arguments beside a lambda may hand on to it that their types do not say.
-func (a *Analyzer) besideHanded(lambda int, args []argument) overflow {
-	beside := inRange
-	for i := range args {
-		if given := &args[i]; i != lambda && !given.typ.IsNil() && a.anyOf(given.typ, isArray) {
-			key, _ := a.iterateValue(given.valued)
-			beside |= (key.overflows | given.overflows) & readAsKey
-		}
-	}
-	return beside
-}
-
 func (a *Analyzer) orOverflown(t types.Type, beside overflow) types.Type {
 	if beside == inRange {
 		return t

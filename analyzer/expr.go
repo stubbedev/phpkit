@@ -4078,7 +4078,7 @@ func (a *Analyzer) returning(t types.Type) func() {
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead) []types.Type {
 	expected, beside, site := a.closureParams, a.closureBeside, a.closureSite
-	a.closureParams, a.closureBeside, a.closureSite = nil, inRange, nil
+	a.closureParams, a.closureBeside, a.closureSite = nil, lambdaBeside{}, nil
 	mark := len(a.typeBuf)
 	for i, p := range ps.All() {
 		a.untypedLambdaParam(p, head, i)
@@ -4092,7 +4092,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 			if t.IsNil() {
 				t = expected[i]
 			}
-			local, held = a.narrowed(t, expected[i]), beside.accepted(native)
+			local, held = a.narrowed(t, expected[i]), beside.of(i).accepted(native)
 			if native.IsNil() && isUnknown(t) {
 				t = types.Type{}
 			}

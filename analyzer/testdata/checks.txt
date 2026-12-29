@@ -1647,6 +1647,11 @@ settledkeys.php:17:18 impossible-condition is_int($value) is always false
 settledkeys.php:20:18 impossible-condition is_int($name) is always false
 settledkeys.php:31:18 redundant-condition is_string($key) is always true
 settledkeys.php:31:35 impossible-condition is_int($key) is always false
+settledkeys.php:39:18 impossible-condition is_int($value) is always false
+settledkeys.php:41:45 impossible-condition is_int($value) is always false
+settledkeys.php:42:51 impossible-condition is_int($value) is always false
+settledkeys.php:43:38 impossible-condition is_int($value) is always false
+settledkeys.php:44:29 impossible-condition is_int($x) is always false
 spllists.php:11:18 invalid-argument argument $value of SplStack::push expects int, 'a' given
 spllists.php:12:19 invalid-argument argument $value of SplHeap::insert expects int, 'a' given
 spllists.php:14:54 invalid-argument argument $string of strlen expects string, int given

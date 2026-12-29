@@ -31,3 +31,15 @@ function testedTwice(array $t): void
         var_dump(is_string($key), is_int($key), $value);
     }
 }
+
+/** @param array<string, string> $t */
+function values(array $t): void
+{
+    array_walk($t, function ($value, $key): void {
+        var_dump(is_int($value));
+    });
+    var_dump(array_filter($t, fn($value) => is_int($value)));
+    var_dump(array_filter($t, fn($value, $key) => is_int($value), ARRAY_FILTER_USE_BOTH));
+    var_dump(array_map(fn($value) => is_int($value), $t));
+    usort($t, fn($x, $y) => is_int($x) ? 1 : 0);
+}
