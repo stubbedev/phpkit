@@ -31584,6 +31584,43 @@ unsettledloops.php:182:58 overwritten-assignment value assigned to $f is overwri
 49:22 [] => array{}
 49:12 $list === [] => bool
 49:5 scope $list: array{a?: 1|false, k?: 'v'|false}, $key: 'a'|'k', $item: false
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:26 $counter => UntypedGenerators\Counter
+10:18 enforced Counter $counter
+12:11 1 => 1
+12:5 yield 1 => mixed
+12:5 scope $counter: UntypedGenerators\Counter
+13:5 $counter => UntypedGenerators\Counter
+13:5 $counter->n => int
+13:19 2 => 2
+13:5 $counter->n = 2 => 2
+13:5 scope $counter: UntypedGenerators\Counter
+14:11 2 => 2
+14:5 yield 2 => mixed
+14:5 scope $counter: UntypedGenerators\Counter
+14:5 paths $counter->n: 2
+17:27 $counter => UntypedGenerators\Counter
+17:19 enforced Counter $counter
+19:5 $counter => UntypedGenerators\Counter
+19:5 $counter->n => int
+19:19 1 => 1
+19:5 $counter->n = 1 => 1
+19:5 scope $counter: UntypedGenerators\Counter
+20:22 $counter => UntypedGenerators\Counter
+20:14 raising($counter) => mixed
+20:35 $step => mixed
+20:42 scope $counter: UntypedGenerators\Counter, $step: mixed
+20:42 paths $counter->n: 1
+20:5 scope $counter: UntypedGenerators\Counter
+20:5 paths $counter->n: 1
+22:12 $counter => UntypedGenerators\Counter
+22:12 $counter->n => 1
+22:28 1 => 1
+22:12 $counter->n === 1 => bool
+22:5 scope $counter: UntypedGenerators\Counter, $step: mixed?
+22:5 paths $counter->n: 1
+untypedgenerators.php:10:1 missing-return-type UntypedGenerators\raising has no return type
+untypedgenerators.php:20:35 unused-foreach-value foreach value $step is never read
 3:23 $filled => mixed
 5:5 $filled => 'filled'
 5:15 'filled' => 'filled'

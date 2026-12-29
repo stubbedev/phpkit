@@ -535,7 +535,7 @@ func (a *Analyzer) typedSince(name string, held uint32) {
 
 func (a *Analyzer) assignedBefore(name string, target ast.Expr) bool {
 	_, assigned := a.assignmentTo(name, a.fn.body.Node(), target.Span().Start)
-	return assigned || a.takes(a.fn.head.params, name)
+	return assigned || takes(a.fn.head.params, name, a.src.Text)
 }
 
 func (a *Analyzer) assignmentTo(name string, in ast.Node, end uint32) (target ast.Expr, ok bool) {

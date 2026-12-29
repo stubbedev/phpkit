@@ -23,10 +23,11 @@ type spread struct{ from, to int32 }
 
 func (r spread) empty() bool { return r.from == r.to }
 
-// staticReach is what code is found to do to static properties. One that is unknown calls a value
-// that may stand for any code.
+// staticReach is what code is found to do to static properties, and to those of objects. One that
+// is unknown calls a value that may stand for any code.
 type staticReach struct {
 	writes  spread
+	touches spread
 	unknown bool
 }
 
@@ -41,14 +42,18 @@ type staticKey struct {
 // staticBody is what a body does to static properties, itself and by what it calls. It is read
 // once it is asked for.
 type staticBody struct {
-	class          codex.Class
-	member         codex.Member
-	look           codex.Lookup
-	kind           CallKind
-	writes, calls  spread
-	reached        staticReach
-	seen           int32
-	unknown        bool
+	lambda        ast.Expr
+	class         codex.Class
+	member        codex.Member
+	look          codex.Lookup
+	kind          CallKind
+	writes, calls spread
+	touches       spread
+	reached       staticReach
+	seen          int32
+	unknown       bool
+	// yields tells that the code is that of a generator, which runs once that is iterated.
+	yields         bool
 	read, followed bool
 }
 
@@ -58,6 +63,8 @@ type staticUses struct {
 	places  map[staticKey]int32
 	bodies  []staticBody
 	writes  []staticWrite
+	touched []string
+	touches []int32
 	calls   []int32
 	pending []int32
 	targets []declared
@@ -68,7 +75,8 @@ func (u *staticUses) reset() {
 	clear(u.places)
 	clear(u.bodies)
 	clear(u.writes)
-	u.bodies, u.writes, u.calls, u.round = u.bodies[:0], u.writes[:0], u.calls[:0], 0
+	clear(u.touched)
+	u.bodies, u.writes, u.touched, u.touches, u.calls, u.round = u.bodies[:0], u.writes[:0], u.touched[:0], u.touches[:0], u.calls[:0], 0
 }
 
 // staticPlace gives the place of a body, and none for one that is known to write nothing.
@@ -98,7 +106,7 @@ func (a *Analyzer) staticBodyRead(at int32) {
 		return
 	}
 	b := u.bodies[at]
-	site, ok := a.siteOf(declared{class: b.class, member: b.member, look: b.look, kind: b.kind})
+	site, ok := a.siteOf(b.declared())
 	if !ok {
 		u.bodies[at].read = true
 		return
@@ -106,15 +114,24 @@ func (a *Analyzer) staticBodyRead(at int32) {
 	a.staticSiteRead(at, site, a.siteTargets)
 }
 
+func (b *staticBody) declared() declared {
+	return declared{class: b.class, member: b.member, look: b.look, kind: b.kind}
+}
+
 // staticSiteRead reads what the code at a site writes and calls.
 func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySite, ast.Node, []declared) ([]declared, bool)) {
 	u := &a.staticUses
-	writes, calls, unknown := int32(len(u.writes)), int32(len(u.calls)), false
-	write := func(target ast.Expr) { a.staticTarget(site, target) }
+	writes, touches, calls, unknown := int32(len(u.writes)), int32(len(u.touched)), int32(len(u.calls)), false
+	yields := false
+	write := func(target ast.Expr) {
+		a.staticTarget(site, target)
+		u.noteTouched(touches, site, target)
+	}
 	buffer := u.targets[:0]
 	u.targets = nil
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
 		codex.WriteTargets(n, write)
+		yields = yields || n.Kind() == ast.KindYield || n.Kind() == ast.KindYieldFrom
 		if targets, resolved := targetsOf(site, n, buffer[:0]); resolved {
 			if len(targets) > 0 {
 				buffer = targets
@@ -138,6 +155,7 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 	u.targets = buffer
 	b := &u.bodies[at]
 	b.read, b.unknown, b.writes, b.calls = true, unknown, spread{writes, int32(len(u.writes))}, spread{calls, int32(len(u.calls))}
+	b.yields, b.touches = yields, spread{touches, int32(len(u.touched))}
 }
 
 // callsUnknown tells whether a call at a site is that of a value which may stand for any code. A
@@ -179,7 +197,7 @@ func givenLambdas(site bodySite, variable string) bool {
 func (a *Analyzer) lambdaStatics(lambda ast.Expr) staticReach {
 	body, params, _ := lambdaParts(lambda)
 	site := a.lambdaSite(body)
-	at, known := a.staticUses.place(staticKey{class: className(site.ownedBy.class), lambda: lambda.ID()}, staticBody{})
+	at, known := a.staticUses.place(staticKey{class: className(site.ownedBy.class), lambda: lambda.ID()}, staticBody{lambda: lambda})
 	if !known {
 		a.staticSiteRead(at, site, func(site bodySite, n ast.Node, targets []declared) ([]declared, bool) {
 			if call, ok := ast.As[ast.MethodCall](n); ok {
@@ -287,7 +305,7 @@ func (a *Analyzer) staticsReached(root int32) staticReach {
 		}
 	}
 	b := &u.bodies[root]
-	b.followed, b.reached = true, staticReach{writes: spread{from, int32(len(u.writes))}, unknown: unknown}
+	b.followed, b.reached = true, staticReach{writes: spread{from, int32(len(u.writes))}, touches: u.touching(), unknown: unknown}
 	return b.reached
 }
 
@@ -391,17 +409,18 @@ func (a *Analyzer) valueCalled(from ast.Expr, callable types.Type, s *scope) {
 	a.outsideCalled(callable, s)
 }
 
-// staticsCalled forgets the static properties that a callable writes once it is called.
+// staticsCalled forgets the static properties that a callable writes once it is called, and doubts
+// those of objects.
 func (a *Analyzer) staticsCalled(from ast.Expr, callable types.Type, s *scope) {
-	if a.forgetsAliases() || !s.holdsStatics() {
+	if a.forgetsAliases() || !s.holdsStatics() && !s.vars.undoubtedReader(token.TextNone) {
 		return
 	}
 	if lambda := a.lambdaCalled(from, s); lambda.Kind() == ast.KindClosure || lambda.Kind() == ast.KindArrowFunction {
-		a.staticsForgotten(a.lambdaStatics(lambda), s)
+		a.codeReached(a.lambdaStatics(lambda), s)
 		return
 	}
 	if callable.IsNil() {
-		a.anyStaticWritten(s)
+		a.anyCodeReached(s)
 		return
 	}
 	for atom := range callable.Atoms() {
@@ -409,9 +428,9 @@ func (a *Analyzer) staticsCalled(from ast.Expr, callable types.Type, s *scope) {
 		switch {
 		case pureCallable(atom), isNull(atom):
 		case named:
-			a.staticsForgotten(a.staticsWritten(d), s)
+			a.codeReached(a.staticsWritten(d), s)
 		default:
-			a.anyStaticWritten(s)
+			a.anyCodeReached(s)
 		}
 	}
 }
@@ -474,20 +493,39 @@ func (a *Analyzer) anyStaticWritten(s *scope) {
 // generatorRan forgets what the generators write which an expression gives: their code runs where
 // they are iterated.
 func (a *Analyzer) generatorRan(e ast.Expr, t types.Type, s *scope) {
-	if a.forgetsAliases() || t.IsNil() || !a.anyOf(t, a.mayGenerate) || !s.holdsStatics() && !s.vars.any(anyVariable, showsProperties) {
+	made, untold := a.held(e, s), t.IsNil() || isUnknown(t)
+	if untold && !isCall(made) || a.forgetsAliases() || !untold && !a.anyOf(t, a.mayGenerate) || !s.holdsStatics() && !s.vars.any(anyVariable, showsProperties) {
 		return
 	}
 	var few [fewTargets]declared
-	targets, resolved := a.madeByCall(a.held(e, s), s, few[:0])
+	targets, resolved := a.madeByCall(made, s, few[:0])
+	if untold {
+		if !resolved {
+			return
+		}
+		targets = slices.DeleteFunc(targets, func(d declared) bool { return !a.yieldsItems(d) })
+		if len(targets) == 0 {
+			return
+		}
+	}
 	if !resolved || slices.ContainsFunc(targets, a.givenCallable) {
-		a.anyStaticWritten(s)
+		a.anyCodeReached(s)
 		a.capturedWritten(s)
 		return
 	}
 	for _, target := range targets {
-		a.staticsForgotten(a.staticsWritten(target), s)
+		a.codeReached(a.staticsWritten(target), s)
 		a.ranOnAny(target, s)
 	}
+}
+
+func (a *Analyzer) yieldsItems(d declared) bool {
+	at, writes := a.staticPlace(d)
+	if !writes {
+		return false
+	}
+	a.staticBodyRead(at)
+	return a.staticUses.bodies[at].yields
 }
 
 // madeByCall gives what a call runs that was made here. A method runs on what its variable holds now.
@@ -521,7 +559,6 @@ func (a *Analyzer) iterationRan(f ast.Foreach, iterated types.Type, s *scope) {
 	a.anythingRan(s)
 	if isUnknown(iterated) || a.anyOf(iterated, isTraversable) {
 		a.anyStaticWritten(s)
-		return
 	}
 	a.generatorRan(f.Subject(), iterated, s)
 }

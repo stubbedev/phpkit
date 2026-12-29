@@ -321,6 +321,23 @@ func parameterNamed(m codex.Member, name string) (codex.Param, bool) {
 }
 
 func (a *Analyzer) receiverUses(site bodySite, variable string) (objectUses, bool) {
+	return a.receiverUsesWhere(site, variable, func(ast.Node) bool { return true })
+}
+
+// receiverUsesHere leaves out the lambdas in which a name is that of another variable.
+func (a *Analyzer) receiverUsesHere(site bodySite, variable string) (objectUses, bool) {
+	return a.receiverUsesWhere(site, variable, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure:
+			return captures(ast.Narrow[ast.Closure](n), variable, site.src.Text)
+		case ast.KindArrowFunction:
+			return !takes(ast.Narrow[ast.ArrowFunction](n).Params(), variable, site.src.Text)
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) receiverUsesWhere(site bodySite, variable string, enters func(n ast.Node) bool) (objectUses, bool) {
 	held := a.receiversHeld[:0]
 	var uses objectUses
 	kept := true
@@ -343,7 +360,7 @@ func (a *Analyzer) receiverUses(site bodySite, variable string) (objectUses, boo
 		case ast.KindCall:
 			kept = kept && !codex.CallsByName(ast.Narrow[ast.Call](n), site.src.Text)
 		}
-		return kept
+		return kept && enters(n)
 	})
 	a.receiversHeld = held
 	return uses, kept

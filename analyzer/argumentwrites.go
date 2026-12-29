@@ -24,6 +24,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.callbacksCalled(d, args, s)
 	a.generatorsGiven(args, s)
 	a.codeRan(d, args, s)
+	a.fiberSwitched(d, s)
 	a.givenReleased(d, args, s)
 	a.valuesHanded(d, args, s)
 	a.resourcesClosed(d, args, s)

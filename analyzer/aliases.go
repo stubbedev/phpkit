@@ -14,7 +14,12 @@ import (
 const (
 	classReflector = "Reflector"
 	classFiber     = "Fiber"
+	methodSuspend  = "suspend"
+	methodResume   = "resume"
 )
+
+// fiberSwitches are the methods, all of Fiber, in which other code runs until one is called there.
+var fiberSwitches = [...]string{methodStart, methodResume, methodThrow, methodSuspend}
 
 func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 	if a.asksForeign(s) && (a.fn.lentForGood && !a.keepsState(d, args) || a.runsForeign(d, args)) {
@@ -38,6 +43,16 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 			a.keptWritten(s)
 		}
 	}
+}
+
+// fiberSwitched lets the code change what it can reach that runs before a fiber comes back.
+func (a *Analyzer) fiberSwitched(d declared, s *scope) {
+	if !d.ok || d.kind == FunctionCall || !strings.EqualFold(d.class.Name(), classFiber) ||
+		!slices.ContainsFunc(fiberSwitches[:], func(method string) bool { return strings.EqualFold(d.member.Name(), method) }) {
+		return
+	}
+	a.anyCodeReached(s)
+	a.outsideCalled(a.arena.Mixed(types.MixedAny), s)
 }
 
 // anythingRan lets code outside of the function change what it can reach: the variables it
