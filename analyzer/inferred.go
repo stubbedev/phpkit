@@ -21,24 +21,24 @@ func (a *Analyzer) infersUndeclared() bool { return a.features&FeatureInferUndec
 
 // returnedBy gives the type a function or method returns: the declared one, or
 // what its body gives when it is certain that this body runs, which may follow from the arguments.
-func (a *Analyzer) returnedBy(d declared) (types.Type, looseReturn) {
+func (a *Analyzer) returnedBy(d declared) (types.Type, *looseReturn) {
 	t := a.returnType(d)
 	switch {
 	case !a.infersUndeclared():
-		return t, looseReturn{}
+		return t, nil
 	case d.kind != FunctionCall && a.leavesItemsUntold(d.look, t):
-		return a.withItemsTold(d, t), looseReturn{}
+		return a.withItemsTold(d, t), nil
 	case !t.IsNil():
-		return t, looseReturn{}
+		return t, nil
 	}
 	if !a.runsReadably(d) {
 		a.inferred.late = a.inferred.late || !d.exact && ofOwnObject(d)
-		return types.Type{}, looseReturn{}
+		return types.Type{}, nil
 	}
 	if d.kind != FunctionCall {
 		if held, told := a.returnedInClass(d); told {
 			a.inferredSource(held)
-			return a.provenUnions(held.typ), looseReturn{}
+			return a.provenUnions(held.typ), nil
 		}
 	}
 	found := a.inferenceOf(d)

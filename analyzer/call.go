@@ -94,7 +94,7 @@ type callee struct {
 	member   codex.Member
 	extra    bool
 	// loose is the body that runs if what it returns follows from the arguments.
-	loose looseReturn
+	loose *looseReturn
 }
 
 func (c callee) defaultOf(template types.Type) types.Type {

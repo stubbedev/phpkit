@@ -61,19 +61,19 @@ func (g *givenParams) depth() int {
 // looseIn gives a body to be read again with what a call passes. A class is read until its
 // properties settle, and bodies that call each other until all of them do: what they pass
 // changes meanwhile, and following that costs more than it tells.
-func (a *Analyzer) looseIn(d declared, found *inference) looseReturn {
+func (a *Analyzer) looseIn(d declared, found *inference) *looseReturn {
 	if given := a.inferred.given; !given.of(d.member) && (given.depth() >= givenNesting || a.inferred.reading.seesUncertain()) {
-		return looseReturn{}
+		return nil
 	}
 	if found == nil || len(found.follows) == 0 || a.inferred.reader != nil {
-		return looseReturn{}
+		return nil
 	}
-	return looseReturn{body: d, follows: found.follows}
+	return &looseReturn{body: d, follows: found.follows}
 }
 
 // returnedGiven reads a body with what a call passes, and gives what it then returns.
-func (a *Analyzer) returnedGiven(loose looseReturn, c callee, args []argument, matched []pairing) types.Type {
-	if len(loose.follows) == 0 || len(args) == 0 {
+func (a *Analyzer) returnedGiven(loose *looseReturn, c callee, args []argument, matched []pairing) types.Type {
+	if loose == nil || len(args) == 0 {
 		return types.Type{}
 	}
 	var few [fewTargets]givenParam
