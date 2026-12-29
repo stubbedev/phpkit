@@ -1114,6 +1114,7 @@ narrowedproperties.php:54:15 missing-override-attribute property PsalmStrict\Nar
 narrowedproperties.php:57:20 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$native overrides an inherited member but is not marked #[Override]
 narrowedproperties.php:60:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$same overrides an inherited member but is not marked #[Override]
 narrowedproperties.php:62:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$undocumented overrides an inherited member but is not marked #[Override]
+narrowedwrites.php:78:5 non-existent-magic-property property PsalmStrict\NarrowedWrites\Resource::$depth does not exist
 narrowkeys.php:15:25 possibly-invalid-array-offset array key $name might have the invalid type string
 narrowkeys.php:15:42 invalid-array-offset array key $number has the invalid type int
 narrowkeys.php:15:34 possibly-undefined-array-index offset int might not exist on array<string, int>

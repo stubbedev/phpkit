@@ -124,7 +124,7 @@ func (a *Analyzer) holdsUndeclared(k codex.Class) bool {
 	if k.Decl().Kind() == symbols.Enum {
 		return false
 	}
-	if a.cb.Version() < token.PHP82 || k.Extends(token.TextStdClass) || k.Extends(token.TextSimpleXMLElement) {
+	if a.cb.Version() < token.PHP82 {
 		return true
 	}
 	for _, magic := range [...]string{token.TextGet, token.TextSet, token.TextIssetMethod} {
@@ -132,15 +132,14 @@ func (a *Analyzer) holdsUndeclared(k codex.Class) bool {
 			return true
 		}
 	}
-	if allowsDynamicProperties(k.Decl()) {
-		return true
-	}
-	for ancestor := range k.Ancestors() {
-		if allowsDynamicProperties(ancestor) {
-			return true
-		}
-	}
-	return a.requires(k, (*Analyzer).holdsUndeclared)
+	return a.takesDynamicProperties(k) || a.requires(k, (*Analyzer).holdsUndeclared)
+}
+
+// takesDynamicProperties reports whether a property may be created on an object of the class, which
+// is deprecated for others.
+func (a *Analyzer) takesDynamicProperties(k codex.Class) bool {
+	return k.Extends(token.TextStdClass) || k.Extends(token.TextSimpleXMLElement) || lineage(k, allowsDynamicProperties) ||
+		a.requires(k, (*Analyzer).takesDynamicProperties)
 }
 
 // answersCalls reports whether __call() runs for a method that an object of the class lacks.

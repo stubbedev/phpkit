@@ -139,20 +139,87 @@ func (a *Analyzer) endedBySemicolon(c ast.Case) {
 	}
 }
 
-// createsProperty is for a write to a property that no class declares. A readonly class and those of
-// PHP that are final throw at it instead. The $this of a closure may be bound to an object of another
-// class.
-func (a *Analyzer) createsProperty(k codex.Class, x access) {
+// undeclaredFetch is a property that no class declares and that a statement fetches.
+type undeclaredFetch struct {
+	class codex.Class
+	name  string
+	at    ast.Span
+}
+
+// createsProperty is for a write to a property that no class declares. One that reads what it lacks
+// is often declared by an heir, which the object may be.
+func (a *Analyzer) createsProperty(p undeclaredFetch) {
+	if !a.silent.has(NonExistentProperty) && !a.holdsUndeclared(p.class) && a.createsDeprecated(p.class) {
+		a.deprecatedForm(p.at, fmt.Sprintf(writtenDynamic, p.class.Name(), p.name), token.PHP82)
+	}
+}
+
+// mayBeBound tells whether an expression is the $this of a closure, which may be bound to an object of
+// another class.
+func (a *Analyzer) mayBeBound(object ast.Expr) bool {
+	return (a.fn.closure || a.fn.lambda != noLambda) && codex.IsThis(object, a.src.Text)
+}
+
+// createsDeprecated tells whether writing an undeclared property of a class creates one and is
+// deprecated. A readonly class and those of PHP that are final throw at it instead.
+func (a *Analyzer) createsDeprecated(k codex.Class) bool {
 	flags, kind := k.Decl().Flags(), k.Decl().Kind()
-	if flags&symbols.Readonly != 0 || flags&symbols.Final != 0 && a.cb.Builtin(k.Decl().File()) || kind == symbols.Interface || kind == symbols.Trait {
+	switch {
+	case flags&symbols.Readonly != 0, flags&symbols.Final != 0 && a.cb.Builtin(k.Decl().File()):
+		return false
+	case kind == symbols.Interface, kind == symbols.Trait, kind == symbols.Enum:
+		return false
+	}
+	return !a.takesDynamicProperties(k) && !a.inheritsUnknown(k)
+}
+
+// fetchesUndeclared keeps a property until it is known whether the code that fetches it writes to
+// it.
+func (a *Analyzer) fetchesUndeclared(p undeclaredFetch) {
+	if a.quiet == 0 && a.enabled.has(DeprecatedUsage) && !a.silent.has(NonExistentProperty) && a.deprecates(token.PHP82) {
+		a.undeclared = append(a.undeclared, p)
+	}
+}
+
+// createsFetched reports the undeclared properties that a node steps, refers to or writes an item of:
+// PHP creates each as it fetches it.
+func (a *Analyzer) createsFetched(n ast.Node) {
+	if len(a.undeclared) > 0 {
+		codex.WriteTargets(n, func(target ast.Expr) {
+			if fetchedToWrite(n, target) {
+				a.createsTarget(target)
+			}
+		})
+	}
+}
+
+func (a *Analyzer) createsTarget(target ast.Expr) {
+	fetched := codex.OffsetsRemoved(target)
+	if p, ok := ast.As[ast.PropertyFetch](fetched); ok && a.mayBeBound(p.Object()) {
 		return
 	}
-	if (a.fn.closure || a.fn.lambda != noLambda) && codex.IsThis(x.object, a.src.Text) {
-		return
+	at := fetched.Span()
+	for _, p := range a.undeclared {
+		if p.at == at && a.createsDeprecated(p.class) {
+			a.deprecatedForm(at, fmt.Sprintf(writtenDynamic, p.class.Name(), p.name), token.PHP82)
+		}
 	}
-	if !a.silent.has(NonExistentProperty) && !a.holdsUndeclared(k) && !a.inheritsUnknown(k) {
-		a.deprecatedForm(x.at, fmt.Sprintf(writtenDynamic, k.Name(), x.name), token.PHP82)
+}
+
+// fetchedToWrite tells whether a node fetches what it writes to, where a mere assignment does not.
+func fetchedToWrite(n ast.Node, target ast.Expr) bool {
+	if target.Kind() == ast.KindArrayDimFetch {
+		return true
 	}
+	switch n.Kind() {
+	case ast.KindAssign:
+		return target.ID() == ast.Narrow[ast.Assign](n).Value().ID()
+	case ast.KindForeach:
+		return target.ID() == ast.Narrow[ast.Foreach](n).Subject().ID()
+	case ast.KindUnset:
+		return false
+	}
+	return true
 }
 
 func (a *Analyzer) finallyReturns(t ast.Try) {

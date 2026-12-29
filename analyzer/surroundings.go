@@ -72,6 +72,7 @@ type surroundings struct {
 	walking         walking
 	unionOpened     bool
 	callUnreached   bool
+	undeclared      []undeclaredFetch
 
 	forLambda
 }
@@ -79,6 +80,6 @@ type surroundings struct {
 // apart gives surroundings that can be added to without writing over what is added to s.
 func (s surroundings) apart() surroundings {
 	s.madeCaptures, s.sends, s.strays, s.constants = slices.Clip(s.madeCaptures), slices.Clip(s.sends), slices.Clip(s.strays), slices.Clip(s.constants)
-	s.implicitWrites, s.taken.holders = slices.Clip(s.implicitWrites), slices.Clip(s.taken.holders)
+	s.implicitWrites, s.taken.holders, s.undeclared = slices.Clip(s.implicitWrites), slices.Clip(s.taken.holders), slices.Clip(s.undeclared)
 	return s
 }

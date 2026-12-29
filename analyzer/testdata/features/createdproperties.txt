@@ -1,0 +1,44 @@
+45:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$after is deprecated
+45:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$after does not exist
+46:7 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$before is deprecated
+46:7 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$before does not exist
+47:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$joined is deprecated
+47:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$joined does not exist
+48:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$filled is deprecated
+48:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$filled does not exist
+55:13 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$from is deprecated
+55:13 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$from does not exist
+56:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$to is deprecated
+56:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$to does not exist
+57:15 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$item is deprecated
+57:15 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$item does not exist
+58:7 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$part is deprecated
+58:7 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$part does not exist
+59:10 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$given is deprecated
+59:10 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$given does not exist
+60:10 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$nested is deprecated
+60:10 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$nested does not exist
+68:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$first is deprecated
+68:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$first does not exist
+69:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$pushed is deprecated
+69:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$pushed does not exist
+70:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$deep is deprecated
+70:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$deep does not exist
+71:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$joined is deprecated
+71:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$joined does not exist
+72:11 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$unset is deprecated
+72:11 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$unset does not exist
+74:11 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$gone does not exist
+80:21 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$each is deprecated
+80:21 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$each does not exist
+82:14 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$walked is deprecated
+82:14 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$walked does not exist
+84:6 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Bag::$listed is deprecated
+84:6 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Bag::$listed does not exist
+92:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Writes::$stepped is deprecated
+92:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Writes::$stepped does not exist
+93:5 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Writes::$offset is deprecated
+93:5 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Writes::$offset does not exist
+94:16 [8.5] deprecated-usage creating the dynamic property Features\CreatedProperties\Writes::$referred is deprecated
+94:16 [8.1, 8.5] non-existent-property property Features\CreatedProperties\Writes::$referred does not exist
+104:10 [8.1, 8.5] invalid-property-assignment-value property $known of Features\CreatedProperties\Bag expects int, mixed given

@@ -53,7 +53,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 			s.set(v.variable, a.annotationHeld(v, s))
 		}
 	}
-	evaluated, replaced := len(a.flow.evaluated), len(a.flow.replaced)
+	evaluated, replaced, fetched := len(a.flow.evaluated), len(a.flow.replaced), len(a.undeclared)
 	performed := a.perform(s)
 	around, using := a.entersWithin(s), a.entersUse(st.ID())
 	if spared := a.flow.spared; st.Kind() != ast.KindBlock {
@@ -65,6 +65,8 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 		a.flow.spared = a.sparedBySaving(st, s)
 	}
 	a.notesModified(st.Node())
+	a.createsFetched(st.Node())
+	a.undeclared = a.undeclared[:fetched]
 	a.implicitlyRan(s, st.Node())
 	a.within, a.useSite = around, using
 	a.followReferences(s)

@@ -5172,6 +5172,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	}
 	if a.lacksProperty(k) {
 		a.report(member(NonExistentProperty, at, k.Name(), name))
+		a.fetchesUndeclared(undeclaredFetch{k, name, at})
 		return a.arena.UnresolvedMixed(), false
 	}
 	return a.arena.Mixed(types.MixedAny), false
@@ -5417,7 +5418,9 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 			a.report(member(UnwritableProperty, x.at, k.Name(), x.name))
 			return t, true
 		}
-		a.createsProperty(k, x)
+		if !a.mayBeBound(x.object) {
+			a.createsProperty(undeclaredFetch{k, x.name, x.at})
+		}
 		return a.property(k, receiver, x.name, x.at)
 	}
 	if width := a.widths.find(k, x.name); width != nil {

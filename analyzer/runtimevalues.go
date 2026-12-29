@@ -130,15 +130,7 @@ func (a *Analyzer) declaresProperties(atom types.Type) bool {
 	if !ok || k.Extends(token.TextStdClass) || k.Decl().Kind() == symbols.Interface {
 		return false
 	}
-	if allowsDynamicProperties(k.Decl()) {
-		return false
-	}
-	for ancestor := range k.Ancestors() {
-		if allowsDynamicProperties(ancestor) {
-			return false
-		}
-	}
-	return true
+	return !lineage(k, allowsDynamicProperties)
 }
 
 func allowsDynamicProperties(c codex.ClassLike) bool {

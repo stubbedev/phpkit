@@ -17,8 +17,15 @@
 88:1 [8.1, 8.2, 8.4, 8.5] non-existent-class class Elsewhere does not exist
 92:9 [8.1, 8.2, 8.4, 8.5] non-existent-property property Derived::$added does not exist
 112:5 [8.1, 8.2, 8.4, 8.5] non-existent-property property Countable::$added does not exist
-130:13 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$path does not exist
-133:13 [8.2, 8.4, 8.5] deprecated-usage creating the dynamic property Bag::$further is deprecated
-133:13 [8.1, 8.2, 8.4, 8.5] non-existent-property property Bag::$further does not exist
-136:9 [8.2, 8.4, 8.5] deprecated-usage creating the dynamic property Reaches::$path is deprecated
-136:9 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$path does not exist
+118:17 [8.1, 8.2, 8.4, 8.5] unread-property private property Hidden::$count is never read
+120:19 [8.1, 8.2, 8.4, 8.5] unread-property private property Hidden::$items is never read
+121:18 [8.1, 8.2, 8.4, 8.5] too-wide-property-type property Hidden::$kept is never assigned int, so it can be removed from the property type
+121:18 [8.1, 8.2, 8.4, 8.5] unread-property private property Hidden::$kept is never read
+134:13 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$path does not exist
+135:13 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$count does not exist
+136:13 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$items does not exist
+137:22 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$kept does not exist
+140:13 [8.2, 8.4, 8.5] deprecated-usage creating the dynamic property Bag::$further is deprecated
+140:13 [8.1, 8.2, 8.4, 8.5] non-existent-property property Bag::$further does not exist
+143:9 [8.2, 8.4, 8.5] deprecated-usage creating the dynamic property Reaches::$path is deprecated
+143:9 [8.1, 8.2, 8.4, 8.5] non-existent-property property Reaches::$path does not exist

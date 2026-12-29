@@ -36,6 +36,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 		p, ok := memberParam(d.member, i, arg.name)
 		if ok && p.Flags()&symbols.ByRef != 0 {
 			a.noteModified(arg.value)
+			a.createsTarget(arg.value)
 			a.noteReferred(d, p, arg.value)
 			continue
 		}

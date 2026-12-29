@@ -2007,6 +2007,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		}
 		written := valueOf(item.Value())
 		if item.ByRef() {
+			a.createsTarget(item.Value())
 			a.onlyAssigned(item.Value(), s)
 			a.inferred.refers = true
 		}

@@ -69,6 +69,7 @@ var convertingFunctions = map[string]conversion{
 
 func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 	a.notesModified(e.Node())
+	a.createsFetched(e.Node())
 	if array, ok := ast.As[ast.Array](e); ok {
 		a.spreadRuns(array, mark, s)
 	}

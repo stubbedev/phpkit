@@ -115,6 +115,10 @@ function given(Countable $count): void
 final class Hidden
 {
     private string $path = '';
+    private int $count = 0;
+    /** @var list<int> */
+    private array $items = [];
+    private ?int $kept = null;
 
     public function path(): string
     {
@@ -128,6 +132,9 @@ final class Reaches
     {
         (function (): void {
             $this->path = 'bound';
+            $this->count++;
+            $this->items[] = 1;
+            $kept = &$this->kept;
         })->bindTo($hidden, $hidden)();
         $own = function (Bag $bag): void {
             $bag->further = 1;
