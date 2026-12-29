@@ -436,7 +436,7 @@ func (k Class) matching(pattern string) iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
 		if !strings.Contains(pattern, wildcard) {
 			for _, kind := range [...]symbols.MemberKind{symbols.Constant, symbols.Case} {
-				if l, ok := k.member(kind, pattern); ok && !yield(l) {
+				if l, ok := k.Member(kind, pattern); ok && !yield(l) {
 					return
 				}
 			}

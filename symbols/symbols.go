@@ -113,7 +113,36 @@ const (
 	Unreadable
 	Unwritable
 	Positional
+	numFlags = iota
 )
+
+const (
+	nameByRef       = "byref"
+	nameVariadic    = "variadic"
+	namePromoted    = "promoted"
+	nameOptional    = "optional"
+	nameGuarded     = "guarded"
+	nameExplicitSet = "explicit-set"
+	nameUnreadable  = "unreadable"
+	nameUnwritable  = "unwritable"
+	namePositional  = "positional"
+	flagSeparator   = ","
+)
+
+var flagNames = [numFlags]string{
+	token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, nameByRef, nameVariadic, namePromoted, nameOptional,
+	nameGuarded, nameExplicitSet, nameUnreadable, nameUnwritable, namePositional,
+}
+
+func (f Flags) String() string {
+	var set []string
+	for i, name := range flagNames {
+		if f&(1<<i) != 0 {
+			set = append(set, name)
+		}
+	}
+	return strings.Join(set, flagSeparator)
+}
 
 type text struct {
 	at     uint32

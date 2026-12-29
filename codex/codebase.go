@@ -1256,7 +1256,8 @@ func (c ClassLike) boundArg(dst *types.Arena, named, atom types.Type) (types.Typ
 	return templateArg(c.Template(i), func() *types.Arena { return dst }), true
 }
 
-func (k Class) member(kind symbols.MemberKind, name string) (Lookup, bool) {
+// Member finds a member of a kind as Method, Property, Constant and Case do.
+func (k Class) Member(kind symbols.MemberKind, name string) (Lookup, bool) {
 	hash := hashMember(kind, name)
 	k.by.noteMember(k.c.ask, hash)
 	r, ok := k.c.table().find(hash, kind, name)
@@ -1274,16 +1275,16 @@ func (k Class) tableRead() *memberTable {
 
 // Method finds a method, whatever its case, that the class declares, inherits or has from a
 // trait or a tag.
-func (k Class) Method(name string) (Lookup, bool) { return k.member(symbols.Method, name) }
+func (k Class) Method(name string) (Lookup, bool) { return k.Member(symbols.Method, name) }
 
 // Property finds a property by its name without $.
-func (k Class) Property(name string) (Lookup, bool) { return k.member(symbols.Property, name) }
+func (k Class) Property(name string) (Lookup, bool) { return k.Member(symbols.Property, name) }
 
 // Constant finds a class constant, but no case.
-func (k Class) Constant(name string) (Lookup, bool) { return k.member(symbols.Constant, name) }
+func (k Class) Constant(name string) (Lookup, bool) { return k.Member(symbols.Constant, name) }
 
 // Case finds a case of an enum.
-func (k Class) Case(name string) (Lookup, bool) { return k.member(symbols.Case, name) }
+func (k Class) Case(name string) (Lookup, bool) { return k.Member(symbols.Case, name) }
 
 // MethodFrom finds the method that the class has from a declaration, also under the name that
 // a use statement gave it.
@@ -1362,7 +1363,7 @@ func (k Class) Beyond(handed []Lookup) iter.Seq[Lookup] {
 			if len(own) > 0 && compareResolved(own[0], h.r) == 0 {
 				continue
 			}
-			if look, ok := k.member(h.r.kind, h.r.name); ok && !yield(look) {
+			if look, ok := k.Member(h.r.kind, h.r.name); ok && !yield(look) {
 				return
 			}
 		}

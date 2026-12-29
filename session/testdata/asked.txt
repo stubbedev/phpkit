@@ -62,6 +62,7 @@ Class.Case member
 Class.Constant member
 Class.DeclaredAbove member
 Class.Extends class
+Class.Member member-kind member
 Class.Method member
 Class.MethodFrom member-value
 Class.Property member

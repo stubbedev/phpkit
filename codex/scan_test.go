@@ -46,7 +46,6 @@ const (
 )
 
 var (
-	flagNames    = [...]string{flagAbstract, flagFinal, flagReadonly, flagStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, token.TextNone, token.TextNone, flagUnreadable, flagUnwritable, flagPositional}
 	docFlagNames = [...]string{
 		docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard,
 		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree, token.TextNone, docReadsStateOnly, docReturnTypeWillChange,
@@ -55,17 +54,6 @@ var (
 )
 
 const (
-	flagAbstract             = "abstract"
-	flagFinal                = "final"
-	flagReadonly             = "readonly"
-	flagStatic               = "static"
-	flagByRef                = "byref"
-	flagVariadic             = "variadic"
-	flagPromoted             = "promoted"
-	flagOptional             = "optional"
-	flagUnreadable           = "unreadable"
-	flagUnwritable           = "unwritable"
-	flagPositional           = "positional"
 	docDeprecated            = "deprecated"
 	docInternal              = "internal"
 	docFinal                 = "final"
@@ -130,14 +118,12 @@ type description []string
 
 func (d *description) add(format string, args ...any) { *d = append(*d, fmt.Sprintf(format, args...)) }
 
-func flags(fl symbols.Flags) string { return setNames(uint16(fl), flagNames[:]) }
-
 func docs(f codex.DocFlags) string { return setNames(uint16(f), docFlagNames[:]) }
 
 func paramDocs(f codex.ParamDocFlags) string { return setNames(uint16(f), paramDocFlagNames[:]) }
 
 func (d *description) member(prefix, kind string, m codex.Member) {
-	d.add(lineMember, prefix, kind, m.Name(), m.Visibility(), m.SetVisibility(), flags(m.Flags()), docs(m.Doc()), m.Origin(),
+	d.add(lineMember, prefix, kind, m.Name(), m.Visibility(), m.SetVisibility(), m.Flags(), docs(m.Doc()), m.Origin(),
 		show(m.Native()), show(m.DocType()), show(m.Value()), show(m.SelfOut()), shows(m.Throws()))
 	for a := range m.Attributes() {
 		d.add(lineAttr, prefix+indent, a.Name(), show(a.Args()))
@@ -146,7 +132,7 @@ func (d *description) member(prefix, kind string, m codex.Member) {
 		d.add(lineTemplate, prefix+indent, t.Name(), show(t.Bound()), show(t.Lower()), show(t.Default()), t.Variance())
 	}
 	for p := range m.Params() {
-		d.add(lineParam, prefix+indent, p.Name(), flags(p.Flags()), show(p.Native()), show(p.DocType()), show(p.Out()), show(p.Default()),
+		d.add(lineParam, prefix+indent, p.Name(), p.Flags(), show(p.Native()), show(p.DocType()), show(p.Out()), show(p.Default()),
 			paramDocs(p.Doc()))
 	}
 	for a := range m.Assertions() {
@@ -155,7 +141,7 @@ func (d *description) member(prefix, kind string, m codex.Member) {
 }
 
 func (d *description) class(c codex.ClassLike) {
-	d.add(lineClass, c.Kind(), c.Name(), flags(c.Flags()), docs(c.Doc()), c.Parent(), slices.Collect(c.Interfaces()),
+	d.add(lineClass, c.Kind(), c.Name(), c.Flags(), docs(c.Doc()), c.Parent(), slices.Collect(c.Interfaces()),
 		slices.Collect(c.Traits()), show(c.Backing()))
 	for t := range c.Templates() {
 		d.add(lineTemplate, indent, t.Name(), show(t.Bound()), show(t.Lower()), show(t.Default()), t.Variance())
