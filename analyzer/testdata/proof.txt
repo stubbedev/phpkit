@@ -2856,7 +2856,6 @@ wrappedgenerators.php:5:108 missing-throws-docblock WrappedGenerators\i1 can thr
 wrappedgenerators.php:6:108 missing-throws-docblock WrappedGenerators\i2 can throw Exception, which it does not declare
 wrappedgenerators.php:7:102 missing-throws-docblock WrappedGenerators\i3 can throw Exception, which it does not declare
 wrappedgenerators.php:9:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-wrappedgenerators.php:9:113 mixed-conversion echo cannot convert mixed
 wrappedgenerators.php:9:128 missing-throws-docblock WrappedGenerators\i5 can throw Exception, which it does not declare
 wrappedgenerators.php:10:105 mixed-conversion echo cannot convert mixed
 wrappedgenerators.php:10:120 missing-throws-docblock WrappedGenerators\i6 can throw Exception, which it does not declare

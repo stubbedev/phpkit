@@ -698,6 +698,8 @@ filtercallbacks.php:40:5 unused-pure-result calling filter_var on its own has no
 filtercallbacks.php:41:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:42:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:43:5 unused-pure-result calling filter_var_array on its own has no effect: it is pure and its result is not used
+filteriterators.php:6:77 too-many-arguments is_int expects at most 1 arguments, 3 given
+filteriterators.php:17:40 invalid-return-statement FilterIterators\g returns CallbackFilterIterator<string, int, Iterator<string, int>>, declared Iterator<string, string>
 generictags.php:25:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::A has the value 1, which its documented type Checks\GenericTags\Plain<int> does not cover
 generictags.php:27:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::B has the value 1, which its documented type Checks\GenericTags\One<int, string> does not cover
 generictags.php:29:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::C has the value 1, which its documented type Checks\GenericTags\Two<int> does not cover

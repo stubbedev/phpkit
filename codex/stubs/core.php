@@ -726,6 +726,40 @@ class ReflectionIntersectionType extends ReflectionType
     public function getTypes(): array {}
 }
 
+/**
+ * @template-covariant TKey
+ * @template-covariant TValue
+ * @template TIterator as Iterator<TKey, TValue>
+ * @extends FilterIterator<TKey, TValue, TIterator>
+ */
+class CallbackFilterIterator extends FilterIterator
+{
+    /** @param Iterator<TKey, TValue> $iterator */
+    public function __construct($iterator, $callback) {}
+}
+
+/**
+ * @template-covariant TKey
+ * @template-covariant TValue
+ * @template TIterator as RecursiveIterator<TKey, TValue>
+ * @extends CallbackFilterIterator<TKey, TValue, TIterator>
+ */
+class RecursiveCallbackFilterIterator extends CallbackFilterIterator
+{
+    /** @param RecursiveIterator<TKey, TValue> $iterator */
+    public function __construct($iterator, $callback) {}
+}
+
+/**
+ * @template TKey
+ * @template TValue
+ * @template TIterator as Iterator<TKey, TValue>
+ * @extends FilterIterator<TKey, TValue, TIterator>
+ */
+class RegexIterator extends FilterIterator
+{
+}
+
 class Exception implements Throwable
 {
     /** @var string */
