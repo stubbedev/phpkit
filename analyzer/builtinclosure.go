@@ -42,12 +42,21 @@ func (c Call) rebound(closure types.Type, thisArg int) (types.Type, bool) {
 	if closure.Kind() == types.KindCallable && closure.Static() {
 		switch {
 		case thisArg >= len(c.Args) || c.from.allOf(c.Args[thisArg], isNull):
-			return closure, true
+			if c.bindsScope(thisArg + 1) {
+				return closure, true
+			}
 		case !isUnknown(c.Args[thisArg]) && !c.from.anyOf(c.Args[thisArg], isNull):
 			return null, true
 		}
 	}
 	return c.from.withFailure(c.Callee.Name, c.Arena.Benevolent(closure, null)), true
+}
+
+// bindsScope tells whether PHP surely takes the scope that a closure is bound to: it warns and
+// gives null for one of its own classes, and for one that does not exist.
+func (c Call) bindsScope(at int) bool {
+	scope, known := c.arg(at)
+	return at >= len(c.Args) || known && c.from.allOf(scope, func(atom types.Type) bool { return isNull(atom) || c.from.bindableScope(atom) })
 }
 
 type closureScopeChecking struct{}

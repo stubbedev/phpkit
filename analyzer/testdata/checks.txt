@@ -59,6 +59,8 @@ attributedproperties.php:9:15 unread-property private property Checks\Attributed
 attributedproperties.php:20:5 unread-property private property Checks\AttributedProperties\T::$y is never read
 attributedproperties.php:25:5 unread-property private property Checks\AttributedProperties\T::$prom is never read
 attributedproperties.php:27:5 unread-property private property Checks\AttributedProperties\T::$unread is never read
+boundscope.php:28:12 redundant-condition \Closure::bind(static fn (): int => 1, null, Known::class) !== null is always true
+boundscope.php:33:12 redundant-condition \Closure::bind(static fn (): int => 1, null) !== null is always true
 boundtemplates.php:62:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
 boundtemplates.php:62:17 invalid-argument argument $value of Checks\BoundTemplates\bounded expects int, string given
 boundtemplates.php:63:9 unresolvable-template-type Checks\BoundTemplates\bounded cannot infer its template type T from the arguments
