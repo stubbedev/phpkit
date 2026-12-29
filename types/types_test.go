@@ -38,6 +38,7 @@ const (
 	boundedMixed    = "boundedmixed.txt"
 	generalizeCases = "generalize.txt"
 	evaluateCases   = "evaluate.txt"
+	constantCases   = "constants.txt"
 	castKeyCases    = "castkey.txt"
 	importedCases   = "imported.txt"
 	returnStart     = "/** @return "
@@ -58,6 +59,7 @@ const (
 
 	errConvert     = "%s: %v"
 	errGot         = "%s: got %s, want %s"
+	errConstants   = "%s has the constants %q, all of them: %s, want %q, %s"
 	errWantError   = "%s: got error %v, want one starting %q"
 	errRoundTrip   = "%s: printed as %s, which converts to %s"
 	errBuiltTwice  = "%s: built twice as %d and %d"
@@ -492,6 +494,20 @@ func TestGeneralize(t *testing.T) {
 		}
 		if got, want := a.GeneralizeLessSpecific(from), mustConvert(t, a, c[2]); !types.Equal(got, want) {
 			t.Errorf(errGot, c[0], got, want)
+		}
+	}
+}
+
+func TestConstants(t *testing.T) {
+	a := types.NewArena()
+	for _, c := range casefile.Read(t, constantCases) {
+		held := mustConvert(t, a, c[0])
+		var constants []string
+		for value := range held.Constants() {
+			constants = append(constants, value.String())
+		}
+		if got := strconv.FormatBool(held.Constant()); got != c[1] || !slices.Equal(constants, c[2:]) {
+			t.Errorf(errConstants, c[0], constants, got, c[2:], c[1])
 		}
 	}
 }

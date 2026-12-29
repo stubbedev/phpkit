@@ -1,0 +1,7 @@
+# A type, whether all of its values are constants, and the constants it has.
+int false
+1 true 1
+bool true false true
+1|null true 1 null
+"'a'|int|false" false false "\"a\""
+App\Model|2.5 false "float 2.5"

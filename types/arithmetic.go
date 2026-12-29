@@ -1,6 +1,8 @@
 package types
 
 import (
+	"iter"
+
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -94,31 +96,41 @@ func (a *Arena) fold(op Operator, l, r Type) (Type, bool) {
 
 // MapConstants applies a function to each value of a type that has only constant scalars.
 func (a *Arena) MapConstants(t Type, apply func(consteval.Value) (consteval.Value, bool)) (mapped Type, constant bool) {
-	if t.IsNil() || !allAtoms(t, constantScalar) {
+	if !t.Constant() {
 		return Type{}, false
 	}
 	mark := len(a.parts)
 	defer a.drop(mark)
-	for i := range t.NumAtoms() {
-		values := [2]consteval.Value{consteval.BoolValue(false), consteval.BoolValue(true)}
-		held := values[:]
-		if atom := t.Atom(i); atom.Kind() != KindBool {
-			held = held[:1]
-			held[0], _ = atom.constantValue()
+	for value := range t.Constants() {
+		v, ok := apply(value)
+		if !ok {
+			return Type{}, true
 		}
-		for _, value := range held {
-			v, ok := apply(value)
-			if !ok {
-				return Type{}, true
-			}
-			literal, ok := a.ScalarLiteral(v)
-			if !ok {
-				return Type{}, true
-			}
-			a.parts = append(a.parts, literal)
+		literal, ok := a.ScalarLiteral(v)
+		if !ok {
+			return Type{}, true
 		}
+		a.parts = append(a.parts, literal)
 	}
 	return a.Union(a.parts[mark:]...), true
+}
+
+// Constant tells whether Constants gives all values of the type.
+func (t Type) Constant() bool { return !t.IsNil() && allAtoms(t, constantScalar) }
+
+// Constants gives the constant scalars among the values of the type, both for bool.
+func (t Type) Constants() iter.Seq[consteval.Value] {
+	return func(yield func(consteval.Value) bool) {
+		for atom := range t.Atoms() {
+			if atom.Kind() == KindBool {
+				if !yield(consteval.BoolValue(false)) || !yield(consteval.BoolValue(true)) {
+					return
+				}
+			} else if value, ok := atom.constantValue(); ok && !yield(value) {
+				return
+			}
+		}
+	}
 }
 
 func constantScalar(t Type) bool {
