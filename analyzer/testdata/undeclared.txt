@@ -44,7 +44,6 @@ aliasedbyname.php:20:14 invalid-argument argument $n of Undeclared\AliasedByName
 aliasedbyname.php:25:1 missing-parameter-type Undeclared\AliasedByName\globals has parameter $x with no type
 aliasedbyname.php:25:1 missing-return-type Undeclared\AliasedByName\globals has no return type
 aliasedbyname.php:28:14 invalid-argument argument $n of Undeclared\AliasedByName\takesInt expects int, mixed given
-aliasedbyname.php:30:12 redundant-condition is_array($x) is always true
 aliasedbyname.php:33:1 missing-parameter-type Undeclared\AliasedByName\itemOfName has parameter $x with no type
 aliasedbyname.php:33:1 missing-parameter-type Undeclared\AliasedByName\itemOfName has parameter $name with no type
 aliasedbyname.php:33:1 missing-return-type Undeclared\AliasedByName\itemOfName has no return type

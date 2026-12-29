@@ -109,6 +109,8 @@ staticnames.php:112:12 redundant-condition Redeclares::$count === 0 is always tr
 stoppedloops.php:20:14 impossible-condition $go === true is always false
 stoppedloops.php:103:10 impossible-condition $go === false is always false
 stoppedloops.php:159:5 unused-expression the result of this expression is not used
+superglobalwrites.php:64:9 impossible-condition $_SESSION['total'] !== 0 is always false
+superglobalwrites.php:95:12 redundant-condition $GLOBALS['total'] === 0 is always true
 thisescapes.php:7:21 too-wide-property-type property App\ThisEscapes\Untouched::$name is never assigned string, so it can be removed from the property type
 thisescapes.php:35:17 unread-property private property App\ThisEscapes\FluentStatic::$count is never read
 thisescapes.php:33:21 too-wide-property-type property App\ThisEscapes\FluentStatic::$name is never assigned string, so it can be removed from the property type

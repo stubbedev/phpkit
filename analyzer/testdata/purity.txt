@@ -50,7 +50,6 @@ points.php:62:5 impure-state-access pure App\Points\syntax uses state it shares 
 points.php:63:5 impure-state-access pure App\Points\syntax uses state it shares with other code
 points.php:64:10 impure-state-access pure App\Points\syntax uses state it shares with other code
 points.php:65:5 impure-state-access pure App\Points\syntax uses state it shares with other code
-points.php:66:11 invalid-offset-unset offset 'c' cannot be unset on array{b: 1}
 points.php:66:11 impure-state-access pure App\Points\syntax uses state it shares with other code
 points.php:67:10 impure-execution pure App\Points\syntax runs other code or stops the program
 points.php:67:10 deprecated-syntax the backtick operator is deprecated since PHP 8.5

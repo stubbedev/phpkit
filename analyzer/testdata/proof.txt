@@ -2715,6 +2715,15 @@ storedreferences.php:15:97 mixed-array-access offset 0 accessed on mixed
 storedreferences.php:15:90 invalid-return-statement StoredReferences\item returns mixed, declared int
 storedreferences.php:16:86 invalid-return-statement StoredReferences\nested returns mixed, declared int
 storedreferences.php:17:80 invalid-return-statement StoredReferences\first returns mixed, declared int
+superglobalwrites.php:27:12 unproven-offset nothing shows that the offset 'total' exists on array<mixed>
+superglobalwrites.php:38:12 unproven-offset nothing shows that the offset 'total' exists on array<mixed>
+superglobalwrites.php:50:12 unproven-offset nothing shows that the offset 'total' exists on array<mixed>
+superglobalwrites.php:58:12 unproven-offset nothing shows that the offset 'total' exists on array<mixed>
+superglobalwrites.php:64:9 impossible-condition $_SESSION['total'] !== 0 is always false
+superglobalwrites.php:69:12 unproven-offset nothing shows that the offset 'total' exists on array<mixed>
+superglobalwrites.php:88:12 unproven-offset nothing shows that the offset 'total' exists on array<mixed>
+superglobalwrites.php:95:12 redundant-condition $GLOBALS['total'] === 0 is always true
+superglobalwrites.php:91:1 too-wide-bool SuperglobalWrites\keepsUntouched is never false, so its type can be changed to true
 sweptkeys.php:7:19 missing-iterable-value-type SweptKeys\Dispatcher::$listeners type with no value type in iterable type array
 sweptkeys.php:8:19 missing-iterable-value-type SweptKeys\Dispatcher::$optimized type with no value type in iterable type array
 sweptkeys.php:10:5 unused-method private method SweptKeys\Dispatcher::optimize() is never called

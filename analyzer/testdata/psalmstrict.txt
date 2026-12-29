@@ -1255,7 +1255,6 @@ opentemplates.php:30:18 missing-closure-return-type closure has no return type, 
 opentemplates.php:27:52 unused-local-parameter OpenTemplates\dd never uses its parameter $b
 opentemplates.php:35:37 missing-closure-return-type closure has no return type, and returns mixed
 opentemplates.php:34:52 unused-local-parameter OpenTemplates\de never uses its parameter $b
-opentemplates.php:39:35 redundant-condition $x !== null is always true
 overfedcallables.php:21:16 too-many-arguments (Closure(): true)|callable expects at most 0 arguments, 1 given
 overfedcallables.php:28:16 too-many-arguments (Closure(object): bool)|Closure expects at most 1 arguments, 2 given
 overfedcallables.php:33:16 too-many-arguments Closure|PsalmStrict\OverfedCallables\Sequence expects at most 0 arguments, 2 given

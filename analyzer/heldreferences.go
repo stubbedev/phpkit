@@ -370,10 +370,26 @@ func (a *Analyzer) exposedType(name string) valued {
 			return documented(a.staticHeld(name, v.declared).typ)
 		}
 	}
-	if slices.Contains(a.fn.globals, name) {
+	switch {
+	case slices.Contains(a.fn.globals, name):
 		return a.globalType(name)
+	case superglobals[name]:
+		return a.superglobalType(name)
 	}
 	return a.anyWritten()
+}
+
+func (a *Analyzer) superglobalType(name string) valued {
+	return certain(a.global(name, a.explicitMixedArray()))
+}
+
+// superglobalHeld gives what a superglobal holds where nothing is known of it yet. From then on
+// other code may write to it.
+func (a *Analyzer) superglobalHeld(name string, s *scope) valued {
+	held := a.superglobalType(name)
+	s.set(name, held)
+	s.expose(name)
+	return held
 }
 
 // globalType gives what a global variable holds where nothing more is known of it.
@@ -679,6 +695,18 @@ func (a *Analyzer) lendsReferences(args ast.ArgList, s *scope) bool {
 		}
 	}
 	return false
+}
+
+// globalHeld gives what an item of $GLOBALS holds that the body knows as a variable of its own.
+func (a *Analyzer) globalHeld(d ast.ArrayDimFetch, s *scope) (variable, bool) {
+	if v, ok := ast.As[ast.Variable](d.Array()); !ok || ast.VariableName(a.src.Text, v) != token.TextGlobals {
+		return variable{}, false
+	}
+	name, literal := ast.StringValue(d.Dim(), a.src.Text)
+	if !literal || !slices.Contains(a.fn.globals, name) {
+		return variable{}, false
+	}
+	return s.get(name)
 }
 
 func (a *Analyzer) globalAssigned(target ast.Expr, value valued, s *scope) {

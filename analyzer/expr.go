@@ -542,7 +542,7 @@ func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 		a.report(named(UndefinedVariable, v.Span(), name))
 		return types.Type{}
 	case !ok && superglobals[name]:
-		return a.global(name, a.explicitMixedArray())
+		return a.superglobalHeld(name, s).typ
 	case !ok && s.mayHold(name):
 		return types.Type{}
 	case !ok && a.creates(v):

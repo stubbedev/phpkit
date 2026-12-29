@@ -852,6 +852,9 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 		if d.Dim().IsNil() {
 			return types.Type{}
 		}
+		if held, ok := a.globalHeld(d, s); ok {
+			return held.typ
+		}
 		if array := a.releasedValue(d.Array(), s); !array.IsNil() {
 			return a.releasedItem(array, d.Dim())
 		}

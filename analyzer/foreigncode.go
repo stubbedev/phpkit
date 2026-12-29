@@ -169,7 +169,12 @@ func (a *Analyzer) followForeign(d declared) foreignRun {
 func (a *Analyzer) reachesOutside(body ast.Node) bool {
 	a.searches(body)
 	reaches := false
+	write := func(target ast.Expr) {
+		v, ok := dimRoot(target)
+		reaches = reaches || ok && superglobals[ast.VariableName(a.src.Text, v)]
+	}
 	ast.Walk(body, func(n ast.Node) bool {
+		codex.WriteTargets(n, write)
 		switch n.Kind() {
 		case ast.KindGlobal, ast.KindStatic, ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom, ast.KindVariableVariable:
 			reaches = true
