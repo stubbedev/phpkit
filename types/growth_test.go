@@ -15,6 +15,7 @@ import (
 const (
 	paddingCases  = 70
 	manyShapes    = 2048
+	fewerShapes   = 512
 	classes       = 128
 	linearGrowth  = 3
 	deepLevels    = 20
@@ -46,6 +47,7 @@ const (
 
 	errClasses     = "joining %d %s asked %d times, joining %d asked %d times"
 	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
+	errAgreeing    = "joining %d shapes that agree in one item goes through %d others, joining %d through %d"
 	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
 	errRandom      = "union %d: got %s beside many atoms, want %s"
 	errCompared    = "%s %d classes asked %d times, %d asked %d times"
@@ -122,6 +124,27 @@ func TestKeysNumberedCloselyAreToldApart(t *testing.T) {
 		if twice > linearGrowth*once {
 			t.Errorf(errNumbered, classes, apart, once, 2*classes, twice)
 		}
+	}
+}
+
+// passedJoiningAgreeing joins shapes that each have an item of their own and one that all have.
+func passedJoiningAgreeing(shapes int) int {
+	a := types.NewArena()
+	shared := a.ShapeItem(a.StringLit(selfClass), a.True(), false)
+	joined := make([]types.Type, shapes)
+	for i := range joined {
+		own := a.ShapeItem(a.StringLit(unknownClass+strconv.Itoa(i)), a.IntLit(int64(i)), false)
+		joined[i] = a.Shape(types.ShapeSpec{Items: []types.Type{own, shared}})
+	}
+	before := a.PartsPassed()
+	a.Union(joined...)
+	return a.PartsPassed() - before
+}
+
+func TestShapesThatAgreeInOneItemAreToldApart(t *testing.T) {
+	once, twice := passedJoiningAgreeing(fewerShapes), passedJoiningAgreeing(2*fewerShapes)
+	if twice > linearGrowth*max(once, fewerShapes) {
+		t.Errorf(errAgreeing, fewerShapes, once, 2*fewerShapes, twice)
 	}
 }
 

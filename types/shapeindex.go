@@ -16,7 +16,8 @@ const (
 	plainKey
 	looseValue
 	looseKey
-	equalValue
+	plainEqual
+	looseEqual
 	listLength
 )
 
@@ -113,11 +114,11 @@ func (x *shapeIndex) sign(a *Arena, id ID, items []ID) {
 }
 
 func (x *shapeIndex) postItem(a *Arena, id ID, item node, plain bool) {
-	value, key := looseValue, looseKey
+	value, key, equal := looseValue, looseKey, looseEqual
 	if plain {
-		value, key = plainValue, plainKey
+		value, key, equal = plainValue, plainKey, plainEqual
 	}
-	x.post(equalValue.at(a.equalAt(item)), id)
+	x.post(equal.at(a.equalAt(item)), id)
 	literals := a.literalsOf(ID(item.b))
 	if literals == nil {
 		x.post(key.at(uint64(item.a)), id)
@@ -216,7 +217,11 @@ func (x *shapeIndex) findAgreeing(a *Arena, items []ID, list, plain bool) bool {
 	if len(items) == 1 {
 		return a.staysApart(items)
 	}
-	x.find(x.rarestEqual(a, items, required))
+	equal := x.rarestEqual(a, items, required, plain)
+	x.find(looseEqual.at(equal))
+	if !plain {
+		x.find(plainEqual.at(equal))
+	}
 	return true
 }
 
@@ -243,17 +248,21 @@ func (x *shapeIndex) rarestAgreeing(a *Arena, items []ID, list, plain bool) int 
 	return at
 }
 
-// rarestEqual gives where the shapes are posted that equal the fewest others in
-// an item beside the required one.
-func (x *shapeIndex) rarestEqual(a *Arena, items []ID, required int) uint64 {
+// rarestEqual gives the hash of the item beside the required one that the fewest shapes
+// have as well.
+func (x *shapeIndex) rarestEqual(a *Arena, items []ID, required int, plain bool) uint64 {
 	rarest, fewest := uint64(0), int32(unposted)
 	for i, item := range items {
 		if i == required {
 			continue
 		}
-		at := equalValue.at(a.equalAt(a.nodes[item]))
-		if count := x.heads[at].count; fewest == unposted || count < fewest {
-			rarest, fewest = at, count
+		hash := a.equalAt(a.nodes[item])
+		count := x.heads[looseEqual.at(hash)].count
+		if !plain {
+			count += x.heads[plainEqual.at(hash)].count
+		}
+		if fewest == unposted || count < fewest {
+			rarest, fewest = hash, count
 		}
 	}
 	return rarest

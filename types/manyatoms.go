@@ -235,8 +235,14 @@ func (v *joinedValues) joinAmong(a *Arena, j joining, candidates []ID, x Type) (
 	x, again := a.join(among, x)
 	left := a.scratch[among.mark:]
 	a.scratch = a.scratch[:among.mark]
+	next := 0
 	for _, id := range candidates {
-		if slices.Contains(left, id) {
+		if next < len(left) && left[next] == id {
+			next++
+			continue
+		}
+		if kept := slices.Index(left, id); kept >= 0 {
+			next = kept + 1
 			continue
 		}
 		at := j.mark + slices.Index(a.scratch[j.mark:], id)
