@@ -62,8 +62,13 @@ soundness_package := "./internal/soundness"
 # Install the corpus, then run the tests, which compare with it, but those of `soundness` and `builtins`.
 compare: corpus (run "bridge" "go" "mod" "download") (run "none" "bash" "-c" quote("packages=$(go list ./... | grep -vx \"$(go list " + soundness_package + ")\") && go test $packages"))
 
-# Install the corpus, then compare what PHP gives with the types of the fixtures and of generated programs.
-soundness: corpus (test "-skip" quote(builtin_suites) soundness_package)
+generated_programs := "^TestGeneratedPrograms$"
+
+# Install the corpus, then compare what PHP gives with the types of the fixtures.
+soundness: corpus (test "-skip" quote(builtin_suites + "|" + generated_programs) soundness_package)
+
+# Compare what PHP gives with the types of generated programs.
+generated-programs: (test "-run" quote(generated_programs) soundness_package)
 
 reports := justfile_directory() / "testdata/reports"
 

@@ -40,7 +40,9 @@ jobs:
               go test -race -timeout 600s $(grep -v '/analyzer$\|/session$' <<< "$packages")
           # Each needs every core to stay within the limit.
           - name: session
-            run: go test -race -timeout 600s ./session
+            run: go test -race -timeout 600s -skip "$FLOWS" ./session
+          - name: session, data flow
+            run: go test -race -timeout 600s -run "$FLOWS" ./session
           - name: analyzer
             run: go test -race -timeout 600s -skip "$NESTED|$STRAIGHT" ./analyzer
           - name: analyzer, nested code
@@ -72,6 +74,7 @@ jobs:
           PHP_TOKENIZERS: ${{ matrix.part.tokenizers }}
           NESTED: ^TestReadsOfNestedCode
           STRAIGHT: ^TestStraight
+          FLOWS: ^Test(Origins|Reaches)$
         run: ${{ matrix.part.run }}
 
   image:
@@ -80,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [compare, soundness, builtin-functions, builtin-methods, difftest]
+        recipe: [compare, soundness, generated-programs, builtin-functions, builtin-methods, difftest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
