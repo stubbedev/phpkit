@@ -5,7 +5,7 @@
 declare(strict_types=1);
 
 const CALLS = 1500;
-const SECONDS = 1;
+const SECONDS = 5;
 const TIMEOUTS = 5;
 const EXTENSIONS = ['Core', 'ctype', 'date', 'hash', 'iconv', 'json', 'mbstring', 'pcre', 'random', 'standard'];
 const LEFT_OUT = '/^(ob_|output_|flush$|exit|die$|set_|restore_|spl_|autoload|register_|unregister_|error_|trigger_|user_error|debug_|assert|gc_|zend_|mail$|link$|symlink$|dl$|proc_|exec$|shell_|system$|passthru$|popen$|pcntl|posix|sleep$|usleep$|time_|getopt$|header|headers_|http_response|setcookie|setrawcookie|net_|gethost|dns_|checkdnsrr|getmxrr|fsockopen|pfsockopen|syslog$|openlog$|closelog$|ini_|cli_|sapi_|connection_|ignore_user|highlight_|show_source|php_strip|phpinfo$|phpcredits$|stream_|date_default_timezone_set$|setlocale$|mb_(internal_encoding|http_|substitute_character|language|regex_|detect_order|send_mail|ereg|split)|unserialize$|extract$|opcache|realpath_cache|umask$|config_|get_cfg_var|func_|get_defined_vars|clone$|sys_getloadavg$|getrusage$|fpassthru$|readfile$|var_dump$|debug_zval|print_r$|vfprintf$|fclose$|pclose$|fprintf$|fwrite$|fputs$|fputcsv$|ftruncate$|touch$|chmod$|chown$|chgrp$|lchown$|lchgrp$|unlink$|rename$|copy$|rmdir$|mkdir$|tempnam$|tmpfile$|file_put_contents$|chdir$|chroot$|forward_static|call_user)/';
@@ -45,7 +45,7 @@ function samples(string $type, bool $nested): array {
         return $made[$type . ($nested ? '+' : '')];
     }
     $strings = ['', 'a', '0', '-1', 'abc, def', '%s %d', '%n', 'NoSuchClass', 'NoSuch::X', 'evil://x', "\0", "a\0b", "\xff\xfe", '/a/', '/(', 'UTF-8', 'NoSuchEncoding', '2024-02-30', '{"a":1}', '{', 'sha256', 'a:1:{', '<b>&amp;', '>=', '1e1000', 'H*', 'Hearts', 'Suit', str_repeat('ab', 200)];
-    $ints = [0, 1, -1, 2, 3, 7, 64, 255, -255, 1000, 65536, PHP_INT_MAX, PHP_INT_MIN];
+    $ints = [0, 1, -1, 2, 3, 7, 64, 255, -255, 1000, 4096, PHP_INT_MAX, PHP_INT_MIN];
     $floats = [0.0, -0.0, 1.5, -1.5, 1e15, 1e308, -1e308, NAN, INF, -INF, 1e-320];
     $arrays = [[], [1, 2, 3], ['a' => 'b', 'c' => null], ['x', 'y'], [[1], [2]], [['a' => 1], 'b'], [1.5, true, null], [NAN, PHP_INT_MAX, 'z'], [3 => 'q', -7 => ''], ['UTF-8', 'NoSuchEncoding']];
     $objects = [new Evil(), new stdClass(), fn() => throw new DomainException(), Suit::Hearts, new DateTimeImmutable('@0'), new ArrayIterator([new Evil()])];
@@ -82,6 +82,12 @@ function typesOf(ReflectionParameter $p): array {
     return array_values(array_filter($names, fn($n) => $n !== 'Closure'));
 }
 
+/** Gives the whole seconds of processor time that this process used. */
+function secondsUsed(): int {
+    $used = getrusage();
+    return intdiv(($used['ru_utime.tv_sec'] + $used['ru_stime.tv_sec']) * 1_000_000 + $used['ru_utime.tv_usec'] + $used['ru_stime.tv_usec'], 1_000_000);
+}
+
 /** Calls a function in a child from one call on, and gives where it stopped and what was thrown. */
 function tried(ReflectionFunction $f, bool $nested, int $from): array {
     [$here, $there] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
@@ -90,7 +96,6 @@ function tried(ReflectionFunction $f, bool $nested, int $from): array {
         fclose($here);
         fclose(STDOUT);
         fclose(STDERR);
-        posix_setrlimit(POSIX_RLIMIT_CPU, SECONDS, SECONDS + 1);
         mt_srand(1);
         $choices = [];
         foreach ($f->getParameters() as $p) {
@@ -125,6 +130,7 @@ function tried(ReflectionFunction $f, bool $nested, int $from): array {
                 continue;
             }
             fwrite($there, "$i\n");
+            posix_setrlimit(POSIX_RLIMIT_CPU, secondsUsed() + 1 + SECONDS, POSIX_RLIMIT_INFINITY);
             try {
                 $f->invokeArgs($args);
             } catch (Throwable $e) {

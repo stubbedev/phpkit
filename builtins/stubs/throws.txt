@@ -343,6 +343,7 @@ parse_str any
 parse_url plain ValueError
 password_algos any
 password_get_info any
+password_hash plain ValueError
 password_needs_rehash any
 password_verify any
 pathinfo any
@@ -459,7 +460,7 @@ tan any
 tanh any
 time any
 timezone_abbreviations_list any
-timezone_identifiers_list any
+timezone_identifiers_list plain ValueError
 timezone_name_from_abbr any
 timezone_open plain ValueError
 timezone_version_get any
