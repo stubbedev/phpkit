@@ -15,6 +15,7 @@ func (a *Analyzer) leaveFile() {
 	wipe(&a.exits)
 	wipe(&a.overwritten)
 	wipe(&a.connected)
+	wipe(&a.operandRuns)
 	wipe(&a.flow.replaced)
 	wipe(&a.flow.asserted)
 	wipe(&a.flow.leaving)

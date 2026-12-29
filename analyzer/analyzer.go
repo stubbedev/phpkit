@@ -53,6 +53,7 @@ type Analyzer struct {
 	strictTypes     bool
 	fn              function
 	connected       []ast.Binary
+	operandRuns     []operandRun
 	untracked       []untrackedItem
 	templates       *templateFrame
 	spareTemplates  []*templateFrame

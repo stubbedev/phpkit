@@ -2517,18 +2517,20 @@ func isString(t types.Type) bool {
 func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	continueWhen := op.Connective() == token.BooleanAnd
-	awaited := right == a.awaited
+	awaited, tested := right == a.awaited, a.testing
+	a.testing = false
 	inner, chained := ast.As[ast.Binary](left)
 	chained = chained && inner.Op().Connective() == op.Connective()
 	a.awaited = ast.Expr{}
 	if chained {
-		a.awaited = inner.Right()
+		a.awaited, a.testing = inner.Right(), tested
 	}
 	conjoined := right == a.loopTail
 	if conjoined {
 		a.loopTail = conjoinedTail(left)
 	}
 	held := a.expr(left, s)
+	a.testing = false
 	ruled := a.truthAfter(left)
 	a.booleanOperand(held, op.Text(), at)
 	taken := a.takenType(left, held, s)
@@ -2541,7 +2543,16 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		rest = a.clone(s)
 		a.passTest(left, rest, continueWhen)
 	}
+	var run operandRun
+	if tested {
+		run.before = a.clone(rest)
+	}
 	a.excludeOperand(ruled, continueWhen, rest)
+	if tested && rest.dead != run.before.dead {
+		a.release(run.before)
+		run, tested = operandRun{}, false
+		a.operandRuns = append(a.operandRuns, run)
+	}
 	if conjoined {
 		a.loopTail = conjoinedTail(right)
 	}
@@ -2553,6 +2564,10 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	}
 	a.replacedBefore(right, s)
 	rest.exclusion = outer
+	if tested {
+		run.after, run.truth = a.clone(rest), a.truthAfter(right)
+		a.operandRuns = append(a.operandRuns, run)
+	}
 	a.booleanOperand(continued, op.Text(), at)
 	if !conjoined {
 		a.riskyOperand(left, taken)
@@ -2591,12 +2606,14 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 }
 
 // chainEnd is what the evaluation of a chain leaves where all of its operands but the last are
-// known to have passed, with the values that its assignments replaced there.
+// known to have passed, with the values that its assignments replaced there. Runs are those of
+// the operands but the first.
 type chainEnd struct {
 	last     ast.Expr
 	and      bool
 	reached  *scope
 	replaced []replacedValue
+	runs     []operandRun
 }
 
 // passed gives the scope in which the last operand passed as well.
@@ -2611,11 +2628,13 @@ func (a *Analyzer) passed(end chainEnd) *scope {
 // test evaluates a condition, and gives what it leaves if it is a chain.
 func (a *Analyzer) test(cond ast.Expr, s *scope) (types.Type, chainEnd) {
 	if chain, ok := ast.As[ast.Binary](cond); ok && shortCircuitOperator(chain.Op()) {
-		a.awaited = chain.Right()
+		a.awaited, a.testing = chain.Right(), connectsAtMost(chain, heldOperands)
 	}
+	from := len(a.operandRuns)
 	held := a.expr(cond, s)
 	end := a.chainEnd
-	a.awaited, a.chainEnd = ast.Expr{}, chainEnd{}
+	a.awaited, a.testing, a.chainEnd = ast.Expr{}, false, chainEnd{}
+	end.runs = a.operandRuns[from:]
 	if end.reached != nil {
 		end.reached.exclusion = s.exclusion
 	}
@@ -2625,21 +2644,41 @@ func (a *Analyzer) test(cond ast.Expr, s *scope) (types.Type, chainEnd) {
 // parted gives the scope in which a condition holds, and leaves in s what is known where it does
 // not.
 func (a *Analyzer) parted(cond ast.Expr, end chainEnd, s *scope) *scope {
-	if end.reached != nil && !end.and {
+	if end.reached == nil {
 		holds := a.clone(s)
 		a.narrow(cond, holds, true)
-		a.replace(s, a.passed(end))
+		a.narrow(cond, s, false)
 		return holds
 	}
-	var holds *scope
-	if end.reached != nil {
-		holds = a.passed(end)
-	} else {
-		holds = a.clone(s)
-		a.narrow(cond, holds, true)
+	chain := ast.Narrow[ast.Binary](cond)
+	if end.and {
+		holds := a.passed(end)
+		a.failed(chain, end.runs, s, false)
+		return holds
 	}
-	a.narrow(cond, s, false)
+	holds := a.clone(s)
+	a.failed(chain, end.runs, holds, true)
+	a.replace(s, a.passed(end))
 	return holds
+}
+
+// failed narrows by a chain of which one operand did not pass.
+func (a *Analyzer) failed(chain ast.Binary, runs []operandRun, s *scope, truthy bool) {
+	from := len(a.operandRuns) - len(runs)
+	if slices.ContainsFunc(runs, func(r operandRun) bool { return r.before == nil }) {
+		for _, run := range runs {
+			if run.before != nil {
+				a.release(run.before)
+				a.release(run.after)
+			}
+		}
+		runs = nil
+	}
+	recorded := slices.Clone(a.flow.replaced)
+	a.eitherFailed(chain, runs, s, truthy)
+	a.flow.replaced = append(a.flow.replaced[:0], recorded...)
+	clear(a.operandRuns[from:])
+	a.operandRuns = a.operandRuns[:from]
 }
 
 func conjoinedTail(test ast.Expr) ast.Expr {

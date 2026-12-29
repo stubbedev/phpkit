@@ -39,6 +39,7 @@ const (
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	existsSuffix           = string(rune(guardMark))
 	methodGuardBuffer      = 64
+	heldOperands           = 16
 	lateClassPath          = token.TextStatic + token.TextDoubleColon + token.TextClass
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
@@ -980,7 +981,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		if (b.Op().Connective() == token.BooleanAnd) == truthy {
 			a.bothRan(b, s, truthy)
 		} else {
-			a.eitherFailed(b, s, truthy)
+			a.eitherFailed(b, nil, s, truthy)
 		}
 		a.flow.replaced = append(a.flow.replaced[:0], recorded...)
 		return
@@ -1896,29 +1897,57 @@ func (a *Analyzer) takeArm(cond, arm ast.Expr, s *scope, taken, truthy bool) {
 	a.narrow(arm, s, truthy)
 }
 
-func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
+// eitherFailed joins what holds after each operand of a chain that may have failed. Runs are those
+// of the operands but the first if they are known, which are evaluated again otherwise.
+func (a *Analyzer) eitherFailed(b ast.Binary, runs []operandRun, s *scope, truthy bool) {
 	from := len(a.connected)
 	first := a.chain(b)
 	for _, link := range a.connected[from:] {
 		a.restoreReplaced(link.Right(), s)
 	}
-	short, ran := a.clone(s), a.clone(s)
+	short := a.clone(s)
 	a.disjuncts++
 	a.narrow(first, short, truthy)
 	a.disjuncts--
-	a.narrow(first, ran, !truthy)
+	var ran *scope
+	if len(runs) == 0 {
+		ran = a.clone(s)
+		a.narrow(first, ran, !truthy)
+	}
 	for at := len(a.connected) - 1; at > from; at-- {
 		link := a.connected[at]
-		right := a.operandRun(link.Right(), ran)
-		ran = a.clone(right.after)
-		a.narrow(link.Right(), ran, !truthy)
+		var right operandRun
+		if len(runs) > 0 {
+			right, runs = runs[0], runs[1:]
+		} else {
+			right = a.operandRun(link.Right(), ran)
+			ran = a.clone(right.after)
+			a.narrow(link.Right(), ran, !truthy)
+		}
 		a.disjuncts++
 		a.joinFailed(link, s, short, right, truthy)
 		a.disjuncts--
 	}
-	a.joinFailed(b, s, short, a.operandRun(b.Right(), ran), truthy)
+	if len(runs) > 0 {
+		a.joinFailed(b, s, short, runs[0], truthy)
+	} else {
+		a.joinFailed(b, s, short, a.operandRun(b.Right(), ran), truthy)
+	}
 	a.connected = a.connected[:from]
 	a.replace(s, short)
+}
+
+// connectsAtMost tells whether a chain has no more operands than that.
+func connectsAtMost(b ast.Binary, operands int) bool {
+	op := b.Op().Connective()
+	for ; operands > 1; operands-- {
+		inner, ok := ast.As[ast.Binary](b.Left())
+		if !ok || inner.Op().Connective() != op {
+			return true
+		}
+		b = inner
+	}
+	return false
 }
 
 func (a *Analyzer) chain(b ast.Binary) ast.Expr {

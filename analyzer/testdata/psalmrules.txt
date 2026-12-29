@@ -129,6 +129,10 @@ keys.php:15:27 mixed-assignment $key takes a value whose type is unknown
 keys.php:27:19 mixed-array-offset the key used on $row has an unknown type
 keys.php:35:26 mixed-array-offset the key used on $row has an unknown type
 keys.php:42:14 mixed-array-offset the key used on $row has an unknown type
+mixedpassedon.php:8:9 mixed-assignment $both takes a value whose type is unknown
+mixedpassedon.php:16:9 mixed-assignment $used takes a value whose type is unknown
+mixedpassedon.php:24:9 mixed-assignment $alone takes a value whose type is unknown
+mixedpassedon.php:32:9 mixed-assignment $either takes a value whose type is unknown
 names.php:24:25 parameter-name-mismatch App\Names\Middle::run names a parameter $number that the overridden method names $count
 names.php:24:5 missing-override-attribute method App\Names\Middle::run() overrides an inherited member but is not marked #[Override]
 names.php:29:38 parameter-name-mismatch App\Names\Child::run names a parameter $text that the overridden method names $label

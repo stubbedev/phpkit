@@ -28,6 +28,7 @@ type surroundings struct {
 	rerunning      bool
 	disjuncts      int
 	awaited        ast.Expr
+	testing        bool
 	chainEnd       chainEnd
 	silent         codeSet
 	loopTail       ast.Expr

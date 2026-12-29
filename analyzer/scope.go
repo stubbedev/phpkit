@@ -51,15 +51,23 @@ type narrowing uint8
 const (
 	unnarrowed narrowing = iota
 	narrowedDirectly
+	narrowedPartlyByOther
 	narrowedByOther
 )
 
 func (n narrowing) joined(other narrowing) narrowing {
-	if n == narrowedDirectly || other == narrowedDirectly {
+	switch low, high := min(n, other), max(n, other); {
+	case low == narrowedDirectly && high == narrowedByOther:
+		return narrowedPartlyByOther
+	case high == narrowedDirectly:
 		return unnarrowed
+	default:
+		return high
 	}
-	return max(n, other)
 }
+
+// byOther tells whether a variable has its type on some way from something else than a test of it.
+func (n narrowing) byOther() bool { return n >= narrowedPartlyByOther }
 
 type variable struct {
 	name string
