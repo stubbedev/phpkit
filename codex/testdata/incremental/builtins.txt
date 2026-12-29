@@ -1,0 +1,7 @@
+# Builtin classes that are asked about at each step.
+Throwable
+Exception
+Traversable
+Stringable
+UnitEnum
+BackedEnum

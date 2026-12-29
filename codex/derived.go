@@ -248,18 +248,21 @@ func (c *Codebase) Heirs(class string) (count int, known bool) {
 func (c *declarations) heirs(above func(ClassLike, func(string) bool)) *heirs {
 	held := &heirs{of: map[string][]string{}, below: map[string]int{}}
 	for _, s := range c.files {
-		if s.file == nil {
-			continue
-		}
-		for class := range s.file.Classes() {
-			above(class, func(parent string) bool {
-				key := token.ToLowerASCII(parent)
-				held.of[key] = append(held.of[key], class.Name())
-				return true
-			})
+		if s.file != nil {
+			held.add(s.file, above)
 		}
 	}
 	return held
+}
+
+func (h *heirs) add(f *File, above func(ClassLike, func(string) bool)) {
+	for class := range f.Classes() {
+		above(class, func(parent string) bool {
+			key := token.ToLowerASCII(parent)
+			h.of[key] = append(h.of[key], class.Name())
+			return true
+		})
+	}
 }
 
 func (c ClassLike) extended(yield func(string) bool) {
@@ -283,7 +286,11 @@ func (h *heirs) count(class string) int {
 	return len(below) - 1
 }
 
-type subtypesKey struct{}
+type (
+	subtypesKey      struct{}
+	builtinHeirsKey  struct{}
+	implicitHeirsKey struct{ name string }
+)
 
 // hierarchy is what extends or implements what. Aliases are the lower-case names that
 // class_alias() gives to each class.
@@ -312,27 +319,79 @@ func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
 
 func (h hierarchy) subtypes(c *Codebase, asked Class) []Class {
 	c.note(ofSubtypes.of(ofClass.about(asked.Name())))
-	if len(h.aliases[asked.Name()]) == 0 && len(h.below.of[token.ToLowerASCII(asked.Name())]) == 0 {
+	builtin := c.d.declaresBuiltin(asked)
+	if !builtin && len(h.aliases[asked.Name()]) == 0 && len(h.below.of[token.ToLowerASCII(asked.Name())]) == 0 {
 		return nil
 	}
 	seen := map[string]struct{}{asked.Name(): {}}
 	below := []Class{asked}
-	for i := 0; i < len(below); i++ {
-		for _, name := range append(slices.Clip(h.aliases[below[i].Name()]), token.ToLowerASCII(below[i].Name())) {
-			for _, heir := range h.below.of[name] {
-				k, ok := c.Class(heir)
-				if !ok || !k.Extends(asked.Name()) {
-					continue
-				}
-				if _, known := seen[k.Name()]; !known {
-					seen[k.Name()] = struct{}{}
-					below = append(below, k)
-				}
+	add := func(heirs []string) {
+		for _, heir := range heirs {
+			k, ok := c.Class(heir)
+			if !ok || !k.Extends(asked.Name()) {
+				continue
+			}
+			if _, known := seen[k.Name()]; !known {
+				seen[k.Name()] = struct{}{}
+				below = append(below, k)
 			}
 		}
 	}
-	slices.SortFunc(below[1:], byClassName)
-	return below[1:]
+	for next := 0; next < len(below); {
+		k := below[next]
+		next++
+		for _, name := range append(slices.Clip(h.aliases[k.Name()]), token.ToLowerASCII(k.Name())) {
+			add(h.below.of[name])
+		}
+		switch {
+		case c.d.declaresBuiltin(k):
+			add(c.d.builtinHeirs().of[token.ToLowerASCII(k.Name())])
+			add(c.d.implicitHeirs(k.Name()))
+		case builtin && k.Decl().Kind() == symbols.Trait:
+			for _, user := range c.TraitUsers(k.Name()) {
+				add([]string{user.Class.Name()})
+			}
+		}
+	}
+	below = slices.DeleteFunc(below[1:], func(k Class) bool {
+		return c.d.declaresBuiltin(k) || k.Decl().Kind() == symbols.Trait
+	})
+	slices.SortFunc(below, byClassName)
+	return below
+}
+
+func (c *declarations) declaresBuiltin(k Class) bool { return k.Decl().File() == c.builtins }
+
+func (c *declarations) builtinHeirs() *heirs {
+	return c.derived.once(builtinHeirsKey{}, func() any {
+		held := &heirs{of: map[string][]string{}}
+		held.add(c.builtins, ClassLike.supertypes)
+		return held
+	}).(*heirs)
+}
+
+// implicitHeirs gives the classes and traits of the project that PHP itself makes implement a
+// builtin interface, as it does with an enum.
+func (c *declarations) implicitHeirs(name string) []string {
+	switch name {
+	case token.TextUnitEnum, token.TextBackedEnum, token.TextStringable:
+	default:
+		return nil
+	}
+	return c.derived.once(implicitHeirsKey{name}, func() any {
+		var heirs []string
+		for _, s := range c.files {
+			if s.file == nil {
+				continue
+			}
+			for class := range s.file.Classes() {
+				if slices.Contains(implicitInterfaces(class, token.Latest), name) {
+					heirs = append(heirs, class.Name())
+				}
+			}
+		}
+		return heirs
+	}).([]string)
 }
 
 func byClassName(x, y Class) int { return strings.Compare(x.Name(), y.Name()) }

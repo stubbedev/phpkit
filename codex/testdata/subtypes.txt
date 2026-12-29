@@ -3,3 +3,11 @@ Subtypes\Shape area Subtypes\Base,Subtypes\Crate,Subtypes\Disc,Subtypes\Solid,Su
 subtypes\base name Subtypes\Crate,Subtypes\Disc,Subtypes\Square,Subtypes\Tile,anonymous Subtypes\Disc
 Subtypes\Box area Subtypes\Crate,Subtypes\Tile,anonymous Subtypes\Crate,anonymous
 Subtypes\Lonely area - -
+Throwable __toString Subtypes\Overdue,Subtypes\Refused Subtypes\Refused
+exception __toString Subtypes\Overdue,Subtypes\Refused Subtypes\Refused
+IteratorAggregate getIterator Subtypes\Shelf Subtypes\Shelf
+Traversable getIterator Subtypes\Shelf Subtypes\Shelf
+Stringable __toString Subtypes\Label,Subtypes\Overdue,Subtypes\Refused Subtypes\Printed,Subtypes\Refused
+UnitEnum cases Subtypes\Suit,Subtypes\Unit -
+BackedEnum from Subtypes\Unit -
+Subtypes\Printed __toString - -

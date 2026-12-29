@@ -65,6 +65,9 @@ func (f *File) kin(held []kin) []kin {
 		for name := range class.Interfaces() {
 			add(name, implementing)
 		}
+		for _, name := range implicitInterfaces(class, token.Latest) {
+			add(name, implementing)
+		}
 		for name := range class.Traits() {
 			add(name, using)
 		}

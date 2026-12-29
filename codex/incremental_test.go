@@ -24,6 +24,7 @@ import (
 const (
 	incrementalDir    = "testdata/incremental"
 	incrementalSteps  = "incremental/steps.txt"
+	incrementalAsked  = "incremental/builtins.txt"
 	incrementalGolden = "testdata/incremental.txt"
 	opSet             = "set"
 	opRemove          = "remove"
@@ -135,6 +136,7 @@ func TestIncrementalInvalidation(t *testing.T) {
 		return string(src)
 	}
 	incremental, sources, declared := newWorkspace(), map[string]string{}, map[string]bool{}
+	builtins := casefile.Strings(t, incrementalAsked)
 	var lines []string
 	for _, step := range casefile.Read(t, incrementalSteps) {
 		op, path := step[0], filepath.Join(dir, step[1])
@@ -142,7 +144,7 @@ func TestIncrementalInvalidation(t *testing.T) {
 			incremental.cb.Class(name)
 		}
 		var changed []string
-		given, was := incremental.answers(slices.Sorted(maps.Keys(declared))), incremental.cb.FileVersion(path)
+		given, was := incremental.answers(slices.Concat(builtins, slices.Sorted(maps.Keys(declared)))), incremental.cb.FileVersion(path)
 		switch op {
 		case opSet:
 			sources[path] = read(step[2])

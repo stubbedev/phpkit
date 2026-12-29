@@ -19,3 +19,12 @@ set animal.php animal.php
 set polecat.php polecat.php
 set ferret.php ferret.php
 remove ferret.php
+set escaped.php escaped.php
+set escaped.php escaped2.php
+set diet.php diet.php
+set diet.php diet2.php
+set labelled.php labelled.php
+set cage.php cage.php
+set cage.php cage2.php
+set cage.php cage.php
+set labelled.php labelled2.php

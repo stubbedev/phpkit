@@ -18,3 +18,12 @@ set animal.php: zoo\animal, zoo\dog, zoo\pet
 set polecat.php: 
 set ferret.php: zoo\ferret, zoo\polecat
 remove ferret.php: zoo\ferret, zoo\polecat
+set escaped.php: 
+set escaped.php: zoo\escaped
+set diet.php: 
+set diet.php: zoo\diet
+set labelled.php: 
+set cage.php: 
+set cage.php: zoo\cage
+set cage.php: zoo\cage
+set labelled.php: zoo\cage, zoo\labelled
