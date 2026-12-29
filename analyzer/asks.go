@@ -40,7 +40,10 @@ func (a *Analyzer) ask(of *codex.File, ask Ask) {
 // ReadsBodies and ReadsMembers make the analyzer a codex.Reader.
 func (a *Analyzer) ReadsBodies(of *codex.File) { a.ask(of, AskWhatBodiesDo) }
 
-func (a *Analyzer) ReadsMembers(of codex.ClassLike) { a.cb.ReadsMembers(of) }
+func (a *Analyzer) ReadsMembers(of codex.ClassLike, members int) {
+	a.siblingsRead += members
+	a.cb.ReadsMembers(of, members)
+}
 
 // noteIn has what the analyzer asks the codebase for from now on kept in the asks, which are
 // those of the file whose code it reads.

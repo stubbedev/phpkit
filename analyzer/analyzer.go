@@ -179,6 +179,7 @@ type Analyzer struct {
 	keyed            int
 	returnsFollowed  int
 	namesInherited   int
+	siblingsRead     int
 	printfUses       []printfUse
 	spareScans       []*classScan
 	followedReturns  map[followedKey]types.Type

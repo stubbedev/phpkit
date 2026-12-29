@@ -231,10 +231,19 @@ func (a *Analyzer) dispatchedFrom(k codex.Class, caller, called codex.Lookup) bo
 	if called.Visibility() == symbols.Private {
 		return strings.EqualFold(called.Declaring().Name(), caller.Declaring().Name())
 	}
-	if own, ok := caller.Declaring().DeclaredMethod(a, called.Name()); ok && own.Visibility() == symbols.Private {
+	if own, ok := a.methodBeside(caller, called); ok && own.Visibility() == symbols.Private {
 		return false
 	}
 	return final(k.Decl()) || called.Member().Flags()&symbols.Final != 0
+}
+
+// methodBeside gives the method that what declares the caller has itself under the name of the
+// one that is called.
+func (a *Analyzer) methodBeside(caller, called codex.Lookup) (codex.Member, bool) {
+	if m := called.Member(); called.Declaring() == caller.Declaring() && strings.EqualFold(m.Name(), called.Name()) {
+		return m, true
+	}
+	return caller.Declaring().DeclaredMethod(a, called.Name())
 }
 
 func (a *Analyzer) settersKept(held []setterPath, object string, called declared) []setterPath {

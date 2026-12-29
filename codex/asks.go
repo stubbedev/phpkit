@@ -197,8 +197,11 @@ func (c *Codebase) Keep(asks *Asks) {
 // Kept gives where the view notes what it is asked for.
 func (c *Codebase) Kept() *Asks { return c.keeps }
 
-// MemberReader is told of each class or trait of which it goes through what that declares.
-type MemberReader interface{ ReadsMembers(of ClassLike) }
+// MemberReader is told of each class or trait of which it goes through what that declares, and
+// how much that is.
+type MemberReader interface {
+	ReadsMembers(of ClassLike, members int)
+}
 
 // Reader is told what it reads of a file.
 type Reader interface {
@@ -210,24 +213,24 @@ type Reader interface {
 // declares.
 type Unnoted struct{}
 
-func (Unnoted) ReadsBodies(*File)      {}
-func (Unnoted) ReadsMembers(ClassLike) {}
+func (Unnoted) ReadsBodies(*File)           {}
+func (Unnoted) ReadsMembers(ClassLike, int) {}
 
-func (c *Codebase) ReadsMembers(of ClassLike) {
+func (c *Codebase) ReadsMembers(of ClassLike, _ int) {
 	c.note(ofMembers.of(ofClass.about(of.Name())))
 }
 
 // DeclaredMethod gives the method of a name that the class or trait itself declares.
 func (c ClassLike) DeclaredMethod(by MemberReader, name string) (Member, bool) {
-	by.ReadsMembers(c)
+	by.ReadsMembers(c, int(c.r().members.count))
 	return c.declaredMethod(name)
 }
 
 // Members gives what the class or trait declares to who then rests on all of that.
 func (c ClassLike) Members(by MemberReader) iter.Seq[Member] {
 	return func(yield func(Member) bool) {
-		by.ReadsMembers(c)
 		own := c.r().members
+		by.ReadsMembers(c, int(own.count))
 		for i := range own.count {
 			if !yield(Member{c.f, own.first + i, classMembers}) {
 				return
