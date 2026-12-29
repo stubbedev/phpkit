@@ -246,11 +246,16 @@ func (r *classReader) sweeps(object ast.Expr, at ast.Span) {
 // callable gives up the methods when an array names one that only running the
 // code tells.
 func (r *classReader) callable(array ast.Array) {
-	items := array.Items()
-	if items.Len() != codex.CallablePairItems || items.At(0).IsNil() || items.At(1).IsNil() || items.At(1).Value().Kind() == ast.KindLiteral || !r.ownObject(items.At(0).Value()) {
-		return
+	if pairsUntold(array, r.ownObject) {
+		r.openAll(symbols.Method)
 	}
-	r.openAll(symbols.Method)
+}
+
+// pairsUntold tells whether an array may be a callable for a method of an object that own
+// tells of, named by what only running the code tells.
+func pairsUntold(array ast.Array, own func(ast.Expr) bool) bool {
+	items := array.Items()
+	return items.Len() == codex.CallablePairItems && !items.At(0).IsNil() && !items.At(1).IsNil() && items.At(1).Value().Kind() != ast.KindLiteral && own(items.At(0).Value())
 }
 
 func (r *classReader) ownObject(e ast.Expr) bool {
@@ -264,12 +269,17 @@ func (r *classReader) ownObject(e ast.Expr) bool {
 
 // named gives up a method that a string may be the name of.
 func (r *classReader) named(text string) {
-	if i := strings.LastIndex(text, token.TextDoubleColon); i >= 0 {
-		text = text[i+len(token.TextDoubleColon):]
-	}
-	if m := r.methodCalled(text); m != missing {
+	if m := r.methodCalled(methodIn(text)); m != missing {
 		r.openParams(m)
 	}
+}
+
+// methodIn gives the method that a string names as a callable.
+func methodIn(text string) string {
+	if _, method, found := strings.CutLast(text, token.TextDoubleColon); found {
+		return method
+	}
+	return text
 }
 
 func (r *classReader) staticFetch(p ast.StaticPropertyFetch) {

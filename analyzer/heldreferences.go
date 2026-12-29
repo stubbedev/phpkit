@@ -335,6 +335,9 @@ func (a *Analyzer) exposedWritten(s *scope) {
 	}
 	for _, at := range exposed {
 		name := s.vars.at(at).name
+		if a.lentAlone(name) {
+			continue
+		}
 		if a.strict&StrictAliases != 0 {
 			s.set(name, s.vars.at(at).with(a.exposedType(name), a.unionOf))
 			continue

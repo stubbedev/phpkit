@@ -89,14 +89,27 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 }
 
 func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool) {
-	m := look.Member()
 	declaring, ok := a.cb.Class(look.Declaring().Name())
-	if !ok || !a.readable(m.File()) {
+	if !ok {
 		return bodySite{}, false
 	}
-	in := a.fileInput(m.File())
+	site, tree, ok := a.siteIn(k, declaring)
+	if ok {
+		site.member = look.Member()
+		site.body = declarationAt[ast.Method](tree, site.member.Span()).Body().Node()
+	}
+	return site, ok
+}
+
+// siteIn gives what the code of a class, or of a trait of it, is read with, and its file.
+func (a *Analyzer) siteIn(k, declaring codex.Class) (site bodySite, tree *ast.File, ok bool) {
+	file := declaring.Decl().File()
+	if !a.readable(file) {
+		return bodySite{}, nil, false
+	}
+	in := a.fileInput(file)
 	src := codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
-	return bodySite{ownedBy: siteOwner{class: k, declaring: declaring}, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}, true
+	return bodySite{ownedBy: siteOwner{class: k, declaring: declaring}, src: src}, in.Tree, true
 }
 
 func (a *Analyzer) siteOf(d declared) (bodySite, bool) {

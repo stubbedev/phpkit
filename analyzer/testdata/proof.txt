@@ -1518,6 +1518,25 @@ leftbyerrors.php:104:9 missing-throws-docblock LeftByErrors\Chain::third can thr
 leftbyerrors.php:110:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 leftbyerrors.php:119:9 missing-throws-docblock LeftByErrors\rethrowsAll can throw Throwable, which it does not declare
 leftbyerrors.php:125:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+loneparameters.php:15:9 unproven-call nothing shows that Closure accepts these arguments
+loneparameters.php:43:16 redundant-condition is_array($options) is always true
+loneparameters.php:53:16 redundant-condition is_array($options) is always true
+loneparameters.php:47:5 too-wide-bool LoneParameters\Alone::filledStatically is never false, so its type can be changed to true
+loneparameters.php:63:16 redundant-condition is_array($options) is always true
+loneparameters.php:57:5 too-wide-bool LoneParameters\Alone::filledAlone is never false, so its type can be changed to true
+loneparameters.php:74:30 invalid-argument argument $options of LoneParameters\Properties::filled expects array<string, int|LoneParameters\Ends>, mixed given
+loneparameters.php:97:30 invalid-argument argument $options of LoneParameters\Referred::filled expects array<string, int|LoneParameters\Ends>, mixed given
+loneparameters.php:149:16 uncaught-error Error can be thrown here, and nothing catches or declares it
+loneparameters.php:149:57 invalid-argument argument $options of Closure(array<string, int|LoneParameters\Ends>): bool expects array<string, int|LoneParameters\Ends>, mixed given
+loneparameters.php:195:5 unused-method private method LoneParameters\Texts::filled() is never called
+loneparameters.php:191:16 uncaught-error Error can be thrown here, and nothing catches or declares it
+loneparameters.php:191:37 possibly-invalid-argument argument $callback of call_user_func_array expects callable, 'self::filled' given
+loneparameters.php:210:5 missing-iterable-value-type LoneParameters\Magic::__call has parameter $arguments with no value type in iterable type array
+loneparameters.php:212:23 unproven-member nothing shows that $name names a method that exists
+loneparameters.php:232:5 unused-method private method LoneParameters\Bound::filledByBound() is never called
+loneparameters.php:244:80 invalid-argument argument $options of LoneParameters\Bound::filledByBound expects array<string, int|LoneParameters\Ends>, mixed given
+loneparameters.php:261:30 possibly-invalid-argument argument $options of LoneParameters\Captured::filled expects array<string, int|LoneParameters\Ends>, array<string, int|LoneParameters\Ends>|null given
+loneparameters.php:278:19 unread-property private property LoneParameters\Defined::$kept is never read
 lookedatgenerators.php:35:118 redundant-condition $g instanceof \Iterator is always true
 lookedatgenerators.php:40:114 mixed-conversion echo cannot convert mixed
 lookedatgenerators.php:42:178 missing-throws-docblock LookedAtGenerators\mappedAndSpent can throw Exception, which it does not declare
