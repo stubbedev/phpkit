@@ -4921,7 +4921,7 @@ nestedtraitaliases.php:7:5 missing-iterable-value-type Nestedtraitaliases\Direct
 nestedwrites.php:18:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, c: 1}, b?: array{b?: 1, c: 1}} given
 nestedwrites.php:21:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 'x'}|array{b: 1}, b?: array{b: 'x'}} given
 nestedwrites.php:24:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, 0: 2}, b?: array{b?: 1, 0: 2}} given
-nullablekeys.php:8:12 invalid-operand - on array-key|null and 1
+nullablekeys.php:8:12 invalid-operand - on int|non-decimal-int-string|null and 1
 nullablekeys.php:8:5 invalid-return-statement Nullablekeys\before returns mixed, declared int
 nullableoffsets.php:11:8 undefined-array-index offset 'a' does not exist on null
 nullableoffsets.php:11:8 mixed-conversion echo cannot convert mixed

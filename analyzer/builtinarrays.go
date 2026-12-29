@@ -874,6 +874,9 @@ func (r edgeRead) returns(c Call) (types.Type, bool) {
 	default:
 		return found, true
 	}
+	if r.key {
+		found = c.from.searchedKey(found)
+	}
 	return c.Arena.Union(found, missing), true
 }
 

@@ -113,7 +113,7 @@ agreed:
 + arraysorobjects.php:26:96 impossible-condition class_exists($h) is always false
 + arraysorobjects.php:26:116 non-existent-method method object::zip() does not exist
 + closurestatics.php:8:9 possibly-invalid-return-statement function returns 5|(literal-string&non-falsy-string), declared string
-+ compacted.php:21:88 possibly-invalid-argument argument $offset of array_splice expects int, float|int|string|false given
++ compacted.php:21:88 possibly-invalid-argument argument $offset of array_splice expects int, float|int|non-decimal-int-string|false given
 + countedmixed.php:16:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
 + countedmixed.php:16:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int} given
 + countedobjects.php:6:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given

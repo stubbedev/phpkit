@@ -2522,8 +2522,8 @@ rough.php:154:23 possibly-invalid-argument argument $string of strlen expects st
 rough.php:162:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 rough.php:170:14 empty-iterator foreach over array{}, which is always empty
 rough.php:173:19 invalid-argument argument $string of strlen expects string, null given
-rough.php:179:19 possibly-invalid-array-offset array key array_key_last($items) might have the invalid type array-key|null
-rough.php:179:12 unproven-offset nothing shows that the offset array-key|null exists on array<string>
+rough.php:179:19 possibly-invalid-array-offset array key array_key_last($items) might have the invalid type int|non-decimal-int-string|null
+rough.php:179:12 unproven-offset nothing shows that the offset int|non-decimal-int-string|null exists on array<string>
 rough.php:185:19 possibly-invalid-argument argument $string of strlen expects string, string|null given
 rough.php:191:12 unproven-offset nothing shows that the offset 'a' exists on array<string, non-falsy-string>
 rough.php:198:12 unproven-offset nothing shows that the offset 0 exists on array<string>

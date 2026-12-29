@@ -370,11 +370,12 @@ func (c Call) searchedKeys(haystack types.Type, equal func(types.Type) types.Tru
 	return found
 }
 
-// searchedKey is the key of an item that was looked for. PHPStan takes one of which nothing
-// is known to be a string as well, unlike the key that an iteration gives.
+// searchedKey is the key of an item that was looked for, and that may not be there. PHPStan
+// takes one of which nothing is known to be a string as well, unlike the key that an iteration
+// gives. PHP keeps text that is a decimal integer as an int.
 func (a *Analyzer) searchedKey(key types.Type) types.Type {
 	if key = a.orMixed(key); key.Kind() == types.KindArrayKey && !a.infersAsPsalm() {
-		return a.arena.Union(a.arena.Int(), a.arena.String(0))
+		return a.arena.Union(a.arena.Int(), a.arena.String(types.NonDecimalInt))
 	}
 	return key
 }

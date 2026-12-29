@@ -28,6 +28,9 @@ concretetags.php:9:26 too-many-arguments Strict\Concretetags\D::setCookie expect
 concretetags.php:10:46 invalid-argument argument $e of Strict\Concretetags\D::setCookie expects int, null given
 disjointcallables.php:24:5 incompatible-parameter-type parameter $callback of Strict\Disjointcallables\Chunks::each accepts callable(Strict\Disjointcallables\Page): bool, which does not cover the overridden callable(Strict\Disjointcallables\Chunk): bool
 disjointcallables.php:30:5 incompatible-return-type Strict\Disjointcallables\Chunks::maker returns callable(): Strict\Disjointcallables\Page, which the overridden callable(): Strict\Disjointcallables\Chunk does not cover
+edgekeys.php:15:17 possibly-invalid-argument argument $text of EdgeKeys\text expects string|null, int|non-decimal-int-string|null given
+edgekeys.php:21:17 possibly-invalid-argument argument $text of EdgeKeys\text expects string|null, int|non-decimal-int-string|null given
+edgekeys.php:27:17 possibly-invalid-argument argument $text of EdgeKeys\text expects string|null, int|non-decimal-int-string|null given
 enteredloops.php:16:14 possibly-invalid-iterator foreach over array<int>|null, which might not be iterable
 enteredloops.php:19:18 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, array<int>|null given
 enteredloops.php:25:14 possibly-invalid-iterator foreach over int|list<int>, which might not be iterable
