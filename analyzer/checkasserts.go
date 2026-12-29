@@ -80,6 +80,9 @@ func (p assertedPath) String() string {
 	if p.member != token.TextNone {
 		name += token.TextObjectOperator + p.member
 	}
+	if p.call {
+		name += calledSuffix
+	}
 	return name
 }
 

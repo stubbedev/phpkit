@@ -257,14 +257,14 @@ arrowconditions.php:44:56 impossible-condition $d() is always false
 arrowconditions.php:45:43 void-result-used the result of iv is used, but it returns void
 arrowconditions.php:45:37 non-boolean-condition && expects a boolean, null given
 arrowconditions.php:45:43 impossible-condition $this->iv() is always false
-assertedmembers.php:22:3 redundant-assert-tag @phpstan-assert-if-true for $this->ps tells nothing new: the type is already string
-assertedmembers.php:25:3 impossible-assert-tag @phpstan-assert-if-true for $this->pi can never hold: the type is int
-assertedmembers.php:28:3 impossible-assert-tag @phpstan-assert-if-true for $this->ni can never hold: the type is int
+assertedmembers.php:22:3 redundant-assert-tag @phpstan-assert-if-true for $this->ps() tells nothing new: the type is already string
+assertedmembers.php:25:3 impossible-assert-tag @phpstan-assert-if-true for $this->pi() can never hold: the type is int
+assertedmembers.php:28:3 impossible-assert-tag @phpstan-assert-if-true for $this->ni() can never hold: the type is int
 assertedmembers.php:31:3 impossible-assert-tag @phpstan-assert-if-true for $this->i can never hold: the type is int
-assertedmembers.php:34:3 redundant-assert-tag @phpstan-assert-if-true for $this->pi tells nothing new: the type is already int
+assertedmembers.php:34:3 redundant-assert-tag @phpstan-assert-if-true for $this->pi() tells nothing new: the type is already int
 assertedmembers.php:37:3 redundant-assert-tag @phpstan-assert-if-true for $this->i tells nothing new: the type is already int
-assertedmembers.php:40:3 redundant-assert-tag @phpstan-assert-if-true for $this->ni tells nothing new: the type is already int
-assertedmembers.php:46:3 redundant-assert-tag @phpstan-assert-if-false for $this->nl tells nothing new: the type is already null
+assertedmembers.php:40:3 redundant-assert-tag @phpstan-assert-if-true for $this->ni() tells nothing new: the type is already int
+assertedmembers.php:46:3 redundant-assert-tag @phpstan-assert-if-false for $this->nl() tells nothing new: the type is already null
 assertedmembers.php:55:3 impossible-assert-tag @phpstan-assert-if-true for $this can never hold: the type is $this(Assertedmembers\C<T>)
 assertedmembers.php:61:3 impossible-assert-tag @phpstan-assert-if-true for $this can never hold: the type is $this(Assertedmembers\C<T>)
 assertedmembers.php:85:7 impossible-condition $n->a1() is always false
@@ -2472,7 +2472,7 @@ falseableoffsets.php:43:3 unused-assignment value assigned to $b['z'] is never r
 falseableoffsets.php:46:3 unused-assignment value assigned to $e[1] is never read
 falseableoffsets.php:47:3 unused-assignment value assigned to $g[1] is never read
 falseableoffsets.php:49:3 unused-assignment value assigned to $n['a'][1] is never read
-falsyassertions.php:17:3 impossible-assert-tag @phpstan-assert-if-true for $this->n can never hold: the type is string
+falsyassertions.php:17:3 impossible-assert-tag @phpstan-assert-if-true for $this->n() can never hold: the type is string
 falsyassertions.php:25:53 possibly-invalid-return-statement Falsyassertions\C::first returns (Closure(): TD)|TD|TV, declared TD|TV
 falsyassertions.php:35:30 possibly-invalid-return-statement Falsyassertions\C::sec2 returns array<TD>|TD|TV, declared TD|TV
 falsyassertions.php:42:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given

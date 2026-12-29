@@ -32,7 +32,7 @@ assertoverrides.php:76:5 weaker-assert-tag MoreAsserts\Concrete::b does not narr
 assertoverrides.php:79:5 weaker-assert-tag MoreAsserts\Concrete::c does not narrow $value as MoreAsserts\Generic::c, which it overrides, does
 assertoverrides.php:82:5 weaker-assert-tag MoreAsserts\Concrete::d does not narrow $value as MoreAsserts\Generic::d, which it overrides, does
 assertoverrides.php:85:5 weaker-assert-tag MoreAsserts\Concrete::e does not narrow $value as MoreAsserts\Generic::e, which it overrides, does
-assertoverrides.php:88:5 weaker-assert-tag MoreAsserts\Concrete::f does not narrow $this->x as MoreAsserts\Generic::f, which it overrides, does
+assertoverrides.php:88:5 weaker-assert-tag MoreAsserts\Concrete::f does not narrow $this->x() as MoreAsserts\Generic::f, which it overrides, does
 assertoverrides.php:88:5 invalid-docblock-tag @phpstan-assert names $this->y, which does not exist
 assertoverrides.php:91:5 weaker-assert-tag MoreAsserts\Concrete::g does not narrow $value as MoreAsserts\Generic::g, which it overrides, does
 assertoverrides.php:104:5 weaker-assert-tag MoreAsserts\Third::a does not narrow $value as MoreAsserts\Concrete::a, which it overrides, does
@@ -54,7 +54,7 @@ assertoverrides.php:223:5 missing-iterable-value-type MoreAsserts\Fin::u has par
 assertoverrides.php:228:23 implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
 asserttags.php:17:5 redundant-assert-tag @phpstan-assert for $this->prop tells nothing new: the type is already int
 asserttags.php:22:5 impossible-assert-tag @phpstan-assert for $this->prop can never hold: the type is int
-asserttags.php:37:5 invalid-docblock-tag @phpstan-assert names $this->missing, which does not exist
+asserttags.php:37:5 invalid-docblock-tag @phpstan-assert names $this->missing(), which does not exist
 asserttags.php:42:5 invalid-docblock-tag @phpstan-assert names $this->missingProperty, which does not exist
 asserttags.php:47:5 redundant-assert-tag @phpstan-assert for $this tells nothing new: the type is already $this(AssertTags\Holder)
 asserttags.php:57:5 impossible-assert-tag @phpstan-assert for $other->prop can never hold: the type is int
