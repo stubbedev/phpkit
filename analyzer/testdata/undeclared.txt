@@ -387,6 +387,24 @@ callbacks.php:70:1 missing-return-type Undeclared\Callbacks\unpacked has no retu
 callbacks.php:72:12 possibly-invalid-function-call invoking mixed, which might not be callable
 callbacks.php:75:1 missing-return-type Undeclared\Callbacks\calledBack has no return type
 callbacks.php:98:5 possibly-invalid-return-statement Undeclared\Callbacks\takesInt returns int|null, declared int
+calledasobject.php:23 $made = (new One)->making() => array{int, Undeclared\CalledAsObject\One}
+calledasobject.php:24 $named = (new Two)->naming() => array{int, class-string<Undeclared\CalledAsObject\Two>}
+calledasobject.php:25 $self = (new Two)->selfing() => array{int, Undeclared\CalledAsObject\Two}
+calledasobject.php:26 $labelled = (new One)->labelling() => array{int, mixed}
+calledasobject.php:7:15 missing-property-type property Undeclared\CalledAsObject\Base::$label has no type
+calledasobject.php:11:5 missing-parameter-type Undeclared\CalledAsObject\Base::made has parameter $value with no type
+calledasobject.php:11:5 missing-return-type Undeclared\CalledAsObject\Base::made has no return type
+calledasobject.php:12:5 missing-parameter-type Undeclared\CalledAsObject\Base::named has parameter $value with no type
+calledasobject.php:12:5 missing-return-type Undeclared\CalledAsObject\Base::named has no return type
+calledasobject.php:13:5 missing-parameter-type Undeclared\CalledAsObject\Base::self has parameter $value with no type
+calledasobject.php:13:5 missing-return-type Undeclared\CalledAsObject\Base::self has no return type
+calledasobject.php:14:5 missing-parameter-type Undeclared\CalledAsObject\Base::labelled has parameter $value with no type
+calledasobject.php:14:5 missing-return-type Undeclared\CalledAsObject\Base::labelled has no return type
+calledasobject.php:15:5 missing-return-type Undeclared\CalledAsObject\Base::making has no return type
+calledasobject.php:16:5 missing-return-type Undeclared\CalledAsObject\Base::naming has no return type
+calledasobject.php:17:5 missing-return-type Undeclared\CalledAsObject\Base::selfing has no return type
+calledasobject.php:18:5 missing-return-type Undeclared\CalledAsObject\Base::labelling has no return type
+calledasobject.php:28:74 mixed-conversion echo cannot convert mixed
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
 calledwithin.php:24 $paired = (new One)->paired() => array{int, literal-string&lowercase-string&non-falsy-string}

@@ -19,6 +19,8 @@ const (
 	// givenNesting is how many calls that each hand on what they are given are followed.
 	givenNesting = 3
 	givenBytes   = 1 << 12
+	// privateBytes is less, as the class tells of a private method what all calls make of it.
+	privateBytes = 1 << 10
 )
 
 // looseReturn is a body that returns something of which more is known once the parameters are
@@ -185,11 +187,10 @@ func (a *Analyzer) setGiven(d declared, s *scope) {
 
 // followsParams gives the undeclared parameters from which it follows what a body returns,
 // where more may be known of that than what was found.
-func (a *Analyzer) followsParams(d declared, returned types.Type) []string {
+func (a *Analyzer) followsParams(d declared, said telling) []string {
 	if d.left != (leftParam{}) || d.included != nil || a.inferred.reader != nil {
 		return nil
 	}
-	said := told(returned)
 	if said == toldAll {
 		return nil
 	}
@@ -218,6 +219,23 @@ func (a *Analyzer) followsParams(d declared, returned types.Type) []string {
 		if r.names.has(p.name) {
 			follows = append(follows, p.name)
 		}
+	}
+	return follows
+}
+
+// followsKey is a method, and how much is known of what it returns.
+type followsKey struct {
+	member codex.Member
+	said   telling
+}
+
+// followsPrivately is followsParams for a private method, which many calls may ask for.
+func (a *Analyzer) followsPrivately(d declared, said telling) []string {
+	key := followsKey{member: d.member, said: said}
+	follows, known := a.privateFollows[key]
+	if !known {
+		follows = a.followsParams(d, said)
+		a.privateFollows[key] = follows
 	}
 	return follows
 }

@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -81,7 +82,7 @@ func (a *Analyzer) returnedAsReceived(d declared) (*inference, declared) {
 func (a *Analyzer) returnedPrivately(d declared, held slotValue) (types.Type, *looseReturn) {
 	var loose *looseReturn
 	if a.inferred.reader == nil && told(held.typ) != toldAll {
-		if heirs, known := a.cb.Heirs(d.look.Declaring().Name()); known && heirs > 0 && heirs <= receiversRead {
+		if heirs, known := a.cb.Heirs(d.look.Declaring().Name()); known && heirs > 0 && heirs <= receiversRead && a.asksObject(d) {
 			if own, received := a.returnedAsReceived(d); own != nil && !own.typ.IsNil() {
 				return a.returnedFound(received, own)
 			} else if own != nil {
@@ -96,11 +97,34 @@ func (a *Analyzer) returnedPrivately(d declared, held slotValue) (types.Type, *l
 	return a.provenUnions(held.typ), loose
 }
 
+// asksObject tells whether it matters to a method of which class the object is, as it does more
+// with it than to reach its properties.
+func (a *Analyzer) asksObject(d declared) bool {
+	asks, known := a.askingObject[d.member]
+	if known || d.member.File() != a.file {
+		return asks || !known
+	}
+	ast.Walk(a.followedBody(d).Node(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindPropertyFetch:
+			fetch := ast.Narrow[ast.PropertyFetch](n)
+			return asks || !codex.IsThis(fetch.Object(), a.src.Text) || fetch.Name().Kind() != ast.KindIdentifierExpr
+		case ast.KindVariable:
+			asks = asks || codex.IsThis(ast.Narrow[ast.Variable](n).Expr(), a.src.Text)
+		case ast.KindName:
+			asks = asks || strings.EqualFold(n.Span().Text(a.src.Text), token.TextStatic)
+		}
+		return !asks
+	})
+	a.askingObject[d.member] = asks
+	return asks
+}
+
 // loosePrivately gives a private method to be read again for a call that may pass a parameter
 // something that says more than its class knows of it, which joins what all calls pass. Bodies
 // that are read for one call follow no others.
 func (a *Analyzer) loosePrivately(d declared, returned types.Type) *looseReturn {
-	if a.inferred.given != nil || d.member.File() != a.file {
+	if span := d.member.Span(); a.inferred.given != nil || d.member.File() != a.file || span.End-span.Start > privateBytes {
 		return nil
 	}
 	params, joined := a.declaredParams(d), []givenParam(nil)
@@ -115,7 +139,7 @@ func (a *Analyzer) loosePrivately(d declared, returned types.Type) *looseReturn 
 	if len(joined) == 0 {
 		return nil
 	}
-	loose := a.looseIn(d, a.followsParams(d, returned))
+	loose := a.looseIn(d, a.followsPrivately(d, told(returned)))
 	if loose != nil {
 		loose.joined = joined
 	}
@@ -274,7 +298,7 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	if !ok || a.inferred.stopped() {
 		return gives, false
 	}
-	gives.follows = a.followsParams(d, returned.typ)
+	gives.follows = a.followsParams(d, told(returned.typ))
 	was := a.arena.Import(before.typ)
 	t := a.grown(was, returned.typ, change)
 	if a.inferred.strict || strictUnion(was) {
