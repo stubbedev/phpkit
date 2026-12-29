@@ -48,6 +48,16 @@ func (u *staticUses) touching() spread {
 			u.touches = append(u.touches, at)
 		}
 	}
+	for _, settled := range u.settled {
+		below := u.bodies[settled].reached.touches
+		for i := below.from; i < below.to; i++ {
+			at := u.touches[i]
+			if at == settled || u.bodies[at].seen != u.round {
+				u.bodies[at].seen = u.round
+				u.touches = append(u.touches, at)
+			}
+		}
+	}
 	return spread{from, int32(len(u.touches))}
 }
 
@@ -158,7 +168,7 @@ func (a *Analyzer) heldTouched(d declared, args []argument, s *scope) {
 	if !writes {
 		return
 	}
-	reach := a.staticsReached(body)
+	reach := a.codeReachedFrom(body)
 	if reach.unnamed {
 		a.anyObjectTouched(s)
 		return

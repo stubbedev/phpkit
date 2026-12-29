@@ -55,6 +55,9 @@ type staticBody struct {
 	seen          int32
 	unknown       bool
 	unnamed       bool
+	// unnamedBelow tells that the body or one that it calls has a call of a method that is not
+	// known, also where not all of them were followed.
+	unnamedBelow bool
 	// yields tells that the code is that of a generator, which runs once that is iterated.
 	yields         bool
 	read, followed bool
@@ -70,8 +73,12 @@ type staticUses struct {
 	touches []int32
 	calls   []int32
 	pending []int32
+	// settled are the bodies met last that were followed before, with all that they call.
+	settled []int32
 	targets []declared
 	round   int32
+	// met counts the bodies met in search of what others write.
+	met int
 }
 
 func (u *staticUses) reset() {
@@ -80,6 +87,7 @@ func (u *staticUses) reset() {
 	clear(u.writes)
 	clear(u.touched)
 	u.bodies, u.writes, u.touched, u.touches, u.calls, u.round = u.bodies[:0], u.writes[:0], u.touched[:0], u.touches[:0], u.calls[:0], 0
+	u.met = 0
 }
 
 // staticPlace gives the place of a body, and none for one that is known to write nothing.
@@ -217,7 +225,7 @@ func (a *Analyzer) lambdaStatics(lambda ast.Expr) staticReach {
 			return a.siteTargets(site, n, targets)
 		})
 	}
-	return a.staticsReached(at)
+	return a.codeReachedFrom(at)
 }
 
 // lambdaReceivers gives the classes of what a variable of a lambda holds that it declares or
@@ -284,38 +292,81 @@ func (a *Analyzer) staticsWritten(d declared) staticReach {
 	return a.staticsReached(root)
 }
 
-func (a *Analyzer) staticsReached(root int32) staticReach {
-	u := &a.staticUses
-	if u.bodies[root].followed && !a.twin.analysed() {
-		return u.bodies[root].reached
+// codeWritten gives what a method or a function is found to write, unless that may be anything.
+func (a *Analyzer) codeWritten(d declared) staticReach {
+	root, writes := a.staticPlace(d)
+	if !writes {
+		return staticReach{}
+	}
+	return a.codeReachedFrom(root)
+}
+
+func (a *Analyzer) staticsReached(root int32) staticReach { return a.reachedFrom(root, allCalled) }
+
+// codeReachedFrom stops at the first method that is not known, which may do anything.
+func (a *Analyzer) codeReachedFrom(root int32) staticReach { return a.reachedFrom(root, untilUnnamed) }
+
+// reachExtent tells how far what a body calls is followed.
+type reachExtent uint8
+
+const (
+	allCalled reachExtent = iota
+	untilUnnamed
+)
+
+func (a *Analyzer) reachedFrom(root int32, calls reachExtent) staticReach {
+	u, followsAll := &a.staticUses, a.twin.analysed()
+	if b := &u.bodies[root]; !followsAll && (b.followed || calls == untilUnnamed && b.unnamedBelow) {
+		return staticReach{writes: b.reached.writes, touches: b.reached.touches, unknown: b.reached.unknown, unnamed: b.reached.unnamed || b.unnamedBelow}
 	}
 	u.round++
 	u.bodies[root].seen = u.round
-	u.pending = append(u.pending[:0], root)
+	u.pending, u.settled = append(u.pending[:0], root), u.settled[:0]
+	unknown, unnamed := false, false
 	for at := 0; at < len(u.pending); at++ {
 		a.staticBodyRead(u.pending[at])
-		calls := u.bodies[u.pending[at]].calls
-		for _, called := range u.calls[calls.from:calls.to] {
-			a.readsTwin(u.bodies[called].member.File())
-			if u.bodies[called].seen != u.round {
-				u.bodies[called].seen = u.round
-				u.pending = append(u.pending, called)
+		b := &u.bodies[u.pending[at]]
+		unknown, unnamed = unknown || b.unknown, unnamed || b.unnamed
+		for _, called := range u.calls[b.calls.from:b.calls.to] {
+			c := &u.bodies[called]
+			a.readsTwin(c.member.File())
+			if c.seen == u.round {
+				continue
 			}
+			c.seen = u.round
+			unnamed = unnamed || c.unnamedBelow
+			if followsAll || !c.followed {
+				u.pending = append(u.pending, called)
+				continue
+			}
+			u.settled = append(u.settled, called)
+			unknown, unnamed = unknown || c.reached.unknown, unnamed || c.reached.unnamed
+		}
+		if unnamed && calls == untilUnnamed && !followsAll {
+			u.bodies[root].unnamedBelow = true
+			return staticReach{unnamed: true}
 		}
 	}
-	from, unknown, unnamed := int32(len(u.writes)), false, false
+	u.met += len(u.pending) + len(u.settled)
+	writes := int32(len(u.writes))
 	for _, at := range u.pending {
-		unknown, unnamed = unknown || u.bodies[at].unknown, unnamed || u.bodies[at].unnamed
-		own := u.bodies[at].writes
-		for i := own.from; i < own.to; i++ {
-			if w := u.writes[i]; !slices.Contains(u.writes[from:], w) {
-				u.writes = append(u.writes, w)
-			}
-		}
+		u.writesReached(writes, u.bodies[at].writes)
+	}
+	for _, at := range u.settled {
+		u.writesReached(writes, u.bodies[at].reached.writes)
 	}
 	b := &u.bodies[root]
-	b.followed, b.reached = true, staticReach{writes: spread{from, int32(len(u.writes))}, touches: u.touching(), unknown: unknown, unnamed: unnamed}
+	b.followed, b.reached = true, staticReach{writes: spread{writes, int32(len(u.writes))}, touches: u.touching(), unknown: unknown, unnamed: unnamed}
 	return b.reached
+}
+
+// writesReached adds writes to those from a place on, each once.
+func (u *staticUses) writesReached(from int32, own spread) {
+	for i := own.from; i < own.to; i++ {
+		if w := u.writes[i]; !slices.Contains(u.writes[from:], w) {
+			u.writes = append(u.writes, w)
+		}
+	}
 }
 
 // holdsStatics tells whether anything is known of a static property, or follows from what
@@ -440,7 +491,7 @@ func (a *Analyzer) staticsCalled(from ast.Expr, callable types.Type, s *scope) {
 		switch {
 		case pureCallable(atom), isNull(atom):
 		case named:
-			a.codeReached(a.staticsWritten(d), s)
+			a.codeReached(a.codeWritten(d), s)
 		default:
 			a.anyCodeReached(s)
 		}
@@ -530,7 +581,7 @@ func (a *Analyzer) generatorRan(e ast.Expr, t types.Type, s *scope) {
 		return
 	}
 	for _, target := range targets {
-		a.codeReached(a.staticsWritten(target), s)
+		a.codeReached(a.codeWritten(target), s)
 		a.ranOnAny(target, s)
 	}
 }

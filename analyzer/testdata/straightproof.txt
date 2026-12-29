@@ -7,3 +7,6 @@ heldunnamed names 1 variables
 heldbeneath searched 0 -
 heldcalls searched 0 -
 heldwrites searched 0 -
+calledwrites searched 0 -
+callingheirs methods 1 -
+heirswithhook methods 1 -
