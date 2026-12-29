@@ -804,8 +804,10 @@ func readLate(key ast.Expr) bool {
 // evaluateFirst evaluates what comes to its place in a statement only later, and which holds
 // there what it gives now.
 func (a *Analyzer) evaluateFirst(e ast.Expr, s *scope) {
+	outer := a.flow.first
 	a.flow.first = e.ID()
 	a.expr(e, s)
+	a.flow.first = outer
 }
 
 // changes tells whether evaluating an expression writes to a variable.
