@@ -137,6 +137,17 @@ function ocicollassign
 function pcntl_getcpu
 function pcntl_getqos_class
 function pcntl_setqos_class
+function phpdbg_break_next
+function phpdbg_break_file
+function phpdbg_break_method
+function phpdbg_break_function
+function phpdbg_color
+function phpdbg_prompt
+function phpdbg_exec
+function phpdbg_clear
+function phpdbg_start_oplog
+function phpdbg_end_oplog
+function phpdbg_get_executable
 function snmp_init_mib
 function snmp_set_mib_option
 function snmp_set_output_option
