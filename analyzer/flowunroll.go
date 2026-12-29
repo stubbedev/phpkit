@@ -263,14 +263,16 @@ func (i Issue) concernsSame(other Issue) bool {
 }
 
 func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope, reading rereadAt) {
-	e := &a.exits[len(a.exits)-1]
-	e.key, e.value = a.iterateValue(iterated)
+	at := len(a.exits) - 1
+	a.exits[at].key, a.exits[at].value = a.iterateValue(iterated)
 	head := a.clone(ends)
 	a.quiet++
 	defer func() { a.quiet-- }()
 	for round := 1; ; round++ {
 		entry := a.clone(head)
 		a.absorb(entry, ends)
+		held := iteration{a.exits[at].key, a.exits[at].value}
+		a.exits[at].value = held.value.with(a.sharedItem(f, held, entry), a.either)
 		back, out := a.pass(f.Stmt(), entry)
 		a.release(out)
 		a.release(entry)
