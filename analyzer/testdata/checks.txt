@@ -1352,6 +1352,9 @@ readsstate.php:5:3 non-existent-class class JetBrains\PhpStorm\Pure does not exi
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
+readthrows.php:18:5 too-wide-throws-type Checks\ReadThrows\Caster::cast never throws JsonException, so it can be removed from the @throws tag
+readthrows.php:94:14 dead-catch JsonException is caught, but the try block never throws it
+readthrows.php:101:9 get-hook-no-read the get hook of non-virtual property class@anonymoustestdata/checks/readthrows.php:1625::$name does not read its value
 redeclared.php:54:10 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
 redeclared.php:58:19 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
 redeclared.php:5:11 missing-parameter-type Redeclared\Case1\C::__call has parameter $a with no type

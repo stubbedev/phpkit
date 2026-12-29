@@ -126,7 +126,8 @@ type throwPoint struct {
 	without types.Type
 	origin  throwOrigin
 	at      ast.Span
-	// unstated is of what code throws that rec.unstated has.
+	// unstated is of what code throws that rec.unstated has, or of a property that has a value
+	// unless code that is not read unsets it. Result.Throws does not list it.
 	unstated bool
 }
 
@@ -321,9 +322,16 @@ func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 			a.throw(at, atom)
 		}
 	}
+	a.notePoint(throwPoint{typ: t, origin: origin, at: at})
+}
+
+func (a *Analyzer) notePoint(p throwPoint) {
+	if a.flow.unreached {
+		return
+	}
 	a.flow.threw = true
 	if a.followsThrows() {
-		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin, at: at})
+		a.flow.points = append(a.flow.points, p)
 	}
 }
 
@@ -557,7 +565,7 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 			a.throwsAnything()
 		}
 	case ast.KindPropertyFetch:
-		a.propertyThrows()
+		a.readThrows(ast.Narrow[ast.PropertyFetch](e), mark)
 	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom:
 		a.throwsAnything()
 	case ast.KindMatch:

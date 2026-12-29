@@ -209,6 +209,38 @@ func (a *Analyzer) propertyThrows() {
 	a.flow.anything, a.flow.threw = true, true
 }
 
+// readThrows takes a property that is read. One that no hook and no __get() stands in for throws
+// no more than the Error for having no value yet.
+func (a *Analyzer) readThrows(p ast.PropertyFetch, mark int) {
+	object, ok := a.evaluatedType(p.Object(), mark)
+	look, unhandled := a.readUnhandled(object, p)
+	if !ok || !unhandled {
+		a.propertyThrows()
+		return
+	}
+	m := look.Member()
+	awaitsValue := !m.Native().IsNil() && (startsUnset(m) || a.cb.MayBeUnset(look.Declaring().Name(), look.Name()))
+	a.notePoint(throwPoint{typ: a.arena.Named(token.TextError, types.Exact), origin: thrownImplicitly, at: p.Span(), unstated: !awaitsValue})
+}
+
+// readUnhandled finds the property that is read where PHP runs no other code to read it.
+func (a *Analyzer) readUnhandled(object types.Type, p ast.PropertyFetch) (codex.Lookup, bool) {
+	name, named := codex.PropertyName(p, a.src.Text)
+	if !named || object.Kind() != types.KindNamed {
+		return codex.Lookup{}, false
+	}
+	k, ok := a.classNamed(object.Class())
+	if !ok {
+		return codex.Lookup{}, false
+	}
+	look, ok := a.ownedProperty(k, name)
+	if !ok || look.Member().Origin() != codex.Declared || a.mayRunHook(look, getHook) || look.Member().Stated()&getHook.declared != 0 {
+		return codex.Lookup{}, false
+	}
+	_, magic := k.Method(token.TextGet)
+	return look, !magic && a.visible(k, look, look.Visibility())
+}
+
 // opensByProperty notes that a node may run anything if it is not known what property it reads
 // or writes. What the hooks and methods throw that PHP calls for a known one is noted by itself,
 // but for the hook that a subclass may give it.
