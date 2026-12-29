@@ -1130,6 +1130,7 @@ func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s 
 			s.expose(p.name)
 		}
 		if a.rec != nil && i < nodes.Len() {
+			a.definedIn(nodes.At(i).Var(), s)
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}
 	}

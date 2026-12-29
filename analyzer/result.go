@@ -450,6 +450,18 @@ func (in *recorder) expr(e ast.Expr, t valued) {
 	}
 }
 
+// definedIn is defined with what the scope holds of the variable.
+func (a *Analyzer) definedIn(v ast.Variable, s *scope) {
+	if a.rec == nil {
+		return
+	}
+	if i := s.find(ast.VariableName(a.src.Text, v)); i >= 0 {
+		held := s.vars.at(i).valued
+		held.typ = a.orMixed(held.typ)
+		a.rec.evaluated(v.Expr(), held)
+	}
+}
+
 func (a *Analyzer) noteFact(e ast.Expr, yes, no nodeFact, holds bool) {
 	if a.quiet == 0 {
 		a.rec.entered(e.ID())

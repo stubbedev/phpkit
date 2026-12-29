@@ -627,6 +627,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			if annotated.typ != value.typ {
 				a.annotatedReferenceAssigned(as.Target(), value)
 			}
+		} else {
+			a.defined(ast.Narrow[ast.Variable](as.Target()), value)
 		}
 		a.refer(slots, s)
 		if name, refers := a.referenceTarget(as); refers {
@@ -3673,6 +3675,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			inner.expose(ref.variable)
 		}
 	}
+	for _, use := range c.Uses().All() {
+		a.definedIn(use.Var(), inner)
+	}
 	a.flow.doubts = a.flow.doubts || cl.doubts && len(cl.refs) > 0
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -3944,6 +3949,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 		if p.ByRef() {
 			s.expose(name)
 		}
+		a.definedIn(p.Var(), s)
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))
 		}

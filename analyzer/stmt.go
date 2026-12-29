@@ -575,6 +575,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				a.releasedRuns(v, s)
 				s.letGo(name)
 				s.set(name, a.globalType(name))
+				a.definedIn(variable, s)
 				s.expose(name)
 				a.implicitlyRan(s, v.Node())
 			}
@@ -603,6 +604,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.releasedRuns(v.Var().Expr(), s)
 			s.letGo(name)
 			s.set(name, held)
+			a.definedIn(v.Var(), s)
 			s.expose(name)
 			a.implicitlyRan(s, v.Node())
 		}
