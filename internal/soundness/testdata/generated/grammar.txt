@@ -5,10 +5,10 @@ class
 	1 | final class P\n{\n    public int $n = 0;\n    public ?string $s = null;\n    public $u;\n    public array $a = [];\n\n    public function bump(int $k): int { $this->n += $k; return $this->n; }\n    public function put($v): void { $this->u = $v; }\n    public function &ref() { return $this->u; }\n    public function grow(): static { $this->a[] = count($this->a); return $this; }\n}\n@{others*1}
 
 others
-	1 | abstract class Kept\n{\n    public static $shared = 0;\n    public $kept = 1;\n\n    abstract protected function made($v);\n\n    public function keep($v): static { $this->kept = $this->made($v); return $this; }\n}\n\nfinal class Listed extends Kept\n{\n    protected function made($v) { return [$v]; }\n}\n\nfinal class Plain extends Kept\n{\n    protected function made($v) { self::$shared = $v; return $v; }\n}\n\nenum Side: string\n{\n    case Left = 'l';\n    case Right = 'r';\n\n    public static function of(bool $b): self { return $b ? self::Left : self::Right; }\n    public function other(): self { return match ($this) { self::Left => self::Right, self::Right => self::Left }; }\n}\n\nfinal class Hooked\n{\n    private $held = 1;\n    public $seen { get => $this->held; set($v) { $this->held = $v; } }\n    public int $size { get => is_array($this->held) ? count($this->held) : 0; }\n}\n
+	1 | abstract class Kept\n{\n    public static $shared = 0;\n    public $kept = 1;\n\n    abstract protected function made($v);\n\n    public function keep($v): static { $this->kept = $this->made($v); return $this; }\n}\n\nfinal class Listed extends Kept\n{\n    protected function made($v) { return [$v]; }\n}\n\nfinal class Plain extends Kept\n{\n    protected function made($v) { self::$shared = $v; return $v; }\n}\n\nenum Side: string\n{\n    case Left = 'l';\n    case Right = 'r';\n\n    public static function of(bool $b): self { return $b ? self::Left : self::Right; }\n    public function other(): self { return match ($this) { self::Left => self::Right, self::Right => self::Left }; }\n}\n\nfinal class Hooked\n{\n    private $held = 1;\n    public $seen { get => $this->held; set($v) { $this->held = $v; } }\n    public int $size { get => is_array($this->held) ? count($this->held) : 0; }\n}\ninterface Tagged\n{\n    public static function make(): static;\n    public function tag();\n}\n\nabstract class Base implements Tagged\n{\n    const TAG = 0;\n    protected static int $count = 0;\n    public static ?Base $last = null;\n    public int $k = 0;\n\n    public static function make(): static { static::$count++; return self::$last = new static; }\n    public static function reset(): void { static::$count = 0; }\n    public static function count(): int { return static::$count; }\n    public function name(): string { return 'base'; }\n    public function tag() { return static::TAG; }\n    public function twice(): static { $this->k = $this->k * 2 % 1000; return $this; }\n    public function steps() { while ($this->k < 3) { yield $this->k => $this->name(); $this->k++; } self::$last = $this; }\n    public function __invoke($v) { self::$last = null; $this->k++; return $v; }\n}\n\nclass Mid extends Base\n{\n    const TAG = 'mid';\n    public function name(): string { return parent::name() . $this->k; }\n    public function twice(): static { $this->k++; return parent::twice(); }\n}\n\nfinal class Far extends Mid\n{\n    const TAG = null;\n    protected static int $count = 5;\n    public function name(): string { return $this->k > 1 ? parent::name() : ''; }\n    public function __construct(public readonly int $id = 7) {}\n}\n\nfinal class Node\n{\n    public ?Node $next = null;\n    public function __construct(public $v = 0) {}\n    public function add($v): static { if ($this->next === null) { $this->next = new Node($v); } else { $this->next->add($v); } return $this; }\n    public function size(): int { return 1 + ($this->next?->size() ?? 0); }\n    public function last() { return $this->next ? $this->next->last() : $this->v; }\n    public function all(): \Generator { yield $this->v; if ($this->next) { yield from $this->next->all(); } }\n}\n\nfinal class Checked\n{\n    public int $low = 0 { set(int $v) { $this->low = $v < 0 ? 0 : $v % 100; } }\n    public string $text { get => 'n' . $this->low; }\n    public $any = null { get { return $this->any ?? 'none'; } }\n    public static function up(): void { Kept::$shared = is_int(Kept::$shared) ? 'up' : 1; }\n}\n\nenum Rank: int\n{\n    const First = self::One;\n    case One = 1;\n    case Two = 2;\n\n    public static function top(): self { return self::Two; }\n    public function next(): ?self { return self::tryFrom($this->value + 1); }\n    public function isTop(): bool { return $this === self::top(); }\n}\n\n
 
 helper
-	1 | function inc(int &$r): void { if ($r < 1000) { $r++; } }\nfunction set(&$r, $v): void { $r = $v; }\nfunction push(array &$l, $v): int { $l[] = $v; return count($l); }\nfunction boom(bool $b): int { if ($b) { throw new \RuntimeException('x'); } return 1; }\nfunction each(array $l): \Generator { foreach ($l as $k => $v) { yield $k => $v; } return count($l); }\nfunction deep($v, int $n) { return $n > 0 ? [deep($v, $n - 1)] : $v; }\n
+	1 | function inc(int &$r): void { if ($r < 1000) { $r++; } }\nfunction set(&$r, $v): void { $r = $v; }\nfunction push(array &$l, $v): int { $l[] = $v; return count($l); }\nfunction boom(bool $b): int { if ($b) { throw new \RuntimeException('x'); } return 1; }\nfunction each(array $l): \Generator { foreach ($l as $k => $v) { yield $k => $v; } return count($l); }\nfunction deep($v, int $n) { return $n > 0 ? [deep($v, $n - 1)] : $v; }\nfunction steps(int $n) { while ($n-- > 0) { $got = yield $n; if ($got !== null) { Kept::$shared = $got; } } Kept::$shared = 'done'; return $n; }\nfunction even(int $n): bool { return $n <= 0 ? true : odd($n - 1); }\nfunction odd(int $n): bool { return $n <= 0 ? false : even($n - 1); }\nfunction flat($v): array { $out = []; foreach (is_array($v) ? $v : [$v] as $x) { $out = is_array($x) ? [...$out, ...flat($x)] : [...$out, $x]; } return array_values($out); }\nfunction kept($v) { static $before = null; $was = $before; $before = $v; return $was; }\nfunction runs(callable $f, $v) { return $f($v); }\nfunction sent($g, $v) { return $g->send($v); }\nfunction maker($v): \Closure { return function () use ($v) { Kept::$shared = $v; return $v; }; }\n
 
 function
 	1 | function f@#(int $i, string $t, ?int $n, ?string $q, bool $b)\n{\n@{bounds}@{start*1}@{statement*4-8}@{result*1}}\n
@@ -18,12 +18,37 @@ bounds
 	1 full |
 
 start
-	1 | $a = @{literal};\n$c = @{literal};\n$d = @{input};\n$e = @{literal};\n$l = @{list};\n$m = @{pair};\n$o = new P;\n$p = @{object};\n$k0 = 0;\n$h = new Hooked;
+	1 | $a = @{literal};\n$c = @{literal};\n$d = @{input};\n$e = @{literal};\n$l = @{list};\n$m = @{pair};\n$o = new P;\n$p = @{object};\n$k0 = 0;\n$h = new Hooked;\n$j = @{shaped};\n$w = new Node(@{literal});\n$q0 = new Checked;
 
 result
 	1 | return [$a, $b, $c, $d, $e, $l, $m, $o->n, $o->s, $o->u, $o->a, $p->n, $p->u, $p->a];
 	0 | return @{variable};
 	0 | return @{array};
+
+shaped
+	2 | new Mid
+	2 | new Far
+	1 | Far::make()
+	1 | ($b ? new Mid : new Far)
+
+stepped
+	2 | steps(3)
+	1 | steps($i % 3)
+	1 | $j->steps()
+	1 | $w->all()
+	1 | each(@{array})
+
+called
+	2 | function () { Kept::$shared = @{literal}; }
+	2 | function () use (@{variable}) { Kept::$shared = @1; }
+	1 | static fn () => Kept::$shared = @{literal}
+	1 | fn () => Kept::$shared = @{variable}
+	1 | maker(@{expression})
+	1 | Checked::up(...)
+	1 | [Checked::class, 'up']
+	1 | function () { return Kept::$shared; }
+	1 | function () { static $n = 0; return $n++; }
+	1 | function () use ($j) { $j->k++; return $j->k; }
 
 list
 	1 | []
@@ -111,6 +136,34 @@ digit
 	1 | 3
 
 expression
+	3 | Rank::tryFrom($i)?->next()?->value
+	2 | Rank::First->isTop()
+	2 deep | Rank::from(@{condition} ? 1 : 2)->next()
+	2 | $j->name()
+	2 | $j->tag()
+	2 | $j::TAG
+	2 | $j->k
+	2 | $j->twice()->k
+	1 | $j::count()
+	1 | Far::count()
+	1 | Base::$last?->k
+	1 | (Base::$last instanceof Far ? Base::$last->id : null)
+	2 | $w->size()
+	2 | $w->last()
+	1 | $w->next?->v
+	1 | $q0->low
+	1 | $q0->text
+	1 | $q0->any
+	1 deep | even(@{number} <=> 1)
+	1 | odd($i % 5)
+	2 deep | flat(@{expression})
+	2 | kept(@{variable})
+	2 deep | runs($j, @{expression})
+	1 deep | runs(fn ($v) => [$v, Kept::$shared], @{expression})
+	1 deep | runs(kept(...), @{expression})
+	2 | (isset($y) && $y->valid() ? $y->current() : null)
+	1 | (isset($y) && $y->valid() ? $y->key() : null)
+	1 | (isset($y) && $y->valid())
 	44 | @{literal}
 	38 | @{variable}
 	8 | @{input}
@@ -295,6 +348,33 @@ held
 	1 | @{array}[@{key}]
 
 statement
+	3 | $y = @{stepped};
+	2 | if (isset($y)) { $y->next(); }
+	2 | if (isset($y) && $y->valid()) { @{variable} = $y->current(); }
+	1 deep | if (isset($y)) { @{variable} = sent($y, @{expression}); }
+	2 deep | foreach (@{stepped} as $k0 => @{variable}) {\n@{statement*1-3 +loop -switch}}
+	3 | $z = @{called};
+	3 | if (isset($z)) { @{variable} = $z(); }
+	2 | (@{called})();
+	1 | @{array} = array_map(function ($v) { Kept::$shared = $v; return $v; }, @{array});
+	1 | @{array} = array_map(fn ($v) => [$v], @{array});
+	1 | @{array} = array_filter(@{array}, fn ($v) => $v !== @{literal});
+	1 | usort(@{array}, function ($x, $y) { Kept::$shared = 'sorted'; return 0; });
+	1 | array_walk(@{array}, function (&$v, $k) { $v = $k; });
+	2 | $j = @{shaped};
+	1 | $j->k = $i % 7;
+	1 | $j->twice();
+	1 | $j(1);
+	1 | $j::reset();
+	1 | $j::make();
+	1 | @{variable} = Base::$last;
+	1 | Base::$last = $j;
+	1 | $w->add(@{expression});
+	1 | $w->v = @{expression};
+	1 | $q0->low = $i;
+	1 | $q0->any = @{expression};
+	1 | $q0->low++;
+	1 | Checked::up();
 	14 deep | if (@{condition}) {\n@{statement*1-3}}@{otherwise}
 	5 deep | foreach (@{array} as @{variable}) {\n@{statement*1-3 +loop -switch}}
 	2 deep | foreach (@{array} as $k0 => @{variable}) {\n@{statement*1-3 +loop -switch}}
