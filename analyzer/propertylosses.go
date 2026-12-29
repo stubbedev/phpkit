@@ -34,8 +34,8 @@ func (l *propertyLosses) add(property string, loses loss) {
 }
 
 func (l *propertyLosses) join(other propertyLosses) {
-	l.nulled, l.emptied = addNames(l.nulled, slices.Values(other.nulled)), addNames(l.emptied, slices.Values(other.emptied))
-	l.filled = addNames(l.filled, slices.Values(other.filled))
+	l.nulled, l.emptied = addNames(l.nulled, other.nulled), addNames(l.emptied, other.emptied)
+	l.filled = addNames(l.filled, other.filled)
 	l.unknown = l.unknown || other.unknown
 }
 

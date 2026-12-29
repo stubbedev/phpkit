@@ -1,2 +1,3 @@
 # name source repeated: @ is the number of the repetition and ~ that of the one before
 methods `<?php final class C { public int $n = 0; public function m0(): void { $this->n = 1; } /* repeated */ }` `public int $p@ = 0; public function m@(): int { $this->p@ = @; $this->m~(); return 1; } public function c@(C $c): int { if ($c->p@ > 3) { $c->m@(); return $c->p@; } return 1; }`
+receivers `<?php final class C { public int $n = 0; public function go(): void { $this->n = 1; } } final class D { /* repeated */ }` `public function g@(): int { $d = new C(); $d->go(); return 1; } public function f@(C $c): int { $c->n = 2; $this->g@(); return $c->n; }`
