@@ -488,6 +488,25 @@ func TestUnionsCompareAlikeBesideManyClasses(t *testing.T) {
 	}
 }
 
+// TestTypesAreDisjointFromTheUnionJoinedLast compares with a union whose classes the arena
+// still holds.
+func TestTypesAreDisjointFromTheUnionJoinedLast(t *testing.T) {
+	h := loadHierarchy(t)
+	c := types.NewChecker(h)
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	atoms, others := comparedAtoms(t, a), numbered(a, 0, paddingCases)
+	for _, y := range atoms {
+		joined := a.Union(others, y)
+		for _, x := range atoms {
+			want := disjointByPairs(c, x, others) && c.Disjoint(x, y)
+			if got := c.Disjoint(x, joined); got != want {
+				t.Errorf(errDisjoint, x, y, got, want)
+			}
+		}
+	}
+}
+
 func TestClassesJoinAlikeBesideManyAtoms(t *testing.T) {
 	a := types.NewArena()
 	a.NormalizeAgainst(loadHierarchy(t))
