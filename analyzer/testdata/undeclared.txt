@@ -2447,8 +2447,6 @@ patterns.php:87:18 mixed-array-access offset 'y' accessed on mixed
 patterns.php:90:11 mixed-array-access offset 0 accessed on mixed
 patterns.php:90:11 mixed-array-access offset 0 accessed on mixed
 patterns.php:96:13 invalid-operand + on mixed and mixed
-patterns.php:100:10 possibly-invalid-function-call invoking mixed, which might not be callable
-patterns.php:101:24 invalid-argument argument $callback of call_user_func expects callable, mixed given
 patterns.php:104:38 impossible-condition $this->build('d', null) is always false
 patterns.php:105:9 invalid-operand | on mixed and 4
 patterns.php:116:20 mixed-array-access offset lowercase-string accessed on mixed

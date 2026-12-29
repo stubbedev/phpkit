@@ -588,20 +588,25 @@ func (a *Analyzer) neverNullVariable(site bodySite, name string) bool {
 // any property.
 type lastingPath struct {
 	name  string
-	value types.Type
+	value valued
 }
 
 // keepsLasting runs forget, which forgets what code outside of the function can write, and
 // leaves what no code of the class can undo: that a property holds a value, or an item, of
 // which it keeps but a few.
 func (a *Analyzer) keepsLasting(s *scope, forget func()) {
+	a.keepsPaths(s, func(path string, held valued) valued { return documented(a.lastingValue(path, held.typ)) }, forget)
+}
+
+// keepsPaths runs forget, and leaves on the object of the function what is given for its paths.
+func (a *Analyzer) keepsPaths(s *scope, left func(path string, held valued) valued, forget func()) {
 	from := len(a.lasting)
 	if a.fn.inClass {
 		a.ownPaths(s, func(_ int, v *variable) {
 			if len(a.lasting)-from >= scannedPaths && strings.Contains(v.name, dimOpen) || !v.path || v.maybe || v.excluded || v.untracked || v.typ.IsNil() || v.bound == boundByAbsence {
 				return
 			}
-			if value := a.lastingValue(v.name, v.typ); !value.IsNil() {
+			if value := left(v.name, v.valued); !value.typ.IsNil() || value.nothingKnown() {
 				a.lasting = append(a.lasting, lastingPath{name: v.name, value: value})
 			}
 		})
@@ -609,7 +614,7 @@ func (a *Analyzer) keepsLasting(s *scope, forget func()) {
 	forget()
 	for _, kept := range a.lasting[from:] {
 		if s.find(kept.name) < 0 {
-			s.narrowPresent(kept.name, documented(kept.value))
+			s.narrowPresent(kept.name, kept.value)
 		}
 	}
 	clear(a.lasting[from:])

@@ -292,7 +292,49 @@ func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
 	if !a.fn.inClass || a.features&FeatureTrustCallables != 0 || a.allOf(callable, func(atom types.Type) bool { return pureCallable(atom) || a.runsElsewhere(atom) }) {
 		return
 	}
-	a.ownPropertiesWritten(a.outsideWrites(), s)
+	a.keepsPaths(s, a.leftUntold, func() { a.ownPropertiesWritten(a.outsideWrites(), s) })
+}
+
+// leftUntold gives what a place declared mixed holds once an unknown callable may have written
+// it. Without StrictAliases nothing tells that it did, so that it goes on as a value of the same
+// kind that is doubted, rather than as a mixed one that every use would be an error of.
+func (a *Analyzer) leftUntold(path string, held valued) valued {
+	if a.forgetsAliases() || isUnknown(held.typ) || !a.declaredMixed(path) {
+		return valued{}
+	}
+	a.flow.doubts = true
+	if a.allOf(held.typ, isNull) {
+		return nothingKnown()
+	}
+	return documented(a.arena.Map(held.typ, a.ofSameKind)).doubting(true)
+}
+
+func (a *Analyzer) ofSameKind(atom types.Type) (types.Type, bool) {
+	if isArray(atom) {
+		return a.arena.Array(a.arena.ArrayKey(), a.arena.Mixed(types.MixedAny), types.MaybeEmpty), true
+	}
+	return a.arena.Generalize(atom), true
+}
+
+// declaredMixed tells whether a path leads to a property, or an item in one, that is declared
+// mixed.
+func (a *Analyzer) declaredMixed(path string) bool {
+	look, tail, ok := a.propertyOnPath(path)
+	if !ok {
+		return false
+	}
+	declared := a.heldBy(a.fn.class, look, a.arena.Named(a.fn.class.Name(), types.Exact))
+	for tail != token.TextNone {
+		end := stepEnd(tail, 0)
+		if tail[0] != token.CharLeftBracket || end == 0 {
+			return false
+		}
+		if isUnknown(declared) {
+			return true
+		}
+		declared, tail = a.itemTypes(declared), tail[end:]
+	}
+	return isUnknown(declared)
 }
 
 func (a *Analyzer) handedOver(s *scope) {

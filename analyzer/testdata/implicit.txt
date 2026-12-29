@@ -1188,6 +1188,7 @@ genericskip.php:5:1 missing-type-arguments App\Implicit\GenericSkip\skipped has 
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $iterator with generic Iterator but no type arguments
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $aggregate with generic IteratorAggregate but no type arguments
 genericskip.php:9:1 missing-type-arguments App\Implicit\GenericSkip\iterables has parameter $generator with generic Generator but no type arguments
+givenback.php:54:47 mixed-array-access offset [] accessed on mixed
 issetoffsets.php:5:17 missing-iterable-value-type Issetoffsets\F::$nat type with no value type in iterable type array
 issetoffsets.php:6:29 missing-iterable-value-type Issetoffsets\F::$doc type with no value type in iterable type array
 issetoffsets.php:9:17 missing-iterable-value-type Issetoffsets\F::$map type with no value type in iterable type array
