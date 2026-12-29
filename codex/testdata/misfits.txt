@@ -1,0 +1,45 @@
+fewer 7.4: misses parameter #2 $b
+more 7.4: requires parameter #2 $b
+required 7.4: requires parameter #1 $a
+renamed 7.4: names parameter #1 $b, not $a
+renamed 7.4: names parameter #2 $a, not $b
+narrower 7.4: takes int as parameter #1 $a, which does not cover int|string
+narrower 7.4: returns After\null|int, which int does not cover
+typed 7.4: takes int as parameter #1 $a, which does not cover mixed
+untyped 7.4: returns an undeclared type, which int does not cover
+referred 7.4: takes parameter #1 $a by value, not by reference
+referred 7.4: takes parameter #2 $b by reference
+returned 7.4: returns by value, not by reference
+gathers 7.4: makes parameter #1 $a variadic
+gathers 7.4: misses parameter #2 $b
+refusing 7.4: makes parameter #1 $a variadic
+refusing 7.4: misses parameter #2 $b
+spreads 7.4: makes parameter #1 $a not variadic
+Shape::bound 7.4: is static
+Shape::done 7.4: is abstract
+Shape::free 7.4: is not static
+Shape::made 7.4: takes After\Shape as parameter #1 $other, which does not cover Before\Shape
+Shape::made 7.4: returns After\Shape, which Before\Shape does not cover
+Shape::shown 7.4: is protected, not public
+Shape::shown 7.4: returns static(After\Shape), which static(Before\Shape) does not cover
+fewer 8.5: misses parameter #2 $b
+more 8.5: requires parameter #2 $b
+required 8.5: requires parameter #1 $a
+renamed 8.5: names parameter #1 $b, not $a
+renamed 8.5: names parameter #2 $a, not $b
+narrower 8.5: takes int as parameter #1 $a, which does not cover int|string
+narrower 8.5: returns int|null, which int does not cover
+typed 8.5: takes int as parameter #1 $a, which does not cover mixed
+untyped 8.5: returns an undeclared type, which int does not cover
+referred 8.5: takes parameter #1 $a by value, not by reference
+referred 8.5: takes parameter #2 $b by reference
+returned 8.5: returns by value, not by reference
+refusing 8.5: takes int as parameter #1 $a, which does not cover string
+spreads 8.5: makes parameter #1 $a not variadic
+Shape::bound 8.5: is static
+Shape::done 8.5: is abstract
+Shape::free 8.5: is not static
+Shape::made 8.5: takes After\Shape as parameter #1 $other, which does not cover Before\Shape
+Shape::made 8.5: returns After\Shape, which Before\Shape does not cover
+Shape::shown 8.5: is protected, not public
+Shape::shown 8.5: returns static(After\Shape), which static(Before\Shape) does not cover

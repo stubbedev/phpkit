@@ -34,6 +34,7 @@ const (
 	askedCase     = "case"
 	askedBody     = "Body"
 	askedCode     = "Code"
+	askedSigned   = "Signature"
 	plainValue    = "%v"
 	foundIn       = "%s of %s %d %t"
 	namesClass    = `(?:class|trait|interface|enum) (\w+)|(\\\w+)`
@@ -773,7 +774,7 @@ func (r *round) describe(to *strings.Builder, v reflect.Value) {
 }
 
 // fields writes what a value has and what its methods give that need nothing. The code of a
-// member is that member again, and of its body codex.BodyReader is told.
+// member and its signature are that member again, and of its body codex.BodyReader is told.
 func (r *round) fields(to *strings.Builder, v reflect.Value) {
 	of := v.Type()
 	for i := range of.NumField() {
@@ -796,7 +797,7 @@ func (r *round) telling(of reflect.Type) []*askable {
 	all, known := r.tells[of]
 	if !known {
 		for m := range of.Methods() {
-			if len(taken(m.Type)) == 1 && m.Name != askedBody && m.Name != askedCode {
+			if len(taken(m.Type)) == 1 && m.Name != askedBody && m.Name != askedCode && m.Name != askedSigned {
 				all = append(all, askableOf(m))
 			}
 		}

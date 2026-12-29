@@ -881,7 +881,7 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 			a.unimplementedHooks(k, look, head)
 			continue
 		}
-		if m.Kind() != symbols.Method || !abstract(look) {
+		if m.Kind() != symbols.Method || !look.Abstract() {
 			continue
 		}
 		owner := look.Declaring().Name()
@@ -982,10 +982,6 @@ func descendsFromEnum(k codex.Class) bool {
 		}
 	}
 	return false
-}
-
-func abstract(look codex.Lookup) bool {
-	return look.Member().Flags()&symbols.Abstract != 0 || look.Declaring().Kind() == symbols.Interface
 }
 
 func (a *Analyzer) enumCases(k codex.Class) {

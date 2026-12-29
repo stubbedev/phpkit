@@ -9,7 +9,6 @@ import (
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpdoc"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -413,16 +412,13 @@ func (a *Analyzer) overrideNames(o *overriding) {
 	if !a.enabled.has(ParameterNameMismatch) || strings.HasPrefix(o.look.Name(), magicPrefix) {
 		return
 	}
-	child, parent := o.look.Member(), o.prototype.look.Member()
-	if parent.Flags()&symbols.Positional != 0 || strings.EqualFold(o.inherited(), token.TextArrayAccess) {
+	if strings.EqualFold(o.inherited(), token.TextArrayAccess) {
 		return
 	}
-	for i := range min(child.NumParams(), parent.NumParams()) {
-		c, p := child.Param(i), parent.Param(i)
-		if c.Name() == p.Name() || c.Flags()&symbols.Variadic != 0 || a.inheritsParamName(o.k, o.look.Name(), i, c.Name()) {
-			continue
+	for m := range (codex.Fitting{}).Renames(codex.Signature{Member: o.look.Member()}, codex.Signature{Member: o.prototype.look.Member()}) {
+		if !a.inheritsParamName(o.k, o.look.Name(), m.At-1, m.Param.Name()) {
+			a.reportFormatted(ParameterNameMismatch, m.Param.Span(), []any{subject{class: o.look.Declaring().Name(), name: o.look.Name()}, m.Param.Name(), m.Instead.Name()})
 		}
-		a.reportFormatted(ParameterNameMismatch, c.Span(), []any{subject{class: o.look.Declaring().Name(), name: o.look.Name()}, c.Name(), p.Name()})
 	}
 }
 

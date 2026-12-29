@@ -231,7 +231,7 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 		a.setTypeConflict(o)
 		if implicitlyFinal(parent.Member()) || parent.Member().Doc()&codex.Final != 0 {
 			a.conflicts(o, conflictFinal)
-		} else if m.Flags()&symbols.Abstract != 0 && !abstract(parent) && m.Stated()&parent.Member().Stated()&codex.GetHook != 0 {
+		} else if m.Flags()&symbols.Abstract != 0 && !parent.Abstract() && m.Stated()&parent.Member().Stated()&codex.GetHook != 0 {
 			a.conflicts(o, conflictConcrete)
 		}
 		if parent.Member().Native().IsNil() && !m.Native().IsNil() {
@@ -252,7 +252,7 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 // inherited one does.
 func (a *Analyzer) setTypeConflict(o override) {
 	inherited, taken := o.parent.Member(), o.member.Native()
-	if inherited.NumParams() == 0 || o.member.Stated()&codex.SetHook == 0 && !abstract(o.parent) {
+	if inherited.NumParams() == 0 || o.member.Stated()&codex.SetHook == 0 && !o.parent.Abstract() {
 		return
 	}
 	if o.member.NumParams() > 0 {
@@ -279,7 +279,7 @@ func (a *Analyzer) modifierConflicts(o override) {
 	switch {
 	case own&symbols.Readonly == 0 && inherited&symbols.Readonly != 0:
 		a.conflicts(o, conflictReadonly)
-	case own&symbols.Readonly != 0 && inherited&symbols.Readonly == 0 && (!abstract(o.parent) || inherited&symbols.Unwritable == 0):
+	case own&symbols.Readonly != 0 && inherited&symbols.Readonly == 0 && (!o.parent.Abstract() || inherited&symbols.Unwritable == 0):
 		a.conflicts(o, conflictNotReadonly)
 	}
 }

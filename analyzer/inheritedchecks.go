@@ -78,7 +78,7 @@ func (a *Analyzer) concerns(k codex.Class, look codex.Lookup, of inheritance) bo
 func (a *Analyzer) unfinished(k codex.Class, look codex.Lookup) bool {
 	switch look.Member().Kind() {
 	case symbols.Method:
-		return abstract(look)
+		return look.Abstract()
 	case symbols.Property:
 		needs := a.hooksLacked(k, look)
 		return needs.getter != token.TextNone || needs.setter != token.TextNone

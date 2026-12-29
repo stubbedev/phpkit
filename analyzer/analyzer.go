@@ -103,6 +103,7 @@ type Analyzer struct {
 	union            unionCall
 	argBuf           []argument
 	typeBuf          []types.Type
+	overriding       overriding
 	arrayDepths      map[types.Type]int
 	arrayLevels      int
 	narrowedSubjects []narrowedSubject

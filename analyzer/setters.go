@@ -256,7 +256,7 @@ func (w *propertyWrites) in(look codex.Lookup) bool {
 		return false
 	}
 	w.visited = append(w.visited, m)
-	if m.Body(w.a).Flags()&w.untold != 0 || abstract(look) || m.Origin() != codex.Declared || w.a.writesHooked(w.class, m) || w.a.writesNamed(m, w.property) || w.a.calleeWritesOf(w.class, look).writes(w.property) {
+	if m.Body(w.a).Flags()&w.untold != 0 || look.Abstract() || m.Origin() != codex.Declared || w.a.writesHooked(w.class, m) || w.a.writesNamed(m, w.property) || w.a.calleeWritesOf(w.class, look).writes(w.property) {
 		return true
 	}
 	for name := range m.Body(w.a).CallsAnywhere() {
