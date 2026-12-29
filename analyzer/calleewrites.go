@@ -390,12 +390,11 @@ func (a *Analyzer) callsOwnMethod(site bodySite, call ast.StaticCall) bool {
 
 func declarationAt[T ast.View[T]](tree *ast.File, at ast.Span) T {
 	var found T
-	ast.Walk(tree.Program(), func(n ast.Node) bool {
-		if decl, ok := ast.As[T](n); ok && decl.Span() == at {
-			found = decl
+	ast.Covering(tree, at, func(n ast.Node) bool {
+		if n.Span() == at {
+			found, _ = ast.As[T](n)
 		}
-		span := n.Span()
-		return found.IsNil() && span.Start <= at.Start && at.End <= span.End
+		return found.IsNil()
 	})
 	return found
 }
