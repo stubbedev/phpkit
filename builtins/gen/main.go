@@ -21,8 +21,9 @@ import (
 const (
 	containerCommand   = "docker"
 	imagePrefix        = "phpkit-builtins:"
-	phpBinary          = "php"
-	stdinScript        = "--"
+	shell              = "sh"
+	shellCommand       = "-c"
+	runAsFile          = `cat > /reflect.php && exec php /reflect.php "$@"`
 	scriptName         = "reflect.php"
 	metaArg            = "meta"
 	generatorDir       = "gen"
@@ -154,11 +155,11 @@ func reflect(v token.Version, script []byte) (generated, error) {
 	if _, err := genfile.Output(file.Bytes(), containerCommand, dockerBuild, quietFlag, tagFlag, image, stdinContext); err != nil {
 		return generated{}, err
 	}
-	stubs, err := genfile.Output(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, phpBinary, stdinScript)
+	stubs, err := genfile.Output(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, shell, shellCommand, runAsFile)
 	if err != nil {
 		return generated{}, err
 	}
-	raw, err := genfile.Output(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, phpBinary, stdinScript, metaArg)
+	raw, err := genfile.Output(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, shell, shellCommand, runAsFile, shell, metaArg)
 	if err != nil {
 		return generated{}, err
 	}
