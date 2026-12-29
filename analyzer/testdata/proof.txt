@@ -1971,6 +1971,11 @@ operandparts.php:13:90 unproven-operand nothing shows that -- can be applied to 
 operandparts.php:13:90 possible-integer-overflow array-key - 1 can leave the integer range and become a float
 operandparts.php:24:127 unproven-operand nothing shows that + can be applied to __benevolent<array|float|int> and array<int>|int
 operandparts.php:24:127 possible-integer-overflow __benevolent<array|float|int> + array<int>|int can leave the integer range and become a float
+otherresult.php:14:5 unproven-assertion nothing shows that $value is not string where Proof\OtherResult\longText returns, as @phpstan-assert-if-true of Proof\OtherResult\longText says without an = before the type: it is mixed
+otherresult.php:46:5 unproven-assertion nothing shows that $value is not int where Proof\OtherResult\positive returns, as @phpstan-assert-if-true of Proof\OtherResult\positive says without an = before the type: it is int<min, 0>|string
+otherresult.php:58:5 unproven-assertion nothing shows that $value is null where Proof\OtherResult\truthy returns, as @phpstan-assert-if-true of Proof\OtherResult\truthy says without an = before the type: it is 0|''|'0'|null
+otherresult.php:70:5 unproven-assertion nothing shows that $value is not null where Proof\OtherResult\presentAndOdd returns, as @phpstan-assert-if-false of Proof\OtherResult\presentAndOdd says without an = before the type: it is int|null
+otherresult.php:100:9 unproven-assertion nothing shows that $this->item is not Proof\OtherResult\Item where Proof\OtherResult\Box::mayHaveItem returns, as @phpstan-assert-if-true of Proof\OtherResult\Box::mayHaveItem says without an = before the type: it is Proof\OtherResult\Item|null
 outsidewrites.php:8:5 unproven-call nothing shows that Closure accepts these arguments
 outsidewrites.php:9:5 invalid-return-statement OutsideWritesProven\kept returns mixed, declared int
 outsidewrites.php:14:5 unproven-call nothing shows that Closure accepts these arguments
@@ -2148,7 +2153,9 @@ promises.php:9:59 unproven-assertion nothing shows that $x is string where Promi
 promises.php:9:91 missing-throws-docblock Promises\early can throw InvalidArgumentException, which it does not declare
 promises.php:11:35 unproven-assertion nothing shows that $x is string where Promises\always returns, as @phpstan-assert-if-true of Promises\always says: it is mixed
 promises.php:13:34 unproven-assertion nothing shows that $x is string where Promises\other returns, as @phpstan-assert-if-true of Promises\other says: it is int
+promises.php:13:34 unproven-assertion nothing shows that $x is not string where Promises\other returns, as @phpstan-assert-if-true of Promises\other says without an = before the type: it is mixed~int
 promises.php:15:37 unproven-assertion nothing shows that $x is string where Promises\reversed returns, as @phpstan-assert-if-false of Promises\reversed says: it is mixed~string
+promises.php:15:37 unproven-assertion nothing shows that $x is not string where Promises\reversed returns, as @phpstan-assert-if-false of Promises\reversed says without an = before the type: it is string
 promises.php:17:96 unproven-assertion nothing shows that $x is not null where Promises\denied returns, as @phpstan-assert of Promises\denied says: it is mixed~false
 promises.php:17:55 missing-throws-docblock Promises\denied can throw InvalidArgumentException, which it does not declare
 promises.php:19:98 unproven-assertion nothing shows that $x is non-empty-string where Promises\weaker returns, as @phpstan-assert of Promises\weaker says: it is string
@@ -2169,6 +2176,9 @@ promises.php:75:64 missing-throws-docblock Promises\Holder::open can throw Logic
 promises.php:81:35 unproven-assertion nothing shows that $this->leaf is not null where Promises\Holder::had returns, as @phpstan-assert-if-true of Promises\Holder::had says: it is Promises\Leaf|null
 promises.php:83:57 unproven-assertion nothing shows that $this->leaf is not null where Promises\Holder::close returns, as @phpstan-assert of Promises\Holder::close says: it is null
 promises.php:98:39 unproven-assertion nothing shows that $this->first() is T where Promises\Items::isEmpty returns, as @phpstan-assert-if-false of Promises\Bag::isEmpty says: it is T|null
+promises.php:98:39 unproven-assertion nothing shows that $this->first() is not T where Promises\Items::isEmpty returns, as @phpstan-assert-if-false of Promises\Bag::isEmpty says without an = before the type: it is T|null
+promises.php:100:38 unproven-assertion nothing shows that $this->first() is not T where Promises\Items::filled returns, as @phpstan-assert-if-true of Promises\Items::filled says without an = before the type: it is null
+promises.php:102:38 unproven-assertion nothing shows that $this->first() is not T where Promises\Items::tested returns, as @phpstan-assert-if-true of Promises\Items::tested says without an = before the type: it is (T&null)|null
 promises.php:106:110 unproven-assertion nothing shows that $x is string where Promises\UsesTexts::text returns, as @phpstan-assert of Promises\UsesTexts::text says: it is mixed~int
 promises.php:106:69 missing-throws-docblock Promises\UsesTexts::text can throw InvalidArgumentException, which it does not declare
 promises.php:110:1 missing-type-arguments Promises\later return type with generic Generator but no type arguments

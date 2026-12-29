@@ -198,6 +198,14 @@ func pathAsserted(assertion codex.Assertion) assertedPath {
 	return assertedPath{assertion.Target(), assertion.Member(), assertion.Call()}
 }
 
+func (p assertedPath) access() access {
+	x := access{kind: propertyAccess, name: p.member}
+	if p.call {
+		x.kind = methodAccess
+	}
+	return x
+}
+
 func (a *Analyzer) weakerAsserts(o *overriding, parent codex.Lookup, want codex.AssertKind) {
 	for i := range parent.Member().NumAssertions() {
 		assertion := parent.Member().Assertion(i)

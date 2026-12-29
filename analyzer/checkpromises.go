@@ -10,6 +10,8 @@ import (
 
 const (
 	msgUnprovenAssertion = "nothing shows that %s is %s where %s returns, as @phpstan-%s of %s says: it is %s"
+	msgImpliedAssertion  = "nothing shows that %s is %s where %s returns, as @phpstan-%s of %s says without an = before the type: it is %s"
+	msgImpliedDenial     = "nothing shows that %s is not %s where %s returns, as @phpstan-%s of %s says without an = before the type: it is %s"
 	msgUnprovenDenial    = "nothing shows that %s is not %s where %s returns, as @phpstan-%s of %s says: it is %s"
 )
 
@@ -21,7 +23,28 @@ type promise struct {
 	kind    codex.AssertKind
 	negated bool
 	byRef   bool
+	implied bool
 	by      subject
+}
+
+// otherwise gives what an assertion about one result says of the other one, where it applies to
+// that.
+func (p promise) otherwise() promise {
+	p.negated, p.implied = !p.negated, true
+	if p.kind == codex.AssertsIfTrue {
+		p.kind = codex.AssertsIfFalse
+	} else {
+		p.kind = codex.AssertsIfTrue
+	}
+	return p
+}
+
+// written gives the kind that the tag of the assertion has.
+func (p promise) written() codex.AssertKind {
+	if p.implied {
+		return p.otherwise().kind
+	}
+	return p.kind
 }
 
 // promises gives what the assertions of a method or a function, and of those a method overrides,
@@ -59,6 +82,11 @@ func (a *Analyzer) promised(found []promise, m, promising codex.Member, by subje
 			continue
 		}
 		found = append(found, p)
+		if other := p.otherwise(); p.kind != codex.Asserts {
+			if _, applies := a.applying(promising, assertion, other.kind); applies {
+				found = append(found, other)
+			}
+		}
 	}
 	return found
 }
@@ -84,10 +112,38 @@ func (a *Analyzer) provenPromises(value ast.Expr, t types.Type, at ast.Span, s *
 			a.narrow(value, left, truthy)
 			a.quiet--
 		}
-		if !left.exited {
+		if !left.exited && !a.contradicted(p, value, truthy, s) {
 			a.provenPromise(p, at, left)
 		}
 		a.release(left)
+	}
+}
+
+// contradicted tells whether a body returns the other result for each value that an implied
+// assertion denies.
+func (a *Analyzer) contradicted(p promise, value ast.Expr, truthy bool, s *scope) bool {
+	if !p.implied || !p.negated || value.IsNil() {
+		return false
+	}
+	held, passed := a.promisedHeld(p, s)
+	if !passed {
+		return false
+	}
+	denied := a.clone(s)
+	defer a.release(denied)
+	a.assumePromised(p, a.narrowTo(held, p.typ), denied)
+	other := types.AlwaysTruthy
+	if truthy {
+		other = types.AlwaysFalsy
+	}
+	return types.Truthiness(a.quietly(value, denied).typ) == other
+}
+
+func (a *Analyzer) assumePromised(p promise, t types.Type, s *scope) {
+	if p.path.member != token.TextNone {
+		s.narrowPath(a.memberKey(p.path.target, p.path.access()), documented(t))
+	} else if i := s.find(p.path.target); i >= 0 {
+		s.learn(i, documented(t))
 	}
 }
 
@@ -97,10 +153,15 @@ func (a *Analyzer) provenPromise(p promise, at ast.Span, s *scope) {
 		return
 	}
 	message := msgUnprovenAssertion
-	if p.negated {
+	switch {
+	case p.implied && p.negated:
+		message = msgImpliedDenial
+	case p.implied:
+		message = msgImpliedAssertion
+	case p.negated:
 		message = msgUnprovenDenial
 	}
-	a.breach(UnprovenAssertion, at, message, p.path, p.typ, a.fn.subject, conditionalAssertTags[p.kind], p.by, held)
+	a.breach(UnprovenAssertion, at, message, p.path, p.typ, a.fn.subject, conditionalAssertTags[p.written()], p.by, held)
 }
 
 func (a *Analyzer) keepsPromise(p promise, held types.Type, s *scope) bool {
@@ -123,10 +184,7 @@ func (a *Analyzer) promisedHeld(p promise, s *scope) (types.Type, bool) {
 	if p.path.member == token.TextNone {
 		return a.orMixed(on.typ), passed
 	}
-	x := access{kind: propertyAccess, name: p.path.member}
-	if p.path.call {
-		x.kind = methodAccess
-	}
+	x := p.path.access()
 	if held, known := s.get(a.memberKey(p.path.target, x)); known && !held.typ.IsNil() {
 		return held.typ, passed
 	}
