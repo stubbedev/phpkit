@@ -10,6 +10,13 @@ addedarrays.php:30:28 invalid-argument argument $value of count expects array<mi
 addedarrays.php:35:18 possibly-invalid-argument argument $string of trim expects string, string|false given
 addedarrays.php:35:55 possibly-invalid-argument argument $string of trim expects string, non-empty-string|false given
 addedarrays.php:35:81 possibly-invalid-argument argument $string of trim expects string, string|false given
+addedarrays.php:51:21 invalid-operand + on array<class-string, class-string>|false and array<interface-string, interface-string>|false
+addedarrays.php:52:22 invalid-operand + on array<string>|false and array<string>|false
+addedarrays.php:53:22 invalid-operand + on array<string>|false and array<string>|int
+addedarrays.php:55:29 disallowed-construct the short ternary operator is not allowed
+addedarrays.php:55:29 risky-truthy-falsy-comparison a condition of type array<string>|false is false for more than one kind of value
+addedarrays.php:55:45 disallowed-construct the short ternary operator is not allowed
+addedarrays.php:55:45 risky-truthy-falsy-comparison a condition of type array<string>|false is false for more than one kind of value
 alternativeassignments.php:7:12 non-boolean-condition || expects a boolean, mixed given
 alternativeassignments.php:7:19 mixed-assignment $x takes a value whose type is unknown
 alternativeassignments.php:7:19 unread-variable variable $x is never read

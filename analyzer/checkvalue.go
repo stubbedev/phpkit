@@ -889,7 +889,7 @@ func (a *Analyzer) operandsToCheck(op token.Kind, l, r types.Type) (types.Type, 
 }
 
 func (a *Analyzer) partlyAdds(l, r types.Type) bool {
-	return a.infersAsPsalm() && a.strict&StrictMaybes != 0 && (a.allOf(l, isArray) && a.partlyArray(r) || a.allOf(r, isArray) && a.partlyArray(l))
+	return a.infersAsPsalm() && a.strict&StrictMaybes != 0 && a.anyOf(l, isArray) && a.anyOf(r, isArray) && (a.partlyArray(l) || a.partlyArray(r))
 }
 
 func (a *Analyzer) partlyArray(t types.Type) bool { return a.anyOf(t, isArray) && !a.allOf(t, isArray) }

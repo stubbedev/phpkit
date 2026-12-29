@@ -40,3 +40,23 @@ function read($stream): string
 {
     return \stream_get_contents($stream);
 }
+
+/**
+ * @param array<string>|false $some
+ * @param array<string>|false $more
+ * @param array<string>|int $either
+ */
+function bothInDoubt(string $class, array|false $some, array|false $more, array|int $either): int
+{
+    $count = \count(\class_parents($class) + \class_implements($class));
+    $count += \count($some + $more);
+    $count += \count($some + $either);
+
+    return $count + \count(($some ?: []) + ($more ?: []));
+}
+
+/** @param class-string $class */
+function relatives(string $class): int
+{
+    return \count(\class_parents($class) + \class_implements($class) + [$class]);
+}
