@@ -44,6 +44,7 @@ func (s *scope) addReference(r slotReference) {
 	s.enterSlots(at, r.slot)
 	if !r.property.IsNil() {
 		t.properties = append(t.properties, int32(at))
+		t.statics = t.statics || readsStatic(r.root)
 		eachPlace(r.root, func(place, rest string) {
 			if rest != token.TextNone {
 				t.readers.add(names.places.number(place), at)

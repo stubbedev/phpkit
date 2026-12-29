@@ -324,6 +324,9 @@ func (s *scope) holdsStatics() bool {
 	if slices.ContainsFunc(s.facts, func(f fact) bool { return f.path && readsStatic(f.variable) }) {
 		return true
 	}
+	if s.references.toStatics() {
+		return true
+	}
 	if s.vars.count(pathVariable) == 0 {
 		return false
 	}

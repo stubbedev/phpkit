@@ -23316,6 +23316,58 @@ pendingreferences.php:357:1 missing-iterable-value-type Inspect\PendingReference
 pendingreferences.php:392:5 missing-iterable-value-type Inspect\PendingReferences\Spaces::gathered return type with no value type in iterable type array
 pendingreferences.php:423:1 missing-iterable-value-type Inspect\PendingReferences\writtenElsewhere return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:9 self::$value => mixed
+11:24 'filled' => 'filled'
+11:9 self::$value = 'filled' => 'filled'
+11:9 scope 
+15:25 $refers => bool
+15:20 enforced bool $refers
+17:5 $held => 1
+17:13 1 => 1
+17:5 $held = 1 => 1
+17:5 scope $refers: bool
+18:9 $refers => bool
+19:9 $held => mixed
+19:18 Shared::$value => mixed
+19:18 enforced Shared::$value
+19:9 $held = &Shared::$value => mixed
+19:9 scope $refers: true, $held: 1
+18:18 scope $refers: true, $held: 1
+18:5 scope $refers: bool, $held: 1
+21:5 $held => 0.5
+21:13 0.5 => 0.5
+21:5 $held = 0.5 => 0.5
+21:5 scope $refers: bool, $held: mixed
+22:5 Shared::fill() => void
+22:5 enforced Shared::fill()
+22:5 scope $refers: bool, $held: 0.5
+23:12 $held => mixed
+23:5 scope $refers: bool, $held: mixed
+27:23 $numbers => list<int>
+29:5 $held => 1
+29:13 1 => 1
+29:5 $held = 1 => 1
+29:5 scope $numbers: list<int>
+30:14 $numbers => list<int>
+30:26 $number => int
+31:9 $held => mixed
+31:18 Shared::$value => mixed
+31:18 enforced Shared::$value
+31:9 $held = &Shared::$value => mixed
+31:9 scope $numbers: non-empty-list<int>, $held: mixed, $number: int
+30:35 scope $numbers: non-empty-list<int>, $held: mixed, $number: int
+30:5 scope $numbers: list<int>, $held: 1
+33:5 $held => 0.5
+33:13 0.5 => 0.5
+33:5 $held = 0.5 => 0.5
+33:5 scope $numbers: list<int>, $held: mixed, $number: int?
+34:5 Shared::fill() => void
+34:5 enforced Shared::fill()
+34:5 scope $numbers: list<int>, $held: 0.5, $number: int?
+35:12 $held => mixed
+35:5 scope $numbers: list<int>, $held: mixed, $number: int?
+perhapsstatic.php:30:26 unused-foreach-value foreach value $number is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:28 PHP_INT_MAX => 2147483647|9223372036854775807
 7:42 2 => 2
 7:28 PHP_INT_MAX * 2 => 4294967294|1.8446744073709552E+19

@@ -19,7 +19,7 @@ const (
 // holds the references that following again may change although their slots read as
 // before, and changed the holders whose items may read otherwise. Slots starts the
 // lists of the references to the slot at each place, and inner of those to what is
-// in it.
+// in it. Statics tells that one was made to a static property or to a part of one.
 type referenceTable struct {
 	refs       []slotReference
 	variables  []referredVariable
@@ -32,6 +32,7 @@ type referenceTable struct {
 	properties []int32
 	readers    numberLists
 	dropped    int
+	statics    bool
 	owners     int32
 	pool       *referencePool
 }
@@ -125,7 +126,7 @@ func (t *referenceTable) empty() {
 	clear(t.inner)
 	t.readers.reset()
 	t.refs, t.variables, t.pending, t.properties, t.dropped = t.refs[:0], t.variables[:0], t.pending[:0], t.properties[:0], 0
-	t.narrow, t.changed = t.narrow[:0], t.changed[:0]
+	t.narrow, t.changed, t.statics = t.narrow[:0], t.changed[:0], false
 }
 
 func (t *referenceTable) copied() *referenceTable {
@@ -136,9 +137,11 @@ func (t *referenceTable) copied() *referenceTable {
 	own.pending, own.properties = append(own.pending, t.pending...), append(own.properties, t.properties...)
 	own.readers.lists, own.readers.entries = append(own.readers.lists, t.readers.lists...), append(own.readers.entries, t.readers.entries...)
 	own.narrow, own.changed = append(own.narrow, t.narrow...), append(own.changed, t.changed...)
-	own.dropped = t.dropped
+	own.dropped, own.statics = t.dropped, t.statics
 	return own
 }
+
+func (t *referenceTable) toStatics() bool { return t != nil && t.statics }
 
 func (t *referenceTable) live() int {
 	if t == nil {
