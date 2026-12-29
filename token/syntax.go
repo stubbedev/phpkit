@@ -308,6 +308,8 @@ const (
 	TextIterator                  = "Iterator"
 	TextFilterIterator            = "FilterIterator"
 	TextIteratorAggregate         = "IteratorAggregate"
+	TextIteratorIterator          = "IteratorIterator"
+	TextNoRewindIterator          = "NoRewindIterator"
 	TextRecursiveIterator         = "RecursiveIterator"
 	TextSeekableIterator          = "SeekableIterator"
 	TextJsonSerializable          = "JsonSerializable"

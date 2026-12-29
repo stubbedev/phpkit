@@ -158,6 +158,8 @@ func (s *scope) met(key string, does handling) handling {
 	return met & does
 }
 
+const innerIteratorArg = 2
+
 func (a *Analyzer) handleable(t types.Type) (does handling, depth int) {
 	if t.IsNil() {
 		return handlesAnyhow | unsure, 0
@@ -196,9 +198,19 @@ func (a *Analyzer) mayGenerate(atom types.Type) bool {
 	case types.KindIterable:
 		return true
 	case types.KindNamed:
-		return strings.EqualFold(atom.Class(), token.TextGenerator) || a.cb.Extends(token.TextGenerator, atom.Class())
+		return strings.EqualFold(atom.Class(), token.TextGenerator) || a.cb.Extends(token.TextGenerator, atom.Class()) || a.rewindsGenerator(atom)
 	}
 	return false
+}
+
+// rewindsGenerator tells whether an iterator is one of those that hand each call on to another,
+// which may be a generator.
+func (a *Analyzer) rewindsGenerator(atom types.Type) bool {
+	if !a.cb.Extends(atom.Class(), token.TextIteratorIterator) || a.cb.Extends(atom.Class(), token.TextNoRewindIterator) {
+		return false
+	}
+	lifted, ok := a.cb.Lift(a.arena, atom, token.TextIteratorIterator)
+	return ok && lifted.Len() > innerIteratorArg && a.anyOf(a.templateBounds(lifted.At(innerIteratorArg)), a.mayGenerate)
 }
 
 func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {

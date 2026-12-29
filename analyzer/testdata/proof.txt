@@ -2855,10 +2855,17 @@ usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue
 wrappedgenerators.php:5:108 missing-throws-docblock WrappedGenerators\i1 can throw Exception, which it does not declare
 wrappedgenerators.php:6:108 missing-throws-docblock WrappedGenerators\i2 can throw Exception, which it does not declare
 wrappedgenerators.php:7:102 missing-throws-docblock WrappedGenerators\i3 can throw Exception, which it does not declare
+wrappedgenerators.php:8:108 missing-throws-docblock WrappedGenerators\i4 can throw Exception, which it does not declare
 wrappedgenerators.php:9:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 wrappedgenerators.php:9:128 missing-throws-docblock WrappedGenerators\i5 can throw Exception, which it does not declare
 wrappedgenerators.php:10:105 mixed-conversion echo cannot convert mixed
 wrappedgenerators.php:10:120 missing-throws-docblock WrappedGenerators\i6 can throw Exception, which it does not declare
+wrappedtwice.php:5:98 missing-throws-docblock WrappedTwice\a can throw Exception, which it does not declare
+wrappedtwice.php:6:101 missing-throws-docblock WrappedTwice\b can throw Exception, which it does not declare
+wrappedtwice.php:7:27 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+wrappedtwice.php:7:132 missing-throws-docblock WrappedTwice\c can throw Exception, which it does not declare
+wrappedtwice.php:8:121 missing-throws-docblock WrappedTwice\d can throw Exception, which it does not declare
+wrappedtwice.php:9:97 missing-throws-docblock WrappedTwice\e can throw Exception, which it does not declare
 foreigncalls.php:71:5 unused-pure-result calling ForeignCallsProven\twice on its own has no effect: it is pure and its result is not used
 foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it is pure and its result is not used
 leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used
