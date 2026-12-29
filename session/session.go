@@ -491,8 +491,10 @@ func (s *Session) inspectAll(inspect func(path string) (Inspection, error), use 
 	})
 }
 
-// Declarations looks up what the project declares.
+// Declarations looks up what the project declares. A types.Checker made of it compares types by
+// the classes of the project.
 type Declarations interface {
+	types.Hierarchy
 	Files() iter.Seq[*codex.File]
 	Class(name string) (codex.Class, bool)
 	Function(name string) (codex.Member, bool)
@@ -501,7 +503,6 @@ type Declarations interface {
 	Subtypes(class string) (subtypes []codex.Class, all bool)
 	Overrides(class, method string) (overrides []codex.Lookup, all bool)
 	Having(method string) (classes []codex.Class, all bool)
-	Extends(class, ancestor string) bool
 	Expand(dst *types.Arena, t types.Type) types.Type
 }
 
