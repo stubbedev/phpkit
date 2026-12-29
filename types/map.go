@@ -9,6 +9,7 @@ type mapping struct {
 	lenient     bool
 	strict      bool
 	decimalKeys bool
+	widens      bool
 	shared      *shared
 }
 
@@ -16,6 +17,13 @@ type mapping struct {
 func (a *Arena) Map(t Type, replace Mapping) Type {
 	defer a.Relate().Done()
 	return a.mapped(t, mapping{replace: replace, shared: &shared{}})
+}
+
+// MapWider is Map for a replace that gives types that hold more. It leaves what a type is known
+// not to be as it is, as a type that excludes more holds less.
+func (a *Arena) MapWider(t Type, replace Mapping) Type {
+	defer a.Relate().Done()
+	return a.mapped(t, mapping{replace: replace, widens: true, shared: &shared{}})
 }
 
 // Strict takes the leniency from every union in a type.
@@ -121,6 +129,9 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 func (a *Arena) mappedChild(of Kind, child Type, m mapping) Type {
 	if !subtractingKinds.has(of) {
 		return a.mapped(child, m)
+	}
+	if m.widens {
+		return child
 	}
 	m.shared = &shared{}
 	return a.exactly(func() Type { return a.mapped(child, m) })

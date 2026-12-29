@@ -7,7 +7,7 @@ import (
 )
 
 // Generalize gives int for 1, string for 'a' and array<string, int> for array{a: 1}.
-func (a *Arena) Generalize(t Type) Type { return a.Map(t, a.generalized) }
+func (a *Arena) Generalize(t Type) Type { return a.MapWider(t, a.generalized) }
 
 func (a *Arena) generalized(atom Type) (Type, bool) {
 	switch atom.Kind() {
@@ -89,7 +89,7 @@ func within(t Type, of kindSet) bool {
 }
 
 func (a *Arena) GeneralizeTemplateArgument(t Type) Type {
-	return a.Map(t, a.generalizedTemplateArgument)
+	return a.MapWider(t, a.generalizedTemplateArgument)
 }
 
 func (a *Arena) generalizedTemplateArgument(atom Type) (Type, bool) {
@@ -121,7 +121,7 @@ func (a *Arena) generalizedTemplateArgument(atom Type) (Type, bool) {
 	return a.generalized(atom)
 }
 
-func (a *Arena) GeneralizeLessSpecific(t Type) Type { return a.Map(t, a.generalizedLessSpecific) }
+func (a *Arena) GeneralizeLessSpecific(t Type) Type { return a.MapWider(t, a.generalizedLessSpecific) }
 
 func (a *Arena) generalizedLessSpecific(atom Type) (Type, bool) {
 	switch atom.Kind() {
@@ -135,7 +135,7 @@ func (a *Arena) generalizedLessSpecific(atom Type) (Type, bool) {
 
 // GeneralizeSpecific gives int for 1 and keeps what is known of the content of 'a'. It leaves
 // true and false, of which there are no more to come.
-func (a *Arena) GeneralizeSpecific(t Type) Type { return a.Map(t, a.generalizedSpecific) }
+func (a *Arena) GeneralizeSpecific(t Type) Type { return a.MapWider(t, a.generalizedSpecific) }
 
 func (a *Arena) generalizedSpecific(atom Type) (Type, bool) {
 	switch {

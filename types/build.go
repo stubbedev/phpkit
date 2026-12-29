@@ -433,7 +433,7 @@ func (a *Arena) BoundedList(key, value Type, s Size) Type {
 }
 
 func (a *Arena) Unbounded(t Type) Type {
-	return a.Map(t, func(atom Type) (Type, bool) {
+	return a.MapWider(t, func(atom Type) (Type, bool) {
 		if atom.KeyBound().IsNil() {
 			return Type{}, false
 		}

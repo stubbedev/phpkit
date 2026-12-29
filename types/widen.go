@@ -304,7 +304,7 @@ func (a *Arena) degradeShapes(j joining) {
 }
 
 func (a *Arena) generalScalars(t Type) Type {
-	return a.Map(t, func(atom Type) (Type, bool) {
+	return a.MapWider(t, func(atom Type) (Type, bool) {
 		if arrayKinds.has(atom.Kind()) {
 			return atom, true
 		}

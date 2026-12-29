@@ -3612,7 +3612,7 @@ func (a *Analyzer) withGeneralStrings(t types.Type) types.Type {
 	if atoms := a.filter(t, isStringLit); atoms.NumAtoms() < 2 {
 		return t
 	}
-	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+	return a.arena.MapWider(t, func(atom types.Type) (types.Type, bool) {
 		if !isStringLit(atom) {
 			return types.Type{}, false
 		}

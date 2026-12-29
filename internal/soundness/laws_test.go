@@ -25,15 +25,20 @@ const (
 	membersPerType = 24
 	deepestMember  = 3
 
-	lawUnion        = "Union"
-	lawUnionExactly = "UnionExactly"
-	lawUnionInMixed = "UnionInMixed"
-	lawBenevolent   = "Benevolent"
-	lawWiden        = "Widen"
-	lawIntersect    = "Intersect"
-	lawSubtract     = "Subtract"
-	lawContains     = "Contains"
-	lawDisjoint     = "Disjoint"
+	lawUnion                      = "Union"
+	lawUnionExactly               = "UnionExactly"
+	lawUnionInMixed               = "UnionInMixed"
+	lawBenevolent                 = "Benevolent"
+	lawWiden                      = "Widen"
+	lawIntersect                  = "Intersect"
+	lawSubtract                   = "Subtract"
+	lawContains                   = "Contains"
+	lawDisjoint                   = "Disjoint"
+	lawGeneralize                 = "Generalize of Subtract"
+	lawGeneralizeTemplateArgument = "GeneralizeTemplateArgument of Subtract"
+	lawGeneralizeLessSpecific     = "GeneralizeLessSpecific of Subtract"
+	lawGeneralizeSpecific         = "GeneralizeSpecific of Subtract"
+	lawUnbounded                  = "Unbounded of Subtract"
 
 	msgLaw  = "%s of %s and %s is %s, which leaves out %s"
 	logLaws = "%d types, %d values"
@@ -55,6 +60,13 @@ func inBoth(inX, inY bool) bool { return inX && inY }
 
 func inFirst(inX, inY bool) bool { return inX && !inY }
 
+// generalOfRest gives a more general type of what is left of a type without another.
+func generalOfRest(general func(*types.Arena, types.Type) types.Type) func(l *laws, a *types.Arena, x, y types.Type) types.Type {
+	return func(l *laws, a *types.Arena, x, y types.Type) types.Type {
+		return general(a, l.check.Subtract(a, x, y, l))
+	}
+}
+
 var typeLaws = [...]law{
 	{lawUnion, func(_ *laws, a *types.Arena, x, y types.Type) types.Type { return a.Union(x, y) }, inEither},
 	{lawUnionExactly, func(_ *laws, a *types.Arena, x, y types.Type) types.Type { return a.UnionExactly(x, y) }, inEither},
@@ -75,6 +87,11 @@ var typeLaws = [...]law{
 		}
 		return types.Type{}
 	}, inBoth},
+	{lawGeneralize, generalOfRest((*types.Arena).Generalize), inFirst},
+	{lawGeneralizeTemplateArgument, generalOfRest((*types.Arena).GeneralizeTemplateArgument), inFirst},
+	{lawGeneralizeLessSpecific, generalOfRest((*types.Arena).GeneralizeLessSpecific), inFirst},
+	{lawGeneralizeSpecific, generalOfRest((*types.Arena).GeneralizeSpecific), inFirst},
+	{lawUnbounded, generalOfRest((*types.Arena).Unbounded), inFirst},
 }
 
 // laws has the types to check the operations with, and the values that tell them apart.

@@ -977,7 +977,7 @@ func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 		return a.widenedInts(was, hull(was, now))
 	}
 	after = a.withoutNewHoles(before, after)
-	return a.arena.GeneralizeSpecific(a.arena.Map(after, func(atom types.Type) (types.Type, bool) {
+	return a.arena.GeneralizeSpecific(a.arena.MapWider(after, func(atom types.Type) (types.Type, bool) {
 		if a.anyOf(before, func(was types.Type) bool { return types.Equal(was, atom) }) {
 			return types.Type{}, false
 		}
