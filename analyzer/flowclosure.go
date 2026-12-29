@@ -11,6 +11,8 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// closureSite is a closure or an arrow function in a function. One that is given to a callee may
+// run before the function writes anything else to what it captures.
 type closureSite struct {
 	name      string
 	marked    uint32
@@ -20,6 +22,7 @@ type closureSite struct {
 	generates bool
 	// atOnce tells that the closure is called where it is written, and nowhere else.
 	atOnce   bool
+	given    bool
 	span     ast.Span
 	params   []types.Type
 	captures []written
@@ -44,7 +47,7 @@ type closureSites struct {
 	open    bool
 }
 
-func (a *Analyzer) closureSites(body ast.Node) []closureSite {
+func (a *Analyzer) closureSites(body ast.Node, stmts ast.Nodes[ast.Stmt]) []closureSite {
 	c := closureSites{a: a}
 	ast.Walk(body, c.visit)
 	if len(c.sites) == 0 {
@@ -57,15 +60,16 @@ func (a *Analyzer) closureSites(body ast.Node) []closureSite {
 	c.shared = slices.Clone(c.byRef)
 	ast.Walk(body, c.scan)
 	c.escaping()
-	if !c.a.listsCaptured() {
-		c.dropEscaped()
+	if !a.listsCaptured() && !c.open {
+		c.dropUnwritten(body, stmts)
 	}
 	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity() == 0 && len(site.captures) == 0 })
 }
 
 // escaping marks the closures that are not just called through the one variable that holds
 // them. Any later call may run those, and what they capture is unknown where the function
-// does not list what is written to it.
+// does not list what is written to it. Where that is not listed code outside is trusted to write
+// to what it shares with the function what that is declared to hold.
 func (c *closureSites) escaping() {
 	names := c.names(c.byRef)
 	for i := range c.sites {
@@ -94,6 +98,9 @@ func (c *closureSites) escaping() {
 		at := names.find(site.name)
 		site.escapes = site.escapes || site.generates || at == missing || writes[at] != 1 || others[at] > 0
 	}
+	if !c.a.listsCaptured() {
+		return
+	}
 	names = c.names(c.shared)
 	for _, site := range c.sites {
 		for j, capture := range site.captures {
@@ -107,15 +114,6 @@ func (c *closureSites) escaping() {
 // listsCaptured tells whether what is written to the variables that an escaped closure captures
 // is listed, so that they are known at any time, and not only doubted.
 func (a *Analyzer) listsCaptured() bool { return a.strict&(StrictCallees|StrictAliases) != 0 }
-
-// dropEscaped lists no writes for the closures that only doubt what they capture.
-func (c *closureSites) dropEscaped() {
-	for i := range c.sites {
-		if c.sites[i].escapes {
-			c.sites[i].captures = nil
-		}
-	}
-}
 
 // justCalled tells whether a closure runs only where the variable that holds it is called.
 func (a *Analyzer) justCalled(c ast.Closure) bool {
@@ -188,6 +186,7 @@ func (c *closureSites) calledAtOnce(call ast.Call) {
 
 func (c *closureSites) capturing(closure ast.Closure) {
 	if site := c.capturedBy(closure, token.TextNone); len(site.captures) > 0 {
+		site.given = true
 		c.sites = append(c.sites, site)
 	}
 }
@@ -415,7 +414,7 @@ func (a *Analyzer) closuresOfFile(program ast.Program, s *scope) []closureSite {
 	if !a.infersUndeclared() {
 		return nil
 	}
-	sites := a.closureSites(program.Node())
+	sites := a.closureSites(program.Node(), program.Stmts())
 	if len(sites) == 0 {
 		return nil
 	}
@@ -490,7 +489,9 @@ func (a *Analyzer) observedClosures(code ast.Node, stmts ast.Nodes[ast.Stmt], s 
 	for i := range sites {
 		sites[i].resolved = true
 	}
-	a.rereads.keepClosures(reading, sites)
+	if !a.pricing {
+		a.rereads.keepClosures(reading, sites)
+	}
 	return sites
 }
 
@@ -695,12 +696,35 @@ func (a *Analyzer) seedCaptures(closure ast.Closure, refs []written, atOnce bool
 	for _, capture := range site.captures {
 		for i := range refs {
 			if refs[i].variable == capture.variable && !refs[i].typ.IsNil() && !capture.typ.IsNil() {
-				refs[i].valued = refs[i].learned(a.arena.Union(refs[i].typ, capture.typ))
+				refs[i].valued = a.writtenListed(refs[i].valued, capture.typ, site.given)
 				seeded = true
 			}
 		}
 	}
 	return seeded
+}
+
+// writtenListed gives what a captured variable holds that the function writes to since. Whether
+// a closure that is given to a callee runs before that is not known.
+func (a *Analyzer) writtenListed(held valued, since types.Type, given bool) valued {
+	joined := a.arena.Union(held.typ, since)
+	if isUnknown(since) || given && !a.listsCaptured() && !types.Equal(joined, held.typ) {
+		return a.writtenUnlisted(held)
+	}
+	return held.learned(joined)
+}
+
+// writtenUnlisted gives what a captured variable holds where it is not known what is written
+// to it. Unless that is listed the documented type is trusted to say so, and nothing is known
+// of a variable that has none.
+func (a *Analyzer) writtenUnlisted(held valued) valued {
+	switch {
+	case a.listsCaptured():
+		return a.anyWritten()
+	case held.certain() && !isUnknown(held.typ):
+		return nothingKnown()
+	}
+	return held
 }
 
 func (a *Analyzer) recursed(callee ast.Expr, args []argument) {

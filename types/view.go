@@ -345,6 +345,9 @@ func (t Type) Explicit() bool { return t.Kind() == KindMixed && t.has(flagExplic
 // Unresolved tells of the mixed that stands for what was not found.
 func (t Type) Unresolved() bool { return t.Kind() == KindMixed && t.has(flagUnresolved) }
 
+// Untold tells of the mixed of which nothing is known, not even that it was left undeclared.
+func (t Type) Untold() bool { return t.Kind() == KindMixed && t.has(flagUntold) }
+
 func (t Type) Narrowed() bool { return t.Kind() == KindTemplate && t.has(flagNarrowed) }
 
 // Benevolent tells of a union that is accepted where one of its members is.

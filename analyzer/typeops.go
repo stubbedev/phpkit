@@ -811,7 +811,7 @@ func (a *Analyzer) ruledOutOfMixed(declared, mixed types.Type) bool {
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {
-	return isUnknown(t) && (a.flow.mixed.lost || a.strict&StrictMixed == 0 || !t.Explicit() && t.Mixed() != types.MixedFalsy && (a.strict&StrictImplicitMixed == 0 || t.IsNil()))
+	return isUnknown(t) && (t.Untold() || a.flow.mixed.lost || a.strict&StrictMixed == 0 || !t.Explicit() && t.Mixed() != types.MixedFalsy && (a.strict&StrictImplicitMixed == 0 || t.IsNil()))
 }
 
 func (a *Analyzer) unknownWritten(t types.Type) bool {

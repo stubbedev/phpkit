@@ -88,7 +88,12 @@ type flow struct {
 	leftThrown   []*thrownCaptures
 }
 
-func (a *Analyzer) unknownType(e ast.Expr) types.Type {
+func (a *Analyzer) unknownType(e ast.Expr, s *scope) types.Type {
+	if v, ok := dimRoot(e); ok {
+		if held, _ := s.get(ast.VariableName(a.src.Text, v)); held.nothingKnown() {
+			return a.arena.UntoldMixed()
+		}
+	}
 	if a.namesMissing(e) {
 		return a.arena.UnresolvedMixed()
 	}
@@ -138,7 +143,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	outer, using := a.sources, a.entersUse(e.ID())
 	t := a.exprType(e, s)
 	if t.IsNil() && !a.creates(e) && !fetchesConstant(e) {
-		t = a.unknownType(e)
+		t = a.unknownType(e, s)
 	}
 	if a.followsResources() {
 		t = a.perhapsClosed(e, t, s)

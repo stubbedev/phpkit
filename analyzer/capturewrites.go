@@ -44,6 +44,22 @@ type captureWrites struct {
 	sites  []closureSite
 	names  numbering
 	writes []variableWrites
+	// bound is the variable that is made to refer to something else.
+	bound string
+}
+
+// binding assigns a variable by reference. The closures that captured it keep what it referred
+// to, which that does not write to.
+func (w *captureWrites) binding(target ast.Expr, src string, assign func()) {
+	v, ok := ast.As[ast.Variable](target)
+	if w == nil || !ok {
+		assign()
+		return
+	}
+	outer := w.bound
+	w.bound = ast.VariableName(src, v)
+	assign()
+	w.bound = outer
 }
 
 // variableWrites holds what the function writes to a variable, and what the closures that
@@ -102,7 +118,7 @@ func (w *captureWrites) of(name string) *variableWrites {
 }
 
 func (w *captureWrites) note(name string, t types.Type, arena *types.Arena) {
-	if v := w.of(name); v != nil {
+	if v := w.of(name); v != nil && name != w.bound {
 		v.listed = append(v.listed[:v.read], appendWritten(v.listed[v.read:], t, arena)...)
 	}
 }

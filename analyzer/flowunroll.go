@@ -412,7 +412,11 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if !f.ByRef() && !a.exits[len(a.exits)-1].runs {
 		a.flow.iterating = f.Value().ID()
 	}
-	a.assign(f.Value(), it.value, body)
+	if f.ByRef() {
+		body.watched.log.binding(f.Value(), a.src.Text, func() { a.assign(f.Value(), it.value, body) })
+	} else {
+		a.assign(f.Value(), it.value, body)
+	}
 	a.flow.iterating = 0
 	a.followReferences(body)
 	a.iterationDefined(f, body)

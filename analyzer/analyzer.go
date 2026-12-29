@@ -1207,7 +1207,7 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 		a.fn.statics = a.staticSites(body)
 		a.inferStatics(body, s, a.fn.statics)
 	}
-	if a.fn.closures = a.closureSites(body.Node()); !allResolved(a.fn.closures) {
+	if a.fn.closures = a.closureSites(body.Node(), body.Stmts()); !allResolved(a.fn.closures) {
 		a.fn.closures = a.inferClosures(body, s, a.fn.closures)
 	}
 	statement, voided, finallies := a.flow.statement, a.flow.voided, a.flow.finallies

@@ -103,6 +103,10 @@ func (a *Arena) ExplicitMixed() Type { return a.explicitMixed(MixedAny) }
 // UnresolvedMixed gives the mixed that stands for a class or type that was not found.
 func (a *Arena) UnresolvedMixed() Type { return a.add(node{kind: KindMixed, flags: flagUnresolved}) }
 
+// UntoldMixed gives the mixed that stands for a value which code that is not known may have
+// written.
+func (a *Arena) UntoldMixed() Type { return a.add(node{kind: KindMixed, flags: flagUntold}) }
+
 func (a *Arena) explicitMixed(k MixedKind) Type {
 	return a.add(node{kind: KindMixed, aux: uint8(k), flags: flagExplicit})
 }
@@ -117,7 +121,10 @@ func (a *Arena) objectWithout(subtracted Type) Type {
 
 func (a *Arena) mixedBesides(m, other Type) Type {
 	origin := m.n().flags & other.n().flags & flagExplicit
-	if m.Unresolved() || other.Unresolved() {
+	switch {
+	case m.Untold() || other.Untold():
+		origin = flagUntold
+	case m.Unresolved() || other.Unresolved():
 		origin = flagUnresolved
 	}
 	origin |= (m.n().flags | other.n().flags) & joinedOrigin

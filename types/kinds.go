@@ -244,8 +244,9 @@ const (
 	flagJoinedItems
 	flagBesideUntyped
 	flagAlike
+	flagUntold
 
 	derivedFlags = flagTemplate | flagPrefixed | flagAlike
 	alikeFlags   = flagPrefixed | flagAlike
-	mixedOrigin  = flagExplicit | flagUnresolved | joinedOrigin
+	mixedOrigin  = flagExplicit | flagUnresolved | flagUntold | joinedOrigin
 )

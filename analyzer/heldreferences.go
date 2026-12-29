@@ -271,7 +271,7 @@ func (a *Analyzer) keptWrittenBut(s *scope, known func(name string) bool) {
 			join = a.itemsJoined
 		}
 		written := held.with(v.valued, join)
-		if isUnknown(v.typ) && !a.forgetsAliases() {
+		if isUnknown(v.typ) && !isUnknown(held.typ) && !a.forgetsAliases() {
 			written = nothingKnown()
 		}
 		s.renew(name, written)

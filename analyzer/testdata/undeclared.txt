@@ -4867,7 +4867,7 @@ writtenlater.php:21 $n = 0 => 0
 writtenlater.php:22 $add = function () use (&$n) { $n++; } => Closure(): void
 writtenlater.php:28 $from = 1 => 1
 writtenlater.php:29 $to = null => null
-writtenlater.php:30 $to = $from => 1
+writtenlater.php:30 $to = $from => 1|'s'
 writtenlater.php:30 $copy = function () use (&$from, &$to) { $to = $from; } => Closure(): void
 writtenlater.php:31 $from = 's' => 's'
 writtenlater.php:37 $n = 0 => 0
@@ -4891,3 +4891,47 @@ writtenlater.php:43:5 missing-return-type WrittenLater\Form::named has no return
 writtenlater.php:42:50 invalid-return-statement WrittenLater\Form::handed returns mixed, declared int
 writtenlater.php:47:9 possibly-invalid-function-call invoking 'x'|callable, which might not be callable
 writtenlater.php:50:50 invalid-return-statement WrittenLater\Form::byName returns mixed, declared int
+writtensince.php:7 $read = function () use (&$x) {
+        return $x;
+    } => Closure(): ('text'|int)
+writtensince.php:10 $all = [$read] => array{Closure(): ('text'|int)}
+writtensince.php:11 $x = 'text' => 'text'
+writtensince.php:12 $found = $all[0]() => 'text'|int
+writtensince.php:19 $read = function () use (&$x) {
+        return $x;
+    } => Closure(): (1.5|int)
+writtensince.php:22 $x = 1.5 => 1.5
+writtensince.php:23 $made = isset($read) => true
+writtensince.php:24 $found = $read() => 1.5|int
+writtensince.php:31 $x = 1 => 1
+writtensince.php:32 $found = [] => array{}
+writtensince.php:33 $i = 0 => 0
+writtensince.php:34 $read = function () use (&$x) {
+            return $x;
+        } => Closure(): (1|'text')
+writtensince.php:37 $found[] = $read => Closure(): (1|'text')
+writtensince.php:38 $x = 'text' => 'text'
+writtensince.php:40 $first = $found[0]() => 1|'text'
+writtensince.php:47 $read = function () use (&$x) {
+        return $x;
+    } => Closure(): int
+writtensince.php:50 $all = [$read] => array{Closure(): int}
+writtensince.php:51 $found = $all[0]() => int
+writtensince.php:58 $x = 1 => 1
+writtensince.php:60 $seen = $x => mixed
+writtensince.php:64 $x = 'text' => 'text'
+writtensince.php:71 $x = 1 => 1
+writtensince.php:73 $seen = $x => 1
+writtensince.php:72 $all = array_map(function () use (&$x) {
+        $seen = $x;
+
+        return $seen;
+    }, [1]) => array{mixed}
+writtensince.php:77 $x = 'text' => 'text'
+writtensince.php:5:1 missing-return-type WrittenSince\escaped has no return type
+writtensince.php:17:1 missing-return-type WrittenSince\askedFor has no return type
+writtensince.php:23:19 redundant-isset $read in isset() is always set and never null
+writtensince.php:29:1 missing-return-type WrittenSince\repeated has no return type
+writtensince.php:45:1 missing-return-type WrittenSince\unwritten has no return type
+writtensince.php:56:1 missing-return-type WrittenSince\given has no return type
+writtensince.php:69:1 missing-return-type WrittenSince\givenAtOnce has no return type

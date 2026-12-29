@@ -621,7 +621,11 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			if introduces && !a.introduces(as.Target(), s) && a.onlyCaptures(as) || a.initializes(as) || a.keepsHeld(as.Target(), as.Value(), s) {
 				a.flow.fresh = as.Target().ID()
 			}
-			a.assignHeld(as, annotated, s)
+			if as.ByRef() {
+				s.watched.log.binding(as.Target(), a.src.Text, func() { a.assignHeld(as, annotated, s) })
+			} else {
+				a.assignHeld(as, annotated, s)
+			}
 			a.flow.fresh = fresh
 			a.holdsDefaults(as, value.typ, s)
 			if annotated.typ != value.typ {
@@ -3498,14 +3502,14 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	defer func() { a.declared = a.declared[:mark] }()
 	made, atOnce := a.takeMade(), a.takeAtOnce() || a.calledNow == c.Span()
 	defer func() { a.made = made }()
-	refs, forgets := a.capturedReferences(c, s), a.listsCaptured()
+	refs := a.capturedReferences(c, s)
 	for i := range refs {
 		a.captureWritten(refs[i].variable, s)
-		if forgets && s.watched.unlisted && !atOnce {
-			refs[i].valued = a.anyWritten()
+		if s.watched.unlisted && !atOnce {
+			refs[i].valued = a.writtenUnlisted(refs[i].valued)
 		}
 	}
-	doubts := !forgets && !atOnce && !a.justCalled(c)
+	doubts := !a.listsCaptured() && !atOnce && !a.justCalled(c)
 	var thrown *thrownCaptures
 	if len(refs) > 0 {
 		thrown = &thrownCaptures{atOnce: atOnce}
@@ -3525,7 +3529,9 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 		if !resumed && a.seedCaptures(c, refs, atOnce) {
 			settled = a.settleCaptures(refs, pass, reading)
 		}
-		a.rereads.keepCaptures(reading, refs)
+		if !a.pricing {
+			a.rereads.keepCaptures(reading, refs)
+		}
 		if !resumed && settled.typ.Return().Kind() != types.KindVoid && a.rereads.again(reading) {
 			priced = a.pricedClosure(refs, pass)
 		}
@@ -3542,7 +3548,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 			s.escape(ref.variable)
 		}
 	}
-	if !forgets && (generates(c.Node()) == generatorYes || !atOnce && !a.justCalled(c)) {
+	if !a.listsCaptured() && (generates(c.Node()) == generatorYes || !atOnce && !a.justCalled(c)) {
 		a.capturesExposed(c, refs, s)
 	}
 	s.watched.log.closureMade(c)
@@ -3596,7 +3602,13 @@ func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued)
 			return closure
 		}
 	}
-	a.anyCaptured(refs)
+	if a.listsCaptured() {
+		a.anyCaptured(refs)
+		return closure
+	}
+	for i := range refs {
+		refs[i].valued = a.writtenUnlisted(refs[i].valued)
+	}
 	return closure
 }
 

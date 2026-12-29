@@ -4710,20 +4710,20 @@ calledassigns.php:842:29 too-wide-property-type property CalledAssigns\ClearsAno
     }) => array<0, 1>
 36:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>
 41:5 $fresh => array{Closure(): void}
-41:33 $fresh => null
+41:33 $fresh => array{Closure(): void}|null
 41:42 $other => 'x'|null
-42:9 $unset => null
-42:18 $fresh => null
-42:9 $unset = $fresh => null
-42:9 scope $fresh: null, $other: 'x'|null
+42:9 $unset => array{Closure(): void}|null
+42:18 $fresh => array{Closure(): void}|null
+42:9 $unset = $fresh => array{Closure(): void}|null
+42:9 scope $fresh: array{Closure(): void}|null, $other: 'x'|null
 43:9 $created => 'x'|null
 43:20 $other => 'x'|null
 43:9 $created = $other => 'x'|null
-43:9 scope $fresh: null, $other: 'x'|null, $unset: null
+43:9 scope $fresh: array{Closure(): void}|null, $other: 'x'|null, $unset: array{Closure(): void}|null
 44:9 $other => 'x'
 44:18 'x' => 'x'
 44:9 $other = 'x' => 'x'
-44:9 scope $fresh: null, $other: 'x'|null, $unset: null, $created: 'x'|null
+44:9 scope $fresh: array{Closure(): void}|null, $other: 'x'|null, $unset: array{Closure(): void}|null, $created: 'x'|null
 41:15 function () use (&$fresh, &$other): void {
         $unset = $fresh;
         $created = $other;
@@ -10228,47 +10228,47 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 29:5 scope $callable: callable
 32:22 $x => int
 32:18 enforced int $x
-34:5 $held => array{Closure(): int}
-34:32 $x => int
-35:9 $read => int
-35:17 $x => int
-35:9 $read = $x => int
-35:9 scope $x: int
-36:16 $read => int
-36:9 scope $x: int, $read: int
+34:5 $held => array{Closure(): (1.5|'text'|int)}
+34:32 $x => 1.5|'text'|int
+35:9 $read => 1.5|'text'|int
+35:17 $x => 1.5|'text'|int
+35:9 $read = $x => 1.5|'text'|int
+35:9 scope $x: 1.5|'text'|int
+36:16 $read => 1.5|'text'|int
+36:9 scope $x: 1.5|'text'|int, $read: 1.5|'text'|int
 34:14 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): (1.5|'text'|int)
 34:13 [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): int}
+    }] => array{Closure(): (1.5|'text'|int)}
 34:5 $held = [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): int}
+    }] => array{Closure(): (1.5|'text'|int)}
 34:5 scope $x: int
 38:5 $x => 1.5
 38:10 1.5 => 1.5
 38:5 $x = 1.5 => 1.5
-38:5 scope $x: int, $held: array{Closure(): int}
-39:5 $held => array{Closure(): int}
+38:5 scope $x: int, $held: array{Closure(): (1.5|'text'|int)}
+39:5 $held => array{Closure(): (1.5|'text'|int)}
 39:11 0 => 0
-39:5 $held[0] => Closure(): int
+39:5 $held[0] => Closure(): (1.5|'text'|int)
 39:5 offset exists $held[0]
-39:5 $held[0]() => int
-39:5 scope $x: 1.5, $held: array{Closure(): int}
+39:5 $held[0]() => 1.5|'text'|int
+39:5 scope $x: 1.5, $held: array{Closure(): (1.5|'text'|int)}
 40:5 $x => 'text'
 40:10 'text' => 'text'
 40:5 $x = 'text' => 'text'
-40:5 scope $x: 1.5, $held: array{Closure(): int}
-41:5 $held => array{Closure(): int}
+40:5 scope $x: 1.5, $held: array{Closure(): (1.5|'text'|int)}
+41:5 $held => array{Closure(): (1.5|'text'|int)}
 41:11 0 => 0
-41:5 $held[0] => Closure(): int
+41:5 $held[0] => Closure(): (1.5|'text'|int)
 41:5 offset exists $held[0]
-41:5 $held[0]() => int
-41:5 scope $x: 'text', $held: array{Closure(): int}
+41:5 $held[0]() => 1.5|'text'|int
+41:5 scope $x: 'text', $held: array{Closure(): (1.5|'text'|int)}
 44:29 $x => int
 44:25 enforced int $x
 46:5 $x => 'text'
@@ -10279,91 +10279,91 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 47:10 1 => 1
 47:5 $x = 1 => 1
 47:5 scope $x: 'text'
-48:5 $held => array{Closure(): 1}
-48:32 $x => 1
-49:9 $read => 1
-49:17 $x => 1
-49:9 $read = $x => 1
-49:9 scope $x: 1
-50:16 $read => 1
-50:9 scope $x: 1, $read: 1
+48:5 $held => array{Closure(): (1|null)}
+48:32 $x => 1|null
+49:9 $read => 1|null
+49:17 $x => 1|null
+49:9 $read = $x => 1|null
+49:9 scope $x: 1|null
+50:16 $read => 1|null
+50:9 scope $x: 1|null, $read: 1|null
 48:14 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): 1
+    } => Closure(): (1|null)
 48:13 [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): 1}
+    }] => array{Closure(): (1|null)}
 48:5 $held = [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): 1}
+    }] => array{Closure(): (1|null)}
 48:5 scope $x: 1
-52:5 $held => array{Closure(): 1}
+52:5 $held => array{Closure(): (1|null)}
 52:11 0 => 0
-52:5 $held[0] => Closure(): 1
+52:5 $held[0] => Closure(): (1|null)
 52:5 offset exists $held[0]
-52:5 $held[0]() => 1
-52:5 scope $x: 1, $held: array{Closure(): 1}
+52:5 $held[0]() => 1|null
+52:5 scope $x: 1, $held: array{Closure(): (1|null)}
 53:5 $x => null
 53:10 null => null
 53:5 $x = null => null
-53:5 scope $x: 1, $held: array{Closure(): 1}
-54:5 $held => array{Closure(): 1}
+53:5 scope $x: 1, $held: array{Closure(): (1|null)}
+54:5 $held => array{Closure(): (1|null)}
 54:11 0 => 0
-54:5 $held[0] => Closure(): 1
+54:5 $held[0] => Closure(): (1|null)
 54:5 offset exists $held[0]
-54:5 $held[0]() => 1
-54:5 scope $x: null, $held: array{Closure(): 1}
+54:5 $held[0]() => 1|null
+54:5 scope $x: null, $held: array{Closure(): (1|null)}
 57:25 $x => int
 57:21 enforced int $x
 57:36 $keeper => Inspect\EscapedCaptures\Keeper
 57:29 enforced Keeper $keeper
 59:5 $keeper => Inspect\EscapedCaptures\Keeper
 59:5 $keeper->kept => callable|null
-59:39 $x => int
-60:9 $read => int
-60:17 $x => int
-60:9 $read = $x => int
-60:9 scope $x: int
-61:16 $read => int
-61:9 scope $x: int, $read: int
+59:39 $x => 'text'|int
+60:9 $read => 'text'|int
+60:17 $x => 'text'|int
+60:9 $read = $x => 'text'|int
+60:9 scope $x: 'text'|int
+61:16 $read => 'text'|int
+61:9 scope $x: 'text'|int, $read: 'text'|int
 59:21 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 59:5 $keeper->kept = function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 59:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
 63:5 $x => 'text'
 63:10 'text' => 'text'
 63:5 $x = 'text' => 'text'
 63:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
-63:5 paths $keeper->kept: Closure(): int
+63:5 paths $keeper->kept: Closure(): ('text'|int)
 64:5 $keeper => Inspect\EscapedCaptures\Keeper
 64:5 $keeper->call() => mixed
 64:5 enforced $keeper->call()
 64:5 scope $x: 'text', $keeper: Inspect\EscapedCaptures\Keeper
-64:5 paths $keeper->kept: Closure(): int
+64:5 paths $keeper->kept: Closure(): ('text'|int)
 67:25 $x => int
 67:21 enforced int $x
 67:36 $keeper => Inspect\EscapedCaptures\Keeper
 67:29 enforced Keeper $keeper
 69:5 $keeper => Inspect\EscapedCaptures\Keeper
-69:37 $x => int
-70:9 $read => int
-70:17 $x => int
-70:9 $read = $x => int
-70:9 scope $x: int
-71:16 $read => int
-71:9 scope $x: int, $read: int
+69:37 $x => mixed
+70:9 $read => mixed
+70:17 $x => mixed
+70:9 $read = $x => mixed
+70:9 scope $x: 
+71:16 $read => mixed
+71:9 scope $x: , $read: mixed
 69:19 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): mixed
 69:5 $keeper->keep(function () use (&$x) {
         $read = $x;
         return $read;
@@ -10377,12 +10377,12 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 73:10 'text' => 'text'
 73:5 $x = 'text' => 'text'
 73:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
-73:5 paths $keeper->kept: Closure(): int
+73:5 paths $keeper->kept: Closure(): mixed
 74:5 $keeper => Inspect\EscapedCaptures\Keeper
 74:5 $keeper->call() => mixed
 74:5 enforced $keeper->call()
 74:5 scope $x: 'text', $keeper: Inspect\EscapedCaptures\Keeper
-74:5 paths $keeper->kept: Closure(): int
+74:5 paths $keeper->kept: Closure(): mixed
 77:25 $x => int
 77:21 enforced int $x
 79:27 $x => int
@@ -10406,13 +10406,13 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
     })
 79:5 scope $x: int
 83:29 $n => 1
-83:39 $x => int
-84:9 $read => int
+83:39 $x => mixed
+84:9 $read => mixed
 84:17 $x => int
 84:9 $read = $x => int
-84:9 scope $x: int, $n: 1
+84:9 scope $x: , $n: 1
 85:16 $read => int
-85:9 scope $x: int, $read: int, $n: 1
+85:9 scope $x: , $read: mixed, $n: 1
 83:15 function (int $n) use (&$x) {
         $read = $x;
         return $read;
@@ -10437,17 +10437,17 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 93:11 [] => array{}
 93:5 $to = [] => array{}
 93:5 scope $x: int
-94:28 $x => int
-95:9 $read => int
-95:17 $x => int
-95:9 $read = $x => int
-95:9 scope $x: int
-96:16 $read => int
-96:9 scope $x: int, $read: int
+94:28 $x => mixed
+95:9 $read => mixed
+95:17 $x => mixed
+95:9 $read = $x => mixed
+95:9 scope $x: 
+96:16 $read => mixed
+96:9 scope $x: , $read: mixed
 94:10 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): mixed
 97:8 $to => array{}
 94:5 push(function () use (&$x) {
         $read = $x;
@@ -10476,34 +10476,34 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 99:5 scope $x: 'text', $to: array<mixed>
 106:21 $x => int
 106:17 enforced int $x
-108:5 $closure => Closure(): int
-108:34 $x => int
-109:9 $read => int
-109:17 $x => int
-109:9 $read = $x => int
-109:9 scope $x: int
-110:16 $read => int
-110:9 scope $x: int, $read: int
+108:5 $closure => Closure(): ('text'|int)
+108:34 $x => 'text'|int
+109:9 $read => 'text'|int
+109:17 $x => 'text'|int
+109:9 $read = $x => 'text'|int
+109:9 scope $x: 'text'|int
+110:16 $read => 'text'|int
+110:9 scope $x: 'text'|int, $read: 'text'|int
 108:16 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 108:5 $closure = function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 108:5 scope $x: int
-112:5 $copy => Closure(): int
-112:13 $closure => Closure(): int
-112:5 $copy = $closure => Closure(): int
-112:5 scope $x: int, $closure: Closure(): int
+112:5 $copy => Closure(): ('text'|int)
+112:13 $closure => Closure(): ('text'|int)
+112:5 $copy = $closure => Closure(): ('text'|int)
+112:5 scope $x: int, $closure: Closure(): ('text'|int)
 113:5 $x => 'text'
 113:10 'text' => 'text'
 113:5 $x = 'text' => 'text'
-113:5 scope $x: int, $closure: Closure(): int, $copy: Closure(): int
-114:5 $copy => Closure(): int
-114:5 $copy() => int
-114:5 scope $x: 'text', $closure: Closure(): int, $copy: Closure(): int
+113:5 scope $x: int, $closure: Closure(): ('text'|int), $copy: Closure(): ('text'|int)
+114:5 $copy => Closure(): ('text'|int)
+114:5 $copy() => 'text'|int
+114:5 scope $x: 'text', $closure: Closure(): ('text'|int), $copy: Closure(): ('text'|int)
 117:28 $x => int
 117:24 enforced int $x
 119:5 $closure => Closure(): (1.5|int)
@@ -10554,17 +10554,17 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 133:9 $x = 1 => 1
 133:9 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
 134:9 $keeper => Inspect\EscapedCaptures\Keeper
-134:41 $x => 1
-135:13 $read => 1
-135:21 $x => 1
-135:13 $read = $x => 1
-135:13 scope $x: 1
-136:20 $read => 1
-136:13 scope $x: 1, $read: 1
+134:41 $x => mixed
+135:13 $read => mixed
+135:21 $x => mixed
+135:13 $read = $x => mixed
+135:13 scope $x: 
+136:20 $read => mixed
+136:13 scope $x: , $read: mixed
 134:23 function () use (&$x) {
             $read = $x;
             return $read;
-        } => Closure(): 1
+        } => Closure(): mixed
 134:9 $keeper->keep(function () use (&$x) {
             $read = $x;
             return $read;
@@ -10578,32 +10578,32 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 138:14 'text' => 'text'
 138:9 $x = 'text' => 'text'
 138:9 scope $x: 1, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
-138:9 paths $keeper->kept: Closure(): 1
+138:9 paths $keeper->kept: Closure(): mixed
 131:28 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
 131:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
 143:24 $x => int
 143:20 enforced int $x
 145:5 $make => Closure(): Generator<int, 1, mixed, void>
-145:31 $x => int
-146:9 $read => int
-146:17 $x => int
-146:9 $read = $x => int
-146:9 scope $x: int
+145:31 $x => 'text'|int
+146:9 $read => 'text'|int
+146:17 $x => 'text'|int
+146:9 $read = $x => 'text'|int
+146:9 scope $x: 'text'|int
 147:15 1 => 1
 147:9 yield 1 => mixed
-147:9 scope $x: int, $read: int
-148:9 $later => int
-148:18 $x => int
-148:9 $later = $x => int
-148:9 scope $x: int, $read: int
-149:22 $read => int
+147:9 scope $x: 'text'|int, $read: 'text'|int
+148:9 $later => 'text'|int
+148:18 $x => 'text'|int
+148:9 $later = $x => 'text'|int
+148:9 scope $x: 'text'|int, $read: 'text'|int
+149:22 $read => 'text'|int
 149:14 gettype($read) => string
 149:14 enforced gettype($read)
-149:38 $later => int
+149:38 $later => 'text'|int
 149:30 gettype($later) => string
 149:30 enforced gettype($later)
 149:47 "\n" => "\n"
-149:9 scope $x: int, $read: int, $later: int
+149:9 scope $x: 'text'|int, $read: 'text'|int, $later: 'text'|int
 145:13 function () use (&$x) {
         $read = $x;
         yield 1;
@@ -10647,98 +10647,98 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 166:19 enforced int $x
 166:34 $name => string
 166:27 enforced string $name
-168:5 $held => array{Closure(): int}
-168:32 $x => int
-169:9 $read => int
-169:17 $x => int
-169:9 $read = $x => int
-169:9 scope $x: int
-170:16 $read => int
-170:9 scope $x: int, $read: int
+168:5 $held => array{Closure(): mixed}
+168:32 $x => mixed
+169:9 $read => mixed
+169:17 $x => mixed
+169:9 $read = $x => mixed
+169:9 scope $x: 
+170:16 $read => mixed
+170:9 scope $x: , $read: mixed
 168:14 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): mixed
 168:13 [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): int}
+    }] => array{Closure(): mixed}
 168:5 $held = [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): int}
+    }] => array{Closure(): mixed}
 168:5 scope $x: int, $name: string
 172:6 $name => string
 172:14 'text' => 'text'
 172:5 $$name = 'text' => 'text'
-172:5 scope $x: int, $name: string, $held: array{Closure(): int}
-173:5 $held => 'text'|array{Closure(): int}
+172:5 scope $x: int, $name: string, $held: array{Closure(): mixed}
+173:5 $held => 'text'|array{Closure(): mixed}
 173:11 0 => 0
-173:5 $held[0] => (Closure(): int)|non-empty-string
+173:5 $held[0] => (Closure(): mixed)|non-empty-string
 173:5 $held[0]() => mixed
-173:5 scope $x: 'text'|int, $name: string, $held: 'text'|array{Closure(): int}
+173:5 scope $x: 'text'|int, $name: string, $held: 'text'|array{Closure(): mixed}
 176:19 $x => int
 176:15 enforced int $x
 178:5 $other => int
 178:15 $x => int
 178:5 $other = &$x => int
 178:5 scope $x: int
-179:5 $held => array{Closure(): int}
-179:32 $x => int
-180:9 $read => int
-180:17 $x => int
-180:9 $read = $x => int
-180:9 scope $x: int
-181:16 $read => int
-181:9 scope $x: int, $read: int
+179:5 $held => array{Closure(): ('text'|int)}
+179:32 $x => 'text'|int
+180:9 $read => 'text'|int
+180:17 $x => 'text'|int
+180:9 $read = $x => 'text'|int
+180:9 scope $x: 'text'|int
+181:16 $read => 'text'|int
+181:9 scope $x: 'text'|int, $read: 'text'|int
 179:14 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 179:13 [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): int}
+    }] => array{Closure(): ('text'|int)}
 179:5 $held = [function () use (&$x) {
         $read = $x;
         return $read;
-    }] => array{Closure(): int}
+    }] => array{Closure(): ('text'|int)}
 179:5 scope $x: int, $other: int
 183:5 $other => 'text'
 183:14 'text' => 'text'
 183:5 $other = 'text' => 'text'
-183:5 scope $x: int, $other: int, $held: array{Closure(): int}
-184:5 $held => array{Closure(): int}
+183:5 scope $x: int, $other: int, $held: array{Closure(): ('text'|int)}
+184:5 $held => array{Closure(): ('text'|int)}
 184:11 0 => 0
-184:5 $held[0] => Closure(): int
+184:5 $held[0] => Closure(): ('text'|int)
 184:5 offset exists $held[0]
-184:5 $held[0]() => int
-184:5 scope $x: 'text', $other: 'text', $held: array{Closure(): int}
+184:5 $held[0]() => 'text'|int
+184:5 scope $x: 'text', $other: 'text', $held: array{Closure(): ('text'|int)}
 185:5 $other => 1
 185:14 1 => 1
 185:5 $other = 1 => 1
-185:5 scope $x: 'text', $other: 'text', $held: array{Closure(): int}
+185:5 scope $x: 'text', $other: 'text', $held: array{Closure(): ('text'|int)}
 188:25 $x => int
 188:21 enforced int $x
-190:5 $read => Closure(): int
-190:31 $x => int
-191:9 $read => int
-191:17 $x => int
-191:9 $read = $x => int
-191:9 scope $x: int
-192:16 $read => int
-192:9 scope $x: int, $read: int
+190:5 $read => Closure(): ('text'|int)
+190:31 $x => 'text'|int
+191:9 $read => 'text'|int
+191:17 $x => 'text'|int
+191:9 $read = $x => 'text'|int
+191:9 scope $x: 'text'|int
+192:16 $read => 'text'|int
+192:9 scope $x: 'text'|int, $read: 'text'|int
 190:13 function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 190:5 $read = function () use (&$x) {
         $read = $x;
         return $read;
-    } => Closure(): int
+    } => Closure(): ('text'|int)
 190:5 scope $x: int
-194:5 $all => array{Closure(): int, Closure(): void}
-194:13 $read => Closure(): int
+194:5 $all => array{Closure(): ('text'|int), Closure(): void}
+194:13 $read => Closure(): ('text'|int)
 194:38 $x => 'text'|int
 195:9 $x => 'text'
 195:14 'text' => 'text'
@@ -10749,23 +10749,23 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
     } => Closure(): void
 194:12 [$read, function () use (&$x) {
         $x = 'text';
-    }] => array{Closure(): int, Closure(): void}
+    }] => array{Closure(): ('text'|int), Closure(): void}
 194:5 $all = [$read, function () use (&$x) {
         $x = 'text';
-    }] => array{Closure(): int, Closure(): void}
-194:5 scope $x: int, $read: Closure(): int
-197:5 $all => array{Closure(): int, Closure(): void}
+    }] => array{Closure(): ('text'|int), Closure(): void}
+194:5 scope $x: int, $read: Closure(): ('text'|int)
+197:5 $all => array{Closure(): ('text'|int), Closure(): void}
 197:10 1 => 1
 197:5 $all[1] => Closure(): void
 197:5 offset exists $all[1]
 197:5 $all[1]() => void
-197:5 scope $x: 'text'|int, $read: Closure(): int, $all: array{Closure(): int, Closure(): void}
-198:5 $all => array{Closure(): int, Closure(): void}
+197:5 scope $x: 'text'|int, $read: Closure(): ('text'|int), $all: array{Closure(): ('text'|int), Closure(): void}
+198:5 $all => array{Closure(): ('text'|int), Closure(): void}
 198:10 0 => 0
-198:5 $all[0] => Closure(): int
+198:5 $all[0] => Closure(): ('text'|int)
 198:5 offset exists $all[0]
-198:5 $all[0]() => int
-198:5 scope $x: 'text'|int, $read: Closure(): int, $all: array{Closure(): int, Closure(): void}
+198:5 $all[0]() => 'text'|int
+198:5 scope $x: 'text'|int, $read: Closure(): ('text'|int), $all: array{Closure(): ('text'|int), Closure(): void}
 201:28 $x => int
 201:24 enforced int $x
 203:5 $held => array{Closure(): void}
@@ -11003,7 +11003,7 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 267:1 enforced writesWithin(1)
 267:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
 escapedcaptures.php:131:24 unused-foreach-value foreach value $n is never read
-escapedcaptures.php:173:5 possibly-invalid-function-call invoking (Closure(): int)|non-empty-string, which might not be callable
+escapedcaptures.php:173:5 possibly-invalid-function-call invoking (Closure(): mixed)|non-empty-string, which might not be callable
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:23 $any => int
 9:19 enforced int $any
@@ -14260,11 +14260,11 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 65:9 function () use ($referred) {
         $before = $referred;
     } => pure-Closure(): void
-67:27 $referred => 'text'
+67:27 $referred => mixed
 68:9 $referred => 'text'
 68:21 'text' => 'text'
 68:9 $referred = 'text' => 'text'
-68:9 scope $referred: 'text'
+68:9 scope $referred: 
 67:9 function () use (&$referred) {
         $referred = 'text';
     } => Closure(): void
@@ -22745,7 +22745,7 @@ paths.php:76:13 unread-variable variable $lost is never read
 329:28 $each => Inspect\PendingReferences\Block
 329:28 $each->statements => mixed
 329:17 $target = &$each->statements => mixed
-329:17 scope $all: non-empty-array, $result: mixed, $target: , $each: Inspect\PendingReferences\Block
+329:17 scope $all: non-empty-array, $result: mixed, $target: mixed, $each: Inspect\PendingReferences\Block
 330:17 $result => mixed
 330:29 $each => Inspect\PendingReferences\Block
 330:17 $result[] = $each => Inspect\PendingReferences\Block
@@ -27422,7 +27422,7 @@ slotreferences.php:78:5 missing-iterable-value-type SlotStore::append return typ
 26:45 $gave => mixed
 26:52 $left => mixed
 26:44 [$gave, $left] => array{mixed, mixed}
-26:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: , $give: Closure(mixed $given): mixed, $gave: mixed
+26:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: mixed, $give: Closure(mixed $given): mixed, $gave: mixed
 17:46 function () use ($x): array {
                                     $left = 0;
                                     $give = function ($given) use (&$left) {

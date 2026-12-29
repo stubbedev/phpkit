@@ -699,14 +699,13 @@ callableparams.php:105:12 invalid-argument argument $values of PHPStan\dumpType 
 callablereturnbinds.php:13:72 unused-constructor-parameter Callablereturnbinds\B::__construct never uses its parameter $c
 callablereturnbinds.php:22:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturnbinds.php:23:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-callablereturnbinds.php:24:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): list<1> given
+callablereturnbinds.php:24:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given
 callablereturnbinds.php:25:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given
-callablereturnbinds.php:27:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
-callablereturnbinds.php:28:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
+callablereturnbinds.php:27:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|list<1> given
+callablereturnbinds.php:28:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|list<1> given
 callablereturnbinds.php:29:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
 callablereturnbinds.php:30:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed, mixed} given
 callablereturnbinds.php:32:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Callablereturnbinds\B<mixed> given
-callablereturnbinds.php:33:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
 callablereturnbinds.php:33:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturnbinds.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{5, 5} given
 callablereturnbinds.php:35:53 possibly-invalid-return-statement function returns 5|list<1>, declared int
@@ -719,7 +718,6 @@ callablereturnbinds.php:44:30 invalid-argument argument $values of PHPStan\dumpT
 callablereturnbinds.php:46:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 callablereturnbinds.php:46:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 callablereturnbinds.php:55:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|'a'|null given
-callablereturnbinds.php:55:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|'a'|null given
 callablereturns.php:12:18 unused-local-parameter Callablereturns\tap never uses its parameter $c
 callablereturns.php:38:1 missing-iterable-value-type Callablereturns\run has parameter $arr with no value type in iterable type array
 callablereturns.php:39:6 non-existent-method method Callablereturns\A::nope() does not exist

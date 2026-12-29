@@ -357,6 +357,9 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 	}
 	if v, ok := ast.As[ast.Variable](e); ok {
 		if held, ok := s.get(ast.VariableName(a.src.Text, v)); ok {
+			if held.nothingKnown() {
+				held.native = t
+			}
 			return normalized(t, held.native).overflowing(held.overflows).doubting(held.doubted).missing(held.missable || held.maybe && a.atFileLevel()).yielding(held.yieldsMissable)
 		}
 		return certain(t)
