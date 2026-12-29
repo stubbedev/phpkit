@@ -83,6 +83,8 @@ type variableChunk struct {
 	memberless bool
 	// doubted tells that each path of the chunk that reads a member is doubted.
 	doubted bool
+	// staticless tells that each path of the chunk that reads a static property is doubted.
+	staticless bool
 	// unclosed tells that nothing in the chunk is a closed resource.
 	unclosed bool
 }
@@ -106,7 +108,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.fleeting, c.lacks, c.memberless, c.doubted, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, [numLambdaDrops]bool{}, false, false, false, 1
+	c.held, c.settled, c.fleeting, c.lacks, c.memberless, c.doubted, c.staticless, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, [numLambdaDrops]bool{}, false, false, false, false, 1
 	return c
 }
 
@@ -195,7 +197,7 @@ func (x *variables) doubt(at int) {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled, c.fleeting, c.lacks, c.memberless, c.doubted, c.unclosed = false, false, [numLambdaDrops]bool{}, false, false, false
+		c.settled, c.fleeting, c.lacks, c.memberless, c.doubted, c.staticless, c.unclosed = false, false, [numLambdaDrops]bool{}, false, false, false, false
 		x.pool.part(c)
 		return c
 	}
@@ -627,6 +629,18 @@ func (x *variables) ofClasses(visit func(at int, v *variable)) {
 	for _, at := range x.names.statics {
 		held(at)
 	}
+}
+
+// undoubtedStatic tells whether a path that is not doubted reads a static property.
+func (x *variables) undoubtedStatic() bool {
+	found := false
+	reads := func(v *variable) bool { return !v.doubted && readsStatic(v.name) }
+	if x.manyPaths() {
+		x.ofClasses(func(_ int, v *variable) { found = found || reads(v) })
+		return found
+	}
+	x.eachMeeting(undoubtedPath, func(c *variableChunk) *bool { return &c.staticless }, reads, func(int, *variable) { found = true })
+	return found
 }
 
 // undoubtedReader tells whether a path that is not doubted may read a property, or one that

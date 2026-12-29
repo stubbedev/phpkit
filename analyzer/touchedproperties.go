@@ -132,9 +132,10 @@ func (a *Analyzer) touchedOn(site bodySite, params ast.Nodes[ast.Param], touched
 	if v, ok := ast.As[ast.Variable](object); ok && madeAlone(a.receiverUses(site, ast.VariableName(site.src.Text, v))) {
 		return
 	}
-	classes, known := a.lambdaReceivers(site, params, object)
+	var few [fewTargets]codex.Class
+	classes, known := a.lambdaReceivers(site, params, object, few[:0])
 	if !known {
-		classes, known = a.siteReceivers(site, object)
+		classes, known = a.siteReceivers(site, object, few[:0])
 	}
 	a.pathsDoubted(property, func(path string) bool {
 		return !known && a.readsOn(path, property, types.Type{}, s) ||
@@ -197,17 +198,19 @@ func (a *Analyzer) anyObjectTouched(s *scope) {
 // pathsDoubted doubts the paths that read a property and of which reached tells, but for those of an
 // object that nothing else can refer to.
 func (a *Analyzer) pathsDoubted(property string, reached func(path string) bool, s *scope) {
-	var paths []string
+	mark := len(s.aliases.keys)
 	site := a.lambdaSite(a.functionRoot())
 	s.vars.undoubtedReading(property, func(_ int, v *variable) {
 		if variable, _, _ := strings.Cut(v.name, pathSeparator); reached(v.name) && !madeAlone(a.receiverUsesHere(site, variable)) {
-			paths = append(paths, v.name)
+			s.aliases.keys = append(s.aliases.keys, v.name)
 		}
 	})
+	paths := s.aliases.keys[mark:]
 	for _, path := range paths {
 		s.doubt(path)
 		a.flow.doubts = true
 	}
+	s.popKeys(paths)
 }
 
 // readsOn tells whether a path reads a property of an object that may be of a type.

@@ -195,7 +195,8 @@ func (a *Analyzer) siteTargets(site bodySite, n ast.Node, targets []declared) ([
 		return append(targets, declared{member: fn, kind: FunctionCall, ok: found}), found
 	case ast.KindMethodCall:
 		call := ast.Narrow[ast.MethodCall](n)
-		classes, ok := a.siteReceivers(site, call.Object())
+		var few [fewTargets]codex.Class
+		classes, ok := a.siteReceivers(site, call.Object(), few[:0])
 		if !ok {
 			return nil, false
 		}
@@ -268,10 +269,10 @@ func (a *Analyzer) siteCreated(site bodySite, created ast.New) (codex.Class, boo
 	return a.siteClass(site, created.Class())
 }
 
-func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class, bool) {
+func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr, classes []codex.Class) ([]codex.Class, bool) {
 	owner, owned := site.owner()
 	if codex.IsThis(object, site.src.Text) {
-		return []codex.Class{owner.class}, owned
+		return append(classes, owner.class), owned
 	}
 	var declared types.Type
 	switch object.Kind() {
@@ -284,13 +285,13 @@ func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class,
 		param, isParam := parameterNamed(site.member, name)
 		switch {
 		case !isParam && uses.assignments == 1:
-			return a.siteReceivers(site, uses.value)
+			return a.siteReceivers(site, uses.value, classes)
 		case isParam && uses.assignments == 0 && param.Flags()&(symbols.ByRef|symbols.Variadic) == 0:
 			declared = param.Type()
 		}
 	case ast.KindNew:
 		class, ok := a.siteCreated(site, ast.Narrow[ast.New](object))
-		return []codex.Class{class}, ok
+		return append(classes, class), ok
 	case ast.KindPropertyFetch:
 		fetch := ast.Narrow[ast.PropertyFetch](object)
 		name, named := ast.As[ast.IdentifierExpr](fetch.Name())
@@ -303,7 +304,7 @@ func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class,
 		}
 		declared = look.Member().Type()
 	}
-	return a.classesOf(declared)
+	return a.classesOf(declared, classes)
 }
 
 type objectUses struct {

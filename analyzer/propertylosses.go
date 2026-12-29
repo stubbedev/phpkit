@@ -315,7 +315,8 @@ func (w *lossWalk) elsewhere(object ast.Expr) bool {
 			return true
 		}
 	}
-	classes, ok := w.a.siteReceivers(w.site, object)
+	var few [fewTargets]codex.Class
+	classes, ok := w.a.siteReceivers(w.site, object, few[:0])
 	own := w.a.arena.Named(w.class.Name(), types.Exact)
 	return ok && !slices.ContainsFunc(classes, func(k codex.Class) bool {
 		return !w.a.check.Disjoint(own, w.a.arena.Named(k.Name(), types.Exact))

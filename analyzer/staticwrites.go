@@ -218,7 +218,8 @@ func (a *Analyzer) lambdaStatics(lambda ast.Expr) staticReach {
 	if !known {
 		a.staticSiteRead(at, site, func(site bodySite, n ast.Node, targets []declared) ([]declared, bool) {
 			if call, ok := ast.As[ast.MethodCall](n); ok {
-				if classes, resolved := a.lambdaReceivers(site, params, call.Object()); resolved {
+				var few [fewTargets]codex.Class
+				if classes, resolved := a.lambdaReceivers(site, params, call.Object(), few[:0]); resolved {
 					return methodsNamed(classes, call.Name(), site.src.Text, targets)
 				}
 			}
@@ -230,7 +231,7 @@ func (a *Analyzer) lambdaStatics(lambda ast.Expr) staticReach {
 
 // lambdaReceivers gives the classes of what a variable of a lambda holds that it declares or
 // assigns itself.
-func (a *Analyzer) lambdaReceivers(site bodySite, params ast.Nodes[ast.Param], object ast.Expr) ([]codex.Class, bool) {
+func (a *Analyzer) lambdaReceivers(site bodySite, params ast.Nodes[ast.Param], object ast.Expr, classes []codex.Class) ([]codex.Class, bool) {
 	v, ok := ast.As[ast.Variable](object)
 	if !ok {
 		return nil, false
@@ -238,14 +239,14 @@ func (a *Analyzer) lambdaReceivers(site bodySite, params ast.Nodes[ast.Param], o
 	name := ast.VariableName(site.src.Text, v)
 	for _, p := range params.All() {
 		if ast.VariableName(site.src.Text, p.Var()) == name {
-			return a.classesOf(a.native(p.Type()))
+			return a.classesOf(a.native(p.Type()), classes)
 		}
 	}
 	uses, kept := a.receiverUses(site, name)
 	if !kept || uses.assignments != 1 {
 		return nil, false
 	}
-	return a.siteReceivers(site, uses.value)
+	return a.siteReceivers(site, uses.value, classes)
 }
 
 func (a *Analyzer) staticCallee(d declared) {
@@ -378,12 +379,7 @@ func (s *scope) holdsStatics() bool {
 	if s.references.toStatics() {
 		return true
 	}
-	if s.vars.count(pathVariable) == 0 {
-		return false
-	}
-	holds := false
-	s.vars.ofClasses(func(_ int, v *variable) { holds = holds || !v.doubted && readsStatic(v.name) })
-	return holds
+	return s.vars.undoubtedStatic()
 }
 
 // staticsForgotten forgets what is known of the static properties that other code wrote. What a
