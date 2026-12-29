@@ -158,7 +158,7 @@ undefinedproperties.php:19:10 unnecessary-nullsafe ?-> on $nf?->x on the left si
 undefinedproperties.php:19:10 mixed-conversion echo cannot convert mixed
 undefinedproperties.php:20:10 non-existent-property property Undefinedproperties\F::$x does not exist
 undefinedproperties.php:20:10 mixed-conversion echo cannot convert mixed
-undefinedproperties.php:21:10 non-nullable-coalesce $m->pr on the left side of ?? is always set and never null
+undefinedproperties.php:21:10 mixed-conversion echo cannot convert mixed
 undefinedproperties.php:22:10 mixed-conversion echo cannot convert mixed
 undefinedproperties.php:24:10 inaccessible-property property Undefinedproperties\W::$pt is not visible here
 undefinedproperties.php:24:10 unnecessary-nullsafe ?-> on $nw?->pt on the left side of ?? is unnecessary: use -> instead

@@ -92,7 +92,7 @@ func (a *Analyzer) reachedProperty(k codex.Class, name, magic string) (codex.Loo
 		return look, ok
 	}
 	if _, handled := k.Method(magic); handled {
-		look, _ = look.Tagged()
+		return look.Tagged()
 	}
 	return look, true
 }
