@@ -4000,7 +4000,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 					return types.Type{}
 				}
 			}
-			if a.strict&StrictMaybes != 0 && (!x.kind.calls() || a.onlyObject(object)) && a.readsMissingProperty() {
+			if a.strict&StrictMaybes != 0 && (!x.kind.calls() || onlyObject(a.typeBuf[mark:end])) && a.readsMissingProperty() {
 				a.report(member(accessCodesOf[x.kind].missing, x.at, token.TextObject, x.name))
 			}
 			return types.Type{}
@@ -4281,8 +4281,8 @@ func (a *Analyzer) subsumedAt(atoms []types.Type, atom types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) onlyObject(t types.Type) bool {
-	return a.allOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindObject || atom.Kind() == types.KindNull })
+func onlyObject(atoms []types.Type) bool {
+	return !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !isAnyObject(atom) && !isNull(atom) })
 }
 
 func (a *Analyzer) objectClass(atom types.Type, x access, s *scope) (codex.Class, types.Type, bool) {

@@ -1063,6 +1063,7 @@ lambdacallsmethod.php:142:1 missing-return-type LambdaCallsMethod\magic has no r
 lambdacallsmethod.php:153:1 missing-return-type LambdaCallsMethod\bounded has no return type
 lambdacallsmethod.php:164:1 missing-return-type LambdaCallsMethod\unbounded has no return type
 lambdacallsmethod.php:166:5 non-existent-property property object::$n does not exist
+lambdacallsmethod.php:167:15 non-existent-method method object::bump() does not exist
 lambdacallsmethod.php:168:15 non-existent-property property object::$n does not exist
 lambdacallsmethod.php:173:1 missing-return-type LambdaCallsMethod\oneOfTwo has no return type
 lambdacallsmethod.php:176:15 non-existent-method method LambdaCallsMethod\Base::bump() does not exist

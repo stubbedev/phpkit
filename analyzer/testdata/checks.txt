@@ -1531,6 +1531,15 @@ strictreturns.php:15:35 possibly-invalid-return-statement App\StrictReturns\text
 strictreturns.php:15:1 too-wide-return-type App\StrictReturns\text never returns string, so it can be removed from the return type
 strictreturns.php:17:34 possibly-invalid-return-statement App\StrictReturns\truth returns 1|null, declared bool|null
 strictreturns.php:17:1 too-wide-return-type App\StrictReturns\truth never returns bool, so it can be removed from the return type
+templateobjects.php:9:5 non-existent-method method object::bump() does not exist
+templateobjects.php:16:5 non-existent-method method object::bump() does not exist
+templateobjects.php:23:15 non-existent-method method object::bump() does not exist
+templateobjects.php:28:5 non-existent-method method object::bump() does not exist
+templateobjects.php:35:5 non-existent-method method ArrayObject::bump() does not exist
+templateobjects.php:42:5 non-existent-property property object::$n does not exist
+templateobjects.php:43:5 non-existent-method method object::bump() does not exist
+templateobjects.php:50:5 non-existent-method method object::bump() does not exist
+templateobjects.php:66:5 non-existent-method method Countable::bump() does not exist
 templateorder.php:9:1 required-template-after-optional template type B of Checks\TemplateOrder\K has no default but follows A, which has one
 templateorder.php:9:1 required-template-after-optional template type D of Checks\TemplateOrder\K has no default but follows C, which has one
 templateorder.php:16:1 required-template-after-optional template type B of Checks\TemplateOrder\f has no default but follows A, which has one
