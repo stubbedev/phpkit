@@ -3554,30 +3554,36 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 		thrown = &thrownCaptures{atOnce: atOnce}
 	}
 	pass := func() (valued, []valued) {
-		a.closureParams = expected
+		a.closureParams, a.closureSite, a.closurePlace = expected, site, place
 		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made, thrown: thrown})
 	}
+	held, settled := valued{}, false
 	var priced types.Type
+	asked := a.pricedFor == c.ID()
 	if len(refs) > 0 {
-		resumed := a.rereads.resumeCaptures(reading, refs, a.either)
+		known := a.resumeCaptures(reading, refs, s)
 		a.quiet++
-		settled := a.settleCaptures(refs, pass, reading)
+		held, settled = a.settleCaptures(refs, pass, reading)
 		for _, ref := range refs {
 			s.set(ref.variable, ref.valued)
 		}
-		if !resumed && a.seedCaptures(c, refs, atOnce) {
-			settled = a.settleCaptures(refs, pass, reading)
+		if !a.pricing && !known {
+			a.rereads.keepSettled(reading, refs, settled)
+		}
+		if !known && a.seedCaptures(c, refs, atOnce) {
+			held, settled = a.settleCaptures(refs, pass, reading)
 		}
 		if !a.pricing {
 			a.rereads.keepCaptures(reading, refs)
 		}
-		if !resumed && settled.typ.Return().Kind() != types.KindVoid && a.rereads.again(reading) {
-			priced = a.pricedClosure(refs, pass)
+		if asked && !known && held.typ.Return().Kind() != types.KindVoid && a.rereads.again(reading) {
+			priced, settled = a.pricedClosure(refs, pass), false
 		}
 		a.quiet--
 	}
-	a.closureSite, a.closurePlace = site, place
-	held, _ := pass()
+	if !settled || a.quiet == 0 {
+		held, _ = pass()
+	}
 	a.capturesHeld(c, refs, s)
 	if thrown != nil {
 		a.capturesThrown(c, thrown)
@@ -3624,31 +3630,35 @@ func (a *Analyzer) pricedClosure(refs []written, pass func() (valued, []valued))
 	return priced.typ
 }
 
-func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued), reading rereadAt) valued {
-	var closure valued
+// settleCaptures reads a closure until what it captures by reference no longer changes, and
+// tells whether it came to that.
+func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued), reading rereadAt) (closure valued, settled bool) {
 	for round := 0; a.rereads.again(reading); round++ {
 		var end []valued
 		closure, end = pass()
-		settled := true
+		settled = true
 		for i := range refs {
 			joined := refs[i].with(end[i], func(before, after types.Type) types.Type { return a.joinedCapture(before, after, round) })
 			if types.Equal(joined.typ, refs[i].typ) {
 				continue
 			}
 			refs[i].valued, settled = joined, false
+			if round >= widenAfter {
+				a.rereads.noteWidened(reading, refs[i].variable)
+			}
 		}
 		if settled {
-			return closure
+			return closure, true
 		}
 	}
 	if a.listsCaptured() {
 		a.anyCaptured(refs)
-		return closure
+		return closure, false
 	}
 	for i := range refs {
 		refs[i].valued = a.writtenUnlisted(refs[i].valued)
 	}
-	return closure
+	return closure, false
 }
 
 // anyCaptured lets variables captured by reference hold anything, as what the closure

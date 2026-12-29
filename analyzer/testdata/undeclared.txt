@@ -4848,6 +4848,23 @@ writtenaliases.php:35 $text = $text . 'a' => non-falsy-string
 writtenaliases.php:37 $kept[] = $text => non-falsy-string
 writtenaliases.php:5:1 missing-return-type Undeclared\WrittenAliases\writtenByAnotherName has no return type
 writtenaliases.php:27:1 missing-return-type Undeclared\WrittenAliases\writtenByALoop has no return type
+writtenbetween.php:9 $held = $given => int
+writtenbetween.php:10 $seen = $held => int|non-falsy-string
+writtenbetween.php:10 $read = function () use (&$held): void { $seen = $held; echo get_debug_type($seen), "\n"; } => Closure(): void
+writtenbetween.php:11 $held = anything() . 'text' => non-falsy-string
+writtenbetween.php:16 $held = 1 => 1
+writtenbetween.php:18 $seen = $held => 1|array{1}
+writtenbetween.php:18 $read = function () use (&$held): void { $seen = $held; echo get_debug_type($seen), "\n"; } => Closure(): void
+writtenbetween.php:19 $held = [1] => array{1}
+writtenbetween.php:19 $write = function () use (&$held): void { $held = [1]; } => Closure(): void
+writtenbetween.php:17 $outer = function () use (&$held): void {
+        $read = function () use (&$held): void { $seen = $held; echo get_debug_type($seen), "\n"; };
+        $write = function () use (&$held): void { $held = [1]; };
+        $read();
+        $write();
+        $read();
+    } => Closure(): void
+writtenbetween.php:11:17 invalid-operand . on mixed and 'text'
 writtenbyname.php:11 $r = &$x => mixed
 writtenbyname.php:20 $got = $n => mixed
 writtenbyname.php:28 $got = $n => mixed

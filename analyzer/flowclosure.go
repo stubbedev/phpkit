@@ -696,8 +696,9 @@ func (a *Analyzer) seedCaptures(closure ast.Closure, refs []written, atOnce bool
 	for _, capture := range site.captures {
 		for i := range refs {
 			if refs[i].variable == capture.variable && !refs[i].typ.IsNil() && !capture.typ.IsNil() {
-				refs[i].valued = a.writtenListed(refs[i].valued, capture.typ, site.given)
-				seeded = true
+				joined := a.writtenListed(refs[i].valued, capture.typ, site.given)
+				seeded = seeded || joined != refs[i].valued
+				refs[i].valued = joined
 			}
 		}
 	}

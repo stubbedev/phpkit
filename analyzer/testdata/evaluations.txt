@@ -51,5 +51,7 @@ inclosure 1 `$x = function () { return $this->g(); };`
 inclosurecalled 1 `$x = (function () { return $this->g(); })();`
 inarrow 1 `$x = fn () => $this->g();`
 incallback 1 `$x = array_map(fn ($v) => $this->g(), $l);`
-closurebyref 7 `$x = function () use (&$t) { $t = $this->g(); }; $x();`
+closurebyref 5 `$x = function () use (&$t) { $t = $this->g(); }; $x();`
 closureinloop 2 `foreach ($l as $v) { $x = fn () => $this->g(); }`
+twoclosuresbyref 13 `$x = function () use (&$t) { $y = function () use (&$t) { $t = $this->g(); }; $y(); return $t; }; $x();`
+threeclosuresbyref 29 `$x = function () use (&$t) { $y = function () use (&$t) { $z = function () use (&$t) { $t = $this->g(); }; $z(); }; $y(); return $t; }; $x();`

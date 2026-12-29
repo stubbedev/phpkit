@@ -37,6 +37,7 @@ type surroundings struct {
 	outsideRead    codeSet
 	madeCaptures   []madeCapture
 	closurePriced  types.Type
+	pricedFor      ast.NodeID
 	pricing        bool
 	sends          []lambdaSend
 	// strays are the lambdas in an array literal whose keys what takes the array does not declare.

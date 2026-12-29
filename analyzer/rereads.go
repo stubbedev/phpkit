@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -27,6 +29,8 @@ type reread struct {
 	back     []jumped
 	from     *scope
 	captures []valued
+	settled  []valued
+	widened  []string
 	closures []closureSite
 	lambda   types.Type
 	run      uint32
@@ -158,25 +162,80 @@ func writes(e ast.Expr) bool {
 	return steps || e.Kind() == ast.KindAssign
 }
 
-func (r *rereads) resumeCaptures(at rereadAt, refs []written, either func(x, y types.Type) types.Type) bool {
-	if r.exact(at) || r.nodes[at].captures == nil {
+// resumeCaptures lets variables that a closure captures by reference hold what they did when it
+// was read before. Where it was read too often that is all they are taken to hold, which it tells.
+// Else they hold what the closure alone made of them, where it is made with no less than then.
+// Reading a closure for what it may return with any references leaves nothing for the next time.
+func (a *Analyzer) resumeCaptures(at rereadAt, refs []written, s *scope) (known bool) {
+	if at == outermost {
 		return false
 	}
-	for i, kept := range r.nodes[at].captures {
-		refs[i].valued = refs[i].with(kept, either)
+	kept := &a.rereads.nodes[at]
+	if !a.rereads.exact(at) && kept.captures != nil {
+		a.resume(refs, kept.captures)
+		return true
 	}
-	return true
+	resumed := len(kept.settled) > 0 && a.growsFrom(kept, s)
+	if resumed {
+		a.resume(refs, kept.settled)
+	}
+	if a.pricing {
+		return false
+	}
+	if !resumed {
+		kept.widened = kept.widened[:0]
+	}
+	a.releaseHead(kept)
+	kept.entry = a.clone(s)
+	return false
+}
+
+func (a *Analyzer) resume(refs []written, kept []valued) {
+	for i, held := range kept {
+		refs[i].valued = refs[i].with(held, a.either)
+	}
+}
+
+// growsFrom tells whether a closure is made with no less than when it was read before, and with
+// just what it was then where a variable was widened: from other values that one may stay
+// narrower.
+func (a *Analyzer) growsFrom(kept *reread, entry *scope) bool {
+	return entry.references.live() == 0 && !slices.ContainsFunc(kept.widened, func(name string) bool {
+		return entry.surely(name) != kept.entry.surely(name)
+	}) && a.holdsAll(entry, kept.entry)
+}
+
+// noteWidened notes that a variable that a closure captures by reference was widened.
+func (r *rereads) noteWidened(at rereadAt, name string) {
+	if at != outermost && !slices.Contains(r.nodes[at].widened, name) {
+		r.nodes[at].widened = append(r.nodes[at].widened, name)
+	}
+}
+
+// keepSettled keeps what a closure alone makes of the variables that it captures by reference,
+// where that came to an end.
+func (r *rereads) keepSettled(at rereadAt, refs []written, settled bool) {
+	if at == outermost {
+		return
+	}
+	if !settled {
+		refs = nil
+	}
+	r.nodes[at].settled = keptValues(r.nodes[at].settled, refs)
 }
 
 func (r *rereads) keepCaptures(at rereadAt, refs []written) {
-	if r.exact(at) {
-		return
+	if !r.exact(at) {
+		r.nodes[at].captures = keptValues(r.nodes[at].captures, refs)
 	}
-	kept := r.nodes[at].captures[:0]
+}
+
+func keptValues(kept []valued, refs []written) []valued {
+	kept = kept[:0]
 	for _, ref := range refs {
 		kept = append(kept, ref.valued)
 	}
-	r.nodes[at].captures = kept
+	return kept
 }
 
 func (r *rereads) keptClosures(at rereadAt) []closureSite {
@@ -207,6 +266,8 @@ func (a *Analyzer) keepHead(at rereadAt, entry, head *scope, least bool) {
 func (a *Analyzer) releaseHead(kept *reread) {
 	if kept.head != nil {
 		a.release(kept.head)
+	}
+	if kept.entry != nil {
 		a.release(kept.entry)
 	}
 	kept.head, kept.entry = nil, nil

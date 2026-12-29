@@ -435,6 +435,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		a.frameLambda(d, i, args)
 		a.closureParams, a.closurePlace = params, a.argumentPlace(d, i, args)
 		a.runsAtOnce = d.ok && a.neverKeeps(d, i, args[i].name)
+		a.pricedFor = arg.Value().ID()
 		a.argument(&args[i], arg, i, s, d)
 		if arg.Value().Kind() == ast.KindClosure {
 			args[i].priced = a.withoutStandIns(a.closurePriced)
@@ -759,7 +760,7 @@ func (a *Analyzer) probeLambda(l lambda, binds []bound, s *scope) types.Type {
 func (a *Analyzer) probeClosure(value ast.Expr, params []types.Type, s *scope) types.Type {
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 	probe := a.clone(s)
-	a.closureParams = params
+	a.closureParams, a.pricedFor = params, value.ID()
 	a.quiet++
 	closure := a.expr(value, probe)
 	a.quiet--
