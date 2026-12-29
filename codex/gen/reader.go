@@ -35,7 +35,6 @@ const (
 	extendsClause      = space + token.TextExtends + space
 	implementsClause   = space + token.TextImplements + space
 	willChange         = token.TextAttribute + token.TextNamespaceSeparator + token.TextReturnTypeChange + closeAttribute + space
-	errSyntax          = "%s:%d: %s"
 )
 
 var tagRoles = map[phpdoc.TagKind]role{
@@ -70,8 +69,7 @@ func readStubs(path, src string, version token.Version) ([]*decl, error) {
 	var syntax error
 	err := parser.Inspect(src, target, func(tree *ast.File) {
 		if i := slices.IndexFunc(tree.Errors, func(e ast.Error) bool { return parser.BreaksSyntax(e) && !reservedName(src, e) }); i >= 0 {
-			e := tree.Errors[i]
-			syntax = fmt.Errorf(errSyntax, path, e.Start, e.Message)
+			syntax = tree.Errors[i].In(path, src)
 			return
 		}
 		r.tree = tree

@@ -1,0 +1,4 @@
+# Code, then its first syntax error as an error in the file a.php, or nothing.
+"<?php\n$a = 1;\n" ""
+"<?php\n$a = 1;\n  $b = ;\n$c = ;\n" "a.php:3:8: syntax error, unexpected ';', expected an expression"
+"<?php\ntry { }\n" "a.php:2:1: cannot use try without catch or finally"

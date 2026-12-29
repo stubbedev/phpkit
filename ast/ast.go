@@ -376,6 +376,31 @@ type Error struct {
 	Message string
 }
 
+// SyntaxError is an Error in a file. Lines and columns count from 1, columns in bytes.
+type SyntaxError struct {
+	Path         string
+	Line, Column int
+	Message      string
+}
+
+func (e *SyntaxError) Error() string {
+	return fmt.Sprintf(errSyntax, e.Path, e.Line, e.Column, e.Message)
+}
+
+// In tells where in the file with the source src the error is.
+func (e Error) In(path, src string) *SyntaxError {
+	line, col := NewLines(src).Position(e.Start)
+	return &SyntaxError{Path: path, Line: line + 1, Column: col + 1, Message: e.Message}
+}
+
+// Err gives the first of the Errors as a SyntaxError, or nil where PHP accepts the file.
+func (f *File) Err(path, src string) error {
+	if len(f.Errors) == 0 {
+		return nil
+	}
+	return f.Errors[0].In(path, src)
+}
+
 // Children visits the direct children of a node in the order of the fields of its kind,
 // without those that are nil.
 func Children(n Node, visit func(Node)) {
