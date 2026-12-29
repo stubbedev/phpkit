@@ -163,31 +163,12 @@ func (f *flowReader) answersAny(c flowCallee, calls string) {
 // boundObject gives the argument of a method of Closure that is the object to bind it to.
 var boundObject = map[string]int{token.TextCallClosure: 0, token.TextBindTo: 0, token.TextBind: 1}
 
-// staticUnknown follows a static property or a constant of a class that is computed or not
-// declared.
-func (f *flowReader) staticUnknown(n ast.Node, kind analyzer.UseKind) {
-	use := analyzer.Use{Kind: kind, Why: analyzer.UnknownName}
-	receiver, _, _ := ast.MemberAccess(n)
-	if class, written := codex.ClassOf(receiver, codex.Source{Path: f.path, Text: f.seen.Src, Names: f.seen.Names}); written {
-		use.Why, use.Class = analyzer.UnknownClass, class.Name
-	}
-	f.open(f.value(n.ID()), n.ID(), use, false)
-	f.open(f.atNode(cellWritten, n.ID()), n.ID(), use, true)
-	f.staticNamed(n)
-}
-
 // undeclared follows the use of a member that the class of the object does not have: that of
 // another class, for a closure that is bound to one of its objects.
 func (f *flowReader) undeclared(n ast.Node) {
 	switch n.Kind() {
 	case ast.KindPropertyFetch:
 		f.dynamic(n)
-	case ast.KindStaticPropertyFetch:
-		f.staticUnknown(n, analyzer.UseRead)
-	case ast.KindClassConstFetch:
-		if f.memberNamed(n) != namedItem(token.TextClass) {
-			f.staticUnknown(n, analyzer.UseConstant)
-		}
 	case ast.KindMethodCall:
 		if text, ok := codex.MemberName(ast.Narrow[ast.MethodCall](n).Name(), f.seen.Src); ok && !ast.ArgsOf(n).CreatesClosure() {
 			f.calledUnknown(n, analyzer.Use{Kind: analyzer.UseCall, Why: analyzer.UnknownValue, Method: text})
@@ -210,7 +191,7 @@ func (f *flowReader) access(n ast.Node, use analyzer.Use) {
 		}
 		return
 	}
-	if use.Why == analyzer.UnknownClass {
+	if use.Why == analyzer.UnknownClass || n.Kind() == ast.KindStaticPropertyFetch {
 		f.open(at, n.ID(), use, false)
 		f.open(written, n.ID(), use, true)
 	}

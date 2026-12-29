@@ -339,13 +339,67 @@ func (a *Analyzer) entersUse(n ast.NodeID) (outer calleeSite) {
 
 func (a *Analyzer) leavesUse(outer calleeSite) { a.useSite = outer }
 
+// noteClassOpen notes that a static member is used of a class that is not known, or not in every
+// case.
+func (a *Analyzer) noteClassOpen(kind UseKind, ref ast.Expr, target classTarget) {
+	if !a.traces() {
+		return
+	}
+	if !target.dynamic && target.class != (codex.Class{}) {
+		return
+	}
+	if target.source.IsNil() || !a.allOf(target.source, a.tellsKnownClass) {
+		a.noteUnknown(kind, a.doubtOfClass(ref, token.TextNone))
+	}
+}
+
+// noteStaticWritten notes the static property of each of several classes that code may write.
+func (a *Analyzer) noteStaticWritten(classes types.Type, name string) {
+	if !a.traces() || classes.IsNil() {
+		return
+	}
+	for class := range classes.Atoms() {
+		if class.Kind() != types.KindNamed {
+			continue
+		}
+		if k, known := a.classNamed(class.Class()); known {
+			if look, ok := k.Property(name); ok && look.Member().Flags()&symbols.Static != 0 {
+				a.noteUse(UseWrite, k.Name(), look.Name())
+			}
+		}
+	}
+}
+
+// tellsKnownClass tells whether a value is an object or the name of a class that is known, or null,
+// which is none.
+func (a *Analyzer) tellsKnownClass(atom types.Type) bool {
+	if isNull(atom) {
+		return true
+	}
+	object, _ := a.classObject(atom)
+	if object.IsNil() {
+		return false
+	}
+	return a.allOf(object, func(part types.Type) bool {
+		if part.Kind() != types.KindNamed {
+			return false
+		}
+		_, known := a.classNamed(part.Class())
+		return known
+	})
+}
+
+// readsStatic gives the use that reading a static property is.
+func (a *Analyzer) readsStatic() UseKind {
+	if a.undefinedRead == issetRead {
+		return UseTest
+	}
+	return UseRead
+}
+
 func (a *Analyzer) staticPropertyRead(k codex.Class, look codex.Lookup) {
-	switch {
-	case look.Member().Flags()&symbols.Static == 0:
-	case a.undefinedRead == issetRead:
-		a.noteUse(UseTest, k.Name(), look.Name())
-	default:
-		a.noteUse(UseRead, k.Name(), look.Name())
+	if look.Member().Flags()&symbols.Static != 0 {
+		a.noteUse(a.readsStatic(), k.Name(), look.Name())
 	}
 }
 
@@ -448,7 +502,8 @@ func (a *Analyzer) noteModified(target ast.Expr) {
 func (in *recorder) addModified(first uint32) {
 	for _, c := range in.callees[first:] {
 		if c.kind == UseRead {
-			in.addCallee(resolution{callee: in.callee(c), kind: UseWrite}, first)
+			c.kind, c.direct = UseWrite, false
+			in.addRef(c, first)
 		}
 	}
 }

@@ -5516,6 +5516,7 @@ func (a *Analyzer) storedAs(native, value types.Type) types.Type {
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
 	defer a.leavesUse(a.entersUse(p.ID()))
 	target, ok := a.classAccessed(p.Class(), s)
+	a.noteClassOpen(UseWrite, p.Class(), target)
 	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
@@ -5523,11 +5524,15 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 		a.widths.unknown = true
 		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() && !a.infersAsPsalm() {
 			a.eachName(names, func(name string) types.Type { return a.staticAssigned(p, target, name, value.typ) })
+		} else {
+			a.noteUnknown(UseWrite, doubt{why: UnknownName})
 		}
 		return
 	}
 	if !ok {
-		a.staticAccessOnOther(propertyWrite, ast.VariableName(a.src.Text, v), target, p.Span())
+		name := ast.VariableName(a.src.Text, v)
+		a.noteStaticWritten(target.receiver, name)
+		a.staticAccessOnOther(propertyWrite, name, target, p.Span())
 		return
 	}
 	k := target.class
@@ -5601,6 +5606,7 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.classAccessed(p.Class(), s)
+	a.noteClassOpen(a.readsStatic(), p.Class(), target)
 	a.deprecatedClass(target, p.Class())
 	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
@@ -5660,6 +5666,7 @@ func (a *Analyzer) staticFetched(p ast.StaticPropertyFetch, target classTarget, 
 func (a *Analyzer) dynamicStaticFetch(p ast.StaticPropertyFetch, target classTarget, known bool, s *scope) types.Type {
 	names := a.dynamicStaticNames(p, s)
 	if !known || names.IsNil() || a.infersAsPsalm() {
+		a.noteUnknown(a.readsStatic(), doubt{why: UnknownName})
 		return a.arena.Mixed(types.MixedAny)
 	}
 	defer a.leaveSources(a.enterSources())
@@ -5682,6 +5689,9 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		return a.arena.UnresolvedMixed()
 	}
 	target, ok := a.classAccessed(c.Class(), s)
+	if !named || !strings.EqualFold(name, token.TextClass) {
+		a.noteClassOpen(UseConstant, c.Class(), target)
+	}
 	a.deprecatedClass(target, c.Class())
 	a.stringAsClass(target.source, c.Class().Span())
 	if named {
@@ -5757,7 +5767,9 @@ func (a *Analyzer) dynamicConstant(c ast.ClassConstFetch, target classTarget, kn
 		a.noConstantName(c.Name(), name)
 		return unchecked
 	}
-	if literal, ok := name.StringValue(); ok && known && !strings.EqualFold(literal, token.TextClass) {
+	if literal, ok := name.StringValue(); !ok || !known {
+		a.noteUnknown(UseConstant, doubt{why: UnknownName})
+	} else if !strings.EqualFold(literal, token.TextClass) {
 		a.fetchedConstant(target, target.class, literal, c.Span())
 	}
 	return unchecked

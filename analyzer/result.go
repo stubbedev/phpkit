@@ -387,7 +387,11 @@ func (in *recorder) addCallee(r resolution, first uint32) {
 	if r.doubt.why != 0 {
 		named = Callee{Class: r.doubt.class, Name: r.doubt.method}
 	}
-	added := calleeRef{class: in.name(named.Class), name: in.name(named.Name), from: r.from, kind: r.kind, direct: r.site.direct, why: r.doubt.why}
+	in.addRef(calleeRef{class: in.name(named.Class), name: in.name(named.Name), from: r.from, kind: r.kind, direct: r.site.direct, why: r.doubt.why}, first)
+}
+
+// addRef adds what a node uses to those from the first on, once.
+func (in *recorder) addRef(added calleeRef, first uint32) {
 	for i, c := range in.callees[first:] {
 		if c.kind == added.kind && c.from == added.from && c.class == added.class && c.name == added.name && c.why == added.why {
 			in.callees[int(first)+i].direct = c.direct || added.direct
