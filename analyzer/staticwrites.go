@@ -59,7 +59,10 @@ type staticBody struct {
 	// known, also where not all of them were followed.
 	unnamedBelow bool
 	// yields tells that the code is that of a generator, which runs once that is iterated.
-	yields         bool
+	yields bool
+	// onResults tells that methods of what other calls return are called and not yet followed.
+	onResults      bool
+	resultCalls    spread
 	read, followed bool
 }
 
@@ -133,7 +136,7 @@ func (b *staticBody) declared() declared {
 func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySite, ast.Node, []declared) ([]declared, bool)) {
 	u := &a.staticUses
 	writes, touches, calls := int32(len(u.writes)), int32(len(u.touched)), int32(len(u.calls))
-	unknown, unnamed, yields := false, false, false
+	unknown, unnamed, yields, onResults := false, false, false, false
 	write := func(target ast.Expr) {
 		a.staticTarget(site, target)
 		u.noteTouched(site, target)
@@ -153,7 +156,9 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 		} else if call, ok := ast.As[ast.Call](n); ok {
 			unknown = unknown || a.callsUnknown(site, call)
 		} else if call, ok := ast.As[ast.MethodCall](n); ok {
-			unnamed = unnamed || a.callsUnnamed(site, call)
+			_, behind := a.callBehind(site, n)
+			onResults = onResults || behind
+			unnamed = unnamed || !behind && a.callsUnnamed(site, call)
 		}
 		if made, ok := ast.As[ast.New](n); ok {
 			if k, known := a.siteCreated(site, made); known {
@@ -169,7 +174,36 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 	u.touchedOnce(touches, site.src.Text)
 	b := &u.bodies[at]
 	b.read, b.unknown, b.writes, b.calls = true, unknown, spread{writes, int32(len(u.writes))}, spread{calls, int32(len(u.calls))}
-	b.unnamed, b.yields, b.touches = unnamed, yields, spread{touches, int32(len(u.touched))}
+	b.unnamed, b.yields, b.onResults, b.touches = unnamed, yields, onResults, spread{touches, int32(len(u.touched))}
+}
+
+// resultsFollowed gives what a body calls on what other calls return.
+func (a *Analyzer) resultsFollowed(at int32) spread {
+	u := &a.staticUses
+	b := u.bodies[at]
+	if !b.onResults {
+		return b.resultCalls
+	}
+	calls, unnamed := int32(len(u.calls)), b.unnamed
+	site, _ := a.staticSite(&b)
+	a.resultsKept.reset()
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
+		from, behind := a.callBehind(site, n)
+		if !behind {
+			return true
+		}
+		a.keepResults(site, from)
+		var few [fewTargets]declared
+		targets, resolved := a.targetsBehind(site, n, few[:0])
+		for _, target := range targets {
+			a.staticCallee(target)
+		}
+		unnamed = unnamed || !resolved && a.callsUnnamed(site, ast.Narrow[ast.MethodCall](n))
+		return true
+	})
+	b.onResults, b.unnamed, b.resultCalls = false, unnamed, spread{calls, int32(len(u.calls))}
+	u.bodies[at] = b
+	return b.resultCalls
 }
 
 // callsUnknown tells whether a call at a site is that of a value which may stand for any code. A
@@ -190,11 +224,13 @@ func (a *Analyzer) callsUnknown(site bodySite, call ast.Call) bool {
 	return callee.Kind() != ast.KindConstFetch && !isLambda(callee)
 }
 
-// callsUnnamed tells whether a call of a method that is not known is one of what the code was given.
+// callsUnnamed tells whether a call of a method that is not known is one of what the code was given,
+// or got from another call.
 func (a *Analyzer) callsUnnamed(site bodySite, call ast.MethodCall) bool {
-	object, ok := root(call.Object())
+	from := readFrom(call.Object())
+	object, ok := ast.As[ast.Variable](from)
 	if !ok {
-		return false
+		return isCall(from)
 	}
 	name := ast.VariableName(site.src.Text, object)
 	if name == token.TextThis {
@@ -207,7 +243,7 @@ func (a *Analyzer) callsUnnamed(site bodySite, call ast.MethodCall) bool {
 		return true
 	}
 	use, _ := a.usesIn(site, namesOfAll, name)
-	return use.iterated
+	return use.iterated || use.assignments > 0 && isCall(readFrom(use.value))
 }
 
 // lambdaStatics gives what a lambda of the file does to static properties when it is called.
@@ -315,20 +351,31 @@ const (
 	untilUnnamed
 )
 
-func (a *Analyzer) reachedFrom(root int32, calls reachExtent) staticReach {
+func (a *Analyzer) reachedFrom(root int32, extent reachExtent) staticReach {
 	u, followsAll := &a.staticUses, a.twin.analysed()
-	if b := &u.bodies[root]; !followsAll && (b.followed || calls == untilUnnamed && b.unnamedBelow) {
+	if b := &u.bodies[root]; !followsAll && (b.followed || extent == untilUnnamed && b.unnamedBelow) {
 		return staticReach{writes: b.reached.writes, touches: b.reached.touches, unknown: b.reached.unknown, unnamed: b.reached.unnamed || b.unnamedBelow}
 	}
 	u.round++
 	u.bodies[root].seen = u.round
 	u.pending, u.settled = append(u.pending[:0], root), u.settled[:0]
 	unknown, unnamed := false, false
-	for at := 0; at < len(u.pending); at++ {
-		a.staticBodyRead(u.pending[at])
-		b := &u.bodies[u.pending[at]]
+	for at, behind := 0, 0; behind < len(u.pending); {
+		var body int32
+		var calls spread
+		if at < len(u.pending) {
+			body = u.pending[at]
+			a.staticBodyRead(body)
+			calls = u.bodies[body].calls
+			at++
+		} else {
+			body = u.pending[behind]
+			calls = a.resultsFollowed(body)
+			behind++
+		}
+		b := &u.bodies[body]
 		unknown, unnamed = unknown || b.unknown, unnamed || b.unnamed
-		for _, called := range u.calls[b.calls.from:b.calls.to] {
+		for _, called := range u.calls[calls.from:calls.to] {
 			c := &u.bodies[called]
 			a.readsTwin(c.member.File())
 			if c.seen == u.round {
@@ -343,7 +390,7 @@ func (a *Analyzer) reachedFrom(root int32, calls reachExtent) staticReach {
 			u.settled = append(u.settled, called)
 			unknown, unnamed = unknown || c.reached.unknown, unnamed || c.reached.unnamed
 		}
-		if unnamed && calls == untilUnnamed && !followsAll {
+		if unnamed && extent == untilUnnamed && !followsAll {
 			u.bodies[root].unnamedBelow = true
 			return staticReach{unnamed: true}
 		}

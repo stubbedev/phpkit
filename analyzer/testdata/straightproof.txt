@@ -10,3 +10,4 @@ heldwrites searched 0 -
 calledwrites searched 0 -
 callingheirs methods 1 -
 heirswithhook methods 1 -
+resultschained returns 1 joined

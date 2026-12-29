@@ -944,17 +944,18 @@ func namedByVariable(name ast.Expr) bool {
 
 func writtenClass(e ast.Expr) bool { return e.Kind() == ast.KindConstFetch || e.Kind() == ast.KindName }
 
-func root(e ast.Expr) (ast.Variable, bool) {
+func root(e ast.Expr) (ast.Variable, bool) { return ast.As[ast.Variable](readFrom(e)) }
+
+// readFrom gives what the properties and the items are read of.
+func readFrom(e ast.Expr) ast.Expr {
 	for {
 		switch e.Kind() {
-		case ast.KindVariable:
-			return ast.Narrow[ast.Variable](e), true
 		case ast.KindPropertyFetch:
 			e = ast.Narrow[ast.PropertyFetch](e).Object()
 		case ast.KindArrayDimFetch:
 			e = ast.Narrow[ast.ArrayDimFetch](e).Array()
 		default:
-			return ast.Variable{}, false
+			return e
 		}
 	}
 }
