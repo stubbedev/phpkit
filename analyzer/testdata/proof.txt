@@ -219,6 +219,13 @@ checkeditems.php:33:9 impossible-condition !is_int($c['size']) is always false
 checkeditems.php:34:9 missing-throws-docblock CheckedItems\looped can throw LogicException, which it does not declare
 checkeditems.php:44:31 redundant-condition $c['limit'] === 4 is always true
 checkeditems.php:47:10 redundant-condition is_int($c['size']) is always true
+closedbehindtest.php:4:33 unproven-call nothing shows that fwrite accepts these arguments
+closedbehindtest.php:5:38 invalid-argument argument $stream of fclose expects resource, mixed given
+closedbehindtest.php:7:33 unproven-call nothing shows that fwrite accepts these arguments
+closedbehindtest.php:10:33 unproven-call nothing shows that fwrite accepts these arguments
+closedbehindtest.php:14:33 unproven-call nothing shows that fwrite accepts these arguments
+closedbehindtest.php:18:33 unproven-call nothing shows that fwrite accepts these arguments
+closedbehindtest.php:19:1 missing-parameter-type ClosedBehindTest\f5 has parameter $h with no type
 closuresmade.php:26:5 unread-variable variable $function is never read
 closuresmade.php:27:5 unread-variable variable $method is never read
 closuresmade.php:28:5 unread-variable variable $static is never read

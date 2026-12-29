@@ -180,7 +180,8 @@ func (a *Analyzer) narrowOpen(c ast.Expr, s *scope) {
 		return
 	}
 	if key, ok := a.stateKey(args.Args().At(0).Value()); ok {
-		s.leaveStates(key)
+		s.leaveState(closedKey, key)
+		s.leaveState(repeatedKey, key)
 	}
 }
 
