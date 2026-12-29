@@ -178,7 +178,7 @@ func (c *Checker) facing(item, match, other Type) (value Type, optional bool) {
 		return match.Value(), item.Optional() && match.Optional()
 	}
 	if other.Unsealed() {
-		if key, rest := c.restParams(other); c.contains(key, item.Key()) {
+		if key, rest := c.restParams(other); !c.disjoint(key, item.Key()) {
 			return rest, item.Optional()
 		}
 	}
@@ -699,7 +699,7 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 	defer dst.drop(mark)
 	for item := range shape.Elems() {
 		v := c.intersect(dst, item.Value(), value)
-		if !c.contains(key, item.Key()) || v.Kind() == KindNever {
+		if c.disjoint(key, item.Key()) || v.Kind() == KindNever {
 			if !item.Optional() {
 				return dst.Never()
 			}

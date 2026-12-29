@@ -245,7 +245,7 @@ func (m *membership) inArray(t types.Type, v value) bool {
 }
 
 func (m *membership) inShape(t types.Type, v value) bool {
-	if t.IsList() && !v.isList() {
+	if t.IsList() && !v.isList() || t.NonEmpty() && len(v.keys) == 0 {
 		return false
 	}
 	known, last := make([]bool, len(v.keys)), -1

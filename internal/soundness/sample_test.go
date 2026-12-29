@@ -281,7 +281,9 @@ func (g *sampler) shapes(t types.Type, depth int) []string {
 			}
 			items = append(items, keys[0]+arrow+values[0])
 		}
-		out = append(out, bracketed(items))
+		if len(items) > 0 || !t.NonEmpty() {
+			out = append(out, bracketed(items))
+		}
 	}
 	return out
 }

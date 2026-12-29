@@ -122,7 +122,7 @@ func (a *Arena) WithRest(shape, key, value Type) (restKey, restValue Type) {
 // MayBeKey tells whether key may be the key of an item with the key itemKey.
 func (c *Checker) MayBeKey(key, itemKey Type) bool {
 	if key.IsNil() || !allAtoms(key, func(atom Type) bool { return atom.is(literalKeys) }) {
-		return c.Contains(key, itemKey)
+		return !c.Disjoint(key, itemKey)
 	}
 	for atom := range key.Atoms() {
 		if Equal(atom, itemKey) {
