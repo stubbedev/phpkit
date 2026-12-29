@@ -104,6 +104,18 @@ func (a *Analyzer) doubtWrites(key string, written func(rest string) bool, s *sc
 	s.popAliasClass(named)
 }
 
+// undoubtedBeneath tells whether doubtWrites finds anything to doubt.
+func (s *scope) undoubtedBeneath(key string) bool {
+	named := s.pushAliasesOf(key)
+	defer s.popAliasClass(named)
+	for _, v := range s.vars.of(undoubtedPath) {
+		if !v.doubted && slices.ContainsFunc(named, func(o aliasedObject) bool { return strings.HasPrefix(v.name, o.key) }) {
+			return true
+		}
+	}
+	return false
+}
+
 // doubt doubts what a key holds, and with it what refers to its slots and the slots that it
 // refers to.
 func (s *scope) doubt(key string) {

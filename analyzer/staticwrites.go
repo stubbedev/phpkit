@@ -493,8 +493,12 @@ func (a *Analyzer) anyStaticWritten(s *scope) {
 // generatorRan forgets what the generators write which an expression gives: their code runs where
 // they are iterated.
 func (a *Analyzer) generatorRan(e ast.Expr, t types.Type, s *scope) {
-	made, untold := a.held(e, s), t.IsNil() || isUnknown(t)
-	if untold && !isCall(made) || a.forgetsAliases() || !untold && !a.anyOf(t, a.mayGenerate) || !s.holdsStatics() && !s.vars.any(anyVariable, showsProperties) {
+	untold := t.IsNil() || isUnknown(t)
+	if a.forgetsAliases() || !untold && !a.anyOf(t, a.mayGenerate) {
+		return
+	}
+	made := a.held(e, s)
+	if untold && !isCall(made) || !s.holdsStatics() && !s.vars.any(anyVariable, showsProperties) {
 		return
 	}
 	var few [fewTargets]declared

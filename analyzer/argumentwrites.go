@@ -365,7 +365,7 @@ func (a *Analyzer) passedTouched(given ast.Expr, passed passedObject, s *scope) 
 		return
 	}
 	key, named := a.stateKey(given)
-	if !named {
+	if !named || !s.undoubtedBeneath(key) {
 		return
 	}
 	own := a.passedWrites(passed)
