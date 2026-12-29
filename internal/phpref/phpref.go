@@ -113,16 +113,19 @@ func skipOutsideCI(t testing.TB, reason string) {
 	t.Skip(reason)
 }
 
-// VendorDir is the Composer vendor tree of testdata/corpus, the PHP sources
-// the lexer and parser are compared with PHP and nikic/php-parser over.
-func VendorDir() string {
+// Root is the directory of the repository.
+func Root() string {
 	_, here, _, _ := runtime.Caller(0)
-	dir, err := filepath.Abs(filepath.Join(filepath.Dir(here), token.TextParentDir, token.TextParentDir, corpusVendorDir))
+	dir, err := filepath.Abs(filepath.Join(filepath.Dir(here), token.TextParentDir, token.TextParentDir))
 	if err != nil {
 		panic(err)
 	}
 	return dir
 }
+
+// VendorDir is the Composer vendor tree of testdata/corpus, the PHP sources
+// the lexer and parser are compared with PHP and nikic/php-parser over.
+func VendorDir() string { return filepath.Join(Root(), corpusVendorDir) }
 
 func CorpusDir() string { return filepath.Dir(VendorDir()) }
 
