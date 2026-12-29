@@ -642,6 +642,14 @@ excludedthrows.php:81:42 non-nullable-coalesce $this->held on the left side of ?
 excludedthrows.php:89:42 non-nullable-coalesce $this->size on the left side of ?? is always set and never null
 excludedthrows.php:98:13 redundant-condition is_string($one) is always true
 excludedthrows.php:99:24 missing-throws-docblock ExcludedThrows\lastArm can throw LogicException, which it does not declare
+failingarguments.php:17:12 possibly-null-method-call method go() called on Proof\FailingArguments\Go|null, which might be null
+failingarguments.php:22:19 possibly-invalid-argument argument $num1 of intdiv expects int, int|string given
+failingarguments.php:32:16 failing-argument argument $go of Proof\FailingArguments\ran is null, for which every call fails: go() is called on it in Proof\FailingArguments\ran
+failingarguments.php:32:12 possible-integer-overflow int + int can leave the integer range and become a float
+failingarguments.php:32:47 failing-argument argument $number of Proof\FailingArguments\halved is '4', for which every call fails: $num1 of intdiv takes int in Proof\FailingArguments\halved
+failingarguments.php:32:12 possible-integer-overflow int + int can leave the integer range and become a float
+failingarguments.php:32:12 possible-integer-overflow int + int can leave the integer range and become a float
+failingarguments.php:32:12 possible-integer-overflow int + int can leave the integer range and become a float
 filledonce.php:6:29 uninitialized-readonly-property readonly property FilledOnce\Constant::$late is never initialized
 filledonce.php:9:9 non-nullable-coalesce $this->n on the left side of ?? is always set and never null
 filledonce.php:12:45 readonly-property-write property FilledOnce\Constant::$late is readonly here

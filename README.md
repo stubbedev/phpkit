@@ -731,7 +731,11 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   undeclared parameter on, as in `return [$value]`, or returns what calling it gives,
   as in `return $callback()`, what it returns follows what each call passes. Where it uses one for what it returns,
   as in `return $value->name`, `return new $class()` or `return $a + $b`, it is read once more for each kind of
-  arguments that calls pass, unless it is longer than 4 KiB or has static variables. A union that inference joins itself passes where one of its
+  arguments that calls pass, unless it is longer than 4 KiB or has static variables. `FailingArgument` reports a
+  call that passes what the body surely throws an `Error` for, as `run(null)` does with
+  `function run($job) { return $job->run(); }`: only what every run of the body does before anything else can end it
+  counts. The proof rules report it too, reports from declared types alone do not, as PHPStan and Psalm know no such
+  rule. A union that inference joins itself passes where one of its
   members does; one that a declaration in the body or an argument gives is as strict
   as it was, and with the proof rules every one is. Bodies in other files are read
   when `Config.Load` gives them. The first run over code without types takes

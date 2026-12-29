@@ -744,6 +744,326 @@ excludedvalues.php:5:1 missing-return-type Undeclared\ExcludedValues\wrapped has
 excludedvalues.php:7:26 invalid-argument argument $data of unserialize expects string, mixed given
 excludedvalues.php:15:1 missing-parameter-type Undeclared\ExcludedValues\unwrapped has parameter $text with no type
 excludedvalues.php:15:1 missing-return-type Undeclared\ExcludedValues\unwrapped has no return type
+failing.php:39 $c = $b => mixed
+failing.php:42 $o->kept = 1 => 1
+failing.php:43 $list[] = 1 => 1
+failing.php:44 $list['a'] = 1 => 1
+failing.php:58 $first = is_object($o) => bool
+failing.php:58 $second = [$first, 1 + 2] => array{bool, 3}
+failing.php:66 $other = 1 => 1
+failing.php:66 $other = 2 => 2
+failing.php:67 $made = $o->go() => mixed
+failing.php:77 $this->kept = $o->go() => mixed
+failing.php:87 $this->kept = 2 => 2
+failing.php:101 $o ??= new Go() => nonnull
+failing.php:102 $o = new Go() => Undeclared\Failing\Go
+failing.php:103 $o = new Go() => Undeclared\Failing\Go
+failing.php:114 $other = &$o => mixed
+failing.php:114 $other = new Go() => Undeclared\Failing\Go
+failing.php:115 $o = new Go() => Undeclared\Failing\Go
+failing.php:115 $set = function () use (&$o) { $o = new Go(); } => Closure(): void
+failing.php:116 [$a, $b] = $all => mixed
+failing.php:124 $failing = [
+    fn() => useIt(3), fn() => useIt(null), fn() => useIt('a'), fn() => useIt([]), fn() => useIt(new Go()), fn() => useIt(1.5), fn() => useIt(true), fn() => useIt(fn() => 1),
+    fn() => needs(null), fn() => needs(new Words()),
+    fn() => mustBe('abc'), fn() => mustBe([]), fn() => mustBe('5 apples'), fn() => mustBe(new Go()),
+    fn() => plus([]), fn() => plus('abc'), fn() => plus(new Go()), fn() => minus('x'), fn() => negative([]), fn() => stepped([1]),
+    fn() => writes(null), fn() => writes('a'), fn() => appends(1), fn() => appends(new Go()), fn() => puts(1.5),
+    fn() => runs(null), fn() => runs(1), fn() => runs(new Go()), fn() => makes(null), fn() => makes([]), fn() => made(1), fn() => copies('a'), fn() => throws('a'),
+    fn() => keyed([]), fn() => keyed(new Go()), fn() => texts(new Go()), fn() => inText(new Go()), fn() => spreads('ab'), fn() => spreads(new Go()), fn() => reads(new Go()),
+    fn() => counts(1), fn() => joins('a'), fn() => length([]), fn() => length(new Go()),
+    fn() => later(1), fn() => handsOn(null), fn() => handsFurther(null), fn() => handsTyped('abc'), fn() => handsTyped(null),
+    fn() => maybe(null), fn() => byDefault(), fn() => either([1]), fn() => assigned(1), fn() => circles(1, 2),
+    fn() => new Holder(), fn() => new Holder(1), fn() => Holder::by(null), fn() => (new Holder(new Go()))->on(2),
+] => array{Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): int, Closure(): int, Closure(): int, Closure(): int, Closure(): (__benevolent<float|int>), Closure(): (__benevolent<float|int>), Closure(): (__benevolent<float|int>), Closure(): (__benevolent<float|int>), Closure(): (__benevolent<float|int>), Closure(): (__benevolent<bool|float|int|string>), Closure(): null, Closure(): null, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): mixed, Closure(): object, Closure(): object, Closure(): mixed, Closure(): never, Closure(): never, Closure(): non-empty-array<int>, Closure(): non-empty-array<int>, Closure(): non-falsy-string, Closure(): non-falsy-string, Closure(): array<mixed, mixed>, Closure(): array<mixed, mixed>, Closure(): mixed, Closure(): int<0, max>, Closure(): string, Closure(): int<0, max>, Closure(): int<0, max>, Closure(): (__benevolent<float|int>), Closure(): mixed, Closure(): mixed, Closure(): int, Closure(): int, Closure(): int, Closure(): mixed, Closure(): int, Closure(): (__benevolent<float|int>), Closure(): mixed, Closure(): Undeclared\Failing\Holder, Closure(): Undeclared\Failing\Holder, Closure(): mixed, Closure(): mixed}
+failing.php:138 $right = [
+    fn() => useIt(new Any()), fn() => needs(new Go()), fn() => mustBe('5'), fn() => mustBe(null), fn() => mustBe(4.0), fn() => plus('5 apples'), fn() => plus(null), fn() => plus(true), fn() => minus('1'),
+    fn() => negative(null), fn() => stepped('a'), fn() => stepped(null), fn() => writes(new Go()), fn() => appends(null), fn() => appends([]), fn() => appends(false), fn() => puts('a' ? [] : 1),
+    fn() => runs('time'), fn() => runs(fn() => 1), fn() => runs([new Go(), 'go']), fn() => makes(Go::class), fn() => makes(new Go()), fn() => copies(new Go()),
+    fn() => keyed(1.5), fn() => keyed(null), fn() => keyed(true), fn() => texts(new Words()), fn() => texts([]), fn() => texts(null), fn() => spreads([1]), fn() => spreads(new \ArrayObject([1])), fn() => reads(1), fn() => reads(null), fn() => reads(new \ArrayObject([1])),
+    fn() => counts([]), fn() => counts(new \ArrayObject()), fn() => length(null), fn() => length(5), fn() => length(new Words()), fn() => handsTyped('5'), fn() => handsTyped(true),
+    fn() => guarded(1), fn() => returnsEarly(1), fn() => tested(null), fn() => filled(null), fn() => replaced(1), fn() => normal(1), fn() => caught(1), fn() => nullsafe(null), fn() => quiet(1), fn() => set(1),
+    fn() => looped([]), fn() => generates(1), fn() => lazy(1), fn() => asserts(new Go()), fn() => referred(1), fn() => captured(1), fn() => unpacks(1), fn() => unpacks(null),
+    fn() => numbers([], []), fn() => bits('a', 'b'), fn() => first('a'), fn() => coerced(5),
+] => array{Closure(): mixed, Closure(): int, Closure(): int, Closure(): int, Closure(): int, Closure(): (__benevolent<float|int>), Closure(): int, Closure(): int, Closure(): (__benevolent<float|int>), Closure(): int, Closure(): (__benevolent<float|int|string>), Closure(): int, Closure(): null, Closure(): array{int}, Closure(): array{int}, Closure(): mixed, Closure(): array{a: int}, Closure(): mixed, Closure(): int, Closure(): mixed, Closure(): Undeclared\Failing\Go, Closure(): Undeclared\Failing\Go, Closure(): Undeclared\Failing\Go, Closure(): non-empty-array<int>, Closure(): non-empty-array<int>, Closure(): non-empty-array<int>, Closure(): non-falsy-string, Closure(): non-falsy-string, Closure(): non-falsy-string, Closure(): array{int}, Closure(): list<int>, Closure(): mixed, Closure(): mixed, Closure(): (__benevolent<int|null>), Closure(): int<0, max>, Closure(): int<0, max>, Closure(): int<0, max>, Closure(): int<0, max>, Closure(): int<0, max>, Closure(): int, Closure(): int, Closure(): mixed, Closure(): int, Closure(): bool, Closure(): int, Closure(): int, Closure(): int, Closure(): mixed, Closure(): null, Closure(): mixed, Closure(): int, Closure(): int, Closure(): Generator<int, mixed, mixed, void>, Closure(): Closure(): mixed, Closure(): int, Closure(): int, Closure(): int, Closure(): mixed, Closure(): mixed, Closure(): array{}, Closure(): string, Closure(): non-empty-string, Closure(): int<0, max>}
+failing.php:7:12 missing-property-type property Undeclared\Failing\Go::$kept has no type
+failing.php:9:5 missing-return-type Undeclared\Failing\Go::go has no return type
+failing.php:17:5 missing-parameter-type Undeclared\Failing\Any::__call has parameter $name with no type
+failing.php:17:5 missing-parameter-type Undeclared\Failing\Any::__call has parameter $arguments with no type
+failing.php:17:5 missing-return-type Undeclared\Failing\Any::__call has no return type
+failing.php:35:1 missing-parameter-type Undeclared\Failing\useIt has parameter $x with no type
+failing.php:35:1 missing-return-type Undeclared\Failing\useIt has no return type
+failing.php:35:29 mixed-method-call method foo() called on mixed
+failing.php:36:1 missing-parameter-type Undeclared\Failing\needs has parameter $o with no type
+failing.php:36:1 missing-return-type Undeclared\Failing\needs has no return type
+failing.php:36:29 mixed-method-call method go() called on mixed
+failing.php:37:1 missing-parameter-type Undeclared\Failing\mustBe has parameter $s with no type
+failing.php:37:1 missing-return-type Undeclared\Failing\mustBe has no return type
+failing.php:37:37 invalid-argument argument $num1 of intdiv expects int, mixed given
+failing.php:38:1 missing-parameter-type Undeclared\Failing\plus has parameter $a with no type
+failing.php:38:1 missing-return-type Undeclared\Failing\plus has no return type
+failing.php:38:28 invalid-operand + on mixed and 1
+failing.php:39:1 missing-parameter-type Undeclared\Failing\minus has parameter $a with no type
+failing.php:39:1 missing-parameter-type Undeclared\Failing\minus has parameter $b with no type
+failing.php:39:1 missing-return-type Undeclared\Failing\minus has no return type
+failing.php:39:46 invalid-operand - on mixed and mixed
+failing.php:40:1 missing-parameter-type Undeclared\Failing\negative has parameter $a with no type
+failing.php:40:1 missing-return-type Undeclared\Failing\negative has no return type
+failing.php:40:32 invalid-unary-operand unary - on mixed
+failing.php:41:1 missing-parameter-type Undeclared\Failing\stepped has parameter $a with no type
+failing.php:41:1 missing-return-type Undeclared\Failing\stepped has no return type
+failing.php:41:24 invalid-step-operand ++ on mixed
+failing.php:42:1 missing-parameter-type Undeclared\Failing\writes has parameter $o with no type
+failing.php:42:1 missing-return-type Undeclared\Failing\writes has no return type
+failing.php:42:23 mixed-property-access property $kept accessed on mixed
+failing.php:43:1 missing-parameter-type Undeclared\Failing\appends has parameter $list with no type
+failing.php:43:1 missing-return-type Undeclared\Failing\appends has no return type
+failing.php:43:27 mixed-array-access offset [] accessed on mixed
+failing.php:44:1 missing-parameter-type Undeclared\Failing\puts has parameter $list with no type
+failing.php:44:1 missing-return-type Undeclared\Failing\puts has no return type
+failing.php:44:24 mixed-array-access offset 'a' accessed on mixed
+failing.php:45:1 missing-parameter-type Undeclared\Failing\runs has parameter $f with no type
+failing.php:45:1 missing-return-type Undeclared\Failing\runs has no return type
+failing.php:45:28 possibly-invalid-function-call invoking mixed, which might not be callable
+failing.php:46:1 missing-parameter-type Undeclared\Failing\makes has parameter $class with no type
+failing.php:46:1 missing-return-type Undeclared\Failing\makes has no return type
+failing.php:47:1 missing-parameter-type Undeclared\Failing\made has parameter $class with no type
+failing.php:47:1 missing-return-type Undeclared\Failing\made has no return type
+failing.php:47:32 mixed-method-call method create() called on mixed
+failing.php:48:1 missing-parameter-type Undeclared\Failing\copies has parameter $o with no type
+failing.php:48:1 missing-return-type Undeclared\Failing\copies has no return type
+failing.php:48:30 invalid-clone cloning $o, which is mixed and not an object
+failing.php:49:1 missing-parameter-type Undeclared\Failing\throws has parameter $e with no type
+failing.php:49:1 missing-return-type Undeclared\Failing\throws has no return type
+failing.php:49:29 invalid-throw throwing mixed, which is not Throwable
+failing.php:50:1 missing-parameter-type Undeclared\Failing\keyed has parameter $key with no type
+failing.php:50:1 missing-return-type Undeclared\Failing\keyed has no return type
+failing.php:50:32 possibly-invalid-array-offset array key $key might have the invalid type mixed
+failing.php:51:1 missing-parameter-type Undeclared\Failing\texts has parameter $o with no type
+failing.php:51:1 missing-return-type Undeclared\Failing\texts has no return type
+failing.php:51:29 invalid-operand . on 'a' and mixed
+failing.php:52:1 missing-parameter-type Undeclared\Failing\inText has parameter $o with no type
+failing.php:52:1 missing-return-type Undeclared\Failing\inText has no return type
+failing.php:52:34 mixed-conversion interpolation cannot convert mixed
+failing.php:53:1 missing-parameter-type Undeclared\Failing\spreads has parameter $all with no type
+failing.php:53:1 missing-return-type Undeclared\Failing\spreads has no return type
+failing.php:53:34 invalid-array-unpacking unpacking mixed into an array, which is not iterable
+failing.php:54:1 missing-parameter-type Undeclared\Failing\reads has parameter $all with no type
+failing.php:54:1 missing-return-type Undeclared\Failing\reads has no return type
+failing.php:54:31 mixed-array-access offset 0 accessed on mixed
+failing.php:55:1 missing-parameter-type Undeclared\Failing\counts has parameter $all with no type
+failing.php:55:1 missing-return-type Undeclared\Failing\counts has no return type
+failing.php:55:38 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+failing.php:56:1 missing-parameter-type Undeclared\Failing\joins has parameter $all with no type
+failing.php:56:1 missing-return-type Undeclared\Failing\joins has no return type
+failing.php:56:44 invalid-argument argument $array of implode expects array|null, mixed given
+failing.php:57:1 missing-parameter-type Undeclared\Failing\length has parameter $s with no type
+failing.php:57:1 missing-return-type Undeclared\Failing\length has no return type
+failing.php:57:37 invalid-argument argument $string of strlen expects string, mixed given
+failing.php:58:1 missing-parameter-type Undeclared\Failing\later has parameter $o with no type
+failing.php:58:1 missing-return-type Undeclared\Failing\later has no return type
+failing.php:58:80 mixed-method-call method go() called on mixed
+failing.php:58:80 invalid-operand + on mixed and 2
+failing.php:59:1 missing-parameter-type Undeclared\Failing\handsOn has parameter $o with no type
+failing.php:59:1 missing-return-type Undeclared\Failing\handsOn has no return type
+failing.php:60:1 missing-parameter-type Undeclared\Failing\handsFurther has parameter $o with no type
+failing.php:60:1 missing-return-type Undeclared\Failing\handsFurther has no return type
+failing.php:61:1 missing-parameter-type Undeclared\Failing\handsTyped has parameter $n with no type
+failing.php:61:1 missing-return-type Undeclared\Failing\handsTyped has no return type
+failing.php:61:40 invalid-argument argument $n of Undeclared\Failing\typed expects int, mixed given
+failing.php:63:1 missing-return-type Undeclared\Failing\maybe has no return type
+failing.php:63:34 possibly-null-method-call method go() called on Undeclared\Failing\Go|null, which might be null
+failing.php:64:1 missing-parameter-type Undeclared\Failing\byDefault has parameter $o with no type
+failing.php:64:1 missing-return-type Undeclared\Failing\byDefault has no return type
+failing.php:64:40 mixed-method-call method go() called on mixed
+failing.php:65:1 missing-iterable-value-type Undeclared\Failing\either has parameter $value with no value type in iterable type array
+failing.php:65:1 missing-return-type Undeclared\Failing\either has no return type
+failing.php:65:44 invalid-operand - on array|int and 1
+failing.php:66:1 missing-parameter-type Undeclared\Failing\assigned has parameter $o with no type
+failing.php:66:1 missing-return-type Undeclared\Failing\assigned has no return type
+failing.php:66:77 mixed-method-call method go() called on mixed
+failing.php:66:77 invalid-operand + on mixed and 1
+failing.php:67:1 missing-parameter-type Undeclared\Failing\circles has parameter $o with no type
+failing.php:67:1 missing-parameter-type Undeclared\Failing\circles has parameter $n with no type
+failing.php:67:1 missing-return-type Undeclared\Failing\circles has no return type
+failing.php:67:36 mixed-method-call method go() called on mixed
+failing.php:67:70 invalid-operand - on mixed and 1
+failing.php:68:1 missing-parameter-type Undeclared\Failing\there has parameter $o with no type
+failing.php:68:1 missing-return-type Undeclared\Failing\there has no return type
+failing.php:69:1 missing-parameter-type Undeclared\Failing\back has parameter $o with no type
+failing.php:69:1 missing-return-type Undeclared\Failing\back has no return type
+failing.php:73:13 missing-property-type property Undeclared\Failing\Holder::$kept has no type
+failing.php:75:5 missing-parameter-type Undeclared\Failing\Holder::__construct has parameter $o with no type
+failing.php:80:5 missing-parameter-type Undeclared\Failing\Holder::by has parameter $o with no type
+failing.php:80:5 missing-return-type Undeclared\Failing\Holder::by has no return type
+failing.php:85:5 missing-parameter-type Undeclared\Failing\Holder::on has parameter $o with no type
+failing.php:85:5 missing-return-type Undeclared\Failing\Holder::on has no return type
+failing.php:92:5 missing-parameter-type Undeclared\Failing\Holder::own has parameter $o with no type
+failing.php:92:5 missing-return-type Undeclared\Failing\Holder::own has no return type
+failing.php:73:13 unread-property private property Undeclared\Failing\Holder::$kept is never read
+failing.php:77:23 mixed-method-call method go() called on mixed
+failing.php:82:16 mixed-method-call method go() called on mixed
+failing.php:94:16 mixed-method-call method go() called on mixed
+failing.php:98:1 missing-parameter-type Undeclared\Failing\guarded has parameter $o with no type
+failing.php:98:1 missing-return-type Undeclared\Failing\guarded has no return type
+failing.php:98:47 non-existent-method method object::go() does not exist
+failing.php:99:1 missing-parameter-type Undeclared\Failing\returnsEarly has parameter $o with no type
+failing.php:99:1 missing-return-type Undeclared\Failing\returnsEarly has no return type
+failing.php:100:1 missing-parameter-type Undeclared\Failing\tested has parameter $o with no type
+failing.php:100:1 missing-return-type Undeclared\Failing\tested has no return type
+failing.php:100:36 mixed-method-call method go() called on mixed
+failing.php:101:1 missing-parameter-type Undeclared\Failing\filled has parameter $o with no type
+failing.php:101:1 missing-return-type Undeclared\Failing\filled has no return type
+failing.php:101:47 mixed-method-call method go() called on mixed
+failing.php:102:1 missing-parameter-type Undeclared\Failing\replaced has parameter $o with no type
+failing.php:102:1 missing-return-type Undeclared\Failing\replaced has no return type
+failing.php:103:1 missing-parameter-type Undeclared\Failing\normal has parameter $o with no type
+failing.php:103:1 missing-return-type Undeclared\Failing\normal has no return type
+failing.php:103:69 non-existent-method method object::go() does not exist
+failing.php:104:1 missing-parameter-type Undeclared\Failing\caught has parameter $o with no type
+failing.php:104:1 missing-return-type Undeclared\Failing\caught has no return type
+failing.php:104:36 mixed-method-call method go() called on mixed
+failing.php:105:1 missing-parameter-type Undeclared\Failing\nullsafe has parameter $o with no type
+failing.php:105:1 missing-return-type Undeclared\Failing\nullsafe has no return type
+failing.php:105:32 mixed-method-call method go() called on mixed
+failing.php:106:1 missing-parameter-type Undeclared\Failing\quiet has parameter $o with no type
+failing.php:106:1 missing-return-type Undeclared\Failing\quiet has no return type
+failing.php:106:29 mixed-property-access property $kept accessed on mixed
+failing.php:107:1 missing-parameter-type Undeclared\Failing\set has parameter $o with no type
+failing.php:107:1 missing-return-type Undeclared\Failing\set has no return type
+failing.php:107:33 mixed-property-access property $kept accessed on mixed
+failing.php:107:45 non-existent-method method object::go() does not exist
+failing.php:108:1 missing-parameter-type Undeclared\Failing\looped has parameter $all with no type
+failing.php:108:1 missing-return-type Undeclared\Failing\looped has no return type
+failing.php:108:34 mixed-iterator foreach over mixed, which is not iterable
+failing.php:108:50 mixed-method-call method go() called on mixed
+failing.php:109:1 missing-parameter-type Undeclared\Failing\generates has parameter $o with no type
+failing.php:109:1 missing-return-type Undeclared\Failing\generates has no return type
+failing.php:109:32 mixed-method-call method go() called on mixed
+failing.php:110:1 missing-parameter-type Undeclared\Failing\lazy has parameter $o with no type
+failing.php:110:1 missing-return-type Undeclared\Failing\lazy has no return type
+failing.php:110:37 mixed-method-call method go() called on mixed
+failing.php:111:1 missing-parameter-type Undeclared\Failing\asserts has parameter $o with no type
+failing.php:111:1 missing-return-type Undeclared\Failing\asserts has no return type
+failing.php:111:31 mixed-method-call method go() called on mixed
+failing.php:111:31 invalid-argument argument $assertion of assert expects bool|string, mixed given
+failing.php:112:1 missing-parameter-type Undeclared\Failing\leaves has parameter $o with no type
+failing.php:112:1 missing-return-type Undeclared\Failing\leaves has no return type
+failing.php:112:36 unreachable-code code after usesOther is unreachable
+failing.php:113:1 missing-return-type Undeclared\Failing\usesOther has no return type
+failing.php:114:1 missing-parameter-type Undeclared\Failing\referred has parameter $o with no type
+failing.php:114:1 missing-return-type Undeclared\Failing\referred has no return type
+failing.php:115:1 missing-parameter-type Undeclared\Failing\captured has parameter $o with no type
+failing.php:115:1 missing-return-type Undeclared\Failing\captured has no return type
+failing.php:115:89 mixed-method-call method go() called on mixed
+failing.php:116:1 missing-parameter-type Undeclared\Failing\unpacks has parameter $all with no type
+failing.php:116:1 missing-return-type Undeclared\Failing\unpacks has no return type
+failing.php:116:26 invalid-destructuring destructuring mixed, which might be no array
+failing.php:117:1 missing-parameter-type Undeclared\Failing\byReference has parameter $o with no type
+failing.php:117:1 missing-return-type Undeclared\Failing\byReference has no return type
+failing.php:117:36 mixed-method-call method go() called on mixed
+failing.php:118:1 missing-parameter-type Undeclared\Failing\many has parameter $all with no type
+failing.php:118:1 missing-return-type Undeclared\Failing\many has no return type
+failing.php:118:33 invalid-method-call method go() called on array<int<0, max>|string, mixed>
+failing.php:119:1 missing-parameter-type Undeclared\Failing\numbers has parameter $a with no type
+failing.php:119:1 missing-parameter-type Undeclared\Failing\numbers has parameter $b with no type
+failing.php:119:1 missing-return-type Undeclared\Failing\numbers has no return type
+failing.php:119:35 invalid-operand + on mixed and mixed
+failing.php:120:1 missing-parameter-type Undeclared\Failing\bits has parameter $a with no type
+failing.php:120:1 missing-parameter-type Undeclared\Failing\bits has parameter $b with no type
+failing.php:120:1 missing-return-type Undeclared\Failing\bits has no return type
+failing.php:120:32 invalid-operand | on mixed and mixed
+failing.php:121:1 missing-parameter-type Undeclared\Failing\first has parameter $text with no type
+failing.php:121:1 missing-return-type Undeclared\Failing\first has no return type
+failing.php:121:32 mixed-array-access offset 0 accessed on mixed
+failing.php:122:1 missing-return-type Undeclared\Failing\coerced has no return type
+failing.php:125:19 failing-argument argument $x of Undeclared\Failing\useIt is 3, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:37 failing-argument argument $x of Undeclared\Failing\useIt is null, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:58 failing-argument argument $x of Undeclared\Failing\useIt is 'a', for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:78 failing-argument argument $x of Undeclared\Failing\useIt is array{}, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:97 failing-argument argument $x of Undeclared\Failing\useIt is Undeclared\Failing\Go, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:122 failing-argument argument $x of Undeclared\Failing\useIt is 1.5, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:125:142 failing-argument argument $x of Undeclared\Failing\useIt is true, for which every call fails: foo() is called on it in Undeclared\Failing\useIt
+failing.php:126:19 failing-argument argument $o of Undeclared\Failing\needs is null, for which every call fails: go() is called on it in Undeclared\Failing\needs
+failing.php:126:40 failing-argument argument $o of Undeclared\Failing\needs is Undeclared\Failing\Words, for which every call fails: go() is called on it in Undeclared\Failing\needs
+failing.php:127:20 failing-argument argument $s of Undeclared\Failing\mustBe is 'abc', for which every call fails: $num1 of intdiv takes int in Undeclared\Failing\mustBe
+failing.php:127:43 failing-argument argument $s of Undeclared\Failing\mustBe is array{}, for which every call fails: $num1 of intdiv takes int in Undeclared\Failing\mustBe
+failing.php:127:63 failing-argument argument $s of Undeclared\Failing\mustBe is '5 apples', for which every call fails: $num1 of intdiv takes int in Undeclared\Failing\mustBe
+failing.php:127:91 failing-argument argument $s of Undeclared\Failing\mustBe is Undeclared\Failing\Go, for which every call fails: $num1 of intdiv takes int in Undeclared\Failing\mustBe
+failing.php:128:18 failing-argument argument $a of Undeclared\Failing\plus is array{}, for which every call fails: + takes numbers in Undeclared\Failing\plus
+failing.php:128:36 failing-argument argument $a of Undeclared\Failing\plus is 'abc', for which every call fails: + takes numbers in Undeclared\Failing\plus
+failing.php:128:57 failing-argument argument $a of Undeclared\Failing\plus is Undeclared\Failing\Go, for which every call fails: + takes numbers in Undeclared\Failing\plus
+failing.php:128:82 failing-argument argument $a of Undeclared\Failing\minus is 'x', for which every call fails: - takes numbers in Undeclared\Failing\minus
+failing.php:128:105 failing-argument argument $a of Undeclared\Failing\negative is array{}, for which every call fails: - takes numbers in Undeclared\Failing\negative
+failing.php:128:126 failing-argument argument $a of Undeclared\Failing\stepped is array{1}, for which every call fails: ++ takes numbers or strings in Undeclared\Failing\stepped
+failing.php:129:20 failing-argument argument $o of Undeclared\Failing\writes is null, for which every call fails: $kept is written on it in Undeclared\Failing\writes
+failing.php:129:42 failing-argument argument $o of Undeclared\Failing\writes is 'a', for which every call fails: $kept is written on it in Undeclared\Failing\writes
+failing.php:129:64 failing-argument argument $list of Undeclared\Failing\appends is 1, for which every call fails: it is written to as an array in Undeclared\Failing\appends
+failing.php:129:84 failing-argument argument $list of Undeclared\Failing\appends is Undeclared\Failing\Go, for which every call fails: it is written to as an array in Undeclared\Failing\appends
+failing.php:129:108 failing-argument argument $list of Undeclared\Failing\puts is 1.5, for which every call fails: it is written to as an array in Undeclared\Failing\puts
+failing.php:130:18 failing-argument argument $f of Undeclared\Failing\runs is null, for which every call fails: it is called in Undeclared\Failing\runs
+failing.php:130:38 failing-argument argument $f of Undeclared\Failing\runs is 1, for which every call fails: it is called in Undeclared\Failing\runs
+failing.php:130:55 failing-argument argument $f of Undeclared\Failing\runs is Undeclared\Failing\Go, for which every call fails: it is called in Undeclared\Failing\runs
+failing.php:130:80 failing-argument argument $class of Undeclared\Failing\makes is null, for which every call fails: it is used as a class in Undeclared\Failing\makes
+failing.php:130:101 failing-argument argument $class of Undeclared\Failing\makes is array{}, for which every call fails: it is used as a class in Undeclared\Failing\makes
+failing.php:130:119 failing-argument argument $class of Undeclared\Failing\made is 1, for which every call fails: it is used as a class in Undeclared\Failing\made
+failing.php:130:138 failing-argument argument $o of Undeclared\Failing\copies is 'a', for which every call fails: it is cloned in Undeclared\Failing\copies
+failing.php:130:159 failing-argument argument $e of Undeclared\Failing\throws is 'a', for which every call fails: it is thrown in Undeclared\Failing\throws
+failing.php:131:19 failing-argument argument $key of Undeclared\Failing\keyed is array{}, for which every call fails: it is used as a key in Undeclared\Failing\keyed
+failing.php:131:38 failing-argument argument $key of Undeclared\Failing\keyed is Undeclared\Failing\Go, for which every call fails: it is used as a key in Undeclared\Failing\keyed
+failing.php:131:63 failing-argument argument $o of Undeclared\Failing\texts is Undeclared\Failing\Go, for which every call fails: it is converted to a string in Undeclared\Failing\texts
+failing.php:131:89 failing-argument argument $o of Undeclared\Failing\inText is Undeclared\Failing\Go, for which every call fails: it is converted to a string in Undeclared\Failing\inText
+failing.php:131:116 failing-argument argument $all of Undeclared\Failing\spreads is 'ab', for which every call fails: it is unpacked in Undeclared\Failing\spreads
+failing.php:131:139 failing-argument argument $all of Undeclared\Failing\spreads is Undeclared\Failing\Go, for which every call fails: it is unpacked in Undeclared\Failing\spreads
+failing.php:131:164 failing-argument argument $all of Undeclared\Failing\reads is Undeclared\Failing\Go, for which every call fails: it is read as an array in Undeclared\Failing\reads
+failing.php:132:20 failing-argument argument $all of Undeclared\Failing\counts is 1, for which every call fails: $value of count takes array|Countable in Undeclared\Failing\counts
+failing.php:132:38 failing-argument argument $all of Undeclared\Failing\joins is 'a', for which every call fails: $array of implode takes array|null in Undeclared\Failing\joins
+failing.php:132:59 failing-argument argument $s of Undeclared\Failing\length is array{}, for which every call fails: $string of strlen takes string in Undeclared\Failing\length
+failing.php:132:79 failing-argument argument $s of Undeclared\Failing\length is Undeclared\Failing\Go, for which every call fails: $string of strlen takes string in Undeclared\Failing\length
+failing.php:133:19 failing-argument argument $o of Undeclared\Failing\later is 1, for which every call fails: go() is called on it in Undeclared\Failing\later
+failing.php:133:39 failing-argument argument $o of Undeclared\Failing\handsOn is null, for which every call fails: go() is called on it in Undeclared\Failing\needs
+failing.php:133:67 failing-argument argument $o of Undeclared\Failing\handsFurther is null, for which every call fails: go() is called on it in Undeclared\Failing\needs
+failing.php:133:93 failing-argument argument $n of Undeclared\Failing\handsTyped is 'abc', for which every call fails: $n of Undeclared\Failing\typed takes int in Undeclared\Failing\handsTyped
+failing.php:133:120 failing-argument argument $n of Undeclared\Failing\handsTyped is null, for which every call fails: $n of Undeclared\Failing\typed takes int in Undeclared\Failing\handsTyped
+failing.php:134:19 failing-argument argument $go of Undeclared\Failing\maybe is null, for which every call fails: go() is called on it in Undeclared\Failing\maybe
+failing.php:134:34 failing-argument argument $o of Undeclared\Failing\byDefault is null, for which every call fails: go() is called on it in Undeclared\Failing\byDefault
+failing.php:134:62 failing-argument argument $value of Undeclared\Failing\either is array{1}, for which every call fails: - takes numbers in Undeclared\Failing\either
+failing.php:134:85 failing-argument argument $o of Undeclared\Failing\assigned is 1, for which every call fails: go() is called on it in Undeclared\Failing\assigned
+failing.php:134:105 failing-argument argument $o of Undeclared\Failing\circles is 1, for which every call fails: go() is called on it in Undeclared\Failing\circles
+failing.php:135:13 failing-argument argument $o of Undeclared\Failing\Holder::__construct is null, for which every call fails: go() is called on it in Undeclared\Failing\Holder::__construct
+failing.php:135:46 failing-argument argument $o of Undeclared\Failing\Holder::__construct is 1, for which every call fails: go() is called on it in Undeclared\Failing\Holder::__construct
+failing.php:135:69 failing-argument argument $o of Undeclared\Failing\Holder::by is null, for which every call fails: go() is called on it in Undeclared\Failing\Holder::by
+failing.php:135:111 failing-argument argument $o of Undeclared\Failing\Holder::on is 2, for which every call fails: go() is called on it in Undeclared\Failing\Holder::own
+failing.php:140:181 redundant-condition 'a' ? [] : 1 is always true
+failing.php:146:90 invalid-argument argument $s of Undeclared\Failing\coerced expects string, 5 given
+failing.php:152:9 invalid-return-statement Undeclared\Failing\trying returns mixed, declared int
+failing.php:158:1 missing-parameter-type Undeclared\Failing\open has parameter $unknown with no type
+failing.php:168:11 failing-argument argument $o of Undeclared\Failing\needs is 1|'a', for which every call fails: go() is called on it in Undeclared\Failing\needs
+failing.php:171:5 unreachable-code code after there is unreachable
+failing.php:174:1 missing-parameter-type Undeclared\Failing\keeps has parameter $n with no type
+failing.php:174:1 missing-return-type Undeclared\Failing\keeps has no return type
+failing.php:176:1 missing-parameter-type Undeclared\Failing\keepsOther has parameter $n with no type
+failing.php:176:1 missing-return-type Undeclared\Failing\keepsOther has no return type
+failing.php:176:52 invalid-operand + on mixed and int
+failingunknown.php:7:1 non-existent-class class Undeclared\Elsewhere\Response does not exist
+failingunknown.php:13:9 non-existent-class class Undeclared\Elsewhere\Codes does not exist
+failingunknown.php:16:1 non-existent-class class Undeclared\Elsewhere\Promises does not exist
+failingunknown.php:24:1 non-existent-class class Undeclared\Elsewhere\Response does not exist
+failingunknown.php:32:1 missing-parameter-type Undeclared\FailingUnknown\code has parameter $response with no type
+failingunknown.php:32:1 missing-return-type Undeclared\FailingUnknown\code has no return type
+failingunknown.php:32:35 mixed-method-call method getStatusCode() called on mixed
+failingunknown.php:34:1 missing-parameter-type Undeclared\FailingUnknown\firstOf has parameter $list with no type
+failingunknown.php:34:1 missing-return-type Undeclared\FailingUnknown\firstOf has no return type
+failingunknown.php:34:36 mixed-iterator foreach over mixed, which is not iterable
+failingunknown.php:36:1 missing-parameter-type Undeclared\FailingUnknown\size has parameter $list with no type
+failingunknown.php:36:1 missing-return-type Undeclared\FailingUnknown\size has no return type
+failingunknown.php:36:37 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+failingunknown.php:38:6 mixed-conversion echo cannot convert mixed
+failingunknown.php:39:6 mixed-conversion echo cannot convert mixed
+failingunknown.php:40:6 mixed-conversion echo cannot convert mixed
+failingunknown.php:43:11 failing-argument argument $response of Undeclared\FailingUnknown\code is Undeclared\FailingUnknown\Plain, for which every call fails: getStatusCode() is called on it in Undeclared\FailingUnknown\code
+failingunknown.php:43:6 mixed-conversion echo cannot convert mixed
+failingunknown.php:44:11 failing-argument argument $list of Undeclared\FailingUnknown\size is Undeclared\FailingUnknown\Plain, for which every call fails: $value of count takes array|Countable in Undeclared\FailingUnknown\size
 followedbyuse.php:44 $name = $o->name => mixed
 followedbyuse.php:71 $names = [] => array{}
 followedbyuse.php:73 $names[] = $one->go() => mixed

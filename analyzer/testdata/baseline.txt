@@ -17,6 +17,7 @@
 1 invalid-argument "aliasscopes.php" "argument $string of strlen expects string, list<array{id: int}> given"
 1 invalid-return-statement "aliasscopes.php" "App\\AliasScopes\\Own::fwd returns array{o: 'x'}, declared array{o: int}"
 13 unused-pure-result "aliasscopes.php" "calling strlen on its own has no effect: it is pure and its result is not used"
+1 failing-argument "aliasscopes.php" "argument $a of App\\AliasScopes\\fn1 is array{f: 'x'}, for which every call fails: $string of strlen takes string in App\\AliasScopes\\fn1"
 1 trait-unused "aliastypearguments.php" "trait App\\AliasTypeArguments\\Orphan is used by no analysed class, so its methods are not analysed"
 4 excess-alias-type-arguments "aliastypearguments.php" "in a type alias, App\\AliasTypeArguments\\Box<int, string> gives 2 type arguments, but App\\AliasTypeArguments\\Box takes 1"
 1 excess-alias-type-arguments "aliastypearguments.php" "in a type alias, App\\AliasTypeArguments\\Plain<int> gives 1 type arguments, but App\\AliasTypeArguments\\Plain takes 0"

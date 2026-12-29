@@ -16,6 +16,7 @@ issues:
 - callablenames.php:259:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Open7, string} given
 - nullablereceiver.php:15:5 possibly-null-method-call method queue() called on NullableReceiver\Mailer|null, which might be null
 - voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns void|null, but its return type is void
++ aliasscopes.php:38:5 failing-argument argument $a of App\AliasScopes\fn1 is array{f: 'x'}, for which every call fails: $string of strlen takes string in App\AliasScopes\fn1
 + callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7&callable given
 + callablenames.php:253:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Open7&callable, string} given
 + callablenames.php:254:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Open7&callable, string} given
@@ -670,6 +671,7 @@ psalmstrict:
 - unknownvalues.php:33:16 invalid-operand + on 1 and mixed
 - unknownvalues.php:33:9 invalid-return-statement UnknownValues::steps returns mixed, declared int
 - unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown
++ describedunions.php:47:28 failing-argument argument $id of PsalmStrict\DescribedUnions\Child::told is 'a', for which every call fails: $num1 of intdiv takes int in PsalmStrict\DescribedUnions\Child::told
 + joinedreceivers.php:7:74 redundant-condition $l !== null is always true
 + joinedreceivers.php:7:131 impossible-condition is_array($l) is always false
 + objectmethods.php:23:13 redundant-condition $o !== null is always true

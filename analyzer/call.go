@@ -2620,10 +2620,12 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
-	returns, loose := a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true})
+	d := declared{member: fn, kind: FunctionCall, ok: true}
+	returns, loose := a.returnedBy(d)
 	c := callee{subject: subject{name: fn.Name()}, params: params, returns: returns, member: fn, extra: takesExtra(fn), loose: loose}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
+	a.failingArguments(d, c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
@@ -3445,7 +3447,9 @@ func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object ty
 	a.memberUsed(k, ctor, at)
 	a.deprecatedMethodCall(MethodCall, ctor, object, args, at)
 	a.deprecatedCallbacks(ctor.Member(), args)
-	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object, member: ctor.Member(), extra: takesExtra(ctor.Member())}, args, at)
+	c := callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object, member: ctor.Member(), extra: takesExtra(ctor.Member())}
+	_, binds := a.invoke(c, args, at)
+	a.failingArguments(methodCalled(MethodCall, k, ctor, object, at), c, args, at)
 	return binds
 }
 
@@ -4521,6 +4525,7 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
+	a.failingArguments(d, c, args, at)
 	a.receiverRequired(c, look, binds, at)
 	call := Call{Kind: kind, Callee: Callee{Class: k.Name(), Name: look.Name()}, Receiver: receiver, Returns: t}
 	if out := look.SelfOut(a.arena); !out.IsNil() {
