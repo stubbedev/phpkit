@@ -1,0 +1,8 @@
+# Code that ends in an expression, its value where a call may write what it is given, and where
+# Options.Keeps tells that a call leaves its first argument alone.
+`$a = 1; $x->run($a); $a;` `unknown` `1`
+`$a = 1; $x->run(2, $a); $a;` `unknown` `unknown`
+`$a = 1; Foo::run($a); $a;` `unknown` `1`
+`$a = 1; new Foo($a); $a;` `unknown` `1`
+`$a = 1; run($a); $a;` `unknown` `1`
+`$a = 1; $x->run($a = 2); $a;` `unknown` `unknown`

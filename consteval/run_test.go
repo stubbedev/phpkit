@@ -31,6 +31,7 @@ const (
 	memberCases  = "member.txt"
 	memberFormat = "%d|%s|%s|%v"
 	memberNone   = "unknown"
+	keepsCases   = "keeps.txt"
 	boundName    = "bound"
 	errIndex     = "%s under index rule %d\n got %s\nwant %s"
 )
@@ -103,9 +104,37 @@ func TestBind(t *testing.T) {
 	tree = treetest.Keep(t, tree, err)
 	in := consteval.New(src, names.Resolve(tree, src), runOptions(consteval.IndexRuleUnknown))
 	in.Bind(boundName, consteval.StringValue(hostName))
+	forked := in.Fork()
+	forked.Bind(boundName, consteval.StringValue(linkPath))
 	stmt, _ := ast.As[ast.ExprStmt](tree.Program().Stmts().At(0))
 	if got, _ := in.Eval(stmt.Expr()).Text(); got != hostName {
 		t.Errorf(errRun, boundName, src, got, hostName)
+	}
+	if got, _ := forked.Eval(stmt.Expr()).Text(); got != linkPath {
+		t.Errorf(errRun, boundName, src, got, linkPath)
+	}
+}
+
+func TestKeeps(t *testing.T) {
+	for _, c := range casefile.Fixed(t, keepsCases, 3) {
+		src := sourcePrefix + c[0]
+		tree, err := parser.Parse(src, token.Latest)
+		tree = treetest.Keep(t, tree, err)
+		stmts := tree.Program().Stmts()
+		last, _ := ast.As[ast.ExprStmt](stmts.At(stmts.Len() - 1))
+		opts := runOptions(consteval.IndexRuleUnknown)
+		for i, want := range c[1:] {
+			if i > 0 {
+				opts.Keeps = func(_ ast.Node, arg int) bool { return arg == 0 }
+			}
+			in := consteval.New(src, names.Resolve(tree, src), opts)
+			for _, s := range stmts.All() {
+				in.Exec(s)
+			}
+			if got := in.Eval(last.Expr()).String(); got != want {
+				t.Errorf(errRun, c[0], src, got, want)
+			}
+		}
 	}
 }
 

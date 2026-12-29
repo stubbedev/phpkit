@@ -1,8 +1,6 @@
 package consteval
 
 import (
-	"maps"
-
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -36,13 +34,12 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 	}
 	out := make([]Evaluator, 0, len(subject.items))
 	for _, item := range subject.items {
-		it := *e
-		it.vars = maps.Clone(e.vars)
+		it := e.Fork()
 		it.set(valueName, item.Value)
 		if hasKey {
 			it.set(keyName, item.Key)
 		}
-		it.forgetWrites(loop.Body().Node())
+		it.Forget(loop.Body().Node())
 		if _, kept := it.vars[valueName]; !kept {
 			return nil, false
 		}
@@ -74,7 +71,8 @@ func (e *Evaluator) breaksScope(body ast.Node) bool {
 	return found
 }
 
-func (e *Evaluator) forgetWrites(body ast.Node) {
+// Forget forgets the variables that code may write.
+func (e *Evaluator) Forget(body ast.Node) {
 	if e.tracksNothing() {
 		return
 	}
@@ -92,12 +90,8 @@ func (e *Evaluator) forgetWrites(body ast.Node) {
 			if u := ast.Narrow[ast.Unary](n); u.Op() == token.Increment || u.Op() == token.Decrement {
 				e.forget(u.Operand().Node())
 			}
-		case ast.KindNew:
-			e.forgetArgs(ast.Narrow[ast.New](n).Args())
-		case ast.KindMethodCall:
-			e.forgetArgs(ast.Narrow[ast.MethodCall](n).Args())
-		case ast.KindStaticCall:
-			e.forgetArgs(ast.Narrow[ast.StaticCall](n).Args())
+		case ast.KindNew, ast.KindMethodCall, ast.KindStaticCall:
+			e.forgetArgs(n)
 		case ast.KindForeach:
 			f := ast.Narrow[ast.Foreach](n)
 			e.forget(f.Key().Node())
@@ -113,7 +107,7 @@ func (e *Evaluator) forgetWrites(body ast.Node) {
 			case e.writesScope(c):
 				e.taint()
 			case !e.readsOnly(c):
-				e.forgetArgs(c.Args())
+				e.forgetArgs(n)
 			}
 		}
 		return !e.tracksNothing()
@@ -134,9 +128,9 @@ func (e *Evaluator) readsOnly(c ast.Call) bool {
 	return pure || readOnlyCalls[key]
 }
 
-func (e *Evaluator) forgetArgs(args ast.ArgList) {
-	for _, arg := range args.Args().All() {
-		if v := arg.Value(); v.Kind() == ast.KindVariable || v.Kind() == ast.KindArrayDimFetch {
+func (e *Evaluator) forgetArgs(call ast.Node) {
+	for i, arg := range ast.ArgsOf(call).Args().All() {
+		if v := arg.Value(); (v.Kind() == ast.KindVariable || v.Kind() == ast.KindArrayDimFetch) && (e.opts.Keeps == nil || !e.opts.Keeps(call, i)) {
 			e.forget(v.Node())
 		}
 	}

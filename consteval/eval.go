@@ -1,6 +1,7 @@
 package consteval
 
 import (
+	"maps"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -28,7 +29,10 @@ type Options struct {
 	Functions Functions
 	Constant  func(name names.Resolved) (Value, bool)
 	// Member gives what a class has, which the evaluator does not know by itself.
-	Member    func(Member) (Value, bool)
+	Member func(Member) (Value, bool)
+	// Keeps tells that a call leaves the variable alone that it is given at a place, which it may
+	// otherwise write by reference.
+	Keeps     func(call ast.Node, arg int) bool
 	IndexRule IndexRule
 }
 
@@ -86,7 +90,7 @@ func Returned(tree *ast.File, src string, table *names.Table) (Value, bool) {
 func (e *Evaluator) Exec(s ast.Stmt) {
 	name, value, ok := e.assignment(s)
 	if !ok {
-		e.forgetWrites(s.Node())
+		e.Forget(s.Node())
 		return
 	}
 	if v := e.Eval(value); v.Known() {
@@ -120,6 +124,13 @@ func (e *Evaluator) Eval(x ast.Expr) Value {
 	c.reset()
 	scratchCode.Put(c)
 	return v
+}
+
+// Fork gives an evaluator that goes on from here by itself, as for a branch.
+func (e *Evaluator) Fork() Evaluator {
+	forked := *e
+	forked.vars, forked.argStack = maps.Clone(e.vars), nil
+	return forked
 }
 
 // Bind gives a variable a value, as a parameter gets one from a call.
