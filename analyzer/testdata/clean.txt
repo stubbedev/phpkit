@@ -11,6 +11,19 @@ carriedobjects.php:78:32 impossible-condition $rows === [] is always false
 closurebind.php:7:28 unread-property private property ClosureBinding\Request::$format is never read
 closurebind.php:9:17 unread-property private property ClosureBinding\Request::$code is never read
 closurebind.php:7:28 too-wide-property-type property ClosureBinding\Request::$format is never assigned string, so it can be removed from the property type
+closurestatics.php:226:10 unused-closure-use function never uses the $d it captures
+closurestatics.php:587:5 unused-expression the result of this expression is not used
+closurestatics.php:589:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:600:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:606:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+closurestatics.php:608:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:619:5 unused-expression the result of this expression is not used
+closurestatics.php:621:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:631:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:639:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:646:5 unused-expression the result of this expression is not used
+closurestatics.php:648:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:658:12 redundant-condition Plain::$n === 0 is always true
 corpus.php:257:17 possibly-invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
 destructorstatics.php:237:12 redundant-condition Dies::$dead === 0 is always true
 destructorstatics.php:246:12 redundant-condition Dies::$dead === 0 is always true

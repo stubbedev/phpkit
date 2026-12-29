@@ -228,6 +228,59 @@ closuresmade.php:26:5 unread-variable variable $function is never read
 closuresmade.php:27:5 unread-variable variable $method is never read
 closuresmade.php:28:5 unread-variable variable $static is never read
 closuresmade.php:37:5 invalid-return-statement Proof\ClosuresMade\made returns mixed, declared int
+closurestatics.php:16:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:28:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:33:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:44:13 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:50:9 unproven-call nothing shows that callable accepts these arguments
+closurestatics.php:57:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:65:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:79:13 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:94:13 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:106:13 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:122:5 unproven-call nothing shows that callable accepts these arguments
+closurestatics.php:128:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:226:27 unused-closure-use function never uses the $d it captures
+closurestatics.php:226:5 unread-variable variable $f is never read
+closurestatics.php:229:5 unread-variable variable $f is never read
+closurestatics.php:237:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:248:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:262:5 unproven-call nothing shows that Closure accepts these arguments
+closurestatics.php:270:5 unproven-call nothing shows that Closure accepts these arguments
+closurestatics.php:339:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:351:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:361:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:403:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:417:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:428:5 unproven-call nothing shows that callable accepts these arguments
+closurestatics.php:461:23 unused-foreach-value foreach value $one is never read
+closurestatics.php:472:23 unused-foreach-value foreach value $one is never read
+closurestatics.php:482:31 unused-foreach-value foreach value $one is never read
+closurestatics.php:511:5 unread-variable variable $all is never read
+closurestatics.php:521:23 unused-foreach-value foreach value $one is never read
+closurestatics.php:550:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:561:9 invalid-step-operand ++ on mixed
+closurestatics.php:573:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:584:16 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:587:5 unused-expression the result of this expression is not used
+closurestatics.php:589:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:581:1 too-wide-bool ClosureStatics\keepsNothingWritten is never false, so its type can be changed to true
+closurestatics.php:595:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:606:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+closurestatics.php:608:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:603:1 too-wide-bool ClosureStatics\keepsMapped is never false, so its type can be changed to true
+closurestatics.php:614:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:619:5 unused-expression the result of this expression is not used
+closurestatics.php:621:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:611:1 too-wide-bool ClosureStatics\keepsOneOfTwo is never false, so its type can be changed to true
+closurestatics.php:627:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+closurestatics.php:631:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:624:1 too-wide-bool ClosureStatics\keepsUncalled is never false, so its type can be changed to true
+closurestatics.php:626:5 unread-variable variable $f is never read
+closurestatics.php:646:5 unused-expression the result of this expression is not used
+closurestatics.php:648:12 redundant-condition Plain::$n === 0 is always true
+closurestatics.php:642:1 too-wide-bool ClosureStatics\keepsFirstClass is never false, so its type can be changed to true
+closurestatics.php:655:23 unused-foreach-value foreach value $one is never read
 comparisons.php:15:5 unproven-operand nothing shows that sort can compare Closure|int with Closure|int
 comparisons.php:16:5 unproven-operand nothing shows that asort can compare Closure|int with Closure|int
 comparisons.php:17:5 uncastable-array-values argument #1 of rsort expects an array of values castable to string and float, list<Closure|int> given

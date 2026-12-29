@@ -2510,7 +2510,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		lambda := a.lambdaCalled(c.Callee(), s)
 		follows := a.standInCalled(c.Callee(), s)
 		a.namedRan(callable, args, c.Span(), s)
-		a.outsideCalled(callable, s)
+		a.valueCalled(c.Callee(), callable, s)
 		a.callableWritten(c.Callee(), callable, s)
 		a.referencesLent(declared{}, args, s)
 		result := a.givenByShared(lambda, a.callValue(callable, args, c.Span(), subject{value: callable}))
@@ -2763,7 +2763,7 @@ func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 		a.namedRan(callable, args, b.Span(), s)
 		return a.invokeFunction(fn, a.memberParams(fn), args, b.Span())
 	}
-	a.outsideCalled(callable, s)
+	a.valueCalled(b.Right(), callable, s)
 	return a.callValue(callable, args, b.Span(), subject{value: callable})
 }
 
@@ -3660,9 +3660,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	}
 	if invokes {
 		a.valueThrows(closure, m.Object(), args, m.Span())
-		a.outsideCalled(closure, s)
+		a.valueCalled(m.Object(), closure, s)
 	} else if bound, ok := a.closureHeld(object); ok && strings.EqualFold(name, token.TextCallClosure) {
-		a.outsideCalled(bound, s)
+		a.valueCalled(m.Object(), bound, s)
 	}
 	mark := len(a.targetBuf)
 	defer func() { a.targetBuf = a.targetBuf[:mark] }()

@@ -53,7 +53,7 @@ type implicitWrite struct {
 	by    string
 	own   ownUse
 	// statics are the static properties that it is found to write.
-	statics spread
+	statics staticReach
 }
 
 type conversion struct {
@@ -169,7 +169,7 @@ func (a *Analyzer) anyImplicitly(ran bool) {
 }
 
 func (a *Analyzer) implicitlyWritten(w implicitWrite) {
-	if !w.own.unknown && !w.own.properties.empty() || !w.statics.empty() {
+	if !w.own.unknown && !w.own.properties.empty() || !w.statics.none() {
 		a.implicitWrites = append(a.implicitWrites, w)
 	}
 }
@@ -966,6 +966,7 @@ func (a *Analyzer) spreadRuns(array ast.Array, mark int, s *scope) {
 			spread := a.heldAmong(item.Value(), evaluated, s)
 			a.traversalRuns(spread, readsKeys, item.Span())
 			a.traversedWhole(item.Value(), spread, s)
+			a.generatorRan(item.Value(), spread, s)
 		}
 	}
 }

@@ -109,7 +109,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		iterates = a.allOf(t, nonEmptyArray)
 		skippable = iterates && a.maySkip(subject.native)
 		if e.runs = !a.allOf(t, isArray); e.runs {
-			a.anythingRan(s)
+			a.iterationRan(f, t, s)
 		}
 	}
 	a.exits = append(a.exits, e)
@@ -652,7 +652,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		e := &a.exits[len(a.exits)-1]
 		body := a.clone(head)
 		if e.runs {
-			a.anythingRan(body)
+			a.iterationRan(f, e.iterated, body)
 		}
 		held := iteration{key: e.key, value: e.value}
 		if a.quiet == 0 {
@@ -703,8 +703,8 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 		body, _ := a.enter(conds.At(n-1), out)
 		a.release(body)
 	case ast.KindForeach:
-		if a.exits[len(a.exits)-1].runs {
-			a.anythingRan(out)
+		if e := a.exits[len(a.exits)-1]; e.runs {
+			a.iterationRan(ast.Narrow[ast.Foreach](st), e.iterated, out)
 		}
 	}
 	return out

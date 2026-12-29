@@ -56,6 +56,9 @@ func (a *Analyzer) traversedWhole(e ast.Expr, t types.Type, s *scope) {
 }
 
 func (a *Analyzer) generatorCalled(object ast.Expr, t types.Type, method string, s *scope) {
+	if !strings.EqualFold(method, methodGetReturn) {
+		a.generatorRan(object, t, s)
+	}
 	switch {
 	case strings.EqualFold(method, methodRewind):
 		a.rewound(object, t, s)

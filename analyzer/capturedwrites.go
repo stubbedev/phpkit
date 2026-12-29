@@ -26,7 +26,7 @@ func (c capturedWrite) reaches(rest string) bool {
 func (a *Analyzer) capturedWritten(s *scope) {
 	a.capturedReplaced(s)
 	writes := a.capturedWrites()
-	if len(writes) == 0 || !s.vars.any(anyVariable, showsProperties) && !s.references.anyNarrower() {
+	if len(writes) == 0 || !s.vars.any(anyVariable, showsProperties) && !s.references.anyNarrower() && !s.holdsStatics() {
 		return
 	}
 	for _, write := range writes {
@@ -60,6 +60,9 @@ func (a *Analyzer) methodRan(call capturedWrite, s *scope) {
 		}
 		if runs.ok {
 			a.fluentWritten(call.variable, runs, s)
+			if !a.forgetsAliases() && s.holdsStatics() {
+				a.staticsForgotten(a.staticsWritten(runs), s)
+			}
 		} else {
 			unknown = true
 		}

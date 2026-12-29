@@ -341,6 +341,7 @@ func (a *Analyzer) declaredMixed(path string) bool {
 func (a *Analyzer) handedOver(s *scope) {
 	defer s.followAgain(s.valuesFollowed())
 	a.anythingRan(s)
+	a.anyStaticWritten(s)
 	if a.fn.inClass && a.infersAsPsalm() {
 		a.ownPropertiesWritten(a.outsideWrites(), s)
 	}

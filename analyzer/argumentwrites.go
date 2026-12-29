@@ -22,6 +22,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.valuesRefused(d, args, s)
 	a.nullBytesRefused(d, args, s)
 	a.callbacksCalled(d, args, s)
+	a.generatorsGiven(args, s)
 	a.codeRan(d, args, s)
 	a.givenReleased(d, args, s)
 	a.valuesHanded(d, args, s)
@@ -357,13 +358,17 @@ func (a *Analyzer) callbacksCalled(d declared, args []argument, s *scope) {
 	if !d.ok {
 		return
 	}
+	builtin := a.cb.Builtin(d.member.File())
 	for i, arg := range args {
-		callable := a.anyOf(arg.typ, isCallable)
-		if !callable && !namesMethod(arg.value) {
+		p, ok := memberParam(d.member, i, arg.name)
+		if !ok {
 			continue
 		}
-		p, ok := memberParam(d.member, i, arg.name)
-		if !ok || !a.callsAtOnce(d, p) {
+		callable := a.anyOf(arg.typ, isCallable)
+		if (callable && !builtin || a.takesCallable(p)) && p.Doc()&codex.LaterInvoked == 0 {
+			a.staticsCalled(arg.value, arg.typ, s)
+		}
+		if !callable && !namesMethod(arg.value) || !a.callsAtOnce(d, p) {
 			continue
 		}
 		if callable {
