@@ -1288,7 +1288,7 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 // heldOrMissing gives what an item is written to: what a variable holds, or null as well
 // where it may not be there, which the write makes an array of its own.
 func (a *Analyzer) heldOrMissing(v variable) valued {
-	held := v.valued.each(a.uncalled)
+	held := v.each(a.uncalled)
 	if !v.maybe {
 		return held
 	}
