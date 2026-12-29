@@ -2380,6 +2380,12 @@ senttophp.php:8:46 unproven-offset nothing shows that the offset 'a' exists on a
 senttophp.php:10:39 too-many-arguments is_string expects at most 1 arguments, 2 given
 senttophp.php:11:44 too-many-arguments is_string expects at most 1 arguments, 2 given
 senttophp.php:12:42 too-many-arguments is_string expects at most 1 arguments, 2 given
+settledtwice.php:8:37 unproven-write nothing shows that the readonly property SettledTwice\Base::$n is not set yet
+settledtwice.php:9:36 unproven-write nothing shows that the readonly property SettledTwice\Base::$n is not set yet
+settledtwice.php:11:26 unproven-write nothing shows that the readonly property SettledTwice\A::$n is not set yet
+settledtwice.php:12:26 unproven-write nothing shows that the readonly property SettledTwice\A::$n is not set yet
+settledtwice.php:14:26 unproven-write nothing shows that the readonly property SettledTwice\P::$n is not set yet
+settledtwice.php:15:26 unproven-write nothing shows that the readonly property SettledTwice\P::$n is not set yet
 sharedcopies.php:15:13 impossible-condition $r === 1 is always false
 sharedcopies.php:15:23 impossible-condition $later() === [] is always false
 sharedcopies.php:28:23 impossible-condition $later() === [] is always false

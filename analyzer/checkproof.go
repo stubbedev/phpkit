@@ -428,8 +428,12 @@ func (a *Analyzer) awaitWrites(f function, s *scope) {
 	if !a.enabled.has(UnprovenWrite) || f.static || !settlesReadonly(f.subject.name) {
 		return
 	}
+	set := symbols.Static
+	if !strings.EqualFold(f.subject.name, token.TextCloneMethod) {
+		set |= symbols.Promoted
+	}
 	for m := range f.class.Decl().Members(a) {
-		if m.Kind() == symbols.Property && m.Flags()&symbols.Readonly != 0 && m.Flags()&(symbols.Promoted|symbols.Static) == 0 {
+		if m.Kind() == symbols.Property && m.Flags()&symbols.Readonly != 0 && m.Flags()&set == 0 {
 			s.narrowPath(unsetKey+m.Name(), documented(a.arena.True()))
 		}
 	}
@@ -451,6 +455,42 @@ func (a *Analyzer) provenWrite(p ast.PropertyFetch, name string, s *scope) {
 		a.breach(UnprovenWrite, p.Span(), msgUnprovenWrite, look.Declaring().Name(), name)
 	}
 	s.dropPath(unsetKey + name)
+}
+
+// provenSettling reports a call of a method that sets readonly properties, like __clone(), where
+// not PHP itself or the same method of a child calls it: PHP lets them be set once.
+func (a *Analyzer) provenSettling(d declared, at ast.Span) {
+	if !a.reports(codes(UnprovenWrite)) || !d.ok || !settlesReadonly(d.name) || d.kind == StaticCall && strings.EqualFold(d.name, a.fn.subject.name) {
+		return
+	}
+	name, ok := a.readonlySet(d)
+	if !ok {
+		return
+	}
+	property, _ := d.class.Property(name)
+	a.breach(UnprovenWrite, at, msgUnprovenWrite, property.Declaring().Name(), name)
+}
+
+func (a *Analyzer) readonlySet(d declared) (string, bool) {
+	isReadonly := func(name string) bool {
+		property, ok := d.class.Property(name)
+		return ok && property.Member().Flags()&symbols.Readonly != 0
+	}
+	for p := range d.member.Params() {
+		if p.Flags()&symbols.Promoted != 0 && isReadonly(p.Name()) {
+			return p.Name(), true
+		}
+	}
+	look, ok := runBy(d.class, d.look)
+	if !ok || !walkable(d.class, look) {
+		return token.TextNone, false
+	}
+	written := a.methodUses.found[a.useOf(d.class, look, useAsk{kind: propertiesWritten})].properties
+	i := slices.IndexFunc(written, isReadonly)
+	if i < 0 {
+		return token.TextNone, false
+	}
+	return written[i], true
 }
 
 func (a *Analyzer) provenOperands(op token.Kind, l, r types.Type, at ast.Span) {

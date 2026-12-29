@@ -3635,6 +3635,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	defer a.dropArguments(args)
 	if !m.Args().RestPlaceholder() {
 		a.argumentsWritten(d, args, s)
+		a.provenSettling(d, m.Span())
 	}
 	if invokes {
 		a.valueThrows(closure, m.Object(), args, m.Span())
@@ -4675,6 +4676,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	defer a.dropArguments(args)
 	if !c.Args().RestPlaceholder() {
 		a.argumentsWritten(d, args, s)
+		a.provenSettling(d, c.Span())
 	}
 	a.pureCalled(c.Expr(), d, args)
 	if !target.classString {
