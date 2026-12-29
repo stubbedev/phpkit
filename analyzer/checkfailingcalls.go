@@ -7,9 +7,9 @@ import (
 
 type failingChecking struct{}
 
-func (failingChecking) Callees() []Callee {
-	return []Callee{{Name: functionArrayCombine}, {Name: functionArrayFill}, {Name: functionStrRepeat}}
-}
+var failingCallees = []Callee{{Name: functionArrayCombine}, {Name: functionArrayFill}, {Name: functionStrRepeat}}
+
+func (failingChecking) Callees() []Callee { return failingCallees }
 
 func (failingChecking) CheckCall(c Call) {
 	c, ok := c.inParameterOrder()

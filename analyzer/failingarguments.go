@@ -16,6 +16,7 @@ import (
 
 const (
 	msgFailingArgument = "argument $%s of %s is %s, for which every call fails: %s in %s"
+	msgRefusedArgument = "argument $%s of %s is %s, for which every call fails: %s"
 
 	demandNesting = 4
 	// demandWays is how many pairs are kept of what two ways ask.
@@ -36,6 +37,8 @@ const (
 	needsText      = "it is converted to a string"
 	needsIterable  = "it is unpacked"
 	needsNative    = "$%s of %s takes %s"
+	needsDivisor   = "%s takes no zero there"
+	needsShift     = "%s takes no negative number there"
 )
 
 // demand is what a value must be for the code that takes it not to throw an Error.
@@ -59,6 +62,10 @@ const (
 	demandText
 	demandIterable
 	demandNative
+	// demandAccepted is asked by a function of PHP that takes only some values of a native type.
+	demandAccepted
+	demandDivisor
+	demandShift
 	// demandBoth is asked where each way that a body can go asks something else.
 	demandBoth
 )
@@ -68,7 +75,8 @@ var demandTexts = [...]string{
 	demandCallable: needsCallable, demandClass: needsClass, demandObject: needsObject, demandThrowable: needsThrowable,
 	demandNumber: needsNumber, demandBits: needsBits, demandStep: needsBits, demandNoArray: needsNoArray,
 	demandItems: needsItems, demandOffsets: needsOffsets, demandKey: needsKey, demandText: needsText,
-	demandIterable: needsIterable, demandNative: needsNative,
+	demandIterable: needsIterable, demandNative: needsNative, demandAccepted: needsNative,
+	demandDivisor: needsDivisor, demandShift: needsShift,
 }
 
 // demanded is what every run of a body asks of a parameter before anything else can end it.
@@ -93,9 +101,9 @@ func (d *demanded) text() string {
 	}
 	text := demandTexts[d.what]
 	switch d.what {
-	case demandNative:
+	case demandNative, demandAccepted:
 		return fmt.Sprintf(text, d.name, d.taker, d.native)
-	case demandMethod, demandNullOrMethod, demandProperty, demandNumber, demandBits, demandStep, demandNoArray:
+	case demandMethod, demandNullOrMethod, demandProperty, demandNumber, demandBits, demandStep, demandNoArray, demandDivisor, demandShift:
 		return fmt.Sprintf(text, d.name)
 	}
 	return text
@@ -116,11 +124,16 @@ func (a *Analyzer) tellsFailing() bool {
 
 // failingArguments reports what a call passes that its body surely throws an Error for.
 func (a *Analyzer) failingArguments(d declared, c callee, args []argument, at ast.Span) {
-	if len(c.params) == 0 || !a.tellsFailing() || a.catching() || spreads(args) || a.cb.Builtin(d.member.File()) {
+	if len(c.params) == 0 || !a.tellsFailing() || a.catching() || spreads(args) {
+		return
+	}
+	builtin := a.cb.Builtin(d.member.File())
+	if builtin && (len(a.askedByBuiltin(d)) == 0 || slices.Contains(failingCallees, Callee{Name: c.subject.name})) {
 		return
 	}
 	mark := len(a.pairs)
 	defer func() { a.pairs = a.pairs[:mark] }()
+	judged := a.reports(codes(InvalidArgument))
 	matched := a.pair(c, args)
 	for _, p := range c.params {
 		if p.flags&(symbols.ByRef|symbols.Variadic) != 0 {
@@ -130,11 +143,15 @@ func (a *Analyzer) failingArguments(d declared, c callee, args []argument, at as
 		if i := slices.IndexFunc(matched, func(m pairing) bool { return m.param.name == p.name }); i >= 0 {
 			passed, place = matched[i].arg.valued, matched[i].arg.span
 		}
-		if passed.doubted || passed.typ.IsNil() || isUnknown(passed.typ) || !p.native.IsNil() && !a.check.Contains(p.native, passed.typ) {
+		if passed.doubted || passed.typ.IsNil() || isUnknown(passed.typ) || !p.native.IsNil() && !a.check.Contains(p.native, passed.typ) || judged && !p.typ.IsNil() && !a.check.Contains(p.typ, passed.typ) {
 			continue
 		}
 		if first := a.surelyRefused(a.demandsOf(d), p.name, passed); first != nil && a.runsBody(d) {
-			a.breach(FailingArgument, place, msgFailingArgument, p.name, c.subject, passed.typ, first.text(), first.asker())
+			if builtin {
+				a.breach(FailingArgument, place, msgRefusedArgument, p.name, c.subject, passed.typ, first.text())
+			} else {
+				a.breach(FailingArgument, place, msgFailingArgument, p.name, c.subject, passed.typ, first.text(), first.asker())
+			}
 		}
 	}
 }
@@ -194,6 +211,12 @@ func (a *Analyzer) refuses(d *demanded, atom types.Type) bool {
 	switch {
 	case d.what == demandBoth:
 		return a.refuses(&d.both[0], atom) && a.refuses(&d.both[1], atom)
+	case d.what == demandAccepted:
+		return a.triedOnPHP(d.native, atom) && a.check.Contains(d.taken, atom) && a.check.Disjoint(d.native, atom)
+	case d.what == demandDivisor:
+		return isZeroLit(atom) || atom.Kind() == types.KindFloatLit && atom.FloatValue() == 0
+	case d.what == demandShift:
+		return isInt(atom) && atom.Range().HasMax && atom.Range().Max < 0
 	case isNull(atom):
 		return a.refusesNullFor(d)
 	case isArray(atom):
@@ -208,6 +231,15 @@ func (a *Analyzer) refuses(d *demanded, atom types.Type) bool {
 		return a.refusesObjectFor(d, a.arena.Named(token.TextClosure, types.Exact))
 	}
 	return false
+}
+
+// triedOnPHP tells whether a value is of a kind that PHP was asked with for RefusedBy. Where texts
+// are accepted by name, as those of hash algorithms, others may be too.
+func (a *Analyzer) triedOnPHP(accepted, atom types.Type) bool {
+	if isTextLiteral(atom) {
+		return !a.anyOf(accepted, isTextLiteral)
+	}
+	return isInt(atom) || atom.Kind() == types.KindShape && atom.Len() == 0 && types.IsSealedShape(atom)
 }
 
 func (a *Analyzer) refusesNullFor(d *demanded) bool {
@@ -346,6 +378,9 @@ func (a *Analyzer) demandsOf(d declared) []demanded {
 }
 
 func (a *Analyzer) demandsWithin(d declared, outer *demandWalk) []demanded {
+	if a.cb.Builtin(d.member.File()) {
+		return a.askedByBuiltin(d)
+	}
 	key := demandsKeyOf(d)
 	if known, ok := a.demands[key]; ok {
 		return known
@@ -387,6 +422,42 @@ func endsIf(runsOn bool) ending {
 		return endGoesOn
 	}
 	return endUnsure
+}
+
+// askedByBuiltin gives what a function of PHP takes of what the native types of its parameters
+// allow, as far as it always throws an Error for anything else.
+func (a *Analyzer) askedByBuiltin(d declared) []demanded {
+	if d.kind != FunctionCall {
+		return nil
+	}
+	asked, known := a.askedByPHP[d.member]
+	if !known {
+		asked = a.readAskedByPHP(d)
+		a.askedByPHP[d.member] = asked
+	}
+	return asked
+}
+
+func (a *Analyzer) readAskedByPHP(d declared) []demanded {
+	name := d.member.Name()
+	if name == functionIntdiv {
+		divisor, _ := memberParam(d.member, secondArg, token.TextNone)
+		return []demanded{{param: divisor.Name(), what: demandDivisor, name: name}}
+	}
+	refused := builtins.RefusedBy(name, a.cb.Version())
+	accepting, ok := codex.Accepting(token.TextNone, name)
+	if refused == 0 || !ok {
+		return nil
+	}
+	var asked []demanded
+	at := 0
+	for limited := range accepting.Params() {
+		if p, ok := memberParam(d.member, at, token.TextNone); ok && !p.Native().IsNil() && refused.Has(at) {
+			asked = append(asked, demanded{param: p.Name(), what: demandAccepted, name: p.Name(), native: limited.DocType(), taken: p.Native(), taker: name})
+		}
+		at++
+	}
+	return asked
 }
 
 // demandWalk goes through what every run of a body does, in that order, up to where the first
@@ -958,6 +1029,12 @@ func (w *demandWalk) operation(op token.Kind, l, r ast.Expr) bool {
 	case token.Minus, token.Asterisk, token.Slash, token.Percent, token.Pow, token.ShiftLeft, token.ShiftRight:
 		w.asks(l, number)
 		w.asks(r, number)
+		switch op {
+		case token.Slash, token.Percent:
+			w.asks(r, demanded{what: demandDivisor, name: op.Text()})
+		case token.ShiftLeft, token.ShiftRight:
+			w.asks(r, demanded{what: demandShift, name: op.Text()})
+		}
 	case token.Plus:
 		w.added(l, r)
 		w.added(r, l)
@@ -1241,7 +1318,7 @@ func (w *demandWalk) passes(d declared, args ast.ArgList, builtin bool) {
 		if !native.IsNil() && !isUnknown(native) {
 			w.asks(arg.Value(), demanded{what: demandNative, name: p.Name(), native: native, taken: w.a.takenBy(native, builtin, strict), taker: d.described()})
 		}
-		if builtin || p.Flags()&symbols.ByRef != 0 || !native.IsNil() && !strict && w.a.anyOf(native, coercesScalars) {
+		if p.Flags()&symbols.ByRef != 0 || !builtin && !native.IsNil() && !strict && w.a.anyOf(native, coercesScalars) {
 			continue
 		}
 		if w.leadsBack(d.member) {

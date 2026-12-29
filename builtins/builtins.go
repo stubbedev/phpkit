@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -29,8 +30,10 @@ const (
 	deprecatedPath = stubfile.Dir + "/deprecated.txt"
 	effectlessPath = stubfile.Dir + "/effectless.txt"
 	throwsPath     = stubfile.Dir + "/throws.txt"
+	refusedPath    = stubfile.Dir + "/refused.txt"
 	throwsPlain    = "plain"
 	throwsNext     = ","
+	refusedSince   = ":"
 	KindClass      = "class"
 	KindFunction   = "function"
 	KindConstant   = "constant"
@@ -40,6 +43,7 @@ const (
 	reflectionPath = stubfile.Dir + "/" + stubfile.Reflection
 	errParse       = "parsing the embedded PHP %s %s: %v"
 	errDeprecated  = "reading when %s was deprecated: %v"
+	errRefused     = "reading which arguments %s refuses: %v"
 	errRead        = "reading the embedded PHP %s stubs: %v"
 )
 
@@ -76,6 +80,7 @@ var (
 	deprecated = sync.OnceValue(func() string { return symbolList(deprecatedPath) })
 	effectless = sync.OnceValue(func() string { return symbolList(effectlessPath) })
 	throws     = sync.OnceValue(func() string { return symbolList(throwsPath) })
+	refused    = sync.OnceValue(func() string { return symbolList(refusedPath) })
 )
 
 func symbolList(path string) string {
@@ -148,6 +153,32 @@ func ThrownBy(function string) (Thrown, bool) {
 		thrown.Classes = strings.Split(fields[1], throwsNext)
 	}
 	return thrown, true
+}
+
+// Arguments are some of the arguments of a function, counted from 0.
+type Arguments uint32
+
+func (a Arguments) Has(i int) bool { return a>>i&1 != 0 }
+
+// RefusedBy tells which arguments a function throws an Error for with every value that it does
+// not accept, whatever else is passed.
+func RefusedBy(function string, v token.Version) (refuses Arguments) {
+	rest, _ := listed(refused(), token.ToLowerASCII(function)+symbolEnd)
+	for place := range strings.FieldsSeq(rest) {
+		at, since, _ := strings.Cut(place, refusedSince)
+		i, err := strconv.Atoi(at)
+		if err != nil {
+			panic(fmt.Sprintf(errRefused, function, err))
+		}
+		from, err := token.ParseVersion(since)
+		if err != nil {
+			panic(fmt.Sprintf(errRefused, function, err))
+		}
+		if v >= from {
+			refuses |= 1 << i
+		}
+	}
+	return refuses
 }
 
 func DeprecatedSymbol(kind, name string, since token.Version) string {

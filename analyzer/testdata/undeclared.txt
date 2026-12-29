@@ -1045,6 +1045,104 @@ failing.php:174:1 missing-return-type Undeclared\Failing\keeps has no return typ
 failing.php:176:1 missing-parameter-type Undeclared\Failing\keepsOther has parameter $n with no type
 failing.php:176:1 missing-return-type Undeclared\Failing\keepsOther has no return type
 failing.php:176:52 invalid-operand + on mixed and int
+failingbuiltins.php:20 $failing = [
+    static fn () => lines(-1),
+    static fn () => apart(0),
+    static fn () => part(0),
+    static fn () => part(0.0),
+    static fn () => rest(0),
+    static fn () => shifted(-1),
+    static fn () => split('a', ''),
+    static fn () => chunked(0),
+    static fn () => based('1', 1),
+    static fn () => compared(-1),
+    static fn () => words('a b', 7),
+    static fn () => counted(5),
+    static fn () => any([]),
+    static fn () => intdiv(1, 0),
+    static fn () => base_convert('1', 40, 10),
+    static fn () => str_word_count('a', 9),
+    static fn () => count_chars('a', 9),
+    static fn () => substr_count('a', ''),
+    static fn () => array_rand([], 1),
+    static fn () => 1 << -1,
+] => array{static-Closure(): string, static-Closure(): int, static-Closure(): (__benevolent<float<-10.0, 10.0>|int<-10, -1>|int<1, 10>>), static-Closure(): float, static-Closure(): int<0, 10>, static-Closure(): int, static-Closure(): list<string>, static-Closure(): non-empty-list<non-empty-list<int>>, static-Closure(): string, static-Closure(): int, static-Closure(): (array|int), static-Closure(): int, static-Closure(): (__benevolent<int|string>), static-pure-Closure(): int, static-pure-Closure(): string, static-pure-Closure(): (array|int), static-pure-Closure(): string, static-pure-Closure(): int<0, max>, static-Closure(): (int|string), static-pure-Closure(): mixed}
+failingbuiltins.php:42 $right = [
+    static fn () => lines(0),
+    static fn () => apart(2),
+    static fn () => part(0.5),
+    static fn () => rest(3),
+    static fn () => shifted(0),
+    static fn () => split('a', 'b'),
+    static fn () => chunked(1),
+    static fn () => pads(''),
+    static fn () => str_pad('abc', 2, ''),
+    static fn () => decoded('', 0),
+    static fn () => based('1', 2),
+    static fn () => compared(0),
+    static fn () => words('a b', 2),
+    static fn () => counted(1),
+    static fn () => any([1]),
+    static fn () => base_convert('1', 36, 10),
+    static fn () => hash_file('crc32', __FILE__),
+] => array{static-Closure(): string, static-Closure(): int, static-Closure(): float, static-Closure(): int<0, 10>, static-Closure(): int, static-Closure(): list<string>, static-Closure(): non-empty-list<non-empty-list<int>>, static-Closure(): string, static-pure-Closure(): string, static-Closure(): mixed, static-Closure(): string, static-Closure(): int, static-Closure(): (array|int), static-Closure(): int, static-Closure(): int<0, max>, static-pure-Closure(): string, static-Closure(): (non-falsy-string|false)}
+failingbuiltins.php:5:1 missing-parameter-type Undeclared\FailingBuiltins\lines has parameter $n with no type
+failingbuiltins.php:5:1 missing-return-type Undeclared\FailingBuiltins\lines has no return type
+failingbuiltins.php:5:45 invalid-argument argument $times of str_repeat expects int, mixed given
+failingbuiltins.php:6:1 missing-parameter-type Undeclared\FailingBuiltins\apart has parameter $by with no type
+failingbuiltins.php:6:1 missing-return-type Undeclared\FailingBuiltins\apart has no return type
+failingbuiltins.php:6:41 invalid-argument argument $num2 of intdiv expects int, mixed given
+failingbuiltins.php:7:1 missing-parameter-type Undeclared\FailingBuiltins\part has parameter $by with no type
+failingbuiltins.php:7:1 missing-return-type Undeclared\FailingBuiltins\part has no return type
+failingbuiltins.php:7:29 invalid-operand / on 10 and mixed
+failingbuiltins.php:8:1 missing-parameter-type Undeclared\FailingBuiltins\rest has parameter $by with no type
+failingbuiltins.php:8:1 missing-return-type Undeclared\FailingBuiltins\rest has no return type
+failingbuiltins.php:8:29 invalid-operand % on 10 and mixed
+failingbuiltins.php:9:1 missing-parameter-type Undeclared\FailingBuiltins\shifted has parameter $by with no type
+failingbuiltins.php:9:1 missing-return-type Undeclared\FailingBuiltins\shifted has no return type
+failingbuiltins.php:9:32 invalid-operand << on 1 and mixed
+failingbuiltins.php:10:1 missing-parameter-type Undeclared\FailingBuiltins\split has parameter $text with no type
+failingbuiltins.php:10:1 missing-parameter-type Undeclared\FailingBuiltins\split has parameter $by with no type
+failingbuiltins.php:10:1 missing-return-type Undeclared\FailingBuiltins\split has no return type
+failingbuiltins.php:10:45 invalid-argument argument $separator of explode expects non-empty-string, mixed given
+failingbuiltins.php:10:50 invalid-argument argument $string of explode expects string, mixed given
+failingbuiltins.php:11:1 missing-return-type Undeclared\FailingBuiltins\chunked has no return type
+failingbuiltins.php:11:58 invalid-argument argument $length of array_chunk expects int<1, max>, int given
+failingbuiltins.php:12:1 missing-parameter-type Undeclared\FailingBuiltins\pads has parameter $text with no type
+failingbuiltins.php:12:1 missing-return-type Undeclared\FailingBuiltins\pads has no return type
+failingbuiltins.php:12:49 invalid-argument argument $pad_string of str_pad expects string, mixed given
+failingbuiltins.php:13:1 missing-return-type Undeclared\FailingBuiltins\decoded has no return type
+failingbuiltins.php:13:78 invalid-argument argument $depth of json_decode expects int<1, max>, int given
+failingbuiltins.php:14:1 missing-return-type Undeclared\FailingBuiltins\based has no return type
+failingbuiltins.php:15:1 missing-parameter-type Undeclared\FailingBuiltins\compared has parameter $n with no type
+failingbuiltins.php:15:1 missing-return-type Undeclared\FailingBuiltins\compared has no return type
+failingbuiltins.php:15:50 invalid-argument argument $length of strncmp expects int, mixed given
+failingbuiltins.php:16:1 missing-return-type Undeclared\FailingBuiltins\words has no return type
+failingbuiltins.php:17:1 missing-parameter-type Undeclared\FailingBuiltins\counted has parameter $mode with no type
+failingbuiltins.php:17:1 missing-return-type Undeclared\FailingBuiltins\counted has no return type
+failingbuiltins.php:17:45 invalid-argument argument $mode of count expects 0|1, mixed given
+failingbuiltins.php:18:1 missing-parameter-type Undeclared\FailingBuiltins\any has parameter $list with no type
+failingbuiltins.php:18:1 missing-return-type Undeclared\FailingBuiltins\any has no return type
+failingbuiltins.php:18:41 invalid-argument argument $array of array_rand expects array, mixed given
+failingbuiltins.php:21:27 failing-argument argument $n of Undeclared\FailingBuiltins\lines is -1, for which every call fails: $times of str_repeat takes int<0, max> in Undeclared\FailingBuiltins\lines
+failingbuiltins.php:22:27 failing-argument argument $by of Undeclared\FailingBuiltins\apart is 0, for which every call fails: intdiv takes no zero there in Undeclared\FailingBuiltins\apart
+failingbuiltins.php:23:26 failing-argument argument $by of Undeclared\FailingBuiltins\part is 0, for which every call fails: / takes no zero there in Undeclared\FailingBuiltins\part
+failingbuiltins.php:24:26 failing-argument argument $by of Undeclared\FailingBuiltins\part is 0.0, for which every call fails: / takes no zero there in Undeclared\FailingBuiltins\part
+failingbuiltins.php:25:26 failing-argument argument $by of Undeclared\FailingBuiltins\rest is 0, for which every call fails: % takes no zero there in Undeclared\FailingBuiltins\rest
+failingbuiltins.php:26:29 failing-argument argument $by of Undeclared\FailingBuiltins\shifted is -1, for which every call fails: << takes no negative number there in Undeclared\FailingBuiltins\shifted
+failingbuiltins.php:27:32 failing-argument argument $by of Undeclared\FailingBuiltins\split is '', for which every call fails: $separator of explode takes non-empty-string in Undeclared\FailingBuiltins\split
+failingbuiltins.php:28:29 failing-argument argument $size of Undeclared\FailingBuiltins\chunked is 0, for which every call fails: $length of array_chunk takes int<1, max> in Undeclared\FailingBuiltins\chunked
+failingbuiltins.php:29:32 failing-argument argument $from of Undeclared\FailingBuiltins\based is 1, for which every call fails: $from_base of base_convert takes int<2, 36> in Undeclared\FailingBuiltins\based
+failingbuiltins.php:30:30 failing-argument argument $n of Undeclared\FailingBuiltins\compared is -1, for which every call fails: $length of strncmp takes int<0, max> in Undeclared\FailingBuiltins\compared
+failingbuiltins.php:31:34 failing-argument argument $format of Undeclared\FailingBuiltins\words is 7, for which every call fails: $format of str_word_count takes 0|1|2 in Undeclared\FailingBuiltins\words
+failingbuiltins.php:32:29 failing-argument argument $mode of Undeclared\FailingBuiltins\counted is 5, for which every call fails: $mode of count takes 0|1 in Undeclared\FailingBuiltins\counted
+failingbuiltins.php:33:25 failing-argument argument $list of Undeclared\FailingBuiltins\any is array{}, for which every call fails: $array of array_rand takes non-empty-array in Undeclared\FailingBuiltins\any
+failingbuiltins.php:34:31 failing-argument argument $num2 of intdiv is 0, for which every call fails: intdiv takes no zero there
+failingbuiltins.php:35:39 failing-argument argument $from_base of base_convert is 40, for which every call fails: $from_base of base_convert takes int<2, 36>
+failingbuiltins.php:36:41 failing-argument argument $format of str_word_count is 9, for which every call fails: $format of str_word_count takes 0|1|2
+failingbuiltins.php:37:38 failing-argument argument $mode of count_chars is 9, for which every call fails: $mode of count_chars takes int<0, 4>
+failingbuiltins.php:38:39 failing-argument argument $needle of substr_count is '', for which every call fails: $needle of substr_count takes non-empty-string
+failingbuiltins.php:39:32 failing-argument argument $array of array_rand is array{}, for which every call fails: $array of array_rand takes non-empty-array
 failingdocumented.php:38 $o = 1 => 1
 failingdocumented.php:41 $this->o = 1 => 1
 failingdocumented.php:44 $list = [1] => array{1}

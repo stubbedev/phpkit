@@ -2221,6 +2221,7 @@ raised.php:52:12 unproven-call nothing shows that igbinary_unserialize accepts t
 raised.php:59:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:60:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:61:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:61:26 failing-argument argument $enclosure of str_getcsv is '', for which every call fails: $enclosure of str_getcsv takes non-empty-string
 raised.php:63:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:64:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:70:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
