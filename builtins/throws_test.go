@@ -3,6 +3,7 @@ package builtins_test
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -32,10 +33,17 @@ func TestThrownByFindsWhatIsListed(t *testing.T) {
 	}
 }
 
-// TestThrowsAreThoseOfPHP calls the functions of the PHP of the image with many arguments.
+// TestThrowsAreThoseOfPHP calls the functions of the PHP of the image with many arguments, in a
+// directory of its own, as some of them write files.
 func TestThrowsAreThoseOfPHP(t *testing.T) {
 	php := phpref.ImagePHP(t)
-	out, err := exec.Command(php.Command[0], append(php.Command[1:len(php.Command):len(php.Command)], throwsScript)...).Output()
+	script, err := filepath.Abs(throwsScript)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(php.Command[0], append(php.Command[1:len(php.Command):len(php.Command)], script)...)
+	cmd.Dir = t.TempDir()
+	out, err := cmd.Output()
 	if err != nil {
 		t.Fatal(err)
 	}
