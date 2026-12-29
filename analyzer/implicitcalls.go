@@ -93,7 +93,7 @@ func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 		a.comparisonRuns(ast.Narrow[ast.Binary](e), mark, s)
 	case ast.KindYieldFrom:
 		operand := ast.Narrow[ast.YieldFrom](e).Operand()
-		a.traversalRuns(a.heldOperand(operand, mark, s), false, operand.Span())
+		a.traversalRuns(a.heldOperand(operand, mark, s), readsKeys, operand.Span())
 	}
 }
 
@@ -954,7 +954,7 @@ func (a *Analyzer) spreadRuns(array ast.Array, mark int, s *scope) {
 	for _, item := range array.Items().All() {
 		if !item.IsNil() && item.Unpack() {
 			spread := a.heldAmong(item.Value(), evaluated, s)
-			a.traversalRuns(spread, false, item.Span())
+			a.traversalRuns(spread, readsKeys, item.Span())
 			a.traversedWhole(item.Value(), spread, s)
 		}
 	}
@@ -1134,7 +1134,16 @@ func (a *Analyzer) eachObject(object types.Type, visit func(receiver types.Type,
 	}
 }
 
-func (a *Analyzer) traversalRuns(iterated types.Type, keyed bool, at ast.Span) {
+// traversal tells which methods of an iterator PHP calls besides those that move it.
+type traversal uint8
+
+const (
+	countsItems traversal = iota
+	readsItems
+	readsKeys
+)
+
+func (a *Analyzer) traversalRuns(iterated types.Type, reads traversal, at ast.Span) {
 	if iterated.IsNil() || !a.followsImplicitCalls() {
 		return
 	}
@@ -1146,11 +1155,28 @@ func (a *Analyzer) traversalRuns(iterated types.Type, keyed bool, at ast.Span) {
 		}
 	})
 	for _, method := range iteratorMethods {
-		a.methodRuns(iterator, method, at)
+		if method != methodCurrent || reads != countsItems {
+			a.methodRuns(iterator, method, at)
+		}
 	}
-	if keyed {
+	if reads == readsKeys {
 		a.methodRuns(iterator, methodKey, at)
 	}
+}
+
+// builtinTraversal runs what a builtin function calls on what it iterates.
+func (a *Analyzer) builtinTraversal(name string, args []argument) {
+	if !traversingFunctions[name] || len(args) <= firstArg {
+		return
+	}
+	reads := countsItems
+	if name == functionIteratorToArray {
+		reads = readsKeys
+		if len(args) > secondArg && isFalse(args[secondArg].typ) == trinaryYes {
+			reads = readsItems
+		}
+	}
+	a.traversalRuns(args[firstArg].typ, reads, args[firstArg].span)
 }
 
 func (a *Analyzer) comparisonRuns(b ast.Binary, mark int, s *scope) {
@@ -1323,7 +1349,7 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 	}
 	for _, arg := range args {
 		if arg.unpack {
-			a.traversalRuns(arg.typ, false, arg.span)
+			a.traversalRuns(arg.typ, readsKeys, arg.span)
 		}
 	}
 	if d.kind != FunctionCall || !a.cb.Builtin(d.member.File()) {
@@ -1332,6 +1358,7 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 	if converted, converts := convertingFunctions[d.member.Name()]; converts && len(args) > 0 {
 		a.convertedWhole(args[firstArg].typ, converted, at)
 	}
+	a.builtinTraversal(d.member.Name(), args)
 	compares := convertsItems(d.member.Name())
 	from, written := formattedFrom[d.member.Name()]
 	if !written {

@@ -2718,6 +2718,18 @@ timezonesofcountries.php:18:47 uncaught-error ValueError can be thrown here, and
 timezonesofcountries.php:20:34 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 timezonesofcountries.php:22:35 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 timezonesofcountries.php:24:53 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+traversalmethods.php:5:33 uncaught-error TraversalMethods\I::current can throw LogicException, which Iterator::current does not declare
+traversalmethods.php:6:34 uncaught-error TraversalMethods\I::key can throw DomainException, which Iterator::key does not declare
+traversalmethods.php:7:33 possible-integer-overflow int + 1 can leave the integer range and become a float
+traversalmethods.php:9:53 missing-throws-docblock TraversalMethods\a1 can throw LogicException, which it does not declare
+traversalmethods.php:9:53 missing-throws-docblock TraversalMethods\a1 can throw DomainException, which it does not declare
+traversalmethods.php:11:53 missing-throws-docblock TraversalMethods\a2 can throw LogicException, which it does not declare
+traversalmethods.php:14:36 missing-throws-docblock TraversalMethods\a4 can throw LogicException, which it does not declare
+traversalmethods.php:14:36 missing-throws-docblock TraversalMethods\a4 can throw DomainException, which it does not declare
+traversalmethods.php:15:36 missing-throws-docblock TraversalMethods\a5 can throw LogicException, which it does not declare
+traversalmethods.php:16:33 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+traversalmethods.php:16:40 missing-throws-docblock TraversalMethods\a6 can throw LogicException, which it does not declare
+traversalmethods.php:16:40 missing-throws-docblock TraversalMethods\a6 can throw DomainException, which it does not declare
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it

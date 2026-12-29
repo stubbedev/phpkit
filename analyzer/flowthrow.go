@@ -626,7 +626,11 @@ func (a *Analyzer) inert(t types.Type) bool {
 
 func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
 	defer a.noteThrown(f.Stmt().ID(), a.entersThrowing())
-	a.traversalRuns(iterated, !f.Key().IsNil(), f.Subject().Span())
+	reads := readsItems
+	if !f.Key().IsNil() {
+		reads = readsKeys
+	}
+	a.traversalRuns(iterated, reads, f.Subject().Span())
 	if !a.inert(iterated) {
 		a.impureAt()
 	}
