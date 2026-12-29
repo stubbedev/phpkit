@@ -3943,6 +3943,7 @@ mappedarrays.php:19:22 invalid-argument argument $callback of array_map expects 
 mappedarrays.php:21:22 invalid-argument argument $callback of array_map expects (callable(string, int): int<-1, 1>)|null, Closure(string, string): int<-1, 1> given
 mappedarrays.php:23:22 invalid-argument argument $callback of array_map expects (callable(string): int<-1, 1>)|null, 'strcmp' given
 mappedarrays.php:24:22 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): 1)|null, Closure(int, int): 1 given
+mappedbytemplate.php:33:37 invalid-return-statement MappedByTemplate\wrong returns list<array{int, int}>, declared list<string>
 mappedshapes.php:19:20 invalid-argument argument $callback of array_map expects (callable(int<0, 65535>|string): string)|null, 'rawurldecode' given
 mappedshapes.php:20:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, array{scheme?: string, host?: string, port?: string, user?: string, pass?: string, path?: string, query?: string, fragment?: string} given
 mappedshapes.php:21:20 invalid-argument argument $callback of array_map expects (callable(int<0, 65535>|string): string)|null, Closure(string): string given

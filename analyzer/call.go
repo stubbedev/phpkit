@@ -946,7 +946,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
 	binds := a.reserveBinds()
 	var pins []bound
-	for _, m := range matched {
+	for i := range matched {
+		m := &matched[i]
+		if callable, ok := a.namedGeneric(m.param.typ, m.arg.typ); ok {
+			m.arg.typ, m.named = callable, m.arg.typ
+		}
 		if !genericCallable(m.arg.typ) {
 			pins = a.inferArgument(m.param.typ, m.arg.inferred(), &binds, pins)
 		}
@@ -1041,6 +1045,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				code = PossiblyInvalidArgument
 			}
 			issue.Code = code
+			if !m.named.IsNil() {
+				issue.types[1] = m.named
+			}
 			a.report(issue)
 		}
 	}
@@ -1278,6 +1285,8 @@ type pairing struct {
 	param    parameter
 	arg      argument
 	position int
+	// named is what was passed for a callable with templates of its own that it names.
+	named types.Type
 }
 
 func (a *Analyzer) pair(c callee, args []argument) []pairing {
@@ -1288,7 +1297,7 @@ func (a *Analyzer) pair(c callee, args []argument) []pairing {
 			continue
 		}
 		if p, ok := a.paired(c, i, arg.name); ok {
-			a.pairs = append(a.pairs, pairing{p, arg, i + 1})
+			a.pairs = append(a.pairs, pairing{param: p, arg: arg, position: i + 1})
 		}
 	}
 	return a.pairs[mark:]
@@ -1513,7 +1522,7 @@ func (a *Analyzer) pairSpread(c callee, spread argument, at int, value types.Typ
 	}
 	spread.typ = value
 	if p, ok := a.paired(c, at, spread.name); ok {
-		a.pairs = append(a.pairs, pairing{p, spread, at + 1})
+		a.pairs = append(a.pairs, pairing{param: p, arg: spread, position: at + 1})
 	}
 }
 
@@ -4950,6 +4959,19 @@ func (a *Analyzer) unboundBut(kept []types.Type, t types.Type) types.Type {
 
 func genericCallable(t types.Type) bool {
 	return t.Kind() == types.KindCallable && t.NumTemplates() > 0
+}
+
+// namedGeneric gives the callable that a name or an object stands for where a parameter calls it
+// and it has templates of its own, which are bound by what it is called with there.
+func (a *Analyzer) namedGeneric(param, given types.Type) (types.Type, bool) {
+	if _, called := signatureOf(param); !called || given.IsNil() || given.Kind() == types.KindCallable {
+		return types.Type{}, false
+	}
+	if c, ok := a.namedCallee(given); !ok || c.member.NumTemplates() == 0 {
+		return types.Type{}, false
+	}
+	callable, ok := a.closureOfCallable(given)
+	return callable, ok && genericCallable(callable)
 }
 
 func (a *Analyzer) calledAs(callable, want types.Type) types.Type {
