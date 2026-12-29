@@ -2313,31 +2313,31 @@ releaseorder.php:116:12 unproven-offset nothing shows that the offset 0 exists o
 releaseorder.php:125:12 redundant-condition $b->v === 0 is always true
 releaseorder.php:119:1 too-wide-bool ReleaseOrder\filled is never false, so its type can be changed to true
 releaseorder.php:132:13 unread-variable variable $x is never read
-releaseorder.php:358:12 redundant-condition Shared::$n === 0 is always true
-releaseorder.php:352:1 too-wide-bool ReleaseOrder\twice is never false, so its type can be changed to true
-releaseorder.php:429:12 redundant-condition ($b->v = 0) === 0 is always true
-releaseorder.php:435:9 redundant-condition (Shared::$v = 0) === 0 is always true
-releaseorder.php:439:5 unreachable-code code after if is unreachable
-releaseorder.php:446:12 redundant-condition (Shared::$v = 1) ? Shared::$v === 1 : true is always true
-releaseorder.php:454:13 redundant-condition $s = 1 is always true
-releaseorder.php:462:12 redundant-condition $b->v === 0 is always true
-releaseorder.php:471:12 redundant-condition $b->v === 2 is always true
-releaseorder.php:465:1 too-wide-bool ReleaseOrder\counted is never false, so its type can be changed to true
-releaseorder.php:480:12 redundant-condition $n === 1 is always true
-releaseorder.php:480:24 redundant-condition $s === 0 is always true
-releaseorder.php:480:12 redundant-condition $n === 1 && $s === 0 is always true
-releaseorder.php:474:1 too-wide-bool ReleaseOrder\unshared is never false, so its type can be changed to true
-releaseorder.php:490:27 redundant-condition $c === null is always true
-releaseorder.php:487:5 overwritten-assignment value assigned to $c is overwritten before it is read
-releaseorder.php:499:12 redundant-condition $a === 2 is always true
-releaseorder.php:499:24 redundant-condition $b === 1 is always true
-releaseorder.php:499:12 redundant-condition $a === 2 && $b === 1 is always true
-releaseorder.php:493:1 too-wide-bool ReleaseOrder\swapped is never false, so its type can be changed to true
-releaseorder.php:520:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
-releaseorder.php:522:20 redundant-condition $this->items[$key] === [] is always true
-releaseorder.php:517:5 too-wide-bool ReleaseOrder\Memo::filled is never false, so its type can be changed to true
-releaseorder.php:531:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
-releaseorder.php:533:20 unproven-offset nothing shows that the offset string exists on array<string, mixed>
+releaseorder.php:381:12 redundant-condition Shared::$n === 0 is always true
+releaseorder.php:375:1 too-wide-bool ReleaseOrder\twice is never false, so its type can be changed to true
+releaseorder.php:452:12 redundant-condition ($b->v = 0) === 0 is always true
+releaseorder.php:458:9 redundant-condition (Shared::$v = 0) === 0 is always true
+releaseorder.php:462:5 unreachable-code code after if is unreachable
+releaseorder.php:469:12 redundant-condition (Shared::$v = 1) ? Shared::$v === 1 : true is always true
+releaseorder.php:477:13 redundant-condition $s = 1 is always true
+releaseorder.php:485:12 redundant-condition $b->v === 0 is always true
+releaseorder.php:494:12 redundant-condition $b->v === 2 is always true
+releaseorder.php:488:1 too-wide-bool ReleaseOrder\counted is never false, so its type can be changed to true
+releaseorder.php:503:12 redundant-condition $n === 1 is always true
+releaseorder.php:503:24 redundant-condition $s === 0 is always true
+releaseorder.php:503:12 redundant-condition $n === 1 && $s === 0 is always true
+releaseorder.php:497:1 too-wide-bool ReleaseOrder\unshared is never false, so its type can be changed to true
+releaseorder.php:513:27 redundant-condition $c === null is always true
+releaseorder.php:510:5 overwritten-assignment value assigned to $c is overwritten before it is read
+releaseorder.php:522:12 redundant-condition $a === 2 is always true
+releaseorder.php:522:24 redundant-condition $b === 1 is always true
+releaseorder.php:522:12 redundant-condition $a === 2 && $b === 1 is always true
+releaseorder.php:516:1 too-wide-bool ReleaseOrder\swapped is never false, so its type can be changed to true
+releaseorder.php:543:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+releaseorder.php:545:20 redundant-condition $this->items[$key] === [] is always true
+releaseorder.php:540:5 too-wide-bool ReleaseOrder\Memo::filled is never false, so its type can be changed to true
+releaseorder.php:554:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+releaseorder.php:556:20 unproven-offset nothing shows that the offset string exists on array<string, mixed>
 rememberedmembers.php:20:13 unproven-call nothing shows that Closure accepts these arguments
 rememberedmembers.php:33:18 redundant-condition $a->kept === 1 is always true
 rememberedmembers.php:48:5 possibly-invalid-return-statement Proof\RememberedMembers\copied returns int|null, declared int

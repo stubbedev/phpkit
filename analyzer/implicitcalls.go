@@ -104,7 +104,7 @@ func (a *Analyzer) followsImplicitCalls() bool { return a.traces() || a.mattersI
 // mattersImplicitly tells whether what PHP calls unasked changes anything: by what it
 // throws, or for what is known here of a property or of a variable that other code may write.
 func (a *Analyzer) mattersImplicitly() bool {
-	return a.within != nil && a.within.vars.count(pathVariable) > 0 || a.forgetsRan() || a.reports(codes(UncaughtError))
+	return a.within != nil && a.within.vars.count(pathVariable) > 0 || len(a.fn.staticObjects) > 0 || a.forgetsRan() || a.reports(codes(UncaughtError))
 }
 
 func (a *Analyzer) entersWithin(s *scope) (outer *scope) {
@@ -157,7 +157,7 @@ func (a *Analyzer) writesOnObject(d declared) {
 	var own ownUse
 	a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
 	written := implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: own}
-	if a.within != nil && a.within.holdsStatics() {
+	if len(a.fn.staticObjects) > 0 || a.within != nil && a.within.holdsStatics() {
 		written.statics = a.staticsWritten(d)
 	}
 	a.implicitlyWritten(written)
@@ -247,7 +247,7 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if a.flow.computed == target.ID() || a.flow.fresh == target.ID() {
 		return
 	}
-	doubts := !a.forgetsAliases() && s.holdsStatics()
+	doubts := !a.forgetsAliases() && (s.holdsStatics() || len(a.fn.staticObjects) > 0 && itemRoot(target).Kind() == ast.KindStaticPropertyFetch)
 	matters := doubts || a.forgetsRan()
 	if !a.traces() && !matters {
 		return
@@ -841,6 +841,9 @@ func (a *Analyzer) madePlainly(atom types.Type) bool {
 
 // releasedValue is what is known of a value without evaluating the code that names it.
 func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
+	if p, ok := ast.As[ast.StaticPropertyFetch](target); ok {
+		return a.staticReleased(p, s)
+	}
 	if key, ok := a.stateKey(target); ok {
 		if held, ok := s.get(key); ok {
 			return held.typ
@@ -858,8 +861,6 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 		if array := a.releasedValue(d.Array(), s); !array.IsNil() {
 			return a.releasedItem(array, d.Dim())
 		}
-	case ast.KindStaticPropertyFetch:
-		return a.staticReleased(ast.Narrow[ast.StaticPropertyFetch](target), s)
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](target)
 		if name, named := codex.PropertyName(p, a.src.Text); named {
@@ -872,11 +873,6 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 // staticReleased gives what a static property is known to hold, or what its declared type lets
 // it hold.
 func (a *Analyzer) staticReleased(p ast.StaticPropertyFetch, s *scope) types.Type {
-	if key, ok := a.pathOf(p.Expr()); ok {
-		if held, ok := s.get(key); ok {
-			return held.typ
-		}
-	}
 	name, named := ast.As[ast.Variable](p.Name())
 	if !named {
 		return types.Type{}
@@ -884,11 +880,29 @@ func (a *Analyzer) staticReleased(p ast.StaticPropertyFetch, s *scope) types.Typ
 	a.quiet++
 	class, known := a.class(p.Class(), s)
 	a.quiet--
-	if !known {
+	property := ast.VariableName(a.src.Text, name)
+	var declaring codex.Class
+	declared := false
+	if known {
+		declaring, declared = a.staticDeclaring(class.class, property)
+	}
+	of := staticWrite{declaring: declaring, property: property}
+	if key, ok := a.pathOf(p.Expr()); ok {
+		if held, ok := s.get(key); ok {
+			if declared {
+				a.objectKept(of, held.typ)
+			}
+			return held.typ
+		}
+	}
+	if !declared {
 		return types.Type{}
 	}
-	look, ok := class.class.Property(ast.VariableName(a.src.Text, name))
-	if !ok || look.Member().Type().IsNil() {
+	if objects := a.objectsForgotten(of); !objects.IsNil() {
+		return objects
+	}
+	look, _ := class.class.Property(property)
+	if look.Member().Type().IsNil() {
 		return types.Type{}
 	}
 	return a.expand(a.memberType(look))

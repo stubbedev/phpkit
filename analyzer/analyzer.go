@@ -262,29 +262,31 @@ type function struct {
 	lambda      lambdaKind
 	followed    bool
 	// received tells that the body is read as the class of the object runs it.
-	received     bool
-	delegating   ast.NodeID
-	generator    generator
-	returnsNew   bool
-	exits        int
-	exit         *scope
-	thrown       *thrownCaptures
-	assigns      bool
-	asksUser     bool
-	gotos, back  []jumped
-	labels       *labelNames
-	found        bodyFound
-	statics      []staticVar
-	globals      []string
-	closures     []closureSite
-	captured     []capturedWrite
-	effects      *effects
-	references   *references
-	unrollFactor int
-	judgingItems bool
-	given        *givenValues
-	templates    []types.Type
-	asksVersion  bool
+	received    bool
+	delegating  ast.NodeID
+	generator   generator
+	returnsNew  bool
+	exits       int
+	exit        *scope
+	thrown      *thrownCaptures
+	assigns     bool
+	asksUser    bool
+	gotos, back []jumped
+	labels      *labelNames
+	found       bodyFound
+	statics     []staticVar
+	// staticObjects are the objects that static properties held which code then wrote to.
+	staticObjects []staticObject
+	globals       []string
+	closures      []closureSite
+	captured      []capturedWrite
+	effects       *effects
+	references    *references
+	unrollFactor  int
+	judgingItems  bool
+	given         *givenValues
+	templates     []types.Type
+	asksVersion   bool
 
 	capturedKnown       bool
 	creating            bool

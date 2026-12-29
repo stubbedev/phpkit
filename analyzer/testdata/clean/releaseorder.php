@@ -57,6 +57,51 @@ function listedStatic(): bool
     return Shared::$v === 0;
 }
 
+function iteratedStatic(): bool
+{
+    Shared::$v = new Stamps();
+    $same = false;
+    foreach ([0] as Shared::$v) {
+        $same = Shared::$v === 0;
+    }
+
+    return $same;
+}
+
+function iteratedKey(): bool
+{
+    Shared::$v = new Stamps();
+    $same = false;
+    foreach ([5 => 0] as Shared::$v => $x) {
+        $same = Shared::$v === 5;
+    }
+
+    return $same;
+}
+
+function writtenByOther(): bool
+{
+    Shared::$v = new Stamps();
+    maybeStamps(false);
+    Shared::$v = 0;
+
+    return Shared::$v === 0;
+}
+
+function maybeStamps(bool $writes): void
+{
+    if ($writes) {
+        Shared::$v = 1;
+    }
+}
+
+function resetUnknown(): bool
+{
+    Shared::$v = null;
+
+    return Shared::$v === null;
+}
+
 function iteratedVariable(): bool
 {
     $x = new Stamps();

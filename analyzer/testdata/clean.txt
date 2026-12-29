@@ -98,6 +98,7 @@ precision.php:348:15 possibly-invalid-argument argument $listener of Precision\s
 releasedholders.php:101:10 redundant-condition $n === 5 is always true
 releasedholders.php:108:10 redundant-condition $n === 5 is always true
 releaseditems.php:30:10 invalid-array-offset array key null has the invalid type null
+releaseorder.php:102:12 redundant-condition Shared::$v === null is always true
 releasesunknown.php:94:10 redundant-condition $n === 5 is always true
 releasesunknown.php:102:10 redundant-condition $n === 5 is always true
 releasesunknown.php:110:10 redundant-condition $n === 5 is always true

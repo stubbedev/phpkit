@@ -195,6 +195,29 @@ function iteratedKey(): bool
     return $same;
 }
 
+function writtenByOther(): bool
+{
+    Shared::$v = new Stamps();
+    maybeStamps(false);
+    Shared::$v = 0;
+
+    return Shared::$v === 0;
+}
+
+function maybeStamps(bool $writes): void
+{
+    if ($writes) {
+        Shared::$v = 1;
+    }
+}
+
+function resetUnknown(): bool
+{
+    Shared::$v = null;
+
+    return Shared::$v === null;
+}
+
 function iteratedVariable(): bool
 {
     $x = new Stamps();

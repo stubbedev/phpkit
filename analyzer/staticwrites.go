@@ -325,8 +325,54 @@ func (a *Analyzer) staticsForgotten(reach staticReach, s *scope) {
 		}
 		return false
 	}
+	a.objectsKept(writes, s)
 	a.staticsDoubted(s, func(owner, member string) bool { return !namesProperty(member) && written(owner, member) })
 	s.forgetStaticPaths(func(owner, member string) bool { return namesProperty(member) && written(owner, member) })
+}
+
+// staticObject is what a static property held before other code wrote to it. Whether that code did
+// so is not certain, and where it did not the next write lets go of the object.
+type staticObject struct {
+	of   staticWrite
+	held types.Type
+}
+
+// objectsKept notes the objects that static properties hold which are about to be forgotten.
+func (a *Analyzer) objectsKept(writes spread, s *scope) {
+	s.vars.ofClasses(func(_ int, v *variable) {
+		owner, member, ok := strings.Cut(v.name, token.TextDoubleColon)
+		if !ok || !namesProperty(member) {
+			return
+		}
+		for _, w := range a.staticUses.writes[writes.from:writes.to] {
+			if memberName(member) == w.property && a.mayNameStatic(owner, w) {
+				a.objectKept(w, v.typ)
+			}
+		}
+	})
+}
+
+func (a *Analyzer) objectKept(of staticWrite, held types.Type) {
+	kept := staticObject{of: of, held: held}
+	if a.carriesObject(held, 0) && !slices.Contains(a.fn.staticObjects, kept) {
+		a.fn.staticObjects = append(a.fn.staticObjects, kept)
+	}
+}
+
+// objectsForgotten gives the objects that a static property may still hold of which nothing is
+// known.
+func (a *Analyzer) objectsForgotten(of staticWrite) types.Type {
+	var held types.Type
+	for _, kept := range a.fn.staticObjects {
+		switch {
+		case kept.of != of:
+		case held.IsNil():
+			held = kept.held
+		default:
+			held = a.unionOf(held, kept.held)
+		}
+	}
+	return held
 }
 
 func (a *Analyzer) staticsDoubted(s *scope, doubted func(owner, member string) bool) {
