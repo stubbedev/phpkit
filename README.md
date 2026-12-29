@@ -979,6 +979,7 @@ the reason; without one the answer is complete but for three things: what `$x` d
 `$x ? 1 : 2`, what is written to a file, a database or the output buffer and read back, and what
 reflection reads of attributes and of the defaults of parameters. The first question reads the file it is about, one
 that leaves it by a parameter or a property all files, and what was read stays for the next.
+`Inspection.ParameterAt(offset)` gives the function that has a parameter, and its place there.
 
 ### Extensions
 

@@ -81,6 +81,9 @@ const (
 	symbolLine        = "%v %v"
 	referenceLine     = "\t%s:%d:%d %v %s"
 	valueMark         = " = "
+	parametersGolden  = "testdata/parameters.txt"
+	parameterLine     = "%s %d of %v %s"
+	errParameter      = "%s:%d is no parameter"
 	errNotDeclared    = "no declaration of %v"
 	opSet             = "set"
 	lineRest          = "%s names [%s], %s differ"
@@ -1261,6 +1264,36 @@ func TestVariables(t *testing.T) {
 		}
 	}
 	golden.Check(t, variablesGolden, fromRoot(strings.Join(referenceLines(t, s, asked), token.TextNewline), root, s))
+}
+
+func TestParameterAt(t *testing.T) {
+	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
+	var lines []string
+	s.InspectAll(func(path string, seen session.Inspection) {
+		if _, ok := seen.ParameterAt(0); ok {
+			t.Errorf(errParameter, path, 0)
+		}
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			param, ok := ast.As[ast.Param](n)
+			if !ok {
+				return true
+			}
+			found, ok := seen.ParameterAt(param.Var().Span().Start)
+			if !ok || found.Node != param {
+				t.Errorf(errParameter, path, n.Span().Start)
+			}
+			var member analyzer.Callee
+			if found.Class != (codex.ClassLike{}) {
+				member.Class, _, _ = strings.Cut(found.Class.Name(), path)
+			}
+			if found.Member != (codex.Member{}) {
+				member.Name = found.Member.Name()
+			}
+			lines = append(lines, fmt.Sprintf(parameterLine, param.Var().Span().Text(seen.Src), found.At, found.Code.Kind(), member))
+			return true
+		})
+	})
+	golden.Check(t, parametersGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }
 
 func TestReferences(t *testing.T) {
