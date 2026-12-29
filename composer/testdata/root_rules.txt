@@ -1,0 +1,13 @@
+# A section of manifest.json, a kind of rule, its prefix or the kind again, then the paths.
+autoload psr-4 `App\` src
+autoload psr-4 `App\Http\` http src/Http
+autoload psr-4 "" fallback
+autoload psr-0 `Legacy_` lib
+autoload psr-0 `Old\` old
+autoload classmap classmap database Kernel.php
+autoload files files helpers.php
+autoload roots roots Kernel.php database fallback helpers.php http lib old src src/Http
+autoload psr-4 `App\Tests\`
+autoload-dev psr-4 `App\Tests\` tests
+autoload-dev files files tests/helpers.php
+autoload-dev roots roots tests tests/helpers.php

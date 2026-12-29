@@ -83,6 +83,7 @@ type Autoload struct {
 	includePaths  []string
 	extra         json.RawMessage
 	links         links
+	root          RootRules
 }
 
 func isAbsolute(p string) bool {
@@ -103,11 +104,11 @@ func Load(host Host, dir string) (*Autoload, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Autoload{layout: layout, extra: m.Extra, psr4At: map[string]int{}, classMap: map[string]string{}}
+	a := &Autoload{layout: layout, extra: m.Extra, root: m.root(layout.Dir), psr4At: map[string]int{}, classMap: map[string]string{}}
 	switch err := a.readGenerated(host.FS, mapsDir(layout.VendorDir)); {
 	case errors.Is(err, errNotGenerated):
 		a.source = Manifest
-		a.addManifest(layout.Dir, m)
+		a.addManifest(m)
 	case err != nil:
 		return nil, err
 	}

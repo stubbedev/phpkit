@@ -92,8 +92,18 @@ func (l Layout) EnvInputs() EnvInputs {
 // Locate finds the manifest and the vendor directory of a project as Composer does, with its
 // environment variables and global configuration.
 func Locate(host Host, dir string) (Layout, error) {
-	layout, _, _, err := locate(host, dir)
+	layout, _, err := LocateRules(host, dir)
 	return layout, err
+}
+
+// LocateRules is Locate that also gives the rules of the manifest, of which the paths are as
+// it states them: Autoload.Root has them without symbolic links.
+func LocateRules(host Host, dir string) (Layout, RootRules, error) {
+	layout, m, _, err := locate(host, dir)
+	if err != nil {
+		return layout, RootRules{}, err
+	}
+	return layout, m.root(layout.Dir), nil
 }
 
 func locate(host Host, dir string) (Layout, manifest, *physicalPaths, error) {

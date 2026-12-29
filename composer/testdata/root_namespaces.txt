@@ -1,0 +1,11 @@
+# A directory, then what stands before the short names of its classes by the autoload section of manifest.json, or none.
+src `App\`
+src/Models/Billing `App\Models\Billing\`
+src/Http `App\Http\`
+src/Http/Middleware `App\Http\Middleware\`
+http `App\Http\`
+fallback ""
+fallback/Deep `Deep\`
+srcs none
+tests none
+lib none
