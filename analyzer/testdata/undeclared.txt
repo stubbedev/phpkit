@@ -3781,6 +3781,40 @@ properties.php:301:5 unused-pure-result calling read on its own has no effect: i
 properties.php:308:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:314:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+readlast.php:3 $k = $s => string
+readlast.php:3 $x = $k . ($k = $s) => string
+readlast.php:4 $n = 1 => 1
+readlast.php:5 $n = 1 => 1
+readlast.php:6 $n = 1 => 1
+readlast.php:7 $n = 5 => 5
+readlast.php:8 $k = 'old' => 'old'
+readlast.php:8 $k = $s . '!' => non-falsy-string
+readlast.php:9 $k = $s => string
+readlast.php:10 $a = ['x' => 'y'] => array{x: 'y'}
+readlast.php:11 $o = new \ArrayObject() => ArrayObject<never, never>
+readlast.php:12 $k = $s => string
+readlast.php:12 $x = $k . 'a' . ($k = $s) => non-falsy-string
+readlast.php:13 $k = $s => string
+readlast.php:14 $k = $s => string
+readlast.php:15 $n = 'made' => 'made'
+readlast.php:15 ${$n = 'made'}[$n] = 1 => 1
+readlast.php:16 ${'made'}[] = 1 => 1
+readlast.php:17 ${'made'} .= 'x' => non-falsy-string
+readlast.php:7:36 impossible-condition $n < ($n = 5) is always false
+readlast.php:10:42 impossible-condition ($a = ['x' => 'y']) === [] is always false
+readlast.php:12:46 undefined-variable variable $k is not defined
+readlast.php:12:46 invalid-operand . on mixed and 'a'
+readlast.php:13:1 missing-iterable-value-type ReadLast\readInList return type with no value type in iterable type array
+readlast.php:13:49 undefined-variable variable $k is not defined
+readlast.php:14:44 undefined-variable variable $k is not defined
+readlast.php:15:1 missing-iterable-value-type ReadLast\itemOfNamed return type with no value type in iterable type array
+readlast.php:15:33 mixed-array-access offset 'made' accessed on mixed
+readlast.php:15:57 invalid-return-statement ReadLast\itemOfNamed returns mixed, declared array
+readlast.php:16:1 missing-iterable-value-type ReadLast\appendedToNamed return type with no value type in iterable type array
+readlast.php:16:37 mixed-array-access offset [] accessed on mixed
+readlast.php:16:54 invalid-return-statement ReadLast\appendedToNamed returns mixed, declared array
+readlast.php:17:36 undefined-variable variable $made is not defined
+readlast.php:17:36 invalid-operand . on mixed and 'x'
 receivers.php:53 $this->kind = 'again' => 'again'
 receivers.php:120 $this->kind = 8 => 8
 receivers.php:193 $label = (new Circle())->label() => literal-string&lowercase-string&non-falsy-string

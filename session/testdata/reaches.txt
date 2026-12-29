@@ -3260,6 +3260,20 @@ objects.php:206 'before'
 	objects.php:206 'before' . $text (computes)
 objects.php:207 '%s formatted'
 	objects.php:207 sprintf('%s formatted', $text) (computes)
+operators.php:9 'later'
+	operators.php:12 $read (item, is, is, item, is)
+operators.php:10 'sooner'
+operators.php:11 1
+operators.php:11 0
+operators.php:17 'later'
+	operators.php:19 $text . ($text = $later) (is, is, computes)
+operators.php:18 'sooner'
+operators.php:24 'later'
+	operators.php:26 $text . '.' . ($text = $later) (is, is, computes)
+operators.php:25 'sooner'
+	operators.php:26 $text . '.' . ($text = $later) (is, computes, computes)
+operators.php:26 '.'
+	operators.php:26 $text . '.' . ($text = $later) (computes, computes)
 scopes.php:7 'of the program'
 	scopes.php:78 $config (is)
 	scopes.php:15 $GLOBALS['config'] (shares, item)

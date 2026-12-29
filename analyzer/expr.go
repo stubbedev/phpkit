@@ -334,6 +334,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.castTo(c.Token(), operand)
 	case ast.KindInstanceOf:
 		i := ast.Narrow[ast.InstanceOf](e)
+		a.readLast(i.Operand(), i.Class(), s)
 		a.expr(i.Operand(), s)
 		target, known := a.class(i.Class(), s)
 		if known && !target.dynamic {
@@ -801,6 +802,14 @@ func readLate(key ast.Expr) bool {
 	return false
 }
 
+// readLast evaluates what follows a plain variable that it writes to first, for PHP reads that one
+// only when it comes to the operator between them.
+func (a *Analyzer) readLast(first, following ast.Expr, s *scope) {
+	if first.Kind() == ast.KindVariable && !following.IsNil() && a.rewrites(following, first) {
+		a.evaluateFirst(following, s)
+	}
+}
+
 // evaluateFirst evaluates what comes to its place in a statement only later, and which holds
 // there what it gives now.
 func (a *Analyzer) evaluateFirst(e ast.Expr, s *scope) {
@@ -1247,7 +1256,8 @@ func (a *Analyzer) givenBack(value ast.Expr, s *scope, target func() types.Type)
 
 func (a *Analyzer) enterCreating(written ast.Expr) (outer ast.Expr) {
 	outer, a.creating = a.creating, ast.Expr{}
-	if k := written.Kind(); k == ast.KindArrayDimFetch || k == ast.KindVariable {
+	switch written.Kind() {
+	case ast.KindArrayDimFetch, ast.KindVariable, ast.KindVariableVariable:
 		a.creating = written
 	}
 	return outer
@@ -2328,6 +2338,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.shortCircuit(op, left, right, s)
 		return ar.Bool()
 	}
+	a.readLast(left, right, s)
 	l, r := a.expr(left, s), a.expr(right, s)
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	if !appends(left) {
@@ -3140,6 +3151,7 @@ func branchParams(branch ast.Expr, expected []types.Type) []types.Type {
 }
 
 func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
+	a.readLast(d.Array(), d.Dim(), s)
 	link := a.enterLink()
 	array := a.receiver(d.Array(), s)
 	return a.leaveLink(link, a.dimFetchOn(d, array, s))

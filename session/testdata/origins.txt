@@ -2904,6 +2904,14 @@ objects.php:207 sprintf('%s formatted', $text)
 	open: more.php:255 foreach ($kept as &$each) {: any value
 	open: objects.php:151 mixed $offset: caller from elsewhere
 	open: objects.php:151 mixed $value: caller from elsewhere
+operators.php:12 $read
+	operators.php:9 'later' (is, item, is, is, item)
+operators.php:19 $text . ($text = $later)
+	operators.php:17 'later' (computes, is, is)
+operators.php:26 $text . '.' . ($text = $later)
+	operators.php:26 '.' (computes, computes)
+	operators.php:24 'later' (computes, is, is)
+	operators.php:25 'sooner' (computes, computes, is)
 scopes.php:12 $config
 	scopes.php:13 'set by a function' (shares)
 	scopes.php:7 'of the program' (shares)

@@ -350,6 +350,15 @@ func (f *assignmentFlow) nodes(held assignments, nodes ...ast.Node) assignments 
 	return held
 }
 
+// operands follows both sides of an operator, of which PHP reads a plain variable on the left
+// only when it comes to the operator.
+func (f *assignmentFlow) operands(left, right ast.Expr, held assignments) assignments {
+	if left.Kind() == ast.KindVariable {
+		return f.nodes(held, right.Node(), left.Node())
+	}
+	return f.nodes(held, left.Node(), right.Node())
+}
+
 // branch follows nodes that may run or not.
 func (f *assignmentFlow) branch(held assignments, nodes ...ast.Node) assignments {
 	return f.nodes(maps.Clone(held), nodes...)
@@ -400,12 +409,17 @@ func (f *assignmentFlow) within(n ast.Node, held assignments) assignments {
 		return f.node(u.Operand().Node(), held)
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](n)
-		held = f.node(b.Left().Node(), held)
-		right := f.branch(held, b.Right().Node())
-		if shortCircuitOperator(b.Op()) {
-			return f.join(held, right)
+		if !shortCircuitOperator(b.Op()) {
+			return f.operands(b.Left(), b.Right(), held)
 		}
-		return right
+		held = f.node(b.Left().Node(), held)
+		return f.join(held, f.branch(held, b.Right().Node()))
+	case ast.KindInstanceOf:
+		i := ast.Narrow[ast.InstanceOf](n)
+		return f.operands(i.Operand(), i.Class(), held)
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](n)
+		return f.operands(d.Array(), d.Dim(), held)
 	case ast.KindTernary:
 		t := ast.Narrow[ast.Ternary](n)
 		held = f.node(t.Cond().Node(), held)

@@ -102,6 +102,36 @@ func (in *instrumenter) receiver(e ast.Expr) {
 	}
 }
 
+// readLate leaves a variable that PHP reads after what follows it wrote to it: the call that
+// records it would read it before.
+func (in *instrumenter) readLate(first, following ast.Expr) {
+	v, ok := ast.As[ast.Variable](first)
+	if !ok || following.IsNil() {
+		return
+	}
+	name := ast.VariableName(in.src, v)
+	ast.Walk(following, func(n ast.Node) bool {
+		if written, ok := ast.As[ast.Variable](writtenBy(n)); ok && ast.VariableName(in.src, written) == name {
+			in.skip(first)
+		}
+		return !in.skipped[first.ID()]
+	})
+}
+
+func writtenBy(n ast.Node) ast.Expr {
+	switch n.Kind() {
+	case ast.KindAssign:
+		return ast.Narrow[ast.Assign](n).Target()
+	case ast.KindPostfix:
+		return ast.Narrow[ast.Postfix](n).Operand()
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](n); u.Op() == token.Increment || u.Op() == token.Decrement {
+			return u.Operand()
+		}
+	}
+	return ast.Expr{}
+}
+
 func byReference(target ast.Expr) bool {
 	found := false
 	ast.Walk(target, func(n ast.Node) bool {
@@ -179,9 +209,17 @@ func (in *instrumenter) leavePlaces(n ast.Node) {
 			in.place(v)
 		}
 	case ast.KindBinary:
-		if b := ast.Narrow[ast.Binary](n); b.Op() == token.Coalesce {
+		b := ast.Narrow[ast.Binary](n)
+		if b.Op() == token.Coalesce {
 			in.place(b.Left())
 		}
+		in.readLate(b.Left(), b.Right())
+	case ast.KindInstanceOf:
+		i := ast.Narrow[ast.InstanceOf](n)
+		in.readLate(i.Operand(), i.Class())
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](n)
+		in.readLate(d.Array(), d.Dim())
 	case ast.KindExprStmt:
 		in.skip(ast.Narrow[ast.ExprStmt](n).Expr())
 	case ast.KindFunctionDecl:
