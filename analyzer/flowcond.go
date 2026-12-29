@@ -991,7 +991,7 @@ func (a *Analyzer) assertsEquality(e ast.Expr) bool {
 	if !ok || !call.asserts {
 		return false
 	}
-	m := call.declared.member
+	m := call.tags
 	for n := range m.NumAssertions() {
 		if assertion := m.Assertion(n); assertion.Kind() != codex.AssertsIfTrue || !assertion.Equality() {
 			return false

@@ -3212,6 +3212,8 @@ impureclosures.php:40:23 invalid-argument argument $values of PHPStan\dumpType e
 impureclosures.php:41:15 invalid-argument argument $source of ImpureClosures\completes expects (callable(string): list<string>)|null, (Closure(): array<mixed>)|(Closure(): mixed) given
 impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given
 impureclosures.php:60:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): mixed) given
+inheritedassertions.php:41:42 possibly-invalid-return-statement InheritedAssertions\nothing returns ''|null, declared string
+inheritedassertions.php:44:55 invalid-return-statement InheritedAssertions\refused returns mixed, declared string
 inheriteddocs.php:27:5 incompatible-parameter-type parameter $given of InheritedDocs\Narrower::both accepts string, which does not cover the overridden int|string
 inheriteddocs.php:33:5 incompatible-return-type InheritedDocs\Narrower::rows returns array<string, int>, which the overridden list<int> does not cover
 inheriteddocs.php:45:5 incompatible-parameter-type parameter $given of InheritedDocs\Inheriting::both accepts string, which does not cover the overridden int|string

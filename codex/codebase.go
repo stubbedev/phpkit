@@ -1418,6 +1418,42 @@ func (l Lookup) Tagged() (Lookup, bool) {
 	return l, false
 }
 
+// Overridden gives the declarations of a method that this one overrides, as the class sees them.
+func (l Lookup) Overridden() iter.Seq[Lookup] {
+	return func(yield func(Lookup) bool) {
+		if l.r.kind != symbols.Method || l.r.visibility == symbols.Private {
+			return
+		}
+		for _, a := range l.c.ancestors {
+			if a.cls.decl.Kind() == symbols.Trait {
+				continue
+			}
+			r, ok := a.cls.table().lookup(symbols.Method, l.r.name)
+			if !ok || r.visibility == symbols.Private || r.owner != ownClass && a.cls.declaring(r.owner).Kind() != symbols.Trait {
+				continue
+			}
+			r.owner, r.docsOwner = owner(l.c.ancestorIndex(a.cls.declaring(r.owner).Name())), owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name()))
+			if above := (Lookup{l.c, l.by, r}); above.Member() != l.Member() && !yield(above) {
+				return
+			}
+		}
+	}
+}
+
+// Asserting gives the declaration whose assertions hold after a call: an overridden one where
+// the method has none of its own.
+func (l Lookup) Asserting() Lookup {
+	if l.Member().NumAssertions() > 0 {
+		return l
+	}
+	for above := range l.Overridden() {
+		if above.Member().NumAssertions() > 0 {
+			return above
+		}
+	}
+	return l
+}
+
 // Restrictions tell that the property cannot be read or cannot be written. A
 // virtual one that lacks a hook still has what its parents give it.
 func (l Lookup) Restrictions() symbols.Flags {
