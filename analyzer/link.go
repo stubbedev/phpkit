@@ -57,6 +57,20 @@ func (t *linkTable) contains(id uint32, l *link) bool {
 	return false
 }
 
+// common gives the links of x that y has too.
+func (t *linkTable) common(x, y uint32) uint32 {
+	if t.within(x, y, noLinks) {
+		return x
+	}
+	kept := uint32(noLinks)
+	for ; x != noLinks; x = t.at(x).next {
+		if t.contains(y, t.at(x)) {
+			kept = t.prepend(kept, *t.at(x))
+		}
+	}
+	return kept
+}
+
 func (t *linkTable) shared(x, y uint32) uint32 {
 	for x != y {
 		if x > y {

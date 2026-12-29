@@ -22,6 +22,8 @@ type reread struct {
 	reads    int
 	exact    int
 	head     *scope
+	entry    *scope
+	least    bool
 	back     []jumped
 	from     *scope
 	captures []valued
@@ -75,9 +77,7 @@ func (a *Analyzer) leaveRereads() {
 		return
 	}
 	for i := range r.nodes {
-		if head := r.nodes[i].head; head != nil {
-			a.release(head)
-		}
+		a.releaseHead(&r.nodes[i])
 		a.releaseKeptJumps(&r.nodes[i])
 	}
 	clear(r.at)
@@ -192,24 +192,73 @@ func (r *rereads) keepClosures(at rereadAt, sites []closureSite) {
 	}
 }
 
-func (a *Analyzer) keepHead(at rereadAt, head *scope) {
-	if a.rereads.exact(at) {
+// keepHead keeps what a loop within another settled on, what it was entered with, and whether
+// that is the least it holds from there, which nothing was widened for.
+func (a *Analyzer) keepHead(at rereadAt, entry, head *scope, least bool) {
+	if at == outermost {
 		a.release(head)
 		return
 	}
-	a.rereads.nodes[at].head = head
+	kept := &a.rereads.nodes[at]
+	a.releaseHead(kept)
+	kept.head, kept.entry, kept.least = head, a.clone(entry), least
 }
 
-func (a *Analyzer) keptHead(at rereadAt, start *scope) (*scope, bool) {
-	if a.rereads.exact(at) || a.rereads.nodes[at].head == nil {
+func (a *Analyzer) releaseHead(kept *reread) {
+	if kept.head != nil {
+		a.release(kept.head)
+		a.release(kept.entry)
+	}
+	kept.head, kept.entry = nil, nil
+}
+
+// keptHead gives what a loop settled on when it was read before, with what it is entered with
+// now. Where that is no less than it was then, the loop comes to hold no less than the least it
+// held, so that it goes on from there. Else it does so only where it was read too often.
+func (a *Analyzer) keptHead(at rereadAt, entry *scope) (*scope, bool) {
+	if at == outermost {
 		return nil, false
 	}
-	head, kept := a.clone(start), a.rereads.nodes[at].head
-	a.rereads.nodes[at].head = nil
-	a.absorb(head, kept)
-	head.keepFacts(kept)
-	a.release(kept)
+	kept := &a.rereads.nodes[at]
+	if kept.head == nil || a.rereads.exact(at) && (!kept.least || !a.holdsAll(entry, kept.entry)) {
+		return nil, false
+	}
+	if !a.rereads.exact(at) && a.holdsAll(kept.head, entry) {
+		return a.clone(kept.head), true
+	}
+	head := a.clone(entry)
+	a.absorb(head, kept.head)
+	if !a.rereads.exact(at) {
+		head.keepFacts(kept.head)
+		head.keepLinks(kept.head)
+	}
 	return head, true
+}
+
+// holdsAll tells whether a scope allows all that another one does: joined with it, it still
+// knows what it knew.
+func (a *Analyzer) holdsAll(s, less *scope) bool {
+	joined := a.clone(s)
+	defer a.release(joined)
+	a.absorb(joined, less)
+	return a.knowsNoMore(s, joined)
+}
+
+// knowsNoMore tells whether two scopes hold the same values, and whatever else is known in the
+// first is in the second.
+func (a *Analyzer) knowsNoMore(x, y *scope) bool {
+	return a.alike(x, y, func(known, left uint32) bool { return x.links.within(known, left, noLinks) })
+}
+
+// keepLinks keeps only the links that the other scope knows as well.
+func (s *scope) keepLinks(other *scope) {
+	for i, v := range s.vars.apart(&other.vars) {
+		known := uint32(noLinks)
+		if held, ok := other.get(v.name); ok {
+			known = held.links
+		}
+		s.vars.relink(i, s.links.common(v.links, known))
+	}
 }
 
 // keepJumps keeps the jumps back of a body, and the scope from which it was read for

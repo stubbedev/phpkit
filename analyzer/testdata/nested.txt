@@ -1,6 +1,8 @@
 # name before step closing after: the call stands between the steps and the closings, which are repeated, and @ is the number of the repetition
 for `` `for ($i@ = 0; $i@ < 5; $i@++) {` `; }` ``
 while `` `$i@ = 0; while ($i@ < $i) { $i@++;` `; }` ``
+whileshared `$x = null;` `while ($i < @) { $i++; $x = $i;` `; }` ``
+forshared `` `for ($x = $i; $x < @; $x++) { $i = $x;` `; }` ``
 dowhile `` `$i@ = 0; do { $i@++;` `; } while ($i@ < $i);` ``
 forever `` `$i@ = 0; while (true) { if ($i@++ > 5) { break; }` `; }` ``
 foreach `` `foreach ($l as $i@) {` `; }` ``

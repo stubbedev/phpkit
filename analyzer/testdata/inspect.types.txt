@@ -27386,7 +27386,7 @@ slotreferences.php:78:5 missing-iterable-value-type SlotStore::append return typ
 16:42 $v < $n => bool
 16:51 $v => int<0, max>
 16:51 $v++ => int<0, max>
-17:33 $seen => array
+17:33 $seen => array<int<0, max>, array{mixed, mixed}>
 17:39 $p => int<0, max>
 17:63 $x => int|(literal-string&lowercase-string&non-falsy-string)
 18:37 $left => 0
@@ -27456,53 +27456,53 @@ slotreferences.php:78:5 missing-iterable-value-type SlotStore::append return typ
 
                                     return [$gave, $left];
                                 })() => array{mixed, mixed}
-17:33 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>
+17:33 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>
 17:33 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
-16:57 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>
+16:57 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>
 16:57 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
-16:29 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?
+16:29 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?
 16:29 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true
-15:53 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?
+15:53 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?
 15:53 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true
-15:25 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<1, max>?, $v: int<1, max>?
+15:25 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<1, max>?, $v: int<1, max>?
 15:25 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true
-14:49 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<1, max>?, $v: int<1, max>?
+14:49 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<1, max>?, $v: int<1, max>?
 14:49 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true
-14:21 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+14:21 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 14:21 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true
-13:45 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+13:45 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 13:45 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true
-13:17 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+13:17 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 13:17 paths $$p < $n: true, $$q < $n: true, $$r < $n: true
-12:41 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+12:41 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 12:41 paths $$p < $n: true, $$q < $n: true, $$r < $n: true
-12:13 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+12:13 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 12:13 paths $$p < $n: true, $$q < $n: true
-11:37 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+11:37 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 11:37 paths $$p < $n: true, $$q < $n: true
-11:9 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+11:9 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 11:9 paths $$p < $n: true
 34:9 $x => 0|'new'
 34:14 $y => 0|'new'
 34:9 $x = $y => 0|'new'
-34:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
+34:9 scope $n: int<1, max>, $seen: non-empty-array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
 34:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{mixed, mixed}
 35:9 $y => 0|'new'
 35:14 $z => 0|'new'
 35:9 $y = $z => 0|'new'
-35:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
+35:9 scope $n: int<1, max>, $seen: non-empty-array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
 35:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{mixed, mixed}
 36:9 $z => 'new'
 36:14 'new' => 'new'
 36:9 $z = 'new' => 'new'
-36:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
+36:9 scope $n: int<1, max>, $seen: non-empty-array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
 36:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{mixed, mixed}
-10:33 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+10:33 scope $n: int<1, max>, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 10:33 paths $$p < $n: true
 10:5 scope $n: int, $seen: array{}, $z: 0, $y: 0, $x: 0
-39:25 $seen => array
-39:12 array_values($seen) => list
-39:5 scope $n: int, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+39:25 $seen => array<int<0, max>, array{mixed, mixed}>
+39:12 array_values($seen) => list<array{mixed, mixed}>
+39:5 scope $n: int, $seen: array<int<0, max>, array{mixed, mixed}>, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
 39:5 paths $$p < $n: false
 45:28 4 => 4
 45:12 givenDeepInside(4) => list<array{int|string, int|string}>
@@ -31403,41 +31403,41 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 175:37 $seen => array
 175:43 $p => int<0, max>
 175:50 $a => int|(literal-string&lowercase-string&non-falsy-string)
-175:54 $b => int|string
-175:58 $c => int|string
-175:62 $d => int|string
-175:66 $e => int|string
-175:70 $f => int|string
-175:49 [$a, $b, $c, $d, $e, $f] => array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
-175:37 $seen[$p] = [$a, $b, $c, $d, $e, $f] => array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
-175:37 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
+175:54 $b => int|(literal-string&lowercase-string&non-falsy-string)
+175:58 $c => int|(literal-string&lowercase-string&non-falsy-string)
+175:62 $d => int|(literal-string&lowercase-string&non-falsy-string)
+175:66 $e => int|(literal-string&lowercase-string&non-falsy-string)
+175:70 $f => int|(literal-string&lowercase-string&non-falsy-string)
+175:49 [$a, $b, $c, $d, $e, $f] => array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
+175:37 $seen[$p] = [$a, $b, $c, $d, $e, $f] => array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
+175:37 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
 175:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
-176:37 $f => int|string
-176:42 $e => int|string
-176:37 $f = $e => int|string
-176:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
-176:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
-177:37 $e => int|string
-177:42 $d => int|string
-177:37 $e = $d => int|string
-177:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
-177:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
-178:37 $d => int|string
-178:42 $c => int|string
-178:37 $d = $c => int|string
-178:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
-178:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
-179:37 $c => int|string
-179:42 $b => int|string
-179:37 $c = $b => int|string
-179:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
-179:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
+176:37 $f => int|(literal-string&lowercase-string&non-falsy-string)
+176:42 $e => int|(literal-string&lowercase-string&non-falsy-string)
+176:37 $f = $e => int|(literal-string&lowercase-string&non-falsy-string)
+176:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
+176:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
+177:37 $e => int|(literal-string&lowercase-string&non-falsy-string)
+177:42 $d => int|(literal-string&lowercase-string&non-falsy-string)
+177:37 $e = $d => int|(literal-string&lowercase-string&non-falsy-string)
+177:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
+177:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
+178:37 $d => int|(literal-string&lowercase-string&non-falsy-string)
+178:42 $c => int|(literal-string&lowercase-string&non-falsy-string)
+178:37 $d = $c => int|(literal-string&lowercase-string&non-falsy-string)
+178:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
+178:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
+179:37 $c => int|(literal-string&lowercase-string&non-falsy-string)
+179:42 $b => int|(literal-string&lowercase-string&non-falsy-string)
+179:37 $c = $b => int|(literal-string&lowercase-string&non-falsy-string)
+179:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
+179:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
 180:37 $b => int|(literal-string&lowercase-string&non-falsy-string)
 180:42 $a => int|(literal-string&lowercase-string&non-falsy-string)
 180:37 $b = $a => int|(literal-string&lowercase-string&non-falsy-string)
-180:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
-180:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
-174:60 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|string, $w: int<0, 5>
+180:37 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
+180:37 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
+174:60 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: int<0, 5>
 174:60 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
 174:33 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $w: 6?
 174:33 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
@@ -31454,8 +31454,8 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 182:43 $c = $d = $e = $f = null => null
 182:38 $b = $c = $d = $e = $f = null => null
 182:33 $a = $b = $c = $d = $e = $f = null => null
-182:33 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|string, $e: int|string, $d: int|string, $c: int|string, $b: int|(literal-string&lowercase-string&non-falsy-string), $w: 6
-182:33 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
+182:33 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: int|(literal-string&lowercase-string&non-falsy-string), $w: 6
+182:33 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
 171:57 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>, $a: null?, $f: null?, $e: null?, $d: null?, $c: null?, $b: null?, $w: 6?
 171:57 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
 171:29 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?, $a: null?, $f: null?, $e: null?, $d: null?, $c: null?, $b: null?, $w: 6?
@@ -31484,17 +31484,17 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 189:14 $y => 0|'new'
 189:9 $x = $y => 0|'new'
 189:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>, $a: null, $f: null, $e: null, $d: null, $c: null, $b: null, $w: 6
-189:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
+189:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
 190:9 $y => 0|'new'
 190:14 $z => 0|'new'
 190:9 $y = $z => 0|'new'
 190:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>, $a: null, $f: null, $e: null, $d: null, $c: null, $b: null, $w: 6
-190:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
+190:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
 191:9 $z => 'new'
 191:14 'new' => 'new'
 191:9 $z = 'new' => 'new'
 191:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>, $a: null, $f: null, $e: null, $d: null, $c: null, $b: null, $w: 6
-191:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string, int|string}
+191:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string)}
 165:33 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?, $a: null?, $f: null?, $e: null?, $d: null?, $c: null?, $b: null?, $w: 6?
 165:33 paths $$p < $n: true
 165:5 scope $n: int, $seen: array{}, $z: 0, $y: 0, $x: 0

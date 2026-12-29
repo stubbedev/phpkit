@@ -122,7 +122,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	head, resumed := a.keptHead(reading, start)
 	if resumed {
 		a.exits[len(a.exits)-1].once = false
-		first = widenAfter
+		if !a.rereads.exact(reading) {
+			first = widenAfter
+		}
 		iterates = iterates || a.entersAlways(st, start)
 	} else {
 		a.rereads.again(reading)
@@ -186,12 +188,12 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.widenedFrom = a.widenedFrom[:mark]
 		}
 		final := &a.exits[len(a.exits)-1].final
-		settled := *final || !more && a.same(head, next)
+		settled := *final || !more && (a.same(head, next) || resumed && !a.rereads.exact(reading) && a.knowsNoMore(head, next))
 		if !settled && !a.goesOn(reading, round) {
 			settled = a.generalizeUnsettled(next, head) && !more
 		}
 		if settled && (*final || !a.unrollsInFinalWalk(deferred)) {
-			a.keepHead(reading, next)
+			a.keepHead(reading, start, next, round <= widenAfter && !a.exits[len(a.exits)-1].once)
 			break
 		}
 		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
@@ -832,11 +834,17 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if x.vars.count(anyVariable) != y.vars.count(anyVariable) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x, y) {
+	return len(x.facts) == len(y.facts) && a.alike(x, y, x.links.equal)
+}
+
+// alike tells whether two scopes hold the same values, and the second one all facts of the
+// first. What the variables are known by is compared by links.
+func (a *Analyzer) alike(x, y *scope, links func(x, y uint32) bool) bool {
+	if x.vars.count(anyVariable) != y.vars.count(anyVariable) || x.exited != y.exited || !sameSetters(x.setters, y.setters) || !sameReferences(x, y) {
 		return false
 	}
 	for i, f := range x.facts {
-		if y.facts[i] != f && !slices.Contains(y.facts, f) {
+		if (i >= len(y.facts) || y.facts[i] != f) && !slices.Contains(y.facts, f) {
 			return false
 		}
 	}
@@ -846,7 +854,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 			return false
 		}
 		o := *y.vars.at(i)
-		if !x.links.equal(v.links, o.links) {
+		if !links(v.links, o.links) {
 			return false
 		}
 		o.links, o.by, o.mixed, o.taken, o.partly = v.links, v.by, v.mixed, v.taken, v.partly

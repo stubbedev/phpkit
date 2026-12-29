@@ -41,9 +41,9 @@ inforeach 2 `foreach ($l as $v) { $this->g(); }`
 foreachsubject 1 `foreach ([$this->g()] as $v) { $t = 1; }`
 growinglist 4 `$r = []; foreach ($l as $v) { $r[] = $this->g(); }`
 counted 5 `foreach ($l as $v) { $this->g(); $t++; }`
-twoloops 4 `foreach ($l as $v) { foreach ($a as $w) { $this->g(); } }`
+twoloops 3 `foreach ($l as $v) { foreach ($a as $w) { $this->g(); } }`
 twoloopscounted 7 `foreach ($l as $v) { foreach ($a as $w) { $this->g(); $t++; } }`
-threeloops 8 `foreach ($l as $v) { foreach ($a as $w) { foreach ($l as $u) { $this->g(); } } }`
+threeloops 4 `foreach ($l as $v) { foreach ($a as $w) { foreach ($l as $u) { $this->g(); } } }`
 intry 1 `try { $this->g(); } catch (Failure $e) { $t = 1; }`
 incatch 1 `try { self::s($m); } catch (Failure $e) { $this->g(); }`
 infinally 2 `try { self::s($m); } finally { $this->g(); }`
