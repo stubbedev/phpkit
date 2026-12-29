@@ -97,6 +97,8 @@ func (c *Checker) meet(x, y Type) bool {
 		return Equal(x, y)
 	case xk == KindShape && yk == KindShape:
 		return c.shapesMeet(x, y)
+	case xk == KindNamed && yk == KindNamed && c.unrelated(x, y):
+		return false
 	}
 	return c.intersectAtoms(c.scratch, x, y).Kind() != KindNever
 }
@@ -188,6 +190,9 @@ func (c *Checker) facing(item, match, other Type) (value Type, optional bool) {
 // manyDisjoint compares a class with those classes of the other type it may
 // extend or be extended by, and other atoms with all.
 func (c *Checker) manyDisjoint(x, y Type) bool {
+	if shareAtom(x, y) {
+		return false
+	}
 	classes := c.takeLineages()
 	defer c.leaveLineages(classes)
 	related := false
@@ -216,6 +221,24 @@ func (c *Checker) manyDisjoint(x, y Type) bool {
 	return true
 }
 
+// shareAtom tells whether two unions have an atom in common, which both keep in the order of
+// Compare.
+func shareAtom(x, y Type) bool {
+	for i, k := 0, 0; i < x.NumAtoms() && k < y.NumAtoms(); {
+		switch order := Compare(x.Atom(i), y.Atom(k)); {
+		case order < 0:
+			i++
+		case order > 0:
+			k++
+		case x.Atom(i).Kind() != KindNever:
+			return true
+		default:
+			i++
+		}
+	}
+	return false
+}
+
 // onlyRelated tells whether t is a class that shares objects with another such
 // class only when one extends the other.
 func (c *Checker) onlyRelated(t Type) bool {
@@ -224,6 +247,12 @@ func (c *Checker) onlyRelated(t Type) bool {
 	}
 	of := c.h.Filter(t.Class())
 	return of != InterfaceOnly && of != AnyClass
+}
+
+// unrelated tells whether two objects are of classes that no object can have both of.
+func (c *Checker) unrelated(x, y Type) bool {
+	return !strings.EqualFold(x.Class(), y.Class()) && c.onlyRelated(x) && c.onlyRelated(y) &&
+		!c.h.Extends(x.Class(), y.Class()) && !c.h.Extends(y.Class(), x.Class())
 }
 
 func (c *Checker) intersect(dst *Arena, x, y Type) Type {
