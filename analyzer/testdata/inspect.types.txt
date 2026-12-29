@@ -3231,6 +3231,83 @@ builtins.php:442:5 unread-variable variable $fromEither is never read
 builtins.php:443:5 unread-variable variable $fromOptional is never read
 builtins.php:444:5 unread-variable variable $withNan is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:43 $callable => array<string>|callable|string|null
+8:18 $callable => array<string>|callable|string|null
+8:9 is_array($callable) => bool
+8:9 enforced is_array($callable)
+8:38 $callable => (callable&array<mixed, mixed>)|array<string>
+8:48 'value' => 'value'
+8:38 $callable['value'] => object|string
+8:32 isset($callable['value']) => bool
+8:9 is_array($callable) && isset($callable['value']) => bool
+9:21 $callable => (callable&array<mixed, mixed>)|array<string>
+9:31 'value' => 'value'
+9:21 $callable['value'] => object|string
+9:41 3 => 3
+9:14 intdiv($callable['value'], 3) => int
+9:14 enforced intdiv($callable['value'], 3)
+9:9 scope $callable: (callable&array<mixed, mixed>)|array<string>
+9:9 paths $is_array($callable): true, $callable['value']: object|string
+8:59 scope $callable: (callable&array<mixed, mixed>)|array<string>
+8:59 paths $is_array($callable): true, $callable['value']: object|string
+8:5 scope $callable: array<string>|callable|string|null
+13:25 $callable => callable
+13:16 enforced callable $callable
+15:18 $callable => callable
+15:9 is_array($callable) => bool
+15:9 enforced is_array($callable)
+16:18 $callable => callable&array<mixed, mixed>
+16:28 0 => 0
+16:18 $callable[0] => class-string|object
+16:32 $callable => callable&array<mixed, mixed>
+16:42 1 => 1
+16:32 $callable[1] => non-falsy-string
+16:9 var_dump($callable[0], $callable[1]) => void
+16:9 enforced var_dump($callable[0], $callable[1])
+16:9 scope $callable: callable&array<mixed, mixed>
+16:9 paths $is_array($callable): true
+15:30 scope $callable: callable&array<mixed, mixed>
+15:30 paths $is_array($callable): true
+15:5 scope $callable: callable
+20:24 $callable => callable
+20:15 enforced callable $callable
+20:39 $at => int
+20:35 enforced int $at
+22:21 $callable => callable
+22:12 is_array($callable) => bool
+22:12 enforced is_array($callable)
+22:34 $callable => callable&array<mixed, mixed>
+22:44 $at => int
+22:34 $callable[$at] => object|non-falsy-string
+22:51 null => null
+22:12 is_array($callable) ? $callable[$at] : null => object|non-falsy-string|null
+22:5 scope $callable: callable, $at: int
+25:27 $callable => callable
+25:18 enforced callable $callable
+27:19 $callable => callable
+27:10 is_array($callable) => bool
+27:10 enforced is_array($callable)
+27:9 !is_array($callable) => bool
+28:16 null => null
+28:9 scope $callable: callable
+28:9 paths $is_array($callable): false
+27:31 scope $callable: callable
+27:31 paths $is_array($callable): false
+27:5 scope $callable: callable
+30:5 $callable => callable&array<mixed, mixed>
+30:15 'value' => 'value'
+30:26 1 => 1
+30:5 $callable['value'] = 1 => 1
+30:5 scope $callable: callable&array<mixed, mixed>
+30:5 paths $is_array($callable): true
+31:12 $callable => array{0: class-string|object, 1: non-falsy-string, value: 1}
+31:22 'value' => 'value'
+31:12 $callable['value'] => 1
+31:12 offset exists $callable['value']
+31:5 scope $callable: array{0: class-string|object, 1: non-falsy-string, value: 1}
+31:5 paths $callable['value']: 1
+callablearrayreads.php:9:21 invalid-argument argument $num1 of intdiv expects int, object|string given
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:16 1 => 1
 9:9 scope $this: $this(CallableArrays\Task)
 14:16 $callable => callable&array<int, mixed>

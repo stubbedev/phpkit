@@ -3181,6 +3181,9 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	if !isUnknown(array) || !a.typeless(d.Array(), s) && !a.indexed(d.Array(), s) {
 		a.offsetRead(d, array, key, s)
 	}
+	if a.creates(d.Expr()) {
+		array = a.uncalled(array)
+	}
 	return a.offsetValue(offsetSiteOf(d), array, key)
 }
 
@@ -3303,8 +3306,11 @@ func (a *Analyzer) callablePart(key types.Type) types.Type {
 }
 
 func (a *Analyzer) offsetIntersected(at offsetSite, atom, key types.Type) types.Type {
-	if plain := a.uncalled(atom); plain != atom {
-		return a.offsetValue(at, plain, key)
+	if array, callable := callableArrayPart(atom); callable {
+		key = a.arena.CastKey(key)
+		if value, held := a.arrayElement(array, key); held {
+			return a.check.Intersect(a.arena, value, a.callablePart(key))
+		}
 	}
 	return a.intersectedOffset(at, atom, key)
 }

@@ -33,15 +33,24 @@ func callableParts(shape types.Type) (types.Type, types.Type, bool) {
 }
 
 func isCallableArray(atom types.Type) bool {
+	_, callable := callableArrayPart(atom)
+	return callable
+}
+
+// callableArrayPart gives what an array that can be called is besides.
+func callableArrayPart(atom types.Type) (types.Type, bool) {
 	if atom.Kind() != types.KindIntersection {
-		return false
+		return types.Type{}, false
 	}
-	array, callable := false, false
+	var array types.Type
+	callable := false
 	for part := range atom.Elems() {
-		array = array || isArray(part)
+		if isArray(part) {
+			array = part
+		}
 		callable = callable || part.Kind() == types.KindCallable
 	}
-	return array && callable
+	return array, callable && !array.IsNil()
 }
 
 // uncalled gives an array that can be called as the array that it is, which a write makes of it.
@@ -58,13 +67,8 @@ func (a *Analyzer) uncalledAs(t types.Type, plain func(array types.Type) types.T
 		return t
 	}
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if !isCallableArray(atom) {
-			return atom, true
-		}
-		for part := range atom.Elems() {
-			if isArray(part) {
-				return plain(part), true
-			}
+		if array, callable := callableArrayPart(atom); callable {
+			return plain(array), true
 		}
 		return atom, true
 	})
