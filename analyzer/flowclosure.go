@@ -174,11 +174,19 @@ func (c *closureSites) visit(n ast.Node) bool {
 }
 
 func (c *closureSites) calledAtOnce(call ast.Call) {
-	if !c.a.infersUndeclared() || !closureLiteral(call.Callee()) || call.Args().RestPlaceholder() {
+	if !c.a.infersUndeclared() || call.Args().RestPlaceholder() {
+		return
+	}
+	called := call.Callee()
+	if first := call.Args().Args(); first.Len() > 0 && closureLiteral(first.At(0).Value()) &&
+		(c.a.callsNamed(call, functionCallUserFunc) || c.a.callsNamed(call, functionCallUserFuncArray)) {
+		called = first.At(0).Value()
+	}
+	if !closureLiteral(called) {
 		return
 	}
 	from := len(c.sites)
-	c.site(call.Callee(), token.TextNone)
+	c.site(called, token.TextNone)
 	for i := range c.sites[from:] {
 		c.sites[from+i].atOnce = true
 	}
@@ -434,6 +442,22 @@ func (a *Analyzer) closuresOfFile(program ast.Program, s *scope) []closureSite {
 		a.fileCode(program, pass)
 		a.flow = flowing
 	})
+}
+
+// closuresOfArrow gives the closures that an arrow function may call: those of the code around it,
+// and with what it calls the ones that it makes and calls at once.
+func (a *Analyzer) closuresOfArrow(body ast.Expr, s *scope) []closureSite {
+	if !a.infersUndeclared() {
+		return a.fn.closures
+	}
+	sites := slices.DeleteFunc(a.closureSites(body.Node(), ast.Nodes[ast.Stmt]{}), func(site closureSite) bool { return !site.atOnce })
+	if len(sites) == 0 {
+		return a.fn.closures
+	}
+	own := a.observedClosures(body.Node(), ast.Nodes[ast.Stmt]{}, s, sites, func(pass *scope) { a.expr(body, pass) })
+	sites = slices.Concat(a.fn.closures, own)
+	slices.SortFunc(sites, func(x, y closureSite) int { return cmp.Compare(x.span.Start, y.span.Start) })
+	return sites
 }
 
 // globalsReached gives the variables of a file that its functions may refer to.

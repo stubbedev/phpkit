@@ -1555,6 +1555,7 @@ func callUserFunc(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	if !c.from.allOf(c.Args[0], c.from.invokes) {
+		c.from.releaseClosures(c.Args[0])
 		return c.Arena.ExplicitMixed(), true
 	}
 	return c.passed(c.args[1:]), true
@@ -1571,16 +1572,24 @@ func (a *Analyzer) callPassed(callable types.Type, args []argument, at ast.Span)
 	if closure, ok := a.closureOfCallable(callable); ok {
 		callable = closure
 	}
+	if a.infersUndeclared() {
+		a.invoked(callable, args)
+	}
 	return a.callValue(callable, args, at, subject{value: callable})
 }
 
 func callUserFuncArray(c Call) (types.Type, bool) {
-	if len(c.args) == 0 || c.args[0].unpack || !c.from.allOf(c.Args[0], c.from.invokes) {
+	if len(c.args) == 0 || c.args[0].unpack {
+		return types.Type{}, false
+	}
+	if !c.from.allOf(c.Args[0], c.from.invokes) {
+		c.from.releaseClosures(c.Args[0])
 		return types.Type{}, false
 	}
 	if args, listed := c.listedArguments(); listed {
 		return c.passed(args), true
 	}
+	c.from.releaseClosures(c.Args[0])
 	return c.Arena.Mixed(types.MixedAny), true
 }
 

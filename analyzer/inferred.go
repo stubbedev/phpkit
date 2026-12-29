@@ -35,26 +35,59 @@ func (a *Analyzer) returnedBy(d declared) (types.Type, *looseReturn) {
 		a.inferred.late = a.inferred.late || !d.exact && ofOwnObject(d)
 		return types.Type{}, nil
 	}
+	var held slotValue
+	inClass := false
 	if d.kind != FunctionCall {
-		if held, told := a.returnedInClass(d); told {
-			a.inferredSource(held)
-			return a.provenUnions(held.typ), nil
-		}
+		held, inClass = a.returnedInClass(d)
+	}
+	if inClass && !a.mayGiveMore(d, held.typ) {
+		a.inferredSource(held)
+		return a.provenUnions(held.typ), nil
 	}
 	found := a.inferenceOf(d)
+	loose := a.looseIn(d, found)
 	if found != nil && found.late {
 		if received, ok := a.asReceived(d); !ok {
 			a.inferred.late = a.inferred.late || ofOwnObject(d)
-		} else if own := a.inferenceOf(received); own != nil && !own.typ.IsNil() {
-			found, d = own, received
+		} else if own := a.inferenceOf(received); own != nil {
+			loose = a.looseIn(received, own)
+			if !own.typ.IsNil() {
+				found, inClass = own, false
+			}
 		}
 	}
-	loose := a.looseIn(d, found)
-	if found == nil || found.typ.IsNil() {
+	switch {
+	case inClass:
+	case found == nil || found.typ.IsNil():
 		return types.Type{}, loose
+	default:
+		held = slotValue{typ: a.arena.Import(found.typ), overflows: found.overflows & overflowsTyped, doubted: found.doubted, missable: found.missable}
 	}
-	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted, missable: found.missable})
-	return a.provenUnions(a.arena.Import(found.typ)), loose
+	a.inferredSource(held)
+	return a.provenUnions(held.typ), loose
+}
+
+// mayGiveMore tells whether a call of a private method may give more than its class tells: that
+// joins what all calls pass, and does not know which class the object is of.
+func (a *Analyzer) mayGiveMore(d declared, returned types.Type) bool {
+	if a.inferred.reader != nil || told(returned) == toldAll {
+		return false
+	}
+	if heirs, known := a.cb.Heirs(d.look.Declaring().Name()); known && heirs > 0 && heirs <= receiversRead {
+		return true
+	}
+	if a.inferred.given != nil {
+		return false
+	}
+	for i, p := range a.declaredParams(d) {
+		if !undeclaredParam(p) {
+			continue
+		}
+		if held, ok := a.inferredIn(a.fn.class, memberSlot{d.look.Member(), firstParamSlot + i}); !ok || held.typ.IsNil() || told(held.typ) != toldAll {
+			return true
+		}
+	}
+	return false
 }
 
 // leavesItemsUntold tells whether a private method says of what it returns only that it is an
@@ -144,7 +177,7 @@ func (a *Analyzer) asReceived(d declared) (declared, bool) {
 		return declared{}, false
 	}
 	declaring := d.look.Declaring()
-	if d.received || declaring.Kind() != symbols.Class || d.member.Flags()&symbols.Static != 0 || d.member.Visibility() == symbols.Private || d.receiver.Kind() != types.KindNamed {
+	if d.received || declaring.Kind() != symbols.Class || d.member.Flags()&symbols.Static != 0 || d.receiver.Kind() != types.KindNamed {
 		return declared{}, false
 	}
 	k, ok := a.classNamed(d.receiver.Class())

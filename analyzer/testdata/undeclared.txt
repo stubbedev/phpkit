@@ -389,6 +389,48 @@ callbacks.php:75:1 missing-return-type Undeclared\Callbacks\calledBack has no re
 callbacks.php:98:5 possibly-invalid-return-statement Undeclared\Callbacks\takesInt returns int|null, declared int
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
+calledwithin.php:24 $paired = (new One)->paired() => array{int, literal-string&lowercase-string&non-falsy-string}
+calledwithin.php:25 $ownedByOne = (new One)->owned() => int
+calledwithin.php:26 $ownedByTwo = (new Two)->owned() => array{int}
+calledwithin.php:27 $keptText = (new Two)->keptText() => __benevolent<array{literal-string&lowercase-string&non-falsy-string}|(literal-string&lowercase-string&non-falsy-string)>
+calledwithin.php:28 $anything = (new One)->anything() => int
+calledwithin.php:30 $arrows = (fn ($x) => (fn ($y) => [$y])($x))('a') => array{literal-string&lowercase-string&non-falsy-string}
+calledwithin.php:31 $three = (fn ($x) => (fn ($y) => (fn ($z) => $z)($y))($x))(1.5) => float
+calledwithin.php:32 $twice = (fn ($x) => [(fn ($y) => $y)($x), (fn ($y) => $y)(1)])('a') => array{literal-string&lowercase-string&non-falsy-string, int}
+calledwithin.php:33 $id = fn ($y) => $y => pure-Closure(mixed $y): mixed
+calledwithin.php:33 $held = (function ($x) { $id = fn ($y) => $y; return (fn ($z) => $id($z))($x); })(2) => mixed
+calledwithin.php:35 $passed = call_user_func(fn ($x) => $x, 'a') => literal-string&lowercase-string&non-falsy-string
+calledwithin.php:36 $listed = call_user_func_array(fn ($x, $y) => [$x, $y], ['a', 2]) => array{literal-string&lowercase-string&non-falsy-string, int}
+calledwithin.php:37 $named = call_user_func_array(fn ($x, $y) => [$x, $y], ['y' => 'a', 'x' => 2]) => array{int, literal-string&lowercase-string&non-falsy-string}
+calledwithin.php:41 $unknown = call_user_func_array(fn ($x) => [$x], $list) => mixed
+calledwithin.php:42 $either = call_user_func($own ? fn ($x) => [$x] : $other, 1) => mixed
+calledwithin.php:43 $twice = fn ($x) => [$x] => pure-Closure(__benevolent<int|(literal-string&lowercase-string&non-falsy-string)> $x): array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
+calledwithin.php:44 $first = call_user_func($twice, 1) => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
+calledwithin.php:45 $second = $twice('b') => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
+calledwithin.php:46 $spread = fn ($x) => [$x] => pure-Closure(mixed $x): array{mixed}
+calledwithin.php:47 $some = call_user_func($spread, 1) => array{mixed}
+calledwithin.php:48 $all = call_user_func_array($spread, $list) => mixed
+calledwithin.php:49 $x = [$x] => array{int}
+calledwithin.php:49 $written = call_user_func(function ($x) { $x = [$x]; return $x; }, 1) => array{int}
+calledwithin.php:7:5 missing-parameter-type Undeclared\CalledWithin\Base::pair has parameter $value with no type
+calledwithin.php:7:5 missing-return-type Undeclared\CalledWithin\Base::pair has no return type
+calledwithin.php:8:5 missing-parameter-type Undeclared\CalledWithin\Base::own has parameter $value with no type
+calledwithin.php:8:5 missing-return-type Undeclared\CalledWithin\Base::own has no return type
+calledwithin.php:9:5 missing-parameter-type Undeclared\CalledWithin\Base::kept has parameter $value with no type
+calledwithin.php:9:5 missing-return-type Undeclared\CalledWithin\Base::kept has no return type
+calledwithin.php:10:5 missing-parameter-type Undeclared\CalledWithin\Base::any has parameter $value with no type
+calledwithin.php:10:5 missing-return-type Undeclared\CalledWithin\Base::any has no return type
+calledwithin.php:11:5 missing-parameter-type Undeclared\CalledWithin\Base::through has parameter $value with no type
+calledwithin.php:11:5 missing-return-type Undeclared\CalledWithin\Base::through has no return type
+calledwithin.php:12:5 missing-return-type Undeclared\CalledWithin\Base::many has no return type
+calledwithin.php:13:5 missing-return-type Undeclared\CalledWithin\Base::paired has no return type
+calledwithin.php:14:5 missing-return-type Undeclared\CalledWithin\Base::owned has no return type
+calledwithin.php:15:5 missing-return-type Undeclared\CalledWithin\Base::keptText has no return type
+calledwithin.php:16:5 missing-return-type Undeclared\CalledWithin\Base::anything has no return type
+calledwithin.php:21:5 missing-parameter-type Undeclared\CalledWithin\Two::through has parameter $value with no type
+calledwithin.php:21:5 missing-return-type Undeclared\CalledWithin\Two::through has no return type
+calledwithin.php:39:1 missing-iterable-value-type Undeclared\CalledWithin\calls has parameter $list with no value type in iterable type array
+calledwithin.php:39:1 missing-return-type Undeclared\CalledWithin\calls has no return type
 castobjects.php:37 $kept = castUndeclared(new Kept()) => Undeclared\CastObjects\Kept
 castobjects.php:38 $wrapped = castUndeclared(1) => stdClass
 castobjects.php:39 $mixed = castMixed(new Kept()) => object
@@ -1906,7 +1948,7 @@ lambdascalled.php:51 $made = (function ($given) use (&$n) {
     })($n) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 lambdascalled.php:56 $after = $n => 'a'|int
 lambdascalled.php:57 $summed = (fn($x, ...$rest) => $x)(1.5, 2) => float
-lambdascalled.php:58 $nested = (fn($x) => (fn($y) => $y)($x))('a') => mixed
+lambdascalled.php:58 $nested = (fn($x) => (fn($y) => $y)($x))('a') => literal-string&lowercase-string&non-falsy-string
 lambdascalled.php:44:14 possibly-invalid-function-call invoking mixed, which might not be callable
 lambdascalled.php:49:1 missing-iterable-value-type Undeclared\LambdasCalled\called return type with no value type in iterable type array
 lambdaschosen.php:36 $made = static fn ($n) => $n + 1 => static-pure-Closure(int $n): int
@@ -2796,7 +2838,7 @@ parameters.php:159 $value = $value => mixed
 parameters.php:164 $value = $value => literal-string&lowercase-string&non-falsy-string
 parameters.php:178 $value = $value => mixed
 parameters.php:191 $value = $value => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
-parameters.php:202 $shared = $this->shared('x') => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
+parameters.php:202 $shared = $this->shared('x') => array{literal-string&lowercase-string&non-falsy-string}
 parameters.php:213 $this->left = $this->grow($this->left, $value) => Undeclared\Parameters\Tree
 parameters.php:219 $node = new self() => Undeclared\Parameters\Tree
 parameters.php:220 $node->value = $value => int
@@ -3952,7 +3994,7 @@ returns.php:702 $children["child $child"] = tree($n - 1) => __benevolent<array<_
 returns.php:711 $walked = $this->node($n) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:720 $list = [] => array{}
 returns.php:721 $i = 0 => 0
-returns.php:722 $list[$n % 2 ? "n$i" : $i] = $this->node($n - 1) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
+returns.php:722 $list[$n % 2 ? "n$i" : $i] = $this->node($n - 1) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:730 $tree = tree(3) => __benevolent<array<__benevolent<int|non-falsy-string>, __benevolent<array<__benevolent<int|non-falsy-string>, mixed>|(literal-string&lowercase-string&non-falsy-string)>>|(literal-string&lowercase-string&non-falsy-string)>
 returns.php:731 $walked = (new Nodes())->walk(4) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:5:1 missing-parameter-type Undeclared\Returns\total has parameter $items with no type

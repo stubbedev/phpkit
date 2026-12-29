@@ -3937,6 +3937,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.fn.head.returns, a.fn.head.returnsRef = a.lambdaReturnSpan(f.ReturnType(), head, f.Span()), f.ByRef()
 	a.fn.templates = head.templates
 	leaveGiven := a.arrowParametersGiven(f, inner)
+	a.fn.closures = a.closuresOfArrow(f.Body(), inner)
 	unused := a.discard(f.Body())
 	a.closureParams, a.closureReturn = a.returnedParams(f.Body()), a.returnedReturn(f.Body())
 	inferred := a.givenBack(f.Body(), inner, func() types.Type { return sent })
@@ -3958,7 +3959,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		returns = a.lambdaReturn(returns, inferred)
 	}
 	a.flow.yielded = a.flow.yielded[:a.fn.yieldedFrom]
-	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom, a.fn.head, a.fn.templates = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.yieldedFrom, enclosing.head, enclosing.templates
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom, a.fn.head, a.fn.templates, a.fn.closures = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.yieldedFrom, enclosing.head, enclosing.templates, enclosing.closures
 	a.flow.base = base
 	own := func(name string) bool { return hasParam(f.Params(), name, a.src.Text) }
 	a.notesThrown(f.Body().Node(), throws, bodyEnd{released: a.notesReleased(f.Body().Node(), a.recordedScopes(), inner, own)})

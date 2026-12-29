@@ -978,7 +978,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	if a.observesClosures() {
 		for _, m := range matched {
 			if !m.arg.unpack && a.holdsClosure(m.arg.typ) {
-				a.sendClosures(a.expand(a.bind(m.param.typ, binds, c)), m.arg.typ)
+				if !a.infersUndeclared() || !a.invokesArgument(c, m) {
+					a.sendClosures(a.expand(a.bind(m.param.typ, binds, c)), m.arg.typ)
+				}
 				args[m.position-1].sent = true
 			}
 		}
