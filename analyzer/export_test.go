@@ -3,8 +3,11 @@ package analyzer
 import (
 	"iter"
 	"math"
+	"reflect"
 	"slices"
 
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -30,6 +33,74 @@ func (t *linkTable) length(id uint32) int {
 		n++
 	}
 	return n
+}
+
+const (
+	viewField = "by"
+	itemsOf   = "[]"
+	pathDot   = "."
+)
+
+// HeldForOthers gives the fields in which the analyzers that inferred for this one still have a
+// class or a member by its view of the codebase, once they begin a file for another one.
+func (a *Analyzer) HeldForOthers(in Input) []string {
+	var held []string
+	for _, spare := range a.inferences().spare {
+		spare.consult(a.cb.View(nil))
+		spare.begin(in)
+		views := viewsHeld{of: reflect.ValueOf(spare.cb).Pointer(), seen: map[uintptr]bool{}, found: &held}
+		views.in(reflect.ValueOf(spare).Elem(), token.TextNone)
+	}
+	slices.Sort(held)
+	return slices.Compact(held)
+}
+
+type viewsHeld struct {
+	of    uintptr
+	seen  map[uintptr]bool
+	found *[]string
+}
+
+func (h viewsHeld) in(v reflect.Value, at string) {
+	switch v.Type() {
+	case reflect.TypeFor[codex.Class](), reflect.TypeFor[codex.Lookup]():
+		if by := v.FieldByName(viewField).Pointer(); by != 0 && by != h.of {
+			*h.found = append(*h.found, at)
+		}
+		return
+	case reflect.TypeFor[codex.Codebase](), reflect.TypeFor[types.Arena](), reflect.TypeFor[types.Checker](), reflect.TypeFor[Inferences]():
+		return
+	}
+	switch v.Kind() {
+	case reflect.Interface:
+		if !v.IsNil() {
+			h.in(v.Elem(), at)
+		}
+	case reflect.Pointer:
+		if !v.IsNil() && !h.seen[v.Pointer()] {
+			h.seen[v.Pointer()] = true
+			h.in(v.Elem(), at)
+		}
+	case reflect.Struct:
+		for i := range v.NumField() {
+			h.in(v.Field(i), at+pathDot+v.Type().Field(i).Name)
+		}
+	case reflect.Slice, reflect.Array:
+		if !isPlainKind(v.Type().Elem()) {
+			for i := range v.Len() {
+				h.in(v.Index(i), at+itemsOf)
+			}
+		}
+	case reflect.Map:
+		for entry := v.MapRange(); entry.Next(); {
+			h.in(entry.Key(), at+itemsOf)
+			h.in(entry.Value(), at+itemsOf)
+		}
+	}
+}
+
+func isPlainKind(t reflect.Type) bool {
+	return t.Kind() <= reflect.Complex128 || t.Kind() == reflect.String
 }
 
 func (a *Analyzer) AnalyseEachTwin() { a.leastTwins = math.MaxInt }

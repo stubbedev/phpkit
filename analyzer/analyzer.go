@@ -407,6 +407,7 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 // begin forgets what the last file left behind and turns to the one given.
 func (a *Analyzer) begin(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}, in.Scan, function{}
+	a.declaring = codex.Class{}
 	a.asks.own = in.Asks
 	a.noteIn(in.Asks)
 	a.anonymous = a.anonymous[:0]

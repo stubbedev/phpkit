@@ -23,6 +23,7 @@ import (
 )
 
 const (
+	errHeldForOthers  = "%s: an analyzer that inferred still has %v by the view of who asked before"
 	undeclaredProject = "undeclared"
 	filesBetweenFirst = 4
 	// undeclaredGroups has a file for each function of a group that asks for it first.
@@ -124,6 +125,23 @@ func TestUndeclared(t *testing.T) {
 				lines = append(lines, assignedLines(t, a, f)...)
 			}
 			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
+		})
+	}
+}
+
+// The analyzers that infer are lent to whoever asks, each of which has a view of the codebase
+// that notes what it asks for.
+func TestInferringLeavesNothingToTheNextAnalyzer(t *testing.T) {
+	for _, project := range [...]string{undeclaredProject, undeclaredReferences, undeclaredGroups, undeclaredIncludes} {
+		t.Run(project, func(t *testing.T) {
+			cb, files := codextest.Load(t, filepath.Join(testdata, project))
+			for _, f := range files {
+				a := analyzer.New(cb, inferring(codextest.Loader(t, files)))
+				a.File(f.Input())
+				if held := a.HeldForOthers(f.Input()); len(held) > 0 {
+					t.Errorf(errHeldForOthers, f.Path, held)
+				}
+			}
 		})
 	}
 }
