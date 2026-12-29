@@ -83,9 +83,12 @@ func (a *Arena) EveryKey(array, key Type) Type {
 		return key
 	}
 	return a.Union(key, a.Map(next, func(atom Type) (Type, bool) {
-		if atom.Kind() == KindIntLit {
+		switch atom.Kind() {
+		case KindIntLit:
 			return a.IntLit(atom.IntValue() - 1), true
+		case KindNull:
+			return a.Never(), true
 		}
-		return atom, atom.Kind() != KindNull
+		return atom, true
 	}))
 }

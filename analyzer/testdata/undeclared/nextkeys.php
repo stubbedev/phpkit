@@ -183,3 +183,22 @@ function afterANegativeKeyPerhaps(bool $counted)
 
     return $items;
 }
+
+function pushedAfterSome(bool $drop, string ...$more)
+{
+    $items = ['a', 'b', 'c'];
+    if ($drop) {
+        unset($items[2]);
+    }
+    unset($items[0]);
+    array_push($items, ...$more);
+    $count = countsNumbered($items);
+
+    return $count;
+}
+
+/** @param array<int, string> $items */
+function countsNumbered(array $items): int
+{
+    return count($items);
+}
