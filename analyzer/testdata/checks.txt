@@ -1122,6 +1122,13 @@ lentvalues.php:72:5 non-existent-function function PHPStan\dumpType does not exi
 listtests.php:8:12 redundant-condition array_is_list($values) is always true
 listtests.php:14:12 impossible-condition array_is_list($values) is always false
 listtests.php:32:12 redundant-condition array_is_list($values) is always true
+locatedservices.php:88:9 possibly-invalid-return-statement Checks\LocatedServices\Services::swapped returns Checks\LocatedServices\Clock|Checks\LocatedServices\Mailer, declared T
+locatedservices.php:102:9 possibly-invalid-return-statement Checks\LocatedServices\Services::shares returns Checks\LocatedServices\Clock, declared T
+locatedservices.php:115:9 possibly-invalid-return-statement Checks\LocatedServices\Services::guessed returns Checks\LocatedServices\Clock|Checks\LocatedServices\Mailer, declared T
+locatedservices.php:127:9 possibly-invalid-return-statement Checks\LocatedServices\Services::renamed returns Checks\LocatedServices\Clock, declared T
+locatedservices.php:134:10 redundant-condition $services->matched(Mailer::class) instanceof Mailer is always true
+locatedservices.php:134:63 redundant-condition $services->shared(Clock::class) instanceof Clock is always true
+locatedservices.php:134:113 redundant-condition $services->switched(Mailer::class) instanceof Mailer is always true
 looseequal.php:7:9 redundant-condition 1 == '1' is always true
 looseequal.php:10:9 impossible-condition 'abc' == 0 is always false
 looseequal.php:13:9 redundant-condition null == false is always true

@@ -1022,6 +1022,9 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 			t = holding
 		}
 	}
+	if a.anyOf(a.declaredReturn(), isTemplate) && a.accepts(a.declaredReturn(), t) != acceptsAll && a.returnsNamedClass(r.Value(), s) {
+		return
+	}
 	reported := len(a.issues)
 	a.returnedValue(t, r.Span())
 	if len(a.issues) > reported {
