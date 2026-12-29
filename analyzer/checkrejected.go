@@ -96,7 +96,6 @@ var (
 		{Class: token.TextRecursiveDirectoryIterator, Name: token.TextConstructor}: directoryFlags,
 		{Class: token.TextReflectionClass, Name: methodGetAttributes}:              classParam,
 		{Class: token.TextReflectionConst, Name: methodGetAttributes}:              classParam,
-		{Class: token.TextReflectionConst, Name: token.TextConstructor}:            ownerParam,
 		{Class: token.TextReflectionFunc, Name: methodGetAttributes}:               classParam,
 		{Class: token.TextReflectionFunc, Name: token.TextConstructor}:             functionParam,
 		{Class: token.TextReflectionMethod, Name: methodGetAttributes}:             classParam,
@@ -104,7 +103,6 @@ var (
 		{Class: token.TextReflectionObject, Name: methodGetAttributes}:             classParam,
 		{Class: token.TextReflectionParam, Name: methodGetAttributes}:              classParam,
 		{Class: token.TextReflectionProp, Name: methodGetAttributes}:               classParam,
-		{Class: token.TextReflectionProp, Name: token.TextConstructor}:             ownerParam,
 	}
 )
 

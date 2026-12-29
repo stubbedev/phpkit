@@ -1100,8 +1100,8 @@ namesofclasses.php:24:9 unused-pure-result calling get_parent_class on its own h
 namesofclasses.php:27:9 unused-pure-result calling get_class_vars on its own has no effect: it is pure and its result is not used
 namesofclasses.php:34:27 unproven-argument ReflectionMethod::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
 namesofclasses.php:35:27 unproven-argument ReflectionMethod::__construct takes class-string, but object|string is given, and the call fails or does nothing for the rest
-namesofclasses.php:36:29 unproven-argument ReflectionProperty::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
-namesofclasses.php:37:34 unproven-argument ReflectionClassConstant::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
+namesofclasses.php:36:29 invalid-argument argument $class of ReflectionProperty::__construct expects class-string|object, string given
+namesofclasses.php:37:34 invalid-argument argument $class of ReflectionClassConstant::__construct expects class-string|object, string given
 namesofclasses.php:38:5 deprecated-usage new ReflectionMethod() with one argument is deprecated
 narrowedproperties.php:39:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$config is array{}|object{debugger: bool|null, lazy: bool}, which does not match the overridden array<string, mixed>|object
 narrowedproperties.php:42:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$list is list<int>, which does not match the overridden iterable<int>

@@ -171,11 +171,11 @@ class ReflectionProperty [] doc= parent="" interfaces=[Reflector Stringable] tra
   constant IS_READONLY public/public [] doc= origin=0 native=int doc-type=- value=128 self-out=- throws=
   constant IS_STATIC public/public [] doc= origin=0 native=int doc-type=- value=16 self-out=- throws=
   constant IS_VIRTUAL public/public [] doc= origin=0 native=int doc-type=- value=512 self-out=- throws=
-  property class public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
+  property class public/public [] doc= origin=0 native=string doc-type=class-string value=- self-out=- throws=
   property name public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
   method __clone private/private [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=ReflectionException
-    param $class [] native=object|string doc-type=- out=- default=- doc=
+    param $class [] native=object|string doc-type=class-string|object out=- default=- doc=
     param $property [] native=string doc-type=- out=- default=- doc=
   method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
   method getAttributes public/public [] doc=pure origin=0 native=array doc-type=($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>) value=- self-out=- throws=

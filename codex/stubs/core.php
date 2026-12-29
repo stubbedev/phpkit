@@ -674,6 +674,12 @@ class ReflectionClass implements Reflector, Stringable
 
 class ReflectionClassConstant implements Reflector, Stringable
 {
+    /** @var class-string */
+    public string $class;
+
+    /** @param class-string|object $class */
+    public function __construct(object|string $class, string $constant) {}
+
     /**
      * @template TAttribute of object
      * @return ($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>)
@@ -706,8 +712,20 @@ class ReflectionParameter implements Reflector, Stringable
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }
 
+class ReflectionMethod extends ReflectionFunctionAbstract
+{
+    /** @var class-string */
+    public string $class;
+}
+
 class ReflectionProperty implements Reflector, Stringable
 {
+    /** @var class-string */
+    public string $class;
+
+    /** @param class-string|object $class */
+    public function __construct(object|string $class, string $property) {}
+
     /**
      * @template TAttribute of object
      * @return ($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>)
@@ -1283,6 +1301,9 @@ namespace BcMath {
 
 class Number
 {
+    /** @param int|numeric-string $num */
+    public function __construct(string|int $num) {}
+
     /** @return array{\BcMath\Number, \BcMath\Number} */
     public function divmod($num) {}
 }

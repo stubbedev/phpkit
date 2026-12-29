@@ -127,6 +127,9 @@ mixedlists.php:11:58 uncastable-array-values argument #1 of array_unique expects
 mixedlists.php:18:60 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<mixed> given
 mixedreceivers.php:18:12 possibly-invalid-method-call method path() called on list<int>|MixedReceivers\File|null, which might not be an object
 mixedreceivers.php:23:12 possibly-null-method-call method path() called on MixedReceivers\File|null, which might be null
+namedowners.php:9:36 invalid-argument argument $class of ReflectionProperty::__construct expects class-string|object, string given
+namedowners.php:14:41 possibly-invalid-argument argument $class of ReflectionClassConstant::__construct expects class-string|object, object|string given
+namedowners.php:19:31 possibly-invalid-argument argument $num of BcMath\Number::__construct expects int|numeric-string, int|string given
 narrowedtemplates.php:35:9 invalid-return-statement NarrowedTemplates\Tokens::wrong returns T&(int|string), declared string
 neverarguments.php:29:5 invalid-return-statement NeverArguments\wanted returns NeverArguments\Pair<int, string>, declared NeverArguments\Pair<never, string>
 orderedintegers.php:5:168 impossible-condition $e > 0 is always false
