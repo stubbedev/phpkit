@@ -1,9 +1,28 @@
 accumulatedforms.php:8 $all = array_reduce($items, fn ($carry, $item) => [$carry, $item], null) => array{array{array{array{mixed, int}|null, int}|null, int}|null, int}|null
 accumulatedforms.php:16 $sum = array_reduce($items, fn ($carry, $item) => $carry + $item, 0) => int
 accumulatedforms.php:24 $text = array_reduce($items, fn ($carry, $item) => $carry . $item, '') => lowercase-string&uppercase-string
+accumulatedforms.php:41 $all = array_reduce($items, fn ($carry, $item) => [$carry], 'a') => 'a'|array{'a'|array{'a'|array{array{mixed}|(literal-string&lowercase-string&non-falsy-string)}}}
+accumulatedforms.php:49 $all = array_reduce($items, fn ($carry, $item) => ['of' => $carry, 'at' => $item], []) => array{}|array{of: array{}|array{of: array{}|array{of: mixed, at: int}, at: int}, at: int}
+accumulatedforms.php:58 $carry[] = $carry => list
+accumulatedforms.php:57 $all = array_reduce($items, function ($carry, $item) {
+        $carry[] = $carry;
+
+        return $carry;
+    }, []) => list
+accumulatedforms.php:69 $all = array_reduce($items, fn ($carry, $item) => new Holder($carry), null) => AccumulatedForms\Holder<object|null>|null
+accumulatedforms.php:77 $text = array_reduce($items, fn ($carry, $item) => $carry . 'x', 'a') => literal-string&lowercase-string&non-falsy-string
+accumulatedforms.php:85 $all = array_reduce($items, fn ($carry, $item) => fn () => $carry, null) => (pure-Closure(): mixed)|null
+accumulatedforms.php:93 $all = array_reduce($items, fn ($carry, $item) => is_array($carry) ? $item : (is_int($carry) ? 'x' . $carry : [$carry]), 1) => array{lowercase-string&non-falsy-string}|int|(lowercase-string&non-falsy-string)
 accumulatedforms.php:6:1 missing-return-type AccumulatedForms\nested has no return type
 accumulatedforms.php:14:1 missing-return-type AccumulatedForms\summed has no return type
 accumulatedforms.php:22:1 missing-return-type AccumulatedForms\joined has no return type
+accumulatedforms.php:39:1 missing-return-type AccumulatedForms\wrapped has no return type
+accumulatedforms.php:47:1 missing-return-type AccumulatedForms\named has no return type
+accumulatedforms.php:55:1 missing-return-type AccumulatedForms\appended has no return type
+accumulatedforms.php:67:1 missing-return-type AccumulatedForms\held has no return type
+accumulatedforms.php:75:1 missing-return-type AccumulatedForms\lengthened has no return type
+accumulatedforms.php:83:1 missing-return-type AccumulatedForms\called has no return type
+accumulatedforms.php:91:1 missing-return-type AccumulatedForms\turned has no return type
 aliasedbyname.php:11 $r = &$$name => mixed
 aliasedbyname.php:13 $r = [] => array{}
 aliasedbyname.php:21 $all['x'] = [] => array{}

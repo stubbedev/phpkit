@@ -721,6 +721,10 @@ func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []t
 	return params
 }
 
+// accumulated reads a lambda with what it gave before until that no longer changes. This ends:
+// from maxPasses on a bind either stays as it is or becomes the general form of itself and what
+// the lambda gives, which holds one level of each kind of value and no literals, bounds or
+// arguments. A general form can only gain kinds from then on, and there are fewer than ten.
 func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 	binds := a.open(l, seed, func(types.Type) types.Type { return a.arena.Never() })
 	for round := 0; ; round++ {
