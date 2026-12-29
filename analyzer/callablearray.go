@@ -44,6 +44,32 @@ func isCallableArray(atom types.Type) bool {
 	return array && callable
 }
 
+// uncalled gives an array that can be called as the array that it is, which a write makes of it.
+func (a *Analyzer) uncalled(t types.Type) types.Type {
+	return a.uncalledAs(t, func(array types.Type) types.Type {
+		spec := a.arena.CallableArray().Spec()
+		spec.List, spec.UnorderedKeys = false, true
+		return a.check.Intersect(a.arena, array, a.arena.Shape(spec))
+	})
+}
+
+func (a *Analyzer) uncalledAs(t types.Type, plain func(array types.Type) types.Type) types.Type {
+	if t.IsNil() || !a.anyOf(t, isCallableArray) {
+		return t
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !isCallableArray(atom) {
+			return atom, true
+		}
+		for part := range atom.Elems() {
+			if isArray(part) {
+				return plain(part), true
+			}
+		}
+		return atom, true
+	})
+}
+
 func callablePart(key types.Type) bool {
 	return key.Kind() == types.KindIntLit && key.IntValue() >= callableTarget && key.IntValue() <= callableMethod
 }

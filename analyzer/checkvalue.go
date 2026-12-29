@@ -732,7 +732,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	}
 	invalid := Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}}
 	given := invalid.types
-	l, r = a.operandType(l), a.operandType(r)
+	l, r = a.operandType(a.uncalled(l)), a.operandType(a.uncalled(r))
 	if a.uncheckedMixed(l) || a.uncheckedMixed(r) {
 		return
 	}
@@ -869,7 +869,7 @@ func (a *Analyzer) hasNoResult(op token.Kind, l, r types.Type) bool {
 	if !numericOperators[op] || isUnknown(l) || isUnknown(r) || l.Kind() == types.KindNever || r.Kind() == types.KindNever {
 		return false
 	}
-	l, r = a.operandsToCheck(op, l, r)
+	l, r = a.operandsToCheck(op, a.uncalled(l), a.uncalled(r))
 	return a.operationFails(op, l, r)
 }
 
@@ -1340,7 +1340,7 @@ func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 	if !a.infersAsPsalm() && a.anyOf(container, scalarContainer) {
 		return ar.UnresolvedMixed()
 	}
-	return ar.Map(container, func(atom types.Type) (types.Type, bool) {
+	return ar.Map(a.uncalled(container), func(atom types.Type) (types.Type, bool) {
 		switch atom.Kind() {
 		case types.KindShape:
 			return a.shapeWithoutOffset(atom, key, literal), true

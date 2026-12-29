@@ -687,7 +687,7 @@ func (s *scope) replacedItem(name string) valued {
 }
 
 func (a *Analyzer) holdsItems(atom types.Type) bool {
-	return isArray(atom) || isTemplate(atom) && a.allOf(a.unbound(atom), isArray)
+	return isArray(atom) || isCallableArray(atom) || isTemplate(atom) && a.allOf(a.unbound(atom), isArray)
 }
 
 // slotPresence tells whether a slot is there before something refers to it, which
@@ -802,7 +802,7 @@ func (a *Analyzer) store(r slotReference, value valued, s *scope) types.Type {
 		}
 	}()
 	filled := container.with(value, func(held, value types.Type) types.Type {
-		held = a.unbound(held)
+		held = a.uncalled(a.unbound(held))
 		if r.existing {
 			return a.withItemReplaced(held, r.keys, value)
 		}

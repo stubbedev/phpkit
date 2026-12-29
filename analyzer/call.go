@@ -1127,7 +1127,7 @@ func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []b
 	}
 	out := m.param.written
 	if out.IsNil() {
-		out = a.arena.Unbounded(m.arg.typ)
+		out = a.uncalledAs(a.arena.Unbounded(m.arg.typ), func(types.Type) types.Type { return a.arena.MixedArray(types.MaybeEmpty) })
 		if !out.IsNil() {
 			out = a.builtinWrites(c.subject, out, m.param.typ)
 		}

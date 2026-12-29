@@ -1288,10 +1288,11 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 // heldOrMissing gives what an item is written to: what a variable holds, or null as well
 // where it may not be there, which the write makes an array of its own.
 func (a *Analyzer) heldOrMissing(v variable) valued {
+	held := v.valued.each(a.uncalled)
 	if !v.maybe {
-		return v.valued
+		return held
 	}
-	return v.with(certain(a.arena.Null()), a.either)
+	return held.with(certain(a.arena.Null()), a.either)
 }
 
 func rewritable(d ast.ArrayDimFetch) bool {
@@ -1359,7 +1360,7 @@ func element(t types.Type) types.Type {
 
 func (a *Analyzer) stored(d offsetTarget, container, key, value types.Type) types.Type {
 	if !container.IsNil() {
-		container = a.unfolded(container)
+		container = a.uncalled(a.unfolded(container))
 	}
 	written := a.storedAt(d.ArrayDimFetch, container, key, value)
 	if d.tracked && !container.IsNil() && a.allOf(container, types.Type.IsList) && a.offsetPresence(container, key) != absent {
@@ -2499,6 +2500,9 @@ func (a *Analyzer) testedObject(test ast.Expr) (ast.Expr, bool) {
 
 func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
+	if op == token.Plus {
+		l, r = a.uncalled(l), a.uncalled(r)
+	}
 	if l.Kind() == types.KindNever || r.Kind() == types.KindNever {
 		return ar.Never()
 	}
@@ -3190,10 +3194,7 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 			}
 			a.typeBuf = append(a.typeBuf, a.arena.MixedItem(a.arena.ExplicitMixed(), atom))
 		case types.KindIntersection:
-			v, ok := a.callableArrayElement(atom, a.arena.CastKey(key))
-			if !ok {
-				v = a.intersectedOffset(at, atom, key)
-			}
+			v := a.offsetIntersected(at, atom, key)
 			if v.IsNil() {
 				return types.Type{}
 			}
@@ -3243,33 +3244,19 @@ func (a *Analyzer) intersectedOffset(at offsetSite, intersection, key types.Type
 	return shared
 }
 
-func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Type, bool) {
-	var array types.Type
-	callable := false
-	for i := range intersection.Len() {
-		switch member := intersection.At(i); {
-		case isArray(member):
-			array = member
-		case member.Kind() == types.KindCallable:
-			callable = true
-		}
-	}
-	if array.IsNil() || !callable {
-		return types.Type{}, false
-	}
-	value, ok := a.arrayElement(array, key)
-	if !ok {
-		return types.Type{}, false
-	}
-	return a.check.Intersect(a.arena, value, a.callablePart(key)), true
-}
-
 func (a *Analyzer) callablePart(key types.Type) types.Type {
 	parts := a.arena.CallableArray()
 	if part, ok := a.shapeItem(parts, key); ok {
 		return part
 	}
 	return a.arena.Union(parts.At(callableMethod).Value(), a.arena.Object())
+}
+
+func (a *Analyzer) offsetIntersected(at offsetSite, atom, key types.Type) types.Type {
+	if plain := a.uncalled(atom); plain != atom {
+		return a.offsetValue(at, plain, key)
+	}
+	return a.intersectedOffset(at, atom, key)
 }
 
 var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, SkippedArgument, DuplicateArgument)
