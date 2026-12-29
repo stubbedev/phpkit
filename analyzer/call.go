@@ -5516,7 +5516,7 @@ func (a *Analyzer) storedAs(native, value types.Type) types.Type {
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
 	defer a.leavesUse(a.entersUse(p.ID()))
 	target, ok := a.classAccessed(p.Class(), s)
-	a.noteClassOpen(UseWrite, p.Class(), target)
+	a.noteClassOpen(UseWrite, p.Node(), target)
 	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
@@ -5606,7 +5606,7 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.classAccessed(p.Class(), s)
-	a.noteClassOpen(a.readsStatic(), p.Class(), target)
+	a.noteClassOpen(a.readsStatic(), p.Node(), target)
 	a.deprecatedClass(target, p.Class())
 	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
@@ -5690,7 +5690,7 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	}
 	target, ok := a.classAccessed(c.Class(), s)
 	if !named || !strings.EqualFold(name, token.TextClass) {
-		a.noteClassOpen(UseConstant, c.Class(), target)
+		a.noteClassOpen(UseConstant, c.Node(), target)
 	}
 	a.deprecatedClass(target, c.Class())
 	a.stringAsClass(target.source, c.Class().Span())

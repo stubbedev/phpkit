@@ -90,8 +90,8 @@ func (k UseKind) String() string { return useKindTexts[k] }
 // Closure is the ast.Closure or ast.ArrowFunction of the same file that is called or made
 // callable, which has no name.
 //
-// Why tells of a use that is not Known what is missing, and Class and Method which class or
-// method that is about, as far as that is known.
+// Why tells of a use that is not Known what is missing, and Class and Method which class and which
+// method, property or constant that is about, as far as that is known.
 type Use struct {
 	Kind        UseKind
 	Class, Name string
@@ -341,7 +341,7 @@ func (a *Analyzer) leavesUse(outer calleeSite) { a.useSite = outer }
 
 // noteClassOpen notes that a static member is used of a class that is not known, or not in every
 // case.
-func (a *Analyzer) noteClassOpen(kind UseKind, ref ast.Expr, target classTarget) {
+func (a *Analyzer) noteClassOpen(kind UseKind, access ast.Node, target classTarget) {
 	if !a.traces() {
 		return
 	}
@@ -349,7 +349,9 @@ func (a *Analyzer) noteClassOpen(kind UseKind, ref ast.Expr, target classTarget)
 		return
 	}
 	if target.source.IsNil() || !a.allOf(target.source, a.tellsKnownClass) {
-		a.noteUnknown(kind, a.doubtOfClass(ref, token.TextNone))
+		class, member, _ := ast.MemberAccess(access)
+		name, _ := codex.MemberName(member, a.src.Text)
+		a.noteUnknown(kind, a.doubtOfClass(class, name))
 	}
 }
 
@@ -410,8 +412,8 @@ func (a *Analyzer) noteUse(kind UseKind, class, name string) {
 }
 
 // noteUnnamed notes that an object is used of which it is not known what its class is.
-// Method is what PHP runs of it, if that is one.
-func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type, method string) (noted bool) {
+// Member is what is used of it.
+func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type, member string) (noted bool) {
 	if !a.traces() || object.IsNil() {
 		return false
 	}
@@ -420,7 +422,7 @@ func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type, method string) (
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	for _, atom := range a.typeBuf[mark:] {
 		if a.unnamedObject(atom) {
-			a.noteUnknown(kind, a.doubtOf(atom, method))
+			a.noteUnknown(kind, a.doubtOf(atom, member))
 			noted = true
 		}
 	}

@@ -1021,7 +1021,7 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 	if !named {
 		a.noteUnknown(accessUses[by], doubt{why: UnknownName})
 	} else {
-		a.noteUnnamed(accessUses[by], object, token.TextNone)
+		a.noteUnnamed(accessUses[by], object, name)
 	}
 	a.unknownRuns(object, method)
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
