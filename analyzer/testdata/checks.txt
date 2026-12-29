@@ -485,6 +485,8 @@ closureitems.php:35:43 non-existent-method method DateTime::templated() does not
 closureitems.php:36:36 non-existent-method method DateTime::reordered() does not exist
 closureitems.php:39:5 non-existent-method method DateTime::mixedItems() does not exist
 closureitems.php:41:12 invalid-method-call method onInt() called on int
+comparedclassnames.php:44:30 invalid-argument argument $num of abs expects float|int, 'Checks\\ComparedClassNames\\Clock' given
+comparedclassnames.php:58:34 invalid-argument argument $num of abs expects float|int, 'Checks\\ComparedClassNames\\Mailer' given
 comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $array with no value type in iterable type array
 comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $maybeArray with no value type in iterable type array
 comparisons.php:16:1 missing-iterable-value-type App\Comparisons\numbers has parameter $iterable with no value type in iterable type iterable

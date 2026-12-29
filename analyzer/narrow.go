@@ -1089,6 +1089,8 @@ func (a *Analyzer) looselyEqualTo(t, value types.Type) types.Type {
 			return a.arena.BoolLit(types.Truthiness(value) == types.AlwaysTruthy), true
 		case isInt(atom) && isInt(value), isString(atom) && nonNumericText(value), isArray(atom) && types.IsEmptyShape(value):
 			return value, true
+		case atom.Kind() == types.KindClassString && !atom.Of().IsNil() && nonNumericText(value):
+			return a.check.Intersect(a.arena, atom, value), true
 		case isString(atom) && (numericText(value) || a.cb.Version() >= token.PHP80 && isNumber(value)):
 			return a.check.Intersect(a.arena, atom, a.arena.String(types.Numeric)), true
 		case isInt(atom) || isFloat(atom):

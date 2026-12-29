@@ -436,7 +436,7 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		}
 		return dst.refineCallable(x, CallableSpec{Form: Closure}), true
 	case xk == KindClassString && classNames.has(yk):
-		if !c.contains(dst.ClassString(x.Filter(), c.anyLate(dst, x.Of())), y) {
+		if !c.contains(dst.ClassString(x.Filter(), dst.nameable(x.Of())), y) {
 			return dst.Never(), true
 		}
 		return dst.Import(y), true
@@ -509,12 +509,20 @@ func (c *Checker) MaybeFalsyObject(class string) bool {
 	return c.maybeFalsy(class) || slices.ContainsFunc(falsyObjects[:], func(falsy string) bool { return c.h.Extends(falsy, class) })
 }
 
-func (c *Checker) anyLate(dst *Arena, of Type) Type {
-	return dst.Map(of, func(atom Type) (Type, bool) {
+// nameable gives the objects whose classes a class-string may name: any that a template can stand
+// for, and those of the class that static is declared in.
+func (a *Arena) nameable(of Type) Type {
+	return a.Map(of, func(atom Type) (Type, bool) {
+		if atom.Kind() == KindTemplate {
+			if freeBound(atom.Bound()) {
+				return a.Object(), true
+			}
+			return a.Import(atom.Bound()), true
+		}
 		if atom.Kind() != KindNamed || atom.Late() == Exact {
 			return Type{}, false
 		}
-		return dst.Named(atom.Class(), Exact), true
+		return a.Named(atom.Class(), Exact), true
 	})
 }
 
