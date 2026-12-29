@@ -1,0 +1,3 @@
+11:14 [8.3] $items => array{}
+13:14 [8.3] $items => array{1: null}
+20:14 [8.3] $items => non-empty-array<int<0, max>, null>

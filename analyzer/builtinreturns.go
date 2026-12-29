@@ -705,6 +705,9 @@ func reindexed(c Call, arg int) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
+		if types.IsEmptyShape(atom) {
+			return atom, true
+		}
 		_, value := c.from.keyValue(atom)
 		size := types.MaybeEmpty
 		if atom.NonEmpty() {
