@@ -116,5 +116,5 @@ func (a *Analyzer) leftByFile() (valued, bool) {
 			items = append(items, a.arena.ShapeItem(a.arena.StringLit(name), held.typ, false))
 		}
 	}
-	return certain(a.arena.Shape(types.ShapeSpec{Items: items})).overflowing(a.flow.overflown).doubting(a.flow.doubtful), true
+	return a.gatheredFrom(certain(a.arena.Shape(types.ShapeSpec{Items: items})), a.flow.overflown).doubting(a.flow.doubtful), true
 }

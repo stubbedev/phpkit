@@ -86,16 +86,16 @@ func (v valued) with(other valued, combine func(x, y types.Type) types.Type) val
 	if joined, ok := joinedMissable(v, other, combine); ok {
 		return joined
 	}
-	joined, t := valued{}, combine(v.typ, other.typ)
+	joined, notes := valued{}, v.overflows|other.overflows
 	switch {
+	case notes&takenFromKey != 0:
+		joined, notes = v.joinedKeys(other, combine)
 	case v.certain() && other.certain():
-		joined = certain(t)
-	case v.native.IsNil() || other.native.IsNil():
-		joined = documented(t)
+		joined = certain(combine(v.typ, other.typ))
 	default:
-		joined = normalized(t, combine(v.native, other.native))
+		joined = normalized(combine(v.typ, other.typ), combinedKnown(v.native, other.native, combine))
 	}
-	return joined.overflowing(v.overflows | other.overflows).doubting(v.doubted || other.doubted).missing(v.missesWith(other)).yielding(v.yieldsMissable || other.yieldsMissable)
+	return joined.overflowing(notes).doubting(v.doubted || other.doubted).missing(v.missesWith(other)).yielding(v.yieldsMissable || other.yieldsMissable)
 }
 
 func (a *Analyzer) unionOf(x, y types.Type) types.Type { return a.arena.Union(x, y) }

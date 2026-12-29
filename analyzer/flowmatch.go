@@ -62,12 +62,12 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 		a.flow.unused = a.flow.unused[:len(a.flow.unused)-1]
 		if taken.documented {
 			a.typeBuf = append(a.typeBuf, body.typ)
-			overflows |= body.overflows & besideTyped
+			overflows |= body.gathered() &^ overflowsNatively
 			missable = missable || body.missable
 		}
 		if taken.natively {
 			a.nativeBuf = append(a.nativeBuf, body.native)
-			overflows |= body.overflows & besideNative
+			overflows |= body.gathered() &^ overflowsTyped
 		}
 		a.endArm(arm.Body(), body, branch)
 		joined = a.pile(joined, branch)
@@ -86,8 +86,9 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	} else {
 		a.replace(s, after)
 	}
-	a.sourced = heldSource(normalized(t, native).overflowing(overflows).missing(missable))
-	return t
+	given := a.gatheredFrom(normalized(t, native), overflows).missing(missable)
+	a.sourced = heldSource(given)
+	return given.typ
 }
 
 func (a *Analyzer) armsType(arms []types.Type) types.Type {

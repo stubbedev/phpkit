@@ -1140,7 +1140,7 @@ func (a *Analyzer) writeTarget(target ast.Expr, value valued, s *scope) {
 			}
 			outer := a.silence(createdOffsetCodes)
 			container := a.createdBy(d.Array(), s)
-			key := a.evaluate(d.Dim(), s)
+			key := a.keyAmong(a.evaluate(d.Dim(), s), container.typ)
 			a.noteKey(d.Dim(), key.typ)
 			a.silent = outer
 			at := a.offsetTarget(d, container.typ, key.typ, s)
@@ -1218,7 +1218,7 @@ func (a *Analyzer) writeTarget(target ast.Expr, value valued, s *scope) {
 		}
 		var key valued
 		if !d.Dim().IsNil() {
-			key = a.evaluate(d.Dim(), s)
+			key = a.keyAmong(a.evaluate(d.Dim(), s), current.typ)
 			a.noteKey(d.Dim(), key.typ)
 		}
 		at := a.offsetTarget(d, current.typ, key.typ, s)

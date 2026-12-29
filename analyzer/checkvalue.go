@@ -1164,7 +1164,7 @@ func (a *Analyzer) checkUnsetOffset(d ast.ArrayDimFetch, s *scope) bool {
 	read := a.clone(s)
 	a.quiet++
 	container := a.expr(d.Array(), read)
-	key := a.expr(d.Dim(), read)
+	key := a.keyAmong(a.evaluate(d.Dim(), read), container).typ
 	a.quiet--
 	a.release(read)
 	if isUnknown(container) || !a.unsetsText(container) && (isUnknown(key) || !a.lacksOffset(container, key)) {

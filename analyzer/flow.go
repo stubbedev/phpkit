@@ -519,7 +519,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		if a.generator() {
 			result = a.generatorOf(result)
 		}
-		a.flow.result = certain(result).overflowing(a.flow.overflown).doubting(a.flow.doubtful).missing(a.flow.missable)
+		a.flow.result = a.gatheredFrom(certain(result), a.flow.overflown).doubting(a.flow.doubtful).missing(a.flow.missable)
 		if a.inClosure() {
 			a.returnDeclaration(ends)
 		}

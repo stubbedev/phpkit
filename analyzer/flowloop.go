@@ -587,7 +587,7 @@ func (a *Analyzer) narrower(broad, narrow types.Type) types.Type {
 }
 
 func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
-	if written.key.typ.IsNil() {
+	if written.key.typ.IsNil() || written.key.overflows&takenFromKey != 0 {
 		written.key = before.key
 	}
 	if written.value.typ.IsNil() || types.Equal(before.key.typ, written.key.typ) && types.Equal(before.value.typ, written.value.typ) {

@@ -17,8 +17,16 @@ const (
 	overflowsTyped overflow = 1 << iota
 	overflowsNatively
 	readAsKey
+	// takenFromKey tells that a test found the integers of a value in a string that is noted
+	// readAsKey.
+	takenFromKey
+	// leftOfKey tells that a test found that such a string is no integer.
+	leftOfKey
+	// integerOfItsOwn tells, while notes are gathered, that a value has integers that were not.
+	integerOfItsOwn
 
 	inRange       overflow = 0
+	testedKey              = takenFromKey | leftOfKey
 	overflowsBoth          = overflowsTyped | overflowsNatively
 	besideTyped            = overflowsTyped | readAsKey
 	besideNative           = overflowsNatively | readAsKey
@@ -128,8 +136,11 @@ func (o overflow) of(typ, native types.Type) overflow {
 	if !mayOverflow(native) {
 		o &^= overflowsNatively
 	}
-	if o&readAsKey != 0 && !holdsWithin(typ, mayBecomeInteger) {
-		o &^= readAsKey
+	if o&(readAsKey|leftOfKey) != 0 && !holdsWithin(typ, mayBecomeInteger) {
+		o &^= readAsKey | leftOfKey
+	}
+	if o&takenFromKey != 0 && !holdsInt(typ) {
+		o &^= takenFromKey
 	}
 	return o
 }
@@ -218,7 +229,7 @@ func (a *Analyzer) withNativeOverflow(v valued) types.Type {
 func (a *Analyzer) refinedBy(v valued, typed, natively func(types.Type) types.Type) valued {
 	t, typedOverflow := a.refinedOverflown(v.typ, v.overflows&besideTyped, typed)
 	native, nativeOverflow := a.refinedOverflown(v.native, v.overflows&besideNative, natively)
-	return normalized(t, native).overflowing(typedOverflow | nativeOverflow).doubting(v.doubted).missing(v.missable && typed(a.arena.Null()).Kind() != types.KindNever)
+	return normalized(t, native).overflowing(typedOverflow | nativeOverflow | v.overflows&testedKey).doubting(v.doubted).missing(v.missable && typed(a.arena.Null()).Kind() != types.KindNever)
 }
 
 func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive func(types.Type) types.Type) (types.Type, overflow) {
@@ -227,8 +238,15 @@ func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive fun
 		return derived, inRange
 	}
 	derived, float := a.refinedBeside(t, derived, overflows&overflowsBoth, holdsInt, a.arena.Float(), derive)
-	derived, integer := a.refinedBeside(t, derived, overflows&readAsKey, holdsKeyText, a.arena.Int(), derive)
-	return derived, float | integer
+	left, integer := a.refinedBeside(t, derived, overflows&readAsKey, holdsKeyText, a.arena.Int(), derive)
+	switch {
+	case overflows&readAsKey == 0:
+	case holdsKeyText(t) && integer == inRange:
+		integer = keyTested(t, left)
+	case !holdsKeyText(t) && holdsKeyText(left):
+		integer = leftOfKey
+	}
+	return left, float | integer
 }
 
 // refinedBeside adds to what is left of a type what is left of that which a value may be beside
@@ -262,6 +280,9 @@ func (a *Analyzer) intersected(v, known valued) valued {
 	}
 	if beside&readAsKey != 0 && holdsKeyText(v.typ) {
 		t, v.overflows = a.intersectedBeside(t, both, v.overflows, readAsKey, holdsKeyText, isInt)
+		if v.overflows&readAsKey == 0 {
+			v.overflows |= keyTested(v.typ, t)
+		}
 	}
 	return v.learned(t)
 }
@@ -345,7 +366,7 @@ func (a *Analyzer) operationOverflows(op token.Kind, l, r valued) overflow {
 	default:
 		return inRange
 	}
-	overflows := l.overflows | r.overflows
+	overflows := (l.overflows | r.overflows) &^ testedKey
 	if overflows&overflowsTyped == 0 && !a.staysInteger(op, l.typ, r.typ) {
 		overflows |= overflowsTyped
 	}
@@ -430,7 +451,7 @@ func (a *Analyzer) calledOverflows(call ast.Expr, mark int) overflow {
 		return items
 	}
 	for i := range passed.Len() {
-		items |= given(i).overflows
+		items |= given(i).overflows &^ testedKey
 	}
 	if passed.Len() != 1 || a.resultStaysInteger(name, given(0).typ) {
 		return items

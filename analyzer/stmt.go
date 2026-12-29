@@ -1006,7 +1006,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.noteReturned(t)
 		a.flow.returned = append(a.flow.returned, a.returnedApart(r.Value(), t, s))
 	}
-	a.flow.overflown |= held.overflows
+	a.flow.overflown |= held.gathered()
 	a.flow.doubtful = a.flow.doubtful || held.doubted
 	a.flow.missable = a.flow.missable || held.missable
 	a.referencesLeft(s)
