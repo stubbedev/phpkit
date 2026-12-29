@@ -20,7 +20,7 @@ final class Orders
 
     public function forget(int $id): void
     {
-        unset($this->found[$id]);
+        $this->db->exec("delete from orders where id = $id");
     }
 }
 
@@ -28,4 +28,26 @@ function show(Orders $orders): void
 {
     $order = $_GET['order'] ?? 'id';
     echo $orders->find(1, trim($order));
+}
+
+trait Counted
+{
+}
+
+class Basket
+{
+    use Counted;
+}
+
+class Gift extends Basket
+{
+}
+
+function listed(string $names): array
+{
+    $clean = function (string $name) {
+        return trim($name);
+    };
+
+    return array_map($clean, explode(',', $names));
 }

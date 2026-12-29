@@ -1,4 +1,5 @@
 {
     "name": "acme/orders",
-    "autoload": {"files": ["orders.php"]}
+    "autoload": {"files": ["orders.php"], "psr-4": {"Acme\\": "src/"}},
+    "autoload-dev": {"psr-4": {"Acme\\Tests\\": "tests/"}}
 }

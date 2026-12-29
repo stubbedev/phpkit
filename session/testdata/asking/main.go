@@ -4,14 +4,17 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -40,6 +43,14 @@ func main() {
 	effects(s, find.Class, find.Name)
 	rename(s, path, last("find("), "fetch")
 	breaks(s, newer, find.Class, find.Name)
+	below(s, `Acme\Counted`)
+	changed(s, newer, find.Class)
+	for _, src := range []string{seen.Src, seen.Src[:last("}")]} {
+		fmt.Println(returned("orders.php", src))
+	}
+	for _, dir := range []string{"src/Models", "tests"} {
+		fmt.Println(namespace(os.Args[1], filepath.Join(os.Args[1], dir)))
+	}
 }
 
 // What does each piece of code run, read and write, also where PHP calls something unasked?
@@ -115,4 +126,68 @@ func breaks(before, after *session.Session, class, method string) {
 			}
 		})
 	})
+}
+
+// What has to be looked at again when a class, interface or trait changes?
+func below(s *session.Session, name string) {
+	s.Read(func(in session.Declarations) {
+		declared, all := in.Below(name)
+		for _, k := range declared {
+			fmt.Println("below", name, k.Kind(), k.Name())
+		}
+		fmt.Println("all:", all)
+	})
+}
+
+// Which methods of a class do something else in a new version?
+func changed(before, after *session.Session, class string) {
+	before.Read(func(was session.Declarations) {
+		after.Read(func(is session.Declarations) {
+			old, _ := was.Class(class)
+			now, _ := is.Class(class)
+			for look := range old.Members() {
+				if look.Member().Kind() != symbols.Method {
+					continue
+				}
+				given, still := now.Method(look.Member().Name())
+				if !still || !look.Member().Body(codex.Unnoted{}).DoesAs(given.Member().Body(codex.Unnoted{})) {
+					fmt.Println("does something else", look.Member().Name())
+				}
+			}
+		})
+	})
+}
+
+// What does each function return and yield itself, and not a closure in it?
+func returned(path, src string) error {
+	tree, err := parser.Parse(src, token.PHP85)
+	if err != nil {
+		return err
+	}
+	defer tree.Close()
+	if err := tree.Err(path, src); err != nil {
+		return err
+	}
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if f, ok := ast.As[ast.FunctionDecl](n); ok {
+			for r := range ast.Returns(f) {
+				fmt.Println(f.Name().Span().Text(src), r.Span().Text(src))
+			}
+			fmt.Println("a generator:", ast.HasYield(f))
+		}
+		return true
+	})
+	return nil
+}
+
+// In which namespace is a new class of a directory, and is it for development only?
+func namespace(root, dir string) error {
+	_, rules, err := composer.LocateRules(composer.OSHost(), root)
+	if err != nil {
+		return err
+	}
+	name, ruled := rules.Autoload.Namespace(dir)
+	_, dev := rules.AutoloadDev.Namespace(dir)
+	fmt.Println("namespace", name, ruled, "for development", dev)
+	return nil
 }

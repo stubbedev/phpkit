@@ -500,6 +500,7 @@ type Declarations interface {
 	Constant(name string) (codex.Constant, bool)
 	TraitUsers(trait string) []codex.TraitUser
 	Subtypes(class string) (subtypes []codex.Class, all bool)
+	Below(name string) (below []codex.ClassLike, all bool)
 	Overrides(class, method string) (overrides []codex.Lookup, all bool)
 	Having(method string) (classes []codex.Class, all bool)
 	Expand(dst *types.Arena, t types.Type) types.Type

@@ -10,8 +10,17 @@ $this->found writes Acme\Orders found
 $orders->find(1, trim($order)) calls Acme\Orders find 
 trim($order) calls  trim 
 trim($order) implicitly calls   any value
+trim($name) calls  trim 
+array_map($clean, explode(',', $names)) calls  array_map 
+array_map($clean, explode(',', $names)) makes callable   
+array_map($clean, explode(',', $names)) implicitly calls   
+explode(',', $names) calls  explode 
 never runs Acme\Orders __construct
 never runs Acme\Orders forget
+never runs  Acme\Counted
+never runs  Acme\Basket
+never runs  Acme\Gift
+never runs  Acme\listed
 from 'id' in 3 steps
 from 'id' in 6 steps
 from $_GET in 7 steps
@@ -26,3 +35,16 @@ write fetch at {195 199}
 write fetch at {601 605}
 find requires parameter #2 $order
 find returns string|null, which string does not cover
+below Acme\Counted class Acme\Basket
+below Acme\Counted class Acme\Gift
+all: true
+does something else forget
+a generator: false
+listed return array_map($clean, explode(',', $names));
+a generator: false
+<nil>
+orders.php:53:1: syntax error, unexpected end of file, expected '}'
+namespace Acme\Models\ true for development false
+<nil>
+namespace  false for development true
+<nil>

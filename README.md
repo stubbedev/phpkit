@@ -223,6 +223,78 @@ func rename(s *session.Session, path string, offset uint32, name string) {
 }
 ```
 
+```go
+// What has to be looked at again when a class, interface or trait changes?
+func below(s *session.Session, name string) {
+	s.Read(func(in session.Declarations) {
+		declared, all := in.Below(name)
+		for _, k := range declared {
+			fmt.Println("below", name, k.Kind(), k.Name())
+		}
+		fmt.Println("all:", all)
+	})
+}
+```
+
+```go
+// Which methods of a class do something else in a new version?
+func changed(before, after *session.Session, class string) {
+	before.Read(func(was session.Declarations) {
+		after.Read(func(is session.Declarations) {
+			old, _ := was.Class(class)
+			now, _ := is.Class(class)
+			for look := range old.Members() {
+				if look.Member().Kind() != symbols.Method {
+					continue
+				}
+				given, still := now.Method(look.Member().Name())
+				if !still || !look.Member().Body(codex.Unnoted{}).DoesAs(given.Member().Body(codex.Unnoted{})) {
+					fmt.Println("does something else", look.Member().Name())
+				}
+			}
+		})
+	})
+}
+```
+
+```go
+// What does each function return and yield itself, and not a closure in it?
+func returned(path, src string) error {
+	tree, err := parser.Parse(src, token.PHP85)
+	if err != nil {
+		return err
+	}
+	defer tree.Close()
+	if err := tree.Err(path, src); err != nil {
+		return err
+	}
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if f, ok := ast.As[ast.FunctionDecl](n); ok {
+			for r := range ast.Returns(f) {
+				fmt.Println(f.Name().Span().Text(src), r.Span().Text(src))
+			}
+			fmt.Println("a generator:", ast.HasYield(f))
+		}
+		return true
+	})
+	return nil
+}
+```
+
+```go
+// In which namespace is a new class of a directory, and is it for development only?
+func namespace(root, dir string) error {
+	_, rules, err := composer.LocateRules(composer.OSHost(), root)
+	if err != nil {
+		return err
+	}
+	name, ruled := rules.Autoload.Namespace(dir)
+	_, dev := rules.AutoloadDev.Namespace(dir)
+	fmt.Println("namespace", name, ruled, "for development", dev)
+	return nil
+}
+```
+
 ## The pipeline by hand
 
 A session wires the packages below. Wire them yourself to choose the files or
@@ -324,6 +396,10 @@ ast.Walk(tree.Program(), func(n ast.Node) bool {
   when it cannot get memory.
 - Structural errors PHP's compiler reports, such as `try` without
   `catch` or code outside `namespace {}`, are entries in `File.Errors` too.
+- `File.Err(path, src)` gives the first of them as an `*ast.SyntaxError` with the
+  file, line and column, and nil where there are none.
+- `ast.Returns` and `ast.Yields` go through what a function returns and yields
+  itself, without what the functions and classes declared in it do.
 - `parser.Inspect(src, version, use)` lends a tree for one read without
   copying it, and closes it when `use` returns. Do not keep its nodes.
 - `parser.InspectTokens(src, version, dst, use)` also hands `use` the tokens
@@ -527,6 +603,9 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
   Composer linked into `vendor` from a `path` repository; `Autoload.Physical`
   gives it for any other. `Autoload.Vendored` tells the files of dependencies,
   which a package linked from within the project is not.
+- `Autoload.Root()` gives the rules that the project's own `composer.json` has,
+  those for development apart; `LocateRules` gives them without loading the
+  maps, and `Rules.Namespace` the namespace of a directory by them.
 - `Locate` finds the project root and vendor dir the same way without reading
   the maps, for `Installed` or when only the layout is needed.
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
@@ -692,7 +771,8 @@ classes using a trait, directly or through other traits, and
 one, through others and through names given by `class_alias` too, and
 `Overrides` the methods that may run in place of one when the object is of a
 subtype. `Having` lists the classes whose objects have a method. All tell whether that is
-all of them: it is not while classes are read on demand.
+all of them: it is not while classes are read on demand. `Below` gives the users of a
+trait too, and each declaration of a name that is declared more than once.
 
 ```go
 overrides, all := cb.Overrides(`App\Shape`, "area")
