@@ -24,6 +24,7 @@ func (c *Config) Places(key string) []Place {
 	var out []Place
 	for _, o := range c.origins {
 		at, ok := o.at, len(o.key) >= len(path) && slices.Equal(o.key[:len(path)], path)
+		at.whole = len(o.key) == len(path)
 		if len(o.key) < len(path) && slices.Equal(o.key, path[:len(o.key)]) {
 			at, ok = c.within(o, path[len(o.key):], has)
 		}
@@ -49,21 +50,21 @@ func (c *Config) within(o origin, path []string, has consteval.Value) (Place, bo
 	}
 	s, err := c.code.read(o.at.Path)
 	if err != nil {
-		return o.at, true
+		return Place{}, false
 	}
+	whole := true
 	n := s.Tree.Node(o.at.node)
 	for _, key := range path {
-		array, ok := ast.As[ast.Array](n)
-		if !ok {
-			break
-		}
+		array, _ := ast.As[ast.Array](n)
 		x, ok := s.Item(array, key)
-		if !ok {
+		if whole = ok; !whole {
 			break
 		}
 		n = x.Node()
 	}
-	return placeOf(s, n), true
+	at := placeOf(s, n)
+	at.whole = whole
+	return at, true
 }
 
 // Type gives the type of a key that is there: of its value where that is known, and otherwise
@@ -77,6 +78,9 @@ func (c *Config) Type(key string) types.Type {
 	}
 	var of []types.Type
 	for _, at := range c.Places(key) {
+		if !at.whole {
+			return types.Type{}
+		}
 		s, err := c.code.read(at.Path)
 		if err != nil {
 			return types.Type{}

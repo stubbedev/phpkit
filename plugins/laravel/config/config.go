@@ -38,6 +38,8 @@ type Place struct {
 	Path string
 	Span ast.Span
 	node ast.NodeID
+	// whole tells that the expression is the value of the key, and not one that has it or is a part.
+	whole bool
 }
 
 // Entry is a key with what is known of it. Value is of the Kind consteval.Unknown, or has parts

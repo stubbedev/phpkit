@@ -119,8 +119,12 @@ edges.gone is 1 null: null
   at app/Providers/WritesProvider.php:615-636
 edges.kept is 1 "kept": 'kept'
   at config/edges.php:74-80
+edges.drawn.0 is 1 unknown: 
+  at config/edges.php:146-194
+edges.drawn.1 is 1 unknown: 
+  at config/edges.php:146-194
 edges.from is 1 "Edges": 'Edges'
-  at config/edges.php:145-163
+  at config/edges.php:210-228
 edges.made.0 is 1 1: 1
   at app/Providers/WritesProvider.php:451-452
 edges.offset is 1 unknown: 2

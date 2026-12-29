@@ -115,6 +115,27 @@ func (c *code) declare(in analyzer.Input) {
 	c.codebase.Set(path, in.Scan)
 }
 
+// known gives a file as the codebase has it. One that supplied a class is there already, and to
+// declare it would make the codebase forget all others that did. Only a user of a trait has to be
+// declared, as the analyzer reads a trait in the users that are.
+func (c *code) known(in analyzer.Input) analyzer.Input {
+	var supplied *codex.File
+	for own := range in.Scan.Classes() {
+		k, ok := c.codebase.Class(own.Name())
+		if own.NumTraits() > 0 || !ok || k.Decl().File().Path() != in.Scan.Path() {
+			c.declare(in)
+			return in
+		}
+		supplied = k.Decl().File()
+	}
+	if supplied == nil {
+		c.declare(in)
+		return in
+	}
+	in.Scan = supplied
+	return in
+}
+
 func (c *code) read(path string) (*source, error) {
 	if s, ok := c.sources[path]; ok {
 		return s, nil
@@ -142,8 +163,7 @@ func (c *code) inspected(s *source, of string) analyzer.Result {
 	}
 	found, ok := s.found[of]
 	if !ok {
-		c.declare(s.input)
-		found = analyzer.New(c.codebase, c.config).InspectUses(s.input, types.NewArena())
+		found = analyzer.New(c.codebase, c.config).InspectUses(c.known(s.input), types.NewArena())
 		if s.found == nil {
 			s.found = map[string]analyzer.Result{}
 		}
