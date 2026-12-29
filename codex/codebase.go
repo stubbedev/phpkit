@@ -99,7 +99,7 @@ func (c *declarations) view() *Codebase {
 }
 
 // Set puts the declarations of a file in place of those it had and gives the classes that may
-// have changed, in lower case.
+// have changed, in lower case but for the paths in the names of anonymous ones.
 func (c *Codebase) Set(path string, f *File) []string {
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
@@ -138,8 +138,8 @@ func (c *declarations) retrySupply(changed []string) []string {
 	return changed
 }
 
-// Remove takes the declarations of a file out and gives the classes that may have changed, in
-// lower case.
+// Remove takes the declarations of a file out and gives the classes that may have changed, as
+// Set does.
 func (c *Codebase) Remove(path string) []string {
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
@@ -191,7 +191,7 @@ func (c *declarations) invalidateAll(sources ...source) []string {
 	for _, s := range sources {
 		if s.file != nil {
 			for k := range s.file.Classes() {
-				changed = c.invalidate(token.ToLowerASCII(k.Name()), changed)
+				changed = c.invalidate(classKey(k.Name()), changed)
 			}
 		}
 		for _, key := range s.aliases {
@@ -217,7 +217,7 @@ func (c *declarations) invalidateRechosen(old, now source, changed []string) []s
 			continue
 		}
 		if decl, ok := c.decl(name); !ok || decl != cl.decl {
-			rechosen = append(rechosen, token.ToLowerASCII(name))
+			rechosen = append(rechosen, classKey(name))
 		}
 	}
 	slices.Sort(rechosen)
@@ -321,7 +321,7 @@ func (c *declarations) decl(name string) (ClassLike, bool) {
 	d, ok := c.index.Class(name)
 	if !ok {
 		if c.supplying {
-			c.supplies = append(c.supplies, token.ToLowerASCII(name))
+			c.supplies = append(c.supplies, classKey(name))
 		}
 		return ClassLike{}, false
 	}
@@ -355,7 +355,7 @@ func (c *declarations) suppliedFile(name, path string) (*File, bool) {
 	if !ok {
 		return nil, false
 	}
-	c.supplies = append(c.supplies, token.ToLowerASCII(name))
+	c.supplies = append(c.supplies, classKey(name))
 	key := hostfs.Key(path)
 	if f, ok := c.supplied[key]; ok {
 		return f, true
@@ -556,7 +556,7 @@ func (c *Codebase) Class(name string) (Class, bool) {
 func (c *Codebase) classNamed(name string) (Class, bool) {
 	name = lexer.TrimLeadingSeparator(name)
 	var buf [keyBuffer]byte
-	key := token.AppendLowerASCII(buf[:0], name)
+	key := appendClassKey(buf[:0], name)
 	if cl, ok := (*c.d.read.Load())[string(key)]; ok && !cl.stale.Load() {
 		return cl.seen(c)
 	}
@@ -576,7 +576,7 @@ func (c *Codebase) Declared(decl ClassLike) Class {
 	if cl, ok := c.d.shadows[decl]; ok && !cl.stale.Load() {
 		return Class{cl, c}
 	}
-	cl := newClass(c.d, token.ToLowerASCII(decl.Name()))
+	cl := newClass(c.d, classKey(decl.Name()))
 	cl.decl = decl
 	c.d.link(cl)
 	cl.parted = true
@@ -651,7 +651,7 @@ func (c *declarations) populate(name string, key []byte) (*class, string) {
 
 func (c *declarations) dependency(user *class, name string) *class {
 	var buf [keyBuffer]byte
-	p, key := c.populate(name, token.AppendLowerASCII(buf[:0], name))
+	p, key := c.populate(name, appendClassKey(buf[:0], name))
 	c.depend(user, key)
 	if p == nil || !p.found() {
 		return nil
@@ -661,7 +661,7 @@ func (c *declarations) dependency(user *class, name string) *class {
 
 func (c *declarations) link(cl *class) {
 	if declName := cl.decl.Name(); !strings.EqualFold(declName, cl.key) {
-		c.depend(cl, token.ToLowerASCII(declName))
+		c.depend(cl, classKey(declName))
 	}
 	base := len(c.parents)
 	defer func() { c.parents = c.parents[:base] }()

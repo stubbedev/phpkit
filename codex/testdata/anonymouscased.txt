@@ -1,0 +1,5 @@
+# The path of a file, then its code.
+base.php "<?php class Base {}"
+src/Makes.php "<?php return new class extends Base { public $upper; };"
+src/makes.php "<?php return new class extends Base { public $lower; };"
+src/Other.php "<?php return new class extends Base {};"

@@ -96,6 +96,9 @@ const errNoClass = "class %s is not in the codebase"
 const (
 	anonymousSource = "testdata/scan/anonymous.php"
 	anonymousGolden = "testdata/anonymous.txt"
+	anonymousCased  = "anonymouscased.txt"
+	casedBase       = "Base"
+	errCased        = "%s: %v"
 	aroundSource    = "testdata/around/around.php"
 	aroundGolden    = "testdata/around.txt"
 	lineAround      = "%-50s class=%t member=%t %s"
@@ -130,6 +133,33 @@ func nameAround(class codex.ClassLike, member codex.Member) string {
 		names = append(names, member.Name())
 	}
 	return strings.Join(names, token.TextDoubleColon)
+}
+
+// The files differ in the case of their names alone, and so do the names of the classes in them.
+func TestAnonymousClassesOfPathsThatDifferInCase(t *testing.T) {
+	b := codextest.NewBuilder(t, nil, token.Latest)
+	var names []string
+	for _, c := range casefile.Fixed(t, anonymousCased, 2) {
+		for class := range b.Add(c[0], c[1]).Scan.Classes() {
+			if class.Name() != casedBase {
+				names = append(names, class.Name())
+			}
+		}
+	}
+	for _, name := range names {
+		if _, ok := b.Codebase.Class(strings.ToLower(name)); ok != slices.Contains(names, strings.ToLower(name)) {
+			t.Errorf(errCased, strings.ToLower(name), ok)
+		}
+		if k, ok := b.Codebase.Class(name); !ok || k.Name() != name {
+			t.Errorf(errCased, name, ok)
+		}
+	}
+	if below, _ := b.Codebase.Subtypes(casedBase); len(below) != len(names) {
+		t.Errorf(errCased, casedBase, below)
+	}
+	if count, _ := b.Codebase.Heirs(casedBase); count != len(names) {
+		t.Errorf(errCased, casedBase, count)
+	}
 }
 
 func TestAnonymousClasses(t *testing.T) {

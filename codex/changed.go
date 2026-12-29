@@ -151,7 +151,7 @@ func (d *difference) class(name string) { d.classes[ofClass.about(name)] = struc
 
 func (d *difference) classLikes(was, is FileVersion) {
 	before, after := collected(was.Scan, (*File).Classes), collected(is.Scan, (*File).Classes)
-	key := func(c ClassLike) string { return token.ToLowerASCII(c.Name()) }
+	key := func(c ClassLike) string { return classKey(c.Name()) }
 	for _, name := range unlike(before, after, key, sameClass) {
 		d.class(name)
 	}

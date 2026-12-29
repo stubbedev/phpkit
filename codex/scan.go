@@ -124,6 +124,22 @@ func ParseAnonymousClassName(name string) (string, uint32, bool) {
 	return path, uint32(start), true
 }
 
+// classKey is what a codebase holds a class by: its name in lower case, as PHP does not tell
+// names apart by it, but that of an anonymous class as it is, since it has a path in it.
+func classKey(name string) string {
+	if strings.HasPrefix(name, anonymousPrefix) {
+		return name
+	}
+	return token.ToLowerASCII(name)
+}
+
+func appendClassKey(dst []byte, name string) []byte {
+	if strings.HasPrefix(name, anonymousPrefix) {
+		return append(dst, name...)
+	}
+	return token.AppendLowerASCII(dst, name)
+}
+
 // Scan reads the declarations of a file with their types and docblocks.
 func Scan(path string, tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
 	s := scanners.Get().(*scanner)

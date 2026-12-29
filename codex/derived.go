@@ -324,7 +324,7 @@ func (h *hierarchy) isBuiltin(class ClassLike) bool { return class.File() == h.b
 // descend visits once each declaration that is built on a class in one of the ways, and what is
 // built on that as long as visit tells to go on below.
 func (h *hierarchy) descend(class string, as kinship, visit func(ClassLike) bool) {
-	from := token.ToLowerASCII(class)
+	from := classKey(class)
 	seen := map[ClassLike]struct{}{}
 	reached := []string{from}
 	for next := 0; next < len(reached); {
@@ -337,7 +337,7 @@ func (h *hierarchy) descend(class string, as kinship, visit func(ClassLike) bool
 						continue
 					}
 					seen[below] = struct{}{}
-					if key := token.ToLowerASCII(below.Name()); key != from && visit(below) {
+					if key := classKey(below.Name()); key != from && visit(below) {
 						reached = append(reached, key)
 					}
 				}
@@ -355,7 +355,7 @@ func (c *Codebase) Heirs(class string) (count int, known bool) {
 	h := c.hierarchy()
 	class = c.unaliased(h, class)
 	c.note(ofHeirs.of(ofClass.about(class)))
-	return h.count(token.ToLowerASCII(class)), true
+	return h.count(classKey(class)), true
 }
 
 func (c *Codebase) unaliased(h *hierarchy, class string) string {
@@ -377,7 +377,7 @@ func (h *hierarchy) count(class string) int {
 	names := map[string]struct{}{}
 	h.descend(class, extending, func(heir ClassLike) bool {
 		if !h.isBuiltin(heir) {
-			names[token.ToLowerASCII(heir.Name())] = struct{}{}
+			names[classKey(heir.Name())] = struct{}{}
 		}
 		return true
 	})
