@@ -161,6 +161,33 @@ func (a *Analyzer) provenKey(key types.Type, at ast.Span) {
 	}
 }
 
+// keyedByValues are the functions that make keys of the items of the array they are given first.
+var keyedByValues = map[string]bool{
+	functionArrayFlip: true, functionArrayFillKeys: true, functionArrayCombine: true, functionArrayCountValues: true,
+}
+
+func (a *Analyzer) provenKeysOf(name string, args []argument) {
+	if !a.reports(codes(PossiblyNumericKey)) || len(args) == 0 || slices.ContainsFunc(args, func(arg argument) bool { return arg.unpack }) {
+		return
+	}
+	items := a.itemTypes(args[iteratedArg].typ)
+	switch {
+	case items.IsNil():
+	case keyedByValues[name]:
+		a.provenKey(a.expand(items), args[iteratedArg].span)
+	case name == functionArrayColumn && len(args) > columnIndexArg:
+		index := a.arena.CastKey(args[columnIndexArg].typ)
+		for row := range a.expand(items).Atoms() {
+			if !isArray(row) || index.IsNil() {
+				continue
+			}
+			if key, held := a.arrayElement(row, index); held {
+				a.provenKey(a.expand(key), args[columnIndexArg].span)
+			}
+		}
+	}
+}
+
 func mayBecomeInteger(key types.Type) bool {
 	return key.Kind() == types.KindString && key.StringFlags()&types.NonDecimalInt == 0
 }

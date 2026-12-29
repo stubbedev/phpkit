@@ -31,6 +31,7 @@ func (a *Analyzer) builtinCall(e ast.Expr, name string, params []parameter, args
 		a.placeholderValues(name, values, args, e.Span())
 	}
 	a.provenResultInteger(name, args, e.Span())
+	a.provenKeysOf(name, args)
 	a.convertedNumbers(name, params, args)
 	a.callsWithRest(name, args, e.Span())
 	switch name {

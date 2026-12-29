@@ -147,22 +147,42 @@ func (a *Analyzer) checkDynamicName(name ast.Expr, t types.Type, accessed string
 	}
 }
 
-// mayBeIntKey tells whether an expression is the key of an array that a foreach reads,
-// where PHP gives an int for a string such as "5".
+// mayBeIntKey tells whether an expression is the key of an array that a foreach or a function
+// reads, where PHP gives an int for a string such as "5".
 func (a *Analyzer) mayBeIntKey(e ast.Expr, held types.Type, s *scope) bool {
+	if !a.anyOf(held, mayBecomeInteger) {
+		return false
+	}
+	if name, args, called := a.calledFunction(e); called {
+		return keyReaders[name] && args.Args().Len() > iteratedArg && a.readsIntKeys(args.Args().At(iteratedArg).Value(), s)
+	}
 	v, ok := ast.As[ast.Variable](e)
-	if !ok || !a.anyOf(held, mayBecomeInteger) {
+	if !ok {
 		return false
 	}
 	name := ast.VariableName(a.src.Text, v)
+	names := func(target ast.Expr) bool {
+		v, ok := ast.As[ast.Variable](target)
+		return ok && ast.VariableName(a.src.Text, v) == name
+	}
 	return s.holdsBinding(name, boundByForeach) && slices.ContainsFunc(a.exits[a.fn.exits:], func(e exit) bool {
 		f, loops := ast.As[ast.Foreach](e.stmt)
 		if !loops {
 			return false
 		}
-		key, keyed := ast.As[ast.Variable](f.Key())
-		return keyed && ast.VariableName(a.src.Text, key) == name && a.hidesIntKeys(a.expand(a.quietly(f.Subject(), s).typ))
+		if names(f.Key()) {
+			return a.readsIntKeys(f.Subject(), s)
+		}
+		called, args, ok := a.calledFunction(f.Subject())
+		return ok && called == functionArrayKeys && args.Args().Len() > iteratedArg && names(f.Value()) && a.readsIntKeys(args.Args().At(iteratedArg).Value(), s)
 	})
+}
+
+// keyReaders are the functions that give a key of the array they are given first.
+var keyReaders = map[string]bool{functionArrayKeyFirst: true, functionArrayKeyLast: true, functionKey: true}
+
+func (a *Analyzer) readsIntKeys(array ast.Expr, s *scope) bool {
+	return a.hidesIntKeys(a.expand(a.quietly(array, s).typ))
 }
 
 // hidesIntKeys tells whether the keys of an iterable are declared as strings only. Where
@@ -193,7 +213,7 @@ func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type, s *scope) {
 	default:
 		return
 	}
-	if a.allOf(operand, held) && (!a.infersAsPsalm() || !a.mayBeIntKey(c.Operand(), operand, s)) {
+	if a.allOf(operand, held) && !a.mayBeIntKey(c.Operand(), operand, s) {
 		a.breach(UselessCast, c.Span(), msgUselessCast, c.Token().Text(), operand.Describe())
 	}
 }

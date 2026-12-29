@@ -540,3 +540,7 @@ psalm vendor/nikic/php-parser/lib/PhpParser/ParserAbstract.php 384 RedundantCond
 phpstan vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 473 instanceof.alwaysTrue gappedrelationships.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 473 DocblockTypeContradiction gappedrelationships.php
 phpstan vendor/symfony/http-foundation/Cookie.php 334 argument.type emptycookies.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/HeaderProcessor.php 260 cast.useless numberedheaders.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/HeaderProcessor.php 303 cast.useless numberedheaders.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 746 cast.useless numberedheaders.php
+phpstan vendor/symfony/process/Process.php 374 cast.useless numberedenvironment.php

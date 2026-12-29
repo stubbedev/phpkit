@@ -26,7 +26,7 @@ var openDecision = decision{undecided, undecided}
 // concludeWithKeys decides a comparison or a call with each key that a foreach reads as
 // a string taken for an int too.
 func (a *Analyzer) concludeWithKeys(e ast.Expr, t types.Type, mark int, s *scope) (types.Type, decision) {
-	if !a.infersAsPsalm() || e.Kind() != ast.KindBinary && e.Kind() != ast.KindCall {
+	if e.Kind() != ast.KindBinary && e.Kind() != ast.KindCall {
 		return a.conclude(e, t, mark, s)
 	}
 	operands := a.flow.evaluated[mark:]
@@ -51,9 +51,9 @@ func (a *Analyzer) concludeWithKeys(e ast.Expr, t types.Type, mark int, s *scope
 	return t, truth
 }
 
-// keyRead adds int to a string that a foreach reads as a key.
+// keyRead adds int to a string that is read as a key.
 func (a *Analyzer) keyRead(e ast.Expr, held valued, s *scope) valued {
-	if !a.infersAsPsalm() || !a.mayBeIntKey(e, held.typ, s) {
+	if !a.mayBeIntKey(e, held.typ, s) {
 		return held
 	}
 	return held.each(func(t types.Type) types.Type { return a.arena.Union(a.arena.Int(), t) })

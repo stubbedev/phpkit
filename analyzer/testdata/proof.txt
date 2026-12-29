@@ -1514,6 +1514,11 @@ keycallbacks.php:40:164 missing-throws-docblock KeyCallbacks\walkedByHeld can th
 keycallbacks.php:42:230 missing-throws-docblock KeyCallbacks\walkedByEither can throw Exception, which it does not declare
 keycallbacks.php:44:82 missing-throws-docblock KeyCallbacks\walkedInLoop can throw Exception, which it does not declare
 keycallbacks.php:48:145 missing-throws-docblock KeyCallbacks\walkHeld can throw Exception, which it does not declare
+keysofvalues.php:13:25 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keysofvalues.php:14:30 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keysofvalues.php:15:33 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keysofvalues.php:16:40 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keysofvalues.php:17:28 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 lambdamade.php:9:5 unproven-call nothing shows that Closure accepts these arguments
 lambdamade.php:15:26 undefined-variable variable $late is not defined
 lambdamade.php:16:22 undefined-variable variable $late is not defined
