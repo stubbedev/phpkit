@@ -16781,8 +16781,7 @@ lateclasses.php:37:5 too-wide-bool App\Lateclasses\Square::own is never false, s
 101:9 scope $this: $this(LentProperties\Stack)
 101:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
 102:9 $this => $this(LentProperties\Stack)
-102:9 $this->look() => int
-102:9 enforced $this->look()
+102:9 $this->look() => int<1, max>
 102:9 scope $this: $this(LentProperties\Stack)
 102:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
 103:9 $this => $this(LentProperties\Stack)

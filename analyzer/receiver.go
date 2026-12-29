@@ -205,6 +205,9 @@ func (a *Analyzer) touchedBy(class codex.Class, called string, own ownUse) func(
 		if own.writesItself(rest) {
 			return true
 		}
+		if property, ok := readByMethods(rest); ok {
+			return own.properties.has(property)
+		}
 		method, ok := resultOf(rest)
 		return ok && !strings.EqualFold(method, called) && a.readsAny(class, method, own.properties)
 	}
@@ -238,7 +241,7 @@ func (a *Analyzer) trustsDeclaredWrites() bool {
 
 func (a *Analyzer) declaredWritten(key string, d declared, s *scope) {
 	effect := a.receiverEffect(d)
-	if effect == keepsReceiver {
+	if effect == keepsReceiver || a.plainlyReads(d) {
 		return
 	}
 	own := a.declaredWrites(d.class, d.look)

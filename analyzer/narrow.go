@@ -304,6 +304,7 @@ func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 		}
 		if !changed.typ.IsNil() {
 			a.guarded(s, s.narrowTested(key, changed), changed.typ)
+			a.toldOfProperties(target, changed.typ, s, r)
 		}
 		d, ok := ast.As[ast.ArrayDimFetch](target)
 		switch {

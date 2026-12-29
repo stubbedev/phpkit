@@ -575,6 +575,9 @@ func (a *Analyzer) keepsState(d declared, args []argument) bool {
 	if d.kind == FunctionCall {
 		return m.Body(a).Flags()&codex.OnlyReads != 0 && a.keepsThrown(m.Body(a).Flags())
 	}
+	if a.plainlyReads(d) {
+		return true
+	}
 	exact := d.receiver.Instance()
 	if !exact && !runsExactly(declared{member: m, class: d.class}) {
 		return false

@@ -536,7 +536,7 @@ func (in *recorder) stmt(st ast.Stmt, s *scope) {
 }
 
 func inspectedPath(v *variable) bool {
-	return v.path && v.name != bufferKey && !strings.HasPrefix(v.name, referenceWrittenKey) && !survivesJoin(v.name) && !isConstantKey(v.name) && !isExclusionKey(v.name) && !isMarginKey(v.name)
+	return v.path && v.name != bufferKey && !strings.HasPrefix(v.name, referenceWrittenKey) && !survivesJoin(v.name) && !isConstantKey(v.name) && !isExclusionKey(v.name) && !isMarginKey(v.name) && !strings.HasSuffix(v.name, readSuffix)
 }
 
 func (in *recorder) entry(v *variable) scopeEntry {

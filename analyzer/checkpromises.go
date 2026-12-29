@@ -130,6 +130,10 @@ func (a *Analyzer) promisedHeld(p promise, s *scope) (types.Type, bool) {
 	if held, known := s.get(a.memberKey(p.path.target, x)); known && !held.typ.IsNil() {
 		return held.typ, passed
 	}
-	declared, _ := a.assertedMember(a.orMixed(on.typ), x)
-	return a.orMixed(a.expand(declared)), passed
+	member, _ := a.assertedMember(a.orMixed(on.typ), x)
+	held := a.orMixed(a.expand(member))
+	if p.path.call {
+		held = a.plainlyHeld(p.path.target, a.methodDeclared(MethodCall, a.orMixed(on.typ), p.path.member, a.fn.body.Span()), held, s)
+	}
+	return held, passed
 }

@@ -107,7 +107,7 @@ func (a *Analyzer) limitApart(b ast.Binary, s *scope, truthy bool) {
 	if !truthy {
 		op = negated[op]
 	}
-	if !a.allOf(a.quietly(left, s).typ, isInt) || !a.allOf(a.quietly(right, s).typ, isInt) {
+	if !a.allOf(a.quietlyApart(left, s).typ, isInt) || !a.allOf(a.quietlyApart(right, s).typ, isInt) {
 		return
 	}
 	switch op {

@@ -1353,7 +1353,7 @@ referencedproperties.php:8:13 too-wide-property-type property ReferencedProperti
 referencedproperties.php:10:13 too-wide-property-type property ReferencedProperties\Stacks::$filled is never assigned null, so it can be removed from the property type
 referencedproperties.php:22:13 too-wide-property-type property ReferencedProperties\Stacks::$told is never assigned null, so it can be removed from the property type
 remembered.php:31:16 null-method-call method code() called on null
-remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
+remembered.php:38:20 null-method-call method code() called on null
 reportonce.php:11:14 non-existent-class class App\ReportOnce\MissingA does not exist
 reportonce.php:11:23 non-existent-class class App\ReportOnce\MissingB does not exist
 reportonce.php:11:32 non-existent-class class App\ReportOnce\MissingC does not exist

@@ -2085,6 +2085,12 @@ passedresources.php:36:29 unread-variable variable $b is never read
 passedresources.php:38:89 spent-value $a->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 passedresources.php:43:49 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:45:69 spent-value $kept is left holding a resource that may be closed, and whatever reads it next cannot use that
+plainmethods.php:65:9 unproven-assertion nothing shows that $this->count() is int<2, max> where Proof\PlainMethods\Box::isCrowded returns, as @phpstan-assert-if-true of Proof\PlainMethods\Box::isCrowded says: it is int<1, max>
+plainmethods.php:174:9 possibly-invalid-return-statement Proof\PlainMethods\cleared returns Proof\PlainMethods\Item|null, declared Proof\PlainMethods\Item
+plainmethods.php:182:5 possibly-invalid-return-statement Proof\PlainMethods\another returns Proof\PlainMethods\Item|null, declared Proof\PlainMethods\Item
+plainmethods.php:187:5 possibly-invalid-return-statement Proof\PlainMethods\overridable returns Proof\PlainMethods\Item|null, declared Proof\PlainMethods\Item
+plainmethods.php:192:5 possibly-invalid-return-statement Proof\PlainMethods\shadowed returns Proof\PlainMethods\Item|null, declared Proof\PlainMethods\Item
+plainmethods.php:247:11 possible-integer-overflow int + 1 can leave the integer range and become a float
 plainproperties.php:15:9 unproven-call nothing shows that Closure accepts these arguments
 plainproperties.php:21:26 missing-iterable-value-type PlainProperties\Plain::$known type with no value type in iterable type array
 plainproperties.php:23:19 missing-iterable-value-type PlainProperties\Plain::$parts type with no value type in iterable type array
