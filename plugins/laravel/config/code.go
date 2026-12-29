@@ -205,6 +205,32 @@ func (r *reader) knowsConfig(path string) bool {
 	return !slices.ContainsFunc(r.code.apart, func(dir string) bool { return strings.HasPrefix(path, dir) })
 }
 
+// provides finds the packages that a provider is from, or one that it extends, and that know of
+// the configuration although they do not say they need the framework: the provider names it.
+func (r *reader) provides(class string) error {
+	k, ok := r.code.codebase.Class(class)
+	if !ok {
+		return nil
+	}
+	from := []string{k.Decl().File().Path()}
+	for above := range k.Ancestors() {
+		from = append(from, above.File().Path())
+	}
+	for _, path := range from {
+		if r.knowsConfig(path) {
+			continue
+		}
+		src, err := r.code.read(path)
+		if err != nil {
+			return err
+		}
+		if strings.Contains(strings.ToLower(src.Src), configHelper) {
+			r.code.apart = slices.DeleteFunc(r.code.apart, func(dir string) bool { return strings.HasPrefix(path, dir) })
+		}
+	}
+	return nil
+}
+
 // value evaluates what a file returns, in the state so far.
 func (r *reader) value(path string) (consteval.Value, *source, error) {
 	s, err := r.code.read(path)

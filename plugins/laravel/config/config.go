@@ -20,10 +20,10 @@ import (
 //
 // These are taken for granted: an object is of the class that it is declared with, or is of the
 // framework where that is one of its contracts; the framework itself writes what its public
-// methods say; a package that requires neither the framework nor a part of it does not know
-// of the configuration; neither __toString() nor a destructor writes any; and a property of a
-// provider is written by its own code only. Environment variables are those of the Host, which has
-// to give what a .env file adds.
+// methods say; a package that requires neither the framework nor a part of it does not know of the
+// configuration, unless a provider of it names that; neither __toString() nor a destructor writes
+// any; and a property of a provider is written by its own code only. Environment variables are
+// those of the Host, which has to give what a .env file adds.
 type Config struct {
 	state
 	open      []Open

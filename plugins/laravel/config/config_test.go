@@ -35,6 +35,7 @@ const (
 	askedKeys        = "alpha.shared app.name alpha.nested computed.value"
 	appsDir          = "testdata"
 	goldenSuffix     = ".txt"
+	packagesGlob     = "packages/*"
 	appDir           = "testdata/app"
 	appGolden        = "testdata/app.txt"
 	frameworkDir     = "laravel/framework"
@@ -138,6 +139,13 @@ func read(t *testing.T, dir string) (*config.Config, string) {
 	p, err := plugins.Read(project.Root{Host: host, Dir: root, Version: token.Latest})
 	if err != nil {
 		t.Fatal(err)
+	}
+	packages, err := filepath.Glob(filepath.Join(root, packagesGlob))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range packages {
+		p.Packages = append(p.Packages, composer.Package{Name: filepath.Base(dir), Dir: dir})
 	}
 	c, err := config.Read(p)
 	if err != nil {

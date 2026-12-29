@@ -93,7 +93,13 @@ func (r *reader) provide() error {
 			rest = append(rest, class)
 		}
 	}
-	for _, class := range slices.Concat(first, discovered, rest) {
+	all := slices.Concat(first, discovered, rest)
+	for _, class := range all {
+		if err := r.provides(class); err != nil {
+			return err
+		}
+	}
+	for _, class := range all {
 		r.register(nil, ast.Node{}, class, true, false)
 	}
 	for len(r.registered) > 0 {
@@ -200,6 +206,7 @@ func (r *reader) register(f *frame, at ast.Node, class string, sure, later bool)
 	} else {
 		r.known[name] = true
 	}
+	r.fail(r.provides(class))
 	r.providers = append(r.providers, k.Name())
 	if !sure || k.Extends(classDeferrable) && f == nil {
 		r.lately(func() {
