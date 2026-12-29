@@ -175,6 +175,7 @@ type Analyzer struct {
 	ownWalk          ownWalk
 	codeSearched     int
 	hooksSought      int
+	keyed            int
 	printfUses       []printfUse
 	spareScans       []*classScan
 	followedReturns  map[followedKey]types.Type

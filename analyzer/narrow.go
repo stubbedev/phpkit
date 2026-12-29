@@ -58,6 +58,9 @@ type narrowings struct{ depth, read int }
 
 const narrowingsLimit = 1 << 11
 
+// longestPath is the most steps of an expression that a key stands for.
+const longestPath = 64
+
 func (n *narrowings) enter() bool {
 	if n.depth == 0 {
 		n.read = 0
@@ -783,6 +786,7 @@ func (a *Analyzer) itemPath(array ast.Expr, key types.Type) string {
 
 func (a *Analyzer) pathKey(e ast.Expr) string {
 	a.keyBuf = a.appendPath(a.keyBuf[:0], e)
+	a.keyed += len(a.keyBuf)
 	return a.heldKey(strings.TrimPrefix(e.Span().Text(a.src.Text), token.TextVariablePrefix))
 }
 
@@ -886,42 +890,49 @@ func shortCircuits(e ast.Expr) bool {
 	}
 }
 
+// steady tells whether an expression gives the same value again unless something is written, so
+// that a key can stand for it. The key of each call in a chain has all those before it, so that
+// one of more steps than anybody asks about twice has none.
 func steady(e ast.Expr) bool {
-	var inner ast.Expr
-	switch e.Kind() {
-	case ast.KindPropertyFetch:
-		p := ast.Narrow[ast.PropertyFetch](e)
-		switch p.Name().Kind() {
-		case ast.KindIdentifierExpr, ast.KindVariable, ast.KindLiteral:
+	for range longestPath {
+		switch e.Kind() {
+		case ast.KindPropertyFetch:
+			p := ast.Narrow[ast.PropertyFetch](e)
+			switch p.Name().Kind() {
+			case ast.KindIdentifierExpr, ast.KindVariable, ast.KindLiteral:
+			default:
+				return false
+			}
+			e = p.Object()
+		case ast.KindArrayDimFetch:
+			d := ast.Narrow[ast.ArrayDimFetch](e)
+			if !pure(d.Dim()) {
+				return false
+			}
+			e = d.Array()
+		case ast.KindMethodCall:
+			m := ast.Narrow[ast.MethodCall](e)
+			if m.Name().Kind() != ast.KindIdentifierExpr || !constantArguments(m.Args()) {
+				return false
+			}
+			e = m.Object()
+		case ast.KindCall:
+			c := ast.Narrow[ast.Call](e)
+			return c.Callee().Kind() == ast.KindConstFetch && constantArguments(c.Args())
+		case ast.KindStaticCall:
+			c := ast.Narrow[ast.StaticCall](e)
+			return c.Name().Kind() == ast.KindIdentifierExpr && writtenClass(c.Class()) && constantArguments(c.Args())
+		case ast.KindStaticPropertyFetch:
+			p := ast.Narrow[ast.StaticPropertyFetch](e)
+			return (p.Name().Kind() == ast.KindVariable || namedByVariable(p.Name())) && writtenClass(p.Class())
 		default:
 			return false
 		}
-		inner = p.Object()
-	case ast.KindArrayDimFetch:
-		d := ast.Narrow[ast.ArrayDimFetch](e)
-		if !pure(d.Dim()) {
-			return false
+		if e.Kind() == ast.KindVariable {
+			return true
 		}
-		inner = d.Array()
-	case ast.KindMethodCall:
-		m := ast.Narrow[ast.MethodCall](e)
-		if m.Name().Kind() != ast.KindIdentifierExpr || !constantArguments(m.Args()) {
-			return false
-		}
-		inner = m.Object()
-	case ast.KindCall:
-		c := ast.Narrow[ast.Call](e)
-		return c.Callee().Kind() == ast.KindConstFetch && constantArguments(c.Args())
-	case ast.KindStaticCall:
-		c := ast.Narrow[ast.StaticCall](e)
-		return c.Name().Kind() == ast.KindIdentifierExpr && writtenClass(c.Class()) && constantArguments(c.Args())
-	case ast.KindStaticPropertyFetch:
-		p := ast.Narrow[ast.StaticPropertyFetch](e)
-		return (p.Name().Kind() == ast.KindVariable || namedByVariable(p.Name())) && writtenClass(p.Class())
-	default:
-		return false
 	}
-	return inner.Kind() == ast.KindVariable || steady(inner)
+	return false
 }
 
 func namedByVariable(name ast.Expr) bool {
