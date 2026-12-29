@@ -5415,7 +5415,7 @@ optionalcallables.php:40:3 unread-variable variable $x is never read
 optionalcallables.php:41:3 unread-variable variable $x is never read
 optionarrays.php:11:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 optionarrays.php:13:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array{handler?: callable(int): int, ts?: string|null, a?: int|null, b?: bool, ...} given
-optionarrays.php:15:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array{handler?: callable(int): int, ts?: string|null, a?: int|null, b?: bool, ...} given
+optionarrays.php:15:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{handler?: callable(int): int, ts?: string|null, a?: int|null, b?: bool, ...} given
 optionarrays.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{handler?: callable(int): int, ts?: string|null, b?: bool, ...} given
 optionarrays.php:18:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{x?: mixed, y?: mixed, a?: int} given
 optionarrays.php:21:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{handler?: callable(int): int, b?: bool, ...} given

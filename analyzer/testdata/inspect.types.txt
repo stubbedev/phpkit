@@ -31520,6 +31520,71 @@ unsettledloops.php:182:43 overwritten-assignment value assigned to $c is overwri
 unsettledloops.php:182:48 overwritten-assignment value assigned to $d is overwritten before it is read
 unsettledloops.php:182:53 overwritten-assignment value assigned to $e is overwritten before it is read
 unsettledloops.php:182:58 overwritten-assignment value assigned to $f is overwritten before it is read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:24 $either => non-empty-array{a?: int, k?: int}
+9:40 $key => 'a'|'k'
+11:11 $either => non-empty-array{a?: int, k?: int}
+11:19 $key => 'a'|'k'
+11:11 $either[$key] => int
+11:5 scope $either: non-empty-array{a?: int, k?: int}, $key: 'a'|'k'
+12:12 $either => array{a?: int, k?: int}
+12:24 [] => array{}
+12:12 $either === [] => bool
+12:5 scope $either: array{a?: int, k?: int}, $key: 'a'|'k'
+16:25 $open => non-empty-array{a?: int, ...<string>}
+18:11 $open => non-empty-array{a?: int, ...<string>}
+18:17 'b' => 'b'
+18:11 $open['b'] => string
+18:5 scope $open: non-empty-array{a?: int, ...<string>}
+19:12 $open => array{a?: int, ...<string>}
+19:22 [] => array{}
+19:12 $open === [] => bool
+19:5 scope $open: array{a?: int, ...<string>}
+26:20 $pair => list{0?: int, 1?: int}
+26:31 $index => 0|1
+28:11 $pair => list{0?: int, 1?: int}
+28:17 $index => 0|1
+28:11 $pair[$index] => int
+28:5 scope $pair: list{0?: int, 1?: int}, $index: 0|1
+29:26 $pair => array{0?: int, 1?: int}
+29:12 array_is_list($pair) => bool
+29:12 enforced array_is_list($pair)
+29:5 scope $pair: array{0?: int, 1?: int}, $index: 0|1
+36:26 $pair => non-empty-list<int>&array{0?: int, 1?: int}
+36:37 $index => 0|1
+38:11 $pair => non-empty-list<int>&array{0?: int, 1?: int}
+38:17 $index => 0|1
+38:11 $pair[$index] => int
+38:5 scope $pair: non-empty-list<int>&array{0?: int, 1?: int}, $index: 0|1
+39:26 $pair => array<int<0, max>, int>&array{0?: int, 1?: int}
+39:12 array_is_list($pair) => bool
+39:12 enforced array_is_list($pair)
+39:5 scope $pair: array<int<0, max>, int>&array{0?: int, 1?: int}, $index: 0|1
+44:5 $list => array{a: 1, k: 'v'}
+44:14 'a' => 'a'
+44:21 1 => 1
+44:24 'k' => 'k'
+44:31 'v' => 'v'
+44:13 ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+44:5 $list = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+44:5 scope 
+45:14 $list => array{a: 1, k: 'v'}
+45:23 $key => 'a'|'k'
+45:32 $item => 1|'v'
+46:9 $item => false
+46:17 false => false
+46:9 $item = false => false
+46:9 scope $list: array{a?: 1|false, k?: 'v'|false}, $key: 'a'|'k', $item: 1|'v'
+47:15 $list => non-empty-array{a?: 1|false, k?: 'v'|false}
+47:21 $key => 'a'|'k'
+47:15 $list[$key] => 1|'v'|false
+47:9 scope $list: non-empty-array{a?: 1|false, k?: 'v'|false}, $key: 'a'|'k', $item: false
+45:39 scope $list: array{a?: 1|false, k?: 'v'|false}, $key: 'a'|'k', $item: 1|'v'
+45:5 scope $list: array{a: 1, k: 'v'}
+49:12 $list => array{a?: 1|false, k?: 'v'|false}
+49:22 [] => array{}
+49:12 $list === [] => bool
+49:5 scope $list: array{a?: 1|false, k?: 'v'|false}, $key: 'a'|'k', $item: false
 3:23 $filled => mixed
 5:5 $filled => 'filled'
 5:15 'filled' => 'filled'

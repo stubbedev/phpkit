@@ -1344,6 +1344,12 @@ func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 		switch atom.Kind() {
 		case types.KindShape:
 			return a.shapeWithoutOffset(atom, key, literal), true
+		case types.KindIntersection:
+			parts := make([]types.Type, 0, atom.Len())
+			for part := range atom.Elems() {
+				parts = append(parts, a.withoutOffset(part, key))
+			}
+			return ar.Intersection(parts...), true
 		case types.KindArray, types.KindList:
 			arrayKey, value := a.keyValue(atom)
 			switch {
@@ -1378,13 +1384,13 @@ func (a *Analyzer) shapeWithoutOffset(shape, key types.Type, literal bool) types
 	ar := a.arena
 	spec := shape.Spec()
 	items := make([]types.Type, 0, len(spec.Items))
-	changed := false
+	changed := spec.Unsealed && (spec.RestKey.IsNil() || !a.check.Disjoint(key, spec.RestKey))
 	for _, item := range spec.Items {
 		switch {
 		case literal && types.Equal(item.Key(), key):
 			changed = true
 			continue
-		case !literal && !item.Optional() && a.check.MayBeKey(key, item.Key()):
+		case !literal && a.check.MayBeKey(key, item.Key()):
 			changed = true
 			item = ar.ShapeItem(item.Key(), item.Value(), true)
 		}
