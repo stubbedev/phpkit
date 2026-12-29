@@ -923,6 +923,7 @@ func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 	if okBefore && okAfter {
 		return a.widenedInts(was, hull(was, now))
 	}
+	after = a.withoutNewHoles(before, after)
 	return a.arena.GeneralizeSpecific(a.arena.Map(after, func(atom types.Type) (types.Type, bool) {
 		if a.anyOf(before, func(was types.Type) bool { return types.Equal(was, atom) }) {
 			return types.Type{}, false
@@ -938,6 +939,17 @@ func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 		}
 		return types.Type{}, false
 	}))
+}
+
+// withoutNewHoles fills the holes between the integers in a type that were not there before. A
+// loop that adds to a number moves the hole that a comparison leaves by one each time.
+func (a *Analyzer) withoutNewHoles(before, after types.Type) types.Type {
+	if !a.anyOf(before, isInt) || !a.anyOf(after, isIntRange) {
+		return after
+	}
+	ints := a.filter(after, isInt)
+	bounds, _ := intBounds(ints)
+	return a.arena.Union(after, a.check.Intersect(a.arena, a.filter(before, isInt), a.arena.IntRange(bounds)))
 }
 
 func isIntRange(t types.Type) bool { return t.Kind() == types.KindInt }

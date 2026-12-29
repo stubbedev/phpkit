@@ -1286,7 +1286,7 @@ leftthroughfinally.php:44 $steps[] = 'outer' => 'outer'
 leftthroughfinally.php:47 $steps[] = 0 => 0
 leftthroughfinally.php:55 $last = 'none' => 'none'
 leftthroughfinally.php:56 $rounds = 0 => 0
-leftthroughfinally.php:58 $before = $last => int<1, 6>|int<8, max>|(literal-string&lowercase-string&non-falsy-string)|false
+leftthroughfinally.php:58 $before = $last => int<1, max>|(literal-string&lowercase-string&non-falsy-string)|false
 leftthroughfinally.php:64 $last = $rounds => int<1, max>
 leftthroughfinally.php:66 $last = false => false
 leftthroughfinally.php:74 $held = null => null
@@ -1650,6 +1650,28 @@ mergedlengths.php:12 $result = [$merged, count($merged)] => array{non-empty-list
 mergedlengths.php:20 $result = array_merge($given, [1]) => non-empty-list<int>
 mergedlengths.php:6:1 missing-return-type Undeclared\MergedLengths\twice has no return type
 mergedlengths.php:18:1 missing-return-type Undeclared\MergedLengths\withAnyLength has no return type
+movedholes.php:7 $n = 0 => 0
+movedholes.php:8 $i = 0 => 0
+movedholes.php:10 $n = false => false
+movedholes.php:12 $n = $n + 1 => int<1, 7>|int<9, max>
+movedholes.php:14 $step = $n => int<1, 7>|int<9, max>|false
+movedholes.php:22 $n = 0 => 0
+movedholes.php:23 $seen = [] => array{}
+movedholes.php:24 $i = 0 => 0
+movedholes.php:26 $n = 20 => 20
+movedholes.php:29 $n = 5 => 5
+movedholes.php:32 $nine = $n === 9 => bool
+movedholes.php:33 $seen[] = $nine => bool
+movedholes.php:41 $n = 0 => 0
+movedholes.php:42 $i = 0 => 0
+movedholes.php:44 $n = 'x' => 'x'
+movedholes.php:46 $n = 9 => 9
+movedholes.php:48 $n += 2 => __benevolent<float|int>
+movedholes.php:50 $step = $n => 'x'|float|int
+movedholes.php:5:1 missing-return-type MovedHoles\counted has no return type
+movedholes.php:20:1 missing-return-type MovedHoles\jumped has no return type
+movedholes.php:39:1 missing-return-type MovedHoles\named has no return type
+movedholes.php:48:13 invalid-operand + on float|int<min, 4>|int<6, max>|(literal-string&non-falsy-string) and 2
 nextafterunset.php:5 $items = [1, 2] => array{1, 2}
 nextafterunset.php:9 $items[] = 5 => 5
 nextafterunset.php:12 $result = $items => array{}|array{0: 1, 2?: 5}
