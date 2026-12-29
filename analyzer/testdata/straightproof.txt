@@ -2,3 +2,8 @@
 keysofmany names 1 -
 referenceskept names 1 "chunks joined names variables"
 releasedobjects searched 0 -
+helditems names 1 variables
+heldunnamed names 1 variables
+heldbeneath searched 0 -
+heldcalls searched 0 -
+heldwrites searched 0 -

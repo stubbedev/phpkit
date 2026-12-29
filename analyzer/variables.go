@@ -81,6 +81,8 @@ type variableChunk struct {
 	lacks [numLambdaDrops]bool
 	// memberless tells that no path of the chunk reads a member.
 	memberless bool
+	// doubted tells that each path of the chunk that reads a member is doubted.
+	doubted bool
 	// unclosed tells that nothing in the chunk is a closed resource.
 	unclosed bool
 }
@@ -104,7 +106,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.fleeting, c.lacks, c.memberless, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, [numLambdaDrops]bool{}, false, false, 1
+	c.held, c.settled, c.fleeting, c.lacks, c.memberless, c.doubted, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, [numLambdaDrops]bool{}, false, false, false, 1
 	return c
 }
 
@@ -193,7 +195,7 @@ func (x *variables) doubt(at int) {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled, c.fleeting, c.lacks, c.memberless, c.unclosed = false, false, [numLambdaDrops]bool{}, false, false
+		c.settled, c.fleeting, c.lacks, c.memberless, c.doubted, c.unclosed = false, false, [numLambdaDrops]bool{}, false, false, false
 		x.pool.part(c)
 		return c
 	}
@@ -661,22 +663,20 @@ func (x *variables) undoubtedReading(property string, visit func(at int, v *vari
 }
 
 // undoubtedOnProperty visits the paths that read a property and are not doubted until told to
-// stop, and notes of the chunks where no path reads a member that they hold none.
+// stop, and notes of the chunks where no such path reads a member that they hold none.
 func (x *variables) undoubtedOnProperty(property string, visit func(at int, v *variable) bool) {
 	for k, c := range x.chunks {
-		if c == nil || c.memberless || c.held[undoubtedPath] == 0 {
+		if c == nil || c.memberless || c.doubted || c.held[undoubtedPath] == 0 {
 			continue
 		}
-		memberless := true
+		doubted := true
 		if !x.visit(k, undoubtedPath, func(at int, v *variable) bool {
-			memberless = memberless && !readsMember(v.name)
+			doubted = doubted && (v.doubted || !readsMember(v.name))
 			return v.doubted || !readsProperty(v.name, property) || visit(at, v)
 		}) {
 			return
 		}
-		if memberless && x.visit(k, pathVariable, func(_ int, v *variable) bool { return !readsMember(v.name) }) {
-			c.memberless = true
-		}
+		c.doubted = doubted
 	}
 }
 

@@ -36,6 +36,7 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 		if d.ok && s.holdsStatics() {
 			a.staticsForgotten(a.staticsWritten(d), s)
 		}
+		a.heldTouched(d, args, s)
 	case !a.keepsState(d, args) && !a.runsNothingElse(d, s):
 		a.stateWrittenOutside(s)
 	case s.holdsKept() && a.cb.Builtin(d.member.File()):

@@ -52,7 +52,7 @@
 1 unsafe-new-static "app.php" "new static() in App\\Pairs is unsafe: a subclass can change the constructor"
 1 impossible-coalesce "app.php" "$undefinedButIsset on the left side of ?? is always null or undefined"
 1 unused-method "app.php" "private method App\\Listener::hidden() is never called"
-5 impossible-condition "argumentwrites.php" "$flag->on is always false"
+4 impossible-condition "argumentwrites.php" "$flag->on is always false"
 1 invalid-purity-tag "argumentwrites.php" "App\\ArgumentWrites\\Holder::passed is pure unless $flag is passed, but $flag is not taken by reference"
 1 impure-without-effects "argumentwrites.php" "App\\ArgumentWrites\\Writers::check is marked as impure but has no effects"
 1 possibly-invalid-argument "arrayaccessreads.php" "argument $count of App\\ArrayAccessReads\\takes expects int, int|null given"

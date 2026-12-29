@@ -1,25 +1,43 @@
 package analyzer
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-// noteTouched notes the name of a property that a body writes on an object, after those that are
-// noted of it from a place on. There is none where it is made at run time.
-func (u *staticUses) noteTouched(from int32, site bodySite, target ast.Expr) {
+// touchedProperty is a property that a body writes on an object. It has no name where that is
+// made at run time.
+type touchedProperty struct {
+	property string
+	object   ast.Expr
+}
+
+func (u *staticUses) noteTouched(site bodySite, target ast.Expr) {
 	p, ok := ast.As[ast.PropertyFetch](offsetBase(target))
 	if !ok || codex.IsThis(p.Object(), site.src.Text) && site.member != (codex.Member{}) && constructor(site.member) {
 		return
 	}
-	if property, _ := codex.PropertyName(p, site.src.Text); !slices.Contains(u.touched[from:], property) {
-		u.touched = append(u.touched, property)
+	property, _ := codex.PropertyName(p, site.src.Text)
+	u.touched = append(u.touched, touchedProperty{property, p.Object()})
+}
+
+// touchedOnce leaves one of the properties, from a place on, that are written on what is written
+// alike.
+func (u *staticUses) touchedOnce(from int32, src string) {
+	compare := func(x, y touchedProperty) int {
+		return cmp.Or(strings.Compare(x.property, y.property), strings.Compare(x.object.Span().Text(src), y.object.Span().Text(src)))
 	}
+	own := u.touched[from:]
+	slices.SortStableFunc(own, compare)
+	own = slices.CompactFunc(own, func(x, y touchedProperty) bool { return compare(x, y) == 0 })
+	u.touched = u.touched[:int(from)+len(own)]
 }
 
 // touching lists the bodies followed last that write properties of objects.
@@ -36,47 +54,71 @@ func (u *staticUses) touching() spread {
 // objectsTouched doubts the properties that code writes on objects which came to it other than by
 // a name that is known here.
 func (a *Analyzer) objectsTouched(reach staticReach, s *scope) {
-	if a.forgetsAliases() {
-		return
+	if !a.forgetsAliases() {
+		a.touchedBut(notFollowed, reach, s)
 	}
+}
+
+// notFollowed stands for no body, of which what it does to its own arguments is followed.
+const notFollowed = -1
+
+// touchedBut leaves out what a body that is followed writes on what it is given itself.
+func (a *Analyzer) touchedBut(followed int32, reach staticReach, s *scope) {
 	for at := reach.touches.from; at < reach.touches.to; at++ {
 		body := a.staticUses.touches[at]
-		for i, to := a.staticUses.bodies[body].touches.from, a.staticUses.bodies[body].touches.to; i < to; i++ {
-			if property := a.staticUses.touched[i]; s.vars.undoubtedReader(property) {
-				a.bodyTouched(body, property, s)
-			}
+		a.bodyTouched(body, body == followed, s)
+	}
+}
+
+// bodyTouched doubts what a body writes on the objects of the classes on which it does.
+func (a *Analyzer) bodyTouched(body int32, followed bool, s *scope) {
+	b := a.staticUses.bodies[body]
+	var site bodySite
+	var params ast.Nodes[ast.Param]
+	for i := b.touches.from; i < b.touches.to; i++ {
+		touched := a.staticUses.touched[i]
+		if !s.vars.undoubtedReader(touched.property) {
+			continue
+		}
+		if site.body.IsNil() {
+			site, params = a.staticSite(&b)
+		}
+		if !followed || !a.followsWrites(site, touched.object) {
+			a.touchedOn(site, params, touched, s)
 		}
 	}
 }
 
-// bodyTouched doubts a property on the objects of the classes on which a body writes it.
-func (a *Analyzer) bodyTouched(body int32, property string, s *scope) {
-	b := a.staticUses.bodies[body]
-	var site bodySite
-	var params ast.Nodes[ast.Param]
+func (a *Analyzer) staticSite(b *staticBody) (bodySite, ast.Nodes[ast.Param]) {
 	if b.lambda.IsNil() {
-		site, _ = a.siteOf(b.declared())
-	} else {
-		var code ast.Node
-		code, params, _ = lambdaParts(b.lambda)
-		site = a.lambdaSite(code)
+		site, _ := a.siteOf(b.declared())
+		return site, ast.Nodes[ast.Param]{}
 	}
-	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
-		codex.WriteTargets(n, func(target ast.Expr) {
-			p, ok := ast.As[ast.PropertyFetch](offsetBase(target))
-			if !ok {
-				return
-			}
-			if name, _ := codex.PropertyName(p, site.src.Text); name != property {
-				return
-			}
-			a.touchedOn(site, params, p.Object(), property, s)
-		})
-		return true
-	})
+	code, params, _ := lambdaParts(b.lambda)
+	return a.lambdaSite(code), params
 }
 
-func (a *Analyzer) touchedOn(site bodySite, params ast.Nodes[ast.Param], object ast.Expr, property string, s *scope) {
+// followsWrites tells whether an object is that of the method, or an argument in the variable that
+// it was given in: what is written on those is told of the call.
+func (a *Analyzer) followsWrites(site bodySite, object ast.Expr) bool {
+	v, ok := ast.As[ast.Variable](object)
+	if !ok {
+		return false
+	}
+	name := ast.VariableName(site.src.Text, v)
+	if name == token.TextThis {
+		return true
+	}
+	p, given := parameterNamed(site.member, name)
+	if !given || p.Flags()&symbols.Variadic != 0 {
+		return false
+	}
+	use, _ := a.usesIn(site, namesOfAll, name)
+	return !use.written
+}
+
+func (a *Analyzer) touchedOn(site bodySite, params ast.Nodes[ast.Param], touched touchedProperty, s *scope) {
+	object, property := touched.object, touched.property
 	if v, ok := ast.As[ast.Variable](object); ok && madeAlone(a.receiverUses(site, ast.VariableName(site.src.Text, v))) {
 		return
 	}
@@ -97,8 +139,31 @@ func madeAlone(uses objectUses, kept bool) bool {
 }
 
 func (a *Analyzer) codeReached(reach staticReach, s *scope) {
+	if reach.unnamed {
+		a.anyCodeReached(s)
+		return
+	}
 	a.staticsForgotten(reach, s)
 	a.objectsTouched(reach, s)
+}
+
+// heldTouched doubts the properties that a function writes on what its arguments or its object
+// hold.
+func (a *Analyzer) heldTouched(d declared, args []argument, s *scope) {
+	if !d.ok || !s.vars.undoubtedReader(token.TextNone) ||
+		d.kind != MethodCall && !slices.ContainsFunc(args, func(arg argument) bool { return a.mayHoldObject(arg.typ) }) {
+		return
+	}
+	body, writes := a.staticPlace(d)
+	if !writes {
+		return
+	}
+	reach := a.staticsReached(body)
+	if reach.unnamed {
+		a.anyObjectTouched(s)
+		return
+	}
+	a.touchedBut(body, reach, s)
 }
 
 // anyCodeReached doubts what code may write that is not known.

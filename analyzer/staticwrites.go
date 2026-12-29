@@ -24,11 +24,13 @@ type spread struct{ from, to int32 }
 func (r spread) empty() bool { return r.from == r.to }
 
 // staticReach is what code is found to do to static properties, and to those of objects. One that
-// is unknown calls a value that may stand for any code.
+// is unknown calls a value that may stand for any code. An unnamed one calls a method of an object
+// that it is given and of which nothing tells the class.
 type staticReach struct {
 	writes  spread
 	touches spread
 	unknown bool
+	unnamed bool
 }
 
 func (r staticReach) none() bool { return r.writes.empty() && !r.unknown }
@@ -52,6 +54,7 @@ type staticBody struct {
 	reached       staticReach
 	seen          int32
 	unknown       bool
+	unnamed       bool
 	// yields tells that the code is that of a generator, which runs once that is iterated.
 	yields         bool
 	read, followed bool
@@ -63,7 +66,7 @@ type staticUses struct {
 	places  map[staticKey]int32
 	bodies  []staticBody
 	writes  []staticWrite
-	touched []string
+	touched []touchedProperty
 	touches []int32
 	calls   []int32
 	pending []int32
@@ -121,11 +124,11 @@ func (b *staticBody) declared() declared {
 // staticSiteRead reads what the code at a site writes and calls.
 func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySite, ast.Node, []declared) ([]declared, bool)) {
 	u := &a.staticUses
-	writes, touches, calls, unknown := int32(len(u.writes)), int32(len(u.touched)), int32(len(u.calls)), false
-	yields := false
+	writes, touches, calls := int32(len(u.writes)), int32(len(u.touched)), int32(len(u.calls))
+	unknown, unnamed, yields := false, false, false
 	write := func(target ast.Expr) {
 		a.staticTarget(site, target)
-		u.noteTouched(touches, site, target)
+		u.noteTouched(site, target)
 	}
 	buffer := u.targets[:0]
 	u.targets = nil
@@ -140,7 +143,9 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 				a.staticCallee(target)
 			}
 		} else if call, ok := ast.As[ast.Call](n); ok {
-			unknown = unknown || callsUnknown(site, call)
+			unknown = unknown || a.callsUnknown(site, call)
+		} else if call, ok := ast.As[ast.MethodCall](n); ok {
+			unnamed = unnamed || a.callsUnnamed(site, call)
 		}
 		if made, ok := ast.As[ast.New](n); ok {
 			if k, known := a.siteCreated(site, made); known {
@@ -153,15 +158,16 @@ func (a *Analyzer) staticSiteRead(at int32, site bodySite, targetsOf func(bodySi
 	})
 	clear(buffer[:cap(buffer)])
 	u.targets = buffer
+	u.touchedOnce(touches, site.src.Text)
 	b := &u.bodies[at]
 	b.read, b.unknown, b.writes, b.calls = true, unknown, spread{writes, int32(len(u.writes))}, spread{calls, int32(len(u.calls))}
-	b.yields, b.touches = yields, spread{touches, int32(len(u.touched))}
+	b.unnamed, b.yields, b.touches = unnamed, yields, spread{touches, int32(len(u.touched))}
 }
 
 // callsUnknown tells whether a call at a site is that of a value which may stand for any code. A
 // lambda of the body is read together with it, and what a parameter stands for is followed where
 // it is given.
-func callsUnknown(site bodySite, call ast.Call) bool {
+func (a *Analyzer) callsUnknown(site bodySite, call ast.Call) bool {
 	callee := call.Callee()
 	if v, ok := ast.As[ast.Variable](callee); ok {
 		name := ast.VariableName(site.src.Text, v)
@@ -170,27 +176,30 @@ func callsUnknown(site bodySite, call ast.Call) bool {
 				return false
 			}
 		}
-		return !givenLambdas(site, name)
+		use, _ := a.usesIn(site, namesOfAll, name)
+		return !use.givenLambda || use.givenOther
 	}
 	return callee.Kind() != ast.KindConstFetch && !isLambda(callee)
 }
 
-// givenLambdas tells whether a body gives a variable nothing but lambdas.
-func givenLambdas(site bodySite, variable string) bool {
-	given, others := false, false
-	ast.Walk(site.body, func(n ast.Node) bool {
-		codex.WriteTargets(n, func(target ast.Expr) {
-			v, ok := ast.As[ast.Variable](target)
-			if !ok || ast.VariableName(site.src.Text, v) != variable {
-				return
-			}
-			as, assigned := ast.As[ast.Assign](n)
-			lambda := assigned && (as.Value().Kind() == ast.KindClosure || as.Value().Kind() == ast.KindArrowFunction)
-			given, others = given || lambda, others || !lambda
-		})
-		return !others
-	})
-	return given && !others
+// callsUnnamed tells whether a call of a method that is not known is one of what the code was given.
+func (a *Analyzer) callsUnnamed(site bodySite, call ast.MethodCall) bool {
+	object, ok := root(call.Object())
+	if !ok {
+		return false
+	}
+	name := ast.VariableName(site.src.Text, object)
+	if name == token.TextThis {
+		return false
+	}
+	if site.member == (codex.Member{}) {
+		return true
+	}
+	if _, given := parameterNamed(site.member, name); given {
+		return true
+	}
+	use, _ := a.usesIn(site, namesOfAll, name)
+	return use.iterated
 }
 
 // lambdaStatics gives what a lambda of the file does to static properties when it is called.
@@ -294,9 +303,9 @@ func (a *Analyzer) staticsReached(root int32) staticReach {
 			}
 		}
 	}
-	from, unknown := int32(len(u.writes)), false
+	from, unknown, unnamed := int32(len(u.writes)), false, false
 	for _, at := range u.pending {
-		unknown = unknown || u.bodies[at].unknown
+		unknown, unnamed = unknown || u.bodies[at].unknown, unnamed || u.bodies[at].unnamed
 		own := u.bodies[at].writes
 		for i := own.from; i < own.to; i++ {
 			if w := u.writes[i]; !slices.Contains(u.writes[from:], w) {
@@ -305,7 +314,7 @@ func (a *Analyzer) staticsReached(root int32) staticReach {
 		}
 	}
 	b := &u.bodies[root]
-	b.followed, b.reached = true, staticReach{writes: spread{from, int32(len(u.writes))}, touches: u.touching(), unknown: unknown}
+	b.followed, b.reached = true, staticReach{writes: spread{from, int32(len(u.writes))}, touches: u.touching(), unknown: unknown, unnamed: unnamed}
 	return b.reached
 }
 

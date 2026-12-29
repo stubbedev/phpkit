@@ -320,52 +320,6 @@ func parameterNamed(m codex.Member, name string) (codex.Param, bool) {
 	return codex.Param{}, false
 }
 
-func (a *Analyzer) receiverUses(site bodySite, variable string) (objectUses, bool) {
-	return a.receiverUsesWhere(site, variable, func(ast.Node) bool { return true })
-}
-
-// receiverUsesHere leaves out the lambdas in which a name is that of another variable.
-func (a *Analyzer) receiverUsesHere(site bodySite, variable string) (objectUses, bool) {
-	return a.receiverUsesWhere(site, variable, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindClosure:
-			return captures(ast.Narrow[ast.Closure](n), variable, site.src.Text)
-		case ast.KindArrowFunction:
-			return !takes(ast.Narrow[ast.ArrowFunction](n).Params(), variable, site.src.Text)
-		}
-		return true
-	})
-}
-
-func (a *Analyzer) receiverUsesWhere(site bodySite, variable string, enters func(n ast.Node) bool) (objectUses, bool) {
-	held := a.receiversHeld[:0]
-	var uses objectUses
-	kept := true
-	ast.Walk(site.body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindAssign:
-			as := ast.Narrow[ast.Assign](n)
-			if v, ok := ast.As[ast.Variable](as.Target()); ok && ast.VariableName(site.src.Text, v) == variable && as.Op() == token.Equals && !as.ByRef() {
-				held = append(held, v.ID())
-				uses = objectUses{value: as.Value(), assignments: uses.assignments + 1}
-			}
-		case ast.KindMethodCall:
-			held = append(held, ast.Narrow[ast.MethodCall](n).Object().ID())
-		case ast.KindPropertyFetch:
-			held = append(held, ast.Narrow[ast.PropertyFetch](n).Object().ID())
-		case ast.KindVariableVariable:
-			kept = false
-		case ast.KindVariable:
-			kept = kept && (ast.VariableName(site.src.Text, ast.Narrow[ast.Variable](n)) != variable || slices.Contains(held, n.ID()))
-		case ast.KindCall:
-			kept = kept && !codex.CallsByName(ast.Narrow[ast.Call](n), site.src.Text)
-		}
-		return kept && enters(n)
-	})
-	a.receiversHeld = held
-	return uses, kept
-}
-
 func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool {
 	class, ok := a.siteClass(site, call.Class())
 	owner, owned := site.owner()
