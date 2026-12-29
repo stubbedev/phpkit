@@ -39,6 +39,10 @@ const (
 	allocatingCases = "allocating.txt"
 	allocatingTimes = 200
 	allocatingLimit = allocatingTimes / 2
+	linkedCases     = "linkedobjects.txt"
+	linkedObjects   = 20
+	linkedScale     = 3
+	linkedLimit     = linkedScale + 1
 	aliasSource     = "aliases.php"
 	aliasCases      = "aliases.txt"
 	aliasRepeats    = 20
@@ -95,6 +99,7 @@ const (
 	mostJoins       = 16
 	joinsLimit      = 4
 	errAllocating   = "analysing %d repetitions again allocates %v times"
+	errLinked       = "%d objects that hold each other are followed %d times, %d are %d times"
 	errAliases      = "analysing %d aliases of an object again allocates %v times"
 	errGrowth       = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes        = "a condition of %d operands takes %d bytes, one of %d takes %d"
@@ -228,6 +233,25 @@ func TestAliasesAllocateNothingPerStatement(t *testing.T) {
 		t.Run(c[0], func(t *testing.T) {
 			if got := testing.AllocsPerRun(aliasRuns, aliasing(t, source, c)); got > aliasLimit {
 				t.Errorf(errAliases, aliasRepeats, got)
+			}
+		})
+	}
+}
+
+// TestObjectsHeldByEachOtherAreFollowedOnce has objects of which each write reaches all others.
+func TestObjectsHeldByEachOtherAreFollowedOnce(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnableProofRules()
+	for _, c := range casefile.Fixed(t, linkedCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			followed := func(objects int) int {
+				a, in := growingWith(t, cfg, c[1], repeated(c[2], token.TextNewline, objects))
+				return a.ObjectsFollowed(in)
+			}
+			few, many := followed(linkedObjects), followed(linkedScale*linkedObjects)
+			t.Logf(errLinked, linkedObjects, few, linkedScale*linkedObjects, many)
+			if few == 0 || many > linkedLimit*few {
+				t.Errorf(errLinked, linkedObjects, few, linkedScale*linkedObjects, many)
 			}
 		})
 	}

@@ -180,6 +180,14 @@ func (h *comparingHierarchy) Ancestors(class string) iter.Seq[string] {
 	return h.Hierarchy.Ancestors(class)
 }
 
+// ObjectsFollowed counts the objects of which the names are looked for to write what they
+// hold in a file.
+func (a *Analyzer) ObjectsFollowed(in Input) int {
+	before := a.aliases.followed
+	a.File(in)
+	return a.aliases.followed - before
+}
+
 // Work counts what a fresh analyzer looks at to analyse a file.
 func (a *Analyzer) Work(in Input) map[string]int {
 	classes := &comparingHierarchy{Hierarchy: a.cb}

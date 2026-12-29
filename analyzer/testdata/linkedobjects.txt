@@ -1,0 +1,2 @@
+# name source repeated: @ is the number of the repetition
+chained `<?php final class A { public ?A $h = null; } function f(A $p): void { /* repeated */ }` `$x@ = $p->h; if ($x@) { $x@->h = $p; }`

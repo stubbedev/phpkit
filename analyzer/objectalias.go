@@ -53,6 +53,8 @@ type aliasStacks struct {
 	edges   []objectAlias
 	classes []aliasedObject
 	keys    []string
+	// followed counts the objects of which the names were looked for to write what they hold.
+	followed int
 }
 
 func (w *aliasStacks) reset() {
@@ -538,26 +540,27 @@ func (s *scope) popAliasClass(class []aliasedObject) {
 	s.aliases.classes = popped(s.aliases.classes, class)
 }
 
+// pushHeldObjects gives the names of an object, and those of all objects that its properties
+// lead to. The names of each object are followed once, whichever of them it is held by.
 func (s *scope) pushHeldObjects(key string, edges []objectAlias) []string {
 	var queueBuf [aliasBuffer]string
 	mark := len(s.aliases.keys)
-	visit := func(key string) bool {
-		if slices.Contains(s.aliases.keys[mark:], key) {
-			return false
-		}
-		s.aliases.keys = append(s.aliases.keys, key)
-		return true
-	}
-	visit(key)
+	followed := func(key string) bool { return slices.Contains(s.aliases.keys[mark:], key) }
 	for queue := append(queueBuf[:0], key); len(queue) > 0; queue = queue[1:] {
+		if followed(queue[0]) {
+			continue
+		}
+		s.aliases.followed++
 		members := s.pushAliasClass(queue[0], edges)
 		for _, m := range members {
-			visit(m.key)
+			if !followed(m.key) {
+				s.aliases.keys = append(s.aliases.keys, m.key)
+			}
 		}
 		for _, e := range edges {
 			for _, pair := range [...][2]string{{e.side, e.other}, {e.other, e.side}} {
 				side, other := pair[0], pair[1]
-				if slices.ContainsFunc(members, func(m aliasedObject) bool { return heldIn(side, m.key) }) && visit(other) {
+				if !followed(other) && slices.ContainsFunc(members, func(m aliasedObject) bool { return heldIn(side, m.key) }) {
 					queue = append(queue, other)
 				}
 			}
