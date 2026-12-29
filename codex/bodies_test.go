@@ -1,6 +1,7 @@
 package codex_test
 
 import (
+	"fmt"
 	"iter"
 	"os"
 	"path/filepath"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/symbols"
@@ -16,26 +18,36 @@ import (
 )
 
 const (
-	bodiesGlob   = "testdata/bodies/*.php"
-	lineBody     = "%s::%s"
-	lineMoved    = "moved code reaches %v"
-	lineNamed    = "moved code of %s names its own %v"
-	lineNames    = indent + "%s: %v"
-	bodyWrites   = "writes"
-	bodyCalls    = "calls"
-	lambdaWrites = "lambda writes"
-	lambdaCalls  = "lambda calls"
-	lineUnnamed  = indent + "writes unnamed properties"
-	bodyLends    = "lends"
-	lineAsks     = indent + "asks values"
-	lineUnset    = "unsets %q"
-	lineFluent   = indent + "returns $this"
-	lineGetter   = indent + "returns a property"
-	lineChained  = indent + "returns $this if %v do"
-	lineStored   = indent + "stores parameter %d in %s"
-	linePassed   = indent + "passes parameter %d as argument %d of %s"
-	parentCalls  = "parent calls"
-	lineParent   = indent + "passes parameter %d as argument %d of parent::%s"
+	sameBodyCases  = "samebodies.txt"
+	sameBodyFile   = "same.php"
+	sameBodySource = "<?php class C extends P { public $a; public $b; %s function run($x, $y) { %s } }"
+	sameBodyBefore = "abstract function before($z); protected $c = 1;"
+	sameBodyMethod = "run"
+	everyFactFile  = "testdata/everyfact/body.php"
+	errSameBody    = "%q does as %q: %t"
+	errNoBody      = "%q has no method"
+	errFactMissing = "the method in %s has no %s"
+	errFactLeftOut = "a body does the same without its %s"
+	bodiesGlob     = "testdata/bodies/*.php"
+	lineBody       = "%s::%s"
+	lineMoved      = "moved code reaches %v"
+	lineNamed      = "moved code of %s names its own %v"
+	lineNames      = indent + "%s: %v"
+	bodyWrites     = "writes"
+	bodyCalls      = "calls"
+	lambdaWrites   = "lambda writes"
+	lambdaCalls    = "lambda calls"
+	lineUnnamed    = indent + "writes unnamed properties"
+	bodyLends      = "lends"
+	lineAsks       = indent + "asks values"
+	lineUnset      = "unsets %q"
+	lineFluent     = indent + "returns $this"
+	lineGetter     = indent + "returns a property"
+	lineChained    = indent + "returns $this if %v do"
+	lineStored     = indent + "stores parameter %d in %s"
+	linePassed     = indent + "passes parameter %d as argument %d of %s"
+	parentCalls    = "parent calls"
+	lineParent     = indent + "passes parameter %d as argument %d of parent::%s"
 )
 
 func TestBodies(t *testing.T) {
@@ -50,6 +62,48 @@ func TestBodies(t *testing.T) {
 		}
 		golden.Check(t, strings.TrimSuffix(path, token.TextSourceExtension)+goldenExt, codextest.SlashPaths(strings.Join(describeBodies(scan(t, path, string(src))), token.TextNewline)+token.TextNewline, path))
 	}
+}
+
+func bodyOf(t *testing.T, path, src string) codex.Body {
+	t.Helper()
+	for class := range scan(t, path, src).Classes() {
+		for m := range class.Members(codex.Unnoted{}) {
+			if m.Kind() == symbols.Method && m.Name() == sameBodyMethod {
+				return m.Body(anyone{})
+			}
+		}
+	}
+	t.Fatalf(errNoBody, src)
+	return codex.Body{}
+}
+
+func TestBodiesThatDoTheSame(t *testing.T) {
+	for _, c := range casefile.Fixed(t, sameBodyCases, 3) {
+		one := bodyOf(t, sameBodyFile, fmt.Sprintf(sameBodySource, token.TextNone, c[0]))
+		other := bodyOf(t, sameBodyFile, fmt.Sprintf(sameBodySource, sameBodyBefore, c[1]))
+		if want := casefile.Bool(t, c[2]); one.DoesAs(other) != want || other.DoesAs(one) != want {
+			t.Errorf(errSameBody, c[0], c[1], !want)
+		}
+	}
+}
+
+// TestNoFactOfABodyIsLeftOut fails for a kind of fact that is added and not compared.
+func TestNoFactOfABodyIsLeftOut(t *testing.T) {
+	src, err := os.ReadFile(everyFactFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	less, all := bodyOf(t, everyFactFile, string(src)), bodyOf(t, everyFactFile, string(src))
+	if !less.DoesAs(all) {
+		t.Errorf(errSameBody, everyFactFile, everyFactFile, false)
+	}
+	less.WithoutEach(func(fact string, held bool) {
+		if !held {
+			t.Errorf(errFactMissing, everyFactFile, fact)
+		} else if less.DoesAs(all) {
+			t.Errorf(errFactLeftOut, fact)
+		}
+	})
 }
 
 type anyone struct{}

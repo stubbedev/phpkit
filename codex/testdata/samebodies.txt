@@ -1,0 +1,16 @@
+# Two bodies of a method, the second in a class with more before it, then whether they do the same.
+"" "" true
+"$this->a = $x;" "$this->a   =   $x;" true
+"$this->a = $x;" "$this->a = $y;" false
+"$this->a = $x;" "$this->b = $x;" false
+"$this->a = 1;" "$this->a = 2;" true
+"$this->a = 1;" "$this->a[] = 1;" false
+"$this->one();" "$this->two();" false
+"$this->one($x);" "$this->one($y);" false
+"$this->one($x);" "$this->one($x, $y);" false
+"$this->one();" "parent::one();" false
+"$f = fn() => $this->one();" "$this->one();" false
+"return $this->one();" "return $this->two();" false
+"return 1;" "return 2;" true
+"return $this;" "return $this->a;" false
+"throw new E;" "echo 1;" false

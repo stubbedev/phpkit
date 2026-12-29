@@ -91,7 +91,10 @@ func (b Body) sameNames(other Body, x, y list) bool {
 	})
 }
 
-func (b Body) same(other Body) bool {
+// DoesAs tells whether two bodies do the same as far as Body tells anything of them: what
+// File.BodiesDoAs tells of all in a file. It holds between any two members, of one file or of
+// two versions of it, and says nothing of what they declare.
+func (b Body) DoesAs(other Body) bool {
 	x, y := b.r(), other.r()
 	return b.Flags() == other.Flags() && b.sameNames(other, x.writes, y.writes) && x.replaces.count == y.replaces.count && b.sameNames(other, x.calls, y.calls) &&
 		b.sameNames(other, x.lambdaWrites, y.lambdaWrites) && b.sameNames(other, x.lambdaCalls, y.lambdaCalls) && b.sameNames(other, x.parentCalls, y.parentCalls) &&
@@ -108,7 +111,7 @@ func (b Body) same(other Body) bool {
 func (f *File) BodiesDoAs(other *File) bool {
 	alike := func(members []memberRecord, from memberList) bool {
 		for i := range uint32(len(members)) {
-			if !(Body{Member{f: f, i: i, from: from}}).same(Body{Member{f: other, i: i, from: from}}) {
+			if !(Body{Member{f: f, i: i, from: from}}).DoesAs(Body{Member{f: other, i: i, from: from}}) {
 				return false
 			}
 		}
