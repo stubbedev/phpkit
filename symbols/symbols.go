@@ -113,6 +113,8 @@ const (
 	Unreadable
 	Unwritable
 	Positional
+	// Asked is of a constant that is defined after code that runs only where it is there.
+	Asked
 	numFlags = iota
 )
 
@@ -126,12 +128,13 @@ const (
 	nameUnreadable  = "unreadable"
 	nameUnwritable  = "unwritable"
 	namePositional  = "positional"
+	nameAsked       = "asked"
 	flagSeparator   = ","
 )
 
 var flagNames = [numFlags]string{
 	token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, nameByRef, nameVariadic, namePromoted, nameOptional,
-	nameGuarded, nameExplicitSet, nameUnreadable, nameUnwritable, namePositional,
+	nameGuarded, nameExplicitSet, nameUnreadable, nameUnwritable, namePositional, nameAsked,
 }
 
 func (f Flags) String() string {

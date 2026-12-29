@@ -88,6 +88,7 @@ type builder struct {
 	text       []byte
 	scratch    []consteval.Part
 	guards     []guard
+	asked      []string
 	chained    ast.NodeID
 	interned   intern.Set
 	classFlags Flags
@@ -142,7 +143,8 @@ func (b *builder) release() {
 	}
 	clear(b.scratch[:cap(b.scratch)])
 	clear(b.guards[:cap(b.guards)])
-	b.text, b.scratch, b.guards = b.text[:0], b.scratch[:0], b.guards[:0]
+	clear(b.asked[:cap(b.asked)])
+	b.text, b.scratch, b.guards, b.asked = b.text[:0], b.scratch[:0], b.guards[:0], b.asked[:0]
 	builders.Put(b)
 }
 
@@ -258,6 +260,7 @@ func (b *builder) runs(n ast.Node) {
 			g.body = i.Else().Span()
 			b.guards = append(b.guards, g)
 		}
+		b.ask(i.Cond())
 	case ast.KindElseIf:
 		e := ast.Narrow[ast.ElseIf](n)
 		b.guardWhenUndefined(e.Cond(), e.Body().Span())
@@ -317,6 +320,19 @@ func (b *builder) guardWhenUndefined(cond ast.Expr, body ast.Span) {
 			b.guardWhenUndefined(bin.Left(), body)
 			b.guardWhenUndefined(bin.Right(), body)
 		}
+	}
+}
+
+// ask notes the constants without which code does not run. Where one is defined after it,
+// other code may have given it another value.
+func (b *builder) ask(cond ast.Expr) {
+	if bin, ok := conjunction(cond); ok {
+		b.ask(bin.Left())
+		b.ask(bin.Right())
+		return
+	}
+	if g, ok := b.checked(cond); ok && g.sym == names.Constant {
+		b.asked = append(b.asked, g.name)
 	}
 }
 
@@ -621,6 +637,9 @@ func (b *builder) define(c ast.Call) {
 	var flags Flags
 	if b.guarded(c.Span(), names.Constant, name) {
 		flags |= Guarded
+	}
+	if slices.ContainsFunc(b.asked, func(asked string) bool { return names.SameName(names.Constant, asked, name) }) {
+		flags |= Asked
 	}
 	b.t.constants = append(packed.Reserve(b.t.constants, 1), constantRecord{
 		name: b.internString(name), span: c.Span(), nameSpan: args.At(0).Value().Span(), value: spanOf(args.At(1).Value()),

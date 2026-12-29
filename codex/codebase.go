@@ -478,7 +478,7 @@ func (c *Codebase) RivalConstants(file string, k Constant) iter.Seq[Constant] {
 		}
 		c.noteName(ofConstant, k.Name())
 		declared := c.d.index.Constants(k.Name())
-		if len(declared) == 1 && declared[0].Symbol.Flags()&symbols.Guarded == 0 {
+		if len(declared) == 1 && declared[0].Symbol.Flags()&(symbols.Guarded|symbols.Asked) == 0 {
 			return
 		}
 		for _, d := range declared {
