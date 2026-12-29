@@ -251,18 +251,23 @@ func (a *Analyzer) followFacts(s *scope, reached []int) {
 	for _, i := range reached {
 		places[s.vars.at(i).name] = i
 	}
-	for _, f := range s.facts {
-		i, ok := places[f.subject]
-		if !ok {
+	subject, i, held := token.TextNone, 0, false
+	for k := range s.facts {
+		f := &s.facts[k]
+		if f.subject != subject {
+			subject = f.subject
+			i, held = places[subject]
+		}
+		if !held {
 			continue
 		}
-		switch held := s.vars.at(i).typ; {
+		switch t := s.vars.at(i).typ; {
 		case !f.guard.IsNil():
-			if a.check.Contains(f.guard, held) {
-				a.enforce(s, s.find(f.variable), f)
+			if a.check.Contains(f.guard, t) {
+				a.enforce(s, s.find(f.variable), *f)
 			}
-		case !s.vars.at(i).path && types.Truthiness(held) == ordered(f.truthy, !f.truthy):
-			a.enforce(s, s.find(f.variable), f)
+		case !s.vars.at(i).path && types.Truthiness(t) == ordered(f.truthy, !f.truthy):
+			a.enforce(s, s.find(f.variable), *f)
 		}
 	}
 }

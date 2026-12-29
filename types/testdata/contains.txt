@@ -178,3 +178,8 @@ class-string 'child' no
 class-string<Base> 'Child' yes
 class-string<Base> 'child' no
 class-string<Child> 'Base' no
+1 int|string no
+1 "1|'1'" no
+1 1.0 no
+1 true no
+"'App\\Model'" class-string no

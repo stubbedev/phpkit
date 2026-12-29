@@ -104,9 +104,31 @@ func (c *Checker) prepare() {
 
 // Contains tells whether every value of input is one of container.
 func (c *Checker) Contains(container, input Type) bool {
+	if !container.IsNil() && !input.IsNil() {
+		if holds, told := scalarHolds(container, input); told {
+			return holds
+		}
+	}
 	c.enter()
 	defer c.leave()
 	return c.contains(container, input)
+}
+
+// scalarHolds tells at once whether a literal or a range of integers holds a type that is or
+// starts with a scalar, where that is seen from the two alone.
+func scalarHolds(container, input Type) (holds, told bool) {
+	switch {
+	case container.Kind() == KindInt && input.is(intKinds):
+		return rangeContains(container.Range(), input.Range()), true
+	case !container.is(literalKinds) || input.Benevolent():
+		return false, false
+	}
+	first := input.Atom(0)
+	if !first.is(scalarKinds) || first.Kind() == KindClassStringLit {
+		return false, false
+	}
+	holds = Equal(container, first)
+	return holds, !holds || !input.IsUnion()
 }
 
 // ContainsCovariant is Contains with the arguments of all templates taken as covariant.
