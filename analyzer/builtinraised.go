@@ -503,7 +503,8 @@ func definesFirst(c thrownCall) bool {
 	if known, ok := c.from.cb.Constant(name); ok && c.from.cb.Builtin(known.File()) {
 		return false
 	}
-	return c.from.fn.body.IsNil() && c.from.cb.DefinesFirst(name, c.from.file.Path(), c.args[firstArg].value.Span())
+	alone, guarded := c.from.cb.DefinesFirst(name, c.from.file.Path(), c.args[firstArg].value.Span())
+	return guarded || alone && c.from.fn.body.IsNil()
 }
 
 // stated tells whether the builtin accepts some values and not only fails for

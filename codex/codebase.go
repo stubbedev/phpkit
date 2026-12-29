@@ -457,15 +457,17 @@ func (c *declarations) declaredConstant(d project.Decl[symbols.ConstantSymbol]) 
 	return Constant{}, false
 }
 
-func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) bool {
+// DefinesFirst tells of a define() in a file whether it is the only one of its constant, and
+// whether the code around it tests that the constant is not there yet.
+func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) (alone, guarded bool) {
 	c.noteName(ofConstant, name)
 	declared := c.d.index.Constants(name)
 	for _, d := range declared {
 		if d.Path == path && d.Symbol.NameSpan() == nameSpan {
-			return len(declared) == 1 || d.Symbol.Flags()&symbols.Guarded != 0
+			return len(declared) == 1, d.Symbol.Flags()&symbols.Guarded != 0
 		}
 	}
-	return false
+	return false, false
 }
 
 func (c *Codebase) RivalConstants(file string, k Constant) iter.Seq[Constant] {

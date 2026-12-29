@@ -730,6 +730,9 @@ givenreferences.php:233:16 invalid-property-assignment-value property $typed of 
 givenreferences.php:240:10 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
 givenreferences.php:245:5 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
 givenreferences.php:246:5 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
+guardeddefines.php:5:54 unproven-call nothing shows that define accepts these arguments
+guardeddefines.php:7:48 unproven-call nothing shows that define accepts these arguments
+guardeddefines.php:8:44 unproven-call nothing shows that define accepts these arguments
 handedbymagic.php:14:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 handedbymagic.php:84:5 invalid-return-statement HandedByMagic\unstatedStatic returns mixed, declared int
 handedbymagic.php:103:5 unproven-write a write through a reference leaves $size holding 'text', declared int
