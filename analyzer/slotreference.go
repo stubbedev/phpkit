@@ -400,14 +400,15 @@ func (s *scope) rootsWritten(written func(r *slotReference) bool) {
 
 // variableWritten notes that a variable is written to, which the slots it refers to
 // have to take even where its type stays the same: what one of several items is
-// replaced by need not be what it was.
+// replaced by need not be what it was, and another name of an object may tell more of what its
+// property held.
 func (s *scope) variableWritten(name string) {
 	if s.references.live() == 0 {
 		return
 	}
 	found := s.referred.found[:0]
 	for i, r := range s.references.named(s.vars.names.find(name)) {
-		if r.written != r.stored || !r.fixed() {
+		if r.written != r.stored || !r.fixed() || !r.property.IsNil() {
 			found = append(found, int32(i))
 		}
 	}

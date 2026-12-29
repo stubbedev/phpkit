@@ -673,7 +673,7 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 			aliased := s.arena.Text(alias.key, pathSeparator, name)
 			s.aliases.keys = append(s.aliases.keys, aliased)
 			s.holderWritten(aliased)
-			if held, ok := s.get(aliased); alias.certain && ok && held.path && !held.maybe {
+			if held, ok := s.get(aliased); alias.certain && (ok && held.path && !held.maybe || s.refersInto(aliased)) {
 				s.replacePath(aliased, t)
 				s.doubtObject(aliased)
 				continue
@@ -687,6 +687,11 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 	s.reconnectObjects(edges, replacedBy(written))
 	s.popKeys(written)
 	s.popAliases(edges)
+}
+
+// refersInto tells whether something refers to what a path holds or to something in it.
+func (s *scope) refersInto(path string) bool {
+	return s.references.live() > 0 && s.references.variable(s.vars.names.find(path)) != nil
 }
 
 func methodResult(rest string) bool {
