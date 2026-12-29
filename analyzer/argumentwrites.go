@@ -358,15 +358,19 @@ func (a *Analyzer) callbacksCalled(d declared, args []argument, s *scope) {
 	if !d.ok {
 		return
 	}
-	builtin := a.cb.Builtin(d.member.File())
+	builtin, tracks := a.cb.Builtin(d.member.File()), len(s.facts) > 0 || s.vars.count(pathVariable) > 0
 	for i, arg := range args {
+		callable := a.anyOf(arg.typ, isCallable)
+		if !tracks && !callable && !namesMethod(arg.value) {
+			continue
+		}
 		p, ok := memberParam(d.member, i, arg.name)
 		if !ok {
 			continue
 		}
-		callable := a.anyOf(arg.typ, isCallable)
 		if (callable && !builtin || a.takesCallable(p)) && p.Doc()&codex.LaterInvoked == 0 {
 			a.staticsCalled(arg.value, arg.typ, s)
+			a.methodsCalled(arg.value, arg.typ, s)
 		}
 		if !callable && !namesMethod(arg.value) || !a.callsAtOnce(d, p) {
 			continue

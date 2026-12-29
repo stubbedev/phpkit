@@ -177,16 +177,7 @@ func givenLambdas(site bodySite, variable string) bool {
 
 // lambdaStatics gives what a lambda of the file does to static properties when it is called.
 func (a *Analyzer) lambdaStatics(lambda ast.Expr) staticReach {
-	var body ast.Node
-	var params ast.Nodes[ast.Param]
-	switch lambda.Kind() {
-	case ast.KindClosure:
-		c := ast.Narrow[ast.Closure](lambda)
-		body, params = c.Body().Node(), c.Params()
-	case ast.KindArrowFunction:
-		f := ast.Narrow[ast.ArrowFunction](lambda)
-		body, params = f.Body().Node(), f.Params()
-	}
+	body, params, _ := lambdaParts(lambda)
 	site := a.lambdaSite(body)
 	at, known := a.staticUses.place(staticKey{class: className(site.ownedBy.class), lambda: lambda.ID()}, staticBody{})
 	if !known {
@@ -350,6 +341,7 @@ func (a *Analyzer) staticsDoubted(s *scope, doubted func(owner, member string) b
 // valueCalled lets what a callable does change what it can reach.
 func (a *Analyzer) valueCalled(from ast.Expr, callable types.Type, s *scope) {
 	a.staticsCalled(from, callable, s)
+	a.methodsCalled(from, callable, s)
 	a.outsideCalled(callable, s)
 }
 
@@ -367,14 +359,61 @@ func (a *Analyzer) staticsCalled(from ast.Expr, callable types.Type, s *scope) {
 		return
 	}
 	for atom := range callable.Atoms() {
-		_, named := atom.Origin()
-		d, known := a.calleeOf(atom)
+		d, named := a.calleeNamed(atom)
 		switch {
 		case pureCallable(atom), isNull(atom):
-		case known && (named || !isCallable(atom) && !plainClosure(atom)):
+		case named:
 			a.staticsForgotten(a.staticsWritten(d), s)
 		default:
 			a.anyStaticWritten(s)
+		}
+	}
+}
+
+// calleeNamed gives the function or method that a callable names, and none for a closure of which
+// nothing tells where it was made.
+func (a *Analyzer) calleeNamed(callable types.Type) (declared, bool) {
+	if _, named := callable.Origin(); !named && (isCallable(callable) || plainClosure(callable)) {
+		return declared{}, false
+	}
+	return a.calleeOf(callable)
+}
+
+// methodsCalled forgets what the methods that a callable names write on the objects they may run
+// on. The object is known where the callable is written out, which callableWritten follows.
+func (a *Analyzer) methodsCalled(from ast.Expr, callable types.Type, s *scope) {
+	if callable.IsNil() || namesMethod(from) {
+		return
+	}
+	for atom := range callable.Atoms() {
+		if d, named := a.calleeNamed(atom); named {
+			a.ranOnAny(d, s)
+		}
+	}
+}
+
+// ranOnAny forgets what a method writes on every object that it may have run on.
+func (a *Analyzer) ranOnAny(d declared, s *scope) {
+	if a.forgetsAliases() || d.kind != MethodCall || d.member.Flags()&symbols.Static != 0 || s.vars.count(pathVariable) == 0 {
+		return
+	}
+	on := a.arena.Class(d.class.Name())
+	var objects []string
+	for _, v := range s.vars.of(pathVariable) {
+		for at := 0; ; {
+			next := strings.Index(v.name[at:], pathSeparator)
+			if next < 0 {
+				break
+			}
+			if object := v.name[:at+next]; !slices.Contains(objects, object) {
+				objects = append(objects, object)
+			}
+			at += next + len(pathSeparator)
+		}
+	}
+	for _, object := range objects {
+		if held, known := s.get(object); !known || held.typ.IsNil() || !a.check.Disjoint(held.typ, on) {
+			a.fluentWritten(object, d, s)
 		}
 	}
 }
@@ -386,22 +425,49 @@ func (a *Analyzer) anyStaticWritten(s *scope) {
 	}
 }
 
-// generatorRan forgets the static properties that the generators write which an expression gives:
-// their code runs where they are iterated.
+// generatorRan forgets what the generators write which an expression gives: their code runs where
+// they are iterated.
 func (a *Analyzer) generatorRan(e ast.Expr, t types.Type, s *scope) {
-	if a.forgetsAliases() || !s.holdsStatics() || t.IsNil() || !a.anyOf(t, a.mayGenerate) {
+	if a.forgetsAliases() || t.IsNil() || !a.anyOf(t, a.mayGenerate) || !s.holdsStatics() && !s.vars.any(anyVariable, showsProperties) {
 		return
 	}
-	made := a.held(e, s)
 	var few [fewTargets]declared
-	targets, resolved := a.siteTargets(a.lambdaSite(a.functionRoot()), made.Node(), few[:0])
+	targets, resolved := a.madeByCall(a.held(e, s), s, few[:0])
 	if !resolved || slices.ContainsFunc(targets, a.givenCallable) {
 		a.anyStaticWritten(s)
+		a.capturedWritten(s)
 		return
 	}
 	for _, target := range targets {
 		a.staticsForgotten(a.staticsWritten(target), s)
+		a.ranOnAny(target, s)
 	}
+}
+
+// madeByCall gives what a call runs that was made here. A method runs on what its variable holds now.
+func (a *Analyzer) madeByCall(made ast.Expr, s *scope, targets []declared) ([]declared, bool) {
+	site := a.lambdaSite(a.functionRoot())
+	call, ok := ast.As[ast.MethodCall](made)
+	if !ok {
+		return a.siteTargets(site, made.Node(), targets)
+	}
+	object, ok := ast.As[ast.Variable](call.Object())
+	if !ok {
+		return a.siteTargets(site, made.Node(), targets)
+	}
+	held, _ := s.get(ast.VariableName(a.src.Text, object))
+	name, named := codex.MemberName(call.Name(), a.src.Text)
+	if held.typ.IsNil() || !named {
+		return nil, false
+	}
+	for atom := range held.typ.Atoms() {
+		d := a.methodDeclared(MethodCall, atom, name, ast.Span{})
+		if !d.ok {
+			return nil, false
+		}
+		targets = append(targets, d)
+	}
+	return targets, true
 }
 
 // iterationRan lets the code change what it can reach that gives a loop its next item.
@@ -414,7 +480,7 @@ func (a *Analyzer) iterationRan(f ast.Foreach, iterated types.Type, s *scope) {
 	a.generatorRan(f.Subject(), iterated, s)
 }
 
-// generatorsGiven forgets what the generators write that a call is given, which it may iterate.
+// generatorsGiven forgets what the generators write that a call is given and may iterate.
 func (a *Analyzer) generatorsGiven(args []argument, s *scope) {
 	for _, arg := range args {
 		a.generatorRan(arg.value, arg.typ, s)

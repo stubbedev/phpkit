@@ -222,7 +222,12 @@ func (a *Analyzer) callableWritten(callable ast.Expr, typ types.Type, s *scope) 
 		return
 	}
 	object := ast.Narrow[ast.Array](callable).Items().At(0)
-	if d, known := a.calleeOf(typ); known && d.kind == MethodCall && !object.IsNil() && !object.Unpack() {
+	d, known := a.calleeOf(typ)
+	switch {
+	case !known || d.kind != MethodCall || object.IsNil() || object.Unpack():
+	case a.fn.inClass && codex.IsThis(object.Value(), a.src.Text):
+		a.thisWritten(d, runsExactly(d), s)
+	default:
 		a.receiverWritten(object.Value(), d, s)
 	}
 }

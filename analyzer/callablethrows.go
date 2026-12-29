@@ -53,7 +53,7 @@ func (a *Analyzer) handsCallback(m codex.Member, i int, arg argument) bool {
 }
 
 func (a *Analyzer) takesCallable(p codex.Param) bool {
-	return a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return isCallable(t) || plainClosure(t) })
+	return a.anyOf(p.Type(), func(t types.Type) bool { return isCallable(t) || plainClosure(t) })
 }
 
 func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {

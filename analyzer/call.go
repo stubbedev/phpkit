@@ -2511,6 +2511,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		follows := a.standInCalled(c.Callee(), s)
 		a.namedRan(callable, args, c.Span(), s)
 		a.valueCalled(c.Callee(), callable, s)
+		a.lambdaGiven(lambda, args, s)
 		a.callableWritten(c.Callee(), callable, s)
 		a.referencesLent(declared{}, args, s)
 		result := a.givenByShared(lambda, a.callValue(callable, args, c.Span(), subject{value: callable}))

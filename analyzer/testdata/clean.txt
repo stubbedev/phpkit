@@ -6,6 +6,9 @@ byrefcallables.php:18:5 unused-expression the result of this expression is not u
 calibration.php:281:1 undetermined-template @template T of Calibration\unresolvedBag is not used by any parameter
 callables.php:31:1 mismatching-docblock-param-type @param of $callback in Clean\Callables\numbers is (callable(int): int)|float, which the native callable does not allow
 calledmethods.php:137:5 void-without-effects App\CalledMethods\Lazy::prepare returns nothing and has no effects
+calledonobjects.php:209:12 redundant-condition $on->n === 0 is always true
+calledonobjects.php:220:12 redundant-condition $on->n === 0 is always true
+calledonobjects.php:230:12 redundant-condition $on->n === 0 is always true
 carriedobjects.php:32:12 impossible-condition $box->held === 1 is always false
 carriedobjects.php:78:32 impossible-condition $rows === [] is always false
 closurebind.php:7:28 unread-property private property ClosureBinding\Request::$format is never read

@@ -30,16 +30,53 @@ func (a *Analyzer) capturedWritten(s *scope) {
 		return
 	}
 	for _, write := range writes {
-		if write.method != token.TextNone {
-			a.methodRan(write, s)
+		a.lambdaWrote(write, s)
+	}
+}
+
+// lambdaWrote forgets what a lambda writes on an object of its own code that a variable here
+// holds as well.
+func (a *Analyzer) lambdaWrote(write capturedWrite, s *scope) {
+	if write.method != token.TextNone {
+		a.methodRan(write, s)
+		return
+	}
+	var written valued
+	if write.within {
+		written = certain(a.arena.MixedArray(types.MaybeEmpty))
+	}
+	s.writeObject(write.variable, token.TextNone, write.reaches, written)
+}
+
+// lambdaGiven forgets what a lambda writes on the objects that it is called with.
+func (a *Analyzer) lambdaGiven(lambda ast.Expr, args []argument, s *scope) {
+	body, params, ok := lambdaParts(lambda)
+	if !ok {
+		return
+	}
+	for i, arg := range args {
+		key, named := a.stateKey(arg.value)
+		if !named || i >= params.Len() || !arg.typ.IsNil() && cannotHoldObject(arg.typ) {
 			continue
 		}
-		var written valued
-		if write.within {
-			written = certain(a.arena.MixedArray(types.MaybeEmpty))
+		param := ast.VariableName(a.src.Text, params.At(i).Var())
+		for _, write := range a.writesWithin(body, func(variable string) bool { return variable == param }, nil) {
+			write.variable = key
+			a.lambdaWrote(write, s)
 		}
-		s.writeObject(write.variable, token.TextNone, write.reaches, written)
 	}
+}
+
+func lambdaParts(lambda ast.Expr) (body ast.Node, params ast.Nodes[ast.Param], ok bool) {
+	switch lambda.Kind() {
+	case ast.KindClosure:
+		c := ast.Narrow[ast.Closure](lambda)
+		return c.Body().Node(), c.Params(), true
+	case ast.KindArrowFunction:
+		f := ast.Narrow[ast.ArrowFunction](lambda)
+		return f.Body().Node(), f.Params(), true
+	}
+	return body, params, false
 }
 
 // methodRan forgets what the method that a closure calls writes on the object it captured, and
@@ -92,11 +129,11 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 					a.fn.capturedByReference = append(a.fn.capturedByReference, name)
 				}
 			}
-			a.writesWithin(c.Body().Node(), func(variable string) bool { return a.capturedBy(c, variable) })
+			a.fn.captured = a.writesWithin(c.Body().Node(), func(variable string) bool { return a.capturedBy(c, variable) }, a.fn.captured)
 			return false
 		case ast.KindArrowFunction:
 			f := ast.Narrow[ast.ArrowFunction](n)
-			a.writesWithin(f.Body().Node(), func(variable string) bool { return !a.takes(f.Params(), variable) })
+			a.fn.captured = a.writesWithin(f.Body().Node(), func(variable string) bool { return !a.takes(f.Params(), variable) }, a.fn.captured)
 			return false
 		}
 		return true
@@ -122,10 +159,10 @@ func (a *Analyzer) takes(params ast.Nodes[ast.Param], variable string) bool {
 	return false
 }
 
-func (a *Analyzer) writesWithin(body ast.Node, captured func(variable string) bool) {
+func (a *Analyzer) writesWithin(body ast.Node, reached func(variable string) bool, writes []capturedWrite) []capturedWrite {
 	note := func(write capturedWrite, ok bool) {
-		if ok && captured(write.variable) && !slices.Contains(a.fn.captured, write) {
-			a.fn.captured = append(a.fn.captured, write)
+		if ok && reached(write.variable) && !slices.Contains(writes, write) {
+			writes = append(writes, write)
 		}
 	}
 	ast.Walk(body, func(n ast.Node) bool {
@@ -135,6 +172,7 @@ func (a *Analyzer) writesWithin(body ast.Node, captured func(variable string) bo
 		}
 		return true
 	})
+	return writes
 }
 
 func (a *Analyzer) methodCalledOn(call ast.MethodCall) (write capturedWrite, ok bool) {

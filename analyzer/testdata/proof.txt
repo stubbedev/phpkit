@@ -185,6 +185,12 @@ callablethrows.php:49:39 missing-throws-docblock CallableThrows\d5 can throw Run
 callablethrows.php:50:39 missing-throws-docblock CallableThrows\d6 can throw RuntimeException, which it does not declare
 callablethrows.php:51:58 missing-throws-docblock CallableThrows\d7 can throw RuntimeException, which it does not declare
 callablethrows.php:58:24 invalid-return-statement CallableThrows\c3 returns array{float|int<0, max>}, declared array<int>
+calledonobjects.php:17:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+calledonobjects.php:22:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+calledonobjects.php:74:27 unused-foreach-value foreach value $one is never read
+calledonobjects.php:145:23 unused-foreach-value foreach value $one is never read
+calledonobjects.php:159:23 unused-foreach-value foreach value $one is never read
+calledonobjects.php:217:23 unused-foreach-value foreach value $one is never read
 calledparameters.php:26:16 redundant-condition $x === 1 is always true
 capturedclosures.php:44:37 possible-integer-overflow int<min, -1>|int<1, max> - 1 can leave the integer range and become a float
 capturedclosures.php:44:31 unproven-call nothing shows that Closure accepts these arguments
