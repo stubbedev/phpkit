@@ -2249,6 +2249,23 @@ raised.php:147:5 uncaught-error Error can be thrown here, and nothing catches or
 raised.php:148:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:149:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:151:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:150:5 missing-throws-docblock Raised\relay can throw Relay\TableMetricsSchemaException, which it does not declare
+recordedmetrics.php:15:33 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:16:34 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:17:32 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:18:35 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:19:34 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:20:35 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:21:35 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:22:32 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:23:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:24:31 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:24:63 invalid-argument argument $metrics of Relay\Table::recordMetrics expects array<string, float|int|null>, array{'+hits': '1'} given
+recordedmetrics.php:25:35 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:26:32 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:26:133 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:27:63 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+recordedmetrics.php:28:26 missing-throws-docblock RecordedMetrics\other can throw Relay\TableMetricsSchemaException, which it does not declare
 redisoptions.php:3:64 unproven-call nothing shows that Redis::setOption accepts these arguments
 redisoptions.php:3:64 uncaught-error Error can be thrown here, and nothing catches or declares it
 redisoptions.php:5:70 unproven-call nothing shows that Relay\Relay::setOption accepts these arguments

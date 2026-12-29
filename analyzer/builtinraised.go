@@ -68,6 +68,8 @@ const (
 	methodAddAttribute              = "addAttribute"
 	statsFieldMarks                 = "+~="
 	mostStatsFields                 = 256
+	statsMarkLength                 = 1
+	mostStatsBuckets                = math.MaxUint32
 
 	unpackSeparator     = "/"
 	xmlRecover          = 1
@@ -237,24 +239,37 @@ func namesCountry(c thrownCall) bool {
 	}) || c.holds(secondArg, func(code types.Type) bool { return isTextLiteral(code) && len(code.Literal()) == countryCodeLength })
 }
 
+// recordsMetrics tells whether a series of metrics can be kept as asked: in whole buckets, and
+// of now, as a time that is given may lie outside of the retention.
 func recordsMetrics(c thrownCall) bool {
 	return c.holds(thirdArg, func(retention types.Type) bool {
 		return isIntLit(retention) && c.holds(secondArg, func(resolution types.Type) bool {
-			return isIntLit(resolution) && resolution.IntValue() > 0 && retention.IntValue()%resolution.IntValue() == 0
+			return isIntLit(resolution) && resolution.IntValue() > 0 && retention.IntValue()%resolution.IntValue() == 0 &&
+				retention.IntValue()/resolution.IntValue() <= mostStatsBuckets
 		})
-	}) && c.holds(fourthArg, statsFields)
+	}) && c.holds(fourthArg, c.statsFields) && c.absentOr(fifthArg, isNull)
 }
 
-func statsFields(atom types.Type) bool {
+func (c thrownCall) statsFields(atom types.Type) bool {
 	if !types.IsSealedShape(atom) || !atom.NonEmpty() || atom.Len() > mostStatsFields {
 		return false
 	}
+	names := make(map[string]struct{}, atom.Len())
 	for item := range atom.Elems() {
-		if name, ok := item.Key().StringValue(); !ok || name == token.TextNone || strings.IndexByte(statsFieldMarks, name[0]) < 0 {
+		key, ok := item.Key().StringValue()
+		if !ok || len(key) <= statsMarkLength || strings.IndexByte(statsFieldMarks, key[0]) < 0 || !c.from.allOf(item.Value(), statsValue) {
 			return false
 		}
+		names[key[statsMarkLength:]] = struct{}{}
 	}
-	return true
+	return len(names) == atom.Len()
+}
+
+func statsValue(atom types.Type) bool {
+	if atom.Kind() != types.KindFloatLit {
+		return isNull(atom) || isInt(atom)
+	}
+	return !math.IsInf(atom.FloatValue(), 0) && !math.IsNaN(atom.FloatValue())
 }
 
 // controlsCSV is for the functions that take a separator, an enclosure and an

@@ -1359,6 +1359,15 @@ function memory() {}
 function waiting() {}
 }
 
+namespace Relay {
+
+class Table
+{
+    /** @throws \Relay\TableMetricsSchemaException */
+    public static function recordMetrics() {}
+}
+}
+
 namespace MongoDB\Driver {
 
 class ClientEncryption
