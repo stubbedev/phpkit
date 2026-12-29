@@ -619,6 +619,15 @@ class DateTimeImmutable implements DateTimeInterface
     public function diff(DateTimeInterface $targetObject, bool $absolute = false): DateInterval {}
 }
 
+class PDOStatement
+{
+    /**
+     * @return resource|scalar|null
+     * @throws PDOException
+     */
+    public function fetchColumn(int $column = 0): mixed {}
+}
+
 class NumberFormatter
 {
     /** @return ($type is 3 ? float|false : int|false) */
