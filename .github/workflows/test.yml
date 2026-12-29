@@ -37,8 +37,10 @@ jobs:
               go generate ./ast
               git diff --exit-code
               packages=$(go list ./...)
-              go test -race -timeout 600s $(grep -v '/analyzer$' <<< "$packages")
+              go test -race -timeout 600s $(grep -v '/analyzer$\|/session$' <<< "$packages")
           # Each needs every core to stay within the limit.
+          - name: session
+            run: go test -race -timeout 600s ./session
           - name: analyzer
             run: go test -race -timeout 600s -skip "$NESTED|$STRAIGHT" ./analyzer
           - name: analyzer, nested code
