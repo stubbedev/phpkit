@@ -599,6 +599,20 @@ func (a *Analyzer) capturesHeld(c ast.Closure, refs []written, s *scope) {
 	}
 }
 
+// capturesExposed notes what a closure writes that other code may run later: one that is
+// handed on, or one that yields and writes while what it gave is iterated. A variable that
+// refers to an item is not among them, as the array that has it would be doubted with it.
+func (a *Analyzer) capturesExposed(c ast.Closure, refs []written, s *scope) {
+	for _, ref := range refs {
+		if len(s.slotsOf(ref.variable)) > 0 {
+			continue
+		}
+		if whole, items := codex.WritesReference(c, ref.variable, a.src.Text); (whole || items) && s.find(ref.variable) >= 0 {
+			s.expose(ref.variable)
+		}
+	}
+}
+
 func (a *Analyzer) arrowHolds(f ast.ArrowFunction, s *scope) {
 	if s.references.live() == 0 || a.strict&StrictAliases == 0 {
 		return

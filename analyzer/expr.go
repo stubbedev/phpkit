@@ -3535,6 +3535,9 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 			s.escape(ref.variable)
 		}
 	}
+	if !forgets && (generates(c.Node()) == generatorYes || !atOnce && !a.justCalled(c)) {
+		a.capturesExposed(c, refs, s)
+	}
 	s.watched.log.closureMade(c)
 	a.closureKeeping(c)
 	a.lambdaHandled(c.Expr(), a.capturedGiven)

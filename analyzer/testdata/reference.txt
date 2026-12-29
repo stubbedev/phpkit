@@ -844,6 +844,16 @@ capturedkeys.php:18:51 invalid-argument argument $values of PHPStan\dumpType exp
 capturedkeys.php:7:3 unread-variable variable $f is never read
 capturedkeys.php:17:12 unused-assignment value assigned to $w[$im] is never read
 capturedkeys.php:17:25 unused-assignment value assigned to $w[$m] is never read
+capturedlater.php:9:43 unread-variable variable $n2 is never read
+capturedlater.php:9:75 unused-foreach-value foreach value $x is never read
+capturedlater.php:9:81 unread-variable variable $n2 is never read
+capturedlater.php:26:116 redundant-condition $n === 1 is always true
+capturedlater.php:27:101 redundant-condition $n === 1 is always true
+capturedlater.php:28:110 impossible-condition $n === 1 is always false
+capturedlater.php:41:18 mixed-iterator foreach over mixed, which is not iterable
+capturedlater.php:42:22 mixed-iterator foreach over mixed, which is not iterable
+capturedlater.php:46:37 possibly-invalid-function-call invoking array<mixed, mixed>, which might not be callable
+capturedlater.php:49:32 possibly-invalid-function-call invoking mixed, which might not be callable
 capturedtypes.php:10:9 non-existent-method method Capturedtypes\P::t() does not exist
 capturedtypes.php:10:25 non-existent-method method Capturedtypes\P::t() does not exist
 capturedtypes.php:10:44 non-existent-method method Capturedtypes\P::t() does not exist

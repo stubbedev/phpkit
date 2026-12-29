@@ -10245,7 +10245,8 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 230:18 $before => 1
 230:10 gettype($before) => 'integer'
 230:36 $after => int|null
-230:28 gettype($after) => 'integer'|'NULL'
+230:28 gettype($after) => string
+230:28 enforced gettype($after)
 230:45 "\n" => "\n"
 230:5 scope $x: int|null, $held: array{Closure(): void}, $before: 1, $after: int|null
 233:23 enforced int $x
