@@ -1714,6 +1714,7 @@ matchedafter.php:47:28 match-not-exhaustive match on $type does not handle int<m
 matchedafter.php:47:21 missing-throws-docblock App\MatchedAfter\Written::property can throw UnhandledMatchError, which it does not declare
 matchedafter.php:55:28 match-not-exhaustive match on $type does not handle int<min, 0>|int<3, max>
 matchedafter.php:55:21 missing-throws-docblock App\MatchedAfter\Written::item can throw UnhandledMatchError, which it does not declare
+matchedagain.php:20:9 possibly-invalid-return-statement MatchedAgain\Range::clamp returns DateTimeImmutable|null, declared DateTimeImmutable
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
 mixedbytes.php:10:5 uncaught-error Error can be thrown here, and nothing catches or declares it

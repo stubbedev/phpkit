@@ -225,6 +225,23 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 	a.report(typed(MatchNotExhaustive, m.Subject().Span(), m.Subject().Span().Text(a.src.Text), remaining))
 }
 
+// comparesDoubted tells whether the subject was doubted when PHP read it, which it does once and
+// before the arms, or what an arm compares it with.
+func (a *Analyzer) comparesDoubted(m ast.Match, mark int) bool {
+	if a.evaluated(m.Subject(), mark).doubted {
+		return true
+	}
+	evaluated := a.evaluationsInTurn(mark)
+	for _, arm := range m.Arms().All() {
+		for _, cond := range arm.Conds().All() {
+			if ev, ok := evaluated(cond); ok && ev.doubted {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (a *Analyzer) handles(thrown types.Type) bool {
 	return a.declares(a.flow.covers[a.flow.coverFrom:], thrown) || a.declaresThrown(thrown)
 }

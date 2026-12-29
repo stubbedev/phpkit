@@ -156,6 +156,9 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	truth, doubted := undecidable, a.flow.doubts && a.doubtedSince(mark) && a.isDoubted(e, mark, s)
 	if doubted && !isLogical(e) {
 		t = a.unlessDecided(t)
+		if m, ok := ast.As[ast.Match](e); ok && !a.comparesDoubted(m, mark) {
+			a.exhaustive(m, mark)
+		}
 	} else {
 		t, truth = a.concludeWithKeys(e, t, mark, s)
 	}

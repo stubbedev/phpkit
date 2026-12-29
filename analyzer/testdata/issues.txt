@@ -866,6 +866,7 @@ matchcover.php:40:27 match-not-exhaustive match on $value does not handle 3
 matchcover.php:55:35 match-not-exhaustive match on $value does not handle 3
 matchcover.php:98:14 dead-catch UnhandledMatchError is caught, but the try block never throws it
 matchcover.php:100:27 match-not-exhaustive match on $value does not handle 3
+matchedcalls.php:30:19 match-not-exhaustive match on $driver->name() does not handle string
 maybeoffsets.php:35:1 missing-iterable-value-type App\MaybeOffsets\probe has parameter $tr with no value type in iterable type Traversable
 maybeoffsets.php:37:20 invalid-array-access offset 1 accessed on T
 maybeoffsets.php:38:20 invalid-array-access offset 1 accessed on S
