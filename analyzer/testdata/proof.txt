@@ -2816,6 +2816,14 @@ usedgenerators.php:274:5 spent-value $other->g is left holding a generator that 
 usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
 usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
 usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare
+wrappedgenerators.php:5:108 missing-throws-docblock WrappedGenerators\i1 can throw Exception, which it does not declare
+wrappedgenerators.php:6:108 missing-throws-docblock WrappedGenerators\i2 can throw Exception, which it does not declare
+wrappedgenerators.php:7:102 missing-throws-docblock WrappedGenerators\i3 can throw Exception, which it does not declare
+wrappedgenerators.php:9:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+wrappedgenerators.php:9:113 mixed-conversion echo cannot convert mixed
+wrappedgenerators.php:9:128 missing-throws-docblock WrappedGenerators\i5 can throw Exception, which it does not declare
+wrappedgenerators.php:10:105 mixed-conversion echo cannot convert mixed
+wrappedgenerators.php:10:120 missing-throws-docblock WrappedGenerators\i6 can throw Exception, which it does not declare
 foreigncalls.php:71:5 unused-pure-result calling ForeignCallsProven\twice on its own has no effect: it is pure and its result is not used
 foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it is pure and its result is not used
 leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used

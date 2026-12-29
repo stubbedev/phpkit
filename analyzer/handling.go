@@ -348,7 +348,7 @@ func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.P
 		return 0
 	case a.anyOf(typ, isResource):
 		return operates
-	case d.kind != FunctionCall && a.anyOf(typ, a.mayGenerate):
+	case d.kind != FunctionCall && a.anyOf(a.templateBounds(typ), a.mayGenerate):
 		return handlesGenerator
 	case !a.anyOf(typ, isCallable):
 		return a.callbacksHandling(d, args, s)
