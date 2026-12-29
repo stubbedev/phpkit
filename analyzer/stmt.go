@@ -79,6 +79,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	}
 	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:evaluated], a.flow.replaced[:replaced]
 	a.declared, a.declaredFrom = a.declared[:mark], outer
+	a.letGoOfCopies(s, st.Span().End)
 }
 
 func (a *Analyzer) assignedVariable(st ast.Stmt) string {

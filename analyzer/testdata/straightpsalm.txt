@@ -2,7 +2,6 @@
 methods methods 0 -
 privates methods 0 -
 results methods 1 -
-returns names 1 "chunks variables"
 keysofmany names 1 -
 heirs methods 0 -
 heirswithhook methods 0 -

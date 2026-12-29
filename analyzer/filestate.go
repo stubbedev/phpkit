@@ -28,6 +28,7 @@ func (a *Analyzer) leaveFile() {
 	a.declaredNames.reset()
 	a.propertyNames.reset()
 	a.useNames.reset()
+	a.leading.reset()
 	a.calledNames.reset()
 	a.methodUses.reset()
 	clear(a.handedDown)
