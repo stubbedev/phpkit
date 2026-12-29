@@ -1,0 +1,92 @@
+restored.php:60 (new Plain())->kept . ''
+	restored.php:60 '' (computes)
+	restored.php:9 'plain' (computes, property, default)
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+restored.php:61 (new Listed())->kept . ''
+	restored.php:61 '' (computes)
+	restored.php:14 'listed' (computes, property, default)
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): object held by
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+restored.php:62 (new ByHand())->kept . ''
+	restored.php:62 '' (computes)
+	restored.php:19 'by hand' (computes, property, default)
+	restored.php:30 'restored' (computes, property, property, computes)
+	restored.php:77 new ByHand() (computes, property, property, computes, item, is, argument, computes)
+	restored.php:70 new Listed() (computes, property, property, computes, item, is, argument, is, computes)
+	restored.php:24 'given' (computes, property, property, computes, item, is, argument, result, item)
+	restored.php:14 'listed' (computes, property, property, computes, item, is, argument, is, property, default)
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): object held by
+restored.php:63 (new Refused())->kept . ''
+	restored.php:63 '' (computes)
+	restored.php:36 'refused' (computes, property, default)
+restored.php:64 (new OfFile('app.php'))->kept . ''
+	restored.php:64 '' (computes)
+	restored.php:46 'of a file' (computes, property, default)
+	restored.php:64 'app.php' (computes, property, property)
+restored.php:65 (new Heir())->kept . ''
+	restored.php:65 '' (computes)
+	restored.php:51 'base' (computes, property, default)
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]])->kept . ''
+	restored.php:71 '' (computes)
+	restored.php:71 'allowed_classes' (computes, item, computes, item)
+	restored.php:24 ['given' => $this->kept] (computes, item, result)
+	restored.php:71 Listed::class (computes, item, computes, item, item)
+	restored.php:70 new Listed() (computes, item, computes, is, computes)
+	restored.php:40 'refused' (computes, property)
+	restored.php:36 'refused' (computes, property, default)
+	restored.php:9 'plain' (computes, property, default)
+	restored.php:46 'of a file' (computes, property, default)
+	restored.php:64 'app.php' (computes, property)
+	restored.php:14 'listed' (computes, property, default)
+	restored.php:19 'by hand' (computes, property, default)
+	restored.php:51 'base' (computes, property, default)
+	restored.php:30 'restored' (computes, property, property, computes)
+	restored.php:77 new ByHand() (computes, property, property, computes, item, is, argument, computes)
+	restored.php:24 'given' (computes, property, property, computes, item, is, argument, result, item)
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): computed name
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): object held by
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+restored.php:72 unserialize($text, ['allowed_classes' => false])
+	restored.php:72 false (computes, item)
+	restored.php:72 'allowed_classes' (computes, item)
+	restored.php:70 new Listed() (computes, is, computes)
+	restored.php:24 'given' (result, item)
+	restored.php:19 'by hand' (result, item, property, default)
+	restored.php:14 'listed' (computes, is, property, default)
+	restored.php:30 'restored' (result, item, property, property, computes)
+	restored.php:77 new ByHand() (result, item, property, property, computes, item, is, argument, computes)
+	restored.php:24 'given' (result, item, property, property, computes, item, is, argument, result, item)
+	open: restored.php:72 unserialize($text, ['allowed_classes' => false]): computed name
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): object held by
+restored.php:78 $restored
+	restored.php:77 new ByHand() (is, computes, computes)
+	restored.php:24 'given' (is, result, item)
+	restored.php:24 'given' (is, computes, result, item)
+	restored.php:19 'by hand' (is, computes, property, default)
+	restored.php:30 'restored' (is, computes, property, property, computes)
+	restored.php:70 new Listed() (is, computes, property, property, computes, item, is, argument, is, computes)
+	restored.php:14 'listed' (is, computes, property, property, computes, item, is, argument, is, property, default)
+	open: restored.php:77 unserialize(serialize(new ByHand())): computed name
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): object held by
+restored.php:79 $restored->kept . ''
+	restored.php:79 '' (computes)
+	restored.php:77 new ByHand() (computes, item, is, computes, computes)
+	restored.php:40 'refused' (computes, property)
+	restored.php:36 'refused' (computes, property, default)
+	restored.php:9 'plain' (computes, property, default)
+	restored.php:46 'of a file' (computes, property, default)
+	restored.php:64 'app.php' (computes, property)
+	restored.php:14 'listed' (computes, property, default)
+	restored.php:19 'by hand' (computes, property, default)
+	restored.php:51 'base' (computes, property, default)
+	restored.php:24 ['given' => $this->kept] (computes, item, is, result)
+	restored.php:24 'given' (computes, item, is, computes, result, item)
+	restored.php:30 'restored' (computes, property, property, computes)
+	restored.php:70 new Listed() (computes, property, property, computes, item, is, argument, is, computes)
+	open: restored.php:77 unserialize(serialize(new ByHand())): computed name
+	open: restored.php:71 unserialize($text, ['allowed_classes' => [Listed::class]]): object held by
+	open: restored.php:77 unserialize(serialize(new ByHand())): object held by

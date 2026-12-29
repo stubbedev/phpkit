@@ -259,8 +259,15 @@ func (f *Flow) found(w *flowWalk) FlowWalk {
 			leads[s.by] = true
 		}
 	}
+	told := make(map[FlowOpen]struct{}, len(w.opens))
 	for _, o := range w.opens {
-		out.Open = append(out.Open, FlowOpen{By: at[o.step], Path: o.path, Node: o.node, Use: o.use})
+		open := FlowOpen{Path: o.path, Node: o.node, Use: o.use}
+		if _, twice := told[open]; twice {
+			continue
+		}
+		told[open] = struct{}{}
+		open.By = at[o.step]
+		out.Open = append(out.Open, open)
 	}
 	return out
 }
@@ -425,6 +432,9 @@ func (f *Flow) linkProperty(of classProperty, declared declaredProperty, above [
 	}
 	if of.class == token.TextNone {
 		return
+	}
+	if declared.restored {
+		leads(cellKey{kind: cellHeldIn, path: anyRestored}, at, flowOutOf)
 	}
 	leads(at, cellKey{kind: cellHeldOut, path: of.class}, flowInto)
 	leads(cellKey{kind: cellHeldInBelow, path: of.class}, at, flowOutOf)

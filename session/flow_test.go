@@ -14,16 +14,18 @@ import (
 )
 
 const (
-	flowsProject  = "../internal/soundness/testdata/flows"
-	originsGolden = "testdata/origins.txt"
-	reachesGolden = "testdata/reaches.txt"
-	flowSink      = "sink("
-	flowPlace     = "%s:%d %s"
-	flowSymbol    = "%v %s"
-	flowEnd       = "\t%s%s"
-	flowKinds     = " (%v)"
-	flowUnknown   = "\topen: %s: %v"
-	kindSeparator = ", "
+	flowsProject     = "../internal/soundness/testdata/flows"
+	restoringProject = "../internal/soundness/testdata/restoring"
+	originsGolden    = "testdata/origins.txt"
+	restoringGolden  = "testdata/restoring.txt"
+	reachesGolden    = "testdata/reaches.txt"
+	flowSink         = "sink("
+	flowPlace        = "%s:%d %s"
+	flowSymbol       = "%v %s"
+	flowEnd          = "\t%s%s"
+	flowKinds        = " (%v)"
+	flowUnknown      = "\topen: %s: %v"
+	kindSeparator    = ", "
 )
 
 type flowReport struct {
@@ -33,8 +35,8 @@ type flowReport struct {
 	lines []string
 }
 
-func newFlowReport(t *testing.T) *flowReport {
-	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
+func newFlowReport(t *testing.T, project string) *flowReport {
+	_, s := openAt(t, project, analyzer.Configure(analyzer.DefaultLevel))
 	return &flowReport{t: t, s: s, flow: s.Flow()}
 }
 
@@ -107,18 +109,24 @@ func sinkArgument(n ast.Node, src string) (ast.Expr, bool) {
 }
 
 func TestOrigins(t *testing.T) {
-	r := newFlowReport(t)
+	for project, golden := range map[string]string{flowsProject: originsGolden, restoringProject: restoringGolden} {
+		t.Run(golden, func(t *testing.T) { originsOf(t, project, golden) })
+	}
+}
+
+func originsOf(t *testing.T, project, golden string) {
+	r := newFlowReport(t, project)
 	r.each(func(path string, seen session.Inspection, n ast.Node) {
 		if of, ok := sinkArgument(n, seen.Src); ok {
 			walk, err := r.flow.Origins(path, of.ID(), nil)
 			r.asked(path, of.ID(), walk, err, func(step session.FlowStep) bool { return step.End })
 		}
 	})
-	r.check(originsGolden)
+	r.check(golden)
 }
 
 func TestReaches(t *testing.T) {
-	r := newFlowReport(t)
+	r := newFlowReport(t, flowsProject)
 	type place struct {
 		path string
 		node ast.NodeID

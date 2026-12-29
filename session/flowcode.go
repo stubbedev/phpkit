@@ -24,6 +24,9 @@ const (
 	// anyStatic stands for a class that has the static properties and constants of all, which
 	// no object holds.
 	anyStatic = token.TextStatic
+	// anyRestored stands for the classes that unserialize() makes objects of. It is no name that a
+	// class can have.
+	anyRestored = "unserialize()"
 
 	callsOfCallables    = "callable"
 	callsOfConstructors = "new"
@@ -95,8 +98,9 @@ type classProperty struct {
 
 // declaredProperty tells how a class declares a property, and which classes above do so too.
 type declaredProperty struct {
-	above  []string
-	static bool
+	above    []string
+	static   bool
+	restored bool
 }
 
 // fileFlows is what the code of a file leads from and to.
@@ -158,13 +162,15 @@ type flowReader struct {
 	taken map[ast.NodeID]bool
 	// given are the arguments that a call was seen to write to.
 	given map[flowGiven]bool
+	// restored tells of classes whether unserialize() may write their properties.
+	restored map[string]bool
 }
 
 func (s *Session) flowsOf(path string, in Declarations, seen Inspection) fileFlows {
 	f := flowReader{
 		params: map[cellKey]ast.NodeID{}, above: map[string][]string{}, declared: map[classProperty]declaredProperty{},
 		s: s, in: in, seen: seen, path: path, shared: map[flowVariable]bool{}, named: map[flowVariable]bool{},
-		exports: map[ast.NodeID]bool{programCode: true}, offsets: map[ast.NodeID]ast.NodeID{}, refers: map[ast.NodeID]bool{}, given: map[flowGiven]bool{}, taken: map[ast.NodeID]bool{},
+		exports: map[ast.NodeID]bool{programCode: true}, offsets: map[ast.NodeID]ast.NodeID{}, refers: map[ast.NodeID]bool{}, given: map[flowGiven]bool{}, restored: map[string]bool{}, taken: map[ast.NodeID]bool{},
 	}
 	f.program()
 	f.reads()
@@ -468,6 +474,7 @@ func (f *flowReader) property(class, name string) (cellKey, []string) {
 		if look, ok := k.Property(name); ok {
 			found.static = look.Member().Flags()&symbols.Static != 0
 		}
+		found.restored = !found.static && f.restoredBelow(k)
 		for a := range k.Ancestors() {
 			if a.Declares(codex.Unnoted{}, symbols.Property, name) {
 				found.above = append(found.above, a.Name())

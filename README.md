@@ -984,9 +984,10 @@ known. Each `FlowStep` has its place and its `Kind`; `Way(step)` gives the steps
 the call that a function was entered by and no other. `FlowComputes` is a value
 that is made of the other, as `trim($x)` or `"a $x"` is: `follow` decides whether to go on
 from a step. `Open` has the places where something unknown may give or take the value, with
-the reason; without one the answer is complete but for three things: what `$x` decides, as in
-`$x ? 1 : 2`, what is written to a file, a database or the output buffer and read back, and what
-reflection reads of attributes and of the defaults of parameters. The first question reads the file it is about, one
+the reason, each once; without one the answer is complete but for three things: what `$x`
+decides, as in `$x ? 1 : 2`, what is written to a file, a database or the output buffer and
+read back, and what reflection reads of attributes and of the defaults of parameters. `unserialize()` may write the properties of the classes that `allowed_classes` lists, or
+of all that PHP can unserialize. The first question reads the file it is about, one
 that leaves it by a parameter or a property all files, and what was read stays for the next.
 `Inspection.ParameterAt(offset)` gives the function that has a parameter, and its place there.
 

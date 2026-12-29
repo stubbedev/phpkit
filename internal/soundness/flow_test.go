@@ -22,8 +22,8 @@ import (
 )
 
 const (
-	projectFlows       = "flows"
 	flowsDir           = "testdata/flows"
+	restoringDir       = "testdata/restoring"
 	markedText         = `^[\w %.,;-]*$`
 	marker             = "qz%dkw"
 	markerPattern      = `(?i)qz(\d+)kw`
@@ -54,11 +54,12 @@ type marked struct {
 // literal to it, or that Flow tells of something that is not known on the way.
 func TestFlowsHoldAtRunTime(t *testing.T) {
 	php := phpref.ImagePHP(t)
-	for _, name := range append([]string{projectFlows}, projects[:]...) {
-		dir := filepath.Join(projectsDir, name)
-		if name == projectFlows {
-			dir = flowsDir
-		}
+	dirs := []string{flowsDir, restoringDir}
+	for _, project := range projects {
+		dirs = append(dirs, filepath.Join(projectsDir, project))
+	}
+	for _, dir := range dirs {
+		name := filepath.Base(dir)
 		t.Run(name, func(t *testing.T) {
 			m := markProgram(t, php, name, dir)
 			m.write()

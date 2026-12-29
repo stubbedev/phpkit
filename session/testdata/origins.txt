@@ -484,7 +484,6 @@ closures.php:56 $queue->run('given to the job')
 	objects.php:170 'in a slot' (result, computes, property, shares, item, is, property, property, item, is, argument)
 	open: closures.php:47 $job($with): callable from elsewhere
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
-	open: closures.php:47 $job($with): callable from elsewhere
 	open: more.php:255 foreach ($kept as &$each) {: any value
 	open: objects.php:151 mixed $offset: caller from elsewhere
 	open: objects.php:151 mixed $value: caller from elsewhere
@@ -816,8 +815,8 @@ more.php:80 $any->title()
 	objects.php:171 'in the last' (result, computes, property, shares, item, is, property, property, item, is, argument)
 	objects.php:170 'in a slot' (result, computes, property, shares, item, is, property, property, item, is, argument)
 	more.php:82 'anonymous' (result, computes, property, shares, item, is, property, property, item, is, is, argument, computes, property, property, argument)
-	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: more.php:255 foreach ($kept as &$each) {: any value
+	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: objects.php:151 mixed $offset: caller from elsewhere
 	open: objects.php:151 mixed $value: caller from elsewhere
 more.php:81 $any->fluent('fluently')->speak()
@@ -863,8 +862,8 @@ more.php:87 $anonymous->of
 	objects.php:170 'a' (property, shares, item, is, property, property, item, is, is, argument)
 	objects.php:171 'in the last' (property, shares, item, is, property, property, item, is, argument)
 	objects.php:170 'in a slot' (property, shares, item, is, property, property, item, is, argument)
-	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: more.php:255 foreach ($kept as &$each) {: any value
+	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: objects.php:151 mixed $offset: caller from elsewhere
 	open: objects.php:151 mixed $value: caller from elsewhere
 more.php:88 (clone $any)->fluent('cloned')->speak()
@@ -995,7 +994,6 @@ more.php:89 unserialize(serialize($anonymous->of))
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: closures.php:47 $job($with): callable from elsewhere
 	open: more.php:255 foreach ($kept as &$each) {: any value
-	open: closures.php:47 $job($with): callable from elsewhere
 	open: objects.php:151 mixed $offset: caller from elsewhere
 	open: objects.php:151 mixed $value: caller from elsewhere
 more.php:117 $loose->set

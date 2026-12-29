@@ -736,10 +736,7 @@ func (f *flowReader) runsBuiltin(n ast.Node, use analyzer.Use) {
 			f.readsStatic(at, flowMade, keyedItem{})
 		}
 		if use.Name == functionUnserialize {
-			made := analyzer.Use{Kind: analyzer.UseWrite, Why: analyzer.UnknownHeld}
-			f.open(at, n.ID(), made, true)
-			f.class(anyClass)
-			f.open(cellKey{kind: cellHeldIn, path: anyClass}, n.ID(), made, false)
+			f.unserializes(n)
 		}
 		f.writesArguments(n, fn)
 	}
