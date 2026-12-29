@@ -1,9 +1,9 @@
-12:14 [8.3] $l + $n => array
-13:14 [8.3] $n + $l => array
-14:14 [8.3] $l + $ia => array
-15:14 [8.3] $l + $sa => array
-16:14 [8.3] $l + $fa => array
-17:14 [8.3] $l + $oa => array
+12:14 [8.3] $l + $n => array<int>
+13:14 [8.3] $n + $l => array<int>
+14:14 [8.3] $l + $ia => array<int>
+15:14 [8.3] $l + $sa => array<int>
+16:14 [8.3] $l + $fa => array<int>
+17:14 [8.3] $l + $oa => array<int>
 18:14 [8.3] $l + $it => mixed
 18:14 [8.3] invalid-operand + on array<int> and iterable<int>
 19:14 [8.3] $fa + $fa => 0|array<int>

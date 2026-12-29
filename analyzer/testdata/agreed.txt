@@ -2184,7 +2184,7 @@ ternaryconditions.php:24:39 invalid-argument argument $type of Agreed\shown expe
 textconversions.php:17:155 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<Agreed\Textconversions\Scalar>, list<Agreed\Textconversions\Boolean>, list<Agreed\Textconversions\Double>, list<Agreed\Textconversions\Number>, list<Agreed\Textconversions\Numeric>, list<Agreed\Textconversions\Integer>, list<Agreed\Textconversions\Resource>, list<Agreed\Textconversions\Scalar>, list<Agreed\Textconversions\Integer>, list<never>, list<Agreed\Textconversions\Nothing>, list<Agreed\Textconversions\Callback>} given
 textconversions.php:23:1 missing-type-arguments Agreed\Textconversions\c has parameter $s with generic SplObjectStorage but no type arguments
 textconversions.php:23:1 unknown-param-tag @param references $st, which is not a parameter
-textconversions.php:24:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, string, string, non-empty-string, non-empty-string, array, array} given
+textconversions.php:24:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, string, string, non-empty-string, non-empty-string, array<string, int>, array<string, int>} given
 textconversions.php:35:3 missing-iterable-value-type Agreed\Textconversions\Tr::ft has parameter $t with no value type in iterable type array
 textconversions.php:35:3 unused-method private method Agreed\Textconversions\Tr::ft() is never called
 textconversions.php:37:197 invalid-argument argument $callback of array_map expects (callable(int, string): string)|null, Closure(string, string): string given

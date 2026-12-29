@@ -3324,12 +3324,8 @@ introspection.php:25:39 invalid-argument argument $object_or_class of class_impl
 introspection.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string> given
 introspection.php:26:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, interface-string>|false given
 introspection.php:26:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, trait-string>|false given
-introspection.php:26:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
-introspection.php:28:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-introspection.php:29:24 invalid-argument argument $class of class_exists expects string, mixed given
-introspection.php:29:75 invalid-argument argument $interface of interface_exists expects string, mixed given
-introspection.php:30:25 invalid-argument argument $class of class_exists expects string, mixed given
-introspection.php:30:68 invalid-argument argument $interface of interface_exists expects string, mixed given
+introspection.php:26:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string> given
+introspection.php:28:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 introspection.php:23:20 unread-variable variable $f is never read
 introspection.php:30:7 unread-variable variable $t is never read
 introspection.php:34:24 mixed-array-access offset non-falsy-string accessed on mixed
@@ -3366,8 +3362,8 @@ introspection.php:66:72 invalid-argument argument $string of substr expects stri
 introspection.php:66:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string>|false given
 introspection.php:67:22 invalid-argument argument $string of substr expects string, mixed given
 introspection.php:67:61 invalid-argument argument $string of substr expects string, mixed given
-introspection.php:68:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
-introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+introspection.php:68:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{string, ...<int<0, max>, string>} given
+introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<mixed> given
 introspection.php:11:23 too-wide-property-type property Introspection\C::$fmt is never assigned false, so it can be removed from the property type
 issetscalars.php:8:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
 issetscalars.php:8:31 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int> given
@@ -3864,14 +3860,14 @@ loosecomparisons.php:36:14 invalid-argument argument $values of PHPStan\dumpType
 loosecomparisons.php:37:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 loosecomparisons.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<Loosecomparisons\C>|null given
 loosecomparisons.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<mixed> given
-loosecomparisons.php:47:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
-loosecomparisons.php:48:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+loosecomparisons.php:47:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int|string> given
+loosecomparisons.php:48:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int|string> given
 loosecomparisons.php:49:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|array<string> given
 loosecomparisons.php:50:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int|string>|int given
 loosecomparisons.php:51:14 invalid-operand + on array<int>|int and int
 loosecomparisons.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-loosecomparisons.php:52:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
-loosecomparisons.php:53:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
+loosecomparisons.php:52:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int|string> given
+loosecomparisons.php:53:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: int, ...<array-key, string>} given
 loosecomparisons.php:54:14 invalid-operand + on array<int, int> and int
 loosecomparisons.php:54:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 loosecomparisons.php:55:14 invalid-operand + on string|false and array<string>|false

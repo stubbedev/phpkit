@@ -545,3 +545,17 @@ phpstan vendor/guzzlehttp/guzzle/src/Handler/HeaderProcessor.php 303 cast.useles
 phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 746 cast.useless numberedheaders.php
 phpstan vendor/symfony/process/Process.php 374 cast.useless numberedenvironment.php
 psalm vendor/laravel/framework/src/Illuminate/Support/DateFactory.php 240 InvalidStringClass datednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 489 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 490 argument.type inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 492 argument.type inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 492 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 494 argument.type inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 496 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 498 argument.type inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 498 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 499 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 501 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 506 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 508 offsetAccess.invalidOffset inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 511 argument.type inheritednames.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 519 offsetAccess.invalidOffset inheritednames.php

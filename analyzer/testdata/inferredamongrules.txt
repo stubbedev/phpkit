@@ -394,10 +394,6 @@ reference:
 - idempotenttemplates.php:34:337 invalid-operand . on mixed and 'a'
 - impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given
 - impureclosures.php:60:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): mixed) given
-- introspection.php:29:24 invalid-argument argument $class of class_exists expects string, mixed given
-- introspection.php:29:75 invalid-argument argument $interface of interface_exists expects string, mixed given
-- introspection.php:30:25 invalid-argument argument $class of class_exists expects string, mixed given
-- introspection.php:30:68 invalid-argument argument $interface of interface_exists expects string, mixed given
 - introspection.php:37:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 - introspection.php:38:7 invalid-destructuring destructuring mixed, which might be no array
 - introspection.php:62:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -410,7 +406,7 @@ reference:
 - introspection.php:66:72 invalid-argument argument $string of substr expects string, mixed given
 - introspection.php:67:22 invalid-argument argument $string of substr expects string, mixed given
 - introspection.php:67:61 invalid-argument argument $string of substr expects string, mixed given
-- introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+- introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<mixed> given
 - issetscalars.php:31:45 invalid-argument argument $string of strlen expects string, object given
 - issetscalars.php:31:55 non-existent-property property object::$zz does not exist
 - loosecomparisons.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -567,14 +563,6 @@ reference:
 + idempotenttemplates.php:34:337 invalid-operand . on PHPStan\Probe and 'a'
 + impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): int given
 + impureclosures.php:60:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): int) given
-+ introspection.php:29:24 invalid-argument argument $class of class_exists expects string, PHPStan\Probe given
-+ introspection.php:29:11 impossible-condition class_exists($use, false) is always false
-+ introspection.php:29:75 invalid-argument argument $interface of interface_exists expects string, PHPStan\Probe given
-+ introspection.php:29:58 impossible-condition interface_exists($use, false) is always false
-+ introspection.php:30:25 invalid-argument argument $class of class_exists expects string, PHPStan\Probe given
-+ introspection.php:30:12 impossible-condition class_exists($use, false) is always false
-+ introspection.php:30:68 invalid-argument argument $interface of interface_exists expects string, PHPStan\Probe given
-+ introspection.php:30:51 impossible-condition interface_exists($use, false) is always false
 + introspection.php:36:19 non-nullable-coalesce $r on the left side of ?? is always set and never null
 + introspection.php:37:16 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'int'|'string'|PHPStan\Probe given
 + introspection.php:38:28 impossible-condition \is_string($r) is always false
@@ -589,7 +577,7 @@ reference:
 + introspection.php:66:72 invalid-argument argument $string of substr expects string, PHPStan\Probe given
 + introspection.php:67:22 invalid-argument argument $string of substr expects string, PHPStan\Probe given
 + introspection.php:67:61 invalid-argument argument $string of substr expects string, PHPStan\Probe given
-+ introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
++ introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{string, ...<int<0, max>, string>} given
 + issetscalars.php:31:45 invalid-argument argument $string of strlen expects string, PHPStan\Probe given
 + issetscalars.php:31:55 non-existent-property property PHPStan\Probe::$zz does not exist
 + loosecomparisons.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given

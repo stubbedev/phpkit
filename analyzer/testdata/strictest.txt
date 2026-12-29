@@ -1,3 +1,6 @@
+arraysums.php:27:27 invalid-argument argument $class of is_a expects string, mixed given
+arraysums.php:42:5 invalid-return-statement ArraySums\hidden returns non-empty-array, declared array<string>
+arraysums.php:51:5 invalid-return-statement ArraySums\wrong returns non-empty-array<int>, declared array<string>
 catchstates.php:43:16 possibly-null-method-call method allowsNull() called on ReflectionType|null, which might be null
 catchstates.php:56:16 possibly-null-method-call method allowsNull() called on ReflectionType|null, which might be null
 catchstates.php:52:14 unread-variable variable $t is never read
