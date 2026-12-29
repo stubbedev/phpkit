@@ -50,6 +50,9 @@ type exit struct {
 	// overlaid tells that a foreach in the body puts its own keys or items in a variable
 	// of this one.
 	overlaid bool
+	// rearranged tells that the body writes to what a foreach goes over otherwise than to the
+	// item at hand, so that its items need not be those the loop came by.
+	rearranged bool
 	// primed tells that the body is walked for the first time, with what was there before the
 	// loop, only to learn what it leaves for the next walk.
 	primed bool
@@ -269,10 +272,29 @@ func (a *Analyzer) sweptWritten(target ast.Expr, s *scope) {
 		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && s.references.live() > 0 && a.sameState(f.Subject(), whole) {
 			a.keepSweptItems(e, f.Subject(), s)
 		}
+		if f, ok := ast.As[ast.Foreach](e.stmt); ok && a.sameState(itemRoot(f.Subject()), target) {
+			e.rearranged = e.rearranged || a.rearranges(e, f, whole)
+		}
 		if subject, ok := a.sweeping(e.stmt); ok && e.swept.IsNil() && a.sameState(itemRoot(subject), target) {
 			e.swept = subject
 		}
 	}
+}
+
+// rearranges tells whether a write to what a foreach goes over, or to something in or around it,
+// is to another item than the one at hand. One by reference still comes to those that are added.
+func (a *Analyzer) rearranges(e *exit, f ast.Foreach, target ast.Expr) bool {
+	for d, ok := ast.As[ast.ArrayDimFetch](target); ok; d, ok = ast.As[ast.ArrayDimFetch](d.Array()) {
+		if !a.sameState(d.Array(), f.Subject()) {
+			continue
+		}
+		if d.Dim().IsNil() {
+			return !f.ByRef()
+		}
+		at, known := a.stateKey(d.Expr())
+		return !known || at != e.dim
+	}
+	return true
 }
 
 // keepSweptItems notes what refers to items of what a foreach goes over, before its variable is
@@ -532,13 +554,16 @@ func (a *Analyzer) iterationTakes(f ast.Foreach, target ast.Expr) bool {
 
 func (a *Analyzer) iterationWritten(st ast.Stmt, e *exit, back *scope) iteration {
 	f, ok := ast.As[ast.Foreach](st)
-	if !ok || back.exited || e.overlaid || !a.narrowable(f.Subject()) || a.itemAnnotated(e.element) {
+	if !ok || back.exited || e.overlaid || e.rearranged || !a.narrowable(f.Subject()) || a.itemAnnotated(e.element) {
 		return iteration{}
 	}
 	if f.ByRef() {
 		return iteration{value: back.replacedItem(e.element)}
 	}
 	if e.dim == token.TextNone {
+		if _, known := back.get(a.pathKey(f.Subject())); !known {
+			return iteration{}
+		}
 		element, _ := back.iterated(e.element)
 		return iteration{value: element}
 	}

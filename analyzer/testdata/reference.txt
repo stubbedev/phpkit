@@ -6883,7 +6883,7 @@ validatedelements.php:22:45 unused-foreach-key foreach key $k is never read
 validatedelements.php:24:95 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 validatedelements.php:26:121 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int<min, 4>|string> given
 validatedelements.php:28:110 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: mixed, b: mixed} given
-validatedelements.php:30:120 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+validatedelements.php:30:120 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
 validatedelements.php:32:111 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 validatedelements.php:34:47 invalid-destructuring destructuring mixed, which might be no array
 validatedelements.php:34:116 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
