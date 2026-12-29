@@ -185,7 +185,7 @@ func (h *comparingHierarchy) Ancestors(class string) iter.Seq[string] {
 }
 
 // ObjectsFollowed counts the objects of which the names are looked for to write what they
-// hold in a file.
+// hold or to mark what they are in a file.
 func (a *Analyzer) ObjectsFollowed(in Input) int {
 	before := a.aliases.followed
 	a.File(in)
