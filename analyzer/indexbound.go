@@ -42,6 +42,10 @@ func (a *Analyzer) appendMargins(margins []indexMargin, e ast.Expr, s *scope) []
 	switch e.Kind() {
 	case ast.KindVariable:
 		return a.appendMarginsOf(margins, ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)), s)
+	case ast.KindPropertyFetch:
+		if name, ok := a.pathOf(e); ok {
+			return a.appendMarginsOf(margins, name, s)
+		}
 	case ast.KindAssign:
 		if as := ast.Narrow[ast.Assign](e); as.Op() == token.Equals && !as.ByRef() {
 			return a.appendMargins(margins, as.Target(), s)
@@ -219,7 +223,7 @@ func (a *Analyzer) marginsLeft(w dimWrite, s *scope) []variable {
 // keepsWithin remembers how far a variable stays below the counts of arrays, but of none that
 // other code may write to.
 func (a *Analyzer) keepsWithin(name string, margins []indexMargin, s *scope) {
-	if len(margins) == 0 || s.reachedElsewhere(name) {
+	if len(margins) == 0 || s.reachedElsewhere(variableOf(name)) {
 		return
 	}
 	for _, m := range margins {
@@ -336,8 +340,13 @@ func (a *Analyzer) keyIterated(f ast.Foreach, key string, s *scope) {
 	}
 }
 
-// boundedName gives the variable that holds an index, or the one that is counted.
+// boundedName gives the variable or the property that holds an index, or the variable that is
+// counted.
 func (a *Analyzer) boundedName(index ast.Expr, s *scope) (string, bool) {
+	if index.Kind() == ast.KindPropertyFetch {
+		name, ok := a.pathOf(index)
+		return name, ok && a.allOf(a.typeHeld(index, s), isInt)
+	}
 	if v, ok := ast.As[ast.Variable](index); ok {
 		return ast.VariableName(a.src.Text, v), a.allOf(a.quietly(index, s).typ, isInt)
 	}

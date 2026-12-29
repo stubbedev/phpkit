@@ -977,6 +977,12 @@ heldcopies.php:171:5 unread-variable variable $return is never read
 heldcopies.php:184:17 redundant-condition $same is always true
 heldcopies.php:179:5 unread-variable variable $return is never read
 heldcopies.php:183:9 unread-variable variable $return is never read
+heldindex.php:17:11 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+heldindex.php:36:49 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+heldindex.php:44:20 unproven-offset nothing shows that the offset int<1, max> exists on list<string>
+heldindex.php:55:20 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
+heldindex.php:66:20 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+heldindex.php:74:49 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
 heldreferences.php:11:93 invalid-return-statement HeldReferences\byRef returns 'changed', declared int
 heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
