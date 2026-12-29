@@ -812,7 +812,7 @@ func TestAnInspectionTellsNothingOfUsesInAFileThatIsGone(t *testing.T) {
 	})
 }
 
-func TestUsesAreToldWhileAnUpdateWaits(t *testing.T) {
+func TestASessionTellsMoreWithinReadWhileAnUpdateWaits(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	seen := inspect(t, s, reportFile)
 	updated := make(chan error)
@@ -826,6 +826,9 @@ func TestUsesAreToldWhileAnUpdateWaits(t *testing.T) {
 		}
 		if len(usesOf(seen)) == 0 {
 			t.Error(seen.Src)
+		}
+		if again := inspect(t, s, reportFile); len(usesOf(again)) == 0 || len(declaring(s)) == 0 {
+			t.Error(again.Src)
 		}
 	})
 	if err := <-updated; err != nil {

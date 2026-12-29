@@ -506,10 +506,10 @@ type Declarations interface {
 }
 
 // Read lends use the project's declarations. Nothing read from them may
-// outlive the call, and use must not call other methods of the session: an
+// outlive the call. Use may ask the session more, but must not update it: an
 // update waits for use to return.
 func (s *Session) Read(use func(Declarations)) {
-	s.gate.read()
-	defer s.gate.leave()
+	s.gate.lend()
+	defer s.gate.returned()
 	use(s.codebase)
 }

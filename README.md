@@ -131,8 +131,8 @@ fmt.Println("analyze again", change.Files)
   snapshot: it stays valid, and unchanged, after its file is updated or
   removed.
 - `Read` lends the declarations for looking up classes, functions and
-  constants (see [Codex](#codex)). Its callback must not call other methods of
-  the session.
+  constants (see [Codex](#codex)). Its callback may ask the
+  session more, but must not update it.
 - A session reads Composer's rules and the frameworks' configuration once. Open
   the project again when they change.
 - `Config.Load` and `Config.Asked` cannot be set. With `FeatureInferUndeclared` a
