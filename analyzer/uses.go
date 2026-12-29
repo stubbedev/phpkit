@@ -339,6 +339,52 @@ func (a *Analyzer) entersUse(n ast.NodeID) (outer calleeSite) {
 
 func (a *Analyzer) leavesUse(outer calleeSite) { a.useSite = outer }
 
+// noteComputed notes that a member is used whose name is computed: of each class that the object
+// may have.
+func (a *Analyzer) noteComputed(kind UseKind, object types.Type) {
+	if !a.traces() {
+		return
+	}
+	if object.IsNil() {
+		a.noteUnknown(kind, doubt{why: UnknownName})
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(object, a.typeBuf)
+	for _, atom := range a.typeBuf[mark:] {
+		if k, ok := a.classHeld(atom); ok {
+			a.noteUnknown(kind, doubt{why: UnknownName, class: k.Name()})
+		} else if a.unnamedObject(atom) {
+			a.noteUnknown(kind, doubt{why: UnknownName})
+		}
+	}
+}
+
+// classHeld gives a known class that an object is of, or that one extends.
+func (a *Analyzer) classHeld(object types.Type) (codex.Class, bool) {
+	switch object.Kind() {
+	case types.KindNamed, types.KindEnumCase:
+		return a.classNamed(object.Class())
+	case types.KindIntersection:
+		for i := range object.Len() {
+			if k, ok := a.classHeld(object.At(i)); ok {
+				return k, true
+			}
+		}
+	}
+	return codex.Class{}, false
+}
+
+// noteComputedOn notes that a static member or a constant is used whose name is computed.
+func (a *Analyzer) noteComputedOn(kind UseKind, target classTarget, known bool) {
+	why := doubt{why: UnknownName}
+	if known && !target.several() {
+		why.class = target.class.Name()
+	}
+	a.noteUnknown(kind, why)
+}
+
 // noteClassOpen notes that a static member is used of a class that is not known, or not in every
 // case.
 func (a *Analyzer) noteClassOpen(kind UseKind, access ast.Node, target classTarget) {

@@ -18,3 +18,4 @@ App\invokes
 App\reads
 App\fetches
 App\names
+App\dispatches

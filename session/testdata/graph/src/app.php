@@ -83,3 +83,7 @@ function invokes(object $task): void { $task->__invoke(); }
 function reads(object $meter): int { return $meter->value; }
 function fetches(string $class): string { return $class::UNIT; }
 function names(string $constant): mixed { return Meter::{$constant}; }
+
+class Job { public function run(): void {} public static function make(): void {} }
+final class LateJob extends Job { public function late(): void {} }
+function dispatches(Job $job, string $name): void { $job->$name(); }

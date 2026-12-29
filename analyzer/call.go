@@ -3626,7 +3626,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.provenName(named, m.Name(), accessedMethod)
 		switch {
 		case named.IsNil():
-			a.noteUnknown(UseCall, doubt{why: UnknownName})
+			a.noteComputed(UseCall, object)
 			a.namelessCall(m, object, s)
 			a.unknownCallee(m.Span())
 			a.args(m.Args(), s)
@@ -4661,7 +4661,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			a.methodOfLaterClass(missing.Name, name, c.Span())
 		}
 		if ok {
-			a.noteUnknown(UseCall, doubt{why: UnknownName})
+			a.noteComputedOn(UseCall, target, ok)
 		} else {
 			a.noteUnknown(UseCall, a.doubtOfClass(c.Class(), name))
 		}
@@ -5562,7 +5562,7 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() && !a.infersAsPsalm() {
 			a.eachName(names, func(name string) types.Type { return a.staticAssigned(p, target, name, value.typ) })
 		} else {
-			a.noteUnknown(UseWrite, doubt{why: UnknownName})
+			a.noteComputedOn(UseWrite, target, ok)
 		}
 		return
 	}
@@ -5704,7 +5704,7 @@ func (a *Analyzer) staticFetched(p ast.StaticPropertyFetch, target classTarget, 
 func (a *Analyzer) dynamicStaticFetch(p ast.StaticPropertyFetch, target classTarget, known bool, s *scope) types.Type {
 	names := a.dynamicStaticNames(p, s)
 	if !known || names.IsNil() || a.infersAsPsalm() {
-		a.noteUnknown(a.readsStatic(), doubt{why: UnknownName})
+		a.noteComputedOn(a.readsStatic(), target, known)
 		return a.arena.Mixed(types.MixedAny)
 	}
 	defer a.leaveSources(a.enterSources())
@@ -5805,10 +5805,19 @@ func (a *Analyzer) dynamicConstant(c ast.ClassConstFetch, target classTarget, kn
 		a.noConstantName(c.Name(), name)
 		return unchecked
 	}
-	if literal, ok := name.StringValue(); !ok || !known {
-		a.noteUnknown(UseConstant, doubt{why: UnknownName})
-	} else if !strings.EqualFold(literal, token.TextClass) {
-		a.fetchedConstant(target, target.class, literal, c.Span())
+	literals := constantNames(name)
+	if literals.IsNil() || !known {
+		a.noteComputedOn(UseConstant, target, known)
+		return unchecked
+	}
+	if literals.IsUnion() {
+		a.quiet++
+		defer func() { a.quiet-- }()
+	}
+	for literal := range literals.Atoms() {
+		if !strings.EqualFold(literal.Literal(), token.TextClass) {
+			a.fetchedConstant(target, target.class, literal.Literal(), c.Span())
+		}
 	}
 	return unchecked
 }

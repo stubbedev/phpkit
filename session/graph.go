@@ -27,10 +27,11 @@ type Code struct {
 type Graph struct {
 	s     *Session
 	files map[string]map[Symbol][]graphEdge
+	below map[string]map[Symbol]bool
 }
 
 func (s *Session) Graph() *Graph {
-	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}}
+	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}, below: map[string]map[Symbol]bool{}}
 }
 
 // graphEdge is what a node leads to, or, without Code, a use of what is not all known.
@@ -63,6 +64,7 @@ type Walk struct {
 	Steps []Step
 	Open  []OpenEnd
 	at    map[Code]int
+	g     *Graph
 }
 
 // Reached gives the step that reaches code.
@@ -72,11 +74,42 @@ func (w Walk) Reached(c Code) (step int, ok bool) {
 }
 
 // MayReach gives the first open end that may lead to code: one that is after its name, computes a
-// name, or runs what is not known. Code that is neither Reached nor may be is dead, unless
+// name of its class or of any, or runs what is not known. Code that is neither Reached nor may be is dead, unless
 // something outside of the project names it.
 func (w Walk) MayReach(c Code) (end int, ok bool) {
-	end = slices.IndexFunc(w.Open, func(o OpenEnd) bool { return mayLeadTo(o.Use, c.Symbol) })
+	end = slices.IndexFunc(w.Open, func(o OpenEnd) bool { return mayLeadTo(o.Use, c.Symbol) && w.g.mayHold(o.Use, c.Symbol) })
 	return end, end >= 0
+}
+
+// mayHold tells whether an object of the class that a computed name is of, or of one that extends
+// it, may have a member.
+func (g *Graph) mayHold(use analyzer.Use, of Symbol) bool {
+	if use.Why != analyzer.UnknownName || use.Class == token.TextNone {
+		return true
+	}
+	members, read := g.below[use.Class]
+	if !read {
+		g.s.Read(func(in Declarations) { members = membersBelow(in, use.Class) })
+		g.below[use.Class] = members
+	}
+	return members == nil || members[of]
+}
+
+// membersBelow gives the members of a class and of all that extend it, or none where the class is
+// not known.
+func membersBelow(in Declarations, class string) map[Symbol]bool {
+	k, ok := in.Class(class)
+	if !ok {
+		return nil
+	}
+	members := map[Symbol]bool{}
+	heirs, _ := in.Subtypes(class)
+	for _, k := range append([]codex.Class{k}, heirs...) {
+		for look := range k.Members() {
+			members[symbolOf(look.Declaring(), look.Member())] = true
+		}
+	}
+	return members
 }
 
 func mayLeadTo(use analyzer.Use, of Symbol) bool {
@@ -129,7 +162,7 @@ func (w Walk) Way(step int) (way []int) {
 // is taken as installed: an object is of a class that it declares, and a call on one of another
 // class is Open.
 func (g *Graph) From(entries ...Code) Walk {
-	w := Walk{at: map[Code]int{}}
+	w := Walk{at: map[Code]int{}, g: g}
 	for _, e := range entries {
 		w.reach(e, len(w.Steps), 0)
 	}

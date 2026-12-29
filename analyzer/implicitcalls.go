@@ -1006,20 +1006,33 @@ func (a *Analyzer) accessRuns(e ast.Expr, by accessed, mark int, s *scope) {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		a.propertyRuns(p, a.heldOperand(p.Object(), mark, s), by)
+		object := a.heldOperand(p.Object(), mark, s)
+		if name, ok := codex.PropertyName(p, a.src.Text); ok {
+			a.propertyRuns(p, object, name, by)
+			return
+		}
+		names := constantNames(a.heldOperand(p.Name(), mark, s))
+		if names.IsNil() {
+			a.propertyRuns(p, object, token.TextNone, by)
+			return
+		}
+		for name := range names.Atoms() {
+			a.propertyRuns(p, object, name.Literal(), by)
+		}
 	case ast.KindArrayDimFetch:
 		a.methodRuns(a.heldOperand(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark, s), offsetMethods[by], e.Span())
 	}
 }
 
-func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by accessed) {
+// propertyRuns is for a property whose name is none where it is computed.
+func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, name string, by accessed) {
 	method := propertyMethods[by]
 	if codex.IsThis(p.Object(), a.src.Text) && a.fn.inClass && strings.EqualFold(a.fn.subject.name, method) {
 		return
 	}
-	name, named := codex.PropertyName(p, a.src.Text)
+	named := name != token.TextNone
 	if !named {
-		a.noteUnknown(accessUses[by], doubt{why: UnknownName})
+		a.noteComputed(accessUses[by], object)
 	} else {
 		a.noteUnnamed(accessUses[by], object, name)
 	}
