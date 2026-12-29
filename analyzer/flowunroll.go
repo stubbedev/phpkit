@@ -390,11 +390,44 @@ func (a *Analyzer) entered(st ast.Stmt, s *scope) *scope {
 	if !ok || !a.narrowable(f.Subject()) {
 		return start
 	}
-	if held := a.quietly(f.Subject(), s).typ; !held.IsNil() && a.allOf(held, isArray) && !a.allOf(held, types.Type.NonEmpty) {
+	if !f.ByRef() {
+		a.leaveIterable(f.Subject(), start)
+	}
+	if held := a.quietly(f.Subject(), start).typ; !held.IsNil() && a.allOf(held, isArray) && !a.allOf(held, types.Type.NonEmpty) {
 		a.refineNonEmpty(f.Subject(), start)
+	}
+	for d, ok := ast.As[ast.ArrayDimFetch](f.Subject()); ok && a.narrowable(d.Array()); d, ok = ast.As[ast.ArrayDimFetch](d.Array()) {
+		a.leaveAccessible(d.Array(), start)
 	}
 	return start
 }
+
+// leaveIterable leaves out what a loop cannot go over, nor over an item of it: PHP runs no body
+// for null and for a scalar, reads null from them, and only text from a string.
+func (a *Analyzer) leaveIterable(subject ast.Expr, start *scope) {
+	if held := a.quietly(subject, start).typ; a.anyOf(held, withoutItems) && !a.allOf(held, withoutItems) {
+		a.refine(subject, start, refinement{removed: a.arena.Union(a.arena.Null(), a.arena.Scalar())})
+	}
+}
+
+// leaveAccessible leaves out what has no items to loop over, among it an object that throws
+// when it is asked for one.
+func (a *Analyzer) leaveAccessible(container ast.Expr, start *scope) {
+	a.leaveIterable(container, start)
+	if a.anyOf(a.quietly(container, start).typ, a.throwsOnOffset) {
+		a.refine(container, start, refinement{to: a.offsetContainers(false)})
+	}
+}
+
+func (a *Analyzer) throwsOnOffset(atom types.Type) bool {
+	if atom.Kind() != types.KindNamed {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	return ok && !a.hasArrayAccess(k)
+}
+
+func withoutItems(atom types.Type) bool { return isNull(atom) || isScalar(atom) }
 
 func (a *Analyzer) bindKey(f ast.Foreach, key valued, body *scope) {
 	if f.Key().IsNil() {

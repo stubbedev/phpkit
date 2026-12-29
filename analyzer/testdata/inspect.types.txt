@@ -1436,9 +1436,9 @@ builtinmethods.php:21:5 unread-variable variable $first is never read
 34:18 $item->title => __benevolent<SimpleXMLElement|null>
 34:9 $title = $item->title => __benevolent<SimpleXMLElement|null>
 34:9 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>, $nested: __benevolent<SimpleXMLElement|null>, $item: static(SimpleXMLElement), $title: __benevolent<SimpleXMLElement|null>?
-34:9 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
+34:9 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>, $xml->item: SimpleXMLElement
 33:35 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>, $nested: __benevolent<SimpleXMLElement|null>, $item: static(SimpleXMLElement), $title: __benevolent<SimpleXMLElement|null>?
-33:35 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
+33:35 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>, $xml->item: SimpleXMLElement
 33:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>, $nested: __benevolent<SimpleXMLElement|null>
 33:5 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
 40:5 $encoding => 1000

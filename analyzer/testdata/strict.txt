@@ -28,6 +28,22 @@ concretetags.php:9:26 too-many-arguments Strict\Concretetags\D::setCookie expect
 concretetags.php:10:46 invalid-argument argument $e of Strict\Concretetags\D::setCookie expects int, null given
 disjointcallables.php:24:5 incompatible-parameter-type parameter $callback of Strict\Disjointcallables\Chunks::each accepts callable(Strict\Disjointcallables\Page): bool, which does not cover the overridden callable(Strict\Disjointcallables\Chunk): bool
 disjointcallables.php:30:5 incompatible-return-type Strict\Disjointcallables\Chunks::maker returns callable(): Strict\Disjointcallables\Page, which the overridden callable(): Strict\Disjointcallables\Chunk does not cover
+enteredloops.php:16:14 possibly-invalid-iterator foreach over array<int>|null, which might not be iterable
+enteredloops.php:19:18 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, array<int>|null given
+enteredloops.php:25:14 possibly-invalid-iterator foreach over int|list<int>, which might not be iterable
+enteredloops.php:34:14 invalid-array-access offset 'names' accessed on array<mixed>|bool|float|int|string|null
+enteredloops.php:34:14 mixed-iterator foreach over mixed, which is not iterable
+enteredloops.php:37:18 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, array<mixed>|bool|float|int|string|null given
+enteredloops.php:43:14 invalid-array-access offset 'names' accessed on array<mixed>|UnitEnum|null
+enteredloops.php:44:48 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+enteredloops.php:44:74 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, (UnitEnum&ArrayAccess)|array<mixed> given
+enteredloops.php:52:14 mixed-iterator foreach over mixed, which is not iterable
+enteredloops.php:53:22 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, array<mixed>|ArrayObject<string, mixed> given
+enteredloops.php:66:14 possibly-undefined-array-index offset 'names' might not exist on array<string, array<string, list<int>>|string>|null
+enteredloops.php:66:14 possibly-undefined-array-index offset 'all' might not exist on array<string, list<int>>|string
+enteredloops.php:75:14 possibly-invalid-iterator foreach over array<int>|null, which might not be iterable
+enteredloops.php:78:18 possibly-invalid-argument argument $config of EnteredLoops\given expects array<mixed>, array<int>|null given
+enteredloops.php:97:18 possibly-invalid-iterator foreach over array<int>|null, which might not be iterable
 instanceoftargets.php:20:1 missing-parameter-type Strict\Instanceof\f has parameter $im with no type
 instanceoftargets.php:22:24 invalid-instanceof $u is U, which instanceof cannot test against
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against

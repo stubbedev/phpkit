@@ -3313,9 +3313,8 @@ introspection.php:8:17 unread-property private property Introspection\C::$h is n
 introspection.php:11:23 unread-property private property Introspection\C::$fmt is never read
 introspection.php:16:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, interface-string>|false given
 introspection.php:17:14 possibly-invalid-iterator foreach over array<string, interface-string>|false, which might not be iterable
-introspection.php:17:73 mixed-array-access offset interface-string accessed on mixed
-introspection.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-introspection.php:19:5 invalid-return-statement Introspection\C::own returns mixed, declared array<string>
+introspection.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, interface-string>|false given
+introspection.php:19:5 possibly-invalid-return-statement Introspection\C::own returns array<string, interface-string>|false, declared array<string>
 introspection.php:22:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<callable(string): void> given
 introspection.php:23:9 impossible-condition !\is_array($f = spl_autoload_functions()) is always false
 introspection.php:24:31 disallowed-construct the short ternary operator is not allowed
@@ -3566,10 +3565,10 @@ iterationkinds.php:18:14 mixed-iterator foreach over mixed, which is not iterabl
 iterationkinds.php:18:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 iterationkinds.php:18:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 iterationkinds.php:19:14 possibly-invalid-iterator foreach over list<int>|null, which might not be iterable
-iterationkinds.php:19:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int>|null given
+iterationkinds.php:19:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 iterationkinds.php:19:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int>|null given
 iterationkinds.php:20:14 possibly-invalid-iterator foreach over array|int, which might not be iterable
-iterationkinds.php:20:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|int given
+iterationkinds.php:20:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
 iterationkinds.php:20:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|int given
 iterationkinds.php:21:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 iterationkinds.php:21:63 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
