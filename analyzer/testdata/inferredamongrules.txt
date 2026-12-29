@@ -180,7 +180,6 @@ implicit:
 - closurearrays.php:44:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
 - closurearrays.php:44:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
 - closurearrays.php:46:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
-- closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
 - closureusage.php:8:16 invalid-method-call method foo() called on 1
 - countednarrowing.php:11:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
 - countednarrowing.php:12:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
@@ -244,7 +243,6 @@ implicit:
 + closurearrays.php:44:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 + closurearrays.php:44:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 + closurearrays.php:46:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, (int|string) given
-+ closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, (int|string) given
 + closureusage.php:8:16 invalid-method-call method foo() called on int
 + countednarrowing.php:11:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
 + countednarrowing.php:12:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
@@ -363,9 +361,6 @@ reference:
 - checkedkeys.php:17:16 invalid-argument argument $array of array_filter expects array, mixed given
 - checkedkeys.php:18:14 invalid-argument argument $array of array_walk expects array|object, mixed given
 - checkedkeys.php:19:14 invalid-argument argument $array of array_find expects array, mixed given
-- collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
-- collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
-- collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure(int|stdClass, string): void, r: Closure(int|stdClass, string): '', c: 1} given
 - collectedclosures.php:25:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
 - collectedclosures.php:29:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a' given
 - collectedclosures.php:37:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
@@ -540,9 +535,6 @@ reference:
 + callablereturns.php:95:81 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
 + callablereturns.php:96:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
 + castoperands.php:6:47 invalid-operand . on '[' and PHPStan\Probe
-+ collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|stdClass) given
-+ collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|stdClass) given
-+ collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure((int|stdClass), string): void, r: Closure((int|stdClass), string): '', c: 1} given
 + collectedclosures.php:25:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 + collectedclosures.php:29:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|(literal-string&non-falsy-string)) given
 + collectedclosures.php:37:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given

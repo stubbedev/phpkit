@@ -7079,26 +7079,26 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 511:9 $this->u = ['z' => fn($x) => seen($x)] => array{z: Closure(mixed $x): void}
 511:9 scope $this: $this(Inspect\ClosureUsages\K), $a: array{a: Closure(int $x): void}, $b: array{b: Closure(int $x): void}, $c: Closure(string $x): void
 511:9 paths $this->h: array{a: Closure(int $x): void}
-520:9 $a => Closure(int|string $x): void
-520:29 $x => int|string
+520:9 $a => Closure(int $x): void
+520:29 $x => int
 520:24 seen($x) => void
 520:24 enforced seen($x)
-520:14 fn($x) => seen($x) => Closure(int|string $x): void
-520:9 $a = fn($x) => seen($x) => Closure(int|string $x): void
+520:14 fn($x) => seen($x) => Closure(int $x): void
+520:9 $a = fn($x) => seen($x) => Closure(int $x): void
 520:9 scope $this: $this(Inspect\ClosureUsages\K)
-521:9 $r => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+521:9 $r => array{a: Closure(int $x): void, b: Closure(string $x): void}
 521:15 'a' => 'a'
-521:22 $a => Closure(int|string $x): void
+521:22 $a => Closure(int $x): void
 521:26 'b' => 'b'
-521:48 $x => int|string
+521:48 $x => string
 521:43 seen($x) => void
 521:43 enforced seen($x)
-521:33 fn($x) => seen($x) => Closure(int|string $x): void
-521:14 ['a' => $a, 'b' => fn($x) => seen($x)] => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
-521:9 $r = ['a' => $a, 'b' => fn($x) => seen($x)] => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
-521:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int|string $x): void
-522:16 $r => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
-522:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int|string $x): void, $r: array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+521:33 fn($x) => seen($x) => Closure(string $x): void
+521:14 ['a' => $a, 'b' => fn($x) => seen($x)] => array{a: Closure(int $x): void, b: Closure(string $x): void}
+521:9 $r = ['a' => $a, 'b' => fn($x) => seen($x)] => array{a: Closure(int $x): void, b: Closure(string $x): void}
+521:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int $x): void
+522:16 $r => array{a: Closure(int $x): void, b: Closure(string $x): void}
+522:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int $x): void, $r: array{a: Closure(int $x): void, b: Closure(string $x): void}
 closureusages.php:107:5 mismatching-docblock-var-type @var of $f is callable(int): void, which the assigned Closure(int): void does not allow
 closureusages.php:199:10 non-nullable-coalesce $ts[0] on the left side of ?? is always set and never null
 closureusages.php:200:9 redundant-condition $t is always true

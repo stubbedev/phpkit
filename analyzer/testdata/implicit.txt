@@ -425,6 +425,7 @@ closurearrays.php:20:43 invalid-argument argument $type of Closurearrays\show ex
 closurearrays.php:20:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, array-key given
 closurearrays.php:20:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:20:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, array-key given
+closurearrays.php:26:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:30:99 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:33:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
@@ -436,11 +437,11 @@ closurearrays.php:38:93 invalid-argument argument $type of Closurearrays\show ex
 closurearrays.php:38:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
 closurearrays.php:44:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 closurearrays.php:44:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
-closurearrays.php:44:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
+closurearrays.php:44:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:44:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
 closurearrays.php:46:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
 closurearrays.php:46:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
-closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
+closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:46:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 closurearrays.php:47:12 invalid-argument argument $it of Closurearrays\EP::__construct expects iterable<int, Closurearrays\PI<int|string>|int|string>, iterable<int, Closurearrays\PI<int>|string> given
 closurearrays.php:50:12 missing-type-arguments Closurearrays\LP::b return type with generic Closurearrays\PI but no type arguments

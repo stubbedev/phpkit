@@ -1206,20 +1206,20 @@ coalescedthrows.php:35:121 invalid-argument argument $values of PHPStan\dumpType
 collectedclosures.php:9:23 unused-constructor-parameter Collectedclosures\E::__construct never uses its parameter $i
 collectedclosures.php:9:33 unused-constructor-parameter Collectedclosures\E::__construct never uses its parameter $c
 collectedclosures.php:17:2 missing-iterable-value-type Collectedclosures\P::m has parameter $plain with no value type in iterable type array
-collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
+collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, stdClass given
 collectedclosures.php:18:62 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
-collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
+collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 collectedclosures.php:18:95 void-result-used the result of dumpType is used, but it returns void
 collectedclosures.php:18:120 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 collectedclosures.php:18:111 void-result-used the result of dumpType is used, but it returns void
-collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure(int|stdClass, string): void, r: Closure(int|stdClass, string): '', c: 1} given
+collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure(stdClass, string): void, r: Closure(int, string): '', c: 1} given
 collectedclosures.php:21:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 collectedclosures.php:21:66 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 collectedclosures.php:23:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 collectedclosures.php:23:63 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, float given
 collectedclosures.php:25:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
-collectedclosures.php:27:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
-collectedclosures.php:28:20 invalid-argument argument $c of Collectedclosures\lst expects list<callable(int): void>, array{q: Closure(int): void} given
+collectedclosures.php:27:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+collectedclosures.php:28:20 invalid-argument argument $c of Collectedclosures\lst expects list<callable(int): void>, array{q: Closure(mixed): void} given
 collectedclosures.php:29:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a' given
 collectedclosures.php:31:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 collectedclosures.php:32:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given

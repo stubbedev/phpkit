@@ -511,6 +511,10 @@ func (a *Analyzer) sendClosures(declared, given types.Type) {
 		case site != nil:
 			params, _ := a.sentSignature(declared)
 			a.observe(site, params)
+		case atom.Kind() == types.KindShape && !atom.Unsealed():
+			for i := range atom.Len() {
+				a.sendClosures(a.sentItem(declared, atom.At(i).Key()), atom.At(i).Value())
+			}
 		case isArray(atom) || atom.Kind() == types.KindIterable:
 			_, value := a.keyValue(atom)
 			a.sendClosures(a.sentValue(declared), value)
@@ -719,7 +723,7 @@ func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) 
 		return a.expr(value, s)
 	}
 	mark := len(a.sends)
-	a.send(value, target, 0)
+	a.send(value, target, len(a.typeBuf), s)
 	t := a.expr(value, s)
 	a.sends = a.sends[:mark]
 	if a.observesClosures() && a.holdsClosure(t) {
@@ -728,38 +732,50 @@ func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) 
 	return t
 }
 
-func (a *Analyzer) send(value ast.Expr, target func() types.Type, nested int) {
+// send notes for the lambdas written out in a value what the target of the value expects of
+// them. The keys they are under in it are those from a place in typeBuf on.
+func (a *Analyzer) send(value ast.Expr, target func() types.Type, from int, s *scope) {
 	switch value.Kind() {
 	case ast.KindClosure, ast.KindArrowFunction:
-		sent := target()
-		for range nested {
-			sent = a.sentValue(sent)
+		keys, sent := len(a.typeBuf), target()
+		for at := from; at < keys; at++ {
+			sent = a.sentItem(sent, a.typeBuf[at])
 		}
 		params, returns := a.sentSignature(sent)
 		declared := lambdaParams(value)
 		params = a.withDefaults(params, declared)
 		a.sends = append(a.sends, lambdaSend{value.ID(), params, returns})
 	case ast.KindArray:
-		for _, item := range ast.Narrow[ast.Array](value).Items().All() {
-			if !item.IsNil() && !item.Unpack() {
-				a.send(item.Value(), target, nested+1)
-			}
+		if !givesLambda(value) {
+			return
 		}
+		a.eachKeyed(ast.Narrow[ast.Array](value), s, func(item ast.Expr, key types.Type) {
+			a.typeBuf = append(a.typeBuf, key)
+			a.send(item, target, from, s)
+			a.typeBuf = a.typeBuf[:len(a.typeBuf)-1]
+		})
 	case ast.KindTernary:
 		t := ast.Narrow[ast.Ternary](value)
 		if !t.Then().IsNil() {
-			a.send(t.Then(), target, nested)
+			a.send(t.Then(), target, from, s)
 		}
-		a.send(t.Else(), target, nested)
+		a.send(t.Else(), target, from, s)
 	case ast.KindMatch:
 		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
-			a.send(arm.Body(), target, nested)
+			a.send(arm.Body(), target, from, s)
 		}
 	case ast.KindAssign:
 		if as := ast.Narrow[ast.Assign](value); as.Op() == token.Equals {
-			a.send(as.Value(), target, nested)
+			a.send(as.Value(), target, from, s)
 		}
 	}
+}
+
+func (a *Analyzer) sentItem(container, key types.Type) types.Type {
+	if container.IsNil() || !a.allOf(container, a.iterable) {
+		return types.Type{}
+	}
+	return a.expectedItem(container, key)
 }
 
 func (a *Analyzer) sentValue(container types.Type) types.Type {
@@ -796,6 +812,34 @@ func holdsLambda(e ast.Expr) bool {
 		if !item.IsNil() && !item.Unpack() && (closureLiteral(item.Value()) || holdsLambda(item.Value())) {
 			return true
 		}
+	}
+	return false
+}
+
+// givesLambda tells whether an expression gives a lambda that is written out in it, or an array
+// that holds one.
+func givesLambda(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindClosure, ast.KindArrowFunction:
+		return true
+	case ast.KindArray:
+		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+			if !item.IsNil() && !item.Unpack() && givesLambda(item.Value()) {
+				return true
+			}
+		}
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		return !t.Then().IsNil() && givesLambda(t.Then()) || givesLambda(t.Else())
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](e).Arms().All() {
+			if givesLambda(arm.Body()) {
+				return true
+			}
+		}
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](e)
+		return as.Op() == token.Equals && givesLambda(as.Value())
 	}
 	return false
 }
@@ -848,40 +892,86 @@ func (a *Analyzer) withUnbound(binds []bound, t types.Type, c callee) []bound {
 }
 
 func (a *Analyzer) expectItems(literal ast.Expr, container types.Type, s *scope) {
-	next := int64(0)
-	for _, item := range ast.Narrow[ast.Array](literal).Items().All() {
-		if item.IsNil() || item.Unpack() {
-			return
-		}
-		key := a.arena.IntLit(next)
-		if !item.Key().IsNil() {
-			a.quiet++
-			key = a.arena.CastKey(a.expr(item.Key(), s))
-			a.quiet--
-		}
-		if key.Kind() == types.KindIntLit {
-			next = max(next, key.IntValue()+1)
-		}
-		value := a.expectedItem(container, key)
-		switch {
+	a.eachKeyed(ast.Narrow[ast.Array](literal), s, func(item ast.Expr, key types.Type) {
+		switch value := a.expectedItem(container, key); {
 		case value.IsNil():
-		case holdsLambda(item.Value()):
-			a.expectItems(item.Value(), value, s)
-		case closureLiteral(item.Value()):
+		case holdsLambda(item):
+			a.expectItems(item, value, s)
+		case closureLiteral(item):
 			if signature, ok := a.commonSignature(value); ok {
-				a.sends = append(a.sends, lambdaSend{lambda: item.Value().ID(), params: a.boundParams(signature, nil, callee{})})
+				a.sends = append(a.sends, lambdaSend{lambda: item.ID(), params: a.boundParams(signature, nil, callee{})})
 			}
+		}
+	})
+}
+
+// eachKeyed visits what an array literal holds that is written out, with its keys.
+func (a *Analyzer) eachKeyed(literal ast.Array, s *scope, visit func(item ast.Expr, key types.Type)) {
+	keys, counted := autoKeys{resumes: a.cb.Version() >= token.PHP83}, true
+	for _, item := range literal.Items().All() {
+		switch {
+		case item.IsNil():
+		case item.Unpack():
+			counted = false
+		case !item.Key().IsNil():
+			a.quiet++
+			key := a.arena.CastKey(a.expr(item.Key(), s))
+			a.quiet--
+			if key.Kind() == types.KindIntLit {
+				keys.taken(key.IntValue())
+			} else if key.Kind() != types.KindStringLit {
+				counted = false
+			}
+			visit(item.Value(), key)
+		case counted:
+			key := keys.most
+			keys.taken(key)
+			visit(item.Value(), a.arena.IntLit(key))
+		default:
+			visit(item.Value(), a.arena.Int())
 		}
 	}
 }
 
+// expectedItem gives what a container is declared to hold under a key, or nothing where it
+// says nothing of that very key.
 func (a *Analyzer) expectedItem(container, key types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for atom := range container.Atoms() {
-		if v, ok := a.arrayElement(atom, key); ok && a.iterable(atom) {
+		if !a.iterable(atom) || a.lacksLiteral(atom, key) {
+			continue
+		}
+		if v := a.declaredItem(atom, key); !v.IsNil() {
 			a.typeBuf = append(a.typeBuf, v)
 		}
+	}
+	if len(a.typeBuf) == mark {
+		return types.Type{}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+// declaredItem gives what an array holds under a key. A shape tells of the keys it names and,
+// where it is unsealed, of the others together.
+func (a *Analyzer) declaredItem(array, key types.Type) types.Type {
+	if array.Kind() != types.KindShape {
+		return a.iteratedValue(array)
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range key.Atoms() {
+		item, named := a.shapeItem(array, atom)
+		switch {
+		case named:
+		case !array.Unsealed():
+			return types.Type{}
+		case literalKey(atom):
+			item = a.orMixed(array.Value())
+		default:
+			item = a.iteratedValue(array)
+		}
+		a.typeBuf = append(a.typeBuf, item)
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
