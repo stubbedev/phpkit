@@ -108,6 +108,7 @@ func compareBound(hasX bool, x int64, hasY bool, y int64, open int) int {
 	return open
 }
 
+// Truth is yes, no or not known.
 type Truth uint8
 
 const (

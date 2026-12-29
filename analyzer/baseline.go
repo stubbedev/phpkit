@@ -19,6 +19,8 @@ type baselineKey struct {
 	message string
 }
 
+// Baseline counts the issues that are known, by file, code and message, so that only others are
+// reported.
 type Baseline struct {
 	counts map[baselineKey]int
 }

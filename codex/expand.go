@@ -386,6 +386,8 @@ func (c *Codebase) classConst(dst *types.Arena, atom types.Type) (types.Type, bo
 	return k.constants(dst, pattern, Lookup.ValueType)
 }
 
+// LateConstant gives what the constants of a class that a pattern matches may hold in it or in a
+// class below it.
 func (c *Codebase) LateConstant(dst *types.Arena, class, pattern string) (types.Type, bool) {
 	k, ok := c.Class(class)
 	if !ok {

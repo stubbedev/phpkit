@@ -29,6 +29,7 @@ var calls = map[string]func(*builder, ast.Call){
 
 var functionScopes = [ast.NumKinds]bool{ast.KindFunctionDecl: true, ast.KindMethod: true, ast.KindClosure: true, ast.KindArrowFunction: true}
 
+// ClassDecl is the head of a class, interface, trait or enum, whichever it is.
 type ClassDecl struct {
 	Kind       ClassKind
 	Name       ast.Identifier

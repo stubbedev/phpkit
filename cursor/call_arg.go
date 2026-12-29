@@ -28,6 +28,7 @@ const (
 	CallAttribute
 )
 
+// CallArg is the argument of a call that the cursor is in.
 type CallArg struct {
 	Call     ast.Expr
 	Function string
@@ -50,6 +51,7 @@ type CallArg struct {
 	args     ast.ArgList
 }
 
+// StringDim is the string key that the cursor is in, with the keys before it from Base on.
 type StringDim struct {
 	Fetch   ast.ArrayDimFetch
 	Base    ast.Expr

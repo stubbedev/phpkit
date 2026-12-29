@@ -12,6 +12,8 @@ const (
 	noSlot       = -1
 )
 
+// IndexRule tells which key an item without one gets after a negative one: 0 before PHP 8.0, and
+// the next one since.
 type IndexRule uint8
 
 const (
@@ -28,6 +30,8 @@ func IndexRuleFor(v token.Version) IndexRule {
 	return IndexRuleAfterLargest
 }
 
+// ArrayBuilder makes an array as PHP does: with its keys normalized, and numbers for items that
+// have none.
 type ArrayBuilder struct {
 	items         []Item
 	index         map[itemKey]int

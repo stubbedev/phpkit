@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Type is a type in an Arena. The zero Type is none: IsNil tells it.
 type Type struct {
 	a  *Arena
 	id ID
@@ -236,6 +237,8 @@ func (t Type) Body() Type {
 	return t.child(t.n().a)
 }
 
+// Level tells which of the recursive types around it a KindRecursion stands for, the nearest
+// first.
 func (t Type) Level() uint32 {
 	if t.Kind() != KindRecursion {
 		return 0

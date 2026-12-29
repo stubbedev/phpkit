@@ -41,6 +41,7 @@ func (a *Arena) Binary(op Operator, l, r Type) (Type, bool) {
 	return a.fold(op, l, r)
 }
 
+// ResultOf gives what an operator makes of two numbers, and false if one is no number.
 func (a *Arena) ResultOf(op Operator, l, r Type) (Type, bool) {
 	if !within(l, operandKinds) || !within(r, operandKinds) {
 		return Type{}, false

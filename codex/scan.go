@@ -829,6 +829,8 @@ func (s *scanner) convertsResult(returns ast.Type) BodyFlags {
 	return AsksValues
 }
 
+// WriteTargets gives each expression that a node writes to by itself, as the target of an
+// assignment.
 func WriteTargets(n ast.Node, write func(ast.Expr)) {
 	switch n.Kind() {
 	case ast.KindAssign:
@@ -877,6 +879,7 @@ func AssignTargets(target ast.Expr, write func(ast.Expr)) bool {
 	return refers
 }
 
+// Destructured gives the items of a target that takes an array apart, and none for another.
 func Destructured(target ast.Expr) ast.Nodes[ast.ArrayItem] {
 	switch target.Kind() {
 	case ast.KindList:
@@ -1031,6 +1034,7 @@ func OwnState(target ast.Expr, src string) (string, BodyFlags) {
 	return state.Property, state.Written
 }
 
+// StateWrite is a write to a property of an object, or to what is Beneath it.
 type StateWrite struct {
 	Property string
 	Written  BodyFlags

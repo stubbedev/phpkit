@@ -15,6 +15,8 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// Input is what the analyzer reads of a file: its tree, its source, the names in it resolved and
+// its declarations.
 type Input struct {
 	Tree  *ast.File
 	Src   string
@@ -24,6 +26,7 @@ type Input struct {
 	Asks *codex.Asks
 }
 
+// Analyzer checks the bodies of files against a codebase. It serves one goroutine at a time.
 type Analyzer struct {
 	cb         *codex.Codebase
 	check      *types.Checker

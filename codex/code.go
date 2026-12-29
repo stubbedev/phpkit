@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// Accessor tells the code of a method from that of the hooks of a property.
 type Accessor uint8
 
 const (
@@ -14,6 +15,7 @@ const (
 	Setter
 )
 
+// Code is the code of a member: its body, or that of one of its hooks.
 type Code struct {
 	Member
 	Accessor Accessor

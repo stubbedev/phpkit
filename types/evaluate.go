@@ -30,6 +30,8 @@ func (a *Arena) generalized(atom Type) (Type, bool) {
 	return Type{}, false
 }
 
+// GeneralizeInferred gives what a template is taken to be when it was inferred from a value:
+// string for 'a', unless its bound asks for scalars.
 func (a *Arena) GeneralizeInferred(template, value Type) Type {
 	bound := template.Bound()
 	scalar := !bound.IsNil() && within(bound, scalarKinds)

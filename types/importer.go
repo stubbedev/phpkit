@@ -2,6 +2,7 @@ package types
 
 import "github.com/stubbedev/phpkit/internal/packed"
 
+// Importer brings types from one arena into another, each part once.
 type Importer struct {
 	from, to *Arena
 	ids      []ID

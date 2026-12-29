@@ -9,6 +9,7 @@ import (
 
 const minReadBuffer = 64 << 10
 
+// Reader reads files into a buffer that it uses again.
 type Reader struct {
 	fsys fs.FS
 	buf  []byte

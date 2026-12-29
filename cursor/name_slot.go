@@ -14,6 +14,7 @@ const (
 	NamePipe
 )
 
+// NameSlot is where a name is being written, and what there is of it.
 type NameSlot struct {
 	Kind    NameKind
 	Partial string

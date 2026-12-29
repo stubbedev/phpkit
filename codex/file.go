@@ -14,6 +14,7 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// DocFlags are what tags without a type say of a declaration.
 type DocFlags uint16
 
 const (
@@ -35,6 +36,7 @@ const (
 	ReturnTypeWillChange
 )
 
+// ParamDocFlags are what tags without a type say of a parameter.
 type ParamDocFlags uint16
 
 const (
@@ -97,6 +99,7 @@ const (
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed
 
+// Origin tells a declared member from one that a doc comment tells of.
 type Origin uint8
 
 const (
@@ -107,6 +110,7 @@ const (
 	PseudoMethod
 )
 
+// AssertKind tells when an assertion holds: always, or if the call gave true or false.
 type AssertKind uint8
 
 const (
@@ -115,6 +119,7 @@ const (
 	AssertsIfFalse
 )
 
+// InheritKind tells which relation to a class above a doc comment gives.
 type InheritKind uint8
 
 const (
@@ -346,6 +351,7 @@ type sections struct {
 	fnAliases   section[functionAliasRecord]
 }
 
+// File is all that a file declares, packed. It keeps nothing of the tree that it was read from.
 type File struct {
 	classes    []classRecord
 	members    []memberRecord
@@ -531,6 +537,8 @@ func (f *File) Issues() iter.Seq[Issue] {
 	return all(int(f.sections.issues.count), func(i uint32) Issue { return Issue{f, i} })
 }
 
+// ClassLike is a class, interface, trait or enum as it is written, without what it inherits.
+// Codebase.Class gives it with that.
 type ClassLike struct {
 	f *File
 	i uint32
@@ -598,6 +606,7 @@ const (
 	fileFunctions
 )
 
+// Member is a function, method, property, constant or enum case as it is written.
 type Member struct {
 	f    *File
 	i    uint32
@@ -715,6 +724,7 @@ func (t Template) Default() types.Type      { return t.f.typ(t.r().def) }
 func (t Template) Variance() types.Variance { return t.r().variance }
 func (t Template) Circular() CircularParts  { return t.r().circular }
 
+// Inherit is a class above with the types that a doc comment gives for its templates.
 type Inherit struct {
 	f *File
 	i uint32
@@ -728,6 +738,7 @@ func (h Inherit) Args() iter.Seq[types.Type] { return h.f.typeList(h.r().args) }
 func (h Inherit) NumArgs() int               { return int(h.r().args.count) }
 func (h Inherit) Arg(i int) types.Type       { return h.f.typ(h.f.ids()[h.r().args.first+uint32(i)]) }
 
+// Alias is a type that a doc comment names.
 type Alias struct {
 	f *File
 	i uint32
@@ -773,6 +784,7 @@ func (a Attribute) r() *attributeRecord { return &a.f.attributes()[a.i] }
 func (a Attribute) Name() string     { return a.f.str(a.r().name) }
 func (a Attribute) Args() types.Type { return a.f.typ(a.r().args) }
 
+// Adaptation is a rule of a use of traits: an insteadof or an as.
 type Adaptation struct {
 	f *File
 	i uint32
@@ -817,6 +829,7 @@ func (c ClassLike) Excluded(trait, method string) bool {
 	return false
 }
 
+// Assertion says what a call shows about an argument or a property.
 type Assertion struct {
 	f *File
 	i uint32
@@ -832,6 +845,7 @@ func (a Assertion) Kind() AssertKind { return a.r().kind }
 func (a Assertion) Negated() bool    { return a.r().negated }
 func (a Assertion) Equality() bool   { return a.r().equality }
 
+// Constant is a constant outside of classes.
 type Constant struct {
 	f *File
 	i uint32
@@ -854,6 +868,7 @@ func (c Constant) Type() types.Type {
 	return c.Value()
 }
 
+// Issue is what is wrong with a doc comment.
 type Issue struct {
 	f *File
 	i uint32

@@ -22,6 +22,7 @@ const (
 	patchReleases      = 50
 )
 
+// Release is a minor version of PHP, or OlderRelease for any before those that are known.
 type Release uint8
 
 func ReleaseOf(v token.Version) Release { return firstRelease + Release(v) }

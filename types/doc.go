@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Scope tells what the names in a doc comment stand for.
 type Scope interface {
 	Class(name string, at uint32) string
 	Imported(name string, at uint32) (string, bool)

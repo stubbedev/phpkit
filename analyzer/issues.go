@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// Code is a kind of issue.
 type Code uint16
 
 const (
@@ -1830,6 +1831,8 @@ const (
 	errCodesExhausted = "analyzer: registering %q: all %d codes are taken"
 )
 
+// CodeSpec describes a Code: its name, the Level from which on it is reported, the text of its
+// message and what PHPStan calls it.
 type CodeSpec struct {
 	Name    string
 	Level   Level

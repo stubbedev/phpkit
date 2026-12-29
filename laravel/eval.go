@@ -49,6 +49,7 @@ const (
 	quotedMinLength = 2
 )
 
+// Environment is what the code of an application may read of where it runs.
 type Environment struct {
 	Root    string
 	Env     func(name string) (string, bool)
@@ -120,6 +121,7 @@ func (e Environment) env(args []consteval.Value) consteval.Value {
 	return consteval.Value{}
 }
 
+// EnvValue gives what env() makes of a text: true of "(true)", null of "null".
 func EnvValue(raw string) consteval.Value {
 	switch token.ToLowerASCII(raw) {
 	case envTrue, envParenOpen + envTrue + envParenClose:

@@ -9,6 +9,7 @@ import (
 
 const pendingBits = 64
 
+// Cases gives the cases of an enum and the classes that a sealed one permits.
 type Cases interface {
 	Cases(dst *Arena, enum string) (Type, bool)
 	Permitted(dst *Arena, sealed string) (Type, bool)

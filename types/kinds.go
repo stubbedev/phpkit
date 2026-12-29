@@ -88,6 +88,7 @@ var (
 	unresolved       = kinds(KindTemplate, KindConditional, KindIntersection, KindOperator, KindClassConst, KindAlias, KindAppliedAlias)
 )
 
+// MixedKind tells what is known of a mixed.
 type MixedKind uint8
 
 const (
@@ -97,6 +98,7 @@ const (
 	MixedFalsy
 )
 
+// StringFlags are what is known of a string: that it is not empty, is numeric, and so on.
 type StringFlags uint16
 
 const (
@@ -113,6 +115,7 @@ const (
 
 const decimalFlags = DecimalInt | NonDecimalInt
 
+// ClassFilter tells which kind of class a class-string names.
 type ClassFilter uint8
 
 const (
@@ -124,6 +127,7 @@ const (
 	numClassFilters
 )
 
+// Late tells a class from static and $this, which are of a class below in one.
 type Late uint8
 
 const (

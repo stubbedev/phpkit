@@ -38,6 +38,7 @@ const (
 	urlPortBits = 16
 )
 
+// Function is a function that the evaluator may call.
 type Function struct {
 	MinArgs, MaxArgs int
 	Call             func(args []Value) Value
@@ -45,6 +46,7 @@ type Function struct {
 
 func (fn Function) accepts(args int) bool { return args >= fn.MinArgs && args <= fn.MaxArgs }
 
+// Functions are the functions that the evaluator may call, by their names in lower case.
 type Functions map[string]Function
 
 // FunctionKey gives the key of a function in Functions.
@@ -71,6 +73,7 @@ func Strict(minArgs, maxArgs int, call func(args []Value) Value) Function {
 	}}
 }
 
+// Host is what functions such as realpath() read of the machine.
 type Host struct {
 	Realpath func(path string) (string, error)
 	Hostname func() (string, error)

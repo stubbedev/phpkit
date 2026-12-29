@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// ThisUse tells whether code keeps $this to itself.
 type ThisUse uint8
 
 const (

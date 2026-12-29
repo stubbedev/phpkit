@@ -2,6 +2,7 @@ package analyzer
 
 import "slices"
 
+// Level is a level of PHPStan, from which on an issue is reported.
 type Level uint8
 
 const (
@@ -17,6 +18,7 @@ const (
 	implicitMixedLevel Level = 10
 )
 
+// Strictness is a set of ways to be stricter than the default rules are.
 type Strictness uint16
 
 const (
@@ -48,6 +50,7 @@ const (
 	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees | StrictUnpacking | StrictKeyOrder
 )
 
+// Feature is a set of what the analyzer infers or reports beyond the default rules.
 type Feature uint64
 
 const (
@@ -147,8 +150,10 @@ var featureCodes = [...]struct {
 	{FeatureCheckAssertTags, codes(WeakerAssertTag)},
 }
 
+// Extender makes the extensions of an analyzer. It is called once for each.
 type Extender func() Extensions
 
+// Config tells what an analyzer reports and how it infers. Configure gives that of a level.
 type Config struct {
 	Severities [MaxCodes]Severity
 	Strict     Strictness

@@ -18,6 +18,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Index has what the files of a project declare, by name.
 type Index struct {
 	version      token.Version
 	autoload     *composer.Autoload

@@ -470,6 +470,7 @@ func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) (alone, gu
 	return false, false
 }
 
+// RivalConstants gives the other declarations of the name of a constant.
 func (c *Codebase) RivalConstants(file string, k Constant) iter.Seq[Constant] {
 	return func(yield func(Constant) bool) {
 		if c.Builtin(k.File()) {
@@ -524,6 +525,7 @@ type class struct {
 	stale     atomic.Bool
 }
 
+// Class is a class with all that it inherits, as a Codebase sees it.
 type Class struct {
 	c  *class
 	by *Codebase
@@ -1372,6 +1374,8 @@ func (k Class) Beyond(handed []Lookup) iter.Seq[Lookup] {
 	}
 }
 
+// Lookup is a member as a class has it: declared by it, inherited or taken from a trait, with its
+// types in terms of the class.
 type Lookup struct {
 	c  *class
 	by *Codebase
@@ -1400,6 +1404,8 @@ func (l Lookup) Called() Lookup {
 	return l
 }
 
+// Tagged gives the member that a doc comment of the class declares by this name, or else the one
+// looked up.
 func (l Lookup) Tagged() (Lookup, bool) {
 	for o := owner(ownClass); o <= l.r.owner; o++ {
 		if at, ok := l.c.declaring(o).tagged(l.r.kind, l.r.name); ok {
@@ -1490,6 +1496,8 @@ func (l Lookup) Type(dst *types.Arena) types.Type {
 	return l.inClass(dst, m.Value(), l.r.owner)
 }
 
+// Decided gives the type of a member that decide makes of its native type and that of its doc
+// comment.
 func (l Lookup) Decided(dst *types.Arena, decide func(native, doc types.Type) types.Type) types.Type {
 	native := l.Member().Native()
 	doc, o := l.docType()
@@ -1637,6 +1645,8 @@ func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 	return l.paramType(dst, i, func(ClassLike) bool { return true })
 }
 
+// ParamTypeOfContract gives the type of a parameter as the classes above declare it, whose
+// constructors count only where these must be kept.
 func (l Lookup) ParamTypeOfContract(dst *types.Arena, i int) types.Type {
 	return l.paramType(dst, i, ClassLike.KeepsConstructor)
 }
@@ -1796,6 +1806,7 @@ func (l Lookup) ParamClosureThis(dst *types.Arena, i int) types.Type {
 	return types.Type{}
 }
 
+// TraitUser is a class that uses a trait, and the file it is in.
 type TraitUser struct {
 	Path  string
 	Class ClassLike

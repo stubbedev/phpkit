@@ -34,6 +34,7 @@ const (
 
 var ErrNotStatic = errors.New(msgNotStatic)
 
+// File is a source file parsed and with its names resolved.
 type File struct {
 	Name  string
 	Src   string

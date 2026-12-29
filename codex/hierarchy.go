@@ -87,6 +87,8 @@ func (c *Codebase) NamesCallable(name string) types.Truth {
 	return types.MaybeTruthy
 }
 
+// Construct gives the token of what is written like a function but is part of the language: exit,
+// die and clone.
 func (c *Codebase) Construct(name string) (token.Kind, bool) {
 	name = lexer.TrimLeadingSeparator(name)
 	switch {
@@ -110,6 +112,7 @@ func classPattern(name string) bool {
 	return true
 }
 
+// Invoked gives the signature of the __invoke() of an object.
 func (c *Codebase) Invoked(dst *types.Arena, named types.Type) (types.Type, bool) {
 	k, ok := c.Class(named.Class())
 	if !ok {
@@ -150,6 +153,7 @@ func (c *Codebase) Variance(class string, i int) types.Variance {
 	return types.Invariant
 }
 
+// Lift gives an object as one of a class above it, with the templates of that.
 func (c *Codebase) Lift(dst *types.Arena, named types.Type, ancestor string) (types.Type, bool) {
 	k, ok := c.Class(named.Class())
 	if !ok {

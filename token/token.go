@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 )
 
+// Version is a minor version of PHP.
 type Version uint8
 
 var ErrFutureVersion = errors.New(msgFutureVersion)

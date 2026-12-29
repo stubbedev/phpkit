@@ -183,6 +183,7 @@ func (s *scanner) source() Source {
 	return Source{s.path, s.src, s.names, Enclosing{Self: s.scope.self, Parent: s.scope.parent, Kind: s.scope.kind}}
 }
 
+// Enclosing is the class around a node, which self and parent stand for.
 type Enclosing struct {
 	Self   string
 	Parent string
@@ -203,11 +204,14 @@ func (e Enclosing) ParentType(a *types.Arena) (types.Type, bool) {
 	return types.Type{}, false
 }
 
+// ClassRef is a class that is named in code. Late tells that it is that of static or $this.
 type ClassRef struct {
 	Name string
 	Late types.Late
 }
 
+// ClassOf gives the class that an expression names before a double colon, and false for one that
+// is computed.
 func ClassOf(e ast.Expr, src Source) (ClassRef, bool) {
 	if fetch, ok := ast.As[ast.ConstFetch](e); ok && !e.Parenthesized() {
 		return ClassNamed(fetch.Name(), src)
@@ -230,6 +234,7 @@ func ParentNamed(e ast.Expr, src Source) bool {
 	return ClassKeyword(e, src.Text)
 }
 
+// ClassNamed gives the class that a name stands for, with self, static and parent.
 func ClassNamed(name ast.Name, src Source) (ClassRef, bool) {
 	if r, ok := src.Names.Lookup(name.ID()); ok {
 		return ClassRef{Name: r.Name}, true

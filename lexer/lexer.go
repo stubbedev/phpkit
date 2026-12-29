@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Mode tells whether the source starts outside of PHP code, as a file does, or within it.
 type Mode uint8
 
 const (
@@ -18,6 +19,7 @@ const (
 	ModeCode
 )
 
+// Token is a token and its place in the source.
 type Token struct {
 	Kind  token.Kind
 	Start uint32

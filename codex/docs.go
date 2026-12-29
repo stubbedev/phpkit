@@ -121,6 +121,8 @@ func (s *scanner) paramDocFlags(doc *phpdoc.Doc, name string) ParamDocFlags {
 	return flags
 }
 
+// BestTag gives the tag of a kind that says most: one with a prefix such as psalm- wins over one
+// without. Pass AnyName for a tag of any variable.
 func BestTag(doc *phpdoc.Doc, kind phpdoc.TagKind, src, variable string) (*phpdoc.Tag, bool) {
 	var best *phpdoc.Tag
 	for t := range doc.TagsOf(kind) {

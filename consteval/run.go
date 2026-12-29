@@ -9,6 +9,7 @@ import (
 
 const taintStep = noOp
 
+// Program is an expression compiled to be run any number of times.
 type Program struct {
 	code    code
 	steps   []int32

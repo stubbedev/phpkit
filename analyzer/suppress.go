@@ -32,6 +32,7 @@ const (
 	reachStatement
 )
 
+// Pragmas is a set of tools whose comments silence issues.
 type Pragmas uint8
 
 const (

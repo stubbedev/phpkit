@@ -21,6 +21,7 @@ const (
 
 var scopeWriters = map[string]bool{token.TextExtract: true, token.TextParseStr: true}
 
+// Options are what the evaluator needs to know of where the code is.
 type Options struct {
 	File      Value
 	Self      string
@@ -52,6 +53,7 @@ func constantReference(r names.Resolved) Value {
 	return Value{kind: Composite, parts: &[]Part{{kind, r.Name}}}
 }
 
+// Evaluator computes what constant expressions are worth. What it does not know gives Unknown.
 type Evaluator struct {
 	src   string
 	names *names.Table

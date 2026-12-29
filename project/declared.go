@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/symbols"
 )
 
+// Decl is a declaration and the file it is in.
 type Decl[S any] struct {
 	Path   string
 	Symbol S

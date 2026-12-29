@@ -114,6 +114,8 @@ func NullBytes(class, name string) (Member, bool) {
 	return m, ok
 }
 
+// DeprecatedCall is a way to call a function of PHP that is deprecated Since a version, where
+// Takes is the signature of it.
 type DeprecatedCall struct {
 	Written string
 	Since   token.Version
@@ -147,6 +149,7 @@ func deprecatedCall(attr Attribute, m Member) DeprecatedCall {
 	return d
 }
 
+// DeprecatedCalls gives the ways to call a function of PHP that are deprecated.
 func DeprecatedCalls(class, name string) []DeprecatedCall {
 	return deprecated()[callable{class, name}]
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Document is a source that is edited: each parse takes over what the edit left as it was.
 type Document struct {
 	in                  input
 	file                *ast.File

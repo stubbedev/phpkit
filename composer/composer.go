@@ -17,6 +17,8 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Host is what is read of the machine: its files, its environment and the home directory of the
+// user.
 type Host struct {
 	FS         fs.FS
 	Environ    Environment
@@ -36,6 +38,8 @@ func passwdHome() (string, error) {
 	return u.HomeDir, nil
 }
 
+// Source tells whether an Autoload is from the files that Composer generated or from
+// composer.json.
 type Source uint8
 
 const (
@@ -59,6 +63,7 @@ type rule struct {
 	dirs   []string
 }
 
+// Autoload finds the files of classes as the autoloader of Composer does.
 type Autoload struct {
 	source        Source
 	layout        Layout

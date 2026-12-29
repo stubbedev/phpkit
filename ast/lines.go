@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Lines finds the line and column of an offset.
 type Lines []uint32
 
 // NewLines finds where each line starts, after \n, \r\n or \r. Lines and columns count from

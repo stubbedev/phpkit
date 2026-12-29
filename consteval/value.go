@@ -45,6 +45,8 @@ var kindNames = [numKinds]string{
 
 func (k Kind) String() string { return kindNames[k] }
 
+// Value is what an expression is worth, as far as it is known: of the Kind Unknown where it is
+// not. The zero Value is null.
 type Value struct {
 	kind    Kind
 	partial bool
@@ -77,6 +79,7 @@ func (v Value) Float() (float64, bool) { return math.Float64frombits(uint64(v.nu
 // Items gives the items of an array in order.
 func (v Value) Items() Items { return Items{v.items} }
 
+// Items are the items of an array in order.
 type Items struct{ items []Item }
 
 func (l Items) Len() int { return len(l.items) }

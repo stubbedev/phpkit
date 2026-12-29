@@ -110,6 +110,8 @@ func (a *Arena) orRest(shape, item Type) Type {
 	return a.ShapeItem(item.Key(), a.Union(rest, item.Value()), item.Optional())
 }
 
+// WithRest gives the key and the value of the unlisted items of a shape after others of a key and
+// value were added.
 func (a *Arena) WithRest(shape, key, value Type) (restKey, restValue Type) {
 	if shape.Value().IsNil() || value.IsNil() {
 		return Type{}, Type{}

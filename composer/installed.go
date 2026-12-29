@@ -12,6 +12,7 @@ import (
 
 const installedFile = "installed.json"
 
+// Package is a package that is installed.
 type Package struct {
 	Name  string
 	Dir   string

@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Builder makes a File node by node, children first.
 type Builder struct {
 	file *File
 	work *workspace

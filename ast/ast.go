@@ -16,6 +16,7 @@ import (
 
 //go:generate go run ./gen
 
+// Span is a range of bytes of the source. End is not part of it.
 type Span struct {
 	Start uint32
 	End   uint32
@@ -29,6 +30,8 @@ type Kind uint8
 
 func (k Kind) String() string { return kindNames[k] }
 
+// NodeID is the place of a node in its File. It is 0 for no node, and changes when the file is
+// parsed again.
 type NodeID uint32
 
 type category uint8
@@ -135,6 +138,7 @@ func bit(set bool, i uint8) uint8 {
 	return 0
 }
 
+// Node is a node of any kind. As and Narrow give it as one of its own type.
 type Node struct {
 	_ [0]*Node
 	node
@@ -214,6 +218,8 @@ func (l Nodes[T]) All() iter.Seq2[int, T] {
 	}
 }
 
+// File is the tree of a source file. It is not changed once it is parsed, and serves any number
+// of goroutines.
 type File struct {
 	Version  token.Version
 	Mode     lexer.Mode
@@ -364,6 +370,7 @@ func (f *File) Clean() bool {
 	return len(f.Errors) == 0 && len(f.Warnings) == 0
 }
 
+// Error is a syntax error and its place.
 type Error struct {
 	Span
 	Message string

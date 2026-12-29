@@ -854,6 +854,7 @@ func size(nonEmpty bool) Size {
 	return MaybeEmpty
 }
 
+// KnownKey gives a key type, which is int|string where nothing is known of it.
 func (a *Arena) KnownKey(key Type) Type {
 	if key.IsNil() || key.Kind() == KindMixed {
 		return a.ArrayKey()

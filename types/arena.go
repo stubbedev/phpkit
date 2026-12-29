@@ -65,6 +65,7 @@ var layouts = [numKinds]fields{
 
 func (f fields) has(x fields) bool { return f&x != 0 }
 
+// Arena holds types. A Type is of one arena, and Import brings one into another.
 type Arena struct {
 	nodes []node
 	lists []ID
@@ -155,6 +156,7 @@ func (a *Arena) str(at, length uint32) string { return packed.Text(a.text[at : a
 
 func (a *Arena) Text(parts ...string) string { return a.str(a.intern(parts...)) }
 
+// TextRef is a text that an arena holds.
 type TextRef struct{ at, length uint32 }
 
 func (a *Arena) Intern(text string) TextRef {

@@ -31,6 +31,7 @@ const (
 
 var envReference = lazyRegexp(envReferencePattern)
 
+// Layout is where Composer keeps the files of a project.
 type Layout struct {
 	Dir             string
 	VendorDir       string

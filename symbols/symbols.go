@@ -68,6 +68,7 @@ var visibilityNames = [numVisibilities]string{Public: token.TextPublic, Protecte
 
 func (v Visibility) String() string { return visibilityNames[v] }
 
+// PathBase tells what the path of an include is relative to.
 type PathBase uint8
 
 const (
@@ -95,6 +96,7 @@ var pathBaseNames = [numPathBases]string{
 
 func (b PathBase) String() string { return pathBaseNames[b] }
 
+// Flags are the modifiers of a declaration, and what else is a yes or no of it.
 type Flags uint16
 
 const (
@@ -237,6 +239,7 @@ func (r *records) rollback(m recordMarks) {
 	r.parts, r.names = r.parts[:m.parts], r.names[:m.names]
 }
 
+// Table has the declarations of a file, packed.
 type Table struct {
 	block   unsafe.Pointer
 	text    string
@@ -538,6 +541,7 @@ func (c ConstantSymbol) Flags() Flags       { return c.r().flags }
 // Parts gives the pieces that the value is joined from, and none when it is not known.
 func (c ConstantSymbol) Parts() []consteval.Part { return c.t.partsOf(c.r().parts) }
 
+// IncludeSymbol is an include of a file.
 type IncludeSymbol struct {
 	t *Table
 	i uint32
@@ -561,6 +565,7 @@ func (s IncludeSymbol) Local() bool { return s.r().local }
 // Parts gives the pieces that the path is joined from, for one that is Composite.
 func (s IncludeSymbol) Parts() []consteval.Part { return s.t.partsOf(s.r().parts) }
 
+// AliasSymbol is a call of class_alias().
 type AliasSymbol struct {
 	t *Table
 	i uint32

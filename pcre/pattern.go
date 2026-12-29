@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Text is what is known of the text that a part of a pattern matches.
 type Text struct {
 	Null     bool
 	Literals []string
@@ -52,6 +53,7 @@ type Alternation struct {
 	groups   [][]int
 }
 
+// Pattern is what is known of the groups of a regular expression.
 type Pattern struct {
 	Groups       []Group
 	Subject      Text

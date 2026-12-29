@@ -14,6 +14,8 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// Result is what the analysis of a file found. What it lends is valid until the analyzer reads
+// the next file.
 type Result struct {
 	issues     []Issue
 	inspection *inspection
@@ -37,6 +39,7 @@ func (r Result) AppendIssues(kept []Issue, dst *types.Arena) []Issue {
 	return kept
 }
 
+// Variable is a variable in scope at a place. Possibly tells that it may not be set.
 type Variable struct {
 	Name     string
 	Type     types.Type

@@ -18,6 +18,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Workspace is where the files of a project are.
 type Workspace struct {
 	FS       fs.FS
 	Dir      string

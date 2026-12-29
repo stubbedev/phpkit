@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Hierarchy is what a Checker asks about classes. A codex.Codebase is one.
 type Hierarchy interface {
 	Extends(class, ancestor string) bool
 	// Ancestors gives every class and interface that the class extends, without
@@ -26,6 +27,7 @@ type Hierarchy interface {
 	Property(dst *Arena, class, name string) (Type, bool)
 }
 
+// Checker compares types. It serves one goroutine at a time.
 type Checker struct {
 	h           Hierarchy
 	scratch     *Arena
@@ -42,6 +44,7 @@ type Checker struct {
 	related     related
 }
 
+// StrictMixed tells which kinds of mixed are not accepted for every type.
 type StrictMixed uint8
 
 const (

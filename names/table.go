@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/lexer"
 )
 
+// Symbol tells which kind of symbol a name stands for. Each kind has its own namespace.
 type Symbol uint8
 
 const (
@@ -18,6 +19,7 @@ const (
 	numSymbols
 )
 
+// Role tells whether a name declares, imports or refers.
 type Role uint8
 
 const (
@@ -26,6 +28,8 @@ const (
 	Import
 )
 
+// Resolved is what a name stands for. Fallback tells that PHP takes the global function or
+// constant if there is none in the namespace.
 type Resolved struct {
 	Name     string
 	Symbol   Symbol
@@ -45,6 +49,7 @@ func (r Resolved) Effective() string {
 	return r.Name
 }
 
+// Table gives what the names of a file stand for.
 type Table struct {
 	entries     []entry
 	text        string

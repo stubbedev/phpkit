@@ -44,6 +44,7 @@ func (e environList) HasPrefix(prefix string) bool {
 	return false
 }
 
+// EnvInputs are the variables that were asked for, so that a cache can tell whether one changed.
 type EnvInputs struct {
 	Names    []string
 	Prefixes []string

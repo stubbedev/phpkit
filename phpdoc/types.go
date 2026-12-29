@@ -31,6 +31,7 @@ type node struct {
 	count    uint32
 }
 
+// Type is a type as it is written in a doc comment. codex makes a types.Type of it.
 type Type struct {
 	d  *Doc
 	id TypeID

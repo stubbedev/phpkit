@@ -24,6 +24,7 @@ const (
 	OversizedSize
 )
 
+// Range is a range of integers, both ends included. HasMin and HasMax tell whether it has these.
 type Range struct {
 	Min, Max       int64
 	HasMin, HasMax bool
@@ -56,6 +57,7 @@ type ParamSpec struct {
 	Optional bool
 }
 
+// CallableSpec describes a callable to make. Signature tells that its parameters are known.
 type CallableSpec struct {
 	Form      CallableForm
 	Purity    Purity
@@ -550,6 +552,7 @@ func (a *Arena) Callable(c CallableSpec) Type {
 	return a.withList(n, a.parts[mark:])
 }
 
+// CallableOrigin is the function or method that a callable was made of.
 type CallableOrigin struct {
 	Class    string
 	Function string

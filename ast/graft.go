@@ -16,6 +16,7 @@ func (b *Builder) Mark() Mark {
 	return Mark{nodes: uint32(len(b.nodes)), extra: uint32(len(b.extra))}
 }
 
+// Subtree is a part of an old tree that a new one takes over.
 type Subtree struct {
 	From  *File
 	Start Mark
@@ -24,6 +25,7 @@ type Subtree struct {
 	Shift int32
 }
 
+// Relocation tells where the nodes of a part that was taken over are now.
 type Relocation struct {
 	from, to Mark
 	count    uint32

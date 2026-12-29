@@ -27,11 +27,13 @@ type handedRecord struct {
 	via    handedVia
 }
 
+// Stored says that a method stores a parameter in a property.
 type Stored struct {
 	Property string
 	Param    int
 }
 
+// Passed says that a method passes a parameter on to another one.
 type Passed struct {
 	Method string
 	Param  int

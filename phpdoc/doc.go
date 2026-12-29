@@ -23,6 +23,7 @@ const (
 	TagMatchesGlobals
 )
 
+// Tag is a tag of a doc comment with its types parsed.
 type Tag struct {
 	Span        ast.Span
 	Name        ast.Span
@@ -55,6 +56,8 @@ func (t *Tag) PathName(src string) string {
 	return strings.TrimPrefix(t.Path.Text(src), token.TextVariablePrefix)
 }
 
+// Doc is a parsed doc comment. It can be used again for the next one, which takes back what it
+// gave.
 type Doc struct {
 	src         string
 	Span        ast.Span

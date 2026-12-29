@@ -1,5 +1,6 @@
 package types
 
+// Mapping gives what takes the place of a type, or false to go on within it.
 type Mapping func(atom Type) (Type, bool)
 
 type mapping struct {
