@@ -28,7 +28,7 @@ func (a *Analyzer) contracts(k codex.Class, head ast.Span) {
 	a.contractWithAncestors(k, head)
 	a.usedContracts(k, head)
 	a.missingContract(k.Decl(), head)
-	if a.enabled.has(CircularInheritance) && a.inheritsItself(k.Decl()) {
+	if a.enabled.has(CircularInheritance) && !k.Whole() && a.inheritsItself(k.Decl()) {
 		a.breach(CircularInheritance, head, msgCircular, k.Name())
 	}
 }
@@ -157,6 +157,7 @@ func (a *Analyzer) inheritsItself(decl codex.ClassLike) bool {
 }
 
 func (a *Analyzer) inheritedNames(decl codex.ClassLike, mark int) {
+	a.namesInherited++
 	add := func(name string) {
 		if name != token.TextNone && !slices.Contains(a.textBuf[mark:], name) {
 			a.textBuf = append(a.textBuf, name)

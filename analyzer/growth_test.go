@@ -81,6 +81,7 @@ const (
 	straightRepeats = 400
 	comparingCases  = "straightconstants.txt"
 	writingCases    = "straightwrites.txt"
+	contractCases   = "straightcontracts.txt"
 	comparingTimes  = 40
 	inferringTimes  = 100
 	bodyCases       = "bodies.txt"
@@ -577,6 +578,10 @@ func TestComparisonsWithConstantsGrowLinearly(t *testing.T) {
 
 func TestComparisonsWithConstantsGrowLinearlyForPsalm(t *testing.T) {
 	straightGrowsLinearly(t, comparingCases, forPsalm(), comparingTimes)
+}
+
+func TestContractsGrowLinearly(t *testing.T) {
+	straightGrowsLinearly(t, contractCases, forPsalm(), straightRepeats)
 }
 
 func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repeats int) {

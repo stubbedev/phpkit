@@ -523,6 +523,9 @@ type class struct {
 	arena     *types.Arena
 	resolved  atomic.Bool
 	stale     atomic.Bool
+	// parted tells that something that the class or an ancestor names above it is not there, or
+	// that another class of the name hides this one, to which its ancestors may lead back.
+	parted bool
 }
 
 // Class is a class with all that it inherits, as a Codebase sees it.
@@ -574,6 +577,7 @@ func (c *Codebase) Declared(decl ClassLike) Class {
 	cl := newClass(c.d, token.ToLowerASCII(decl.Name()))
 	cl.decl = decl
 	c.d.link(cl)
+	cl.parted = true
 	if c.d.shadows == nil {
 		c.d.shadows = map[ClassLike]*class{}
 	}
@@ -681,6 +685,7 @@ func (c *declarations) link(cl *class) {
 		c.parents = append(c.parents, c.inherit(cl, n))
 	}
 	cl.parents = c.keepParents(c.parents[base:])
+	cl.parted = slices.ContainsFunc(cl.parents, func(p *class) bool { return p == nil || p.parted })
 	if cl.arena != nil {
 		cl.arena.Freeze()
 	}
@@ -1126,6 +1131,11 @@ func documented(m Member) bool {
 // Decl is the declaration of the class, without what it inherits.
 func (k Class) Decl() ClassLike { return k.c.decl }
 func (k Class) Name() string    { return k.c.decl.Name() }
+
+// Whole tells whether all that the class and its ancestors name above them was found, and no other
+// class hides this one. A class that inherits from itself never is whole, for what closes the
+// circle is left out.
+func (k Class) Whole() bool { return !k.c.parted }
 
 // Ancestors gives all classes, interfaces and traits that the class has its members from,
 // directly or not.
