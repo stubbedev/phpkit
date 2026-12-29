@@ -29,7 +29,11 @@ func ArgsOf(n Node) ArgList {
 	case KindStaticCall:
 		return Narrow[StaticCall](n).Args()
 	case KindNew:
-		return Narrow[New](n).Args()
+		created := Narrow[New](n)
+		if anonymous := created.Anonymous(); !anonymous.IsNil() {
+			return anonymous.Args()
+		}
+		return created.Args()
 	}
 	return ArgList{}
 }

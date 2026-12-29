@@ -438,6 +438,9 @@ func TestAnonymousClassArgsBelongToTheClass(t *testing.T) {
 	if args := n.Anonymous().Args(); !n.Args().IsNil() || args.IsNil() || args.Span().Text(anonymousClassSource) != anonymousClassArgs {
 		t.Fatalf(errClassArgs, n.Args().Span(), args.Span())
 	}
+	if args := ast.ArgsOf(n.Node()); args != n.Anonymous().Args() {
+		t.Errorf(errClassArgs, args.Span(), n.Anonymous().Args().Span())
+	}
 }
 
 func stmtKinds(stmts ast.Nodes[ast.Stmt]) string {
