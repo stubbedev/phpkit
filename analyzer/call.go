@@ -4630,7 +4630,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		if named {
 			a.memberOfUnknownClass(target.source, name, c.Span())
 			if !a.methodGuarded(c.Class(), name, s) {
-				a.methodOfTemplateClass(target.source, name, c.Span())
+				a.memberOfAnyObject(staticMethodAccess, target.source, name, c.Span())
 			}
 			a.staticAccessOnOther(staticMethodAccess, name, target, c.Span())
 		}
@@ -5630,6 +5630,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	defer a.leaveSources(a.enterSources())
 	if !ok {
 		a.staticAccessOnOther(staticPropertyAccess, name, target, p.Span())
+		a.memberOfAnyObject(staticPropertyAccess, target.source, name, p.Span())
 		return a.eachClass(target, func(k codex.Class, receiver types.Type) (types.Type, bool) {
 			return a.property(k, receiver, name, p.Span())
 		})

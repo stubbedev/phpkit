@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -40,15 +41,36 @@ func (a *Analyzer) memberOfUnknownClass(source types.Type, method string, at ast
 	}
 }
 
-// methodOfTemplateClass reports a static method called on a class-string<T> whose T is any object,
-// in which nothing promises the method. Psalm says so of every such string, by memberOfUnknownClass.
-func (a *Analyzer) methodOfTemplateClass(source types.Type, method string, at ast.Span) {
-	if a.infersAsPsalm() || source.Kind() != types.KindClassString {
+// memberOfAnyObject reports a static member of what may be any object, or the class of any, in
+// which nothing promises it. Psalm says so of every method, by memberOfUnknownClass.
+func (a *Analyzer) memberOfAnyObject(kind accessKind, source types.Type, name string, at ast.Span) {
+	if a.infersAsPsalm() || source.IsNil() || !a.allOf(source, namesAnyObject) || !a.readsMissingProperty() {
 		return
 	}
-	if of := source.Of(); isTemplate(of) && plainObject(of.Bound()) {
-		a.report(member(NonExistentMethod, at, of.Name(), method))
+	if source.Kind() != types.KindClassString && a.strict&StrictMaybes == 0 {
+		return
 	}
+	class := source
+	if class.Kind() == types.KindClassString {
+		class = class.Of()
+	}
+	owner := token.TextObject
+	if isTemplate(class) {
+		owner = class.Name()
+	}
+	a.report(member(accessCodesOf[kind].missing, at, owner, name))
+}
+
+// namesAnyObject tells of an object and of the name of a class that nothing but that is known
+// of. A plain class-string is taken for the class it is meant to be.
+func namesAnyObject(atom types.Type) bool {
+	if atom.Kind() == types.KindClassString {
+		atom = atom.Of()
+	}
+	if !atom.IsNil() && isTemplate(atom) {
+		atom = atom.Bound()
+	}
+	return !atom.IsNil() && plainObject(atom)
 }
 
 func namesUnknownClass(source types.Type) bool {

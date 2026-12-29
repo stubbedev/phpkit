@@ -1549,12 +1549,16 @@ spllists.php:27:23 invalid-argument argument $string of strlen expects string, i
 spllists.php:31:1 missing-template-parameter SplStack is generic but its type arguments are not given
 staticfetches.php:22:14 non-existent-property property StaticFetches\Known::$absent does not exist
 staticfetches.php:32:14 non-existent-property property StaticFetches\Known::$absent does not exist
+staticfetches.php:42:14 non-existent-property property object::$q does not exist
 staticfetches.php:74:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:79:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:84:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:94:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:99:14 dead-catch Error is caught, but the try block never throws it
+staticfetches.php:109:18 non-existent-property property object::$q does not exist
 staticfetches.php:110:18 dead-catch Exception is caught, but the try block never throws it
+staticfetches.php:124:19 non-existent-property property object::$q does not exist
+staticfetches.php:124:29 non-existent-property property object::$q does not exist
 staticfetches.php:130:1 too-wide-throws-type StaticFetches\harmless never throws Error, so it can be removed from the @throws tag
 statickeys.php:29:13 possibly-invalid-return-statement App\StaticKeys\Reader::assigned returns int|string, declared int
 statickeys.php:41:13 possibly-invalid-return-statement App\StaticKeys\Reader::elsewhere returns int|string, declared int

@@ -72,6 +72,10 @@ annotatedreferences.php:28:13 mismatching-docblock-var-type @var of $node is T, 
 annotatedreferences.php:28:13 invalid-reference-assignment parameter &$node of AnnotatedReferences\Resolver::named expects T, AnnotatedReferences\ListNode given
 annotatedreferences.php:42:13 mismatching-docblock-var-type @var of $node is T, which the assigned AnnotatedReferences\ListNode does not allow
 annotatedreferences.php:42:13 invalid-reference-assignment parameter &$node of AnnotatedReferences\Resolver::lone expects T, AnnotatedReferences\ListNode given
+anyobjectstatic.php:3:43 non-existent-method method object::bump() does not exist
+anyobjectstatic.php:6:46 non-existent-method method T::bump() does not exist
+anyobjectstatic.php:8:43 non-existent-method method object::bump() does not exist
+anyobjectstatic.php:9:46 non-existent-property property object::$count does not exist
 apartitems.php:17:16 loose-function-call array_filter compares loosely without a callback
 appendedwhile.php:10:68 impossible-condition $v === 9 is always false
 appendedwhile.php:10:97 unused-assignment value assigned to $a[] is never read
@@ -3109,6 +3113,7 @@ idempotenttemplates.php:34:337 invalid-operand . on mixed and 'a'
 idempotenttemplates.php:35:69 non-existent-class class Nope\Cls does not exist
 idempotenttemplates.php:35:84 non-existent-method method object::foo() does not exist
 idempotenttemplates.php:35:81 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+idempotenttemplates.php:35:99 non-existent-method method object::foo() does not exist
 idempotenttemplates.php:35:96 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 immutablestatics.php:22:16 absent-coalesced-offset self::$sizes[$s] on the left side of ?? is never set
 immutablestatics.php:29:11 invalid-offset-unset offset string cannot be unset on array{}
