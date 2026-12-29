@@ -952,7 +952,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			a.sweptThrough(&r, stored.typ)
 			a.sharedWritten(&r, s)
 			s.assignCell(r.name, a.readThrough(&r, stored, held.valued))
-			s.keepApart(&r, held.valued)
+			a.keepApart(&r, held.valued, s)
 			s.doubtBeneath(r.name)
 			changed = true
 		}
@@ -995,34 +995,45 @@ func (r *slotReference) excludes(o *slotReference) bool {
 
 // keepApart leaves what a write to the slot of a reference made of its variable
 // out of the slots the variable refers to instead, if it does.
-func (s *scope) keepApart(r *slotReference, before valued) {
-	if !r.maybe || r.from == 0 {
+func (a *Analyzer) keepApart(r *slotReference, before valued, s *scope) {
+	if r.maybe && r.from != 0 {
+		a.keepOut(r.name, before, r.excludes, s)
+	}
+}
+
+// keepOut leaves what a variable was made to hold out of the slots that it may refer to
+// instead. Those that have yet to take what it held before take that.
+func (a *Analyzer) keepOut(name string, before valued, apart func(o *slotReference) bool, s *scope) {
+	held, ok := s.get(name)
+	if !ok {
 		return
 	}
-	held, _ := s.get(r.name)
-	for i, o := range s.references.named(s.vars.names.find(r.name)) {
-		if r.excludes(o) && o.written == before {
-			own := s.ownReferences()
-			own.at(i).written = held.valued
-			own.narrowed(i)
+	var few [aliasBuffer]int
+	places := few[:0]
+	for i, o := range s.references.named(s.vars.names.find(name)) {
+		if apart(o) {
+			places = append(places, i)
 		}
+	}
+	for _, i := range places {
+		r := *s.references.at(i)
+		if (r.owed || r.written != before) && !r.loose && (!r.existing || held.bound != boundByForeach) {
+			a.fill(r, before, s)
+			r.stored = a.slotValue(r.slot, s)
+		}
+		r.written = held.valued
+		a.noteReference(i, r, s)
+		s.ownReferences().narrowed(i)
 	}
 }
 
 // keepFromVariables leaves what a write to a property of an object that is not known made of a
 // variable out of the variables that it refers to instead, if it does.
-func (s *scope) keepFromVariables(name string, before valued) {
+func (a *Analyzer) keepFromVariables(name string, before valued, s *scope) {
 	if property, member := s.get(memberKey + name); !member || property.typ.Kind() != types.KindStringLit {
 		return
 	}
-	held, _ := s.get(name)
-	for i, r := range s.references.named(s.vars.names.find(name)) {
-		if r.root == token.TextNone && r.written == before {
-			own := s.ownReferences()
-			own.at(i).written = held.valued
-			own.narrowed(i)
-		}
-	}
+	a.keepOut(name, before, func(r *slotReference) bool { return r.root == token.TextNone }, s)
 }
 
 // noNews tells whether what the slot of a reference that may refer to it holds
@@ -1522,8 +1533,16 @@ func (a *Analyzer) joinReferences(dst, src *scope) {
 		if !r.maybe && (at == missing || src.references.at(at).maybe) {
 			dst.ownReferences().doubt(i)
 		}
-		if at != missing && r.from != 0 && src.references.at(at).from == 0 {
-			dst.ownReferences().at(i).from = 0
+		from := r.from
+		if at == missing {
+			from = dst.givenBy(r)
+		} else if other := src.references.at(at); other.from != from {
+			if from = dst.givenBy(r); from != src.givenBy(other) {
+				from = 0
+			}
+		}
+		if from != r.from {
+			dst.ownReferences().at(i).from = from
 		}
 		if r.nulled && !a.nulledAt(at, r.name, src) {
 			dst.ownReferences().at(i).nulled = false
@@ -1532,10 +1551,29 @@ func (a *Analyzer) joinReferences(dst, src *scope) {
 	for _, r := range src.references.all() {
 		if dst.findReference(*r) == missing {
 			added := *r
-			added.maybe, added.nulled = true, r.nulled && a.nulledAt(missing, r.name, dst)
+			added.maybe, added.nulled, added.from = true, r.nulled && a.nulledAt(missing, r.name, dst), src.givenBy(r)
 			dst.addReference(added)
 		}
 	}
+}
+
+// givenBy tells which assignment made a variable refer to a slot, once another branch may have
+// made it refer to one instead. It is not known where the variable refers to others as well.
+func (s *scope) givenBy(r *slotReference) int32 {
+	if r.from != 0 {
+		return r.from
+	}
+	if v, ok := s.get(r.name); !ok || v.alias != 0 {
+		return 0
+	}
+	places := 0
+	for range s.references.named(s.vars.names.find(r.name)) {
+		places++
+	}
+	if places > 1 {
+		return 0
+	}
+	return int32(s.vars.names.find(r.base())) + 1
 }
 
 // settleReferences notes what the references of joined scopes hold, without

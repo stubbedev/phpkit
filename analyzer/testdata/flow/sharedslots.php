@@ -47,3 +47,29 @@ function counted(array $all): bool
 
     return $kept->count === 'three';
 }
+
+/** @param Stmt[] $stmts
+ * @return Stmt[] */
+function split(array $stmts): array {
+    $result = [];
+    $target = &$result;
+    foreach ($stmts as $stmt) {
+        if ($stmt->stmts === null) {
+            $stmt->stmts = [];
+            $target = &$stmt->stmts;
+        }
+        $target[] = $stmt;
+    }
+    return $result;
+}
+
+function both(Stmt $stmt, bool $inner): bool {
+    $result = [];
+    $target = &$result;
+    if ($inner) {
+        $target = &$stmt->stmts;
+    }
+    $target = [$stmt];
+
+    return $result === [];
+}
