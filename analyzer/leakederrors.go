@@ -183,6 +183,10 @@ type leakWalk struct {
 	assigned  map[string][]ast.Expr
 	mentioned map[string]int
 	resolving []string
+	// typed are the types of the calls and the properties read, but for those that depend on a
+	// variable which was being resolved: circles counts how often one was met.
+	typed   map[ast.NodeID]types.Type
+	circles int
 }
 
 type caughtError struct {
@@ -525,15 +529,37 @@ func (w *leakWalk) typeOf(e ast.Expr) types.Type {
 			return w.either(b.Left(), b.Right())
 		}
 	case ast.KindPropertyFetch, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		var found []types.Type
-		if p, ok := ast.As[ast.PropertyFetch](e); ok {
-			w.eachProperty(p, func(look codex.Lookup) { found = append(found, w.a.memberType(look)) })
-		} else {
-			w.eachCalled(e, func(c called) { found = append(found, c.returns) })
-		}
-		return w.together(found)
+		return w.typeOnce(e)
 	}
 	return types.Type{}
+}
+
+// typeOnce gives the type of a call or a property, for which each one in a chain asks that of the
+// one before.
+func (w *leakWalk) typeOnce(e ast.Expr) types.Type {
+	t, known := w.typed[e.ID()]
+	if known {
+		return t
+	}
+	circles := w.circles
+	t = w.typeFound(e)
+	if circles == w.circles {
+		if w.typed == nil {
+			w.typed = map[ast.NodeID]types.Type{}
+		}
+		w.typed[e.ID()] = t
+	}
+	return t
+}
+
+func (w *leakWalk) typeFound(e ast.Expr) types.Type {
+	var found []types.Type
+	if p, ok := ast.As[ast.PropertyFetch](e); ok {
+		w.eachProperty(p, func(look codex.Lookup) { found = append(found, w.a.memberType(look)) })
+	} else {
+		w.eachCalled(e, func(c called) { found = append(found, c.returns) })
+	}
+	return w.together(found)
 }
 
 func (w *leakWalk) either(of ...ast.Expr) types.Type {
@@ -557,6 +583,7 @@ func (w *leakWalk) held(name string) types.Type {
 	case name == token.TextThis && w.src.In.Self != token.TextNone:
 		return w.a.arena.Named(w.src.In.Self, types.Exact)
 	case slices.Contains(w.resolving, name):
+		w.circles++
 		return types.Type{}
 	}
 	w.resolving = append(w.resolving, name)
