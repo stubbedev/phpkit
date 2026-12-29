@@ -29566,6 +29566,127 @@ templateinference.php:187:5 unused-pure-result calling SplQueue on its own has n
 165:9 paths $other->x: null
 throwingwrites.php:37:13 redundant-condition rand(0, 1) < 2 is always true
 throwingwrites.php:40:9 unreachable-code code after if is unreachable
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:36 $later => Closure(): string
+13:9 $this => $this(ThrownUnwritten\Container)
+13:9 $this->kept => list<Closure(): string>
+13:9 $this->kept[] => Closure(): string
+13:25 $later => Closure(): string
+13:9 $this->kept[] = $later => Closure(): string
+13:9 scope $this: $this(ThrownUnwritten\Container), $later: Closure(): string
+17:37 $id => string
+17:30 enforced string $id
+17:49 $made => array<string, string>
+19:9 $made => array<string, string>
+19:15 'resolved' => 'resolved'
+19:29 $id => string
+19:9 $made['resolved'] = $id => string
+19:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>
+20:16 $id => string
+20:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: non-empty-array<string, string>
+20:9 paths $made['resolved']: string
+24:33 $id => string
+24:26 enforced string $id
+24:46 $made => array<string, string>|null
+26:19 $this => $this(ThrownUnwritten\Container)
+26:19 $this->kept => list<Closure(): string>
+26:13 count($this->kept) => int<0, max>
+26:34 1 => 1
+26:13 count($this->kept) > 1 => bool
+27:13 $made => null
+27:21 null => null
+27:13 $made = null => null
+27:13 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>|null
+27:13 paths $this->kept: non-empty-list<Closure(): string>, $count($this->kept): int<2, max>
+26:37 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>|null
+26:37 paths $this->kept: non-empty-list<Closure(): string>, $count($this->kept): int<2, max>
+26:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>|null
+29:16 $made => array<string, string>|null
+29:22 $id => string
+29:16 $made[$id] => string
+29:56 $id => string
+29:36 new \LogicException($id) => LogicException
+29:30 throw new \LogicException($id) => never
+29:16 $made[$id] ?? throw new \LogicException($id) => string
+29:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>|null
+29:9 paths $count($this->kept): int<0, max>
+32:35 $id => string
+32:28 enforced string $id
+32:47 $made => array
+32:40 enforced array &$made
+34:9 $this => $this(ThrownUnwritten\Container)
+34:38 $id => string
+34:44 $made => array
+35:20 $this => $this(ThrownUnwritten\Container)
+35:35 $id => string
+35:40 $made => array
+35:20 $this->resolve($id, $made) => string
+35:20 enforced $this->resolve($id, $made)
+35:13 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array
+34:21 function () use ($id, &$made) {
+            return $this->resolve($id, $made);
+        } => Closure(): string
+34:9 $this->keep(function () use ($id, &$made) {
+            return $this->resolve($id, $made);
+        }) => void
+34:9 enforced $this->keep(function () use ($id, &$made) {
+            return $this->resolve($id, $made);
+        })
+34:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array
+38:13 $this => $this(ThrownUnwritten\Container)
+38:24 $id => string
+38:29 $made => array
+38:13 $this->get($id, $made) => string
+38:13 enforced $this->get($id, $made)
+38:13 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array
+39:13 $this => $this(ThrownUnwritten\Container)
+39:24 $id => string
+39:29 $made => array<string, string>|null
+39:13 $this->get($id, $made) => string
+39:13 enforced $this->get($id, $made)
+39:13 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>|null
+40:34 $e => LogicException
+41:19 $made => array|null
+41:25 $id => string
+41:19 $made[$id] => mixed
+41:13 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array|null, $e: LogicException
+42:20 $made => array|null
+42:13 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array|null, $e: LogicException
+37:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array
+44:16 [] => array{}
+44:9 scope $this: $this(ThrownUnwritten\Container), $id: string, $made: array<string, string>|null
+48:1 $made => array{b: 'made'}
+48:10 'b' => 'b'
+48:17 'made' => 'made'
+48:9 ['b' => 'made'] => array{b: 'made'}
+48:1 $made = ['b' => 'made'] => array{b: 'made'}
+48:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+49:1 $container => ThrownUnwritten\Container
+49:14 new Container() => ThrownUnwritten\Container
+49:1 $container = new Container() => ThrownUnwritten\Container
+49:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $made: array{b: 'made'}
+50:10 $container => ThrownUnwritten\Container
+50:29 'a' => 'a'
+50:34 $made => array{b: 'made'}
+50:10 $container->create('a', $made) => array|null
+50:10 enforced $container->create('a', $made)
+50:1 var_dump($container->create('a', $made)) => void
+50:1 enforced var_dump($container->create('a', $made))
+50:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $made: array{b: 'made'}, $container: ThrownUnwritten\Container
+51:10 $container => ThrownUnwritten\Container
+51:29 'a' => 'a'
+51:34 $made => array
+51:10 $container->create('a', $made) => array|null
+51:10 enforced $container->create('a', $made)
+51:1 var_dump($container->create('a', $made)) => void
+51:1 enforced var_dump($container->create('a', $made))
+51:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $made: array, $container: ThrownUnwritten\Container
+thrownunwritten.php:32:5 missing-iterable-value-type ThrownUnwritten\Container::create has parameter $made with no value type in iterable type array
+thrownunwritten.php:32:5 missing-iterable-value-type ThrownUnwritten\Container::create return type with no value type in iterable type array
+thrownunwritten.php:24:5 too-wide-reference-type ThrownUnwritten\Container::get never assigns null to &$made, so it can be removed from the parameter type
+thrownunwritten.php:38:29 invalid-reference-assignment parameter &$made of ThrownUnwritten\Container::create expects array, array<string, string>|null given
+thrownunwritten.php:39:29 invalid-reference-assignment parameter &$made of ThrownUnwritten\Container::create expects array, array<string, string>|null given
+thrownunwritten.php:41:19 invalid-reference-assignment parameter &$made of ThrownUnwritten\Container::create expects array, array|null given
 5:35 $given => string|null
 5:27 enforced ?string $given
 7:9 $prefix => 'count'|'name'

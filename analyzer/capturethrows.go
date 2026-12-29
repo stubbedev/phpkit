@@ -21,14 +21,15 @@ type thrownCaptures struct {
 	left   []written
 }
 
-// throwing notes what the variables hold where the body may throw.
+// throwing notes what the body has written to the variables where it may throw. One that it has
+// not written to holds what the function that made it knows of it.
 func (t *thrownCaptures) throwing(a *Analyzer, s *scope) {
 	if s.exited {
 		return
 	}
 	for i := range t.left {
 		held, ok := s.get(t.left[i].variable)
-		if !ok {
+		if !ok || held.bound == boundByCapture {
 			continue
 		}
 		value := held.each(a.orMixed)

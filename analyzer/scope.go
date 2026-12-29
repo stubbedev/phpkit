@@ -37,6 +37,7 @@ const (
 	boundByPresence
 	boundByKeyTest
 	boundByAbsence
+	boundByCapture
 )
 
 func (b binding) passed() bool { return b == boundByParameter || b == boundByVariadic }

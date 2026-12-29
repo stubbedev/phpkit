@@ -3738,6 +3738,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	a.restoreMade(cl.made, inner)
 	for _, ref := range cl.refs {
 		inner.set(ref.variable, ref.doubting(ref.doubted || cl.doubts))
+		inner.bind(ref.variable, boundByCapture)
 		if !cl.atOnce || s.reachedElsewhere(ref.variable) {
 			inner.expose(ref.variable)
 		}
