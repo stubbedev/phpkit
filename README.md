@@ -978,8 +978,10 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   operands of `**` that may not be numbers, `new` on a string or on a
   `class-string` of a class that is abstract or whose subclasses may change
   the constructor, and exceptions no `@throws` declares. It also turns on every `Strictness`, so `mixed` is reported wherever it
-  is used. A bound, an `isset`, a `count` comparison or a comparison with
-  another integer counts as proof. The `false` or `null` a builtin returns on
+  is used. Code that only a docblock keeps from running, as after an `if` that
+  covers a documented union or a call of a method with `@return never`, is
+  analysed with the types PHP itself keeps to. A bound, an `isset`, a `count`
+  comparison or a comparison with another integer counts as proof. The `false` or `null` a builtin returns on
   failure, which PHPStan lets pass in `__benevolent` types, has to be checked.
   What is known of a property does not outlive code that may write it: a call
   that is not `@phpstan-pure` and whose body can do more than read, an
