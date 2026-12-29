@@ -125,6 +125,13 @@ const (
 	UnknownCode
 	// UnknownChange is of a file that changed since it was inspected.
 	UnknownChange
+	// UnknownCaller is of a function or method that code outside the project may call, or
+	// that nothing in it does. Session.Flow gives this one and the two after it.
+	UnknownCaller
+	// UnknownBody is of a function or method whose code is not analysed.
+	UnknownBody
+	// UnknownReference is of a variable that an array holds a reference to.
+	UnknownReference
 	unknowns
 )
 
@@ -139,11 +146,15 @@ const (
 	textUnknownFunction = "undeclared function"
 	textUnknownCode     = "code made at run time"
 	textUnknownChange   = "changed file"
+	textUnknownCaller   = "caller from elsewhere"
+	textUnknownBody     = "code not analysed"
+	textUnknownRefer    = "reference in an array"
 )
 
 var unknownTexts = [unknowns]string{
 	UnknownValue: textUnknownValue, UnknownClass: textUnknownClass, UnknownSubclass: textUnknownSubclass, UnknownHeld: textUnknownHeld, UnknownCallable: textUnknownCallable,
 	UnknownName: textUnknownName, UnknownFile: textUnknownFile, UnknownFunction: textUnknownFunction, UnknownCode: textUnknownCode, UnknownChange: textUnknownChange,
+	UnknownCaller: textUnknownCaller, UnknownBody: textUnknownBody, UnknownReference: textUnknownRefer,
 }
 
 func (u Unknown) String() string { return unknownTexts[u] }

@@ -114,25 +114,31 @@ func (o *originSearch) variable(v ast.Variable) {
 		o.found = append(o.found, v.ID())
 		return
 	}
-	owners := o.owners(v.Node())
-	for i, owner := range slices.Backward(owners) {
-		f := o.flow(owner)
-		var assigned []ast.NodeID
-		if i == len(owners)-1 {
-			assigned = f.reads[v.ID()]
-		} else {
-			assigned = f.value(f.captured[owners[i+1].ID()], name)
-		}
-		o.open = o.open || f.open[name]
-		for _, id := range assigned {
+	for owner, set := range o.setIn(v, name, o.owners(v.Node())) {
+		o.open = o.open || o.flow(owner).open[name]
+		for _, id := range set {
 			if id == unnamedWrite {
 				o.open = true
 			} else {
 				o.from(id)
 			}
 		}
-		if owners[i].Kind() != ast.KindArrowFunction || len(assigned) > 0 {
-			return
+	}
+}
+
+// setIn gives the nodes that may have set a variable in the code it is in, and as long as that
+// is an arrow function which does not set it, in the code around it.
+func (o *originSearch) setIn(v ast.Variable, name string, owners []ast.Node) iter.Seq2[ast.Node, []ast.NodeID] {
+	return func(yield func(ast.Node, []ast.NodeID) bool) {
+		for i, owner := range slices.Backward(owners) {
+			f := o.flow(owner)
+			set := f.reads[v.ID()]
+			if i < len(owners)-1 {
+				set = f.value(f.captured[owners[i+1].ID()], name)
+			}
+			if !yield(owner, set) || owner.Kind() != ast.KindArrowFunction || len(set) > 0 {
+				return
+			}
 		}
 	}
 }

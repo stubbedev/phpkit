@@ -40,7 +40,7 @@ var runsNamed = map[string]bool{
 	functionIsA: true, functionIsSubclassOf: true, functionIsCallable: true, functionMethodExists: true, functionPropertyExists: true,
 	functionGetParentClass: true, functionGetClassMethods: true, functionGetClassVars: true,
 	functionClassImplements: true, functionClassParents: true, functionClassUses: true,
-	functionConstant: true, functionDefined: true, functionUnserialize: true,
+	token.TextConstantFunction: true, functionDefined: true, functionUnserialize: true,
 	functionFilterVar: true, functionFilterVarArray: true, functionFilterInput: true, functionFilterInputArray: true,
 }
 

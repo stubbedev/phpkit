@@ -278,6 +278,7 @@ const (
 	TextDefine                = "define"
 	TextSprintf               = "sprintf"
 	TextDefined               = "defined"
+	TextConstantFunction      = "constant"
 	TextClassAlias            = "class_alias"
 	TextFunctionExists        = "function_exists"
 	TextClassExists           = "class_exists"

@@ -83,7 +83,7 @@ var safeCalls = map[string]safeCall{
 	functionMtRand:              ordersBounds,
 	functionGetClass:            func(c thrownCall) bool { return len(c.args) > 0 && c.holds(firstArg, isObject) },
 	functionGetCalledClass:      func(c thrownCall) bool { return c.from.fn.inClass },
-	functionConstant:            func(c thrownCall) bool { return len(c.args) > 0 && c.from.namesConstants(c.args[firstArg].typ) },
+	token.TextConstantFunction:  func(c thrownCall) bool { return len(c.args) > 0 && c.from.namesConstants(c.args[firstArg].typ) },
 	functionMbConvertEncoding: func(c thrownCall) bool {
 		return c.holds(secondArg, knownEncoding) && c.absentOr(thirdArg, knownEncoding)
 	},

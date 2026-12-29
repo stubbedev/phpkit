@@ -38,6 +38,40 @@ func ArgsOf(n Node) ArgList {
 	return ArgList{}
 }
 
+// ParamsOf gives the parameters of code that takes any, and an empty list for any other node.
+func ParamsOf(n Node) Nodes[Param] {
+	switch n.Kind() {
+	case KindFunctionDecl:
+		return Narrow[FunctionDecl](n).Params()
+	case KindMethod:
+		return Narrow[Method](n).Params()
+	case KindPropertyHook:
+		return Narrow[PropertyHook](n).Params()
+	case KindClosure:
+		return Narrow[Closure](n).Params()
+	case KindArrowFunction:
+		return Narrow[ArrowFunction](n).Params()
+	}
+	return Nodes[Param]{}
+}
+
+// ReturnsReference tells of code that is declared with a & before its name or parameters.
+func ReturnsReference(n Node) bool {
+	switch n.Kind() {
+	case KindFunctionDecl:
+		return Narrow[FunctionDecl](n).ByRef()
+	case KindMethod:
+		return Narrow[Method](n).ByRef()
+	case KindPropertyHook:
+		return Narrow[PropertyHook](n).ByRef()
+	case KindClosure:
+		return Narrow[Closure](n).ByRef()
+	case KindArrowFunction:
+		return Narrow[ArrowFunction](n).ByRef()
+	}
+	return false
+}
+
 // CreatesClosure tells that the arguments are those of f(...), or leave some open with ?, so
 // that nothing is called.
 func (l ArgList) CreatesClosure() bool {

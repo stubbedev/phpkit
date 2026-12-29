@@ -966,6 +966,20 @@ installed: without its dependencies each call on an object of theirs is open, as
 `UnknownClass`. Code that no walk reaches is dead as long as nothing is open, and a test needs to run again if
 its walk reaches the changed file. A class that is only named in a string is no use.
 
+`Session.Flow()` follows values through the whole project. `Origins(path, expr, follow)`
+gives all that an expression may be or be made of, and `Reaches` the other way all that may
+get its value: through variables, parameters with named, spread, default and
+by-reference arguments, what functions return, yield and throw, properties, constants,
+globals, captured variables, included files and the items of arrays, by their key where that is
+known. Each `FlowStep` has its place and its `Kind`; `Way(step)` gives the steps to it, by
+the call that a function was entered by and no other. `FlowComputes` is a value
+that is made of the other, as `trim($x)` or `"a $x"` is: `follow` decides whether to go on
+from a step. `Open` has the places where something unknown may give or take the value, with
+the reason; without one the answer is complete but for three things: what `$x` decides, as in
+`$x ? 1 : 2`, what is written to a file, a database or the output buffer and read back, and what
+reflection reads of attributes and of the defaults of parameters. The first question reads the file it is about, one
+that leaves it by a parameter or a property all files, and what was read stays for the next.
+
 ### Extensions
 
 Extensions teach the analyzer what code does at run time. Each

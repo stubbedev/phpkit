@@ -84,7 +84,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionPregFilter:          replacedAt(2, 1),
 	functionSubstrReplace:       replacedAt(0, 1),
 	functionStrtr:               translated,
-	functionConstant:            constantNamed,
+	token.TextConstantFunction:  constantNamed,
 	functionHrtime:              hrtime,
 	functionTimeOfDay:           timeOfDay,
 	functionAbs:                 absolute,
