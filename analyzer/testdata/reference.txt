@@ -2177,6 +2177,17 @@ emptydocuments.php:9:17 invalid-argument argument $source of DOMDocument::loadXM
 emptydocuments.php:10:18 invalid-argument argument $source of DOMDocument::loadHTML expects non-empty-string, string given
 emptydocuments.php:11:22 invalid-argument argument $filename of DOMDocument::loadHTMLFile expects non-empty-string, string given
 emptydocuments.php:12:17 invalid-argument argument $source of DOMDocument::loadXML expects non-empty-string, '' given
+emptyexcerpts.php:4:39 redundant-condition strlen($x) > 0 is always true
+emptyexcerpts.php:6:41 non-boolean-condition ? expects a boolean, non-falsy-string given
+emptyexcerpts.php:6:41 redundant-condition $x ? 'truthy ' : 'FALSY ' is always true
+emptyexcerpts.php:9:41 loose-comparison loose comparison with !=
+emptyexcerpts.php:11:40 non-boolean-condition if expects a boolean, string given
+emptyexcerpts.php:16:63 invalid-argument argument $x of EmptyExcerpts\some expects non-empty-string, string given
+emptyexcerpts.php:17:64 invalid-argument argument $x of EmptyExcerpts\truthy expects non-falsy-string, non-empty-string given
+emptyexcerpts.php:18:71 invalid-argument argument $x of EmptyExcerpts\some expects non-empty-string, string given
+emptyexcerpts.php:19:43 non-boolean-condition if expects a boolean, string given
+emptyexcerpts.php:19:78 invalid-argument argument $x of EmptyExcerpts\truthy expects non-falsy-string, non-empty-string given
+emptyexcerpts.php:20:77 invalid-argument argument $x of EmptyExcerpts\some expects non-empty-string, string given
 enumstrings.php:18:13 invalid-return-statement Enumstrings\It::a returns class-string<I&BackedEnum>, declared Enumstrings\P
 enumstrings.php:30:13 invalid-return-statement Enumstrings\It::b returns I&BackedEnum, declared Enumstrings\P
 enumstrings.php:42:45 invalid-argument argument $value of BackedEnum::from expects int|string, mixed given

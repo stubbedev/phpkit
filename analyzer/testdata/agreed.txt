@@ -674,7 +674,7 @@ countedshapes.php:29:46 invalid-argument argument $type of Agreed\shown expects 
 countedshapes.php:29:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
 countedshapes.php:30:37 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
 countedshapes.php:30:70 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
-countedshapes.php:36:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+countedshapes.php:36:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
 declareddefaults.php:21:24 invalid-param-default the default of $c of Agreed\Declareddefaults\g6 is array{1}, which list<T> does not accept
 declaredvalues.php:4:49 possibly-invalid-property-assignment-value property $rows of Agreed\Declaredvalues\Nullish expects null, int|null given
 declaredvalues.php:4:80 possibly-invalid-argument argument $n of Agreed\Declaredvalues\Nullish::given expects null, int|null given
