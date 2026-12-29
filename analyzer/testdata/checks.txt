@@ -644,6 +644,18 @@ destructuringtargets.php:54:12 invalid-destructuring destructuring string, which
 destructuringtargets.php:55:25 invalid-destructuring destructuring array<int>|int, which might be no array
 destructuringtargets.php:56:24 invalid-destructuring destructuring 1|2, which might be no array
 destructuringtargets.php:57:10 invalid-destructuring destructuring null, which might be no array
+documentednevers.php:4:39 unreachable-code code after $c is unreachable
+documentednevers.php:6:39 unreachable-code code after $c is unreachable
+documentednevers.php:9:31 invalid-argument argument $c of DocumentedNevers\cb expects callable(): never, Closure(): void given
+documentednevers.php:10:31 invalid-argument argument $c of DocumentedNevers\cb expects callable(): never, Closure(): 1 given
+documentednevers.php:11:31 invalid-argument argument $c of DocumentedNevers\cb expects callable(): never, Closure(): void given
+documentednevers.php:12:31 invalid-argument argument $c of DocumentedNevers\cb expects callable(): never, 'DocumentedNevers\\returns' given
+documentednevers.php:13:31 invalid-argument argument $c of DocumentedNevers\cb expects callable(): never, Closure(): int given
+documentednevers.php:14:31 invalid-argument argument $c of DocumentedNevers\cl expects Closure(): never, Closure(): 1 given
+documentednevers.php:22:26 invalid-argument argument $c of DocumentedNevers\str expects callable(): string, Closure(): 1 given
+documentednevers.php:24:51 missing-return-statement DocumentedNevers\U2::stop can end without returning never
+documentednevers.php:25:52 never-return-statement DocumentedNevers\U5::stop should never return, but has a return statement
+documentednevers.php:34:30 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 dynamicproperties.php:9:17 unread-property private property Checks\DynamicProperties\ListedNames::$first is never read
 dynamicproperties.php:10:17 unread-property private property Checks\DynamicProperties\ListedNames::$second is never read
 dynamicproperties.php:11:17 unread-property private property Checks\DynamicProperties\ListedNames::$other is never read

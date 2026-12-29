@@ -807,7 +807,7 @@ func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type, ends []a
 		return
 	}
 	declared, native := a.writtenReturn()
-	if native.Kind() == types.KindVoid || a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared, native) {
+	if declared.Kind() != types.KindNever && (native.Kind() == types.KindVoid || a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared, native)) {
 		return
 	}
 	if len(ends) == 0 || a.infersAsPsalm() {

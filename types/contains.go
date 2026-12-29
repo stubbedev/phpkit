@@ -1070,6 +1070,8 @@ func (c *Checker) signatureIn(y, x Type) bool {
 		return true
 	case ret.Kind() == KindVoid:
 		return c.contains(c.known.voidOrNull, x.Return())
+	case ret.Kind() == KindNever:
+		return x.Return().Kind() == KindNever || c.accepting && c.strictMixed == NoStrictMixed && x.Return().Kind() == KindMixed
 	default:
 		return c.contains(ret, x.Return())
 	}
