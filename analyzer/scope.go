@@ -1130,6 +1130,14 @@ func (a *Analyzer) absorbWith(origin mixedOrigin, dst, src *scope) {
 	a.mixedOrigin = outer
 }
 
+// absorbEarlier joins a scope with what was held at the same place when it was read before. That is
+// no other way to it, so that nothing in it tells which value a variable has.
+func (a *Analyzer) absorbEarlier(dst, earlier *scope) {
+	a.sameWay = true
+	a.absorb(dst, earlier)
+	a.sameWay = false
+}
+
 func (a *Analyzer) absorb(dst, src *scope) {
 	defer a.arena.Relate().Done()
 	defer a.check.Relate().Done()
@@ -1171,6 +1179,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		src.closeLinks(dst)
 	}
 	j := a.pairUp(dst, src)
+	j.narrows = j.narrows || a.sameWay
 	a.joinLinks(j)
 	dst.facts = a.joinFacts(dst, src)
 	if !j.narrows {

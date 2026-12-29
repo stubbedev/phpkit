@@ -128,12 +128,13 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	head, resumed := a.keptHead(reading, start)
 	if resumed {
 		a.exits[len(a.exits)-1].once = false
-		if !a.rereads.exact(reading) {
+		if a.rereads.widens(reading) {
 			first = widenAfter
 		}
 		iterates = iterates || a.entersAlways(st, start)
 	} else {
 		a.rereads.again(reading)
+		a.rereads.forgetWidened(reading)
 		primed := a.clone(start)
 		a.quiet++
 		a.exits[len(a.exits)-1].primed = true
@@ -187,11 +188,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			}
 		}
 		next = a.rejoin(start, back)
+		var widened []variable
 		if round >= widenAfter {
-			mark := len(a.widenedFrom)
-			a.widen(next, head)
-			a.widenFacts(next, start, a.widenedFrom[mark:])
-			a.widenedFrom = a.widenedFrom[:mark]
+			widened = a.widen(next, head)
+			a.widenFacts(next, start, widened)
 		}
 		final := &a.exits[len(a.exits)-1].final
 		settled := *final || !more && (a.same(head, next) || resumed && !a.rereads.exact(reading) && a.knowsNoMore(head, next))
@@ -199,8 +199,13 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			settled = a.generalizeUnsettled(next, head) && !more
 		}
 		if settled && (*final || !a.unrollsInFinalWalk(deferred)) {
-			a.keepHead(reading, start, next, round <= widenAfter && !a.exits[len(a.exits)-1].once)
+			ended := &a.exits[len(a.exits)-1]
+			widens := round > widenAfter || a.rereads.widens(reading)
+			a.keepHead(reading, start, next, !ended.once && (!widens || ended.resumesWidened(next)))
 			break
+		}
+		for i := range widened {
+			a.rereads.noteWidened(reading, widened[i].name)
 		}
 		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
 		a.release(out)
@@ -240,6 +245,13 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	if st.Kind() != ast.KindDoWhile {
 		keepAssignmentsFromBefore(start, s)
 	}
+}
+
+// resumesWidened tells whether a loop for which something was widened may go on from what it settled
+// on when it is read again, which it does not where the items it takes were widened as well, nor
+// where anything may refer to what was.
+func (e *exit) resumesWidened(settled *scope) bool {
+	return e.swept.IsNil() && len(e.shared) == 0 && settled.references.live() == 0
 }
 
 // sweepWritten adds what the body of a foreach leaves in what it goes over to the items
@@ -921,7 +933,10 @@ func (a *Analyzer) alike(x, y *scope, links func(x, y uint32) bool) bool {
 	return true
 }
 
-func (a *Analyzer) widen(next, head *scope) {
+// widen makes what a round of a loop changes change only a limited number of times more, and gives
+// what it did that for as it was before, until it is asked again.
+func (a *Analyzer) widen(next, head *scope) []variable {
+	a.widenedFrom = a.widenedFrom[:0]
 	next.keepSetters(head)
 	for i, v := range next.vars.apart(&head.vars) {
 		switch j := head.find(v.name); {
@@ -932,10 +947,12 @@ func (a *Analyzer) widen(next, head *scope) {
 			}
 			next.vars.edit(i).valued = widened
 		case v.path && !isExclusionKey(v.name):
+			a.widenedFrom = append(a.widenedFrom, *v)
 			next.vars.remove(i)
 		}
 	}
 	a.settleReferences(next)
+	return a.widenedFrom
 }
 
 // widenFacts makes the facts that tell the values of the loop from those before it

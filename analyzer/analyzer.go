@@ -87,6 +87,7 @@ type Analyzer struct {
 	places          map[string]int
 	marked          []bool
 	doubles         []doubledVariable
+	sameWay         bool
 	propagations    propagations
 	apart           map[typePair]types.Type
 	ruledOutBy      map[typePair]bool
