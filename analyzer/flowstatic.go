@@ -58,7 +58,7 @@ func (a *Analyzer) staticSites(body ast.Block) []staticVar {
 		return nil
 	}
 	l := staticLeaks{a: a, sites: sites}
-	u := variableUses{a: a}
+	u := a.variableUses(nil)
 	ast.Walk(body.Node(), u.visit)
 	if u.opaque || a.fn.head.returnsRef {
 		openStatics(sites)
@@ -207,7 +207,7 @@ func (a *Analyzer) fillsParam(d declared, p codex.Param) bool {
 	if body.IsNil() || returnsRef {
 		return false
 	}
-	u := variableUses{a: a}
+	u := a.variableUses(nil)
 	ast.Walk(body.Node(), u.visit)
 	if u.opaque || !a.usesOnlyItems(body, p.Name()) {
 		return false
@@ -256,6 +256,7 @@ func (a *Analyzer) inferStatics(body ast.Block, s *scope, sites []staticVar) {
 		pass.watched.statics = sites
 		a.walkBody(body, pass)
 		a.release(pass)
+		f.found = a.fn.found
 		a.fn = f
 		if !a.staticsGrow(sites) {
 			for i := range sites {
@@ -366,12 +367,21 @@ func (a *Analyzer) keepsInitializer(name string) bool {
 	if a.fn.body.IsNil() || a.fn.head.returnsRef {
 		return false
 	}
-	u := variableUses{a: a}
-	ast.Walk(a.fn.body.Node(), u.visit)
-	if u.opaque {
-		return false
+	if a.fn.found.written == nil {
+		u := a.variableUses(nil)
+		ast.Walk(a.fn.body.Node(), u.visit)
+		a.fn.found.written = &writtenIn{opaque: u.opaque}
+		if !u.opaque {
+			a.fn.found.written.names = a.variablesWritten(a.fn.body)
+		}
 	}
-	return !a.variablesWritten(a.fn.body)[name]
+	return !a.fn.found.written.opaque && !a.fn.found.written.names[name]
+}
+
+// writtenIn is what a body writes itself. Opaque tells that it may write any variable.
+type writtenIn struct {
+	names  map[string]bool
+	opaque bool
 }
 
 // searches counts code that is walked for one question.

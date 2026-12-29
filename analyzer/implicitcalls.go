@@ -790,29 +790,38 @@ func (a *Analyzer) writesVariable(code ast.Node, name string) bool {
 // objects and unset.
 func (a *Analyzer) untouched(target ast.Expr, held types.Type) bool {
 	v, ok := ast.As[ast.Variable](target)
-	if !ok || !a.allOf(held, a.madePlainly) || a.fn.lambda != noLambda || a.fn.body.IsNil() || a.reachesOutside(a.fn.body.Node()) {
+	if !ok || !a.allOf(held, a.madePlainly) || a.fn.lambda != noLambda || a.fn.body.IsNil() || a.bodyReachesOutside() {
 		return false
 	}
-	name := ast.VariableName(a.src.Text, v)
-	var few [fewTargets]ast.NodeID
-	bare := few[:0]
-	touched := false
-	ast.Walk(a.fn.body.Node(), func(n ast.Node) bool {
+	if a.fn.found.touched == nil {
+		a.fn.found.touched = a.variablesTouched(a.fn.body)
+	}
+	return !a.fn.found.touched[ast.VariableName(a.src.Text, v)]
+}
+
+// variablesTouched names the variables with which a body does more than to assign them new
+// objects and to unset them.
+func (a *Analyzer) variablesTouched(body ast.Block) map[string]bool {
+	a.searches(body.Node())
+	touched, bare := map[string]bool{}, map[ast.NodeID]bool{}
+	ast.Walk(body.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindAssign:
 			if as := ast.Narrow[ast.Assign](n); as.Value().Kind() == ast.KindNew && as.Op() == token.Equals {
-				bare = append(bare, as.Target().ID())
+				bare[as.Target().ID()] = true
 			}
 		case ast.KindUnset:
 			for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
-				bare = append(bare, v.ID())
+				bare[v.ID()] = true
 			}
 		case ast.KindVariable:
-			touched = ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == name && !slices.Contains(bare, n.ID())
+			if !bare[n.ID()] {
+				touched[ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n))] = true
+			}
 		}
-		return !touched
+		return true
 	})
-	return !touched
+	return touched
 }
 
 // madePlainly tells whether an object is of exactly one class, which has neither a

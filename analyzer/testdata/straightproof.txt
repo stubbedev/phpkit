@@ -1,3 +1,4 @@
 # what is different from straight.txt with the proof rules, by the name of the case: sought times faster
 keysofmany names 1 -
 referenceskept names 1 "chunks joined names variables"
+releasedobjects searched 0 -

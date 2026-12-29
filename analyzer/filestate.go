@@ -27,6 +27,7 @@ func (a *Analyzer) leaveFile() {
 	a.chunks.wipe()
 	a.declaredNames.reset()
 	a.propertyNames.reset()
+	a.useNames.reset()
 	a.calledNames.reset()
 	a.methodUses.reset()
 	clear(a.handedDown)

@@ -35,14 +35,19 @@ type variableUses struct {
 	args   bool
 }
 
+// variableUses starts a walk that notes in list, which is empty, what a body does with its
+// variables.
+func (a *Analyzer) variableUses(list []variableUse) variableUses {
+	a.useNames.reset()
+	return variableUses{a: a, list: list}
+}
+
 func (u *variableUses) entry(name string) int {
-	for i := range u.list {
-		if u.list[i].name == name {
-			return i
-		}
+	at := u.a.useNames.number(name)
+	if at == len(u.list) {
+		u.list = append(u.list, variableUse{name: name})
 	}
-	u.list = append(u.list, variableUse{name: name})
-	return len(u.list) - 1
+	return at
 }
 
 func (u *variableUses) readName(name string) { u.list[u.entry(name)].read = true }
@@ -116,9 +121,9 @@ func (a *Analyzer) unused(body ast.Block) {
 	if !ok {
 		return
 	}
-	u := variableUses{a: a, list: a.flow.uses[:0]}
+	u := a.variableUses(a.flow.uses[:0])
 	for p := range member.Params() {
-		u.list = append(u.list, variableUse{name: p.Name(), written: p.Span(), param: p.Flags()&(symbols.ByRef|symbols.Promoted) == 0})
+		u.list[u.entry(p.Name())] = variableUse{name: p.Name(), written: p.Span(), param: p.Flags()&(symbols.ByRef|symbols.Promoted) == 0}
 	}
 	params := len(u.list)
 	ast.Walk(body.Node(), u.visit)
@@ -147,9 +152,9 @@ func (a *Analyzer) unusedClosureParameters(params ast.Nodes[ast.Param], body ast
 	if params.Len() == 0 || !a.reports(codes(UnusedClosureParameter)) {
 		return
 	}
-	u := variableUses{a: a, list: a.flow.uses[:0]}
+	u := a.variableUses(a.flow.uses[:0])
 	for _, p := range params.All() {
-		u.list = append(u.list, variableUse{name: ast.VariableName(a.src.Text, p.Var())})
+		u.entry(ast.VariableName(a.src.Text, p.Var()))
 	}
 	declared := len(u.list)
 	ast.Walk(body, u.visit)

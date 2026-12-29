@@ -167,6 +167,7 @@ func (a *Analyzer) followForeign(d declared) foreignRun {
 
 // reachesOutside tells whether code names variables that are not its own, or is not all there.
 func (a *Analyzer) reachesOutside(body ast.Node) bool {
+	a.searches(body)
 	reaches := false
 	ast.Walk(body, func(n ast.Node) bool {
 		switch n.Kind() {
@@ -178,6 +179,25 @@ func (a *Analyzer) reachesOutside(body ast.Node) bool {
 		return !reaches
 	})
 	return reaches
+}
+
+// outward tells what is found of whether a body reaches outside.
+type outward uint8
+
+const (
+	outwardUnsought outward = iota
+	reachesInside
+	reachesOut
+)
+
+func (a *Analyzer) bodyReachesOutside() bool {
+	if a.fn.found.outward == outwardUnsought {
+		a.fn.found.outward = reachesInside
+		if a.reachesOutside(a.fn.body.Node()) {
+			a.fn.found.outward = reachesOut
+		}
+	}
+	return a.fn.found.outward == reachesOut
 }
 
 // holdsNoObject tells whether a value certainly is no object and holds none, so that nothing done to

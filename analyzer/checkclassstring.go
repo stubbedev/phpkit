@@ -86,23 +86,40 @@ func (a *Analyzer) checksMethodExists(class ast.Expr, method string) bool {
 	if class.Kind() == ast.KindName || !a.reports(codes(StringAsClass)) {
 		return false
 	}
-	checked := false
-	ast.Walk(a.fn.body, func(n ast.Node) bool {
-		if call, ok := ast.As[ast.Call](n); ok && !checked {
-			checked = a.methodExistsOn(call, class.Span().Text(a.src.Text), method)
-		}
-		return !checked
-	})
-	return checked
+	if a.fn.found.tested == nil {
+		a.fn.found.tested = a.methodsTested(a.fn.body)
+	}
+	return a.fn.found.tested[testedMethod{class: class.Span().Text(a.src.Text), folded: strings.ToLower(method)}]
 }
 
-func (a *Analyzer) methodExistsOn(call ast.Call, class, method string) bool {
+// testedMethod is a method that a body asks method_exists() about, with the class as it is written.
+type testedMethod struct {
+	class, folded string
+}
+
+func (a *Analyzer) methodsTested(body ast.Block) map[testedMethod]bool {
+	a.searches(body.Node())
+	tested := map[testedMethod]bool{}
+	ast.Walk(body, func(n ast.Node) bool {
+		if call, ok := ast.As[ast.Call](n); ok {
+			if m, ok := a.methodTested(call); ok {
+				tested[m] = true
+			}
+		}
+		return true
+	})
+	return tested
+}
+
+func (a *Analyzer) methodTested(call ast.Call) (testedMethod, bool) {
 	fetch, direct := ast.As[ast.ConstFetch](call.Callee())
 	args := call.Args().Args()
-	if !direct || args.Len() <= testedMemberArg || args.At(0).Value().Span().Text(a.src.Text) != class {
-		return false
+	if !direct || args.Len() <= testedMemberArg {
+		return testedMethod{}, false
 	}
-	tested, literal := ast.As[ast.Literal](args.At(testedMemberArg).Value())
-	fn, _, found := a.function(fetch.Name())
-	return literal && found && fn.Name() == functionMethodExists && strings.EqualFold(codex.LiteralType(a.arena, tested, a.src.Text).Literal(), method)
+	method, literal := ast.As[ast.Literal](args.At(testedMemberArg).Value())
+	if fn, _, found := a.function(fetch.Name()); !literal || !found || fn.Name() != functionMethodExists {
+		return testedMethod{}, false
+	}
+	return testedMethod{class: args.At(0).Value().Span().Text(a.src.Text), folded: strings.ToLower(codex.LiteralType(a.arena, method, a.src.Text).Literal())}, true
 }

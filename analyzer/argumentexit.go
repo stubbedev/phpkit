@@ -163,7 +163,7 @@ func (a *Analyzer) lendsOnlyToCalls(body ast.Block, param leftParam) (reading le
 	}
 	var aliased aliasedNames
 	a.collectAliased(&aliased, body.Node())
-	uses := variableUses{a: a}
+	uses := a.variableUses(nil)
 	ast.Walk(body.Node(), uses.visit)
 	if aliased.has(param.name) || uses.opaque {
 		return reading, keepsParam, false
