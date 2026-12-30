@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php\n                foo();\n                bar();","input":"<?php\n                foo(); bar();"}
+{"config":{},"expected":"<?php\n                for ($i = 0; $i < 10; ++$i) {\n                    foo();\n                }"}
+{"config":{},"expected":"<?php ++$a;\n++$b ?>","input":"<?php ++$a; ++$b ?>"}
+{"config":{},"expected":"<?php if ($foo) { foo(); }"}
+{"config":{},"expected":"<?php foo(); ?>"}
+{"config":{},"expected":"<?php if ($foo): foo(); endif;"}
+{"config":{},"expected":"<?php for (;;): foo(); endfor;"}
+{"config":{},"expected":"<?php foreach ($foo as $bar): foo(); endforeach;"}
+{"config":{},"expected":"<?php while ($foo): foo(); endwhile;"}
+{"config":{},"expected":"<?php switch ($foo): case true: foo(); endswitch;"}
+{"config":{},"expected":"<?php\n    foo();/* comment */\n    bar();","input":"<?php\n    foo();/* comment */bar();"}
+{"config":{},"expected":"<?php interface I {\n    public string $readable { get; }\n    public string $writeable { set; }\n    public string $both { get; set; }\n    public string $differentCasing { GET; Set; }\n}"}

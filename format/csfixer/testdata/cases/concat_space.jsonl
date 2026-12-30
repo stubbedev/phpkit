@@ -1,0 +1,18 @@
+{"config":{"spacing":"none"},"expected":"<?php $foo = \"a\".'b'.\"c\".\"d\".$e.($f + 1);","input":"<?php $foo = \"a\" . 'b' .\"c\". \"d\" . $e.($f + 1);"}
+{"config":{"spacing":"none"},"expected":"<?php $foo = 1 .\"foo\";","input":"<?php $foo = 1 . \"foo\";"}
+{"config":{"spacing":"none"},"expected":"<?php $foo = \"foo\". 1;","input":"<?php $foo = \"foo\" . 1;"}
+{"config":{"spacing":"none"},"expected":"<?php $foo = \"a\".\n\"b\";","input":"<?php $foo = \"a\" .\n\"b\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\"\n    .\"baz\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\"\n                     //test\n                     .\"baz\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\"\n                     /* test */\n                     .\"baz\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\" //\n    .\"baz\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\" //\n                            .\"baz\"//\n                            .\"cex\"/**/\n                            .\"dev\"/**  */\n                            .\"baz\"      //\n                            .\"cex\"      /**/\n                            .\"ewer23\"           \n                            .\"dev\"      /**  */\n                    ;"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\" //\n    .\"baz\" /**/\n    .\"something\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\"\n    .\"baz\".      //\n    \"something\";"}
+{"config":{"spacing":"none"},"expected":"<?php $a = \"foobar\"\n    .\"baz\".      /**  */\n    \"something\";"}
+{"config":{"spacing":"none"},"expected":"<?php\n                $longString = '*'\n                    .'*****'\n                    .'*****'\n                    .'*****'\n                    // Comment about next line\n                    .'*****'\n                    // Other comment\n                    .'*****';\n                ","input":"<?php\n                $longString = '*'\n                    . '*****'\n                    .  '*****'\n                    .   '*****'\n                    // Comment about next line\n                    .  '*****'\n                    // Other comment\n                    .  '*****';\n                "}
+{"config":{"spacing":"one"},"expected":"<?php\n                    $a =   //\n                    $c .   /**/\n                    $d     #\n                    . $e   /**  */\n                    . $f . //\n                    $z;\n                ","input":"<?php\n                    $a =   //\n                    $c   .   /**/\n                    $d     #\n                    .   $e   /**  */\n                    .   $f   . //\n                    $z;\n                "}
+{"config":{"spacing":"one"},"expected":"<?php $foo = \"a\" . 'b' . \"c\" . \"d\" . $e . ($f + 1);","input":"<?php $foo = \"a\" . 'b' .\"c\". \"d\"    .  $e.($f + 1);"}
+{"config":{"spacing":"one"},"expected":"<?php $foo = \"a\" .\n\"b\";","input":"<?php $foo = \"a\".\n\"b\";"}
+{"config":{"spacing":"one"},"expected":"<?php $a = \"foobar\"\n    . \"baz\";","input":"<?php $a = \"foobar\"\n    .\"baz\";"}
+{"config":{"spacing":"one"},"expected":"<?php echo $a . $b;\n                    echo $d . $e .   //\n                        $f;\n                    echo $a . $b?>\n                 <?php\n                    echo $c;\n                ","input":"<?php echo $a.$b;\n                    echo $d    .            $e          .   //\n                        $f;\n                    echo $a   .                  $b?>\n                 <?php\n                    echo $c;\n                "}

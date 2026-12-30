@@ -1,0 +1,40 @@
+{"config":{},"expected":"<?php $b= (boolean)$d;","input":"<?php $b= (BOOLEAN)$d;"}
+{"config":{},"expected":"<?php $b=( boolean) $d;","input":"<?php $b=( Boolean) $d;"}
+{"config":{},"expected":"<?php $b=(boolean ) $d;","input":"<?php $b=(BOOLEAN ) $d;"}
+{"config":{},"expected":"<?php $b=(  boolean  ) $d;","input":"<?php $b=(  Boolean  ) $d;"}
+{"config":{},"expected":"<?php $b= (bool)$d;","input":"<?php $b= (BOOL)$d;"}
+{"config":{},"expected":"<?php $b=( bool) $d;","input":"<?php $b=( Bool) $d;"}
+{"config":{},"expected":"<?php $b=(bool ) $d;","input":"<?php $b=(BOOL ) $d;"}
+{"config":{},"expected":"<?php $b=(  bool  ) $d;","input":"<?php $b=(  Bool  ) $d;"}
+{"config":{},"expected":"<?php $b= (integer)$d;","input":"<?php $b= (INTEGER)$d;"}
+{"config":{},"expected":"<?php $b=( integer) $d;","input":"<?php $b=( Integer) $d;"}
+{"config":{},"expected":"<?php $b=(integer ) $d;","input":"<?php $b=(INTEGER ) $d;"}
+{"config":{},"expected":"<?php $b=(  integer  ) $d;","input":"<?php $b=(  Integer  ) $d;"}
+{"config":{},"expected":"<?php $b= (int)$d;","input":"<?php $b= (INT)$d;"}
+{"config":{},"expected":"<?php $b=( int) $d;","input":"<?php $b=( Int) $d;"}
+{"config":{},"expected":"<?php $b=(int ) $d;","input":"<?php $b=(INT ) $d;"}
+{"config":{},"expected":"<?php $b=(  int  ) $d;","input":"<?php $b=(  Int  ) $d;"}
+{"config":{},"expected":"<?php $b= (double)$d;","input":"<?php $b= (DOUBLE)$d;"}
+{"config":{},"expected":"<?php $b=( double) $d;","input":"<?php $b=( Double) $d;"}
+{"config":{},"expected":"<?php $b=(double ) $d;","input":"<?php $b=(DOUBLE ) $d;"}
+{"config":{},"expected":"<?php $b=(  double  ) $d;","input":"<?php $b=(  Double  ) $d;"}
+{"config":{},"expected":"<?php $b= (float)$d;","input":"<?php $b= (FLOAT)$d;"}
+{"config":{},"expected":"<?php $b=( float) $d;","input":"<?php $b=( Float) $d;"}
+{"config":{},"expected":"<?php $b=(float ) $d;","input":"<?php $b=(FLOAT ) $d;"}
+{"config":{},"expected":"<?php $b=(  float  ) $d;","input":"<?php $b=(  Float  ) $d;"}
+{"config":{},"expected":"<?php $b= (string)$d;","input":"<?php $b= (STRING)$d;"}
+{"config":{},"expected":"<?php $b=( string) $d;","input":"<?php $b=( String) $d;"}
+{"config":{},"expected":"<?php $b=(string ) $d;","input":"<?php $b=(STRING ) $d;"}
+{"config":{},"expected":"<?php $b=(  string  ) $d;","input":"<?php $b=(  String  ) $d;"}
+{"config":{},"expected":"<?php $b= (array)$d;","input":"<?php $b= (ARRAY)$d;"}
+{"config":{},"expected":"<?php $b=( array) $d;","input":"<?php $b=( Array) $d;"}
+{"config":{},"expected":"<?php $b=(array ) $d;","input":"<?php $b=(ARRAY ) $d;"}
+{"config":{},"expected":"<?php $b=(  array  ) $d;","input":"<?php $b=(  Array  ) $d;"}
+{"config":{},"expected":"<?php $b= (object)$d;","input":"<?php $b= (OBJECT)$d;"}
+{"config":{},"expected":"<?php $b=( object) $d;","input":"<?php $b=( Object) $d;"}
+{"config":{},"expected":"<?php $b=(object ) $d;","input":"<?php $b=(OBJECT ) $d;"}
+{"config":{},"expected":"<?php $b=(  object  ) $d;","input":"<?php $b=(  Object  ) $d;"}
+{"config":{},"expected":"<?php $b= (binary)$d;","input":"<?php $b= (BINARY)$d;"}
+{"config":{},"expected":"<?php $b=( binary) $d;","input":"<?php $b=( Binary) $d;"}
+{"config":{},"expected":"<?php $b=(binary ) $d;","input":"<?php $b=(BINARY ) $d;"}
+{"config":{},"expected":"<?php $b=(  binary  ) $d;","input":"<?php $b=(  Binary  ) $d;"}

@@ -1,0 +1,33 @@
+{"config":{},"expected":"<?php $a = <<<'TEST'\nFoo $bar \\n\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\nTEST;\n","input":"<?php $a = <<<TEST\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\nFoo \\\\ $bar \\n\nTEST;\n","input":"<?php $a = <<<TEST\nFoo \\\\\\\\ \\$bar \\\\n\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\nFoo\nTEST;\n","input":"<?php $a = <<<\"TEST\"\nFoo\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<TEST\nFoo $bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<TEST\nFoo \\\\$bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<TEST\nFoo \\n $bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = <<<TEST\nFoo \\x00 $bar\nTEST;\n"}
+{"config":{},"expected":"<?php\n$html = <<<   'HTML'\na\nHTML;\n","input":"<?php\n$html = <<<   HTML\na\nHTML;\n"}
+{"config":{},"expected":"<?php $a = <<<           'TEST'\nFoo\nTEST;\n","input":"<?php $a = <<<           \"TEST\"\nFoo\nTEST;\n"}
+{"config":{},"expected":"<?php echo <<<'TEST'\r\nFoo\r\nTEST;\n","input":"<?php echo <<<TEST\r\nFoo\r\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<'TEST'\nFoo $bar \\n\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<'TEST'\nTEST;\n","input":"<?php $a = b<<<TEST\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<'TEST'\nFoo \\\\ $bar \\n\nTEST;\n","input":"<?php $a = b<<<TEST\nFoo \\\\\\\\ \\$bar \\\\n\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<'TEST'\nFoo\nTEST;\n","input":"<?php $a = b<<<\"TEST\"\nFoo\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<TEST\nFoo $bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<TEST\nFoo \\\\$bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<TEST\nFoo \\n $bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = b<<<TEST\nFoo \\x00 $bar\nTEST;\n"}
+{"config":{},"expected":"<?php\n$html = b<<<   'HTML'\na\nHTML;\n","input":"<?php\n$html = b<<<   HTML\na\nHTML;\n"}
+{"config":{},"expected":"<?php $a = b<<<           'TEST'\nFoo\nTEST;\n","input":"<?php $a = b<<<           \"TEST\"\nFoo\nTEST;\n"}
+{"config":{},"expected":"<?php echo b<<<'TEST'\r\nFoo\r\nTEST;\n","input":"<?php echo b<<<TEST\r\nFoo\r\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<'TEST'\nFoo $bar \\n\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<'TEST'\nTEST;\n","input":"<?php $a = B<<<TEST\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<'TEST'\nFoo \\\\ $bar \\n\nTEST;\n","input":"<?php $a = B<<<TEST\nFoo \\\\\\\\ \\$bar \\\\n\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<'TEST'\nFoo\nTEST;\n","input":"<?php $a = B<<<\"TEST\"\nFoo\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<TEST\nFoo $bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<TEST\nFoo \\\\$bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<TEST\nFoo \\n $bar\nTEST;\n"}
+{"config":{},"expected":"<?php $a = B<<<TEST\nFoo \\x00 $bar\nTEST;\n"}
+{"config":{},"expected":"<?php\n$html = B<<<   'HTML'\na\nHTML;\n","input":"<?php\n$html = B<<<   HTML\na\nHTML;\n"}
+{"config":{},"expected":"<?php $a = B<<<           'TEST'\nFoo\nTEST;\n","input":"<?php $a = B<<<           \"TEST\"\nFoo\nTEST;\n"}
+{"config":{},"expected":"<?php echo B<<<'TEST'\r\nFoo\r\nTEST;\n","input":"<?php echo B<<<TEST\r\nFoo\r\nTEST;\n"}

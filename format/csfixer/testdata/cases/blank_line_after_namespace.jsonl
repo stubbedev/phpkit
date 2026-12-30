@@ -1,0 +1,22 @@
+{"config":{},"expected":"<?php namespace A\\B?>\n                <?php\n                    for($i=0; $i<10; ++$i) {echo $i;}"}
+{"config":{},"expected":"<?php namespace A\\B?>"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;\n\n\n\nclass C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;\nclass C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;  class C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;class C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B {\n    class C {\n        public $foo;\n        private $bar;\n    }\n}\n"}
+{"config":{},"expected":"<?php\rnamespace A\\B;\n\nclass C {}\r","input":"<?php\rnamespace A\\B;\r\r\r\r\r\rclass C {}\r"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nnamespace\\C\\func();\nfoo();\n"}
+{"config":{},"expected":"<?php\nnamespace Foo;\n","input":"<?php\nnamespace Foo;\n\n\n\n"}
+{"config":{},"expected":"<?php\nnamespace Foo;\n","input":"<?php\nnamespace Foo;"}
+{"config":{},"expected":"<?php\nnamespace Foo;\n\n?>","input":"<?php\nnamespace Foo;\n\n\n\n?>"}
+{"config":{},"expected":"<?php\n    namespace Foo;\n\n    class Bar {}"}
+{"config":{},"expected":"<?php\n  namespace Foo;\n\n      class Bar {}","input":"<?php\n  namespace Foo;\n      class Bar {}"}
+{"config":{},"expected":"<?php\n    namespace My\\NS;\n\n    class X extends Y {}"}
+{"config":{},"expected":"<?php\nnamespace My\\NS; // comment\n\nclass X extends Y {}"}
+{"config":{},"expected":"<?php\nnamespace My\\NS; /* comment */\n\nclass X extends Y {}"}
+{"config":{},"expected":"<?php\nnamespace My\\NS; /*\ncomment 1\ncomment 2\n*/\n\nclass X extends Y {}","input":"<?php\nnamespace My\\NS; /*\ncomment 1\ncomment 2\n*/\nclass X extends Y {}"}
+{"config":{},"expected":"<?php\nnamespace My\\NS; /** comment */\n\nclass X extends Y {}"}
+{"config":{},"expected":"<?php\nnamespace My\\NS; /**\ncomment 1\ncomment 2\n*/\n\nclass X extends Y {}","input":"<?php\nnamespace My\\NS; /**\ncomment 1\ncomment 2\n*/\nclass X extends Y {}"}
+{"config":{},"expected":"<?php namespace A\\B;\r\n\r\nclass C {}","input":"<?php namespace A\\B;  class C {}","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php namespace A\\B;\r\n\r\nclass C {}","input":"<?php namespace A\\B;\r\n\r\n\r\n\r\n\r\n\r\nclass C {}","indent":"\t","newline":"\r\n"}

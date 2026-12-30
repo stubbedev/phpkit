@@ -1,0 +1,15 @@
+{"config":{},"expected":"<?php function foo1(int $a) {}"}
+{"config":{},"expected":"<?php function foo2(int $a): string {}","input":"<?php function foo2(int $a):string {}"}
+{"config":{},"expected":"<?php function foo3(int $c)/**/ : /**/ string {}"}
+{"config":{},"expected":"<?php function foo4(int $a): string {}","input":"<?php function foo4(int $a)  :  string {}"}
+{"config":{},"expected":"<?php function foo5(int $e)#\n: #\n#\nstring {}","input":"<?php function foo5(int $e)#\n:#\n#\nstring {}"}
+{"config":{},"expected":"<?php\n                    function foo1(int $a): string {}\n                    function foo2(int $a): string {}\n                    function foo3(int $a): string {}\n                    function foo4(int $a): string {}\n                    function foo5(int $a): string {}\n                    function foo6(int $a): string {}\n                    function foo7(int $a): string {}\n                    function foo8(int $a): string {}\n                    function foo9(int $a): string {}\n                ","input":"<?php\n                    function foo1(int $a):string {}\n                    function foo2(int $a):string {}\n                    function foo3(int $a):string {}\n                    function foo4(int $a):string {}\n                    function foo5(int $a):string {}\n                    function foo6(int $a):string {}\n                    function foo7(int $a):string {}\n                    function foo8(int $a):string {}\n                    function foo9(int $a):string {}\n                "}
+{"config":{},"expected":"<?php fn(): int => 1;","input":"<?php fn():int => 1;"}
+{"config":{"space_before":"one"},"expected":"<?php function fooA(int $a) {}"}
+{"config":{"space_before":"one"},"expected":"<?php function fooB(int $a) : string {}","input":"<?php function fooB(int $a):string {}"}
+{"config":{"space_before":"one"},"expected":"<?php function fooC(int $a)/**/ : /**/string {}","input":"<?php function fooC(int $a)/**/:/**/string {}"}
+{"config":{"space_before":"one"},"expected":"<?php function fooD(int $a) : string {}","input":"<?php function fooD(int $a)  :  string {}"}
+{"config":{"space_before":"one"},"expected":"<?php function fooE(int $a) /**/ : /**/ string {}"}
+{"config":{},"expected":"<?php function foo(): mixed{}","input":"<?php function foo()   :   mixed{}"}
+{"config":{},"expected":"<?php class A { public function foo(): static{}}","input":"<?php class A { public function foo()   :static{}}"}
+{"config":{},"expected":"<?php enum Foo: int {}","input":"<?php enum Foo   :   int {}"}

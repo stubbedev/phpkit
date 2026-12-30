@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php $foo1 = 0xFF; $foo2 = 0xDEFA; $foo3 = 0xFA; $foo4 = 0xFA;","input":"<?php $foo1 = 0XFF; $foo2 = 0xdefa; $foo3 = 0Xfa; $foo4 = 0xFA;"}
+{"config":{},"expected":"<?php $foo = 0xA1FB20;","input":"<?php $foo = 0xa1fb20;"}
+{"config":{},"expected":"<?php $foo = -0xA1FB20;","input":"<?php $foo = -0xa1fb20;"}
+{"config":{},"expected":"<?php $foo = 0b1101;","input":"<?php $foo = 0B1101;"}
+{"config":{},"expected":"<?php $A = 1_234_567;"}
+{"config":{},"expected":"<?php $A = +0xAA_FF_00;","input":"<?php $A = +0Xaa_ff_00;"}
+{"config":{},"expected":"<?php $A = -0x00_AA_FF_00;","input":"<?php $A = -0X00_aa_ff_00;"}
+{"config":{},"expected":"<?php $foo = 0b111111111111111111111111111111111111111111111111111111111111111;","input":"<?php $foo = 0B111111111111111111111111111111111111111111111111111111111111111;"}
+{"config":{},"expected":"<?php $foo = +0x7FFFFFFFFFFFFFFF;","input":"<?php $foo = +0X7fffffffffffffff;"}
+{"config":{},"expected":"<?php $foo = -0x7FFFFFFFFFFFFFFF;","input":"<?php $foo = -0X7fffffffffffffff;"}
+{"config":{},"expected":"<?php $foo = 0o123;","input":"<?php $foo = 0O123;"}
+{"config":{},"expected":"<?php $foo = -0o123;","input":"<?php $foo = -0O123;"}

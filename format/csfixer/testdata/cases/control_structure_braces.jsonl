@@ -1,0 +1,29 @@
+{"config":{},"expected":"<?php if ($a) { b(); } else { (c() && d()) || e(); }","input":"<?php if ($a) { b(); } else (c() && d()) || e();"}
+{"config":{},"expected":"<?php\nif (is_array($d)) {\n    foreach ($d as $x) {\n        (f($x) && g($x)) || h($x); } }\nelse {\n    (f($d) && g($d)) || h($d); }\n","input":"<?php\nif (is_array($d))\n    foreach ($d as $x)\n        (f($x) && g($x)) || h($x);\nelse\n    (f($d) && g($d)) || h($d);\n"}
+{"config":{},"expected":"<?php do { (a() && b()) || c(); } while ($x);","input":"<?php do (a() && b()) || c(); while ($x);"}
+{"config":{},"expected":"<?php if ($foo) { foo(); }","input":"<?php if ($foo) foo();"}
+{"config":{},"expected":"<?php\n                if ($foo) { foo(); }\n                else { bar(); }","input":"<?php\n                if ($foo) { foo(); }\n                else bar();"}
+{"config":{},"expected":"<?php\n                if ($foo) { foo(); }\n                elseif ($bar) { bar(); }","input":"<?php\n                if ($foo) { foo(); }\n                elseif ($bar) bar();"}
+{"config":{},"expected":"<?php\n                if ($foo) { foo(); }\n                else if ($bar) { bar(); }","input":"<?php\n                if ($foo) { foo(); }\n                else if ($bar) bar();"}
+{"config":{},"expected":"<?php for (;;) { foo(); }","input":"<?php for (;;) foo();"}
+{"config":{},"expected":"<?php foreach ($foo as $bar) { foo(); }","input":"<?php foreach ($foo as $bar) foo();"}
+{"config":{},"expected":"<?php while ($foo) { foo(); }","input":"<?php while ($foo) foo();"}
+{"config":{},"expected":"<?php\n                do { foo(); }\n                while ($foo);","input":"<?php\n                do foo();\n                while ($foo);"}
+{"config":{},"expected":"<?php if ($foo);"}
+{"config":{},"expected":"<?php\n                if ($foo) { foo(); }\n                else;"}
+{"config":{},"expected":"<?php\n                if ($foo) { foo(); }\n                elseif ($bar);"}
+{"config":{},"expected":"<?php\n                if ($foo) { foo(); }\n                else if ($bar);"}
+{"config":{},"expected":"<?php for (;;);"}
+{"config":{},"expected":"<?php foreach ($foo as $bar);"}
+{"config":{},"expected":"<?php while ($foo);"}
+{"config":{},"expected":"<?php do; while ($foo);"}
+{"config":{},"expected":"<?php if ($foo) { if ($bar): ?> foo <?php endif; } ?>","input":"<?php if ($foo) if ($bar): ?> foo <?php endif; ?>"}
+{"config":{},"expected":"<?php if ($foo) { for (;;): ?> foo <?php endfor; } ?>","input":"<?php if ($foo) for (;;): ?> foo <?php endfor; ?>"}
+{"config":{},"expected":"<?php if ($foo) { foreach ($foo as $bar): ?> foo <?php endforeach; } ?>","input":"<?php if ($foo) foreach ($foo as $bar): ?> foo <?php endforeach; ?>"}
+{"config":{},"expected":"<?php if ($foo) { while ($foo): ?> foo <?php endwhile; } ?>","input":"<?php if ($foo) while ($foo): ?> foo <?php endwhile; ?>"}
+{"config":{},"expected":"<?php if ($foo) { switch ($foo): case 1: ?> foo <?php endswitch; } ?>","input":"<?php if ($foo) switch ($foo): case 1: ?> foo <?php endswitch; ?>"}
+{"config":{},"expected":"<?php declare(strict_types=1) ?>"}
+{"config":{},"expected":"<?php if ($a) { do { foo(); } while ($b); }","input":"<?php if ($a) do foo(); while ($b);"}
+{"config":{},"expected":"<?php if ($a) { try { foo(); } catch (\\Exception $e) { bar(); } finally { baz(); } }","input":"<?php if ($a) try { foo(); } catch (\\Exception $e) { bar(); } finally { baz(); }"}
+{"config":{},"expected":"<?php if ($a) { $f = function () { return 1; }; }","input":"<?php if ($a) $f = function () { return 1; };"}
+{"config":{},"expected":"<?php if ($a) { echo 1; } ?>","input":"<?php if ($a) echo 1 ?>"}

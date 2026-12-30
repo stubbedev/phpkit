@@ -1,0 +1,90 @@
+{"config":{},"expected":"<?php function foo(bool /**bla bla*/$param) {}","input":"<?php function foo(bool/**bla bla*/$param) {}"}
+{"config":{},"expected":"<?php function foo(bool /**bla bla*/$param) {}","input":"<?php function foo(bool  /**bla bla*/$param) {}"}
+{"config":{},"expected":"<?php function foo(callable $param) {}","input":"<?php function foo(callable$param) {}"}
+{"config":{},"expected":"<?php function foo(callable $param) {}","input":"<?php function foo(callable  $param) {}"}
+{"config":{},"expected":"<?php function foo(array &$param) {}","input":"<?php function foo(array&$param) {}"}
+{"config":{},"expected":"<?php function foo(array &$param) {}","input":"<?php function foo(array  &$param) {}"}
+{"config":{},"expected":"<?php function foo(array & $param) {}","input":"<?php function foo(array& $param) {}"}
+{"config":{},"expected":"<?php function foo(array & $param) {}","input":"<?php function foo(array  & $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar $param) {}","input":"<?php function foo(Bar$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar $param) {}","input":"<?php function foo(Bar  $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz $param) {}","input":"<?php function foo(Bar\\Baz$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz $param) {}","input":"<?php function foo(Bar\\Baz  $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz &$param) {}","input":"<?php function foo(Bar\\Baz&$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz &$param) {}","input":"<?php function foo(Bar\\Baz  &$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz & $param) {}","input":"<?php function foo(Bar\\Baz& $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz & $param) {}","input":"<?php function foo(Bar\\Baz  & $param) {}"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz $param) {};","input":"<?php $foo = function(Bar\\Baz$param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz $param) {};","input":"<?php $foo = function(Bar\\Baz  $param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz &$param) {};","input":"<?php $foo = function(Bar\\Baz&$param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz &$param) {};","input":"<?php $foo = function(Bar\\Baz  &$param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz & $param) {};","input":"<?php $foo = function(Bar\\Baz& $param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz & $param) {};","input":"<?php $foo = function(Bar\\Baz  & $param) {};"}
+{"config":{},"expected":"<?php class Test { public function foo(Bar\\Baz $param) {} }","input":"<?php class Test { public function foo(Bar\\Baz$param) {} }"}
+{"config":{},"expected":"<?php class Test { public function foo(Bar\\Baz $param) {} }","input":"<?php class Test { public function foo(Bar\\Baz  $param) {} }"}
+{"config":{},"expected":"<?php $foo = function(array $a,\n                    array $b, array $c, array $d) {};","input":"<?php $foo = function(array $a,\n                    array$b, array     $c, array\n                    $d) {};"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz $param) => null;","input":"<?php $foo = fn(Bar\\Baz$param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz $param) => null;","input":"<?php $foo = fn(Bar\\Baz  $param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz &$param) => null;","input":"<?php $foo = fn(Bar\\Baz&$param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz &$param) => null;","input":"<?php $foo = fn(Bar\\Baz  &$param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz & $param) => null;","input":"<?php $foo = fn(Bar\\Baz& $param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz & $param) => null;","input":"<?php $foo = fn(Bar\\Baz  & $param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(array $a,\n                    array $b, array $c, array $d) => null;","input":"<?php $foo = fn(array $a,\n                    array$b, array     $c, array\n                    $d) => null;"}
+{"config":{},"expected":"<?php function foo(array ...$param) {}","input":"<?php function foo(array...$param) {}"}
+{"config":{},"expected":"<?php function foo(array & ...$param) {}","input":"<?php function foo(array& ...$param) {}"}
+{"config":{},"expected":"<?php class Foo { public int $x; }","input":"<?php class Foo { public int$x; }"}
+{"config":{},"expected":"<?php class Foo { public bool $x; }","input":"<?php class Foo { public bool    $x; }"}
+{"config":{},"expected":"<?php class Foo { protected \\Bar\\Baz $c; }","input":"<?php class Foo { protected \\Bar\\Baz$c; }"}
+{"config":{},"expected":"<?php class Foo { protected \\Bar\\Baz $c; }","input":"<?php class Foo { protected \\Bar\\Baz   $c; }"}
+{"config":{},"expected":"<?php class Foo { private array $x; }","input":"<?php class Foo { private array$x; }"}
+{"config":{},"expected":"<?php class Foo { private array $x; }","input":"<?php class Foo { private array\n$x; }"}
+{"config":{},"expected":"<?php\nclass Point\n{\n    public \\DateTime $x;\n    protected bool $y = true;\n    private array $z = [];\n    public int $a = 0;\n    protected string $b = '';\n    private float $c = 0.0;\n}\n","input":"<?php\nclass Point\n{\n    public \\DateTime    $x;\n    protected bool      $y = true;\n    private array       $z = [];\n    public int          $a = 0;\n    protected string    $b = '';\n    private float       $c = 0.0;\n}\n"}
+{"config":{},"expected":"<?php function foo($param) {}"}
+{"config":{},"expected":"<?php function foo($param1,$param2) {}"}
+{"config":{},"expected":"<?php function foo(&$param) {}"}
+{"config":{},"expected":"<?php function foo(& $param) {}"}
+{"config":{},"expected":"<?php function foo(/**int*/$param) {}"}
+{"config":{},"expected":"<?php function foo(bool /**bla bla*/ $param) {}"}
+{"config":{},"expected":"<?php $foo = function(\n                    array $a,\n                    $b\n                ) {};"}
+{"config":{},"expected":"<?php $foo = function(\n                    $a,\n                    array $b\n                ) {};"}
+{"config":{},"expected":"<?php function foo(...$param) {}"}
+{"config":{},"expected":"<?php function foo(&...$param) {}"}
+{"config":{},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c};"}
+{"config":{},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c} ?>"}
+{"config":{},"expected":"<?php $foo = fn(\n                    array $a,\n                    $b\n                ) => null;"}
+{"config":{},"expected":"<?php $foo = fn(\n                    $a,\n                    array $b\n                ) => null;"}
+{"config":{},"expected":"<?php class Foo { public $p; }"}
+{"config":{},"expected":"<?php class Foo { protected /* int */ $a; }"}
+{"config":{},"expected":"<?php class Foo { private int $a; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo { public bool $x; }","input":"<?php class Foo { public bool    $x; }"}
+{"config":{},"expected":"<?php function foo(mixed $a) {}","input":"<?php function foo(mixed$a) {}"}
+{"config":{},"expected":"<?php function foo(mixed $a) {}","input":"<?php function foo(mixed    $a) {}"}
+{"config":{},"expected":"<?php\nclass Foo\n{\n    public function __construct(\n        public int $a,\n        protected bool $b,\n        private Bar\\Baz $c,\n    ) {}\n}\n","input":"<?php\nclass Foo\n{\n    public function __construct(\n        public int  $a,\n        protected bool$b,\n        private Bar\\Baz     $c,\n    ) {}\n}\n"}
+{"config":{},"expected":"<?php class Foo { private readonly int $bar; }","input":"<?php class Foo { private readonly int$bar; }"}
+{"config":{},"expected":"<?php class Foo { private readonly int $bar; }","input":"<?php class Foo { private readonly int    $bar; }"}
+{"config":{},"expected":"<?php class Foo { readonly int $i; }","input":"<?php class Foo { readonly int$i; }"}
+{"config":{},"expected":"<?php class Foo { public (A&B)|C $bar; }","input":"<?php class Foo { public (A&B)|C$bar; }"}
+{"config":{},"expected":"<?php class Foo { public (A&B)|C $bar; }","input":"<?php class Foo { public (A&B)|C    $bar; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {const   BAR = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const    BAR = 123; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {const BAR = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const string BAR = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const stringBAR = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const BAR = 123; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const array BAR = []; }","input":"<?php class Foo {public const array               BAR = []; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const bool BAR = true; }","input":"<?php class Foo {public const bool               BAR = true; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public int $bar; public const string BAZ = \"\"; }","input":"<?php class Foo {public int   $bar; public const string               BAZ = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const string BAR = \"\"; }","input":"<?php class Foo {public const string\tBAR = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const string BAR = \"\"; }","input":"<?php class Foo {public const string\t \t  BAR = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const int BAR = 0; }","input":"<?php class Foo {public const int    BAR = 0; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Bar {public const bool BAR = true; }","input":"<?php class Bar {public const bool    BAR = true; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php interface Bar {public const string BAR = \"value\"; }","input":"<?php interface Bar {public const string    BAR = \"value\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php trait Bar {public const string FOO = \"\"; }","input":"<?php trait Bar {public const string    FOO = \"\"; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Baz {\n                public const string FIRST = \"1\";\n                protected const int SECOND = 2;\n                private const array THIRD = [];\n            }","input":"<?php class Baz {\n                public const string  FIRST = \"1\";\n                protected const int   SECOND = 2;\n                private const array    THIRD = [];\n            }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Test {\n                public function foo(): void {}\n                public const string BAR = \"bar\";\n                private $baz = 1;\n            }","input":"<?php class Test {\n                public function foo(): void {}\n                public const string   BAR = \"bar\";\n                private $baz = 1;\n            }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const ?string BAR = null; }","input":"<?php class Foo {public const ?string   BAR = null; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const int|string BAR = 0; }","input":"<?php class Foo {public const int|string    BAR = 0; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const int /**bla bla*/VALUE = 0; }","input":"<?php class Foo {public const int/**bla bla*/VALUE = 0; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo {public const int /**bla bla*/ VALUE = 0; }","input":"<?php class Foo {public const int  /**bla bla*/ VALUE = 0; }"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php\nclass Foo\n{\n    public(set) bool $a;\n    protected(set) int $i;\n    private(set) string $s;\n}","input":"<?php\nclass Foo\n{\n    public(set) bool$a;\n    protected(set) int$i;\n    private(set) string$s;\n}"}
+{"config":{"elements":["property","constant","function"]},"expected":"<?php class Foo { final int $i; }","input":"<?php class Foo { final int$i; }"}

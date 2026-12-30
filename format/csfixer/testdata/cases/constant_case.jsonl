@@ -1,0 +1,64 @@
+{"config":{},"expected":"<?php if (true) if (false) if (null) {}","input":"<?php if (TRUE) if (FALSE) if (NULL) {}"}
+{"config":{},"expected":"<?php if (!true) if (!false) if (!null) {}","input":"<?php if (!TRUE) if (!FALSE) if (!NULL) {}"}
+{"config":{},"expected":"<?php if ($a == true) if ($a == false) if ($a == null) {}","input":"<?php if ($a == TRUE) if ($a == FALSE) if ($a == NULL) {}"}
+{"config":{},"expected":"<?php if ($a === true) if ($a === false) if ($a === null) {}","input":"<?php if ($a === TRUE) if ($a === FALSE) if ($a === NULL) {}"}
+{"config":{},"expected":"<?php if ($a != true) if ($a != false) if ($a != null) {}","input":"<?php if ($a != TRUE) if ($a != FALSE) if ($a != NULL) {}"}
+{"config":{},"expected":"<?php if ($a !== true) if ($a !== false) if ($a !== null) {}","input":"<?php if ($a !== TRUE) if ($a !== FALSE) if ($a !== NULL) {}"}
+{"config":{},"expected":"<?php if (true && true and true AND true || false or false OR false xor null XOR null) {}","input":"<?php if (TRUE && TRUE and TRUE AND TRUE || FALSE or FALSE OR FALSE xor NULL XOR NULL) {}"}
+{"config":{},"expected":"<?php /* foo */ true; /** bar */ false;","input":"<?php /* foo */ TRUE; /** bar */ FALSE;"}
+{"config":{},"expected":"<?php echo $null;"}
+{"config":{},"expected":"<?php $x = False::foo();"}
+{"config":{},"expected":"<?php $x = Foo::NULL;"}
+{"config":{},"expected":"<?php namespace Null;"}
+{"config":{},"expected":"<?php namespace Foo\\Null;"}
+{"config":{},"expected":"<?php class Foo extends True {}"}
+{"config":{},"expected":"<?php class Foo implements False {}"}
+{"config":{},"expected":"<?php $foo instanceof True; $foo instanceof False; $foo instanceof Null;"}
+{"config":{},"expected":"<?php return Null\\Foo::class;"}
+{"config":{},"expected":"<?php return Null\\Foo::bar();"}
+{"config":{},"expected":"<?php\n    class Foo\n    {\n        const TRUE = 1;\n        const FALSE = true;\n        const NULL = null;\n    }","input":"<?php\n    class Foo\n    {\n        const TRUE = 1;\n        const FALSE = TRUE;\n        const NULL = NULL;\n    }"}
+{"config":{},"expected":"<?php $x = new /**/False?>"}
+{"config":{},"expected":"<?php Null/**/::test();"}
+{"config":{},"expected":"<?php True//\n                                ::test();"}
+{"config":{},"expected":"<?php class Foo { public function Bar() { $this->False = 1; $this->True = 2; $this->Null = 3; } }"}
+{"config":{"case":"lower"},"expected":"<?php $x = true;","input":"<?php $x = TRUE;"}
+{"config":{"case":"lower"},"expected":"<?php $x = true;","input":"<?php $x = True;"}
+{"config":{"case":"lower"},"expected":"<?php $x = new True;"}
+{"config":{"case":"lower"},"expected":"<?php $x = new TRUE;"}
+{"config":{"case":"lower"},"expected":"<?php $x = \"true story\";"}
+{"config":{"case":"lower"},"expected":"<?php $x = \"true\";"}
+{"config":{"case":"lower"},"expected":"<?php $x = false;","input":"<?php $x = FALSE;"}
+{"config":{"case":"lower"},"expected":"<?php $x = false;","input":"<?php $x = False;"}
+{"config":{"case":"lower"},"expected":"<?php $x = new False;"}
+{"config":{"case":"lower"},"expected":"<?php $x = new FALSE;"}
+{"config":{"case":"lower"},"expected":"<?php $x = \"false story\";"}
+{"config":{"case":"lower"},"expected":"<?php $x = \"false\";"}
+{"config":{"case":"lower"},"expected":"<?php $x = null;","input":"<?php $x = NULL;"}
+{"config":{"case":"lower"},"expected":"<?php $x = null;","input":"<?php $x = Null;"}
+{"config":{"case":"lower"},"expected":"<?php $x = new Null;"}
+{"config":{"case":"lower"},"expected":"<?php $x = new NULL;"}
+{"config":{"case":"lower"},"expected":"<?php $x = \"null story\";"}
+{"config":{"case":"lower"},"expected":"<?php $x = \"null\";"}
+{"config":{"case":"upper"},"expected":"<?php $x = TRUE;","input":"<?php $x = true;"}
+{"config":{"case":"upper"},"expected":"<?php $x = TRUE;","input":"<?php $x = True;"}
+{"config":{"case":"upper"},"expected":"<?php $x = new True;"}
+{"config":{"case":"upper"},"expected":"<?php $x = new TRUE;"}
+{"config":{"case":"upper"},"expected":"<?php $x = \"true story\";"}
+{"config":{"case":"upper"},"expected":"<?php $x = \"true\";"}
+{"config":{"case":"upper"},"expected":"<?php $x = FALSE;","input":"<?php $x = false;"}
+{"config":{"case":"upper"},"expected":"<?php $x = FALSE;","input":"<?php $x = False;"}
+{"config":{"case":"upper"},"expected":"<?php $x = new False;"}
+{"config":{"case":"upper"},"expected":"<?php $x = new FALSE;"}
+{"config":{"case":"upper"},"expected":"<?php $x = \"false story\";"}
+{"config":{"case":"upper"},"expected":"<?php $x = \"false\";"}
+{"config":{"case":"upper"},"expected":"<?php $x = NULL;","input":"<?php $x = null;"}
+{"config":{"case":"upper"},"expected":"<?php $x = NULL;","input":"<?php $x = Null;"}
+{"config":{"case":"upper"},"expected":"<?php $x = new Null;"}
+{"config":{"case":"upper"},"expected":"<?php $x = new NULL;"}
+{"config":{"case":"upper"},"expected":"<?php $x = \"null story\";"}
+{"config":{"case":"upper"},"expected":"<?php $x = \"null\";"}
+{"config":{},"expected":"<?php class Foo { public function Bar() { return $this?->False; } }"}
+{"config":{},"expected":"<?php\n                class Foo\n                {\n                    final const TRUE = 1;\n                    public final const FALSE = true;\n                    final public const NULL = null;\n                }\n            ","input":"<?php\n                class Foo\n                {\n                    final const TRUE = 1;\n                    public final const FALSE = TRUE;\n                    final public const NULL = NULL;\n                }\n            "}
+{"config":{},"expected":"<?php\n                enum Foo\n                {\n                    case True;\n                    case False;\n                    case Null;\n\n                    public function methodWithSwitch(mixed $value): void\n                    {\n                        switch ($value) {\n                            case true:\n                            case false:\n                            case null:\n                                break;\n                        }\n                    }\n                }\n            ","input":"<?php\n                enum Foo\n                {\n                    case True;\n                    case False;\n                    case Null;\n\n                    public function methodWithSwitch(mixed $value): void\n                    {\n                        switch ($value) {\n                            case TRUE:\n                            case FALSE:\n                            case NULL:\n                                break;\n                        }\n                    }\n                }\n            "}
+{"config":{},"expected":"<?php\n                $y = false;\n                enum Foo: string { case FALSE = \"false\"; }\n                $x = true;\n            ","input":"<?php\n                $y = FALSE;\n                enum Foo: string { case FALSE = \"false\"; }\n                $x = TRUE;\n            "}
+{"config":{},"expected":"<?php\nclass Foo1  { const array          NULL  = [];    }\nclass Foo2  { const int            NULL  = 0;     }\nclass Foo3  { const mixed          NULL  = 0;     }\nclass Foo4  { const string         NULL  = '';    }\nclass Foo5  { const Foo|null       NULL  = null;  }\nclass Foo6  { const null|Foo       NULL  = null;  }\nclass Foo7  { const null|(Foo&Bar) NULL  = null;  }\nclass Foo8  { const bool           TRUE  = true;  }\nclass Foo9  { const false          FALSE = false; }\nclass Foo10 { const true           TRUE  = true;  }","input":"<?php\nclass Foo1  { const array          NULL  = [];    }\nclass Foo2  { const int            NULL  = 0;     }\nclass Foo3  { const mixed          NULL  = 0;     }\nclass Foo4  { const string         NULL  = '';    }\nclass Foo5  { const Foo|NULL       NULL  = NULL;  }\nclass Foo6  { const NULL|Foo       NULL  = NULL;  }\nclass Foo7  { const NULL|(Foo&Bar) NULL  = NULL;  }\nclass Foo8  { const bool           TRUE  = TRUE;  }\nclass Foo9  { const FALSE          FALSE = FALSE; }\nclass Foo10 { const TRUE           TRUE  = TRUE;  }"}

@@ -1,0 +1,22 @@
+{"config":{},"expected":"<?php echo 'Foo';","input":"<? echo 'Foo';"}
+{"config":{},"expected":"<?php echo 'Foo';","input":"<?pHp echo 'Foo';"}
+{"config":{},"expected":"<?= 'Foo';"}
+{"config":{},"expected":"<?php echo 'Foo'; ?> PLAIN TEXT"}
+{"config":{},"expected":"PLAIN TEXT<?php echo 'Foo'; ?>"}
+{"config":{},"expected":"<?php $query = \"SELECT .... FROM my_table WHERE id <? LIMIT 1\";","input":"<? $query = \"SELECT .... FROM my_table WHERE id <? LIMIT 1\";"}
+{"config":{},"expected":"<?php\n\necho 'Foo';\n\n","input":"<?\n\necho 'Foo';\n\n"}
+{"config":{},"expected":"<?php if ('<?php' === '<?') { }","input":"<? if ('<?php' === '<?') { }"}
+{"config":{},"expected":"<?php // <?php","input":"<?pHP // <?php"}
+{"config":{},"expected":"<?php\n'<?\n';"}
+{"config":{},"expected":"<?php\n// Replace all <? with <?php !"}
+{"config":{},"expected":"<?php\n// Replace all <? with <?pHp !"}
+{"config":{},"expected":"<?php\n/**\n * Convert <?= ?> to long-form <?php echo ?> and <?php ?> to <?php ?>\n *\n */"}
+{"config":{},"expected":"<?php $this->data = preg_replace('/<\\?(?!xml|php)/s', '<?php ',       $this->data);"}
+{"config":{},"expected":"foo <?php  echo \"-\"; echo \"aaa <?php bbb <? ccc\"; echo '<? '; /* <? */ /** <? */ ?> bar <?php echo \"<? \";"}
+{"config":{},"expected":"<?php\n$a = <<<           \"TEST\"\n<?Php <?\nTEST;?>\nTEST;\n\n?>\n<?php $a = <<<           'TEST'\n<?PHP <?\nTEST;?>\nTEST;\n\n?>\n"}
+{"config":{},"expected":"<?php echo b'Foo';","input":"<? echo b'Foo';"}
+{"config":{},"expected":"<?php","input":"<?"}
+{"config":{},"expected":"<?php\n","input":"<?\n"}
+{"config":{},"expected":"<?php    \n","input":"<?    \n"}
+{"config":{},"expected":"<?php    \n?><?= 1?>","input":"<?    \n?><?= 1?>"}
+{"config":{},"expected":"foo <?php  echo \"-\"; echo \"aaa <? bbb <? ccc\"; echo '<? '; /* <? */ /** <? */ ?> bar <?php echo \"<? \";","input":"foo <?  echo \"-\"; echo \"aaa <? bbb <? ccc\"; echo '<? '; /* <? */ /** <? */ ?> bar <? echo \"<? \";"}

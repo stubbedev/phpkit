@@ -1,0 +1,28 @@
+{"config":{},"expected":"<?php\n$a = 1;\n    /**\n     * Doc comment\n     *\n     *\n     *\n     * first without an asterisk\n     * second without an asterisk or space\n     */","input":"<?php\n$a = 1;\n    /**\n     * Doc comment\n       *\n\n*\n    first without an asterisk\nsecond without an asterisk or space\n   */"}
+{"config":{},"expected":"<?php\r\n$a = 1;\r\n    /**\r\n     * Doc comment\r\n     *\r\n     *\r\n     *\r\n     * first without an asterisk\r\n     * second without an asterisk or space\r\n     */","input":"<?php\r\n$a = 1;\r\n    /**\r\n     * Doc comment\r\n       *\r\n\r\n*\r\n    first without an asterisk\r\nsecond without an asterisk or space\r\n   */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n    /**\n     * Document start\n     */","input":"<?php\n    /**\n* Document start\n    */"}
+{"config":{},"expected":"<?php\r\n    /**\r\n     * Document start\r\n     */","input":"<?php\r\n    /**\r\n* Document start\r\n    */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n \n /**\n  * Two new lines\n  */","input":"<?php\n \n /**\n* Two new lines\n*/"}
+{"config":{},"expected":"<?php\r\n \r\n /**\r\n  * Two new lines\r\n  */","input":"<?php\r\n \r\n /**\r\n* Two new lines\r\n*/","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n\t/**\n\t * Tabs as indentation\n\t */","input":"<?php\n\t/**\n* Tabs as indentation\n        */"}
+{"config":{},"expected":"<?php\r\n\t/**\r\n\t * Tabs as indentation\r\n\t */","input":"<?php\r\n\t/**\r\n* Tabs as indentation\r\n        */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n$a = 1;\n/**\n * Doc command without prior indentation\n */","input":"<?php\n$a = 1;\n/**\n* Doc command without prior indentation\n*/"}
+{"config":{},"expected":"<?php\r\n$a = 1;\r\n/**\r\n * Doc command without prior indentation\r\n */","input":"<?php\r\n$a = 1;\r\n/**\r\n* Doc command without prior indentation\r\n*/","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n/**\n * Doc command without prior indentation\n * Document start\n */","input":"<?php\n/**\n* Doc command without prior indentation\n* Document start\n*/"}
+{"config":{},"expected":"<?php\r\n/**\r\n * Doc command without prior indentation\r\n * Document start\r\n */","input":"<?php\r\n/**\r\n* Doc command without prior indentation\r\n* Document start\r\n*/","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n    /*\n     * Multiline comment\n       *\n*\n   */"}
+{"config":{},"expected":"<?php\r\n    /*\r\n     * Multiline comment\r\n       *\r\n*\r\n   */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n    /** inline doc comment */"}
+{"config":{},"expected":"<?php\r\n    /** inline doc comment */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n $a=1;  /**\n*\n doc comment that doesn't start in a new line\n\n*/"}
+{"config":{},"expected":"<?php\r\n $a=1;  /**\r\n*\r\n doc comment that doesn't start in a new line\r\n\r\n*/","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n    # Hash single line comments are untouched\n     #\n   #\n      #"}
+{"config":{},"expected":"<?php\r\n    # Hash single line comments are untouched\r\n     #\r\n   #\r\n      #","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n    // Slash single line comments are untouched\n     //\n   //\n      //"}
+{"config":{},"expected":"<?php\r\n    // Slash single line comments are untouched\r\n     //\r\n   //\r\n      //","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\nclass A\n{\n    /**\n     * @SWG\\Get(\n     *     path=\"/api/v0/cards\",\n     *     operationId=\"listCards\",\n     *     tags={\"Банковские карты\"},\n     *     summary=\"Возвращает список банковских карт.\"\n     *  )\n     */\n    public function indexAction()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\r\nclass A\r\n{\r\n    /**\r\n     * @SWG\\Get(\r\n     *     path=\"/api/v0/cards\",\r\n     *     operationId=\"listCards\",\r\n     *     tags={\"Банковские карты\"},\r\n     *     summary=\"Возвращает список банковских карт.\"\r\n     *  )\r\n     */\r\n    public function indexAction()\r\n    {\r\n    }\r\n}","indent":"\t","newline":"\r\n"}
+{"config":{"comment_type":"phpdocs_like"},"expected":"<?php\n    /*\n     * Doc-like Multiline comment\n     *\n     *\n     */","input":"<?php\n    /*\n     * Doc-like Multiline comment\n       *\n*\n   */"}
+{"config":{"comment_type":"phpdocs_like"},"expected":"<?php\n    /*\n     * Multiline comment with mixed content\n       *\n  Line without an asterisk\n*\n   */"}
+{"config":{"comment_type":"phpdocs_like"},"expected":"<?php\n    /*\n     * Two empty lines\n        *\n\n\n*\n   */"}
+{"config":{"comment_type":"all_multiline"},"expected":"<?php\n    /*\n     * Multiline comment with mixed content\n     *\n  Line without an asterisk\n     *\n     */","input":"<?php\n    /*\n     * Multiline comment with mixed content\n       *\n  Line without an asterisk\n*\n   */"}

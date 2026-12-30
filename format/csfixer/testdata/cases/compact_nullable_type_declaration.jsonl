@@ -1,0 +1,26 @@
+{"config":{},"expected":"<?php $a instanceof static ? \\DateTime::class : $c;"}
+{"config":{},"expected":"<?php function foo(?int $param): ?int {}"}
+{"config":{},"expected":"<?php function foo(? /* foo */ int $param): ? /* foo */ int {}"}
+{"config":{},"expected":"<?php function foo(? /** foo */ int $param): ? /** foo */ int {}"}
+{"config":{},"expected":"<?php function foo(? // foo\n                    int $param): ? // foo\n                    int {}"}
+{"config":{},"expected":"<?php function foo(/**? int*/$param): ?int {}","input":"<?php function foo(/**? int*/$param): ? int {}"}
+{"config":{},"expected":"<?php function foo(?callable $param): ?callable {}","input":"<?php function foo(? callable $param): ? callable {}"}
+{"config":{},"expected":"<?php function foo(?array &$param): ?array {}","input":"<?php function foo(? array &$param): ? array {}"}
+{"config":{},"expected":"<?php function foo(?Bar $param): ?Bar {}","input":"<?php function foo(? Bar $param): ? Bar {}"}
+{"config":{},"expected":"<?php function foo(?\\Bar $param): ?\\Bar {}","input":"<?php function foo(? \\Bar $param): ? \\Bar {}"}
+{"config":{},"expected":"<?php function foo(?Bar\\Baz $param): ?Bar\\Baz {}","input":"<?php function foo(? Bar\\Baz $param): ? Bar\\Baz {}"}
+{"config":{},"expected":"<?php function foo(?Bar\\Baz &$param): ?Bar\\Baz {}","input":"<?php function foo(? Bar\\Baz &$param): ? Bar\\Baz {}"}
+{"config":{},"expected":"<?php $foo = function(?Bar\\Baz $param): ?Bar\\Baz {};","input":"<?php $foo = function(? Bar\\Baz $param): ? Bar\\Baz {};"}
+{"config":{},"expected":"<?php $foo = function(?Bar\\Baz &$param): ?Bar\\Baz {};","input":"<?php $foo = function(? Bar\\Baz &$param): ? Bar\\Baz {};"}
+{"config":{},"expected":"<?php class Test { public function foo(?Bar\\Baz $param): ?Bar\\Baz {} }","input":"<?php class Test { public function foo(? Bar\\Baz $param): ? Bar\\Baz {} }"}
+{"config":{},"expected":"<?php abstract class Test { abstract public function foo(?Bar\\Baz $param); }","input":"<?php abstract class Test { abstract public function foo(? Bar\\Baz $param); }"}
+{"config":{},"expected":"<?php $foo = function(?array $a,\n                    ?array $b): ?Bar\\Baz {};","input":"<?php $foo = function(?\n                    array $a,\n                    ? array $b): ?\n                    Bar\\Baz {};"}
+{"config":{},"expected":"<?php function foo(?array ...$param): ?array {}","input":"<?php function foo(? array ...$param): ? array {}"}
+{"config":{},"expected":"<?php class Foo { private ?string $foo; }","input":"<?php class Foo { private ? string $foo; }"}
+{"config":{},"expected":"<?php class Foo { protected ?string $foo; }","input":"<?php class Foo { protected ? string $foo; }"}
+{"config":{},"expected":"<?php class Foo { public ?string $foo; }","input":"<?php class Foo { public ? string $foo; }"}
+{"config":{},"expected":"<?php class Foo { var ?Foo\\Bar $foo; }","input":"<?php class Foo { var ? Foo\\Bar $foo; }"}
+{"config":{},"expected":"<?php $foo = fn(?Bar\\Baz $param): ?Bar\\Baz => null;","input":"<?php $foo = fn(? Bar\\Baz $param): ? Bar\\Baz => null;"}
+{"config":{},"expected":"<?php $foo = fn(?Bar\\Baz &$param): ?Bar\\Baz => null;","input":"<?php $foo = fn(? Bar\\Baz &$param): ? Bar\\Baz => null;"}
+{"config":{},"expected":"<?php $foo = fn(?array $a,\n                    ?array $b): ?Bar\\Baz => null;","input":"<?php $foo = fn(?\n                    array $a,\n                    ? array $b): ?\n                    Bar\\Baz => null;"}
+{"config":{},"expected":"<?php\nclass Foo { public function bar(): ?static {} }\n","input":"<?php\nclass Foo { public function bar(): ?   static {} }\n"}

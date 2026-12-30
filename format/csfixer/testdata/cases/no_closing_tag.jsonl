@@ -1,0 +1,18 @@
+{"config":{},"expected":"<?php echo 'Foo';","input":"<?php echo 'Foo'; ?>"}
+{"config":{},"expected":"<?php echo 'Foo';","input":"<?php echo 'Foo';?>"}
+{"config":{},"expected":"<?php echo 'Foo'; ?> PLAIN TEXT"}
+{"config":{},"expected":"PLAIN TEXT<?php echo 'Foo'; ?>"}
+{"config":{},"expected":"<?php\n\necho 'Foo';","input":"<?php\n\necho 'Foo';\n\n?>"}
+{"config":{},"expected":"<?php echo 'Foo'; ?>\n<p><?php echo 'this is a template'; ?></p>\n<?php echo 'Foo'; ?>"}
+{"config":{},"expected":"<?php echo \"foo\";","input":"<?php echo \"foo\" ?>"}
+{"config":{},"expected":"<?php\nclass foo\n{\n    public function bar()\n    {\n        echo \"Here I am!\";\n    }\n}","input":"<?php\nclass foo\n{\n    public function bar()\n    {\n        echo \"Here I am!\";\n    }\n}?>"}
+{"config":{},"expected":"<?php\nfunction bar()\n{\n    echo \"Here I am!\";\n}","input":"<?php\nfunction bar()\n{\n    echo \"Here I am!\";\n}?>"}
+{"config":{},"expected":"<?php\nif (true) {\n    echo \"Here I am!\";\n}","input":"<?php\nif (true) {\n    echo \"Here I am!\";\n}?>"}
+{"config":{},"expected":"<?php echo 1;","input":"<?php echo 1;\n?>\n"}
+{"config":{},"expected":"<?php echo 1;// test","input":"<?php echo 1;// test\n?>"}
+{"config":{},"expected":"<?php ","input":"<?php ?>"}
+{"config":{},"expected":"<?php /* license */","input":"<?php /* license */ ?>"}
+{"config":{},"expected":"<?php ?>aa"}
+{"config":{},"expected":"<? echo 'Foo'; ?>\n<p><? echo 'this is a template'; ?></p>\n<? echo 'Foo'; ?>"}
+{"config":{},"expected":"<?= \"somestring\"; ?> <?= \"anotherstring\"; ?>"}
+{"config":{},"expected":"<?= 1;","input":"<?= 1; ?>"}

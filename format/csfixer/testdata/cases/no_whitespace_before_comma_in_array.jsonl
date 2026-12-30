@@ -1,0 +1,19 @@
+{"config":{},"expected":"<?php $x = array(1, \"2\",3);","input":"<?php $x = array(1 , \"2\",3);"}
+{"config":{},"expected":"<?php $x = array /* comment */ (1,  \"2\", 3);","input":"<?php $x = array /* comment */ (1  ,  \"2\", 3);"}
+{"config":{},"expected":"<?php $x = array(1#\n,#\n\"2\", 3);","input":"<?php $x = array(1#\n,#\n\"2\"  , 3);"}
+{"config":{},"expected":"<?php $x = [1,  \"2\", 3,$y];","input":"<?php $x = [1 ,  \"2\", 3 ,$y];"}
+{"config":{},"expected":"<?php $x = [ 1, \"2\",getValue(1,2  ,3 ),$y];","input":"<?php $x = [ 1 , \"2\",getValue(1,2  ,3 )   ,$y];"}
+{"config":{},"expected":"<?php $x = [1, \"2\", function( $x ,$y) { return $x + $y; }, $y];","input":"<?php $x = [1 , \"2\", function( $x ,$y) { return $x + $y; }, $y];"}
+{"config":{},"expected":"<?php $x = [ 1,  \"2\",\"c\" => function( $x ,$y) { return [$x, $y]; }, $y];","input":"<?php $x = [ 1 ,  \"2\",\"c\" => function( $x ,$y) { return [$x , $y]; }, $y];"}
+{"config":{},"expected":"<?php $x = [ 1,  \"2\",\"c\" => new class implements Foo , Bar { const FOO = [\"x\", \"y\"]; }, $y];","input":"<?php $x = [ 1 ,  \"2\",\"c\" => new class implements Foo , Bar { const FOO = [\"x\" , \"y\"]; }, $y];"}
+{"config":{},"expected":"<?php $x = array( \"a\" => $a, \"b\" =>  \"b\",3=>$this->foo(), \"d\" => 30);","input":"<?php $x = array( \"a\" => $a , \"b\" =>  \"b\",3=>$this->foo()  , \"d\" => 30);"}
+{"config":{},"expected":"<?php $x = [  \"a\" => $a, \"b\"=>\"b\",3 => $this->foo(), \"d\" =>30  ];","input":"<?php $x = [  \"a\" => $a , \"b\"=>\"b\",3 => $this->foo()    , \"d\" =>30  ];"}
+{"config":{},"expected":"<?php $x = [\"a\" => $a, \"b\" => \"b\", 3=> [5,6, 7], \"d\" => array(1, 2,3,4)];","input":"<?php $x = [\"a\" => $a , \"b\" => \"b\", 3=> [5 ,6, 7]  , \"d\" => array(1, 2,3 ,4)];"}
+{"config":{},"expected":"<?php $x = [  \"a\" =>$a,\n                    \"b\"=>\n                \"b\",\n                    3 => $this->foo(),\n                    \"d\" => 30  ];","input":"<?php $x = [  \"a\" =>$a ,\n                    \"b\"=>\n                \"b\",\n                    3 => $this->foo()  ,\n                    \"d\" => 30  ];"}
+{"config":{},"expected":"<?php $a = [\n                            \"foo\",\n                            \"bar\",\n                        ];","input":"<?php $a = [\n                            \"foo\" ,\n                            \"bar\"\n                            ,\n                        ];"}
+{"config":{},"expected":"<?php $a = array(array(\n                                    array(T_OPEN_TAG),\n                                    array(T_VARIABLE, \"$x\"),\n                        ), 1);"}
+{"config":{},"expected":"<?php $a = array( // comment\n                    123,\n                );"}
+{"config":{},"expected":"<?php $x = array(<<<'EOF'\n<?php $a = '\\foo\\bar\\\\';\nEOF\n                , <<<'EOF'\n<?php $a = \"\\foo\\bar\\\\\";\nEOF\n                    );"}
+{"config":{"after_heredoc":true},"expected":"<?php $x = array(<<<'EOF'\n<?php $a = '\\foo\\bar\\\\';\nEOF, <<<'EOF'\n<?php $a = \"\\foo\\bar\\\\\";\nEOF\n                    );","input":"<?php $x = array(<<<'EOF'\n<?php $a = '\\foo\\bar\\\\';\nEOF\n                , <<<'EOF'\n<?php $a = \"\\foo\\bar\\\\\";\nEOF\n                    );"}
+{"config":{},"expected":"<?php $x = array(...$foo, ...$bar);","input":"<?php $x = array(...$foo , ...$bar);"}
+{"config":{},"expected":"<?php $x = [...$foo, ...$bar];","input":"<?php $x = [...$foo , ...$bar];"}

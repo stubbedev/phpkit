@@ -1,0 +1,33 @@
+{"config":{"use":"print"},"expected":"<?php\n                print \"test\";\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print (\"test\");\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print(\"test\");\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                echo \"This \", \"string \", \"was \", \"made \", \"with multiple parameters.\";\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print \"test\";\n                ","input":"<?php\n                echo \"test\";\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print (\"test\");\n                ","input":"<?php\n                echo (\"test\");\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print(\"test\");\n                ","input":"<?php\n                echo(\"test\");\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print foo(1, 2);\n                ","input":"<?php\n                echo foo(1, 2);\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print [\"foo\", \"bar\", \"baz\"][$x];\n                ","input":"<?php\n                echo [\"foo\", \"bar\", \"baz\"][$x];\n                "}
+{"config":{"use":"print"},"expected":"<?php\n                print $foo ? \"foo\" : \"bar\";\n                ","input":"<?php\n                echo $foo ? \"foo\" : \"bar\";\n                "}
+{"config":{"use":"print"},"expected":"<?php print 'foo' ?>...<?php echo 'bar', 'baz' ?>","input":"<?php echo 'foo' ?>...<?php echo 'bar', 'baz' ?>"}
+{"config":{"use":"print"},"expected":"<?php\n                if ($foo) {\n                    print \"foo\";\n                }\n                print \"bar\";\n                ","input":"<?php\n                if ($foo) {\n                    echo \"foo\";\n                }\n                echo \"bar\";\n                "}
+{"config":{"use":"print"},"expected":"<?=$foo?>"}
+{"config":{"use":"print"},"expected":"<div><?php print \"foo\" ?></div>","input":"<div><?php echo \"foo\" ?></div>"}
+{"config":{"use":"print"},"expected":"<?php\n            print \"There will be foos: \";\n            foreach ($foos as $foo)\n                print $foo;\n            print \"End of foos\";\n        ","input":"<?php\n            echo \"There will be foos: \";\n            foreach ($foos as $foo)\n                echo $foo;\n            echo \"End of foos\";\n        "}
+{"config":{"use":"print"},"expected":"<?php\n            if ($foo)\n                print \"One\";\n            elseif ($bar)\n                print \"Two\";\n            else\n                print \"Three\";\n        ","input":"<?php\n            if ($foo)\n                echo \"One\";\n            elseif ($bar)\n                echo \"Two\";\n            else\n                echo \"Three\";\n        "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo \"test\";\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo (\"test\");\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo(\"test\");\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                ($some_var) ? print \"true\" : print \"false\";\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                $ret = print \"test\";\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                @print foo();\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                function testFunction() {\n                    return print(\"test\");\n                }\n\n                $a = testFunction();\n                $b += print($a);\n                $c='';\n                $c .= $b.print($a);\n                $d = print($c) > 0 ? 'a' : 'b';\n                switch(print('a')) {}\n                if (1 === print($a)) {}\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                some_function_call();\n                echo \"test\";\n                ","input":"<?php\n                some_function_call();\n                print \"test\";\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo \"test\";\n                ","input":"<?php\n                print \"test\";\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo (\"test\");\n                ","input":"<?php\n                print (\"test\");\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo(\"test\");\n                ","input":"<?php\n                print(\"test\");\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo foo(1, 2);\n                ","input":"<?php\n                print foo(1, 2);\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                echo $foo ? \"foo\" : \"bar\";\n                ","input":"<?php\n                print $foo ? \"foo\" : \"bar\";\n                "}
+{"config":{"use":"echo"},"expected":"<?php\n                if ($foo) {\n                    echo \"foo\";\n                }\n                echo \"bar\";\n                ","input":"<?php\n                if ($foo) {\n                    print \"foo\";\n                }\n                print \"bar\";\n                "}
+{"config":{"use":"echo"},"expected":"<div><?php echo \"foo\" ?></div>","input":"<div><?php print \"foo\" ?></div>"}
+{"config":{"use":"echo"},"expected":"<?php\n            echo \"There will be foos: \";\n            foreach ($foos as $foo)\n                echo $foo;\n            echo \"End of foos\";\n        ","input":"<?php\n            print \"There will be foos: \";\n            foreach ($foos as $foo)\n                print $foo;\n            print \"End of foos\";\n        "}
+{"config":{"use":"echo"},"expected":"<?php\n            if ($foo)\n                echo \"One\";\n            elseif ($bar)\n                echo \"Two\";\n            else\n                echo \"Three\";\n        ","input":"<?php\n            if ($foo)\n                print \"One\";\n            elseif ($bar)\n                print \"Two\";\n            else\n                print \"Three\";\n        "}

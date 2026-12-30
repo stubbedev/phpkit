@@ -1,0 +1,23 @@
+{"config":{},"expected":"<?php $foo = function() {};","input":"<?php $foo = function() use ($bar) {};"}
+{"config":{},"expected":"<?php $foo = function & () use ( $foo) { echo $foo; };","input":"<?php $foo = function & () use ($bar, $foo) { echo $foo; };"}
+{"config":{},"expected":"<?php $foo = function() use ($bar, &$foo  ) { echo $bar; };","input":"<?php $foo = function() use ($bar, &$foo, $not1, $not2) { echo $bar; };"}
+{"config":{},"expected":"<?php $foo = function()\n# 1\n#2\n# 3\n#4\n# 5\n #6\n{};","input":"<?php $foo = function()\nuse\n# 1\n( #2\n# 3\n$bar #4\n# 5\n) #6\n{};"}
+{"config":{},"expected":"<?php\n\n$f = function() {\n    return function ($d) use ($c) {\n        $b = 1; echo $c;\n    };\n};\n","input":"<?php\n\n$f = function() use ($b) {\n    return function ($d) use ($c) {\n        $b = 1; echo $c;\n    };\n};\n"}
+{"config":{},"expected":"<?php\n// do not fix\n$f = function() use ($a) { return function() use ($a) { return function() use ($a) { return function() use ($a) { echo $a; }; }; }; };\n$f = function() use ($b) { return function($b) { return function($b) { return function($b) { echo $b; }; }; }; };\n\n// do fix\n$f = function() { return function() { return function() { return function() { }; }; }; };\n                ","input":"<?php\n// do not fix\n$f = function() use ($a) { return function() use ($a) { return function() use ($a) { return function() use ($a) { echo $a; }; }; }; };\n$f = function() use ($b) { return function($b) { return function($b) { return function($b) { echo $b; }; }; }; };\n\n// do fix\n$f = function() use ($a) { return function() use ($a) { return function() use ($a) { return function() use ($a) { }; }; }; };\n                "}
+{"config":{},"expected":"<?php\n$a = function() use ($b) { new class($b){}; }; // do not fix\n$a = function() { new class(){ public function foo($b){echo $b;}}; }; // do fix\n","input":"<?php\n$a = function() use ($b) { new class($b){}; }; // do not fix\n$a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; // do fix\n"}
+{"config":{},"expected":"<?php $function = function () {\n                    new class(\"bar\") {};\n                };","input":"<?php $function = function () use ($foo) {\n                    new class(\"bar\") {};\n                };"}
+{"config":{},"expected":"<?php $fn = function() use(&$b) {} ?>"}
+{"config":{},"expected":"<?php $foo = function() use ($b) { return compact('b'); };"}
+{"config":{},"expected":"<?php $foo = function() use ($b) { return \\compact('b'); };"}
+{"config":{},"expected":"<?php $foo = function($c) use ($b) { eval($c); };"}
+{"config":{},"expected":"<?php $foo = function($c) use ($b) { include __DIR__.\"/test3.php\"; };"}
+{"config":{},"expected":"<?php $foo = function($c) use ($b) { include_once __DIR__.\"/test3.php\"; };"}
+{"config":{},"expected":"<?php $foo = function($c) use ($b) { require __DIR__.\"/test3.php\"; };"}
+{"config":{},"expected":"<?php $foo = function($c) use ($b) { require_once __DIR__.\"/test3.php\"; };"}
+{"config":{},"expected":"<?php $foo = function($g) use ($b) { $h = ${$g}; };"}
+{"config":{},"expected":"<?php $foo = function($g) use ($b) { $h = $$g; };"}
+{"config":{},"expected":"<?php $foo = function() use ($world) { echo \"hello $world\"; };"}
+{"config":{},"expected":"<?php $foo = function() use ($world) { echo \"hello {$world}\"; };"}
+{"config":{},"expected":"<?php $foo = function() use ($world) { echo \"hello ${world}\"; };"}
+{"config":{},"expected":"<?php\n$b = 123;\n$foo = function() use ($b) {\n    echo\n<<<\"TEST\"\nFoo $b\nTEST;\n};\n\n$foo();\n"}
+{"config":{},"expected":"<?php $foo = function() {};","input":"<?php $foo = function() use ($bar,) {};"}

@@ -1,0 +1,21 @@
+{"config":{},"expected":"<?php echo 'hello world';","input":"<?php echo b'hello world';"}
+{"config":{},"expected":"<?php $a='hello world';","input":"<?php $a=b'hello world';"}
+{"config":{},"expected":"<?php echo ('hello world');","input":"<?php echo (b'hello world');"}
+{"config":{},"expected":"<?php echo \"hi\".'hello world';","input":"<?php echo \"hi\".b'hello world';"}
+{"config":{},"expected":"<?php echo \"hello world\";","input":"<?php echo b\"hello world\";"}
+{"config":{},"expected":"<?php echo 'hello world';","input":"<?php echo B'hello world';"}
+{"config":{},"expected":"<?php echo \"hello world\";","input":"<?php echo B\"hello world\";"}
+{"config":{},"expected":"<?php echo /* foo */\"hello world\";","input":"<?php echo /* foo */B\"hello world\";"}
+{"config":{},"expected":"<?php echo <<<EOT\nfoo\nEOT;\n","input":"<?php echo b<<<EOT\nfoo\nEOT;\n"}
+{"config":{},"expected":"<?php echo <<<EOT\nfoo\nEOT;\n","input":"<?php echo B<<<EOT\nfoo\nEOT;\n"}
+{"config":{},"expected":"<?php echo <<<'EOT'\nfoo\nEOT;\n","input":"<?php echo b<<<'EOT'\nfoo\nEOT;\n"}
+{"config":{},"expected":"<?php echo <<<'EOT'\nfoo\nEOT;\n","input":"<?php echo B<<<'EOT'\nfoo\nEOT;\n"}
+{"config":{},"expected":"<?php echo <<<\"EOT\"\nfoo\nEOT;\n","input":"<?php echo b<<<\"EOT\"\nfoo\nEOT;\n"}
+{"config":{},"expected":"<?php echo <<<\"EOT\"\nfoo\nEOT;\n","input":"<?php echo B<<<\"EOT\"\nfoo\nEOT;\n"}
+{"config":{},"expected":"<?php\n                    echo \"{$fruit}\";\n                    echo \" {$fruit}\";\n                ","input":"<?php\n                    echo b\"{$fruit}\";\n                    echo b\" {$fruit}\";\n                "}
+{"config":{},"expected":"<?php echo Bar::foo();"}
+{"config":{},"expected":"<?php echo bar::foo();"}
+{"config":{},"expected":"<?php echo \"b\";"}
+{"config":{},"expected":"<?php echo b;"}
+{"config":{},"expected":"<?php echo b.\"a\";"}
+{"config":{},"expected":"<?php echo b(\"a\");"}

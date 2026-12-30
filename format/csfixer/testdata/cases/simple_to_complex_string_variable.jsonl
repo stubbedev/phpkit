@@ -1,0 +1,9 @@
+{"config":{},"expected":"<?php\n$name = \"World\";\necho \"Hello {$name}!\";","input":"<?php\n$name = \"World\";\necho \"Hello ${name}!\";"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho <<<TEST\nHello {$name}!\nTEST;\n","input":"<?php\n$name = 'World';\necho <<<TEST\nHello ${name}!\nTEST;\n"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho \"Hello $name!\";"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho \"Hello { $name }!\";"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho \"Hello \\${name}\";"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho \"Hello \\${$name}\";","input":"<?php\n$name = 'World';\necho \"Hello $${name}\";"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho <<<TEST\nHello \\${$name}!\nTEST;\n","input":"<?php\n$name = 'World';\necho <<<TEST\nHello $${name}!\nTEST;\n"}
+{"config":{},"expected":"<?php\n$name = 'World';\necho 'Hello $${name}';"}
+{"config":{},"expected":"<?php\n\"Hello {$array[0]}!\";\n\"Hello {$array['index']}!\";","input":"<?php\n\"Hello ${array[0]}!\";\n\"Hello ${array['index']}!\";"}

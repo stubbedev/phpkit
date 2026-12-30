@@ -1,0 +1,9 @@
+{"config":{},"expected":"                <?php\n    /**\n     * @param EngineInterface $templating\n     *\n     * @return void\n     */\n"}
+{"config":{},"expected":"<?php\n\n/**\n * @return int количество деактивированных\n */\nfunction deactivateCompleted()\n{\n    return 0;\n}"}
+{"config":{},"expected":"<?php\n    /**\n     * Hello there!\n     * @internal\n     *@param string $foo\n     *@throws Exception\n     *\n    *\n     *\n     *  @return bool\n     */\n","input":"<?php\n    /**\n     *\n  *\n     * Hello there!\n     * @internal\n     *@param string $foo\n     *@throws Exception\n     *\n    *\n     *\n     *  @return bool\n     *\n     *\n     */\n"}
+{"config":{},"expected":"<?php\n\nnamespace Foo;\n\n  /**\n * This is a class that does classy things.\n *\n * @internal\n *\n * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>\n * @author Graham Campbell <hello@gjcampbell.co.uk>\n   */\nclass Bar {}\n","input":"<?php\n\nnamespace Foo;\n\n  /**\n   *\n *\n * This is a class that does classy things.\n *\n * @internal\n *\n * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>\n * @author Graham Campbell <hello@gjcampbell.co.uk>\n *\n    *\n  *\n   */\nclass Bar {}\n"}
+{"config":{},"expected":"<?php\n    /**\n     *\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     *\n     */\n","input":"<?php\n    /**\n     *\n     *\n     *\n     *\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * Test.\n     */\n","input":"<?php\n    /**\n     *\n     * Test.\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * Test.\n     */\n","input":"<?php\n    /**\n     * Test.\n     *\n     */\n"}
+{"config":{},"expected":"<?php\n\n/**\n * Foo\n      Baz\n */\nclass Foo\n{\n}\n"}

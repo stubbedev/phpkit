@@ -1,0 +1,19 @@
+{"config":{},"expected":"<?php\n                declare(ticks = 1) {\n                }\n            ","input":"<?php\n                declare(ticks = 1) :\n                enddeclare;\n            "}
+{"config":{},"expected":"<?php\n    switch ($foo) {\n        case 1:\n    }\n\n    switch ($foo)   {\n        case 1:\n    }    ?>","input":"<?php\n    switch ($foo):\n        case 1:\n    endswitch;\n\n    switch ($foo)   :\n        case 1:\n    endswitch    ?>"}
+{"config":{},"expected":"<?php\n                if ($some1) {\n                    if ($some2) {\n                        if ($some3) {\n                            $test = true;\n                        }\n                    }\n                }\n            ","input":"<?php\n                if ($some1) :\n                    if ($some2) :\n                        if ($some3) :\n                            $test = true;\n                        endif;\n                    endif;\n                endif;\n            "}
+{"config":{},"expected":"<?php if ($some) { $test = true; } else { $test = false; }"}
+{"config":{},"expected":"<?php if ($some) /* foo */ { $test = true; } else { $test = false; }","input":"<?php if ($some) /* foo */ : $test = true; else :$test = false; endif;"}
+{"config":{},"expected":"<?php if ($some) { $test = true; } else { $test = false; }","input":"<?php if ($some) : $test = true; else :$test = false; endif;"}
+{"config":{},"expected":"<?php if ($some) { if($test){echo $test;}$test = true; } else { $test = false; }","input":"<?php if ($some) : if($test){echo $test;}$test = true; else : $test = false; endif;"}
+{"config":{},"expected":"<?php foreach (array(\"d\") as $item) { echo $item;}","input":"<?php foreach (array(\"d\") as $item):echo $item;endforeach;"}
+{"config":{},"expected":"<?php foreach (array(\"d\") as $item) { if($item){echo $item;}}","input":"<?php foreach (array(\"d\") as $item):if($item){echo $item;}endforeach;"}
+{"config":{},"expected":"<?php while (true) { echo \"c\";}","input":"<?php while (true):echo \"c\";endwhile;"}
+{"config":{},"expected":"<?php foreach (array(\"d\") as $item) { while ($item) { echo \"dd\";}}","input":"<?php foreach (array(\"d\") as $item):while ($item):echo \"dd\";endwhile;endforeach;"}
+{"config":{},"expected":"<?php foreach (array(\"d\") as $item) { while ($item) { echo \"dd\" ; } }","input":"<?php foreach (array(\"d\") as $item): while ($item) : echo \"dd\" ; endwhile; endforeach;"}
+{"config":{},"expected":"<?php if ($some) { $test = true; } elseif ($some !== \"test\") { $test = false; }","input":"<?php if ($some) : $test = true; elseif ($some !== \"test\") : $test = false; endif;"}
+{"config":{},"expected":"<?php if ($condition) { ?><p>This is visible.</p><?php } ?>","input":"<?php if ($condition): ?><p>This is visible.</p><?php endif; ?>"}
+{"config":{"fix_non_monolithic_code":false},"expected":"<?php if ($condition): ?><p>This is visible.</p><?php endif; ?>"}
+{"config":{"fix_non_monolithic_code":true},"expected":"<?php if (true) { ?>Text display.<?php } ?>","input":"<?php if (true): ?>Text display.<?php endif; ?>"}
+{"config":{"fix_non_monolithic_code":false},"expected":"<?php if (true): ?>Text display.<?php endif; ?>"}
+{"config":{"fix_non_monolithic_code":true},"expected":"<?php if ($condition) { ?><?= \"xd\"; ?><?php } ?>","input":"<?php if ($condition): ?><?= \"xd\"; ?><?php endif; ?>"}
+{"config":{"fix_non_monolithic_code":false},"expected":"<?php if ($condition): ?><?= \"xd\"; ?><?php endif; ?>"}

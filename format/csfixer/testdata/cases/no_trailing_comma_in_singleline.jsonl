@@ -1,0 +1,54 @@
+{"config":{},"expected":"<?php [$x, $y] = $a;","input":"<?php [$x, $y,] = $a;"}
+{"config":{},"expected":"<?php use a\\{ClassA, ClassB};","input":"<?php use a\\{ClassA, ClassB,};"}
+{"config":{},"expected":"<?php $a = [1,[1,[1,[1,[1,[1,[1,[1]],[1,[1,[1,[1,[1,[1,[1,[1]]]]]]]]]]]]]];","input":"<?php $a = [1,[1,[1,[1,[1,[1,[1,[1,],],[1,[1,[1,[1,[1,[1,[1,[1,],],],],],],],],],],],],],];"}
+{"config":{"elements":["arguments"]},"expected":"<?php $a(1);","input":"<?php $a(1,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $a = &foo($a);","input":"<?php $a = &foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php foo($a);","input":"<?php foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $b = foo($a);","input":"<?php $b = foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $c = $b . foo($a);","input":"<?php $c = $b . foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php (foo($a/* 1X */   /* 2 */  ));","input":"<?php (foo($a /* 1X */  , /* 2 */  ));"}
+{"config":{"elements":["arguments"]},"expected":"<?php \\foo($a);","input":"<?php \\foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php A\\foo($a);","input":"<?php A\\foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php \\A\\foo($a);","input":"<?php \\A\\foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php ; foo($a);","input":"<?php ; foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php if ($a) { echo 1;} foo($a);","input":"<?php if ($a) { echo 1;} foo($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $o->abc($a);","input":"<?php $o->abc($a,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $o->abc($a,foo(1));","input":"<?php $o->abc($a,foo(1,));"}
+{"config":{"elements":["arguments"]},"expected":"<?php echo (new Process())->getOutput(1);","input":"<?php echo (new Process())->getOutput(1,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $b->$a(1); $c(\"\");","input":"<?php $b->$a(1,); $c(\"\",);"}
+{"config":{"elements":["arguments"]},"expected":"<?php\nunset($foo->bar);\n$b = isset($foo->bar);\n","input":"<?php\nunset($foo->bar,);\n$b = isset($foo->bar,);\n"}
+{"config":{"elements":["arguments"]},"expected":"<?php A::foo(1);","input":"<?php A::foo(1,);"}
+{"config":{"elements":["arguments"]},"expected":"<?php new class(1, 2) {};","input":"<?php new class(1, 2,) {};"}
+{"config":{"elements":["arguments"]},"expected":"<?php\n$a = [\n    \"e\" => static function(int $a): void{ echo $a;},\n    \"d\" => [\n        [2 => static function(int $a): void{ echo $a;}]\n    ]\n];\n\n$a[\"e\"](1);\n$a[\"d\"][0][2](1);\n\n$z = new class { public static function b(int $a): void {echo $a; }};\n$z::b(1);\n\n${$e}(1);\n$$e(2);\n$f(0)(1);\n$g[\"e\"](1); // foo","input":"<?php\n$a = [\n    \"e\" => static function(int $a): void{ echo $a;},\n    \"d\" => [\n        [2 => static function(int $a): void{ echo $a;}]\n    ]\n];\n\n$a[\"e\"](1,);\n$a[\"d\"][0][2](1,);\n\n$z = new class { public static function b(int $a): void {echo $a; }};\n$z::b(1,);\n\n${$e}(1,);\n$$e(2,);\n$f(0,)(1,);\n$g[\"e\"](1,); // foo"}
+{"config":{"elements":["arguments"]},"expected":"<?php\n                function someFunction ($p1){}\n                function & foo($a,$b): array { return []; }\n\n                foo (\n                    1,\n                    2,\n                );\n\n                $a = new class (\n                    $a,\n                ) {};\n\n                isset($a, $b);\n                unset($a,$b);\n                list($a,$b) = $a;\n\n                $a = [1,2,3,];\n                $a = array(1,2,3,);\n\n                function foo1(string $param = null ): void\n                {\n                }\n            ;"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array();"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array(\"foo\");"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array(\"foo\");","input":"<?php $x = array(\"foo\", );"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array(\n'foo', \n);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array('foo', \n);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array(array('foo'), \n);","input":"<?php $x = array(array('foo',), \n);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array(array('foo',\n), \n);"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = array(\"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, );"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = array(\n        \"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, );"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = array(\"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, );"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = array(\n        \"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, );"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array([]);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = [[]];"}
+{"config":{"elements":["array"]},"expected":"<?php $x = [\"foo\"];","input":"<?php $x = [\"foo\",];"}
+{"config":{"elements":["array"]},"expected":"<?php $x = bar([\"foo\"]);","input":"<?php $x = bar([\"foo\",]);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = bar([['foo'],\n]);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = ['foo', \n];"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array([]);","input":"<?php $x = array([],);"}
+{"config":{"elements":["array"]},"expected":"<?php $x = [[]];","input":"<?php $x = [[],];"}
+{"config":{"elements":["array"]},"expected":"<?php $x = [$y[\"\"]];","input":"<?php $x = [$y[\"\"],];"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = [\"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = [\n        \"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = [\"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{"elements":["array"]},"expected":"<?php\n    $test = [\n        \"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{"elements":["array"]},"expected":"<?php $x = array(...$foo);","input":"<?php $x = array(...$foo, );"}
+{"config":{"elements":["array"]},"expected":"<?php $x = [...$foo];","input":"<?php $x = [...$foo, ];"}
+{"config":{"elements":["array_destructuring"]},"expected":"<?php\nlist($a1, $b) = foo();\nlist($a2, , $c, $d) = foo();\nlist($a3, , $c) = foo();\nlist($a4) = foo();\nlist($a5 , $b) = foo();\nlist($a6, /* $b */, $c) = foo();\n","input":"<?php\nlist($a1, $b) = foo();\nlist($a2, , $c, $d, ) = foo();\nlist($a3, , $c, , ) = foo();\nlist($a4, , , , , ) = foo();\nlist($a5 , $b , ) = foo();\nlist($a6, /* $b */, $c, ) = foo();\n"}
+{"config":{"elements":["array_destructuring"]},"expected":"<?php\nlist(\n$a#\n,#\n#\n) = $a;"}
+{"config":{"elements":["array_destructuring"]},"expected":"<?php\n[$a7, $b] = foo();\n[$a8, , $c, $d] = foo();\n[$a9, , $c] = foo();\n[$a10] = foo();\n[$a11 , $b] = foo();\n[$a12, /* $b */, $c] = foo();\n","input":"<?php\n[$a7, $b] = foo();\n[$a8, , $c, $d, ] = foo();\n[$a9, , $c, , ] = foo();\n[$a10, , , , , ] = foo();\n[$a11 , $b , ] = foo();\n[$a12, /* $b */, $c, ] = foo();\n"}
+{"config":{},"expected":"<?php function foo(\n    #[MyAttr(1, 2,)] Type $myParam,\n) {}\n\n$foo1b = function() use ($bar, ) {};\n"}
+{"config":{},"expected":"<?php $object?->method(1); strlen(...);","input":"<?php $object?->method(1,); strlen(...);"}

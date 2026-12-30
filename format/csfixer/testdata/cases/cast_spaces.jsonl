@@ -1,0 +1,28 @@
+{"config":{},"expected":"<?php echo \"( int ) $foo\";"}
+{"config":{},"expected":"<?php $bar = (int) $foo;","input":"<?php $bar = ( int)$foo;"}
+{"config":{},"expected":"<?php $bar = (int) $foo;","input":"<?php $bar = (\tint)$foo;"}
+{"config":{},"expected":"<?php $bar = (int) $foo;","input":"<?php $bar = (int)\t$foo;"}
+{"config":{},"expected":"<?php $bar = (string) (int) $foo;","input":"<?php $bar = ( string )( int )$foo;"}
+{"config":{},"expected":"<?php $bar = (string) (int) $foo;","input":"<?php $bar = (string)(int)$foo;"}
+{"config":{},"expected":"<?php $bar = (string) (int) $foo;","input":"<?php $bar = ( string   )    (   int )$foo;"}
+{"config":{},"expected":"<?php $bar = (string) $foo;","input":"<?php $bar = ( string )   $foo;"}
+{"config":{},"expected":"<?php $bar = (float) Foo::bar();","input":"<?php $bar = (float )Foo::bar();"}
+{"config":{},"expected":"<?php $bar = Foo::baz((float) Foo::bar());","input":"<?php $bar = Foo::baz((float )Foo::bar());"}
+{"config":{},"expected":"<?php $bar = $query[\"params\"] = (array) $query[\"params\"];","input":"<?php $bar = $query[\"params\"] = (array)$query[\"params\"];"}
+{"config":{},"expected":"<?php $bar = (int)\n $foo;"}
+{"config":{},"expected":"<?php $bar = (int)\r\n $foo;"}
+{"config":{"space":"none"},"expected":"<?php echo \"( int ) $foo\";"}
+{"config":{"space":"none"},"expected":"<?php $bar = (int)$foo;","input":"<?php $bar = ( int)$foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (int)$foo;","input":"<?php $bar = (\tint)$foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (int)$foo;","input":"<?php $bar = (int)\t$foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (string)(int)$foo;","input":"<?php $bar = ( string )( int )$foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (string)(int)$foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (string)(int)$foo;","input":"<?php $bar = ( string   )    (   int )$foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (string)$foo;","input":"<?php $bar = ( string )   $foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (float)Foo::bar();","input":"<?php $bar = (float )Foo::bar();"}
+{"config":{"space":"none"},"expected":"<?php $bar = Foo::baz((float)Foo::bar());","input":"<?php $bar = Foo::baz((float )Foo::bar());"}
+{"config":{"space":"none"},"expected":"<?php $bar = $query[\"params\"] = (array)$query[\"params\"];"}
+{"config":{"space":"none"},"expected":"<?php $bar = (int)$foo;","input":"<?php $bar = (int)\n $foo;"}
+{"config":{"space":"none"},"expected":"<?php $bar = (int)$foo;","input":"<?php $bar = (int)\r\n $foo;"}
+{"config":{},"expected":"<?php (void) foo();","input":"<?php (void)    foo();"}
+{"config":{"space":"none"},"expected":"<?php (void)foo();","input":"<?php (void)    foo();"}

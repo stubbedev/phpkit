@@ -1,0 +1,4 @@
+{"config":{},"expected":"<?php exit;","input":"<?php die;"}
+{"config":{},"expected":"<?php exit (\"foo\");","input":"<?php die (\"foo\");"}
+{"config":{},"expected":"<?php exit (1); EXIT(1);","input":"<?php DIE (1); EXIT(1);"}
+{"config":{},"expected":"<?php\n                    echo \"die\";\n                    // die;\n                    /* die(1); */\n                    echo $die;\n                    echo $die(1);\n                    echo $$die;\n                "}

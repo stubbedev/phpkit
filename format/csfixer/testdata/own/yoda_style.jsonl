@@ -1,0 +1,1 @@
+{"config":{"equal":false,"identical":false,"less_and_greater":false},"expected":"<?php $a = false === include(\"x.php\");"}

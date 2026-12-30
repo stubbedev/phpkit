@@ -1,0 +1,3 @@
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @access public\n     */\n"}
+{"config":{},"expected":"<?php\n/**\n * Hello!\n * @notaccess bar\n */\n","input":"<?php\n/**\n * Hello!\n * @access private\n * @notaccess bar\n * @access foo\n */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * @var access\n     */\n"}

@@ -1,0 +1,54 @@
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { self::qux(); } }","input":"<?php class Foo extends Bar { public function baz() { SELF::qux(); } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { static::qux(); } }","input":"<?php class Foo extends Bar { public function baz() { STATIC::qux(); } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { parent::baz(); } }","input":"<?php class Foo extends Bar { public function baz() { PARENT::baz(); } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { parent::baz(); } }","input":"<?php class Foo extends Bar { public function baz() { Parent::baz(); } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { return new self(); } }","input":"<?php class Foo extends Bar { public function baz() { return new Self(); } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { return SelfFoo::FOO; } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() { return FooSelf::FOO; } }"}
+{"config":{},"expected":"<?php class Foo extends Bar { private STATIC $baz; }"}
+{"config":{},"expected":"<?php class Foo extends Bar { STATIC private $baz; }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function paRent() {} }"}
+{"config":{},"expected":"<?php $foo->Self();"}
+{"config":{},"expected":"<?php Foo::Self();"}
+{"config":{},"expected":"<?php if ($foo instanceof self) { return true; }","input":"<?php if ($foo instanceof Self) { return true; }"}
+{"config":{},"expected":"<?php if ($foo instanceof static) { return true; }","input":"<?php if ($foo instanceof Static) { return true; }"}
+{"config":{},"expected":"<?php if ($foo instanceof parent) { return true; }","input":"<?php if ($foo instanceof Parent) { return true; }"}
+{"config":{},"expected":"<?php if ($foo instanceof Self\\Bar) { return true; }"}
+{"config":{},"expected":"<?php if ($foo instanceof MySelf) { return true; }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz(self $x) {} }","input":"<?php class Foo extends Bar { public function baz(Self $x) {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz(parent $x) {} }","input":"<?php class Foo extends Bar { public function baz(Parent $x) {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz(MySelf $x) {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz(Self\\Qux $x) {} }"}
+{"config":{},"expected":"<?php $a = STATIC function() {};"}
+{"config":{},"expected":"<?php class A { public function B() { STATIC $a; echo $a; }}"}
+{"config":{},"expected":"<?php class A { public function B() { $collection = $static ? new static($b) : new self(); } }","input":"<?php class A { public function B() { $collection = $static ? new STATIC($b) : new self(); } }"}
+{"config":{},"expected":"<?php class A { STATIC public function B() {} }"}
+{"config":{},"expected":"<?php\n                    $a = function () {\n                        STATIC $B = false;\n                        if ($B) {\n                            echo 1;\n                        }\n                        $B = true;\n                    };\n                "}
+{"config":{},"expected":"<?php class A { const PARENT = 42; }"}
+{"config":{},"expected":"<?php namespace Foo\\Parent;"}
+{"config":{},"expected":"<?php namespace Parent\\Foo;"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : self {} }","input":"<?php class Foo extends Bar { public function baz() : Self {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : parent {} }","input":"<?php class Foo extends Bar { public function baz() : Parent {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : MySelf {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : Self\\Qux {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz(?self $x) {} }","input":"<?php class Foo extends Bar { public function baz(?Self $x) {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz(?parent $x) {} }","input":"<?php class Foo extends Bar { public function baz(?Parent $x) {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : ?self {} }","input":"<?php class Foo extends Bar { public function baz() : ?Self {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : ?parent {} }","input":"<?php class Foo extends Bar { public function baz() : ?Parent {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : ?MySelf {} }"}
+{"config":{},"expected":"<?php class Foo extends Bar { public function baz() : ?Self\\Qux {} }"}
+{"config":{},"expected":"<?php class Foo {\n                private STATIC int $baz1;\n                private STATIC ?int $baz2;\n            }"}
+{"config":{},"expected":"<?php\n                class Foo { public function bar() {} }\n                class FooChild extends Foo\n                {\n                    public function bar()\n                    {\n                        switch (true) {\n                            case parent::bar():\n                        }\n                    }\n                }","input":"<?php\n                class Foo { public function bar() {} }\n                class FooChild extends Foo\n                {\n                    public function bar()\n                    {\n                        switch (true) {\n                            case PARENT::bar():\n                        }\n                    }\n                }"}
+{"config":{},"expected":"<?php\nclass Foo {\n    public    self $a;\n    protected self $b;\n    private   self $c;\n}","input":"<?php\nclass Foo {\n    public    SELF $a;\n    protected SELF $b;\n    private   SELF $c;\n}"}
+{"config":{},"expected":"<?php\ndefine(\"SELF\", \"foo\");\ndefine(\"PARENT\", \"bar\");\nbar(SELF);\necho PARENT;\nclass Foo {\n    public static function f()\n    {\n        return SELF;\n    }\n}"}
+{"config":{},"expected":"<?php $foo?->Self();"}
+{"config":{},"expected":"<?php class Foo extends A {\n                public function baz1() : int|parent {}\n                public function baz2() : parent|int {}\n                public function baz3() : ?parent {}\n            }","input":"<?php class Foo extends A {\n                public function baz1() : int|Parent {}\n                public function baz2() : Parent|int {}\n                public function baz3() : ?Parent {}\n            }"}
+{"config":{},"expected":"<?php class Foo extends A {\n                public function baz1() : int|static {}\n                public function baz2() : static|int {}\n                public function baz3() : ?static {}\n            }","input":"<?php class Foo extends A {\n                public function baz1() : int|STATIC {}\n                public function baz2() : STATIC|int {}\n                public function baz3() : ?STATIC {}\n            }"}
+{"config":{},"expected":"<?php\nclass Foo\n{\n    private int|self $prop1, $prop2;\n    private self|int $prop3, $prop4;\n}\n","input":"<?php\nclass Foo\n{\n    private int|SELF $prop1, $prop2;\n    private SELF|int $prop3, $prop4;\n}\n"}
+{"config":{},"expected":"<?php class A { final const PARENT = 42; }"}
+{"config":{},"expected":"<?php enum Foo: string\n{\n    case SELF = 'self';\n    case STATIC = 'static';\n    case PARENT = 'parent';\n}"}
+{"config":{},"expected":"<?php enum Foo\n{\n    case SELF;\n    case STATIC;\n    case PARENT;\n}"}
+{"config":{},"expected":"<?php\nclass Foo {\n    private const array PARENT = ['parent'];\n    private const array SELF = ['self'];\n    private const array STATIC = ['static'];\n}"}
+{"config":{},"expected":"<?php\nclass Foo {\n    private const int PARENT = 1;\n    private const int SELF = 2;\n    private const int STATIC = 3;\n}"}
+{"config":{},"expected":"<?php\nclass Foo {\n    private const int|static PARENT = 1;\n    private const int|static SELF = 2;\n    private const int|static STATIC = 3;\n}"}
+{"config":{},"expected":"<?php\nclass Foo {\n    private const string|(Bar&Baz) PARENT = 'parent';\n    private const string|(Bar&Baz) SELF = 'self';\n    private const string|(Bar&Baz) STATIC = 'static';\n}"}

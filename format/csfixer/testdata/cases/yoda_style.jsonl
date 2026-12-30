@@ -1,0 +1,414 @@
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $a = 1 + ($b + $c) === true ? 1 : 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $a = 1 + ($b + $c) === true ? 1 : 2;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $a = true === ($b + $c) ? 1 : 2;","input":"<?php $a = ($b + $c) === true ? 1 : 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $a = ($b + $c) === true ? 1 : 2;","input":"<?php $a = true === ($b + $c) ? 1 : 2;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":false},"expected":"<?php\nif ((1 === $a) === 1) {\n    return;\n}","input":"<?php\nif (($a === 1) === 1) {\n    return;\n}"}
+{"config":{"equal":false,"identical":false,"always_move_variable":false},"expected":"<?php\nif (($a === 1) === 1) {\n    return;\n}","input":"<?php\nif ((1 === $a) === 1) {\n    return;\n}"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php\nif (true === (1 !== $foo[0])) {\n    return;\n}","input":"<?php\nif (($foo[0] !== 1) === true) {\n    return;\n}"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php\nif (($foo[0] !== 1) === true) {\n    return;\n}","input":"<?php\nif (true === (1 !== $foo[0])) {\n    return;\n}"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return 1 !== $a [$b];","input":"<?php return $a [$b] !== 1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $a [$b] !== 1;","input":"<?php return 1 !== $a [$b];"}
+{"config":{"equal":true,"identical":true},"expected":"<?= 1 === $a ? 5 : 7;","input":"<?= $a === 1 ? 5 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?= $a === 1 ? 5 : 7;","input":"<?= 1 === $a ? 5 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php print 1 === 1343;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php print 1 === 1343;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\n                echo 3 === $a ? 2 : 4;\n                ","input":"<?php\n                echo $a === 3 ? 2 : 4;\n                "}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n                echo $a === 3 ? 2 : 4;\n                ","input":"<?php\n                echo 3 === $a ? 2 : 4;\n                "}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === foo($a) ? 1 : 2;","input":"<?php foo($a) === 1 ? 1 : 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php foo($a) === 1 ? 1 : 2;","input":"<?php 1 === foo($a) ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $a::$a ? 1 : 2;","input":"<?php $a::$a === 1 ? 1 : 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a::$a === 1 ? 1 : 2;","input":"<?php 1 === $a::$a ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === (bool) $a ? 8 : 7;","input":"<?php (bool) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php (bool) $a === 1 ? 8 : 7;","input":"<?php 1 === (bool) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === new $a ? 1 : 2;","input":"<?php new $a === 1 ? 1 : 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php new $a === 1 ? 1 : 2;","input":"<?php 1 === new $a ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === \"a\".$a ? 5 : 6;","input":"<?php \"a\".$a === 1 ? 5 : 6;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php \"a\".$a === 1 ? 5 : 6;","input":"<?php 1 === \"a\".$a ? 5 : 6;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === __DIR__.$a ? 5 : 6;","input":"<?php __DIR__.$a === 1 ? 5 : 6;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php __DIR__.$a === 1 ? 5 : 6;","input":"<?php 1 === __DIR__.$a ? 5 : 6;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $a.$b ? 5 : 6;","input":"<?php $a.$b === 1 ? 5 : 6;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a.$b === 1 ? 5 : 6;","input":"<?php 1 === $a.$b ? 5 : 6;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === (object) $a ? 8 : 7;","input":"<?php echo (object) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo (object) $a === 1 ? 8 : 7;","input":"<?php echo 1 === (object) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === (int) $a ? 8 : 7;","input":"<?php echo (int) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo (int) $a === 1 ? 8 : 7;","input":"<?php echo 1 === (int) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === (float) $a ? 8 : 7;","input":"<?php echo (float) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo (float) $a === 1 ? 8 : 7;","input":"<?php echo 1 === (float) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === (string) $a ? 8 : 7;","input":"<?php echo (string) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo (string) $a === 1 ? 8 : 7;","input":"<?php echo 1 === (string) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === (array) $a ? 8 : 7;","input":"<?php echo (array) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo (array) $a === 1 ? 8 : 7;","input":"<?php echo 1 === (array) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === (bool) $a ? 8 : 7;","input":"<?php echo (bool) $a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo (bool) $a === 1 ? 8 : 7;","input":"<?php echo 1 === (bool) $a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\nif ($a = true === $obj instanceof A) {\n    echo 'A';\n}","input":"<?php\nif ($a = $obj instanceof A === true) {\n    echo 'A';\n}"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\nif ($a = $obj instanceof A === true) {\n    echo 'A';\n}","input":"<?php\nif ($a = true === $obj instanceof A) {\n    echo 'A';\n}"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === !!$a ? 8 : 7;","input":"<?php echo !!$a === 1 ? 8 : 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo !!$a === 1 ? 8 : 7;","input":"<?php echo 1 === !!$a ? 8 : 7;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 === new b ? 1 : 2;","input":"<?php $a = new b === 1 ? 1 : 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = new b === 1 ? 1 : 2;","input":"<?php $a = 1 === new b ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 === empty($a) ? 1 : 2;","input":"<?php $a = empty($a) === 1 ? 1 : 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = empty($a) === 1 ? 1 : 2;","input":"<?php $a = 1 === empty($a) ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $b = 1 === clone $a ? 5 : 9;","input":"<?php $b = clone $a === 1 ? 5 : 9;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $b = clone $a === 1 ? 5 : 9;","input":"<?php $b = 1 === clone $a ? 5 : 9;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php while(1 === $a ? 1 : 2){};","input":"<?php while($a === 1 ? 1 : 2){};"}
+{"config":{"equal":false,"identical":false},"expected":"<?php while($a === 1 ? 1 : 2){};","input":"<?php while(1 === $a ? 1 : 2){};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php switch(1 === $a){\n                    case true: echo 1;\n                };","input":"<?php switch($a === 1){\n                    case true: echo 1;\n                };"}
+{"config":{"equal":false,"identical":false},"expected":"<?php switch($a === 1){\n                    case true: echo 1;\n                };","input":"<?php switch(1 === $a){\n                    case true: echo 1;\n                };"}
+{"config":{"equal":true,"identical":true},"expected":"<?php echo 1 === $a ? 1 : 2;","input":"<?php echo $a === 1 ? 1 : 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php echo $a === 1 ? 1 : 2;","input":"<?php echo 1 === $a ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 === 1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = 1 === 1;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $b = $b === $c;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $b = $b === $c;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $c = $$b === $$c;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $c = $$b === $$c;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $d = count($this->array[$var]) === $a;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $d = count($this->array[$var]) === $a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $e = $a === count($this->array[$var]);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $e = $a === count($this->array[$var]);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $f = ($a123 & self::MY_BITMASK) === $a;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $f = ($a123 & self::MY_BITMASK) === $a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $g = $a === ($a456 & self::MY_BITMASK);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $g = $a === ($a456 & self::MY_BITMASK);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $h = $this->getStuff() === $myVariable;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $h = $this->getStuff() === $myVariable;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $i = $myVariable === $this->getStuff();"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $i = $myVariable === $this->getStuff();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $j = 2 * $myVar % 3 === $a;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $j = 2 * $myVar % 3 === $a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $k === 2 * $myVar % 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $k === 2 * $myVar % 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $l = $c > 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $l = $c > 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $this->myObject1->{$index}+$b === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myObject1->{$index}+$b === \"\";"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $m[2]+1 == 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $m[2]+1 == 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $foo === $bar[$baz][1];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $foo === $bar[$baz][1];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = $b[$key][\"1\"] === $c[\"2\"];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = $b[$key][\"1\"] === $c[\"2\"];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $foo->$a === $foo->$b->$c;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $foo->$a === $foo->$b->$c;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $x === 2 - 1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $x === 2 - 1;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $x === 2-1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $x === 2-1;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return array(2) == $o;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return array(2) == $o;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $p == array(2);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $p == array(2);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $p == array(\"2\");"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $p == array(\"2\");"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $p == array(TWO);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $p == array(TWO);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $p == array(array());"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $p == array(array());"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $p == [[]];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $p == [[]];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return array($q) == $a;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return array($q) == $a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $r == array($a);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $r == array($a);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $s = ((array(2))) == $a;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $s = ((array(2))) == $a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $t = $a == ((array(2)));"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $t = $a == ((array(2)));"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list($a) = $c === array(1) ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list($a) = $c === array(1) ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $b = 7 === list($a) = [7];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $b = 7 === list($a) = [7];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = function(){} === array(0);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = function(){} === array(0);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $z = $n == list($a) = $b;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $z = $n == list($a) = $b;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $n == list($a) = $b;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $n == list($a) = $b;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list($a) = 11 === $c ? $b : $d;","input":"<?php list($a) = $c === 11 ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list($a) = $c === 11 ? $b : $d;","input":"<?php list($a) = 11 === $c ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $z=2==$a;$b=$c>1&&$c<=10;","input":"<?php $z=$a==2;$b=$c>1&&$c<=10;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $z=$a==2;$b=$c>1&&$c<=10;","input":"<?php $z=2==$a;$b=$c>1&&$c<=10;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $z = /**/ /**/2/**/ /**/\n                 # aa\n                 /**/==/**/$a/***/;","input":"<?php $z = /**/ /**/$a/**/ /**/\n                 # aa\n                 /**/==/**/2/***/;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $z = /**/ /**/$a/**/ /**/\n                 # aa\n                 /**/==/**/2/***/;","input":"<?php $z = /**/ /**/2/**/ /**/\n                 # aa\n                 /**/==/**/$a/***/;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return 2 == ($a)?>"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return 2 == ($a)?>"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return ($a) == 2?>"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return ($a) == 2?>"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return 2 == ($a)?>","input":"<?php return ($a) == 2?>"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return ($a) == 2?>","input":"<?php return 2 == ($a)?>"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = ($c === ((null === $b)));","input":"<?php $a = ($c === (($b === null)));"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = ($c === (($b === null)));","input":"<?php $a = ($c === ((null === $b)));"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return null == $a[2];","input":"<?php return $a[2] == null;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $a[2] == null;","input":"<?php return null == $a[2];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myArray[$index];","input":"<?php return $this->myArray[$index] === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myArray[$index] === \"\";","input":"<?php return \"\" === $this->myArray[$index];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myArray[$index]->/*1*//*2*//*3*/a;","input":"<?php return $this->myArray[$index]->/*1*//*2*//*3*/a === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myArray[$index]->/*1*//*2*//*3*/a === \"\";","input":"<?php return \"\" === $this->myArray[$index]->/*1*//*2*//*3*/a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myArray[$index]->a;","input":"<?php return $this->myArray[$index]->a === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myArray[$index]->a === \"\";","input":"<?php return \"\" === $this->myArray[$index]->a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myObject2->  {$index};","input":"<?php return $this->myObject2->  {$index} === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myObject2->  {$index} === \"\";","input":"<?php return \"\" === $this->myObject2->  {$index};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myObject3->{$index}->a;","input":"<?php return $this->myObject3->{$index}->a === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myObject3->{$index}->a === \"\";","input":"<?php return \"\" === $this->myObject3->{$index}->a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myObject4->{$index}->{$index}->a;","input":"<?php return $this->myObject4->{$index}->{$index}->a === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myObject4->{$index}->{$index}->a === \"\";","input":"<?php return \"\" === $this->myObject4->{$index}->{$index}->a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myObject4->$index->a;","input":"<?php return $this->myObject4->$index->a === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myObject4->$index->a === \"\";","input":"<?php return \"\" === $this->myObject4->$index->a;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return self::MY_CONST === self::$myVariable;","input":"<?php return self::$myVariable === self::MY_CONST;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return self::$myVariable === self::MY_CONST;","input":"<?php return self::MY_CONST === self::$myVariable;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \\A\\B\\C::MY_CONST === \\A\\B\\C::$myVariable;","input":"<?php return \\A\\B\\C::$myVariable === \\A\\B\\C::MY_CONST;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return \\A\\B\\C::$myVariable === \\A\\B\\C::MY_CONST;","input":"<?php return \\A\\B\\C::MY_CONST === \\A\\B\\C::$myVariable;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 == $$a?>","input":"<?php $a = $$a == 1?>"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = $$a == 1?>","input":"<?php $a = 1 == $$a?>"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return null === $a[0 === $b ? $c : $d];","input":"<?php return $a[$b === 0 ? $c : $d] === null;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $a[$b === 0 ? $c : $d] === null;","input":"<?php return null === $a[0 === $b ? $c : $d];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return null === $this->{null === $a ? \"a\" : \"b\"};","input":"<?php return $this->{$a === null ? \"a\" : \"b\"} === null;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->{$a === null ? \"a\" : \"b\"} === null;","input":"<?php return null === $this->{null === $a ? \"a\" : \"b\"};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\nif ($a == $b) {\n    return null === $b ? (null === $a ? 0 : 0 === $a->b) : 0 === $b->a;\n} else {\n    if ($c === (null === $b)) {\n        return false === $d;\n    }\n}","input":"<?php\nif ($a == $b) {\n    return $b === null ? ($a === null ? 0 : $a->b === 0) : $b->a === 0;\n} else {\n    if ($c === ($b === null)) {\n        return $d === false;\n    }\n}"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\nif ($a == $b) {\n    return $b === null ? ($a === null ? 0 : $a->b === 0) : $b->a === 0;\n} else {\n    if ($c === ($b === null)) {\n        return $d === false;\n    }\n}","input":"<?php\nif ($a == $b) {\n    return null === $b ? (null === $a ? 0 : 0 === $a->b) : 0 === $b->a;\n} else {\n    if ($c === (null === $b)) {\n        return false === $d;\n    }\n}"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $b = list($a) = 7 === [7];","input":"<?php $b = list($a) = [7] === 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $b = list($a) = [7] === 7;","input":"<?php $b = list($a) = 7 === [7];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 === function(){};","input":"<?php $a = function(){} === 1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = function(){} === 1;","input":"<?php $a = 1 === function(){};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\n$z#1\n#2\n=\n#3\n1#4\n#5\n===#6\n#7\n$a#8\n#9\n;#10","input":"<?php\n$z#1\n#2\n=\n#3\n$a#4\n#5\n===#6\n#7\n1#8\n#9\n;#10"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n$z#1\n#2\n=\n#3\n$a#4\n#5\n===#6\n#7\n1#8\n#9\n;#10","input":"<?php\n$z#1\n#2\n=\n#3\n1#4\n#5\n===#6\n#7\n$a#8\n#9\n;#10"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $i = 2 === $this/*a*//*b*//*c*//*d*//*e*//*f*/->getStuff();","input":"<?php $i = $this/*a*//*b*//*c*//*d*//*e*//*f*/->getStuff() === 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $i = $this/*a*//*b*//*c*//*d*//*e*//*f*/->getStuff() === 2;","input":"<?php $i = 2 === $this/*a*//*b*//*c*//*d*//*e*//*f*/->getStuff();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return \"\" === $this->myObject5->{$index}->/*1*//*2*/b;","input":"<?php return $this->myObject5->{$index}->/*1*//*2*/b === \"\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $this->myObject5->{$index}->/*1*//*2*/b === \"\";","input":"<?php return \"\" === $this->myObject5->{$index}->/*1*//*2*/b;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\n                function hello() {}\n                1 === $a ? b() : c();\n                ","input":"<?php\n                function hello() {}\n                $a === 1 ? b() : c();\n                "}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n                function hello() {}\n                $a === 1 ? b() : c();\n                ","input":"<?php\n                function hello() {}\n                1 === $a ? b() : c();\n                "}
+{"config":{"equal":true,"identical":true},"expected":"<?php\n                class A{}\n                1 === $a ? b() : c();\n                ","input":"<?php\n                class A{}\n                $a === 1 ? b() : c();\n                "}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n                class A{}\n                $a === 1 ? b() : c();\n                ","input":"<?php\n                class A{}\n                1 === $a ? b() : c();\n                "}
+{"config":{"equal":true,"identical":true},"expected":"<?php\n                function foo() {\n                    foreach ($arr as $key => $value) {\n                        false !== uniqid() ? 1 : 2;\n                    }\n                    false !== uniqid() ? 1 : 2;\n                }","input":"<?php\n                function foo() {\n                    foreach ($arr as $key => $value) {\n                        uniqid() !== false ? 1 : 2;\n                    }\n                    uniqid() !== false ? 1 : 2;\n                }"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n                function foo() {\n                    foreach ($arr as $key => $value) {\n                        uniqid() !== false ? 1 : 2;\n                    }\n                    uniqid() !== false ? 1 : 2;\n                }","input":"<?php\n                function foo() {\n                    foreach ($arr as $key => $value) {\n                        false !== uniqid() ? 1 : 2;\n                    }\n                    false !== uniqid() ? 1 : 2;\n                }"}
+{"config":{"equal":true,"identical":true},"expected":"<?php false === $a = array();"}
+{"config":{"equal":false,"identical":false},"expected":"<?php false === $a = array();"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $e = count($this->array[$var]) === $a;","input":"<?php $e = $a === count($this->array[$var]);"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $e = $a === count($this->array[$var]);","input":"<?php $e = count($this->array[$var]) === $a;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $i = $this->getStuff() === $myVariable;","input":"<?php $i = $myVariable === $this->getStuff();"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $i = $myVariable === $this->getStuff();","input":"<?php $i = $this->getStuff() === $myVariable;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $g = ($a789 & self::MY_BITMASK) === $a;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $g = ($a789 & self::MY_BITMASK) === $a;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar + 2 === $k;","input":"<?php return $k === $myVar + 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar + 2;","input":"<?php return $myVar + 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar . $b === $k;","input":"<?php return $k === $myVar . $b;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar . $b;","input":"<?php return $myVar . $b === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar - 2 === $k;","input":"<?php return $k === $myVar - 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar - 2;","input":"<?php return $myVar - 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar * 2 === $k;","input":"<?php return $k === $myVar * 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar * 2;","input":"<?php return $myVar * 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar / 2 === $k;","input":"<?php return $k === $myVar / 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar / 2;","input":"<?php return $myVar / 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar % 2 === $k;","input":"<?php return $k === $myVar % 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar % 2;","input":"<?php return $myVar % 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar ** 2 === $k;","input":"<?php return $k === $myVar ** 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar ** 2;","input":"<?php return $myVar ** 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar < 2 === $k;","input":"<?php return $k === $myVar < 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar < 2;","input":"<?php return $myVar < 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar > 2 === $k;","input":"<?php return $k === $myVar > 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar > 2;","input":"<?php return $myVar > 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar <= 2 === $k;","input":"<?php return $k === $myVar <= 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar <= 2;","input":"<?php return $myVar <= 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar >= 2 === $k;","input":"<?php return $k === $myVar >= 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar >= 2;","input":"<?php return $myVar >= 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar . 2 === $k;","input":"<?php return $k === $myVar . 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar . 2;","input":"<?php return $myVar . 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar << 2 === $k;","input":"<?php return $k === $myVar << 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar << 2;","input":"<?php return $myVar << 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar >> 2 === $k;","input":"<?php return $k === $myVar >> 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar >> 2;","input":"<?php return $myVar >> 2 === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return !$myVar === $k;","input":"<?php return $k === !$myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === !$myVar;","input":"<?php return !$myVar === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return $myVar instanceof Foo === $k;","input":"<?php return $k === $myVar instanceof Foo;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === $myVar instanceof Foo;","input":"<?php return $myVar instanceof Foo === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return (bool) $myVar === $k;","input":"<?php return $k === (bool) $myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === (bool) $myVar;","input":"<?php return (bool) $myVar === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return (int) $myVar === $k;","input":"<?php return $k === (int) $myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === (int) $myVar;","input":"<?php return (int) $myVar === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return (float) $myVar === $k;","input":"<?php return $k === (float) $myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === (float) $myVar;","input":"<?php return (float) $myVar === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return (string) $myVar === $k;","input":"<?php return $k === (string) $myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === (string) $myVar;","input":"<?php return (string) $myVar === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return (array) $myVar === $k;","input":"<?php return $k === (array) $myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === (array) $myVar;","input":"<?php return (array) $myVar === $k;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php return (object) $myVar === $k;","input":"<?php return $k === (object) $myVar;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php return $k === (object) $myVar;","input":"<?php return (object) $myVar === $k;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = null === foo();","input":"<?php $a = foo() === null;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === null;","input":"<?php $a = null === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 'foo' === foo();","input":"<?php $a = foo() === 'foo';"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === 'foo';","input":"<?php $a = 'foo' === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = \"foo\" === foo();","input":"<?php $a = foo() === \"foo\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === \"foo\";","input":"<?php $a = \"foo\" === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 === foo();","input":"<?php $a = foo() === 1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === 1;","input":"<?php $a = 1 === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1.2 === foo();","input":"<?php $a = foo() === 1.2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === 1.2;","input":"<?php $a = 1.2 === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = true === foo();","input":"<?php $a = foo() === true;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === true;","input":"<?php $a = true === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = false === foo();","input":"<?php $a = foo() === false;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = foo() === false;","input":"<?php $a = false === foo();"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = -1 === reset($foo);","input":"<?php $a = reset($foo) === -1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = reset($foo) === -1;","input":"<?php $a = -1 === reset($foo);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = - 1 === reset($foo);","input":"<?php $a = reset($foo) === - 1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = reset($foo) === - 1;","input":"<?php $a = - 1 === reset($foo);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = -/* bar */1 === reset($foo);","input":"<?php $a = reset($foo) === -/* bar */1;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = reset($foo) === -/* bar */1;","input":"<?php $a = -/* bar */1 === reset($foo);"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return array() === $array;","input":"<?php return $array === array();"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $array === array();","input":"<?php return array() === $array;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return [] === $array;","input":"<?php return $array === [];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $array === [];","input":"<?php return [] === $array;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return array(/* foo */) === $array;","input":"<?php return $array === array(/* foo */);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $array === array(/* foo */);","input":"<?php return array(/* foo */) === $array;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return [\n                    // 1\n                ] === $array;","input":"<?php return $array === [\n                    // 1\n                ];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $array === [\n                    // 1\n                ];","input":"<?php return [\n                    // 1\n                ] === $array;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = $b = null === $c;","input":"<?php $a = $b = $c === null;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = $b = $c === null;","input":"<?php $a = $b = null === $c;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $a = ($b + $c) || 1 === true ? 1 : 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $a = ($b + $c) || 1 === true ? 1 : 2;"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $a = ($b + $c) && 1 === true ? 1 : 2;"}
+{"config":{"equal":false,"identical":false,"always_move_variable":true},"expected":"<?php $a = ($b + $c) && 1 === true ? 1 : 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 4 === $b ? 2 : 3;","input":"<?php $a = $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = $b === 4 ? 2 : 3;","input":"<?php $a = 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a **= 4 === $b ? 2 : 3;","input":"<?php $a **= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a **= $b === 4 ? 2 : 3;","input":"<?php $a **= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a *= 4 === $b ? 2 : 3;","input":"<?php $a *= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a *= $b === 4 ? 2 : 3;","input":"<?php $a *= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a |= 4 === $b ? 2 : 3;","input":"<?php $a |= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a |= $b === 4 ? 2 : 3;","input":"<?php $a |= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a += 4 === $b ? 2 : 3;","input":"<?php $a += $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a += $b === 4 ? 2 : 3;","input":"<?php $a += 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a -= 4 === $b ? 2 : 3;","input":"<?php $a -= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a -= $b === 4 ? 2 : 3;","input":"<?php $a -= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a ^= 4 === $b ? 2 : 3;","input":"<?php $a ^= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a ^= $b === 4 ? 2 : 3;","input":"<?php $a ^= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a <<= 4 === $b ? 2 : 3;","input":"<?php $a <<= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a <<= $b === 4 ? 2 : 3;","input":"<?php $a <<= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a >>= 4 === $b ? 2 : 3;","input":"<?php $a >>= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a >>= $b === 4 ? 2 : 3;","input":"<?php $a >>= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a &= 4 === $b ? 2 : 3;","input":"<?php $a &= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a &= $b === 4 ? 2 : 3;","input":"<?php $a &= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a .= 4 === $b ? 2 : 3;","input":"<?php $a .= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a .= $b === 4 ? 2 : 3;","input":"<?php $a .= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a /= 4 === $b ? 2 : 3;","input":"<?php $a /= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a /= $b === 4 ? 2 : 3;","input":"<?php $a /= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a %= 4 === $b ? 2 : 3;","input":"<?php $a %= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a %= $b === 4 ? 2 : 3;","input":"<?php $a %= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a ??= 4 === $b ? 2 : 3;","input":"<?php $a ??= $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a ??= $b === 4 ? 2 : 3;","input":"<?php $a ??= 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a xor 4 === $b ? 2 : 3;","input":"<?php $a xor $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a xor $b === 4 ? 2 : 3;","input":"<?php $a xor 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a or 4 === $b ? 2 : 3;","input":"<?php $a or $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a or $b === 4 ? 2 : 3;","input":"<?php $a or 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a and 4 === $b ? 2 : 3;","input":"<?php $a and $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a and $b === 4 ? 2 : 3;","input":"<?php $a and 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a || 4 === $b ? 2 : 3;","input":"<?php $a || $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a || $b === 4 ? 2 : 3;","input":"<?php $a || 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a && 4 === $b ? 2 : 3;","input":"<?php $a && $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a && $b === 4 ? 2 : 3;","input":"<?php $a && 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a ?? 4 === $b ? 2 : 3;","input":"<?php $a ?? $b === 4 ? 2 : 3;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a ?? $b === 4 ? 2 : 3;","input":"<?php $a ?? 4 === $b ? 2 : 3;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x = 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x = 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x **= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x **= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x *= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x *= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x |= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x |= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x += 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x += 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x -= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x -= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x ^= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x ^= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x <<= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x <<= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x >>= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x >>= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x &= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x &= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x .= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x .= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x /= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x /= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x %= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x %= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php 1 === $x ??= 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php 1 === $x ??= 2;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = $b + 1 <=> $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = $b + 1 <=> $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = new class(10) extends SomeClass implements SomeInterface {} === $a;/**/"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = new class(10) extends SomeClass implements SomeInterface {} === $a;/**/"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = $b ?? 1 ?? 2 == $d;","input":"<?php $a = $b ?? 1 ?? $d == 2;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = $b ?? 1 ?? $d == 2;","input":"<?php $a = $b ?? 1 ?? 2 == $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $a = 1 === new class(10) extends SomeClass implements SomeInterface {};/**/","input":"<?php $a = new class(10) extends SomeClass implements SomeInterface {} === 1;/**/"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $a = new class(10) extends SomeClass implements SomeInterface {} === 1;/**/","input":"<?php $a = 1 === new class(10) extends SomeClass implements SomeInterface {};/**/"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\nfunction a() {\n    for ($i = 1; $i <= 3; $i++) {\n        echo yield 1 === $i ? 1 : 2;\n    }\n}\n","input":"<?php\nfunction a() {\n    for ($i = 1; $i <= 3; $i++) {\n        echo yield $i === 1 ? 1 : 2;\n    }\n}\n"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\nfunction a() {\n    for ($i = 1; $i <= 3; $i++) {\n        echo yield $i === 1 ? 1 : 2;\n    }\n}\n","input":"<?php\nfunction a() {\n    for ($i = 1; $i <= 3; $i++) {\n        echo yield 1 === $i ? 1 : 2;\n    }\n}\n"}
+{"config":{"equal":true,"identical":true},"expected":"<?php function test() {return yield 1 !== $a [$b];};","input":"<?php function test() {return yield $a [$b] !== 1;};"}
+{"config":{"equal":false,"identical":false},"expected":"<?php function test() {return yield $a [$b] !== 1;};","input":"<?php function test() {return yield 1 !== $a [$b];};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php function test() {return yield 1 === $a;};","input":"<?php function test() {return yield $a === 1;};"}
+{"config":{"equal":false,"identical":false},"expected":"<?php function test() {return yield $a === 1;};","input":"<?php function test() {return yield 1 === $a;};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php\n$a = 1;\nswitch ($a) {\n    case 1 === $a:\n        echo 123;\n        break;\n}\n","input":"<?php\n$a = 1;\nswitch ($a) {\n    case $a === 1:\n        echo 123;\n        break;\n}\n"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n$a = 1;\nswitch ($a) {\n    case $a === 1:\n        echo 123;\n        break;\n}\n","input":"<?php\n$a = 1;\nswitch ($a) {\n    case 1 === $a:\n        echo 123;\n        break;\n}\n"}
+{"config":{"equal":true,"identical":true},"expected":"<?php require 1 === $var ? \"A.php\" : \"B.php\";","input":"<?php require $var === 1 ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php require $var === 1 ? \"A.php\" : \"B.php\";","input":"<?php require 1 === $var ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":true,"identical":true},"expected":"<?php require_once 1 === $var ? \"A.php\" : \"B.php\";","input":"<?php require_once $var === 1 ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php require_once $var === 1 ? \"A.php\" : \"B.php\";","input":"<?php require_once 1 === $var ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":true,"identical":true},"expected":"<?php include 1 === $var ? \"A.php\" : \"B.php\";","input":"<?php include $var === 1 ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php include $var === 1 ? \"A.php\" : \"B.php\";","input":"<?php include 1 === $var ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":true,"identical":true},"expected":"<?php include_once 1 === $var ? \"A.php\" : \"B.php\";","input":"<?php include_once $var === 1 ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":false,"identical":false},"expected":"<?php include_once $var === 1 ? \"A.php\" : \"B.php\";","input":"<?php include_once 1 === $var ? \"A.php\" : \"B.php\";"}
+{"config":{"equal":true,"identical":true},"expected":"<?php function test() {return yield from 1 === $a ? $c : $d;};","input":"<?php function test() {return yield from $a === 1 ? $c : $d;};"}
+{"config":{"equal":false,"identical":false},"expected":"<?php function test() {return yield from $a === 1 ? $c : $d;};","input":"<?php function test() {return yield from 1 === $a ? $c : $d;};"}
+{"config":{"equal":true,"identical":true},"expected":"<?php if (1_000 === $b);","input":"<?php if ($b === 1_000);"}
+{"config":{"equal":false,"identical":false},"expected":"<?php if ($b === 1_000);","input":"<?php if (1_000 === $b);"}
+{"config":{"equal":true,"identical":true,"less_and_greater":false},"expected":"<?php fn() => $c === array(1) ? $b : $d;"}
+{"config":{"equal":false,"identical":false,"less_and_greater":false},"expected":"<?php fn() => $c === array(1) ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $c === array(1) ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $c === array(1) ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list(list(\"x\" => $x1, \"y\" => $y1), list(\"x\" => $x2, \"y\" => $y2)) = $points;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list(list(\"x\" => $x1, \"y\" => $y1), list(\"x\" => $x2, \"y\" => $y2)) = $points;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list(\"first\" => list($x1, $y1), \"second\" => list($x2, $y2)) = $points;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list(\"first\" => list($x1, $y1), \"second\" => list($x2, $y2)) = $points;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php [$a, $b, $c] = [1, 2, 3];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php [$a, $b, $c] = [1, 2, 3];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php [\"a\" => $a, \"b\" => $b, \"c\" => $c] = $a[0];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php [\"a\" => $a, \"b\" => $b, \"c\" => $c] = $a[0];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $b = 7 === [$a] = [7];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $b = 7 === [$a] = [7];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php [$a] = $c === array(1) ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php [$a] = $c === array(1) ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $z = $n == [$a] = $b;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $z = $n == [$a] = $b;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $n == [$a] = $b;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php return $n == [$a] = $b;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = 1 === $c ? $b : $d;","input":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $c === 1 ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $c === 1 ? $b : $d;","input":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = 1 === $c ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = A::B === $c ? $b : $d;","input":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $c === A::B ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $c === A::B ? $b : $d;","input":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = A::B === $c ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php list( (2 === $c ? \"a\" : \"b\") => $b) = [\"a\" => 7 === $c ? 5 : 1, \"b\" => 7];","input":"<?php list( ($c === 2 ? \"a\" : \"b\") => $b) = [\"a\" => $c === 7 ? 5 : 1, \"b\" => 7];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php list( ($c === 2 ? \"a\" : \"b\") => $b) = [\"a\" => $c === 7 ? 5 : 1, \"b\" => 7];","input":"<?php list( (2 === $c ? \"a\" : \"b\") => $b) = [\"a\" => 7 === $c ? 5 : 1, \"b\" => 7];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php [ (ABC::A === $c ? \"a\" : \"b\") => $b] = [\"a\" => 7 === $c ? 5 : 1, \"b\" => 7];","input":"<?php [ ($c === ABC::A ? \"a\" : \"b\") => $b] = [\"a\" => $c === 7 ? 5 : 1, \"b\" => 7];"}
+{"config":{"equal":false,"identical":false},"expected":"<?php [ ($c === ABC::A ? \"a\" : \"b\") => $b] = [\"a\" => $c === 7 ? 5 : 1, \"b\" => 7];","input":"<?php [ (ABC::A === $c ? \"a\" : \"b\") => $b] = [\"a\" => 7 === $c ? 5 : 1, \"b\" => 7];"}
+{"config":{"equal":true,"identical":true},"expected":"<?php [$a] = 11 === $c ? $b : $d;","input":"<?php [$a] = $c === 11 ? $b : $d;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php [$a] = $c === 11 ? $b : $d;","input":"<?php [$a] = 11 === $c ? $b : $d;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php $b = [$a] = 7 === [7];","input":"<?php $b = [$a] = [7] === 7;"}
+{"config":{"equal":false,"identical":false},"expected":"<?php $b = [$a] = [7] === 7;","input":"<?php $b = [$a] = 7 === [7];"}
+{"config":{"less_and_greater":true},"expected":"<?php $a = 3 <= $b;","input":"<?php $a = $b >= 3;"}
+{"config":{"less_and_greater":false},"expected":"<?php $a = $b >= 3;","input":"<?php $a = 3 <= $b;"}
+{"config":{"less_and_greater":true},"expected":"<?php $a = 3 > $b;","input":"<?php $a = $b < 3;"}
+{"config":{"less_and_greater":false},"expected":"<?php $a = $b < 3;","input":"<?php $a = 3 > $b;"}
+{"config":{"less_and_greater":true},"expected":"<?php $a = (3 > $b) || $d;","input":"<?php $a = ($b < 3) || $d;"}
+{"config":{"less_and_greater":false},"expected":"<?php $a = ($b < 3) || $d;","input":"<?php $a = (3 > $b) || $d;"}
+{"config":{"equal":null,"identical":true,"less_and_greater":false},"expected":"<?php\n                $a = 1 === $b;\n                $b = $c != 1;\n                $c = $c > 3;\n            ","input":"<?php\n                $a = $b === 1;\n                $b = $c != 1;\n                $c = $c > 3;\n            "}
+{"config":{"identical":false},"expected":"<?php\n$a = [1, 2, 3];\nwhile (2 !== $b = array_pop($c));\n"}
+{"config":{"equal":false,"identical":false},"expected":"<?php\n                if ($revision->event == 'created') {\n    foreach ($revision->getModified() as $col => $data) {\n        $model->$col = $data['new'];\n    }\n} else {\n    foreach ($revision->getModified() as $col => $data) {\n        $model->$col = $data['old'];\n    }\n}"}
+{"config":{},"expected":"<?php\nif ($a = true === $obj instanceof (foo())) {\n    echo 1;\n}","input":"<?php\nif ($a = $obj instanceof (foo()) === true) {\n    echo 1;\n}"}
+{"config":{"equal":true,"identical":true,"always_move_variable":true},"expected":"<?php $i = $this?->getStuff() === $myVariable;","input":"<?php $i = $myVariable === $this?->getStuff();"}
+{"config":{},"expected":"<?php 42 === $a->b[5]?->c;","input":"<?php $a->b[5]?->c === 42;"}
+{"config":{"equal":true,"identical":true},"expected":"<?php return $this->myObject1?->{$index}+$b === \"\";"}
+{"config":{},"expected":"<?php new Foo(bar: 1 === $var);","input":"<?php new Foo(bar: $var === 1);"}
+{"config":{},"expected":"<?php $b = strlen( ... ) === $a;"}
+{"config":{},"expected":"<?php $b = $a === strlen( ... );"}

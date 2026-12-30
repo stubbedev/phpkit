@@ -1,0 +1,8 @@
+{"config":{},"expected":"<?php use some\\ns\\{ClassA, ClassB, ClassC  };","input":"<?php use some\\ns\\{ClassA, ClassB, ClassC as ClassC};"}
+{"config":{},"expected":"<?php\n                use A\\B\\C  , D\\E\\F as G;\n                use const X\\Y\\Z as Z1, U\\V\\W  ;\n                use function U\\V\\W\\FX  , U\\V\\W\\FY  ;\n            ","input":"<?php\n                use A\\B\\C as C, D\\E\\F as G;\n                use const X\\Y\\Z as Z1, U\\V\\W as W;\n                use function U\\V\\W\\FX as FX, U\\V\\W\\FY as FY;\n            "}
+{"config":{},"expected":"<?php\nuse F  ;\nuse X as x;\nuse const CA  ;\nuse function FW  ;\n            ","input":"<?php\nuse F as F;\nuse X as x;\nuse const CA as CA;\nuse function FW as FW;\n            "}
+{"config":{},"expected":"<?php\nuse /* 1 */\\F  ;\nuse const \\CA/* 2 */  /* 3 */;\nuse /* 4 */ function/* 5 */  \\FW /* 6 */  /* 7 */ ;\n            ","input":"<?php\nuse /* 1 */\\F as F;\nuse const \\CA/* 2 */ as CA/* 3 */;\nuse /* 4 */ function/* 5 */  \\FW /* 6 */ as /* 7 */ FW;\n            "}
+{"config":{},"expected":"<?php\nuse \\F\\B\\C  ;\nuse const \\X\\Y\\CA  ;\nuse function \\U\\V\\FW  ;\n            ","input":"<?php\nuse \\F\\B\\C as C;\nuse const \\X\\Y\\CA as CA;\nuse function \\U\\V\\FW as FW;\n            "}
+{"config":{},"expected":"<?php use A\\B   ?> X <?php use C\\D; use E\\F   ?>","input":"<?php use A\\B as B ?> X <?php use C\\D; use E\\F as F ?>"}
+{"config":{},"expected":"<?php use A\\B   ?>","input":"<?php use A\\B as B ?>"}
+{"config":{},"expected":"<?php foreach ($a as $a) {}"}

@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php declare(ticks=1);","input":"<?php declare(ticks= 1);"}
+{"config":{"space":"none"},"expected":"<?php declare(ticks=1);","input":"<?php declare(ticks  =  1);"}
+{"config":{"space":"single"},"expected":"<?php declare(ticks = 1);","input":"<?php declare(ticks=1);"}
+{"config":{"space":"single"},"expected":"<?php declare(ticks = 1);","input":"<?php declare(ticks\n\t =   1);"}
+{"config":{},"expected":"<?php declare(ticks=1);declare(ticks=1)?>","input":"<?php declare(ticks= 1);declare(ticks= 1)?>"}
+{"config":{"space":"single"},"expected":"<?php declare ( ticks = 1 );declare( ticks = 1)  ?>","input":"<?php declare ( ticks=1 );declare( ticks =1)  ?>"}
+{"config":{"space":"single"},"expected":"<?php declare(ticks#\n= #\n1#\n);","input":"<?php declare(ticks#\n=#\n1#\n);"}
+{"config":{"space":"none"},"expected":"<?php declare(ticks#\n=#\n1#\n);"}
+{"config":{},"expected":"<?php declare(strict_types=1, ticks=1);","input":"<?php declare(strict_types = 1, ticks = 1);"}
+{"config":{"space":"single"},"expected":"<?php declare(strict_types = 1, ticks = 1);","input":"<?php declare(strict_types=1, ticks=1);"}

@@ -1,0 +1,21 @@
+{"config":{},"expected":"<?php while(foo());","input":"<?php while(foo()){}"}
+{"config":{"style":"braces"},"expected":"<?php while(foo()){}","input":"<?php while(foo());"}
+{"config":{},"expected":"<?php for($i = 0;foo();++$i);","input":"<?php for($i = 0;foo();++$i){}"}
+{"config":{"style":"braces"},"expected":"<?php for($i = 0;foo();++$i){}","input":"<?php for($i = 0;foo();++$i);"}
+{"config":{},"expected":"<?php foreach (Foo() as $f);","input":"<?php foreach (Foo() as $f){}"}
+{"config":{"style":"braces"},"expected":"<?php foreach (Foo() as $f){}","input":"<?php foreach (Foo() as $f);"}
+{"config":{},"expected":"<?php while(foo(static function(){})); do{ echo 1; }while(bar());","input":"<?php while(foo(static function(){})){} do{ echo 1; }while(bar());"}
+{"config":{"style":"braces"},"expected":"<?php while(foo(static function(){})){} do{ echo 1; }while(bar());","input":"<?php while(foo(static function(){})); do{ echo 1; }while(bar());"}
+{"config":{},"expected":"<?php\nif ($foo) {\n    echo $bar;\n} while(foo());\n","input":"<?php\nif ($foo) {\n    echo $bar;\n} while(foo()){}\n"}
+{"config":{"style":"braces"},"expected":"<?php\nif ($foo) {\n    echo $bar;\n} while(foo()){}\n","input":"<?php\nif ($foo) {\n    echo $bar;\n} while(foo());\n"}
+{"config":{},"expected":"<?php\n\ndo {\n    while($foo()) {\n        while(B()); // fix\n        for($i = 0;foo();++$i); // fix\n\n        for($i = 0;foo();++$i) {\n            foreach (Foo() as $f); // fix\n        }\n    }\n} while(foo());\n","input":"<?php\n\ndo {\n    while($foo()) {\n        while(B()){} // fix\n        for($i = 0;foo();++$i){} // fix\n\n        for($i = 0;foo();++$i) {\n            foreach (Foo() as $f){} // fix\n        }\n    }\n} while(foo());\n"}
+{"config":{"style":"braces"},"expected":"<?php\n\ndo {\n    while($foo()) {\n        while(B()){} // fix\n        for($i = 0;foo();++$i){} // fix\n\n        for($i = 0;foo();++$i) {\n            foreach (Foo() as $f){} // fix\n        }\n    }\n} while(foo());\n","input":"<?php\n\ndo {\n    while($foo()) {\n        while(B()); // fix\n        for($i = 0;foo();++$i); // fix\n\n        for($i = 0;foo();++$i) {\n            foreach (Foo() as $f); // fix\n        }\n    }\n} while(foo());\n"}
+{"config":{},"expected":"<?php while(foo()){ bar(); };"}
+{"config":{"style":"braces"},"expected":"<?php while(foo()){ bar(); };"}
+{"config":{},"expected":"<?php for($i = 0; foo(); ++$i){ bar(); }"}
+{"config":{"style":"braces"},"expected":"<?php for($i = 0; foo(); ++$i){ bar(); }"}
+{"config":{},"expected":"<?php foreach (foo() as $f){ echo 1; }"}
+{"config":{"style":"braces"},"expected":"<?php foreach (foo() as $f){ echo 1; }"}
+{"config":{"style":"semicolon"},"expected":"<?php while (foo1())\n;\n\n\n\necho 1;\n","input":"<?php while (foo1())\n{\n\n}\n\necho 1;\n"}
+{"config":{},"expected":"<?php foreach (Foo() as $f) {\n    // $this->add($f);\n}"}
+{"config":{"style":"braces"},"expected":"<?php foreach (Foo() as $f) {\n    // $this->add($f);\n}"}

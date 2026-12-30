@@ -1,0 +1,3 @@
+{"config":{},"expected":"<?php\n\necho 'ą';\n","input":"﻿<?php\n\necho 'ą';\n","file":"test-utf8.case1-bom.php"}
+{"config":{},"expected":"abc\n<?php\n\necho 'ą';\n","input":"﻿abc\n<?php\n\necho 'ą';\n","file":"test-utf8.case2-bom.php"}
+{"config":{},"expected":"<?php "}

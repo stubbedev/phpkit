@@ -1,0 +1,34 @@
+{"config":{},"expected":"<?php\n                $a = new Exception;\n                $b = new \\Exception;\n                $c = new Exception();\n                $d = new \\Exception();\n                $e = \"a\".Exception::class;\n                $f = \"a\".\\Exception::class;\n                $g .= \"exception\";\n                echo \\Exception::class;\n                print(Exception::class);\n                // $a = new exception();\n                /** $a = new exception(); */\n            ","input":"<?php\n                $a = new exception;\n                $b = new \\exception;\n                $c = new exception();\n                $d = new \\exception();\n                $e = \"a\".exception::class;\n                $f = \"a\".\\exception::class;\n                $g .= \"exception\";\n                echo \\exception::class;\n                print(exception::class);\n                // $a = new exception();\n                /** $a = new exception(); */\n            "}
+{"config":{},"expected":"<?php namespace Foo {\n                $a = new exception;\n                $b = new \\Exception;\n            }","input":"<?php namespace Foo {\n                $a = new exception;\n                $b = new \\exception;\n            }"}
+{"config":{},"expected":"<?php namespace Foo;\n                $a = new exception;\n                $b = new \\Exception;\n            ","input":"<?php namespace Foo;\n                $a = new exception;\n                $b = new \\EXCEPTION;\n            "}
+{"config":{},"expected":"<?php\n                $a = exception();\n                $b = new A\\exception;\n                $c = new A\\B\\C\\exception;\n\n                $a1 = \\exception();\n                $b1 = new \\A\\exception;\n                $c1 = new \\A\\B\\C\\exception;\n            "}
+{"config":{},"expected":"<?php class Foo extends Exception {};","input":"<?php class Foo extends exception {};"}
+{"config":{},"expected":"<?php class exception {}; new foO();"}
+{"config":{},"expected":"<?php interface exception {};"}
+{"config":{},"expected":"<?php trait exception {};"}
+{"config":{},"expected":"<?php function exception() {};"}
+{"config":{},"expected":"<?php const exception = \"abc\";"}
+{"config":{},"expected":"<?php class Foo { const FIRST = 1, EXCEPTION = 2, ERROR = 3; }"}
+{"config":{},"expected":"<?php $a = Foo::exception;"}
+{"config":{},"expected":"<?php $a = $foo->exception;"}
+{"config":{},"expected":"<?php use Foo as exception;"}
+{"config":{},"expected":"<?php class Foo { use exception; }"}
+{"config":{},"expected":"<?php $foo = [\"const\" => exception];"}
+{"config":{},"expected":"<?php\nnamespace {\n    $a = new Exception;\n    $b = new \\Exception;\n}\n\nnamespace Bar {\n    $a = new exception;\n    $b = new \\Exception;\n}\n\nnamespace Foo {\n    $a = new exception;\n    $b = new \\Exception;\n    $c = new foO();\n}","input":"<?php\nnamespace {\n    $a = new exception;\n    $b = new \\exception;\n}\n\nnamespace Bar {\n    $a = new exception;\n    $b = new \\exception;\n}\n\nnamespace Foo {\n    $a = new exception;\n    $b = new \\exception;\n    $c = new foO();\n}"}
+{"config":{},"expected":"<?php use Exception as baR;","input":"<?php use exception as baR;"}
+{"config":{},"expected":"<?php try { foo(); } catch(\\LogicException $e) {}","input":"<?php try { foo(); } catch(\\logicexception $e) {}"}
+{"config":{},"expected":"<?php try { foo(); } catch(LogicException $e) {}","input":"<?php try { foo(); } catch(logicexception $e) {}"}
+{"config":{},"expected":"<?php\n                Closure::bind(fn () => null, null, new class {});\n                \\Closure::bind(fn () => null, null, new class {});\n\n                Foo\\Bar::bind(fn () => null, null, new class {});\n                \\A\\B\\Bar::bind(fn () => null, null, new class {});\n            ","input":"<?php\n                CLOSURE::bind(fn () => null, null, new class {});\n                \\CLOSURE::bind(fn () => null, null, new class {});\n\n                Foo\\Bar::bind(fn () => null, null, new class {});\n                \\A\\B\\Bar::bind(fn () => null, null, new class {});\n            "}
+{"config":{},"expected":"<?php\ndeclare(strict_types=1);\nuse Sonata\\Exporter\\Writer\\EXCEPTION;\n$services->set('sonata.exporter.writer.xml', EXCEPTION::class);\n"}
+{"config":{},"expected":"<?php\n                const error = 1;\n                foo(error);\n                $b2 = $a[error];\n                $b21 = [1,error];\n                $b22 = [error,2];\n                $b23 = [1,error,2];\n                $b24 = [1,error,2,];\n                $b3 = [error];\n                $b4 = $a->{error};\n            "}
+{"config":{},"expected":"<?php\n                foo(\\error);\n                $b2 = $a[\\error];\n                $b21 = [1,\\error];\n                $b22 = [\\error,2];\n                $b23 = [1,\\error,2];\n                $b24 = [1,\\error,2,];\n                $b3 = [\\error];\n                $b4 = $a->{\\error};\n            "}
+{"config":{},"expected":"<?php echo error ?><?php echo error;"}
+{"config":{},"expected":"<?php if ($var?->exception instanceof Exception) {};"}
+{"config":{},"expected":"<?php enum exception {}"}
+{"config":{},"expected":"<?php enum Foo {\n                case exception;\n            }"}
+{"config":{},"expected":"<?php try { foo(); } catch(\\InvalidArgumentException|\\LogicException $e) {}","input":"<?php try { foo(); } catch(\\INVALIDARGUMENTEXCEPTION|\\logicexception $e) {}"}
+{"config":{},"expected":"<?php try { foo(); } catch(\\InvalidArgumentException|\\LogicException) {}","input":"<?php try { foo(); } catch(\\INVALIDARGUMENTEXCEPTION|\\logicexception) {}"}
+{"config":{},"expected":"<?php\n                class MessageType\n                {\n                    public const string ERROR = \"ERROR\";\n                }\n            "}
+{"config":{},"expected":"<?php class Foo { public const ?int EXCEPTION = null; }"}
+{"config":{},"expected":"<?php class Foo { const string FIRST = \"a\", ERROR = \"b\"; }"}
+{"config":{},"expected":"<?php class Foo { public const Bar ERROR = Bar::X; }"}

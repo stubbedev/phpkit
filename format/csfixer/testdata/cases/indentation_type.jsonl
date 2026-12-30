@@ -1,0 +1,35 @@
+{"config":{},"expected":"<?php\n        echo ALPHA;","input":"<?php\n\t\techo ALPHA;"}
+{"config":{},"expected":"<?php\n        echo BRAVO;","input":"<?php\n\t\techo BRAVO;"}
+{"config":{},"expected":"<?php\n        echo CHARLIE;","input":"<?php\n \t\techo CHARLIE;"}
+{"config":{},"expected":"<?php\n        echo DELTA;","input":"<?php\n  \t\techo DELTA;"}
+{"config":{},"expected":"<?php\n        echo 'ECHO';","input":"<?php\n   \t\techo 'ECHO';"}
+{"config":{},"expected":"<?php\n        echo FOXTROT;","input":"<?php\n\t \techo FOXTROT;"}
+{"config":{},"expected":"<?php\n        echo GOLF;","input":"<?php\n\t  \techo GOLF;"}
+{"config":{},"expected":"<?php\n        echo HOTEL;","input":"<?php\n\t   \techo HOTEL;"}
+{"config":{},"expected":"<?php\n        echo INDIA;","input":"<?php\n\t    echo INDIA;"}
+{"config":{},"expected":"<?php\n        echo JULIET;","input":"<?php\n \t   \techo JULIET;"}
+{"config":{},"expected":"<?php\n        echo KILO;","input":"<?php\n  \t  \techo KILO;"}
+{"config":{},"expected":"<?php\n        echo MIKE;","input":"<?php\n   \t \techo MIKE;"}
+{"config":{},"expected":"<?php\n        echo NOVEMBER;","input":"<?php\n    \techo NOVEMBER;"}
+{"config":{},"expected":"<?php\n         echo OSCAR;","input":"<?php\n\t \t echo OSCAR;"}
+{"config":{},"expected":"<?php\n          echo PAPA;","input":"<?php\n\t \t  echo PAPA;"}
+{"config":{},"expected":"<?php\n           echo QUEBEC;","input":"<?php\n\t \t   echo QUEBEC;"}
+{"config":{},"expected":"<?php $x = \"a: \\t\";"}
+{"config":{},"expected":"<?php\n$x = \"\n\tLike\n\ta\n\tdog\";"}
+{"config":{},"expected":"<?php\n    /**\n     * Test that tabs in docblocks are converted to spaces.\n     *\n     * @test\n     *\n     * @return\n     */","input":"<?php\n\t/**\n\t * Test that tabs in docblocks are converted to spaces.\n\t *\n\t * @test\n\t *\n\t * @return\n\t */"}
+{"config":{},"expected":"<?php\n        /**\n         * Test that tabs in docblocks are converted to spaces.\n         */","input":"<?php\n\t\t/**\n\t\t * Test that tabs in docblocks are converted to spaces.\n\t\t */"}
+{"config":{},"expected":"<?php\n    /*\n     | Test that tabs in comments are converted to spaces    \t.\n     */","input":"<?php\n\t/*\n\t | Test that tabs in comments are converted to spaces    \t.\n\t */"}
+{"config":{},"expected":"<?php\n    /**\n     * This variable\n     * should not be '\t', really!\n     */","input":"<?php\n\t/**\n\t * This variable\n\t * should not be '\t', really!\n\t */"}
+{"config":{},"expected":"<?php\necho 1;\n?>\r\n\t$a = ellow;"}
+{"config":{},"expected":"<?php\n\t\techo KILO;","input":"<?php\n        echo KILO;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n        echo KILO;","input":"<?php\n\t\techo KILO;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\n\t\t   echo QUEBEC;","input":"<?php\n           echo QUEBEC;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n           echo QUEBEC;","input":"<?php\n\t\t   echo QUEBEC;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\n\t/**\n\t * This variable\n\t * should not be '\t', really!\n\t */","input":"<?php\n    /**\n     * This variable\n     * should not be '\t', really!\n     */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\n    /**\n     * This variable\n     * should not be '\t', really!\n     */","input":"<?php\n\t/**\n\t * This variable\n\t * should not be '\t', really!\n\t */","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\n\t\t/*\n\t\t * multiple indentation\n\t\t * shall be handled properly\n\t\t */","input":"<?php\n\t\t/*\n\t\t * multiple indentation\n    \t * shall be handled properly\n\t     */","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\nfunction myFunction() {\n\t$foo        = 1;\n\t//abc\n\t$myFunction = 2;\n\t$middleVar  = 1;\n}","input":"<?php\nfunction myFunction() {\n    $foo        = 1;\n    //abc\n    $myFunction = 2;\n    $middleVar  = 1;\n}","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\nfunction myFunction() {\n    $foo        = 1;\n    //abc\n    $myFunction = 2;\n    $middleVar  = 1;\n}","input":"<?php\nfunction myFunction() {\n\t$foo        = 1;\n\t//abc\n\t$myFunction = 2;\n\t$middleVar  = 1;\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\nif (true) {\n  if (true) {\n    (new stdClass())->foo(\n      \"text\",\n      \"text2\"\n    );\n  }\n}","indent":"  ","newline":"\n"}
+{"config":{},"expected":"<?php\nif (true) {\n  if (true) {\n    (new stdClass())->foo(\n      'text',\n      'text2'\n    );\n  }\n}","input":"<?php\nif (true) {\n  if (true) {\n\t(new stdClass())->foo(\n\t  'text',\n\t  'text2'\n\t);\n  }\n}","indent":"  ","newline":"\n"}
+{"config":{},"expected":"<?php\n    /*\n     * Foo\n     */\n","input":"<?php\n\t/*\n\t * Foo\n\t */\n","indent":"  ","newline":"\n"}

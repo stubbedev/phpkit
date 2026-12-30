@@ -1,0 +1,92 @@
+{"config":{},"expected":"<?php\nif ($a) { /* 1 */ /* 2 */ /* 3 */ // something about $a\n    return $b;\n}\n"}
+{"config":{},"expected":"<?php\nif ($a) { // something about $a\n    return $b;\n}\n"}
+{"config":{},"expected":"\n$a = $a;\nreturn $a;"}
+{"config":{},"expected":"<?php\n$a = $a;\n\nreturn $a;","input":"<?php\n$a = $a; return $a;"}
+{"config":{},"expected":"<?php\n$b = $b;\n\nreturn $b;","input":"<?php\n$b = $b;return $b;"}
+{"config":{},"expected":"<?php\n$c = $c;\n\nreturn $c;","input":"<?php\n$c = $c;\nreturn $c;"}
+{"config":{},"expected":"<?php\n$d = $d;\n\nreturn $d;","input":"<?php\n$d = $d;\nreturn $d;"}
+{"config":{},"expected":"<?php\nif (true) {\n    return 1;\n}"}
+{"config":{},"expected":"<?php\nif (true)\n    return 1;"}
+{"config":{},"expected":"<?php\nif (true) {\n    return 1;\n} else {\n    return 2;\n}"}
+{"config":{},"expected":"<?php\nif (true)\n    return 1;\nelse\n    return 2;"}
+{"config":{},"expected":"<?php\nif (true) {\n    return 1;\n} elseif (false) {\n    return 2;\n}"}
+{"config":{},"expected":"<?php\nif (true)\n    return 1;\nelseif (false)\n    return 2;"}
+{"config":{},"expected":"<?php\nthrow new Exception(\"return true; //.\");"}
+{"config":{},"expected":"<?php\nfunction foo()\n{\n    // comment\n    return \"foo\";\n}"}
+{"config":{},"expected":"<?php\nfunction foo()\n{\n    // comment\n\n    return \"bar\";\n}"}
+{"config":{},"expected":"<?php\n\nfunction foo()\n{\n    switch ($foo) {\n        case 2: // comment\n            return 1;\n    }\n}"}
+{"config":{},"expected":"<?php function foo()\n                {\n                    bar();\n                    // comment\n\n                    return 42;\n                }"}
+{"config":{},"expected":"<?php function foo()\n                {\n                    bar();\n                    // comment1\n                    // comment2\n\n                    // comment3\n                    return 42;\n                }"}
+{"config":{"statements":["break"]},"expected":"<?php\nswitch ($a) {\n    case 42:\n        break;\n}"}
+{"config":{"statements":["break"]},"expected":"<?php\nswitch ($a) {\n    case 42:\n        $foo = $bar;\n\n        break;\n}","input":"<?php\nswitch ($a) {\n    case 42:\n        $foo = $bar;\n        break;\n}"}
+{"config":{"statements":["break"]},"expected":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        break;\n    }\n}"}
+{"config":{"statements":["break"]},"expected":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        break 1;\n    }\n}"}
+{"config":{"statements":["break"]},"expected":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        echo $baz;\n\n        break;\n    }\n}","input":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        echo $baz;\n        break;\n    }\n}"}
+{"config":{"statements":["break"]},"expected":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        echo $baz;\n\n        break 1;\n    }\n}","input":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        echo $baz;\n        break 1;\n    }\n}"}
+{"config":{"statements":["break"]},"expected":"<?php\nwhile (true) {\n    if ($foo === $bar) {\n        /** X */\n        break 1;\n    }\n}"}
+{"config":{"statements":["case"]},"expected":"<?php\nswitch ($a) {\n    case 1:\n        return 1;\n\n    case 2;\n        return 2;\n\n    case 3:\n        return 3;\n}","input":"<?php\nswitch ($a) {\n    case 1:\n        return 1;\n    case 2;\n        return 2;\n    case 3:\n        return 3;\n}"}
+{"config":{"statements":["continue"]},"expected":"<?php\nwhile (true) {\n    continue;\n}"}
+{"config":{"statements":["continue"]},"expected":"<?php\nwhile (true) {\n    continue 1;\n}"}
+{"config":{"statements":["continue"]},"expected":"<?php\nwhile (true) {\n    while (true) {\n        continue 2;\n    }\n}"}
+{"config":{"statements":["continue"]},"expected":"<?php\nwhile (true) {\n    $foo = true;\n\n    continue;\n}","input":"<?php\nwhile (true) {\n    $foo = true;\n    continue;\n}"}
+{"config":{"statements":["continue"]},"expected":"<?php\nwhile (true) {\n    $foo = true;\n\n    continue 1;\n}","input":"<?php\nwhile (true) {\n    $foo = true;\n    continue 1;\n}"}
+{"config":{"statements":["continue"]},"expected":"<?php\nwhile (true) {\n    while (true) {\n        switch($a) {\n            case 1:\n                echo 1;\n\n                continue;\n        }\n        $foo = true;\n\n        continue 2;\n    }\n}","input":"<?php\nwhile (true) {\n    while (true) {\n        switch($a) {\n            case 1:\n                echo 1;\n                continue;\n        }\n        $foo = true;\n        continue 2;\n    }\n}"}
+{"config":{"statements":["declare"]},"expected":"<?php\ndeclare(ticks=1);"}
+{"config":{"statements":["declare"]},"expected":"<?php\n$foo = \"bar\";\ndo {\n} while (true);\n$foo = \"bar\";\n\ndeclare(ticks=1);","input":"<?php\n$foo = \"bar\";\ndo {\n} while (true);\n$foo = \"bar\";\ndeclare(ticks=1);"}
+{"config":{"statements":["default"]},"expected":"<?php\nswitch ($a) {\n    case 1:\n        return 1;\n\n    default:\n        return 2;\n}\n\nswitch ($a1) {\n    default:\n        return 22;\n}","input":"<?php\nswitch ($a) {\n    case 1:\n        return 1;\n    default:\n        return 2;\n}\n\nswitch ($a1) {\n    default:\n        return 22;\n}"}
+{"config":{"statements":["do"]},"expected":"<?php\ndo {\n} while (true);"}
+{"config":{"statements":["do"]},"expected":"<?php\n$foo = \"bar\";\n\ndo {\n} while (true);","input":"<?php\n$foo = \"bar\";\ndo {\n} while (true);"}
+{"config":{"statements":["exit"]},"expected":"<?php\nif ($foo === $bar) {\n    exit();\n}"}
+{"config":{"statements":["exit"]},"expected":"<?php\nif ($foo === $bar) {\n    echo $baz;\n\n    exit();\n}","input":"<?php\nif ($foo === $bar) {\n    echo $baz;\n    exit();\n}"}
+{"config":{"statements":["exit"]},"expected":"<?php\nif ($foo === $bar) {\n    echo $baz;\n\n    exit();\n}"}
+{"config":{"statements":["exit"]},"expected":"<?php\nmysqli_connect() or exit();"}
+{"config":{"statements":["exit"]},"expected":"<?php\nif ($foo === $bar) {\n    $bar = 9001;\n    mysqli_connect() or exit();\n}"}
+{"config":{"statements":["for"]},"expected":"<?php\n                    echo 1;\n\n                    for(;;){break;}\n                ","input":"<?php\n                    echo 1;\n                    for(;;){break;}\n                "}
+{"config":{"statements":["goto"]},"expected":"<?php\na:\n\nif ($foo === $bar) {\n    goto a;\n}"}
+{"config":{"statements":["goto"]},"expected":"<?php\na:\n\nif ($foo === $bar) {\n    echo $baz;\n\n    goto a;\n}","input":"<?php\na:\n\nif ($foo === $bar) {\n    echo $baz;\n    goto a;\n}"}
+{"config":{"statements":["goto"]},"expected":"<?php\na:\n\nif ($foo === $bar) {\n    echo $baz;\n\n    goto a;\n}"}
+{"config":{"statements":["if"]},"expected":"<?php if (true) {\n    echo $bar;\n}"}
+{"config":{"statements":["if"]},"expected":"<?php\nif (true) {\n    echo $bar;\n}"}
+{"config":{"statements":["if"]},"expected":"<?php\n$foo = $bar;\n\nif (true) {\n    echo $bar;\n}","input":"<?php\n$foo = $bar;\nif (true) {\n    echo $bar;\n}"}
+{"config":{"statements":["if"]},"expected":"<?php\n// foo\nif ($foo) { }"}
+{"config":{"statements":["foreach"]},"expected":"<?php\n                    echo 1;\n\n                    foreach($a as $b){break;}\n                ","input":"<?php\n                    echo 1;\n                    foreach($a as $b){break;}\n                "}
+{"config":{"statements":["include"]},"expected":"<?php\ninclude \"foo.php\";"}
+{"config":{"statements":["include"]},"expected":"<?php\n$foo = $bar;\n\ninclude \"foo.php\";","input":"<?php\n$foo = $bar;\ninclude \"foo.php\";"}
+{"config":{"statements":["include_once"]},"expected":"<?php\ninclude_once \"foo.php\";"}
+{"config":{"statements":["include_once"]},"expected":"<?php\n$foo = $bar;\n\ninclude_once \"foo.php\";","input":"<?php\n$foo = $bar;\ninclude_once \"foo.php\";"}
+{"config":{"statements":["require"]},"expected":"<?php\nrequire \"foo.php\";"}
+{"config":{"statements":["require"]},"expected":"<?php\n$foo = $bar;\n\nrequire \"foo.php\";","input":"<?php\n$foo = $bar;\nrequire \"foo.php\";"}
+{"config":{"statements":["require_once"]},"expected":"<?php\nrequire_once \"foo.php\";"}
+{"config":{"statements":["require_once"]},"expected":"<?php\n$foo = $bar;\n\nrequire_once \"foo.php\";","input":"<?php\n$foo = $bar;\nrequire_once \"foo.php\";"}
+{"config":{},"expected":"<?php\r\n$a = $a;\r\n\r\nreturn $a;","input":"<?php\r\n$a = $a; return $a;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$b = $b;\r\n\r\nreturn $b;","input":"<?php\r\n$b = $b;return $b;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$c = $c;\r\n\r\nreturn $c;","input":"<?php\r\n$c = $c;\r\nreturn $c;","indent":"\t","newline":"\r\n"}
+{"config":{"statements":["switch"]},"expected":"<?php\nswitch ($a) {\n    case 42:\n        break;\n}"}
+{"config":{"statements":["switch"]},"expected":"<?php\n$foo = $bar;\n\nswitch ($foo) {\n    case $bar:\n        break;\n}","input":"<?php\n$foo = $bar;\nswitch ($foo) {\n    case $bar:\n        break;\n}"}
+{"config":{"statements":["throw"]},"expected":"<?php\nif (false) {\n    throw new \\Exception(\"Something unexpected happened.\");\n}"}
+{"config":{"statements":["throw"]},"expected":"<?php\nif (false) {\n    $log->error(\"No\");\n\n    throw new \\Exception(\"Something unexpected happened.\");\n}","input":"<?php\nif (false) {\n    $log->error(\"No\");\n    throw new \\Exception(\"Something unexpected happened.\");\n}"}
+{"config":{"statements":["try"]},"expected":"<?php\ntry {\n    $transaction->commit();\n} catch (\\Exception $exception) {\n    $transaction->rollback();\n}"}
+{"config":{"statements":["try"]},"expected":"<?php\n$foo = $bar;\n\ntry {\n    $transaction->commit();\n} catch (\\Exception $exception) {\n    $transaction->rollback();\n}","input":"<?php\n$foo = $bar;\ntry {\n    $transaction->commit();\n} catch (\\Exception $exception) {\n    $transaction->rollback();\n}"}
+{"config":{"statements":["while"]},"expected":"<?php\nwhile (true) {\n    $worker->work();\n}"}
+{"config":{"statements":["while"]},"expected":"<?php\n$foo = $bar;\n\nwhile (true) {\n    $worker->work();\n}","input":"<?php\n$foo = $bar;\nwhile (true) {\n    $worker->work();\n}"}
+{"config":{"statements":["while"]},"expected":"<?php\n$foo = $bar;\n\ndo {\n    echo 1;\n\n    while($a());\n    $worker->work();\n} while (true);","input":"<?php\n$foo = $bar;\n\ndo {\n    echo 1;\n    while($a());\n    $worker->work();\n} while (true);"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\nyield $a; /* a *//* b */     /* c */       /* d *//* e *//* etc */\n   \nyield $b;\n}","input":"<?php\nfunction foo() {\nyield $a; /* a *//* b */     /* c */       /* d *//* e *//* etc */   \nyield $b;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\n    yield $a; // test\n\n    yield $b; // test /* A */\n\n    yield $c;\n\n    yield $d;\n\nyield $e;#\n\nyield $f;\n\n    /* @var int $g */\n    yield $g;\n\n/* @var int $h */\nyield $i;\n\nyield $j;\n}","input":"<?php\nfunction foo() {\n    yield $a; // test\n    yield $b; // test /* A */\n    yield $c;\n    yield $d;yield $e;#\nyield $f;\n    /* @var int $g */\n    yield $g;\n/* @var int $h */\nyield $i;\nyield $j;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\n    yield $a;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\n    yield $a;\n\n    yield $b;\n}","input":"<?php\nfunction foo() {\n    yield $a;\n    yield $b;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\n    yield 'b' => $a;\n\n    yield \"a\" => $b;\n}","input":"<?php\nfunction foo() {\n    yield 'b' => $a;\n    yield \"a\" => $b;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\n    $a = $a;\n\n    yield $a;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php\nfunction foo() {\n    $a = $a;\n\n    yield $a;\n}","input":"<?php\nfunction foo() {\n    $a = $a;\n    yield $a;\n}"}
+{"config":{"statements":["yield"]},"expected":"<?php function foo() {\n                    // yield 1\n                    yield 1;\n\n                    // yield 2\n                    yield 2;\n                }","input":"<?php function foo() {\n                    // yield 1\n                    yield 1;\n                    // yield 2\n                    yield 2;\n                }"}
+{"config":{"statements":["yield"]},"expected":"<?php function foo() {\n                    yield 1;\n\n                    // yield 2\n                    // or maybe yield 3\n                    // better compromise\n                    yield 2.5;\n                }","input":"<?php function foo() {\n                    yield 1;\n                    // yield 2\n                    // or maybe yield 3\n                    // better compromise\n                    yield 2.5;\n                }"}
+{"config":{"statements":["yield_from"]},"expected":"<?php\nfunction foo() {\n    yield from $a;\n}"}
+{"config":{"statements":["yield_from"]},"expected":"<?php\nfunction foo() {\n    yield from $a;\n\n    yield from $b;\n}","input":"<?php\nfunction foo() {\n    yield from $a;\n    yield from $b;\n}"}
+{"config":{"statements":["yield_from"]},"expected":"<?php\nfunction foo() {\n    $a = $a;\n\n    yield from $a;\n\n    yield $a;\n    yield $b;\n}"}
+{"config":{"statements":["yield_from"]},"expected":"<?php\nfunction foo() {\n    $a = $a;\n\n    yield from $a;\n}","input":"<?php\nfunction foo() {\n    $a = $a;\n    yield from $a;\n}"}
+{"config":{"statements":["break","continue","declare","do","for","foreach","if","include","include_once","require","require_once","return","switch","throw","try","while"]},"expected":"<?php\n                    while($a) {\n                        if ($c) {\n                            switch ($d) {\n                                case $e:\n                                    continue 2;\n                                case 4:\n                                    break;\n                                case 5:\n                                    return 1;\n                                default:\n                                    return 0;\n                            }\n                        }\n                    }\n                "}
+{"config":{"statements":["break","continue","declare","do","for","foreach","if","include","include_once","require","require_once","return","switch","throw","try","while","case","default"]},"expected":"<?php\n                    while($a) {\n                        if ($c) {\n                            switch ($d) {\n                                case $e:\n                                    continue 2;\n\n                                case 4:\n                                    break;\n\n                                case 5:\n                                    return 1;\n\n                                default:\n                                    return 0;\n                            }\n                        }\n                    }\n                "}
+{"config":{"statements":["break","throw"]},"expected":"<?php\ndo {\n    echo 0;\n    if ($a) {\n        echo 1;\n\n        break;\n    }\n    echo 2;\n\n    throw $f;\n} while(true);","input":"<?php\ndo {\n    echo 0;\n    if ($a) {\n        echo 1;\n        break;\n    }\n    echo 2;\n    throw $f;\n} while(true);"}
+{"config":{"statements":["phpdoc"]},"expected":"<?php\n/** @var int $foo */\n$foo = 123;\n\n/** @var float $bar */\n$bar = 45.6;\n\n/** @var string */\n$baz = \"789\";\n","input":"<?php\n/** @var int $foo */\n$foo = 123;\n/** @var float $bar */\n$bar = 45.6;\n/** @var string */\n$baz = \"789\";\n"}
+{"config":{"statements":["phpdoc"]},"expected":"<?php\n/* header */\n\n/**\n * Class description\n */\nclass Foo {\n    /** test */\n    public function bar() {}\n}\n"}
+{"config":{"statements":["default"]},"expected":"<?php\n                match ($foo) {\n                    1 => \"a\",\n                    default => \"b\"\n                };\n\n                match ($foo) {\n                    1 => \"a1\",\n\n\n                    default => \"b2\"\n                };\n            "}
+{"config":{"statements":["case"]},"expected":"<?php\nenum Suit {\n    case Hearts;\n    case Diamonds;\n    case Clubs;\n\n\n    case Spades;\n}\n\nenum UserStatus: string {\n    case Pending = \"P\";\n    case Active = \"A\";\n\n    public function label(): string {\n        switch ($a) {\n            case 1:\n                return 1;\n\n            case 2:\n                return 2; // do fix\n        }\n\n        return \"label\";\n    }\n}\n","input":"<?php\nenum Suit {\n    case Hearts;\n    case Diamonds;\n    case Clubs;\n\n\n    case Spades;\n}\n\nenum UserStatus: string {\n    case Pending = \"P\";\n    case Active = \"A\";\n\n    public function label(): string {\n        switch ($a) {\n            case 1:\n                return 1;\n            case 2:\n                return 2; // do fix\n        }\n\n        return \"label\";\n    }\n}\n"}

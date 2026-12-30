@@ -1,0 +1,9 @@
+{"config":{},"expected":"<?php if ($some) { $test = true; } else { $test = false; }"}
+{"config":{},"expected":"<?php if ($some) { $test = true; } elseif ($some !== \"test\") { $test = false; }","input":"<?php if ($some) { $test = true; } else if ($some !== \"test\") { $test = false; }"}
+{"config":{},"expected":"<?php if ($some) { $test = true; } elseif ($some !== \"test\") { $test = false; }","input":"<?php if ($some) { $test = true; } else  if ($some !== \"test\") { $test = false; }"}
+{"config":{},"expected":"<?php $js = 'if (foo.a) { foo.a = \"OK\"; } else if (foo.b) { foo.b = \"OK\"; }';"}
+{"config":{},"expected":"<?php\n                    if ($a) {\n                        $x = 1;\n                    } elseif ($b) {\n                        $x = 2;\n                    }","input":"<?php\n                    if ($a) {\n                        $x = 1;\n                    } else\n                    if ($b) {\n                        $x = 2;\n                    }"}
+{"config":{},"expected":"<?php\n                    if ($a) {\n                    } elseif/**/ ($b) {\n                    }\n                ","input":"<?php\n                    if ($a) {\n                    } else /**/ if ($b) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    if ($a) {\n                    } elseif//\n                        ($b) {\n                    }\n                ","input":"<?php\n                    if ($a) {\n                    } else //\n                        if ($b) {\n                    }\n                "}
+{"config":{},"expected":"<?php if ($a) {} /**/elseif ($b){}","input":"<?php if ($a) {} /**/else if ($b){}"}
+{"config":{},"expected":"<?php if ($x) { foo(); } else if ($y): bar(); endif;"}

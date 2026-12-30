@@ -1,0 +1,36 @@
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n// lonely line\n","input":"<?php\n/* lonely line */\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n   // indented line\n","input":"<?php\n   /* indented line */\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n   // weird-spaced line\n","input":"<?php\n   /*   weird-spaced line*/\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php // start-end","input":"<?php /* start-end */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n \t \n \t // weird indent\n","input":"<?php\n \t \n \t /* weird indent */\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n// with spaces after\n \t ","input":"<?php\n/* with spaces after */ \t \n \t "}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n$a = 1; // after code\n","input":"<?php\n$a = 1; /* after code */\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n   /* first */ // second\n","input":"<?php\n   /* first */ /* second */\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n   /* first */// second","input":"<?php\n   /* first *//*\n   second\n   */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    // one line","input":"<?php\n    /*one line\n\n     */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    // one line","input":"<?php\n    /*\n\n    one line*/"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    // one line","input":"<?php\n    /* \t \n \t   * one line \n     *\n     */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n//","input":"<?php\n/***\n *\n */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n\n    // s","input":"<?php\n\n    /***\ns    *\n     */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n//\n","input":"<?php\n/**/\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n$a = 1; /* in code */ $b = 2;\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    /*\n     * in code 2\n     */ $a = 1;\n"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n/***\n *\n */ $a = 1;"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    /***\ns    *\n     */ $a = 1;"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    /*\n     * first line\n     * second line\n     */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    /*\n     * first line\n     *\n     * second line\n     */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    /*first line\nsecond line*/"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php /** inline doc comment */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php\n    /**\n     * Doc comment\n     */"}
+{"config":{"comment_types":["asterisk"]},"expected":"<?php # test"}
+{"config":{"comment_types":["hash"]},"expected":"<h1>This is an <?php //echo 123;?> example</h1>","input":"<h1>This is an <?php #echo 123;?> example</h1>"}
+{"config":{"comment_types":["hash"]},"expected":"<?php\n                    // test\n                ","input":"<?php\n                    # test\n                "}
+{"config":{"comment_types":["hash"]},"expected":"<?php\n                    // test1\n                    //test2\n                    // test3\n                    // test 4\n                ","input":"<?php\n                    # test1\n                    #test2\n                    # test3\n                    # test 4\n                "}
+{"config":{"comment_types":["hash"]},"expected":"<?php //","input":"<?php #"}
+{"config":{"comment_types":["hash"]},"expected":"<?php\n                    //#test\n                "}
+{"config":{"comment_types":["hash"]},"expected":"<?php\n                    /*\n                        #test\n                    */\n                "}
+{"config":{"comment_types":["hash"]},"expected":"<?php // a","input":"<?php # a"}
+{"config":{"comment_types":["hash"]},"expected":"<?php /* start-end */"}
+{"config":{"comment_types":["hash"]},"expected":"<?php function foo(\n    #[MyAttr([1, 2])] Type $myParam,\n) {} // foo"}
+{"config":{},"expected":"<?php\n    // 1\n    // 2\n    /*\n     * 3.a\n     * 3.b\n     */\n    /**\n     * 4\n     */\n    // 5\n","input":"<?php\n    /* 1 */\n    /*\n     * 2\n     */\n    /*\n     * 3.a\n     * 3.b\n     */\n    /**\n     * 4\n     */\n    # 5\n"}
+{"config":{},"expected":"<?php\n                function foo() {\n                    /* ?> */\n                    return \"bar\";\n                }"}

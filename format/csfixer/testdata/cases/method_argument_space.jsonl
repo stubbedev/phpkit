@@ -1,0 +1,221 @@
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\n// space \n$var1 = $a->some_method(\n    $var2\n);\n\n// space \n$var2 = some_function(\n    $var2\n);\n\n    // space     \n    $var2a = $z[1](\n        $var2a\n    );\n    \n    $var3 = function(  $a, $b  ) { };\n","input":"<?php\n// space \n$var1 = $a->some_method(\n    $var2);\n\n// space \n$var2 = some_function(\n    $var2);\n\n    // space     \n    $var2a = $z[1](\n        $var2a\n    );\n    \n    $var3 = function(  $a , $b  ) { };\n"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\nfoo(\n    $x,\n    bar(\n        $foo,\n        $bar\n    )\n);\n","input":"<?php\nfoo($x,\nbar($foo,\n$bar));\n"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\nfoo(\n    $x,\n    bar(\n        $foo,\n        baz(\n            $bar,\n            $baz\n        )\n    )\n);\n","input":"<?php\nfoo($x,\nbar($foo,\nbaz($bar,\n$baz)));\n"}
+{"config":{},"expected":"<?php xyz(\"\", \"\", \"\", \"\");","input":"<?php xyz(\"\",\"\",\"\",\"\");"}
+{"config":{},"expected":"<?php function xyz($a=10, $b=20, $c=30) {}","input":"<?php function xyz($a=10,$b=20,$c=30) {}"}
+{"config":{},"expected":"<?php function xyz($a=10, $b=20, $c=30) {}","input":"<?php function xyz($a=10,         $b=20 , $c=30) {}"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php function xyz($a=10,         $b=20, $c=30) {}","input":"<?php function xyz($a=10,         $b=20 , $c=30) {}"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $c=30);","input":"<?php xyz($a=10 ,$b=20,$c=30);"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $this->foo(), $c=30);","input":"<?php xyz($a=10,$b=20 ,$this->foo() ,$c=30);"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $c=30);","input":"<?php xyz($a=10 , $b=20 ,          $c=30);"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10, $b=20,          $c=30);","input":"<?php xyz($a=10 , $b=20 ,          $c=30);"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $c=30);","input":"<?php xyz($a=10 , $b=20 ,\t $c=30);"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10, $b=20,\t $c=30);","input":"<?php xyz($a=10 , $b=20 ,\t $c=30);","indent":"\t","newline":"\n"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $this->foo(), $c=30);","input":"<?php xyz($a=10,$b=20 ,         $this->foo() ,$c=30);"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10, $b=20,         $this->foo(), $c=30);","input":"<?php xyz($a=10,$b=20 ,         $this->foo() ,$c=30);"}
+{"config":{},"expected":"<?php new Foo($a=10, $b=20, $this->foo(), $c=30);","input":"<?php new Foo($a=10,$b=20 ,$this->foo() ,$c=30);"}
+{"config":{},"expected":"<?php new Foo($a=10, $b=20, $c=30);","input":"<?php new Foo($a=10 , $b=20 ,          $c=30);"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php new Foo($a=10, $b=20,          $c=30);","input":"<?php new Foo($a=10 , $b=20 ,          $c=30);"}
+{"config":{},"expected":"<?php new class ($a=10, $b=20, $this->foo(), $c=30) {};","input":"<?php new class ($a=10,$b=20 ,$this->foo() ,$c=30) {};"}
+{"config":{},"expected":"<?php new class ($a=10, $b=20, $c=30) extends Foo {};","input":"<?php new class ($a=10 , $b=20 ,          $c=30) extends Foo {};"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php new class ($a=10, $b=20,          $c=30) {};","input":"<?php new class ($a=10 , $b=20 ,          $c=30) {};"}
+{"config":{},"expected":"<?php list($a, $b, , , $c) = foo();","input":"<?php list($a, $b,, ,$c) = foo();"}
+{"config":{},"expected":"<?php list($a, $b, , , $c) = foo();","input":"<?php list($a, $b,,    ,$c) = foo();"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php list($a, $b, ,    , $c) = foo();","input":"<?php list($a, $b,,    ,$c) = foo();"}
+{"config":{},"expected":"<?php array(10 , 20 ,30); $foo = [ 10,50 , 60 ] ?>"}
+{"config":{},"expected":"<?php list($path, $mode, ) = foo();","input":"<?php list($path, $mode,) = foo();"}
+{"config":{},"expected":"<?php\nlist(\n    $a,\n    $b,\n) = foo();\n","input":"<?php\nlist(\n    $a   ,\n    $b  ,\n) = foo();\n"}
+{"config":{},"expected":"<?php xyz($a=10, /*comment1*/ $b=2000, /*comment2*/ $c=30);","input":"<?php xyz($a=10,    /*comment1*/ $b=2000,/*comment2*/ $c=30);"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10,    /*comment1*/ $b=2000, /*comment2*/ $c=30);","input":"<?php xyz($a=10,    /*comment1*/ $b=2000,/*comment2*/ $c=30);"}
+{"config":{},"expected":"<?php if (1) {\n                xyz(\n                    $a=10,\n                    $b=20,\n                    $c=30\n                );\n                }","input":"<?php if (1) {\n                xyz(\n                    $a=10 ,\n                    $b=20,\n                    $c=30\n                );\n                }"}
+{"config":{},"expected":"<?php if (1) {\n                new class (\n                    $a=10,\n                    $b=20,\n                    $c=30\n                ) {};\n                }","input":"<?php if (1) {\n                new class (\n                    $a=10 ,\n                $b=20,$c=30) {};\n                }"}
+{"config":{},"expected":"<?php fnc(1, array(2, func2(6, 7) ,4), 5);","input":"<?php fnc(1,array(2, func2(6,    7) ,4),    5);"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php fnc(1, array(2, func2(6,    7) ,4),    5);","input":"<?php fnc(1,array(2, func2(6,    7) ,4),    5);"}
+{"config":{},"expected":"<?php fnc(1, array(2, 3 ,4), 5);"}
+{"config":{},"expected":"<?php\n                    array(\n                        10 ,\n                        20,\n                        30\n                    );"}
+{"config":{},"expected":"<?php\n    $foo = [\"a\"=>\"apple\", \"b\"=>\"bed\" ,\"c\"=>\"car\"];\n    $bar = [\"a\" ,\"b\" ,\"c\"];\n    "}
+{"config":{},"expected":"<?php if (1) {\n    $this->foo(\n        <<<EOTXTa\n    heredoc\nEOTXTa\n        ,\n        <<<'EOTXTb'\n    nowdoc\nEOTXTb\n        ,\n        'foo'\n    );\n}"}
+{"config":{"on_multiline":"ignore"},"expected":"<?php xyz#\n (#\n\"\"#\n,#\n$a#\n);"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php xyz#\n (#\n\"\"#\n,#\n$a#\n);"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php xyz#\n (#\n\"\"#\n,#\n$a#\n );","input":"<?php xyz#\n (#\n\"\"#\n,#\n$a#\n);"}
+{"config":{},"expected":"<?php\nfunctionCall(\n    'a',\n    'b',\n    'c'\n);","input":"<?php\nfunctionCall(\n    'a', 'b',\n    'c'\n);"}
+{"config":{},"expected":"<?php\nf(\n    1,\n    2,\n    3\n);","input":"<?php\nf(1,2,\n3);"}
+{"config":{},"expected":"<?php\nstr_replace(\n    \"\\n\",\n    PHP_EOL,\n    <<<'TEXT'\n   1) someFile.php\n\nTEXT\n);","input":"<?php\nstr_replace(\"\\n\", PHP_EOL, <<<'TEXT'\n   1) someFile.php\n\nTEXT\n);"}
+{"config":{},"expected":"<?php\nfunctionCall(\n    'a',\n    'b',\n    'c'\n);","input":"<?php\nfunctionCall('a', 'b',\n\n    'c');"}
+{"config":{},"expected":"<?php\nif (true) {\n    functionCall(\n        'a',\n        'b',\n        'c'\n    );\n}","input":"<?php\nif (true) {\n    functionCall(\n        'a', 'b',\n        'c'\n    );\n}"}
+{"config":{},"expected":"<?php\ndefraculate(1, array(\n    'a',\n    'b',\n    'c',\n), 42);"}
+{"config":{},"expected":"<?php\ndefraculate(1, function () {\n    $a = 42;\n}, 42);"}
+{"config":{},"expected":"<?php\ndefraculate(\n    1,\n    2,\n    3\n);","input":"<?php\ndefraculate(\n    1, 2, 3);"}
+{"config":{},"expected":"<?php\ndefraculate(\n  1,\n  2,\n  3\n);","input":"<?php\ndefraculate(\n  1, 2, 3);","indent":"  ","newline":"\n"}
+{"config":{},"expected":"<?php\ndefraculate(\n\t1,\n\t2,\n\t3\n);","input":"<?php\ndefraculate(\n\t1, 2, 3);","indent":"\t","newline":"\n"}
+{"config":{},"expected":"<?php\ndefraculate(\n    1,\n    2,\n    3\n);","input":"<?php\ndefraculate(1, 2, 3\n);"}
+{"config":{},"expected":"<?php\ngetSchwifty('rick', defraculate(\n    1,\n    2,\n    3\n), 'morty');","input":"<?php\ngetSchwifty('rick', defraculate(1, 2, 3\n), 'morty');"}
+{"config":{},"expected":"<?php\nfunctionCall(\n    'a', /* comment */\n    'b',\n    'c'\n);","input":"<?php\nfunctionCall(\n    'a',/* comment */'b',\n    'c'\n);"}
+{"config":{},"expected":"<?php\nfoo(\n    'a',\n    'b',\n    [\n        'c',\n        'd', bar('e', 'f'),\n        baz(\n            'g',\n            ['h',\n                'i',\n            ]\n        ),\n    ]\n);","input":"<?php\nfoo('a',\n    'b',\n    [\n        'c',\n        'd', bar('e', 'f'),\n        baz('g',\n            ['h',\n                'i',\n            ]),\n    ]);"}
+{"config":{},"expected":"<?php\n$this->with('<?php\n%s\nclass FooClass\n{\n}', $comment, false);"}
+{"config":{},"expected":"<?php\n$a = array/**/(  1);\n$a = array/**/( 12,\n7);\n$a = array/***/(123,  7);\n$a = array (        1,\n2);"}
+{"config":{},"expected":"<?php\nif (true &&\n    true\n    ) {\n    // do whatever\n}"}
+{"config":{},"expected":"<?php\n$a = function#\n(#\n#\n$a#\n#\n,#\n#\n$b,\n    $c#\n#\n)#\nuse (\n    $b1,\n    $c1,\n    $d1\n) {\n};","input":"<?php\n$a = function#\n(#\n#\n$a#\n#\n,#\n#\n$b,$c#\n#\n)#\nuse ($b1,\n$c1,$d1) {\n};"}
+{"config":{},"expected":"<?php\n// no fix\nlist($a,\n    $b, $c) = $a;\nisset($a,\n$b, $c);\nunset($a,\n$b, $c);\narray(1,\n    2,3\n);"}
+{"config":{},"expected":"<?php\ncall_user_func(function ($arguments) {\n    echo 'a',\n      'b';\n}, $argv);"}
+{"config":{},"expected":"<?php\ncall_user_func(\n    function ($arguments) {\n    echo 'a', 'b';\n},\n    $argv\n);","input":"<?php\ncall_user_func(function ($arguments) {\n    echo 'a', 'b';\n},\n$argv);"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\nfunction foo($a, $b) {\n    // foo\n}\nfoo($a, $b);","input":"<?php\nfunction foo(\n    $a,\n    $b\n) {\n    // foo\n}\nfoo(\n    $a,\n    $b\n);"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\nfunction foo(/* foo */// bar\n    $a, /* foo */// bar\n    $b#foo\n) {\n    // foo\n}\nfoo(/* foo */// bar\n    $a, /* foo */// bar\n    $b#foo\n);"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\nfunction foo($a, $b) {\n    // foo\n}\nfoo($a, $b);","input":"<?php\nfunction foo(\n\n\n    $a,\n\n\n    $b\n\n\n) {\n    // foo\n}\nfoo(\n\n\n    $a,\n\n\n    $b\n\n\n);"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\nclass Foo {\n    public static function foo1($a, $b, $c) {}\n    private function foo2($a, $b, $c) {}\n}","input":"<?php\nclass Foo {\n    public static function foo1(\n        $a,\n        $b,\n        $c\n    ) {}\n    private function foo2(\n        $a,\n        $b,\n        $c\n    ) {}\n}"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\nnew class {\n    public static function foo1($a, $b, $c) {}\n    private function foo2($a, $b, $c) {}\n};","input":"<?php\nnew class {\n    public static function foo1(\n        $a,\n        $b,\n        $c\n    ) {}\n    private function foo2(\n        $a,\n        $b,\n        $c\n    ) {}\n};"}
+{"config":{"on_multiline":"ensure_single_line","keep_multiple_spaces_after_comma":true},"expected":"<?php\nfunction foo($a,    $b) {\n    // foo\n}\nfoo($a,    $b);","input":"<?php\nfunction foo(\n    $a,\n    $b\n) {\n    // foo\n}\nfoo(\n    $a,\n    $b\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfunction foo($a) {\n    // foo\n}\nfoo($a);","input":"<?php\nfunction foo(\n    $a\n) {\n    // foo\n}\nfoo(\n    $a\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfunction foo(\n    $a,\n    $b,\n    $c\n) {\n    // foo\n}\nfoo(\n    $a,\n    $b,\n    $c\n);","input":"<?php\nfunction foo(\n    $a, $b,\n    $c\n) {\n    // foo\n}\nfoo(\n    $a, $b,\n    $c\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo($a);\nfoo($a, $b);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo();"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(bar($a, $b));","input":"<?php\nfoo(\n    bar($a, $b)\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(bar(\n    $a,\n    $b\n));","input":"<?php\nfoo(\n    bar(\n        $a,\n        $b\n    )\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo([\n        'a',\n        'b',\n        'c',\n    ]);","input":"<?php\nfoo(\n    [\n        'a',\n        'b',\n        'c',\n    ]\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(Foo::bar()->baz($quz));","input":"<?php\nfoo(\n    Foo::bar()->baz($quz)\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    Foo::bar()\n        ->baz($quz)\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    Foo::bar()\n        ->baz($quz)\n        ->qux(\n            $foo,\n            $bar\n        )\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo('hello ' . 'world');","input":"<?php\nfoo(\n    'hello ' . 'world'\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    'hello '\n        . 'world'\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    /* hello */ $a\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    $a /* hello */\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    /* hello */\n    $a\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    /**\n     * hello\n     */\n    $a\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    $a // hello\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(\n    $a # hello\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(function () {\n        return true;\n    });","input":"<?php\nfoo(\n    function () {\n        return true;\n    }\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfoo(['a', 'b', 'c']);","input":"<?php\nfoo(\n    ['a', 'b', 'c']\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\n$foo->bar($baz);","input":"<?php\n$foo->bar(\n    $baz\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\n$foo->bar(\n    $baz,\n    $qux\n);","input":"<?php\n$foo->bar(\n    $baz, $qux\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nFoo::bar($baz);","input":"<?php\nFoo::bar(\n    $baz\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nFoo::bar(\n    $baz,\n    $qux\n);","input":"<?php\nFoo::bar(\n    $baz, $qux\n);"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nclass Foo {\n    public function foo1($a) {}\n    private function foo2(\n        $a,\n        $b,\n        $c\n    ) {}\n}","input":"<?php\nclass Foo {\n    public function foo1(\n        $a\n    ) {}\n    private function foo2(\n        $a, $b,\n        $c\n    ) {}\n}"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\nif (true) {\n    execute(\n        $foo,\n        $bar\n    );\n}","input":"<?php\nif (true) {\n    execute(\n        $foo,\n        $bar\n        );\n}"}
+{"config":{},"expected":"<?php\n$example = function () use ($message1, $message2) {\n};","input":"<?php\n$example = function () use ($message1,$message2) {\n};"}
+{"config":{},"expected":"<?php foo(\n    \"aaa\n    bbb\",\n    $c,\n    $d,\n    $e,\n    $f\n);\n","input":"<?php foo(\"aaa\n    bbb\",\n    $c, $d ,\n        $e,\n        $f);\n"}
+{"config":{},"expected":"<?php foo(\n    \"aaa\n    bbb\", // comment1\n    $c, /** comment2 */\n    $d,\n    $e/* comment3 */,\n    $f\n);# comment4\n","input":"<?php foo(\"aaa\n    bbb\", // comment1\n    $c, /** comment2 */$d ,\n        $e/* comment3 */,\n        $f);# comment4\n"}
+{"config":{},"expected":"<?php\nfoo(\n    /* bar */\n    \"baz\"\n);\n            ","input":"<?php\nfoo(\n    /* bar */ \"baz\"\n);\n            "}
+{"config":{},"expected":"<?php\nfunction f()\n{\n    echo <<<TEXT\n        some text\n        {$object->method(\n            42\n        )}\n        some text\n    TEXT;\n}"}
+{"config":{},"expected":"<?php\nfunction f()\n{\n    echo <<<'TEXT'\n        some text\n        {$object->method(\n            42\n        )}\n        some text\n    TEXT;\n}"}
+{"config":{},"expected":"<?php\nfunction f()\n{\n    echo <<<TEXT\n        some text\n        some value: {$object->method(\n            42\n        )}\n        some text\n    TEXT;\n}"}
+{"config":{},"expected":"<div>\n    <?php echo in_array(\n        24,\n        $elements\n    ) ? 'yes' : 'no';\n    ?>\n</div>"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\r\n// space \r\n$var1 = $a->some_method(\r\n    $var2\r\n);\r\n\r\n// space \r\n$var2 = some_function(\r\n    $var2\r\n);\r\n\r\n    // space     \r\n    $var2a = $z[1](\r\n        $var2a\r\n    );\r\n    \r\n    $var3 = function(  $a, $b  ) { };\r\n","input":"<?php\r\n// space \r\n$var1 = $a->some_method(\r\n    $var2);\r\n\r\n// space \r\n$var2 = some_function(\r\n    $var2);\r\n\r\n    // space     \r\n    $var2a = $z[1](\r\n        $var2a\r\n    );\r\n    \r\n    $var3 = function(  $a , $b  ) { };\r\n","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\r\nfoo(\r\n    $x,\r\n    bar(\r\n        $foo,\r\n        $bar\r\n    )\r\n);\r\n","input":"<?php\r\nfoo($x,\r\nbar($foo,\r\n$bar));\r\n","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\r\nfoo(\r\n    $x,\r\n    bar(\r\n        $foo,\r\n        baz(\r\n            $bar,\r\n            $baz\r\n        )\r\n    )\r\n);\r\n","input":"<?php\r\nfoo($x,\r\nbar($foo,\r\nbaz($bar,\r\n$baz)));\r\n","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz(\"\", \"\", \"\", \"\");","input":"<?php xyz(\"\",\"\",\"\",\"\");","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php function xyz($a=10, $b=20, $c=30) {}","input":"<?php function xyz($a=10,$b=20,$c=30) {}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php function xyz($a=10, $b=20, $c=30) {}","input":"<?php function xyz($a=10,         $b=20 , $c=30) {}","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php function xyz($a=10,         $b=20, $c=30) {}","input":"<?php function xyz($a=10,         $b=20 , $c=30) {}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $c=30);","input":"<?php xyz($a=10 ,$b=20,$c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $this->foo(), $c=30);","input":"<?php xyz($a=10,$b=20 ,$this->foo() ,$c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $c=30);","input":"<?php xyz($a=10 , $b=20 ,          $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10, $b=20,          $c=30);","input":"<?php xyz($a=10 , $b=20 ,          $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $c=30);","input":"<?php xyz($a=10 , $b=20 ,\t $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10, $b=20,\t $c=30);","input":"<?php xyz($a=10 , $b=20 ,\t $c=30);","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz($a=10, $b=20, $this->foo(), $c=30);","input":"<?php xyz($a=10,$b=20 ,         $this->foo() ,$c=30);","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10, $b=20,         $this->foo(), $c=30);","input":"<?php xyz($a=10,$b=20 ,         $this->foo() ,$c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php new Foo($a=10, $b=20, $this->foo(), $c=30);","input":"<?php new Foo($a=10,$b=20 ,$this->foo() ,$c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php new Foo($a=10, $b=20, $c=30);","input":"<?php new Foo($a=10 , $b=20 ,          $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php new Foo($a=10, $b=20,          $c=30);","input":"<?php new Foo($a=10 , $b=20 ,          $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php new class ($a=10, $b=20, $this->foo(), $c=30) {};","input":"<?php new class ($a=10,$b=20 ,$this->foo() ,$c=30) {};","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php new class ($a=10, $b=20, $c=30) extends Foo {};","input":"<?php new class ($a=10 , $b=20 ,          $c=30) extends Foo {};","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php new class ($a=10, $b=20,          $c=30) {};","input":"<?php new class ($a=10 , $b=20 ,          $c=30) {};","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php list($a, $b, , , $c) = foo();","input":"<?php list($a, $b,, ,$c) = foo();","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php list($a, $b, , , $c) = foo();","input":"<?php list($a, $b,,    ,$c) = foo();","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php list($a, $b, ,    , $c) = foo();","input":"<?php list($a, $b,,    ,$c) = foo();","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php array(10 , 20 ,30); $foo = [ 10,50 , 60 ] ?>","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php list($path, $mode, ) = foo();","input":"<?php list($path, $mode,) = foo();","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nlist(\r\n    $a,\r\n    $b,\r\n) = foo();\r\n","input":"<?php\r\nlist(\r\n    $a   ,\r\n    $b  ,\r\n) = foo();\r\n","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php xyz($a=10, /*comment1*/ $b=2000, /*comment2*/ $c=30);","input":"<?php xyz($a=10,    /*comment1*/ $b=2000,/*comment2*/ $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php xyz($a=10,    /*comment1*/ $b=2000, /*comment2*/ $c=30);","input":"<?php xyz($a=10,    /*comment1*/ $b=2000,/*comment2*/ $c=30);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php if (1) {\r\n                xyz(\r\n                    $a=10,\r\n                    $b=20,\r\n                    $c=30\r\n                );\r\n                }","input":"<?php if (1) {\r\n                xyz(\r\n                    $a=10 ,\r\n                    $b=20,\r\n                    $c=30\r\n                );\r\n                }","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php if (1) {\r\n                new class (\r\n                    $a=10,\r\n                    $b=20,\r\n                    $c=30\r\n                ) {};\r\n                }","input":"<?php if (1) {\r\n                new class (\r\n                    $a=10 ,\r\n                $b=20,$c=30) {};\r\n                }","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php fnc(1, array(2, func2(6, 7) ,4), 5);","input":"<?php fnc(1,array(2, func2(6,    7) ,4),    5);","indent":"    ","newline":"\r\n"}
+{"config":{"keep_multiple_spaces_after_comma":true},"expected":"<?php fnc(1, array(2, func2(6,    7) ,4),    5);","input":"<?php fnc(1,array(2, func2(6,    7) ,4),    5);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php fnc(1, array(2, 3 ,4), 5);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n                    array(\r\n                        10 ,\r\n                        20,\r\n                        30\r\n                    );","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n    $foo = [\"a\"=>\"apple\", \"b\"=>\"bed\" ,\"c\"=>\"car\"];\r\n    $bar = [\"a\" ,\"b\" ,\"c\"];\r\n    ","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php if (1) {\r\n    $this->foo(\r\n        <<<EOTXTa\r\n    heredoc\r\nEOTXTa\r\n        ,\r\n        <<<'EOTXTb'\r\n    nowdoc\r\nEOTXTb\r\n        ,\r\n        'foo'\r\n    );\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ignore"},"expected":"<?php xyz#\r\n (#\r\n\"\"#\r\n,#\r\n$a#\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php xyz#\r\n (#\r\n\"\"#\r\n,#\r\n$a#\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php xyz#\r\n (#\r\n\"\"#\r\n,#\r\n$a#\r\n );","input":"<?php xyz#\r\n (#\r\n\"\"#\r\n,#\r\n$a#\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfunctionCall(\r\n    'a',\r\n    'b',\r\n    'c'\r\n);","input":"<?php\r\nfunctionCall(\r\n    'a', 'b',\r\n    'c'\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nf(\r\n    1,\r\n    2,\r\n    3\r\n);","input":"<?php\r\nf(1,2,\r\n3);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nstr_replace(\r\n    \"\\n\",\r\n    PHP_EOL,\r\n    <<<'TEXT'\r\n   1) someFile.php\r\n\r\nTEXT\r\n);","input":"<?php\r\nstr_replace(\"\\n\", PHP_EOL, <<<'TEXT'\r\n   1) someFile.php\r\n\r\nTEXT\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfunctionCall(\r\n    'a',\r\n    'b',\r\n    'c'\r\n);","input":"<?php\r\nfunctionCall('a', 'b',\r\n\r\n    'c');","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nif (true) {\r\n    functionCall(\r\n        'a',\r\n        'b',\r\n        'c'\r\n    );\r\n}","input":"<?php\r\nif (true) {\r\n    functionCall(\r\n        'a', 'b',\r\n        'c'\r\n    );\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ndefraculate(1, array(\r\n    'a',\r\n    'b',\r\n    'c',\r\n), 42);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ndefraculate(1, function () {\r\n    $a = 42;\r\n}, 42);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ndefraculate(\r\n    1,\r\n    2,\r\n    3\r\n);","input":"<?php\r\ndefraculate(\r\n    1, 2, 3);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ndefraculate(\r\n  1,\r\n  2,\r\n  3\r\n);","input":"<?php\r\ndefraculate(\r\n  1, 2, 3);","indent":"  ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ndefraculate(\r\n\t1,\r\n\t2,\r\n\t3\r\n);","input":"<?php\r\ndefraculate(\r\n\t1, 2, 3);","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ndefraculate(\r\n    1,\r\n    2,\r\n    3\r\n);","input":"<?php\r\ndefraculate(1, 2, 3\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ngetSchwifty('rick', defraculate(\r\n    1,\r\n    2,\r\n    3\r\n), 'morty');","input":"<?php\r\ngetSchwifty('rick', defraculate(1, 2, 3\r\n), 'morty');","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfunctionCall(\r\n    'a', /* comment */\r\n    'b',\r\n    'c'\r\n);","input":"<?php\r\nfunctionCall(\r\n    'a',/* comment */'b',\r\n    'c'\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfoo(\r\n    'a',\r\n    'b',\r\n    [\r\n        'c',\r\n        'd', bar('e', 'f'),\r\n        baz(\r\n            'g',\r\n            ['h',\r\n                'i',\r\n            ]\r\n        ),\r\n    ]\r\n);","input":"<?php\r\nfoo('a',\r\n    'b',\r\n    [\r\n        'c',\r\n        'd', bar('e', 'f'),\r\n        baz('g',\r\n            ['h',\r\n                'i',\r\n            ]),\r\n    ]);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$this->with('<?php\r\n%s\r\nclass FooClass\r\n{\r\n}', $comment, false);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$a = array/**/(  1);\r\n$a = array/**/( 12,\r\n7);\r\n$a = array/***/(123,  7);\r\n$a = array (        1,\r\n2);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nif (true &&\r\n    true\r\n    ) {\r\n    // do whatever\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$a = function#\r\n(#\r\n#\r\n$a#\r\n#\r\n,#\r\n#\r\n$b,\r\n    $c#\r\n#\r\n)#\r\nuse (\r\n    $b1,\r\n    $c1,\r\n    $d1\r\n) {\r\n};","input":"<?php\r\n$a = function#\r\n(#\r\n#\r\n$a#\r\n#\r\n,#\r\n#\r\n$b,$c#\r\n#\r\n)#\r\nuse ($b1,\r\n$c1,$d1) {\r\n};","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n// no fix\r\nlist($a,\r\n    $b, $c) = $a;\r\nisset($a,\r\n$b, $c);\r\nunset($a,\r\n$b, $c);\r\narray(1,\r\n    2,3\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ncall_user_func(function ($arguments) {\r\n    echo 'a',\r\n      'b';\r\n}, $argv);","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\ncall_user_func(\r\n    function ($arguments) {\r\n    echo 'a', 'b';\r\n},\r\n    $argv\r\n);","input":"<?php\r\ncall_user_func(function ($arguments) {\r\n    echo 'a', 'b';\r\n},\r\n$argv);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\r\nfunction foo($a, $b) {\r\n    // foo\r\n}\r\nfoo($a, $b);","input":"<?php\r\nfunction foo(\r\n    $a,\r\n    $b\r\n) {\r\n    // foo\r\n}\r\nfoo(\r\n    $a,\r\n    $b\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\r\nfunction foo(/* foo */// bar\r\n    $a, /* foo */// bar\r\n    $b#foo\r\n) {\r\n    // foo\r\n}\r\nfoo(/* foo */// bar\r\n    $a, /* foo */// bar\r\n    $b#foo\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\r\nfunction foo($a, $b) {\r\n    // foo\r\n}\r\nfoo($a, $b);","input":"<?php\r\nfunction foo(\r\n\r\n\r\n    $a,\r\n\r\n\r\n    $b\r\n\r\n\r\n) {\r\n    // foo\r\n}\r\nfoo(\r\n\r\n\r\n    $a,\r\n\r\n\r\n    $b\r\n\r\n\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\r\nclass Foo {\r\n    public static function foo1($a, $b, $c) {}\r\n    private function foo2($a, $b, $c) {}\r\n}","input":"<?php\r\nclass Foo {\r\n    public static function foo1(\r\n        $a,\r\n        $b,\r\n        $c\r\n    ) {}\r\n    private function foo2(\r\n        $a,\r\n        $b,\r\n        $c\r\n    ) {}\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line"},"expected":"<?php\r\nnew class {\r\n    public static function foo1($a, $b, $c) {}\r\n    private function foo2($a, $b, $c) {}\r\n};","input":"<?php\r\nnew class {\r\n    public static function foo1(\r\n        $a,\r\n        $b,\r\n        $c\r\n    ) {}\r\n    private function foo2(\r\n        $a,\r\n        $b,\r\n        $c\r\n    ) {}\r\n};","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line","keep_multiple_spaces_after_comma":true},"expected":"<?php\r\nfunction foo($a,    $b) {\r\n    // foo\r\n}\r\nfoo($a,    $b);","input":"<?php\r\nfunction foo(\r\n    $a,\r\n    $b\r\n) {\r\n    // foo\r\n}\r\nfoo(\r\n    $a,\r\n    $b\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfunction foo($a) {\r\n    // foo\r\n}\r\nfoo($a);","input":"<?php\r\nfunction foo(\r\n    $a\r\n) {\r\n    // foo\r\n}\r\nfoo(\r\n    $a\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfunction foo(\r\n    $a,\r\n    $b,\r\n    $c\r\n) {\r\n    // foo\r\n}\r\nfoo(\r\n    $a,\r\n    $b,\r\n    $c\r\n);","input":"<?php\r\nfunction foo(\r\n    $a, $b,\r\n    $c\r\n) {\r\n    // foo\r\n}\r\nfoo(\r\n    $a, $b,\r\n    $c\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo($a);\r\nfoo($a, $b);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo();","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(bar($a, $b));","input":"<?php\r\nfoo(\r\n    bar($a, $b)\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(bar(\r\n    $a,\r\n    $b\r\n));","input":"<?php\r\nfoo(\r\n    bar(\r\n        $a,\r\n        $b\r\n    )\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo([\r\n        'a',\r\n        'b',\r\n        'c',\r\n    ]);","input":"<?php\r\nfoo(\r\n    [\r\n        'a',\r\n        'b',\r\n        'c',\r\n    ]\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(Foo::bar()->baz($quz));","input":"<?php\r\nfoo(\r\n    Foo::bar()->baz($quz)\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    Foo::bar()\r\n        ->baz($quz)\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    Foo::bar()\r\n        ->baz($quz)\r\n        ->qux(\r\n            $foo,\r\n            $bar\r\n        )\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo('hello ' . 'world');","input":"<?php\r\nfoo(\r\n    'hello ' . 'world'\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    'hello '\r\n        . 'world'\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    /* hello */ $a\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    $a /* hello */\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    /* hello */\r\n    $a\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    /**\r\n     * hello\r\n     */\r\n    $a\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    $a // hello\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(\r\n    $a # hello\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(function () {\r\n        return true;\r\n    });","input":"<?php\r\nfoo(\r\n    function () {\r\n        return true;\r\n    }\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nfoo(['a', 'b', 'c']);","input":"<?php\r\nfoo(\r\n    ['a', 'b', 'c']\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\n$foo->bar($baz);","input":"<?php\r\n$foo->bar(\r\n    $baz\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\n$foo->bar(\r\n    $baz,\r\n    $qux\r\n);","input":"<?php\r\n$foo->bar(\r\n    $baz, $qux\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nFoo::bar($baz);","input":"<?php\r\nFoo::bar(\r\n    $baz\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nFoo::bar(\r\n    $baz,\r\n    $qux\r\n);","input":"<?php\r\nFoo::bar(\r\n    $baz, $qux\r\n);","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\r\nclass Foo {\r\n    public function foo1($a) {}\r\n    private function foo2(\r\n        $a,\r\n        $b,\r\n        $c\r\n    ) {}\r\n}","input":"<?php\r\nclass Foo {\r\n    public function foo1(\r\n        $a\r\n    ) {}\r\n    private function foo2(\r\n        $a, $b,\r\n        $c\r\n    ) {}\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\r\nif (true) {\r\n    execute(\r\n        $foo,\r\n        $bar\r\n    );\r\n}","input":"<?php\r\nif (true) {\r\n    execute(\r\n        $foo,\r\n        $bar\r\n        );\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$example = function () use ($message1, $message2) {\r\n};","input":"<?php\r\n$example = function () use ($message1,$message2) {\r\n};","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php foo(\r\n    \"aaa\r\n    bbb\",\r\n    $c,\r\n    $d,\r\n    $e,\r\n    $f\r\n);\r\n","input":"<?php foo(\"aaa\r\n    bbb\",\r\n    $c, $d ,\r\n        $e,\r\n        $f);\r\n","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php foo(\r\n    \"aaa\r\n    bbb\", // comment1\r\n    $c, /** comment2 */\r\n    $d,\r\n    $e/* comment3 */,\r\n    $f\r\n);# comment4\r\n","input":"<?php foo(\"aaa\r\n    bbb\", // comment1\r\n    $c, /** comment2 */$d ,\r\n        $e/* comment3 */,\r\n        $f);# comment4\r\n","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfoo(\r\n    /* bar */\r\n    \"baz\"\r\n);\r\n            ","input":"<?php\r\nfoo(\r\n    /* bar */ \"baz\"\r\n);\r\n            ","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfunction f()\r\n{\r\n    echo <<<TEXT\r\n        some text\r\n        {$object->method(\r\n            42\r\n        )}\r\n        some text\r\n    TEXT;\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfunction f()\r\n{\r\n    echo <<<'TEXT'\r\n        some text\r\n        {$object->method(\r\n            42\r\n        )}\r\n        some text\r\n    TEXT;\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\nfunction f()\r\n{\r\n    echo <<<TEXT\r\n        some text\r\n        some value: {$object->method(\r\n            42\r\n        )}\r\n        some text\r\n    TEXT;\r\n}","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<div>\r\n    <?php echo in_array(\r\n        24,\r\n        $elements\r\n    ) ? 'yes' : 'no';\r\n    ?>\r\n</div>","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php function A($c, ...$a){}","input":"<?php function A($c ,...$a){}"}
+{"config":{"after_heredoc":true},"expected":"<?php\nfoo(\n    <<<'EOD'\n        bar\n        EOD,\n    'baz'\n);","input":"<?php\nfoo(\n    <<<'EOD'\n        bar\n        EOD\n    ,\n    'baz'\n);"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\nfoo(\n    $bar,\n    $baz,\n);"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\nfunctionCall(\n    1,\n    2,\n    3,\n);","input":"<?php\nfunctionCall(\n    1, 2,\n    3,\n);"}
+{"config":{},"expected":"<?php foo(1, 2, 3, );","input":"<?php foo(1,2,3,);"}
+{"config":{"on_multiline":"ensure_fully_multiline"},"expected":"<?php\n$fn = fn(\n    $test1,\n    $test2\n) => null;","input":"<?php\n$fn = fn(\n    $test1, $test2\n) => null;"}
+{"config":{},"expected":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo]\n        #[Bar]\n        private ?string $name = null,\n    ) {}\n}","input":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo] #[Bar] private ?string $name = null,\n    ) {}\n}"}
+{"config":{"attribute_placement":"ignore"},"expected":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo] #[Bar] private ?string $name = null,\n    ) {}\n}"}
+{"config":{"attribute_placement":"same_line"},"expected":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo] #[Bar] private ?string $name = null,\n    ) {}\n}","input":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo]\n        #[Bar]\n        private ?string $name = null,\n    ) {}\n}"}
+{"config":{},"expected":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo, Bar]\n        private ?string $name = null,\n    ) {}\n}","input":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo, Bar] private ?string $name = null,\n    ) {}\n}"}
+{"config":{},"expected":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo(value: 1234, otherValue: [1, 2, 3])]\n        #[Bar(Bar::BAZ, array('[',']'))]\n        private ?string $name = null,\n    ) {}\n}","input":"<?php\nclass MyClass\n{\n    public function __construct(\n        private string $id,\n        #[Foo(value: 1234, otherValue: [1, 2, 3])] #[Bar(Bar::BAZ, array('[',']'))] private ?string $name = null,\n    ) {}\n}"}
+{"config":{},"expected":"<?php\nfunction foo(\n    #[\\Foo\\Bar]\n    $bar,\n    #[\\Foo\\Baz]\n    $baz,\n    #[\\Foo\\Buzz]\n    $buzz\n) {}","input":"<?php\nfunction foo(\n    #[\\Foo\\Bar] $bar, #[\\Foo\\Baz] $baz, #[\\Foo\\Buzz] $buzz\n) {}"}
+{"config":{},"expected":"<?php\nfunction foo(\n    $foo,\n    #[\n    Foo\\Bar,\n    Foo\\Baz,\n    Foo\\Buzz(a: 'astral', b: 1234),\n]\n    $bar\n) {}","input":"<?php\nfunction foo($foo, #[\n    Foo\\Bar,\n    Foo\\Baz,\n    Foo\\Buzz(a: 'astral', b: 1234),\n] $bar) {}"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfunction foo(#[Attr] $x) {}","input":"<?php\nfunction foo(\n    #[Attr] $x\n) {}"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\n#[Attr('foo')]\nfunction foo() {}","input":"<?php\n#[Attr(\n    'foo'\n)]\nfunction foo() {}"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\n#[Attr(value: 'foo')]\nfunction foo() {}","input":"<?php\n#[Attr(\n    value: 'foo'\n)]\nfunction foo() {}"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfunction foo(\n    #[Attr(value: 'something')]\n    $x\n) {}","input":"<?php\nfunction foo(\n    #[Attr(\n        value: 'something'\n    )]\n    $x\n) {}"}
+{"config":{"on_multiline":"ensure_single_line_for_single_argument"},"expected":"<?php\nfunction foo(\n    #[Attr]\n    $x\n) {}"}
+{"config":{},"expected":"<?php\n[Foo::class, 'method'](\n    ...\n) ?>","input":"<?php\n[Foo::class, 'method']( ...\n) ?>"}

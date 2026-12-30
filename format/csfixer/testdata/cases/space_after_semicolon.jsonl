@@ -1,0 +1,57 @@
+{"config":{},"expected":"<?php\n                    test1();\n                    $a; // test\n                "}
+{"config":{},"expected":"<?php test2();"}
+{"config":{},"expected":"<?php test3(); "}
+{"config":{},"expected":"<?php test4();   "}
+{"config":{},"expected":"<?php\n                    test5();     // test\n                "}
+{"config":{},"expected":"<?php test6();       /* */ //"}
+{"config":{},"expected":"<?php test7a(); /* */","input":"<?php test7a();/* */"}
+{"config":{},"expected":"<?php test7b(); /* *//**/","input":"<?php test7b();/* *//**/"}
+{"config":{},"expected":"<?php\n                    test8(); $a = 4;\n                ","input":"<?php\n                    test8();     $a = 4;\n                "}
+{"config":{},"expected":"<?php\n                    test9(); $b = 7;\n                ","input":"<?php\n                    test9();$b = 7;\n                "}
+{"config":{},"expected":"<?php\n                    for (; ;) {\n                    }\n                ","input":"<?php\n                    for (;;) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; ; ++$u1) {\n                    }\n                ","input":"<?php\n                    for (;;++$u1) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; $u2 < 0;) {\n                    }\n                ","input":"<?php\n                    for (;$u2 < 0;) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; $u3 < 3; ++$u3) {\n                    }\n                ","input":"<?php\n                    for (;$u3 < 3;++$u3) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u4 = 0; ;) {\n                    }\n                ","input":"<?php\n                    for ($u4 = 0;;) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u5 = 0; ; ++$u5) {\n                    }\n                ","input":"<?php\n                    for ($u5 = 0;;++$u5) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u6 = 0; $u6 < 6;) {\n                    }\n                ","input":"<?php\n                    for ($u6 = 0;$u6 < 6;) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u7 = 0; $u7 < 7; ++$u7) {\n                    }\n                ","input":"<?php\n                    for ($u7 = 0;$u7 < 7;++$u7) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; ;    ) {\n                    }\n                ","input":"<?php\n                    for (;    ;    ) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; ; ++$u1) {\n                    }\n                ","input":"<?php\n                    for (;    ;    ++$u1) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; $u2 < 0;    ) {\n                    }\n                ","input":"<?php\n                    for (;    $u2 < 0;    ) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for (; $u3 < 3; ++$u3) {\n                    }\n                ","input":"<?php\n                    for (;    $u3 < 3;    ++$u3) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($ui4 = 0; ;    ) {\n                    }\n                ","input":"<?php\n                    for ($ui4 = 0;    ;    ) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u5 = 0; ; ++$u5) {\n                    }\n                ","input":"<?php\n                    for ($u5 = 0;    ;    ++$u5) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u6 = 0; $u6 < 6;    ) {\n                    }\n                ","input":"<?php\n                    for ($u6 = 0;    $u6 < 6;    ) {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    for ($u7 = 0; $u7 < 7; ++$u7) {\n                    }\n                ","input":"<?php\n                    for ($u7 = 0;    $u7 < 7;    ++$u7) {\n                    }\n                "}
+{"config":{},"expected":"<?php if ($a):?>\n                    1\n                <?php endif; ?>\n                <?php if ($b):?>\n                    2\n                <?php endif; ?>\n                <?php if ($c):?>\n                    3\n                <?php endif; ?>","input":"<?php if ($a):?>\n                    1\n                <?php endif;?>\n                <?php if ($b):?>\n                    2\n                <?php endif;?>\n                <?php if ($c):?>\n                    3\n                <?php endif;?>"}
+{"config":{},"expected":"<?php echo 1; ; ; ; ; ; ; ; ;","input":"<?php echo 1;;;;;;;;;"}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    test1();\n                    $a; // test\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php test2();"}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php test3(); "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php test4();   "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    test5();     // test\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php test6();       /* */ //"}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php test7a(); /* */","input":"<?php test7a();/* */"}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php test7b(); /* *//**/","input":"<?php test7b();/* *//**/"}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    test8(); $a = 4;\n                ","input":"<?php\n                    test8();     $a = 4;\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    test9(); $b = 7;\n                ","input":"<?php\n                    test9();$b = 7;\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (;;) {\n                    }\n                ","input":"<?php\n                    for (; ;) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (;; ++$u1) {\n                    }\n                ","input":"<?php\n                    for (;;++$u1) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (; $u2 < 0;) {\n                    }\n                ","input":"<?php\n                    for (;$u2 < 0;) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (; $u3 < 3; ++$u3) {\n                    }\n                ","input":"<?php\n                    for (;$u3 < 3;++$u3) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u4 = 0;;) {\n                    }\n                ","input":"<?php\n                    for ($u4 = 0; ;) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u5 = 0;; ++$u5) {\n                    }\n                ","input":"<?php\n                    for ($u5 = 0;;++$u5) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u6 = 0; $u6 < 6;) {\n                    }\n                ","input":"<?php\n                    for ($u6 = 0;$u6 < 6;) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u7 = 0; $u7 < 7; ++$u7) {\n                    }\n                ","input":"<?php\n                    for ($u7 = 0;$u7 < 7;++$u7) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (;;) {\n                    }\n                ","input":"<?php\n                    for (;    ;    ) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (;; ++$u1) {\n                    }\n                ","input":"<?php\n                    for (;    ;    ++$u1) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (; $u2 < 0;) {\n                    }\n                ","input":"<?php\n                    for (;    $u2 < 0;    ) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (; $u3 < 3; ++$u3) {\n                    }\n                ","input":"<?php\n                    for (;    $u3 < 3;    ++$u3) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($ui4 = 0;;) {\n                    }\n                ","input":"<?php\n                    for ($ui4 = 0;    ;    ) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u5 = 0;; ++$u5) {\n                    }\n                ","input":"<?php\n                    for ($u5 = 0;    ;    ++$u5) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u6 = 0; $u6 < 6;) {\n                    }\n                ","input":"<?php\n                    for ($u6 = 0;    $u6 < 6;    ) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for ($u7 = 0; $u7 < 7; ++$u7) {\n                    }\n                ","input":"<?php\n                    for ($u7 = 0;    $u7 < 7;    ++$u7) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php\n                    for (\n                        $u7 = 0;\n                        ;\n                        ++$u7\n                    ) {\n                    }\n                "}
+{"config":{"remove_in_empty_for_expressions":true},"expected":"<?php for ( /* foo */ ; /* bar */ ; /* baz */ ) { }"}
+{"config":{},"expected":"<?php\n            __HALT_COMPILER();\n        "}

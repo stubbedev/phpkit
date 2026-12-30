@@ -1,0 +1,20 @@
+{"config":{},"expected":"<?php /** @param $foo Foo */"}
+{"config":{},"expected":"<?php /** @var Foo $foo */ "}
+{"config":{},"expected":"<?php /** @var $foo $bar */"}
+{"config":{},"expected":"<?php /** @var Foo Bar */"}
+{"config":{},"expected":"<?php /** @var */"}
+{"config":{},"expected":"<?php /** @var $foo */"}
+{"config":{},"expected":"<?php /** @var Bar */"}
+{"config":{},"expected":"<?php\n/**\n * @var Foo $foo\n * @var Bar $bar\n */\n","input":"<?php\n/**\n * @var $foo Foo\n * @var $bar Bar\n */\n"}
+{"config":{},"expected":"<?php\n/**\n * @var Foo $foo Some description\n */\n","input":"<?php\n/**\n * @var $foo Foo Some description\n */\n"}
+{"config":{},"expected":"<?php /** @var Foo $foo */","input":"<?php /** @var $foo Foo */"}
+{"config":{},"expected":"<?php /** @type Foo $foo */","input":"<?php /** @type $foo Foo */"}
+{"config":{},"expected":"<?php /** @var Foo $foo*/","input":"<?php /** @var $foo Foo*/"}
+{"config":{},"expected":"<?php /** @var Foo[] $foos */","input":"<?php /** @var $foos Foo[] */"}
+{"config":{},"expected":"<?php /** @Var Foo $foo */","input":"<?php /** @Var $foo Foo */"}
+{"config":{},"expected":"<?php\n/** @var Foo|Bar|mixed|int $someWeirdLongNAME__123 */\n","input":"<?php\n/** @var $someWeirdLongNAME__123 Foo|Bar|mixed|int */\n"}
+{"config":{},"expected":"<?php\n/**\n * @var Foo $bar long description\n *               goes here\n */\n","input":"<?php\n/**\n * @var $bar Foo long description\n *               goes here\n */\n"}
+{"config":{},"expected":"<?php\n/** @var array<int, int> $foo */\n","input":"<?php\n/** @var $foo array<int, int> */\n"}
+{"config":{},"expected":"<?php\n/** @var array<int, int> $foo Array of something */\n","input":"<?php\n/** @var $foo array<int, int> Array of something */\n"}
+{"config":{},"expected":"<?php\n/** @var Foo|array<int, int>|null $foo */\n","input":"<?php\n/** @var $foo Foo|array<int, int>|null */\n"}
+{"config":{},"expected":"<?php\n                class Foo\n                {\n                    /**\n                     * @var $bar\n                     */\n                    private $bar;\n                }\n            "}

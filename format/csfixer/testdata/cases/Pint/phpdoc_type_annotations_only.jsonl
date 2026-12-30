@@ -1,0 +1,184 @@
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"000.php","input":"<?php\n\n// This is a comment\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"001.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"002.php","input":"<?php\n\n# This is a hash comment\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"003.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"004.php","input":"<?php\n\n/* This is a block comment */\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"005.php"}
+{"config":{},"expected":"<?php\n\n$x = 1; ","file":"006.php","input":"<?php\n\n$x = 1; // trailing comment"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"007.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"008.php","input":"<?php\n\n/*\n * Multi-line\n * comment.\n */\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"009.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"010.php","input":"<?php\n\n/**\n * Just a description.\n * No annotations.\n */\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"011.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"012.php","input":"<?php\n\n// TODO: refactor this\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"013.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"014.php","input":"<?php\n\n// $old = new Thing();\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"015.php"}
+{"config":{},"expected":"<?php\n\nclass Foo {}","file":"016.php","input":"<?php\n\n/**\n * This class is amazing.\n *\n * It handles everything.\n */\nclass Foo {}"}
+{"config":{},"expected":"<?php\n\nclass Foo {}","file":"017.php"}
+{"config":{},"expected":"<?php\n\nclass Foo {}","file":"018.php","input":"<?php\n\n/**\n *\n */\nclass Foo {}"}
+{"config":{},"expected":"<?php\n\nclass Foo {}","file":"019.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"020.php","input":"<?php\n\n// First comment\n// Second comment\n// Third comment\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"021.php"}
+{"config":{},"expected":"<?php\n\nclass UserController extends Controller\n{\n    public function index()\n    {\n        return User::all();\n    }\n}","file":"022.php","input":"<?php\n\nclass UserController extends Controller\n{\n    /**\n     * Display a listing of users.\n     */\n    public function index()\n    {\n        return User::all();\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass AppServiceProvider extends ServiceProvider\n{\n    public function register()\n    {\n    }\n\n    public function boot()\n    {\n    }\n}","file":"023.php","input":"<?php\n\nclass AppServiceProvider extends ServiceProvider\n{\n    /**\n     * Register any application services.\n     */\n    public function register()\n    {\n    }\n\n    /**\n     * Bootstrap any application services.\n     */\n    public function boot()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\nreturn new class extends Migration\n{\n    public function up()\n    {\n        Schema::create('users', function (Blueprint $table) {\n            $table->id();\n            $table->string('name');\n            $table->timestamps();\n        });\n    }\n};","file":"024.php","input":"<?php\n\nreturn new class extends Migration\n{\n    /**\n     * Run the migrations.\n     */\n    public function up()\n    {\n        // Create the users table\n        Schema::create('users', function (Blueprint $table) {\n            $table->id();\n            $table->string('name');\n            $table->timestamps();\n        });\n    }\n};"}
+{"config":{},"expected":"<?php\n\nreturn [\n    'name' => env('APP_NAME', 'Laravel'),\n\n    'url' => env('APP_URL', 'http://localhost'),\n];","file":"025.php","input":"<?php\n\nreturn [\n    /*\n    |--------------------------------------------------------------------------\n    | Application Name\n    |--------------------------------------------------------------------------\n    |\n    | This value is the name of your application.\n    |\n    */\n\n    'name' => env('APP_NAME', 'Laravel'),\n\n    // The application URL\n    'url' => env('APP_URL', 'http://localhost'),\n];"}
+{"config":{},"expected":"<?php\n\nRoute::post('/login', [AuthController::class, 'login']);\nRoute::post('/logout', [AuthController::class, 'logout']);\n\nRoute::resource('users', UserController::class);","file":"026.php","input":"<?php\n\n// Authentication routes\nRoute::post('/login', [AuthController::class, 'login']);\nRoute::post('/logout', [AuthController::class, 'logout']);\n\n// User management\nRoute::resource('users', UserController::class);"}
+{"config":{},"expected":"<?php\n\nRoute::post('/login', [AuthController::class, 'login']);\nRoute::post('/logout', [AuthController::class, 'logout']);\n\nRoute::resource('users', UserController::class);","file":"027.php"}
+{"config":{},"expected":"<?php\n\nclass UserController extends Controller\n{\n    public function login() {}\n\n    public function profile() {}\n}","file":"028.php","input":"<?php\n\nclass UserController extends Controller\n{\n    // ==================\n    // Authentication\n    // ==================\n\n    public function login() {}\n\n    // ==================\n    // Profile\n    // ==================\n\n    public function profile() {}\n}"}
+{"config":{},"expected":"<?php\n\n// @phpstan-ignore-next-line\n$x = 1;","file":"029.php"}
+{"config":{},"expected":"<?php\n\n// @phpstan-ignore-next-line\n$x = 1;","file":"030.php"}
+{"config":{},"expected":"<?php\n\n$x = someDynamicCall(); // @phpstan-ignore-line","file":"031.php"}
+{"config":{},"expected":"<?php\n\n$x = someDynamicCall(); // @phpstan-ignore-line","file":"032.php"}
+{"config":{},"expected":"<?php\n\n/** @var array<int, string> $items */\n$items = [];","file":"033.php"}
+{"config":{},"expected":"<?php\n\n/** @var array<int, string> $items */\n$items = [];","file":"034.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  string  $value\n */\nfunction clean($value) {}","file":"035.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  string  $value\n */\nfunction clean($value) {}","file":"036.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @phpstan-type UserData array{name: string, age: int}\n */\nclass User {}","file":"037.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @phpstan-type UserData array{name: string, age: int}\n */\nclass User {}","file":"038.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @psalm-type UserId = int\n */\nclass User {}","file":"039.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @psalm-type UserId = int\n */\nclass User {}","file":"040.php"}
+{"config":{},"expected":"<?php\n\n/**\n * {@inheritDoc}\n */\nfunction greet() {}","file":"041.php"}
+{"config":{},"expected":"<?php\n\n/**\n * {@inheritDoc}\n */\nfunction greet() {}","file":"042.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @property int $id\n * @property string $name\n * @property string $email\n * @property \\Carbon\\Carbon $created_at\n */\nclass User extends Model {}","file":"043.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @property int $id\n * @property string $name\n * @property string $email\n * @property \\Carbon\\Carbon $created_at\n */\nclass User extends Model {}","file":"044.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @mixin \\Illuminate\\Database\\Eloquent\\Builder<User>\n */\nclass User extends Model {}","file":"045.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @mixin \\Illuminate\\Database\\Eloquent\\Builder<User>\n */\nclass User extends Model {}","file":"046.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @property-read float $total\n * @property-read string $status_label\n * @property-write string $raw_status\n */\nclass Order extends Model {}","file":"047.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @property-read float $total\n * @property-read string $status_label\n * @property-write string $raw_status\n */\nclass Order extends Model {}","file":"048.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @template TModel of \\Illuminate\\Database\\Eloquent\\Model\n */\nabstract class Repository {}","file":"049.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @template TModel of \\Illuminate\\Database\\Eloquent\\Model\n */\nabstract class Repository {}","file":"050.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @extends Repository<User>\n * @implements Countable\n */\nclass UserRepository extends Repository implements Countable {}","file":"051.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @extends Repository<User>\n * @implements Countable\n */\nclass UserRepository extends Repository implements Countable {}","file":"052.php"}
+{"config":{},"expected":"<?php\n\nclass UserService\n{\n    public function getActive()\n    {\n        /** @var \\Illuminate\\Support\\Collection<int, User> $users */\n        $users = User::where('active', true)->get();\n\n        return $users;\n    }\n}","file":"053.php"}
+{"config":{},"expected":"<?php\n\nclass UserService\n{\n    public function getActive()\n    {\n        /** @var \\Illuminate\\Support\\Collection<int, User> $users */\n        $users = User::where('active', true)->get();\n\n        return $users;\n    }\n}","file":"054.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @phpstan-assert string $value\n */\nfunction assertString($value) {}","file":"055.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @phpstan-assert string $value\n */\nfunction assertString($value) {}","file":"056.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @phpstan-param callable(TValue, TKey): TMapValue $callback\n * @phpstan-return static<TKey, TMapValue>\n */\nfunction map(callable $callback) {}","file":"057.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @phpstan-param callable(TValue, TKey): TMapValue $callback\n * @phpstan-return static<TKey, TMapValue>\n */\nfunction map(callable $callback) {}","file":"058.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  array{\n *     name?: string,\n *     email?: string,\n *     email_verified_at?: DateTimeInterface|null,\n *     has_ever_verified_email?: bool\n * }  $attributes\n * @return User\n */\nfunction updateUser(User $user, array $attributes): User {}","file":"059.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  array{\n *     name?: string,\n *     email?: string,\n *     email_verified_at?: DateTimeInterface|null,\n *     has_ever_verified_email?: bool\n * }  $attributes\n * @return User\n */\nfunction updateUser(User $user, array $attributes): User {}","file":"060.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  array{\n *     name?: string,\n *     email?: string,\n * }  $attributes\n */\nfunction updateUser(User $user, array $attributes): User {}","file":"061.php","input":"<?php\n\n/**\n * Update the user attributes.\n *\n * @param  array{\n *     name?: string,\n *     email?: string,\n * }  $attributes\n */\nfunction updateUser(User $user, array $attributes): User {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  array{\n *     name?: string,\n *     email?: string,\n * }  $attributes\n */\nfunction updateUser(User $user, array $attributes): User {}","file":"062.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $a\n * @param  int  $b\n * @return int\n */\nfunction add($a, $b) {}","file":"063.php","input":"<?php\n\n/**\n * A helper.\n *\n * It does math.\n *\n * @param  int  $a\n * @param  int  $b\n * @return int\n */\nfunction add($a, $b) {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $a\n * @param  int  $b\n * @return int\n */\nfunction add($a, $b) {}","file":"064.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    /**\n     * @param  string  $name\n     * @return void\n     */\n    public function bar($name) {}\n}","file":"065.php","input":"<?php\n\nclass Foo\n{\n    /**\n     * This does something.\n     *\n     * @param  string  $name\n     * @return void\n     */\n    public function bar($name) {}\n}"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    /**\n     * @param  string  $name\n     * @return void\n     */\n    public function bar($name) {}\n}","file":"066.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @property int $id\n * @property string $name\n * @property string $email\n * @property \\Carbon\\Carbon $created_at\n */\nclass User extends Model {}","file":"067.php","input":"<?php\n\n/**\n * The User model.\n *\n * @property int $id\n * @property string $name\n * @property string $email\n * @property \\Carbon\\Carbon $created_at\n */\nclass User extends Model {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @property int $id\n * @property string $name\n * @property string $email\n * @property \\Carbon\\Carbon $created_at\n */\nclass User extends Model {}","file":"068.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @mixin \\Illuminate\\Database\\Eloquent\\Builder<User>\n */\nclass User extends Model {}","file":"069.php","input":"<?php\n\n/**\n * The User model represents an authenticated user.\n *\n * @mixin \\Illuminate\\Database\\Eloquent\\Builder<User>\n */\nclass User extends Model {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @mixin \\Illuminate\\Database\\Eloquent\\Builder<User>\n */\nclass User extends Model {}","file":"070.php"}
+{"config":{},"expected":"<?php\n\nclass User extends Model\n{\n    /**\n     * @return \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<Post, $this>\n     */\n    public function posts()\n    {\n        return $this->hasMany(Post::class);\n    }\n}","file":"071.php","input":"<?php\n\nclass User extends Model\n{\n    /**\n     * Get the posts for the user.\n     *\n     * @return \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<Post, $this>\n     */\n    public function posts()\n    {\n        return $this->hasMany(Post::class);\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass User extends Model\n{\n    /**\n     * @return \\Illuminate\\Database\\Eloquent\\Relations\\HasMany<Post, $this>\n     */\n    public function posts()\n    {\n        return $this->hasMany(Post::class);\n    }\n}","file":"072.php"}
+{"config":{},"expected":"<?php\n\nclass StoreUserRequest extends FormRequest\n{\n    /**\n     * @return bool\n     */\n    public function authorize()\n    {\n        return true;\n    }\n\n    /**\n     * @return array<string, \\Illuminate\\Contracts\\Validation\\ValidationRule|array<mixed>|string>\n     */\n    public function rules()\n    {\n        return [\n            'name' => 'required|string|max:255',\n        ];\n    }\n}","file":"073.php","input":"<?php\n\nclass StoreUserRequest extends FormRequest\n{\n    /**\n     * Determine if the user is authorized.\n     *\n     * @return bool\n     */\n    public function authorize()\n    {\n        return true;\n    }\n\n    /**\n     * Get the validation rules.\n     *\n     * @return array<string, \\Illuminate\\Contracts\\Validation\\ValidationRule|array<mixed>|string>\n     */\n    public function rules()\n    {\n        return [\n            'name' => 'required|string|max:255',\n        ];\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass StoreUserRequest extends FormRequest\n{\n    /**\n     * @return bool\n     */\n    public function authorize()\n    {\n        return true;\n    }\n\n    /**\n     * @return array<string, \\Illuminate\\Contracts\\Validation\\ValidationRule|array<mixed>|string>\n     */\n    public function rules()\n    {\n        return [\n            'name' => 'required|string|max:255',\n        ];\n    }\n}","file":"074.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @method static bool has(string $key)\n * @method static mixed get(string $key, mixed $default = null)\n * @method static bool put(string $key, mixed $value, int $ttl = null)\n * @see \\Illuminate\\Cache\\CacheManager\n */\nclass Cache extends Facade {}","file":"075.php","input":"<?php\n\n/**\n * The Cache facade.\n *\n * @method static bool has(string $key)\n * @method static mixed get(string $key, mixed $default = null)\n * @method static bool put(string $key, mixed $value, int $ttl = null)\n *\n * @see \\Illuminate\\Cache\\CacheManager\n */\nclass Cache extends Facade {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @method static bool has(string $key)\n * @method static mixed get(string $key, mixed $default = null)\n * @method static bool put(string $key, mixed $value, int $ttl = null)\n * @see \\Illuminate\\Cache\\CacheManager\n */\nclass Cache extends Facade {}","file":"076.php"}
+{"config":{},"expected":"<?php\n\nclass EnsureTokenIsValid\n{\n    /**\n     * @param  \\Illuminate\\Http\\Request  $request\n     * @param  \\Closure(\\Illuminate\\Http\\Request): (\\Symfony\\Component\\HttpFoundation\\Response)  $next\n     * @return \\Symfony\\Component\\HttpFoundation\\Response\n     */\n    public function handle($request, $next)\n    {\n        return $next($request);\n    }\n}","file":"077.php","input":"<?php\n\nclass EnsureTokenIsValid\n{\n    /**\n     * Handle an incoming request.\n     *\n     * Check if the token is valid before proceeding.\n     * This is critical for API security.\n     *\n     * @param  \\Illuminate\\Http\\Request  $request\n     * @param  \\Closure(\\Illuminate\\Http\\Request): (\\Symfony\\Component\\HttpFoundation\\Response)  $next\n     * @return \\Symfony\\Component\\HttpFoundation\\Response\n     */\n    public function handle($request, $next)\n    {\n        return $next($request);\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass EnsureTokenIsValid\n{\n    /**\n     * @param  \\Illuminate\\Http\\Request  $request\n     * @param  \\Closure(\\Illuminate\\Http\\Request): (\\Symfony\\Component\\HttpFoundation\\Response)  $next\n     * @return \\Symfony\\Component\\HttpFoundation\\Response\n     */\n    public function handle($request, $next)\n    {\n        return $next($request);\n    }\n}","file":"078.php"}
+{"config":{},"expected":"<?php\n\nclass PaymentService\n{\n    /**\n     * @param  float  $amount\n     * @throws \\App\\Exceptions\\PaymentFailedException\n     * @throws \\InvalidArgumentException\n     */\n    public function charge($amount)\n    {\n    }\n}","file":"079.php","input":"<?php\n\nclass PaymentService\n{\n    /**\n     * Process a payment.\n     *\n     * @param  float  $amount\n     * @throws \\App\\Exceptions\\PaymentFailedException\n     * @throws \\InvalidArgumentException\n     */\n    public function charge($amount)\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass PaymentService\n{\n    /**\n     * @param  float  $amount\n     * @throws \\App\\Exceptions\\PaymentFailedException\n     * @throws \\InvalidArgumentException\n     */\n    public function charge($amount)\n    {\n    }\n}","file":"080.php"}
+{"config":{},"expected":"<?php\n\nclass LegacyService\n{\n    /**\n     * @deprecated\n     * @return void\n     */\n    public function oldMethod()\n    {\n    }\n}","file":"081.php","input":"<?php\n\nclass LegacyService\n{\n    /**\n     * Use NewService::handle() instead.\n     *\n     * @deprecated\n     * @return void\n     */\n    public function oldMethod()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass LegacyService\n{\n    /**\n     * @deprecated\n     * @return void\n     */\n    public function oldMethod()\n    {\n    }\n}","file":"082.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @template TModel of \\Illuminate\\Database\\Eloquent\\Model\n */\nabstract class Repository\n{\n    /**\n     * @param  int  $id\n     * @return TModel|null\n     */\n    abstract public function find($id);\n}","file":"083.php","input":"<?php\n\n/**\n * A generic repository pattern.\n *\n * @template TModel of \\Illuminate\\Database\\Eloquent\\Model\n */\nabstract class Repository\n{\n    /**\n     * Find a model by its primary key.\n     *\n     * @param  int  $id\n     * @return TModel|null\n     */\n    abstract public function find($id);\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * @template TModel of \\Illuminate\\Database\\Eloquent\\Model\n */\nabstract class Repository\n{\n    /**\n     * @param  int  $id\n     * @return TModel|null\n     */\n    abstract public function find($id);\n}","file":"084.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @extends Repository<User>\n * @implements Countable\n */\nclass UserRepository extends Repository implements Countable {}","file":"085.php","input":"<?php\n\n/**\n * User repository implementation.\n *\n * @extends Repository<User>\n * @implements Countable\n */\nclass UserRepository extends Repository implements Countable {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @extends Repository<User>\n * @implements Countable\n */\nclass UserRepository extends Repository implements Countable {}","file":"086.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @property-read float $total\n * @property-read string $status_label\n * @property-write string $raw_status\n */\nclass Order extends Model {}","file":"087.php","input":"<?php\n\n/**\n * The order model with computed properties.\n *\n * @property-read float $total\n * @property-read string $status_label\n * @property-write string $raw_status\n */\nclass Order extends Model {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @property-read float $total\n * @property-read string $status_label\n * @property-write string $raw_status\n */\nclass Order extends Model {}","file":"088.php"}
+{"config":{},"expected":"<?php\n\nclass Pipeline\n{\n    /**\n     * @param  \\Closure(mixed): mixed  $callback\n     * @return $this\n     */\n    public function pipe($callback)\n    {\n        return $this;\n    }\n}","file":"089.php","input":"<?php\n\nclass Pipeline\n{\n    /**\n     * Send the item through the pipeline.\n     *\n     * @param  \\Closure(mixed): mixed  $callback\n     * @return $this\n     */\n    public function pipe($callback)\n    {\n        return $this;\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass Pipeline\n{\n    /**\n     * @param  \\Closure(mixed): mixed  $callback\n     * @return $this\n     */\n    public function pipe($callback)\n    {\n        return $this;\n    }\n}","file":"090.php"}
+{"config":{},"expected":"<?php\n\nclass TypeGuard\n{\n    /**\n     * @phpstan-assert string $value\n     */\n    public static function string($value) {}\n}","file":"091.php","input":"<?php\n\nclass TypeGuard\n{\n    /**\n     * Assert the value is a string.\n     *\n     * @phpstan-assert string $value\n     */\n    public static function string($value) {}\n}"}
+{"config":{},"expected":"<?php\n\nclass TypeGuard\n{\n    /**\n     * @phpstan-assert string $value\n     */\n    public static function string($value) {}\n}","file":"092.php"}
+{"config":{},"expected":"<?php\n\nclass Collection\n{\n    /**\n     * @phpstan-param callable(TValue, TKey): TMapValue $callback\n     * @phpstan-return static<TKey, TMapValue>\n     */\n    public function map(callable $callback) {}\n}","file":"093.php","input":"<?php\n\nclass Collection\n{\n    /**\n     * Map the collection.\n     *\n     * @phpstan-param callable(TValue, TKey): TMapValue $callback\n     * @phpstan-return static<TKey, TMapValue>\n     */\n    public function map(callable $callback) {}\n}"}
+{"config":{},"expected":"<?php\n\nclass Collection\n{\n    /**\n     * @phpstan-param callable(TValue, TKey): TMapValue $callback\n     * @phpstan-return static<TKey, TMapValue>\n     */\n    public function map(callable $callback) {}\n}","file":"094.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"095.php","input":"<?php\n\n//no space after delimiter\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"096.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"097.php","input":"<?php\n\n//    lots of spaces\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"098.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"099.php","input":"<?php\n\n//\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"100.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"101.php","input":"<?php\n\n#\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"102.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"103.php","input":"<?php\n\n/* */\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"104.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"105.php","input":"<?php\n\n/** */\n$x = 1;"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"106.php"}
+{"config":{},"expected":"<?php\n\n/**@var int $x*/\n$x = 1;","file":"107.php"}
+{"config":{},"expected":"<?php\n\n/**@var int $x*/\n$x = 1;","file":"108.php"}
+{"config":{},"expected":"<?php\n\n/**@var int*/\n$x = 1;","file":"109.php"}
+{"config":{},"expected":"<?php\n\n/**@var int*/\n$x = 1;","file":"110.php"}
+{"config":{},"expected":"<?php\n\n$ecrUri = sprintf('%s.dkr.ecr.%s', $ecrAccountId, $ecrRegion);\n\n$application->update([\n    'ecr_account_id' => $ecrAccountId,\n]);","file":"111.php","input":"<?php\n\n$ecrUri = sprintf('%s.dkr.ecr.%s', $ecrAccountId, $ecrRegion);\n\n// While today, the ECR Account is shared across\n// organizations, we may want to change this in the\n// future. As such we are storing it per application.\n\n$application->update([\n    'ecr_account_id' => $ecrAccountId,\n]);"}
+{"config":{},"expected":"<?php\n\n$ecrUri = sprintf('%s.dkr.ecr.%s', $ecrAccountId, $ecrRegion);\n\n$application->update([\n    'ecr_account_id' => $ecrAccountId,\n]);","file":"112.php"}
+{"config":{},"expected":"<?php\n\n$usageBytes = DataSize::from($usage);\n\nif ($usageBytes > $allowedBytes) {\n    $allowanceBytes = $allowedBytes;\n}","file":"113.php","input":"<?php\n\n$usageBytes = DataSize::from($usage);\n\n// This is to make sure we don't exceed the limit\nif ($usageBytes > $allowedBytes) {\n    $allowanceBytes = $allowedBytes;\n}"}
+{"config":{},"expected":"<?php\n\n$usageBytes = DataSize::from($usage);\n\nif ($usageBytes > $allowedBytes) {\n    $allowanceBytes = $allowedBytes;\n}","file":"114.php"}
+{"config":{},"expected":"<?php\n\n$x = 1;\n$y = 2;","file":"115.php","input":"<?php\n\n$x = 1;\n// a comment\n$y = 2;"}
+{"config":{},"expected":"<?php\n\n$x = 1;\n$y = 2;","file":"116.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    public function create() {}\n\n    public function update() {}\n}","file":"117.php","input":"<?php\n\nclass Foo\n{\n    /**\n     * Create something.\n     */\n    public function create() {}\n\n    /**\n     * Update something.\n     */\n    public function update() {}\n}"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    public function create() {}\n\n    public function update() {}\n}","file":"118.php"}
+{"config":{},"expected":"<?php\n\n// Contact john@example.com for help\n$x = 1;","file":"119.php"}
+{"config":{},"expected":"<?php\n\n// Contact john@example.com for help\n$x = 1;","file":"120.php"}
+{"config":{},"expected":"<?php\n\n/* Author: jane@company.org */\n$x = 1;","file":"121.php"}
+{"config":{},"expected":"<?php\n\n/* Author: jane@company.org */\n$x = 1;","file":"122.php"}
+{"config":{},"expected":"<?php\n\n// See https://user@github.com/repo\n$x = 1;","file":"123.php"}
+{"config":{},"expected":"<?php\n\n// See https://user@github.com/repo\n$x = 1;","file":"124.php"}
+{"config":{},"expected":"<?php\n\n// @\n$x = 1;","file":"125.php"}
+{"config":{},"expected":"<?php\n\n// @\n$x = 1;","file":"126.php"}
+{"config":{},"expected":"<?php\n\n// something @\n$x = 1;","file":"127.php"}
+{"config":{},"expected":"<?php\n\n// something @\n$x = 1;","file":"128.php"}
+{"config":{},"expected":"<?php\n\n/**\n * Contact support@example.com\n * @param  string  $email\n */\nfunction notify($email) {}","file":"129.php"}
+{"config":{},"expected":"<?php\n\n/**\n * Contact support@example.com\n * @param  string  $email\n */\nfunction notify($email) {}","file":"130.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @todo Refactor this method.\n */\nfunction foo() {}","file":"131.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @todo Refactor this method.\n */\nfunction foo() {}","file":"132.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @codeCoverageIgnore\n */\nclass Foo {}","file":"133.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @codeCoverageIgnore\n */\nclass Foo {}","file":"134.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @api\n */\nfunction publicApi() {}","file":"135.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @api\n */\nfunction publicApi() {}","file":"136.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @internal\n */\nclass Internal {}","file":"137.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @internal\n */\nclass Internal {}","file":"138.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @SuppressWarnings(PHPMD.ExcessiveMethodLength)\n */\nfunction longMethod() {}","file":"139.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @SuppressWarnings(PHPMD.ExcessiveMethodLength)\n */\nfunction longMethod() {}","file":"140.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @deprecated\n * @internal\n * @api\n */\nfunction foo() {}","file":"141.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @deprecated\n * @internal\n * @api\n */\nfunction foo() {}","file":"142.php"}
+{"config":{},"expected":"<?php\n\n// @phpstan-ignore argument.type (expected strict type)\n$x = something();","file":"143.php"}
+{"config":{},"expected":"<?php\n\n// @phpstan-ignore argument.type (expected strict type)\n$x = something();","file":"144.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $a\n * @return int\n */\nfunction foo($a) { return $a; }","file":"145.php","input":"<?php\n\n/**\n * @param  int  $a\n *\n *\n * @return int\n */\nfunction foo($a) { return $a; }"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $a\n * @return int\n */\nfunction foo($a) { return $a; }","file":"146.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  string  $name\n * @return void\n */\nfunction greet($name) {}","file":"147.php","input":"<?php\n\n/**\n * @param  string  $name\n *\n * @return void\n */\nfunction greet($name) {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  string  $name\n * @return void\n */\nfunction greet($name) {}","file":"148.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $x\n */\nfunction foo($x) {}","file":"149.php","input":"<?php\n\n/**\n * First docblock.\n */\n/**\n * @param  int  $x\n */\nfunction foo($x) {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $x\n */\nfunction foo($x) {}","file":"150.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    /**\n     * @var string\n     */\n    protected $name;\n}","file":"151.php","input":"<?php\n\nclass Foo\n{\n    /**\n     * The name.\n     *\n     * @var string\n     */\n    protected $name;\n}"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    /**\n     * @var string\n     */\n    protected $name;\n}","file":"152.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    /**\n     * @var int\n     */\n    const MAX_RETRIES = 3;\n}","file":"153.php","input":"<?php\n\nclass Foo\n{\n    /**\n     * Max retry count.\n     *\n     * @var int\n     */\n    const MAX_RETRIES = 3;\n}"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    /**\n     * @var int\n     */\n    const MAX_RETRIES = 3;\n}","file":"154.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    use SoftDeletes;\n}","file":"155.php","input":"<?php\n\nclass Foo\n{\n    // Include soft deletes\n    use SoftDeletes;\n}"}
+{"config":{},"expected":"<?php\n\n/** @var int $a */\n$a = 1;\n\n/** @var string $b */\n$b = \"hello\";\n\n/** @var bool $c */\n$c = true;","file":"156.php"}
+{"config":{},"expected":"<?php\n\n/** @var int $a */\n$a = 1;\n\n/** @var string $b */\n$b = \"hello\";\n\n/** @var bool $c */\n$c = true;","file":"157.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $x\n */\nfunction foo($x) {}","file":"158.php","input":"<?php\n\n// A note\n/* Another note */\n/**\n * @param  int  $x\n */\nfunction foo($x) {}"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $x\n */\nfunction foo($x) {}","file":"159.php"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $a\n * @param  int  $b\n * @return int\n */\nfunction foo($a, $b) { return $a + $b; }","file":"160.php","input":"<?php\n\n/**\n * Description line.\n * @param  int  $a\n * More prose here.\n * @param  int  $b\n * Final prose.\n * @return int\n */\nfunction foo($a, $b) { return $a + $b; }"}
+{"config":{},"expected":"<?php\n\n/**\n * @param  int  $a\n * @param  int  $b\n * @return int\n */\nfunction foo($a, $b) { return $a + $b; }","file":"161.php"}
+{"config":{},"expected":"<?php\n\ninterface DatabaseSize\n{\n    //\n}","file":"162.php"}
+{"config":{},"expected":"<?php\n\ninterface DatabaseSize\n{\n    //\n}","file":"163.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    public function bar()\n    {\n        //\n    }\n}","file":"164.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    public function bar()\n    {\n        //\n    }\n}","file":"165.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    //\n}","file":"166.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    //\n}","file":"167.php"}
+{"config":{},"expected":"<?php\n\n$fn = function () {\n    //\n};","file":"168.php"}
+{"config":{},"expected":"<?php\n\n$fn = function () {\n    //\n};","file":"169.php"}
+{"config":{},"expected":"<?php\n\ninterface Foo\n{\n    #\n}","file":"170.php"}
+{"config":{},"expected":"<?php\n\ninterface Foo\n{\n    #\n}","file":"171.php"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    public function bar() {}\n}","file":"172.php","input":"<?php\n\nclass Foo\n{\n    // some comment\n    public function bar() {}\n}"}
+{"config":{},"expected":"<?php\n\nclass Migration\n{\n    public function up(): void\n    {\n        //\n    }\n}","file":"173.php","input":"<?php\n\nclass Migration\n{\n    public function up(): void\n    {\n        // Moved to a seeder...\n    }\n}"}
+{"config":{},"expected":"<?php\n\nclass Migration\n{\n    public function up(): void\n    {\n        //\n    }\n}","file":"174.php"}
+{"config":{},"expected":"<?php\n\nfunction foo()\n{\n    #\n}","file":"175.php","input":"<?php\n\nfunction foo()\n{\n    # not needed anymore\n}"}
+{"config":{},"expected":"<?php\n\nfunction foo()\n{\n    #\n}","file":"176.php"}
+{"config":{},"expected":"<?php\n\nfunction foo()\n{\n    //\n}","file":"177.php"}
+{"config":{},"expected":"<?php\n\nfunction foo()\n{\n    //\n}","file":"178.php"}
+{"config":{},"expected":"<?php\n\nclass AppServiceProvider extends ServiceProvider\n{\n    public function register()\n    {\n        //\n    }\n\n    public function boot()\n    {\n        //\n    }\n}","file":"179.php","input":"<?php\n\nclass AppServiceProvider extends ServiceProvider\n{\n    /**\n     * Register any application services.\n     */\n    public function register()\n    {\n        //\n    }\n\n    /**\n     * Bootstrap any application services.\n     */\n    public function boot()\n    {\n        //\n    }\n}"}
+{"config":{},"expected":"<?php\n\n$x = 1;","file":"180.php"}
+{"config":{},"expected":"<?php\n\nclass User extends Model\n{\n    protected $fillable = ['name', 'email'];\n\n    public function posts()\n    {\n        return $this->hasMany(Post::class);\n    }\n}","file":"181.php"}
+{"config":{},"expected":"<?php\n\nreturn [\n    'name' => env('APP_NAME', 'Laravel'),\n];","file":"182.php","input":"<?php\n\n// This comment should be preserved in config files\nreturn [\n    'name' => env('APP_NAME', 'Laravel'),\n];"}
+{"config":{},"expected":"<?php\n// a\n$a = 1;\n","file":"config/app.php"}

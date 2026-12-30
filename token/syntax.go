@@ -56,8 +56,10 @@ const (
 	CharUpperF     = 'F'
 	CharUpperZ     = 'Z'
 	CharLowerA     = 'a'
+	CharLowerB     = 'b'
 	CharLowerE     = 'e'
 	CharLowerF     = 'f'
+	CharLowerX     = 'x'
 	CharLowerZ     = 'z'
 )
 

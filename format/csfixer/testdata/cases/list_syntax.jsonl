@@ -1,0 +1,31 @@
+{"config":{},"expected":"<?php $a = [$a, $b] = $a; [$b] = $a;","input":"<?php $a = list($a, $b) = $a; [$b] = $a;"}
+{"config":{},"expected":"<?php [$x] = $a;","input":"<?php list($x) = $a;"}
+{"config":{},"expected":"<?php [$a, $b, $c] = $array;","input":"<?php list($a, $b, $c) = $array;"}
+{"config":{},"expected":"<?php [\"a\" => $a, \"b\" => $b, \"c\" => $c] = $array;","input":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $array;"}
+{"config":{},"expected":"<?php\n#\n[//\n    $x] =/**/$a?>","input":"<?php\n#\nlist(//\n    $x) =/**/$a?>"}
+{"config":{},"expected":"<?php\n#a\n#g\n[#h\n#f\n$a#\n#e\n]#\n#\n=#c\n#\n$a;#\n#\n","input":"<?php\n#a\nlist#g\n(#h\n#f\n$a#\n#e\n)#\n#\n=#c\n#\n$a;#\n#\n"}
+{"config":{},"expected":"<?php [$a, $b,, [$c, $d]] = $a;","input":"<?php list($a, $b,, list($c, $d)) = $a;"}
+{"config":{},"expected":"<?php [[$a, $b], [$c, $d]] = $a;","input":"<?php list(list($a, $b), list($c, $d)) = $a;"}
+{"config":{},"expected":"<?php [[$a, [$b]], [[$c, [$d]]]] = $a;","input":"<?php list(list($a, list($b)), list(list($c, list($d)))) = $a;"}
+{"config":{},"expected":"<?php [[$a]] = $foo();","input":"<?php list(list($a)) = $foo();"}
+{"config":{},"expected":"<?php foreach ($z as [$a, $b]) {}","input":"<?php foreach ($z as list($a, $b)) {}"}
+{"config":{},"expected":"<?php [&$a, $b] = $a;","input":"<?php list(&$a, $b) = $a;"}
+{"config":{},"expected":"<?php [&$a,/* */&$b] = $a;","input":"<?php list(&$a,/* */&$b) = $a;"}
+{"config":{},"expected":"<?php [&$a, $b,, [&$c, $d]] = $a;","input":"<?php list(&$a, $b,, list(&$c, $d)) = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list($x) = $a;","input":"<?php [$x] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list($a, $b, $c) = $array;","input":"<?php [$a, $b, $c] = $array;"}
+{"config":{"syntax":"long"},"expected":"<?php list(\"a\" => $a, \"b\" => $b, \"c\" => $c) = $array;","input":"<?php [\"a\" => $a, \"b\" => $b, \"c\" => $c] = $array;"}
+{"config":{"syntax":"long"},"expected":"<?php\n#\nlist(//\n    $x) =/**/$a?>","input":"<?php\n#\n[//\n    $x] =/**/$a?>"}
+{"config":{"syntax":"long"},"expected":"<?php list($a, $b,, list($c, $d)) = $a;","input":"<?php [$a, $b,, [$c, $d]] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list(list($a, $b), list($c, $d)) = $a;","input":"<?php [[$a, $b], [$c, $d]] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list(list($a, list($b)), list(list($c, list($d)))) = $a;","input":"<?php [[$a, [$b]], [[$c, [$d]]]] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list(list($a)) = $foo();","input":"<?php [[$a]] = $foo();"}
+{"config":{"syntax":"long"},"expected":"<?php foreach ($z as list($a, $b)) {}","input":"<?php foreach ($z as [$a, $b]) {}"}
+{"config":{"syntax":"long"},"expected":"<?php list(&$a, $b) = $a;","input":"<?php [&$a, $b] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list(&$a,/* */&$b) = $a;","input":"<?php [&$a,/* */&$b] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php list(&$a, $b,, list(&$c, $d)) = $a;","input":"<?php [&$a, $b,, [&$c, $d]] = $a;"}
+{"config":{"syntax":"long"},"expected":"<?php\n#\nlist(#\n$a#\n)#\n=#\n$a#\n;#","input":"<?php\n#\n[#\n$a#\n]#\n=#\n$a#\n;#"}
+{"config":{"syntax":"long"},"expected":"<?php\n\nclass Test\n{\n    public function updateAttributeKey($key, $value)\n    {\n        $this->{camel_case($attributes)}[$key] = $value;\n    }\n}"}
+{"config":{"syntax":"long"},"expected":"<?php [$b[$a]] = $foo();"}
+{"config":{"syntax":"long"},"expected":"<?php [$iHaveList => list($x, $y) = getList()];","input":"<?php [$iHaveList => [$x, $y] = getList()];"}
+{"config":{},"expected":"<?php $a = _list(...);"}

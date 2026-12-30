@@ -1,0 +1,13 @@
+{"config":{},"expected":"<?php echo __LINE__;","input":"<?php echo __line__;"}
+{"config":{},"expected":"<?php echo __FILE__;","input":"<?php echo __FILe__;"}
+{"config":{},"expected":"<?php echo __DIR__;","input":"<?php echo __dIr__;"}
+{"config":{},"expected":"<?php echo __FUNCTION__;","input":"<?php echo __fUncTiOn__;"}
+{"config":{},"expected":"<?php echo __CLASS__;","input":"<?php echo __clasS__;"}
+{"config":{},"expected":"<?php echo __METHOD__;","input":"<?php echo __mEthoD__;"}
+{"config":{},"expected":"<?php echo __NAMESPACE__;","input":"<?php echo __namespace__;"}
+{"config":{},"expected":"<?php echo __TRAIT__;","input":"<?php echo __trait__;"}
+{"config":{},"expected":"<?php echo __TRAIT__;","input":"<?php echo __trAIt__;"}
+{"config":{},"expected":"<?php echo Exception::class;","input":"<?php echo Exception::CLASS;"}
+{"config":{},"expected":"<?php echo Exception::class;","input":"<?php echo Exception::ClAss;"}
+{"config":{},"expected":"<?php echo __PROPERTY__;","input":"<?php echo __property__;"}
+{"config":{},"expected":"<?php echo __PROPERTY__;","input":"<?php echo __PrOpErTy__;"}

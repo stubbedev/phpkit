@@ -1,0 +1,14 @@
+{"config":{},"expected":"<?php\n                // following:\n                //     1 :\n                //     2 :\n\n                # Test:\n                #   - abc\n                #   - fgh\n\n                # Title:\n                #   | abc1\n                #   | xyz\n\n                // Point:\n                //  * first point\n                //  * some other point\n\n                // Matrix:\n                //   [1,2]\n                //   [3,4]\n            "}
+{"config":{},"expected":"<?php /*    XYZ */","input":"<?php /*    XYZ   */"}
+{"config":{},"expected":"<?php // /","input":"<?php ///"}
+{"config":{},"expected":"<?php // //","input":"<?php ////"}
+{"config":{},"expected":"<?php # A*/","input":"<?php #A*/"}
+{"config":{},"expected":"<?php\n// a\n# b\n/* ABC */\n\n//     \t d\n#\te\n/* f */\n","input":"<?php\n//a\n#b\n/*ABC*/\n\n//     \t d\n#\te\n/* f     */\n"}
+{"config":{},"expected":"<?php\n/*\n*/\n\n/*A\nB*/\n"}
+{"config":{},"expected":"<?php //"}
+{"config":{},"expected":"<?php #"}
+{"config":{},"expected":"<?php /**/"}
+{"config":{},"expected":"<?php /***/"}
+{"config":{},"expected":"<?php /**\n*/ /**\nX1*/ /**  Y1  */"}
+{"config":{},"expected":"<?php /**/ /**X1*/ /**  Y1  */"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nnew\n#[Foo]\nclass extends stdClass {};\n"}

@@ -1,0 +1,20 @@
+{"config":{},"expected":"<?php\n                    /**/use Foo;\n                    use FooB;\n                ","input":"<?php\n                    /**/use Foo,FooB;\n                "}
+{"config":{},"expected":"use Some, Not, PHP, Like, Use, Statement;\n<?php\n\nuse Foo;\nuse FooA;\nuse FooB;\nuse FooC;\nuse FooD as D;\nuse FooE;\nuse FooF;\nuse FooG as G;\nuse FooH;\nuse FooI;\nuse FooJ;\nuse FooZ;\n","input":"use Some, Not, PHP, Like, Use, Statement;\n<?php\n\nuse Foo;\nuse FooA, FooB;\nuse FooC, FooD as D, FooE;\nuse FooF,\n    FooG as G,\n  FooH,     FooI,\n        FooJ;\nuse FooZ;\n"}
+{"config":{},"expected":"<?php\n\nnamespace {\n    use Foo;\n    use FooA;\n    use FooB;\n    use FooC;\n    use FooD as D;\n    use FooE;\n    use FooF;\n    use FooG as G;\n    use FooH;\n    use FooI;\n    use FooJ;\n    use FooZ;\n}\n\nnamespace Boo {\n    use Bar;\n    use BarA;\n    use BarB;\n    use BarC;\n    use BarD as D;\n    use BarE;\n    use BarF;\n    use BarG as G;\n    use BarH;\n    use BarI;\n    use BarJ;\n    use BarZ;\n}\n","input":"<?php\n\nnamespace {\n    use Foo;\n    use FooA, FooB;\n    use FooC, FooD as D, FooE;\n    use FooF,\n        FooG as G,\n      FooH,     FooI,\n            FooJ;\n    use FooZ;\n}\n\nnamespace Boo {\n    use Bar;\n    use BarA, BarB;\n    use BarC, BarD as D, BarE;\n    use BarF,\n        BarG as G,\n      BarH,     BarI,\n            BarJ;\n    use BarZ;\n}\n"}
+{"config":{},"expected":"<?php\n                    use FooA;\n                    use FooB;\n                ","input":"<?php\n                    use FooA, FooB;\n                "}
+{"config":{},"expected":"<?php use FooA;\nuse FooB?>","input":"<?php use FooA, FooB?>"}
+{"config":{},"expected":"<?php\nuse B;\nuse C;\n    use E;\n    use F;\n        use G;\n        use H;\n","input":"<?php\nuse B,C;\n    use E,F;\n        use G,H;\n"}
+{"config":{},"expected":"<?php\nuse B;\n/*\n*/use C;\n","input":"<?php\nuse B,\n/*\n*/C;\n"}
+{"config":{},"expected":"<?php\nuse A;\nuse B;\n//,{} use ; :\n#,{} use ; :\n/*,{} use ; :*/\nuse C  ; ","input":"<?php\nuse A,B,\n//,{} use ; :\n#,{} use ; :\n/*,{} use ; :*/\nC  ; "}
+{"config":{},"expected":"<?php use Z ;\nuse X ?><?php new X(); // run before white space around semicolon","input":"<?php use Z , X ?><?php new X(); // run before white space around semicolon"}
+{"config":{},"expected":"<?php use FooA#\n;#\n#\nuse FooB;","input":"<?php use FooA#\n,#\n#\nFooB;"}
+{"config":{},"expected":"<?php use some\\b\\ClassB;\nuse function some\\b\\CC as C;\nuse function some\\b\\D;\nuse const some\\b\\E;\nuse function some\\b\\A\\B;","input":"<?php use some\\b\\{ClassB, function CC as C, function D, const E, function A\\B};"}
+{"config":{},"expected":"<?php\nuse Foo\\Bar;\nuse Foo\\Baz;","input":"<?php\nuse Foo\\ {\n    Bar, Baz\n};"}
+{"config":{},"expected":"<?php\nuse Foo\\Bar;\nuse Foo\\Baz;","input":"<?php\nuse Foo\\\n{\n    Bar, Baz\n};"}
+{"config":{},"expected":"<?php\nuse function md5;\nuse function str_repeat;\nuse const true;\nuse const false;\nuse A;\nuse B;\n","input":"<?php\nuse function md5, str_repeat;\nuse const true, false;\nuse A,B;\n"}
+{"config":{},"expected":"<?php\nuse D\\E;\nuse D\\F;\nuse G\\H;\nuse G\\I/*1*//*2*/;\n","input":"<?php\nuse D\\{E,F,};\nuse G\\{H,I/*1*/,/*2*/};\n"}
+{"config":{},"expected":"<?php\nuse A\\B;\n","input":"<?php\nuse A\\{B};\n"}
+{"config":{},"expected":"<?php\nuse Space\\Models\\TestModelA;\nuse Space\\Models\\TestModelB;\nuse Space\\Models\\TestModel;","input":"<?php\nuse Space\\Models\\ {\n    TestModelA,\n    TestModelB,\n    TestModel,\n};"}
+{"config":{"group_to_single_imports":false},"expected":"<?php\nuse Space\\Models\\ {\n    TestModelA,\n    TestModelB,\n    TestModel,\n};"}
+{"config":{},"expected":"<?php\r\n    use FooA;\r\n    use FooB;","input":"<?php\r\n    use FooA, FooB;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $foo = new class(function () use ($a, $b): void {}) {};"}

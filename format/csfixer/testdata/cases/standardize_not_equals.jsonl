@@ -1,0 +1,2 @@
+{"config":{},"expected":"<?php $a = ($b != $c);"}
+{"config":{},"expected":"<?php $a = ($b != $c);","input":"<?php $a = ($b <> $c);"}

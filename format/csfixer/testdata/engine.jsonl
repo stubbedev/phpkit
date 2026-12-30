@@ -1,0 +1,16 @@
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "result": "<?php\n\n$a = (int) $b . 'x';\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\n// @php-cs-fixer-ignore cast_spaces\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "result": "<?php\n// @php-cs-fixer-ignore cast_spaces\n\n$a = (int)$b . 'x';\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\n/** @php-cs-fixer-ignore cast_spaces,single_quote why */\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "result": "<?php\n/** @php-cs-fixer-ignore cast_spaces,single_quote why */\n\n$a = (int)$b . \"x\";\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\n/*\n * @php-cs-fixer-ignore cast_spaces\n * @php-cs-fixer-ignore single_quote\n */\ndeclare(strict_types=1);\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "result": "<?php\n/*\n * @php-cs-fixer-ignore cast_spaces\n * @php-cs-fixer-ignore single_quote\n */\ndeclare(strict_types=1);\n\n$a = (int)$b . \"x\";\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\ndeclare(strict_types=1);\n# @php-cs-fixer-ignore no_unused_imports\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "result": "<?php\ndeclare(strict_types=1);\n# @php-cs-fixer-ignore no_unused_imports\n\n$a = (int) $b . 'x';\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\nuse A\\B;\n\n$a = (int)$b . \"x\";\n// @php-cs-fixer-ignore cast_spaces\n", "result": "<?php\n\n$a = (int)$b . 'x';\n// @php-cs-fixer-ignore cast_spaces\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\nuse A\\B;\n// @php-cs-fixer-ignore cast_spaces\n$a = (int)$b . \"x\";\n$c = 1;\n", "result": "<?php\n// @php-cs-fixer-ignore cast_spaces\n$a = (int) $b . 'x';\n$c = 1;\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\n//@php-cs-fixer-ignore cast_spaces\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "result": "<?php\n//@php-cs-fixer-ignore cast_spaces\n\n$a = (int) $b . 'x';\n"}
+{"rules": {"no_unused_imports": true, "cast_spaces": true, "single_quote": true}, "source": "<?php\n// @php-cs-fixer-ignore cast_spaces, single_quote\nuse A\\B;\n\n$a = (int)$b . \"x\";\n", "error": "ignored"}
+{"rules": {"cast_spaces": true}, "source": "<?php\n// @php-cs-fixer-ignore single_quote\n", "error": "ignored"}
+{"rules": {"cast_spaces": true}, "source": "<?php\n$a = (int)$b\nfoo(;\n", "error": "syntax"}
+{"rules": {"cast_space": true}, "source": "<?php\n", "error": "unknown rule"}
+{"rules": {"cast_spaces": {"spaces": "single"}}, "source": "<?php\n", "error": "option"}
+{"rules": {"cast_spaces": {"space": "both"}}, "source": "<?php\n", "error": "option"}
+{"rules": {"@PSR0": true}, "source": "<?php\n", "error": "unknown set"}
+{"rules": {"cast_spaces": 1}, "source": "<?php\n", "error": "setting"}

@@ -1,0 +1,14 @@
+{"config":{},"expected":"<?php\n                while (true){ if(foo()) {break;}}\n                for(;$i < 1;){ if(foo()) {break;}}","input":"<?php\n                for(;;){ if(foo()) {break;}}\n                for(;$i < 1;){ if(foo()) {break;}}"}
+{"config":{},"expected":"<?php while (true){ if(foo()) {break;}}","input":"<?php do{ if(foo()) {break;}}while(true);"}
+{"config":{"style":"for"},"expected":"<?php\n                for(;;){ if(foo()) {break;}}\n                while(false){ echo 1; }\n                while($a()) { echo 2; }\n            ","input":"<?php\n                while(true){ if(foo()) {break;}}\n                while(false){ echo 1; }\n                while($a()) { echo 2; }\n            "}
+{"config":{"style":"for"},"expected":"<?php for(;;){ if(foo()) {break;}}","input":"<?php do{ if(foo()) {break;}}while(true);"}
+{"config":{},"expected":"<?php while (true){}while (true){}while (true){}while (true){}while (true){}while (true){}","input":"<?php do{}while(true);do{}while(true);do{}while(true);do{}while(true);do{}while(true);do{}while(true);"}
+{"config":{},"expected":"<?php while (true){while (true){while (true){while (true){while (true){while (true){while (true){}}}}}}}","input":"<?php do{do{do{do{do{do{do{}while(true);}while(true);}while(true);}while(true);}while(true);}while(true);}while(true);"}
+{"config":{},"expected":"<?php while (true)/* 1 *//* 2 */{}","input":"<?php for(/* 1 */;;/* 2 */){}"}
+{"config":{"style":"for"},"expected":"<?php for(;;)/* 3 */{}","input":"<?php while(true/* 3 */){}"}
+{"config":{},"expected":"<?php while (true){ foo3(); }              ","input":"<?php do{ foo3(); } while(true)            ; "}
+{"config":{},"expected":"<?php\n\nwhile (true) {\n    foo1();\n}\n\n\n\n","input":"<?php\n\ndo {\n    foo1();\n}\nwhile(\ntrue\n)\n;"}
+{"config":{"style":"for"},"expected":"<?php while(true === foo()){ if(foo()) {break;}}"}
+{"config":{},"expected":"<?php for(;foo();){ if(foo()) {break;}}"}
+{"config":{},"expected":"<?php do{ if(foo()) {break;}}while(foo());"}
+{"config":{"style":"for"},"expected":"<?php while(false){ if(foo()) {break;}}"}

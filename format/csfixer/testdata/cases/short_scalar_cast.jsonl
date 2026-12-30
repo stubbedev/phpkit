@@ -1,0 +1,32 @@
+{"config":{},"expected":"<?php echo ( bool  )$a;","input":"<?php echo ( boolean  )$a;"}
+{"config":{},"expected":"<?php $b=(bool) $d;","input":"<?php $b=(boolean) $d;"}
+{"config":{},"expected":"<?php $b= (bool)$d;","input":"<?php $b= (BOOLEAN)$d;"}
+{"config":{},"expected":"<?php $b=( bool) $d;","input":"<?php $b=( Boolean) $d;"}
+{"config":{},"expected":"<?php $b=(bool ) $d;","input":"<?php $b=(Boolean ) $d;"}
+{"config":{},"expected":"<?php echo ( int  )$a;","input":"<?php echo ( integer  )$a;"}
+{"config":{},"expected":"<?php $b=(int) $d;","input":"<?php $b=(integer) $d;"}
+{"config":{},"expected":"<?php $b= (int)$d;","input":"<?php $b= (INTEGER)$d;"}
+{"config":{},"expected":"<?php $b=( int) $d;","input":"<?php $b=( Integer) $d;"}
+{"config":{},"expected":"<?php $b=(int ) $d;","input":"<?php $b=(Integer ) $d;"}
+{"config":{},"expected":"<?php echo ( float  )$a;","input":"<?php echo ( double  )$a;"}
+{"config":{},"expected":"<?php $b=(float) $d;","input":"<?php $b=(double) $d;"}
+{"config":{},"expected":"<?php $b= (float)$d;","input":"<?php $b= (DOUBLE)$d;"}
+{"config":{},"expected":"<?php $b=( float) $d;","input":"<?php $b=( Double) $d;"}
+{"config":{},"expected":"<?php $b=(float ) $d;","input":"<?php $b=(Double ) $d;"}
+{"config":{},"expected":"<?php echo ( string  )$a;","input":"<?php echo ( binary  )$a;"}
+{"config":{},"expected":"<?php $b=(string) $d;","input":"<?php $b=(binary) $d;"}
+{"config":{},"expected":"<?php $b= (string)$d;","input":"<?php $b= (BINARY)$d;"}
+{"config":{},"expected":"<?php $b=( string) $d;","input":"<?php $b=( Binary) $d;"}
+{"config":{},"expected":"<?php $b=(string ) $d;","input":"<?php $b=(Binary ) $d;"}
+{"config":{},"expected":"<?php $b=(string) $d;"}
+{"config":{},"expected":"<?php $b=( string ) $d;"}
+{"config":{},"expected":"<?php $b=(String ) $d;"}
+{"config":{},"expected":"<?php $b=(STRING ) $d;"}
+{"config":{},"expected":"<?php $b=(array) $d;"}
+{"config":{},"expected":"<?php $b=( array ) $d;"}
+{"config":{},"expected":"<?php $b=(Array ) $d;"}
+{"config":{},"expected":"<?php $b=(ARRAY ) $d;"}
+{"config":{},"expected":"<?php $b=(object) $d;"}
+{"config":{},"expected":"<?php $b=( object ) $d;"}
+{"config":{},"expected":"<?php $b=(Object ) $d;"}
+{"config":{},"expected":"<?php $b=(OBJECT ) $d;"}

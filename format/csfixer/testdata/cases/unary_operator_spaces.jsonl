@@ -1,0 +1,24 @@
+{"config":{},"expected":"<?php $a= 1;$a#\n++#\n;#"}
+{"config":{},"expected":"<?php $a++;","input":"<?php $a ++;"}
+{"config":{},"expected":"<?php $a--;","input":"<?php $a --;"}
+{"config":{},"expected":"<?php ++$a;","input":"<?php ++ $a;"}
+{"config":{},"expected":"<?php --$a;","input":"<?php -- $a;"}
+{"config":{},"expected":"<?php $a = !$b;","input":"<?php $a = ! $b;"}
+{"config":{},"expected":"<?php $a = !!$b;","input":"<?php $a = ! ! $b;"}
+{"config":{},"expected":"<?php $a = ~$b;","input":"<?php $a = ~ $b;"}
+{"config":{},"expected":"<?php $a = &$b;","input":"<?php $a = & $b;"}
+{"config":{},"expected":"<?php $a=&$b;"}
+{"config":{},"expected":"<?php $a * -$b;","input":"<?php $a * - $b;"}
+{"config":{},"expected":"<?php $a *-$b;","input":"<?php $a *- $b;"}
+{"config":{},"expected":"<?php $a*-$b;"}
+{"config":{},"expected":"<?php function &foo(){}","input":"<?php function & foo(){}"}
+{"config":{},"expected":"<?php function &foo(){}","input":"<?php function &   foo(){}"}
+{"config":{},"expected":"<?php function foo(&$a, array &$b, Bar &$c) {}","input":"<?php function foo(& $a, array & $b, Bar & $c) {}"}
+{"config":{},"expected":"<?php function foo($a, ...$b) {}","input":"<?php function foo($a, ... $b) {}"}
+{"config":{},"expected":"<?php function foo(&...$a) {}","input":"<?php function foo(& ... $a) {}"}
+{"config":{},"expected":"<?php function foo(array ...$a) {}"}
+{"config":{},"expected":"<?php foo(...$a);","input":"<?php foo(... $a);"}
+{"config":{},"expected":"<?php foo($a, ...$b);","input":"<?php foo($a, ... $b);"}
+{"config":{"only_dec_inc":false},"expected":"<?php function foo($a, ...$b) { return (--$a) * ($b++);}","input":"<?php function foo($a, ...   $b) { return (--   $a) * ($b   ++);}"}
+{"config":{"only_dec_inc":true},"expected":"<?php function foo($a, ...   $b) { return (--$a) * ($b++);}","input":"<?php function foo($a, ...   $b) { return (--   $a) * ($b   ++);}"}
+{"config":{},"expected":"<?php static fn(Token $t): bool => 8 === ($t->flags & 8);"}

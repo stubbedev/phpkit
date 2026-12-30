@@ -1,0 +1,1 @@
+{"config":{},"expected":"<?php\n\nclass PropertyHooks\n{\n    public string $bar {\n        set(string $value) {\n            $this -> foo = strtolower($value);\n        }\n    }\n}"}

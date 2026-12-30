@@ -1,0 +1,47 @@
+{"config":{},"expected":"<?php\nuse D;\nuse E;\nuse DP;   /**/\nuse EZ; //\nuse DAZ;\nuse EGGGG; /**/\nuse A\\B;\n\nuse C\\DE;\n\n\nuse E\\F;\n\n\n\nuse G\\H;\n\n","input":"<?php\nuse D;         use E;\nuse DP;   /**/      use EZ; //\nuse DAZ;         use EGGGG; /**/\nuse A\\B;\n\nuse C\\DE;\n\n\nuse E\\F;\n\n\n\nuse G\\H;\n"}
+{"config":{},"expected":"<?php use \\Exception;\n\n?>\n<?php\n$a = new Exception();\n","input":"<?php use \\Exception?>\n<?php\n$a = new Exception();\n"}
+{"config":{},"expected":"<?php use \\stdClass;\nuse \\DateTime;\n\n?>\n<?php\n$a = new DateTime();\n","input":"<?php use \\stdClass; use \\DateTime?>\n<?php\n$a = new DateTime();\n"}
+{"config":{},"expected":"<?php namespace Foo;\n              \nuse Bar\\Baz;\n\n/**\n * Foo.\n */","input":"<?php namespace Foo;\n              \nuse Bar\\Baz;\n/**\n * Foo.\n */"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nuse D;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;\n\nuse D;\nclass C {}\n"}
+{"config":{},"expected":"<?php\n    namespace A\\B;\n\n    use D;\n\n    class C {}\n","input":"<?php\n    namespace A\\B;\n\n    use D;\n    class C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nuse D;\nuse E;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;\n\nuse D;\nuse E;\nclass C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\n\nuse D;\n\nclass C {}\n","input":"<?php\nnamespace A\\B;\n\nuse D; class C {}\n"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\nuse D;\nuse E;\n\n{\n    class C {}\n}","input":"<?php\nnamespace A\\B;\nuse D; use E; {\n    class C {}\n}"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\nuse D;\nuse E;\n\n{\n    class C {}\n}","input":"<?php\nnamespace A\\B;\nuse D;\nuse E; {\n    class C {}\n}"}
+{"config":{},"expected":"<?php\nnamespace A\\B {\n    use D;\n    use E;\n\n    class C {}\n}","input":"<?php\nnamespace A\\B {\n    use D; use E; class C {}\n}"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\nclass C {\n    use SomeTrait;\n}"}
+{"config":{},"expected":"<?php\n$lambda = function () use (\n    $arg\n){\n    return true;\n};"}
+{"config":{},"expected":"<?php\nnamespace A\\B;\nuse D, E;\n\nclass C {\n\n}","input":"<?php\nnamespace A\\B;\nuse D, E;\nclass C {\n\n}"}
+{"config":{},"expected":"<?php\n    namespace A1;\n    use B1; // need to import this !\n    use B2;\n\n    class C1 {}\n"}
+{"config":{},"expected":"<?php\n    namespace A2;\n    use B2;// need to import this !\n    use B3;\n\n    class C4 {}\n"}
+{"config":{},"expected":"<?php\nnamespace A1;\nuse B1; // need to import this !\nuse B2;\n\nclass C1 {}\n"}
+{"config":{},"expected":"<?php\nnamespace A1;\nuse B1;// need to import this !\nuse B2;\n\nclass C1 {}\n"}
+{"config":{},"expected":"<?php\nnamespace A1;\nuse B1; /** need to import this !*/\nuse B2;\n\nclass C1 {}\n"}
+{"config":{},"expected":"<?php\nnamespace A1;\nuse B1;# need to import this !\nuse B2;\n\nclass C1 {}\n"}
+{"config":{},"expected":"<?php\nnamespace Foo;\n\nuse Bar;\nuse Baz;\n\nclass Hello {}\n","input":"<?php\nnamespace Foo;\n\nuse Bar;\nuse Baz;\n\n\nclass Hello {}\n"}
+{"config":{},"expected":"<?php\nclass HelloTrait {\n    use SomeTrait;\n\n    use Another;// ensure use statements for traits are not touched\n}\n"}
+{"config":{},"expected":"<?php\nnamespace Foo {}\nnamespace Bar {\n    class Baz\n    {\n        use Aaa;\n    }\n}\n"}
+{"config":{},"expected":"<?php use A\\B;\n\n?>","input":"<?php use A\\B?>"}
+{"config":{},"expected":"<?php use A\\B;\n\n","input":"<?php use A\\B;"}
+{"config":{},"expected":"<?php\r\nuse Foo;\r\nuse Bar;\r\n\r\nclass Baz {}\r\n"}
+{"config":{},"expected":"<?php\nuse some\\test\\{ClassA, ClassB, ClassC as C};\n\n?>\ntest 123\n","input":"<?php\nuse some\\test\\{ClassA, ClassB, ClassC as C}         ?>\ntest 123\n"}
+{"config":{},"expected":"<?php\nuse some\\test\\{CA, Cl, ClassC as C};\n\nclass Test {}\n","input":"<?php\nuse some\\test\\{CA, Cl, ClassC as C};\nclass Test {}\n"}
+{"config":{},"expected":"<?php\nuse function some\\test\\{fn_g, fn_f, fn_e};\n\nfn_a();","input":"<?php\nuse function some\\test\\{fn_g, fn_f, fn_e};\nfn_a();"}
+{"config":{},"expected":"<?php\nuse const some\\test\\{ConstA, ConstB, ConstD};\n\n","input":"<?php\nuse const some\\test\\{ConstA, ConstB, ConstD};\n"}
+{"config":{},"expected":"<?php\nnamespace Z\\B;\nuse const some\\test\\{ConstA, ConstB, ConstC};\nuse A\\B\\C;\n\n","input":"<?php\nnamespace Z\\B;\nuse const some\\test\\{ConstA, ConstB, ConstC};\nuse A\\B\\C;\n"}
+{"config":{},"expected":" <?php\nuse some\\a\\ClassA;\nuse function some\\a\\fn_a;\nuse const some\\c;\n\n","input":" <?php\nuse some\\a\\ClassA; use function some\\a\\fn_a; use const some\\c;\n"}
+{"config":{},"expected":"<?php use some\\a\\{ClassA,};\n\n","input":"<?php use some\\a\\{ClassA,};"}
+{"config":{},"expected":"<?php use some\\a\\{ClassA};\nuse some\\b\\{ClassB};\n\n","input":"<?php use some\\a\\{ClassA};use some\\b\\{ClassB};"}
+{"config":{},"expected":"<?php use some\\a\\{ClassA};\nuse const some\\b\\{ClassB};\n\n","input":"<?php use some\\a\\{ClassA};use const some\\b\\{ClassB};"}
+{"config":{},"expected":"<?php use some\\a\\{ClassA, ClassZ};\nuse const some\\b\\{ClassB, ClassX};\nuse function some\\d;\n\n","input":"<?php use some\\a\\{ClassA, ClassZ};use const some\\b\\{ClassB, ClassX};use function some\\d;"}
+{"config":{},"expected":"<?php\nuse some\\a\\{ClassA, ClassB, ClassC as C,};\nuse function some\\a\\{fn_a, fn_b, fn_c,};\nuse const some\\a\\{ConstA,ConstB,ConstC,};\nuse const some\\Z\\{ConstX,ConstY,ConstZ,};\n\necho 1;","input":"<?php\nuse some\\a\\{ClassA, ClassB, ClassC as C,};use function some\\a\\{fn_a, fn_b, fn_c,};use const some\\a\\{ConstA,ConstB,ConstC,};use const some\\Z\\{ConstX,ConstY,ConstZ,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse \\some\\a\\{ClassA, ClassB, ClassC as C,};\n\necho 1;","input":"<?php\nuse \\some\\a\\{ClassA, ClassB, ClassC as C,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse some\\a\\{ClassA, ClassB, ClassC as C,};\n\necho 1;","input":"<?php\nuse some\\a\\{ClassA, ClassB, ClassC as C,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse function \\some\\a\\{fn_a, fn_b, fn_c,};\n\necho 1;","input":"<?php\nuse function \\some\\a\\{fn_a, fn_b, fn_c,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse function some\\a\\{fn_a, fn_b, fn_c,};\n\necho 1;","input":"<?php\nuse function some\\a\\{fn_a, fn_b, fn_c,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse const \\some\\a\\{ConstA,ConstB,ConstC,};\n\necho 1;","input":"<?php\nuse const \\some\\a\\{ConstA,ConstB,ConstC,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse const some\\a\\{ConstA,ConstB,ConstC,};\n\necho 1;","input":"<?php\nuse const some\\a\\{ConstA,ConstB,ConstC,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse const \\some\\Z\\{ConstX,ConstY,ConstZ,};\n\necho 1;","input":"<?php\nuse const \\some\\Z\\{ConstX,ConstY,ConstZ,}; echo 1;"}
+{"config":{},"expected":"<?php\nuse const some\\Z\\{ConstX,ConstY,ConstZ,};\n\necho 1;","input":"<?php\nuse const some\\Z\\{ConstX,ConstY,ConstZ,}; echo 1;"}
+{"config":{},"expected":"<?php namespace A\\B;\r\n    use D;\r\n\r\n    class C {}","input":"<?php namespace A\\B;\r\n    use D;\r\n\r\n\r\n    class C {}","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php namespace A\\B;\r\n    use D;\r\n\r\n    class C {}","input":"<?php namespace A\\B;\r\n    use D;\r\n    class C {}","indent":"\t","newline":"\r\n"}

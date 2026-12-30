@@ -1,0 +1,11 @@
+{"config":{},"expected":"<?php $object->method();","input":"<?php $object   ->method();"}
+{"config":{},"expected":"<?php $object->method();","input":"<?php $object   ->   method();"}
+{"config":{},"expected":"<?php $object->method();","input":"<?php $object->   method();"}
+{"config":{},"expected":"<?php $object->method();","input":"<?php $object\t->method();"}
+{"config":{},"expected":"<?php $object->method();","input":"<?php $object->\tmethod();"}
+{"config":{},"expected":"<?php $object->method();","input":"<?php $object\t->\tmethod();"}
+{"config":{},"expected":"<?php echo \"use it as -> you want\";"}
+{"config":{},"expected":"<?php $object->method()\n                        ->method2()\n                        ->method3();"}
+{"config":{},"expected":"<?php $this\n             ->add()\n             // Some comment\n             ->delete();"}
+{"config":{},"expected":"<?php $object?->method();","input":"<?php $object?->   method();"}
+{"config":{},"expected":"<?php $object?->method();","input":"<?php $object   ?->   method();"}

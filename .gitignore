@@ -4,5 +4,6 @@
 /testdata/corpus/vendor/
 /testdata/frameworks/vendor/
 /testdata/phpstan/vendor/
+/testdata/fixer/vendor/
 /testdata/psalm/vendor/
 /testdata/reports/

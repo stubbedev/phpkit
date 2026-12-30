@@ -1,0 +1,156 @@
+{"config":{},"expected":"<?php /** @var null|int|string */","input":"<?php /** @var string|int|null */"}
+{"config":{},"expected":"<?php /** @param Bar|\\Foo */","input":"<?php /** @param \\Foo|Bar */"}
+{"config":{},"expected":"<?php /** @property-read \\Bar|Foo */","input":"<?php /** @property-read Foo|\\Bar */"}
+{"config":{},"expected":"<?php /** @property-write bar|Foo */","input":"<?php /** @property-write Foo|bar */"}
+{"config":{},"expected":"<?php /** @return Bar|foo */","input":"<?php /** @return foo|Bar */"}
+{"config":{},"expected":"<?php /** @method \\Bar|Foo foo(\\Bar|Foo $foo, \\Bar|Foo $bar) */","input":"<?php /** @method Foo|\\Bar foo(Foo|\\Bar $foo, Foo|\\Bar $bar) */"}
+{"config":{},"expected":"<?php /** @var null|array|Bar\\Baz|bool[]|false|Foo|int|object|resource|string|string[] */","input":"<?php /** @var string[]|resource|false|object|null|Foo|Bar\\Baz|bool[]|string|array|int */"}
+{"config":{},"expected":"<?php /** @var null|array<int, string> Foo */"}
+{"config":{},"expected":"<?php /** @var null|array<int, array<string>> Foo */"}
+{"config":{},"expected":"<?php /** @var NULL|int|string */","input":"<?php /** @var string|int|NULL */"}
+{"config":{},"expected":"<?php /** @var ?Bar|Foo */","input":"<?php /** @var Foo|?Bar */"}
+{"config":{},"expected":"<?php /** @var Bar|?Foo */","input":"<?php /** @var ?Foo|Bar */"}
+{"config":{},"expected":"<?php /** @var ?\\Bar|Foo */","input":"<?php /** @var Foo|?\\Bar */"}
+{"config":{},"expected":"<?php /** @var Bar|?\\Foo */","input":"<?php /** @var ?\\Foo|Bar */"}
+{"config":{},"expected":"<?php /** @var array<null|int|string> */","input":"<?php /** @var array<string|int|null> */"}
+{"config":{},"expected":"<?php /** @var array<int|string, null|int|string> */","input":"<?php /** @var array<string|int, string|int|null> */"}
+{"config":{},"expected":"<?php /** @var array<int|string,     array<int|string, null|int|string>> */","input":"<?php /** @var array<string|int,     array<string|int, string|int|null>> */"}
+{"config":{},"expected":"<?php /** @var null|null */"}
+{"config":{},"expected":"<?php /** @var null|\\null */"}
+{"config":{},"expected":"<?php /** @var \\null|null */"}
+{"config":{},"expected":"<?php /** @var \\null|\\null */"}
+{"config":{},"expected":"<?php /** @var array<\\null|int|string> */","input":"<?php /** @var array<string|\\null|int> */"}
+{"config":{},"expected":"<?php /** @var array<int, array<int, array<int, array<int, array<null|OutputInterface>>>>> */","input":"<?php /** @var array<int, array<int, array<int, array<int, array<OutputInterface|null>>>>> */"}
+{"config":{},"expected":"<?php /** @var null|Foo|Foo[]|Foo\\Bar|Foo_Bar */","input":"<?php /** @var Foo[]|null|Foo|Foo\\Bar|Foo_Bar */"}
+{"config":{},"expected":"<?php /** @return array<array<string, int>> */"}
+{"config":{},"expected":"<?php /** @return array<int, callable(array<string, null|string> , DateTime): bool> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|string */","input":"<?php /** @var string|null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @param null|string $foo */","input":"<?php /** @param string|null $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @property null|string $foo */","input":"<?php /** @property string|null $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @property-read null|string $foo */","input":"<?php /** @property-read string|null $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @property-write null|string $foo */","input":"<?php /** @property-write string|null $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @method null|string foo(null|int $foo, null|string $bar) */","input":"<?php /** @method string|null foo(int|null $foo, string|null $bar) */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @return null|string */","input":"<?php /** @return string|null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|string[]|resource|false|object|Foo|Bar\\Baz|bool[]|string|array|int */","input":"<?php /** @var string[]|resource|false|object|null|Foo|Bar\\Baz|bool[]|string|array|int */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|array<int, string> Foo */","input":"<?php /** @var array<int, string>|null Foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|array<int, array<string>> Foo */","input":"<?php /** @var array<int, array<string>>|null Foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var NULL|string */","input":"<?php /** @var string|NULL */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var Foo|?Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var ?Foo|Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var array<null|string> */","input":"<?php /** @var array<string|null> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var array<int, null|string> */","input":"<?php /** @var array<int, string|null> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var array<int,     array<null|int|string>> */","input":"<?php /** @var array<int,     array<int|string|null>> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|\\null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var \\null|null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var \\null|\\null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var \\null|int */","input":"<?php /** @var int|\\null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var array<\\null|int> */","input":"<?php /** @var array<int|\\null> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var array<int, array<int, array<int, array<int, array<null|OutputInterface>>>>> */","input":"<?php /** @var array<int, array<int, array<int, array<int, array<OutputInterface|null>>>>> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var null|Foo[]|Foo|Foo\\Bar|Foo_Bar */","input":"<?php /** @var Foo[]|null|Foo|Foo\\Bar|Foo_Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @method null|Y|X setOrder(array<string, null|array{Y,X,null|Z}> $by) */","input":"<?php /** @method Y|null|X setOrder(array<string, array{Y,X,Z|null}|null> $by) */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @method null|X setOrder($$by) */","input":"<?php /** @method X|null setOrder($$by) */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var array<array<int, int>, OutputInterface> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var iterable<array{names:array<string>, surname:string}> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var iterable<array{surname:string, names:array<string>}> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @return array<array{level:string, message:string, context:array<mixed>}> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @return Data<array{enabled: string[], all: array<string, string>}> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @return array<int, callable(array<string, null|string> , DateTime): bool> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @param null|callable(array<string>): array<string, T> $callback */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @return Closure(Iterator<TKey, T>): Generator<int, array<TKey, T>> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @var Closure(Iterator<TKey, T>): Generator<int, array<TKey, T>> $pipe */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @return Generator<int, Promise<mixed>, mixed, Identity> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @param null|callable(null|foo, null|bar): array<string, T> $callback */","input":"<?php /** @param null|callable(foo|null, bar|null): array<string, T> $callback */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_first"},"expected":"<?php /** @param null|string$foo */","input":"<?php /** @param string|null$foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var string|null */","input":"<?php /** @var null|string */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @param string|null $foo */","input":"<?php /** @param null|string $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @property string|null $foo */","input":"<?php /** @property null|string $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @property-read string|null $foo */","input":"<?php /** @property-read null|string $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @property-write string|null $foo */","input":"<?php /** @property-write null|string $foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @method string|null foo(int|null $foo, string|null $bar) */","input":"<?php /** @method null|string foo(null|int $foo, null|string $bar) */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @return string|null */","input":"<?php /** @return null|string */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var string[]|resource|false|object|Foo|Bar\\Baz|bool[]|string|array|int|null */","input":"<?php /** @var string[]|resource|false|object|null|Foo|Bar\\Baz|bool[]|string|array|int */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, string>|null Foo */","input":"<?php /** @var null|array<int, string> Foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, array<string>>|null Foo */","input":"<?php /** @var null|array<int, array<string>> Foo */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var string|NULL */","input":"<?php /** @var NULL|string */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var Foo|?Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var ?Foo|Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var Foo|?\\Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var ?\\Foo|Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<string|null> */","input":"<?php /** @var array<null|string> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, string|null> */","input":"<?php /** @var array<int, null|string> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<int,     array<int|string|null>> */","input":"<?php /** @var array<int,     array<null|int|string>> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var null|null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var null|\\null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var \\null|null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var \\null|\\null */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var int|\\null */","input":"<?php /** @var \\null|int */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<int|\\null> */","input":"<?php /** @var array<\\null|int> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, array<int, array<int, array<int, array<OutputInterface|null>>>>> */","input":"<?php /** @var array<int, array<int, array<int, array<int, array<null|OutputInterface>>>>> */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @var Foo[]|Foo|Foo\\Bar|Foo_Bar|null */","input":"<?php /** @var Foo[]|null|Foo|Foo\\Bar|Foo_Bar */"}
+{"config":{"sort_algorithm":"none","null_adjustment":"always_last"},"expected":"<?php /** @return array<int, callable(array<string, string|null> , DateTime): bool> */","input":"<?php /** @return array<int, callable(array<string, null|string> , DateTime): bool> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var int|null|string */","input":"<?php /** @var string|int|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param Bar|\\Foo */","input":"<?php /** @param \\Foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @property-read \\Bar|Foo */","input":"<?php /** @property-read Foo|\\Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @property-write bar|Foo */","input":"<?php /** @property-write Foo|bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @return Bar|foo */","input":"<?php /** @return foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @method \\Bar|Foo foo(\\Bar|Foo $foo, \\Bar|Foo $bar) */","input":"<?php /** @method Foo|\\Bar foo(Foo|\\Bar $foo, Foo|\\Bar $bar) */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array|Bar\\Baz|bool[]|false|Foo|int|null|object|resource|string|string[] */","input":"<?php /** @var string[]|resource|false|object|null|Foo|Bar\\Baz|bool[]|string|array|int */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<int, string>|null Foo */","input":"<?php /** @var null|array<int, string> Foo */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<int, array<string>>|null Foo */","input":"<?php /** @var null|array<int, array<string>> Foo */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var ?Bar|Foo */","input":"<?php /** @var Foo|?Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var Bar|?Foo */","input":"<?php /** @var ?Foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var ?\\Bar|Foo */","input":"<?php /** @var Foo|?\\Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var Bar|?\\Foo */","input":"<?php /** @var ?\\Foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<null|string> */","input":"<?php /** @var array<string|null> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<int|string, null|string> */","input":"<?php /** @var array<string|int, string|null> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<int|string,     array<int|string, null|string>> */","input":"<?php /** @var array<string|int,     array<string|int, string|null>> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var null|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var null|\\null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var \\null|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var \\null|\\null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var int|\\null|string */","input":"<?php /** @var string|\\null|int */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<int|\\null|string> */","input":"<?php /** @var array<string|\\null|int> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var array<int, array<int, array<int, array<int, array<null|OutputInterface>>>>> */","input":"<?php /** @var array<int, array<int, array<int, array<int, array<OutputInterface|null>>>>> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var Foo|Foo[]|Foo\\Bar|Foo_Bar|null */","input":"<?php /** @var Foo[]|null|Foo|Foo\\Bar|Foo_Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @return array<int, callable(array<string, null|string> , DateTime): bool> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @return A&B&C */","input":"<?php /** @return A&C&B */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @return array<A&B&C> */","input":"<?php /** @return array<A&C&B> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @return array<A&B&C>|bool|string */","input":"<?php /** @return bool|array<A&B&C>|string */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @return A&B<X|Y|Z>&C&D */","input":"<?php /** @return A&D&B<X|Y|Z>&C */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param A|(B&C) */","input":"<?php /** @param (C&B)|A */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param A|((A&B)|(B&C)) */","input":"<?php /** @param ((B&C)|(B&A))|A */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param A&(B&C) */","input":"<?php /** @param (C&B)&A */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param (A&C)|(B&C)|(C&D) */","input":"<?php /** @param (C&A)|(C&B)|(C&D) */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param \\A|(\\B&\\C)|D */","input":"<?php /** @param D|\\A|(\\C&\\B) */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @param A|((B&C)|D) */","input":"<?php /** @param (D|(C&B))|A */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var Closure<T>(T): T|null|string */","input":"<?php /** @var string|Closure<T>(T): T|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var \\Closure<T of Model, T2, T3>(A|T, T3, T2): (T|T2)|null|string */","input":"<?php /** @var string|\\Closure<T of Model, T2, T3>(T|A, T3, T2): (T2|T)|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"none"},"expected":"<?php /** @var Closure<Closure_can_be_regular_class>|null|string */","input":"<?php /** @var string|Closure<Closure_can_be_regular_class>|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var int|string|null */","input":"<?php /** @var string|int|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @param Bar|\\Foo */","input":"<?php /** @param \\Foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @property-read \\Bar|Foo */","input":"<?php /** @property-read Foo|\\Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @property-write bar|Foo */","input":"<?php /** @property-write Foo|bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @return Bar|foo */","input":"<?php /** @return foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @method \\Bar|Foo foo(\\Bar|Foo $foo, \\Bar|Foo $bar) */","input":"<?php /** @method Foo|\\Bar foo(Foo|\\Bar $foo, Foo|\\Bar $bar) */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array|Bar\\Baz|bool[]|false|Foo|int|object|resource|string|string[]|null */","input":"<?php /** @var string[]|resource|false|object|null|Foo|Bar\\Baz|bool[]|string|array|int */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, string>|null Foo */","input":"<?php /** @var null|array<int, string> Foo */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, array<string>>|null Foo */","input":"<?php /** @var null|array<int, array<string>> Foo */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var int|string|NULL */","input":"<?php /** @var string|int|NULL */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var ?Bar|Foo */","input":"<?php /** @var Foo|?Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var Bar|?Foo */","input":"<?php /** @var ?Foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var ?\\Bar|Foo */","input":"<?php /** @var Foo|?\\Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var Bar|?\\Foo */","input":"<?php /** @var ?\\Foo|Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int|string|null> */","input":"<?php /** @var array<string|int|null> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int|string, int|string|null> */","input":"<?php /** @var array<string|int, string|int|null> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int|string,     array<int|string, int|string|null>> */","input":"<?php /** @var array<string|int,     array<string|int, string|int|null>> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var null|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var null|\\null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var \\null|null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var \\null|\\null */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int|string|\\null> */","input":"<?php /** @var array<string|\\null|int> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var array<int, array<int, array<int, array<int, array<OutputInterface|null>>>>> */","input":"<?php /** @var array<int, array<int, array<int, array<int, array<null|OutputInterface>>>>> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var Foo|Foo[]|Foo\\Bar|Foo_Bar|null */","input":"<?php /** @var Foo[]|null|Foo|Foo\\Bar|Foo_Bar */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @return array<int, callable(array<string, string|null> , DateTime): bool> */","input":"<?php /** @return array<int, callable(array<string, null|string> , DateTime): bool> */"}
+{"config":{"sort_algorithm":"alpha","null_adjustment":"always_last"},"expected":"<?php /** @var ?Deferred<TestLocations> */"}
+{"config":{"case_sensitive":true},"expected":"<?php /** @var AA|Aaa */","input":"<?php /** @var Aaa|AA */"}

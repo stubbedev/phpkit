@@ -1,0 +1,22 @@
+{"config":{},"expected":"<?php\nbeginning:\necho $guard ? 1 : 2;","input":"<?php\nbeginning:\necho $guard?1:2;"}
+{"config":{},"expected":"<?php\nfunction A(){}\nbeginning:\necho $guard ? 1 : 2;","input":"<?php\nfunction A(){}\nbeginning:\necho $guard?1:2;"}
+{"config":{},"expected":"<?php\n;\nbeginning:\necho $guard ? 1 : 2;","input":"<?php\n;\nbeginning:\necho $guard?1:2;"}
+{"config":{},"expected":"<?php\n{\nbeginning:\necho $guard ? 1 : 2;}","input":"<?php\n{\nbeginning:\necho $guard?1:2;}"}
+{"config":{},"expected":"<?php $a instanceof static ? $b : $c;","input":"<?php $a instanceof static?$b:$c;"}
+{"config":{},"expected":"<?php $a = $a ? 1 : 0;","input":"<?php $a = $a  ? 1 : 0;"}
+{"config":{},"expected":"<?php $a = $a ?\n#\n: $b;"}
+{"config":{},"expected":"<?php $a = $a#\n ? \n#\n1 : 0;"}
+{"config":{},"expected":"<?php $val = (1===1) ? true : false;","input":"<?php $val = (1===1)?true:false;"}
+{"config":{},"expected":"<?php $val = 1===1 ? true : false;","input":"<?php $val = 1===1?true:false;"}
+{"config":{},"expected":"<?php\n$a = $b ? 2 : ($bc ? 2 : 3);\n$a = $bc ? 2 : 3;","input":"<?php\n$a = $b   ?   2  :    ($bc?2:3);\n$a = $bc?2:3;"}
+{"config":{},"expected":"<?php $config = $config ?: new Config();","input":"<?php $config = $config ? : new Config();"}
+{"config":{},"expected":"<?php\n$a = $b ? (\n        $c + 1\n    ) : (\n        $d + 1\n    );"}
+{"config":{},"expected":"<?php\n$a = $b\n    ? $c\n    : $d;","input":"<?php\n$a = $b\n    ?$c\n    :$d;"}
+{"config":{},"expected":"<?php\n$a = $b  //\n    ? $c  /**/\n    : $d;","input":"<?php\n$a = $b  //\n    ?$c  /**/\n    :$d;"}
+{"config":{},"expected":"<?php\n$a = ($b\n    ? $c\n    : ($d\n        ? $e\n        : $f\n    )\n);"}
+{"config":{},"expected":"<?php\n$a = ($b\n    ? ($c1 ? $c2 : ($c3a ?: $c3b))\n    : ($d1 ? $d2 : $d3)\n);","input":"<?php\n$a = ($b\n    ? ($c1?$c2:($c3a? :$c3b))\n    : ($d1?$d2:$d3)\n);"}
+{"config":{},"expected":"<?php\n                $foo = $isBar ? 1 : 2;\n                switch ($foo) {\n                    case 1: return 3;\n                    case 2: return 4;\n                }\n                ","input":"<?php\n                $foo = $isBar? 1 : 2;\n                switch ($foo) {\n                    case 1: return 3;\n                    case 2: return 4;\n                }\n                "}
+{"config":{},"expected":"<?php\n                return $isBar ? array_sum(array_map(function ($x) { switch ($x) { case 1: return $y ? 2 : 3; case 4: return 5; } }, [1, 2, 3])) : 128;\n                ","input":"<?php\n                return $isBar?array_sum(array_map(function ($x) { switch ($x) { case 1: return $y? 2 : 3; case 4: return 5; } }, [1, 2, 3])):128;\n                "}
+{"config":{},"expected":"<?php\n                declare(ticks=1):enddeclare;\n                for ($i = 0; $i < 100; $i++): echo \".\"; endfor;\n                foreach ($foo as $bar): $i++; endforeach;\n                if ($x === 1): echo \"One\"; elseif ($x === 2): echo \"Two\"; else: echo \"Three\"; endif;\n                switch (true): default: return 0; endswitch;\n                while ($i > 10): $i--; endwhile;\n                /* ternary operator to make the file a candidate for fixing */ true ? 1 : 0;\n                "}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    public function __construct(\n        private ?string $foo = null,\n        protected ?string $bar = null,\n        public ?string $xyz = null,\n    ) {\n        /* ternary operator to make the file a candidate for fixing */ true ? 1 : 0;\n    }\n}"}
+{"config":{},"expected":"<?php\n\nenum TaskType: int\n{\n    public function foo(bool $value): string\n    {\n        return $value ? 'foo' : 'bar';\n    }\n}"}

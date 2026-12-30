@@ -1,0 +1,32 @@
+{"config":{},"expected":"<?php $a = '';","input":"<?php $a = \"\";"}
+{"config":{},"expected":"<?php $a = 'foo bar';","input":"<?php $a = \"foo bar\";"}
+{"config":{},"expected":"<?php $a = b'';","input":"<?php $a = b\"\";"}
+{"config":{},"expected":"<?php $a = B'';","input":"<?php $a = B\"\";"}
+{"config":{},"expected":"<?php $a = b'foo bar';","input":"<?php $a = b\"foo bar\";"}
+{"config":{},"expected":"<?php $a = B'foo bar';","input":"<?php $a = B\"foo bar\";"}
+{"config":{},"expected":"<?php $a = 'foo\n                    bar';","input":"<?php $a = \"foo\n                    bar\";"}
+{"config":{},"expected":"<?php $a = 'foo'.'bar'.\"$baz\";","input":"<?php $a = 'foo'.\"bar\".\"$baz\";"}
+{"config":{},"expected":"<?php $a = 'foo \"bar\"';","input":"<?php $a = \"foo \\\"bar\\\"\";"}
+{"config":{},"expected":"<?php $a = '\\\\foo\\\\bar\\\\\\\\';","input":"<?php $a = \"\\\\foo\\\\bar\\\\\\\\\";"}
+{"config":{},"expected":"<?php $a = 'foo $bar7';","input":"<?php $a = \"foo \\$bar7\";"}
+{"config":{},"expected":"<?php $a = 'foo $(bar7)';","input":"<?php $a = \"foo \\$(bar7)\";"}
+{"config":{},"expected":"<?php $a = 'foo \\\\($bar8)';","input":"<?php $a = \"foo \\\\(\\$bar8)\";"}
+{"config":{},"expected":"<?php $a = \"foo \\\" \\$$bar\";"}
+{"config":{},"expected":"<?php $a = b\"foo \\\" \\$$bar\";"}
+{"config":{},"expected":"<?php $a = B\"foo \\\" \\$$bar\";"}
+{"config":{},"expected":"<?php $a = \"foo 'bar'\";"}
+{"config":{},"expected":"<?php $a = b\"foo 'bar'\";"}
+{"config":{},"expected":"<?php $a = B\"foo 'bar'\";"}
+{"config":{},"expected":"<?php $a = \"foo $bar\";"}
+{"config":{},"expected":"<?php $a = b\"foo $bar\";"}
+{"config":{},"expected":"<?php $a = B\"foo $bar\";"}
+{"config":{},"expected":"<?php $a = \"foo ${bar}\";"}
+{"config":{},"expected":"<?php $a = b\"foo ${bar}\";"}
+{"config":{},"expected":"<?php $a = B\"foo ${bar}\";"}
+{"config":{},"expected":"<?php $a = \"foo\\n bar\";"}
+{"config":{},"expected":"<?php $a = b\"foo\\n bar\";"}
+{"config":{},"expected":"<?php $a = B\"foo\\n bar\";"}
+{"config":{},"expected":"<?php $a = \"\\\\\\n\";"}
+{"config":{"strings_containing_single_quote_chars":true},"expected":"<?php $a = 'foo \\'bar\\'';","input":"<?php $a = \"foo 'bar'\";"}
+{"config":{"strings_containing_single_quote_chars":true},"expected":"<?php\n// none\n$a = 'start \\' end';\n// one escaped backslash\n$b = 'start \\\\\\' end';\n// two escaped backslash\n$c = 'start \\\\\\\\\\' end';","input":"<?php\n// none\n$a = \"start ' end\";\n// one escaped backslash\n$b = \"start \\\\' end\";\n// two escaped backslash\n$c = \"start \\\\\\\\' end\";"}
+{"config":{"strings_containing_single_quote_chars":true},"expected":"<?php\n// one unescaped backslash\n$a = \"start \\' end\";\n// one escaped + one unescaped backslash\n$b = \"start \\\\\\' end\";"}

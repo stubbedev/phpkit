@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php\nfinal class Example\n{\n    use Foo;use Bar;\n}\n","input":"<?php\nfinal class Example\n{\n    use Foo, Bar;\n}\n"}
+{"config":{},"expected":"<?php\nfinal class Example\n{\n    use Foo;use Bar;\n}\n","input":"<?php\nfinal class Example\n{\n    use Foo,Bar;\n}\n"}
+{"config":{},"expected":"<?php\nuse Foo\\Bar, Foo\\Bar2; // do not touch\n\nfinal class Example\n{\n    use Foo;use Bar ;\n}\n","input":"<?php\nuse Foo\\Bar, Foo\\Bar2; // do not touch\n\nfinal class Example\n{\n    use Foo, Bar ;\n}\n"}
+{"config":{},"expected":"<?php\nclass Example\n{\n    use Foo;use Bar;\n\n    public function baz() {}\n}\n","input":"<?php\nclass Example\n{\n    use Foo, Bar;\n\n    public function baz() {}\n}\n"}
+{"config":{},"expected":"<?php\nfinal class Example\n{\n    use Foo;\n    use Foo00;use Bar01;\n    use Foo10;use Bar11;use Bar110;\n    use Foo20;use Bar20;use Bar200;use Bar201;\n}\n","input":"<?php\nfinal class Example\n{\n    use Foo;\n    use Foo00, Bar01;\n    use Foo10, Bar11, Bar110;\n    use Foo20, Bar20, Bar200, Bar201;\n}\n"}
+{"config":{},"expected":"<?php\nfinal class Example\n{\n    use Foo;\n    use Bar;\n    use Baz;\n}\n","input":"<?php\nfinal class Example\n{\n    use Foo,\n        Bar,\n        Baz;\n}\n"}
+{"config":{},"expected":"<?php\nfinal class Example\n{\n    use Foo;\n    use Bar;\n//        Bazz,\n    use Baz;\n}\n","input":"<?php\nfinal class Example\n{\n    use Foo,\n        Bar,\n//        Bazz,\n        Baz;\n}\n"}
+{"config":{},"expected":"<?php\nclass Z\n{\n    use X\\Y\\Z0;use X\\Y\\Z0;use M;\n    use X\\Y\\Z1;use X\\Y\\Z1;\n}\n                ","input":"<?php\nclass Z\n{\n    use X\\Y\\Z0, X\\Y\\Z0, M;\n    use X\\Y\\Z1, X\\Y\\Z1;\n}\n                "}
+{"config":{},"expected":"<?php\nclass ZZ\n{#1\nuse#2\nZ/* 2 */ #3\n#4\n;#5\n#6\nuse T#7\n#8\n;#9\n#10\n}\n","input":"<?php\nclass ZZ\n{#1\nuse#2\nZ/* 2 */ #3\n#4\n,#5\n#6\nT#7\n#8\n;#9\n#10\n}\n"}
+{"config":{},"expected":"<?php\nnamespace Foo;\n\nclass Test1\n{\n    use A;use B; /** use A2, B2; */\n}\n\n?>\n<?php\n\nclass Test2\n{\n    use A1;use B1; # use A2, B2;\n}\n","input":"<?php\nnamespace Foo;\n\nclass Test1\n{\n    use A, B; /** use A2, B2; */\n}\n\n?>\n<?php\n\nclass Test2\n{\n    use A1, B1; # use A2, B2;\n}\n"}
+{"config":{},"expected":"<?php\n                class Talker {\n    use A, B {\n        B::smallTalk insteadof A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{},"expected":"<?php new class { use A;use B;}?>","input":"<?php new class { use A, B;}?>"}

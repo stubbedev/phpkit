@@ -1,0 +1,120 @@
+{"config":{},"expected":"<?php $x = new X(foo(/**/));"}
+{"config":{},"expected":"<?php $xyz = new X(new Y(new Z(/**/ foo())));"}
+{"config":{},"expected":"<?php $self = new self(a);"}
+{"config":{},"expected":"<?php class A { public function B(){ $static = new static(new \\SplFileInfo(__FILE__)); }}"}
+{"config":{},"expected":"<?php $static = new self(new \\SplFileInfo(__FILE__));"}
+{"config":{},"expected":"<?php $x = new X/**/ /**/ /**//**//**/ /**//**/   (/**/ /**/ /**//**//**/ /**//**/)/**/ /**/ /**//**//**/ /**//**/;/**/ /**/ /**//**//**/ /**//**/"}
+{"config":{},"expected":"<?php $x = new X();","input":"<?php $x = new X;"}
+{"config":{},"expected":"<?php $y = new Y() ;","input":"<?php $y = new Y ;"}
+{"config":{},"expected":"<?php $x = new Z() /**/;//","input":"<?php $x = new Z /**/;//"}
+{"config":{},"expected":"<?php $foo = new $foo();","input":"<?php $foo = new $foo;"}
+{"config":{},"expected":"<?php\n                    $bar1 = new $foo[0]->bar();\n                    $bar2 = new $foo[0][1]->bar();\n                "}
+{"config":{},"expected":"<?php $xyz = new X(new Y(new Z()));","input":"<?php $xyz = new X(new Y(new Z));"}
+{"config":{},"expected":"<?php $foo = (new $bar())->foo;","input":"<?php $foo = (new $bar)->foo;"}
+{"config":{},"expected":"<?php $foo = (new $bar((new Foo())->bar))->foo;","input":"<?php $foo = (new $bar((new Foo)->bar))->foo;"}
+{"config":{},"expected":"<?php $a = new X() . \"foo\";","input":"<?php $a = new X . \"foo\";"}
+{"config":{},"expected":"<?php $a = new X() ?? $b;","input":"<?php $a = new X ?? $b;"}
+{"config":{},"expected":"<?php $self = new self();","input":"<?php $self = new self;"}
+{"config":{},"expected":"<?php $static = new static();","input":"<?php $static = new static;"}
+{"config":{},"expected":"<?php $a = array( \"key\" => new DateTime(), );","input":"<?php $a = array( \"key\" => new DateTime, );"}
+{"config":{},"expected":"<?php $a = array( \"key\" => new DateTime() );","input":"<?php $a = array( \"key\" => new DateTime );"}
+{"config":{},"expected":"<?php $a = new $b[$c]();","input":"<?php $a = new $b[$c];"}
+{"config":{},"expected":"<?php $a = new $b[$c][0]();","input":"<?php $a = new $b[$c][0];"}
+{"config":{},"expected":"<?php $a = new $b[$c[$d ? foo() : bar(\"bar[...]\") - 1]]();","input":"<?php $a = new $b[$c[$d ? foo() : bar(\"bar[...]\") - 1]];"}
+{"config":{},"expected":"<?php $a = new $b['class']();","input":"<?php $a = new $b['class'];"}
+{"config":{},"expected":"<?php $a = new $b['class'] ($foo['bar']);"}
+{"config":{},"expected":"<?php $a = new $b['class'] () ;"}
+{"config":{},"expected":"<?php $a = new $b[$c] ($hello[$world]) ;"}
+{"config":{},"expected":"<?php $a = new $b['class']()\r\n\t ;","input":"<?php $a = new $b['class']\r\n\t ;"}
+{"config":{},"expected":"<?php $a = $b ? new DateTime() : $b;","input":"<?php $a = $b ? new DateTime : $b;"}
+{"config":{},"expected":"<?php new self::$adapters[$name][\"adapter\"]();","input":"<?php new self::$adapters[$name][\"adapter\"];"}
+{"config":{},"expected":"<?php $a = new \\Exception()?> <?php echo 1;","input":"<?php $a = new \\Exception?> <?php echo 1;"}
+{"config":{},"expected":"<?php $b = new \\StdClass() /**/?>","input":"<?php $b = new \\StdClass /**/?>"}
+{"config":{},"expected":"<?php $a = new Foo() instanceof Foo;","input":"<?php $a = new Foo instanceof Foo;"}
+{"config":{},"expected":"<?php\n                    $a = new Foo() + 1;\n                    $a = new Foo() - 1;\n                    $a = new Foo() * 1;\n                    $a = new Foo() / 1;\n                    $a = new Foo() % 1;\n                ","input":"<?php\n                    $a = new Foo + 1;\n                    $a = new Foo - 1;\n                    $a = new Foo * 1;\n                    $a = new Foo / 1;\n                    $a = new Foo % 1;\n                "}
+{"config":{},"expected":"<?php\n                    $a = new Foo() & 1;\n                    $a = new Foo() | 1;\n                    $a = new Foo() ^ 1;\n                    $a = new Foo() << 1;\n                    $a = new Foo() >> 1;\n                ","input":"<?php\n                    $a = new Foo & 1;\n                    $a = new Foo | 1;\n                    $a = new Foo ^ 1;\n                    $a = new Foo << 1;\n                    $a = new Foo >> 1;\n                "}
+{"config":{},"expected":"<?php\n                    $a = new Foo() and 1;\n                    $a = new Foo() or 1;\n                    $a = new Foo() xor 1;\n                    $a = new Foo() && 1;\n                    $a = new Foo() || 1;\n                ","input":"<?php\n                    $a = new Foo and 1;\n                    $a = new Foo or 1;\n                    $a = new Foo xor 1;\n                    $a = new Foo && 1;\n                    $a = new Foo || 1;\n                "}
+{"config":{},"expected":"<?php\n                    if (new DateTime() > $this->startDate) {}\n                    if (new DateTime() >= $this->startDate) {}\n                    if (new DateTime() < $this->startDate) {}\n                    if (new DateTime() <= $this->startDate) {}\n                    if (new DateTime() == $this->startDate) {}\n                    if (new DateTime() != $this->startDate) {}\n                    if (new DateTime() <> $this->startDate) {}\n                    if (new DateTime() === $this->startDate) {}\n                    if (new DateTime() !== $this->startDate) {}\n                ","input":"<?php\n                    if (new DateTime > $this->startDate) {}\n                    if (new DateTime >= $this->startDate) {}\n                    if (new DateTime < $this->startDate) {}\n                    if (new DateTime <= $this->startDate) {}\n                    if (new DateTime == $this->startDate) {}\n                    if (new DateTime != $this->startDate) {}\n                    if (new DateTime <> $this->startDate) {}\n                    if (new DateTime === $this->startDate) {}\n                    if (new DateTime !== $this->startDate) {}\n                "}
+{"config":{},"expected":"<?php $a = new \\stdClass() ? $b : $c;","input":"<?php $a = new \\stdClass ? $b : $c;"}
+{"config":{},"expected":"<?php foreach (new Collection() as $x) {}","input":"<?php foreach (new Collection as $x) {}"}
+{"config":{},"expected":"<?php $a = [(string) new Foo() => 1];","input":"<?php $a = [(string) new Foo => 1];"}
+{"config":{},"expected":"<?php $a = [ \"key\" => new DateTime(), ];","input":"<?php $a = [ \"key\" => new DateTime, ];"}
+{"config":{},"expected":"<?php $a = [ \"key\" => new DateTime() ];","input":"<?php $a = [ \"key\" => new DateTime ];"}
+{"config":{},"expected":"<?php\n                    $a = new Foo() ** 1;\n                ","input":"<?php\n                    $a = new Foo ** 1;\n                "}
+{"config":{},"expected":"<?php\n                    $a = new Foo() <=> 1;\n                ","input":"<?php\n                    $a = new Foo <=> 1;\n                "}
+{"config":{},"expected":"<?php $a = new $b['class']/* */()\r\n\t ;"}
+{"config":{},"expected":"<?php $a = new $b['class'] /* */()\r\n\t ;"}
+{"config":{},"expected":"<?php $a = new $b['class']()/* */;","input":"<?php $a = new $b['class']/* */;"}
+{"config":{},"expected":"<?php $a = new $b['class']() /* */;","input":"<?php $a = new $b['class'] /* */;"}
+{"config":{"named_class":false},"expected":"<?php $x = new X(foo(/**/));"}
+{"config":{"named_class":false},"expected":"<?php $xyz = new X(new Y(new Z(/**/ foo())));"}
+{"config":{"named_class":false},"expected":"<?php $a = new X . \"foo\";","input":"<?php $a = new X() . \"foo\";"}
+{"config":{"named_class":false},"expected":"<?php $a = new X ?? $b;","input":"<?php $a = new X() ?? $b;"}
+{"config":{"named_class":false},"expected":"<?php $self = new self(a);"}
+{"config":{"named_class":false},"expected":"<?php $bar1 = new $foo->bar[\"baz\"];","input":"<?php $bar1 = new $foo->bar[\"baz\"]();"}
+{"config":{"named_class":false},"expected":"<?php class A { public function B(){ $static = new static(new \\SplFileInfo(__FILE__)); }}"}
+{"config":{"named_class":false},"expected":"<?php $static = new self(new \\SplFileInfo(__FILE__));"}
+{"config":{"named_class":false},"expected":"<?php $x = new X/**/ /**/ /**//**//**/ /**//**/   /**/ /**/ /**//**//**/ /**//**//**/ /**/ /**//**//**/ /**//**/;/**/ /**/ /**//**//**/ /**//**/","input":"<?php $x = new X/**/ /**/ /**//**//**/ /**//**/   (/**/ /**/ /**//**//**/ /**//**/)/**/ /**/ /**//**//**/ /**//**/;/**/ /**/ /**//**//**/ /**//**/"}
+{"config":{"named_class":false},"expected":"<?php $x = new X;","input":"<?php $x = new X();"}
+{"config":{"named_class":false},"expected":"<?php $y = new Y ;","input":"<?php $y = new Y() ;"}
+{"config":{"named_class":false},"expected":"<?php $x = new Z /**/;//","input":"<?php $x = new Z() /**/;//"}
+{"config":{"named_class":false},"expected":"<?php $foo = new $foo;","input":"<?php $foo = new $foo();"}
+{"config":{"named_class":false},"expected":"<?php $xyz = new X(new Y(new Z));","input":"<?php $xyz = new X(new Y(new Z()));"}
+{"config":{"named_class":false},"expected":"<?php $foo = (new $bar)->foo;","input":"<?php $foo = (new $bar())->foo;"}
+{"config":{"named_class":false},"expected":"<?php $foo = (new $bar((new Foo)->bar))->foo;","input":"<?php $foo = (new $bar((new Foo())->bar))->foo;"}
+{"config":{"named_class":false},"expected":"<?php $self = new self;","input":"<?php $self = new self();"}
+{"config":{"named_class":false},"expected":"<?php $static = new static;","input":"<?php $static = new static();"}
+{"config":{"named_class":false},"expected":"<?php $a = array( \"key\" => new DateTime, );","input":"<?php $a = array( \"key\" => new DateTime(), );"}
+{"config":{"named_class":false},"expected":"<?php $a = array( \"key\" => new DateTime );","input":"<?php $a = array( \"key\" => new DateTime() );"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b[$c];","input":"<?php $a = new $b[$c]();"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b[$c][0];","input":"<?php $a = new $b[$c][0]();"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b[$c[$d ? foo() : bar(\"bar[...]\") - 1]];","input":"<?php $a = new $b[$c[$d ? foo() : bar(\"bar[...]\") - 1]]();"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class'];","input":"<?php $a = new $b['class']();"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class'] ($foo['bar']);"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class']  ;","input":"<?php $a = new $b['class'] () ;"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b[$c] ($hello[$world]) ;"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class']\r\n\t ;","input":"<?php $a = new $b['class']()\r\n\t ;"}
+{"config":{"named_class":false},"expected":"<?php $a = $b ? new DateTime : $b;","input":"<?php $a = $b ? new DateTime() : $b;"}
+{"config":{"named_class":false},"expected":"<?php new self::$adapters[$name][\"adapter\"];","input":"<?php new self::$adapters[$name][\"adapter\"]();"}
+{"config":{"named_class":false},"expected":"<?php $a = new \\Exception?> <?php echo 1;","input":"<?php $a = new \\Exception()?> <?php echo 1;"}
+{"config":{"named_class":false},"expected":"<?php $b = new \\StdClass /**/?>","input":"<?php $b = new \\StdClass() /**/?>"}
+{"config":{"named_class":false},"expected":"<?php $a = new Foo instanceof Foo;","input":"<?php $a = new Foo() instanceof Foo;"}
+{"config":{"named_class":false},"expected":"<?php\n                    $a = new Foo + 1;\n                    $a = new Foo - 1;\n                    $a = new Foo * 1;\n                    $a = new Foo / 1;\n                    $a = new Foo % 1;\n                ","input":"<?php\n                    $a = new Foo() + 1;\n                    $a = new Foo() - 1;\n                    $a = new Foo() * 1;\n                    $a = new Foo() / 1;\n                    $a = new Foo() % 1;\n                "}
+{"config":{"named_class":false},"expected":"<?php\n                    $a = new Foo & 1;\n                    $a = new Foo | 1;\n                    $a = new Foo ^ 1;\n                    $a = new Foo << 1;\n                    $a = new Foo >> 1;\n                ","input":"<?php\n                    $a = new Foo() & 1;\n                    $a = new Foo() | 1;\n                    $a = new Foo() ^ 1;\n                    $a = new Foo() << 1;\n                    $a = new Foo() >> 1;\n                "}
+{"config":{"named_class":false},"expected":"<?php\n                    $a = new Foo and 1;\n                    $a = new Foo or 1;\n                    $a = new Foo xor 1;\n                    $a = new Foo && 1;\n                    $a = new Foo || 1;\n                ","input":"<?php\n                    $a = new Foo() and 1;\n                    $a = new Foo() or 1;\n                    $a = new Foo() xor 1;\n                    $a = new Foo() && 1;\n                    $a = new Foo() || 1;\n                "}
+{"config":{"named_class":false},"expected":"<?php\n                    if (new DateTime > $this->startDate) {}\n                    if (new DateTime >= $this->startDate) {}\n                    if (new DateTime < $this->startDate) {}\n                    if (new DateTime <= $this->startDate) {}\n                    if (new DateTime == $this->startDate) {}\n                    if (new DateTime != $this->startDate) {}\n                    if (new DateTime <> $this->startDate) {}\n                    if (new DateTime === $this->startDate) {}\n                    if (new DateTime !== $this->startDate) {}\n                ","input":"<?php\n                    if (new DateTime() > $this->startDate) {}\n                    if (new DateTime() >= $this->startDate) {}\n                    if (new DateTime() < $this->startDate) {}\n                    if (new DateTime() <= $this->startDate) {}\n                    if (new DateTime() == $this->startDate) {}\n                    if (new DateTime() != $this->startDate) {}\n                    if (new DateTime() <> $this->startDate) {}\n                    if (new DateTime() === $this->startDate) {}\n                    if (new DateTime() !== $this->startDate) {}\n                "}
+{"config":{"named_class":false},"expected":"<?php $a = new \\stdClass ? $b : $c;","input":"<?php $a = new \\stdClass() ? $b : $c;"}
+{"config":{"named_class":false},"expected":"<?php foreach (new Collection as $x) {}","input":"<?php foreach (new Collection() as $x) {}"}
+{"config":{"named_class":false},"expected":"<?php $a = [(string) new Foo => 1];","input":"<?php $a = [(string) new Foo() => 1];"}
+{"config":{"named_class":false},"expected":"<?php $a = [ \"key\" => new DateTime, ];","input":"<?php $a = [ \"key\" => new DateTime(), ];"}
+{"config":{"named_class":false},"expected":"<?php $a = [ \"key\" => new DateTime ];","input":"<?php $a = [ \"key\" => new DateTime() ];"}
+{"config":{"named_class":false},"expected":"<?php\n                    $a = new Foo ** 1;\n                ","input":"<?php\n                    $a = new Foo() ** 1;\n                "}
+{"config":{"named_class":false},"expected":"<?php\n                    $a = new Foo <=> 1;\n                ","input":"<?php\n                    $a = new Foo() <=> 1;\n                "}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class']/* */\r\n\t ;","input":"<?php $a = new $b['class']/* */()\r\n\t ;"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class'] /* */\r\n\t ;","input":"<?php $a = new $b['class'] /* */()\r\n\t ;"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class']/* */;","input":"<?php $a = new $b['class']()/* */;"}
+{"config":{"named_class":false},"expected":"<?php $a = new $b['class'] /* */;","input":"<?php $a = new $b['class']() /* */;"}
+{"config":{},"expected":"<?php $a = new class($a) {use SomeTrait;};"}
+{"config":{},"expected":"<?php $a = new class(foo(/**/)) implements Foo{};"}
+{"config":{},"expected":"<?php $a = new class($c[\"d\"]) /**/ extends Bar1{};"}
+{"config":{},"expected":"<?php $a = new class($e->f  )  extends Bar2 implements Foo{};"}
+{"config":{},"expected":"<?php $a = new class( /**/ $g )    extends Bar3 implements Foo, Foo2{};"}
+{"config":{},"expected":"<?php $a = new class( $h  /**/) {}?>"}
+{"config":{},"expected":"<?php\n                    $a = new class() {use SomeTrait;};\n                    $a = new class() implements Foo{};\n                    $a = new class() /**/ extends Bar1{};\n                    $a = new class()  extends Bar2 implements Foo{};\n                    $a = new class()    extends Bar3 implements Foo, Foo2{};\n                    $a = new class() {}?>\n                ","input":"<?php\n                    $a = new class {use SomeTrait;};\n                    $a = new class implements Foo{};\n                    $a = new class /**/ extends Bar1{};\n                    $a = new class  extends Bar2 implements Foo{};\n                    $a = new class    extends Bar3 implements Foo, Foo2{};\n                    $a = new class {}?>\n                "}
+{"config":{},"expected":"<?php\n                    class A {\n                        public function B() {\n                            $static = new static(new class(){});\n                        }\n                    }\n                ","input":"<?php\n                    class A {\n                        public function B() {\n                            $static = new static(new class{});\n                        }\n                    }\n                "}
+{"config":{"anonymous_class":false},"expected":"<?php $a = new class($a) {use SomeTrait;};"}
+{"config":{"anonymous_class":false},"expected":"<?php $a = new class(foo(/**/)) implements Foo{};"}
+{"config":{"anonymous_class":false},"expected":"<?php $a = new class($c[\"d\"]) /**/ extends Bar1{};"}
+{"config":{"anonymous_class":false},"expected":"<?php $a = new class($e->f  )  extends Bar2 implements Foo{};"}
+{"config":{"anonymous_class":false},"expected":"<?php $a = new class( /**/ $g )    extends Bar3 implements Foo, Foo2{};"}
+{"config":{"anonymous_class":false},"expected":"<?php $a = new class( $h  /**/) {}?>"}
+{"config":{"anonymous_class":false},"expected":"<?php\n                    $a = new class {use SomeTrait;};\n                    $a = new class implements Foo{};\n                    $a = new class /**/ extends Bar1{};\n                    $a = new class  extends Bar2 implements Foo{};\n                    $a = new class    extends Bar3 implements Foo, Foo2{};\n                    $a = new class    {}?>\n                ","input":"<?php\n                    $a = new class() {use SomeTrait;};\n                    $a = new class() implements Foo{};\n                    $a = new class() /**/ extends Bar1{};\n                    $a = new class()  extends Bar2 implements Foo{};\n                    $a = new class()    extends Bar3 implements Foo, Foo2{};\n                    $a = new class ( )  {}?>\n                "}
+{"config":{"anonymous_class":false},"expected":"<?php\n                    class A {\n                        public function B() {\n                            $static = new static(new class{});\n                        }\n                    }\n                ","input":"<?php\n                    class A {\n                        public function B() {\n                            $static = new static(new class(){});\n                        }\n                    }\n                "}
+{"config":{},"expected":"<?php $a = new (foo());"}
+{"config":{},"expected":"<?php $a = match ($b) { 1 => new X(), default => new Y() };","input":"<?php $a = match ($b) { 1 => new X, default => new Y };"}
+{"config":{},"expected":"<?php\n\nclass Bar {\n    public function __construct(int $a = null) {\n        echo $a;\n    }\n};\n\n$foo = \"B\";\n\n$a = new ($foo.\"ar\");"}
+{"config":{},"expected":"<?php\n                $bar1 = new $foo[0]?->bar();\n                $bar2 = new $foo[0][1]?->bar();\n            "}
+{"config":{},"expected":"<?php $a = new\n                #[Internal]\n                class(){};\n            ","input":"<?php $a = new\n                #[Internal]\n                class{};\n            "}
+{"config":{},"expected":"<?php\nfunction test(\n    $foo = new A(),\n    $baz = new C(x: 2),\n) {\n}\n\nclass Test {\n    public function __construct(\n        public $prop = new Foo(),\n    ) {}\n}\n\nstatic $x = new Foo();\n\nconst C = new Foo();\n\nfunction test2($param = new Foo()) {}\n","input":"<?php\nfunction test(\n    $foo = new A,\n    $baz = new C(x: 2),\n) {\n}\n\nclass Test {\n    public function __construct(\n        public $prop = new Foo,\n    ) {}\n}\n\nstatic $x = new Foo;\n\nconst C = new Foo;\n\nfunction test2($param = new Foo) {}\n"}
+{"config":{},"expected":"<?php\n            class A {public function test(): void {}}\n\n            new A()->test();\n            (new A())->test();\n            ","input":"<?php\n            class A {public function test(): void {}}\n\n            new A()->test();\n            (new A)->test();\n            "}
+{"config":{"anonymous_class":false,"named_class":false},"expected":"<?php\n            class A {public function test(): void {}}\n\n            new A()->test();\n            (new A)->test();\n            ","input":"<?php\n            class A {public function test(): void {}}\n\n            new A()->test();\n            (new A())->test();\n            "}

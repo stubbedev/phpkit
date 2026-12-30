@@ -1,0 +1,66 @@
+{"config":{"style":"pre"},"expected":"<?php ++$a;","input":"<?php $a++;"}
+{"config":{"style":"post"},"expected":"<?php $a++;","input":"<?php ++$a;"}
+{"config":{"style":"pre"},"expected":"<?php ++$$a;","input":"<?php $$a++;"}
+{"config":{"style":"post"},"expected":"<?php $$a++;","input":"<?php ++$$a;"}
+{"config":{"style":"pre"},"expected":"<?php ++${\"a\"};","input":"<?php ${\"a\"}++;"}
+{"config":{"style":"post"},"expected":"<?php ${\"a\"}++;","input":"<?php ++${\"a\"};"}
+{"config":{"style":"pre"},"expected":"<?php --$a;","input":"<?php $a--;"}
+{"config":{"style":"post"},"expected":"<?php $a--;","input":"<?php --$a;"}
+{"config":{"style":"pre"},"expected":"<?php foo(); ++$a;","input":"<?php foo(); $a++;"}
+{"config":{"style":"post"},"expected":"<?php foo(); $a++;","input":"<?php foo(); ++$a;"}
+{"config":{"style":"pre"},"expected":"<?php if (true) { ++$a; }","input":"<?php if (true) { $a++; }"}
+{"config":{"style":"post"},"expected":"<?php if (true) { $a++; }","input":"<?php if (true) { ++$a; }"}
+{"config":{"style":"pre"},"expected":"<?php if (true) {} ++$a;","input":"<?php if (true) {} $a++;"}
+{"config":{"style":"post"},"expected":"<?php if (true) {} $a++;","input":"<?php if (true) {} ++$a;"}
+{"config":{"style":"pre"},"expected":"<?php for ($i = 0; $i < $count; ++$i) {}","input":"<?php for ($i = 0; $i < $count; $i++) {}"}
+{"config":{"style":"post"},"expected":"<?php for ($i = 0; $i < $count; $i++) {}","input":"<?php for ($i = 0; $i < $count; ++$i) {}"}
+{"config":{"style":"pre"},"expected":"<?php ++$a->foo;","input":"<?php $a->foo++;"}
+{"config":{"style":"post"},"expected":"<?php $a->foo++;","input":"<?php ++$a->foo;"}
+{"config":{"style":"pre"},"expected":"<?php ++$a->{\"foo\"};","input":"<?php $a->{\"foo\"}++;"}
+{"config":{"style":"post"},"expected":"<?php $a->{\"foo\"}++;","input":"<?php ++$a->{\"foo\"};"}
+{"config":{"style":"pre"},"expected":"<?php ++$a->$b;","input":"<?php $a->$b++;"}
+{"config":{"style":"post"},"expected":"<?php $a->$b++;","input":"<?php ++$a->$b;"}
+{"config":{"style":"pre"},"expected":"<?php ++Foo\\Bar::$bar;","input":"<?php Foo\\Bar::$bar++;"}
+{"config":{"style":"post"},"expected":"<?php Foo\\Bar::$bar++;","input":"<?php ++Foo\\Bar::$bar;"}
+{"config":{"style":"pre"},"expected":"<?php ++$a::$bar;","input":"<?php $a::$bar++;"}
+{"config":{"style":"post"},"expected":"<?php $a::$bar++;","input":"<?php ++$a::$bar;"}
+{"config":{"style":"pre"},"expected":"<?php ++$a[0];","input":"<?php $a[0]++;"}
+{"config":{"style":"post"},"expected":"<?php $a[0]++;","input":"<?php ++$a[0];"}
+{"config":{"style":"pre"},"expected":"<?php ++$a[$b];","input":"<?php $a[$b]++;"}
+{"config":{"style":"post"},"expected":"<?php $a[$b]++;","input":"<?php ++$a[$b];"}
+{"config":{"style":"pre"},"expected":"<?php $a = $b++;"}
+{"config":{"style":"post"},"expected":"<?php $a = $b++;"}
+{"config":{"style":"pre"},"expected":"<?php $a + $b++;"}
+{"config":{"style":"post"},"expected":"<?php $a + $b++;"}
+{"config":{"style":"pre"},"expected":"<?php $a++ + $b;"}
+{"config":{"style":"post"},"expected":"<?php $a++ + $b;"}
+{"config":{"style":"pre"},"expected":"<?php foo($b++);"}
+{"config":{"style":"post"},"expected":"<?php foo($b++);"}
+{"config":{"style":"pre"},"expected":"<?php foo($a, $b++);"}
+{"config":{"style":"post"},"expected":"<?php foo($a, $b++);"}
+{"config":{"style":"pre"},"expected":"<?php $a[$b++];"}
+{"config":{"style":"post"},"expected":"<?php $a[$b++];"}
+{"config":{"style":"pre"},"expected":"<?php echo $a++;"}
+{"config":{"style":"post"},"expected":"<?php echo $a++;"}
+{"config":{"style":"pre"},"expected":"<?php $a = ++$b;"}
+{"config":{"style":"post"},"expected":"<?php $a = ++$b;"}
+{"config":{"style":"pre"},"expected":"<?php $a + ++$b;"}
+{"config":{"style":"post"},"expected":"<?php $a + ++$b;"}
+{"config":{"style":"pre"},"expected":"<?php ++$a + $b;"}
+{"config":{"style":"post"},"expected":"<?php ++$a + $b;"}
+{"config":{"style":"pre"},"expected":"<?php foo(++$b);"}
+{"config":{"style":"post"},"expected":"<?php foo(++$b);"}
+{"config":{"style":"pre"},"expected":"<?php foo($a, ++$b);"}
+{"config":{"style":"post"},"expected":"<?php foo($a, ++$b);"}
+{"config":{"style":"pre"},"expected":"<?php $a[++$b];"}
+{"config":{"style":"post"},"expected":"<?php $a[++$b];"}
+{"config":{"style":"pre"},"expected":"<?php echo ++$a;"}
+{"config":{"style":"post"},"expected":"<?php echo ++$a;"}
+{"config":{"style":"pre"},"expected":"<?= ++$a;"}
+{"config":{"style":"post"},"expected":"<?= ++$a;"}
+{"config":{"style":"pre"},"expected":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        ++self::$st;\n    }\n}","input":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        self::$st++;\n    }\n}"}
+{"config":{"style":"post"},"expected":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        self::$st++;\n    }\n}","input":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        ++self::$st;\n    }\n}"}
+{"config":{"style":"pre"},"expected":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        ++static::$st;\n    }\n}","input":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        static::$st++;\n    }\n}"}
+{"config":{"style":"post"},"expected":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        static::$st++;\n    }\n}","input":"<?php class Test {\n    public function foo() {\n        $a = 123;\n        ++static::$st;\n    }\n}"}
+{"config":{"style":"pre"},"expected":"<?php if ($foo) ++$a;","input":"<?php if ($foo) $a++;"}
+{"config":{"style":"post"},"expected":"<?php if ($foo) $a++;","input":"<?php if ($foo) ++$a;"}

@@ -1,0 +1,35 @@
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = 'ab';","input":"<?php $b = 'a'.'b';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"ab\";","input":"<?php $b = 'a'.\"b\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"b\\na\";","input":"<?php $b = \"b\\n\".'a';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"bb\";","input":"<?php $b = \"b\".\"b\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a}{$b}\";","input":"<?php $b = \"{$a}\".\"{$b}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a1} {$b2}\";","input":"<?php $b = \"{$a1} \".\"{$b2}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a} {$b}\";","input":"<?php $b = \"{$a}\".\" {$b}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a}  {$b}\";","input":"<?php $b = \"{$a} \".\" {$b}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a}Z\";","input":"<?php $b = \"{$a}\".'Z';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"Y{$a}\";","input":"<?php $b = 'Y'.\"{$a}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a}   G\";","input":"<?php $b = \"{$a}   \".'G';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"V {$a}\";","input":"<?php $b = 'V'.\" {$a}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a} XX\";","input":"<?php $b = \"{$a} \".\"XX\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"XCV{$a}\";","input":"<?php $b = \"XCV\".\"{$a}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"{$a} V PO\";","input":"<?php $b = \"{$a} V \".\"PO\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $b = \"DSA   XX {$a}\";","input":"<?php $b = \"DSA\".\"   XX {$a}\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php echo \"Hello, {$fruit}s.\";","input":"<?php echo 'Hello,'  .  \" {$fruit}s.\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php echo \"Hello.He drank some juice made of {$fruit}s.Bye $user!\" /*1*//*2*/ /*3*//*4*/;","input":"<?php echo 'Hello.' /*1*/ . /*2*/ \"He drank some juice made of {$fruit}s.\"/*3*/./*4*/\"Bye $user!\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n$string = \"foobar\";\necho \"char @ -4 \\\"[$string[-2]]\\\"!\";\n","input":"<?php\n$string = \"foobar\";\necho \"char @ -4 \\\"[$string[-2]\".\"]\\\"!\";\n"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $fi = \"lk\" /* 1 *//* 2 */ ;","input":"<?php $fi = \"l\" /* 1 */ . /* 2 */ \"k\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $aT = \"\";","input":"<?php $aT = \"\".\"\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $f0 = \"abc | defg\";","input":"<?php $f0 = \"a\".\"b\".\"c | \".\"d\".\"e\".\"f\".\"g\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n$text1 = \"intro:   |   |\".\"\n               line 2 indent\";","input":"<?php\n$text1 = \"intro:   |\".\"   |\".\"\n               line 2 indent\".\"\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n$text2 = \"intro:      \".\" #a\n               line 2 indent\";","input":"<?php\n$text2 = \"intro:   \".\"   \".\" #a\n               line 2 indent\".\"\";"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n                $a0x = $b . \"c\";\n                $a1x = \"c\" . $b;\n                $b2x = foo() . \"X\";\n                $b3x = foo() . 'Y';\n                $b4x = \"Z\" . foo();\n                $b5x = 'b' . foo();\n                $b6x = 'X  \\n ' . \"\\n\\t\";\n                $b7x = \"\\n\\t\" . 'X $a';\n                $b7x = \"abc\". 1;\n                $b7x = \"def\". 1.2;\n                // bin string\n                $f202 = b\"a\".\"b\";\n                $f201 = b\"a\".b\"b\";\n                $f203 = \"a\".B\"b\";\n                echo b\"He drank some juice made of {$fruit}s.\".b\" Sliced the {$fruit}s.\";\n            "}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n                echo \"abc $d\" . \"[$e]\";\n                echo \"abc $d\" . \"[3]\";\n                echo \"abc $d\" . '[3]';\n                echo \"abc $d\" . \"->e\";\n                echo \"abc $d\" . '->e';\n                echo \"abc $d\" . \"->$e\";\n                echo \"abc $d\" . \"?->e\";\n                echo \"abc $d\" . \"?->$e\";\n                echo \"abc $d\" . '?->e';\n            "}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n                echo \"abc $d\" . \"e $f\";\n                echo \"abc $d\" . \"e\";\n                echo \"abc $d\" . \"　e\"; // contains full-width space\n                echo \"abc $d\" . 'e';\n                echo \"abc $d\" . '　e'; // contains full-width space\n                echo \"abc $d\" . \"😃\"; // with emoji\n                echo \"私の名前は$name\" . \"です\"; // multibyte characters (Japanese)\n            "}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n                echo \"$a b\";\n                echo \"$a bcde\";\n                echo \"abc ${d}e\";\n                echo \"abc $d-efg\";\n                echo \"$a bcdef\";\n                echo \"abc ${d}ef\";\n                echo \"abc $d-efgh\";\n                echo \"abc $d-$e\";\n            ","input":"<?php\n                echo \"$a\" . \" b\";\n                echo \"$a bc\" . \"de\";\n                echo \"abc ${d}\" . \"e\";\n                echo \"abc $d\" . \"-efg\";\n                echo \"$a bc\" . 'def';\n                echo \"abc ${d}\" . 'ef';\n                echo \"abc $d\" . '-efgh';\n                echo \"abc $d\" . \"-$e\";\n            "}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $fh = 'x'. // some comment\n'y';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $ff = 'x' // some comment\n.'y';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n$text3 = \"intro:\".\"\nline 2 indent\" ?>"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n$a = 'The first line of some block.'\n.'The second line' // some comment about this line\n.'3rd line'\n;\n"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php\n$foo = 'ab'\n    . 'c';","input":"<?php\n$foo = 'a' . 'b'\n    . 'c';"}
+{"config":{"juggle_simple_strings":true},"expected":"<?php $a = \"xy\";","input":"<?php $a = \"x\" . 'y';"}
+{"config":{"juggle_simple_strings":false},"expected":"<?php $a = \"x\" . 'y';"}

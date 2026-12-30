@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php $x = (1 and 2);","input":"<?php $x = (1 AND 2);"}
+{"config":{},"expected":"<?php foreach(array(1, 2, 3) as $val) {}","input":"<?php FOREACH(array(1, 2, 3) AS $val) {}"}
+{"config":{},"expected":"<?php echo \"GOOD AS NEW\";"}
+{"config":{},"expected":"<?php echo X::class ?>","input":"<?php echo X::ClASs ?>"}
+{"config":{},"expected":"<?php $fn = fn() => true;","input":"<?php $fn = FN() => true;"}
+{"config":{},"expected":"<?php __HALT_COMPILER();"}
+{"config":{},"expected":"<?php\necho match (1) {\n    1 => 9,\n    2 => 7,\n};","input":"<?php\necho MATCH (1) {\n    1 => 9,\n    2 => 7,\n};"}
+{"config":{},"expected":"<?php\nclass Point {\n    public function __construct(\n        public float $x = 0.0,\n        protected float $y = 0.0,\n        private float $z = 0.0,\n    ) {}\n}\n","input":"<?php\nclass Point {\n    public function __construct(\n        PUBLIC float $x = 0.0,\n        Protected float $y = 0.0,\n        privatE float $z = 0.0,\n    ) {}\n}\n"}
+{"config":{},"expected":"<?php\nfinal class Foo\n{\n    public readonly string $prop;\n}\n            ","input":"<?php\nfinal class Foo\n{\n    public READONLY string $prop;\n}\n            "}
+{"config":{},"expected":"<?php\nclass Point {\n    public function __construct(\n        public readonly float $x = 0.0,\n        readonly protected float $y = 0.0,\n        private readonly float $z = 0.0,\n    ) {}\n}\n","input":"<?php\nclass Point {\n    public function __construct(\n        PUBLIC rEADONLY float $x = 0.0,\n        READonly Protected float $y = 0.0,\n        privatE READONLY float $z = 0.0,\n    ) {}\n}\n"}
+{"config":{},"expected":"<?php\nenum Suit {\n    case Hearts;\n}\n","input":"<?php\nENUM Suit {\n    case Hearts;\n}\n"}
+{"config":{},"expected":"<?php class Foo\n{\n    public(set) Bar $a;\n    protected(set) Bar $b;\n    private(set) Baz $c;\n}","input":"<?php class Foo\n{\n    PUBLIC(SET) Bar $a;\n    PROTECTED(SET) Bar $b;\n    PRIVATE(SET) Baz $c;\n}"}

@@ -1,0 +1,5 @@
+{"config":{},"expected":"<?php $y; foo()->x += 1;"}
+{"config":{},"expected":"<?php $z = 1; (new A)->x -= 1;"}
+{"config":{},"expected":"<?php $z = 1; A::b()->x += 1;"}
+{"config":{},"expected":"<?php foo()->x += 1;"}
+{"config":{},"expected":"<?php ++A::$b[f($c)]->d;","input":"<?php A::$b[f($c)]->d += 1;"}

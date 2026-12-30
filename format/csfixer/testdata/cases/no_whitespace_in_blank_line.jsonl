@@ -1,0 +1,18 @@
+{"config":{},"expected":"<?php\n"}
+{"config":{},"expected":"<?php  "}
+{"config":{},"expected":"<?php\n","input":"<?php\n  "}
+{"config":{},"expected":"<?php\n\n","input":"<?php\n     \n  "}
+{"config":{},"expected":"<?php\n\n$a = 1; ","input":"<?php\n     \n$a = 1; "}
+{"config":{},"expected":"<?php\n$r = 5 +6;                   \n\n$t = true> 9;       \n"}
+{"config":{},"expected":"<?php\n    $a = 1;   "}
+{"config":{},"expected":"<?php\n\t$b = 1;\t\t"}
+{"config":{},"expected":"<?php\n    $b = 2;\n","input":"<?php\n    $b = 2;\n    "}
+{"config":{},"expected":"<?php\n    $b = 3;\n\n\n","input":"<?php\n    $b = 3;\n    \n    \n    "}
+{"config":{},"expected":"<?php\n    $b = 4;\n\n\n\n    $b += 4;","input":"<?php\n    $b = 4;\n    \n    \n    \n    $b += 4;"}
+{"config":{},"expected":"<?php\n\n\n$b = 5;","input":"<?php\n                \n\t\n$b = 5;"}
+{"config":{},"expected":"<?php\necho 1;\n?>\n\n\n\n"}
+{"config":{},"expected":"<?php\necho <<<HTML\ndata     \n  \n \t  \n     \nHTML\n;\n//a"}
+{"config":{},"expected":"<?php\n$sql = 'SELECT * FROM products WHERE description = \"This product\n   \nis nice\"';"}
+{"config":{},"expected":"<?php\n    /**\n     * @const Foo.\n     */\n    const FOO = \"BAR\";\n"}
+{"config":{},"expected":"<?php\n\n    $a = 1;\n\n    $b = 2;","input":"<?php\n\n    $a = 1;\n    \n    $b = 2;"}
+{"config":{},"expected":"<?php\r\n\r\n    $a = 1;\r\n\r\n    $b = 2;","input":"<?php\r\n\r\n    $a = 1;\r\n    \r\n    $b = 2;","indent":"\t","newline":"\r\n"}

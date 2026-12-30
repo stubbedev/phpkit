@@ -1,0 +1,72 @@
+{"config":{},"expected":"<?php $foo = array(\"foo\");","input":"<?php $foo = array( \"foo\" );"}
+{"config":{},"expected":"<?php $foo = [\"foo\"];","input":"<?php $foo = [ \"foo\" ];"}
+{"config":{},"expected":"<?php $foo = array();","input":"<?php $foo = array( );"}
+{"config":{},"expected":"<?php $foo = [];","input":"<?php $foo = [ ];"}
+{"config":{},"expected":"<?php $foo = array(\"foo\", \"bar\");","input":"<?php $foo = array( \"foo\", \"bar\" );"}
+{"config":{},"expected":"<?php $foo = array(\"foo\", \"bar\", );","input":"<?php $foo = array( \"foo\", \"bar\", );"}
+{"config":{},"expected":"<?php $foo = [\"foo\", \"bar\", ];","input":"<?php $foo = [ \"foo\", \"bar\", ];"}
+{"config":{},"expected":"<?php $foo = array('foo', 'bar');","input":"<?php $foo = array(\t'foo', 'bar'\t);"}
+{"config":{},"expected":"<?php $foo = array('foo', 'bar');","input":"<?php $foo = array(  \t 'foo', 'bar'\t   );"}
+{"config":{},"expected":"<?php $foo = array(\"foo\", \"bar\");","input":"<?php $foo = array(    \"foo\", \"bar\"   );"}
+{"config":{},"expected":"<?php $foo = [\"foo\", \"bar\"];","input":"<?php $foo = [ \"foo\", \"bar\" ];"}
+{"config":{},"expected":"<?php $foo = [\"foo\", \"bar\"];","input":"<?php $foo = [     \"foo\", \"bar\"   ];"}
+{"config":{},"expected":"<?php $foo = ['foo', 'bar'];","input":"<?php $foo = [\t'foo', 'bar'\t];"}
+{"config":{},"expected":"<?php $foo = ['foo', 'bar'];","input":"<?php $foo = [ \t \t 'foo', 'bar'\t \t ];"}
+{"config":{},"expected":"<?php $foo = array(\"foo\", \"bar\"); $bar = array(\"foo\", \"bar\");","input":"<?php $foo = array( \"foo\", \"bar\" ); $bar = array( \"foo\", \"bar\" );"}
+{"config":{},"expected":"<?php $foo = [\"foo\", \"bar\"]; $bar = [\"foo\", \"bar\"];","input":"<?php $foo = [ \"foo\", \"bar\" ]; $bar = [ \"foo\", \"bar\" ];"}
+{"config":{},"expected":"<?php $foo = array(\"foo\" => \"bar\");","input":"<?php $foo = array( \"foo\" => \"bar\" );"}
+{"config":{},"expected":"<?php $foo = [\"foo\" => \"bar\"];","input":"<?php $foo = [ \"foo\" => \"bar\" ];"}
+{"config":{},"expected":"<?php $foo = array($y ? true : false);","input":"<?php $foo = array( $y ? true : false );"}
+{"config":{},"expected":"<?php $foo = [$y ? true : false];","input":"<?php $foo = [ $y ? true : false ];"}
+{"config":{},"expected":"<?php $foo = array(array(\"foo\"), array(\"bar\"));","input":"<?php $foo = array( array( \"foo\" ), array( \"bar\" ) );"}
+{"config":{},"expected":"<?php $foo = [[\"foo\"], [\"bar\"]];","input":"<?php $foo = [ [ \"foo\" ], [ \"bar\" ] ];"}
+{"config":{},"expected":"<?php function(array $foo = array(\"bar\")) {};","input":"<?php function(array $foo = array( \"bar\" )) {};"}
+{"config":{},"expected":"<?php function(array $foo = [\"bar\"]) {};","input":"<?php function(array $foo = [ \"bar\" ]) {};"}
+{"config":{},"expected":"<?php $foo = array(function() {return \"foo\";});","input":"<?php $foo = array( function() {return \"foo\";} );"}
+{"config":{},"expected":"<?php $foo = [function() {return \"foo\";}];","input":"<?php $foo = [ function() {return \"foo\";} ];"}
+{"config":{},"expected":"<?php $foo = [function( $a =    \tarray('foo')  )  { return       'foo'   ;}];","input":"<?php $foo = [ function( $a =    \tarray( 'foo' )  )  { return       'foo'   ;} ];"}
+{"config":{},"expected":"<?php $foo = array(function(  )  {\treturn     'foo'    \t;\t});","input":"<?php $foo = array( function(  )  {\treturn     'foo'    \t;\t} );"}
+{"config":{},"expected":"<?php $foo = [function()\t{\t  \treturn 'foo';\t}];","input":"<?php $foo = [ function()\t{\t  \treturn 'foo';\t} ];"}
+{"config":{},"expected":"<?php $foo \t   = array(function($a,$b,$c=array(3, 4))\t{\t  \treturn 'foo';\t});","input":"<?php $foo \t   = array( function($a,$b,$c=array( 3, 4 ))\t{\t  \treturn 'foo';\t} );"}
+{"config":{},"expected":"<?php $foo = array($bar->method(), Foo::doSomething());","input":"<?php $foo = array( $bar->method(), Foo::doSomething() );"}
+{"config":{},"expected":"<?php $foo = [$bar->method(), Foo::doSomething()];","input":"<?php $foo = [ $bar->method(), Foo::doSomething() ];"}
+{"config":{},"expected":"<?php $foo = [$bar->method( $a,$b,    $c,\t\t $d  ), Foo::doSomething()];","input":"<?php $foo = [ $bar->method( $a,$b,    $c,\t\t $d  ), Foo::doSomething() ];"}
+{"config":{},"expected":"<?php $foo   =\t array($bar->method( $a,$b,    $c,\t\t $d  ), $bar -> doSomething(  ['baz']));","input":"<?php $foo   =\t array( $bar->method( $a,$b,    $c,\t\t $d  ), $bar -> doSomething(  [ 'baz']) );"}
+{"config":{},"expected":"<?php $foo = array(array(\"foo\"), array(\"bar\"));","input":"<?php $foo = array( array(\"foo\"), array(\"bar\") );"}
+{"config":{},"expected":"<?php $foo = [[\"foo\"], [\"bar\"]];","input":"<?php $foo = [ [\"foo\"], [\"bar\"] ];"}
+{"config":{},"expected":"<?php $foo = array(array(\"foo\"), array(\"bar\"));","input":"<?php $foo = array(array( \"foo\" ), array( \"bar\" ));"}
+{"config":{},"expected":"<?php $foo = [[\"foo\"], [\"bar\"]];","input":"<?php $foo = [[ \"foo\" ], [ \"bar\" ]];"}
+{"config":{},"expected":"<?php $foo = array(/* empty array */);","input":"<?php $foo = array( /* empty array */ );"}
+{"config":{},"expected":"<?php $foo = [/* empty array */];","input":"<?php $foo = [ /* empty array */ ];"}
+{"config":{},"expected":"<?php someFunc(array(/* empty array */));","input":"<?php someFunc(array( /* empty array */ ));"}
+{"config":{},"expected":"<?php someFunc([/* empty array */]);","input":"<?php someFunc([ /* empty array */ ]);"}
+{"config":{},"expected":"<?php\n    someFunc(array(\n        /* empty array */\n    ));"}
+{"config":{},"expected":"<?php\n    someFunc([\n        /* empty array */\n    ]);"}
+{"config":{},"expected":"<?php\n    someFunc(array(\n        /* empty\n        array */));","input":"<?php\n    someFunc(array(\n        /* empty\n        array */ ));"}
+{"config":{},"expected":"<?php\n    someFunc([\n        /* empty\n        array */]);","input":"<?php\n    someFunc([\n        /* empty\n        array */ ]);"}
+{"config":{},"expected":"<?php\n    $a = array( // My array of:\n        1,      // - first item\n        2,      // - second item\n    );"}
+{"config":{},"expected":"<?php\n    $a = [  // My array of:\n        1,  // - first item\n        2,  // - second item\n    ];"}
+{"config":{},"expected":"<?php\n    $a = array(\n            // My array of:\n        1,  // - first item\n        2,  // - second item\n    );"}
+{"config":{},"expected":"<?php\n    $a = [\n            // My array of:\n        1,  // - first item\n        2,  // - second item\n    ];"}
+{"config":{},"expected":"<?php\n    $foo = array(/* comment */\n        1\n    );","input":"<?php\n    $foo = array( /* comment */\n        1\n    );"}
+{"config":{},"expected":"<?php\n    $foo = [/* comment */\n        1\n    ];","input":"<?php\n    $foo = [ /* comment */\n        1\n    ];"}
+{"config":{},"expected":"<?php someFunc([/* array( \"foo\", \"bar\", [ \"foo\" ] ) */]);","input":"<?php someFunc([ /* array( \"foo\", \"bar\", [ \"foo\" ] ) */ ]);"}
+{"config":{},"expected":"<?php $foo = array($bar[  4 ]);","input":"<?php $foo = array( $bar[  4 ] );"}
+{"config":{},"expected":"<?php $foo = [$bar[  4 ]];","input":"<?php $foo = [ $bar[  4 ] ];"}
+{"config":{},"expected":"<?php // array( \"foo\", \"bar\" );"}
+{"config":{},"expected":"<?php $foo = array(\"foo\", \"bar\", [1, 2, array(3)]); $baz = [\"hash\", 1, array(\"test\")];","input":"<?php $foo = array( \"foo\", \"bar\", [ 1, 2, array( 3 )] ); $baz = [ \"hash\", 1, array( \"test\") ];"}
+{"config":{},"expected":"<?php $foo = array( \n'bar'\n );"}
+{"config":{},"expected":"<?php $foo = [ \n'bar'\n ];"}
+{"config":{},"expected":"<?php $foo = array( \n'a', 'b',\n'c');","input":"<?php $foo = array( \n'a', 'b',\n'c' );"}
+{"config":{},"expected":"<?php $foo = [ \n'a', 'b',\n'c'];","input":"<?php $foo = [ \n'a', 'b',\n'c' ];"}
+{"config":{},"expected":"<?php $foo = array('a', 'b',\n'c'\n);","input":"<?php $foo = array( 'a', 'b',\n'c'\n);"}
+{"config":{},"expected":"<?php $foo = ['a', 'b',\n'c'\n];","input":"<?php $foo = [ 'a', 'b',\n'c'\n];"}
+{"config":{},"expected":"<?php $foo = ['$bar = array( \"foo\" );', array(1, 5)];","input":"<?php $foo = [ '$bar = array( \"foo\" );', array(1, 5 ) ];"}
+{"config":{},"expected":"<?php $foo = array(/* comment $bar = array([ ], array( 'foo' ) ), */ function($a = array('foo'), $b = [/* comment [] */]) {}, array('foo' => 'bar', 'baz' => $x[  4], 'hash' => array(1,2,3)));","input":"<?php $foo = array( /* comment $bar = array([ ], array( 'foo' ) ), */ function($a = array( 'foo' ), $b = [ /* comment [] */ ]) {}, array( 'foo' => 'bar', 'baz' => $x[  4], 'hash' => array(1,2,3 )) );"}
+{"config":{},"expected":"<?php $a = [array(\"foo\", \"bar \", [1, 4, function($x = [\"foobar\", 2]) {}, [/* array( 1) */]]), array(\"foo\", [$y[ 3]()], 'bar')];","input":"<?php $a = [ array(\"foo\", \"bar \", [ 1, 4, function($x = [ \"foobar\", 2 ]) {}, [/* array( 1) */] ] ), array(\"foo\", [ $y[ 3]() ], 'bar') ];"}
+{"config":{},"expected":"<?php\n    $foo = array(\n        1 => 2, // comment\n    );\n"}
+{"config":{},"expected":"<?php\nfunction a()\n{\n    yield array(\"a\" => 1, \"b\" => 2);\n}","input":"<?php\nfunction a()\n{\n    yield array( \"a\" => 1, \"b\" => 2 );\n}"}
+{"config":{},"expected":"<?php\nfunction a()\n{\n    yield [\"a\" => 1, \"b\" => 2];\n}","input":"<?php\nfunction a()\n{\n    yield [ \"a\" => 1, \"b\" => 2 ];\n}"}
+{"config":{},"expected":"<?php ['url' => $url] = $data;","input":"<?php [                  'url' => $url                         ] = $data;"}
+{"config":{},"expected":"<?php [/* foo */ 'url' => $url /* bar */] = $data;","input":"<?php [     /* foo */ 'url' => $url /* bar */     ] = $data;"}
+{"config":{},"expected":"<?php\n    [\n        'url' => $url,\n        'token' => $token,\n    ] = $data;\n"}

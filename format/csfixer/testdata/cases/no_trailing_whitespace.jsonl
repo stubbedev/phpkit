@@ -1,0 +1,24 @@
+{"config":{},"expected":"<?php\n$a = 1;","input":"<?php\n$a = 1;   "}
+{"config":{},"expected":"<?php\n$a = 1  ;","input":"<?php\n$a = 1  ;   "}
+{"config":{},"expected":"<?php\n$b = 1;","input":"<?php\n$b = 1;\t\t"}
+{"config":{},"expected":"<?php $b = 1;\n  ","input":"<?php $b = 1;\t\t\n  "}
+{"config":{},"expected":"<?php $b = 1;\n$c = 1;","input":"<?php $b = 1;   \t   \n$c = 1;"}
+{"config":{},"expected":"<?php\necho 1;\n   \necho2;"}
+{"config":{},"expected":"<?php\n\t$b = 1;\n\t"}
+{"config":{},"expected":"<?php\n$a=1;\n      \n\t\n$b = 1;"}
+{"config":{},"expected":"<?php\necho 1;\n?>\n\n\n\n"}
+{"config":{},"expected":"<?php\n\techo 1;\n?>\n\n\t  a \r\n\tb   \r\n"}
+{"config":{},"expected":"<?php\n<<<'EOT'\nIl y eut un rire éclatant des écoliers qui décontenança le pauvre\ngarçon, si bien qu'il ne savait s'il fallait garder sa casquette à\nla main, la laisser par terre ou la mettre sur sa tête. Il se\nrassit et la posa sur ses genoux.\nEOT;\n"}
+{"config":{},"expected":"<?php\n$string = 'x  \ny';\necho (strlen($string) === 5);"}
+{"config":{},"expected":"<?php\necho <<<'EOT'\nInline Il y eut un   \r\nrire éclatant    \n     \n   \r\nEOT;\n\n"}
+{"config":{},"expected":"<?php\necho 'Hello World';","input":"<?php \necho 'Hello World';"}
+{"config":{},"expected":"<?php\n\necho 'Hello World';","input":"<?php \n\necho 'Hello World';"}
+{"config":{},"expected":"<?php\r\necho 'Hello World';","input":"<?php \r\necho 'Hello World';"}
+{"config":{},"expected":"<?php\necho 'Hello World';","input":"<?php  \necho 'Hello World';"}
+{"config":{},"expected":"<?php\necho 'Hello World';","input":"<?php\t\necho 'Hello World';"}
+{"config":{},"expected":"<?php ","input":"<?php  "}
+{"config":{},"expected":"<?php\t","input":"<?php\t\t"}
+{"config":{},"expected":"<?php "}
+{"config":{},"expected":"<?php\n      \n   \n    "}
+{"config":{},"expected":"<?php\n   \n    ","input":"<?php      \n   \n    "}
+{"config":{},"expected":"<?php class Foo {\n    #[Required]\n    public $bar;\n}","input":"<?php class Foo {\n    #[Required]     \n    public $bar;\n}"}

@@ -1,0 +1,79 @@
+{"config":{},"expected":"<?php\n    /**\n     * {link} { LINK }\n     * { test }\n     * {@inheritDoc rire éclatant des écoliers qui décontenança®¶ñ¿}\n     * test other comment\n     * {@inheritdoc test} a\n     * {@inheritdoc test} b\n     * {@inheritdoc test} c\n     * {@inheritdoc foo bar.} d\n     * {@inheritdoc foo bar.} e\n     * {@inheritdoc test} f\n     * end comment {@inheritdoc here we are done} @foo {1}\n     */\n","input":"<?php\n    /**\n     * {link} { LINK }\n     * { test }\n     * {@inheritDoc rire éclatant des écoliers qui décontenança®¶ñ¿ }\n     * test other comment\n     * @{inheritdoc test} a\n     * {{@inheritdoc    test}} b\n     * {@ inheritdoc   test} c\n     * { @inheritdoc \tfoo bar.  } d\n     * {@ \tinheritdoc foo bar.\t} e\n     * @{{inheritdoc test}} f\n     * end comment {@inheritdoc here we are done} @foo {1}\n     */\n"}
+{"config":{"tags":["foo"]},"expected":"<?php\n    /**\n     * {@foo}\n     * @{ bar }\n     */","input":"<?php\n    /**\n     * @{ foo }\n     * @{ bar }\n     */"}
+{"config":{},"expected":"<?php\n    /**\n     * @inheritDoc\n     * {@inheritDoc}\n     */","input":"<?php\n    /**\n     * @inheritDoc\n     * @{ inheritDoc }\n     */"}
+{"config":{},"expected":"<?php\n     /**\n      * {@example}a\n      */\n","input":"<?php\n     /**\n      * @{example}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@example} b\n      */\n","input":"<?php\n     /**\n      * {{@example}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@example}\n      */\n","input":"<?php\n     /**\n      * c @{{example}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@example test}\n      */\n","input":"<?php\n     /**\n      * c @{{example test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@example test}\n      */\n","input":"<?php\n     /**\n      * c {@example test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@example test}\n      */\n","input":"<?php\n     /**\n      * c {{@example test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@example test}\n      */\n","input":"<?php\n     /**\n      * c @{{example test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@id}a\n      */\n","input":"<?php\n     /**\n      * @{id}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@id} b\n      */\n","input":"<?php\n     /**\n      * {{@id}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@id}\n      */\n","input":"<?php\n     /**\n      * c @{{id}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@id test}\n      */\n","input":"<?php\n     /**\n      * c @{{id test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@id test}\n      */\n","input":"<?php\n     /**\n      * c {@id test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@id test}\n      */\n","input":"<?php\n     /**\n      * c {{@id test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@id test}\n      */\n","input":"<?php\n     /**\n      * c @{{id test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@internal}a\n      */\n","input":"<?php\n     /**\n      * @{internal}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@internal} b\n      */\n","input":"<?php\n     /**\n      * {{@internal}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@internal}\n      */\n","input":"<?php\n     /**\n      * c @{{internal}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@internal test}\n      */\n","input":"<?php\n     /**\n      * c @{{internal test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@internal test}\n      */\n","input":"<?php\n     /**\n      * c {@internal test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@internal test}\n      */\n","input":"<?php\n     /**\n      * c {{@internal test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@internal test}\n      */\n","input":"<?php\n     /**\n      * c @{{internal test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@inheritdoc}a\n      */\n","input":"<?php\n     /**\n      * @{inheritdoc}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@inheritdoc} b\n      */\n","input":"<?php\n     /**\n      * {{@inheritdoc}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@inheritdoc}\n      */\n","input":"<?php\n     /**\n      * c @{{inheritdoc}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@inheritdoc test}\n      */\n","input":"<?php\n     /**\n      * c @{{inheritdoc test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@inheritdoc test}\n      */\n","input":"<?php\n     /**\n      * c {@inheritdoc test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@inheritdoc test}\n      */\n","input":"<?php\n     /**\n      * c {{@inheritdoc test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@inheritdoc test}\n      */\n","input":"<?php\n     /**\n      * c @{{inheritdoc test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@link}a\n      */\n","input":"<?php\n     /**\n      * @{link}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@link} b\n      */\n","input":"<?php\n     /**\n      * {{@link}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@link}\n      */\n","input":"<?php\n     /**\n      * c @{{link}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@link test}\n      */\n","input":"<?php\n     /**\n      * c @{{link test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@link test}\n      */\n","input":"<?php\n     /**\n      * c {@link test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@link test}\n      */\n","input":"<?php\n     /**\n      * c {{@link test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@link test}\n      */\n","input":"<?php\n     /**\n      * c @{{link test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@source}a\n      */\n","input":"<?php\n     /**\n      * @{source}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@source} b\n      */\n","input":"<?php\n     /**\n      * {{@source}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@source}\n      */\n","input":"<?php\n     /**\n      * c @{{source}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@source test}\n      */\n","input":"<?php\n     /**\n      * c @{{source test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@source test}\n      */\n","input":"<?php\n     /**\n      * c {@source test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@source test}\n      */\n","input":"<?php\n     /**\n      * c {{@source test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@source test}\n      */\n","input":"<?php\n     /**\n      * c @{{source test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@toc}a\n      */\n","input":"<?php\n     /**\n      * @{toc}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@toc} b\n      */\n","input":"<?php\n     /**\n      * {{@toc}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@toc}\n      */\n","input":"<?php\n     /**\n      * c @{{toc}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@toc test}\n      */\n","input":"<?php\n     /**\n      * c @{{toc test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@toc test}\n      */\n","input":"<?php\n     /**\n      * c {@toc test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@toc test}\n      */\n","input":"<?php\n     /**\n      * c {{@toc test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@toc test}\n      */\n","input":"<?php\n     /**\n      * c @{{toc test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@tutorial}a\n      */\n","input":"<?php\n     /**\n      * @{tutorial}a\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@tutorial} b\n      */\n","input":"<?php\n     /**\n      * {{@tutorial}} b\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@tutorial}\n      */\n","input":"<?php\n     /**\n      * c @{{tutorial}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@tutorial test}\n      */\n","input":"<?php\n     /**\n      * c @{{tutorial test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@tutorial test}\n      */\n","input":"<?php\n     /**\n      * c {@tutorial test}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@tutorial test}\n      */\n","input":"<?php\n     /**\n      * c {{@tutorial test}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * c {@tutorial test}\n      */\n","input":"<?php\n     /**\n      * c @{{tutorial test}}}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @example\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @id\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @internal\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @inheritdoc\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @foo\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @link\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @source\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @toc\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * @tutorial\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@example}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@id}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@internal}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@inheritdoc}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@foo}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@link}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@source}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@toc}\n      */\n"}
+{"config":{},"expected":"<?php\n     /**\n      * {@tutorial}\n      */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * {@link https://symfony.com/rfc/rfc1035.text)\n     */\n    $someVar = \"hello\";"}
+{"config":{},"expected":"<?php\n                /**\n                 * { @iDontWantToBeChanged }\n                 * @Route(\"/conventions/@{idcc}\", name=\"api_v1_convention_read_by_idcc\")\n                 *\n                 * { @ids }\n                 */\n            "}

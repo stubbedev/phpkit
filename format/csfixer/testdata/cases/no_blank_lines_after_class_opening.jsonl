@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php\nclass Good\n{\n    public function firstMethod()\n    {\n        //code here\n    }\n}","input":"<?php\nclass Good\n{\n\n    public function firstMethod()\n    {\n        //code here\n    }\n}"}
+{"config":{},"expected":"<?php\nclass Good\n{\n    /**\n     * Also no blank line before DocBlock\n     */\n    public function firstMethod()\n    {\n        //code here\n    }\n}","input":"<?php\nclass Good\n{\n\n    /**\n     * Also no blank line before DocBlock\n     */\n    public function firstMethod()\n    {\n        //code here\n    }\n}"}
+{"config":{},"expected":"<?php\ninterface Good\n{\n    /**\n     * Also no blank line before DocBlock\n     */\n    public function firstMethod();\n}","input":"<?php\ninterface Good\n{\n\n    /**\n     * Also no blank line before DocBlock\n     */\n    public function firstMethod();\n}"}
+{"config":{},"expected":"<?php\nclass Good\n{public\n\n\n\n    function firstMethod()\n    {\n        //code here\n    }\n}"}
+{"config":{},"expected":"<?php\nclass Foo\n{\n    function bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    \n    function bar() {}\n}\n"}
+{"config":{},"expected":"<?php\nclass Foo\n{\nfunction bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    \nfunction bar() {}\n}\n"}
+{"config":{},"expected":"<?php\ntrait Good\n{\n    /**\n     * Also no blank line before DocBlock\n     */\n    public function firstMethod() {}\n}","input":"<?php\ntrait Good\n{\n\n    /**\n     * Also no blank line before DocBlock\n     */\n    public function firstMethod() {}\n}"}
+{"config":{},"expected":"<?php\nclass Foo\n{\r\n    public function bar() {}\n}","input":"<?php\nclass Foo\n{\n\n    public function bar() {}\n}","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\nclass Foo\n{\r\n    public function bar() {}\n}","input":"<?php\nclass Foo\n{\r\n\r\n    public function bar() {}\n}","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\nenum Good\n{\n    public function firstMethod()\n    {}\n}","input":"<?php\nenum Good\n{\n\n    public function firstMethod()\n    {}\n}"}

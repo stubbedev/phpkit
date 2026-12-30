@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php\n                    /** a */\n\n                    \n\n                    \n\n                    \n\n                    \n                    /**\n                     * test\n                     */\n\n                     /** *test* */\n                ","input":"<?php\n                    /**  *//** a *//**  */\n\n                    /**\n                    */\n\n                    /**\n                     *\n                     */\n\n                    /** ***\n                     *\n                     ******/\n\n                    /**\n**/\n                    /**\n                     * test\n                     */\n\n                     /** *test* */\n                "}
+{"config":{},"expected":"<?php\necho $a;\necho $b;","input":"<?php\necho $a;\n/** */\necho $b;"}
+{"config":{},"expected":"<?php\nfunction f() {\n    echo $a;\n\n    echo $b;\n}","input":"<?php\nfunction f() {\n    echo $a;\n\n    /** */\n    echo $b;\n}"}
+{"config":{},"expected":"<?php\necho $a;\n\necho $b;","input":"<?php\necho $a;\n/** */\n\necho $b;"}
+{"config":{},"expected":"<?php\necho $a;\n\n\necho $b;","input":"<?php\necho $a;\n\n/** */\n\necho $b;"}
+{"config":{},"expected":"<?php\nfunction f() {\n    echo $a;\n    echo $b;\n}","input":"<?php\nfunction f() {\n    echo $a;\n    /** */echo $b;\n}"}
+{"config":{},"expected":"<?php\nfunction f() {\n    echo $a;\n    echo $b;\n}","input":"<?php\nfunction f() {\n    echo $a;/** */\n    echo $b;\n}"}
+{"config":{},"expected":"<?php \n                foo();\n                ","input":"<?php /** */\n                foo();\n                "}
+{"config":{},"expected":"<?php\nfoo();","input":"<?php\n/** */\nfoo();"}
+{"config":{},"expected":"<?php\n\n\nfoo();","input":"<?php\n\n\n/** */\nfoo();"}

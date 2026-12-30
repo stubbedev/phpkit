@@ -1,0 +1,33 @@
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?= 'Foo';","input":"<?php echo 'Foo';"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?= 'Foo';","input":"<?php print 'Foo';"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?= 'Foo'; ?> PLAIN TEXT","input":"<?php echo 'Foo'; ?> PLAIN TEXT"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?= 'Foo'; ?> PLAIN TEXT","input":"<?php print 'Foo'; ?> PLAIN TEXT"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"PLAIN TEXT<?= 'Foo'; ?>","input":"PLAIN TEXT<?php echo 'Foo'; ?>"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"PLAIN TEXT<?= 'Foo'; ?>","input":"PLAIN TEXT<?php print 'Foo'; ?>"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?= 'Foo'; ?> <?= 'Bar'; ?>","input":"<?php echo 'Foo'; ?> <?php echo 'Bar'; ?>"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?= 'Foo'; ?> <?= 'Bar'; ?>","input":"<?php print 'Foo'; ?> <?php echo 'Bar'; ?>"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?php echo 'Foo'; someThingElse();"}
+{"config":{"format":"short","shorten_simple_statements_only":false},"expected":"<?= 'Foo'; someThingElse();","input":"<?php echo 'Foo'; someThingElse();"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?=/*this */ /** should be in the result*/ 'Foo';","input":"<?php /*this */ /** should be in the result*/ echo 'Foo';"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?=/*comment*/\n  1\n?>","input":"<?php /*comment*/ echo\n  1\n?>"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?=/*comment*/ 1\n?>","input":"<?php\n  /*comment*/ echo 1\n?>"}
+{"config":{"format":"short","shorten_simple_statements_only":true},"expected":"<?=/*comment*/\n  1\n?>","input":"<?php\n  /*comment*/\n  echo\n  1\n?>"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo 1;","input":"<?= 1;"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo 1;","input":"<?=1;"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo /**/1;","input":"<?=/**/1;"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo /**/ 1;","input":"<?=/**/ 1;"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo 'Foo';","input":"<?= 'Foo';"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo 'Foo'; ?> PLAIN TEXT","input":"<?= 'Foo'; ?> PLAIN TEXT"}
+{"config":{"format":"long","long_function":"echo"},"expected":"PLAIN TEXT<?php echo 'Foo'; ?>","input":"PLAIN TEXT<?= 'Foo'; ?>"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo 'Foo'; ?> <?php echo 'Bar'; ?>","input":"<?= 'Foo'; ?> <?= 'Bar'; ?>"}
+{"config":{"format":"long","long_function":"echo"},"expected":"<?php echo foo();","input":"<?=foo();"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print 1;","input":"<?= 1;"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print 1;","input":"<?=1;"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print /**/1;","input":"<?=/**/1;"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print /**/ 1;","input":"<?=/**/ 1;"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print 'Foo';","input":"<?= 'Foo';"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print 'Foo'; ?> PLAIN TEXT","input":"<?= 'Foo'; ?> PLAIN TEXT"}
+{"config":{"format":"long","long_function":"print"},"expected":"PLAIN TEXT<?php print 'Foo'; ?>","input":"PLAIN TEXT<?= 'Foo'; ?>"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print 'Foo'; ?> <?php print 'Bar'; ?>","input":"<?= 'Foo'; ?> <?= 'Bar'; ?>"}
+{"config":{"format":"long","long_function":"print"},"expected":"<?php print foo();","input":"<?=foo();"}
+{"config":{"format":"short"},"expected":"<?=// comment\n 'Foo';\n?>","input":"<?php\n// comment\necho 'Foo';\n?>"}

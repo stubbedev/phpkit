@@ -1,0 +1,79 @@
+{"config":{},"expected":"<?php $x = array();"}
+{"config":{},"expected":"<?php $x = array(\"foo\");"}
+{"config":{},"expected":"<?php $x = array(\"foo\", );"}
+{"config":{},"expected":"<?php $x = array(\n'foo',\n);","input":"<?php $x = array(\n'foo'\n);"}
+{"config":{},"expected":"<?php $x = array('foo',\n);"}
+{"config":{},"expected":"<?php $x = array('foo',\n);","input":"<?php $x = array('foo'\n);"}
+{"config":{},"expected":"<?php $x = array('foo', /* boo */\n);","input":"<?php $x = array('foo' /* boo */\n);"}
+{"config":{},"expected":"<?php $x = array('foo',\n/* boo */\n);","input":"<?php $x = array('foo'\n/* boo */\n);"}
+{"config":{},"expected":"<?php $x = array(\narray('foo',\n),\n);","input":"<?php $x = array(\narray('foo'\n)\n);"}
+{"config":{},"expected":"<?php $x = array(\narray('foo'),\n);","input":"<?php $x = array(\narray('foo')\n);"}
+{"config":{},"expected":"<?php $x = array(\n /* He */ \n);"}
+{"config":{},"expected":"<?php $x = array('a', 'b', 'c',\n  'd', 'q', 'z');"}
+{"config":{},"expected":"<?php $x = array('a', 'b', 'c',\n'd', 'q', 'z');"}
+{"config":{},"expected":"<?php $x = array('a', 'b', 'c',\n'd', 'q', 'z' );"}
+{"config":{},"expected":"<?php $x = array('a', 'b', 'c',\n'd', 'q', 'z'\t);"}
+{"config":{},"expected":"<?php $x = array(\n<<<EOT\noet\nEOT\n);"}
+{"config":{},"expected":"<?php $x = array(\n<<<'EOT'\noet\nEOT\n);"}
+{"config":{},"expected":"<?php\n    $foo = array(\n        array(\n        ),\n    );"}
+{"config":{},"expected":"<?php\n    $a = array(\n        1 => array(\n            2 => 3,\n        ),\n    );","input":"<?php\n    $a = array(\n        1 => array(\n            2 => 3\n        )\n    );"}
+{"config":{},"expected":"<?php\n    $x = array(\n        'foo',\n        'bar',\n        array(\n            'foo',\n            'bar',\n            array(\n                'foo',\n                'bar',\n                array(\n                    'foo',\n                    ('bar' ? true : !false),\n                    ('bar' ? array(true) : !(false)),\n                    array(\n                        'foo',\n                        'bar',\n                        array(\n                            'foo',\n                            ('bar'),\n                        ),\n                    ),\n                ),\n            ),\n        ),\n    );","input":"<?php\n    $x = array(\n        'foo',\n        'bar',\n        array(\n            'foo',\n            'bar',\n            array(\n                'foo',\n                'bar',\n                array(\n                    'foo',\n                    ('bar' ? true : !false),\n                    ('bar' ? array(true) : !(false)),\n                    array(\n                        'foo',\n                        'bar',\n                        array(\n                            'foo',\n                            ('bar'),\n                        )\n                    )\n                )\n            )\n        )\n    );"}
+{"config":{},"expected":"<?php\n\n                $a = array(\"foo\" => function ($b) {\n                    return \"bar\".$b;\n                });"}
+{"config":{},"expected":"<?php\n    return array(\n        \"a\" => 1,\n        \"b\" => 2,\n    );","input":"<?php\n    return array(\n        \"a\" => 1,\n        \"b\" => 2\n    );"}
+{"config":{},"expected":"<?php\n    $test = array(\"foo\", <<<TWIG\n        foo\n        bar\n        baz\nTWIG\n        , $twig);"}
+{"config":{},"expected":"<?php\n    $test = array(\"foo\", <<<'TWIG'\n        foo\n        bar\n        baz\nTWIG\n        , $twig);"}
+{"config":{},"expected":"<?php $x = array([]);"}
+{"config":{},"expected":"<?php $x = [[]];"}
+{"config":{},"expected":"<?php $x = [\"foo\",];"}
+{"config":{},"expected":"<?php $x = bar([\"foo\",]);"}
+{"config":{},"expected":"<?php $x = bar(['foo',\n]);","input":"<?php $x = bar(['foo'\n]);"}
+{"config":{},"expected":"<?php $x = ['foo', \n];"}
+{"config":{},"expected":"<?php $x = array([],);"}
+{"config":{},"expected":"<?php $x = [[],];"}
+{"config":{},"expected":"<?php $x = [$y,];"}
+{"config":{},"expected":"<?php $x = [\n /* He */ \n];"}
+{"config":{},"expected":"<?php\n    $foo = [\n        [\n        ],\n    ];"}
+{"config":{},"expected":"<?php\n\n                $a = [\"foo\" => function ($b) {\n                    return \"bar\".$b;\n                }];"}
+{"config":{},"expected":"<?php\n    return [\n        \"a\" => 1,\n        \"b\" => 2,\n    ];","input":"<?php\n    return [\n        \"a\" => 1,\n        \"b\" => 2\n    ];"}
+{"config":{},"expected":"<?php\n    $test = [\"foo\", <<<TWIG\n        foo\n        bar\n        baz\nTWIG\n        , $twig];"}
+{"config":{},"expected":"<?php\n    $test = [\"foo\", <<<'TWIG'\n        foo\n        bar\n        baz\nTWIG\n        , $twig];"}
+{"config":{},"expected":"<?php\n    throw new BadMethodCallException(\n        sprintf(\n            'Method \"%s\" not implemented',\n            __METHOD__\n        )\n    );"}
+{"config":{},"expected":"<?php\n    throw new BadMethodCallException(sprintf(\n        'Method \"%s\" not implemented',\n        __METHOD__\n    ));"}
+{"config":{},"expected":"<?php\n\n    namespace FOS\\RestBundle\\Controller;\n\n    class ExceptionController extends ContainerAware\n    {\n        public function showAction(Request $request, $exception, DebugLoggerInterface $logger = null, $format = 'html')\n        {\n            if (!$exception instanceof DebugFlattenException && !$exception instanceof HttpFlattenException) {\n                throw new \\InvalidArgumentException(sprintf(\n                    'ExceptionController::showAction can only accept some exceptions (%s, %s), \"%s\" given',\n                    'Symfony\\Component\\HttpKernel\\Exception\\FlattenException',\n                    'Symfony\\Component\\Debug\\Exception\\FlattenException',\n                    get_class($exception)\n                ));\n            }\n        }\n    }"}
+{"config":{},"expected":"<?php\n    function foo(array $a)\n    {\n        bar(\n            baz(\n                1\n            )\n        );\n    }"}
+{"config":{},"expected":"<?php\n    $var = array(\n        \"string\",\n        //comment\n    );","input":"<?php\n    $var = array(\n        \"string\"\n        //comment\n    );"}
+{"config":{},"expected":"<?php\n    $var = array(\n        \"string\",\n        /* foo */);","input":"<?php\n    $var = array(\n        \"string\"\n        /* foo */);"}
+{"config":{},"expected":"<?php\n    $var = [\n        \"string\",\n        /* foo */];","input":"<?php\n    $var = [\n        \"string\"\n        /* foo */];"}
+{"config":{},"expected":"<?php\nfunction a()\n{\n    yield array(\n        \"a\" => 1,\n        \"b\" => 2,\n    );\n}","input":"<?php\nfunction a()\n{\n    yield array(\n        \"a\" => 1,\n        \"b\" => 2\n    );\n}"}
+{"config":{},"expected":"<?php\nfunction a()\n{\n    yield [\n        \"a\" => 1,\n        \"b\" => 2,\n    ];\n}","input":"<?php\nfunction a()\n{\n    yield [\n        \"a\" => 1,\n        \"b\" => 2\n    ];\n}"}
+{"config":{},"expected":"<?php\nwhile(\n(\n(\n$a\n)\n)\n) {}"}
+{"config":{"elements":["arguments"]},"expected":"<?php foo('a', 'b', 'c', 'd', 'q', 'z');"}
+{"config":{"elements":["arguments"]},"expected":"<?php function foo($a,\n$b\n) {};"}
+{"config":{"elements":["arguments"]},"expected":"<?php foo(1, 2, [\n                    ARRAY_ELEMENT_1,\n                    ARRAY_ELEMENT_2\n                    ], 3, 4);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = array('a', 'b',\n  'c', 'd');"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = list($a, $b,\n $c, $d) = [1, 2, 3, 4];"}
+{"config":{"elements":["arguments"]},"expected":"<?php if (true || \n false) {}"}
+{"config":{"elements":["arrays"]},"expected":"<?php $var = foo('a', 'b', 'c',\n  'd', 'q', 'z');"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = foo('a', 'b', 'c',\n  'd', 'q', 'z');"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = foo('a', 'b', 'c',\n  'd', 'q', 'z',\n);","input":"<?php $var = foo('a', 'b', 'c',\n  'd', 'q', 'z'\n);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = $foonction('a', 'b', 'c',\n  'd', 'q', 'z');"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = $fMap[100]('a', 'b', 'c',\n  'd', 'q', 'z');"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = new Foo('a', 'b', 'c',\n  'd', 'q', 'z',\n);","input":"<?php $var = new Foo('a', 'b', 'c',\n  'd', 'q', 'z'\n);"}
+{"config":{"elements":["arguments"]},"expected":"<?php $var = new class('a', 'b', 'c',\n  'd', 'q', 'z',\n) extends Foo {};","input":"<?php $var = new class('a', 'b', 'c',\n  'd', 'q', 'z'\n) extends Foo {};"}
+{"config":{"elements":["arguments"]},"expected":"<?php\n                    $obj->method(\n                        1,\n                        2,\n                    );\n                ","input":"<?php\n                    $obj->method(\n                        1,\n                        2\n                    );\n                "}
+{"config":{"elements":["arguments"]},"expected":"<?php\nisset(\n    $a,\n    $b,\n);\nunset(\n    $a,\n    $b,\n);\nlist(\n    $a,\n    $b,\n) = $foo;\n            ","input":"<?php\nisset(\n    $a,\n    $b\n);\nunset(\n    $a,\n    $b\n);\nlist(\n    $a,\n    $b\n) = $foo;\n            "}
+{"config":{"elements":["arrays","arguments"]},"expected":"<?php\n                    array(\n                        1,\n                        2,\n                    );\n                    [\n                        3,\n                        4,\n                    ];\n                    foo(\n                        5,\n                        6,\n                    );\n                ","input":"<?php\n                    array(\n                        1,\n                        2\n                    );\n                    [\n                        3,\n                        4\n                    ];\n                    foo(\n                        5,\n                        6\n                    );\n                "}
+{"config":{"elements":["arrays","arguments"]},"expected":"<?php\nwhile(\n(\n(\n$a\n)\n)\n) {}"}
+{"config":{"after_heredoc":true},"expected":"<?php\n$a = [\n    <<<'EOD'\n        foo\n        EOD,\n];","input":"<?php\n$a = [\n    <<<'EOD'\n        foo\n        EOD\n];"}
+{"config":{"elements":["arguments"]},"expected":"<?php $a = new class() {function A() { return new static(\n1,\n2,\n); }};","input":"<?php $a = new class() {function A() { return new static(\n1,\n2\n); }};"}
+{"config":{"elements":["array_destructuring"]},"expected":"<?php\n$a = [11,2,3];\n[\n    $c,\n    $d,\n] = $a;\n","input":"<?php\n$a = [11,2,3];\n[\n    $c,\n    $d\n] = $a;\n"}
+{"config":{"elements":["parameters"]},"expected":"<?php function foo($x, $y) {}"}
+{"config":{"elements":["arrays","arguments"]},"expected":"<?php function foo(\n                    $x,\n                    $y\n                ) {}"}
+{"config":{"elements":["parameters"]},"expected":"<?php function foo(\n                    $x,\n                    $y,\n                ) {}","input":"<?php function foo(\n                    $x,\n                    $y\n                ) {}"}
+{"config":{"elements":["parameters"]},"expected":"<?php $x = function(\n                    $x,\n                    $y,\n                ) {};","input":"<?php $x = function(\n                    $x,\n                    $y\n                ) {};"}
+{"config":{"elements":["parameters"]},"expected":"<?php $x = fn(\n                    $x,\n                    $y,\n                ) => $x + $y;","input":"<?php $x = fn(\n                    $x,\n                    $y\n                ) => $x + $y;"}
+{"config":{"elements":["match"]},"expected":"<?php\n$m = match ($a) {\n    200, 300 => null,\n    400 => 1,\n    500 => function() {return 2;},\n    600 => static function() {return 4;},\n    default => 3,\n};\n\n$z = match ($a) {\n    1 => 0,\n    2 => 1,\n};\n\n$b = match($c) {19 => 28, default => 333};\n            ","input":"<?php\n$m = match ($a) {\n    200, 300 => null,\n    400 => 1,\n    500 => function() {return 2;},\n    600 => static function() {return 4;},\n    default => 3\n};\n\n$z = match ($a) {\n    1 => 0,\n    2 => 1\n};\n\n$b = match($c) {19 => 28, default => 333};\n            "}
+{"config":{"elements":["match"]},"expected":"<?php\n$x = match ($a) { 1 => 0,\n                  2 => 1 };\n            "}
+{"config":{"elements":["arrays","parameters"]},"expected":"<?php function foo(\n                $a,\n            ) {\n                return [\n                    1,\n                ];\n            }","input":"<?php function foo(\n                $a\n            ) {\n                return [\n                    1\n                ];\n            }"}
+{"config":{"elements":["match"]},"expected":"<?php\n$a = match($x) {\n    default => function () {},\n};\n$b = match($y) {\n    // Hello!\n};\n$c = match($z) {\n};","input":"<?php\n$a = match($x) {\n    default => function () {}\n};\n$b = match($y) {\n    // Hello!\n};\n$c = match($z) {\n};"}
+{"config":{"elements":["arguments"]},"expected":"<?php\n$x = strlen(\n    ...\n);"}

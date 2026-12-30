@@ -1,0 +1,145 @@
+{"config":{},"expected":"<?php ++$i;","input":"<?php $i += 1;"}
+{"config":{},"expected":"<?php ++$i;","input":"<?php $i+=1;"}
+{"config":{},"expected":"<?php for ($i = 0; $i < $n; ++$i) {};","input":"<?php for ($i = 0; $i < $n; $i += 1) {};"}
+{"config":{},"expected":"<?php ++$foo->bar;","input":"<?php $foo->bar += 1;"}
+{"config":{},"expected":"<?php ++$foo->$bar;","input":"<?php $foo->$bar += 1;"}
+{"config":{},"expected":"<?php ++$foo->$$$bar;","input":"<?php $foo->$$$bar += 1;"}
+{"config":{},"expected":"<?php ++$foo[\"bar\"];","input":"<?php $foo[\"bar\"] += 1;"}
+{"config":{},"expected":"<?php ++$foo[baz()];","input":"<?php $foo[baz()] += 1;"}
+{"config":{},"expected":"<?php ++$foo[$bar->baz];","input":"<?php $foo[$bar->baz] += 1;"}
+{"config":{},"expected":"<?php ++$foo[$bar];","input":"<?php $foo[$bar] += 1;"}
+{"config":{},"expected":"<?php ++$foo[Bar::BAZ];","input":"<?php $foo[Bar::BAZ] += 1;"}
+{"config":{},"expected":"<?php echo $foo[++$i];","input":"<?php echo $foo[$i += 1];"}
+{"config":{},"expected":"<?php echo ++$foo[$bar[$baz]];","input":"<?php echo $foo[$bar[$baz]] += 1;"}
+{"config":{},"expected":"<?php ++$$foo;","input":"<?php $$foo += 1;"}
+{"config":{},"expected":"<?php ++$$$$foo;","input":"<?php $$$$foo += 1;"}
+{"config":{},"expected":"<?php ++${$foo};","input":"<?php ${$foo} += 1;"}
+{"config":{},"expected":"<?php ++$$${$foo};","input":"<?php $$${$foo} += 1;"}
+{"config":{},"expected":"<?php ++$a[$b];","input":"<?php $a[$b] += 1;"}
+{"config":{},"expected":"<?php ++$a[++$b];","input":"<?php $a[$b += 1] += 1;"}
+{"config":{},"expected":"<?php foo(++$a);","input":"<?php foo($a += 1);"}
+{"config":{},"expected":"<?php foo(++$a, $bar);","input":"<?php foo($a += 1, $bar);"}
+{"config":{},"expected":"<?php ++$foo->{++$a};","input":"<?php $foo->{$a += 1} += 1;"}
+{"config":{},"expected":"<?php ++${++$a};","input":"<?php ${$a += 1} += 1;"}
+{"config":{},"expected":"<?php ++$i ?>","input":"<?php $i += 1 ?>"}
+{"config":{},"expected":"<?php $a = $b ? ++$c : ++$d;","input":"<?php $a = $b ? $c += 1 : $d += 1;"}
+{"config":{},"expected":"<?php ++$a->{++$b}[++$c];","input":"<?php $a->{$b += 1}[$c += 1] += 1;"}
+{"config":{},"expected":"<?php (++$i);","input":"<?php ($i += 1);"}
+{"config":{},"expected":"<?php (((++$i)));","input":"<?php ((($i += 1)));"}
+{"config":{},"expected":"<?php ++$a->b->$c;","input":"<?php $a->b->$c += 1;"}
+{"config":{},"expected":"<?php ++$i/* foo */;","input":"<?php $i +=/* foo */1;"}
+{"config":{},"expected":"<?php ++$i/* foo *//* bar */;","input":"<?php $i /* foo */ += /* bar */1;"}
+{"config":{},"expected":"<?php ++$i/** foo *//** bar */;","input":"<?php $i /** foo */ += /** bar */1;"}
+{"config":{},"expected":"<?php ++$i// foo\n;","input":"<?php $i += // foo\n1;"}
+{"config":{},"expected":"<?php --$i;","input":"<?php $i -= 1;"}
+{"config":{},"expected":"<?php --$i;","input":"<?php $i-=1;"}
+{"config":{},"expected":"<?php for ($i = 0; $i < $n; --$i) {};","input":"<?php for ($i = 0; $i < $n; $i -= 1) {};"}
+{"config":{},"expected":"<?php --$foo->bar;","input":"<?php $foo->bar -= 1;"}
+{"config":{},"expected":"<?php --$foo->$bar;","input":"<?php $foo->$bar -= 1;"}
+{"config":{},"expected":"<?php --$foo->$$$bar;","input":"<?php $foo->$$$bar -= 1;"}
+{"config":{},"expected":"<?php --$foo[\"bar\"];","input":"<?php $foo[\"bar\"] -= 1;"}
+{"config":{},"expected":"<?php --$foo[baz()];","input":"<?php $foo[baz()] -= 1;"}
+{"config":{},"expected":"<?php --$foo[$bar->baz];","input":"<?php $foo[$bar->baz] -= 1;"}
+{"config":{},"expected":"<?php --$foo[$bar];","input":"<?php $foo[$bar] -= 1;"}
+{"config":{},"expected":"<?php --$foo[Bar::BAZ];","input":"<?php $foo[Bar::BAZ] -= 1;"}
+{"config":{},"expected":"<?php echo $foo[--$i];","input":"<?php echo $foo[$i -= 1];"}
+{"config":{},"expected":"<?php echo --$foo->{$bar};","input":"<?php echo $foo->{$bar} -= 1;"}
+{"config":{},"expected":"<?php echo --$foo->{$bar->{$baz}};","input":"<?php echo $foo->{$bar->{$baz}} -= 1;"}
+{"config":{},"expected":"<?php echo --$foo[$bar[$baz]];","input":"<?php echo $foo[$bar[$baz]] -= 1;"}
+{"config":{},"expected":"<?php --$$foo;","input":"<?php $$foo -= 1;"}
+{"config":{},"expected":"<?php --$$$$foo;","input":"<?php $$$$foo -= 1;"}
+{"config":{},"expected":"<?php --${$foo};","input":"<?php ${$foo} -= 1;"}
+{"config":{},"expected":"<?php --$$${$foo};","input":"<?php $$${$foo} -= 1;"}
+{"config":{},"expected":"<?php --$a[$b];","input":"<?php $a[$b] -= 1;"}
+{"config":{},"expected":"<?php --$a[--$b];","input":"<?php $a[$b -= 1] -= 1;"}
+{"config":{},"expected":"<?php foo(--$a);","input":"<?php foo($a -= 1);"}
+{"config":{},"expected":"<?php foo(--$a, $bar);","input":"<?php foo($a -= 1, $bar);"}
+{"config":{},"expected":"<?php --$foo->{--$a};","input":"<?php $foo->{$a -= 1} -= 1;"}
+{"config":{},"expected":"<?php --${--$a};","input":"<?php ${$a -= 1} -= 1;"}
+{"config":{},"expected":"<?php --$i ?>","input":"<?php $i -= 1 ?>"}
+{"config":{},"expected":"<?php $a = $b ? --$c : --$d;","input":"<?php $a = $b ? $c -= 1 : $d -= 1;"}
+{"config":{},"expected":"<?php --$a->{--$b}[--$c];","input":"<?php $a->{$b -= 1}[$c -= 1] -= 1;"}
+{"config":{},"expected":"<?php (--$i);","input":"<?php ($i -= 1);"}
+{"config":{},"expected":"<?php (((--$i)));","input":"<?php ((($i -= 1)));"}
+{"config":{},"expected":"<?php --$a->b->$c;","input":"<?php $a->b->$c -= 1;"}
+{"config":{},"expected":"<?php --$i/* foo */;","input":"<?php $i -=/* foo */1;"}
+{"config":{},"expected":"<?php --$i/* foo *//* bar */;","input":"<?php $i /* foo */ -= /* bar */1;"}
+{"config":{},"expected":"<?php --$i/** foo *//** bar */;","input":"<?php $i /** foo */ -= /** bar */1;"}
+{"config":{},"expected":"<?php --$i// foo\n;","input":"<?php $i -= // foo\n1;"}
+{"config":{},"expected":"<?php $i + 1;"}
+{"config":{},"expected":"<?php $i - 1;"}
+{"config":{},"expected":"<?php $i = 1;"}
+{"config":{},"expected":"<?php $i = -1;"}
+{"config":{},"expected":"<?php $i += 1.0;"}
+{"config":{},"expected":"<?php $i += \"1\";"}
+{"config":{},"expected":"<?php $i -= 1.0;"}
+{"config":{},"expected":"<?php $i -= \"1\";"}
+{"config":{},"expected":"<?php $i += 1 * 2;"}
+{"config":{},"expected":"<?php $i += 1 ** 2;"}
+{"config":{},"expected":"<?php $i += 1 / 2;"}
+{"config":{},"expected":"<?php $i += 1 + 2;"}
+{"config":{},"expected":"<?php $i += 1 - 2;"}
+{"config":{},"expected":"<?php $i += 1 % 2;"}
+{"config":{},"expected":"<?php $i += 1 ?: 2;"}
+{"config":{},"expected":"<?php $i += 1 & 2;"}
+{"config":{},"expected":"<?php $i += 1 ^ 2;"}
+{"config":{},"expected":"<?php $i += 1 >> 2;"}
+{"config":{},"expected":"<?php $i += 1 << 2;"}
+{"config":{},"expected":"<?php $i += 1 && true;"}
+{"config":{},"expected":"<?php $i += 1 || true;"}
+{"config":{},"expected":"<?php $i += 1 and true;"}
+{"config":{},"expected":"<?php $i += 1 or true;"}
+{"config":{},"expected":"<?php $i += 1 xor true;"}
+{"config":{},"expected":"<?php $i += 1 === 2;"}
+{"config":{},"expected":"<?php $i += 1 == 2;"}
+{"config":{},"expected":"<?php $i += 1 !== 2;"}
+{"config":{},"expected":"<?php $i += 1 != 2;"}
+{"config":{},"expected":"<?php $i += 1 < 2;"}
+{"config":{},"expected":"<?php $i += 1 > 2;"}
+{"config":{},"expected":"<?php $i += 1 <= 2;"}
+{"config":{},"expected":"<?php $i += 1 >= 2;"}
+{"config":{},"expected":"<?php $i += 1 <> 2;"}
+{"config":{},"expected":"<?php $i -= 1 * 2;"}
+{"config":{},"expected":"<?php $i -= 1 ** 2;"}
+{"config":{},"expected":"<?php $i -= 1 / 2;"}
+{"config":{},"expected":"<?php $i -= 1 + 2;"}
+{"config":{},"expected":"<?php $i -= 1 - 2;"}
+{"config":{},"expected":"<?php $i -= 1 % 2;"}
+{"config":{},"expected":"<?php $i -= 1 ?: 2;"}
+{"config":{},"expected":"<?php $i -= 1 & 2;"}
+{"config":{},"expected":"<?php $i -= 1 ^ 2;"}
+{"config":{},"expected":"<?php $i -= 1 >> 2;"}
+{"config":{},"expected":"<?php $i -= 1 << 2;"}
+{"config":{},"expected":"<?php $i -= 1 && true;"}
+{"config":{},"expected":"<?php $i -= 1 || true;"}
+{"config":{},"expected":"<?php $i -= 1 and true;"}
+{"config":{},"expected":"<?php $i -= 1 or true;"}
+{"config":{},"expected":"<?php $i -= 1 xor true;"}
+{"config":{},"expected":"<?php $i -= 1 === 2;"}
+{"config":{},"expected":"<?php $i -= 1 == 2;"}
+{"config":{},"expected":"<?php $i -= 1 !== 2;"}
+{"config":{},"expected":"<?php $i -= 1 != 2;"}
+{"config":{},"expected":"<?php $i -= 1 < 2;"}
+{"config":{},"expected":"<?php $i -= 1 > 2;"}
+{"config":{},"expected":"<?php $i -= 1 <= 2;"}
+{"config":{},"expected":"<?php $i -= 1 >= 2;"}
+{"config":{},"expected":"<?php $i -= 1 <> 2;"}
+{"config":{},"expected":"<?php #1\n#2\n++$i#3\n#4\n#5\n#6\n#7\n;#8\n#9","input":"<?php #1\n#2\n$i#3\n#4\n+=#5\n#6\n1#7\n;#8\n#9"}
+{"config":{},"expected":"<?php $a -= ($a -= ($a -= (--$a)));","input":"<?php $a -= ($a -= ($a -= ($a -= 1)));"}
+{"config":{},"expected":"<?php --$a[foo($d,foo($c))];","input":"<?php $a[foo($d,foo($c))] -= 1;"}
+{"config":{},"expected":"<?php $i *= 1; ++$i;","input":"<?php $i *= 1; $i += 1;"}
+{"config":{},"expected":"<?php ++A::$b;","input":"<?php A::$b += 1;"}
+{"config":{},"expected":"<?php ++\\A::$b;","input":"<?php \\A::$b += 1;"}
+{"config":{},"expected":"<?php ++\\A\\B\\C::$d;","input":"<?php \\A\\B\\C::$d += 1;"}
+{"config":{},"expected":"<?php ++$a::$b;","input":"<?php $a::$b += 1;"}
+{"config":{},"expected":"<?php ++$a::$b->$c;","input":"<?php $a::$b->$c += 1;"}
+{"config":{},"expected":"<?php class Foo {\n                    public static function bar() {\n                        ++self::$v1;\n                        ++static::$v2;\n                    }\n                }","input":"<?php class Foo {\n                    public static function bar() {\n                        self::$v1 += 1;\n                        static::$v2 += 1;\n                    }\n                }"}
+{"config":{},"expected":"<?php $i -= 1 ?? 2;"}
+{"config":{},"expected":"<?php $i += 1 ?? 2;"}
+{"config":{},"expected":"<?php $i -= 1 <=> 2;"}
+{"config":{},"expected":"<?php $i += 1 <=> 2;"}
+{"config":{},"expected":"<?php ++$a::$b::$c;","input":"<?php $a::$b::$c += 1;"}
+{"config":{},"expected":"<?php ++$a->$b::$c;","input":"<?php $a->$b::$c += 1;"}
+{"config":{},"expected":"<?php ++$a::${$b}::$c;","input":"<?php $a::${$b}::$c += 1;"}
+{"config":{},"expected":"<?php ++$a->$b::$c->${$d}->${$e}::f(1 + 2 * 3)->$g::$h;","input":"<?php $a->$b::$c->${$d}->${$e}::f(1 + 2 * 3)->$g::$h += 1;"}
+{"config":{},"expected":"<?php $i += 1_0;"}

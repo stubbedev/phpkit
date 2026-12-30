@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php\n$a = function(){\n                    echo 1;\n                };","input":"<?php $a = function(){\n                    echo 1;\n                };"}
+{"config":{},"expected":"<?php $foo = true; ?>"}
+{"config":{},"expected":"<?php $foo = true; ?>\n"}
+{"config":{},"expected":"<?php\n\n\n$foo = true;\n?>"}
+{"config":{},"expected":"<?php\n$foo = true;\n$bar = false;\n?>","input":"<?php $foo = true;\n$bar = false;\n?>"}
+{"config":{},"expected":"<?php $foo = true; ?>\nHtml here\n<?php $bar = false; ?>"}
+{"config":{},"expected":"<?= $bar;\n$foo = $bar;\n?>"}
+{"config":{},"expected":"<?php\r\n// linebreak already present in file with Windows line endings\r\n"}
+{"config":{},"expected":"#!x\n<?php\necho 1;\necho 2;","input":"#!x\n<?php echo 1;\necho 2;"}
+{"config":{},"expected":"<?php\r\n$foo = true;\n","input":"<?php $foo = true;\n","indent":"\t","newline":"\r\n"}

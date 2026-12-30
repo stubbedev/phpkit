@@ -1,0 +1,39 @@
+{"config":{},"expected":"<?php $a = []; $b = [];","input":"<?php $a = []; $b = array();"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array();","input":"<?php $x = [];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(); $y = array();","input":"<?php $x = []; $y = [];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array( );","input":"<?php $x = [ ];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array('foo');","input":"<?php $x = ['foo'];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array( 'foo' );","input":"<?php $x = [ 'foo' ];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(($y ? true : false));","input":"<?php $x = [($y ? true : false)];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(($y ? array(true) : array(false)));","input":"<?php $x = [($y ? [true] : [false])];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(($y ? array(true) : array( false )));","input":"<?php $x = [($y ? [true] : [ false ])];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(($y ? array(\"t\" => true) : array(\"f\" => false)));","input":"<?php $x = [($y ? [\"t\" => true] : [\"f\" => false])];"}
+{"config":{"syntax":"long"},"expected":"<?php print_r(array(($y ? true : false)));","input":"<?php print_r([($y ? true : false)]);"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(array(array()));","input":"<?php $x = [[[]]];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(array(array())); $y = array(array(array()));","input":"<?php $x = [[[]]]; $y = [[[]]];"}
+{"config":{"syntax":"long"},"expected":"<?php function(array $foo = array()) {};","input":"<?php function(array $foo = []) {};"}
+{"config":{"syntax":"long"},"expected":"<?php $x = array(1, 2)[0];","input":"<?php $x = [1, 2][0];"}
+{"config":{"syntax":"long"},"expected":"<?php $x[] = 1;"}
+{"config":{"syntax":"long"},"expected":"<?php $x[ ] = 1;"}
+{"config":{"syntax":"long"},"expected":"<?php $x[2] = 1;"}
+{"config":{"syntax":"long"},"expected":"<?php $x[\"a\"] = 1;"}
+{"config":{"syntax":"long"},"expected":"<?php $x = func()[$x];"}
+{"config":{"syntax":"long"},"expected":"<?php $x = \"foo\"[$x];"}
+{"config":{"syntax":"long"},"expected":"<?php $text = \"foo ${aaa[123]} bar $bbb[0] baz\";"}
+{"config":{"syntax":"long"},"expected":"<?php foreach ($array as [$x, $y]) {}"}
+{"config":{"syntax":"long"},"expected":"<?php foreach ($array as $key => [$x, $y]) {}"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [];","input":"<?php $x = array();"}
+{"config":{"syntax":"short"},"expected":"<?php $x = []; $y = [];","input":"<?php $x = array(); $y = array();"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [ ];","input":"<?php $x = array( );"}
+{"config":{"syntax":"short"},"expected":"<?php $x = ['foo'];","input":"<?php $x = array('foo');"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [ 'foo' ];","input":"<?php $x = array( 'foo' );"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [($y ? true : false)];","input":"<?php $x = array(($y ? true : false));"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [($y ? [true] : [false])];","input":"<?php $x = array(($y ? array(true) : array(false)));"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [($y ? [true] : [ false ])];","input":"<?php $x = array(($y ? array(true) : array( false )));"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [($y ? [\"t\" => true] : [\"f\" => false])];","input":"<?php $x = array(($y ? array(\"t\" => true) : array(\"f\" => false)));"}
+{"config":{"syntax":"short"},"expected":"<?php print_r([($y ? true : false)]);","input":"<?php print_r(array(($y ? true : false)));"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [[[]]];","input":"<?php $x = array(array(array()));"}
+{"config":{"syntax":"short"},"expected":"<?php $x = [[[]]]; $y = [[[]]];","input":"<?php $x = array(array(array())); $y = array(array(array()));"}
+{"config":{"syntax":"short"},"expected":"<?php function(array $foo = []) {};","input":"<?php function(array $foo = array()) {};"}
+{"config":{"syntax":"short"},"expected":"<?php function(array $foo) {};"}
+{"config":{"syntax":"short"},"expected":"<?php $a  =   [  ];","input":"<?php $a  =  array (  );"}

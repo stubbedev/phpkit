@@ -1,0 +1,22 @@
+{"config":{},"expected":"<?php\n                    echo 0;\necho 1;\n                ","input":"<?php\n                    echo 0;//\necho 1;\n                "}
+{"config":{},"expected":"<?php\n                    echo 0;\n    echo 1;\n                ","input":"<?php\n                    echo 0;//\n    echo 1;\n                "}
+{"config":{},"expected":"<?php\n                    echo 1;\n                ","input":"<?php\n                    echo 1;//\n                "}
+{"config":{},"expected":"<?php\n                echo 2;\n                    \necho 1;\n                ","input":"<?php\n                echo 2;\n                    //\necho 1;\n                "}
+{"config":{},"expected":"<?php\n\n                ?>","input":"<?php\n\n                //?>"}
+{"config":{},"expected":"<?php\n                    \n                ","input":"<?php\n                    //\n                "}
+{"config":{},"expected":"<?php\n                    \n                ","input":"<?php\n                    #\n                "}
+{"config":{},"expected":"<?php\n                    \n                ","input":"<?php\n                    /**/\n                "}
+{"config":{},"expected":"<?php\n                    echo 0;echo 1;\n                ","input":"<?php\n                    echo 0;/**/echo 1;\n                "}
+{"config":{},"expected":"<?php\n                    echo 0;echo 1;\n                ","input":"<?php\n                    echo 0;/**//**//**/echo 1/**/;\n                "}
+{"config":{},"expected":"<?php\n                ","input":"<?php\n                //"}
+{"config":{},"expected":"<?php\n                ","input":"<?php\n                /*\n\n\n                */"}
+{"config":{},"expected":"<?php\n                    \n                    \n                    \n                    \n                ","input":"<?php\n                    //\n                    //\n                    //\n                    /**///\n                "}
+{"config":{},"expected":"<?php\r                    \r                    \r                    \r                    \r                ","input":"<?php\r                    //\r                    //\r                    //\r                    /**///\r                "}
+{"config":{},"expected":"<?php\r\n                    \r\n                    \r\n                    \r\n                    \r\n                ","input":"<?php\r\n                    //\r\n                    //\r\n                    //\r\n                    /**///\r\n                "}
+{"config":{},"expected":"<?php\necho 1;\r\recho 2;","input":"<?php\necho 1;\r//\recho 2;"}
+{"config":{},"expected":"<?php\n                // a\n            // /**/\n              // #\n/* b */ // s\n          #                        c"}
+{"config":{},"expected":"<?php\n                    // This comment could be nicely formatted.\n                    //\n                    //\n                    // For that, it could have some empty comment lines inside.\n                    //\n\n                    ## A 1\n                    ##\n                    ##\n                    ## A 2\n                    ##\n\n                    // B 1\n                    //\n                    // B 2\n\n                    ## C 1\n                    ##\n                    ## C 2\n\n                    $foo = 1;\n\n                    //\n                    // a\n                    //\n\n                    $bar = 2;\n                "}
+{"config":{},"expected":"<?php\n                    \n                ","input":"<?php\n                    /*\n                     *\n                     */\n                "}
+{"config":{},"expected":"<?php\n                    \n                ","input":"<?php\n                    /********\n                     *\n                     ********/\n                "}
+{"config":{},"expected":"<?php /* a */","input":"<?php /* *//* a *//* */"}
+{"config":{},"expected":"<?php\n                    \n                    /* a */\n                    \n                ","input":"<?php\n                    //\n                    /* a */\n                    //\n                "}

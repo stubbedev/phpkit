@@ -1,0 +1,80 @@
+{"config":{},"expected":"function foo () {}"}
+{"config":{},"expected":"<?php function foo() {}","input":"<?php function\tfoo() {}"}
+{"config":{},"expected":"<?php function foo() {}","input":"<?php function foo\t() {}"}
+{"config":{},"expected":"<?php function foo() {}","input":"<?php function foo () {}"}
+{"config":{},"expected":"<?php function foo() {}","input":"<?php function\nfoo () {}"}
+{"config":{},"expected":"<?php function ($i) {};","input":"<?php function($i) {};"}
+{"config":{},"expected":"<?php function _function() {}","input":"<?php function _function () {}"}
+{"config":{},"expected":"<?php function foo($a, $b = true) {}","input":"<?php function foo($a, $b = true){}"}
+{"config":{},"expected":"<?php function foo($a, $b = true) {}","input":"<?php function foo($a, $b = true)    {}"}
+{"config":{},"expected":"<?php function foo($a)\n{}"}
+{"config":{},"expected":"<?php function ($a) use ($b) {};","input":"<?php function ($a) use ($b)     {};"}
+{"config":{},"expected":"<?php $foo = function ($foo) use ($bar, $baz) {};","input":"<?php $foo = function ($foo) use($bar, $baz) {};"}
+{"config":{},"expected":"<?php $foo = function ($foo) use ($bar, $baz) {};","input":"<?php $foo = function ($foo)use ($bar, $baz) {};"}
+{"config":{},"expected":"<?php $foo = function ($foo) use ($bar, $baz) {};","input":"<?php $foo = function ($foo)use($bar, $baz) {};"}
+{"config":{},"expected":"<?php function &foo($a) {}","input":"<?php function &foo( $a ) {}"}
+{"config":{},"expected":"<?php function foo($a)\n\t{}","input":"<?php function foo( $a)\n\t{}"}
+{"config":{},"expected":"<?php\n    function foo(\n        $a,\n        $b,\n        $c\n    ) {}"}
+{"config":{},"expected":"<?php $function = function () {};","input":"<?php $function = function(){};"}
+{"config":{},"expected":"<?php $function(\"\");"}
+{"config":{},"expected":"<?php function ($a) use ($b) {};","input":"<?php function($a)use($b) {};"}
+{"config":{},"expected":"<?php function ($a) use ($b) {};","input":"<?php function($a)         use      ($b) {};"}
+{"config":{},"expected":"<?php function ($a) use ($b) {};","input":"<?php function ($a) use ( $b ) {};"}
+{"config":{},"expected":"<?php function &($a) use ($b) {};","input":"<?php function &(  $a   ) use (   $b      ) {};"}
+{"config":{},"expected":"<?php\n    interface Foo\n    {\n        public function setConfig(ConfigInterface $config);\n    }"}
+{"config":{},"expected":"<?php\nfunction foo() // bar\n{              // baz\n}"}
+{"config":{},"expected":"<?php\nfunction foo() /* bar */\n{              /* baz */\n}"}
+{"config":{"closure_function_spacing":"none"},"expected":"function foo () {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo() {}","input":"<?php function\tfoo() {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo() {}","input":"<?php function foo () {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo() {}","input":"<?php function foo\t() {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo() {}","input":"<?php function\nfoo () {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function($i) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function _function() {}","input":"<?php function _function () {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo($a, $b = true) {}","input":"<?php function foo($a, $b = true){}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo($a, $b = true) {}","input":"<?php function foo($a, $b = true)    {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo($a)\n{}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function($a) use ($b) {};","input":"<?php function ($a) use ($b)     {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php $foo = function($foo) use ($bar, $baz) {};","input":"<?php $foo = function ($foo) use($bar, $baz) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php $foo = function($foo) use ($bar, $baz) {};","input":"<?php $foo = function ($foo)use ($bar, $baz) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php $foo = function($foo) use ($bar, $baz) {};","input":"<?php $foo = function ($foo)use($bar, $baz) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function &foo($a) {}","input":"<?php function &foo( $a ) {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function foo($a)\n\t{}","input":"<?php function foo( $a)\n\t{}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php\n    function foo(\n        $a,\n        $b,\n        $c\n    ) {}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php $function = function() {};","input":"<?php $function = function (){};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php $function(\"\");"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function($a) use ($b) {};","input":"<?php function ($a)use($b) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function($a) use ($b) {};","input":"<?php function ($a)         use      ($b) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function($a) use ($b) {};","input":"<?php function ($a) use ( $b ) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php function&($a) use ($b) {};","input":"<?php function &(  $a   ) use (   $b      ) {};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php\n    interface Foo\n    {\n        public function setConfig(ConfigInterface $config);\n    }"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php\nfunction foo() // bar\n{              // baz\n}"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php\nfunction foo() /* bar */\n{              /* baz */\n}"}
+{"config":{},"expected":"<?php function #\nfoo#\n (#\n ) #\n{#\n}#"}
+{"config":{},"expected":"<?php\n                    $b = static function ($a) {\n                        echo $a;\n                    };\n                ","input":"<?php\n                    $b = static     function( $a )   {\n                        echo $a;\n                    };\n                "}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php\n                    $b = static function($a) {\n                        echo $a;\n                    };\n                ","input":"<?php\n                    $b = static     function ( $a )   {\n                        echo $a;\n                    };\n                "}
+{"config":{},"expected":"<?php use function Foo\\bar; bar ( 1 );"}
+{"config":{},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c};"}
+{"config":{},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c} ?>"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php use function Foo\\bar; bar ( 1 );"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c};"}
+{"config":{"closure_function_spacing":"none"},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c} ?>"}
+{"config":{},"expected":"<?php fn ($i) => null;","input":"<?php fn($i) => null;"}
+{"config":{},"expected":"<?php fn ($a) => null;","input":"<?php fn ($a)     => null;"}
+{"config":{},"expected":"<?php $fn = fn () => null;","input":"<?php $fn = fn()=> null;"}
+{"config":{},"expected":"<?php fn &($a) => null;","input":"<?php fn &(  $a   ) => null;"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php fn($i) => null;"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php fn($a) => null;","input":"<?php fn ($a)      => null;"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php $fn = fn() => null;","input":"<?php $fn = fn ()=> null;"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php $fn(\"\");"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php fn&($a) => null;","input":"<?php fn &(  $a   ) => null;"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php fn&($a,$b) => null;","input":"<?php fn &(  $a,$b  ) => null;"}
+{"config":{},"expected":"<?php $b = static fn ($a) => $a;","input":"<?php $b = static     fn( $a )   => $a;"}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php $b = static fn($a) => $a;","input":"<?php $b = static     fn ( $a )   => $a;"}
+{"config":{},"expected":"<?php function ($i) {};","input":"<?php function(   $i,   ) {};"}
+{"config":{},"expected":"<?php function (\n                $a,\n                $b,\n                $c,\n            ) {};","input":"<?php function(\n                $a,\n                $b,\n                $c,\n            ) {};"}
+{"config":{},"expected":"<?php function foo(\n                $a,\n                $b,\n                $c,\n            ) {}","input":"<?php function foo    (\n                $a,\n                $b,\n                $c,\n            ){}"}
+{"config":{},"expected":"<?php\n                    $b = static function ($a,$b) {\n                        echo $a;\n                    };\n                ","input":"<?php\n                    $b = static     function(  $a,$b,   )   {\n                        echo $a;\n                    };\n                "}
+{"config":{"closure_fn_spacing":"none"},"expected":"<?php fn&($a,$b) => null;","input":"<?php fn &(  $a,$b,   ) => null;"}
+{"config":{},"expected":"<?php\n                function ($a) use ($b) {};\n                function ($y) use (\n                    $b,\n                    $c,\n                ) {};\n            ","input":"<?php\n                function ($a) use ($b  ,  )     {};\n                function ($y) use (\n                    $b,\n                    $c,\n                ) {};\n            "}
+{"config":{"trailing_comma_single_line":true},"expected":"<?php function ($i,) {};","input":"<?php function(   $i,   ) {};"}

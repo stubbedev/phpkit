@@ -1,0 +1,25 @@
+{"config":{},"expected":"<?php\n $a = 1;","input":"<?php\r\n $a = 1;"}
+{"config":{},"expected":"<?php \n $a\n= 1;\n","input":"<?php \r\n $a\r\n= 1;\r\n"}
+{"config":{},"expected":"<?php /*\n*/","input":"<?php /*\r\n*/"}
+{"config":{},"expected":"<?php /**\n*/","input":"<?php /**\r\n*/"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\nAA\nTEST;\n","input":"<?php $a = <<<'TEST'\r\nAA\r\nTEST;\r\n"}
+{"config":{},"expected":"<?php $a = <<<TEST\nAAA\nTEST;\n","input":"<?php $a = <<<TEST\r\nAAA\r\nTEST;\r\n"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\nAAAA 1\n $b\nTEST;\n","input":"<?php $a = <<<'TEST'\r\nAAAA 1\r\n $b\r\nTEST;\r\n"}
+{"config":{},"expected":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\nAAAAA \n |\nTEST;\n","input":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n"}
+{"config":{},"expected":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\nAAAAA \n |\nTEST;\n","input":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\n"}
+{"config":{},"expected":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\nAAAAA \n |\nTEST;\n","input":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\r\nAAAAA \n |\r\nTEST;\r\n"}
+{"config":{},"expected":"<?php ?>\nZ\r\n<?php ?>\nZ\r\n"}
+{"config":{},"expected":"<?php $a=\"a\r\n\";"}
+{"config":{},"expected":"<?php echo 'foo',\n\n'bar';","input":"<?php echo 'foo',\r\r\n'bar';"}
+{"config":{},"expected":"<?php\n?>\n<?php\n","input":"<?php\n?>\r\n<?php\n"}
+{"config":{},"expected":"<?php\n?>\n<?php\n?>\n<?php\n","input":"<?php\n?>\r\n<?php\n?>\r\n<?php\n"}
+{"config":{},"expected":"<?php\r\n $a = 1;","input":"<?php\n $a = 1;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php \r\n $a\r\n= 1;\r\n","input":"<?php \n $a\n= 1;\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php /*\r\n*/","input":"<?php /*\n*/","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php /**\r\n*/","input":"<?php /**\n*/","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\r\nAA\r\nTEST;\r\n","input":"<?php $a = <<<'TEST'\nAA\nTEST;\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $a = <<<TEST\r\nAAA\r\nTEST;\r\n","input":"<?php $a = <<<TEST\nAAA\nTEST;\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $a = <<<'TEST'\r\nAAAA 1\r\n $b\r\nTEST;\r\n","input":"<?php $a = <<<'TEST'\nAAAA 1\n $b\nTEST;\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n","input":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\nAAAAA \n |\nTEST;\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n","input":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\nAAAAA \n |\nTEST;\r\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n","input":"<?php $b = \" $a \r\n 123\"; $a = <<<TEST\nAAAAA \r\n |\nTEST;\n","indent":"\t","newline":"\r\n"}

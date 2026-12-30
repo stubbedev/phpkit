@@ -1,0 +1,105 @@
+{"config":{},"expected":"<?php $a = new class(0) extends SomeClass implements SomeInterface, D {};","input":"<?php $a = new    class(0)     extends\nSomeClass\timplements    SomeInterface, D {};"}
+{"config":{"single_line":true},"expected":"<?php $a = new class(1) extends SomeClass implements SomeInterface, D {};","input":"<?php $a = new    class(1)     extends\nSomeClass\timplements    SomeInterface, D {};"}
+{"config":{},"expected":"<?php $a = new class('1a') implements\nA\n{};","input":"<?php $a = new class('1a')   implements\nA{};"}
+{"config":{"single_item_single_line":true},"expected":"<?php $a = new class('1a') implements A {};","input":"<?php $a = new class('1a')   implements\nA{};"}
+{"config":{},"expected":"<?php $a = new class {};","input":"<?php $a = new class{};"}
+{"config":{},"expected":"<?php $a = new class {};","input":"<?php $a = new class\n{};"}
+{"config":{},"expected":"<?php $a = new class() {};","input":"<?php $a = new\n class  (  ){};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(  ) {};","input":"<?php $a = new\n class  (  ){};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class implements Foo {};","input":"<?php $a = new\n class    implements Foo {};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class( $this->foo() , bar ( $a) ) {};","input":"<?php $a = new\n class  ( $this->foo() , bar ( $a) ){};"}
+{"config":{},"expected":"<?php $a = new class(10, 1, /**/ 2) {};","input":"<?php $a = new class(  10, 1,/**/2  ){};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(  10, 1,/**/2  ) {};","input":"<?php $a = new class(  10, 1,/**/2  ){};"}
+{"config":{},"expected":"<?php $a = new class(2) {};","input":"<?php $a = new    class(2){};"}
+{"config":{},"expected":"<?php $a = new class($this->prop) {};","input":"<?php $a = new class(   $this->prop   ){};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(   $this->prop   ) {};","input":"<?php $a = new class(   $this->prop   ){};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(\n\t$a,\n\t$b,\n\t$c,\n\t$d) implements A, B {};","input":"<?php $a = new class(\n\t$a,\n\t$b,\n\t$c,\n\t$d) implements  A, \t B{};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(\n\t$a,\n\t$b,\n\t$c,\n\t$d) implements A, B {};","input":"<?php $a = new   class  (\n\t$a,\n\t$b,\n\t$c,\n\t$d)    implements  A, \t B{};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(\n\t$a,\n\t$b,\n) extends Foo implements A, B {};","input":"<?php $a = new   class  (\n\t$a,\n\t$b,\n)    extends  Foo   implements  A, \t B{};"}
+{"config":{"inline_constructor_arguments":false},"expected":"<?php $a = new class(\n\t$a,\n\t$b,\n) extends Foo {};","input":"<?php $a = new   class  (\n\t$a,\n\t$b,\n)    extends  Foo  {};"}
+{"config":{},"expected":"<?php $a = new class($this->prop, $v[3], 4) {};","input":"<?php $a = new class(   $this->prop,$v[3],   4)         {};"}
+{"config":{},"expected":"<?php\n$instance = new class extends \\Foo implements\n\\ArrayAccess,\n    \\Countable,\n    \\Serializable\n{};","input":"<?php\n$instance = new class   extends \\Foo  implements\n\\ArrayAccess,\\Countable,\\Serializable{};"}
+{"config":{},"expected":"<?php\n$instance = new class implements\n\\ArrayAccess,\n    \\Countable,\n    \\Serializable\n{};","input":"<?php\n$instance = new class implements\n\\ArrayAccess,\\Countable,\\Serializable{};"}
+{"config":{},"expected":"<?php\n$instance = new class extends\nArrayAccess\n{};","input":"<?php\n$instance = new class\nextends\nArrayAccess\n{};"}
+{"config":{},"expected":"<?php $a = new #\nclass #\n( #\n'1a', #\n1 #\n) #\nimplements#\nA, #\nB,\n    C #\n{#\n#\n}#\n;","input":"<?php $a = new#\nclass#\n(#\n'1a',#\n1 #\n)#\nimplements#\nA, #\nB,C#\n{#\n#\n}#\n;"}
+{"config":{"single_item_single_line":true},"expected":"<?php $a = new #\nclass #\n( #\n'1a', #\n1 #\n) #\nimplements #\nA #\n{#\n#\n}#\n;","input":"<?php $a = new#\nclass#\n(#\n'1a',#\n1 #\n)#\nimplements#\nA#\n{#\n#\n}#\n;"}
+{"config":{},"expected":"<?php $a = new class() #\n{};","input":"<?php $a = new class()#\n{};"}
+{"config":{"space_before_parenthesis":true},"expected":"<?php $z = new class () {};","input":"<?php $z = new class()  {};"}
+{"config":{"space_before_parenthesis":true},"expected":"<?php $z = new class () {};","input":"<?php $z = new class   ()  {};"}
+{"config":{"space_before_parenthesis":true,"inline_constructor_arguments":false},"expected":"<?php $z = new class ( static::foo($this->bar())  ,baz() ) {};","input":"<?php $z = new class   ( static::foo($this->bar())  ,baz() )  {};"}
+{"config":{},"expected":"<?php\n$a = new\n#[FOO]\nclass() {};"}
+{"config":{},"expected":"<?php\n$a = new\n#[FOO]\n#[\\Ns\\Bar]\nclass() {};"}
+{"config":{},"expected":"<?php\n$a = new\n/** @property string $x */\nclass() {};"}
+{"config":{},"expected":"<?php\n$a = new\n/**\n @property string $x\n */\nclass() {};"}
+{"config":{},"expected":"<?php\n$a = new\n/**\n @property string $x\n */\n#[FOO]\nclass() {};"}
+{"config":{},"expected":"<?php\n$a = new\n/** @property string $x */\n#[FOO] #[\\Ns\\Bar]\nclass() {};"}
+{"config":{},"expected":"<?php class A\n{}","input":"<?php class    A   {}"}
+{"config":{},"expected":"<?php class B\n{}","input":"<?php class    B{}"}
+{"config":{},"expected":"<?php class C\n{}","input":"<?php class\n\tC{}"}
+{"config":{},"expected":"<?php class D //\n{}","input":"<?php class    D//\n{}"}
+{"config":{},"expected":"<?php class /**/ E //\n{}","input":"<?php class/**/E//\n{}"}
+{"config":{},"expected":"<?php\nclass A\n{}\n\nclass /**/ B //\n/**/\n{}","input":"<?php\nclass\n   A\n{}\n\nclass/**/B //\n/**/ {}"}
+{"config":{},"expected":"<?php\nnamespace {\n    class IndentedNameSpacedClass\n{\n    }\n}","input":"<?php\nnamespace {\n    class IndentedNameSpacedClass    {\n    }\n}"}
+{"config":{},"expected":"<?php class AE0 extends B\n{}","input":"<?php class    AE0    extends B    {}"}
+{"config":{},"expected":"<?php class /**/ AE1 /**/ extends /**/ B /**/\n{}","input":"<?php class/**/AE1/**/extends/**/B/**/{}"}
+{"config":{},"expected":"<?php class /*class*/ AE2 extends\nB\n{}","input":"<?php class /*class*/ AE2 extends\nB{}"}
+{"config":{},"expected":"<?php\nclass Test124 extends\n\\Exception\n{}","input":"<?php\nclass\nTest124\n\nextends\n\\Exception {}"}
+{"config":{},"expected":"<?php class LotOfImplements implements A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q\n{}","input":"<?php class LotOfImplements implements A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q{}"}
+{"config":{},"expected":"<?php class E implements B\n{}","input":"<?php class    E   \nimplements     B       \t{}"}
+{"config":{},"expected":"<?php abstract class F extends B implements C\n{}","input":"<?php abstract    class    F    extends     B    implements C {}"}
+{"config":{},"expected":"<?php abstract class G extends       //\nB /*  */ implements C\n{}","input":"<?php abstract    class     G     extends       //\nB/*  */implements C{}"}
+{"config":{},"expected":"<?php final class G extends       //\nB /*  */ implements C\n{}","input":"<?php final    class     G     extends       //\nB/*  */implements C{}"}
+{"config":{},"expected":"<?php final class G        //\n/*  */\n{}","input":"<?php final    class     G        //\n/*  */{}"}
+{"config":{},"expected":"<?php\nclass Aaa IMPLEMENTS\n    \\RFb,\n    \\Fcc,\n    \\GFddZz\n{\n}","input":"<?php\nclass Aaa IMPLEMENTS\n    \\RFb,\n    \\Fcc, \\GFddZz\n{\n}"}
+{"config":{},"expected":"<?php\nclass        //\nX            //\nextends      //\nY            //\nimplements   //\nZ,       //\nU            //\n{}           //","input":"<?php\nclass        //\nX            //\nextends      //\nY            //\nimplements   //\nZ    ,       //\nU            //\n{}           //"}
+{"config":{},"expected":"<?php\nclass Aaa implements\n    PhpCsFixer\\Tests\\Fixer,\n    \\RFb,\n    \\Fcc1,\n    \\GFdd\n{\n}","input":"<?php\nclass Aaa implements\n    PhpCsFixer\\Tests\\Fixer,\\RFb,\n    \\Fcc1, \\GFdd\n{\n}"}
+{"config":{},"expected":"<?php\nclass /**/ Test123 EXtends /**/ \\RuntimeException implements\nTestZ\n{\n}","input":"<?php\nclass/**/Test123\nEXtends  /**/        \\RuntimeException    implements\nTestZ\n{\n}"}
+{"config":{},"expected":"<?php\n    class Aaa implements Ebb, \\Ccc\n    {\n    }","input":"<?php\n    class Aaa    implements    Ebb,    \\Ccc\n    {\n    }"}
+{"config":{},"expected":"<?php\nclass X2 IMPLEMENTS\nZ, //\nU,\n    D\n{\n}","input":"<?php\nclass X2 IMPLEMENTS\nZ    , //\nU, D\n{\n}"}
+{"config":{},"expected":"<?php\n                    class VeryLongClassNameWithLotsOfLetters extends AnotherVeryLongClassName implements\n    VeryLongInterfaceNameThatIDontWantOnTheSameLine\n{\n}","input":"<?php\n                    class      VeryLongClassNameWithLotsOfLetters    extends AnotherVeryLongClassName implements\n    VeryLongInterfaceNameThatIDontWantOnTheSameLine\n{\n}"}
+{"config":{},"expected":"<?php\nclass /**/ Test125 //aaa\nextends  /*\n\n*/\n//\n\\Exception        //\n{}","input":"<?php\nclass/**/Test125 //aaa\nextends  /*\n\n*/\n//\n\\Exception        //\n{}"}
+{"config":{},"expected":"<?php\nclass Test extends TestInterface8 implements      /*a*/      /*b*/\n    TestInterface1,  /* test */\n    TestInterface2,   // test\n    \n\n// test\nTestInterface3, /**/\n    TestInterface4,\n      TestInterface5,    \n        /**/TestInterface6c\n{\n}","input":"<?php\nclass Test\nextends\n    TestInterface8\n  implements      /*a*/      /*b*/TestInterface1   ,  /* test */\n    TestInterface2   ,   // test\n    \n\n// test\nTestInterface3, /**/     TestInterface4   ,\n      TestInterface5    ,    \n        /**/TestInterface6c\n{\n}"}
+{"config":{"single_line":true},"expected":"<?php class configA implements B, C\n{}","input":"<?php class configA implements\nB, C{}"}
+{"config":{"single_line":true},"expected":"<?php class configA1 extends B\n{}","input":"<?php class configA1\n extends\nB{}"}
+{"config":{"single_line":false,"single_item_single_line":true},"expected":"<?php class configA1a extends B\n{}","input":"<?php class configA1a\n extends\nB{}"}
+{"config":{"single_line":true},"expected":"<?php class configA2 extends D implements B, C\n{}","input":"<?php class configA2 extends D implements\nB,\nC{}"}
+{"config":{"single_line":true},"expected":"<?php class configA3 extends D implements B, C\n{}","input":"<?php class configA3\n extends\nD\n\t implements\nB,\nC{}"}
+{"config":{"single_line":true},"expected":"<?php class configA4 extends D implements B, #\nC\n{}","input":"<?php class configA4\n extends\nD\n\t implements\nB,#\nC{}"}
+{"config":{"single_line":false,"single_item_single_line":true},"expected":"<?php class configA5 implements A\n{}","input":"<?php class configA5 implements\nA{}"}
+{"config":{"single_line":false,"single_item_single_line":false,"multi_line_extends_each_single_line":true},"expected":"<?php interface TestWithMultiExtendsMultiLine extends\n    A,\nAb,\n    C,\n    D\n{}","input":"<?php interface TestWithMultiExtendsMultiLine extends A,\nAb,C,D\n{}"}
+{"config":{},"expected":"<?php interface A\n{}","input":"<?php interface    A   {}"}
+{"config":{},"expected":"<?php interface B\n{}","input":"<?php interface    B{}"}
+{"config":{},"expected":"<?php interface C\n{}","input":"<?php interface\n\tC{}"}
+{"config":{},"expected":"<?php interface D //\n{}","input":"<?php interface    D//\n{}"}
+{"config":{},"expected":"<?php interface /**/ E //\n{}","input":"<?php interface/**/E//\n{}"}
+{"config":{},"expected":"<?php\ninterface A\n{}\n\ninterface /**/ B //\n/**/\n{}","input":"<?php\ninterface\n   A\n{}\n\ninterface/**/B //\n/**/ {}"}
+{"config":{},"expected":"<?php\nnamespace {\n    interface IndentedNameSpacedClass\n{\n    }\n}","input":"<?php\nnamespace {\n    interface IndentedNameSpacedClass    {\n    }\n}"}
+{"config":{},"expected":"<?php interface AE0 extends B\n{}","input":"<?php interface    AE0    extends B    {}"}
+{"config":{},"expected":"<?php interface /**/ AE1 /**/ extends /**/ B /**/\n{}","input":"<?php interface/**/AE1/**/extends/**/B/**/{}"}
+{"config":{},"expected":"<?php interface /*interface*/ AE2 extends\nB\n{}","input":"<?php interface /*interface*/ AE2 extends\nB{}"}
+{"config":{},"expected":"<?php\ninterface Test124 extends\n\\Exception\n{}","input":"<?php\ninterface\nTest124\n\nextends\n\\Exception {}"}
+{"config":{},"expected":"<?php\ninterface Test extends\n  /*a*/    /*b*/TestInterface1   , \\A\\B\\C  ,  /* test */\n    TestInterface2   ,   // test\n    \n\n// Note: PSR does not have a rule for multiple extends\nTestInterface3, /**/     TestInterface4   ,\n      TestInterface5    ,     \n        /**/TestInterface65\n{}\n            ","input":"<?php\ninterface Test\nextends\n  /*a*/    /*b*/TestInterface1   , \\A\\B\\C  ,  /* test */\n    TestInterface2   ,   // test\n    \n\n// Note: PSR does not have a rule for multiple extends\nTestInterface3, /**/     TestInterface4   ,\n      TestInterface5    ,     \n        /**/TestInterface65    {}\n            "}
+{"config":{},"expected":"<?php trait A\n{}","input":"<?php trait    A   {}"}
+{"config":{},"expected":"<?php trait B\n{}","input":"<?php trait    B{}"}
+{"config":{},"expected":"<?php trait C\n{}","input":"<?php trait\n\tC{}"}
+{"config":{},"expected":"<?php trait D //\n{}","input":"<?php trait    D//\n{}"}
+{"config":{},"expected":"<?php trait /**/ E //\n{}","input":"<?php trait/**/E//\n{}"}
+{"config":{},"expected":"<?php\ntrait A\n{}\n\ntrait /**/ B //\n/**/\n{}","input":"<?php\ntrait\n   A\n{}\n\ntrait/**/B //\n/**/ {}"}
+{"config":{},"expected":"<?php\nnamespace {\n    trait IndentedNameSpacedClass\n{\n    }\n}","input":"<?php\nnamespace {\n    trait IndentedNameSpacedClass    {\n    }\n}"}
+{"config":{},"expected":"<?php\n$a = new class implements\n    \\RFb,\n    \\Fcc,\n    \\GFddZz\n{\n};","input":"<?php\n$a = new class implements\n    \\RFb,\n    \\Fcc, \\GFddZz\n{\n};"}
+{"config":{},"expected":"<?php\n$a = new class implements\n    \\RFb,\n    \\Fcc,\n    \\GFddZz\n{\n}?>","input":"<?php\n$a = new class implements\n    \\RFb,\n    \\Fcc, \\GFddZz\n{\n}?>"}
+{"config":{},"expected":"<?php new class(1, 2, 3, ) {};","input":"<?php new class(1, 2, 3,) {};"}
+{"config":{},"expected":"<?php new class(1, 2, 3, ) {};","input":"<?php new class(\n                    1,\n                    2,\n                    3,\n                ) {};"}
+{"config":{},"expected":"<?php\r\nclass Aaa implements\r\n\tBbb,\r\n\tCcc,\r\n\tDdd\r\n\t{\r\n\t}","input":"<?php\r\nclass Aaa implements\r\n\tBbb, Ccc,\r\n\tDdd\r\n\t{\r\n\t}","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php $a = new #[FOO] class(2) {};","input":"<?php $a = new    #[FOO]   class(2){};"}
+{"config":{},"expected":"<?php $a = new #[FOO] #[BAR] class {};","input":"<?php $a = new    #[FOO]    #[BAR]  class  {};"}
+{"config":{},"expected":"<?php enum SomeEnum implements SomeInterface, D\n{};","input":"<?php enum SomeEnum \timplements    SomeInterface, D {};"}
+{"config":{},"expected":"<?php enum SomeEnum : int\n{}","input":"<?php enum   SomeEnum  :  int   {}"}
+{"config":{},"expected":"<?php enum SomeEnum\n{}","input":"<?php enum\tSomeEnum{}"}
+{"config":{},"expected":"<?php final readonly class a\n{}","input":"<?php final           readonly      class a\n{}"}
+{"config":{},"expected":"<?php final readonly class a\n{}","input":"<?php readonly final class a\n{}"}
+{"config":{},"expected":"<?php abstract readonly class a\n{}","input":"<?php readonly abstract class a\n{}"}
+{"config":{},"expected":"<?php $a = new readonly class {};","input":"<?php $a = new readonly class{};"}
+{"config":{},"expected":"<?php $a = new readonly class {};","input":"<?php $a = new      readonly   class  {};"}
+{"config":{},"expected":"<?php $a = new #[BAR] readonly class {};","input":"<?php $a = new        #[BAR]   readonly class{};"}
+{"config":{},"expected":"<?php $a = new #[FOO] #[BAR] readonly class {};","input":"<?php $a = new    #[FOO]    #[BAR]   readonly class   {};"}

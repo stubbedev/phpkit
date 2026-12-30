@@ -1,0 +1,56 @@
+{"config":{},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { VAR $bar; }","input":"<?php class Foo { VAR $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public $bar = NULL; }"}
+{"config":{},"expected":"<?php class Foo { PUblic $bar; }","input":"<?php class Foo { PUblic $bar = nuLL; }"}
+{"config":{},"expected":"<?php trait Foo { public $bar; }","input":"<?php trait Foo { public $bar = nuLL; }"}
+{"config":{},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public $bar = \\null; }"}
+{"config":{},"expected":"<?php class Foo {/* */public/* A */$bar/* B *//** C */;/* D */}","input":"<?php class Foo {/* */public/* A */$bar/* B */=/** C */null;/* D */}"}
+{"config":{},"expected":"<?php class Foo { public $bar; protected $baz; }","input":"<?php class Foo { public $bar = null; protected $baz = null; }"}
+{"config":{},"expected":"<?php class Foo { public $bar = 'null'; }"}
+{"config":{},"expected":"<?php class Foo { public function bar() { return null; } }"}
+{"config":{},"expected":"<?php class Foo { protected $bar, $baz, $qux; }","input":"<?php class Foo { protected $bar = null, $baz = null, $qux = null; }"}
+{"config":{},"expected":"<?php class Foo { protected $bar, $baz = 'baz', $qux; }","input":"<?php class Foo { protected $bar, $baz = 'baz', $qux = null; }"}
+{"config":{},"expected":"<?php trait Foo { public $bar; } abstract class Bar { protected $bar, $baz = 'baz', $qux; }","input":"<?php trait Foo { public $bar = null; } abstract class Bar { protected $bar, $baz = 'baz', $qux = null; }"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return null; } public $bar; public function baz() { return null; } }","input":"<?php class Foo { public function foo() { return null; } public $bar = null; public function baz() { return null; } }"}
+{"config":{},"expected":"<?php class#1\nFoo#2\n{#3\nprotected#4\n$bar#5\n#6\n,#7\n$baz#8\n#9\n,#10\n$qux#11\n#12\n;#13\n}\n","input":"<?php class#1\nFoo#2\n{#3\nprotected#4\n$bar#5\n=#6\nnull,#7\n$baz#8\n=#9\nnull,#10\n$qux#11\n=#12\nnull;#13\n}\n"}
+{"config":{},"expected":"<?php class Foo { public static $bar; }","input":"<?php class Foo { public static $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected static $bar; }","input":"<?php class Foo { protected static $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { private static $bar; }","input":"<?php class Foo { private static $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { static $bar; }","input":"<?php class Foo { static $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { STATIC $bar; }","input":"<?php class Foo { STATIC $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { public static $bar; }","input":"<?php class Foo { public static $bar = NULL; }"}
+{"config":{},"expected":"<?php class Foo { PUblic STatic $bar; }","input":"<?php class Foo { PUblic STatic $bar = nuLL; }"}
+{"config":{},"expected":"<?php trait Foo { public static $bar; }","input":"<?php trait Foo { public static $bar = nuLL; }"}
+{"config":{},"expected":"<?php class Foo { public static $bar; }","input":"<?php class Foo { public static $bar = \\null; }"}
+{"config":{},"expected":"<?php class Foo {/* */public/* */static/* A */$bar/* B *//** C */;/* D */}","input":"<?php class Foo {/* */public/* */static/* A */$bar/* B */=/** C */null;/* D */}"}
+{"config":{},"expected":"<?php class Foo { public static $bar; protected static $baz; }","input":"<?php class Foo { public static $bar = null; protected static $baz = null; }"}
+{"config":{},"expected":"<?php class Foo { public static $bar = 'null'; }"}
+{"config":{},"expected":"<?php class Foo { public static function bar() { return null; } }"}
+{"config":{},"expected":"<?php class Foo { protected static $bar, $baz, $qux; }","input":"<?php class Foo { protected static $bar = null, $baz = null, $qux = null; }"}
+{"config":{},"expected":"<?php class Foo { protected static $bar, $baz = 'baz', $qux; }","input":"<?php class Foo { protected static $bar, $baz = 'baz', $qux = null; }"}
+{"config":{},"expected":"<?php trait Foo { public static $bar; } abstract class Bar { protected static $bar, $baz = 'baz', $qux; }","input":"<?php trait Foo { public static $bar = null; } abstract class Bar { protected static $bar, $baz = 'baz', $qux = null; }"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return null; } public static $bar; public function baz() { return null; } }","input":"<?php class Foo { public function foo() { return null; } public static $bar = null; public function baz() { return null; } }"}
+{"config":{},"expected":"<?php class#1\nFoo#2\n{#3\nprotected#4\nstatic#4.5\n$bar#5\n#6\n,#7\n$baz#8\n#9\n,#10\n$qux#11\n#12\n;#13\n}\n","input":"<?php class#1\nFoo#2\n{#3\nprotected#4\nstatic#4.5\n$bar#5\n=#6\nnull,#7\n$baz#8\n=#9\nnull,#10\n$qux#11\n=#12\nnull;#13\n}\n"}
+{"config":{},"expected":"<?php class Foo { const FOO = null; }"}
+{"config":{},"expected":"<?php class Foo { public function foo() { static $foo = null; } }"}
+{"config":{},"expected":"<?php function foo() { static $foo = null; }"}
+{"config":{},"expected":"<?php new class () { public $bar; };","input":"<?php new class () { public $bar = null; };"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return new class() { private $bar; }; } }","input":"<?php class Foo { public function foo() { return new class() { private $bar = null; }; } }"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return new class() { private $bar; }; } } trait Baz { public $baz; }","input":"<?php class Foo { public function foo() { return new class() { private $bar = null; }; } } trait Baz { public $baz = null; }"}
+{"config":{},"expected":"<?php new class () { public static $bar; };","input":"<?php new class () { public static $bar = null; };"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return new class() { private static $bar; }; } }","input":"<?php class Foo { public function foo() { return new class() { private static $bar = null; }; } }"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return new class() { private static $bar; }; } } trait Baz { public static $baz; }","input":"<?php class Foo { public function foo() { return new class() { private static $bar = null; }; } } trait Baz { public static $baz = null; }"}
+{"config":{},"expected":"<?php class Foo { public function foo() { return new class() { public function foo() { static $foo = null; } }; } }"}
+{"config":{},"expected":"<?php function foo() { return new class() { public function foo() { static $foo = null; } }; }"}
+{"config":{},"expected":"<?php class Foo { public const FOO = null; }"}
+{"config":{},"expected":"<?php class Foo { protected ?int $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected ? string $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected ? array $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected static ?int $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected static ? string $bar = null; }"}
+{"config":{},"expected":"<?php class Foo { protected static ? array $bar = null; }"}
+{"config":{},"expected":"<?php\nfinal class Foo\n{\n    public readonly string $prop;\n}"}
+{"config":{},"expected":"<?php\nclass Point {\n    public function __construct(\n        public ?float $x = null,\n        protected ?float $y = null,\n        private ?float $z = null,\n    ) {}\n}\n"}

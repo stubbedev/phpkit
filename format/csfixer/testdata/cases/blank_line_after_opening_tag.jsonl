@@ -1,0 +1,18 @@
+{"config":{},"expected":"<?php\n\n    echo 1;","input":"<?php\n    echo 1;"}
+{"config":{},"expected":"<?php\n\n    $b = 2;\n    echo 3;","input":"<?php     $b = 2;\n    echo 3;"}
+{"config":{},"expected":"<?php\n    \n    $c = 4;\n    echo 5;"}
+{"config":{},"expected":"<?php\n\n$a = function(){\n                    echo 1;\n                };","input":"<?php $a = function(){\n                    echo 1;\n                };"}
+{"config":{},"expected":"<?php\n\n class SomeClass\n {\n     const VERSION = \"1.1.1\";\n     const FOO = \"bar\";\n }\n"}
+{"config":{},"expected":"<?php $foo = true; ?>"}
+{"config":{},"expected":"<?php $foo = true; ?>\n"}
+{"config":{},"expected":"<?php\n\n$foo = true;\n?>","input":"<?php\n$foo = true;\n?>"}
+{"config":{},"expected":"<?php\n\n$foo = true;\n$bar = false;\n","input":"<?php $foo = true;\n$bar = false;\n"}
+{"config":{},"expected":"<?php\n\n$foo = true;\n?>\nHtml here\n<?php $bar = false;"}
+{"config":{},"expected":"<?php\n$foo = true;\n?>\nHtml here\n<?php $bar = false;\n"}
+{"config":{},"expected":"<?= $bar;\n$foo = $bar;\n?>"}
+{"config":{},"expected":"<?php"}
+{"config":{},"expected":"<?php\n"}
+{"config":{},"expected":"#!x\n<?php\n\necho 1;","input":"#!x\n<?php\necho 1;"}
+{"config":{},"expected":"<?php\n\n/**\n * @author yes\n */","input":"<?php\n/**\n * @author yes\n */"}
+{"config":{},"expected":"<?php\r\n\r\n$foo = true;\r\n","input":"<?php $foo = true;\r\n","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n\r\n$foo = true;\r\n","input":"<?php\r\n$foo = true;\r\n","indent":"\t","newline":"\r\n"}

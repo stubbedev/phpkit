@@ -1,0 +1,4 @@
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @package Foo\\Bar\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @subpackage Foo\\Bar\\Baz\n     */\n"}
+{"config":{},"expected":"<?php\n/**\n * Hello!\n */\n","input":"<?php\n/**\n * Hello!\n * @package\n * @subpackage\n */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * @var package\n     */\n"}

@@ -1,0 +1,52 @@
+{"config":{},"expected":"<?php class Foo {public static function __callStatic($a, $b){}}","input":"<?php class Foo {public static function __CALLStatic($a, $b){}}"}
+{"config":{},"expected":"<?php Foo::__callStatic() ?>","input":"<?php Foo::__callstatic() ?>"}
+{"config":{},"expected":"<?php class Foo {public static function __set_state($a){}}","input":"<?php class Foo {public static function __set_STATE($a){}}"}
+{"config":{},"expected":"<?php Foo::__set_state() ?>","input":"<?php Foo::__set_STATE() ?>"}
+{"config":{},"expected":"<?php class Foo {public function __clone(){}}","input":"<?php class Foo {public function __CLONE(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __call($a, $b){}}","input":"<?php class Foo {public function __CALL($a, $b){}}"}
+{"config":{},"expected":"<?php class Foo {public function __set($a, $b){}}","input":"<?php class Foo {public function __SET($a, $b){}}"}
+{"config":{},"expected":"<?php $a->__call($a, $b);","input":"<?php $a->__CALL($a, $b);"}
+{"config":{},"expected":"<?php $a->__set($a, $b);","input":"<?php $a->__SET($a, $b);"}
+{"config":{},"expected":"<?php class Foo {public function __get($a){}}","input":"<?php class Foo {public function __GET($a){}}"}
+{"config":{},"expected":"<?php class Foo {public function __isset($a){}}","input":"<?php class Foo {public function __ISSET($a){}}"}
+{"config":{},"expected":"<?php class Foo {public function __unset($a){}}","input":"<?php class Foo {public function __UNSET($a){}}"}
+{"config":{},"expected":"<?php class Foo {public function __unserialize($a){}}","input":"<?php class Foo {public function __UNSERIALIZE($a){}}"}
+{"config":{},"expected":"<?php $a->__get($a);","input":"<?php $a->__GET($a);"}
+{"config":{},"expected":"<?php $a->__isset($a);","input":"<?php $a->__ISSET($a);"}
+{"config":{},"expected":"<?php $a->__unset($a);","input":"<?php $a->__UNSET($a);"}
+{"config":{},"expected":"<?php $a->__unserialize($a);","input":"<?php $a->__UNSERIALIZE($a);"}
+{"config":{},"expected":"<?php class Foo {public function __construct(){}}","input":"<?php class Foo {public function __CONSTRUCT(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __debugInfo(){}}","input":"<?php class Foo {public function __DEBUGINFO(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __destruct(){}}","input":"<?php class Foo {public function __DESTRUCT(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __invoke(){}}","input":"<?php class Foo {public function __INVOKE(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __serialize(){}}","input":"<?php class Foo {public function __SERIALIZE(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __sleep(){}}","input":"<?php class Foo {public function __SLEEP(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __toString(){}}","input":"<?php class Foo {public function __TOSTRING(){}}"}
+{"config":{},"expected":"<?php class Foo {public function __wakeup(){}}","input":"<?php class Foo {public function __WAKEUP(){}}"}
+{"config":{},"expected":"<?php $a->__construct();","input":"<?php $a->__CONSTRUCT();"}
+{"config":{},"expected":"<?php $a->__debugInfo();","input":"<?php $a->__DEBUGINFO();"}
+{"config":{},"expected":"<?php $a->__destruct();","input":"<?php $a->__DESTRUCT();"}
+{"config":{},"expected":"<?php $a->__invoke();","input":"<?php $a->__INVOKE();"}
+{"config":{},"expected":"<?php $a->__serialize();","input":"<?php $a->__SERIALIZE();"}
+{"config":{},"expected":"<?php $a->__sleep();","input":"<?php $a->__SLEEP();"}
+{"config":{},"expected":"<?php $a->__toString();","input":"<?php $a->__TOSTRING();"}
+{"config":{},"expected":"<?php $a->__wakeup();","input":"<?php $a->__WAKEUP();"}
+{"config":{},"expected":"<?php interface Foo {public function __toString();}","input":"<?php interface Foo {public function __tostring();}"}
+{"config":{},"expected":"<?php trait Foo {public function __toString(){}}","input":"<?php trait Foo {public function __tostring(){}}"}
+{"config":{},"expected":"<?php\n\nclass Foo extends Bar\n{\n    public function __serialize() {\n        $this->__serialize();\n    }\n\n    public function __unserialize($payload) {\n        $this->__unserialize($this->$a);\n    }\n}\n","input":"<?php\n\nclass Foo extends Bar\n{\n    public function __SERIALIZE() {\n        $this->__SERIALIZE();\n    }\n\n    public function __unSERIALIZE($payload) {\n        $this->__unSERIALIZE($this->$a);\n    }\n}\n"}
+{"config":{},"expected":"<?php\n            function __TOSTRING(){} // do not fix\n\n            trait FooTrait\n            {\n                public function __invoke($a){} // fix\n            }\n\n            function __GET($a){} // do not fix\n\n            interface Foo\n            {\n                public function __sleep(); // fix\n            }\n\n            final class Foo\n            {\n                private function __construct($a, $b, $c, $d = null, $e = 1) // fix\n                {\n                }\n\n                public function __isset($a) // fix\n                {\n                    return $b->__isset($b); // fix\n                }\n\n                private function bar()\n                {\n                    new class {\n                        public function __unset($a) // fix\n                        {\n                            $b = null === $a\n                                ? $b->__unset($a) // fix\n                                : $a->__unset($a) // fix\n                            ;\n\n                            return $b;\n                        }\n                    };\n                }\n            }\n\n            function __ISSET($bar){} // do not fix\n\n            $a->__unset($foo); // fix\n            ","input":"<?php\n            function __TOSTRING(){} // do not fix\n\n            trait FooTrait\n            {\n                public function __INVOKE($a){} // fix\n            }\n\n            function __GET($a){} // do not fix\n\n            interface Foo\n            {\n                public function __SlEeP(); // fix\n            }\n\n            final class Foo\n            {\n                private function __consTRUCT($a, $b, $c, $d = null, $e = 1) // fix\n                {\n                }\n\n                public function __ISSET($a) // fix\n                {\n                    return $b->__IsseT($b); // fix\n                }\n\n                private function bar()\n                {\n                    new class {\n                        public function __UnSet($a) // fix\n                        {\n                            $b = null === $a\n                                ? $b->__UnSet($a) // fix\n                                : $a->__UnSet($a) // fix\n                            ;\n\n                            return $b;\n                        }\n                    };\n                }\n            }\n\n            function __ISSET($bar){} // do not fix\n\n            $a->__UnSet($foo); // fix\n            "}
+{"config":{},"expected":"<?php $foo->__invoke(1, );","input":"<?php $foo->__INVOKE(1, );"}
+{"config":{},"expected":"<?php\n__Tostring();"}
+{"config":{},"expected":"<?php\nfunction __Tostring() {}"}
+{"config":{},"expected":"<?php\n                    #->__sleep()\n                    /** ->__sleep() */\n                    echo $a->__sleep;\n                "}
+{"config":{},"expected":"<?php\n                    class B\n                    {\n                        public function _not_magic()\n                        {\n                        }\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    function __alsoNotMagic()\n                    {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    function __()\n                    {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    function a()\n                    {\n                    }\n                "}
+{"config":{},"expected":"<?php\n                    $a->__not_magic();\n                "}
+{"config":{},"expected":"<?php\n                    $a->a();\n                "}
+{"config":{},"expected":"<?php A\\B\\__callstatic(); echo $a->b;"}
+{"config":{},"expected":"<?php $f = Foo::__set_state(...);","input":"<?php $f = Foo::__set_STATE(...);"}
+{"config":{},"expected":"<?php $a->__isset(...);","input":"<?php $a->__ISSET(...);"}
+{"config":{},"expected":"<?php\nenum Foo\n{\n    public static function __callStatic(string $method, array $parameters){ echo $method;}\n}\nFoo::test();","input":"<?php\nenum Foo\n{\n    public static function __CALLStatic(string $method, array $parameters){ echo $method;}\n}\nFoo::test();"}
+{"config":{},"expected":"<?php $foo?->__invoke(1, );","input":"<?php $foo?->__INVOKE(1, );"}

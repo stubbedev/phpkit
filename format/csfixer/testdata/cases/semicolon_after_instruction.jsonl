@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php $a++;//a ?>","input":"<?php $a++//a ?>"}
+{"config":{},"expected":"<?php $b++; /**/ ?>","input":"<?php $b++ /**/ ?>"}
+{"config":{},"expected":"<?php $b++;?>","input":"<?php $b++?>"}
+{"config":{},"expected":"<?php echo 123; ?>","input":"<?php echo 123 ?>"}
+{"config":{},"expected":"<?php echo 123;\n\t?>","input":"<?php echo 123\n\t?>"}
+{"config":{},"expected":"<?php ?>"}
+{"config":{},"expected":"<?php ; ?>"}
+{"config":{},"expected":"<?php if($a){}"}
+{"config":{},"expected":"<?php while($a > $b){}"}
+{"config":{},"expected":"<?php if ($a == 5): ?>\nA is equal to 5\n<?php endif; ?>\n<?php switch ($foo): ?>\n<?php case 1: ?>\n...\n<?php endswitch; ?>","input":"<?php if ($a == 5): ?>\nA is equal to 5\n<?php endif; ?>\n<?php switch ($foo): ?>\n<?php case 1: ?>\n...\n<?php endswitch ?>"}
+{"config":{},"expected":"<?php if ($a == 5) { ?>\nA is equal to 5\n<?php } ?>"}
+{"config":{},"expected":"<?= '1_'; ?> <?php ?><?= 1; ?>","input":"<?= '1_' ?> <?php ?><?= 1; ?>"}

@@ -1,0 +1,11 @@
+{"config":{},"expected":"<?php for ($uu = 0; ; ++$uu) {}","input":"<?php for ($uu = 0    ;    ; ++$uu) {}"}
+{"config":{},"expected":"<?php\n$this\n    ->setName('readme1')\n    ->setDescription('Generates the README content, based on the fix command help')\n;"}
+{"config":{},"expected":"<?php\n$this\n    ->setName('readme2')\n    ->setDescription('Generates the README content, based on the fix command help')\n    ;"}
+{"config":{},"expected":"<?php echo \"$this->foo('with param containing ;') ;\";","input":"<?php echo \"$this->foo('with param containing ;') ;\" ;"}
+{"config":{},"expected":"<?php $this->foo();","input":"<?php $this->foo() ;"}
+{"config":{},"expected":"<?php $this->foo('with param containing ;');","input":"<?php $this->foo('with param containing ;') ;"}
+{"config":{},"expected":"<?php $this->foo('with param containing ) ; ');","input":"<?php $this->foo('with param containing ) ; ') ;"}
+{"config":{},"expected":"<?php $this->foo(\"with param containing ) ; \");","input":"<?php $this->foo(\"with param containing ) ; \")  ;"}
+{"config":{},"expected":"<?php\n    $foo\n        ->bar(1)\n        ->baz(2)\n    ;"}
+{"config":{},"expected":"<?php\n    $foo\n        ->bar(1)\n        //->baz(2)\n    ;"}
+{"config":{},"expected":"<?php $this->foo(\"with semicolon in string) ; \");"}

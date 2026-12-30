@@ -1,0 +1,162 @@
+{"config":{},"expected":"<?php include # A\n# B\n# C\n\"a\"# D\n# E\n# F\n;# G\n# H","input":"<?php include# A\n(# B\n# C\n\"a\"# D\n# E\n)# F\n;# G\n# H"}
+{"config":{},"expected":"<?php include $a;","input":"<?php include  (  $a  )  ;"}
+{"config":{},"expected":"<?php\nrequire_once \"test1.php\";\ninclude_once \"test2.php\";\nrequire \"test3.php\";\ninclude \"test4.php\";","input":"<?php\nrequire_once(\"test1.php\");\ninclude_once(\"test2.php\");\nrequire(\"test3.php\");\ninclude(\"test4.php\");"}
+{"config":{},"expected":"<?php\nrequire_once #1\n#2\n#3\n\"test1.php\"#4\n#5\n#6\n;","input":"<?php\nrequire_once #1\n(#2\n#3\n\"test1.php\"#4\n)#5\n#6\n;"}
+{"config":{},"expected":"<?php foo(require \"foo.php\");","input":"<?php foo(require(\"foo.php\"));"}
+{"config":{},"expected":"<?php $foo[include \"foo.php\"];","input":"<?php $foo[include(\"foo.php\")];"}
+{"config":{},"expected":"<?php require \"foo.php\"?>","input":"<?php require (\"foo.php\") ?>"}
+{"config":{},"expected":"<?php require /**/\"foo.php\"// test\n                    ?>","input":"<?php require/**/ (\"foo.php\") // test\n                    ?>"}
+{"config":{},"expected":"<?php require $a;","input":"<?php require$a;"}
+{"config":{},"expected":"<?php require $a;","input":"<?php require            $a;"}
+{"config":{},"expected":"<?php require $a; ","input":"<?php require            $a   ; "}
+{"config":{},"expected":"<?php require /**/'foo.php';","input":"<?php require/**/'foo.php';"}
+{"config":{},"expected":"<?php require 'foo.php';","input":"<?php require'foo.php';"}
+{"config":{},"expected":"<?php require 'foo.php';","input":"<?php require           'foo.php';"}
+{"config":{},"expected":"<?php require 'foo.php';","input":"<?php require('foo.php');"}
+{"config":{},"expected":"<?php require 'foo.php';","input":"<?php require(           'foo.php');"}
+{"config":{},"expected":"<?php require 'foo.php';","input":"<?php require          ( 'foo.php' );"}
+{"config":{},"expected":"<?php require '\".__DIR__.\"/../bootstrap.php';"}
+{"config":{},"expected":"<?php // require foo"}
+{"config":{},"expected":"<?php /* require foo */"}
+{"config":{},"expected":"<?php /** require foo */"}
+{"config":{},"expected":"<?php require($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php require ($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php exit(\"POST must require \\\"file\\\"\");"}
+{"config":{},"expected":"<?php ClassCollectionLoader::load(require($this->getCacheDir().'classes.map'), $this->getCacheDir(), $name, $this->debug, false, $extension);"}
+{"config":{},"expected":"<?php $foo = (false === require($zfLibraryPath.\"/Zend/Loader/StandardAutoloader.php\"));"}
+{"config":{},"expected":"<?php require \"Buzz/foo-Bar.php\";","input":"<?php require (  \"Buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php require \"$buzz/foo-Bar.php\";","input":"<?php require (  \"$buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php require \"{$buzz}/foo-Bar.php\";","input":"<?php require (  \"{$buzz}/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php require $foo ? \"foo.php\" : \"bar.php\";","input":"<?php require($foo ? \"foo.php\" : \"bar.php\");"}
+{"config":{},"expected":"<?php require $foo  ?  \"foo.php\"  :  \"bar.php\";","input":"<?php require($foo  ?  \"foo.php\"  :  \"bar.php\");"}
+{"config":{},"expected":"<?php return require __DIR__.'foo.php';","input":"<?php return require  __DIR__.'foo.php';"}
+{"config":{},"expected":"<?php $foo = require __DIR__.('foo.php');","input":"<?php $foo = require  __DIR__.('foo.php');"}
+{"config":{},"expected":"<?php     require __DIR__.('foo.php');","input":"<?php     require  (__DIR__.('foo.php'));"}
+{"config":{},"expected":"<?php     require __DIR__ . ('foo.php');","input":"<?php     require  (__DIR__ . ('foo.php'));"}
+{"config":{},"expected":"<?php require dirname(__FILE__).'foo.php';","input":"<?php require (dirname(__FILE__).'foo.php');"}
+{"config":{},"expected":"<?php require \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php require(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php require \"foo/\".CONSTANT.\"/bar.php\"; require \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php require(\"foo/\".CONSTANT.\"/bar.php\"); require(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php require \"foo/\".CONSTANT.\"/bar.php\"; $foo = \"bar\";","input":"<?php require(\"foo/\".CONSTANT.\"/bar.php\"); $foo = \"bar\";"}
+{"config":{},"expected":"<?php require \"foo/\".CONSTANT.\"/bar.php\"; foo();","input":"<?php require(\"foo/\".CONSTANT.\"/bar.php\"); foo();"}
+{"config":{},"expected":"<?php require \"foo/\" . CONSTANT . \"/bar.php\";","input":"<?php require(\"foo/\" . CONSTANT . \"/bar.php\");"}
+{"config":{},"expected":"<?php require SOME_CONST . \"file.php\"; require Foo::Bar($baz);","input":"<?php require( SOME_CONST . \"file.php\" ); require Foo::Bar($baz);"}
+{"config":{},"expected":"<?php require SOME_CONST . \"file1.php\"; require Foo::Bar($baz);","input":"<?php require          SOME_CONST . \"file1.php\"; require Foo::Bar($baz);"}
+{"config":{},"expected":"<?php require b'foo.php';","input":"<?php require(b'foo.php');"}
+{"config":{},"expected":"<?php require B'foo.php';","input":"<?php require(B'foo.php');"}
+{"config":{},"expected":"<?php require_once \"foo.php\"?>","input":"<?php require_once (\"foo.php\") ?>"}
+{"config":{},"expected":"<?php require_once /**/\"foo.php\"// test\n                    ?>","input":"<?php require_once/**/ (\"foo.php\") // test\n                    ?>"}
+{"config":{},"expected":"<?php require_once $a;","input":"<?php require_once$a;"}
+{"config":{},"expected":"<?php require_once $a;","input":"<?php require_once            $a;"}
+{"config":{},"expected":"<?php require_once $a; ","input":"<?php require_once            $a   ; "}
+{"config":{},"expected":"<?php require_once /**/'foo.php';","input":"<?php require_once/**/'foo.php';"}
+{"config":{},"expected":"<?php require_once 'foo.php';","input":"<?php require_once'foo.php';"}
+{"config":{},"expected":"<?php require_once 'foo.php';","input":"<?php require_once           'foo.php';"}
+{"config":{},"expected":"<?php require_once 'foo.php';","input":"<?php require_once('foo.php');"}
+{"config":{},"expected":"<?php require_once 'foo.php';","input":"<?php require_once(           'foo.php');"}
+{"config":{},"expected":"<?php require_once 'foo.php';","input":"<?php require_once          ( 'foo.php' );"}
+{"config":{},"expected":"<?php require_once '\".__DIR__.\"/../bootstrap.php';"}
+{"config":{},"expected":"<?php // require_once foo"}
+{"config":{},"expected":"<?php /* require_once foo */"}
+{"config":{},"expected":"<?php /** require_once foo */"}
+{"config":{},"expected":"<?php require_once($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php require_once ($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php exit(\"POST must require_once \\\"file\\\"\");"}
+{"config":{},"expected":"<?php ClassCollectionLoader::load(require_once($this->getCacheDir().'classes.map'), $this->getCacheDir(), $name, $this->debug, false, $extension);"}
+{"config":{},"expected":"<?php $foo = (false === require_once($zfLibraryPath.\"/Zend/Loader/StandardAutoloader.php\"));"}
+{"config":{},"expected":"<?php require_once \"Buzz/foo-Bar.php\";","input":"<?php require_once (  \"Buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php require_once \"$buzz/foo-Bar.php\";","input":"<?php require_once (  \"$buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php require_once \"{$buzz}/foo-Bar.php\";","input":"<?php require_once (  \"{$buzz}/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php require_once $foo ? \"foo.php\" : \"bar.php\";","input":"<?php require_once($foo ? \"foo.php\" : \"bar.php\");"}
+{"config":{},"expected":"<?php require_once $foo  ?  \"foo.php\"  :  \"bar.php\";","input":"<?php require_once($foo  ?  \"foo.php\"  :  \"bar.php\");"}
+{"config":{},"expected":"<?php return require_once __DIR__.'foo.php';","input":"<?php return require_once  __DIR__.'foo.php';"}
+{"config":{},"expected":"<?php $foo = require_once __DIR__.('foo.php');","input":"<?php $foo = require_once  __DIR__.('foo.php');"}
+{"config":{},"expected":"<?php     require_once __DIR__.('foo.php');","input":"<?php     require_once  (__DIR__.('foo.php'));"}
+{"config":{},"expected":"<?php     require_once __DIR__ . ('foo.php');","input":"<?php     require_once  (__DIR__ . ('foo.php'));"}
+{"config":{},"expected":"<?php require_once dirname(__FILE__).'foo.php';","input":"<?php require_once (dirname(__FILE__).'foo.php');"}
+{"config":{},"expected":"<?php require_once \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php require_once(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php require_once \"foo/\".CONSTANT.\"/bar.php\"; require_once \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php require_once(\"foo/\".CONSTANT.\"/bar.php\"); require_once(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php require_once \"foo/\".CONSTANT.\"/bar.php\"; $foo = \"bar\";","input":"<?php require_once(\"foo/\".CONSTANT.\"/bar.php\"); $foo = \"bar\";"}
+{"config":{},"expected":"<?php require_once \"foo/\".CONSTANT.\"/bar.php\"; foo();","input":"<?php require_once(\"foo/\".CONSTANT.\"/bar.php\"); foo();"}
+{"config":{},"expected":"<?php require_once \"foo/\" . CONSTANT . \"/bar.php\";","input":"<?php require_once(\"foo/\" . CONSTANT . \"/bar.php\");"}
+{"config":{},"expected":"<?php require_once SOME_CONST . \"file.php\"; require_once Foo::Bar($baz);","input":"<?php require_once( SOME_CONST . \"file.php\" ); require_once Foo::Bar($baz);"}
+{"config":{},"expected":"<?php require_once SOME_CONST . \"file1.php\"; require_once Foo::Bar($baz);","input":"<?php require_once          SOME_CONST . \"file1.php\"; require_once Foo::Bar($baz);"}
+{"config":{},"expected":"<?php require_once b'foo.php';","input":"<?php require_once(b'foo.php');"}
+{"config":{},"expected":"<?php require_once B'foo.php';","input":"<?php require_once(B'foo.php');"}
+{"config":{},"expected":"<?php include \"foo.php\"?>","input":"<?php include (\"foo.php\") ?>"}
+{"config":{},"expected":"<?php include /**/\"foo.php\"// test\n                    ?>","input":"<?php include/**/ (\"foo.php\") // test\n                    ?>"}
+{"config":{},"expected":"<?php include $a;","input":"<?php include$a;"}
+{"config":{},"expected":"<?php include $a;","input":"<?php include            $a;"}
+{"config":{},"expected":"<?php include $a; ","input":"<?php include            $a   ; "}
+{"config":{},"expected":"<?php include /**/'foo.php';","input":"<?php include/**/'foo.php';"}
+{"config":{},"expected":"<?php include 'foo.php';","input":"<?php include'foo.php';"}
+{"config":{},"expected":"<?php include 'foo.php';","input":"<?php include           'foo.php';"}
+{"config":{},"expected":"<?php include 'foo.php';","input":"<?php include('foo.php');"}
+{"config":{},"expected":"<?php include 'foo.php';","input":"<?php include(           'foo.php');"}
+{"config":{},"expected":"<?php include 'foo.php';","input":"<?php include          ( 'foo.php' );"}
+{"config":{},"expected":"<?php include '\".__DIR__.\"/../bootstrap.php';"}
+{"config":{},"expected":"<?php // include foo"}
+{"config":{},"expected":"<?php /* include foo */"}
+{"config":{},"expected":"<?php /** include foo */"}
+{"config":{},"expected":"<?php include($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php include ($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php exit(\"POST must include \\\"file\\\"\");"}
+{"config":{},"expected":"<?php ClassCollectionLoader::load(include($this->getCacheDir().'classes.map'), $this->getCacheDir(), $name, $this->debug, false, $extension);"}
+{"config":{},"expected":"<?php $foo = (false === include($zfLibraryPath.\"/Zend/Loader/StandardAutoloader.php\"));"}
+{"config":{},"expected":"<?php include \"Buzz/foo-Bar.php\";","input":"<?php include (  \"Buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php include \"$buzz/foo-Bar.php\";","input":"<?php include (  \"$buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php include \"{$buzz}/foo-Bar.php\";","input":"<?php include (  \"{$buzz}/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php include $foo ? \"foo.php\" : \"bar.php\";","input":"<?php include($foo ? \"foo.php\" : \"bar.php\");"}
+{"config":{},"expected":"<?php include $foo  ?  \"foo.php\"  :  \"bar.php\";","input":"<?php include($foo  ?  \"foo.php\"  :  \"bar.php\");"}
+{"config":{},"expected":"<?php return include __DIR__.'foo.php';","input":"<?php return include  __DIR__.'foo.php';"}
+{"config":{},"expected":"<?php $foo = include __DIR__.('foo.php');","input":"<?php $foo = include  __DIR__.('foo.php');"}
+{"config":{},"expected":"<?php     include __DIR__.('foo.php');","input":"<?php     include  (__DIR__.('foo.php'));"}
+{"config":{},"expected":"<?php     include __DIR__ . ('foo.php');","input":"<?php     include  (__DIR__ . ('foo.php'));"}
+{"config":{},"expected":"<?php include dirname(__FILE__).'foo.php';","input":"<?php include (dirname(__FILE__).'foo.php');"}
+{"config":{},"expected":"<?php include \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php include(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php include \"foo/\".CONSTANT.\"/bar.php\"; include \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php include(\"foo/\".CONSTANT.\"/bar.php\"); include(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php include \"foo/\".CONSTANT.\"/bar.php\"; $foo = \"bar\";","input":"<?php include(\"foo/\".CONSTANT.\"/bar.php\"); $foo = \"bar\";"}
+{"config":{},"expected":"<?php include \"foo/\".CONSTANT.\"/bar.php\"; foo();","input":"<?php include(\"foo/\".CONSTANT.\"/bar.php\"); foo();"}
+{"config":{},"expected":"<?php include \"foo/\" . CONSTANT . \"/bar.php\";","input":"<?php include(\"foo/\" . CONSTANT . \"/bar.php\");"}
+{"config":{},"expected":"<?php include SOME_CONST . \"file.php\"; include Foo::Bar($baz);","input":"<?php include( SOME_CONST . \"file.php\" ); include Foo::Bar($baz);"}
+{"config":{},"expected":"<?php include SOME_CONST . \"file1.php\"; include Foo::Bar($baz);","input":"<?php include          SOME_CONST . \"file1.php\"; include Foo::Bar($baz);"}
+{"config":{},"expected":"<?php include b'foo.php';","input":"<?php include(b'foo.php');"}
+{"config":{},"expected":"<?php include B'foo.php';","input":"<?php include(B'foo.php');"}
+{"config":{},"expected":"<?php include_once \"foo.php\"?>","input":"<?php include_once (\"foo.php\") ?>"}
+{"config":{},"expected":"<?php include_once /**/\"foo.php\"// test\n                    ?>","input":"<?php include_once/**/ (\"foo.php\") // test\n                    ?>"}
+{"config":{},"expected":"<?php include_once $a;","input":"<?php include_once$a;"}
+{"config":{},"expected":"<?php include_once $a;","input":"<?php include_once            $a;"}
+{"config":{},"expected":"<?php include_once $a; ","input":"<?php include_once            $a   ; "}
+{"config":{},"expected":"<?php include_once /**/'foo.php';","input":"<?php include_once/**/'foo.php';"}
+{"config":{},"expected":"<?php include_once 'foo.php';","input":"<?php include_once'foo.php';"}
+{"config":{},"expected":"<?php include_once 'foo.php';","input":"<?php include_once           'foo.php';"}
+{"config":{},"expected":"<?php include_once 'foo.php';","input":"<?php include_once('foo.php');"}
+{"config":{},"expected":"<?php include_once 'foo.php';","input":"<?php include_once(           'foo.php');"}
+{"config":{},"expected":"<?php include_once 'foo.php';","input":"<?php include_once          ( 'foo.php' );"}
+{"config":{},"expected":"<?php include_once '\".__DIR__.\"/../bootstrap.php';"}
+{"config":{},"expected":"<?php // include_once foo"}
+{"config":{},"expected":"<?php /* include_once foo */"}
+{"config":{},"expected":"<?php /** include_once foo */"}
+{"config":{},"expected":"<?php include_once($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php include_once ($a ? $b : $c) . $d;"}
+{"config":{},"expected":"<?php exit(\"POST must include_once \\\"file\\\"\");"}
+{"config":{},"expected":"<?php ClassCollectionLoader::load(include_once($this->getCacheDir().'classes.map'), $this->getCacheDir(), $name, $this->debug, false, $extension);"}
+{"config":{},"expected":"<?php $foo = (false === include_once($zfLibraryPath.\"/Zend/Loader/StandardAutoloader.php\"));"}
+{"config":{},"expected":"<?php include_once \"Buzz/foo-Bar.php\";","input":"<?php include_once (  \"Buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php include_once \"$buzz/foo-Bar.php\";","input":"<?php include_once (  \"$buzz/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php include_once \"{$buzz}/foo-Bar.php\";","input":"<?php include_once (  \"{$buzz}/foo-Bar.php\" );"}
+{"config":{},"expected":"<?php include_once $foo ? \"foo.php\" : \"bar.php\";","input":"<?php include_once($foo ? \"foo.php\" : \"bar.php\");"}
+{"config":{},"expected":"<?php include_once $foo  ?  \"foo.php\"  :  \"bar.php\";","input":"<?php include_once($foo  ?  \"foo.php\"  :  \"bar.php\");"}
+{"config":{},"expected":"<?php return include_once __DIR__.'foo.php';","input":"<?php return include_once  __DIR__.'foo.php';"}
+{"config":{},"expected":"<?php $foo = include_once __DIR__.('foo.php');","input":"<?php $foo = include_once  __DIR__.('foo.php');"}
+{"config":{},"expected":"<?php     include_once __DIR__.('foo.php');","input":"<?php     include_once  (__DIR__.('foo.php'));"}
+{"config":{},"expected":"<?php     include_once __DIR__ . ('foo.php');","input":"<?php     include_once  (__DIR__ . ('foo.php'));"}
+{"config":{},"expected":"<?php include_once dirname(__FILE__).'foo.php';","input":"<?php include_once (dirname(__FILE__).'foo.php');"}
+{"config":{},"expected":"<?php include_once \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php include_once(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php include_once \"foo/\".CONSTANT.\"/bar.php\"; include_once \"foo/\".CONSTANT.\"/bar.php\";","input":"<?php include_once(\"foo/\".CONSTANT.\"/bar.php\"); include_once(\"foo/\".CONSTANT.\"/bar.php\");"}
+{"config":{},"expected":"<?php include_once \"foo/\".CONSTANT.\"/bar.php\"; $foo = \"bar\";","input":"<?php include_once(\"foo/\".CONSTANT.\"/bar.php\"); $foo = \"bar\";"}
+{"config":{},"expected":"<?php include_once \"foo/\".CONSTANT.\"/bar.php\"; foo();","input":"<?php include_once(\"foo/\".CONSTANT.\"/bar.php\"); foo();"}
+{"config":{},"expected":"<?php include_once \"foo/\" . CONSTANT . \"/bar.php\";","input":"<?php include_once(\"foo/\" . CONSTANT . \"/bar.php\");"}
+{"config":{},"expected":"<?php include_once SOME_CONST . \"file.php\"; include_once Foo::Bar($baz);","input":"<?php include_once( SOME_CONST . \"file.php\" ); include_once Foo::Bar($baz);"}
+{"config":{},"expected":"<?php include_once SOME_CONST . \"file1.php\"; include_once Foo::Bar($baz);","input":"<?php include_once          SOME_CONST . \"file1.php\"; include_once Foo::Bar($baz);"}
+{"config":{},"expected":"<?php include_once b'foo.php';","input":"<?php include_once(b'foo.php');"}
+{"config":{},"expected":"<?php include_once B'foo.php';","input":"<?php include_once(B'foo.php');"}

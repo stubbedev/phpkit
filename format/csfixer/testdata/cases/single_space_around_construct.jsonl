@@ -1,0 +1,403 @@
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php abstract class Foo {}; if($a){}","input":"<?php abstract  class Foo {}; if($a){}"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php abstract class Foo {};","input":"<?php abstract\n\nclass Foo {};"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php abstract /* foo */class Foo {};","input":"<?php abstract/* foo */class Foo {};"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php abstract /* foo */class Foo {};","input":"<?php abstract  /* foo */class Foo {};"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract  function bar();\n}"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract\n\nfunction bar();\n}"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract /* foo */function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract  /* foo */function bar();\n}"}
+{"config":{"constructs_followed_by_a_single_space":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract /* foo */function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract/* foo */function bar();\n}"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break; }"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break /* foo */; }","input":"<?php while (true) { break/* foo */; }"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break /* foo */; }","input":"<?php while (true) { break  /* foo */; }"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break 1; }","input":"<?php while (true) { break  1; }"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break 1; }","input":"<?php while (true) { break\n\n1; }"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break /* foo */1; }","input":"<?php while (true) { break/* foo */1; }"}
+{"config":{"constructs_followed_by_a_single_space":["break"]},"expected":"<?php while (true) { break /* foo */1; }","input":"<?php while (true) { break  /* foo */1; }"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo as$bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo as  $bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo  as $bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo as\n\n$bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo\nas $bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php foreach ($foo as /* foo */$bar) {}","input":"<?php foreach ($foo as/* foo */$bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach ($foo/* foo */ as $bar) {}","input":"<?php foreach ($foo/* foo */as $bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php foreach ($foo as /* foo */$bar) {}","input":"<?php foreach ($foo as  /* foo */$bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach ($foo /* foo */ as $bar) {}","input":"<?php foreach ($foo /* foo */    as $bar) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach (range(1, 12) as $num) {}","input":"<?php foreach (range(1, 12)as $num) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach (range(1, 12) as $num) {}","input":"<?php foreach (range(1, 12)   as $num) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach ([1, 2, 3, 4] as $int) {}","input":"<?php foreach ([1, 2, 3, 4]as $int) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php foreach ([1, 2, 3, 4] as $int) {}","input":"<?php foreach ([1, 2, 3, 4]\n                as $int) {}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as  bar;\n    }\n}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as\n\nbar;\n    }\n}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as /* foo */bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as/* foo */bar;\n    }\n}"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as /* foo */bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as  /* foo */bar;\n    }\n}"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php\nnamespace Foo;\n\nuse Bar as Baz;\n\nfinal class Qux extends Baz {}\n","input":"<?php\nnamespace Foo;\n\nuse Bar    as Baz;\n\nfinal class Qux extends Baz {}\n"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php\nnamespace Foo;\n\nuse Bar as Baz;\n\nfinal class Qux extends Baz {}\n","input":"<?php\nnamespace Foo;\n\nuse Bar\n    as Baz;\n\nfinal class Qux extends Baz {}\n"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php\nnamespace Foo;\n\nuse Bar /** foo */ as Baz;\n\nfinal class Qux extends Baz {}\n","input":"<?php\nnamespace Foo;\n\nuse Bar /** foo */as Baz;\n\nfinal class Qux extends Baz {}\n"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php\nclass Foo\n{\n    use Bar {\n        Bar::baz as bar;\n    }\n}\n","input":"<?php\nclass Foo\n{\n    use Bar {\n        Bar::baz    as bar;\n    }\n}\n"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php\nclass Foo\n{\n    use Bar {\n        Bar::baz as bar;\n    }\n}\n","input":"<?php\nclass Foo\n{\n    use Bar {\n        Bar::baz\nas bar;\n    }\n}\n"}
+{"config":{"constructs_preceded_by_a_single_space":["as"],"constructs_followed_by_a_single_space":[]},"expected":"<?php\nclass Foo\n{\n    use Bar {\n        Bar::baz/** foo */ as bar;\n    }\n}\n","input":"<?php\nclass Foo\n{\n    use Bar {\n        Bar::baz/** foo */as bar;\n    }\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["case"]},"expected":"<?php\nswitch ($i) {\n    case $j:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case$j:\n        break;\n}"}
+{"config":{"constructs_followed_by_a_single_space":["case"]},"expected":"<?php\nswitch ($i) {\n    case 0:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case  0:\n        break;\n}"}
+{"config":{"constructs_followed_by_a_single_space":["case"]},"expected":"<?php\nswitch ($i) {\n    case 0:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case\n\n0:\n        break;\n}"}
+{"config":{"constructs_followed_by_a_single_space":["case"]},"expected":"<?php\nswitch ($i) {\n    case /* foo */0:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case/* foo */0:\n        break;\n}"}
+{"config":{"constructs_followed_by_a_single_space":["catch"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try {} catch(\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["catch"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try {} catch  (\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["catch"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try {} catch\n\n(\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["catch"]},"expected":"<?php try {} catch /* foo */(Exception $exception) {}","input":"<?php try {} catch/* foo */(Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["catch"]},"expected":"<?php try {} catch /* foo */(Exception $exception) {}","input":"<?php try {} catch  /* foo */(Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php class Foo {}","input":"<?php class  Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php class Foo {}","input":"<?php class\n\nFoo {}"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php class /* foo */Foo {}","input":"<?php class  /* foo */Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php class /* foo */Foo {}","input":"<?php class/* foo */Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php $foo = stdClass::class;"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php $foo = new class {};","input":"<?php $foo = new class  {};"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php $foo = new class {};","input":"<?php $foo = new class{};"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php $foo = new class /* foo */{};","input":"<?php $foo = new class/* foo */{};"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php $foo = new class /* foo */{};","input":"<?php $foo = new class  /* foo */{};"}
+{"config":{"constructs_followed_by_a_single_space":["class"]},"expected":"<?php $foo = new class(){};"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return\n                    $a ? new class(){ public function foo() { echo 1; }}\n                    : 1\n                ;"}
+{"config":{"constructs_followed_by_a_single_space":["continue"]},"expected":"<?php while (true) { continue; }"}
+{"config":{"constructs_followed_by_a_single_space":["continue"]},"expected":"<?php while (true) { continue /* foo */; }","input":"<?php while (true) { continue/* foo */; }"}
+{"config":{"constructs_followed_by_a_single_space":["continue"]},"expected":"<?php while (true) { continue /* foo */; }","input":"<?php while (true) { continue  /* foo */; }"}
+{"config":{"constructs_followed_by_a_single_space":["continue"]},"expected":"<?php while (true) { continue 1; }","input":"<?php while (true) { continue  1; }"}
+{"config":{"constructs_followed_by_a_single_space":["continue"]},"expected":"<?php while (true) { continue 1; }","input":"<?php while (true) { continue\n\n1; }"}
+{"config":{"constructs_followed_by_a_single_space":["continue"]},"expected":"<?php while (true) { continue /* foo*/ 1; }","input":"<?php while (true) { continue  /* foo*/ 1; }"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php class Foo { const FOO = 9000; }","input":"<?php class Foo { const  FOO = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php class Foo { const FOO = 9000; }","input":"<?php class Foo { const\n\nFOO = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php class Foo { const /* foo */FOO = 9000; }","input":"<?php class Foo { const/* foo */FOO = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php class Foo { const /* foo */FOO = 9000; }","input":"<?php class Foo { const  /* foo */FOO = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php class Foo {\n                const FOO = [\n                    1\n                ];\n                const BAR = [\n                    2,\n                ];\n            }","input":"<?php class Foo {\n                const    FOO = [\n                    1\n                ];\n                const    BAR = [\n                    2,\n                ];\n            }"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php class Foo {\n    const\n        FOO = 9000,\n        BAR = 10000;\n}"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php\nconst\n    A = 3,\n    B = 3\n?>"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php\nconst A = 3 ?>\n\n<?php\n[ ,\n,\n,$z\n] = foo()  ;","input":"<?php\nconst     A = 3 ?>\n\n<?php\n[ ,\n,\n,$z\n] = foo()  ;"}
+{"config":{"constructs_followed_by_a_single_space":["const"]},"expected":"<?php\n    const A\n    =\n    1;\n","input":"<?php\n    const\n    A\n    =\n    1;\n"}
+{"config":{"constructs_followed_by_a_single_space":["const_import"]},"expected":"<?php use const FOO\\BAR;","input":"<?php use const  FOO\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["const_import"]},"expected":"<?php use const FOO\\BAR;","input":"<?php use const\n\nFOO\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["const_import"]},"expected":"<?php use const /* foo */FOO\\BAR;","input":"<?php use const/* foo */FOO\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["const_import"]},"expected":"<?php use const /* foo */FOO\\BAR;","input":"<?php use const  /* foo */FOO\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php clone $foo;","input":"<?php clone$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php clone $foo;","input":"<?php clone  $foo;"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php clone $foo;","input":"<?php clone\n\n$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php clone /* foo */$foo;","input":"<?php clone/* foo */$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php clone($foo);"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php clone ($foo);","input":"<?php clone   ($foo);"}
+{"config":{"constructs_followed_by_a_single_space":["do"]},"expected":"<?php do {} while (true);","input":"<?php do{} while (true);"}
+{"config":{"constructs_followed_by_a_single_space":["do"]},"expected":"<?php DO {} while (true);","input":"<?php DO{} while (true);"}
+{"config":{"constructs_followed_by_a_single_space":["do"]},"expected":"<?php do {} while (true);","input":"<?php do  {} while (true);"}
+{"config":{"constructs_followed_by_a_single_space":["do"]},"expected":"<?php do {} while (true);","input":"<?php do\n\n{} while (true);"}
+{"config":{"constructs_followed_by_a_single_space":["do"]},"expected":"<?php do /* foo*/{} while (true);","input":"<?php do/* foo*/{} while (true);"}
+{"config":{"constructs_followed_by_a_single_space":["do"]},"expected":"<?php do /* foo*/{} while (true);","input":"<?php do  /* foo*/{} while (true);"}
+{"config":{"constructs_followed_by_a_single_space":["echo"]},"expected":"<?php echo $foo;","input":"<?php echo$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["echo"]},"expected":"<?php echo 9000;","input":"<?php echo  9000;"}
+{"config":{"constructs_followed_by_a_single_space":["echo"]},"expected":"<?php echo 9000;","input":"<?php echo\n\n9000;"}
+{"config":{"constructs_followed_by_a_single_space":["echo"]},"expected":"<?php ECHO /* foo */9000;","input":"<?php ECHO/* foo */9000;"}
+{"config":{"constructs_followed_by_a_single_space":["else"]},"expected":"<?php if (true) {} else {}","input":"<?php if (true) {} else{}"}
+{"config":{"constructs_followed_by_a_single_space":["else"]},"expected":"<?php if (true) {} else {}","input":"<?php if (true) {} else  {}"}
+{"config":{"constructs_followed_by_a_single_space":["else"]},"expected":"<?php if (true){} else {}","input":"<?php if (true){} else\n\n{}"}
+{"config":{"constructs_followed_by_a_single_space":["else"]},"expected":"<?php if (true) {} else /* foo */{}","input":"<?php if (true) {} else/* foo */{}"}
+{"config":{"constructs_preceded_by_a_single_space":["else"]},"expected":"<?php if ($a222) {} else {}","input":"<?php if ($a222) {}else{}"}
+{"config":{"constructs_preceded_by_a_single_space":["else"]},"expected":"<?php if ($b333) {}//foo X\nelse {}"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true) {}elseif (false) {}","input":"<?php if (true) {}elseif(false) {}"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true) {} elseif (false) {}","input":"<?php if (true) {} elseif  (false) {}"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true) {} elseif (false) {}","input":"<?php if (true) {} elseif\n\n(false) {}"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true) {} elseif /* foo */(false) {}","input":"<?php if (true) {} elseif/* foo */(false) {}"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true): elseif (false): endif;","input":"<?php if (true): elseif(false): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true): elseif (false): endif;","input":"<?php if (true): elseif  (false): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true): elseif (false): endif;","input":"<?php if (true): elseif\n\n(false): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["elseif"]},"expected":"<?php if (true): elseif /* foo */(false): endif;","input":"<?php if (true): elseif/* foo */(false): endif;"}
+{"config":{"constructs_preceded_by_a_single_space":["elseif"]},"expected":"<?php if ($y1x) {} elseif (false) {}","input":"<?php if ($y1x) {}elseif(false) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["elseif"]},"expected":"<?php if ($y2y) {} elseif (false) {}","input":"<?php if ($y2y) {}    elseif   (false) {}"}
+{"config":{"constructs_preceded_by_a_single_space":["elseif"]},"expected":"<?php if ($y3t) {}//foo Y\nelseif (false) {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php class Foo extends \\InvalidArgumentException {}","input":"<?php class Foo extends  \\InvalidArgumentException {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php class Foo extends \\InvalidArgumentException {}","input":"<?php class Foo extends\n\n\\InvalidArgumentException {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php class Foo extends /* foo */\\InvalidArgumentException {}","input":"<?php class Foo extends/* foo */\\InvalidArgumentException {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php class Foo extends /* foo */\\InvalidArgumentException {}","input":"<?php class Foo extends  /* foo */\\InvalidArgumentException {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends Bar1 {}","input":"<?php interface Foo extends  Bar1 {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends Bar2 {}","input":"<?php interface Foo extends\n\nBar2 {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar3 {}","input":"<?php interface Foo extends/* foo */Bar3 {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar4 {}","input":"<?php interface Foo extends  /* foo */Bar4 {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends Bar5, Baz, Qux {}","input":"<?php interface Foo extends  Bar5, Baz, Qux {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends Bar6, Baz, Qux {}","input":"<?php interface Foo extends\n\nBar6, Baz, Qux {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar7, Baz, Qux {}","input":"<?php interface Foo extends/* foo */Bar7, Baz, Qux {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar8, Baz, Qux {}","input":"<?php interface Foo extends  /* foo */Bar8, Baz, Qux {}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php interface Foo extends\n    Bar9,\n    Baz,\n    Qux\n{}"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php $foo = new class extends \\InvalidArgumentException {};","input":"<?php $foo = new class extends  \\InvalidArgumentException {};"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php $foo = new class extends \\InvalidArgumentException {};","input":"<?php $foo = new class extends\n\n\\InvalidArgumentException {};"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php $foo = new class extends /* foo */\\InvalidArgumentException {};","input":"<?php $foo = new class extends/* foo */\\InvalidArgumentException {};"}
+{"config":{"constructs_followed_by_a_single_space":["extends"]},"expected":"<?php $foo = new class extends /* foo */\\InvalidArgumentException {};","input":"<?php $foo = new class extends  /* foo */\\InvalidArgumentException {};"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php final class Foo {}","input":"<?php final  class Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php final class Foo {}","input":"<?php final\n\nclass Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php final /* foo */class Foo {}","input":"<?php final/* foo */class Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php final /* foo */class Foo {}","input":"<?php final  /* foo */class Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final  function bar() {}\n}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final\n\nfunction bar() {}\n}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final /* foo */function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final/* foo */function bar() {}\n}"}
+{"config":{"constructs_followed_by_a_single_space":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final /* foo */function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final  /* foo */function bar() {}\n}"}
+{"config":{"constructs_followed_by_a_single_space":["finally"]},"expected":"<?php try {} finally {}","input":"<?php try {} finally{}"}
+{"config":{"constructs_followed_by_a_single_space":["finally"]},"expected":"<?php try {} finally {}","input":"<?php try {} finally  {}"}
+{"config":{"constructs_followed_by_a_single_space":["finally"]},"expected":"<?php try {} finally {}","input":"<?php try {} finally\n\n{}"}
+{"config":{"constructs_followed_by_a_single_space":["finally"]},"expected":"<?php try {} finally /* foo */{}","input":"<?php try {} finally/* foo */{}"}
+{"config":{"constructs_followed_by_a_single_space":["finally"]},"expected":"<?php try {} finally /* foo */{}","input":"<?php try {} finally  /* foo */{}"}
+{"config":{"constructs_followed_by_a_single_space":["for"]},"expected":"<?php for ($i = 0; $i < 3; ++$i) {}","input":"<?php for($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs_followed_by_a_single_space":["for"]},"expected":"<?php for ($i = 0; $i < 3; ++$i) {}","input":"<?php for  ($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs_followed_by_a_single_space":["for"]},"expected":"<?php for ($i = 0; $i < 3; ++$i) {}","input":"<?php for\n\n($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs_followed_by_a_single_space":["for"]},"expected":"<?php for /* foo */($i = 0; $i < 3; ++$i) {}","input":"<?php for/* foo */($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs_followed_by_a_single_space":["for"]},"expected":"<?php for /* foo */($i = 0; $i < 3; ++$i) {}","input":"<?php for  /* foo */($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs_followed_by_a_single_space":["foreach"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach($foo as $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["foreach"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach  ($foo as $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["foreach"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach\n\n($foo as $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["foreach"]},"expected":"<?php foreach /* foo */($foo as $bar) {}","input":"<?php foreach/* foo */($foo as $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["foreach"]},"expected":"<?php foreach /* foo */($foo as $bar) {}","input":"<?php foreach  /* foo */($foo as $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php function foo() {}","input":"<?php function  foo() {}"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php function foo() {}","input":"<?php function\n\nfoo() {}"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php function /* foo */foo() {}","input":"<?php function/* foo */foo() {}"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php function /* foo */foo() {}","input":"<?php function  /* foo */foo() {}"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php\nclass Foo\n{\n    function bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function  bar() {}\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php\nclass Foo\n{\n    function bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function\n\nbar() {}\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php\nclass Foo\n{\n    function /* foo */bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function/* foo */bar() {}\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["function"]},"expected":"<?php\nclass Foo\n{\n    function /* foo */bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function  /* foo */bar() {}\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["function_import"]},"expected":"<?php use function Foo\\bar;","input":"<?php use function  Foo\\bar;"}
+{"config":{"constructs_followed_by_a_single_space":["function_import"]},"expected":"<?php use function Foo\\bar;","input":"<?php use function\n\nFoo\\bar;"}
+{"config":{"constructs_followed_by_a_single_space":["function_import"]},"expected":"<?php use function /* foo */Foo\\bar;","input":"<?php use function/* foo */Foo\\bar;"}
+{"config":{"constructs_followed_by_a_single_space":["function_import"]},"expected":"<?php use function /* foo */Foo\\bar;","input":"<?php use function  /* foo */Foo\\bar;"}
+{"config":{"constructs_followed_by_a_single_space":["global"]},"expected":"<?php function foo() { global $bar; }","input":"<?php function foo() { global$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["global"]},"expected":"<?php function foo() { global $bar; }","input":"<?php function foo() { global  $bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["global"]},"expected":"<?php function foo() { global $bar; }","input":"<?php function foo() { global\n\n$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["global"]},"expected":"<?php function foo() { global /* foo */$bar; }","input":"<?php function foo() { global/* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["global"]},"expected":"<?php function foo() { global /* foo */$bar; }","input":"<?php function foo() { global  /* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["goto"]},"expected":"<?php goto foo; foo: echo \"Bar\";","input":"<?php goto  foo; foo: echo \"Bar\";"}
+{"config":{"constructs_followed_by_a_single_space":["goto"]},"expected":"<?php goto foo; foo: echo \"Bar\";","input":"<?php goto\n\nfoo; foo: echo \"Bar\";"}
+{"config":{"constructs_followed_by_a_single_space":["goto"]},"expected":"<?php goto /* foo */foo; foo: echo \"Bar\";","input":"<?php goto/* foo */foo; foo: echo \"Bar\";"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if ($foo === $bar) {}","input":"<?php if($foo === $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if ($foo === $bar) {}","input":"<?php if  ($foo === $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if ($foo === $bar) {}","input":"<?php if\n\n($foo === $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if /* foo */($foo === $bar) {}","input":"<?php if/* foo */($foo === $bar) {}"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if ($foo === $bar): endif;","input":"<?php if($foo === $bar): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if ($foo === $bar): endif;","input":"<?php if  ($foo === $bar): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if ($foo === $bar): endif;","input":"<?php if\n\n($foo === $bar): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if /* foo */($foo === $bar): endif;","input":"<?php if/* foo */($foo === $bar): endif;"}
+{"config":{"constructs_followed_by_a_single_space":["if"]},"expected":"<?php if (true): else: endif;"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php class Foo implements \\Countable {}","input":"<?php class Foo implements  \\Countable {}"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php class Foo implements \\Countable {}","input":"<?php class Foo implements\n\n\\Countable {}"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php class Foo implements /* foo */\\Countable {}","input":"<?php class Foo implements/* foo */\\Countable {}"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php class Foo implements /* foo */\\Countable {}","input":"<?php class Foo implements  /* foo */\\Countable {}"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php class Foo implements\n                    \\Countable,\n                    Bar,\n                    Baz\n                {}"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php $foo = new class implements \\Countable {};","input":"<?php $foo = new class implements  \\Countable {};"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php $foo = new class implements \\Countable {};","input":"<?php $foo = new class implements\n\n\\Countable {};"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php $foo = new class implements /* foo */\\Countable {};","input":"<?php $foo = new class implements/* foo */\\Countable {};"}
+{"config":{"constructs_followed_by_a_single_space":["implements"]},"expected":"<?php $foo = new class implements /* foo */\\Countable {};","input":"<?php $foo = new class implements  /* foo */\\Countable {};"}
+{"config":{"constructs_followed_by_a_single_space":["include"]},"expected":"<?php include \"vendor/autoload.php\";","input":"<?php include\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include"]},"expected":"<?php include \"vendor/autoload.php\";","input":"<?php include  \"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include"]},"expected":"<?php include \"vendor/autoload.php\";","input":"<?php include\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include"]},"expected":"<?php include /* foo */\"vendor/autoload.php\";","input":"<?php include/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include_once"]},"expected":"<?php include_once \"vendor/autoload.php\";","input":"<?php include_once\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include_once"]},"expected":"<?php include_once \"vendor/autoload.php\";","input":"<?php include_once  \"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include_once"]},"expected":"<?php include_once \"vendor/autoload.php\";","input":"<?php include_once\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["include_once"]},"expected":"<?php include_once /* foo */\"vendor/autoload.php\";","input":"<?php include_once/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["instanceof"]},"expected":"<?php $foo instanceof \\stdClass;","input":"<?php $foo instanceof  \\stdClass;"}
+{"config":{"constructs_followed_by_a_single_space":["instanceof"]},"expected":"<?php $foo instanceof \\stdClass;","input":"<?php $foo instanceof\n\n\\stdClass;"}
+{"config":{"constructs_followed_by_a_single_space":["instanceof"]},"expected":"<?php $foo instanceof /* foo */\\stdClass;","input":"<?php $foo instanceof/* foo */\\stdClass;"}
+{"config":{"constructs_followed_by_a_single_space":["instanceof"]},"expected":"<?php $foo instanceof /* foo */\\stdClass;","input":"<?php $foo instanceof  /* foo */\\stdClass;"}
+{"config":{"constructs_followed_by_a_single_space":["instanceof"]},"expected":"<?php $foo instanceof $bar;","input":"<?php $foo instanceof$bar;"}
+{"config":{"constructs_followed_by_a_single_space":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof  A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs_followed_by_a_single_space":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof\n\nA;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs_followed_by_a_single_space":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof /* foo */A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof/* foo */A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs_followed_by_a_single_space":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof /* foo */A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof  /* foo */A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs_followed_by_a_single_space":["interface"]},"expected":"<?php interface Foo {}","input":"<?php interface  Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["interface"]},"expected":"<?php interface Foo {}","input":"<?php interface\n\nFoo {}"}
+{"config":{"constructs_followed_by_a_single_space":["interface"]},"expected":"<?php interface /* foo */Foo {}","input":"<?php interface  /* foo */Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["interface"]},"expected":"<?php interface /* foo */Foo {}","input":"<?php interface/* foo */Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["new"]},"expected":"<?php new $foo();","input":"<?php new$foo();"}
+{"config":{"constructs_followed_by_a_single_space":["new"]},"expected":"<?php new Bar();","input":"<?php new  Bar();"}
+{"config":{"constructs_followed_by_a_single_space":["new"]},"expected":"<?php new Bar();","input":"<?php new\n\nBar();"}
+{"config":{"constructs_followed_by_a_single_space":["new"]},"expected":"<?php new /* foo */Bar();","input":"<?php new/* foo */Bar();"}
+{"config":{"constructs_followed_by_a_single_space":["new"]},"expected":"<?php\n$a = new\n#[FOO]\nclass() {};"}
+{"config":{"constructs_followed_by_a_single_space":["new"]},"expected":"<?php\n$a = new\n/**\n @property string $x\n */\nclass() {};"}
+{"config":{"constructs_followed_by_a_single_space":["open_tag_with_echo"]},"expected":"<?= $foo ?>","input":"<?=$foo ?>"}
+{"config":{"constructs_followed_by_a_single_space":["open_tag_with_echo"]},"expected":"<?= $foo ?>","input":"<?=  $foo ?>"}
+{"config":{"constructs_followed_by_a_single_space":["open_tag_with_echo"]},"expected":"<?= $foo ?>","input":"<?=\n\n$foo ?>"}
+{"config":{"constructs_followed_by_a_single_space":["open_tag_with_echo"]},"expected":"<?= /* foo */$foo ?>","input":"<?=/* foo */$foo ?>"}
+{"config":{"constructs_followed_by_a_single_space":["open_tag_with_echo"]},"expected":"<?= /* foo */$foo ?>","input":"<?=  /* foo */$foo ?>"}
+{"config":{"constructs_followed_by_a_single_space":["print"]},"expected":"<?php print $foo;","input":"<?php print$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["print"]},"expected":"<?php print 9000;","input":"<?php print  9000;"}
+{"config":{"constructs_followed_by_a_single_space":["print"]},"expected":"<?php print 9000;","input":"<?php print\n\n9000;"}
+{"config":{"constructs_followed_by_a_single_space":["print"]},"expected":"<?php print /* foo */9000;","input":"<?php print/* foo */9000;"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private  $bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private\n\n$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private /* foo */$bar; }","input":"<?php class Foo { private/* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private /* foo */$bar; }","input":"<?php class Foo { private  /* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private function bar() {} }","input":"<?php class Foo { private  function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private function bar() {} }","input":"<?php class Foo { private\n\nfunction bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private /* foo */function bar() {} }","input":"<?php class Foo { private/* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private /* foo */function bar() {} }","input":"<?php class Foo { private  /* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private CONST BAR = 9000; }","input":"<?php class Foo { private  CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private CONST BAR = 9000; }","input":"<?php class Foo { private\n\nCONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private /* foo */CONST BAR = 9000; }","input":"<?php class Foo { private/* foo */CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["private"]},"expected":"<?php class Foo { private /* foo */CONST BAR = 9000; }","input":"<?php class Foo { private  /* foo */CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected  $bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected\n\n$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected /* foo */$bar; }","input":"<?php class Foo { protected/* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected /* foo */$bar; }","input":"<?php class Foo { protected  /* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected function bar() {} }","input":"<?php class Foo { protected  function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected function bar() {} }","input":"<?php class Foo { protected\n\nfunction bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected /* foo */function bar() {} }","input":"<?php class Foo { protected/* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected /* foo */function bar() {} }","input":"<?php class Foo { protected  /* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected CONST BAR = 9000; }","input":"<?php class Foo { protected  CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected CONST BAR = 9000; }","input":"<?php class Foo { protected\n\nCONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected /* foo */CONST BAR = 9000; }","input":"<?php class Foo { protected/* foo */CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["protected"]},"expected":"<?php class Foo { protected /* foo */CONST BAR = 9000; }","input":"<?php class Foo { protected  /* foo */CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { Public $bar; }","input":"<?php class Foo { Public  $bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public\n\n$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public /* foo */$bar; }","input":"<?php class Foo { public/* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public /* foo */$bar; }","input":"<?php class Foo { public  /* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public function bar() {} }","input":"<?php class Foo { public  function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public function bar() {} }","input":"<?php class Foo { public\n\nfunction bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public /* foo */function bar() {} }","input":"<?php class Foo { public/* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public /* foo */function bar() {} }","input":"<?php class Foo { public  /* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public CONST BAR = 9000; }","input":"<?php class Foo { public  CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public CONST BAR = 9000; }","input":"<?php class Foo { public\n\nCONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public /* foo */CONST BAR = 9000; }","input":"<?php class Foo { public/* foo */CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["public"]},"expected":"<?php class Foo { public /* foo */CONST BAR = 9000; }","input":"<?php class Foo { public  /* foo */CONST BAR = 9000; }"}
+{"config":{"constructs_followed_by_a_single_space":["require"]},"expected":"<?php require \"vendor/autoload.php\";","input":"<?php require\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require"]},"expected":"<?php require \"vendor/autoload.php\";","input":"<?php require  \"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require"]},"expected":"<?php require \"vendor/autoload.php\";","input":"<?php require\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require"]},"expected":"<?php require /* foo */\"vendor/autoload.php\";","input":"<?php require/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require_once"]},"expected":"<?php require_once \"vendor/autoload.php\";","input":"<?php require_once\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require_once"]},"expected":"<?php require_once \"vendor/autoload.php\";","input":"<?php require_once  \"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require_once"]},"expected":"<?php require_once \"vendor/autoload.php\";","input":"<?php require_once\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["require_once"]},"expected":"<?php require_once /* foo */\"vendor/autoload.php\";","input":"<?php require_once/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return /* foo */;","input":"<?php return/* foo */;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return /* foo */;","input":"<?php return  /* foo */;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return $foo;","input":"<?php return$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return 9000;","input":"<?php return  9000;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return 9000;","input":"<?php return\n\n9000;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return /* */ 9000 + 1 /* foo */       ?>","input":"<?php return\n\n\n\n\n\n/* */ 9000 + 1 /* foo */       ?>"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return /* foo */9000;","input":"<?php return/* foo */9000;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php return $foo && $bar || $baz;","input":"<?php return\n\n$foo && $bar || $baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    && $bar\n    || $baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo &&\n    $bar ||\n    $baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    + $bar\n    - $baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo +\n    $bar -\n    $baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo ?\n    $bar :\n    $baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    ? $bar\n    : baz;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo ?:\n    $bar;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    ?: $bar;"}
+{"config":{"constructs_followed_by_a_single_space":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    ?: $bar?>"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php function foo() { static $bar; }","input":"<?php function foo() { static$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php function foo() { static $bar; }","input":"<?php function foo() { static  $bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php function foo() { static $bar; }","input":"<?php function foo() { static\n\n$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php function foo() { static /* foo */$bar; }","input":"<?php function foo() { static/* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php function foo() { static /* foo */$bar; }","input":"<?php function foo() { static  /* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { static function bar() {} }","input":"<?php class Foo { static  function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { static function bar() {} }","input":"<?php class Foo { static\n\nfunction bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { static /* foo */function bar() {} }","input":"<?php class Foo { static/* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { static /* foo */function bar() {} }","input":"<?php class Foo { static  /* foo */function bar() {} }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { public static ?int $x; }","input":"<?php class Foo { public static?int $x; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { public static ?int $x; }","input":"<?php class Foo { public static   ?int $x; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { public static int $x; }","input":"<?php class Foo { public static   int $x; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { public static \\Closure $a; }","input":"<?php class Foo { public static    \\Closure $a; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { public static array $c; }","input":"<?php class Foo { public static\narray $c; }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php $a = static fn(): bool => true;","input":"<?php $a = static    fn(): bool => true;"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { function bar() { return new static(); } }"}
+{"config":{"constructs_followed_by_a_single_space":["static"]},"expected":"<?php class Foo { function bar() { return static::class; } }"}
+{"config":{"constructs_followed_by_a_single_space":["throw"]},"expected":"<?php throw $foo;","input":"<?php throw$foo;"}
+{"config":{"constructs_followed_by_a_single_space":["throw"]},"expected":"<?php throw new Exception();","input":"<?php throw  new Exception();"}
+{"config":{"constructs_followed_by_a_single_space":["throw"]},"expected":"<?php throw new Exception();","input":"<?php throw\n\nnew Exception();"}
+{"config":{"constructs_followed_by_a_single_space":["throw"]},"expected":"<?php throw /* foo */new Exception();","input":"<?php throw/* foo */new Exception();"}
+{"config":{"constructs_followed_by_a_single_space":["trait"]},"expected":"<?php trait Foo {}","input":"<?php trait  Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["trait"]},"expected":"<?php trait Foo {}","input":"<?php trait\n\nFoo {}"}
+{"config":{"constructs_followed_by_a_single_space":["trait"]},"expected":"<?php trait /* foo */Foo {}","input":"<?php trait  /* foo */Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["trait"]},"expected":"<?php trait /* foo */Foo {}","input":"<?php trait/* foo */Foo {}"}
+{"config":{"constructs_followed_by_a_single_space":["try"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try{} catch (\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["try"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try  {} catch (\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["try"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try\n\n{} catch (\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["try"]},"expected":"<?php try /* foo */{} catch (\\Exception $exception) {}","input":"<?php try/* foo */{} catch (\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["try"]},"expected":"<?php try /* foo */{} catch (\\Exception $exception) {}","input":"<?php try  /* foo */{} catch (\\Exception $exception) {}"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use Foo\\Bar;","input":"<?php use  Foo\\Bar;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use Foo\\Bar;","input":"<?php use\n\nFoo\\Bar;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use /* foo */Foo\\Bar;","input":"<?php use/* foo */Foo\\Bar;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use /* foo */Foo\\Bar;","input":"<?php use  /* foo */Foo\\Bar;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use const Foo\\BAR;","input":"<?php use  const Foo\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use const Foo\\BAR;","input":"<?php use\n\nconst Foo\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use /* foo */const Foo\\BAR;","input":"<?php use/* foo */const Foo\\BAR;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use function Foo\\bar;","input":"<?php use  function Foo\\bar;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use function Foo\\bar;","input":"<?php use\n\nfunction Foo\\bar;"}
+{"config":{"constructs_followed_by_a_single_space":["use"]},"expected":"<?php use /* foo */function Foo\\bar;","input":"<?php use/* foo */function Foo\\bar;"}
+{"config":{"constructs_preceded_by_a_single_space":["use_lambda"],"constructs_followed_by_a_single_space":[]},"expected":"<?php $foo = function () use($bar) {};","input":"<?php $foo = function ()use($bar) {};"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["use_lambda"]},"expected":"<?php $foo = function ()use ($bar) {};","input":"<?php $foo = function ()use($bar) {};"}
+{"config":{"constructs_preceded_by_a_single_space":["use_lambda"],"constructs_followed_by_a_single_space":["use_lambda"]},"expected":"<?php $foo = function () use ($bar) {};","input":"<?php $foo = function ()use($bar) {};"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["use_lambda"]},"expected":"<?php $foo = function () use ($bar) {};","input":"<?php $foo = function () use  ($bar) {};"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["use_lambda"]},"expected":"<?php $foo = function () use ($bar) {};","input":"<?php $foo = function () use\n\n($bar) {};"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["use_lambda"]},"expected":"<?php $foo = function () use /* foo */($bar) {};","input":"<?php $foo = function () use/* foo */($bar) {};"}
+{"config":{"constructs_preceded_by_a_single_space":[],"constructs_followed_by_a_single_space":["use_lambda"]},"expected":"<?php $foo = function () use /* foo */($bar) {};","input":"<?php $foo = function () use  /* foo */($bar) {};"}
+{"config":{"constructs_followed_by_a_single_space":["use_trait"]},"expected":"<?php class Foo { use Bar; }","input":"<?php class Foo { use  Bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["use_trait"]},"expected":"<?php class Foo { use Bar; }","input":"<?php class Foo { use\n\nBar; }"}
+{"config":{"constructs_followed_by_a_single_space":["use_trait"]},"expected":"<?php class Foo { use /* foo */Bar; }","input":"<?php class Foo { use/* foo */Bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["use_trait"]},"expected":"<?php class Foo { use /* foo */Bar; }","input":"<?php class Foo { use  /* foo */Bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["var"]},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["var"]},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var  $bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["var"]},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var\n\n$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["var"]},"expected":"<?php class Foo { var /* foo */$bar; }","input":"<?php class Foo { var/* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["var"]},"expected":"<?php class Foo { var /* foo */$bar; }","input":"<?php class Foo { var  /* foo */$bar; }"}
+{"config":{"constructs_followed_by_a_single_space":["while"]},"expected":"<?php do {} while (true);","input":"<?php do {} while(true);"}
+{"config":{"constructs_followed_by_a_single_space":["while"]},"expected":"<?php do {} while (true);","input":"<?php do {} while  (true);"}
+{"config":{"constructs_followed_by_a_single_space":["while"]},"expected":"<?php do {} while (true);","input":"<?php do {} while\n\n(true);"}
+{"config":{"constructs_followed_by_a_single_space":["while"]},"expected":"<?php do {} while /* foo */(true);","input":"<?php do {} while/* foo */(true);"}
+{"config":{"constructs_followed_by_a_single_space":["while"]},"expected":"<?php do {} while /* foo */(true);","input":"<?php do {} while  /* foo */(true);"}
+{"config":{"constructs_followed_by_a_single_space":["yield"]},"expected":"<?php function foo() { yield $foo; }","input":"<?php function foo() { yield$foo; }"}
+{"config":{"constructs_followed_by_a_single_space":["yield"]},"expected":"<?php function foo() { yield \"Foo\"; }","input":"<?php function foo() { yield  \"Foo\"; }"}
+{"config":{"constructs_followed_by_a_single_space":["yield"]},"expected":"<?php function foo() { yield \"Foo\"; }","input":"<?php function foo() { yield\n\n\"Foo\"; }"}
+{"config":{"constructs_followed_by_a_single_space":["yield"]},"expected":"<?php function foo() { yield /* foo */\"Foo\"; }","input":"<?php function foo() { yield/* foo */\"Foo\"; }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from $foo; }","input":"<?php function foo() { yield from$foo; }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield from  baz(); }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yIeLd fRoM baz(); }","input":"<?php function foo() { yIeLd fRoM  baz(); }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield from\n\nbaz(); }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from /* foo */baz(); }","input":"<?php function foo() { yield from/* foo */baz(); }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from /* foo */baz(); }","input":"<?php function foo() { yield from  /* foo */baz(); }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from /* foo */baz(); }","input":"<?php function foo() { yield from\n\n/* foo */baz(); }"}
+{"config":{"constructs_contain_a_single_space":[],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield  from baz(); }","input":"<?php function foo() { yield  from  baz(); }"}
+{"config":{"constructs_contain_a_single_space":["yield_from"],"constructs_followed_by_a_single_space":[]},"expected":"<?php function foo() { yield from  baz(); }","input":"<?php function foo() { yield  from  baz(); }"}
+{"config":{"constructs_contain_a_single_space":["yield_from"],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield  from  baz(); }"}
+{"config":{"constructs_contain_a_single_space":["yield_from"],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yIeLd fRoM baz(); }","input":"<?php function foo() { yIeLd  fRoM  baz(); }"}
+{"config":{"constructs_contain_a_single_space":["yield_from"],"constructs_followed_by_a_single_space":[]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield\n\nfrom baz(); }"}
+{"config":{"constructs_contain_a_single_space":["yield_from"],"constructs_followed_by_a_single_space":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield\n\nfrom\n\nbaz(); }"}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php echo 1;","input":"<?php    echo 1;"}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php\necho 1;"}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php\n   echo 1;"}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php "}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php\n"}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php \necho 1;"}
+{"config":{"constructs_followed_by_a_single_space":["php_open"]},"expected":"<?php    \n\necho 1;"}
+{"config":{"constructs_followed_by_a_single_space":["comment","php_doc"]},"expected":"<?php\n$a /* 1 */ = /**/ 1;\n$a /** 1 */ = /** 2 */ 1;\n\n$a = 3; # 3\n$a = 4; /** 4 */\necho 1;\n","input":"<?php\n$a /* 1 */= /**/1;\n$a /** 1 */= /** 2 */1;\n\n$a = 3; # 3\n$a = 4; /** 4 */\necho 1;\n"}
+{"config":{"constructs_followed_by_a_single_space":["comment","php_doc"]},"expected":"<?php\nnew Dummy(/* a */);\nnew Dummy(/** b */);\nfoo(/* c */);\nfoo($a /* d */, $b);\n$arr = [/* empty */];\n"}
+{"config":{"constructs_followed_by_a_single_space":["comment","php_doc"]},"expected":"<?php\nforeach ($fields as [$field/** @var string*/]) {\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["namespace"]},"expected":"<?php\nnamespace Foo;\nnamespace Bar;","input":"<?php\nnamespace    Foo;\nnamespace    Bar;"}
+{"config":{"constructs_followed_by_a_single_space":["namespace"]},"expected":"<?php\nnamespace Foo;\nnamespace Bar;","input":"<?php\nnamespace\nFoo;\nnamespace\nBar;"}
+{"config":{"constructs_followed_by_a_single_space":["namespace"]},"expected":"<?php\nnamespace Foo {}\nnamespace Bar {}","input":"<?php\nnamespace    Foo {}\nnamespace    Bar {}"}
+{"config":{"constructs_followed_by_a_single_space":["namespace"]},"expected":"<?php\nnamespace Foo {}\nnamespace Bar {}","input":"<?php\nnamespace\nFoo {}\nnamespace\nBar {}"}
+{"config":{"constructs_followed_by_a_single_space":["namespace"]},"expected":"<?php\nnamespace // comment\nFoo;"}
+{"config":{"constructs_followed_by_a_single_space":["namespace"]},"expected":"<?php\nnamespace /* comment */ Foo;","input":"<?php\nnamespace/* comment */ Foo;"}
+{"config":{"constructs_followed_by_a_single_space":["switch"]},"expected":"<?php\n                switch ($a){ case 1: echo 123; }\n                switch ($b){ case 1: echo 123; }\n            ","input":"<?php\n                switch($a){ case 1: echo 123; }\n                switch  ($b){ case 1: echo 123; }\n            "}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php function foo(): array { return []; }","input":"<?php function foo():\narray { return []; }"}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php interface F { public function foo(): array; }","input":"<?php interface F { public function foo():\tarray; }"}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php $a=1; $f = function () use($a): array {};","input":"<?php $a=1; $f = function () use($a):array {};"}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php fn()        : array => [];","input":"<?php fn()        :      array => [];"}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php $a=1; $f = fn (): array => [];","input":"<?php $a=1; $f = fn ():      array => [];"}
+{"config":{},"expected":"<?php echo match ($x) {\n    1, 2 => \"Same for 1 and 2\",\n};","input":"<?php      echo              match     ($x) {\n    1, 2 => \"Same for 1 and 2\",\n};"}
+{"config":{},"expected":"<?php echo match ($x) {\n    1, 2 => \"Same for 1 and 2\",\n};","input":"<?php echo match($x) {\n    1, 2 => \"Same for 1 and 2\",\n};"}
+{"config":{},"expected":"<?php\nclass Point {\n    public function __construct(\n        public float $x = 0.0,\n        protected float $y = 0.0,\n        private float $z = 0.0,\n    ) {}\n}\n","input":"<?php\nclass Point {\n    public function __construct(\n        public       float $x = 0.0,\n        protected\tfloat $y = 0.0,\n        private\nfloat $z = 0.0,\n    ) {}\n}\n"}
+{"config":{},"expected":"<?php class Foo {\n    #[Required] // foo\n    public $bar1;\n\n    #[Required]\n    public $bar2;\n}","input":"<?php class Foo {\n    #[Required]// foo\n    public $bar1;\n\n    #[Required]\n    public $bar2;\n}"}
+{"config":{},"expected":"<?php $foo(test: 1);","input":"<?php $foo(test:    1);"}
+{"config":{},"expected":"<?php\nfinal class Foo\n{\n    public readonly string $prop;\n\n    public function __construct(\n        public readonly float $x = 0.0,\n    ) {}\n}\n            ","input":"<?php\nfinal class Foo\n{\n    public readonly  string $prop;\n\n    public function __construct(\n        public    readonly   float $x = 0.0,\n    ) {}\n}\n            "}
+{"config":{},"expected":"<?php\nenum Suit {\n    case Hearts;\n}\n","input":"<?php\nenum     Suit {\n    case Hearts;\n}\n"}
+{"config":{},"expected":"<?php\nENUM Suit {\n    case Hearts;\n}\n","input":"<?php\nENUM     Suit {\n    case     Hearts;\n}\n"}
+{"config":{},"expected":"<?php class Foo\n{\n    final public const X = \"foo\";\n}","input":"<?php class Foo\n{\n    final   public   const    X = \"foo\";\n}"}
+{"config":{},"expected":"<?php\nclass Test {\n    public function __construct(\n        public $prop = new Foo,\n    ) {}\n}\n","input":"<?php\nclass    Test {\n    public     function    __construct(\n        public    $prop = new     Foo,\n    ) {}\n}\n"}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php enum Foo: int {}","input":"<?php enum Foo:\nint {}"}
+{"config":{"constructs_followed_by_a_single_space":["type_colon"]},"expected":"<?php enum Foo: string {}","input":"<?php enum Foo:string {}"}
+{"config":{},"expected":"<?php class Foo\n{\n    public public(set) bool $a;\n    public protected(set) bool $b;\n    public private(set) bool $c;\n}","input":"<?php class Foo\n{\n    public public(set)         bool $a;\n    public protected(set)      bool $b;\n    public private(set)        bool $c;\n}"}
+{"config":{"constructs_followed_by_a_single_space":["clone"]},"expected":"<?php $copy = clone($object, [\"name\" => \"new\"]);"}

@@ -1,0 +1,21 @@
+{"config":{},"expected":""}
+{"config":{},"expected":"  "}
+{"config":{},"expected":"<?php\n"}
+{"config":{},"expected":"<?php\n$a = 1;\n","input":"<?php\n$a = 1;"}
+{"config":{},"expected":"<?php\n$a = 2;\n"}
+{"config":{},"expected":"<?php\n$a = 3;\n","input":"<?php\n$a = 3;\n\n\n"}
+{"config":{},"expected":"<?php\r\n$a = 4;\n","input":"<?php\r\n$a = 4;"}
+{"config":{},"expected":"<?php\r\n$a = 5;\n","input":"<?php\r\n$a = 5;\r\n    \r\n"}
+{"config":{},"expected":"<?php\n$a = 6;\n\n//test\n\n?>\n  "}
+{"config":{},"expected":"<?php\n$a = 7;\n\n//test\n\n?>"}
+{"config":{},"expected":"<?php\n$a = 8;\n//test\n?>\nOutside of PHP tags rendering\n\n\n"}
+{"config":{},"expected":"<?php\n//test\n?>\ninline 1\n<?php\n\n?>Inline2\r\n"}
+{"config":{},"expected":"<?php return true;\n// A comment\n","input":"<?php return true;\n// A comment"}
+{"config":{},"expected":"<?php return true;\n// A comment\n","input":"<?php return true;\n// A comment\n\n"}
+{"config":{},"expected":"<?php return true;\n# A comment\n","input":"<?php return true;\n# A comment"}
+{"config":{},"expected":"<?php return true;\n# A comment\n","input":"<?php return true;\n# A comment\n\n"}
+{"config":{},"expected":"<?php return true;\n/*\nA comment\n*/\n","input":"<?php return true;\n/*\nA comment\n*/"}
+{"config":{},"expected":"<?php return true;\n/*\nA comment\n*/\n","input":"<?php return true;\n/*\nA comment\n*/\n\n"}
+{"config":{},"expected":"<?= 1;\n","input":"<?= 1;"}
+{"config":{},"expected":"<?php\r\n$a = 4;\r\n","input":"<?php\r\n$a = 4;","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n$a = 5;\r\n","input":"<?php\r\n$a = 5;\r\n    \r\n","indent":"\t","newline":"\r\n"}

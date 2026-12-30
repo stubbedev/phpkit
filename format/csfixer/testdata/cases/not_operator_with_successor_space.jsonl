@@ -1,0 +1,6 @@
+{"config":{},"expected":"<?php $i = 0; $i++; $foo = ! false || (! true || ! ! false && (2 === (7 -5)));","input":"<?php $i = 0; $i++; $foo = !false || (!true || !!false && (2 === (7 -5)));"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i && ! true);","input":"<?php $i = 0; $i--; $foo = !false || ($i && !true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i && ! /* some comment */true);","input":"<?php $i = 0; $i--; $foo = !false || ($i && !/* some comment */true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i && ! true);","input":"<?php $i = 0; $i--; $foo = !false || ($i && !    true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i && ! /* some comment */ true);","input":"<?php $i = 0; $i--; $foo = !false || ($i && !  /* some comment */ true);"}
+{"config":{},"expected":"<?php\n                $a=#\n! #\n$b;\n                ","input":"<?php\n                $a=#\n!\n#\n$b;\n                "}
