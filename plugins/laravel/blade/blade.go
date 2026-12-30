@@ -11,6 +11,9 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Extension is how the names of templates end.
+const Extension = ".blade.php"
+
 const (
 	commentOpen   = "{{--"
 	commentClose  = "--}}"

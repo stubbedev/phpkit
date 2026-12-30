@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
@@ -24,11 +25,10 @@ const (
 	envFile       = ".env"
 	envExample    = ".env.example"
 
-	phpExtension   = ".php"
-	jsonExtension  = ".json"
-	bladeExtension = ".blade.php"
-	htmlExtension  = ".html"
-	cssExtension   = ".css"
+	phpExtension  = ".php"
+	jsonExtension = ".json"
+	htmlExtension = ".html"
+	cssExtension  = ".css"
 
 	slash              = "/"
 	keySeparator       = "."
@@ -99,7 +99,7 @@ const (
 	directiveChoice          = "@choice"
 )
 
-var viewExtensions = [...]string{bladeExtension, phpExtension, htmlExtension, cssExtension}
+var viewExtensions = [...]string{blade.Extension, phpExtension, htmlExtension, cssExtension}
 
 var takings = [...]naming.Taking{
 	{Kind: naming.Config, Classes: []string{token.TextNone}, Functions: []string{functionConfig}},
