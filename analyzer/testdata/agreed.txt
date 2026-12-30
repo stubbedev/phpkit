@@ -966,6 +966,7 @@ guardedcalls.php:10:105 non-existent-method method Countable::valid() does not e
 guardedstatics.php:10:41 non-existent-method method DateTimeZone::other() does not exist
 guardedstatics.php:17:49 non-existent-method method DateTimeZone::instance() does not exist
 guardedstatics.php:18:3 non-existent-method method DateTimeZone::instance() does not exist
+headerdocs.php:10:6 non-existent-property property HeaderDocs\Space\Point::$y does not exist
 heldchecks.php:10:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Heldchecks\Sub|false given
 heldchecks.php:10:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
 heldchecks.php:16:114 possibly-undefined-variable variable $pv might not be defined

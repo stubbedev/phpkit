@@ -1,7 +1,8 @@
 # A class name, the text in the class source at whose offset it is written, the class it resolves to, and how many allocations resolving it may take.
 `C` `/** after` `B\C` 0
 `c` `/** after` `B\C` 0
-`C` `/** first` `A\C` 1
+`C` `/** early` `A\C` 1
+`C` `/** first` `B\C` 0
 `F` `/** after` `D\E` 0
 `F\G` `/** after` `D\E\G` 1
 `\X` `/** after` `X` 0

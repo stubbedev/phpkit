@@ -44,7 +44,7 @@ const (
 	wantSeparator   = "\n\t"
 	whitespace      = " \t\n"
 	expectedNames   = 4
-	classSource     = "<?php\nnamespace A;\n/** first */\nuse B\\C;\nuse D\\E as F;\n/** after */\nclass G {}\nnamespace H { /** braced */ }\n"
+	classSource     = "<?php\nnamespace A;\n/** early */\nfunction g() {}\n/** first */\nuse B\\C;\nuse D\\E as F;\n/** after */\nclass G {}\nnamespace H { /** braced */ }\n"
 	namespaceSource = "<?php\nnamespace A\\B;\n$x;\nnamespace C { $y; }\nnamespace { $z; }\n"
 	lookupSource    = `<?php namespace N; use A\B; new B; f(); C;`
 	errResolve      = "%s:\ngot\n\t%s\nwant\n\t%s"

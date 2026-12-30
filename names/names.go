@@ -50,11 +50,14 @@ func set(words ...string) map[string]struct{} {
 }
 
 type resolver struct {
-	tree     *ast.File
-	src      string
-	version  token.Version
-	scopes   scopes
-	imports  []importAt
+	tree    *ast.File
+	src     string
+	version token.Version
+	scopes  scopes
+	imports []importAt
+	// prior is the end of the last statement that imports nothing: what is imported after it is known to
+	// the docblocks in between, as those above the first use statement of a file.
+	prior    uint32
 	scoped   view
 	claimed  []uint64
 	entries  []entry
@@ -135,6 +138,7 @@ func (r *resolver) readScopes(program ast.Program) {
 }
 
 func (r *resolver) open(start uint32, namespace string) {
+	r.prior = start
 	if len(r.scopes) > 0 {
 		r.closeScope()
 	}
@@ -168,6 +172,8 @@ func (r *resolver) topLevel(s ast.Stmt) {
 		r.open(ns.Span().End, token.TextNone)
 	case ast.KindUse:
 		r.use(ast.Narrow[ast.Use](s))
+	default:
+		r.prior = s.Span().End
 	}
 }
 
@@ -198,7 +204,7 @@ func (r *resolver) use(u ast.Use) {
 		r.text = append(r.text, fieldEnd)
 		target := r.remember()
 		r.text = append(r.text, fieldEnd)
-		r.imports = append(r.imports, importAt{symbol: sym, key: span{uint32(key), uint32(keyLength)}, target: target, at: u.Span().End})
+		r.imports = append(r.imports, importAt{symbol: sym, key: span{uint32(key), uint32(keyLength)}, target: target, at: r.prior})
 		r.record(name.ID(), sym, Import, false, target)
 	}
 }
