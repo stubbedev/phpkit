@@ -145,11 +145,14 @@ func Overriding(s *session.Session, seen session.Inspection, at uint32, name str
 
 func overriding(in session.Declarations, seen session.Inspection, at uint32, name string) (string, bool) {
 	class, _ := seen.Scan.Around(at)
+	if class == (codex.ClassLike{}) {
+		return token.TextNone, false
+	}
 	k, ok := in.Class(class.Name())
 	if !ok {
 		return token.TextNone, false
 	}
-	look, ok := k.Method(name)
+	look, ok := inherited(in, seen, k, at, name)
 	if !ok || look.Declaring() == k.Decl() || look.Final() || look.Member().Origin() != codex.Declared || look.Visibility() == symbols.Private {
 		return token.TextNone, false
 	}
@@ -165,6 +168,24 @@ func overriding(in session.Declarations, seen session.Inspection, at uint32, nam
 		body = parentCall(look.Member())
 	}
 	return shortened(in, seen, stub.Implementation(look.Member(), body), at)
+}
+
+// inherited gives the method that a class has of a name, without the one that is being written at a
+// place, which the parser already takes for one of the class.
+func inherited(in session.Declarations, seen session.Inspection, k codex.Class, at uint32, name string) (codex.Lookup, bool) {
+	look, ok := k.Method(name)
+	if !ok || look.Declaring() != k.Decl() || seen.Tree.Clean() {
+		return look, ok
+	}
+	if written := look.Member().Span(); at < written.Start || written.End < at {
+		return look, ok
+	}
+	for owner := range k.DeclaredAbove(name) {
+		if above, ok := in.Class(owner.Name()); ok {
+			return above.Method(name)
+		}
+	}
+	return codex.Lookup{}, false
 }
 
 // parentCall is the statement that does what the overridden method does.

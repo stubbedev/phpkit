@@ -10,12 +10,14 @@ import (
 	"github.com/stubbedev/phpkit/fixes"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
 	baseFile       = "src/Base.php"
 	derivedClass   = `App\Derived`
 	ownMethod      = "public function own"
+	methodBegun    = "public function "
 	overridingFile = "testdata/overriding.txt"
 	lineOverriding = "%s: %v\n%s\n"
 	errOverriding  = "%s: %v\n%s"
@@ -42,6 +44,21 @@ func TestOverriding(t *testing.T) {
 		fmt.Fprintf(&out, lineOverriding, name, ok, text)
 		if !ok {
 			continue
+		}
+		begun := methodBegun + name
+		if _, err := s.Set(path, seen.Src[:at]+begun); err != nil {
+			t.Fatal(err)
+		}
+		open, _ := issuesOf(t, s, path)
+		if cut, ok := fixes.Overriding(s, open, uint32(at+len(begun)), name); ok && cut != text {
+			t.Errorf(errOverriding, name, begun, cut)
+		}
+		if _, err := s.Set(path, seen.Src[:at]+begun+token.TextNewline+seen.Src[at:]); err != nil {
+			t.Fatal(err)
+		}
+		half, _ := issuesOf(t, s, path)
+		if same, ok := fixes.Overriding(s, half, uint32(at+len(begun)), name); !ok || same != text {
+			t.Errorf(errOverriding, name, begun, same)
 		}
 		if _, err := s.Set(path, seen.Src[:at]+text+seen.Src[at:]); err != nil {
 			t.Fatal(err)
