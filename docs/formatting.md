@@ -131,8 +131,7 @@ func main() {
 | `[formatter]` | every setting, and the presets `default`, `psr-12`, `pint`, `tempest`, `hack`, `drupal` |
 | `php-version`, `extends` | yes |
 | `[source]` | `paths`, `includes`, `excludes`, `extensions`, `glob`: `config.Files()` tells whether mago formats a file |
-| `mago.json`, `mago.dist.toml` | yes |
-| `mago.yaml` | no: an error that names the file |
+| `mago.yaml`, `mago.yml`, `mago.json`, `mago.dist.*` | yes |
 
 The comments `@mago-format-ignore`, `-ignore-next`, `-ignore-start` and
 `-ignore-end` keep code as it is.
@@ -145,7 +144,9 @@ The comments `@mago-format-ignore`, `-ignore-next`, `-ignore-start` and
   PHP 8.4, and `<?` as an opening tag; the first is an error here and the second
   is text.
 - The oldest version is PHP 7.4.
-- The configuration in the home directory of the user is not read.
+- mago also takes a configuration from outside the project, when that has none.
+  `mago.Load(fsys, root, dirs...)` does so for the directories that it is given:
+  those of mago are `$XDG_CONFIG_HOME`, `~/.config` and `~`.
 
 ## Edits
 

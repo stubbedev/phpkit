@@ -21,12 +21,10 @@ const (
 	filesCases    = "testdata/files.jsonl"
 	projectDir    = "project"
 	tomlFile      = FileName + extTOML
-	yamlFile      = FileName + extYAML
 	errAccepted   = "%v is read, and mago says %s"
 	errRefused    = "%v: %v"
 	errSettings   = "%v gives\n%s %s %q\nand not\n%s %s %q"
 	errHas        = "with %s: Has(%s) is %v"
-	errYAML       = "a YAML file gives %v"
 )
 
 func cases[T any](t *testing.T, path string) []T {
@@ -63,10 +61,12 @@ func projectOf(t *testing.T, files map[string]string) (fstest.MapFS, string) {
 	return fsys, root
 }
 
-// TestSettingsAreThoseOfTool has configurations with what mago config shows for them.
+// TestSettingsAreThoseOfTool has configurations with what mago config shows for them. Others are the
+// directories outside of the project where mago looks for one.
 func TestSettingsAreThoseOfTool(t *testing.T) {
 	type settingsCase struct {
 		Files      map[string]string
+		Others     []string
 		Refused    string
 		PHPVersion string
 		Excludes   []string
@@ -74,7 +74,10 @@ func TestSettingsAreThoseOfTool(t *testing.T) {
 	}
 	for _, c := range cases[settingsCase](t, settingsCases) {
 		fsys, root := projectOf(t, c.Files)
-		config, err := Load(fsys, root)
+		for i, dir := range c.Others {
+			c.Others[i] = filepath.Join(root, dir)
+		}
+		config, err := Load(fsys, root, c.Others...)
 		if c.Refused != token.TextNone {
 			if err == nil {
 				t.Errorf(errAccepted, c.Files, c.Refused)
@@ -128,12 +131,5 @@ func TestFilesAreThoseOfTool(t *testing.T) {
 				t.Errorf(errHas, c.Config, f, has)
 			}
 		}
-	}
-}
-
-func TestYAMLIsRefused(t *testing.T) {
-	fsys, root := projectOf(t, map[string]string{yamlFile: token.TextNone})
-	if _, err := Load(fsys, root); !errors.Is(err, ErrFormat) || !strings.Contains(err.Error(), yamlFile) {
-		t.Errorf(errYAML, err)
 	}
 }

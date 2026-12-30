@@ -38,7 +38,7 @@ const (
 	minVersion = 8_00_00
 	maxVersion = 8_07_00
 
-	msgFormat      = "a configuration that is neither TOML nor JSON"
+	msgFormat      = "a configuration that is not TOML, YAML or JSON"
 	msgExtends     = "extends has to be a path or a list of paths"
 	msgCircular    = "a configuration that was read before"
 	msgVersion     = "a version of PHP that mago does not have"
@@ -159,11 +159,17 @@ func Default(root string) Config {
 	}
 }
 
-// Load reads the configuration of the project in a directory, or gives Default when it has none. A
-// configuration in the home of the user and the environment do not count.
-func Load(fsys fs.FS, root string) (Config, error) {
-	for _, name := range []string{FileName, DistFileName} {
-		path, err := find(fsys, root, name)
+// Load reads the configuration of the project in a directory. When the project has none, that of the first
+// of the other directories which has one counts, and Default when none has: mago looks in $XDG_CONFIG_HOME,
+// in .config of the home of the user, and in the home itself. The environment does not count.
+func Load(fsys fs.FS, root string, others ...string) (Config, error) {
+	type place struct{ dir, name string }
+	places := []place{{root, FileName}, {root, DistFileName}}
+	for _, dir := range others {
+		places = append(places, place{dir, FileName})
+	}
+	for _, p := range places {
+		path, err := find(fsys, p.dir, p.name)
 		if err != nil {
 			return Config{}, err
 		}
@@ -256,8 +262,12 @@ func parse(fsys fs.FS, path string) (map[string]any, error) {
 	switch strings.ToLower(filepath.Ext(path)) {
 	case extTOML:
 		read = func(data []byte, tree *map[string]any) error { return toml.Unmarshal(data, tree) }
+	case extYAML, extYML:
+		read = unmarshalYAML
 	case extJSON:
-		read = func(data []byte, tree *map[string]any) error { return json.Unmarshal(data, tree, keepNumbers) }
+		read = func(data []byte, tree *map[string]any) error {
+			return json.Unmarshal(data, tree, asWritten, jsontext.AllowDuplicateNames(true))
+		}
 	default:
 		return nil, fmt.Errorf(errDecoding, path, ErrFormat)
 	}
@@ -272,8 +282,10 @@ func parse(fsys fs.FS, path string) (map[string]any, error) {
 	return tree, nil
 }
 
-// keepNumbers leaves numbers as they are written, for 120.0 is no width.
-var keepNumbers = json.WithUnmarshalers(json.UnmarshalFromFunc(func(d *jsontext.Decoder, v *any) error {
+// asWritten leaves numbers as they are written, for 120.0 is no width, and lets the last of several equal
+// keys replace what the others have.
+var asWritten = json.WithUnmarshalers(json.UnmarshalFromFunc(func(d *jsontext.Decoder, v *any) error {
+	*v = nil
 	if d.PeekKind() != jsontext.KindNumber {
 		return errors.ErrUnsupported
 	}
