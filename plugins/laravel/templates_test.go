@@ -31,8 +31,20 @@ const (
 	badgeFile       = "resources/views/components/badge.blade.php"
 	badgeGolden     = "testdata/badge.txt"
 	mailGolden      = "testdata/mail.txt"
+	alertFile       = "resources/views/components/alert.blade.php"
+	alertGolden     = "testdata/alert.txt"
+	shippedFile     = "resources/views/shop/shipped.blade.php"
+	shippedGolden   = "testdata/shipped.txt"
+	previewFile     = "resources/views/shop/preview.blade.php"
+	previewGolden   = "testdata/preview.txt"
+	counterFile     = "resources/views/livewire/counter.blade.php"
+	counterGolden   = "testdata/counter.txt"
 	rendererFile    = "app/Pages.php"
 	passedGolden    = "testdata/passed.txt"
+	traitFile       = "app/View/Components/Framed.php"
+	ownedGolden     = "testdata/owned.txt"
+	ownedBefore     = "?Product $framed = null"
+	ownedAfter      = "int $framed = 1"
 	passedBefore    = "'many'"
 	passedAfter     = "2.5"
 	renderedBefore  = "View::make('shop.page'"
@@ -107,6 +119,10 @@ func TestVariables(t *testing.T) {
 		{partFile, partGolden},
 		{mailFile, mailGolden},
 		{badgeFile, badgeGolden},
+		{alertFile, alertGolden},
+		{shippedFile, shippedGolden},
+		{previewFile, previewGolden},
+		{counterFile, counterGolden},
 	} {
 		golden.Check(t, tt.golden, issuesOf(t, s, filepath.Join(dir, filepath.FromSlash(tt.template))))
 	}
@@ -114,24 +130,34 @@ func TestVariables(t *testing.T) {
 
 // TestPassedAnew passes something else to a template than before.
 func TestPassedAnew(t *testing.T) {
-	dir, s := namingtest.Open(t, namedApp, laravel.Plugin())
-	page, by := filepath.Join(dir, filepath.FromSlash(pageFile)), filepath.Join(dir, filepath.FromSlash(rendererFile))
-	issuesOf(t, s, page)
-	src, err := s.Source(by)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var out strings.Builder
-	for _, change := range []struct{ from, to string }{{passedBefore, passedAfter}, {renderedBefore, renderedAfter}, {renderedAfter, renderedBefore}} {
-		src = strings.ReplaceAll(src, change.from, change.to)
-		changed, err := s.Set(by, src)
+	for _, tt := range []struct {
+		template, by, golden string
+		changes              []change
+	}{
+		{pageFile, rendererFile, passedGolden, []change{{passedBefore, passedAfter}, {renderedBefore, renderedAfter}, {renderedAfter, renderedBefore}}},
+		{alertFile, traitFile, ownedGolden, []change{{ownedBefore, ownedAfter}}},
+	} {
+		dir, s := namingtest.Open(t, namedApp, laravel.Plugin())
+		template, by := filepath.Join(dir, filepath.FromSlash(tt.template)), filepath.Join(dir, filepath.FromSlash(tt.by))
+		issuesOf(t, s, template)
+		src, err := s.Source(by)
 		if err != nil {
 			t.Fatal(err)
 		}
-		fmt.Fprintf(&out, lineChanged, change.from, change.to, slices.Contains(changed.Files, page), issuesOf(t, s, page))
+		var out strings.Builder
+		for _, c := range tt.changes {
+			src = strings.ReplaceAll(src, c.from, c.to)
+			changed, err := s.Set(by, src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Fprintf(&out, lineChanged, c.from, c.to, slices.Contains(changed.Files, template), issuesOf(t, s, template))
+		}
+		golden.Check(t, tt.golden, out.String())
 	}
-	golden.Check(t, passedGolden, out.String())
 }
+
+type change struct{ from, to string }
 
 func issuesOf(t *testing.T, s *session.Session, path string) string {
 	t.Helper()

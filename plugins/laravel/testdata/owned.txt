@@ -1,0 +1,8 @@
+?Product $framed = null to int $framed = 1, named true:
+1: property App\Models\Product::$nope does not exist "$product->nope"
+2: property $nope accessed on string "$kind->nope"
+3: property $nope accessed on float "$more->nope"
+4: property $nope accessed on int "$framed->nope"
+8: property $nope accessed on string "$componentName->nope"
+11: property Illuminate\View\InvokableComponentVariable::$nope does not exist "$icon->nope"
+12: property Closure::$nope does not exist "$matches->nope"

@@ -135,7 +135,7 @@ func (app *App) names(fsys fs.FS) naming.Names {
 	langs := langDirs(root, app.installed)
 	shipped := langs[len(langs)-1]
 	views := filepath.Join(root, resourcesDir, viewsDir)
-	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: app.tags, Defaults: []string{directiveProps}}
+	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: app.tags, Defaults: []string{directiveProps}, Owners: owners[:]}
 	named.Code = []naming.Code{
 		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			rest, _ := hostfs.Within(config, f.Name)

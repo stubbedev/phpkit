@@ -5,6 +5,7 @@ package naming
 
 import (
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -128,6 +129,16 @@ type TagVariable struct {
 	Type func(*types.Arena) types.Type
 }
 
+// Owner is a class whose objects pass what they have themselves to the templates that they render,
+// over what is passed by that name else.
+type Owner struct {
+	Class string
+	// Methods are those that give what is rendered, in lower case.
+	Methods []string
+	// Passes gives what the template has of a member of a class that extends this one, if any.
+	Passes func(dst *types.Arena, of codex.Class, member codex.Lookup) (types.Type, bool)
+}
+
 // Names is what a plugin knows of names.
 type Names struct {
 	Code   []Code
@@ -144,4 +155,5 @@ type Names struct {
 	// Defaults are the functions with an array of the variables that a template takes: those
 	// with a key have its value where nothing is passed, or null.
 	Defaults []string
+	Owners   []Owner
 }

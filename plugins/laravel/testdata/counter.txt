@@ -1,0 +1,2 @@
+1: property $nope accessed on int "$count->nope"
+2: property $nope accessed on int "$step->nope"

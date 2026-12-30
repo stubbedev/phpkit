@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/lexer"
@@ -428,7 +429,33 @@ func (r *passingReader) call(n ast.Node) {
 		for _, more := range slices.Backward(r.added[n.ID()]) {
 			r.addMore(&call, more)
 		}
+		r.addOwn(&call, n)
 		r.calls = append(r.calls, call)
+	}
+}
+
+// addOwn adds what the object that renders passes of itself.
+func (r *passingReader) addOwn(to *renderingCall, by ast.Node) {
+	if len(r.names.Owners) == 0 {
+		return
+	}
+	decl, method := r.seen.Scan.Around(by.Span().Start)
+	if decl == (codex.ClassLike{}) || method == (codex.Member{}) {
+		return
+	}
+	class, ok := r.in.Class(decl.Name())
+	if !ok {
+		return
+	}
+	for _, owner := range r.names.Owners {
+		if !class.Extends(owner.Class) || !slices.Contains(owner.Methods, token.ToLowerASCII(method.Name())) {
+			continue
+		}
+		for member := range class.Members() {
+			if t, ok := owner.Passes(r.arena, class, member); ok {
+				r.add(to, member.Name(), t)
+			}
+		}
 	}
 }
 

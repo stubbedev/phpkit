@@ -87,6 +87,7 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 		n.Adding = append(n.Adding, one.Adding...)
 		n.Shared = append(n.Shared, one.Shared...)
 		n.Defaults = append(n.Defaults, one.Defaults...)
+		n.Owners = append(n.Owners, one.Owners...)
 		if one.Tags != nil {
 			n.tags = append(n.tags, one.Tags)
 		}
