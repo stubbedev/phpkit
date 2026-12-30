@@ -6079,7 +6079,7 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		return a.arena.UnresolvedMixed()
 	}
 	a.used(usage{doc: k.Doc(), file: k.File(), owner: k.Name(), kind: builtins.KindConstant, what: subject{name: k.Name()}}, c.Span())
-	return a.heldConstant(k.Name(), a.constantType(k), a.fullyQualified(c), s)
+	return a.heldConstant(k.Name(), a.constantType(k), s)
 }
 
 func (a *Analyzer) constantNamed(n ast.Name) (codex.Constant, string, bool) {

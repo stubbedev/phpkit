@@ -1623,9 +1623,10 @@ narrowedconstants.php:5:46 invalid-argument argument $type of Agreed\shown expec
 narrowedconstants.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 narrowedconstants.php:7:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80400, max> given
 narrowedconstants.php:7:70 invalid-unset property Agreed\Narrowedconstants\A::$x cannot be unset, because a child class may give it hooks
-narrowedconstants.php:8:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, max> given
+narrowedconstants.php:8:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 narrowedconstants.php:9:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 narrowedconstants.php:11:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'Windows' given
+narrowedconstants.php:11:71 impossible-condition \PHP_OS_FAMILY === 'Linux' is always false
 narrowedconstants.php:11:134 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'BSD'|'Darwin'|'Linux'|'Solaris'|'Unknown' given
 narrowedconstants.php:12:52 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '\\' given
 narrowedconstants.php:12:108 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '\\' given
