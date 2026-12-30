@@ -1,0 +1,17 @@
+{% extends 'layout.html.twig' %}
+
+{% block content %}
+    {% if user and user.admin %}
+        <h1>{{ title ?? 'Untitled' }}</h1>
+    {% elseif guest %}
+        <p>{{ guest.name ?: 'nobody' }}</p>
+    {% else %}
+        <p>Nothing</p>
+    {% endif %}
+
+    {% for item in items %}
+        <li>{{ item.on ? 'on' : 'off' }}</li>
+    {% else %}
+        <li>none</li>
+    {% endfor %}
+{% endblock %}
