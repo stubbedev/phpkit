@@ -45,12 +45,12 @@ type builder struct {
 }
 
 func (r Runner) parsePHP(path, src string) (config, error) {
-	tree, err := parser.Parse(src, r.project.Version)
+	tree, err := parser.Parse(src, r.Project.Version)
 	if err != nil {
 		return config{}, err
 	}
 	resolved := names.Resolve(tree, src)
-	options := consteval.Options{File: consteval.StringValue(path), IndexRule: consteval.IndexRuleFor(r.project.Version)}
+	options := consteval.Options{File: consteval.StringValue(path), IndexRule: consteval.IndexRuleFor(r.Project.Version)}
 	b := builder{src: src, names: resolved, eval: consteval.New(src, resolved, options), held: map[string]*object{}}
 	for statement := range tree.Program().TopLevel() {
 		switch statement.Kind() {

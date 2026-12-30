@@ -1,0 +1,14 @@
+method spec\Shop\OrderSpec::it_has_a_total at spec/OrderSpec.php:11
+  title it has a total
+  base spec\Shop\OrderSpec
+  covers class Shop\Order
+method spec\Shop\OrderSpec::it_is_inherited at spec/Base.php:10
+  title it is inherited
+  base spec\Shop\OrderSpec
+  covers class Shop\Order
+method spec\Shop\OrderSpec::its_total_is_a_number at spec/OrderSpec.php:16
+  title its total is a number
+  base spec\Shop\OrderSpec
+  covers class Shop\Order
+before each spec\Shop\OrderSpec::let at spec/OrderSpec.php:7
+after each spec\Shop\OrderSpec::letGo at spec/OrderSpec.php:9

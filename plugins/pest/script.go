@@ -6,13 +6,11 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/internal/declaring"
 	"github.com/stubbedev/phpkit/lexer"
-	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -98,9 +96,7 @@ type dataset struct {
 
 // script is what a file declares when Pest runs it.
 type script struct {
-	cb    *codex.Codebase
-	file  tests.File
-	arena *types.Arena
+	*declaring.Script
 
 	blocks  []block
 	made    int
@@ -112,55 +108,6 @@ type script struct {
 	uses     []use
 	datasets []dataset
 	unread   []tests.Unread
-}
-
-func (s *script) run(version token.Version) {
-	eval := consteval.New(s.file.Src, s.file.Names, consteval.Options{File: consteval.StringValue(s.file.Path), IndexRule: consteval.IndexRuleFor(version), Member: s.member})
-	s.within(s.file.Tree.Program().Node(), &eval)
-}
-
-func (s *script) member(m consteval.Member) (consteval.Value, bool) {
-	k, ok := s.cb.Class(m.Class)
-	if !ok || m.Kind != consteval.MemberConstant {
-		return consteval.Value{}, false
-	}
-	look, ok := k.Constant(m.Name)
-	if !ok {
-		return consteval.Value{}, false
-	}
-	return look.ValueType(s.arena).ScalarValue()
-}
-
-// within runs the statements in a node, and leaves alone what a function or class in it holds.
-func (s *script) within(n ast.Node, eval *consteval.Evaluator) {
-	ast.Children(n, func(child ast.Node) {
-		switch child.Kind() {
-		case ast.KindExprStmt:
-			statement := ast.Narrow[ast.ExprStmt](child)
-			if !s.expression(statement.Expr(), eval) {
-				eval.Exec(statement.Stmt())
-			}
-		case ast.KindForeach:
-			loop := ast.Narrow[ast.Foreach](child)
-			turns, known := eval.Iterations(loop)
-			if !known {
-				once := eval.Fork()
-				once.Forget(child)
-				s.within(child, &once)
-			}
-			for i := range turns {
-				s.within(child, &turns[i])
-			}
-			eval.Forget(child)
-		case ast.KindBlock, ast.KindNamespace, ast.KindProgram:
-			s.within(child, eval)
-		case ast.KindIf, ast.KindElseIf, ast.KindSwitch, ast.KindCase, ast.KindTry, ast.KindCatch, ast.KindFor, ast.KindWhile, ast.KindDoWhile:
-			branch := eval.Fork()
-			branch.Forget(child)
-			s.within(child, &branch)
-			eval.Forget(child)
-		}
-	})
 }
 
 // link is a call in a chain, or the function that it starts with, by its name in lower case.
@@ -176,13 +123,13 @@ func (s *script) chain(e ast.Expr) ([]link, bool) {
 		switch e.Kind() {
 		case ast.KindMethodCall:
 			call := ast.Narrow[ast.MethodCall](e)
-			links = append(links, link{name: token.ToLowerASCII(ast.MethodName(s.file.Src, e)), args: call.Args(), at: call.Name().Span()})
+			links = append(links, link{name: token.ToLowerASCII(ast.MethodName(s.File.Src, e)), args: call.Args(), at: call.Name().Span()})
 			e = call.Object()
 		case ast.KindPropertyFetch:
 			e = ast.Narrow[ast.PropertyFetch](e).Object()
 		case ast.KindCall:
 			call := ast.Narrow[ast.Call](e)
-			called, ok := s.function(call)
+			called, ok := s.Function(call)
 			if !ok {
 				return nil, false
 			}
@@ -195,25 +142,6 @@ func (s *script) chain(e ast.Expr) ([]link, bool) {
 	}
 }
 
-// function gives the global function that a call may be of.
-func (s *script) function(call ast.Call) (string, bool) {
-	fetch, ok := ast.As[ast.ConstFetch](call.Callee())
-	if !ok {
-		return token.TextNone, false
-	}
-	found, ok := s.file.Names.Lookup(fetch.Name().ID())
-	if !ok || found.Symbol != names.Function {
-		return token.TextNone, false
-	}
-	if found.Fallback {
-		if _, own := s.cb.Function(found.Name); own {
-			return token.TextNone, false
-		}
-		return found.Global(), true
-	}
-	return lexer.TrimLeadingSeparator(found.Name), true
-}
-
 // expression runs a chain that Pest reads, and reports whether it was one.
 func (s *script) expression(e ast.Expr, eval *consteval.Evaluator) bool {
 	links, ok := s.chain(e)
@@ -221,7 +149,7 @@ func (s *script) expression(e ast.Expr, eval *consteval.Evaluator) bool {
 		return false
 	}
 	first, rest := links[0], links[1:]
-	at := tests.Place{File: s.file.Path, Span: e.Span()}
+	at := tests.Place{File: s.File.Path, Span: e.Span()}
 	switch first.name {
 	case callTest, callTodo, callArch:
 		s.test(at, token.TextNone, first, rest, eval)
@@ -251,7 +179,7 @@ func (s *script) expression(e ast.Expr, eval *consteval.Evaluator) bool {
 }
 
 func (s *script) test(at tests.Place, prefix string, first link, rest []link, eval *consteval.Evaluator) {
-	description, known := s.text(first.args, 0, argDescription, eval)
+	description, known := s.Text(first.args, 0, argDescription, eval)
 	known = known && !slices.ContainsFunc(s.blocks, func(in block) bool { return in.unread })
 	effects := s.effects(rest, eval)
 	if first.name == callArch {
@@ -293,8 +221,8 @@ func (s *script) apply(test *tests.Test, effects []effect) {
 }
 
 func (s *script) describe(first link, rest []link, eval *consteval.Evaluator) {
-	description, known := s.text(first.args, 0, argDescription, eval)
-	closure, ok := first.args.Find(secondArgument, argTests, s.file.Src)
+	description, known := s.Text(first.args, 0, argDescription, eval)
+	closure, ok := first.args.Find(secondArgument, argTests, s.File.Src)
 	if !ok {
 		return
 	}
@@ -302,12 +230,7 @@ func (s *script) describe(first link, rest []link, eval *consteval.Evaluator) {
 	s.blocks = append(s.blocks, block{description: description, body: closure.Span(), id: s.made, unread: !known})
 	s.preset(s.blocks, rest, eval)
 	inner := eval.Fork()
-	switch closure.Kind() {
-	case ast.KindClosure:
-		s.within(ast.Narrow[ast.Closure](closure).Body().Node(), &inner)
-	case ast.KindArrowFunction:
-		s.expression(ast.Narrow[ast.ArrowFunction](closure).Body(), &inner)
-	}
+	s.Body(closure, &inner, s.expression)
 	s.blocks = s.blocks[:len(s.blocks)-1]
 }
 
@@ -318,7 +241,7 @@ func (s *script) preset(within []block, links []link, eval *consteval.Evaluator)
 }
 
 func (s *script) hook(at tests.Place, kind tests.HookKind, first link) {
-	if _, ok := first.args.Find(0, argClosure, s.file.Src); !ok {
+	if _, ok := first.args.Find(0, argClosure, s.File.Src); !ok {
 		return
 	}
 	hook := tests.Hook{Place: at, Kind: kind}
@@ -329,7 +252,7 @@ func (s *script) hook(at tests.Place, kind tests.HookKind, first link) {
 }
 
 func (s *script) dataset(at tests.Place, first link, eval *consteval.Evaluator) {
-	called, ok := s.text(first.args, 0, argName, eval)
+	called, ok := s.Text(first.args, 0, argName, eval)
 	if !ok {
 		s.unread = append(s.unread, tests.Unread{Place: at, Part: tests.PartData})
 		return
@@ -342,11 +265,11 @@ func (s *script) dataset(at tests.Place, first link, eval *consteval.Evaluator) 
 func (s *script) effects(links []link, eval *consteval.Evaluator) []effect {
 	var out []effect
 	for _, l := range links {
-		at := tests.Place{File: s.file.Path, Span: l.at}
+		at := tests.Place{File: s.File.Path, Span: l.at}
 		switch l.name {
 		case chainWith:
 			for _, arg := range l.args.Args().All() {
-				data := tests.Data{File: s.file.Path, Span: arg.Value().Span(), Kind: tests.DataList}
+				data := tests.Data{File: s.File.Path, Span: arg.Value().Span(), Kind: tests.DataList}
 				value := eval.Eval(arg.Value())
 				if called, ok := value.Text(); ok {
 					data = tests.Data{Name: called, Kind: tests.DataShared}
@@ -383,7 +306,7 @@ func listed(e ast.Expr) bool {
 }
 
 func (s *script) cover(call, name string) {
-	target := tests.Named(s.cb, name, tests.Covers)
+	target := tests.Named(s.Codebase, name, tests.Covers)
 	switch call {
 	case chainCoversClass:
 		target.Kind = tests.TargetClass
@@ -397,16 +320,6 @@ func (s *script) cover(call, name string) {
 	}
 }
 
-func (s *script) text(args ast.ArgList, position int, name string, eval *consteval.Evaluator) (string, bool) {
-	value, ok := args.Find(position, name, s.file.Src)
-	if !ok {
-		return token.TextNone, false
-	}
-	return eval.Eval(value).Text()
-}
-
-// texts gives the strings among the arguments of a call and in the arrays among them, and notes
-// those that are not known.
 func (s *script) texts(l link, part tests.Part, eval *consteval.Evaluator) func(yield func(string) bool) {
 	return func(yield func(string) bool) {
 		for _, arg := range l.args.Args().All() {
@@ -425,7 +338,7 @@ func (s *script) texts(l link, part tests.Part, eval *consteval.Evaluator) func(
 				}
 			}
 			if !known {
-				s.unread = append(s.unread, tests.Unread{File: s.file.Path, Span: arg.Span(), Part: part})
+				s.unread = append(s.unread, tests.Unread{File: s.File.Path, Span: arg.Span(), Part: part})
 			}
 		}
 	}
@@ -436,9 +349,9 @@ var useHooks = map[string]tests.HookKind{
 }
 
 func (s *script) use(at tests.Place, first link, rest []link, eval *consteval.Evaluator) {
-	dir, base := filepath.Split(s.file.Path)
+	dir, base := filepath.Split(s.File.Path)
 	dir = filepath.Clean(dir)
-	found := use{targets: []tests.Pattern{{Path: s.file.Path}}}
+	found := use{targets: []tests.Pattern{{Path: s.File.Path}}}
 	if first.name == callPest && base == fileConfig {
 		found.targets[0].Path = dir
 	}
@@ -460,7 +373,7 @@ func (s *script) use(at tests.Place, first link, rest []link, eval *consteval.Ev
 			}
 		default:
 			kind, ok := useHooks[l.name]
-			if _, given := l.args.Find(0, argHook, s.file.Src); ok && given {
+			if _, given := l.args.Find(0, argHook, s.File.Src); ok && given {
 				found.hooks = append(found.hooks, tests.Hook{Place: at, Kind: kind})
 			}
 		}

@@ -6,11 +6,11 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/declaring"
 	"github.com/stubbedev/phpkit/plugins/phpunit"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
 
 type finder struct {
@@ -31,8 +31,8 @@ func (f *finder) read(path string) (script, error) {
 	if err != nil {
 		return script{}, err
 	}
-	s := script{cb: f.cb, file: file, arena: types.NewArena()}
-	s.run(f.version)
+	s := script{Script: declaring.New(f.cb, file)}
+	s.Run(f.version, s.expression)
 	for i := range s.datasets {
 		s.datasets[i].scope = f.scope(path)
 	}

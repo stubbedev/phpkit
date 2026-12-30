@@ -1,0 +1,10 @@
+spec_path: spec
+features_path: features
+bootstrap: boot.php
+coverage_exclude: [src/Shop/Kernel.php, Shop\Kernel]
+suites:
+  specs:
+    paths: [spec]
+    src: src/Shop
+  stories:
+    paths: [features]

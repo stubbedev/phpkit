@@ -1,0 +1,6 @@
+suites:
+  shop:
+    namespace: Shop
+    psr4_prefix: Shop
+    src_path: '%paths.config%/src/Shop'
+  other: Other\Part

@@ -1,0 +1,46 @@
+call spec/Shop/Order.spec.php@c6fc57703a14 at spec/Shop/Order.spec.php:10
+  title Shop\Order > has a total
+  base 
+  covers class Shop\Order
+call spec/Shop/Order.spec.php@2b0e13e427d6 at spec/Shop/Order.spec.php:13
+  title Shop\Order > has a total #2
+  base 
+  covers class Shop\Order
+call spec/Shop/Order.spec.php@844e468e2a0b at spec/Shop/Order.spec.php:14
+  title Shop\Order > is for later
+  base 
+  covers class Shop\Order
+call spec/Shop/Order.spec.php@6eb77ded5590 at spec/Shop/Order.spec.php:18
+  title Shop\Order > when empty > count is 1
+  base 
+  covers class Shop\Order
+call spec/Shop/Order.spec.php@594a417db294 at spec/Shop/Order.spec.php:18
+  title Shop\Order > when empty > count is 2
+  base 
+  covers class Shop\Order
+call spec/Shop/Order.spec.php@521f79836d8c at spec/Shop/Order.spec.php:23
+  title Shop\Order > when empty #2 > is again
+  base 
+  covers class Shop\Order
+call spec/Shop/Order.spec.php@9f7bbafc4b18 at spec/Shop/Order.spec.php:29
+  title stands alone
+  base 
+scenario features/orders.feature:11 at features/orders.feature:11
+  title Orders: an empty one
+  base 
+  groups shop, billing, fast
+scenario features/orders.feature:29 at features/orders.feature:29
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+scenario features/orders.feature:31 at features/orders.feature:31
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+scenario features/orders.feature:36 at features/orders.feature:36
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow, many
+before all  at spec/Shop/Order.spec.php:5
+before each  at spec/Shop/Order.spec.php:8 within spec/Shop/Order.spec.php:7
+unread name at spec/Shop/Order.spec.php:26

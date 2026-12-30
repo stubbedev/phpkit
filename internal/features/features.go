@@ -3,6 +3,7 @@ package features
 
 import (
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -15,6 +16,7 @@ import (
 const (
 	hidden      = "."
 	nodeModules = "node_modules"
+	lineMark    = ":"
 )
 
 // Paths gives the feature files of a project, without those of what it has installed.
@@ -57,6 +59,54 @@ func (f *File) Span(run gherkin.Run) ast.Span {
 		return f.Rows[run.Row].Span
 	}
 	return f.Scenarios[run.Scenario].Span
+}
+
+// Lines knows a scenario by the path of its file, from the directory of the project, and its line.
+// The line of an outline is that of the row it runs with.
+type Lines struct{ Project plugins.Project }
+
+func (l Lines) Write(id tests.ID) string { return id.Class + lineMark + id.Name }
+
+// Read takes what Write gives, and the same with a path from the root.
+func (l Lines) Read(written string) (tests.ID, bool) {
+	at := strings.LastIndex(written, lineMark)
+	if at < 0 || !Is(written[:at]) {
+		return tests.ID{}, false
+	}
+	line := written[at+len(lineMark):]
+	if number, err := strconv.Atoi(line); err != nil || number <= 0 {
+		return tests.ID{}, false
+	}
+	return tests.ID{Class: Relative(l.Project, written[:at]), Name: line}, true
+}
+
+// Find adds the tests of the file at a path. A row has the tags of its table as well.
+func (l Lines) Find(dst *tests.Table, path string) error {
+	file, err := Read(l.Project, path)
+	if err != nil {
+		return err
+	}
+	lines := ast.NewLines(file.Src)
+	class := Relative(l.Project, path)
+	file.Find(dst, func(test *tests.Test, run gherkin.Run) {
+		line, _ := lines.Position(test.Span.Start)
+		test.ID = tests.ID{Class: class, Name: strconv.Itoa(line + 1)}
+		if run.Row >= 0 {
+			own := file.Rows[run.Row].Tags
+			for _, tag := range file.Tags[own.From:own.To] {
+				test.Groups = append(test.Groups, tag.Name)
+			}
+		}
+	})
+	return nil
+}
+
+// Relative gives a path as it is from the directory of the project.
+func Relative(p plugins.Project, path string) string {
+	if below, ok := strings.CutPrefix(path, p.Autoload.Dir()+string(filepath.Separator)); ok {
+		path = below
+	}
+	return filepath.ToSlash(path)
 }
 
 // Find adds the tests of the file. The runner gives each its ID, and may say more of it.

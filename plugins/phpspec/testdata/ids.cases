@@ -1,0 +1,7 @@
+# written class name whether it is one
+spec\Shop\OrderSpec::it_has_a_total spec\Shop\OrderSpec it_has_a_total true
+spec/Order.spec.php@0123456789ab spec/Order.spec.php 0123456789ab true
+features/orders.feature:11 features/orders.feature 11 true
+spec\Shop\OrderSpec::item "" "" false
+spec/Order.spec.php@0123 "" "" false
+spec/Order.spec.php "" "" false

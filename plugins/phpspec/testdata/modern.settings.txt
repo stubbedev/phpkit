@@ -1,0 +1,12 @@
+settings phpspec.yaml
+bootstrap boot.php
+suite specs
+  include spec "" ".spec.php" 
+  include spec "" ".feature" 
+suite stories
+  include features "" ".spec.php" 
+  include features "" ".feature" 
+source
+  include src/Shop "" ".php" 
+  include src "" ".php" 
+  exclude src/Shop/Kernel.php "" "" 

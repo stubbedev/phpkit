@@ -7,13 +7,9 @@
 package behat
 
 import (
-	"path/filepath"
-	"strconv"
 	"strings"
 
-	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/gherkin"
 	"github.com/stubbedev/phpkit/internal/doctags"
 	"github.com/stubbedev/phpkit/internal/features"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -37,8 +33,6 @@ const (
 	afterScenario  = "AfterScenario"
 	afterFeature   = "AfterFeature"
 	afterSuite     = "AfterSuite"
-
-	lineMark = ":"
 )
 
 var hookSpecs = [...]struct {
@@ -62,73 +56,33 @@ func Plugin() plugins.Plugin {
 }
 
 // Runner reads tests as Behat does.
-type Runner struct{ project plugins.Project }
+type Runner struct{ features.Lines }
 
-func NewRunner(p plugins.Project) Runner { return Runner{project: p} }
+func NewRunner(p plugins.Project) Runner { return Runner{Project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
-	f := &finder{project: r.project, cb: cb, files: files, declared: map[string]*codex.File{}}
+	f := &finder{lines: r.Lines, cb: cb, files: files, declared: map[string]*codex.File{}}
 	for file := range cb.Files() {
 		f.declared[file.Path()] = file
 	}
 	return f, nil
 }
 
-// Write gives the path of the feature from the directory of the project, and the line of the
-// scenario or of the row.
-func (Runner) Write(id tests.ID) string { return id.Class + lineMark + id.Name }
-
-// Read takes what Write gives, and the same with a path from the root.
-func (r Runner) Read(written string) (tests.ID, bool) {
-	at := strings.LastIndex(written, lineMark)
-	if at < 0 || !features.Is(written[:at]) {
-		return tests.ID{}, false
-	}
-	line := written[at+len(lineMark):]
-	if number, err := strconv.Atoi(line); err != nil || number <= 0 {
-		return tests.ID{}, false
-	}
-	return tests.ID{Class: relative(r.project, written[:at]), Name: line}, true
-}
-
-func relative(p plugins.Project, path string) string {
-	if below, ok := strings.CutPrefix(path, p.Autoload.Dir()+string(filepath.Separator)); ok {
-		path = below
-	}
-	return filepath.ToSlash(path)
-}
-
 type finder struct {
-	project  plugins.Project
+	lines    features.Lines
 	cb       *codex.Codebase
 	files    tests.Files
 	declared map[string]*codex.File
 	doc      phpdoc.Doc
 }
 
-func (f *finder) Paths() ([]string, error) { return features.Paths(f.project) }
+func (f *finder) Paths() ([]string, error) { return features.Paths(f.lines.Project) }
 
 func (f *finder) Find(dst *tests.Table, path string) error {
 	if !features.Is(path) {
 		return f.contexts(dst, path)
 	}
-	file, err := features.Read(f.project, path)
-	if err != nil {
-		return err
-	}
-	lines := ast.NewLines(file.Src)
-	shown := relative(f.project, path)
-	file.Find(dst, func(test *tests.Test, run gherkin.Run) {
-		line, _ := lines.Position(file.Span(run).Start)
-		test.ID = tests.ID{Class: shown, Name: strconv.Itoa(line + 1)}
-		if run.Row >= 0 {
-			own := file.Rows[run.Row].Tags
-			for _, tag := range file.Tags[own.From:own.To] {
-				test.Groups = append(test.Groups, tag.Name)
-			}
-		}
-	})
-	return nil
+	return f.lines.Find(dst, path)
 }
 
 // contexts adds the hooks of the contexts that a file declares.

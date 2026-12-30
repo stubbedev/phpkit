@@ -64,7 +64,7 @@ type config struct {
 // Settings reads the suites of the profile that runs when none is asked for. It fails for a
 // behat.php that says more than Behat's own classes, called one after another, can be read of.
 func (r Runner) Settings() (tests.Settings, error) {
-	root := r.project.Autoload.Dir()
+	root := r.Project.Autoload.Dir()
 	for _, dir := range [...]string{root, filepath.Join(root, dirConfig)} {
 		for _, name := range settingsFiles {
 			path := filepath.Join(dir, name)
@@ -108,7 +108,7 @@ func (r Runner) suites(path, wanted string, depth int) ([]suite, error) {
 	if depth == 0 {
 		return nil, fmt.Errorf(errTooDeep, path)
 	}
-	src, err := hostfs.ReadString(r.project.Host.FS, path)
+	src, err := hostfs.ReadString(r.Project.Host.FS, path)
 	if err != nil {
 		return nil, hostfs.ReadError(path, err)
 	}

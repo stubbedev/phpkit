@@ -1,0 +1,9 @@
+settings phpspec.yml
+bootstrap 
+suite shop
+  include spec "" "Spec.php" 
+suite other
+  include spec/Other/Part "" "Spec.php" 
+source
+  include src/Shop "" ".php" 
+  include src/Other/Part "" ".php" 

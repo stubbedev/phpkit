@@ -15,6 +15,7 @@
 "magento/framework"  ""  ""  "magento scripts"
 "nette/di"  ""  ""  "nette scripts"
 "nette/component-model"  ""  ""  "nette scripts"
+"phpspec/phpspec"  ""  ""  "phpspec scripts"
 "phpspec/prophecy"  ""  ""  "prophecy scripts"
 "symfony/framework-bundle"  ""  ""  "scripts symfony"
 "johnpbloch/wordpress-core"  ""  ""  "scripts wordpress"
