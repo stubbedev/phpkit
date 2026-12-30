@@ -90,7 +90,9 @@ if arg, ok := cursor.CallArgAt(tree, src, offset); ok {
 ```
 
 `cursor.MemberAccessAt` and `cursor.ArrayKeyArgAt` answer the same for
-`->`/`::` and array keys.
+`->`/`::` and array keys. `cursor.Around` gives the code that an offset is in,
+from the file down to the word, and `cursor.Values` the variables and
+properties that a debugger can show where it stopped.
 
 ## Names
 

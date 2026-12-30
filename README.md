@@ -186,7 +186,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `lexer` | Turn source into tokens that cover every byte |
 | `parser` | Build a tree from source, once or incrementally while it is edited |
 | `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
-| `cursor` | Find the call argument, array key or member access at a cursor |
+| `cursor` | Find the call argument, array key, member access, word or enclosing code at a cursor |
 | `folding` | Find what a reader can fold away: blocks, comments, imports, heredocs and regions |
 | `htmltag` | Read the tags of the HTML around PHP, and which belong together |
 | `links` | Find web addresses in comments and strings, and what a file includes |

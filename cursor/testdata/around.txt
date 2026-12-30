@@ -1,0 +1,5 @@
+# The code with the cursor, and what it is in from the outside, without the whole file.
+"foo($a, $b->ba|r + 1);" "foo($a, $b->bar + 1);" "foo($a, $b->bar + 1)" "($a, $b->bar + 1)" "$b->bar + 1" "$b->bar" "bar"
+"new Foo\\Ba|r;" "new Foo\\Bar;" "new Foo\\Bar" "Foo\\Bar" "Bar"
+"echo 'one tw|o';" "echo 'one two';" "'one two'" "two"
+"f(); |"

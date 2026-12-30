@@ -1,0 +1,8 @@
+# The code with the place that a debugger stopped at, and what it can show there.
+"class A { public $b; function f($c) { $d = $c + $this->b; $f = fn ($g) => $g;| $e = 1; } }" $c $d $c $this->b $f
+"$a = 1; function f($b) { $c = $b; | }" $b $c $b
+"function f($b) { return fn ($c) => $b + $c|; }" $c $b $c
+"$a->b['k']->c; $a->b($d)->c; $a->b[$i++]->c; A::$b;|" "$a->b['k']->c" $a $d $a->b $i A::$b
+"$a->{$b = 'x'};|" $a $b
+"$a->{'x'}?->y; $e[$k];|" "$a->{'x'}?->y" $e $k
+"$x = function () use ($y) { $z; }; $w;|" $x $y $w
