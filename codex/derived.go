@@ -309,13 +309,7 @@ type hierarchy struct {
 // hierarchy is not noted: who asks for what is below a class is told when these are others.
 func (c *Codebase) hierarchy() *hierarchy {
 	return c.d.onceAsked(hierarchyKey{}, func() any {
-		files := make([]*File, 0, len(c.d.files))
-		for _, s := range c.d.files {
-			if s.file != nil {
-				files = append(files, s.file)
-			}
-		}
-		return &hierarchy{project: heirsIn(files...), builtin: c.d.builtinHeirs(), aliases: c.d.view().aliasesOf(), builtins: c.d.builtins, counted: map[string]int{}}
+		return &hierarchy{project: c.d.declared.heirsOf(c.d.files), builtin: c.d.builtinHeirs(), aliases: c.d.declared.aliasesOf(c.d.view().aliasesOf), builtins: c.d.builtins, counted: map[string]int{}}
 	}).(*hierarchy)
 }
 
@@ -534,20 +528,7 @@ func (c *Codebase) having(method string) []*class {
 // declaring gives what declares a method, by its lower-case name.
 func (c *Codebase) declaring(method string) []ClassLike {
 	c.noteName(ofDeclaring, method)
-	var found []ClassLike
-	for _, s := range c.d.files {
-		if s.file == nil || c.Builtin(s.file) {
-			continue
-		}
-		for class := range s.file.Classes() {
-			for m := range class.members() {
-				if m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), method) {
-					found = append(found, class)
-				}
-			}
-		}
-	}
-	return found
+	return c.d.declared.declaring(method, c.d.files)
 }
 
 type extendedKey struct{}

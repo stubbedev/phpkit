@@ -34,6 +34,7 @@ const (
 	errStep           = "step %q: unknown operation"
 	lineAnswer        = "%d %t"
 	errUnconcerned    = "after %s %s, question %d about %s is answered with %q, not %q, and that is not told"
+	errAnswerDiffers  = "after %s %s, question %d about %s is answered with %q, and by a fresh codebase with %q"
 	errStateDiffers   = "after %s %s, %s differs from a fresh codebase:\n%s"
 )
 
@@ -101,6 +102,24 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 			names[i] = fmt.Sprintf(lineBelow, k.Name(), k.File().Path())
 		}
 		return strings.Join(names, listSep)
+	},
+	func(cb *codex.Codebase, name string) string {
+		k, ok := cb.Class(name)
+		if !ok {
+			return token.TextNone
+		}
+		var having []string
+		for look := range k.Members() {
+			if look.Member().Kind() != symbols.Method {
+				continue
+			}
+			classes, _ := cb.Having(look.Name())
+			for _, k := range classes {
+				having = append(having, fmt.Sprintf(lineBelow, k.Name(), look.Name()))
+			}
+		}
+		slices.Sort(having)
+		return strings.Join(having, listSep)
 	},
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.Final(name)) },
@@ -179,6 +198,11 @@ func TestIncrementalInvalidation(t *testing.T) {
 		for _, name := range slices.Sorted(maps.Keys(declared)) {
 			if got, want := incremental.describe(name), fresh.describe(name); !slices.Equal(got, want) {
 				t.Errorf(errStateDiffers, op, step[1], name, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
+			}
+			for q, question := range questions {
+				if got, want := question(incremental.cb, name), question(fresh.cb, name); got != want {
+					t.Errorf(errAnswerDiffers, op, step[1], q, name, got, want)
+				}
 			}
 		}
 	}

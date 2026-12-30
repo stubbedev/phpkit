@@ -71,6 +71,7 @@ type declarations struct {
 	owners     []owner
 	fromParent [len(memberPasses)][]resolved
 	derived    derived
+	declared   declared
 	lineage    lineage
 	answered   []ask
 }
@@ -110,6 +111,9 @@ func (c *Codebase) Set(path string, f *File) []string {
 	c.d.indexTraitUses(key, old.file, f)
 	now := c.d.source(path)
 	now.path, now.file = path, f
+	if old.table == nil || now.table == nil || !old.table.DeclaresAs(now.table) {
+		c.d.declared.chosenAnew()
+	}
 	c.d.files[key] = now
 	c.d.indexAliases(old.aliases, now.aliases)
 	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateRechosen(old, now, c.d.invalidateAll(old, now)))))
@@ -120,6 +124,7 @@ func (c *Codebase) SupplyClasses(s project.ClassSource) {
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
 	c.d.forget()
+	c.d.declared.chosenAnew()
 	c.d.index.SupplyClasses(s, scanSupplied)
 	c.d.supplying = s != nil
 	c.d.retrySupply(nil)
@@ -145,6 +150,7 @@ func (c *Codebase) Remove(path string) []string {
 	}
 	c.d.forget()
 	c.d.relate(old.file, nil)
+	c.d.declared.chosenAnew()
 	delete(c.d.files, key)
 	c.d.sorted.Store(nil)
 	c.d.indexAliases(old.aliases, nil)
