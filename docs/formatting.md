@@ -63,7 +63,7 @@ func main() {
 | `pint.json` | Supported |
 | --- | --- |
 | `preset` | `laravel` (the default), `per`, `psr12`, `symfony`, `empty` |
-| `rules` | every rule that a preset has, with all of its options, and the rule sets of PHP CS Fixer (`@PSR12`, ...) |
+| `rules` | all 300 rules of PHP CS Fixer with their options, and its rule sets (`@PSR12`, ...) |
 | `extend` | yes |
 | `in`, `exclude`, `notName`, `notPath` | yes: `config.Files()` tells whether Pint formats a file |
 
@@ -78,10 +78,17 @@ by half of a configuration.
 ### Where it differs
 
 - A file that PHP can't parse is an error and stays as it is.
+- `class_keyword` knows the classes of PHP itself. `Style.ClassExists` tells it
+  about those of a project.
+- `native_constant_invocation` knows the constants of all extensions of PHP, not
+  only of those that are installed.
+- `psr_autoloading` goes by where a file is on disk. A relative path or `dir`
+  starts at the working directory, as for PHP CS Fixer.
 - Where a rule of PHP CS Fixer would change what the code does, phpkit leaves
   the code alone. `standardize_increment`, for one, turns
   `$y; foo()->x += 1;` into `++$y; foo()->x;`.
-- `Pint/laravel_blade` is not supported.
+- `Pint/laravel_blade` is not supported, and neither are the sets that go by
+  `composer.json` (`@auto`, ...).
 
 ## mago
 
