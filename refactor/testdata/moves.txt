@@ -1,8 +1,30 @@
 src/Models/User.php src/Domain/Person.php App\Domain
+
 src/Models/User.php src/Models/Account.php App\Models
+
 src/Models/Level.php src/Level.php App
+
 src/Models/Admin.php src/Support/Admin.php App\Support
+
 src/Support/Labels.php src/Models/Labels.php App\Models
+
 src/Support/Labels.php src/Names.php App
+
 src/Point.php src/Models/Geometry/Dot.php App\Models\Geometry
+
 src/functions.php src/Support/functions.php App\Support
+
+src/Models/Admin.php src/Domain/Users/Admin.php App\Domain\Users
+src/Models/Level.php src/Domain/Users/Level.php App\Domain\Users
+src/Models/User.php src/Domain/Users/User.php App\Domain\Users
+
+src/Support/Labels.php src/Models/Labels.php App\Models
+src/Models/User.php src/Support/Person.php App\Support
+
+src/Models/User.php src/Models/Admin.php App\Models
+src/Models/Admin.php src/Models/User.php App\Models
+
+src/Models/Admin.php src/Core/People/Admin.php App\Core\People
+src/Models/Level.php src/Core/People/Level.php App\Core\People
+src/Models/User.php src/Core/People/User.php App\Core\People
+src/Support/Labels.php src/Core/Labels.php App\Core

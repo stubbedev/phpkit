@@ -138,8 +138,8 @@ type try struct {
 	path, name, at string
 	sources        map[string]string
 	diff           string
-	// gone is the file that is no longer there.
-	gone string
+	// gone are the files that are no longer there.
+	gone []string
 }
 
 // tries asks for the refactorings of a file, each of them once, at some places all over it.
@@ -165,7 +165,7 @@ func tries(t *testing.T, s *session.Session, path, name string, most int) (found
 				at = span.Text(seen.Src)
 			}
 			at, _, _ = strings.Cut(at, token.TextNewline)
-			one := try{r, path, name, at[:min(len(at), shown)], maps.Clone(r.Files), token.TextNone, token.TextNone}
+			one := try{r, path, name, at[:min(len(at), shown)], maps.Clone(r.Files), token.TextNone, nil}
 			if one.sources == nil {
 				one.sources = map[string]string{}
 			}
@@ -205,16 +205,21 @@ func inspected(t *testing.T, s *session.Session, one try, count func([]analyzer.
 	t.Helper()
 	all := map[string]int{}
 	before := map[string]string{}
-	if one.gone != token.TextNone {
-		before[one.gone], _ = s.Source(one.gone)
-		if _, err := s.Remove(one.gone); err != nil {
+	for _, path := range one.gone {
+		before[path], _ = s.Source(path)
+		if _, err := s.Remove(path); err != nil {
 			t.Fatal(err)
 		}
-		files = slices.DeleteFunc(files, func(path string) bool { return path == one.gone })
 	}
+	files = slices.DeleteFunc(files, func(path string) bool {
+		_, there := one.sources[path]
+		return !there && slices.Contains(one.gone, path)
+	})
 	for path, src := range one.sources {
-		if was, err := s.Source(path); err == nil {
-			before[path] = was
+		if _, known := before[path]; !known {
+			if was, err := s.Source(path); err == nil {
+				before[path] = was
+			}
 		}
 		if _, err := s.Set(path, src); err != nil {
 			t.Fatal(err)
@@ -262,8 +267,8 @@ func printed(t *testing.T, php phpref.PHP, root string, one try) (string, error)
 	if err := os.CopyFS(dir, os.DirFS(root)); err != nil {
 		return token.TextNone, err
 	}
-	if one.gone != token.TextNone {
-		if err := os.Remove(filepath.Join(dir, strings.TrimPrefix(one.gone, root))); err != nil {
+	for _, path := range one.gone {
+		if err := os.Remove(filepath.Join(dir, strings.TrimPrefix(path, root))); err != nil {
 			return token.TextNone, err
 		}
 	}
