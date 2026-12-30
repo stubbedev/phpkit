@@ -42,8 +42,6 @@ const (
 	classURLGeneratorIface    = `Symfony\Component\Routing\Generator\UrlGeneratorInterface`
 	classURLGenerator         = `Symfony\Component\Routing\Generator\UrlGenerator`
 	classRouter               = `Symfony\Component\Routing\Router`
-	classTemplate             = `Symfony\Bridge\Twig\Attribute\Template`
-	classTemplatedEmail       = `Symfony\Bridge\Twig\Mime\TemplatedEmail`
 	classTranslatorContract   = `Symfony\Contracts\Translation\TranslatorInterface`
 	classTranslator           = `Symfony\Component\Translation\Translator`
 	classTranslationExtension = `Symfony\Bridge\Twig\Extension\TranslationExtension`
@@ -61,15 +59,7 @@ const (
 	methodGenerate        = "generate"
 	methodGenerateURL     = "generateUrl"
 	methodRedirectToRoute = "redirectToRoute"
-	methodRender          = "render"
-	methodRenderView      = "renderView"
-	methodRenderBlock     = "renderBlock"
-	methodRenderBlockView = "renderBlockView"
-	methodRenderForm      = "renderForm"
-	methodStream          = "stream"
 	methodContext         = "context"
-	methodHTMLTemplate    = "htmlTemplate"
-	methodTextTemplate    = "textTemplate"
 	methodTrans           = "trans"
 	methodGetPath         = "getPath"
 	methodGetURL          = "getUrl"
@@ -84,14 +74,10 @@ var takings = [...]naming.Taking{
 	{Kind: naming.Service, Parameter: autowireServiceAt, Classes: []string{classAutowire}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.Parameter, Classes: []string{classContainer, classContainerImpl, classTestContainer}, Functions: []string{methodGetParameter, methodHasParameter, methodSetParameter}},
 	{Kind: naming.Parameter, Classes: []string{classParameterBag, classContainerBag, classParameterBagImpl, classContainerBagImpl}, Functions: []string{methodGet, methodHas, methodSet}},
-	{Kind: naming.Parameter, Classes: []string{classAbstractController}, Functions: []string{methodGetParameter}},
+	{Kind: naming.Parameter, Classes: []string{extension.ClassAbstractController}, Functions: []string{methodGetParameter}},
 	{Kind: naming.Parameter, Parameter: autowireParamAt, Classes: []string{classAutowire}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.Route, Classes: []string{classURLGeneratorIface, classURLGenerator, classRouter}, Functions: []string{methodGenerate}},
-	{Kind: naming.Route, Classes: []string{classAbstractController}, Functions: []string{methodGenerateURL, methodRedirectToRoute}},
-	{Kind: naming.View, Classes: []string{classAbstractController}, Functions: []string{methodRender, methodRenderView, methodRenderForm, methodStream}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
-	{Kind: naming.View, Classes: []string{classAbstractController}, Functions: []string{methodRenderBlock, methodRenderBlockView}, Rendering: naming.Rendering{Renders: true, Variables: 2}},
-	{Kind: naming.View, Classes: []string{classTemplate}, Functions: []string{token.TextConstructor}, Rendering: naming.Rendering{Renders: true, Returned: true}},
-	{Kind: naming.View, Classes: []string{classTemplatedEmail}, Functions: []string{methodHTMLTemplate, methodTextTemplate}, Rendering: naming.Rendering{Renders: true}},
+	{Kind: naming.Route, Classes: []string{extension.ClassAbstractController}, Functions: []string{methodGenerateURL, methodRedirectToRoute}},
 	{Kind: naming.Route, Classes: []string{classRoutingExtension}, Functions: []string{methodGetPath, methodGetURL}},
 	{Kind: naming.Translation, Classes: []string{classTranslationExtension}, Functions: []string{methodTrans}},
 	{Kind: naming.Translation, Classes: []string{classTranslatorContract, classTranslator}, Functions: []string{methodTrans}},

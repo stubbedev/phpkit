@@ -150,10 +150,10 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 		Registering: []calling.Registering{
 			{Kind: calling.Event, Classes: []string{classDispatcher}, Functions: []string{methodAddListener}, Handler: 1, Methods: invoked()},
 			{Kind: calling.Event, Classes: []string{classDispatcher}, Functions: []string{methodAddSubscriber}, On: none, Methods: each(methodGetSubscribed)},
-			{Kind: calling.Route, Classes: []string{classAbstractController}, Functions: []string{methodForward}, On: none, Methods: invoked()},
+			{Kind: calling.Route, Classes: []string{extension.ClassAbstractController}, Functions: []string{methodForward}, On: none, Methods: invoked()},
 			{Kind: calling.Route, Classes: []string{classRouteConfig}, Functions: []string{methodController}, On: none, Methods: invoked()},
 			{Kind: calling.Service, Classes: []string{classServiceConfig}, Functions: []string{methodFactory, methodConfigurator}, On: none, Methods: invoked()},
-			{Kind: calling.Validation, Classes: []string{classAbstractController, classFormFactory}, Functions: []string{createFormMethod, createMethod, createBuilderMethod, createNamedMethod, createNamedBuilderMethod}, On: none, Methods: each(formMethods)},
+			{Kind: calling.Validation, Classes: []string{extension.ClassAbstractController, classFormFactory}, Functions: []string{createFormMethod, createMethod, createBuilderMethod, createNamedMethod, createNamedBuilderMethod}, On: none, Methods: each(formMethods)},
 			{Kind: calling.Validation, Classes: []string{classFormBuilder, classForm}, Functions: []string{methodAdd}, On: none, Handler: 1, Methods: each(formMethods)},
 			{Kind: calling.Command, Classes: []string{classConsoleApp}, Functions: list(registerCalls), On: none, Methods: each(servicecalls.CommandMethods)},
 			{Kind: calling.Schedule, Classes: []string{classRecurring}, Functions: []string{methodTrigger}, On: none},
@@ -162,7 +162,7 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 			{Kind: calling.Event, Classes: []string{classEventDispatcher}, Functions: []string{methodDispatch}, Of: none},
 			{Kind: calling.Event, Classes: []string{classEventDispatcher}, Functions: []string{methodDispatch}, On: 1, Of: none},
 			{Kind: calling.Job, Classes: []string{classMessageBus, classHandleTrait}, Functions: []string{methodDispatch, handleMethod}, Of: none},
-			{Kind: calling.Policy, Classes: []string{classAuthChecker, classAbstractController, classIsGranted}, Functions: append(list(grantCalls), token.TextConstructor), Of: none},
+			{Kind: calling.Policy, Classes: []string{classAuthChecker, extension.ClassAbstractController, classIsGranted}, Functions: append(list(grantCalls), token.TextConstructor), Of: none},
 			{Kind: calling.Command, Classes: []string{classConsoleApp}, Functions: []string{methodFind, methodGet}, Of: none, Named: servicecalls.BeforeAliases},
 		},
 		Code: []calling.Code{
@@ -215,7 +215,7 @@ func isFilled(k codex.Class, method string) bool {
 			return true
 		}
 	}
-	return k.Extends(classAbstractController)
+	return k.Extends(extension.ClassAbstractController)
 }
 
 // runsRoutes registers the actions that the attributes of a file make routes to.

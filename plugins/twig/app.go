@@ -43,9 +43,10 @@ const (
 	wordTag       = "getTag"
 	wordGlobal    = methodAddGlobal
 	wordLive      = "AsLiveComponent"
+	wordLoading   = `Twig\Loader`
 )
 
-var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal, wordLive}
+var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal, wordLive, wordLoading, methodPrependConfig}
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
@@ -62,12 +63,17 @@ type App struct {
 	components components
 	roots      []root
 	bundles    bundles
+	fsys       fs.FS
+	// unsure are the namespaces that may have templates in other places than the roots, and elsewhere
+	// tells that every one may.
+	unsure    map[string]bool
+	elsewhere bool
 }
 
 // Discover reads the extensions of the packages that ask for Twig and those of the project, which come
 // before the ones of Twig itself and of each other in this order.
 func Discover(p plugins.Project) (*App, error) {
-	app := &App{autoload: p.Autoload, arena: types.NewArena(), bundles: bundles{}}
+	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), bundles: bundles{}}
 	var packaged, own []string
 	extending := extendingPackages(p)
 	for _, path := range p.Sources {
@@ -122,6 +128,9 @@ func (app *App) readBundle(fsys fs.FS) error {
 	src, err := hostfs.ReadString(fsys, filepath.Join(dir, filepath.FromSlash(configFile)))
 	if err != nil && !isAbsent(err) {
 		return hostfs.ReadError(configFile, err)
+	}
+	if app.configuredElsewhere(fsys) {
+		app.anywhere()
 	}
 	yaml.Read(src, func(doc yaml.Node) {
 		config, _ := doc.Get(keyTwig)

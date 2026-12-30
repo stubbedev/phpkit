@@ -30,8 +30,8 @@ var (
 )
 
 var (
-	serviceGetters = []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: classAbstractController, Name: getMethod}}
-	serviceHassers = []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: hasMethod}, {Class: classAbstractController, Name: hasMethod}}
+	serviceGetters = []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: getMethod}, {Class: extension.ClassAbstractController, Name: getMethod}}
+	serviceHassers = []analyzer.Callee{{Class: extension.ClassPsrContainer, Name: hasMethod}, {Class: extension.ClassAbstractController, Name: hasMethod}}
 )
 
 var privateAccessors = [...]string{classTestContainer, classOldSubscriber, classServiceSubscriber, classServiceLocator}
@@ -42,7 +42,7 @@ func (r *resolver) containerReturns() []extension.Return {
 		{On: serviceHassers, Of: r.has},
 		{On: []analyzer.Callee{
 			{Class: classContainer, Name: getParameterMethod},
-			{Class: classAbstractController, Name: getParameterMethod},
+			{Class: extension.ClassAbstractController, Name: getParameterMethod},
 			{Class: classParameterBag, Name: getMethod},
 		}, Of: r.getParameter},
 		{On: []analyzer.Callee{{Class: classContainer, Name: hasParameterMethod}, {Class: classParameterBag, Name: hasMethod}}, Of: r.hasParameter},

@@ -7,13 +7,15 @@ import (
 )
 
 const (
-	ClassPsrContainer    = `Psr\Container\ContainerInterface`
-	ServicesKey          = "services"
-	ServiceClassKey      = "class"
-	ServiceAliasKey      = "alias"
-	ServiceReference     = "@"
-	ParameterMark        = "%"
-	PrivateServicePrefix = "_"
+	ClassPsrContainer = `Psr\Container\ContainerInterface`
+	// ClassAbstractController is what the controllers of Symfony extend.
+	ClassAbstractController = `Symfony\Bundle\FrameworkBundle\Controller\AbstractController`
+	ServicesKey             = "services"
+	ServiceClassKey         = "class"
+	ServiceAliasKey         = "alias"
+	ServiceReference        = "@"
+	ParameterMark           = "%"
+	PrivateServicePrefix    = "_"
 )
 
 // IsServiceID tells an id from the defaults of a file and the namespaces that it registers.

@@ -29,11 +29,11 @@ func (r *resolver) formReturns() []extension.Return {
 	builder := formArgs{classFormBuilder, 0, 1}
 	namedBuilder := formArgs{classFormBuilder, 1, 2}
 	return []extension.Return{
-		{On: []analyzer.Callee{{Class: classAbstractController, Name: createFormMethod}, {Class: classFormFactory, Name: createMethod}}, Of: r.created(form)},
+		{On: []analyzer.Callee{{Class: extension.ClassAbstractController, Name: createFormMethod}, {Class: classFormFactory, Name: createMethod}}, Of: r.created(form)},
 		{On: []analyzer.Callee{{Class: classFormFactory, Name: createNamedMethod}}, Of: r.created(named)},
 		{On: []analyzer.Callee{{Class: classFormFactory, Name: createBuilderMethod}}, Of: r.created(builder)},
 		{On: []analyzer.Callee{{Class: classFormFactory, Name: createNamedBuilderMethod}}, Of: r.created(namedBuilder)},
-		{On: []analyzer.Callee{{Class: classAbstractController, Name: createFormBuilderMethod}}, Of: r.created(formArgs{classFormBuilder, -1, 0})},
+		{On: []analyzer.Callee{{Class: extension.ClassAbstractController, Name: createFormBuilderMethod}}, Of: r.created(formArgs{classFormBuilder, -1, 0})},
 		{On: []analyzer.Callee{{Class: classFormBuilder, Name: getFormMethod}}, Of: rewrapped(classForm)},
 		{On: []analyzer.Callee{{Class: classForm, Name: getDataMethod}, {Class: classFormBuilder, Name: getDataMethod}}, Of: formData},
 	}

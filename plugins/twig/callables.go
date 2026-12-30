@@ -131,6 +131,7 @@ func (r scanner) walk(root ast.Node, class string) {
 		if decl, ok := symbols.ClassDeclOf(n); ok && n.ID() != root.ID() {
 			inner, _ := r.f.Declared(decl)
 			r.declared(inner, decl)
+			r.loads(decl)
 			r.walk(n, inner)
 			return false
 		}
@@ -139,6 +140,7 @@ func (r scanner) walk(root ast.Node, class string) {
 		}
 		if call, ok := ast.As[ast.MethodCall](n); ok {
 			r.pathAdded(call)
+			r.configures(call)
 			r.globalAdded(call, root)
 		}
 		return true
@@ -153,6 +155,9 @@ func (r scanner) created(n ast.New, class string) {
 		return
 	case strings.EqualFold(of, classFilesystemLoader):
 		r.loader(args)
+		return
+	case strings.EqualFold(of, classArrayLoader):
+		r.app.anywhere()
 		return
 	}
 	for _, kind := range kinds {

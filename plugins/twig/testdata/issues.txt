@@ -47,6 +47,16 @@ templates/parts/Clock.html.twig
 templates/parts/input.html.twig
 	1: property Symfony\UX\TwigComponent\ComponentAttributes::$missing does not exist "given.missing"
 	1: property App\Order::$missing does not exist "this.order.missing"
+templates/shop/absent.html.twig
+	1: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
+	4: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
+	7: template "@mail/gone.html.twig" does not exist "'@mail/gone.html.twig'"
+	9: template "@!Tools/gone.html.twig" does not exist "'@!Tools/gone.html.twig'"
+	11: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
+	12: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
+	15: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
+	17: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
+	18: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
 templates/shop/alone.html.twig
 	1: property App\Line::$titel does not exist "line.titel"
 templates/shop/components.html.twig

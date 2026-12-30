@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -75,9 +76,9 @@ type speaker struct {
 
 // Extend gives the extensions for a codebase.
 func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	s := &speaker{app, cb}
+	s, checks := &speaker{app, cb}, extension.Checks(app.checks())
 	return func() analyzer.Extensions {
-		return analyzer.Extensions{Templates: []analyzer.TemplateExtension{s}, Variables: []analyzer.VariablesExtension{s}}
+		return analyzer.Extensions{Checks: checks, Templates: []analyzer.TemplateExtension{s}, Variables: []analyzer.VariablesExtension{s}}
 	}
 }
 

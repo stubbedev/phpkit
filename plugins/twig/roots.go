@@ -84,6 +84,7 @@ func (r scanner) pathAdded(call ast.MethodCall) {
 	if n, given := call.Args().Find(1, paramNamespace, r.f.Src); given {
 		known := false
 		if namespace, known = r.f.Literal(n); !known {
+			r.app.anywhere()
 			return
 		}
 	}
@@ -93,6 +94,8 @@ func (r scanner) pathAdded(call ast.MethodCall) {
 func (r scanner) path(x ast.Expr, namespace string) {
 	if dir, known := r.f.Literal(x); known && filepath.IsAbs(dir) {
 		r.app.root(filepath.Clean(dir), namespace)
+	} else {
+		r.app.unread(namespace)
 	}
 }
 

@@ -38,18 +38,17 @@ const (
 	tagWith        = "with"
 	endPrefix      = "end"
 
-	wordWith    = "with"
-	wordFrom    = "from"
-	wordInto    = "into"
-	wordAs      = "as"
-	wordImport  = "import"
-	wordOnly    = "only"
-	wordIgnore  = "ignore"
-	wordMissing = "missing"
-	upperTrue   = "TRUE"
-	upperFalse  = "FALSE"
-	upperNull   = "NULL"
-	upperNone   = "NONE"
+	wordWith   = "with"
+	wordFrom   = "from"
+	wordInto   = "into"
+	wordAs     = "as"
+	wordImport = "import"
+	wordOnly   = "only"
+	wordIgnore = "ignore"
+	upperTrue  = "TRUE"
+	upperFalse = "FALSE"
+	upperNull  = "NULL"
+	upperNone  = "NONE"
 )
 
 // fork is an open tag that may have an else.
@@ -368,7 +367,7 @@ func (r *reader) rest(given bool) {
 				names = true
 				r.pos = l.to
 				continue
-			case word == wordOnly || word == wordIgnore || word == wordMissing || names:
+			case word == wordOnly || word == wordIgnore || word == WordMissing || names:
 				separate()
 				r.takeText(l)
 				continue
@@ -396,7 +395,7 @@ func (r *reader) leads(l lexeme) bool {
 		return true
 	case formName:
 		switch r.textOf(next) {
-		case wordWith, wordFrom, wordInto, wordAs, wordImport, wordOnly, wordIgnore, wordMissing, wordIs:
+		case wordWith, wordFrom, wordInto, wordAs, wordImport, wordOnly, wordIgnore, WordMissing, wordIs:
 			return false
 		}
 		for _, op := range worded {

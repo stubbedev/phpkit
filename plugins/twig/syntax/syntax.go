@@ -30,6 +30,8 @@ const (
 	SliceStart = "[:"
 	// WordNone is null.
 	WordNone = "none"
+	// WordMissing ends the words by which a tag goes on without its template.
+	WordMissing = "missing"
 )
 
 const (

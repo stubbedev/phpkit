@@ -1,0 +1,18 @@
+{% extends 'shop/gone.html.twig' %}
+{% include 'shop/gone.html.twig' ignore missing %}
+{% include 'shop/gone.html.twig' ignore missing with {a: 1} only %}
+{% include 'shop/gone.html.twig' with {missing: 1} %}
+{% include ['shop/gone.html.twig', 'shop/line.html.twig'] %}
+{% include '@Unheard/gone.html.twig' %}
+{% include '@mail/gone.html.twig' %}
+{% include '@!Tools/panel.html.twig' %}
+{% include '@!Tools/gone.html.twig' %}
+{% include 'shop/' ~ part %}
+{% from 'shop/gone.html.twig' import a %}
+{{ include('shop/gone.html.twig') }}
+{{ include('shop/gone.html.twig', ignore_missing = true) }}
+{{ include('shop/gone.html.twig', {}, true, true) }}
+{{ source('shop/gone.html.twig') }}
+{{ source('shop/gone.html.twig', true) }}
+{{ block('title', 'shop/gone.html.twig') }}
+{% embed 'shop/gone.html.twig' %}{% endembed %}
