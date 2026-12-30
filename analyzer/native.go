@@ -315,7 +315,7 @@ func (a *Analyzer) annotationHeld(tag written, s *scope) valued {
 }
 
 func (a *Analyzer) storedIn(d offsetTarget, container, key, value valued) valued {
-	container, keyed := a.keyedFor(container, key)
+	container, keyed := a.keyedFor(container, key, value)
 	t, overflows := a.stored(d, container.typ, key.typ, value.typ), container.overflows&^keyedByTaken|value.overflows&^(takenFromKey|keyedByTaken)|keyed
 	switch {
 	case container.certain() && key.certain() && value.certain():
@@ -365,6 +365,9 @@ func (v valued) given(key, value valued) (valued, valued) {
 	switch {
 	case v.overflows&keyedByTaken != 0:
 		key = key.overflowing(takenFromKey)
+		if !holdsInt(key.typ) {
+			return key.doubting(v.doubted), value.overflowing(v.overflows).doubting(v.doubted)
+		}
 	case v.keyedByText(key.typ):
 		key = key.overflowing(readAsKey)
 	}
@@ -417,7 +420,7 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 	if mayBeBeside(t) {
 		value = value.overflowing(a.overflowsOf(e, mark) | sources.overflows)
 	}
-	if e.Kind() == ast.KindArray && keyedByInteger(t) {
+	if e.Kind() == ast.KindArray && integerDepth(t, outermostKeys) != noIntegerKeys {
 		value = value.overflowing(value.overflows | a.keyedInLiteral(ast.Narrow[ast.Array](e), mark))
 	}
 	return value

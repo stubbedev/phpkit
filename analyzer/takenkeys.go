@@ -128,13 +128,9 @@ func (a *Analyzer) together(x, y valued, combine func(x, y types.Type) types.Typ
 	if !x.keyedAlikeBy(y) {
 		return x.with(y, combine)
 	}
-	x, y = a.toldKeysBy(x, y), a.toldKeysBy(y, x)
-	keyed := (x.overflows | y.overflows) & keyedByTaken
-	if x.hasKeysOfItsOwn() || y.hasKeysOfItsOwn() {
-		keyed = inRange
-	}
+	x, y = a.toldKeysBy(x, y.typ), a.toldKeysBy(y, x.typ)
 	joined := x.with(y, combine)
-	return joined.overflowing(joined.overflows | keyed)
+	return joined.overflowing(joined.overflows | keyedBy(keysOf(x), keysOf(y)))
 }
 
 // keyedAlikeBy tells whether the keys of two arrays may differ for PHP in no more than what a test
@@ -143,22 +139,45 @@ func (v valued) keyedAlikeBy(other valued) bool {
 	return (v.overflows|other.overflows)&keyedByTaken != 0
 }
 
-// toldKeysBy gives an array that has integers from tested keys with the keys of another, where those
-// are all text.
-func (a *Analyzer) toldKeysBy(v, other valued) valued {
-	if v.overflows&keyedByTaken == 0 {
+// toldKeysBy gives an array that has integers from tested keys with the keys that another has in
+// their place, where those are all text.
+func (a *Analyzer) toldKeysBy(v valued, other types.Type) valued {
+	if v.overflows&keyedByTaken == 0 || other.IsNil() {
 		return v
 	}
-	key, _ := a.iterate(other.typ)
-	return a.withTextKeys(v, key)
+	depth := integerDepth(v.typ, keyedDepthLimit)
+	keyed := a.withTextKeys(v.typ, other, depth)
+	if integerDepth(keyed, keyedDepthLimit) != depth {
+		v.overflows &^= keyedByTaken
+	}
+	if v.certain() {
+		v.native = keyed
+	}
+	v.typ = keyed
+	return v
 }
 
-func (a *Analyzer) withTextKeys(v valued, text types.Type) valued {
-	if !onlyKeyText(text) {
-		return v
+// withTextKeys gives an array whose integer keys are so many arrays down with the keys that
+// another has there.
+func (a *Analyzer) withTextKeys(array, other types.Type, depth int) types.Type {
+	text := types.Type{}
+	if depth == outermostKeys {
+		if text, _ = a.iterate(other); !onlyKeyText(text) {
+			return array
+		}
 	}
-	keyed := a.arena.Map(v.typ, func(atom types.Type) (types.Type, bool) {
-		if !atomKeyedByInteger(atom) {
+	return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case !isArray(atom):
+			return atom, true
+		case depth != outermostKeys:
+			return a.revaluedByKey(atom, func(key, value types.Type) types.Type {
+				if beside := a.keptAt(other, key); !beside.IsNil() {
+					return a.withTextKeys(value, beside, depth-1)
+				}
+				return value
+			}), true
+		case !atomKeyedByInteger(atom):
 			return atom, true
 		}
 		key := a.arena.Union(a.filter(atom.Key(), func(key types.Type) bool { return !isInt(key) }), text)
@@ -169,11 +188,24 @@ func (a *Analyzer) withTextKeys(v valued, text types.Type) valued {
 		spec.RestKey = key
 		return a.arena.Shape(spec), true
 	})
-	if v.certain() {
-		v.native = keyed
+}
+
+// revaluedByKey gives an array with other values, each as told by its key.
+func (a *Analyzer) revaluedByKey(array types.Type, revalue func(key, value types.Type) types.Type) types.Type {
+	if array.Kind() != types.KindShape {
+		key, value := a.keyValue(array)
+		return a.revalued(array, key, func(types.Type) types.Type { return revalue(key, value) })
 	}
-	v.typ = keyed
-	return v.overflowing(v.overflows &^ keyedByTaken)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for item := range array.Elems() {
+		a.typeBuf = append(a.typeBuf, a.arena.ShapeItem(item.Key(), revalue(item.Key(), item.Value()), item.Optional()))
+	}
+	spec := array.SpecWith(a.typeBuf[mark:])
+	if array.Unsealed() {
+		spec.RestValue = revalue(spec.RestKey, spec.RestValue)
+	}
+	return a.arena.Shape(spec)
 }
 
 // keyedInLiteral tells whether all integers among the keys that an array is written with are taken
@@ -195,32 +227,98 @@ func (a *Analyzer) keyedInLiteral(array ast.Array, mark int) overflow {
 	return keyedByTaken
 }
 
-// keyedFor gives an array as a key is to be written to it, and whether all integers among its keys
-// are then taken from others.
-func (a *Analyzer) keyedFor(array, key valued) (valued, overflow) {
-	if (array.overflows&keyedByTaken|key.overflows&takenFromKey) == 0 || key.typ.IsNil() {
+// keyedFor gives an array as a value is to be written to it under a key, and whether all integers
+// among the outermost keys that have any are then taken from others.
+func (a *Analyzer) keyedFor(array, key, value valued) (valued, overflow) {
+	if ((array.overflows|value.overflows)&keyedByTaken|key.overflows&takenFromKey) == 0 || key.typ.IsNil() {
 		return array, inRange
 	}
 	if array.overflows&keyedByTaken != 0 {
-		array = a.withTextKeys(array, key.typ)
+		array = a.toldKeysBy(array, a.arena.Array(key.typ, a.orMixed(value.typ), types.MaybeEmpty))
 	}
-	if array.hasKeysOfItsOwn() || holdsInt(key.typ) && key.overflows&takenFromKey == 0 {
-		return array, inRange
+	under := keysOf(value)
+	if under.depth != noIntegerKeys {
+		under.depth++
 	}
-	return array, keyedByTaken
+	at := integerKeys{taken: key.overflows&takenFromKey != 0}
+	if holdsInt(key.typ) {
+		at.depth = outermostKeys
+	}
+	return array, keyedBy(keysOf(array), at, under)
 }
 
-// hasKeysOfItsOwn tells of an array whose keys may be integers that no test took from others.
-func (v valued) hasKeysOfItsOwn() bool {
-	if v.overflows&keyedByTaken != 0 {
-		return false
-	}
-	for atom := range v.typ.Atoms() {
-		if atom.Kind() == types.KindList || atomKeyedByInteger(atom) || hasIntegerItem(atom) {
-			return true
+// integerKeys tells how many arrays down the outermost integer keys of an array are, and whether
+// all of them there are taken from others.
+type integerKeys struct {
+	depth int
+	taken bool
+}
+
+const (
+	noIntegerKeys   = 0
+	outermostKeys   = 1
+	keyedDepthLimit = 3
+)
+
+func keysOf(v valued) integerKeys {
+	return integerKeys{integerDepth(v.typ, keyedDepthLimit), v.overflows&keyedByTaken != 0}
+}
+
+// keyedBy gives what is noted of an array that is put together from others.
+func keyedBy(all ...integerKeys) overflow {
+	outermost := integerKeys{taken: true}
+	for _, keys := range all {
+		switch {
+		case keys.depth == noIntegerKeys || outermost.depth != noIntegerKeys && keys.depth > outermost.depth:
+		case keys.depth == outermost.depth:
+			outermost.taken = outermost.taken && keys.taken
+		default:
+			outermost = keys
 		}
 	}
-	return false
+	if outermost.depth == noIntegerKeys || !outermost.taken {
+		return inRange
+	}
+	return keyedByTaken
+}
+
+// integerDepth tells how many arrays down the outermost integer keys are, up to a limit.
+func integerDepth(t types.Type, limit int) int {
+	if limit == noIntegerKeys || t.IsNil() {
+		return noIntegerKeys
+	}
+	depth := noIntegerKeys
+	for atom := range t.Atoms() {
+		if !isArray(atom) {
+			continue
+		}
+		if atom.Kind() == types.KindList || atomKeyedByInteger(atom) || hasIntegerItem(atom) {
+			return outermostKeys
+		}
+		depth = outermostOf(depth, integerDepth(atom.Value(), limit-1))
+		if atom.Kind() == types.KindShape {
+			for item := range atom.Elems() {
+				depth = outermostOf(depth, integerDepth(item.Value(), limit-1))
+			}
+		}
+	}
+	return depth
+}
+
+// outermostOf gives which is further out, a depth or one in an item.
+func outermostOf(depth, within int) int {
+	if within == noIntegerKeys || depth != noIntegerKeys && depth <= within {
+		return depth
+	}
+	return within + 1
+}
+
+// withinItem gives what is noted of an array that its items take over.
+func (v valued) withinItem() overflow {
+	if v.overflows&keyedByTaken != 0 && integerDepth(v.typ, outermostKeys) != noIntegerKeys {
+		return v.overflows &^ keyedByTaken
+	}
+	return v.overflows
 }
 
 func hasIntegerItem(atom types.Type) bool {
@@ -235,14 +333,7 @@ func hasIntegerItem(atom types.Type) bool {
 	return false
 }
 
-func keyedByInteger(t types.Type) bool {
-	for atom := range t.Atoms() {
-		if atomKeyedByInteger(atom) {
-			return true
-		}
-	}
-	return false
-}
+func keyedByInteger(t types.Type) bool { return integerDepth(t, keyedDepthLimit) != noIntegerKeys }
 
 // atomKeyedByInteger tells of an array with any number of items under integers.
 func atomKeyedByInteger(atom types.Type) bool {

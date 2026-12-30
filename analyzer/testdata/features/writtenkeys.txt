@@ -18,3 +18,25 @@
 104:14 [8.3] $literal => array<int|string, float>
 116:5 [8.3] non-existent-function function dumpType does not exist
 116:14 [8.3] $kept => array<int, float>
+130:5 [8.3] non-existent-function function dumpType does not exist
+130:14 [8.3] $kept => array{}|array{all: non-empty-array<string, float>}
+144:5 [8.3] non-existent-function function dumpType does not exist
+144:14 [8.3] $kept => array{'': array<string, float>, ...<string, non-empty-array<string, float>>}
+145:5 [8.3] non-existent-function function dumpType does not exist
+145:14 [8.3] $kept[$group] => array<string, float>
+161:5 [8.3] non-existent-function function dumpType does not exist
+161:14 [8.3] $kept => array<string, non-empty-array<string, float>>
+175:5 [8.3] non-existent-function function dumpType does not exist
+175:14 [8.3] $kept => array{counted: array{1.5}, all: array<int|string, float>}
+190:5 [8.3] non-existent-function function dumpType does not exist
+190:14 [8.3] $kept => array{}|array{all: non-empty-array<int|string, float>}
+204:5 [8.3] non-existent-function function dumpType does not exist
+204:14 [8.3] $kept => array<int, non-empty-array<int|string, float>>
+216:5 [8.3] non-existent-function function dumpType does not exist
+216:14 [8.3] $kept => array{}|array{all: non-empty-array<int, float>}
+233:5 [8.3] non-existent-function function dumpType does not exist
+233:14 [8.3] $kept => array<string, list<float>>
+235:5 [8.3] non-existent-function function dumpType does not exist
+235:14 [8.3] $either => array<int<0, max>|string, float>
+240:5 [8.3] non-existent-function function dumpType does not exist
+240:14 [8.3] $either => array<int<0, max>|string, float>

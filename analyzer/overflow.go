@@ -27,7 +27,8 @@ const (
 	takenFromDoubt
 	// integerOfItsOwn tells, while notes are gathered, that a value has integers that were not.
 	integerOfItsOwn
-	// keyedByTaken tells that all integers that an array has for keys are such integers.
+	// keyedByTaken tells that all integers that an array has for keys are such integers, or
+	// where it has none those of the arrays in it, as far down as the first are.
 	keyedByTaken
 
 	inRange       overflow = 0
@@ -402,7 +403,7 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 			return a.stepOverflows(u.Op(), operand)
 		}
 	case ast.KindArrayDimFetch:
-		return a.evaluated(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark).overflows &^ keyedByTaken
+		return a.evaluated(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark).withinItem()
 	case ast.KindArray:
 		items, evaluated := inRange, a.evaluationsInTurn(mark)
 		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
