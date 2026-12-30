@@ -3948,6 +3948,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			if s.sharesItems(name) {
 				shared, writesShared = append(shared, name), a.captureShared(c.Expr(), name, inner, s) || writesShared
 			}
+		} else if s.mayHold(name) {
+			inner.maySet(name)
 		} else if !superglobals[name] {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}

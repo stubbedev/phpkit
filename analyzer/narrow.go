@@ -603,10 +603,16 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		}
 		a.holdsProperty(e, s)
 	}
-	if v, ok := ast.As[ast.Variable](e); ok {
+	if v, ok := ast.As[ast.Variable](e); ok && !a.heldOnlyByOthers(v, s) {
 		a.define(v.Expr(), s)
 		a.refine(e, s, refinement{removed: null})
 	}
+}
+
+// heldOnlyByOthers tells whether only other code can have set a variable, so that nothing is known of its type.
+func (a *Analyzer) heldOnlyByOthers(v ast.Variable, s *scope) bool {
+	name := ast.VariableName(a.src.Text, v)
+	return s.find(name) < 0 && s.mayHold(name)
 }
 
 func constantArguments(list ast.ArgList) bool {
@@ -2345,7 +2351,8 @@ func (a *Analyzer) holdsProperty(e ast.Expr, s *scope) {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		if p.Name().Kind() == ast.KindIdentifierExpr {
+		v, ok := ast.As[ast.Variable](p.Object())
+		if p.Name().Kind() == ast.KindIdentifierExpr && (!ok || !a.heldOnlyByOthers(v, s)) {
 			a.refine(p.Object(), s, refinement{to: a.arena.Object()})
 		}
 	case ast.KindStaticPropertyFetch:
