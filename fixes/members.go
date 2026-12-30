@@ -111,7 +111,7 @@ func (f *fixer) missingMethods() {
 	if !ok {
 		return
 	}
-	outer := f.indented(f.issue.Span.Start)
+	outer := indentAt(f.seen.Src, f.issue.Span.Start)
 	var text strings.Builder
 	var called []string
 	for _, look := range missing(k) {

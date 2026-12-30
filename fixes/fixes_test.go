@@ -83,8 +83,8 @@ var follows = map[analyzer.Code][]analyzer.Code{
 	analyzer.IncorrectClassCase:          {analyzer.ImpossibleCondition, analyzer.RedundantCondition, analyzer.UnreachableCode},
 }
 
-// names are the rules whose fixes make a name known, of which any rule may then have more to say.
-var names = []analyzer.Code{analyzer.NonExistentClass, analyzer.NonExistentFunction, analyzer.NonExistentConstant}
+// naming are the rules whose fixes make a name known, of which any rule may then have more to say.
+var naming = []analyzer.Code{analyzer.NonExistentClass, analyzer.NonExistentFunction, analyzer.NonExistentConstant}
 
 func issuesOf(t *testing.T, s *session.Session, path string) (seen session.Inspection, count map[string]int) {
 	t.Helper()
@@ -124,7 +124,7 @@ func tried(t *testing.T, s *session.Session, path, name string, use func(analyze
 				t.Errorf(errStays, name, fix.Title, issue.Code, issue.Message(), golden.Diff(out, src))
 			}
 			for _, issue := range again.Issues() {
-				if other := told(issue); after[other] > before[other] && !slices.Contains(follows[fixed], issue.Code) && !slices.Contains(names, fixed) {
+				if other := told(issue); after[other] > before[other] && !slices.Contains(follows[fixed], issue.Code) && !slices.Contains(naming, fixed) {
 					t.Errorf(errNew, name, fix.Title, fixed, about, other, golden.Diff(out, src))
 				}
 			}

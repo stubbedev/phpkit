@@ -21,16 +21,26 @@ const (
 // imported are the names a kind of issue may lack, and what a use statement calls them.
 type imported struct {
 	symbol names.Symbol
-	kind   token.Kind
-	word   string
 	among  func(*fixer, func(name string))
 	known  func(session.Declarations, names.Resolved) bool
 }
 
 var importedBy = map[analyzer.Code]imported{
-	analyzer.NonExistentClass:    {names.Class, token.Use, token.TextNone, (*fixer).classes, knownClass},
-	analyzer.NonExistentFunction: {names.Function, token.Function, token.TextFunction + space, (*fixer).functions, knownFunction},
-	analyzer.NonExistentConstant: {names.Constant, token.Const, token.TextConst + space, (*fixer).constants, knownConstant},
+	analyzer.NonExistentClass:    {names.Class, (*fixer).classes, knownClass},
+	analyzer.NonExistentFunction: {names.Function, (*fixer).functions, knownFunction},
+	analyzer.NonExistentConstant: {names.Constant, (*fixer).constants, knownConstant},
+}
+
+// statement is what a use statement of a kind of names has behind its first word.
+type statement struct {
+	kind token.Kind
+	word string
+}
+
+var statements = map[names.Symbol]statement{
+	names.Class:    {token.Use, token.TextNone},
+	names.Function: {token.Function, token.TextFunction + space},
+	names.Constant: {token.Const, token.TextConst + space},
 }
 
 func knownClass(in session.Declarations, r names.Resolved) bool {
@@ -119,20 +129,95 @@ func (f *fixer) importsOf(of imported, written string) {
 			}
 		})
 	}
+	importer := NewImporter(f.seen, f.issue.Span.Start)
 	slices.Sort(found)
 	for _, name := range slices.Compact(found) {
-		f.offer(fmt.Sprintf(titleImport, name), f.use(of, name))
+		f.offer(fmt.Sprintf(titleImport, name), importer.Import(of.symbol, name))
 	}
 }
 
-// use writes a use statement among those of the namespace around the issue, in their order
-// if they have one.
-func (f *fixer) use(of imported, name string) ast.TextEdit {
-	statement := token.TextUse + space + of.word + name + importEnds
-	stmts, start, named := f.namespace()
+// Importer writes the names of classes, functions and constants for the code around an offset.
+type Importer struct {
+	seen session.Inspection
+	at   uint32
+	// stmts are those of the namespace around the offset, which starts at start if it is named.
+	stmts []ast.Stmt
+	start uint32
+	named bool
+}
+
+// NewImporter gives that for a place in a file.
+func NewImporter(seen session.Inspection, at uint32) Importer {
+	m := Importer{seen: seen, at: at}
+	m.stmts, m.start, m.named = m.namespace()
+	return m
+}
+
+// Written gives how the code names something with a full name: in one word where it can, which
+// takes the use statement of Import if imported is false, and else in full.
+func (m Importer) Written(in session.Declarations, of names.Symbol, name string) (written string, imported bool) {
+	if alias, ok := m.alias(of, name); ok {
+		return alias, true
+	}
+	last, namespace := lexer.LastSegment(name), m.seen.Names.Namespace(m.at)
+	_, taken := m.seen.Names.Imported(of, last, m.at)
+	inNamespace := strings.TrimSuffix(name, last)
+	if !taken && strings.EqualFold(strings.TrimSuffix(inNamespace, token.TextNamespaceSeparator), namespace) {
+		return last, true
+	}
+	hidden := taken || namespace != token.TextNone && known(in, of, namespace+token.TextNamespaceSeparator+last)
+	switch {
+	case hidden:
+		return token.TextNamespaceSeparator + name, true
+	case of != names.Class && inNamespace == token.TextNone:
+		return last, true
+	}
+	return last, false
+}
+
+func known(in session.Declarations, of names.Symbol, name string) (ok bool) {
+	switch of {
+	case names.Class:
+		_, ok = in.Class(name)
+	case names.Function:
+		_, ok = in.Function(name)
+	case names.Constant:
+		_, ok = in.Constant(name)
+	}
+	return ok
+}
+
+// alias gives the word that a use statement has for a name.
+func (m Importer) alias(of names.Symbol, name string) (string, bool) {
+	for _, stmt := range m.stmts {
+		use, ok := ast.As[ast.Use](stmt)
+		if !ok {
+			continue
+		}
+		for _, item := range use.Items().All() {
+			word := lexer.LastSegment(m.text(item.Name().Span()))
+			if alias := item.Alias(); !alias.IsNil() {
+				word = m.text(alias.Span())
+			}
+			if full, ok := m.seen.Names.Imported(of, word, m.at); ok && names.SameName(of, full, name) {
+				return word, true
+			}
+		}
+	}
+	return token.TextNone, false
+}
+
+func (m Importer) text(at ast.Span) string { return at.Text(m.seen.Src) }
+
+func (m Importer) indented(at uint32) string { return indentAt(m.seen.Src, at) }
+
+// Import writes a use statement among those of the namespace, in their order if they have one.
+func (m Importer) Import(symbol names.Symbol, name string) ast.TextEdit {
+	of := statements[symbol]
+	written := token.TextUse + space + of.word + name + importEnds
 	var last, before, other ast.Use
 	previous, sorted := token.TextNone, true
-	for _, stmt := range stmts {
+	for _, stmt := range m.stmts {
 		use, ok := ast.As[ast.Use](stmt)
 		if !ok {
 			continue
@@ -141,7 +226,7 @@ func (f *fixer) use(of imported, name string) ast.TextEdit {
 			other = use
 			continue
 		}
-		first := lexer.TrimLeadingSeparator(f.text(use.Items().At(0).Name().Span()))
+		first := lexer.TrimLeadingSeparator(m.text(use.Items().At(0).Name().Span()))
 		sorted = sorted && strings.Compare(strings.ToLower(previous), strings.ToLower(first)) <= 0
 		if before.IsNil() && strings.ToLower(first) > strings.ToLower(name) {
 			before = use
@@ -151,33 +236,33 @@ func (f *fixer) use(of imported, name string) ast.TextEdit {
 	switch {
 	case !before.IsNil() && sorted:
 		at := before.Span().Start
-		return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: statement + token.TextNewline + f.indented(at)}
+		return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: written + token.TextNewline + m.indented(at)}
 	case !last.IsNil():
 		at := last.Span().End
-		return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: token.TextNewline + f.indented(last.Span().Start) + statement}
+		return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: token.TextNewline + m.indented(last.Span().Start) + written}
 	}
 	if !other.IsNil() {
 		at := other.Span().End
-		return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: token.TextNewline + token.TextNewline + f.indented(other.Span().Start) + statement}
+		return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: token.TextNewline + token.TextNewline + m.indented(other.Span().Start) + written}
 	}
-	at := f.head(stmts, start, named)
+	at := m.head()
 	indent := token.TextNone
-	if len(stmts) > 0 {
-		indent = f.indented(stmts[0].Span().Start)
+	if len(m.stmts) > 0 {
+		indent = m.indented(m.stmts[0].Span().Start)
 	}
-	return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: token.TextNewline + token.TextNewline + indent + statement}
+	return ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: token.TextNewline + token.TextNewline + indent + written}
 }
 
-// namespace gives the statements of the namespace around the issue, and where it starts if
+// namespace gives the statements of the namespace around the offset, and where it starts if
 // the file has one there. Those of one without braces are not in its node.
-func (f *fixer) namespace() (stmts []ast.Stmt, start uint32, named bool) {
-	for _, stmt := range f.seen.Tree.Program().Stmts().All() {
+func (m Importer) namespace() (stmts []ast.Stmt, start uint32, named bool) {
+	for _, stmt := range m.seen.Tree.Program().Stmts().All() {
 		ns, opens := ast.As[ast.Namespace](stmt)
 		if !opens {
 			stmts = append(stmts, stmt)
 			continue
 		}
-		if ns.Span().Start > f.issue.Span.Start {
+		if ns.Span().Start > m.at {
 			break
 		}
 		stmts, start, named = stmts[:0], ns.Span().Start, true
@@ -190,15 +275,15 @@ func (f *fixer) namespace() (stmts []ast.Stmt, start uint32, named bool) {
 
 // head gives where the first use statement goes: after the declare or namespace statement, or
 // the opening tag.
-func (f *fixer) head(stmts []ast.Stmt, start uint32, named bool) uint32 {
-	at := start
-	for _, t := range lexer.Lex(f.seen.Src, f.seen.Tree.Version) {
-		if t.Start >= start && (t.Kind == token.OpenTag && !named || named && (t.Kind == token.Semicolon || t.Kind == token.LeftBrace)) {
-			at = t.Start + uint32(len(strings.TrimRight(t.Text(f.seen.Src), spaces)))
+func (m Importer) head() uint32 {
+	at := m.start
+	for _, t := range lexer.Lex(m.seen.Src, m.seen.Tree.Version) {
+		if t.Start >= m.start && (t.Kind == token.OpenTag && !m.named || m.named && (t.Kind == token.Semicolon || t.Kind == token.LeftBrace)) {
+			at = t.Start + uint32(len(strings.TrimRight(t.Text(m.seen.Src), spaces)))
 			break
 		}
 	}
-	for _, stmt := range stmts {
+	for _, stmt := range m.stmts {
 		if stmt.Kind() != ast.KindDeclare {
 			break
 		}

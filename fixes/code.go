@@ -45,9 +45,9 @@ func (f *fixer) withLine(at ast.Span) ast.Span {
 	return ast.Span{Start: uint32(len(before)), End: uint32(len(f.seen.Src) - len(after))}
 }
 
-// indented gives the white space that the line of an offset starts with.
-func (f *fixer) indented(at uint32) string {
-	line := f.seen.Src[:at]
+// indentAt gives the white space that the line of an offset starts with.
+func indentAt(src string, at uint32) string {
+	line := src[:at]
 	line = line[strings.LastIndex(line, token.TextNewline)+1:]
 	return line[:len(line)-len(strings.TrimLeft(line, blanks))]
 }
