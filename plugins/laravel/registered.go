@@ -67,15 +67,10 @@ type registration struct {
 // registered finds what a call names. Paths that are not absolute are those from the root of the
 // application, which is not known here.
 func (found *Findings) registered(f *phpfile.File, class string, own bool, method ast.Expr, args ast.ArgList) {
-	r := registrar{found: found, f: f, args: args}
+	r := registrar{found: found, f: f, args: args, member: found.asks}
 	switch {
 	case own:
-		switch {
-		case f.Is(method, methodLoadViews):
-			r.named(registersTemplates, 1, paramNamespace, 0, paramPath)
-		case f.Is(method, methodLoadComponents):
-			r.components(1, paramComponents, 0, paramPrefix, false)
-		}
+		r.own(method)
 	case strings.EqualFold(class, classBladeFacade), strings.EqualFold(class, classBladeCompiler):
 		switch {
 		case f.Is(method, methodComponent):
@@ -96,6 +91,16 @@ func (found *Findings) registered(f *phpfile.File, class string, own bool, metho
 	}
 }
 
+// own finds what a provider names with a call of one of its own methods.
+func (r registrar) own(method ast.Expr) {
+	switch {
+	case r.f.Is(method, methodLoadViews):
+		r.named(registersTemplates, 1, paramNamespace, 0, paramPath)
+	case r.f.Is(method, methodLoadComponents):
+		r.components(1, paramComponents, 0, paramPrefix, false)
+	}
+}
+
 func mentionsRegistrations(src []byte) bool {
 	return bytes.Contains(src, []byte(loadsViews)) || bytes.Contains(src, []byte(methodAddNamespace)) || bytes.Contains(src, []byte(methodPrependNamespace)) ||
 		bytes.Contains(src, []byte(methodReplaceNamespace))
@@ -106,6 +111,8 @@ type registrar struct {
 	found *Findings
 	f     *phpfile.File
 	args  ast.ArgList
+	// member gives what the class around the call has, if that is known.
+	member func(consteval.Member) (consteval.Value, bool)
 }
 
 // argument gives the value of a parameter, null if nothing is passed for it.
@@ -114,12 +121,24 @@ func (r registrar) argument(position int, name string) consteval.Value {
 	if !ok {
 		return consteval.Value{}
 	}
+	return r.value(x)
+}
+
+func (r registrar) value(x ast.Expr) consteval.Value {
+	in := r.found.evaluator(r.f, r.member)
+	return in.Eval(x)
+}
+
+// evaluator reads values in a file. Paths that are not absolute are those from the root of the
+// application.
+func (found *Findings) evaluator(f *phpfile.File, member func(consteval.Member) (consteval.Value, bool)) consteval.Evaluator {
 	environment := discovery.Environment{
-		Root: relativeRoot, Env: func(string) (string, bool) { return token.TextNone, false }, Version: r.found.version,
+		Root: relativeRoot, Env: func(string) (string, bool) { return token.TextNone, false }, Version: found.version,
 		Host: consteval.Host{Realpath: func(path string) (string, error) { return filepath.Clean(path), nil }},
 	}
-	in := consteval.New(r.f.Src, r.f.Names, environment.Options(r.f.Name))
-	return in.Eval(x)
+	options := environment.Options(f.Name)
+	options.Member = member
+	return consteval.New(f.Src, f.Names, options)
 }
 
 func (r registrar) add(kind registrationKind, name, of string) {

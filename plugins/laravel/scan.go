@@ -88,6 +88,7 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 		case ast.KindMethod:
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {
+				found.packaged(f, m)
 				found.walk(f, n, place{class: in.class, params: paramClasses(f, m.Params())})
 				return false
 			}
@@ -208,6 +209,7 @@ func (found *Findings) signature(f *phpfile.File, params ast.Nodes[ast.Param], p
 func (found *Findings) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	found.containerDecl(f, class, decl)
 	found.accessorDecls(f, class, decl)
+	found.provider(f, class, decl)
 	if model, ok := discovery.ModelOf(f, decl, found.version); ok {
 		found.models = append(found.models, foundModel{strings.ToLower(class), model})
 	}

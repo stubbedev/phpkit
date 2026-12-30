@@ -30,6 +30,8 @@ type Findings struct {
 	attributes    []foundAttribute
 	directives    blade.Custom
 	registrations []registration
+	providers     []provider
+	asked         bool
 	migrates      bool
 	ownQuery      bool
 	arena         *types.Arena
@@ -63,6 +65,9 @@ func Find(f *phpfile.File, version token.Version) *Findings {
 	found.walk(f, f.Tree.Program().Node(), place{})
 	if slices.ContainsFunc(found.bindings, foundBinding.unknown) {
 		found.constructed = everyConstructed(f)
+	}
+	if !found.asked {
+		found.providers = slices.DeleteFunc(found.providers, provider.alone)
 	}
 	if addsByName(f) {
 		found.additions = append(found.additions, addition{})
@@ -120,6 +125,7 @@ func (app *App) add(found *Findings) {
 	}
 	app.directives.Add(found.directives)
 	app.registrations = append(app.registrations, found.registrations...)
+	app.providers = append(app.providers, found.providers...)
 	for _, a := range found.attributes {
 		app.attributes[a.member] = a.read
 	}

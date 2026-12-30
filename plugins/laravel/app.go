@@ -61,6 +61,7 @@ type App struct {
 	attributes    map[extension.Member]accessor
 	directives    blade.Custom
 	registrations []registration
+	providers     []provider
 	loading       migrationSources
 	migrations    discovery.Migrations
 	version       token.Version
@@ -96,6 +97,9 @@ func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error)
 		return nil, err
 	}
 	if err := app.scan(hostfs.NewReader(fsys), p.Sources, held); err != nil {
+		return nil, err
+	}
+	if err := app.provided(fsys, autoload); err != nil {
 		return nil, err
 	}
 	if err := app.resolveFacades(fsys, autoload); err != nil {
@@ -228,7 +232,7 @@ func (app *App) Model(class string) (discovery.Model, bool) {
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
-	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) {
+	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) || mentionsProviders(src) {
 		return true
 	}
 	if discovery.MentionsMigrations(src) {

@@ -19,7 +19,7 @@ import (
 
 const (
 	encodingMagic      = "phplrv\x00\x01"
-	encodingFormat     = 4
+	encodingFormat     = 5
 	encodingName       = "file of Laravel findings"
 	headerSize         = int(unsafe.Sizeof(header{}))
 	headerSummed       = int(unsafe.Offsetof(header{}.sum))
@@ -142,6 +142,10 @@ func (found *Findings) code(c *codec.Codec) {
 		codec.Number(c, &r.kind)
 		c.Text(&r.name)
 		c.Text(&r.of)
+	})
+	codec.List(c, &found.providers, func(c *codec.Codec, p *provider) {
+		c.Text(&p.class)
+		c.Text(&p.parent)
 	})
 }
 
