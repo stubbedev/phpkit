@@ -1,0 +1,355 @@
+/src/app.php
+	open in App\evaluates: code made at run time
+App\Sender
+	1 App\Base uses App\Sender, written, certain
+	1 App\main uses App\Sender, written, certain
+	1 App\main uses App\Sender, written, certain
+	1 App\main uses App\Sender, written, certain
+	1 App\made uses App\Sender, written, certain
+	1 App\Label::__construct uses App\Sender, written, certain
+	1 App\Label::__toString uses App\Sender, written, certain
+	1 App\Label::__toString uses App\Sender, written, certain
+	1 App\overwrites uses App\Sender, written, certain
+	2 App\Mail uses App\Base, written, certain
+	2 App\Mail::send uses App\Base, written, certain
+	2 App\Letter uses App\Base, written, certain
+	1 App\made uses App\Base, written, certain
+	2 App\shows uses App\Label::__toString, implied, certain
+	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Mail::send uses App\Mail, written, certain
+	1 App\made uses App\Mail, written, certain
+	1 App\made uses App\Mail, written, certain
+	1 App\main uses App\Mail::send, written, possible
+	1 App\Label::__toString uses App\Mail::send, written, possible
+	3 App\untyped uses App\Mail::send, written, by name
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Sender::send
+	1 App\main uses App\Sender::send, written, certain
+	1 App\Label::__toString uses App\Sender::send, written, certain
+	1 App\untyped uses App\Sender::send, written, by name
+	2 App\shows uses App\Label::__toString, implied, certain
+	2 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Base
+	1 App\Mail uses App\Base, written, certain
+	1 App\Mail::send uses App\Base, written, certain
+	1 App\Letter uses App\Base, written, certain
+	1 App\made uses App\Base, written, certain
+	1 App\Mail::send uses App\Mail, written, certain
+	1 App\made uses App\Mail, written, certain
+	1 App\made uses App\Mail, written, certain
+	2 App\main uses App\Mail::send, written, possible
+	2 App\Label::__toString uses App\Mail::send, written, possible
+	2 App\untyped uses App\Mail::send, written, by name
+	3 App\shows uses App\Label::__toString, implied, certain
+	3 App\fetches uses App\Label::__toString, implied, by name
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Base::__construct
+	1 App\made uses App\Base::__construct, written, certain
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Base::log
+	1 App\Mail::send uses App\Base::log, written, certain
+	2 App\main uses App\Mail::send, written, possible
+	2 App\Label::__toString uses App\Mail::send, written, possible
+	2 App\untyped uses App\Mail::send, written, by name
+	3 App\shows uses App\Label::__toString, implied, certain
+	3 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Mail
+	1 App\Mail::send uses App\Mail, written, certain
+	1 App\made uses App\Mail, written, certain
+	1 App\made uses App\Mail, written, certain
+	2 App\main uses App\Mail::send, written, possible
+	2 App\Label::__toString uses App\Mail::send, written, possible
+	2 App\untyped uses App\Mail::send, written, by name
+	3 App\shows uses App\Label::__toString, implied, certain
+	3 App\fetches uses App\Label::__toString, implied, by name
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Mail::send
+	1 App\main uses App\Mail::send, written, possible
+	1 App\Label::__toString uses App\Mail::send, written, possible
+	1 App\untyped uses App\Mail::send, written, by name
+	2 App\shows uses App\Label::__toString, implied, certain
+	2 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Letter
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Letter::send
+	1 App\main uses App\Letter::send, written, possible
+	1 App\Label::__toString uses App\Letter::send, written, possible
+	1 App\untyped uses App\Letter::send, written, by name
+	2 App\shows uses App\Label::__toString, implied, certain
+	2 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Letter::unused
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Meter
+	0 App\Meter uses App\Meter, written, certain
+	0 App\Meter uses App\Meter, written, certain
+	1 App\read uses App\Meter, written, certain
+	1 App\read uses App\Meter, written, certain
+	1 App\read uses App\Meter, written, certain
+	1 App\read uses App\Meter, written, certain
+	1 App\read uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\unit uses App\Meter, written, certain
+	1 App\overwrites uses App\Meter, written, certain
+	1 App\picks uses App\Meter, written, certain
+	1 App\names uses App\Meter, written, certain
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Meter::value
+	1 App\read uses App\Meter::value, written, certain
+	1 App\read uses App\Meter::value, implied, certain
+	open in App\evaluates: code made at run time
+	open in App\reads: any value
+App\Meter::count
+	1 App\unit uses App\Meter::count, written, certain
+	1 App\unit uses App\Meter::count, written, certain
+	open in App\evaluates: code made at run time
+App\Meter::UNIT
+	1 App\unit uses App\Meter::UNIT, written, certain
+	open in App\evaluates: code made at run time
+	open in App\fetches: computed name
+	open in App\names: computed name
+App\Meter::WATT
+	1 App\Meter uses App\Meter::WATT, written, certain
+	1 App\Meter uses App\Meter, written, certain
+	1 App\Meter uses App\Meter, written, certain
+	2 App\read uses App\Meter, written, certain
+	2 App\read uses App\Meter, written, certain
+	2 App\read uses App\Meter, written, certain
+	2 App\read uses App\Meter, written, certain
+	2 App\read uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\unit uses App\Meter, written, certain
+	2 App\overwrites uses App\Meter, written, certain
+	2 App\picks uses App\Meter, written, certain
+	2 App\names uses App\Meter, written, certain
+	open in App\evaluates: code made at run time
+	open in App\names: computed name
+class@anonymous/src/app.php:1133
+	1 App\later uses class@anonymous/src/app.php:1133, written, certain
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+class@anonymous/src/app.php:1133::run
+	1 App\later uses class@anonymous/src/app.php:1133::run, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Label
+	1 App\Label::__toString uses App\Label, written, certain
+	1 App\Label::__toString uses App\Label, written, certain
+	1 App\shows uses App\Label, written, certain
+	1 App\shows uses App\Label, written, certain
+	1 App\shows uses App\Label, written, certain
+	1 App\shows uses App\Label::__toString, implied, certain
+	2 App\fetches uses App\Label::__toString, implied, by name
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Label::__construct
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Label::sender
+	1 App\Label::__toString uses App\Label::sender, written, certain
+	2 App\shows uses App\Label::__toString, implied, certain
+	2 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+App\Label::__toString
+	1 App\shows uses App\Label::__toString, implied, certain
+	1 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Job
+	1 App\LateJob uses App\Job, written, certain
+	1 App\dispatches uses App\Job, written, certain
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Job::run
+	open in App\dispatches: computed name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Job::make
+	open in App\dispatches: computed name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\LateJob
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\LateJob::late
+	open in App\dispatches: computed name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\main
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\read
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\made
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\unit
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\open
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\later
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\twice
+	1 App\main uses App\twice, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\fold
+	1 App\Letter::send uses App\fold, written, certain
+	1 class@anonymous/src/app.php:1133::run uses App\fold, written, certain
+	2 App\main uses App\Letter::send, written, possible
+	2 App\Label::__toString uses App\Letter::send, written, possible
+	2 App\untyped uses App\Letter::send, written, by name
+	2 App\later uses class@anonymous/src/app.php:1133::run, written, certain
+	3 App\shows uses App\Label::__toString, implied, certain
+	3 App\fetches uses App\Label::__toString, implied, by name
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\measure
+	1 App\Meter::value uses App\measure, written, certain
+	2 App\read uses App\Meter::value, written, certain
+	2 App\read uses App\Meter::value, implied, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\prepare
+	1 App\Base::__construct uses App\prepare, written, certain
+	2 App\made uses App\Base::__construct, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\neverCalled
+	1 App\Letter::unused uses App\neverCalled, written, certain
+	0 App\neverCalled uses App\neverCalled, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\untyped
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\undeclared
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\shows
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\overwrites
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\builds
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\picks
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\lacks
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\evaluates
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\keeps
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\invokes
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\reads
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\fetches
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\names
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\dispatches
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\LIMIT
+	1 App\main uses App\LIMIT, written, certain
+	open in App\evaluates: code made at run time
+/src/other.php
+	open in App\evaluates: code made at run time
+App\loaded
+	1 /src/other.php uses App\loaded, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\shown
+	1 /src/page.php uses App\shown, written, certain
+	2 App\main uses /src/page.php, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\DEFAULT_LIMIT
+	1 /src/app.php uses App\DEFAULT_LIMIT, written, certain
+	open in App\evaluates: code made at run time
+/src/page.php
+	1 App\main uses /src/page.php, written, certain
+	open in App\evaluates: code made at run time

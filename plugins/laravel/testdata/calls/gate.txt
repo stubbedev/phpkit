@@ -1,0 +1,254 @@
+App\Auth\Audit::inspect
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Http/Controllers/ArticleController.php:17 policy delete possible
+	app/Http/Controllers/ConstructedController.php:12 policy view possible
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post certain
+	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post certain
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post certain
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
+	app/Providers/AuthServiceProvider.php:28 policy * certain
+	app/Uses/Checks.php:20 policy App\Models\Post::update certain
+	app/Uses/Checks.php:21 policy App\Models\Post::publishDraft certain
+	app/Uses/Checks.php:22 policy App\Models\Comment::update certain
+	app/Uses/Checks.php:23 policy App\Models\Blog\Article::view certain
+	app/Uses/Checks.php:24 policy App\Models\Tag::update certain
+	app/Uses/Checks.php:25 policy App\Models\Video::update certain
+	app/Uses/Checks.php:26 policy App\Models\Draft::update certain
+	app/Uses/Checks.php:27 policy App\Models\Reply::update certain
+	app/Uses/Checks.php:28 policy App\Models\Post::delete certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Checks.php:31 policy export certain
+	app/Uses/Checks.php:32 policy App\Models\Song::export certain
+	app/Uses/Checks.php:33 policy download certain
+	app/Uses/Checks.php:34 policy reports.view certain
+	app/Uses/Checks.php:35 policy generate certain
+	app/Uses/Checks.php:36 policy App\Models\Post::create certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:13 policy export by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+	app/Uses/Routes.php:12 policy update possible
+	app/Uses/Routes.php:13 policy App\Models\Post::create certain
+	app/Uses/Routes.php:14 policy App\Models\Post::viewAny certain
+App\Auth\Audit::record
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Http/Controllers/ArticleController.php:17 policy delete possible
+	app/Http/Controllers/ConstructedController.php:12 policy view possible
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post certain
+	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post certain
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post certain
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
+	app/Providers/AuthServiceProvider.php:29 policy * certain
+	app/Uses/Checks.php:20 policy App\Models\Post::update certain
+	app/Uses/Checks.php:21 policy App\Models\Post::publishDraft certain
+	app/Uses/Checks.php:22 policy App\Models\Comment::update certain
+	app/Uses/Checks.php:23 policy App\Models\Blog\Article::view certain
+	app/Uses/Checks.php:24 policy App\Models\Tag::update certain
+	app/Uses/Checks.php:25 policy App\Models\Video::update certain
+	app/Uses/Checks.php:26 policy App\Models\Draft::update certain
+	app/Uses/Checks.php:27 policy App\Models\Reply::update certain
+	app/Uses/Checks.php:28 policy App\Models\Post::delete certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Checks.php:31 policy export certain
+	app/Uses/Checks.php:32 policy App\Models\Song::export certain
+	app/Uses/Checks.php:33 policy download certain
+	app/Uses/Checks.php:34 policy reports.view certain
+	app/Uses/Checks.php:35 policy generate certain
+	app/Uses/Checks.php:36 policy App\Models\Post::create certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:13 policy export by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+	app/Uses/Routes.php:12 policy update possible
+	app/Uses/Routes.php:13 policy App\Models\Post::create certain
+	app/Uses/Routes.php:14 policy App\Models\Post::viewAny certain
+App\Http\Controllers\ArticleController::middleware
+	app/Http/Controllers/ArticleController.php:10 hook possible
+App\Policies\Blog\ArticlePolicy::view
+	app/Http/Controllers/ConstructedController.php:12 policy view possible
+	app/Uses/Checks.php:23 policy App\Models\Blog\Article::view certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+App\Policies\CommentRules::update
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Models/Comment.php:9 policy App\Models\Comment::update certain
+	app/Uses/Checks.php:22 policy App\Models\Comment::update certain
+	app/Uses/Checks.php:27 policy App\Models\Reply::update certain
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Routes.php:12 policy update possible
+App\Policies\PostPolicy::before
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Http/Controllers/ArticleController.php:17 policy delete possible
+	app/Http/Controllers/ConstructedController.php:12 policy view possible
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post certain
+	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post certain
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post certain
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
+	app/Uses/Checks.php:20 policy App\Models\Post::update certain
+	app/Uses/Checks.php:21 policy App\Models\Post::publishDraft certain
+	app/Uses/Checks.php:26 policy App\Models\Draft::update certain
+	app/Uses/Checks.php:28 policy App\Models\Post::delete certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Checks.php:36 policy App\Models\Post::create certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+	app/Uses/Routes.php:12 policy update possible
+	app/Uses/Routes.php:13 policy App\Models\Post::create certain
+	app/Uses/Routes.php:14 policy App\Models\Post::viewAny certain
+App\Policies\PostPolicy::viewAny
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::viewAny certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::viewAny certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+	app/Uses/Routes.php:14 policy App\Models\Post::viewAny certain
+App\Policies\PostPolicy::view
+	app/Http/Controllers/ConstructedController.php:12 policy view possible
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::view certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::view certain
+	app/Uses/Checks.php:28 policy App\Models\Post::view certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\PostPolicy::create
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
+	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::create certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::create certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:36 policy App\Models\Post::create certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+	app/Uses/Routes.php:13 policy App\Models\Post::create certain
+App\Policies\PostPolicy::update
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::update certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::update certain
+	app/Uses/Checks.php:20 policy App\Models\Post::update certain
+	app/Uses/Checks.php:26 policy App\Models\Draft::update certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+	app/Uses/Routes.php:12 policy update possible
+App\Policies\PostPolicy::delete
+	app/Http/Controllers/ArticleController.php:17 policy delete possible
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
+	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
+	app/Uses/Checks.php:28 policy App\Models\Post::delete certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\PostPolicy::publishDraft
+	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
+	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
+	app/Uses/Checks.php:21 policy App\Models\Post::publishDraft certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\ReportPolicy::before
+	app/Providers/AuthServiceProvider.php:24 policy export certain
+	app/Providers/AuthServiceProvider.php:25 policy download certain
+	app/Providers/AuthServiceProvider.php:26 policy generate certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:31 policy export certain
+	app/Uses/Checks.php:32 policy App\Models\Song::export certain
+	app/Uses/Checks.php:33 policy download certain
+	app/Uses/Checks.php:35 policy generate certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:13 policy export by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\ReportPolicy::export
+	app/Providers/AuthServiceProvider.php:24 policy export certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:31 policy export certain
+	app/Uses/Checks.php:32 policy App\Models\Song::export certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:13 policy export by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\ReportPolicy::download
+	app/Providers/AuthServiceProvider.php:25 policy download certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:33 policy download certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\ReportPolicy::view
+	app/Providers/AuthServiceProvider.php:27 policy reports.view certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:34 policy reports.view certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\ReportPolicy::__invoke
+	app/Providers/AuthServiceProvider.php:26 policy generate certain
+	app/Uses/Checks.php:29 policy App\Models\Post possible
+	app/Uses/Checks.php:35 policy generate certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Noise.php:14 policy App\Models\Post by name
+App\Policies\SongPolicy::update
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Routes.php:12 policy update possible
+App\Policies\SongPolicy::export
+	app/Uses/Checks.php:32 policy App\Models\Song::export certain
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+App\Policies\TagRules::update
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Providers/AuthServiceProvider.php:18 policy App\Models\Tag::update certain
+	app/Uses/Checks.php:24 policy App\Models\Tag::update certain
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Routes.php:12 policy update possible
+App\Policies\VideoRules::update
+	app/Http/Controllers/ArticleController.php:16 policy update possible
+	app/Providers/AuthServiceProvider.php:23 policy App\Models\Video::update certain
+	app/Uses/Checks.php:25 policy App\Models\Video::update certain
+	app/Uses/Checks.php:30 policy update possible
+	app/Uses/Noise.php:11 policy ? by name
+	app/Uses/Noise.php:12 policy ? by name
+	app/Uses/Routes.php:12 policy update possible
+App\Providers\AuthServiceProvider::boot
+	app/Providers/AuthServiceProvider.php:15 setup certain
+entry App\Http\Controllers\ArticleController::middleware
+entry App\Providers\AuthServiceProvider::boot

@@ -1,0 +1,97 @@
+App\Events\Pinged::broadcastOn
+	app/Events/Pinged.php:8 hook possible
+	app/Uses/Dispatches.php:39 broadcast certain
+App\Events\Ponged::broadcastOn
+	app/Events/Pinged.php:21 hook possible
+	app/Uses/Dispatches.php:40 broadcast certain
+App\Jobs\Invoked::__invoke
+	app/Uses/Dispatches.php:30 job certain
+App\Jobs\Handled::handle
+	app/Uses/Dispatches.php:31 job certain
+App\Jobs\Plain::handle
+	app/Uses/Dispatches.php:41 job certain
+App\Jobs\PlainInvoked::__invoke
+	app/Uses/Dispatches.php:42 job certain
+App\Jobs\Prepared::handle
+	app/Uses/Dispatches.php:32 job certain
+App\Jobs\Prepared::prepareForDispatch
+	app/Jobs/Prepared.php:8 hook possible
+	app/Uses/Dispatches.php:32 job certain
+App\Jobs\Report::handle
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::middleware
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::displayName
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::tries
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::backoff
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::retryUntil
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::tags
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Report::uniqueId
+	app/Uses/Dispatches.php:28 job certain
+App\Jobs\Scheduled::handle
+	app/Uses/Dispatches.php:34 job certain
+App\Jobs\Scheduled::backoff
+	app/Uses/Dispatches.php:34 job certain
+App\Jobs\Thru::handle
+	app/Uses/Dispatches.php:35 job certain
+	app/Uses/Dispatches.php:36 job certain
+App\Jobs\Unique::handle
+	app/Uses/Dispatches.php:29 job certain
+App\Jobs\Unique::uniqueId
+	app/Uses/Dispatches.php:29 job certain
+App\Jobs\Unique::uniqueFor
+	app/Uses/Dispatches.php:29 job certain
+App\Jobs\Unique::uniqueVia
+	app/Uses/Dispatches.php:29 job certain
+App\Listeners\SendReceipt::handle
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\SendReceipt::shouldQueue
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\SendReceipt::viaQueue
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\SendReceipt::middleware
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\SendReceipt::retryUntil
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\SendReceipt::failed
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\SendReceipt::uniqueId
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\LogOrder::handle
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Listeners\LogOrder::viaQueue
+	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
+	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Queue\Gated::handle
+	app/Jobs/Report.php:28 job certain
+App\Queue\Built::handle
+	app/Jobs/Report.php:28 job certain
+App\Queue\Single::handle
+	app/Uses/Dispatches.php:35 job certain
+	app/Uses/Dispatches.php:36 job certain
+App\Queue\Held::handle
+	app/Uses/HeldThrough.php:12 job certain
+	app/Uses/HeldThrough.php:13 job by name
+App\Queue\Limit::handle
+	app/Jobs/Report.php:28 job certain
+App\Queue\Overlap::handle
+	app/Jobs/Report.php:28 job certain
+App\Queue\Throttle::handle
+	app/Jobs/Report.php:28 job certain
+	app/Listeners/SendReceipt.php:28 job certain
+entry App\Events\Pinged::broadcastOn
+entry App\Events\Ponged::broadcastOn
+entry App\Jobs\Prepared::prepareForDispatch

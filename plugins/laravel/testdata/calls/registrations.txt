@@ -1,0 +1,76 @@
+App\Exceptions\Handler::register
+	app/Exceptions/Handler.php:7 error certain
+	app/Uses/Calls.php:45 error App\Exceptions\CardDeclined certain
+App\Jobs\SendInvoice::handle
+	app/Uses/Calls.php:90 job certain
+	app/Uses/Calls.php:91 job certain
+App\Jobs\ShipOrder::handle
+	app/Uses/Calls.php:89 job certain
+App\Providers\AnalyticsProvider::boot
+	app/Providers/AnalyticsProvider.php:8 setup certain
+App\Providers\AppServiceProvider::register
+	app/Providers/AppServiceProvider.php:18 setup certain
+	app/Providers/AppServiceProvider.php:73 setup certain
+App\Providers\AppServiceProvider::boot
+	app/Providers/AppServiceProvider.php:18 setup certain
+	app/Providers/AppServiceProvider.php:73 setup certain
+	app/Uses/Calls.php:19 extension Illuminate\Support\Str::handleize certain
+	app/Uses/Calls.php:20 extension Illuminate\Support\Collection::evens certain
+	app/Uses/Calls.php:55 extension Illuminate\Http\Request::tenant certain
+	app/Uses/Calls.php:56 extension Illuminate\Http\Request::tenant certain
+	app/Uses/Calls.php:58 extension Illuminate\Database\Query\Builder::whereActive certain
+	app/Uses/Calls.php:59 extension Illuminate\Database\Eloquent\Builder::whereActive certain
+	app/Uses/Calls.php:60 extension Illuminate\Database\Query\Builder::explainPlan certain
+	app/Uses/Forwards.php:11 extension Illuminate\Support\Str::handleize certain
+	app/Uses/Forwards.php:12 extension Illuminate\Support\Str::handleize certain
+App\Providers\AppServiceProvider::warm
+	app/Providers/AppServiceProvider.php:73 setup certain
+App\Providers\DataProvider::register
+	app/Providers/DataProvider.php:10 setup certain
+App\Providers\LazyProvider::register
+	app/Providers/LazyProvider.php:10 setup certain
+App\Providers\LazyProvider::provides
+	app/Providers/LazyProvider.php:10 setup certain
+App\Providers\LazyProvider::when
+	app/Providers/LazyProvider.php:10 setup certain
+App\Providers\PoolProvider::boot
+	app/Providers/PoolProvider.php:8 setup certain
+App\Providers\QueueProvider::boot
+	app/Providers/QueueProvider.php:8 setup certain
+App\Providers\RedisProvider::boot
+	app/Providers/RedisProvider.php:8 setup certain
+App\Providers\ReportProvider::boot
+	app/Providers/ReportProvider.php:8 setup certain
+App\Providers\UnlistedProvider::boot
+	app/Providers/UnlistedProvider.php:7 setup certain
+App\Providers\WarehouseProvider::boot
+	app/Providers/WarehouseProvider.php:8 setup certain
+App\Support\ChannelPool::getDefaultInstance
+	app/Support/ChannelPool.php:7 hook possible
+App\Support\ChannelPool::getInstanceConfig
+	app/Support/ChannelPool.php:7 hook possible
+App\Support\ReportManager::getDefaultDriver
+	app/Support/ReportManager.php:7 hook possible
+App\Support\StrMixin::slugish
+	app/Providers/AppServiceProvider.php:39 extension Illuminate\Support\Str::slugish certain
+	app/Uses/Calls.php:21 extension Illuminate\Support\Str::slugish certain
+file bootstrap/app.php
+	app/Uses/Calls.php:50 error App\Exceptions\QuotaExceeded certain
+entry App\Exceptions\Handler::register
+entry App\Providers\AnalyticsProvider::boot
+entry App\Providers\AppServiceProvider::boot
+entry App\Providers\AppServiceProvider::register
+entry App\Providers\AppServiceProvider::warm
+entry App\Providers\DataProvider::register
+entry App\Providers\LazyProvider::provides
+entry App\Providers\LazyProvider::register
+entry App\Providers\LazyProvider::when
+entry App\Providers\PoolProvider::boot
+entry App\Providers\QueueProvider::boot
+entry App\Providers\RedisProvider::boot
+entry App\Providers\ReportProvider::boot
+entry App\Providers\UnlistedProvider::boot
+entry App\Providers\WarehouseProvider::boot
+entry App\Support\ChannelPool::getDefaultInstance
+entry App\Support\ChannelPool::getInstanceConfig
+entry App\Support\ReportManager::getDefaultDriver

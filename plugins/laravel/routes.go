@@ -50,12 +50,14 @@ var manyResources = map[string]string{resourcesMethod: resourceMethod, apiResour
 // prefixes of the groups around them in the file. A prefix of the group that includes the file is
 // not known.
 func routeNames(f *phpfile.File, add naming.Add) {
-	(routeReader{f, add}).within(f.Tree.Program().Node(), token.TextNone)
+	(routeReader{File: f, add: add}).within(f.Tree.Program().Node(), token.TextNone)
 }
 
 type routeReader struct {
 	*phpfile.File
 	add naming.Add
+	// isRouter tells whether an expression is an object that takes routes.
+	isRouter func(ast.Node) bool
 }
 
 type link struct {
@@ -88,6 +90,9 @@ func (r routeReader) chain(n ast.Node) (links []link, ok bool) {
 			slices.Reverse(links)
 			class := r.ClassName(call.Class())
 			return links, strings.EqualFold(class, classRouteFacade) || strings.EqualFold(class, routeAlias)
+		case ast.KindVariable, ast.KindPropertyFetch:
+			slices.Reverse(links)
+			return links, len(links) > 0 && r.isRouter != nil && r.isRouter(n)
 		}
 		return nil, false
 	}

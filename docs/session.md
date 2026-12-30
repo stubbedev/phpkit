@@ -103,6 +103,44 @@ func neverRun(ctx context.Context, s *session.Session, entries ...session.Code) 
 ```
 
 ```go
+// What leads to a member, up to three uses away, also where a framework runs it?
+func callers(ctx context.Context, s *session.Session, of session.Symbol) error {
+	found, err := s.Graph().To(ctx, session.Limit{Depth: 3}, session.Code{Symbol: of})
+	if err != nil {
+		return err
+	}
+	for _, use := range found.Arrivals {
+		from := "something outside"
+		if use.From != session.Outside {
+			from = found.Steps[use.From].Symbol.Name
+		}
+		fmt.Println(found.Steps[use.To].Symbol.Name, "is used by", from, use.By, use.Certainty)
+	}
+	for _, use := range found.Open {
+		fmt.Println("maybe by", use.From.Symbol.Name, use.Use.Why)
+	}
+	return nil
+}
+```
+
+`Graph.To` is the other way around: what uses some code, and what uses that in turn. Each
+`Arrival` has its place, the member it is in, and how it comes about: `Written` in the code,
+`Implied` by PHP, or run by a `Framework`, with the kind and what makes it run: an action by its
+route, a listener by the class of the event, a mail by the job that sends it.
+[Plugins](extensions.md#what-frameworks-run) tell what frameworks run.
+
+- `Certain` is what the types show, `Possible` one among several that may run there, `ByName` a use
+  that only the name tells of. `Open` lists what is not resolved and may be of the code, with the
+  reason: nothing is left out in silence.
+- `Limit{}` follows every use to its end. `Depth` stops after so many uses, and `Beyond` marks the
+  steps that a limit left. A use that is `ByName` is given, and followed with `Limit.ByName`.
+- A step has the certainty of the surest way there, by the least sure use of it.
+- `Graph.Calls` lists what frameworks run, as the routes with their actions, and `Graph.Entries`
+  the code that runs without the project asking for it: where a `From` can begin.
+- For the uses from before a change, ask a session with the files from then:
+  `changes.Files` restores them from a diff, and `Update` puts them into a session.
+
+```go
 // Where may the value of an expression come from, through the whole project?
 func sources(ctx context.Context, s *session.Session, path string, expr ast.NodeID) error {
 	walk, err := s.Flow().Origins(ctx, path, expr, nil)
@@ -187,6 +225,29 @@ func changed(before, after *session.Session, class string) {
 	})
 }
 ```
+
+```go
+// Which members does a change touch, and which others take from them?
+func touched(ctx context.Context, after *session.Session, files []changes.File) error {
+	found, err := changes.Of(files, nil, token.PHP85)
+	if err != nil {
+		return err
+	}
+	for _, c := range found {
+		fmt.Println("changed", c.Now().Symbol.Name, c.Parts)
+	}
+	effects, err := changes.Affected(ctx, after, found)
+	for _, e := range effects {
+		fmt.Println(e.Symbol.Class, e.Symbol.Name, e.Taking, found[e.Of].Now().Symbol.Name)
+	}
+	return err
+}
+```
+
+Package `changes` compares two versions of files by what they say: formatting, comments, imports and
+a docblock that repeats a type are no change, a doc type that says something else is one. It finds
+renamed and moved members and tells a changed signature from a changed body. `Affected` gives what
+inherits, overrides or reads what changed.
 
 ```go
 // What does each function return and yield itself, and not a closure in it?

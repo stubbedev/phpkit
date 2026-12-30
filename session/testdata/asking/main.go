@@ -10,9 +10,11 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/changes"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
@@ -46,6 +48,7 @@ func main() {
 	ctx := context.Background()
 	must(uses(ctx, s))
 	must(neverRun(ctx, s, session.Code{Symbol: show, Path: path}))
+	must(callers(ctx, s, find))
 	order, _ := seen.TypeAt(last("$order\")"))
 	must(sources(ctx, s, path, order.ID()))
 	must(effects(ctx, s, find.Class, find.Name))
@@ -53,6 +56,10 @@ func main() {
 	breaks(s, newer, find.Class, find.Name)
 	below(s, `Acme\Counted`)
 	changed(s, newer, find.Class)
+	now := strings.Replace(path, os.Args[1], os.Args[2], 1)
+	after, err := newer.Source(now)
+	must(err)
+	must(touched(ctx, newer, []changes.File{{Before: &plugins.Source{Path: now, Src: seen.Src}, After: &plugins.Source{Path: now, Src: after}}}))
 	for _, src := range []string{seen.Src, seen.Src[:last("}")]} {
 		fmt.Println(returned("orders.php", src))
 	}
@@ -87,6 +94,25 @@ func neverRun(ctx context.Context, s *session.Session, entries ...session.Code) 
 				fmt.Println("never runs", code.Symbol.Class, code.Symbol.Name)
 			}
 		}
+	}
+	return nil
+}
+
+// What leads to a member, up to three uses away, also where a framework runs it?
+func callers(ctx context.Context, s *session.Session, of session.Symbol) error {
+	found, err := s.Graph().To(ctx, session.Limit{Depth: 3}, session.Code{Symbol: of})
+	if err != nil {
+		return err
+	}
+	for _, use := range found.Arrivals {
+		from := "something outside"
+		if use.From != session.Outside {
+			from = found.Steps[use.From].Symbol.Name
+		}
+		fmt.Println(found.Steps[use.To].Symbol.Name, "is used by", from, use.By, use.Certainty)
+	}
+	for _, use := range found.Open {
+		fmt.Println("maybe by", use.From.Symbol.Name, use.Use.Why)
 	}
 	return nil
 }
@@ -181,6 +207,22 @@ func changed(before, after *session.Session, class string) {
 			}
 		})
 	})
+}
+
+// Which members does a change touch, and which others take from them?
+func touched(ctx context.Context, after *session.Session, files []changes.File) error {
+	found, err := changes.Of(files, nil, token.PHP85)
+	if err != nil {
+		return err
+	}
+	for _, c := range found {
+		fmt.Println("changed", c.Now().Symbol.Name, c.Parts)
+	}
+	effects, err := changes.Affected(ctx, after, found)
+	for _, e := range effects {
+		fmt.Println(e.Symbol.Class, e.Symbol.Name, e.Taking, found[e.Of].Now().Symbol.Name)
+	}
+	return err
 }
 
 // What does each function return and yield itself, and not a closure in it?

@@ -185,6 +185,42 @@ among them are:
 - what packages and bundles give, unless the project publishes it
 - for Symfony, configuration in PHP or XML
 
+### What frameworks run
+
+`Facts.Calls` tells what the framework runs without a call being written. The rules of
+`plugins/calling` say it in data, and one reader finds it in each file:
+
+```go
+calling.Rules{
+	Registering: []calling.Registering{{ // Event::listen(OrderPlaced::class, SendReceipt::class)
+		Kind: calling.Event, Classes: []string{"Acme\\Events"}, Functions: []string{"listen"},
+		On: 0, Handler: 1, Methods: calling.Methods{First: []string{"handle", "__invoke"}},
+	}},
+	Triggering: []calling.Triggering{{ // Event::dispatch(new OrderPlaced())
+		Kind: calling.Event, Classes: []string{"Acme\\Events"}, Functions: []string{"dispatch"}, Of: calling.None,
+	}},
+	Conventions: []calling.Convention{{ // class Import extends Command
+		Kind: calling.Command, Base: "Acme\\Command", Methods: calling.Methods{Each: []string{"run"}},
+	}},
+}
+```
+
+- `Registering` are calls and attributes that give something to run, `Triggering` those that make
+  it run. The two meet in a `Subject`: the class of an event, the name of a command.
+- `Marking` are attributes on what runs, as `#[AsEventListener]`.
+- `Own` are the namespaces of the framework: a method that a class has in place of one of theirs may
+  run at any time, and is given as a `Hook` where no other rule tells more.
+- `Conventions` are classes whose methods run by what the class is: by itself, as an object of it is
+  made, or as a container gives one.
+- `Holding` are the properties and methods that list what to run, as `$listen` or
+  `getSubscribedEvents()`, and `Hidden` the methods behind properties and other calls.
+- `Code` reads what no rule can say, and `Files` what is not PHP, as services in YAML.
+- A kind is one of a closed set; `calling.Kind` has them all. What a rule cannot resolve becomes a
+  `Gap` with the reason.
+
+`Graph.To`, `Graph.Calls` and `Graph.Entries` of a session [give the
+answers](session.md#what-a-tool-can-ask).
+
 ### Templates
 
 A template is a file of the session like any other: a plugin gives the

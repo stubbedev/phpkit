@@ -1,0 +1,313 @@
+App\Console\Sync::handle
+	app/Console/Sync.php:8 command certain
+App\Exceptions\Failed::report
+	app/Uses/Errors.php:12 error certain
+	app/Uses/Errors.php:17 error certain
+	app/Uses/Errors.php:18 error certain
+App\Exceptions\Failed::context
+	app/Uses/Errors.php:12 error certain
+	app/Uses/Errors.php:17 error certain
+	app/Uses/Errors.php:18 error certain
+App\Exceptions\Failed::render
+	app/Uses/Errors.php:12 error certain
+	app/Uses/Errors.php:17 error certain
+	app/Uses/Errors.php:18 error certain
+App\Exceptions\Handler::register
+	app/Exceptions/Handler.php:8 error certain
+App\Exceptions\Handler::report
+	app/Providers/TableResponseProvider.php:20 error InvalidArgumentException certain
+	app/Uses/Errors.php:12 error App\Exceptions\Failed certain
+	app/Uses/Errors.php:17 error App\Exceptions\Failed certain
+	app/Uses/Errors.php:18 error App\Exceptions\Failed certain
+	app/Uses/Errors.php:19 error Throwable certain
+	app/Uses/Errors.php:20 error Throwable certain
+	app/Uses/Errors.php:25 error ? by name
+	app/Uses/Errors.php:30 error RuntimeException certain
+App\Exceptions\Handler::render
+	app/Providers/TableResponseProvider.php:20 error InvalidArgumentException certain
+	app/Uses/Errors.php:12 error App\Exceptions\Failed certain
+	app/Uses/Errors.php:17 error App\Exceptions\Failed certain
+	app/Uses/Errors.php:18 error App\Exceptions\Failed certain
+	app/Uses/Errors.php:19 error Throwable certain
+	app/Uses/Errors.php:20 error Throwable certain
+	app/Uses/Errors.php:25 error ? by name
+	app/Uses/Errors.php:30 error RuntimeException certain
+App\Http\Controllers\Modern\ArticleController::index
+	routes/web.php:13 route App\Http\Controllers\Modern\ArticleController::index certain
+	routes/web.php:13 route certain
+App\Http\Controllers\Modern\GroupedController::show
+	routes/web.php:17 route App\Http\Controllers\Modern\GroupedController::show certain
+App\Http\Controllers\Modern\InvokedController::__invoke
+	routes/web.php:14 route App\Http\Controllers\Modern\InvokedController::__invoke certain
+	routes/web.php:14 route certain
+App\Http\Controllers\Modern\PhotoController::store
+	routes/web.php:19 route App\Http\Controllers\Modern\PhotoController::store certain
+App\Http\Controllers\Modern\PhotoController::destroy
+	routes/web.php:19 route certain
+App\Http\Controllers\Modern\ProfileController::update
+	routes/web.php:20 route App\Http\Controllers\Modern\ProfileController::update certain
+App\Http\Controllers\Modern\ProfileController::edit
+	routes/web.php:20 route certain
+App\Http\Controllers\Modern\StringController::store
+	routes/web.php:15 route App\Http\Controllers\Modern\StringController::store certain
+	routes/web.php:15 route certain
+App\Http\Controllers\Modern\TaggedController::index
+	routes/web.php:21 route App\Http\Controllers\Modern\TaggedController::index certain
+App\Http\Controllers\Modern\TaggedController::store
+	routes/web.php:21 route App\Http\Controllers\Modern\TaggedController::store certain
+App\Http\Controllers\UserController::store
+	routes/web.php:23 route App\Http\Controllers\UserController::store certain
+	routes/web.php:23 route certain
+App\Http\Controllers\UserController::update
+	routes/web.php:24 route App\Http\Controllers\UserController::update certain
+	routes/web.php:24 route certain
+App\Http\Controllers\UserController::__construct
+	routes/web.php:23 route App\Http\Controllers\UserController::store certain
+	routes/web.php:23 route certain
+	routes/web.php:24 route App\Http\Controllers\UserController::update certain
+	routes/web.php:24 route certain
+App\Http\Requests\BaseRequest::authorize
+	app/Console/Sync.php:10 validation certain
+	app/Http/Controllers/UserController.php:27 validation certain
+	app/Routing/Routes.php:27 validation certain
+App\Http\Requests\StoreUser::authorize
+	app/Http/Controllers/Modern/ArticleController.php:9 validation certain
+	app/Http/Controllers/Modern/ArticleController.php:13 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:9 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:13 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:9 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:13 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:9 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:13 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:9 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:13 validation certain
+	app/Http/Controllers/Modern/StringController.php:9 validation certain
+	app/Http/Controllers/Modern/StringController.php:13 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:9 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:13 validation certain
+	app/Http/Controllers/UserController.php:12 validation certain
+	app/Http/Controllers/UserController.php:22 validation certain
+	app/Jobs/Process.php:12 validation certain
+	app/Routing/Routes.php:14 validation certain
+	app/Routing/Routes.php:18 validation certain
+	app/Routing/Routes.php:21 validation certain
+	app/Routing/Routes.php:24 validation certain
+	app/Routing/Routes.php:26 validation certain
+	app/Routing/Routes.php:28 validation certain
+	app/Services/Plain.php:10 validation certain
+App\Http\Requests\StoreUser::rules
+	app/Http/Controllers/Modern/ArticleController.php:9 validation certain
+	app/Http/Controllers/Modern/ArticleController.php:13 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:9 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:13 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:9 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:13 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:9 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:13 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:9 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:13 validation certain
+	app/Http/Controllers/Modern/StringController.php:9 validation certain
+	app/Http/Controllers/Modern/StringController.php:13 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:9 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:13 validation certain
+	app/Http/Controllers/UserController.php:12 validation certain
+	app/Http/Controllers/UserController.php:22 validation certain
+	app/Jobs/Process.php:12 validation certain
+	app/Routing/Routes.php:14 validation certain
+	app/Routing/Routes.php:18 validation certain
+	app/Routing/Routes.php:21 validation certain
+	app/Routing/Routes.php:24 validation certain
+	app/Routing/Routes.php:26 validation certain
+	app/Routing/Routes.php:28 validation certain
+	app/Services/Plain.php:10 validation certain
+App\Http\Requests\StoreUser::prepareForValidation
+	app/Http/Controllers/Modern/ArticleController.php:9 validation certain
+	app/Http/Controllers/Modern/ArticleController.php:13 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:9 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:13 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:9 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:13 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:9 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:13 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:9 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:13 validation certain
+	app/Http/Controllers/Modern/StringController.php:9 validation certain
+	app/Http/Controllers/Modern/StringController.php:13 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:9 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:13 validation certain
+	app/Http/Controllers/UserController.php:12 validation certain
+	app/Http/Controllers/UserController.php:22 validation certain
+	app/Http/Requests/StoreUser.php:9 hook possible
+	app/Jobs/Process.php:12 validation certain
+	app/Routing/Routes.php:14 validation certain
+	app/Routing/Routes.php:18 validation certain
+	app/Routing/Routes.php:21 validation certain
+	app/Routing/Routes.php:24 validation certain
+	app/Routing/Routes.php:26 validation certain
+	app/Routing/Routes.php:28 validation certain
+	app/Services/Plain.php:10 validation certain
+App\Http\Requests\StoreUser::messages
+	app/Http/Controllers/Modern/ArticleController.php:9 validation certain
+	app/Http/Controllers/Modern/ArticleController.php:13 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:9 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:13 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:9 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:13 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:9 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:13 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:9 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:13 validation certain
+	app/Http/Controllers/Modern/StringController.php:9 validation certain
+	app/Http/Controllers/Modern/StringController.php:13 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:9 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:13 validation certain
+	app/Http/Controllers/UserController.php:12 validation certain
+	app/Http/Controllers/UserController.php:22 validation certain
+	app/Http/Requests/StoreUser.php:9 hook possible
+	app/Jobs/Process.php:12 validation certain
+	app/Routing/Routes.php:14 validation certain
+	app/Routing/Routes.php:18 validation certain
+	app/Routing/Routes.php:21 validation certain
+	app/Routing/Routes.php:24 validation certain
+	app/Routing/Routes.php:26 validation certain
+	app/Routing/Routes.php:28 validation certain
+	app/Services/Plain.php:10 validation certain
+App\Http\Requests\StoreUser::withValidator
+	app/Http/Controllers/Modern/ArticleController.php:9 validation certain
+	app/Http/Controllers/Modern/ArticleController.php:13 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:9 validation certain
+	app/Http/Controllers/Modern/GroupedController.php:13 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:9 validation certain
+	app/Http/Controllers/Modern/InvokedController.php:13 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:9 validation certain
+	app/Http/Controllers/Modern/PhotoController.php:13 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:9 validation certain
+	app/Http/Controllers/Modern/ProfileController.php:13 validation certain
+	app/Http/Controllers/Modern/StringController.php:9 validation certain
+	app/Http/Controllers/Modern/StringController.php:13 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:9 validation certain
+	app/Http/Controllers/Modern/TaggedController.php:13 validation certain
+	app/Http/Controllers/UserController.php:12 validation certain
+	app/Http/Controllers/UserController.php:22 validation certain
+	app/Jobs/Process.php:12 validation certain
+	app/Routing/Routes.php:14 validation certain
+	app/Routing/Routes.php:18 validation certain
+	app/Routing/Routes.php:21 validation certain
+	app/Routing/Routes.php:24 validation certain
+	app/Routing/Routes.php:26 validation certain
+	app/Routing/Routes.php:28 validation certain
+	app/Services/Plain.php:10 validation certain
+App\Http\Requests\UpdateUser::rules
+	app/Console/Sync.php:10 validation certain
+	app/Http/Controllers/UserController.php:27 validation certain
+	app/Routing/Routes.php:27 validation certain
+App\Http\Resources\DownloadResource::collection
+	app/Http/Resources/DownloadResource.php:7 hook possible
+App\Http\Resources\DownloadResource::toArray
+	app/Http/Resources/DownloadResource.php:7 hook possible
+App\Http\Resources\ProfileResource::toArray
+	app/Http/Controllers/Tables/TableController.php:91 response certain
+	app/Http/Controllers/Tables/TableController.php:100 response certain
+	app/Http/Controllers/Tables/TableController.php:105 response certain
+	app/Http/Resources/ProfileResource.php:7 hook possible
+App\Http\Resources\TagResource::toArray
+	app/Http/Resources/TagResource.php:7 hook possible
+App\Http\Resources\UserResource::toArray
+	app/Http/Controllers/Tables/TableController.php:17 response certain
+	app/Http/Controllers/Tables/TableController.php:32 response certain
+	app/Http/Controllers/Tables/TableController.php:37 response certain
+	app/Http/Controllers/Tables/TableController.php:42 response certain
+	app/Http/Controllers/Tables/TableController.php:89 response certain
+	app/Http/Controllers/Tables/TableController.php:100 response certain
+	app/Http/Resources/UserResource.php:7 hook possible
+	app/Uses/Resources.php:20 response certain
+	app/Uses/Resources.php:21 response certain
+	app/Uses/Resources.php:22 response certain
+App\Http\Resources\UserResource::with
+	app/Http/Controllers/Tables/TableController.php:17 response certain
+	app/Http/Controllers/Tables/TableController.php:32 response certain
+	app/Http/Controllers/Tables/TableController.php:37 response certain
+	app/Http/Controllers/Tables/TableController.php:42 response certain
+	app/Http/Controllers/Tables/TableController.php:89 response certain
+	app/Http/Controllers/Tables/TableController.php:100 response certain
+	app/Http/Resources/UserResource.php:7 hook possible
+	app/Uses/Resources.php:20 response certain
+	app/Uses/Resources.php:21 response certain
+	app/Uses/Resources.php:22 response certain
+App\Http\Responses\Download::toResponse
+	app/Http/Controllers/UserController.php:19 response certain
+	app/Http/Controllers/UserController.php:24 response certain
+	app/Http/Responses/Download.php:7 hook possible
+	app/Routing/Routes.php:15 response certain
+	app/Routing/Routes.php:17 response certain
+	app/Routing/Routes.php:19 response certain
+	app/Routing/Routes.php:22 response certain
+	app/Services/Plain.php:12 response certain
+	app/Uses/Errors.php:20 response certain
+App\Rules\Legacy::passes
+	app/Http/Requests/StoreUser.php:18 validation certain
+	app/Rules/Legacy.php:7 hook possible
+App\Rules\Legacy::message
+	app/Http/Requests/StoreUser.php:18 validation certain
+	app/Rules/Legacy.php:7 hook possible
+App\Rules\Uppercase::validate
+	app/Http/Requests/StoreUser.php:18 validation certain
+	app/Rules/Uppercase.php:9 hook possible
+App\Rules\Uppercase::setData
+	app/Http/Requests/StoreUser.php:18 validation certain
+	app/Rules/Uppercase.php:9 hook possible
+App\Validation\Checked::validateResolved
+	app/Http/Controllers/UserController.php:12 validation certain
+	app/Validation/Checked.php:7 hook possible
+App\Validation\DependentRule::validate
+	app/Providers/ValidationProvider.php:17 validation dependentrule by name
+	app/Uses/Validates.php:15 validation dependentrule by name
+App\Validation\FlagRule::present
+	app/Providers/ValidationProvider.php:15 validation presentflag certain
+	app/Services/Plain.php:22 validation presentflag certain
+	app/Uses/Validates.php:14 validation presentflag certain
+App\Validation\NameRule::check
+	app/Http/Requests/StoreUser.php:18 validation uppercasename certain
+	app/Providers/ValidationProvider.php:14 validation uppercasename certain
+	app/Uses/Validates.php:13 validation uppercasename certain
+	app/Uses/Validates.php:16 validation uppercasename certain
+App\Validation\NameRule::validate
+	app/Http/Requests/StoreUser.php:18 validation uppercasename certain
+	app/Providers/ValidationProvider.php:16 validation uppercasename certain
+	app/Uses/Validates.php:13 validation uppercasename certain
+	app/Uses/Validates.php:16 validation uppercasename certain
+entry App\Console\Sync::handle
+entry App\Exceptions\Failed::context
+entry App\Exceptions\Failed::render
+entry App\Exceptions\Failed::report
+entry App\Exceptions\Handler::register
+entry App\Exceptions\Handler::render
+entry App\Exceptions\Handler::report
+entry App\Http\Controllers\Modern\ArticleController::index
+entry App\Http\Controllers\Modern\GroupedController::show
+entry App\Http\Controllers\Modern\InvokedController::__invoke
+entry App\Http\Controllers\Modern\PhotoController::destroy
+entry App\Http\Controllers\Modern\PhotoController::store
+entry App\Http\Controllers\Modern\ProfileController::edit
+entry App\Http\Controllers\Modern\ProfileController::update
+entry App\Http\Controllers\Modern\StringController::store
+entry App\Http\Controllers\Modern\TaggedController::index
+entry App\Http\Controllers\Modern\TaggedController::store
+entry App\Http\Controllers\UserController::__construct
+entry App\Http\Controllers\UserController::store
+entry App\Http\Controllers\UserController::update
+entry App\Http\Requests\StoreUser::messages
+entry App\Http\Requests\StoreUser::prepareForValidation
+entry App\Http\Resources\DownloadResource::collection
+entry App\Http\Resources\DownloadResource::toArray
+entry App\Http\Resources\ProfileResource::toArray
+entry App\Http\Resources\TagResource::toArray
+entry App\Http\Resources\UserResource::toArray
+entry App\Http\Resources\UserResource::with
+entry App\Http\Responses\Download::toResponse
+entry App\Rules\Legacy::message
+entry App\Rules\Legacy::passes
+entry App\Rules\Uppercase::setData
+entry App\Rules\Uppercase::validate
+entry App\Validation\Checked::validateResolved
+entry Exception::__construct

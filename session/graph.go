@@ -10,6 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -49,17 +50,27 @@ type Graph struct {
 	s     *Session
 	files map[string]map[Symbol][]graphEdge
 	below map[string]map[Symbol]bool
+	framework
+	// into are the edges of all files by what they lead to, once somebody asked for that.
+	into map[Code][]inward
+	open []inward
 }
 
 func (s *Session) Graph() *Graph {
-	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}, below: map[string]map[Symbol]bool{}}
+	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}, below: map[string]map[Symbol]bool{}, asked: map[string][]asking{}, others: map[string]struct{}{}}
 }
 
-// graphEdge is what a node leads to, or, without Code, a use of what is not all known.
+// graphEdge is what a node leads to, or, without Code, a use of what is not all known. At is what
+// names it, or else the node.
 type graphEdge struct {
-	to   Code
-	node ast.NodeID
-	open analyzer.Use
+	to        Code
+	node      ast.NodeID
+	open      analyzer.Use
+	at        ast.Span
+	certainty Certainty
+	by        Cause
+	kind      calling.Kind
+	on        calling.Subject
 }
 
 func (e graphEdge) isOpen() bool { return e.to == Code{} }
@@ -192,6 +203,9 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 		if err := g.read(ctx, w.Steps[from:level]); err != nil {
 			return Walk{}, err
 		}
+		if err := g.answer(ctx, w.Steps[from:level]); err != nil {
+			return Walk{}, err
+		}
 		for ; from < level; from++ {
 			step := w.Steps[from]
 			for _, e := range g.files[step.Path][step.Symbol] {
@@ -251,39 +265,60 @@ func (g *Graph) read(ctx context.Context, steps []Step) error {
 	var paths []string
 	asked := map[string]struct{}{}
 	for _, step := range steps {
-		_, known := g.files[step.Path]
-		if _, twice := asked[step.Path]; !known && !twice && step.Path != builtins.Path {
+		if _, twice := asked[step.Path]; !twice && step.Path != builtins.Path {
 			asked[step.Path] = struct{}{}
 			paths = append(paths, step.Path)
 		}
 	}
-	parallel.Ordered(len(paths), func(i int) map[Symbol][]graphEdge {
+	return g.readFiles(ctx, paths)
+}
+
+func (g *Graph) readFiles(ctx context.Context, paths []string) error {
+	paths = slices.DeleteFunc(paths, func(path string) bool {
+		_, known := g.files[path]
+		return known
+	})
+	g.nameTemplates()
+	parallel.Ordered(len(paths), func(i int) read {
 		if ctx.Err() != nil {
-			return nil
+			return read{}
 		}
 		seen, err := g.s.InspectUses(paths[i])
 		if err != nil {
-			return nil
+			return read{}
 		}
-		edges := fileEdges{seen: seen, found: map[Symbol][]graphEdge{}}
+		edges := fileEdges{path: paths[i], seen: seen, found: map[Symbol][]graphEdge{}}
+		var framework frameworkFile
 		g.s.Read(func(in Declarations) {
 			edges.in = in
 			edges.find()
+			framework = g.frameworkOf(&edges)
 		})
-		return edges.found
-	}, func(i int, found map[Symbol][]graphEdge) {
+		return read{edges.found, framework}
+	}, func(i int, found read) {
 		if ctx.Err() == nil {
-			g.files[paths[i]] = found
+			g.files[paths[i]] = found.edges
+			g.take(paths[i], found.frameworkFile)
 		}
 	})
 	return ctx.Err()
 }
 
+// read is what the graph takes from a file.
+type read struct {
+	edges map[Symbol][]graphEdge
+	frameworkFile
+}
+
 // fileEdges collects what each piece of code of a file leads to.
 type fileEdges struct {
+	path   string
 	seen   Inspection
 	in     Declarations
 	around []codeAround
+	pieces []piece
+	// arrays are those of two items, which can be callables.
+	arrays []ast.Array
 	found  map[Symbol][]graphEdge
 }
 
@@ -339,6 +374,7 @@ func (f *fileEdges) enter(n ast.Node, declared map[uint32]Symbol) {
 	}
 	if of != (Symbol{}) {
 		f.around = append(f.around, codeAround{of: of, end: span.End})
+		f.pieces = append(f.pieces, piece{of: of, Span: span})
 	}
 }
 
@@ -347,10 +383,22 @@ func (f *fileEdges) edge(e graphEdge) {
 	f.found[of] = append(f.found[of], e)
 }
 
-func (f *fileEdges) add(to Code, at ast.Node) { f.edge(graphEdge{to: to, node: at.ID()}) }
+func (f *fileEdges) add(to Code, at ast.Node) { f.may(to, at, Certain, Written) }
+
+func (f *fileEdges) may(to Code, at ast.Node, certainty Certainty, by Cause) {
+	f.edge(graphEdge{to: to, node: at.ID(), at: usedAt(at, f.seen.Src), certainty: certainty, by: by})
+}
 
 func (f *fileEdges) opens(use analyzer.Use, at ast.Node) {
-	f.edge(graphEdge{node: at.ID(), open: use})
+	f.edge(graphEdge{node: at.ID(), at: usedAt(at, f.seen.Src), open: use})
+}
+
+// usedAt gives where a node names what it uses, or else where it is.
+func usedAt(n ast.Node, src string) ast.Span {
+	if at, written := writtenName(n, src); written != token.TextNone {
+		return at
+	}
+	return n.Span()
 }
 
 func (f *fileEdges) class(name string, at ast.Node) {
@@ -360,6 +408,9 @@ func (f *fileEdges) class(name string, at ast.Node) {
 }
 
 func (f *fileEdges) node(n ast.Node) {
+	if array, ok := ast.As[ast.Array](n); ok && array.Items().Len() == codex.CallablePairItems {
+		f.arrays = append(f.arrays, array)
+	}
 	if r, ok := f.seen.Names.Lookup(n.ID()); ok && r.Role != names.Declaration {
 		switch r.Symbol {
 		case names.Class:
@@ -391,7 +442,8 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 		f.opens(use, at)
 		return
 	}
-	f.add(codeOfMember(of.Class, of.Member), at)
+	by := causeOf(use.Kind)
+	f.may(codeOfMember(of.Class, of.Member), at, Certain, by)
 	if use.Class == token.TextNone {
 		return
 	}
@@ -401,8 +453,12 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 		return
 	}
 	overrides, all := f.in.Overrides(use.Class, use.Name)
+	certainty := Possible
+	if len(overrides) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
+		certainty = Certain
+	}
 	for _, look := range overrides {
-		f.add(codeOfMember(look.Declaring(), look.Member()), at)
+		f.may(codeOfMember(look.Declaring(), look.Member()), at, certainty, by)
 	}
 	if !all {
 		use.Why = analyzer.UnknownSubclass
@@ -433,7 +489,7 @@ func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 			look, ok = k.Method(token.TextCall)
 		}
 		if ok {
-			f.add(codeOfMember(look.Declaring(), look.Member()), at)
+			f.may(codeOfMember(look.Declaring(), look.Member()), at, ByName, causeOf(use.Kind))
 		}
 	}
 }

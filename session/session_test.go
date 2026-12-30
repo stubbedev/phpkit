@@ -60,6 +60,10 @@ const (
 	graphFile          = "src/app.php"
 	graphEntries       = "testdata/graph/entries.txt"
 	graphGolden        = "testdata/graph.txt"
+	callersGolden      = "testdata/callers.txt"
+	callerLine         = "\t%d %s uses %s, %v, %v"
+	callerOpen         = "\topen in %s: %s"
+	errNotBack         = "%s uses %s, but Graph.To does not have it"
 	graphWay           = "\t%s"
 	graphCalled        = `App\twice`
 	errNoCall          = "the reference to %s is a %s and not its call"
@@ -1317,19 +1321,10 @@ func TestGraph(t *testing.T) {
 	}
 	g := s.Graph()
 	var lines []string
-	text := func(c session.Code) string {
-		switch {
-		case c.Symbol == (session.Symbol{}):
-			return c.Path
-		case c.Symbol.Class == token.TextNone:
-			return c.Symbol.Name
-		}
-		return c.Symbol.Class + token.TextDoubleColon + c.Symbol.Name
-	}
 	all := g.In(filepath.Join(root.Dir, graphFile))
 	for name := range strings.Lines(string(entries)) {
 		name = strings.TrimSpace(name)
-		at := slices.IndexFunc(all, func(c session.Code) bool { return text(c) == name })
+		at := slices.IndexFunc(all, func(c session.Code) bool { return codeText(c) == name })
 		if at < 0 {
 			t.Fatal(name)
 		}
@@ -1341,25 +1336,78 @@ func TestGraph(t *testing.T) {
 		for i := range walk.Steps {
 			var way []string
 			for _, step := range walk.Way(i) {
-				way = append(way, text(walk.Steps[step].Code))
+				way = append(way, codeText(walk.Steps[step].Code))
 			}
 			lines = append(lines, fmt.Sprintf(graphWay, strings.Join(way, graphArrow)))
 		}
 		for _, o := range walk.Open {
-			lines = append(lines, fmt.Sprintf(graphOpen, text(walk.Steps[o.By].Code), o.Use.Kind, o.Use.Name, o.Use.Why, strings.TrimPrefix(strings.TrimSuffix(o.Use.Class+token.TextDoubleColon+o.Use.Method, token.TextDoubleColon), token.TextDoubleColon)))
+			lines = append(lines, fmt.Sprintf(graphOpen, codeText(walk.Steps[o.By].Code), o.Use.Kind, o.Use.Name, o.Use.Why, strings.TrimPrefix(strings.TrimSuffix(o.Use.Class+token.TextDoubleColon+o.Use.Method, token.TextDoubleColon), token.TextDoubleColon)))
 		}
 		for _, c := range all {
 			if _, reached := walk.Reached(c); reached {
 				continue
 			}
-			line := fmt.Sprintf(graphUnreached, text(c))
+			line := fmt.Sprintf(graphUnreached, codeText(c))
 			if end, may := walk.MayReach(c); may {
-				line += fmt.Sprintf(graphMayReach, text(walk.Steps[walk.Open[end].By].Code))
+				line += fmt.Sprintf(graphMayReach, codeText(walk.Steps[walk.Open[end].By].Code))
 			}
 			lines = append(lines, line)
 		}
 	}
 	golden.Check(t, graphGolden, fromRoot(strings.Join(lines, token.TextNewline), root, s))
+}
+
+// TestUsesAreFollowedBack asks for each piece of code what uses it, and compares it with what the
+// graph gives the other way.
+func TestUsesAreFollowedBack(t *testing.T) {
+	root, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
+	g := s.Graph()
+	var all []session.Code
+	for _, path := range s.Files() {
+		all = append(all, g.In(path)...)
+	}
+	var lines []string
+	reaches := map[[2]session.Code]bool{}
+	for _, code := range all {
+		found, err := g.To(t.Context(), session.Limit{ByName: true}, code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines = append(lines, codeText(code))
+		for _, step := range found.Steps {
+			reaches[[2]session.Code{step.Code, code}] = true
+		}
+		for _, a := range found.Arrivals {
+			lines = append(lines, fmt.Sprintf(callerLine, found.Steps[a.From].Depth, codeText(found.Steps[a.From].Code), codeText(found.Steps[a.To].Code), a.By, a.Certainty))
+		}
+		for _, o := range found.Open {
+			if o.To == 0 {
+				lines = append(lines, fmt.Sprintf(callerOpen, codeText(o.From), o.Use.Why))
+			}
+		}
+	}
+	golden.Check(t, callersGolden, fromRoot(strings.Join(lines, token.TextNewline), root, s))
+	for _, code := range all {
+		walk, err := g.From(t.Context(), code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, step := range walk.Steps {
+			if by := walk.Steps[step.By]; step.Node != 0 && slices.Contains(all, step.Code) && !reaches[[2]session.Code{by.Code, step.Code}] {
+				t.Errorf(errNotBack, codeText(by.Code), codeText(step.Code))
+			}
+		}
+	}
+}
+
+func codeText(c session.Code) string {
+	switch {
+	case c.Symbol == (session.Symbol{}):
+		return c.Path
+	case c.Symbol.Class == token.TextNone:
+		return c.Symbol.Name
+	}
+	return c.Symbol.Class + token.TextDoubleColon + c.Symbol.Name
 }
 
 // fromRoot writes the paths of a project as they are below its root, on any system.

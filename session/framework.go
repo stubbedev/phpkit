@@ -1,0 +1,490 @@
+package session
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"slices"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/calling"
+	"github.com/stubbedev/phpkit/plugins/naming"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const errCallsOf = "finding what %s has a framework run: %w"
+
+// Cause tells how code comes to use something.
+type Cause uint8
+
+const (
+	// Written is of what the code says.
+	Written Cause = iota
+	// Implied is of what PHP does without the code writing it, as calling __toString().
+	Implied
+	// Framework is of what a framework does, as a plugin tells.
+	Framework
+	causes
+)
+
+const (
+	textWritten   = "written"
+	textImplied   = "implied"
+	textFramework = "framework"
+)
+
+var causeTexts = [causes]string{Written: textWritten, Implied: textImplied, Framework: textFramework}
+
+func (c Cause) String() string { return causeTexts[c] }
+
+func causeOf(kind analyzer.UseKind) Cause {
+	if written(kind) != kind {
+		return Implied
+	}
+	return Written
+}
+
+// framework is what a Graph knows of what frameworks run.
+type framework struct {
+	// registered are the calls that wait for a trigger, and asked the triggers of each file until
+	// they are joined.
+	registered []registeredCall
+	asked      map[string][]asking
+	// itself are the calls that need no code.
+	itself []inward
+	joined bool
+	// others are the files that are no PHP.
+	others map[string]struct{}
+
+	templates map[templateName][]string
+}
+
+type registeredCall struct {
+	calling.Call
+	path string
+	to   Code
+}
+
+// asking is a trigger with the code that it is in.
+type asking struct {
+	of Symbol
+	calling.Trigger
+}
+
+// frameworkFile is what a file tells of a framework.
+type frameworkFile struct {
+	registered []registeredCall
+	asked      []asking
+	itself     []inward
+}
+
+// piece is the code of a function, a member or a class at its place.
+type piece struct {
+	of Symbol
+	ast.Span
+}
+
+// codeAt gives the code that a place is in.
+func (f *fileEdges) codeAt(at ast.Span) Symbol {
+	for _, p := range slices.Backward(f.pieces) {
+		if p.Start <= at.Start && at.Start < p.End {
+			return p.of
+		}
+	}
+	return Symbol{}
+}
+
+// frameworkOf reads what the plugins tell of a file, and adds what runs where it is written.
+func (g *Graph) frameworkOf(f *fileEdges) (found frameworkFile) {
+	s := g.s
+	in := calling.Reading{
+		File:   phpfile.New(f.seen.Scan.Path(), f.seen.Src, f.seen.Tree, f.seen.Names),
+		Result: f.seen.Result, Scan: f.seen.Scan, Declared: s.codebase,
+	}
+	f.pairs(in)
+	found.asked = f.renders(g)
+	if s.calls.IsEmpty() {
+		return found
+	}
+	read := f.take(s.calls, s.calls.Read(in))
+	read.asked = append(read.asked, found.asked...)
+	return read
+}
+
+// take adds what runs where it is written, and gives the rest.
+func (f *fileEdges) take(rules *calling.Reader, read calling.Found) (found frameworkFile) {
+	for _, gap := range read.Gaps {
+		of := f.codeAt(gap.At)
+		f.found[of] = append(f.found[of], graphEdge{at: gap.At, by: Framework, kind: gap.Kind, open: analyzer.Use{Kind: analyzer.UseCallable, Why: gap.Why}})
+	}
+	for _, t := range read.Triggers {
+		found.asked = append(found.asked, asking{f.codeAt(t.At), t})
+	}
+	f.calls(rules, read.Calls, &found)
+	return found
+}
+
+// pairs leads from each array that can be a callable, as [Post::class, 'show'], to the method, as
+// it may be called wherever the array gets.
+func (f *fileEdges) pairs(in calling.Reading) {
+	for _, pair := range f.arrays {
+		of := f.codeAt(pair.Span())
+		for _, h := range in.Handlers(pair.Expr()) {
+			if h.Form != calling.IsMethod {
+				continue
+			}
+			for _, to := range targets(f.in, h.Target, Code{}) {
+				known := func(e graphEdge) bool {
+					return e.to == to && pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End
+				}
+				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found[of], known) {
+					f.found[of] = append(f.found[of], graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
+				}
+			}
+		}
+	}
+}
+
+func (f *fileEdges) calls(rules *calling.Reader, calls []calling.Call, found *frameworkFile) {
+	path := f.path
+	for _, call := range calls {
+		of := f.codeAt(call.At)
+		if call.Leads != nil {
+			found.registered = append(found.registered, registeredCall{call, path, Code{}})
+			continue
+		}
+		for _, to := range targets(f.in, call.Runs, Code{Symbol: of, Path: path}) {
+			e := graphEdge{to: to, at: call.At, certainty: call.Certainty, by: Framework, kind: call.Kind, on: call.On}
+			if call.On != (calling.Subject{}) {
+				found.registered = append(found.registered, registeredCall{call, path, to})
+			}
+			switch {
+			case call.Runs == (calling.Target{}):
+			case call.Itself && call.On == (calling.Subject{}):
+				found.itself = append(found.itself, inward{path: path, graphEdge: e})
+			case call.Itself && rules.MayTrigger(call.Kind, call.On):
+				e.certainty = max(e.certainty, Possible)
+				found.itself = append(found.itself, inward{path: path, graphEdge: e})
+			case !call.Itself:
+				f.prefer(of, e)
+			}
+		}
+	}
+}
+
+// prefer adds an edge in place of those that say less of the same at that place.
+func (f *fileEdges) prefer(of Symbol, e graphEdge) {
+	same := func(other graphEdge) bool { return other.to == e.to && other.at == e.at }
+	if i := slices.IndexFunc(f.found[of], same); i >= 0 {
+		before := f.found[of][i]
+		if before.by == Framework && (before.certainty < e.certainty || e.on == (calling.Subject{})) {
+			return
+		}
+		e.node, e.certainty = before.node, min(e.certainty, before.certainty)
+		f.found[of] = slices.DeleteFunc(f.found[of], same)
+	}
+	f.found[of] = append(f.found[of], e)
+}
+
+// targets gives the code that a framework runs, with the class that has it. A closure is part of the
+// code that it is in.
+func targets(in Declarations, t calling.Target, here Code) []Code {
+	switch {
+	case t.Class != token.TextNone:
+		k, ok := in.Class(t.Class)
+		if !ok {
+			return nil
+		}
+		class := Code{Symbol: Symbol{Kind: SymbolClass, Name: k.Name()}, Path: k.Decl().File().Path()}
+		if t.Method == token.TextNone {
+			return []Code{class}
+		}
+		look, ok := k.Method(t.Method)
+		if !ok {
+			return []Code{class}
+		}
+		return []Code{codeOfMember(look.Declaring(), look.Member()), class}
+	case t.Function != token.TextNone:
+		if fn, ok := in.Function(t.Function); ok {
+			return []Code{codeOfMember(codex.ClassLike{}, fn)}
+		}
+		return nil
+	case t.Path != token.TextNone:
+		return []Code{{Path: t.Path}}
+	}
+	return []Code{here}
+}
+
+func (g *Graph) take(path string, found frameworkFile) {
+	g.registered = append(g.registered, found.registered...)
+	g.itself = append(g.itself, found.itself...)
+	if len(found.asked) > 0 {
+		g.asked[path] = found.asked
+	}
+}
+
+// answer finds what the triggers in some steps run. That may be registered anywhere, so the first
+// such step has the whole project read.
+func (g *Graph) answer(ctx context.Context, steps []Step) error {
+	asks := func(step Step) bool {
+		return slices.ContainsFunc(g.asked[step.Path], func(a asking) bool { return a.of == step.Symbol })
+	}
+	if g.joined || !slices.ContainsFunc(steps, asks) {
+		return nil
+	}
+	return g.readAll(ctx)
+}
+
+// join leads each trigger to what is registered for it.
+func (g *Graph) join() {
+	if g.joined {
+		return
+	}
+	g.joined = true
+	j := joining{answers: map[calling.Trigger][]answer{}}
+	for _, r := range g.registered {
+		j.byKind[r.Kind] = append(j.byKind[r.Kind], r)
+	}
+	g.s.Read(func(in Declarations) {
+		j.below = func(class, of string) bool {
+			k, ok := in.Class(class)
+			return token.EqualFoldASCII(class, of) || ok && k.Extends(of)
+		}
+		for path, asked := range g.asked {
+			edges := fileEdges{found: g.files[path]}
+			for _, a := range asked {
+				for _, r := range j.answersOf(a.Trigger) {
+					edges.prefer(a.of, graphEdge{to: r.to, at: a.At, certainty: r.certainty, by: Framework, kind: r.kind, on: a.On})
+				}
+			}
+		}
+	})
+}
+
+// joining finds what triggers run, each kind and subject once.
+type joining struct {
+	byKind  [calling.NumKinds][]registeredCall
+	below   func(class, of string) bool
+	answers map[calling.Trigger][]answer
+}
+
+type answer struct {
+	to        Code
+	kind      calling.Kind
+	certainty Certainty
+}
+
+func (j *joining) answersOf(t calling.Trigger) []answer {
+	t.At = ast.Span{}
+	found, known := j.answers[t]
+	if known {
+		return found
+	}
+	// What leads back to itself has no more answers than it had.
+	j.answers[t] = nil
+	at := map[Code]int{}
+	add := func(a answer) {
+		if i, twice := at[a.to]; twice {
+			found[i].certainty = min(found[i].certainty, a.certainty)
+			return
+		}
+		at[a.to] = len(found)
+		found = append(found, a)
+	}
+	for _, r := range j.byKind[t.Kind] {
+		match, ok := r.On.MatchedBy(t.On, j.below)
+		if !ok {
+			continue
+		}
+		certainty := max(match, r.Certainty, t.Certainty)
+		if r.Leads == nil {
+			add(answer{r.to, r.Kind, certainty})
+			continue
+		}
+		for _, further := range j.answersOf(*r.Leads) {
+			further.certainty = max(further.certainty, certainty)
+			add(further)
+		}
+	}
+	j.answers[t] = found
+	return found
+}
+
+// Call is what a framework runs, by the code or the file that says so.
+type Call struct {
+	Location
+	Kind      calling.Kind
+	On        calling.Subject
+	Runs      Code
+	Certainty Certainty
+}
+
+// Calls gives all that frameworks run in the project, sorted by place: the routes with their
+// actions, the commands, the listeners.
+func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
+	if err := g.readAll(ctx); err != nil {
+		return nil, err
+	}
+	var calls []Call
+	add := func(path string, e graphEdge) {
+		if e.by == Framework && !e.isOpen() && e.to.Symbol.Kind != SymbolClass {
+			calls = append(calls, Call{Location{path, e.at}, e.kind, e.on, e.to, e.certainty})
+		}
+	}
+	for _, r := range g.registered {
+		if r.Leads == nil {
+			calls = append(calls, Call{Location{r.path, r.At}, r.Kind, r.On, r.to, r.Certainty})
+		}
+	}
+	for _, one := range g.itself {
+		add(one.path, one.graphEdge)
+	}
+	for path, edges := range g.files {
+		for _, one := range edges {
+			for _, e := range one {
+				if e.on == (calling.Subject{}) {
+					add(path, e)
+				}
+			}
+		}
+	}
+	slices.SortFunc(calls, func(x, y Call) int {
+		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Kind, y.Kind), compareCode(x.Runs, y.Runs), cmp.Compare(x.On.String(), y.On.String()))
+	})
+	return slices.Compact(calls), nil
+}
+
+// readOthers reads what the plugins find in files that are no PHP, and gives these.
+func (g *Graph) readOthers() (paths []string, err error) {
+	for _, rule := range g.s.calls.Files() {
+		listed, err := rule.List()
+		if err != nil {
+			return nil, err
+		}
+		for _, path := range listed {
+			src, err := hostfs.ReadString(g.s.host, path)
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			var read calling.Found
+			if err := rule.Read(path, src, &read); err != nil {
+				return nil, fmt.Errorf(errCallsOf, path, err)
+			}
+			edges := fileEdges{path: path, found: g.files[path]}
+			if edges.found == nil {
+				edges.found = map[Symbol][]graphEdge{}
+			}
+			var found frameworkFile
+			g.s.Read(func(in Declarations) {
+				edges.in = in
+				found = edges.take(g.s.calls, read)
+			})
+			g.files[path] = edges.found
+			g.take(path, found)
+			g.others[path] = struct{}{}
+			paths = append(paths, path)
+		}
+	}
+	return paths, nil
+}
+
+// Entries gives the code that frameworks run by themselves or as something outside of the project
+// asks for it, as a request does: where a walk From can begin.
+func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
+	if err := g.readAll(ctx); err != nil {
+		return nil, err
+	}
+	var entries []Code
+	for _, one := range g.itself {
+		entries = append(entries, one.to)
+	}
+	for path, edges := range g.files {
+		_, configures := g.others[path]
+		for _, one := range edges {
+			for _, e := range one {
+				if e.by == Framework && !e.isOpen() && (configures || e.kind.Outside()) {
+					entries = append(entries, e.to)
+				}
+			}
+		}
+	}
+	slices.SortFunc(entries, compareCode)
+	return slices.Compact(entries), nil
+}
+
+// renders leads from what renders a template to that.
+func (f *fileEdges) renders(g *Graph) (asked []asking) {
+	s := g.s
+	if len(s.names.takers) == 0 {
+		return nil
+	}
+	add := func(kind naming.Kind, name string, at ast.Span) {
+		of := f.codeAt(at)
+		asked = append(asked, asking{of, calling.Trigger{Kind: calling.Template, On: calling.Subject{Name: name}, At: at}})
+		for _, path := range g.templates[templateName{kind, name}] {
+			f.found[of] = append(f.found[of], graphEdge{to: Code{Path: path}, at: at, by: Framework, kind: calling.Template, on: calling.Subject{Name: name}})
+		}
+	}
+	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
+		if len(s.renders.mayRender(n, f.seen.Src)) == 0 {
+			return true
+		}
+		for i, arg := range argsOf(n).All() {
+			if arg.Value().IsNil() {
+				continue
+			}
+			t, _, ok := s.names.taking(f.seen, f.in, n, i)
+			if !ok || !t.rendering.Renders {
+				continue
+			}
+			known := false
+			for atom := range f.seen.TypeOf(arg.Value().ID()).Atoms() {
+				if text, ok := atom.StringValue(); ok {
+					known = true
+					add(t.kind, text, arg.Value().Span())
+				}
+			}
+			if !known {
+				of := f.codeAt(arg.Span())
+				asked = append(asked, asking{of, calling.Trigger{Kind: calling.Template, On: calling.Subject{Open: true}, At: arg.Span()}})
+				f.found[of] = append(f.found[of], graphEdge{node: n.ID(), at: arg.Span(), by: Framework, kind: calling.Template, open: analyzer.Use{Kind: analyzer.UseInclude, Why: analyzer.UnknownFile}})
+			}
+		}
+		return true
+	})
+	for tag := range s.names.tagsOf(f.seen.Tree, f.seen.Src) {
+		if class := slices.IndexFunc(tag.Classes, func(name string) bool { _, ok := f.in.Class(name); return ok }); class >= 0 {
+			of := f.codeAt(tag.At)
+			for _, method := range append([]string{token.TextConstructor}, tag.Methods...) {
+				for _, to := range targets(f.in, calling.Target{Class: tag.Classes[class], Method: method}, Code{}) {
+					f.prefer(of, graphEdge{to: to, at: tag.At, by: Framework, kind: calling.Template, on: calling.Subject{Name: tag.At.Text(f.seen.Src)}})
+				}
+			}
+			continue
+		}
+		add(naming.Component, tag.At.Text(f.seen.Src), tag.At)
+	}
+	return asked
+}
+
+// nameTemplates finds which templates a name renders.
+func (g *Graph) nameTemplates() {
+	if g.templates != nil {
+		return
+	}
+	g.templates = map[templateName][]string{}
+	for _, path := range g.s.Files() {
+		for _, name := range g.s.names.ofTemplate(path) {
+			g.templates[name] = append(g.templates[name], path)
+		}
+	}
+}

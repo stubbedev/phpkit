@@ -1,0 +1,164 @@
+package calling
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+)
+
+// Parameter is one of an attribute, by its position and its name. Without a name there is none.
+type Parameter struct {
+	At   int
+	Name string
+}
+
+// Marking is an attribute by which a framework runs the method that it is on, or one of the class
+// that it is on.
+type Marking struct {
+	Kind      Kind
+	Attribute string
+	// On has what makes it run, or else that is what the first parameter of the method takes where
+	// Taken is set.
+	On    Parameter
+	Taken bool
+	// Method names the method where the attribute is on a class, and Methods are those that run if
+	// that is not given.
+	Method  Parameter
+	Methods Methods
+	// Named gives the name of the method for a subject, where nothing else tells it.
+	Named func(subject string) string
+	// Subject gives the name that stands for one, as that of a command without its aliases.
+	Subject func(string) string
+}
+
+// marked finds what the attributes of a class and its methods have a framework run.
+func (f *fileReader) marked(n ast.Node) {
+	decl, ok := symbols.ClassDeclOf(n)
+	if !ok || len(f.marking) == 0 {
+		return
+	}
+	name, ok := f.File.Declared(decl)
+	if !ok {
+		return
+	}
+	k, ok := f.Class(name)
+	if !ok {
+		return
+	}
+	f.marks(k, token.TextNone, decl.Attrs)
+	for _, member := range decl.Members.All() {
+		if m, ok := ast.As[ast.Method](member); ok {
+			f.marks(k, m.Name().Span().Text(f.Src), m.Attrs())
+		}
+	}
+}
+
+func (f *fileReader) marks(k codex.Class, method string, groups ast.Nodes[ast.AttributeGroup]) {
+	for _, g := range groups.All() {
+		for _, a := range g.Attrs().All() {
+			r, ok := f.Names.Lookup(a.Name().ID())
+			if !ok {
+				continue
+			}
+			for i := range f.marking {
+				if f.Below(r.Name, f.marking[i].Attribute) {
+					f.mark(k, method, a, &f.marking[i])
+				}
+			}
+		}
+	}
+}
+
+func (f *fileReader) mark(k codex.Class, method string, a ast.Attribute, rule *Marking) {
+	var subjects []Subject
+	if x, ok := f.passed(a, rule.On); ok {
+		subjects = f.Subjects(x)
+	}
+	methods := []string{method}
+	if method == token.TextNone {
+		methods = rule.Methods.Of(k)
+		if x, ok := f.passed(a, rule.Method); ok {
+			if text, ok := f.File.Text(x); ok {
+				methods = []string{text}
+			}
+		} else if rule.Named != nil && len(subjects) == 1 {
+			methods = append(Methods{Each: []string{rule.Named(subjects[0].String())}}.Of(k), methods...)
+		}
+	}
+	for _, name := range methods {
+		target := Target{Class: k.Name(), Method: name}
+		on := subjects
+		if len(on) == 0 && rule.Taken {
+			on = f.taken(Handler{Form: IsMethod, Target: target})
+		}
+		if len(on) == 0 {
+			on = []Subject{{}}
+		}
+		for _, one := range on {
+			if rule.Subject != nil {
+				one.Name = rule.Subject(one.Name)
+			}
+			f.found.Run(Call{Kind: rule.Kind, On: one, Runs: target, At: a.Span(), Itself: true})
+		}
+	}
+}
+
+func (in Reading) passed(a ast.Attribute, p Parameter) (ast.Expr, bool) {
+	if p.Name == token.TextNone {
+		return ast.Expr{}, false
+	}
+	return a.Args().Find(p.At, p.Name, in.Src)
+}
+
+// hooks finds the methods that a class has in place of one of a framework, which may call it.
+func (f *fileReader) hooks(class codex.ClassLike, k codex.Class) {
+	if len(f.namespaces) == 0 || f.isOwn(k.Name()) {
+		return
+	}
+	known := map[Target]struct{}{}
+	for _, call := range f.found.Calls {
+		known[call.Runs] = struct{}{}
+	}
+	for look := range k.Members() {
+		if look.Member().Kind() != symbols.Method || look.Abstract() || look.Visibility() == symbols.Private || f.isOwn(look.Declaring().Name()) || token.EqualFoldASCII(look.Name(), token.TextConstructor) {
+			continue
+		}
+		target := Target{Class: k.Name(), Method: look.Name()}
+		if _, told := known[target]; told {
+			continue
+		}
+		for over := range look.Overridden() {
+			if f.isOwn(over.Declaring().Name()) {
+				f.found.Run(Call{Kind: Hook, Runs: target, At: class.NameSpan(), Itself: true, Certainty: Possible})
+				break
+			}
+		}
+	}
+}
+
+// MayTrigger tells whether the framework itself may trigger what is registered for a subject: a name,
+// as that of an event, or a class of its own.
+func (r *Reader) MayTrigger(kind Kind, on Subject) bool {
+	return kind == Event && on != Subject{} && (on.Class == token.TextNone || r.isOwn(on.Class))
+}
+
+func (r *Reader) isOwn(class string) bool {
+	return slices.ContainsFunc(r.namespaces, func(namespace string) bool { return token.HasPrefixFold(class, namespace) })
+}
+
+// Method gives the method that a text of a configuration names, as Class::method, or the First of a
+// class that it names alone.
+func Method(text, alone string) (Target, bool) {
+	text = strings.TrimPrefix(text, token.TextNamespaceSeparator)
+	for _, mark := range [...]string{token.TextDoubleColon, methodMark} {
+		if class, method, ok := strings.Cut(text, mark); ok {
+			return Target{Class: class, Method: method}, lexer.IsLabel(method)
+		}
+	}
+	return Target{Class: text, Method: alone}, text != token.TextNone
+}

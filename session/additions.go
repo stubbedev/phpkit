@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
@@ -18,6 +19,7 @@ type additions struct {
 	extend    []plugins.Extend
 	names     []naming.Names
 	templates templates
+	calls     []calling.Rules
 }
 
 func combine(sources []string, found []plugins.Facts) additions {
@@ -29,6 +31,7 @@ func combine(sources []string, found []plugins.Facts) additions {
 		further = append(further, facts.Sources...)
 		excludes = append(excludes, facts.Excludes...)
 		out.names = append(out.names, facts.Names)
+		out.calls = append(out.calls, facts.Calls)
 		out.templates.Templates = append(out.templates.Templates, facts.Templates...)
 		for _, t := range facts.Templates {
 			further = append(further, t.Files...)

@@ -1,0 +1,180 @@
+App\Facades\Ledger::getFacadeAccessor
+	app/Facades/Ledger.php:7 hook possible
+App\Http\Controllers\AdminController::dashboard
+	routes/admin.php:6 route App\Http\Controllers\AdminController::dashboard certain
+	routes/admin.php:6 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:63 route admin.dashboard possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/ReportTest.php:18 route App\Http\Controllers\AdminController::dashboard certain
+App\Http\Controllers\AdminController::settings
+	routes/admin.php:9 route App\Http\Controllers\AdminController::settings certain
+	routes/admin.php:9 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:64 route GET /admin/settings possible
+	tests/Feature/OrderTest.php:74 route ? possible
+App\Http\Controllers\Api\OrderController::index
+	routes/api.php:6 route App\Http\Controllers\Api\OrderController::index certain
+	routes/api.php:6 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:69 route GET /api/orders certain
+	tests/Feature/OrderTest.php:74 route ? possible
+App\Http\Controllers\Back\UserController::index
+	routes/back.php:6 route App\Http\Controllers\Back\UserController::index certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/RegistrationTest.php:13 route back.users.index possible
+App\Http\Controllers\Back\UserController::show
+	routes/back.php:6 route App\Http\Controllers\Back\UserController::show certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/RegistrationTest.php:12 route GET /back/users/7 possible
+App\Http\Controllers\OrderController::__construct
+	routes/web.php:9 route App\Http\Controllers\OrderController::destroy certain
+	tests/Feature/OrderTest.php:21 route orders.index certain
+	tests/Feature/OrderTest.php:26 route orders.show certain
+	tests/Feature/OrderTest.php:31 route POST /orders certain
+	tests/Feature/OrderTest.php:37 route PUT /orders/5 certain
+	tests/Feature/OrderTest.php:42 route DELETE /orders/5 certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:69 route GET /api/orders possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/PestOrderTest.php:7 route orders.index by name
+	tests/Feature/PestOrderTest.php:11 route POST /orders certain
+	tests/Feature/PestOrderTest.php:16 route orders.show by name
+	tests/Feature/PestOrderTest.php:17 route GET /orders/create certain
+	tests/Unit/PestUnitTest.php:4 route GET /orders by name
+App\Http\Controllers\OrderController::index
+	routes/web.php:9 route App\Http\Controllers\OrderController::index certain
+	tests/Feature/OrderTest.php:21 route orders.index certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:69 route GET /api/orders possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/PestOrderTest.php:7 route orders.index by name
+	tests/Unit/PestUnitTest.php:4 route GET /orders by name
+App\Http\Controllers\OrderController::create
+	routes/web.php:9 route App\Http\Controllers\OrderController::create certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/PestOrderTest.php:17 route GET /orders/create certain
+App\Http\Controllers\OrderController::store
+	routes/web.php:9 route App\Http\Controllers\OrderController::store certain
+	tests/Feature/OrderTest.php:31 route POST /orders certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/PestOrderTest.php:11 route POST /orders certain
+App\Http\Controllers\OrderController::show
+	routes/web.php:9 route App\Http\Controllers\OrderController::show certain
+	tests/Feature/OrderTest.php:26 route orders.show certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/PestOrderTest.php:16 route orders.show by name
+	tests/Feature/PestOrderTest.php:17 route GET /orders/create certain
+App\Http\Controllers\OrderController::edit
+	routes/web.php:9 route App\Http\Controllers\OrderController::edit certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+App\Http\Controllers\OrderController::update
+	routes/web.php:9 route App\Http\Controllers\OrderController::update certain
+	tests/Feature/OrderTest.php:37 route PUT /orders/5 certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+App\Http\Controllers\OrderController::destroy
+	routes/web.php:9 route App\Http\Controllers\OrderController::destroy certain
+	tests/Feature/OrderTest.php:42 route DELETE /orders/5 certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+App\Http\Controllers\ProfileController::show
+	routes/web.php:14 route App\Http\Controllers\ProfileController::show certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+App\Http\Controllers\ProfileController::check
+	bootstrap/app.php:15 route App\Http\Controllers\ProfileController::check certain
+	bootstrap/app.php:15 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/RegistrationTest.php:11 route up.check certain
+App\Http\Controllers\ProfileController::booted
+	app/Providers/RouteServiceProvider.php:13 route App\Http\Controllers\ProfileController::booted certain
+	app/Providers/RouteServiceProvider.php:13 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/RegistrationTest.php:14 route GET /booted certain
+App\Http\Controllers\ProfileController::provided
+	routes/provided.php:6 route App\Http\Controllers\ProfileController::provided certain
+	routes/provided.php:6 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/RegistrationTest.php:15 route provided certain
+App\Http\Controllers\ReportController::__invoke
+	routes/web.php:11 route App\Http\Controllers\ReportController::__invoke certain
+	routes/web.php:11 route certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:52 route App\Http\Controllers\ReportController::__invoke certain
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/ReportTest.php:13 route App\Http\Controllers\ReportController::__invoke certain
+App\Http\Middleware\Audit::handle
+	bootstrap/app.php:22 middleware audited certain
+	bootstrap/app.php:24 middleware audited certain
+	routes/web.php:9 route App\Http\Controllers\OrderController::destroy certain
+	routes/web.php:9 middleware by name
+	tests/Feature/OrderTest.php:21 route orders.index certain
+	tests/Feature/OrderTest.php:26 route orders.show certain
+	tests/Feature/OrderTest.php:31 route POST /orders certain
+	tests/Feature/OrderTest.php:37 route PUT /orders/5 certain
+	tests/Feature/OrderTest.php:42 route DELETE /orders/5 certain
+	tests/Feature/OrderTest.php:47 route ? possible
+	tests/Feature/OrderTest.php:52 middleware App\Http\Controllers\ReportController::__invoke certain
+	tests/Feature/OrderTest.php:58 route ? possible
+	tests/Feature/OrderTest.php:69 route GET /api/orders possible
+	tests/Feature/OrderTest.php:74 route ? possible
+	tests/Feature/PestOrderTest.php:7 route orders.index by name
+	tests/Feature/PestOrderTest.php:11 route POST /orders certain
+	tests/Feature/PestOrderTest.php:16 route orders.show by name
+	tests/Feature/PestOrderTest.php:17 route GET /orders/create certain
+	tests/Feature/ReportTest.php:13 middleware App\Http\Controllers\ReportController::__invoke certain
+	tests/Unit/PestUnitTest.php:4 route GET /orders by name
+App\Providers\RouteServiceProvider::boot
+	app/Providers/RouteServiceProvider.php:9 setup certain
+Tests\Feature\OrderTest::setUp
+	tests/Feature/OrderTest.php:8 hook possible
+entry App\Facades\Ledger::getFacadeAccessor
+entry App\Http\Controllers\AdminController::dashboard
+entry App\Http\Controllers\AdminController::settings
+entry App\Http\Controllers\Api\OrderController::index
+entry App\Http\Controllers\Back\UserController::index
+entry App\Http\Controllers\Back\UserController::show
+entry App\Http\Controllers\OrderController::__construct
+entry App\Http\Controllers\OrderController::create
+entry App\Http\Controllers\OrderController::destroy
+entry App\Http\Controllers\OrderController::edit
+entry App\Http\Controllers\OrderController::index
+entry App\Http\Controllers\OrderController::show
+entry App\Http\Controllers\OrderController::store
+entry App\Http\Controllers\OrderController::update
+entry App\Http\Controllers\ProfileController::booted
+entry App\Http\Controllers\ProfileController::check
+entry App\Http\Controllers\ProfileController::provided
+entry App\Http\Controllers\ProfileController::show
+entry App\Http\Controllers\ReportController::__invoke
+entry App\Http\Middleware\Audit::handle
+entry App\Providers\RouteServiceProvider::boot
+entry Tests\Feature\OrderTest::setUp

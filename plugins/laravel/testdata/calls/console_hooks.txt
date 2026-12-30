@@ -1,0 +1,70 @@
+App\Console\Commands\Invoked::__invoke
+	app/Console/Commands/Invoked.php:7 command certain
+	routes/console.php:16 command certain
+App\Console\Commands\Lifecycle::handle
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::isHidden
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::initialize
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::interact
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::isolatableId
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::isolationLockExpiresAt
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::promptForMissingArgumentsUsing
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Lifecycle::afterPromptingForMissingArguments
+	app/Console/Commands/Lifecycle.php:9 command certain
+	tests/Feature/CommandsTest.php:11 command app:lifecycle certain
+App\Console\Commands\Plain::handle
+	app/Console/Commands/Plain.php:7 command certain
+	tests/Feature/CommandsTest.php:12 command app:plain certain
+App\Console\Commands\Plain::isolatableId
+	app/Console/Commands/Plain.php:7 command certain
+	tests/Feature/CommandsTest.php:12 command app:plain certain
+App\Console\Commands\Plain::promptForMissingArgumentsUsing
+	app/Console/Commands/Plain.php:7 command certain
+	tests/Feature/CommandsTest.php:12 command app:plain certain
+App\Jobs\Nightly::handle
+	routes/console.php:14 job certain
+App\Models\Post::prunable
+	app/Uses/Prunes.php:12 model certain
+	app/Uses/Prunes.php:14 model certain
+	routes/console.php:15 command model:prune certain
+App\Models\Post::pruning
+	app/Uses/Prunes.php:12 model certain
+	app/Uses/Prunes.php:14 model certain
+	routes/console.php:15 command model:prune certain
+App\Models\Visit::prunable
+	app/Uses/Prunes.php:13 model certain
+	routes/console.php:15 command model:prune certain
+App\Models\Visit::pruning
+	app/Uses/Prunes.php:13 model certain
+	routes/console.php:15 command model:prune certain
+file routes/console.php
+	routes/console.php:9 command report certain
+entry App\Console\Commands\Invoked::__invoke
+entry App\Console\Commands\Lifecycle::afterPromptingForMissingArguments
+entry App\Console\Commands\Lifecycle::handle
+entry App\Console\Commands\Lifecycle::initialize
+entry App\Console\Commands\Lifecycle::interact
+entry App\Console\Commands\Lifecycle::isHidden
+entry App\Console\Commands\Lifecycle::isolatableId
+entry App\Console\Commands\Lifecycle::isolationLockExpiresAt
+entry App\Console\Commands\Lifecycle::promptForMissingArgumentsUsing
+entry App\Console\Commands\Plain::handle
+entry App\Console\Commands\Plain::isolatableId
+entry App\Console\Commands\Plain::promptForMissingArgumentsUsing
+entry App\Models\Post::prunable
+entry App\Models\Post::pruning
+entry App\Models\Visit::prunable
+entry App\Models\Visit::pruning

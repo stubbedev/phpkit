@@ -1,0 +1,69 @@
+App\Http\Controllers\ProfileController::show
+	routes/web.php:6 route App\Http\Controllers\ProfileController::show certain
+	routes/web.php:6 route certain
+App\Livewire\Counter::mount
+	app/Livewire/Counter.php:10 route certain
+App\Livewire\Counter::hydrate
+	app/Livewire/Counter.php:10 route certain
+App\Livewire\Counter::updatingCount
+	app/Livewire/Counter.php:10 route certain
+App\Livewire\Counter::render
+	app/Livewire/Counter.php:10 route certain
+App\Livewire\Search::updatedQuery
+	app/Livewire/Search.php:7 route certain
+App\Providers\AppServiceProvider::boot
+	app/Providers/AppServiceProvider.php:14 setup certain
+App\View\Components\Alert::__construct
+	resources/views/profile.blade.php:5 template alert certain
+App\View\Components\Alert::render
+	app/View/Components/Alert.php:8 hook possible
+	resources/views/profile.blade.php:5 template alert certain
+App\View\Composers\CartComposer::compose
+	app/Mail/Digest.php:16 template emails.digest possible
+	app/Mail/Welcome.php:17 template emails.welcome possible
+	app/Notifications/Published.php:16 template emails.published possible
+	app/Providers/AppServiceProvider.php:24 template ? possible
+	resources/views/about.blade.php:1 template layouts.app possible
+	resources/views/badged.blade.php:1 template kit::badge possible
+	resources/views/feed.blade.php:1 template partials.item possible
+	resources/views/profile.blade.php:1 template layouts.app possible
+	resources/views/profile.blade.php:6 template button possible
+	resources/views/profile.blade.php:8 template partials.footer possible
+	resources/views/profile.blade.php:11 template partials.post possible
+	resources/views/profile.blade.php:12 template byline possible
+	resources/views/stamped.blade.php:2 template banner possible
+App\View\Composers\NavigationComposer::compose
+	app/Providers/AppServiceProvider.php:23 template layouts.* certain
+	resources/views/about.blade.php:1 template layouts.app certain
+	resources/views/profile.blade.php:1 template layouts.app certain
+App\View\Composers\ProfileComposer::compose
+	app/Providers/AppServiceProvider.php:22 template profile certain
+file kit/components/badge.blade.php
+	resources/views/badged.blade.php:1 template kit::badge certain
+file resources/views/components/button.blade.php
+	resources/views/profile.blade.php:6 template button certain
+file resources/views/components/byline.blade.php
+	resources/views/profile.blade.php:12 template byline certain
+file resources/views/emails/digest.blade.php
+	app/Mail/Digest.php:16 template emails.digest certain
+file resources/views/emails/published.blade.php
+	app/Notifications/Published.php:16 template emails.published certain
+file resources/views/emails/welcome.blade.php
+	app/Mail/Welcome.php:17 template emails.welcome certain
+file resources/views/layouts/app.blade.php
+	resources/views/about.blade.php:1 template layouts.app certain
+	resources/views/profile.blade.php:1 template layouts.app certain
+file resources/views/partials/footer.blade.php
+	resources/views/profile.blade.php:8 template partials.footer certain
+file resources/views/partials/item.blade.php
+	resources/views/feed.blade.php:1 template partials.item certain
+file resources/views/partials/post.blade.php
+	resources/views/profile.blade.php:11 template partials.post certain
+entry App\Http\Controllers\ProfileController::show
+entry App\Livewire\Counter::hydrate
+entry App\Livewire\Counter::mount
+entry App\Livewire\Counter::render
+entry App\Livewire\Counter::updatingCount
+entry App\Livewire\Search::updatedQuery
+entry App\Providers\AppServiceProvider::boot
+entry App\View\Components\Alert::render

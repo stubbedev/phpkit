@@ -1,0 +1,117 @@
+App\Broadcasting\OrderChannel::join
+	app/Uses/Channels.php:12 broadcast certain
+	routes/channels.php:6 broadcast certain
+App\Events\OrderUpdated::broadcastOn
+	app/Events/OrderUpdated.php:8 hook possible
+	app/Uses/Sends.php:29 broadcast certain
+App\Events\OrderUpdated::broadcastAs
+	app/Uses/Sends.php:29 broadcast certain
+App\Events\OrderUpdated::broadcastWith
+	app/Uses/Sends.php:29 broadcast certain
+App\Events\OrderUpdated::broadcastWhen
+	app/Uses/Sends.php:29 broadcast certain
+App\Events\SeatTaken::broadcastOn
+	app/Events/SeatTaken.php:8 hook possible
+App\Events\ShipmentMoved::broadcastOn
+	app/Events/ShipmentMoved.php:10 hook possible
+	app/Uses/Pending.php:12 broadcast certain
+	app/Uses/Pending.php:13 broadcast certain
+	app/Uses/Pending.php:14 broadcast certain
+App\Events\ShipmentMoved::dontBroadcastToCurrentUser
+	app/Uses/Pending.php:12 broadcast certain
+	app/Uses/Pending.php:13 broadcast certain
+	app/Uses/Pending.php:14 broadcast certain
+App\Events\ShipmentMoved::broadcastVia
+	app/Uses/Pending.php:12 broadcast certain
+	app/Uses/Pending.php:13 broadcast certain
+	app/Uses/Pending.php:14 broadcast certain
+App\Events\StockReserved::broadcastOn
+	app/Events/StockReserved.php:8 hook possible
+	app/Uses/Sends.php:30 broadcast certain
+App\Mail\OrderShipped::build
+	app/Uses/Sends.php:24 mail certain
+App\Mail\OrderShipped::envelope
+	app/Uses/Sends.php:24 mail certain
+App\Mail\OrderShipped::content
+	app/Uses/Sends.php:24 mail certain
+App\Mail\OrderShipped::attachments
+	app/Uses/Sends.php:24 mail certain
+App\Mail\OrderShipped::failed
+	app/Uses/Sends.php:24 mail certain
+App\Mail\OrderShipped::backoff
+	app/Uses/Sends.php:24 mail certain
+App\Models\Customer::preferredLocale
+	app/Models/Customer.php:7 hook possible
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:31 mail certain
+App\Models\Order::broadcastOn
+	app/Uses/Sends.php:32 broadcast certain
+App\Models\Order::broadcastWith
+	app/Uses/Sends.php:32 broadcast certain
+App\Models\Subscriber::preferredLocale
+	app/Models/Subscriber.php:7 hook possible
+	app/Uses/Calls.php:13 mail certain
+	app/Uses/Calls.php:14 mail certain
+	app/Uses/Calls.php:15 mail by name
+	app/Uses/Calls.php:17 mail certain
+App\Models\Track::broadcastAs
+	app/Uses/Sends.php:33 broadcast certain
+	app/Uses/Sends.php:34 broadcast certain
+App\Models\Track::broadcastTrashed
+	app/Uses/Sends.php:33 broadcast certain
+	app/Uses/Sends.php:34 broadcast certain
+App\Models\User::routeNotificationForMail
+	app/Uses/Sends.php:24 mail certain
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+App\Models\User::preferredLocale
+	app/Models/User.php:9 hook possible
+	app/Uses/Sends.php:24 mail certain
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+App\Models\User::receivesBroadcastNotificationsOn
+	app/Uses/Sends.php:24 mail certain
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+App\Notifications\InvoicePaid::via
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::toMail
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::toArray
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::toSlack
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::shouldSend
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::total
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::topic
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+entry App\Events\OrderUpdated::broadcastOn
+entry App\Events\SeatTaken::broadcastOn
+entry App\Events\ShipmentMoved::broadcastOn
+entry App\Events\StockReserved::broadcastOn
+entry App\Models\Customer::preferredLocale
+entry App\Models\Subscriber::preferredLocale
+entry App\Models\User::preferredLocale

@@ -119,6 +119,9 @@ When a file changes, `s.Set(path, src)` tells which files to analyze again.
 | What does a function do besides giving a result? | `s.Effects` |
 | What can it throw? | `s.Throws` |
 | What is reached from here, and what is dead? | `s.Graph` |
+| What uses this member, also through a framework, and what uses that? | `Graph.To` |
+| Which routes, commands, listeners and jobs run what? | `Graph.Calls`, `Graph.Entries` |
+| Which members does a change touch, and what takes from them? | `changes.Of`, `changes.Affected` |
 | Where does a value come from, and where does it go? | `s.Flow` |
 | Where is this declared and used? What does a rename change? | `s.SymbolsAt`, `s.Declaration`, `s.References` |
 | What can be typed here? | `s.CompletionsAt` |
@@ -150,6 +153,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | Package | Use it to |
 | --- | --- |
 | `session` | Open a project, update its files and get issues, types and variables per file |
+| `changes` | Compare two versions of files, or a diff, by the members they declare |
 | `fixes` | Get the edits that make an issue go away |
 | `hierarchy` | Go one step up or down from a class, or from a function to its callers and what it calls |
 | `refactor` | Get the edits that extract, inline, move or rewrite code and do not change what it does |
@@ -178,6 +182,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | --- | --- |
 | `plugins/all` | List every plugin, each applied to the projects that install its packages |
 | `plugins/<name>` | Teach the analyzer what one framework or library does at run time, and list what it finds: services, entities, tables, hooks, ... |
+| `plugins/calling` | What frameworks run without a call being written, for a plugin to tell |
 | `plugins/naming` | Kinds of names that frameworks have in strings, for a plugin to give |
 | `plugins/laravel/discovery` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |

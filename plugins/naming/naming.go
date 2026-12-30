@@ -136,6 +136,8 @@ type Tag struct {
 	// At is where the name of the component is written.
 	At      ast.Span
 	Classes []string
+	// Methods are those that run of the class, next to its constructor.
+	Methods []string
 	Passed  []TagVariable
 	// More are the places of expressions that give arrays of further variables.
 	More []ast.Span

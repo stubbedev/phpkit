@@ -58,6 +58,7 @@ const (
 	classTranslatorFacade  = `Illuminate\Support\Facades\Lang`
 	functionConfig         = "config"
 	functionRoute          = "route"
+	functionAction         = "action"
 	functionToRoute        = "to_route"
 	functionView           = "view"
 	functionTranslate      = "__"

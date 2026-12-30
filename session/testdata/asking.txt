@@ -21,6 +21,7 @@ never runs  Acme\Counted
 never runs  Acme\Basket
 never runs  Acme\Gift
 never runs  Acme\listed
+find is used by Acme\show written certain
 from 'id' in 3 steps
 from 'id' in 6 steps
 from $_GET in 7 steps
@@ -39,6 +40,8 @@ below Acme\Counted class Acme\Basket
 below Acme\Counted class Acme\Gift
 all: true
 does something else forget
+changed find signature
+changed forget body
 a generator: false
 listed return array_map($clean, explode(',', $names));
 a generator: false

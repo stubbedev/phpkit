@@ -1,0 +1,293 @@
+App\Casts\MoneyCast::get
+	app/Casts/MoneyCast.php:9 hook possible
+	app/Uses/Attributes.php:14 model certain
+	app/Uses/Attributes.php:24 model possible
+	app/Uses/Attributes.php:25 model possible
+	app/Uses/Attributes.php:26 model possible
+	app/Uses/More.php:13 model possible
+	app/Uses/Typed.php:16 model certain
+App\Casts\MoneyCast::set
+	app/Casts/MoneyCast.php:9 hook possible
+	app/Uses/Attributes.php:15 model certain
+	app/Uses/Attributes.php:17 model certain
+	app/Uses/Factories.php:11 model possible
+	app/Uses/More.php:12 model possible
+	app/Uses/More.php:16 model possible
+	app/Uses/More.php:17 model possible
+App\Models\Author::posts
+	app/Uses/Lifecycle.php:18 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Untyped.php:12 model by name
+	app/Uses/Untyped.php:13 model by name
+	app/Uses/Untyped.php:14 model by name
+App\Models\Comment::editor
+	app/Uses/Untyped.php:11 model certain
+	app/Uses/Untyped.php:12 model certain
+	app/Uses/Untyped.php:13 model certain
+	app/Uses/Untyped.php:14 model certain
+App\Models\Comment::post
+	app/Uses/More.php:15 model certain
+App\Models\Post::comments
+	app/Uses/More.php:15 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/Relations.php:12 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:18 model possible
+	app/Uses/Relations.php:19 model certain
+App\Models\Post::author
+	app/Uses/More.php:17 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:17 model certain
+	app/Uses/Relations.php:18 model possible
+App\Models\Post::getTitleAttribute
+	app/Uses/Attributes.php:11 model certain
+	app/Uses/Attributes.php:19 model certain
+	app/Uses/Attributes.php:24 model possible
+	app/Uses/Attributes.php:25 model possible
+	app/Uses/Attributes.php:26 model possible
+	app/Uses/More.php:13 model possible
+App\Models\Post::setTitleAttribute
+	app/Uses/Attributes.php:12 model certain
+	app/Uses/Attributes.php:16 model certain
+	app/Uses/Attributes.php:18 model certain
+	app/Uses/Factories.php:11 model possible
+	app/Uses/More.php:12 model possible
+	app/Uses/More.php:16 model possible
+	app/Uses/More.php:17 model possible
+App\Models\Post::summary
+	app/Uses/Attributes.php:13 model certain
+	app/Uses/Attributes.php:24 model possible
+	app/Uses/Attributes.php:25 model possible
+	app/Uses/Attributes.php:26 model possible
+	app/Uses/Factories.php:11 model possible
+	app/Uses/More.php:12 model possible
+	app/Uses/More.php:13 model possible
+	app/Uses/More.php:16 model possible
+	app/Uses/More.php:17 model possible
+App\Models\Post::booted
+	app/Models/Author.php:13 model certain
+	app/Models/Comment.php:26 model certain
+	app/Models/Post.php:30 model certain
+	app/Models/Post.php:36 model certain
+	app/Models/Post.php:55 model certain
+	app/Models/Post.php:60 model certain
+	app/Uses/Attributes.php:16 model certain
+	app/Uses/Attributes.php:17 model certain
+	app/Uses/Attributes.php:18 model certain
+	app/Uses/Attributes.php:24 model certain
+	app/Uses/Attributes.php:26 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Lifecycle.php:13 model certain
+	app/Uses/Lifecycle.php:14 model certain
+	app/Uses/Lifecycle.php:14 model certain
+	app/Uses/Lifecycle.php:19 model certain
+	app/Uses/Lifecycle.php:19 model certain
+	app/Uses/More.php:12 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:17 model certain
+	app/Uses/Relations.php:18 model certain
+	app/Uses/Relations.php:19 model certain
+App\Models\Post::prunable
+	app/Uses/Prune.php:11 command model:prune certain
+App\Models\Post::pruning
+	app/Uses/Prune.php:11 command model:prune certain
+App\Models\Post::toArray
+	app/Models/Post.php:17 hook possible
+	app/Uses/Attributes.php:24 model certain
+	app/Uses/Attributes.php:25 response possible
+	app/Uses/More.php:13 model certain
+	app/Uses/Typed.php:13 model by name
+App\Models\Profile::casts
+	app/Models/Profile.php:14 hook possible
+App\Models\Profile::badge
+	app/Uses/Typed.php:14 model certain
+App\Models\Profile::plain
+	app/Uses/Typed.php:15 model certain
+App\Models\Sluggable::bootSluggable
+	app/Models/Author.php:13 model certain
+	app/Models/Comment.php:26 model certain
+	app/Models/Post.php:30 model certain
+	app/Models/Post.php:36 model certain
+	app/Models/Post.php:55 model certain
+	app/Models/Post.php:60 model certain
+	app/Uses/Attributes.php:16 model certain
+	app/Uses/Attributes.php:17 model certain
+	app/Uses/Attributes.php:18 model certain
+	app/Uses/Attributes.php:24 model certain
+	app/Uses/Attributes.php:26 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Lifecycle.php:13 model certain
+	app/Uses/Lifecycle.php:14 model certain
+	app/Uses/Lifecycle.php:14 model certain
+	app/Uses/Lifecycle.php:19 model certain
+	app/Uses/Lifecycle.php:19 model certain
+	app/Uses/More.php:12 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:17 model certain
+	app/Uses/Relations.php:18 model certain
+	app/Uses/Relations.php:19 model certain
+App\Models\Sluggable::initializeSluggable
+	app/Models/Author.php:13 model certain
+	app/Models/Comment.php:26 model certain
+	app/Models/Post.php:30 model certain
+	app/Models/Post.php:36 model certain
+	app/Models/Post.php:55 model certain
+	app/Models/Post.php:60 model certain
+	app/Uses/Attributes.php:16 model certain
+	app/Uses/Attributes.php:17 model certain
+	app/Uses/Attributes.php:18 model certain
+	app/Uses/Attributes.php:24 model certain
+	app/Uses/Attributes.php:26 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Lifecycle.php:13 model certain
+	app/Uses/Lifecycle.php:14 model certain
+	app/Uses/Lifecycle.php:14 model certain
+	app/Uses/Lifecycle.php:19 model certain
+	app/Uses/Lifecycle.php:19 model certain
+	app/Uses/More.php:12 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:13 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:13 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:14 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:15 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:16 model certain
+	app/Uses/Relations.php:17 model certain
+	app/Uses/Relations.php:18 model certain
+	app/Uses/Relations.php:19 model certain
+App\Observers\CommentObserver::created
+	app/Providers/EventServiceProvider.php:14 model App\Models\Comment::created certain
+	app/Uses/Lifecycle.php:16 model App\Models\Comment::created certain
+App\Observers\CommentObserver::retrieved
+	app/Models/Post.php:30 model App\Models\Comment::retrieved certain
+	app/Providers/EventServiceProvider.php:14 model App\Models\Comment::retrieved certain
+	app/Uses/Lifecycle.php:15 model App\Models\Comment::retrieved certain
+	app/Uses/More.php:14 model App\Models\Comment::retrieved certain
+	app/Uses/Typed.php:11 model retrieved by name
+	app/Uses/Untyped.php:12 model App\Models\Comment::retrieved certain
+App\Observers\PostObserver::updated
+	app/Providers/EventServiceProvider.php:15 model App\Models\Post::updated certain
+App\Providers\AppServiceProvider::boot
+	app/Providers/AppServiceProvider.php:8 setup certain
+	app/Uses/Attributes.php:17 model Illuminate\Database\Eloquent\Builder::creating certain
+	app/Uses/Lifecycle.php:16 model Illuminate\Database\Query\Builder::creating certain
+	app/Uses/Lifecycle.php:17 model Illuminate\Database\Eloquent\Builder::creating certain
+App\Scopes\PublishedScope::apply
+	app/Models/Author.php:13 model App\Models\Post::retrieved certain
+	app/Models/Comment.php:26 model App\Models\Post::retrieved certain
+	app/Models/Post.php:16 model App\Models\Post certain
+	app/Scopes/PublishedScope.php:9 hook possible
+	app/Uses/Attributes.php:17 model App\Models\Post::created certain
+	app/Uses/Factories.php:11 model App\Models\Post::created certain
+	app/Uses/Lifecycle.php:19 model App\Models\Post::queried certain
+	app/Uses/More.php:13 model App\Models\Post::retrieved certain
+	app/Uses/More.php:16 model App\Models\Post::created certain
+	app/Uses/More.php:17 model App\Models\Post::created certain
+	app/Uses/Relations.php:13 model App\Models\Post::retrieved certain
+	app/Uses/Relations.php:14 model App\Models\Post::retrieved certain
+	app/Uses/Relations.php:15 model App\Models\Post::queried certain
+	app/Uses/Relations.php:16 model App\Models\Post::retrieved certain
+	app/Uses/Typed.php:11 model retrieved by name
+App\Scopes\VisibleScope::apply
+	app/Models/Author.php:13 model App\Models\Post::retrieved certain
+	app/Models/Comment.php:26 model App\Models\Post::retrieved certain
+	app/Models/Post.php:55 model Illuminate\Database\Query\Builder certain
+	app/Scopes/VisibleScope.php:9 hook possible
+	app/Uses/Attributes.php:17 model Illuminate\Database\Eloquent\Builder::created certain
+	app/Uses/Factories.php:11 model App\Models\Post::created certain
+	app/Uses/Lifecycle.php:15 model Illuminate\Database\Eloquent\Builder::retrieved certain
+	app/Uses/Lifecycle.php:16 model Illuminate\Database\Query\Builder::updated certain
+	app/Uses/Lifecycle.php:17 model Illuminate\Database\Eloquent\Builder::created certain
+	app/Uses/Lifecycle.php:19 model Illuminate\Database\Eloquent\Builder::queried certain
+	app/Uses/More.php:13 model Illuminate\Database\Eloquent\Builder::retrieved certain
+	app/Uses/More.php:14 model Illuminate\Database\Eloquent\Builder::retrieved certain
+	app/Uses/More.php:16 model App\Models\Post::created certain
+	app/Uses/More.php:17 model App\Models\Post::created certain
+	app/Uses/Relations.php:13 model Illuminate\Database\Eloquent\Builder::retrieved certain
+	app/Uses/Relations.php:14 model Illuminate\Database\Eloquent\Builder::retrieved certain
+	app/Uses/Relations.php:15 model Illuminate\Database\Eloquent\Builder::queried certain
+	app/Uses/Relations.php:16 model Illuminate\Database\Eloquent\Builder::retrieved certain
+	app/Uses/Typed.php:11 model retrieved by name
+	app/Uses/Untyped.php:12 model Illuminate\Database\Eloquent\Builder::retrieved certain
+Database\Factories\PostFactory::definition
+	app/Uses/Factories.php:11 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:17 model certain
+	database/factories/PostFactory.php:9 hook possible
+Database\Factories\PostFactory::configure
+	app/Uses/Factories.php:11 model certain
+	app/Uses/Factories.php:11 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:16 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	app/Uses/More.php:17 model certain
+	database/factories/PostFactory.php:9 hook possible
+entry App\Casts\MoneyCast::get
+entry App\Casts\MoneyCast::set
+entry App\Models\Post::prunable
+entry App\Models\Post::pruning
+entry App\Models\Post::toArray
+entry App\Models\Profile::casts
+entry App\Providers\AppServiceProvider::boot
+entry App\Scopes\PublishedScope::apply
+entry App\Scopes\VisibleScope::apply
+entry Database\Factories\PostFactory::configure
+entry Database\Factories\PostFactory::definition
