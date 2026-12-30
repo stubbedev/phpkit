@@ -1099,6 +1099,14 @@ func TestPluginFacts(t *testing.T) {
 			t.Errorf(errFound, addedFile, false)
 		}
 	})
+	added := session.Symbol{Kind: session.SymbolClass, Name: classAdded}
+	declared, _ := s.Declaration(added)
+	if src, err := s.Source(declared.Path); src != edited(t, addedFile) || err != nil {
+		t.Errorf(errContext, src, err)
+	}
+	if _, err := s.Documentation(added); err != nil {
+		t.Error(err)
+	}
 	inspect(t, s, invoiceFile)
 	inspect(t, s, invoiceFile)
 	set(t, s, entityFile)

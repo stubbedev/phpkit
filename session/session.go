@@ -41,6 +41,8 @@ type Session struct {
 	config  analyzer.Config
 	extend  []plugins.Extend
 	host    fs.FS
+	// declared are the texts of what plugins declare, by a path that is no file.
+	declared map[string]string
 
 	gate     *gate
 	index    *project.Index
@@ -127,7 +129,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: root.Host.FS, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
+	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
@@ -146,6 +148,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 			return nil, fmt.Errorf(errDeclare, root.Dir, err)
 		}
 		s.set(src.Path, declared)
+		s.declared[src.Path] = src.Src
 	}
 	if err := s.scan(added.sources, analysed); err != nil {
 		return nil, fmt.Errorf(errScan, root.Dir, err)

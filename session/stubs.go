@@ -76,8 +76,8 @@ func writeStub(of Symbol, in Declarations) (text stub.Text, name string, ok bool
 	return stub.Text{}, token.TextNone, false
 }
 
-// Source gives the text of an analysed file as the session has it, and that of a path which
-// Declaration gives for what PHP itself declares: its signature with all that phpkit knows of
+// Source gives the text of an analysed file as the session has it, of what a plugin declares,
+// and that of a path which Declaration gives for what PHP itself declares: its signature with all that phpkit knows of
 // its types.
 func (s *Session) Source(path string) (src string, err error) {
 	if of, ok := stubOf(path); ok {
@@ -90,6 +90,9 @@ func (s *Session) Source(path string) (src string, err error) {
 		if !ok {
 			return token.TextNone, fmt.Errorf(errSource, path, ErrNotAnalysed)
 		}
+		return src, nil
+	}
+	if src, ok := s.declared[path]; ok {
 		return src, nil
 	}
 	s.gate.read()

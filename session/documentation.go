@@ -155,12 +155,14 @@ func (d documenting) at(l Location) (out comment, err error) {
 	if f, err := d.s.file(l.Path); err == nil {
 		return documented(f.input.Tree, f.input.Src, l.Span), nil
 	}
-	src, err := hostfs.ReadString(d.s.host, l.Path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return comment{}, nil
-	}
-	if err != nil {
-		return comment{}, hostfs.ReadError(l.Path, err)
+	src, declared := d.s.declared[l.Path]
+	if !declared {
+		if src, err = hostfs.ReadString(d.s.host, l.Path); errors.Is(err, fs.ErrNotExist) {
+			return comment{}, nil
+		}
+		if err != nil {
+			return comment{}, hostfs.ReadError(l.Path, err)
+		}
 	}
 	err = parser.Inspect(src, d.s.version, func(tree *ast.File) { out = documented(tree, src, l.Span) })
 	return out, err
