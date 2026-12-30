@@ -31,6 +31,9 @@ src/Missing.php: 1
   78: "" becomes ": \\Generator"
   117: "" becomes "#[\\Override]\n    "
   117: "" becomes ": string"
+src/Nested.php: 1
+  3: "" becomes "\n\nuse DateTimeImmutable;"
+  3: "" becomes "\n\nuse DateTime;"
 src/braced.php: 1
   3: "" becomes "\n\n    use DateTime;"
   8: "" becomes "\n    use DateTime;"

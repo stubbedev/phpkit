@@ -91,13 +91,13 @@ func (f *fixer) constants(use func(string)) {
 
 // imports offers each name of the project that ends in one that was not found.
 func (f *fixer) imports() {
-	of := importedBy[f.issue.Code]
+	of, message := importedBy[f.issue.Code], f.issue.Message()
 	ast.Covering(f.seen.Tree, f.issue.Span, func(n ast.Node) bool {
 		if n.Span() != f.issue.Span {
 			return true
 		}
 		ast.Walk(n, func(n ast.Node) bool {
-			if r, ok := f.seen.Names.Lookup(n.ID()); ok && r.Symbol == of.symbol && f.issue.Span.Covers(n.Span()) && !of.known(f.in, r) {
+			if r, ok := f.seen.Names.Lookup(n.ID()); ok && r.Symbol == of.symbol && f.issue.Span.Covers(n.Span()) && !of.known(f.in, r) && (phpedit.Names(message, r.Name) || phpedit.Names(message, r.Effective())) {
 				f.importsOf(of, f.text(n.Span()))
 			}
 			return true

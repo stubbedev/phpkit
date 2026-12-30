@@ -173,6 +173,12 @@ src/Missing.php: method App\Latest::overridden() overrides an inherited member b
 src/Missing.php: App\Latest::overridden has no return type
   Declare that it returns string
   117: "" becomes ": string"
+src/Nested.php: class App\Nested\DateTimeImmutable does not exist
+  Import DateTimeImmutable
+  3: "" becomes "\n\nuse DateTimeImmutable;"
+src/Nested.php: class App\Nested\DateTime does not exist
+  Import DateTime
+  3: "" becomes "\n\nuse DateTime;"
 src/braced.php: class One\DateTime does not exist
   Import DateTime
   3: "" becomes "\n\n    use DateTime;"

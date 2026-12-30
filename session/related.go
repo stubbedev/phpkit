@@ -7,7 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -64,21 +64,7 @@ func (r *relating) add(at Location) {
 }
 
 // names tells whether the message has a name that is not a part of a longer one.
-func (r *relating) names(name string) bool {
-	partOf := func(c byte) bool { return lexer.IsLabelChar(c) || c == token.CharBackslash }
-	for from := 0; ; {
-		at := strings.Index(r.message[from:], name)
-		if at < 0 {
-			return false
-		}
-		at += from
-		end := at + len(name)
-		if (at == 0 || !partOf(r.message[at-1])) && (end == len(r.message) || !partOf(r.message[end])) {
-			return true
-		}
-		from = end
-	}
-}
+func (r *relating) names(name string) bool { return phpedit.Names(r.message, name) }
 
 func (r *relating) used(n ast.Node) {
 	if of, ok := r.seen.Names.Lookup(n.ID()); ok && of.Symbol == names.Class {

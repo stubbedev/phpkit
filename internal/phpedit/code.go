@@ -121,3 +121,20 @@ func Last(src string, end uint32, indent, member string) ast.TextEdit {
 	}
 	return ast.TextEdit{Span: ast.Span{Start: uint32(len(body)), End: end}, Text: text + Indented(member, indent+Step) + token.TextNewline + indent}
 }
+
+// Names tells whether a text has a name that is not a part of a longer one.
+func Names(text, name string) bool {
+	partOf := func(c byte) bool { return lexer.IsLabelChar(c) || c == token.CharBackslash }
+	for from := 0; ; {
+		at := strings.Index(text[from:], name)
+		if at < 0 {
+			return false
+		}
+		at += from
+		end := at + len(name)
+		if (at == 0 || !partOf(text[at-1])) && (end == len(text) || !partOf(text[end])) {
+			return true
+		}
+		from = end
+	}
+}
