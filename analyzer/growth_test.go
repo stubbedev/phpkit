@@ -82,6 +82,8 @@ const (
 	comparingCases  = "straightconstants.txt"
 	writingCases    = "straightwrites.txt"
 	contractCases   = "straightcontracts.txt"
+	chainCases      = "straightchains.txt"
+	chainLinks      = 4
 	comparingTimes  = 40
 	inferringTimes  = 100
 	bodyCases       = "bodies.txt"
@@ -582,6 +584,14 @@ func TestComparisonsWithConstantsGrowLinearlyForPsalm(t *testing.T) {
 
 func TestContractsGrowLinearly(t *testing.T) {
 	straightGrowsLinearly(t, contractCases, forPsalm(), straightRepeats)
+}
+
+// TestChainsOfVariablesGrowLinearly has each variable of a chain use the one before twice, of
+// which it is asked with the proof rules what it may hold.
+func TestChainsOfVariablesGrowLinearly(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnableProofRules()
+	straightGrowsLinearly(t, chainCases, cfg, chainLinks)
 }
 
 func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repeats int) {

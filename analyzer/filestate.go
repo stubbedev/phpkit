@@ -25,6 +25,7 @@ func (a *Analyzer) leaveFile() {
 	wipe(&a.flow.leftThrown)
 	wipe(&a.flow.mixed.made)
 	a.references.wipe()
+	a.lossBuffers.wipe()
 	a.chunks.wipe()
 	a.declaredNames.reset()
 	a.propertyNames.reset()

@@ -157,7 +157,7 @@ type Analyzer struct {
 	failsOnly        map[codex.Member]bool
 	spareDemandWalks []*demandWalk
 	lasting          []lastingPath
-	neverNullAsked   []string
+	lossBuffers      lossBuffers
 	staticUses       staticUses
 	bodyUses         bodyUses
 	resultsKept      resultsKept

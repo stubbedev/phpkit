@@ -1,0 +1,4 @@
+# as straight.txt, with few repetitions, as the cost doubled with each one
+chainedobjects `<?php final class A { /** @var array<mixed> */ private array $k = []; private ?string $s = null; public function f(): void { /* repeated */ $this->k = $v0; if ($this->s !== null) { $this->o(); echo $this->s; } } private function o(): void { echo count($this->k); } }` `$v@ = ['a']; $v~ = array_merge($v@, $v@);` searched 1 -
+chainednulls `<?php final class A { private ?string $s = null; public function f(int $n): void { /* repeated */ $this->s = $v0; if ($this->s !== null) { $this->o(); echo $this->s; } } private function o(): void { echo $this->s; } }` `$v@ = 'a'; $v~ = $n > @ ? $v@ : $v@;` searched 1 "chunks variables"
+chainedcalls `<?php class A { public function g(): int { throw new TypeError; } } function f(int $n): int { /* repeated */ return $v0->g(); } echo f(1);` `$v@ = new A; $v~ = $n > @ ? $v@ : $v@;` searched 1 "chunks variables"

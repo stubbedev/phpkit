@@ -12,3 +12,4 @@ callingheirs methods 1 -
 heirswithhook methods 1 -
 lambdasofanother evaluations 1 passed
 unknowncallees names 1 passed
+propertywrites searched 1 -

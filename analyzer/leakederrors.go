@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"math"
 	"slices"
 	"strings"
 
@@ -115,7 +116,7 @@ func (s *leakSearch) leaving(c codex.Code) []string {
 	if s.a.cb.Builtin(c.File()) {
 		return nil
 	}
-	w := leakWalk{leakSearch: s, of: c}
+	w := leakWalk{leakSearch: s, of: c, restsOn: restsOnNone}
 	if tagged(c) {
 		for t := range c.Throws() {
 			w.errors(s.a.expand(s.a.arena.Import(t)))
@@ -183,11 +184,15 @@ type leakWalk struct {
 	assigned  map[string][]ast.Expr
 	mentioned map[string]int
 	resolving []string
-	// typed are the types of the calls and the properties read, but for those that depend on a
-	// variable which was being resolved: circles counts how often one was met.
+	// typed are the types of the calls and the properties read, and heldBy those of variables,
+	// but for those that depend on a variable which was being resolved: restsOn is the outermost
+	// of these in resolving that was met.
 	typed   map[ast.NodeID]types.Type
-	circles int
+	heldBy  map[string]types.Type
+	restsOn int
 }
+
+const restsOnNone = math.MaxInt
 
 type caughtError struct {
 	name   string
@@ -541,14 +546,15 @@ func (w *leakWalk) typeOnce(e ast.Expr) types.Type {
 	if known {
 		return t
 	}
-	circles := w.circles
-	t = w.typeFound(e)
-	if circles == w.circles {
-		if w.typed == nil {
-			w.typed = map[ast.NodeID]types.Type{}
-		}
-		w.typed[e.ID()] = t
+	t, restsOn := w.resting(func() types.Type { return w.typeFound(e) })
+	if restsOn != restsOnNone {
+		w.restsOn = min(w.restsOn, restsOn)
+		return t
 	}
+	if w.typed == nil {
+		w.typed = map[ast.NodeID]types.Type{}
+	}
+	w.typed[e.ID()] = t
 	return t
 }
 
@@ -582,13 +588,46 @@ func (w *leakWalk) held(name string) types.Type {
 	switch {
 	case name == token.TextThis && w.src.In.Self != token.TextNone:
 		return w.a.arena.Named(w.src.In.Self, types.Exact)
-	case slices.Contains(w.resolving, name):
-		w.circles++
+	}
+	if t, known := w.heldBy[name]; known {
+		return t
+	}
+	if at := slices.Index(w.resolving, name); at >= 0 {
+		w.restsOn = min(w.restsOn, at)
 		return types.Type{}
 	}
+	at := len(w.resolving)
 	w.resolving = append(w.resolving, name)
-	defer func() { w.resolving = w.resolving[:len(w.resolving)-1] }()
-	assigned := w.either(w.assignments()[name]...)
+	t, restsOn := w.resting(func() types.Type { return w.given(name) })
+	w.resolving = w.resolving[:at]
+	if restsOn < at {
+		w.restsOn = min(w.restsOn, restsOn)
+		return t
+	}
+	if w.heldBy == nil {
+		w.heldBy = map[string]types.Type{}
+	}
+	w.heldBy[name] = t
+	return t
+}
+
+// resting tells what a type rests on beside the type itself.
+func (w *leakWalk) resting(find func() types.Type) (types.Type, int) {
+	outer := w.restsOn
+	w.restsOn = restsOnNone
+	t := find()
+	restsOn := w.restsOn
+	w.restsOn = outer
+	return t, restsOn
+}
+
+// given gives the type of all that a variable is assigned or passed.
+func (w *leakWalk) given(name string) types.Type {
+	values := w.assignments()[name]
+	for _, value := range values {
+		w.a.searches(value.Node())
+	}
+	assigned := w.either(values...)
 	for p := range w.of.Params() {
 		if p.Name() == name {
 			return w.together([]types.Type{assigned, w.a.described(w.a.arena.Import(p.Native()), w.a.arena.Import(p.DocType()))})
