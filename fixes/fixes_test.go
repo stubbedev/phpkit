@@ -142,7 +142,7 @@ func TestFixes(t *testing.T) {
 	used := map[analyzer.Code]bool{}
 	for _, path := range s.Files() {
 		seen, _ := issuesOf(t, s, path)
-		name := strings.TrimPrefix(path, root+string(filepath.Separator))
+		name := filepath.ToSlash(strings.TrimPrefix(path, root+string(filepath.Separator)))
 		tried(t, s, path, name, func(issue analyzer.Issue, fix fixes.Fix) {
 			used[issue.Code] = true
 			fmt.Fprintf(&out, lineFix, name, issue.Message(), fix.Title)
