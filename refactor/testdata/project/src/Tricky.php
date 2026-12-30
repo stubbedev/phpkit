@@ -44,6 +44,11 @@ class Tricky
             $this->maybe(true),
             $this->floats(3),
             $this->piped(' a '),
+            $this->either(true, false),
+            $this->either(true, true),
+            $this->reserved(),
+            $this->told(),
+            $this->others(new \stdClass()),
         ];
     }
 
@@ -252,5 +257,64 @@ class Tricky
         $long = $text |> (fn (string $t): string => $t . $short);
 
         return $long;
+    }
+
+    public function either(bool $one, bool $other): string
+    {
+        $both = $this->differ($one, $other);
+        if ($one xor $other) {
+            $both = !$both;
+        }
+
+        return $both ? 'yes' : 'no';
+    }
+
+    private function differ(bool $one, bool $other): bool
+    {
+        return $one xor $other;
+    }
+
+    public function reserved(): string
+    {
+        $kinds = [];
+        foreach (['class', 'trait'] as $kind) {
+            foreach ([1, 2] as $n) {
+                if ($kind === 'trait') {
+                    continue 2;
+                }
+                $kinds[] = $kind . $n;
+            }
+        }
+
+        return implode(',', $kinds);
+    }
+
+    public function told(): string
+    {
+        return "of {$this->pair('a')[0]}" . $this->called(null);
+    }
+
+    /** @return list<string> */
+    private function pair(string $first): array
+    {
+        return [$first, 'b'];
+    }
+
+    /** @param static|callable|null $call */
+    private function called($call): string
+    {
+        return get_debug_type($call);
+    }
+
+    public function others(object $any): int
+    {
+        $left = [];
+        foreach ([$any] as $one) {
+            if (!$one instanceof self) {
+                $left[] = $one;
+            }
+        }
+
+        return count($left);
     }
 }

@@ -131,7 +131,7 @@ func (w *work) standsIn(of ast.Node, text string, value ast.Expr) (string, bool)
 		}
 	}
 	e, _ := ast.As[ast.Expr](of)
-	if delimited(parent, e) || value.Kind() != ast.KindNew && phpedit.Alone(value) && !value.Parenthesized() {
+	if delimited(parent, e) && !loose(value) || value.Kind() != ast.KindNew && phpedit.Alone(value) && !value.Parenthesized() {
 		return text, true
 	}
 	return parenthesized(text), true
@@ -206,10 +206,10 @@ func (w *work) inlineCall() {
 	e, _ := ast.As[ast.Expr](call)
 	chain := w.to(call)
 	parent := chain[len(chain)-2]
-	if parent.Kind() == ast.KindExprStmt {
+	if parent.Kind() == ast.KindExprStmt || slices.ContainsFunc(chain, func(n ast.Node) bool { return n.Kind() == ast.KindInterpolatedString }) {
 		return
 	}
-	if !delimited(parent, e) && (!phpedit.Alone(value) || value.Parenthesized()) {
+	if (!delimited(parent, e) || loose(value)) && (!phpedit.Alone(value) || value.Parenthesized()) {
 		text = parenthesized(text)
 	}
 	w.offer(Inline, titleInlineCall, ast.Span{}, ast.TextEdit{Span: call.Span(), Text: text})

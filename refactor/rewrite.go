@@ -472,6 +472,11 @@ func (w *work) nativeOf(doc types.Type) (string, bool) {
 	return phpedit.Native(w.seen.Tree.Version, w.className, doc)
 }
 
+// hasStatic tells of a type with static, which only a result can have.
+func hasStatic(written string) bool {
+	return slices.Contains(strings.Split(strings.TrimPrefix(written, phpedit.Nullable), alternative), token.TextStatic)
+}
+
 func (w *work) nativeParameter(p ast.Param, of ast.Node) {
 	if !p.Type().IsNil() || of.Kind() != ast.KindMethod && of.Kind() != ast.KindFunctionDecl {
 		return
@@ -489,7 +494,7 @@ func (w *work) nativeParameter(p ast.Param, of ast.Node) {
 			continue
 		}
 		text, ok := w.nativeOf(declared.DocType())
-		if !ok || text == token.TextVoid || text == token.TextNever || text == token.TextStatic || !w.takesDefault(declared) {
+		if !ok || text == token.TextVoid || text == token.TextNever || hasStatic(text) || !w.takesDefault(declared) {
 			return
 		}
 		at := p.Var().Span().Start
@@ -502,6 +507,7 @@ func (w *work) nativeParameter(p ast.Param, of ast.Node) {
 }
 
 const (
+	alternative = "|"
 	byReference = "&"
 	spread      = "."
 )
@@ -583,7 +589,7 @@ func (w *work) nativeProperty(p ast.Property) {
 	}
 	doc := look.Member().DocType()
 	text, ok := w.nativeOf(doc)
-	if !ok || text == token.TextVoid || text == token.TextNever || text == token.TextStatic || strings.Contains(text, token.TextCallable) {
+	if !ok || text == token.TextVoid || text == token.TextNever || hasStatic(text) || strings.Contains(text, token.TextCallable) {
 		return
 	}
 	at := item.Var().Span()

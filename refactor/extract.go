@@ -76,9 +76,12 @@ func (w *work) extractVariable() {
 		return used
 	})
 	stmt := w.beforeTag(chain[at].Span().Start)
-	written := token.TextVariablePrefix + name
+	written, value := token.TextVariablePrefix+name, w.text(e.Span())
+	if loose(e) {
+		value = parenthesized(value)
+	}
 	edits := ast.TextEdits{
-		phpedit.Insertion(stmt, written+assigned+w.text(e.Span())+statementEnds+token.TextNewline+phpedit.Indentation(w.seen.Src, stmt)),
+		phpedit.Insertion(stmt, written+assigned+value+statementEnds+token.TextNewline+phpedit.Indentation(w.seen.Src, stmt)),
 		{Span: e.Span(), Text: written},
 	}
 	w.offer(Extract, titleVariable, placed(edits, 0, len(token.TextVariablePrefix), len(name)), edits...)
@@ -135,7 +138,7 @@ func (w *work) extractConstant() {
 			member = true
 		case ast.KindClassDecl, ast.KindEnumDecl:
 			member = false
-		case ast.KindClosure, ast.KindArrowFunction, ast.KindInterpolatedString:
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindInterpolatedString, ast.KindBreak, ast.KindContinue:
 			return
 		}
 	}
@@ -166,7 +169,7 @@ func constantName(literal string) string {
 	}
 	name := strings.Join(strings.FieldsFunc(literal, func(r rune) bool { return r > unicode.MaxASCII || !lexer.IsLabelChar(byte(r)) }), noWord)
 	name = strings.Trim(strings.ToUpper(name), noWord)
-	if len(name) > longestInName || !lexer.IsLabel(name) {
+	if len(name) > longestInName || !lexer.IsLabel(name) || strings.EqualFold(name, token.TextClass) {
 		return nameConstant
 	}
 	return name
@@ -511,6 +514,22 @@ func (w *work) dedented(at ast.Span, indent string) string {
 	return strings.ReplaceAll(text, token.TextNewline+was, token.TextNewline+indent)
 }
 
+// sayable tells whether types mean something where the new function stands: one without a class
+// has no static.
+func (w *work) sayable(of ...types.Type) bool {
+	if _, _, ok := w.class(); ok {
+		return true
+	}
+	fine := true
+	for _, t := range of {
+		t.Walk(func(part types.Type) bool {
+			fine = fine && (part.Kind() != types.KindNamed || part.Late() == types.Exact)
+			return fine
+		})
+	}
+	return fine
+}
+
 type signature struct {
 	doc          string
 	params, args []string
@@ -532,7 +551,7 @@ func (w *work) signature(flows flow, returns []ast.Return, list ast.Nodes[ast.St
 		case token.TextStatic:
 			native = strings.Replace(native, token.TextStatic, token.TextSelf, 1)
 		}
-		if doc := phpedit.Told(arena, w.seen.TypeOf(in.read.ID()), enforced); doc != token.TextNone {
+		if doc := phpedit.Told(arena, w.seen.TypeOf(in.read.ID()), enforced); doc != token.TextNone && w.sayable(w.seen.TypeOf(in.read.ID())) {
 			lines = append(lines, phpdocParam+doc+phpedit.Space+in.name)
 		}
 		sig.args = append(sig.args, in.name)
@@ -582,7 +601,7 @@ func (w *work) signature(flows flow, returns []ast.Return, list ast.Nodes[ast.St
 			return nil
 		}
 		if !slices.ContainsFunc(known, types.Type.IsNil) {
-			if doc := phpedit.Told(arena, arena.Union(known...), sure); doc != token.TextNone {
+			if doc := phpedit.Told(arena, arena.Union(known...), sure); doc != token.TextNone && w.sayable(known...) {
 				lines = append(lines, phpdocReturn+doc)
 			}
 		}

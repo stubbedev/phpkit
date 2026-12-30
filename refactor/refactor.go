@@ -451,6 +451,19 @@ func delimited(parent ast.Node, e ast.Expr) bool {
 	return false
 }
 
+// loose tells of an operation that binds less than an assignment, as $a xor $b does.
+func loose(e ast.Expr) bool {
+	of, ok := ast.As[ast.Binary](e)
+	if !ok || e.Parenthesized() {
+		return false
+	}
+	switch of.Op() {
+	case token.And, token.Or, token.Xor:
+		return true
+	}
+	return false
+}
+
 func parenthesized(text string) string { return token.TextLeftParen + text + token.TextRightParen }
 
 // commented tells whether there is a comment in a place.

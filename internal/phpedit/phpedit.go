@@ -290,6 +290,9 @@ func usual(arena *types.Arena, t types.Type) types.Type {
 			return arena.List(usual(arena, atom.Value()), types.MaybeEmpty), true
 		case types.KindMixed:
 			return arena.Mixed(types.MixedAny), true
+		case types.KindObject:
+			// A docblock has no words for what an object is not.
+			return arena.Object(), true
 		}
 		return types.Type{}, false
 	})
