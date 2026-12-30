@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -29,10 +30,15 @@ const (
 	// looksGrow keeps the first stops close together, where the files are read.
 	looksGrow = 32
 
+	heldUp = 2 * time.Millisecond
+
 	errStopped    = "%s stopped at look %d gives %v"
 	errAfterStop  = "%s asked again after a stop at look %d gives\n%s\nwant\n%s"
 	errNeverEnded = "%s was never stopped"
 )
+
+// keepsWhatItRead are the searches that go on with what they took in before they were stopped.
+var keepsWhatItRead = map[string]bool{searchFrom: true, searchOrigins: true, searchReaches: true}
 
 // stopping is a context that is canceled once it was looked at a number of times.
 type stopping struct {
@@ -51,6 +57,32 @@ func (c *stopping) Err() error {
 		return context.Canceled
 	}
 	return nil
+}
+
+// stoppingLate is stopping where the one that finds it canceled is held up, so that others find it
+// going on after that.
+type stoppingLate struct {
+	stopping
+	canceled atomic.Bool
+}
+
+func stopLateAt(ctx context.Context, look int) *stoppingLate {
+	c := &stoppingLate{}
+	c.Context = ctx
+	c.left.Store(int64(look))
+	return c
+}
+
+func (c *stoppingLate) Err() error {
+	if c.canceled.Load() {
+		return context.Canceled
+	}
+	if c.left.Add(-1) != -1 {
+		return nil
+	}
+	time.Sleep(heldUp)
+	c.canceled.Store(true)
+	return context.Canceled
 }
 
 type place struct {
@@ -184,19 +216,27 @@ func TestStoppedSearchesCanBeAskedAgain(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for look := 0; ; look += 1 + look*look/looksGrow {
-			again := anew()
-			if _, err := again(stopAt(t.Context(), look)); err == nil {
-				if look == 0 {
-					t.Errorf(errNeverEnded, name)
-				}
-				break
-			} else if !errors.Is(err, context.Canceled) {
-				t.Errorf(errStopped, name, look, err)
+		checkStops(t, name, want, anew, func(look int) context.Context { return stopAt(t.Context(), look) })
+		if keepsWhatItRead[name] {
+			checkStops(t, name, want, anew, func(look int) context.Context { return stopLateAt(t.Context(), look) })
+		}
+	}
+}
+
+func checkStops(t *testing.T, name, want string, anew func() search, stop func(look int) context.Context) {
+	t.Helper()
+	for look := 0; ; look += 1 + look*look/looksGrow {
+		again := anew()
+		if _, err := again(stop(look)); err == nil {
+			if look == 0 {
+				t.Errorf(errNeverEnded, name)
 			}
-			if got, err := again(t.Context()); err != nil || got != want {
-				t.Errorf(errAfterStop, name, look, got, want)
-			}
+			return
+		} else if !errors.Is(err, context.Canceled) {
+			t.Errorf(errStopped, name, look, err)
+		}
+		if got, err := again(t.Context()); err != nil || got != want {
+			t.Errorf(errAfterStop, name, look, got, want)
 		}
 	}
 }

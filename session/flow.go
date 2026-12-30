@@ -281,6 +281,9 @@ func (f *Flow) found(w *flowWalk) FlowWalk {
 
 // reach takes in the code that leads on from a cell.
 func (f *Flow) reach(ctx context.Context, at cellID, forward, anyCall bool) {
+	if ctx.Err() != nil {
+		return
+	}
 	key := f.graph.cells[at].key
 	leaves := !key.ofFile()
 	switch key.kind {
@@ -334,10 +337,13 @@ func (f *Flow) load(path string) error {
 	return nil
 }
 
+// loadAll takes in what is left in the order of the files. Once it is stopped it takes in no file
+// behind one that it left out: the order of the steps that are as near goes by it.
 func (f *Flow) loadAll(ctx context.Context) {
 	if f.all {
 		return
 	}
+	stopped := false
 	paths := slices.DeleteFunc(f.s.Files(), func(path string) bool { return f.read[path] })
 	parallel.Ordered(len(paths), func(i int) *fileFlows {
 		if ctx.Err() != nil {
@@ -351,11 +357,12 @@ func (f *Flow) loadAll(ctx context.Context) {
 		f.s.Read(func(in Declarations) { found = f.s.flowsOf(paths[i], in, seen) })
 		return &found
 	}, func(i int, found *fileFlows) {
-		if found != nil {
+		stopped = stopped || found == nil && ctx.Err() != nil
+		if found != nil && !stopped {
 			f.add(paths[i], *found)
 		}
 	})
-	f.all = ctx.Err() == nil
+	f.all = !stopped
 }
 
 // add takes the flows of a file into the graph.
