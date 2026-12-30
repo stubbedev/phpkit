@@ -2,7 +2,6 @@ package csfixer
 
 import (
 	"strconv"
-	"strings"
 
 	"github.com/stubbedev/phpkit/format/internal/tokens"
 	"github.com/stubbedev/phpkit/token"
@@ -86,7 +85,7 @@ func (f *file) dirnameCall(i, argumentEnd int) (dirnameCall, bool) {
 	if !f.At(next).Is(token.IntegerLiteral) {
 		return call, false
 	}
-	call.number, call.levels = next, leadingNumber(f.At(next).Text)
+	call.number, call.levels = next, token.LeadingInt(f.At(next).Text)
 	next = f.Next(next)
 	if f.At(next).Is(token.Comma) {
 		call.parts = append(call.parts, next)
@@ -95,13 +94,6 @@ func (f *file) dirnameCall(i, argumentEnd int) (dirnameCall, bool) {
 	call.parts = append(call.parts, next)
 	call.end = next
 	return call, f.At(next).Is(token.RightParen)
-}
-
-// leadingNumber gives the number of the decimal digits that a text starts with, as PHP casts it.
-func leadingNumber(text string) int {
-	digits := len(text) - len(strings.TrimLeft(text, decimalDigits))
-	n, _ := strconv.Atoi(text[:digits])
-	return n
 }
 
 func (f *file) combineDirnames(inner []dirnameCall, outer dirnameCall) {

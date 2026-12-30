@@ -2,10 +2,22 @@ package token
 
 import (
 	"cmp"
+	"strconv"
 	"strings"
 )
 
 func IsDigit(c byte) bool { return c >= CharDigitZero && c <= CharDigitNine }
+
+// LeadingInt gives the number of the digits that a text starts with, as PHP casts it: 0 without
+// any, and the largest int where they are too many.
+func LeadingInt(s string) int {
+	end := 0
+	for end < len(s) && IsDigit(s[end]) {
+		end++
+	}
+	n, _ := strconv.Atoi(s[:end])
+	return n
+}
 
 // AppendLowerASCII is ToLowerASCII into a buffer, which it gives back.
 func AppendLowerASCII[S ~string | ~[]byte](dst []byte, s S) []byte {

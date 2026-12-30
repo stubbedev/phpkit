@@ -33,6 +33,8 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
   maps, and `Rules.Namespace` the namespace of a directory by them.
 - `Locate` finds the project root and vendor dir the same way without reading
   the maps, for `Installed` or when only the layout is needed.
+- `PHPVersion` gives the version of PHP that a `composer.json` is for: that of
+  `config.platform`, and else the lowest that it requires.
 - `Layout.Manifest` is the resolved manifest path; `Lock()` names its lock file
   as Composer does.
 - `OSHost` reads the process environment and the passwd entry; a `Host` built

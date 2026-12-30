@@ -3,14 +3,18 @@ package composer
 import "errors"
 
 var (
-	ErrFormat         = errors.New(msgFormat)
-	ErrRule           = errors.New(msgRule)
-	ErrManifestDir    = errors.New(msgManifestDir)
-	ErrSetting        = errors.New(msgSetting)
-	ErrEnvironment    = errors.New(msgEnvironment)
-	ErrSchema         = errors.New(msgSchema)
-	ErrConfigSource   = errors.New(msgConfigSource)
-	ErrRootPackage    = errors.New(msgRootPackage)
+	ErrFormat       = errors.New(msgFormat)
+	ErrRule         = errors.New(msgRule)
+	ErrManifestDir  = errors.New(msgManifestDir)
+	ErrSetting      = errors.New(msgSetting)
+	ErrEnvironment  = errors.New(msgEnvironment)
+	ErrSchema       = errors.New(msgSchema)
+	ErrConfigSource = errors.New(msgConfigSource)
+	ErrRootPackage  = errors.New(msgRootPackage)
+	// ErrNoRelease is given where a composer.json does not tell a version that it takes.
+	ErrNoRelease = errors.New(msgNoRelease)
+	// ErrConstraint is given for a constraint with a version that cannot be read.
+	ErrConstraint     = errors.New(msgConstraint)
 	errNotGenerated   = errors.New(msgNotGenerated)
 	errNotPHPArray    = errors.New(msgNotPHPArray)
 	errMissingField   = errors.New(msgMissingField)
@@ -30,6 +34,8 @@ const (
 	msgConfigSource  = "a config file Composer cannot merge"
 	msgRootPackage   = "a composer.json whose root package Composer refuses to load"
 	msgRootTypeError = "a TypeError"
+	msgNoRelease     = "no version that the project takes"
+	msgConstraint    = "a constraint without a version"
 
 	msgPackageNameForm     = "not a vendor name, a slash and a package name, each of words separated by -, . or _"
 	msgPackageNameReserved = "reserved"
@@ -71,6 +77,7 @@ const (
 	errSelfRequire     = "root package %s requires itself in %s: %w"
 	errLinkName        = "%s: %w: %w"
 	errVersionString   = "version %q is not a version Composer can normalize"
+	errNoVersionIn     = "%w: %s"
 	errConstraint      = "version constraint %q: Composer cannot parse %q"
 	errRootVersion     = "root package version: %w: %w"
 	errLinkConstraint  = "%s %s: %w: %w"

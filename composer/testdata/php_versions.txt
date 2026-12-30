@@ -1,0 +1,16 @@
+# The version of PHP that a project is for, or the error, then what its composer.json has.
+8.2 `{"require": {"php": "^8.2"}}`
+8.1 `{"require": {"php": ">=8.1 <8.5"}}`
+7.4 `{"require": {"php": "^7.4 || ^8.0"}}`
+7.4 `{"require": {"php": "^5.6|^7.0"}}`
+8.3 `{"require": {"php": "^8.1"}, "config": {"platform": {"php": "8.3.7"}}}`
+8.1 `{"require": {"php": "^8.1"}, "config": {"platform": {"php": false}}}`
+8.4 `{"require": {"php-64bit": "~8.4.0"}}`
+none `{"require": {"php": "*"}}`
+none `{"require": {"php": "<9"}}`
+none `{"require": {"monolog/monolog": "^3"}}`
+none `[]`
+format `7`
+none `{"require": {"php": ""}}`
+constraint `{"require": {"php": "^8.1 ||"}}`
+future `{"require": {"php": "^9.0"}}`

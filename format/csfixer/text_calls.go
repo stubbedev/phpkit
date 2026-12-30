@@ -25,10 +25,7 @@ const (
 	functionStrval            = "strval"
 )
 
-const (
-	decimalDigits = "0123456789"
-	quoteChars    = singleQuoteText + doubleQuoteText
-)
+const quoteChars = singleQuoteText + doubleQuoteText
 
 var (
 	argumentEnds = tokens.SetOf(token.Comma, token.RightParen)
