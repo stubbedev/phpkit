@@ -154,9 +154,14 @@ func (s *scope) slotsOf(name string) []slotReference {
 	return slots
 }
 
+// sharesSlot tells whether something else may hold what is written to a variable.
+func (s *scope) sharesSlot(name string) bool {
+	return s.references.live() > 0 && len(s.slotsOf(name)) > 0
+}
+
 func (s *scope) detach(name string) {
 	if number := s.vars.names.find(name); s.references.variable(number) != nil {
-		var moved []slotReference
+		moved := s.leftToAlias(number)
 		places := s.referringTo(number)
 		for _, i := range places {
 			r := s.references.at(int(i))
@@ -186,6 +191,29 @@ func (s *scope) detach(name string) {
 		s.vars.edit(i).alias = 0
 	}
 	s.letGo(name)
+}
+
+// leftToAlias gives the references of a variable to one that shares its value, which still
+// refers to the same slots once the variable is bound to something else.
+func (s *scope) leftToAlias(number int) []slotReference {
+	if !s.vars.holds(number) || s.vars.at(number).alias == 0 {
+		return nil
+	}
+	for i, v := range s.vars.all() {
+		if i == number || v.path || v.alias != s.vars.at(number).alias {
+			continue
+		}
+		var left []slotReference
+		for _, r := range s.references.named(number) {
+			if r.variable != v.name {
+				given := *r
+				given.name, given.from = v.name, 0
+				left = append(left, given)
+			}
+		}
+		return left
+	}
+	return nil
 }
 
 // keepShared keeps what several slots may still share by a reference that a variable is

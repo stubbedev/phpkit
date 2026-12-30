@@ -580,7 +580,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				a.thisNamed(name, useGlobal, st.Span())
 				a.fn.globals = append(a.fn.globals, name)
 				a.releasedRuns(v, s)
-				s.letGo(name)
+				s.detach(name)
 				s.set(name, a.globalType(name))
 				a.definedIn(variable, s)
 				s.expose(name)
@@ -609,7 +609,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				held = a.annotatedValue(token.TextNone, held)
 			}
 			a.releasedRuns(v.Var().Expr(), s)
-			s.letGo(name)
+			s.detach(name)
 			s.set(name, held)
 			a.definedIn(v.Var(), s)
 			s.expose(name)

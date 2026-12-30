@@ -98,6 +98,10 @@ plugins.php:141:9 invalid-return-statement PluginFixes\EntityManager::getReposit
 plugins.php:152:17 unread-property private property PluginFixes\Model::$attributes is never read
 precision.php:348:15 possibly-invalid-argument argument $listener of Precision\subscribe expects callable, array{Precision\Forwarding, 'anything'} given
 reachedwrites.php:176:1 missing-parameter-type ReachedWrites\raiseUntyped has parameter $given with no type
+reboundnames.php:19:9 redundant-condition $items['a'] === 7 is always true
+reboundnames.php:26:9 redundant-condition $second === 8 is always true
+reboundnames.php:53:9 redundant-condition $before === 'later' is always true
+reboundnames.php:68:12 redundant-condition $other === 1 is always true
 releasedholders.php:101:10 redundant-condition $n === 5 is always true
 releasedholders.php:108:10 redundant-condition $n === 5 is always true
 releaseditems.php:30:10 invalid-array-offset array key null has the invalid type null
