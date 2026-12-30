@@ -1,0 +1,14 @@
+release 14: 18 lines, 7 with comments
+  executable 2:1 5:2 6:3 7:3 9:4 13:5
+  operators 2 5
+  dead
+  uncoverable 10
+  ignored
+  deprecated
+release 12: 18 lines, 7 with comments
+  executable 2:1 5:2 6:3 7:3 9:4 13:5
+  operators
+  dead
+  uncoverable 10
+  ignored
+  deprecated

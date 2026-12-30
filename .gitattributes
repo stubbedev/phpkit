@@ -2,3 +2,6 @@
 *.gz binary
 format/mago/internal/tree/testdata/lineends.php -text
 refactor/testdata/imports/returns.php -text
+branches/testdata/template.php -text
+plugins/phpunit/codecoverage/testdata/cr*_line_endings.php -text
+plugins/phpunit/codecoverage/testdata/mixed_line_endings.php -text
