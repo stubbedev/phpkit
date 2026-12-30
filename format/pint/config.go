@@ -62,11 +62,23 @@ func Default() Config {
 
 // Load reads the pint.json of the project in a directory, or gives Default when it has none.
 func Load(fsys fs.FS, root string) (Config, error) {
-	path := filepath.Join(root, FileName)
-	if _, err := fs.Stat(fsys, hostfs.Name(path)); errors.Is(err, fs.ErrNotExist) {
-		return Default(), nil
+	if configured, err := Configured(fsys, root); !configured {
+		return Default(), err
 	}
-	return Read(fsys, root, path)
+	return Read(fsys, root, filepath.Join(root, FileName))
+}
+
+// Configured tells whether the project in a directory has a pint.json.
+func Configured(fsys fs.FS, root string) (bool, error) {
+	path := filepath.Join(root, FileName)
+	_, err := fs.Stat(fsys, hostfs.Name(path))
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, hostfs.ReadError(path, err)
+	}
+	return true, nil
 }
 
 // Read reads a configuration at a path of its own, for the project in a directory.

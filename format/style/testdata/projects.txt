@@ -1,0 +1,7 @@
+# A project, the formatter that is chosen, and the one that it gets.
+plain auto pint
+plain mago mago
+plain none none
+pint auto pint
+mago auto mago
+mago pint pint

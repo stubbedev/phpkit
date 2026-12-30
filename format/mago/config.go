@@ -163,21 +163,34 @@ func Default(root string) Config {
 // of the other directories which has one counts, and Default when none has: mago looks in $XDG_CONFIG_HOME,
 // in .config of the home of the user, and in the home itself. The environment does not count.
 func Load(fsys fs.FS, root string, others ...string) (Config, error) {
-	type place struct{ dir, name string }
-	places := []place{{root, FileName}, {root, DistFileName}}
+	path, err := own(fsys, root)
 	for _, dir := range others {
-		places = append(places, place{dir, FileName})
-	}
-	for _, p := range places {
-		path, err := find(fsys, p.dir, p.name)
-		if err != nil {
-			return Config{}, err
+		if path != token.TextNone || err != nil {
+			break
 		}
-		if path != token.TextNone {
-			return Read(fsys, root, path)
-		}
+		path, err = find(fsys, dir, FileName)
 	}
-	return Default(root), nil
+	if err != nil {
+		return Config{}, err
+	}
+	if path == token.TextNone {
+		return Default(root), nil
+	}
+	return Read(fsys, root, path)
+}
+
+// Configured tells whether the project in a directory has a configuration of its own.
+func Configured(fsys fs.FS, root string) (bool, error) {
+	path, err := own(fsys, root)
+	return path != token.TextNone, err
+}
+
+func own(fsys fs.FS, root string) (string, error) {
+	path, err := find(fsys, root, FileName)
+	if path != token.TextNone || err != nil {
+		return path, err
+	}
+	return find(fsys, root, DistFileName)
 }
 
 // Read reads a configuration at a path of its own, for the project in a directory.

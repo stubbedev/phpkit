@@ -169,6 +169,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `format/pint` | Format as Laravel Pint does, from a project's `pint.json` |
 | `format/mago` | Format as mago does, from a project's `mago.toml` |
 | `format/csfixer` | Apply rules of PHP CS Fixer by name |
+| `format/style` | Format with the tool that a project uses, and list the files that it is for |
 | `format` | Turn a formatted file into small edits |
 
 ### Frameworks and libraries

@@ -1,0 +1,66 @@
+plain as auto: pint
+  src/A.php
+<?php
+
+namespace App;
+
+final class A
+{
+    public function f($a)
+    {
+        return ! $a;
+    }
+}
+plain as mago: mago
+  src/A.php
+<?php
+
+namespace App;
+
+final class A
+{
+    function f($a)
+    {
+        return !$a;
+    }
+}
+plain as none: none
+pint as auto: pint
+  src/A.php
+<?php
+
+namespace App;
+
+final class A
+{
+    public function f($a)
+    {
+        return ! $a;
+    }
+}
+mago as auto: mago
+  src/A.php
+<?php
+
+namespace App;
+
+final class A
+{
+  function f($a)
+  {
+    return !$a;
+  }
+}
+mago as pint: pint
+  src/A.php
+<?php
+
+namespace App;
+
+final class A
+{
+    public function f($a)
+    {
+        return ! $a;
+    }
+}
