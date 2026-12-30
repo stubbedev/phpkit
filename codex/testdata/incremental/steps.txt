@@ -28,3 +28,13 @@ set cage.php cage.php
 set cage.php cage2.php
 set cage.php cage.php
 set labelled.php labelled2.php
+set keeper.php keeper.php
+set apprentice.php apprentice.php
+set keeper.php keeper2.php
+set cat.php cat.php
+set apprentice.php apprentice2.php
+set keeper.php keeper.php
+set apprentice.php apprentice.php
+remove apprentice.php
+set keeper.php keeper2.php
+remove keeper.php

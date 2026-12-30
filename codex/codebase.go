@@ -100,17 +100,17 @@ func (c *declarations) view() *Codebase {
 func (c *Codebase) Set(path string, f *File) []string {
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
-	c.d.forget()
 	key := hostfs.Key(path)
 	old, had := c.d.files[key]
+	now := c.d.source(path)
+	now.path, now.file = path, f
+	c.d.forget(standsOver(old, now))
 	if !had {
 		c.d.sorted.Store(nil)
 	}
 	c.d.relate(old.file, f)
 	c.d.dropShadows(old.file)
 	c.d.indexTraitUses(key, old.file, f)
-	now := c.d.source(path)
-	now.path, now.file = path, f
 	if old.table == nil || now.table == nil || !old.table.DeclaresAs(now.table) {
 		c.d.declared.chosenAnew()
 	}
@@ -123,7 +123,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 func (c *Codebase) SupplyClasses(s project.ClassSource) {
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
-	c.d.forget()
+	c.d.forget(nothingStands)
 	c.d.declared.chosenAnew()
 	c.d.index.SupplyClasses(s, scanSupplied)
 	c.d.supplying = s != nil
@@ -148,7 +148,8 @@ func (c *Codebase) Remove(path string) []string {
 	if !ok {
 		return nil
 	}
-	c.d.forget()
+	now := c.d.source(path)
+	c.d.forget(standsOver(old, now))
 	c.d.relate(old.file, nil)
 	c.d.declared.chosenAnew()
 	delete(c.d.files, key)
@@ -156,7 +157,6 @@ func (c *Codebase) Remove(path string) []string {
 	c.d.indexAliases(old.aliases, nil)
 	c.d.dropShadows(old.file)
 	c.d.indexTraitUses(key, old.file, nil)
-	now := c.d.source(path)
 	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateRechosen(old, now, c.d.invalidateAll(old, now)))))
 }
 

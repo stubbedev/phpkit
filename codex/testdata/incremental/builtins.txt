@@ -5,3 +5,4 @@ Traversable
 Stringable
 UnitEnum
 BackedEnum
+Countable

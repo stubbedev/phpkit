@@ -22,6 +22,7 @@ import (
 )
 
 const (
+	lineTold          = "%s %t %t %t"
 	lineBelow         = "%s in %s"
 	incrementalDir    = "testdata/incremental"
 	incrementalSteps  = "incremental/steps.txt"
@@ -121,6 +122,23 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 		slices.Sort(having)
 		return strings.Join(having, listSep)
 	},
+	func(cb *codex.Codebase, name string) string {
+		k, ok := cb.Class(name)
+		return strconv.FormatBool(ok && cb.Builtin(k.Decl().File()) && cb.Extended(name))
+	},
+	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.SubclassAccesses(name)) },
+	func(cb *codex.Codebase, name string) string {
+		k, ok := cb.Class(name)
+		if !ok {
+			return token.TextNone
+		}
+		var told []string
+		for look := range k.Members() {
+			told = append(told, fmt.Sprintf(lineTold, look.Name(), cb.MayBeUnset(name, look.Name()), cb.TakesReferences(look.Name()), cb.MovedCodeReaches(name, look.Name())))
+		}
+		slices.Sort(told)
+		return strings.Join(told, listSep)
+	},
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.Final(name)) },
 }
@@ -195,7 +213,7 @@ func TestIncrementalInvalidation(t *testing.T) {
 		for _, p := range slices.Sorted(maps.Keys(sources)) {
 			fresh.set(t, p, sources[p], declared)
 		}
-		for _, name := range slices.Sorted(maps.Keys(declared)) {
+		for _, name := range append(slices.Sorted(maps.Keys(declared)), builtins...) {
 			if got, want := incremental.describe(name), fresh.describe(name); !slices.Equal(got, want) {
 				t.Errorf(errStateDiffers, op, step[1], name, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
 			}
