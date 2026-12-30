@@ -310,3 +310,13 @@ function inlineAssign(): string
     $found = Mocks::make(Person::class);
     return $found->name();
 }
+
+function rootedArgs(): int
+{
+    return \func_num_args();
+}
+
+function callsRooted(): int
+{
+    return rootedArgs(1, 2, 3);
+}

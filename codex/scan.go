@@ -528,7 +528,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 				returnsOther = true
 			case ast.KindCall:
 				flags |= RunsOutside
-				if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {
+				if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(strings.TrimPrefix(fetch.Name().Span().Text(s.src), token.TextNamespaceSeparator)) {
 					stated |= ReadsArguments
 				}
 			case ast.KindNew:
