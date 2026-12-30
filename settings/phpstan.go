@@ -29,6 +29,7 @@ const (
 	keyIncludes     = "includes"
 	keyParameters   = "parameters"
 	keyLevel        = "level"
+	keyOwnRules     = "customRulesetUsed"
 	keyPaths        = "paths"
 	keyPath         = "path"
 	keyExclude      = "excludePaths"
@@ -202,6 +203,8 @@ func (s section) parameter(at int) {
 		} else if n, err := strconv.ParseUint(e.Value, 10, 8); err == nil {
 			out.Level, out.HasLevel = min(analyzer.Level(n), analyzer.MaxLevel), true
 		}
+	case keyOwnRules:
+		out.OwnRules = strings.EqualFold(e.Value, token.TextTrue)
 	case keyPaths:
 		out.paths = append(out.paths, s.patterns(at)...)
 	case keyExclude:

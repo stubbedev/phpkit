@@ -1,0 +1,2 @@
+level 0 (false) strict true psalm false PHP 7.4 (false)
+src/total.php: 3 useless-cast: (string) converts a value that is already string

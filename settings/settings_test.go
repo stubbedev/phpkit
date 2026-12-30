@@ -26,6 +26,7 @@ const (
 	projects     = "testdata"
 	withPHPStan  = "phpstan"
 	withPsalm    = "psalm"
+	withOwnRules = "ownrules"
 	goldenFile   = ".txt"
 	summary      = "level %d (%t) strict %t psalm %t PHP %s (%t)\n"
 	issueLine    = "%s: %v %v: %s\n"
@@ -40,7 +41,7 @@ const (
 )
 
 func TestSettings(t *testing.T) {
-	for _, name := range [...]string{withPHPStan, withPsalm} {
+	for _, name := range [...]string{withPHPStan, withPsalm, withOwnRules} {
 		t.Run(name, func(t *testing.T) {
 			host := composertest.Host(t, composer.OSHost().FS)
 			dir, err := filepath.Abs(filepath.Join(projects, name))

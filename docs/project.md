@@ -80,7 +80,8 @@ return opened.Check(ctx, func(path, src string, issues []analyzer.Issue) {
   with its baseline where there is none. `PHPStan` and `Psalm` read one of them.
 - `Config` gives the level, the strict rules, the rules of Psalm and the
   severities. The levels of Psalm become the PHPStan level that reports about
-  as much.
+  as much. With `customRulesetUsed` and no level PHPStan runs none of the rules
+  it comes with (`OwnRules`), and neither does this configuration.
 - `Filter` leaves out the files that the tool does not look at, and the issues
   that it ignores, up to the count of a baseline.
 - What is ignored is told by the PHPStan identifier or the issue type of Psalm,

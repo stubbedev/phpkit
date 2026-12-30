@@ -35,6 +35,9 @@ type Settings struct {
 	// Level is the PHPStan level that is as strict. HasLevel is false where nothing says it.
 	Level    analyzer.Level
 	HasLevel bool
+	// OwnRules tells that the tool runs no rules of a level, only those that the project wrote or
+	// included itself. It means nothing with a level.
+	OwnRules bool
 	// Strict and Psalm ask for the rules of phpstan-strict-rules and for those of Psalm.
 	Strict, Psalm bool
 	// Version is the PHP that the code is for. HasVersion is false where nothing says it.
@@ -115,12 +118,15 @@ func (s *Settings) Covers(path string) bool {
 }
 
 // Config gives the configuration of the analyzer that follows the settings, of a level that is used
-// where they have none.
+// where they have none. With OwnRules the level is for what the analyzer infers, not for its rules.
 func (s *Settings) Config(otherwise analyzer.Level) analyzer.Config {
 	if s.HasLevel {
 		otherwise = s.Level
 	}
 	cfg := analyzer.Configure(otherwise)
+	if s.OwnRules && !s.HasLevel {
+		clear(cfg.Severities[:])
+	}
 	if s.Strict {
 		cfg.EnableStrictRules()
 	}
