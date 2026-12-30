@@ -1,4 +1,4 @@
-package laravel_test
+package discovery_test
 
 import (
 	"errors"
@@ -16,8 +16,8 @@ import (
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/hostfstest"
 	"github.com/stubbedev/phpkit/internal/phpref"
-	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -47,8 +47,8 @@ var wantErrors = map[string]error{
 	token.TextNone: nil,
 	notStatic:      phpfile.ErrNotStatic,
 	notExist:       fs.ErrNotExist,
-	notLaravel:     laravel.ErrNotLaravel,
-	notClass:       laravel.ErrNotClass,
+	notLaravel:     discovery.ErrNotLaravel,
+	notClass:       discovery.ErrNotClass,
 }
 
 func readFile(t *testing.T, name string) []byte {
@@ -83,8 +83,8 @@ func fixture(t *testing.T, replaced, replacement string) fstest.MapFS {
 	return hostfstest.FS(files)
 }
 
-func pairs(fields []string) laravel.Aliases {
-	aliases := laravel.Aliases{}
+func pairs(fields []string) discovery.Aliases {
+	aliases := discovery.Aliases{}
 	for i := 0; i < len(fields); i += 2 {
 		aliases[fields[i]] = fields[i+1]
 	}
@@ -93,7 +93,7 @@ func pairs(fields []string) laravel.Aliases {
 
 func noEnv(string) (string, bool) { return token.TextNone, false }
 
-func discover(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
+func discover(t *testing.T, fsys fstest.MapFS) (discovery.Aliases, error) {
 	t.Helper()
 	installed, err := locate(t, fsys, noEnv)
 	if err != nil {
@@ -102,31 +102,31 @@ func discover(t *testing.T, fsys fstest.MapFS) (laravel.Aliases, error) {
 	return installed.Aliases()
 }
 
-func locate(t *testing.T, fsys fs.FS, env func(string) (string, bool)) (laravel.Installation, error) {
+func locate(t *testing.T, fsys fs.FS, env func(string) (string, bool)) (discovery.Installation, error) {
 	t.Helper()
 	return locateIn(t, fsys, hostfstest.Path(projectName), env)
 }
 
-func locateIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (laravel.Installation, error) {
+func locateIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (discovery.Installation, error) {
 	t.Helper()
 	project, err := projectIn(t, fsys, dir, env)
 	if err != nil {
-		return laravel.Installation{}, err
+		return discovery.Installation{}, err
 	}
 	return project.Installation()
 }
 
-func projectIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (laravel.Project, error) {
+func projectIn(t *testing.T, fsys fs.FS, dir string, env func(string) (string, bool)) (discovery.Project, error) {
 	t.Helper()
 	a, err := composer.Load(composertest.Host(t, fsys), dir)
 	if err != nil {
-		return laravel.Project{}, err
+		return discovery.Project{}, err
 	}
 	packages, err := composer.Installed(fsys, a.VendorDir())
 	if err != nil {
-		return laravel.Project{}, err
+		return discovery.Project{}, err
 	}
-	return laravel.Project{FS: fsys, Autoload: a, Env: env, Packages: packages}, nil
+	return discovery.Project{FS: fsys, Autoload: a, Env: env, Packages: packages}, nil
 }
 
 func TestDiscover(t *testing.T) {
@@ -150,7 +150,7 @@ func TestDiscover(t *testing.T) {
 }
 
 func TestSourceDeclaresEveryAlias(t *testing.T) {
-	aliases := laravel.Aliases{}
+	aliases := discovery.Aliases{}
 	for _, c := range casefile.Fixed(t, sourceAliasCases, 2) {
 		aliases[c[0]] = c[1]
 	}
@@ -158,7 +158,7 @@ func TestSourceDeclaresEveryAlias(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := laravel.Aliases{}
+	got := discovery.Aliases{}
 	for a := range table.Aliases() {
 		got[a.Name()] = a.Original()
 	}
@@ -187,7 +187,7 @@ func TestCorpusFacadesResolve(t *testing.T) {
 		t.Fatal(err)
 	}
 	x := project.New(a, token.Latest)
-	x.Set(laravel.Path, table)
+	x.Set(discovery.Path, table)
 	for facade := range a.Candidates(routeFacade) {
 		err := x.Parse(fsys, []string{facade})
 		if err == nil {
@@ -217,7 +217,7 @@ func TestLocate(t *testing.T) {
 		err         error
 	}{
 		{token.TextNone, token.TextNone, filepath.Join(hostfstest.Path(projectName), filepath.FromSlash(frameworkFixture)), nil},
-		{installedFile, noPackagesFile, token.TextNone, laravel.ErrNotLaravel},
+		{installedFile, noPackagesFile, token.TextNone, discovery.ErrNotLaravel},
 	} {
 		fsys := fixture(t, c.replaced, c.replacement)
 		installed, err := locate(t, fsys, noEnv)

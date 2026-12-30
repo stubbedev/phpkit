@@ -14,8 +14,8 @@ import (
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/phpref"
-	schema "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/plugins/laravel"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -188,7 +188,7 @@ func TestConcrete(t *testing.T) {
 func TestCastTypeWithoutAColumn(t *testing.T) {
 	cb, _, _ := discover(t, fixture)
 	for _, c := range casefile.Fixed(t, castCases, 2) {
-		if got := laravel.CastType(types.NewArena(), cb, c[0], schema.Column{}).String(); got != c[1] {
+		if got := laravel.CastType(types.NewArena(), cb, c[0], discovery.Column{}).String(); got != c[1] {
 			t.Errorf(errCastType, c[0], got, c[1])
 		}
 	}
@@ -260,7 +260,7 @@ func TestAppModel(t *testing.T) {
 			}
 			continue
 		}
-		if !ok || !slices.ContainsFunc(m.Relations, func(r schema.Relation) bool {
+		if !ok || !slices.ContainsFunc(m.Relations, func(r discovery.Relation) bool {
 			return r.Method == c[1] && r.Kind.String() == c[2] && r.Related == c[3]
 		}) {
 			t.Errorf(errAppModel, c[0], m.Relations, ok, c[1:])

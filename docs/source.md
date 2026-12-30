@@ -203,7 +203,8 @@ negative integer keys lands: at 0 before PHP 8.0, after the largest key from
 are read through `Items()`, a read-only view with `Len`, `At` and `All`. A
 prepared program can be run again with other options, for instance for every
 environment of a project, and only repeats the work that depends on them.
-`laravel.Environment{Root, Env, Host, Version}.Options(path)` adds `env()`, the
+`discovery.Environment{Root, Env, Host, Version}.Options(path)` of
+`plugins/laravel/discovery` adds `env()`, the
 `base_path` family, `storage_path` and the `Str` helpers for Laravel config
 files.
 

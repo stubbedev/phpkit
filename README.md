@@ -166,11 +166,11 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `project` | Map every class, function and constant to the file PHP would load; `project.Root` opens one from a directory |
 | `builtins` | Get what each PHP version and common extensions declare |
 | `phpfile` | Read the arrays config files return, as framework discovery needs |
-| `laravel` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `types` | Build, combine and compare PHP types |
 | `codex` | Get classes, members and functions with their types across inheritance |
 | `stub` | Write a class, function or constant that `codex` knows as PHP |
 | `analyzer` | Report type errors, and get the type of any expression |
+| `plugins/laravel/discovery` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |
 | `plugins/...` | Give the analyzer the run-time behaviour of frameworks and test libraries |
 

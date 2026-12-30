@@ -1,4 +1,4 @@
-package laravel_test
+package discovery_test
 
 import (
 	"errors"
@@ -12,7 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/hostfstest"
 	"github.com/stubbedev/phpkit/internal/phpref"
-	"github.com/stubbedev/phpkit/laravel"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -55,17 +55,17 @@ func cacheEnv(variable, value string) func(string) (string, bool) {
 }
 
 var cachePaths = map[string]func(root string, env func(string) (string, bool)) string{
-	configCacheName:   laravel.ConfigCachePath,
-	servicesCacheName: laravel.ServicesCachePath,
-	packagesCacheName: laravel.PackagesCachePath,
-	routesCacheName:   laravel.RoutesCachePath,
-	eventsCacheName:   laravel.EventsCachePath,
+	configCacheName:   discovery.ConfigCachePath,
+	servicesCacheName: discovery.ServicesCachePath,
+	packagesCacheName: discovery.PackagesCachePath,
+	routesCacheName:   discovery.RoutesCachePath,
+	eventsCacheName:   discovery.EventsCachePath,
 }
 
 func TestProviders(t *testing.T) {
 	for _, c := range casefile.Read(t, providerCases) {
 		name, cache, wantErr, want := c[0], c[3], wantErrors[c[4]], c[5:]
-		env := cacheEnv(laravel.PackagesCacheVariable, cache)
+		env := cacheEnv(discovery.PackagesCacheVariable, cache)
 		fsys := fixture(t, c[1], c[2])
 		project, err := projectIn(t, fsys, hostfstest.Path(projectName), env)
 		var got []string
@@ -77,7 +77,7 @@ func TestProviders(t *testing.T) {
 }
 
 func TestProvidersReadTheManifestBeforeInstalledPackages(t *testing.T) {
-	fsys := fixture(t, laravel.PackagesCache, cachedManifestFixture)
+	fsys := fixture(t, discovery.PackagesCache, cachedManifestFixture)
 	installed, err := locate(t, fsys, noEnv)
 	if err != nil {
 		t.Fatal(err)
@@ -86,7 +86,7 @@ func TestProvidersReadTheManifestBeforeInstalledPackages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	delete(fsys, hostfs.Name(hostfstest.Path(path.Join(projectName, laravel.PackagesCache))))
+	delete(fsys, hostfs.Name(hostfstest.Path(path.Join(projectName, discovery.PackagesCache))))
 	got, err := installed.Providers()
 	if err != nil {
 		t.Fatal(err)
@@ -127,7 +127,7 @@ func TestConfiguredAliases(t *testing.T) {
 		name, wantErr, want := c[0], wantErrors[c[3]], pairs(c[4:])
 		fsys := fixture(t, c[1], c[2])
 		installed, err := locate(t, fsys, noEnv)
-		var got laravel.Aliases
+		var got discovery.Aliases
 		if err == nil {
 			got, err = installed.ConfiguredAliases()
 		}

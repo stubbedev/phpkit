@@ -1,4 +1,4 @@
-package laravel_test
+package discovery_test
 
 import (
 	"io/fs"
@@ -12,9 +12,9 @@ import (
 	"github.com/stubbedev/phpkit/internal/constevaltest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/internal/treetest"
-	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -33,12 +33,12 @@ const (
 	errNoConfig         = "no config files match %s"
 )
 
-func evalEnvironment(tb testing.TB) laravel.Environment {
+func evalEnvironment(tb testing.TB) discovery.Environment {
 	vars := map[string]string{}
 	for _, c := range casefile.Fixed(tb, evalEnvCases, 2) {
 		vars[c[0]] = c[1]
 	}
-	return laravel.Environment{
+	return discovery.Environment{
 		Root: evalRoot,
 		Env: func(name string) (string, bool) {
 			v, ok := vars[name]

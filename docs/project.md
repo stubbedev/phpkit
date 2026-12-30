@@ -114,12 +114,13 @@ A caller that already holds the parsed tree and its names table passes them to
 
 ## Laravel facade aliases
 
-No file declares `Route`, `DB` and the other facade aliases. Index the
+`plugins/laravel/discovery` reads what a Laravel app registers, without the
+analyzer. No file declares `Route`, `DB` and the other facade aliases. Index the
 declarations the installation's `Aliases` builds from the app's config, as the
 Laravel plugin does in a session:
 
 ```go
-app := laravel.Project{FS: fsys, Autoload: autoload, Env: os.LookupEnv, Packages: packages}
+app := discovery.Project{FS: fsys, Autoload: autoload, Env: os.LookupEnv, Packages: packages}
 installed, err := app.Installation()
 if err != nil {
 	return err
@@ -132,25 +133,25 @@ aliasTable, err := symbols.Parse(aliases.Source(), token.PHP84)
 if err != nil {
 	return err
 }
-index.Set(laravel.Path, aliasTable)
+index.Set(discovery.Path, aliasTable)
 ```
 
 `packages` is what `composer.Installed` read, and `installed.Dir` the
 `laravel/framework` directory. `ConfiguredAliases` is `config('app.aliases')`
 alone, `app.Providers()`, which needs no framework, the service providers package discovery registers (from the
-manifest at `laravel.PackagesCachePath` when it exists, which is
+manifest at `discovery.PackagesCachePath` when it exists, which is
 `bootstrap/cache/packages.php` unless `APP_PACKAGES_CACHE` moves it;
 `ConfigCachePath`, `ServicesCachePath`, `RoutesCachePath` and `EventsCachePath`
 resolve the other bootstrap cache files the same way), `ConfigPaths(name)` the
 project's and the framework's configuration file, `DefaultProviders`
-`ServiceProvider::defaultProviders()`, and `laravel.ModelOf` a class's table,
+`ServiceProvider::defaultProviders()`, and `discovery.ModelOf` a class's table,
 key, timestamp settings, fillable, guarded, casts and relations.
 `Model.Casts` and `Model.MethodCasts` hold the last cast the class itself writes for
 each attribute. When an entry cannot be evaluated (`...self::BASE`),
 `Unread.Has(FieldCasts)` or `PartialMethodCasts` is set: an unread entry may replace a
 listed cast written before it, or add others.
-`laravel.ReadMigrations` reads `database/migrations` as Larastan's schema
+`discovery.ReadMigrations` reads `database/migrations` as Larastan's schema
 aggregator does (or whichever directories it is given), and `Migrations.Schema`
 gives each column's type and nullability; `Environment.LoadedMigrations` gives
 the paths a `loadMigrationsFrom()` call registers, and `Migrations.WithUnread`
-makes the schema unknown where a path cannot be told; `laravel.DefaultTable` names a model's table as Eloquent does.
+makes the schema unknown where a path cannot be told; `discovery.DefaultTable` names a model's table as Eloquent does.

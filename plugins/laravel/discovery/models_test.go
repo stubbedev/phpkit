@@ -1,4 +1,4 @@
-package laravel_test
+package discovery_test
 
 import (
 	"maps"
@@ -10,8 +10,8 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/casefile"
-	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -34,7 +34,7 @@ const (
 	errModels     = "models:\n got %q\nwant %q"
 )
 
-func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]string {
+func modelRows(f *phpfile.File, class string, m discovery.Model, found bool) [][]string {
 	if !found {
 		return [][]string{{class, noneField}}
 	}
@@ -53,9 +53,9 @@ func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]s
 	}
 	rows = append(rows, castTableRows(f, class, methodCast, m.MethodCasts)...)
 	rows = append(rows, castTableRows(f, class, firstReturned, m.FirstReturnedCasts)...)
-	for _, field := range []laravel.ModelField{
-		laravel.FieldTable, laravel.FieldPrimaryKey, laravel.FieldKeyType, laravel.FieldIncrementing, laravel.FieldTimestamps,
-		laravel.FieldCasts, laravel.FieldCreatedAt, laravel.FieldUpdatedAt, laravel.FieldDeletedAt,
+	for _, field := range []discovery.ModelField{
+		discovery.FieldTable, discovery.FieldPrimaryKey, discovery.FieldKeyType, discovery.FieldIncrementing, discovery.FieldTimestamps,
+		discovery.FieldCasts, discovery.FieldCreatedAt, discovery.FieldUpdatedAt, discovery.FieldDeletedAt,
 	} {
 		switch {
 		case m.Read.Has(field):
@@ -70,7 +70,7 @@ func modelRows(f *phpfile.File, class string, m laravel.Model, found bool) [][]s
 	return rows
 }
 
-func castTableRows(f *phpfile.File, class, label string, t laravel.CastTable) [][]string {
+func castTableRows(f *phpfile.File, class, label string, t discovery.CastTable) [][]string {
 	var rows [][]string
 	for _, attr := range slices.Sorted(maps.Keys(t.Casts)) {
 		rows = append(rows, []string{class, label, attr, t.Casts[attr]})
@@ -84,31 +84,31 @@ func castTableRows(f *phpfile.File, class, label string, t laravel.CastTable) []
 	return rows
 }
 
-func unreadRow(f *phpfile.File, class, label string, cast laravel.UnreadCast) []string {
+func unreadRow(f *phpfile.File, class, label string, cast discovery.UnreadCast) []string {
 	row := []string{class, label, cast.Attribute, f.Tree.Node(cast.Expr).Span().Text(f.Src)}
-	if cast.Caster == (laravel.CasterCall{}) {
+	if cast.Caster == (discovery.CasterCall{}) {
 		return row
 	}
 	return append(row, cast.Caster.Class, cast.Caster.Method, cast.Caster.Cast)
 }
 
-func fieldValue(m laravel.Model, f laravel.ModelField) string {
+func fieldValue(m discovery.Model, f discovery.ModelField) string {
 	switch f {
-	case laravel.FieldTable:
+	case discovery.FieldTable:
 		return m.Table
-	case laravel.FieldPrimaryKey:
+	case discovery.FieldPrimaryKey:
 		return m.PrimaryKey
-	case laravel.FieldKeyType:
+	case discovery.FieldKeyType:
 		return m.KeyType
-	case laravel.FieldIncrementing:
+	case discovery.FieldIncrementing:
 		return strconv.FormatBool(m.Incrementing)
-	case laravel.FieldTimestamps:
+	case discovery.FieldTimestamps:
 		return strconv.FormatBool(m.Timestamps)
-	case laravel.FieldCreatedAt:
+	case discovery.FieldCreatedAt:
 		return m.CreatedAt
-	case laravel.FieldUpdatedAt:
+	case discovery.FieldUpdatedAt:
 		return m.UpdatedAt
-	case laravel.FieldDeletedAt:
+	case discovery.FieldDeletedAt:
 		return m.DeletedAt
 	}
 	return strconv.Itoa(len(m.Casts))
@@ -127,7 +127,7 @@ func TestModelOf(t *testing.T) {
 				return true
 			}
 			class, _ := f.Declared(decl)
-			m, found := laravel.ModelOf(f, decl, token.Latest)
+			m, found := discovery.ModelOf(f, decl, token.Latest)
 			got = append(got, modelRows(f, class, m, found)...)
 			return false
 		})

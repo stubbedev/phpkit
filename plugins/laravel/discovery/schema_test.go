@@ -1,4 +1,4 @@
-package laravel_test
+package discovery_test
 
 import (
 	"path/filepath"
@@ -8,7 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
-	"github.com/stubbedev/phpkit/laravel"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 )
 
 const (
@@ -38,26 +38,26 @@ const (
 )
 
 var columnTypeNames = [...]string{
-	laravel.ColumnMixed: typeMixed, laravel.ColumnInt: typeInt, laravel.ColumnNonNegativeInt: typeNonNegative,
-	laravel.ColumnString: typeString, laravel.ColumnBool: typeBool, laravel.ColumnFloat: typeFloat,
-	laravel.ColumnEnum: typeEnum, laravel.ColumnSet: typeSet,
+	discovery.ColumnMixed: typeMixed, discovery.ColumnInt: typeInt, discovery.ColumnNonNegativeInt: typeNonNegative,
+	discovery.ColumnString: typeString, discovery.ColumnBool: typeBool, discovery.ColumnFloat: typeFloat,
+	discovery.ColumnEnum: typeEnum, discovery.ColumnSet: typeSet,
 }
 
-func schemaModelKeys(class string) (laravel.ModelKey, laravel.Presence) {
+func schemaModelKeys(class string) (discovery.ModelKey, discovery.Presence) {
 	switch class {
 	case schemaItemModel:
-		return laravel.ModelKey{Table: schemaItemTable, Key: schemaItemKey, ForeignKey: schemaItemFK}, laravel.Present
+		return discovery.ModelKey{Table: schemaItemTable, Key: schemaItemKey, ForeignKey: schemaItemFK}, discovery.Present
 	case schemaUnresolved:
-		return laravel.ModelKey{}, laravel.Unknown
+		return discovery.ModelKey{}, discovery.Unknown
 	}
-	return laravel.ModelKey{}, laravel.Missing
+	return discovery.ModelKey{}, discovery.Missing
 }
 
-func columnFields(c laravel.Column, p laravel.Presence) []string {
+func columnFields(c discovery.Column, p discovery.Presence) []string {
 	switch p {
-	case laravel.Missing:
+	case discovery.Missing:
 		return []string{presenceMissing}
-	case laravel.Unknown:
+	case discovery.Unknown:
 		return []string{presenceUnknown}
 	}
 	nullable := columnRequired
@@ -68,7 +68,7 @@ func columnFields(c laravel.Column, p laravel.Presence) []string {
 }
 
 func TestMigrationsReadTheSchema(t *testing.T) {
-	schemas := map[string]laravel.Schema{}
+	schemas := map[string]discovery.Schema{}
 	for _, c := range casefile.Read(t, schemaCases) {
 		dir, table, column, want := c[0], c[1], c[2], c[3:]
 		s, ok := schemas[dir]
@@ -77,7 +77,7 @@ func TestMigrationsReadTheSchema(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			m, err := laravel.ReadMigrations(hostfs.OS(), abs)
+			m, err := discovery.ReadMigrations(hostfs.OS(), abs)
 			if err != nil {
 				t.Fatalf(errSchemaRead, dir, err)
 			}

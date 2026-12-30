@@ -15,9 +15,9 @@ import (
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
-	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/all"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
@@ -213,7 +213,7 @@ func TestAPluginThatCannotBeDiscoveredIsNamed(t *testing.T) {
 	p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
 	application := named(t, nameLaravel).Always()
 	_, err = session.Open(p, analyzer.Configure(analyzer.DefaultLevel), application)
-	if !errors.Is(err, laravel.ErrNotLaravel) || !strings.Contains(err.Error(), application.Name) || !strings.Contains(err.Error(), root) {
+	if !errors.Is(err, discovery.ErrNotLaravel) || !strings.Contains(err.Error(), application.Name) || !strings.Contains(err.Error(), root) {
 		t.Error(err)
 	}
 }

@@ -17,11 +17,11 @@ import (
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/internal/readmetest"
-	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/laravel/config"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -240,7 +240,7 @@ func compareBooted(t *testing.T, php phpref.PHP, dir string) {
 		compare(t, c, key, item.Value)
 	}
 	for e := range c.Entries() {
-		if e.Is != laravel.Present || c.MayChange(e.Key) != config.Kept {
+		if e.Is != discovery.Present || c.MayChange(e.Key) != config.Kept {
 			continue
 		}
 		at := all
@@ -262,11 +262,11 @@ func compare(t *testing.T, c *config.Config, key string, booted consteval.Value)
 			t.Errorf(keyWrong, key, of, told)
 		}
 	}
-	if e.Is == laravel.Unknown || e.Value.Kind() == consteval.Unknown || c.MayChange(key) != config.Kept {
+	if e.Is == discovery.Unknown || e.Value.Kind() == consteval.Unknown || c.MayChange(key) != config.Kept {
 		return
 	}
-	if booted.Kind() != consteval.Array || e.Value.Kind() != consteval.Array || e.Is == laravel.Missing {
-		if e.Is == laravel.Missing || booted.String() != e.Value.String() {
+	if booted.Kind() != consteval.Array || e.Value.Kind() != consteval.Array || e.Is == discovery.Missing {
+		if e.Is == discovery.Missing || booted.String() != e.Value.String() {
 			t.Errorf(keyWrong, key, booted, e.Value)
 		}
 		return

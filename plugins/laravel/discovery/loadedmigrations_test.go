@@ -1,4 +1,4 @@
-package laravel_test
+package discovery_test
 
 import (
 	"fmt"
@@ -9,8 +9,8 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/golden"
-	"github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -34,7 +34,7 @@ func TestLoadedMigrations(t *testing.T) {
 	var b strings.Builder
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if n.Kind() == ast.KindMethodCall || n.Kind() == ast.KindStaticCall {
-			paths, known := laravel.Environment{Root: loadedMigrationsRoot}.LoadedMigrations(f, n)
+			paths, known := discovery.Environment{Root: loadedMigrationsRoot}.LoadedMigrations(f, n)
 			for i, path := range paths {
 				paths[i] = filepath.ToSlash(path)
 			}
