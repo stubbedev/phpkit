@@ -642,7 +642,7 @@ func (a *Analyzer) unmake(at int, s *scope) (before valued, ok bool) {
 }
 
 // unmakeWritten takes out the slot a reference made when that is what is written
-// next.
+// next, and what is known of it: what holds it may not have it without the reference.
 func (a *Analyzer) unmakeWritten(target ast.Expr, s *scope) {
 	if s.made.by == 0 || target.Kind() != ast.KindArrayDimFetch {
 		return
@@ -654,7 +654,9 @@ func (a *Analyzer) unmakeWritten(target ast.Expr, s *scope) {
 	at := int(s.made.by) - 1
 	r := s.references.at(at)
 	if path, ok := a.pathOf(target); ok && path == r.path && len(r.beyond) == 0 && s.surelyHolds(path) {
-		a.unmake(at, s)
+		if _, unmade := a.unmake(at, s); unmade {
+			s.dropPath(path)
+		}
 	}
 }
 
