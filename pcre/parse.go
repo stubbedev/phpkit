@@ -715,7 +715,8 @@ func (p *parser) group() error {
 	return nil
 }
 
-func split(pattern string) (body, modifiers string, err error) {
+// Split takes a pattern apart: what is between its delimiters, and its modifiers.
+func Split(pattern string) (body, modifiers string, err error) {
 	pattern = strings.TrimLeft(pattern, LeadingSpace)
 	if pattern == token.TextNone {
 		return token.TextNone, token.TextNone, ErrDelimiter
