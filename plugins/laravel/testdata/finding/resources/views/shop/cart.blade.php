@@ -1,0 +1,6 @@
+@extends('themed')
+@extends('layouts.absent')
+@include('kit::box')
+@include('kit::absent')
+@includeIf('absent')
+@includeWhen(true, 'absent')

@@ -26,6 +26,8 @@ const (
 	registersPath
 	// registersTemplates is of a directory with the templates of a package.
 	registersTemplates
+	// registersLocation is of a directory with templates of the application itself.
+	registersLocation
 )
 
 const (
@@ -66,8 +68,13 @@ type registration struct {
 
 // registered finds what a call names. Paths that are not absolute are those from the root of the
 // application, which is not known here.
-func (found *Findings) registered(f *phpfile.File, class string, own bool, method ast.Expr, args ast.ArgList) {
-	r := registrar{found: found, f: f, args: args, member: found.asks}
+func (found *Findings) registered(f *phpfile.File, around, class string, own bool, method ast.Expr, args ast.ArgList) {
+	r, asked := registrar{found: found, f: f, args: args, member: found.asks}, found.asked
+	found.asked = false
+	defer func() { found.asked = found.asked || asked }()
+	if !strings.HasPrefix(around, ownNamespace) {
+		r.located(f.Identifier(method))
+	}
 	switch {
 	case own:
 		r.own(method)
@@ -103,7 +110,8 @@ func (r registrar) own(method ast.Expr) {
 
 func mentionsRegistrations(src []byte) bool {
 	return bytes.Contains(src, []byte(loadsViews)) || bytes.Contains(src, []byte(methodAddNamespace)) || bytes.Contains(src, []byte(methodPrependNamespace)) ||
-		bytes.Contains(src, []byte(methodReplaceNamespace))
+		bytes.Contains(src, []byte(methodReplaceNamespace)) || bytes.Contains(src, []byte(methodAddLocation)) || bytes.Contains(src, []byte(methodPrependLocation)) ||
+		bytes.Contains(src, []byte(methodSetFinder)) || bytes.Contains(src, []byte(viewFinder))
 }
 
 // registrar reads the arguments of a call that registers something.
@@ -150,6 +158,9 @@ func (r registrar) add(kind registrationKind, name, of string) {
 func (r registrar) named(kind registrationKind, nameAt int, name string, ofAt int, of string) {
 	given, to := r.argument(nameAt, name), r.argument(ofAt, of)
 	text, ok := given.Text()
+	if kind == registersTemplates && !r.found.asked && (!ok || !to.Known()) {
+		r.add(kind, text, token.TextNone)
+	}
 	if !ok && given.Kind() != consteval.Null {
 		return
 	}

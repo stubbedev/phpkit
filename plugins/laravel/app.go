@@ -62,6 +62,8 @@ type App struct {
 	directives    blade.Custom
 	registrations []registration
 	providers     []provider
+	templating    templateNames
+	views         views
 	loading       migrationSources
 	migrations    discovery.Migrations
 	version       token.Version
@@ -115,6 +117,10 @@ func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error)
 	if app.migrations, err = app.loading.read(fsys); err != nil {
 		return nil, err
 	}
+	if app.templating, err = app.templateNames(fsys); err != nil {
+		return nil, err
+	}
+	app.views = views{fsys: fsys, roots: app.templating.views, unsure: app.templating.unsure}
 	return app, nil
 }
 

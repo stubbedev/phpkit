@@ -70,13 +70,13 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 		case ast.KindStaticCall:
 			call := ast.Narrow[ast.StaticCall](n)
 			found.directive(f, in.called(f, call.Class()), call.Name(), call.Args().Args())
-			found.registered(f, in.called(f, call.Class()), false, call.Name(), call.Args())
+			found.registered(f, in.class, in.called(f, call.Class()), false, call.Name(), call.Args())
 			found.methodsAdded(f, in, receiver{class: in.called(f, call.Class())}, call.Name(), call.Args(), 0)
 		case ast.KindMethodCall:
 			call := ast.Narrow[ast.MethodCall](n)
 			to, passed := in.receiver(f, call.Object()), 0
 			found.directive(f, to.class, call.Name(), call.Args().Args())
-			found.registered(f, to.class, f.IsThis(call.Object()), call.Name(), call.Args())
+			found.registered(f, in.class, to.class, f.IsThis(call.Object()), call.Name(), call.Args())
 			if strings.EqualFold(to.class, classEloquentBuilder) {
 				passed = builderArg
 			}

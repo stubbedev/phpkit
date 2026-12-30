@@ -48,13 +48,22 @@ type templateNames struct {
 	views, components []templateRoot
 	classes           []classRoot
 	aliases           []componentAlias
+	// unsure are the prefixes of which there may be more views than those.
+	unsure map[string]bool
 }
 
 // templateNames gives what the application and its packages register, and what Laravel does.
-func (app *App) templateNames() templateNames {
+func (app *App) templateNames(fsys fs.FS) (templateNames, error) {
 	root := filepath.Join(app.installed.Autoload.Dir(), resourcesDir, viewsDir)
-	n := templateNames{classes: []classRoot{{namespace: appNamespace + componentClasses}}}
-	n.templates(root, token.TextNone)
+	n := templateNames{classes: []classRoot{{namespace: appNamespace + componentClasses}}, unsure: map[string]bool{}}
+	dirs, whole, err := app.viewPaths(fsys)
+	if err != nil {
+		return templateNames{}, err
+	}
+	n.unsure[token.TextNone] = !whole
+	for _, dir := range dirs {
+		n.templates(dir, token.TextNone)
+	}
 	mail := []string{filepath.Join(root, viewVendorDir, mailNamespace, mailTemplates), filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkMail))}
 	for _, dir := range mail {
 		names := templateRoot{dir, []string{mailNamespace + namespaceSeparator}}
@@ -77,12 +86,22 @@ func (app *App) templateNames() templateNames {
 				prefixes = append(prefixes, prefix)
 			}
 			n.components = append(n.components, templateRoot{app.loading.env.Absolute(r.of), prefixes})
+		case registersLocation:
+			if r.of == token.TextNone {
+				n.unsure[token.TextNone] = true
+				continue
+			}
+			n.templates(app.loading.env.Absolute(r.of), token.TextNone)
 		case registersTemplates:
+			if r.of == token.TextNone {
+				n.unsure[prefix] = true
+				continue
+			}
 			n.templates(filepath.Join(root, viewVendorDir, r.name), prefix)
 			n.templates(app.loading.env.Absolute(r.of), prefix)
 		}
 	}
-	return n
+	return n, nil
 }
 
 // templates adds a directory of templates, of which some may be components.

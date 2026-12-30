@@ -83,7 +83,7 @@ func loopOf(ar *types.Arena) types.Type {
 
 // templates tells which files are those of Blade, of which those of the project are analysed.
 func (app *App) templates(fsys fs.FS) ([]plugins.Template, error) {
-	names := app.templateNames()
+	names := app.templating
 	var files []string
 	for _, root := range slices.Concat(names.views, names.components) {
 		if app.installed.Autoload.Vendored(root.dir) {

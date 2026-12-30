@@ -1,0 +1,14 @@
+app/Pages.php
+	25: view "shop.crat" does not exist "'shop.crat'"
+	26: view "shop" does not exist "'shop'"
+	27: view "kit::bax" does not exist "'kit::bax'"
+	28: view "kit::shop.cart" does not exist "'kit::shop.cart'"
+app/Providers/ViewProvider.php
+config/view.php
+kits/views/box.blade.php
+more/located.php
+resources/views/shop/cart.blade.php
+	2: view "layouts.absent" does not exist "'layouts.absent'"
+	4: view "kit::absent" does not exist "'kit::absent'"
+	6: view "absent" does not exist "'absent'"
+themes/plain/themed.blade.php

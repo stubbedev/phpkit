@@ -14,12 +14,14 @@ import (
 )
 
 const (
-	namedApp    = "testdata/named"
-	namedGolden = "testdata/named.txt"
-	routesFile  = "routes/web.php"
-	oldRoute    = "'about'"
-	newRoute    = "'imprint'"
-	errNoName   = "no route %s in %+v"
+	findingApp    = "testdata/finding"
+	findingGolden = "testdata/finding.txt"
+	namedApp      = "testdata/named"
+	namedGolden   = "testdata/named.txt"
+	routesFile    = "routes/web.php"
+	oldRoute      = "'about'"
+	newRoute      = "'imprint'"
+	errNoName     = "no route %s in %+v"
 )
 
 func TestNames(t *testing.T) { namingtest.Check(t, namedApp, namedGolden, laravel.Plugin()) }
@@ -43,4 +45,9 @@ func TestNamesFollowTheFiles(t *testing.T) {
 			t.Errorf(errNoName, name, found)
 		}
 	}
+}
+
+// TestMissingViews has what is reported where the views are in other places than those of Laravel.
+func TestMissingViews(t *testing.T) {
+	namingtest.CheckIssues(t, findingApp, token.TextSourceExtension, findingGolden, laravel.Plugin())
 }

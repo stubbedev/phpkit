@@ -69,6 +69,9 @@ func Find(f *phpfile.File, version token.Version) *Findings {
 	if !found.asked {
 		found.providers = slices.DeleteFunc(found.providers, provider.alone)
 	}
+	if strings.Contains(f.Src, viewFinder) && !slices.ContainsFunc(f.Classes(), func(class string) bool { return strings.HasPrefix(class, ownNamespace) }) {
+		found.registrations = append(found.registrations, registration{kind: registersLocation})
+	}
 	if addsByName(f) {
 		found.additions = append(found.additions, addition{})
 	}

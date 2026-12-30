@@ -22,6 +22,6 @@ func Plugin(options ...Option) plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: app.directives.Declarations()}}, Extend: app.Extend, Names: app.names(p.Host.FS), Templates: templates, Calls: app.calls()}, nil
+		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: app.directives.Declarations()}}, Extend: app.Extend, Names: app.names(p.Host.FS, app.templating), Templates: templates, Calls: app.calls()}, nil
 	}, Reads: Reads}
 }

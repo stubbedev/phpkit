@@ -130,12 +130,11 @@ var takings = [...]naming.Taking{
 }
 
 // names tells where the application gives the names that its code has in strings.
-func (app *App) names(fsys fs.FS) naming.Names {
+func (app *App) names(fsys fs.FS, templates templateNames) naming.Names {
 	root := app.installed.Autoload.Dir()
 	config := filepath.Join(root, configDir)
 	langs := langDirs(root, app.installed)
 	shipped := langs[len(langs)-1]
-	templates := app.templateNames()
 	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: templates.tags(app.directives), Defaults: []string{directiveProps}, Setting: []string{directiveAware, directiveInject}, Owners: owners[:]}
 	named.Code = []naming.Code{
 		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
