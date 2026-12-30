@@ -139,6 +139,10 @@ route, a listener by the class of the event, a mail by the job that sends it.
   `Path` names code that the project does not have, as a route to a method that is gone.
   `Graph.Entries` gives the code that runs without the project asking for it: where a `From` can
   begin. A script that nothing is seen to load is one of these.
+- `Graph.Dependents` answers for whole files what may do something else once they do, for a tool that
+  must not leave anything out: every use counts, however sure it is, also one that nothing resolves and
+  a class that a string names.
+- `Named` finds what a text names, as `App\Shop::open`, and `Symbol.Qualified` writes it.
 - For the uses from before a change, ask a session with the files from then:
   `changes.Files` restores them from a diff, and `Update` puts them into a session.
 

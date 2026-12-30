@@ -246,29 +246,39 @@ func (w *Walk) reach(c Code, by int, node ast.NodeID) {
 }
 
 // In gives all code that a file declares, the code of the file first.
-func (g *Graph) In(path string) []Code {
-	code := []Code{{Path: path}}
+func (g *Graph) In(path string) (code []Code) {
 	g.s.Read(func(in Declarations) {
+		var file *codex.File
 		for f := range in.Files() {
-			if f.Path() != path {
-				continue
-			}
-			for class := range f.Classes() {
-				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolClass, Name: class.Name()}})
-				for m := range class.Members(codex.Unnoted{}) {
-					if m.Origin() == codex.Declared {
-						code = append(code, Code{Path: path, Symbol: SymbolOf(class, m)})
-					}
-				}
-			}
-			for fn := range f.Functions() {
-				code = append(code, Code{Path: path, Symbol: SymbolOf(codex.ClassLike{}, fn)})
-			}
-			for constant := range f.Constants() {
-				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolConstant, Name: constant.Name()}})
+			if f.Path() == path {
+				file = f
 			}
 		}
+		code = codeIn(path, file)
 	})
+	return code
+}
+
+// codeIn gives the code of a file, whose declarations are nil where it has none.
+func codeIn(path string, f *codex.File) []Code {
+	code := []Code{{Path: path}}
+	if f == nil {
+		return code
+	}
+	for class := range f.Classes() {
+		code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolClass, Name: class.Name()}})
+		for m := range class.Members(codex.Unnoted{}) {
+			if m.Origin() == codex.Declared {
+				code = append(code, Code{Path: path, Symbol: SymbolOf(class, m)})
+			}
+		}
+	}
+	for fn := range f.Functions() {
+		code = append(code, Code{Path: path, Symbol: SymbolOf(codex.ClassLike{}, fn)})
+	}
+	for constant := range f.Constants() {
+		code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolConstant, Name: constant.Name()}})
+	}
 	return code
 }
 

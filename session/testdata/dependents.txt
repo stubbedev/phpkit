@@ -1,0 +1,29 @@
+/src/Alone.php
+	App\Factory::make by /src/Alone.php: computed name
+	going on from files only: /src/Alone.php, App\Factory::make
+/src/Clerk.php
+	App\Factory::make by /src/Clerk.php: computed name
+	going on from files only: /src/Clerk.php, App\Factory::make
+/src/Factory.php
+	App\Factory::make by /src/Factory.php: computed name
+	going on from files only: /src/Factory.php, App\Factory::make
+/src/Named.php
+	App\Factory::make by /src/Named.php: computed name
+	going on from files only: /src/Named.php, App\Factory::make
+/src/Rate.php
+	App\Named::RATE by /src/Rate.php
+	App\Special by /src/Rate.php
+	App\Till::count by /src/Rate.php
+	App\Till::total by /src/Rate.php
+	App\Factory::make by /src/Rate.php: computed name
+	App\Clerk::sells by App\Special
+	going on from files only: /src/Rate.php, App\Named::RATE, App\Special, App\Till::count, App\Till::total, App\Factory::make
+/src/Special.php
+	App\Clerk::sells by /src/Special.php
+	App\Till::total by /src/Special.php
+	App\Factory::make by /src/Special.php: computed name
+	going on from files only: /src/Special.php, App\Clerk::sells, App\Till::total, App\Factory::make
+/src/Till.php
+	App\Clerk::sells by /src/Till.php
+	App\Factory::make by /src/Till.php: computed name
+	going on from files only: /src/Till.php, App\Clerk::sells, App\Factory::make
