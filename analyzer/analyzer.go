@@ -545,6 +545,13 @@ func (a *Analyzer) templateVariables(s *scope, passed []Variable) {
 		s.set(v.Name, documented(a.arena.Import(v.Type)).doubting(true))
 		s.possibly(v.Name)
 	}
+	if a.language == nil {
+		return
+	}
+	for name, t := range a.language.Declared(a.arena, a.src.Text) {
+		s.set(name, documented(t))
+		s.possibly(name)
+	}
 }
 
 var (

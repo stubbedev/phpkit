@@ -90,6 +90,8 @@ type TemplateExtension interface {
 	Callable(dst *types.Arena, use token.Kind, name string) (TemplateCallable, bool)
 	// Names gives the names for which Callable knows a use, except those that only have a pattern.
 	Names(use token.Kind) iter.Seq[string]
+	// Declared gives the variables of a template whose types it declares itself, whatever is passed.
+	Declared(dst *types.Arena, src string) iter.Seq2[string, types.Type]
 	// SkipsLoops tells whether a loop over what cannot be iterated runs zero times.
 	SkipsLoops() bool
 }

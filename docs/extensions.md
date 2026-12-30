@@ -238,10 +238,13 @@ say the same of its own.
 Variables are those that a call passes which renders the template, as for Blade:
 of `Environment::render()`, `{% include %}` with its scope, `with` and `only`, and
 with `symfony` of `$this->render()`, `#[Template]` and `TemplatedEmail`. To them come
-`loop`, `_self`, `_context`, `_charset`, the globals and `app`.
+`loop`, `_self`, `_context`, `_charset`, the globals and `app`. A type that
+`{% types %}` or `{# @var order \App\Order #}` declares wins over what is passed, if
+it is written as in PHPDoc.
+`shopware` adds the tags that Shopware has for these, such as `{% sw_include %}`.
 
-What is not known yet: macros, `{% types %}`, blocks as names, and what
-`addGlobal()` adds in code.
+What is not known yet: macros, blocks as names, and what `addGlobal()` adds in
+code.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

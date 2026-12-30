@@ -1,0 +1,15 @@
+{%- types {
+    order: 'App\\Order',
+    lines?: 'list<\\App\\Line>',
+    count: 'number of',
+} -%}
+{% types note: "?string" %}
+{{ order.missing }} {{ order.number }} {{ count.any }}
+{% for line in lines %}{{ line.titel }}{% endfor %}
+{{ note.x }}
+{# @var next \App\Line -#}
+{#- @var array<int, \App\Line> held
+    @var alone \App\Order
+ #}
+{# not one: @var #}
+{{ next.titel }} {{ held[0].titel }} {{ alone.missing }}

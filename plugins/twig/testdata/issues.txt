@@ -53,3 +53,10 @@ templates/shop/show.html.twig
 	30: App\Twig\ShopExtension::scripts expects at most 1 arguments, 2 given "scripts(1)"
 	30: argument $inLanguage of App\Twig\ShopExtension::spell expects string, 5 given "inLanguage: 5"
 	30: App\Twig\ShopExtension::spell has no parameter $language "language: 'da'"
+templates/shop/typed.html.twig
+	7: property App\Order::$missing does not exist "order.missing"
+	8: property App\Line::$titel does not exist "line.titel"
+	9: property $x accessed on string|null "note.x"
+	15: property App\Line::$titel does not exist "next.titel"
+	15: property App\Line::$titel does not exist "held[0].titel"
+	15: property App\Order::$missing does not exist "alone.missing"

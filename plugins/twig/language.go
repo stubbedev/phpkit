@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -76,6 +77,24 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	s := &speaker{app, cb}
 	return func() analyzer.Extensions {
 		return analyzer.Extensions{Templates: []analyzer.TemplateExtension{s}, Variables: []analyzer.VariablesExtension{s}}
+	}
+}
+
+// Declared gives the variables whose types a template declares. Twig leaves open how it writes one: a
+// type that is none of PHPDoc says nothing.
+func (s *speaker) Declared(dst *types.Arena, src string) iter.Seq2[string, types.Type] {
+	return func(yield func(string, types.Type) bool) {
+		phpdoc.Inspect(func(doc *phpdoc.Doc) {
+			for name, written := range syntax.Declared(src) {
+				read, ok := doc.ParseType(written)
+				if !ok {
+					continue
+				}
+				if t, err := dst.FromDoc(read, types.GlobalScope{}); err == nil && !yield(name, dst.Evaluate(s.cb.Expand(dst, t))) {
+					return
+				}
+			}
+		})
 	}
 }
 

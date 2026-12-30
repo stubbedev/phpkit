@@ -26,6 +26,7 @@ const (
 )
 
 const (
+	commentOpen       = "{#"
 	commentClose      = "#}"
 	tagOpen           = "{%"
 	tagClose          = "%}"
