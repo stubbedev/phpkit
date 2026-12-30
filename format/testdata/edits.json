@@ -1,0 +1,109 @@
+[
+ {
+  "Name": "nothing changes",
+  "Before": "<?php\n",
+  "After": "<?php\n",
+  "Edits": []
+ },
+ {
+  "Name": "two lines apart",
+  "Before": "<?php\n$a=1;\n$b = 2;\n$c=3;\n",
+  "After": "<?php\n$a = 1;\n$b = 2;\n$c = 3;\n",
+  "Edits": [
+   {
+    "Start": 8,
+    "End": 9,
+    "Text": " = "
+   },
+   {
+    "Start": 22,
+    "End": 23,
+    "Text": " = "
+   }
+  ],
+  "Range": {
+   "Start": 20,
+   "End": 24
+  },
+  "InRange": [
+   {
+    "Start": 22,
+    "End": 23,
+    "Text": " = "
+   }
+  ]
+ },
+ {
+  "Name": "lines put in and taken out",
+  "Before": "<?php\na();\n\n\nb();\nc();",
+  "After": "<?php\n\na();\nb();\nc();\n",
+  "Edits": [
+   {
+    "Start": 6,
+    "End": 6,
+    "Text": "\n"
+   },
+   {
+    "Start": 11,
+    "End": 13,
+    "Text": ""
+   },
+   {
+    "Start": 22,
+    "End": 22,
+    "Text": "\n"
+   }
+  ]
+ },
+ {
+  "Name": "characters of several bytes stay whole",
+  "Before": "<?php\n$a='é';\n",
+  "After": "<?php\n$a='è';\n",
+  "Edits": [
+   {
+    "Start": 10,
+    "End": 12,
+    "Text": "è"
+   }
+  ]
+ },
+ {
+  "Name": "lines that change places",
+  "Before": "<?php\nuse B;\nuse A;\n",
+  "After": "<?php\nuse A;\nuse B;\n",
+  "Edits": [
+   {
+    "Start": 6,
+    "End": 13,
+    "Text": ""
+   },
+   {
+    "Start": 20,
+    "End": 20,
+    "Text": "use B;\n"
+   }
+  ]
+ },
+ {
+  "Name": "half of a pair of braces",
+  "Before": "<?php\nif (1):\na();\nb();\nendif;\n",
+  "After": "<?php\nif (1) {\na();\nb();\n}\n",
+  "Edits": [
+   {
+    "Start": 12,
+    "End": 13,
+    "Text": " {"
+   },
+   {
+    "Start": 24,
+    "End": 30,
+    "Text": "}"
+   }
+  ],
+  "Range": {
+   "Start": 6,
+   "End": 13
+  },
+  "Broken": true
+ }
+]
