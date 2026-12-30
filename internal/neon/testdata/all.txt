@@ -1,0 +1,24 @@
+0 in -1: key "plain" value "text with a" item false quoted false
+1 in -1: key "quoted" value "it's # here" item false quoted true
+2 in -1: key "double" value "tab\t\"x\" # here" item false quoted true
+3 in -1: key "don't" value "isn't" item false quoted false
+4 in -1: key "empty" value "" item false quoted false
+5 in -1: key "nested" value "" item false quoted false
+6 in 5: key "" value "one" item true quoted false
+7 in 5: key "" value "" item true quoted false
+8 in 7: key "key" value "value" item false quoted false
+9 in 7: key "other" value "[1, 'two, three', {a: b, c: d}]" item false quoted false
+10 in 9: key "" value "1" item true quoted false
+11 in 9: key "" value "two, three" item true quoted true
+12 in 9: key "" value "{a: b, c: d}" item true quoted false
+13 in 12: key "a" value "b" item false quoted false
+14 in 12: key "c" value "d" item false quoted false
+15 in 5: key "" value "" item true quoted false
+16 in 15: key "deep" value "yes" item false quoted false
+17 in -1: key "list" value "[\n\tfirst, \n\tsecond\n\tthird: 3\n]" item false quoted false
+18 in 17: key "" value "first" item true quoted false
+19 in 17: key "" value "second" item true quoted false
+20 in 17: key "third" value "3" item false quoted false
+21 in -1: key "text" value "line one\n  line two" item false quoted true
+22 in -1: key "service" value "App\\Router(%dir%, [a, b])" item false quoted false
+23 in -1: key "a key" value "last" item false quoted false

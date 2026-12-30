@@ -1,0 +1,23 @@
+# comment
+plain: text with a # in it#and more   # not this
+quoted: 'it''s # here'
+double: "tab\t\"x\" # here"
+don't: isn't
+empty:
+nested:
+	- one
+	- key: value
+	  other: [1, 'two, three', {a: b, c: d}]
+	-
+		deep: yes
+list: [
+	first, # why
+	second
+	third: 3
+]
+text: '''
+	line one
+	  line two
+'''
+service: App\Router(%dir%, [a, b])
+"a key": last

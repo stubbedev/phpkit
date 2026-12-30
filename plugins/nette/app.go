@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/neon"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
@@ -86,15 +87,15 @@ func (d *discovery) file(path string) error {
 	if err != nil {
 		return hostfs.ReadError(path, err)
 	}
-	entries := parseNeon(src)
+	entries := neon.Parse(src)
 	for i, e := range entries {
-		if e.parent != noParent {
+		if e.Parent != neon.NoParent {
 			continue
 		}
-		switch e.key {
+		switch e.Key {
 		case includesKey:
-			for _, inc := range children(entries, i) {
-				if err := d.file(filepath.Join(filepath.Dir(path), filepath.FromSlash(inc.value))); err != nil {
+			for _, inc := range neon.Children(entries, i) {
+				if err := d.file(filepath.Join(filepath.Dir(path), filepath.FromSlash(entries[inc].Value))); err != nil {
 					return err
 				}
 			}
@@ -105,37 +106,27 @@ func (d *discovery) file(path string) error {
 	return nil
 }
 
-func children(entries []neonEntry, parent int) []neonEntry {
-	var out []neonEntry
-	for _, e := range entries[parent+1:] {
-		if e.parent == parent {
-			out = append(out, e)
-		}
-	}
-	return out
-}
-
-func (d *discovery) services(entries []neonEntry, section int) {
+func (d *discovery) services(entries []neon.Entry, section int) {
 	for i := section + 1; i < len(entries); i++ {
 		e := entries[i]
-		if e.parent != section || e.item {
+		if e.Parent != section || e.Item {
 			continue
 		}
 		if s, ok := definition(entries, i); ok {
-			d.app.services[strings.Clone(e.key)] = s
+			d.app.services[strings.Clone(e.Key)] = s
 		}
 	}
 }
 
-func definition(entries []neonEntry, at int) (service, bool) {
-	if v := entries[at].value; v != token.TextNone {
+func definition(entries []neon.Entry, at int) (service, bool) {
+	if v := entries[at].Value; v != token.TextNone {
 		return entity(v)
 	}
-	fields := children(entries, at)
+	fields := neon.Children(entries, at)
 	for _, key := range definitionKeys {
 		for _, f := range fields {
-			if f.key == key && f.value != token.TextNone {
-				return entity(f.value)
+			if f := entries[f]; f.Key == key && f.Value != token.TextNone {
+				return entity(f.Value)
 			}
 		}
 	}

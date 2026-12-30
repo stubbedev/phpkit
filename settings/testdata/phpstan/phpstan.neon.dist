@@ -1,0 +1,24 @@
+includes:
+    - config/base.neon
+    - phpstan-baseline.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - generated.php
+
+parameters:
+    level: 6 # over that of the base
+    paths: [src, %currentWorkingDirectory%/other]
+    phpVersion:
+        min: 80200
+        max: 80400
+    excludePaths:
+        analyse:
+            - src/Left/*
+            - 'src/Gone (?)'
+    ignoreErrors:
+        - '#^Function nowhere#'
+        -
+            identifier: method.notFound
+            path: src/Second.php
+        - identifier: no.such
+        - { identifier: return.type, paths: [src/Deep] }
+        - '#(#'

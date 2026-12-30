@@ -172,6 +172,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `plugins/laravel/discovery` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |
 | `phpfile` | Read the arrays that config files return |
+| `settings` | What the configuration of PHPStan and Psalm says |
 
 ### Reading PHP
 
@@ -208,7 +209,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | [Types and the codebase](docs/codebase.md) | types, classes and members, the pipeline by hand |
 | [Formatting](docs/formatting.md) | `pint.json`, `mago.toml`, edits |
 | [Reading source](docs/source.md) | lexer, parser, edits, names, doc comments, constant expressions |
-| [Finding code](docs/project.md) | Composer, builtins, config files, facade aliases |
+| [Finding code](docs/project.md) | Composer, the settings of PHPStan and Psalm, builtins, config files, facade aliases |
 | [Testing](docs/testing.md) | what the tests need and compare with |
 
 ## Conventions

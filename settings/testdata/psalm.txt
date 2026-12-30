@@ -1,0 +1,13 @@
+level 6 (true) strict false psalm true PHP 8.1 (true)
+unread psalm.xml: no rule for the issue NoSuchIssue
+unread psalm.xml: the level info of UndefinedMethod is not followed for some files only
+unread psalm.xml: referencedMethod of UndefinedMethod is not followed
+src/Deep/Third.php: 3 non-existent-method: method App\Third::missing() does not exist
+src/Deep/Third.php: 3 non-existent-method: method App\Third::absent() does not exist
+src/Deep/Third.php: 1 invalid-return-statement: App\Third::run returns 'text', declared int
+src/Deep/Third.php: 3 invalid-return-declaration: App\Third::run declares the return type int but returns 'text'
+src/First.php: 3 non-existent-method: method App\First::absent() does not exist
+src/First.php: 1 invalid-return-statement: App\First::run returns 'text', declared int
+src/First.php: 3 invalid-return-declaration: App\First::run declares the return type int but returns 'text'
+src/Second.php: 1 invalid-return-statement: App\Second::run returns 'text', declared int
+src/Second.php: 3 invalid-return-declaration: App\Second::run declares the return type int but returns 'text'

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<psalm errorLevel="4" phpVersion="8.1" errorBaseline="psalm-baseline.xml" xmlns="https://getpsalm.org/schema/config">
+    <projectFiles>
+        <directory name="src" />
+        <ignoreFiles>
+            <directory name="src/Left" />
+        </ignoreFiles>
+    </projectFiles>
+    <issueHandlers>
+        <UndefinedFunction errorLevel="suppress" />
+        <InvalidReturnStatement errorLevel="info" />
+        <NoSuchIssue errorLevel="suppress" />
+        <UndefinedMethod>
+            <errorLevel type="suppress">
+                <file name="src/Second.php" />
+            </errorLevel>
+            <errorLevel type="info">
+                <directory name="src/Deep" />
+            </errorLevel>
+            <errorLevel type="suppress">
+                <referencedMethod name="App\\First::missing" />
+            </errorLevel>
+        </UndefinedMethod>
+    </issueHandlers>
+</psalm>

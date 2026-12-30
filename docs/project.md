@@ -55,6 +55,37 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
 - `Candidates` does not touch the disk; the first that exists is the file.
 - Rules added with `AddPSR4` or `AddClassMap` change the index as `Set` does.
 
+## The settings of PHPStan and Psalm
+
+```go
+set, err := settings.Read(composer.OSHost(), root)
+if err != nil {
+	return err
+}
+opened, err := session.Open(project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}, set.Config(analyzer.DefaultLevel))
+if err != nil {
+	return err
+}
+return opened.Check(ctx, func(path, src string, issues []analyzer.Issue) {
+	for _, issue := range set.Filter(path, issues) {
+		fmt.Println(path, issue.Message())
+	}
+})
+```
+
+- `Read` takes `phpstan.neon` with its includes and baselines, or `psalm.xml`
+  with its baseline where there is none. `PHPStan` and `Psalm` read one of them.
+- `Config` gives the level, the strict rules, the rules of Psalm and the
+  severities. The levels of Psalm become the PHPStan level that reports about
+  as much.
+- `Filter` leaves out the files that the tool does not look at, and the issues
+  that it ignores, up to the count of a baseline.
+- What is ignored is told by the PHPStan identifier or the issue type of Psalm,
+  with the file. The tools word their messages in their own way, so an entry
+  that has only a pattern for the message matches the messages of phpkit.
+- `Unread` lists what could not be followed: identifiers without a rule,
+  conditions on methods or variables, and configuration written in PHP.
+
 ## Project
 
 ```go
