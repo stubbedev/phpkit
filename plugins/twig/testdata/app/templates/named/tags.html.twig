@@ -1,0 +1,4 @@
+{% shop_extends 'named/layout.html.twig' %}
+{% shop_from 'named/forms.html.twig' import input %}
+{% shop_embed 'named/layout.html.twig' %}{% block footer %}{% endblock %}{{ input() }}{% end_shop_embed %}
+{% block footer %}{{ input() }}{% endblock %}

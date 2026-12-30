@@ -5,6 +5,18 @@ templates/base.html.twig
 	2: property App\Order::$nubmer does not exist "order.nubmer"
 	3: property $x accessed on int "total.x"
 templates/bundles/ToolsBundle/panel.html.twig
+templates/named/blocks.html.twig
+templates/named/forms.html.twig
+	2: echo converts array<int<0, max>|string, mixed> to a string "more"
+	2: variable $order is not defined "order"
+	2: echo converts array{parent: array<string, mixed>, index: int<1, max>, index0: int<0, max>, first: bool, revindex: int<1, max>, revindex0: int<0, max>, length: int<1, max>, last: bool} to a string "loop"
+	3: variable $own is not defined "own"
+templates/named/layout.html.twig
+templates/named/more.html.twig
+templates/named/page.html.twig
+	8: property Twig\Markup::$x does not exist "field('a').x"
+	8: property Twig\Markup::$x does not exist "forms.input.x"
+templates/named/tags.html.twig
 templates/shop/alone.html.twig
 	1: property App\Line::$titel does not exist "line.titel"
 templates/shop/line.html.twig

@@ -122,7 +122,7 @@ When a file changes, `s.Set(path, src)` tells which files to analyze again.
 | Where does a value come from, and where does it go? | `s.Flow` |
 | Where is this declared and used? What does a rename change? | `s.SymbolsAt`, `s.Declaration`, `s.References` |
 | What can be typed here? | `s.CompletionsAt` |
-| Which routes, views, components, translations and config keys are there, and what uses them? | `s.Names`, `s.NameUses` |
+| Which routes, views, components, translations and config keys are there, and what uses them? | `s.Names`, `s.NamesFor`, `s.NameUses` |
 | Which classes extend this one? | `s.Read`, `Subtypes`, `Below` |
 | What does a Laravel config key hold once the app has booted? | `config.Read` |
 | Which services, entities, tables or hooks does the framework know? | `symfony.Discover`, `doctrine.Discover`, ... |

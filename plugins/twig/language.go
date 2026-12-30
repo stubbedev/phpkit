@@ -35,6 +35,7 @@ const (
 	variableContext = "_context"
 	variableCharset = "_charset"
 	variableLoop    = "loop"
+	variableVarargs = "varargs"
 
 	loopParent    = "parent"
 	loopIndex     = "index"
@@ -136,6 +137,9 @@ func (s *speaker) callable(dst *types.Arena, use token.Kind, name string) (analy
 		}
 		return s.own(token.TemplateFilter, name)
 	case token.TemplateFunction:
+		if name == token.TextNone {
+			return s.macro(dst), true
+		}
 		if strings.EqualFold(name, syntax.WordNone) {
 			return analyzer.TemplateCallable{Returns: dst.Null()}, true
 		}
@@ -153,12 +157,26 @@ func (s *speaker) callable(dst *types.Arena, use token.Kind, name string) (analy
 		return s.own(token.TemplateOperator, name)
 	case token.TemplateTag:
 		if name == token.TextNone {
-			return analyzer.TemplateCallable{Returns: dst.Union(dst.String(0), dst.Named(classMarkup, types.Exact))}, true
+			return analyzer.TemplateCallable{Returns: textOf(dst)}, true
 		}
 		runs, _ := s.own(token.TemplateTag, name)
 		return runs, true
 	}
 	return analyzer.TemplateCallable{}, false
+}
+
+// macro is what the call of any macro gives: a text, unless the application has a tag of its own that
+// declares some, which may return anything.
+func (s *speaker) macro(dst *types.Arena) analyzer.TemplateCallable {
+	if slices.ContainsFunc(s.app.additions.Tags, func(t syntax.Tag) bool { return t.Like == syntax.LikeMacro }) {
+		return analyzer.TemplateCallable{}
+	}
+	return analyzer.TemplateCallable{Returns: textOf(dst)}
+}
+
+// textOf is what a part of a template gives.
+func textOf(dst *types.Arena) types.Type {
+	return dst.Union(dst.String(0), dst.Named(classMarkup, types.Exact))
 }
 
 func (s *speaker) Speaks(path string) bool { return hostfs.HasSuffix(path, syntax.Extension) }
@@ -241,18 +259,31 @@ func contextOf(dst *types.Arena) types.Type {
 // Variables gives those that Twig sets for each template, and for its loops.
 func (s *speaker) Variables(dst *types.Arena, path, _ string) iter.Seq2[string, types.Type] {
 	return func(yield func(string, types.Type) bool) {
-		if !s.Speaks(path) {
-			return
-		}
-		if !yield(variableSelf, dst.String(types.NonEmpty)) || !yield(variableContext, contextOf(dst)) || !yield(variableCharset, dst.String(types.NonEmpty)) || !yield(variableLoop, loopOf(dst)) {
-			return
-		}
-		for _, global := range s.app.globals {
-			if !yield(global.name, dst.Import(global.of)) {
-				return
-			}
+		if s.Speaks(path) {
+			s.everywhere(dst, yield)
 		}
 	}
+}
+
+// WithinFunctions gives those of a macro.
+func (s *speaker) WithinFunctions(dst *types.Arena) iter.Seq2[string, types.Type] {
+	return func(yield func(string, types.Type) bool) {
+		if s.everywhere(dst, yield) {
+			yield(variableVarargs, dst.Array(dst.ArrayKey(), dst.Mixed(types.MixedAny), types.MaybeEmpty))
+		}
+	}
+}
+
+func (s *speaker) everywhere(dst *types.Arena, yield func(string, types.Type) bool) bool {
+	if !yield(variableSelf, dst.String(types.NonEmpty)) || !yield(variableContext, contextOf(dst)) || !yield(variableCharset, dst.String(types.NonEmpty)) || !yield(variableLoop, loopOf(dst)) {
+		return false
+	}
+	for _, global := range s.app.globals {
+		if !yield(global.name, dst.Import(global.of)) {
+			return false
+		}
+	}
+	return true
 }
 
 // loopOf gives what tells of the round of a loop. How many are left is known only of what can be

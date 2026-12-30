@@ -164,8 +164,17 @@ parameters of calls and attributes take one.
 ```go
 use, ok, err := s.NameAt(path, offset)         // the name written there, and its kind
 names, err := s.Names(use.Kind)                // all of that kind, with their places
-places, err := s.NameUses(ctx, use.Kind, name) // the strings that use one
+those, err := s.NamesFor(path, use)            // those that may stand there
+places, err := s.NameUses(ctx, use.NameKey)    // the strings that use it
 ```
+
+A macro and a block (`naming.Macro`, `naming.Block`) are known only within some
+templates, so two of the same text may be two names. `NameKey.Within` tells them
+apart: it is the template that has the name first, and says nothing else.
+`NamesFor` follows what the place imports, extends and uses, `NameUses` gives the
+uses of that one name, and `RenameAt` renames it in all templates, or only what one
+template calls it, as `field` in `{% from 'forms.twig' import input as field %}`. A
+plugin gives such names in `naming.Names.Parts`.
 
 Names follow the files of the session, and other files as they are on disk. Not
 among them are:
@@ -243,8 +252,14 @@ with `symfony` of `$this->render()`, `#[Template]` and `TemplatedEmail`. To them
 it is written as in PHPDoc.
 `shopware` adds the tags that Shopware has for these, such as `{% sw_include %}`.
 
-What is not known yet: macros, blocks as names, and what `addGlobal()` adds in
-code.
+The call of a macro is a function without a name, which gives a text. In a macro
+only its parameters, `varargs`, the globals and what Twig sets are defined. What
+`{% import %}`, `{% from %}`, `{% extends %}`, `{% use %}` and `{% embed %}` do is
+known of a tag of the application too, by what its class tells the parser of Twig.
+A template whose name is computed has unknown macros and blocks.
+
+What is not known yet: what `addGlobal()` adds in code, and a macro that a template
+does not have is not reported.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

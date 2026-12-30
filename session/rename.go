@@ -88,8 +88,13 @@ func (s *Session) Rename(ctx context.Context, name string, of ...Symbol) (Renami
 }
 
 // RenameAt is Rename for what the name at an offset of a file stands for, which gets the name written
-// there instead: where a template writes title for getTitle(), "heading" makes that getHeading().
+// there instead: where a template writes title for getTitle(), "heading" makes that getHeading(). A name
+// of a kind that is known only within templates gets another one in all of them, and where one has
+// another name for it, that gets the new one.
 func (s *Session) RenameAt(ctx context.Context, path string, offset uint32, name string) (Renaming, error) {
+	if within, ok, err := s.renameWithinAt(ctx, path, offset, name); ok || err != nil {
+		return within, err
+	}
 	of, err := s.SymbolsAt(path, offset)
 	if err != nil {
 		return Renaming{}, err

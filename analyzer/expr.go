@@ -3980,6 +3980,11 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	head := a.lambdaHead(c.Expr())
 	a.lambdaDocChecked(c.Params(), c.ReturnType(), head)
 	a.unusedClosureParameters(c.Params(), c.Body().Node())
+	if a.language != nil {
+		for name, t := range a.language.WithinFunctions(a.arena) {
+			inner.set(name, documented(t))
+		}
+	}
 	params := a.signature(c.Params(), inner, head)
 	native := a.native(c.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, cl.sent, head)

@@ -24,6 +24,10 @@ const (
 	Parameter
 	// Component is of what a tag of a template stands for, as card in <x-card>.
 	Component
+	// Macro is of what a template declares to be called with arguments.
+	Macro
+	// Block is of a part of a template that those which extend it may replace.
+	Block
 	NumKinds
 )
 
@@ -36,11 +40,17 @@ const (
 	textService     = "service"
 	textParameter   = "parameter"
 	textComponent   = "component"
+	textMacro       = "macro"
+	textBlock       = "block"
 )
 
-var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter, Component: textComponent}
+var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter, Component: textComponent, Macro: textMacro, Block: textBlock}
 
 func (k Kind) String() string { return kindTexts[k] }
+
+// Within tells that a name of the kind is known only within a template and those that have to do with it,
+// so that others may have the same one for something else.
+func (k Kind) Within() bool { return k == Macro || k == Block }
 
 // Add takes a name and where a file gives it, which is nowhere for one that the whole file has.
 type Add func(name string, at ast.Span)
@@ -138,6 +148,38 @@ type TagVariable struct {
 	Type func(*types.Arena) types.Type
 }
 
+// Part is a template, or one that is written within another and has no name. It has the names of the
+// kinds that are known only Within templates.
+type Part struct {
+	Given    []GivenWithin
+	Used     []UsedWithin
+	Inherits []Inherited
+}
+
+// GivenWithin is a name that a part gives, and where.
+type GivenWithin struct {
+	Kind Kind
+	Text string
+	At   ast.Span
+}
+
+// UsedWithin is a name that a part uses. It may write another there that it has for it, or none yet.
+type UsedWithin struct {
+	Kind Kind
+	Text string
+	At   ast.Span
+	// Template is the view that has the name, or none for the part itself.
+	Template string
+}
+
+// Inherited tells that a part has the names of a kind that a view has, except some and those that it
+// gives itself.
+type Inherited struct {
+	Kind     Kind
+	Template string
+	Except   []string
+}
+
 // Owner is a class whose objects pass what they have themselves to the templates that they render,
 // over what is passed by that name else.
 type Owner struct {
@@ -161,6 +203,9 @@ type Names struct {
 	Shared []string
 	// Tags reads the markup of a template that components stand for.
 	Tags func(src string) []Tag
+	// Parts reads a template for the names that are known only within some: the template itself, and
+	// then those that are written in it. It gives none for a file of another language.
+	Parts func(path, src string) []Part
 	// Defaults are the functions with an array of the variables that a template takes: those
 	// with a key have its value where nothing is passed, or null.
 	Defaults []string

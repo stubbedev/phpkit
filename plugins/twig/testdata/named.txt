@@ -1,0 +1,27 @@
+{% import 'named/forms.html.twig' as forms %}{{ forms.<|> }}
+{% import 'named/forms.html.twig' as forms %}{{ forms.inp<|>ut('a') }}
+{% import 'named/forms.html.twig' as forms %}{% block a %}{{ forms.la<|>
+{% import 'named/more.html.twig' as more %}{{ more.label<|>() }}
+{% import 'named/more.html.twig' as more %}{{ more.input<|>() }}
+{% import 'nowhere.html.twig' as none %}{{ none.<|> }}
+{% import a ~ b as none %}{{ none.inp<|> }}
+{% from 'named/forms.html.twig' import <|> %}
+{% from 'named/forms.html.twig' import input, <|> %}
+{% from 'named/forms.html.twig' import input as field %}{{ fie<|>ld() }}
+{% macro one() %}{% endmacro %}{{ _self.<|> }}
+{% macro one() %}{% endmacro on<|>e %}
+{% extends 'named/layout.html.twig' %}{% block <|> %}
+{% extends 'named/layout.html.twig' %}{% block ti<|>tle %}{% endblock %}
+{% extends 'named/layout.html.twig' %}{% block new<|> %}{% endblock %}
+{% extends 'named/layout.html.twig' %}{% block title %}{% endblock tit<|>le %}
+{% extends 'named/layout.html.twig' %}{{ block('foo<|>ter') }}
+{% extends 'named/layout.html.twig' %}{{ block('<|>') }}
+{% extends a ? 'named/layout.html.twig' : 'base.html.twig' %}{{ block('title<|>') }}
+{{ block('title<|>', 'base.html.twig') }}
+{{ block(template: 'named/blocks.html.twig', name: "<|>") }}
+{{ block('title<|>', a) }}
+{% block al<|>one %}{% endblock %}
+{% use 'named/blocks.html.twig' with <|> %}
+{% use 'named/blocks.html.twig' with sidebar as other %}{{ block('<|>') }}
+{% embed 'named/layout.html.twig' %}{% block <|> %}
+{{ forms.inp<|>ut }}

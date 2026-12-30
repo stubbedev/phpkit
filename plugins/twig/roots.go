@@ -235,7 +235,7 @@ func (app *App) templates(fsys fs.FS) (plugins.Templates, error) {
 	}
 	slices.Sort(files)
 	return plugins.Templates{
-		{Is: app.isTemplate, Lex: syntax.Lexer(app.operators), Files: slices.Compact(files)},
+		{Is: app.isTemplate, Lex: syntax.Lexer(app.additions), Files: slices.Compact(files)},
 		{Is: func(path string) bool { return path == languagePath }, Lex: declaring.Lexer},
 	}, nil
 }

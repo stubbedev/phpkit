@@ -1,0 +1,118 @@
+{% import 'named/forms.html.twig' as forms %}{{ forms.<|> }}
+	macro "", written ""
+		input
+		label
+		text
+{% import 'named/forms.html.twig' as forms %}{{ forms.inp<|>ut('a') }}
+	macro "input", written "inp"
+	is at templates/named/forms.html.twig "input"
+		input
+		label
+		text
+{% import 'named/forms.html.twig' as forms %}{% block a %}{{ forms.la<|>
+	macro "la", written "la"
+		input
+		label
+		text
+{% import 'named/more.html.twig' as more %}{{ more.label<|>() }}
+	macro "label", written "label"
+	is at templates/named/more.html.twig "label"
+		input
+		label
+		text
+{% import 'named/more.html.twig' as more %}{{ more.input<|>() }}
+	macro "input", written "input"
+	is at templates/named/forms.html.twig "input"
+		input
+		label
+		text
+{% import 'nowhere.html.twig' as none %}{{ none.<|> }}
+{% import a ~ b as none %}{{ none.inp<|> }}
+{% from 'named/forms.html.twig' import <|> %}
+	macro "", written ""
+		input
+		label
+		text
+{% from 'named/forms.html.twig' import input, <|> %}
+	macro "", written ""
+		input
+		label
+		text
+{% from 'named/forms.html.twig' import input as field %}{{ fie<|>ld() }}
+	macro "input", written "fie"
+	is at templates/named/forms.html.twig "input"
+		input
+		label
+		text
+{% macro one() %}{% endmacro %}{{ _self.<|> }}
+	macro "", written ""
+		one
+{% macro one() %}{% endmacro on<|>e %}
+	macro "one", written "on"
+	is at templates/named/page.html.twig "one"
+		one
+{% extends 'named/layout.html.twig' %}{% block <|> %}
+	block "", written ""
+		content
+		footer
+		title
+{% extends 'named/layout.html.twig' %}{% block ti<|>tle %}{% endblock %}
+	block "title", written "ti"
+	is at templates/named/layout.html.twig "title"
+		content
+		footer
+		title
+{% extends 'named/layout.html.twig' %}{% block new<|> %}{% endblock %}
+	block "new", written "new"
+	is at templates/named/page.html.twig "new"
+		content
+		footer
+		new
+		title
+{% extends 'named/layout.html.twig' %}{% block title %}{% endblock tit<|>le %}
+	block "title", written "tit"
+	is at templates/named/page.html.twig "title"
+		content
+		footer
+		title
+{% extends 'named/layout.html.twig' %}{{ block('foo<|>ter') }}
+	block "footer", written "foo"
+	is at templates/named/layout.html.twig "footer"
+		content
+		footer
+		title
+{% extends 'named/layout.html.twig' %}{{ block('<|>') }}
+	block "", written ""
+		content
+		footer
+		title
+{% extends a ? 'named/layout.html.twig' : 'base.html.twig' %}{{ block('title<|>') }}
+	block "title", written "title"
+	is at templates/named/layout.html.twig "title"
+		content
+		footer
+		title
+{{ block('title<|>', 'base.html.twig') }}
+	block "title", written "title"
+	is at templates/base.html.twig "title"
+		title
+{{ block(template: 'named/blocks.html.twig', name: "<|>") }}
+	block "", written ""
+		links
+		sidebar
+{{ block('title<|>', a) }}
+{% block al<|>one %}{% endblock %}
+{% use 'named/blocks.html.twig' with <|> %}
+	block "", written ""
+		links
+		sidebar
+{% use 'named/blocks.html.twig' with sidebar as other %}{{ block('<|>') }}
+	block "", written ""
+		links
+		other
+{% embed 'named/layout.html.twig' %}{% block <|> %}
+	block "", written ""
+		content
+		footer
+		title
+{{ forms.inp<|>ut }}

@@ -24,6 +24,7 @@ const (
 	errNotGiven = "%+v is given, and NamesGivenAt gives %+v, %v"
 	lineName    = "%s %q: %s %q\n"
 	lineNameUse = "\tused %s:%d %q\n"
+	withinMark  = " in "
 	lineFile    = "%s\n"
 	lineProblem = "\t%d: syntax: %s\n"
 	lineIssue   = "\t%d: %s %q\n"
@@ -73,11 +74,15 @@ func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 					t.Errorf(errNotGiven, name, given, err)
 				}
 			}
-			fmt.Fprintf(&out, lineName, kind, name.Text, slashed(name.Path), src)
-			if i+1 < len(names) && names[i+1].Text == name.Text {
+			text := name.Text
+			if name.Within != token.TextNone && name.Within != name.Path {
+				text += withinMark + slashed(name.Within)
+			}
+			fmt.Fprintf(&out, lineName, kind, text, slashed(name.Path), src)
+			if i+1 < len(names) && names[i+1].NameKey == name.NameKey {
 				continue
 			}
-			uses, err := s.NameUses(t.Context(), kind, name.Text)
+			uses, err := s.NameUses(t.Context(), name.NameKey)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -88,7 +93,7 @@ func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 				}
 				fmt.Fprintf(&out, lineNameUse, slashed(use.Path), 1+strings.Count(read[:use.Span.Start], token.TextNewline), use.Span.Text(read))
 				at, text := use.Span.Start+1, use.Span.Text(read)
-				want := session.NameUse{Kind: kind, Text: name.Text, Written: text[:1], Span: use.Span}
+				want := session.NameUse{NameKey: name.NameKey, Written: text[:1], Span: use.Span}
 				if found, ok, err := s.NameAt(use.Path, at); err != nil || !ok || found != want {
 					t.Errorf(errNoNameAt, kind, name.Text, at, use.Path, found, ok)
 				}

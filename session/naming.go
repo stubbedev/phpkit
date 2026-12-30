@@ -24,21 +24,28 @@ import (
 
 const errNamesOf = "finding the names that %s gives: %w"
 
+// NameKey is what makes a name another one than the rest. Within tells names of the same text apart that
+// are known only within some templates, as naming.Kind.Within says, and says nothing else.
+type NameKey struct {
+	Kind         naming.Kind
+	Text, Within string
+}
+
 // Name is one that a framework gives in the project, such as a route. The span is empty where the
 // whole file has the name.
 type Name struct {
-	Kind naming.Kind
-	Text string
+	NameKey
 	Path string
 	Span ast.Span
 }
 
 // NameUse is a string that is taken for a name. Written is what stands before the offset that was
-// asked for, and Span that between the quotes, or in the tag of a component.
+// asked for, and Span that between the quotes, or in the tag of a component. A template may write
+// another name there that it has for it.
 type NameUse struct {
-	Kind          naming.Kind
-	Text, Written string
-	Span          ast.Span
+	NameKey
+	Written string
+	Span    ast.Span
 }
 
 type taker struct {
@@ -53,10 +60,32 @@ type fileSource struct {
 	path   string
 }
 
-type nameFile struct {
-	size  int64
-	at    time.Time
-	names []Name
+// readFile is what was read of a file on the disk, until that changes.
+type readFile[T any] struct {
+	size int64
+	at   time.Time
+	held T
+}
+
+// upToDate gives what a file has, which is read again if it changed, and nothing for one that is gone.
+func upToDate[K comparable, T any](all map[K]readFile[T], key K, fsys fs.FS, path string, read func() (T, error)) (T, error) {
+	var none T
+	info, err := fs.Stat(fsys, hostfs.Name(path))
+	if errors.Is(err, fs.ErrNotExist) {
+		return none, nil
+	}
+	if err != nil {
+		return none, err
+	}
+	if of, known := all[key]; known && of.size == info.Size() && of.at.Equal(info.ModTime()) {
+		return of.held, nil
+	}
+	held, err := read()
+	if err != nil {
+		return none, err
+	}
+	all[key] = readFile[T]{info.Size(), info.ModTime(), held}
+	return held, nil
 }
 
 // frameworkNames has the names that the plugins find, of each file until that changes.
@@ -64,10 +93,14 @@ type frameworkNames struct {
 	naming.Names
 	takers map[Symbol][]taker
 	tags   []func(src string) []naming.Tag
+	parts  []func(path, src string) []naming.Part
 
 	mu   sync.Mutex
 	code map[string][]Name
-	read map[fileSource]nameFile
+	read map[fileSource]readFile[[]Name]
+	// within are the parts of the templates of the session, and readParts those of others.
+	within    map[string][]naming.Part
+	readParts map[string]readFile[[]naming.Part]
 }
 
 func calledSymbol(class, function string) Symbol {
@@ -79,7 +112,7 @@ func calledSymbol(class, function string) Symbol {
 }
 
 func newFrameworkNames(of []naming.Names) *frameworkNames {
-	n := &frameworkNames{takers: map[Symbol][]taker{}, code: map[string][]Name{}, read: map[fileSource]nameFile{}}
+	n := &frameworkNames{takers: map[Symbol][]taker{}, code: map[string][]Name{}, read: map[fileSource]readFile[[]Name]{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
 	for _, one := range of {
 		n.Code = append(n.Code, one.Code...)
 		n.Files = append(n.Files, one.Files...)
@@ -90,6 +123,9 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 		n.Owners = append(n.Owners, one.Owners...)
 		if one.Tags != nil {
 			n.tags = append(n.tags, one.Tags)
+		}
+		if one.Parts != nil {
+			n.parts = append(n.parts, one.Parts)
 		}
 		for _, t := range one.Takers {
 			called := calledSymbol(t.Class, t.Function)
@@ -103,6 +139,7 @@ func (n *frameworkNames) drop(path string) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	delete(n.code, hostfs.Key(path))
+	delete(n.within, hostfs.Key(path))
 }
 
 // Names gives the names of a kind that the project gives, sorted, one that is given twice for each
@@ -110,9 +147,17 @@ func (n *frameworkNames) drop(path string) {
 func (s *Session) Names(kind naming.Kind) ([]Name, error) {
 	s.gate.read()
 	defer s.gate.leave()
+	s.names.mu.Lock()
+	defer s.names.mu.Unlock()
+	return s.namesOf(kind)
+}
+
+// namesOf is Names for one who holds the locks.
+func (s *Session) namesOf(kind naming.Kind) ([]Name, error) {
+	if kind.Within() {
+		return s.namesWithin(kind)
+	}
 	n := s.names
-	n.mu.Lock()
-	defer n.mu.Unlock()
 	var found []Name
 	add := func(names []Name) {
 		for _, name := range names {
@@ -142,10 +187,12 @@ func (s *Session) Names(kind naming.Kind) ([]Name, error) {
 			add(names)
 		}
 	}
-	slices.SortFunc(found, func(x, y Name) int {
-		return cmp.Or(cmp.Compare(x.Text, y.Text), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start))
-	})
+	slices.SortFunc(found, compareNames)
 	return found, nil
+}
+
+func compareNames(x, y Name) int {
+	return cmp.Or(cmp.Compare(x.Text, y.Text), cmp.Compare(x.Within, y.Within), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start))
 }
 
 // NamesGivenAt gives the names that an analysed file gives at an offset, as the key of a
@@ -159,8 +206,12 @@ func (s *Session) NamesGivenAt(path string, offset uint32) ([]Name, error) {
 	}
 	s.names.mu.Lock()
 	defer s.names.mu.Unlock()
+	of, err := s.givenWithin(f)
+	if err != nil {
+		return nil, fmt.Errorf(errNamesOf, path, err)
+	}
 	var found []Name
-	for _, name := range s.names.ofCode(f) {
+	for _, name := range slices.Concat(s.names.ofCode(f), of) {
 		if name.Span.Start <= offset && offset < name.Span.End {
 			found = append(found, name)
 		}
@@ -191,27 +242,13 @@ func (n *frameworkNames) ofCode(f *file) []Name {
 }
 
 func (n *frameworkNames) ofFile(fsys fs.FS, at int, path string) ([]Name, error) {
-	source, key := n.Files[at], fileSource{at, path}
-	info, err := fs.Stat(fsys, hostfs.Name(path))
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	held, known := n.read[key]
-	if known && held.size == info.Size() && held.at.Equal(info.ModTime()) {
-		return held.names, nil
-	}
-	held = nameFile{size: info.Size(), at: info.ModTime()}
-	err = source.Read(path, func() (string, error) { return hostfs.ReadString(fsys, path) }, func(name string, at ast.Span) {
-		held.names = append(held.names, Name{Kind: source.Kind, Text: name, Path: path, Span: at})
+	source := n.Files[at]
+	return upToDate(n.read, fileSource{at, path}, fsys, path, func() (names []Name, err error) {
+		err = source.Read(path, func() (string, error) { return hostfs.ReadString(fsys, path) }, func(name string, at ast.Span) {
+			names = append(names, Name{Kind: source.Kind, Text: name, Path: path, Span: at})
+		})
+		return names, err
 	})
-	if err != nil {
-		return nil, err
-	}
-	n.read[key] = held
-	return held.names, nil
 }
 
 // NameAt gives the string at an offset of a file that a framework takes for a name, also while it
@@ -226,6 +263,9 @@ func (s *Session) NameAt(path string, offset uint32) (use NameUse, ok bool, err 
 	}
 	if use, ok := s.names.tagAt(seen, offset); ok {
 		return use, true, nil
+	}
+	if use, ok, err := s.usedWithinAt(path, offset); ok || err != nil {
+		return use, ok, err
 	}
 	if u, ok := filteredAt(seen.Tree, seen.Src, offset); ok {
 		at := u.Object().Span()
@@ -401,8 +441,11 @@ func (n *frameworkNames) tagsOf(tree *ast.File, src string) iter.Seq[naming.Tag]
 	}
 }
 
-// NameUses gives where the analysed files write a name of the project, between the quotes.
-func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) ([]Location, error) {
+// NameUses gives where the analysed files use a name of the project, between the quotes.
+func (s *Session) NameUses(ctx context.Context, of NameKey) ([]Location, error) {
+	if of.Kind.Within() {
+		return s.usesWithin(ctx, of)
+	}
 	var found []Location
 	for _, path := range s.Files() {
 		if err := ctx.Err(); err != nil {
@@ -410,16 +453,16 @@ func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) (
 		}
 		if src, err := s.Source(path); err != nil {
 			return nil, err
-		} else if !strings.Contains(src, name) {
+		} else if !strings.Contains(src, of.Text) {
 			continue
 		}
 		seen, err := s.InspectUses(path)
 		if err != nil {
 			return nil, err
 		}
-		if kind == naming.Component {
+		if of.Kind == naming.Component {
 			for tag := range s.names.tagsOf(seen.Tree, seen.Src) {
-				if tag.At.Text(seen.Src) == name {
+				if tag.At.Text(seen.Src) == of.Text {
 					found = append(found, Location{Path: path, Span: tag.At})
 				}
 			}
@@ -428,10 +471,10 @@ func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) (
 		s.Read(func(in Declarations) {
 			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 				for i, x := range givenStrings(n, seen.Src) {
-					if text, _ := ast.StringValue(x, seen.Src); text != name {
+					if text, _ := ast.StringValue(x, seen.Src); text != of.Text {
 						continue
 					}
-					if of, ok := s.names.taken(seen, in, n, i); ok && of == kind {
+					if kind, ok := s.names.taken(seen, in, n, i); ok && kind == of.Kind {
 						at := x.Span()
 						found = append(found, Location{Path: path, Span: ast.Span{Start: at.Start + 1, End: at.End - 1}})
 					}

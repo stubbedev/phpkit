@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -119,11 +120,23 @@ func (r *reader) named(l lexeme, o operand) operand {
 		o.shape = shapePlace
 		return o
 	}
-	if r.behind(l).form == formLeftParen {
+	next := r.behind(l)
+	one, macro := r.importedAs(r.textOf(l), true)
+	if next.form == formLeftParen {
+		o.shape = shapePlace
+		if macro {
+			r.importedMacro(l, one)
+			return o
+		}
 		r.use(token.TemplateFunction, l)
 		r.arguments()
-		o.shape = shapePlace
+		if r.textOf(l) == functionBlock {
+			r.usesBlock(r.tokens[o.at:])
+		}
 		return o
+	}
+	if macro && next.form == formName && r.textOf(next) == wordIs {
+		r.uses(naming.Macro, one.macro, l.span(), one.from)
 	}
 	r.takeAs(token.Variable, l)
 	o.shape = shapeName
@@ -297,7 +310,7 @@ func (r *reader) infix(o operand, binds int) (operand, bool) {
 	if l.form == formEnd {
 		return o, false
 	}
-	if op, length := r.own.at(r.src[l.from:]); length > 0 {
+	if op, length := r.own.Operators.at(r.src[l.from:]); length > 0 {
 		if op.binds < binds {
 			return o, false
 		}
@@ -476,6 +489,11 @@ func (r *reader) test(is lexeme, o operand) operand {
 
 // member reads what follows a dot: a name, a number or an expression in parentheses.
 func (r *reader) member(l lexeme, o operand) operand {
+	if from, ok := r.ofMacros(o); ok && l.form == formDot {
+		if next := r.behind(l).form; next == formName || next == formEnd {
+			return r.macroOf(l, o, from)
+		}
+	}
 	r.place(o)
 	whole := operand{at: o.at, shape: shapePlace}
 	name := r.behind(l)

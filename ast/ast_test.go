@@ -95,7 +95,7 @@ func TestWalkReachesEveryNodeKind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tree, err := parser.ParseWith(syntax.Lexer(nil), string(template), token.Latest)
+	tree, err := parser.ParseWith(syntax.Lexer(syntax.Additions{}), string(template), token.Latest)
 	treetest.Keep(t, tree, err)
 	seen := map[ast.Kind]bool{}
 	for _, file := range []*ast.File{good, bad, tree} {

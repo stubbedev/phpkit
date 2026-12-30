@@ -1,0 +1,13 @@
+templates/named/page.html.twig forms.in<|>put('a', 1, 2) -> entry
+templates/named/forms.html.twig macro input<|>(name -> entry
+templates/named/more.html.twig macro la<|>bel(text) -> caption
+templates/named/page.html.twig fie<|>ld('a') -> caption
+templates/named/page.html.twig missi<|>ng() -> found
+templates/named/layout.html.twig block foot<|>er -> bottom
+templates/named/layout.html.twig block foot<|>er -> content
+templates/named/layout.html.twig block foot<|>er -> not valid
+templates/named/page.html.twig block con<|>tent -> main
+templates/named/page.html.twig block('apa<|>rt') }}{% endblock %} -> beside
+templates/named/blocks.html.twig block side<|>bar -> aside
+templates/named/page.html.twig base_side<|>bar') -> aside
+templates/named/layout.html.twig block foot<|>er -> apart

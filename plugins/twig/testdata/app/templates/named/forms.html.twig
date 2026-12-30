@@ -1,0 +1,8 @@
+{% macro input(name, value = 1, ...more) %}
+    {{ name }} {{ value }} {{ more }} {{ order }} {{ _self }} {{ loop }} {{ site }} {{ varargs|length }}
+    {{ _self.label(name) }} {{ own.label(name) }}
+{% endmacro input %}
+{% macro label(text) %}{{ text }}{% endmacro %}
+{% macro text() %}{% import _self as within %}{{ within.label('a') }}{% endmacro %}
+{% import _self as own %}
+{{ own.input() }} {{ within.input() }}

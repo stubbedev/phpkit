@@ -92,6 +92,9 @@ type TemplateExtension interface {
 	Names(use token.Kind) iter.Seq[string]
 	// Declared gives the variables of a template whose types it declares itself, whatever is passed.
 	Declared(dst *types.Arena, src string) iter.Seq2[string, types.Type]
+	// WithinFunctions gives the variables that a function written in a template finds set beside its
+	// parameters. It sees none of the template.
+	WithinFunctions(dst *types.Arena) iter.Seq2[string, types.Type]
 	// SkipsLoops tells whether a loop over what cannot be iterated runs zero times.
 	SkipsLoops() bool
 }

@@ -279,7 +279,7 @@ func (r scanner) operator(args ast.ArgList) {
 		fetch, ok := ast.As[ast.ClassConstFetch](x)
 		one.Right = ok && r.f.Is(fetch.Name(), caseRight)
 	}
-	r.app.operators = append(r.app.operators, one)
+	r.app.additions.Operators = append(r.app.additions.Operators, one)
 }
 
 // declared reads the attributes of the methods of a class, and whether it is a bundle.
@@ -298,6 +298,7 @@ func (r scanner) declared(class string, decl symbols.ClassDecl) {
 			}
 		}
 	}
+	r.tag(decl)
 	r.app.bundles.add(r.f, class, decl)
 }
 

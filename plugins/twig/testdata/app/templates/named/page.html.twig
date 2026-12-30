@@ -1,0 +1,19 @@
+{% extends 'named/layout.html.twig' %}
+{% use 'named/blocks.html.twig' with sidebar as base_sidebar, links %}
+{% import 'named/forms.html.twig' as forms %}
+{% import "named/more.html.twig" as more %}
+{% from 'named/forms.html.twig' import input as field, label, missing %}
+{% block content %}
+    {% from 'named/more.html.twig' import label as field %}
+    {{ field('a').x }} {{ label('a', 'b', c: 1) }} {{ forms.input('a', 1, 2) }} {{ forms.input.x }} {{ more.input() }} {{ missing() }} {{ forms.none() }}
+    {{ block('sidebar') }} {{ block('base_sidebar') }} {{ block('title') }} {{ block('title', 'base.html.twig') }} {{ block(name: 'links') }} {{ block(forms) }}
+    {{ parent() }}
+{% endblock content %}
+{% block sidebar %}{{ field(1) }}{% if field is defined and block('sidebar') is defined %}{% endif %}{% endblock %}
+{% block title 'Page' %}
+{% embed 'named/layout.html.twig' with {forms: 1} %}
+    {% block content %}{{ forms.x }}{{ block('footer') }}{% endblock %}
+    {% block apart %}{{ block('apart') }}{% endblock %}
+{% endembed %}
+{% block apart %}{{ block('apart') }}{% endblock %}
+{{ forms.label }}

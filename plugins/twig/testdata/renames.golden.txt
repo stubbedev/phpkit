@@ -1,0 +1,56 @@
+templates/named/page.html.twig forms.in<|>put('a', 1, 2) -> entry
+templates/named/forms.html.twig: {% macro entry(name, value = 1, ...more) %}
+templates/named/forms.html.twig: {% endmacro entry %}
+templates/named/forms.html.twig: {{ own.entry() }} {{ within.input() }}
+templates/named/more.html.twig: {% macro label(text) %}{{ _self.entry(text) }}{% endmacro %}
+templates/named/page.html.twig: {% from 'named/forms.html.twig' import entry as field, label, missing %}
+templates/named/page.html.twig: {{ field('a').x }} {{ label('a', 'b', c: 1) }} {{ forms.entry('a', 1, 2) }} {{ forms.entry.x }} {{ more.entry() }} {{ missing() }} {{ forms.none() }}
+templates/named/tags.html.twig: {% shop_from 'named/forms.html.twig' import entry %}
+templates/named/tags.html.twig: {% block footer %}{{ entry() }}{% endblock %}
+templates/named/forms.html.twig macro input<|>(name -> entry
+templates/named/forms.html.twig: {% macro entry(name, value = 1, ...more) %}
+templates/named/forms.html.twig: {% endmacro entry %}
+templates/named/forms.html.twig: {{ own.entry() }} {{ within.input() }}
+templates/named/more.html.twig: {% macro label(text) %}{{ _self.entry(text) }}{% endmacro %}
+templates/named/page.html.twig: {% from 'named/forms.html.twig' import entry as field, label, missing %}
+templates/named/page.html.twig: {{ field('a').x }} {{ label('a', 'b', c: 1) }} {{ forms.entry('a', 1, 2) }} {{ forms.entry.x }} {{ more.entry() }} {{ missing() }} {{ forms.none() }}
+templates/named/tags.html.twig: {% shop_from 'named/forms.html.twig' import entry %}
+templates/named/tags.html.twig: {% block footer %}{{ entry() }}{% endblock %}
+templates/named/more.html.twig macro la<|>bel(text) -> caption
+templates/named/forms.html.twig: {{ _self.caption(name) }} {{ own.label(name) }}
+templates/named/forms.html.twig: {% macro caption(text) %}{{ text }}{% endmacro %}
+templates/named/forms.html.twig: {% macro text() %}{% import _self as within %}{{ within.caption('a') }}{% endmacro %}
+templates/named/more.html.twig: {% macro caption(text) %}{{ _self.input(text) }}{% endmacro %}
+templates/named/page.html.twig: {% from 'named/forms.html.twig' import input as field, caption, missing %}
+templates/named/page.html.twig: {% from 'named/more.html.twig' import caption as field %}
+templates/named/page.html.twig: {{ field('a').x }} {{ caption('a', 'b', c: 1) }} {{ forms.input('a', 1, 2) }} {{ forms.input.x }} {{ more.input() }} {{ missing() }} {{ forms.none() }}
+templates/named/page.html.twig: {{ forms.caption }}
+templates/named/page.html.twig fie<|>ld('a') -> caption
+templates/named/page.html.twig: {% from 'named/more.html.twig' import label as caption %}
+templates/named/page.html.twig: {{ caption('a').x }} {{ label('a', 'b', c: 1) }} {{ forms.input('a', 1, 2) }} {{ forms.input.x }} {{ more.input() }} {{ missing() }} {{ forms.none() }}
+templates/named/page.html.twig missi<|>ng() -> found
+	renaming missing to found: it is declared outside of the analysed files
+templates/named/layout.html.twig block foot<|>er -> bottom
+templates/named/layout.html.twig: {% block content %}{% block bottom %}{% endblock bottom %}{% endblock content %}
+templates/named/page.html.twig: {% block content %}{{ forms.x }}{{ block('bottom') }}{% endblock %}
+templates/named/tags.html.twig: {% shop_embed 'named/layout.html.twig' %}{% block bottom %}{% endblock %}{{ input() }}{% end_shop_embed %}
+templates/named/tags.html.twig: {% block bottom %}{{ input() }}{% endblock %}
+templates/named/layout.html.twig block foot<|>er -> content
+	renaming footer to content: the name is taken: templates/named/layout.html.twig
+templates/named/layout.html.twig block foot<|>er -> not valid
+	renaming footer to not valid: it cannot have this name
+templates/named/page.html.twig block con<|>tent -> main
+templates/named/layout.html.twig: {% block main %}{% block footer %}{% endblock footer %}{% endblock main %}
+templates/named/page.html.twig: {% block main %}
+templates/named/page.html.twig: {% endblock main %}
+templates/named/page.html.twig: {% block main %}{{ forms.x }}{{ block('footer') }}{% endblock %}
+templates/named/page.html.twig block('apa<|>rt') }}{% endblock %} -> beside
+templates/named/page.html.twig: {% block beside %}{{ block('beside') }}{% endblock %}
+templates/named/blocks.html.twig block side<|>bar -> aside
+templates/named/blocks.html.twig: {% block aside %}{{ block('links') }}{% endblock %}
+templates/named/page.html.twig: {% use 'named/blocks.html.twig' with aside as base_sidebar, links %}
+templates/named/page.html.twig base_side<|>bar') -> aside
+templates/named/page.html.twig: {% use 'named/blocks.html.twig' with sidebar as aside, links %}
+templates/named/page.html.twig: {{ block('sidebar') }} {{ block('aside') }} {{ block('title') }} {{ block('title', 'base.html.twig') }} {{ block(name: 'links') }} {{ block(forms) }}
+templates/named/layout.html.twig block foot<|>er -> apart
+	renaming footer to apart: the name is taken: templates/named/page.html.twig

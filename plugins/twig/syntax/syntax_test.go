@@ -34,9 +34,9 @@ const (
 	errOrder     = "%v is out of order in the first %d bytes"
 )
 
-var lex = syntax.Lexer(syntax.Operators{
+var lex = syntax.Lexer(syntax.Additions{Operators: syntax.Operators{
 	{Text: and, Class: classAnd, Precedence: 15}, {Text: or, Class: classOr, Precedence: 10}, {Text: contains, Class: classOwn, Precedence: 20},
-})
+}})
 
 func read(t *testing.T, path string) string {
 	t.Helper()

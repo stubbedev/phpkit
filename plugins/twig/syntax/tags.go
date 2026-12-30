@@ -3,6 +3,7 @@ package syntax
 import (
 	"strings"
 
+	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -22,6 +23,8 @@ const (
 	tagEndMacro    = "endmacro"
 	tagApply       = "apply"
 	tagTypes       = "types"
+	tagEndBlock    = "endblock"
+	tagEndEmbed    = "endembed"
 	tagForeach     = "foreach"
 	tagEndForeach  = "endforeach"
 	tagBreak       = "break"
@@ -67,7 +70,7 @@ func (r *reader) tag() {
 	if l.form != formName {
 		return
 	}
-	switch name := r.textOf(l); name {
+	switch name := r.own.of(r.textOf(l)); name {
 	case tagIf:
 		r.forks = append(r.forks, forkIf)
 		r.condition(token.If, l)
@@ -112,16 +115,31 @@ func (r *reader) tag() {
 	case tagBlock:
 		r.use(token.TemplateTag, l)
 		r.imply(token.LeftParen)
-		if block := r.peek(); block.form == formName {
+		block := r.peek()
+		if block.form == formName {
 			r.takeText(block)
+			r.gives(naming.Block, block)
+		} else {
+			r.uses(naming.Block, token.TextNone, r.awaited(l.to), origin{known: true})
+		}
+		if r.peek().form == formEnd {
+			r.enter()
 		}
 		r.rest(true)
 		r.imply(token.RightParen)
+	case tagEndBlock:
+		r.pos = l.to
+		r.closesNamed(naming.Block)
+		r.skip()
+	case tagEndEmbed:
+		r.exit()
+		r.skip()
 	case tagMacro:
 		r.macro(l)
 	case tagEndMacro:
 		r.takeAs(token.RightBrace, l)
 		r.imply(token.RightParen)
+		r.closesNamed(naming.Macro)
 		r.skip()
 	case tagApply:
 		text := len(r.tokens)
@@ -142,6 +160,18 @@ func (r *reader) tag() {
 			r.imply(token.RightBracket)
 		}
 		r.imply(token.RightParen)
+	case tagImport, tagFrom, tagUse:
+		r.use(token.TemplateTag, l)
+		r.imply(token.LeftParen)
+		switch name {
+		case tagImport:
+			r.importing()
+		case tagFrom:
+			r.importingMacros()
+		case tagUse:
+			r.using()
+		}
+		r.imply(token.RightParen)
 	default:
 		if strings.HasPrefix(name, endPrefix) {
 			r.skip()
@@ -153,7 +183,11 @@ func (r *reader) tag() {
 		r.missing = false
 		r.rest(false)
 		switch name {
-		case tagExtends, tagInclude, tagEmbed, tagUse, tagImport, tagFrom, tagWith:
+		case tagExtends:
+			r.inheritsAny(r.tokens[begun:])
+		case tagEmbed:
+			r.embed(r.tokens[begun:])
+		case tagInclude, tagWith:
 		default:
 			if r.missing {
 				r.tokens = r.tokens[:begun]
@@ -274,6 +308,7 @@ func (r *reader) macro(l lexeme) {
 		return
 	}
 	r.takeText(name)
+	r.gives(naming.Macro, name)
 	r.imply(token.Comma, token.Function)
 	if !r.accept(formLeftParen) {
 		r.imply(token.LeftParen)
@@ -296,6 +331,7 @@ func (r *reader) macro(l lexeme) {
 		r.imply(token.RightParen)
 	}
 	r.imply(token.LeftBrace)
+	r.enter()
 }
 
 // rest reads what a tag takes as the arguments of a call, between which there are commas or words.

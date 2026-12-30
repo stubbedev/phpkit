@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -39,8 +40,8 @@ const (
 	spaces            = token.TextBlanks + lineEnds + "\v\f"
 )
 
-// Lexer reads templates with the operators of Twig and those of an application.
-func Lexer(own Operators) lexer.Func {
+// Lexer reads templates with the syntax of Twig and what an application adds to it.
+func Lexer(own Additions) lexer.Func {
 	return func(dst []lexer.Token, src string, _ token.Version) []lexer.Token {
 		r := reader{src: src, tokens: dst, own: own}
 		r.read()
@@ -56,11 +57,18 @@ type reader struct {
 	closing string
 	// braces counts the open ones, within which }} ends mappings and no echo.
 	braces int
-	own    Operators
+	own    Additions
 	// missing tells that an expression lacked a part since it was last unset.
 	missing bool
 	// forks are the open tags that an else may belong to.
 	forks []fork
+	// imports are the names that the code has for macros, of which the scope says which are seen.
+	imports []imported
+	scope   scope
+	// around are the scopes that the open blocks, macros and embeds are in.
+	around []scope
+	// parts are filled if they are asked for.
+	parts []naming.Part
 }
 
 func (r *reader) read() {

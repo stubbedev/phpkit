@@ -40,7 +40,7 @@ var takings = [...]naming.Taking{
 }
 
 func (app *App) names(fsys fs.FS) naming.Names {
-	named := naming.Names{Takers: naming.Takers(takings[:]), Shared: []string{variableSelf, variableContext, variableCharset, variableLoop}}
+	named := naming.Names{Takers: naming.Takers(takings[:]), Shared: []string{variableSelf, variableContext, variableCharset, variableLoop}, Parts: app.parts}
 	for _, global := range app.globals {
 		named.Shared = append(named.Shared, global.name)
 	}
@@ -53,4 +53,11 @@ func (app *App) names(fsys fs.FS) naming.Names {
 		}})
 	}
 	return named
+}
+
+func (app *App) parts(path, src string) []naming.Part {
+	if !app.isTemplate(path) {
+		return nil
+	}
+	return syntax.Parts(src, app.additions)
 }

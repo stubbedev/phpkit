@@ -40,9 +40,10 @@ const (
 	wordOperator  = "BinaryOperatorExpressionParser"
 	wordLoader    = "FilesystemLoader"
 	wordBundle    = "Bundle"
+	wordTag       = "getTag"
 )
 
-var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle}
+var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag}
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
@@ -59,7 +60,7 @@ type App struct {
 	autoload  *composer.Autoload
 	arena     *types.Arena
 	callables []registered
-	operators syntax.Operators
+	additions syntax.Additions
 	globals   []global
 	roots     []root
 	bundles   bundles
