@@ -66,13 +66,33 @@ type Taker struct {
 	Kind            Kind
 	Class, Function string
 	Parameter       int
+	Rendering       Rendering
 }
+
+// Rendering tells whether what takes the name of a template renders it, and with which variables.
+type Rendering struct {
+	Renders bool
+	// Variables is the parameter that takes the variables by their names, if any.
+	Variables int
+	Scope     Scope
+}
+
+// Scope tells which variables of the code that renders a template are passed too.
+type Scope uint8
+
+const (
+	ScopeNone Scope = iota
+	ScopeOfCall
+	// ScopeOfEnd is of what a file renders once all of it has run.
+	ScopeOfEnd
+)
 
 // Taking is a parameter of some functions, each of some classes, that takes a name.
 type Taking struct {
 	Kind               Kind
 	Parameter          int
 	Classes, Functions []string
+	Rendering          Rendering
 }
 
 // Takers gives the parameters one by one.
@@ -80,7 +100,7 @@ func Takers(takings []Taking) (all []Taker) {
 	for _, t := range takings {
 		for _, class := range t.Classes {
 			for _, function := range t.Functions {
-				all = append(all, Taker{Kind: t.Kind, Class: class, Function: function, Parameter: t.Parameter})
+				all = append(all, Taker{Kind: t.Kind, Class: class, Function: function, Parameter: t.Parameter, Rendering: t.Rendering})
 			}
 		}
 	}
@@ -92,4 +112,10 @@ type Names struct {
 	Code   []Code
 	Files  []Files
 	Takers []Taker
+	// Adding are the methods of what a rendering call gives that pass more variables: one by its
+	// name and value, or an array of them.
+	Adding []string
+	// Shared are the variables that the framework gives each template anew, so that they are not
+	// passed on with others of a scope.
+	Shared []string
 }

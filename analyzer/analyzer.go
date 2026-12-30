@@ -24,6 +24,8 @@ type Input struct {
 	Scan  *codex.File
 	// Asks are where to keep what the code of the file asks the codebase for, if anywhere.
 	Asks *codex.Asks
+	// Passed are variables that all known callers of a template pass to it.
+	Passed []Variable
 }
 
 // Analyzer checks the bodies of files against a codebase. It serves one goroutine at a time.
@@ -504,7 +506,7 @@ func (a *Analyzer) run(in Input) {
 	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
 	if in.Tree.Template != nil {
 		top.extract()
-		a.templateVariables(top)
+		a.templateVariables(top, in.Passed)
 	}
 	a.namesInUse(in.Tree.Program())
 	a.fileWhitespace(in.Tree.Program().Stmts())
@@ -529,12 +531,16 @@ func (a *Analyzer) run(in Input) {
 	}
 }
 
-func (a *Analyzer) templateVariables(s *scope) {
+func (a *Analyzer) templateVariables(s *scope, passed []Variable) {
 	for _, e := range a.hooks.variables {
 		for name, t := range e.Variables(a.arena, a.file.Path()) {
 			s.set(name, documented(t))
 			s.possibly(name)
 		}
+	}
+	for _, v := range passed {
+		s.set(v.Name, documented(a.arena.Import(v.Type)).doubting(true))
+		s.possibly(v.Name)
 	}
 }
 

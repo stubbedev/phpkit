@@ -1,0 +1,6 @@
+1: PHPDoc tag @var for variable $errors with no value type in iterable type array ""
+2: property $nope accessed on App\Models\Product|null, which might be null "$product->nope"
+3: property $nope accessed on int|string "$count->nope"
+4: property $nope accessed on string "$title->nope"
+5: property $nope accessed on array{b: int}|array{string} "$tags->nope"
+8: property $title accessed on App\Models\Product|null, which might be null "$product->title"

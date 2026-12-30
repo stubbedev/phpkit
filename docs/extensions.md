@@ -195,10 +195,21 @@ and point at the template itself.
 | `<x-card :title="$a" :$b>` | the expressions |
 
 A variable that a template does not set may come from outside, so it is no
-undefined one, and has no type unless a `@var` gives it. Those that Laravel sets
-have theirs: `$errors`, `$loop`, `$__env` and `$app`, and in `views/components`
-`$slot` and `$attributes`. Fixes and refactorings
-are not offered in templates. Directives of the application itself are not known.
+undefined one. Its type is that of
+
+- a `@var` in the template
+- what every call that renders the template passes, where it is known: the array
+  given to `view()`, `View::make()`, `@include`, a `Content` of a mail and the
+  like, `->with()`, and the variables of the template that includes this one
+- those that Laravel sets: `$errors`, `$loop`, `$__env` and `$app`, and in
+  `views/components` `$slot` and `$attributes`
+
+Literals are passed as their general type, as other code may render the template
+with a computed name. After a change of what renders a template, `Change.Files`
+names the template too.
+
+Fixes and refactorings are not offered in templates. Directives of the
+application itself are not known.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

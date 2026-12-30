@@ -1,0 +1,2 @@
+2: property $nope accessed on int "$sent->nope"
+2: property App\Models\Product::$nope does not exist "$product->nope"

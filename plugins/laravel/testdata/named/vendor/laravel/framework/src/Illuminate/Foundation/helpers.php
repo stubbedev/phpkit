@@ -2,6 +2,7 @@
 
 function config($key = null, $default = null) {}
 function route($name, $parameters = [], $absolute = true): string {}
+/** @return \Illuminate\View\View */
 function view($view = null, $data = [], $mergeData = []) {}
 
 /** @return string|array|null */

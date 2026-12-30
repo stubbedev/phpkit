@@ -1,0 +1,21 @@
+'many' to 2.5, named true:
+1: PHPDoc tag @var for variable $errors with no value type in iterable type array ""
+2: property $nope accessed on App\Models\Product|null, which might be null "$product->nope"
+3: property $nope accessed on float|int "$count->nope"
+4: property $nope accessed on string "$title->nope"
+5: property $nope accessed on array{b: int}|array{string} "$tags->nope"
+8: property $title accessed on App\Models\Product|null, which might be null "$product->title"
+View::make('shop.page' to View::make('shop.part', named true:
+1: PHPDoc tag @var for variable $errors with no value type in iterable type array ""
+2: property App\Models\Product::$nope does not exist "$product->nope"
+3: property $nope accessed on int "$count->nope"
+4: property $nope accessed on string "$title->nope"
+5: property $nope accessed on array{string} "$tags->nope"
+6: property $nope accessed on bool "$only->nope"
+View::make('shop.part' to View::make('shop.page', named true:
+1: PHPDoc tag @var for variable $errors with no value type in iterable type array ""
+2: property $nope accessed on App\Models\Product|null, which might be null "$product->nope"
+3: property $nope accessed on float|int "$count->nope"
+4: property $nope accessed on string "$title->nope"
+5: property $nope accessed on array{b: int}|array{string} "$tags->nope"
+8: property $title accessed on App\Models\Product|null, which might be null "$product->title"

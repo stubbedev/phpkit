@@ -57,6 +57,7 @@ type Session struct {
 	offered   func() []Completion
 	names     *frameworkNames
 	templates templates
+	renders   *renders
 }
 
 type file struct {
@@ -132,6 +133,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	}
 	index := project.New(autoload, root.Version)
 	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), templates: added.templates}
+	s.renders = newRenders(s.names)
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
@@ -266,6 +268,7 @@ func (s *Session) hold(path string, in analyzer.Input) {
 
 func (s *Session) drop(path string) *ast.File {
 	s.names.drop(path)
+	s.renders.drop(path)
 	key := hostfs.Key(path)
 	id, ok := s.at[key]
 	if !ok {
@@ -469,8 +472,9 @@ func (s *Session) analyse(path string) (analysis, error) {
 	if err != nil {
 		return analysis{}, err
 	}
+	in := s.withPassed(f.input)
 	a := s.pool.take()
-	return analysis{src: f.input.Src, result: a.File(f.input), by: a, pool: s.pool}, nil
+	return analysis{src: f.input.Src, result: a.File(in), by: a, pool: s.pool}, nil
 }
 
 // Inspection is what the analyzer found in one version of a file: the issues,
@@ -519,7 +523,7 @@ func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Inpu
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
 	atomic.StoreUint32(&f.lent, 1)
-	return s.inspected(f.input, by), nil
+	return s.inspected(s.withPassed(f.input), by), nil
 }
 
 func (s *Session) inspected(in analyzer.Input, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) Inspection {

@@ -107,16 +107,20 @@ var takings = [...]naming.Taking{
 	{Kind: naming.Route, Classes: []string{token.TextNone}, Functions: []string{functionRoute, functionToRoute}},
 	{Kind: naming.Route, Classes: []string{classURLGenerator, classURLContract, classURLFacade, classRedirector, classRedirectFacade}, Functions: []string{methodRoute, methodSignedRoute, methodTemporarySigned}},
 	{Kind: naming.Route, Classes: []string{classRouter, classRouteFacade}, Functions: []string{methodHas, methodCurrentRouteName}},
-	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{functionView}},
-	{Kind: naming.View, Classes: []string{classViewFactory, classViewContract, classViewFacade}, Functions: []string{methodMake, methodExists}},
-	{Kind: naming.View, Classes: []string{classResponseFactory, classResponseContract, classResponseFacade}, Functions: []string{methodView}},
-	{Kind: naming.View, Classes: []string{classMailable, classMailMessage}, Functions: []string{methodView, methodMarkdown, methodText}},
-	{Kind: naming.View, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
-	{Kind: naming.View, Parameter: 2, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
-	{Kind: naming.View, Parameter: 3, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
-	{Kind: naming.View, Parameter: 1, Classes: []string{classRouter, classRouteFacade}, Functions: []string{methodView}},
-	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{directiveInclude, directiveIncludeIf, directiveIncludeIsolated, directiveExtends, directiveComponent, directiveEach}},
-	{Kind: naming.View, Parameter: 1, Classes: []string{token.TextNone}, Functions: []string{directiveIncludeWhen, directiveIncludeUnless}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{functionView}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
+	{Kind: naming.View, Classes: []string{classViewFactory, classViewContract, classViewFacade}, Functions: []string{methodMake}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
+	{Kind: naming.View, Classes: []string{classViewFactory, classViewContract, classViewFacade}, Functions: []string{methodExists}},
+	{Kind: naming.View, Classes: []string{classResponseFactory, classResponseContract, classResponseFacade}, Functions: []string{methodView}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
+	{Kind: naming.View, Classes: []string{classMailable, classMailMessage}, Functions: []string{methodView, methodMarkdown, methodText}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
+	{Kind: naming.View, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}, Rendering: naming.Rendering{Renders: true, Variables: 4}},
+	{Kind: naming.View, Parameter: 2, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}, Rendering: naming.Rendering{Renders: true, Variables: 4}},
+	{Kind: naming.View, Parameter: 3, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}, Rendering: naming.Rendering{Renders: true, Variables: 4}},
+	{Kind: naming.View, Parameter: 1, Classes: []string{classRouter, classRouteFacade}, Functions: []string{methodView}, Rendering: naming.Rendering{Renders: true, Variables: 2}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{directiveInclude, directiveIncludeIf}, Rendering: naming.Rendering{Renders: true, Variables: 1, Scope: naming.ScopeOfCall}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{directiveExtends}, Rendering: naming.Rendering{Renders: true, Variables: 1, Scope: naming.ScopeOfEnd}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{directiveIncludeIsolated, directiveComponent}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{directiveEach}, Rendering: naming.Rendering{Renders: true}},
+	{Kind: naming.View, Parameter: 1, Classes: []string{token.TextNone}, Functions: []string{directiveIncludeWhen, directiveIncludeUnless}, Rendering: naming.Rendering{Renders: true, Variables: 2, Scope: naming.ScopeOfCall}},
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{directiveLang, directiveChoice}},
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{functionTranslate, functionTrans, functionTransChoice}},
 	{Kind: naming.Translation, Classes: []string{classTranslator, classTranslatorContr, classTranslatorFacade}, Functions: []string{methodGet, methodChoice, methodHas, methodHasForLocale}},
@@ -131,7 +135,7 @@ func (app *App) names(fsys fs.FS) naming.Names {
 	langs := langDirs(root, app.installed)
 	shipped := langs[len(langs)-1]
 	views := filepath.Join(root, resourcesDir, viewsDir)
-	named := naming.Names{Takers: naming.Takers(takings[:])}
+	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}}
 	named.Code = []naming.Code{
 		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			rest, _ := hostfs.Within(config, f.Name)

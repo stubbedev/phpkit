@@ -1,0 +1,3 @@
+1: property $nope accessed on string "$part->nope"
+1: property $nope accessed on App\Models\Product|null, which might be null "$product->nope"
+5: property Illuminate\Support\ViewErrorBag::$nope does not exist "$errors->nope"

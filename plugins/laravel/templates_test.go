@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/namingtest"
 	"github.com/stubbedev/phpkit/plugins/laravel"
 	"github.com/stubbedev/phpkit/refactor"
+	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -21,6 +23,19 @@ const (
 	templateGolden  = "testdata/template.txt"
 	componentFile   = "resources/views/components/panel.blade.php"
 	componentGolden = "testdata/component.txt"
+	pageFile        = "resources/views/shop/page.blade.php"
+	pageGolden      = "testdata/page.txt"
+	partFile        = "resources/views/shop/part.blade.php"
+	partGolden      = "testdata/part.txt"
+	mailFile        = "resources/views/shop/mail.blade.php"
+	mailGolden      = "testdata/mail.txt"
+	rendererFile    = "app/Pages.php"
+	passedGolden    = "testdata/passed.txt"
+	passedBefore    = "'many'"
+	passedAfter     = "2.5"
+	renderedBefore  = "View::make('shop.page'"
+	renderedAfter   = "View::make('shop.part'"
+	lineChanged     = "%s to %s, named %t:\n%s"
 	memberTyped     = "->ti"
 	memberOther     = "->title }} {{ $other"
 	memberName      = "title"
@@ -80,10 +95,44 @@ func TestTemplates(t *testing.T) {
 	golden.Check(t, templateGolden, out.String())
 }
 
-// TestComponents has the variables that Laravel gives a component.
-func TestComponents(t *testing.T) {
+// TestVariables has what is reported of the variables that Laravel gives a component, and of
+// those that are passed to a template by what renders it.
+func TestVariables(t *testing.T) {
 	dir, s := namingtest.Open(t, namedApp, laravel.Plugin())
-	seen, err := s.Inspect(filepath.Join(dir, filepath.FromSlash(componentFile)))
+	for _, tt := range []struct{ template, golden string }{
+		{componentFile, componentGolden},
+		{pageFile, pageGolden},
+		{partFile, partGolden},
+		{mailFile, mailGolden},
+	} {
+		golden.Check(t, tt.golden, issuesOf(t, s, filepath.Join(dir, filepath.FromSlash(tt.template))))
+	}
+}
+
+// TestPassedAnew passes something else to a template than before.
+func TestPassedAnew(t *testing.T) {
+	dir, s := namingtest.Open(t, namedApp, laravel.Plugin())
+	page, by := filepath.Join(dir, filepath.FromSlash(pageFile)), filepath.Join(dir, filepath.FromSlash(rendererFile))
+	issuesOf(t, s, page)
+	src, err := s.Source(by)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	for _, change := range []struct{ from, to string }{{passedBefore, passedAfter}, {renderedBefore, renderedAfter}, {renderedAfter, renderedBefore}} {
+		src = strings.ReplaceAll(src, change.from, change.to)
+		changed, err := s.Set(by, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&out, lineChanged, change.from, change.to, slices.Contains(changed.Files, page), issuesOf(t, s, page))
+	}
+	golden.Check(t, passedGolden, out.String())
+}
+
+func issuesOf(t *testing.T, s *session.Session, path string) string {
+	t.Helper()
+	seen, err := s.Inspect(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,5 +140,5 @@ func TestComponents(t *testing.T) {
 	for _, issue := range seen.Issues() {
 		fmt.Fprintf(&out, lineIssue, 1+strings.Count(seen.Src[:issue.Span.Start], token.TextNewline), issue.Message(), issue.Span.Text(seen.Src))
 	}
-	golden.Check(t, componentGolden, out.String())
+	return out.String()
 }

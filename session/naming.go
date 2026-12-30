@@ -42,6 +42,7 @@ type NameUse struct {
 type taker struct {
 	kind      naming.Kind
 	parameter int
+	rendering naming.Rendering
 }
 
 // fileSource is a file as one of the sources reads it, by its place among them.
@@ -79,9 +80,11 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 	for _, one := range of {
 		n.Code = append(n.Code, one.Code...)
 		n.Files = append(n.Files, one.Files...)
+		n.Adding = append(n.Adding, one.Adding...)
+		n.Shared = append(n.Shared, one.Shared...)
 		for _, t := range one.Takers {
 			called := calledSymbol(t.Class, t.Function)
-			n.takers[called] = append(n.takers[called], taker{t.Kind, t.Parameter})
+			n.takers[called] = append(n.takers[called], taker{t.Kind, t.Parameter, t.Rendering})
 		}
 	}
 	return n
@@ -239,10 +242,16 @@ func argsOf(n ast.Node) ast.Nodes[ast.Arg] {
 
 // taken tells which kind of name a call or an attribute takes for an argument.
 func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Node, index int) (naming.Kind, bool) {
+	t, _, ok := n.taking(seen, in, call, index)
+	return t.kind, ok
+}
+
+// taking gives the parameter that takes a name, and what is called, if that is declared.
+func (n *frameworkNames) taking(seen Inspection, in Declarations, call ast.Node, index int) (taker, codex.Member, bool) {
 	if attribute, ok := ast.As[ast.Attribute](call); ok {
 		class, ok := codex.ClassNamed(attribute.Name(), codex.Source{Text: seen.Src, Names: seen.Names})
 		if !ok {
-			return 0, false
+			return taker{}, codex.Member{}, false
 		}
 		var constructor codex.Member
 		if k, ok := in.Class(class.Name); ok {
@@ -250,7 +259,8 @@ func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Node, 
 				constructor = look.Member()
 			}
 		}
-		return n.takenBy(calledSymbol(class.Name, token.TextConstructor), constructor, seen, call, index)
+		t, ok := n.takenBy(calledSymbol(class.Name, token.TextConstructor), constructor, seen, call, index)
+		return t, constructor, ok
 	}
 	for _, use := range seen.Uses(call.ID()) {
 		of, ok := declared(use, in)
@@ -261,27 +271,34 @@ func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Node, 
 		if of.Class != (codex.ClassLike{}) {
 			class = of.Class.Name()
 		}
-		if kind, ok := n.takenBy(calledSymbol(class, of.Member.Name()), of.Member, seen, call, index); ok {
-			return kind, true
+		if t, ok := n.takenBy(calledSymbol(class, of.Member.Name()), of.Member, seen, call, index); ok {
+			return t, of.Member, true
 		}
 	}
-	return 0, false
+	return taker{}, codex.Member{}, false
 }
 
-func (n *frameworkNames) takenBy(called Symbol, by codex.Member, seen Inspection, call ast.Node, index int) (naming.Kind, bool) {
+func (n *frameworkNames) takenBy(called Symbol, by codex.Member, seen Inspection, call ast.Node, index int) (taker, bool) {
 	takers := n.takers[called]
 	if len(takers) == 0 {
-		return 0, false
+		return taker{}, false
 	}
-	if name := argsOf(call).At(index).Name(); !name.IsNil() && by != (codex.Member{}) {
-		index = slices.IndexFunc(slices.Collect(by.Params()), func(p codex.Param) bool { return p.Name() == name.Span().Text(seen.Src) })
-	}
+	index = parameterOf(by, seen.Src, argsOf(call), index)
 	for _, t := range takers {
 		if t.parameter == index {
-			return t.kind, true
+			return t, true
 		}
 	}
-	return 0, false
+	return taker{}, false
+}
+
+// parameterOf gives the position of the parameter that takes an argument.
+func parameterOf(by codex.Member, src string, args ast.Nodes[ast.Arg], index int) int {
+	name := args.At(index).Name()
+	if name.IsNil() || by == (codex.Member{}) {
+		return index
+	}
+	return slices.IndexFunc(slices.Collect(by.Params()), func(p codex.Param) bool { return p.Name() == name.Span().Text(src) })
 }
 
 // NameUses gives where the analysed files write a name of the project, between the quotes.

@@ -135,6 +135,7 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	place, held := s.at[hostfs.Key(path)]
 	doElse := was.Scan == nil || is.Scan == nil || !was.Scan.DeclaresAs(is.Scan) || !was.Scan.BodiesDoAs(is.Scan)
 	unknown := !held && was.Table != nil || doElse && s.codebase.BodiesRead(path)
+	rendered := s.renderedBy(path)
 	var including []string
 	if held && is.Table == nil {
 		including = s.includers(path)
@@ -143,6 +144,7 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	if was.Table == nil {
 		including = s.includers(path)
 	}
+	rendered = append(rendered, s.renderedBy(path)...)
 	changed := s.codebase.Changed(path, was, is)
 	if unknown || changed.Any() || changed.Concerns(s.extended) {
 		done.Files = s.reachAll()
@@ -152,7 +154,7 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	if held && doElse {
 		s.asked[analyzer.AskWhatBodiesDo].addAsking(&reached, place)
 	}
-	for _, by := range including {
+	for _, by := range append(including, rendered...) {
 		if id, analysed := s.at[hostfs.Key(by)]; analysed {
 			reached.add(id)
 		}
@@ -174,6 +176,7 @@ func (s *Session) asksAnew(files []uint32) []string {
 	for _, id := range files {
 		if f := &s.files[id]; f.input.Asks != nil {
 			f.input.Asks.Forget()
+			s.renders.renew(f.path)
 			paths = append(paths, f.path)
 		}
 	}
