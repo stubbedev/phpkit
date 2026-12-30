@@ -1,0 +1,52 @@
+file in 0 at 1:1-60:1
+function in 0 at 2:1-2:191
+function in 0 at 3:1-3:139
+function in 0 at 4:1-14:2
+function in 0 at 15:1-24:2
+function in 0 at 25:1-25:134
+function in 0 at 26:1-36:2
+function in 0 at 37:1-47:2
+function in 0 at 48:1-59:2
+  Match in 1 at 2:37-2:86
+    MatchArm(0) at 2:50-2:58
+    MatchArm(1) at 2:60-2:68
+    MatchArm(2) at 2:70-2:84
+  Switch in 1 at 2:88-2:189
+    SwitchCase(0) at 2:104-2:135
+    SwitchCase(1) at 2:136-2:167
+    SwitchDefault at 2:168-2:187
+  Switch in 2 at 3:36-3:137
+    SwitchCase(0) at 3:52-3:114
+    SwitchDefault at 3:115-3:135
+  Match in 2 at 3:74-3:113
+    MatchArm(0) at 3:87-3:95
+    MatchArm(1) at 3:97-3:111
+  Switch in 3 at 6:5-13:6
+    SwitchCase(0) at 7:9-8:26
+    SwitchCase(1) at 11:9-12:26
+    SwitchDefault at 9:9-10:27
+  Switch in 4 at 17:5-23:6
+    SwitchCase(0) at 18:9-19:26
+    SwitchCase(1) at 20:9-22:28
+    SwitchDefault at 21:9-22:28
+  Match in 5 at 25:31-25:70
+    MatchArm(0) at 25:44-25:52
+    MatchArm(1) at 25:54-25:68
+  Switch in 5 at 25:72-25:132
+    SwitchCase(0) at 25:86-25:110
+    SwitchDefault at 25:111-25:130
+  Switch in 6 at 28:5-35:6
+    SwitchCase(0) at 29:9-32:26
+    SwitchDefault at 33:9-34:27
+  Switch in 7 at 39:5-46:6
+    SwitchCase(0) at 40:9-41:27
+    SwitchCase(1) at 42:9-43:28
+    SwitchCase(2) at 44:9-45:28
+    SwitchDefault
+  Switch in 8 at 50:5-58:6
+    SwitchCase(0) at 51:9-55:14
+    SwitchCase(1) at 56:9-57:28
+    SwitchDefault
+  Switch in 8 at 52:13-55:14
+    SwitchCase(0) at 53:17-54:35
+    SwitchDefault

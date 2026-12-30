@@ -205,6 +205,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `csscolor` | Find the colors in strings and HTML, and write them as CSS |
 | `names` | Resolve class, function and constant names to fully qualified ones |
 | `symbols` | List what a file declares and includes |
+| `branches` | List every condition, operator, loop, match, switch, catch and finally of a file, and what each may come to |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
 | `consteval` | Evaluate constant expressions without running PHP |
 | `pcre` | Read what a PCRE pattern captures: its groups and the text each matches; build an input on which it backtracks exponentially |

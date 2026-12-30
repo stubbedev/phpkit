@@ -1,0 +1,17 @@
+file in 0 at 1:1-13:1
+function in 0 at 2:1-12:2
+  Coalesce in 1 at 6:15-6:26
+    CoalesceValue
+    CoalesceFallback
+  ShortTernary in 1 at 9:15-9:25
+    TernaryValue
+    TernaryFallback
+  Coalesce in 1 at 10:21-10:31
+    CoalesceValue
+    CoalesceFallback
+  Coalesce in 1 at 10:36-10:45
+    CoalesceValue
+    CoalesceFallback
+  Coalesce in 1 at 11:12-11:37
+    CoalesceValue
+    CoalesceFallback

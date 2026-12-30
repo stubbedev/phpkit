@@ -1,0 +1,209 @@
+file in 0 at 1:1-229:1
+function in 0 at 6:1-12:2
+function in 0 at 14:1-21:2
+function in 0 at 23:1-26:2
+function in 0 at 28:1-31:2
+function in 0 at 33:1-42:2
+function in 0 at 44:1-51:2
+method of 53:1 in 0 at 57:5-69:6
+method of 53:1 in 0 at 71:5-82:6
+method of 53:1 in 0 at 84:5-87:6
+function in 0 at 90:1-97:2
+function in 0 at 99:1-108:2
+function in 0 at 110:1-115:2
+closure in 12 at 112:23-114:6
+function in 0 at 117:1-127:2
+function in 0 at 129:1-140:2
+function in 0 at 142:1-151:2
+function in 0 at 153:1-159:2
+function in 0 at 161:1-170:2
+function in 0 at 172:1-178:2
+function in 0 at 180:1-187:2
+function in 0 at 189:1-192:2
+function in 0 at 194:1-199:2
+function in 0 at 201:1-207:2
+function in 0 at 209:1-212:2
+function in 0 at 214:1-220:2
+function in 0 at 222:1-228:2
+  If in 1 at 8:9-8:44
+    IfTrue
+    IfFalse
+  And in 1 at 8:9-8:44
+    Evaluate
+    ShortCircuit
+  And in 1 at 8:9-8:38
+    Evaluate
+    ShortCircuit
+  And in 1 at 11:12-11:54
+    Evaluate
+    ShortCircuit
+  Or in 1 at 11:19-11:53
+    Evaluate
+    ShortCircuit
+  If in 2 at 16:9-17:11
+    IfTrue
+    IfFalse
+  Or in 2 at 16:9-17:11
+    Evaluate
+    ShortCircuit
+  Or in 2 at 16:11-16:59
+    Evaluate
+    ShortCircuit
+  Or in 2 at 20:12-20:57
+    Evaluate
+    ShortCircuit
+  And in 2 at 20:12-20:45
+    Evaluate
+    ShortCircuit
+  Or in 2 at 20:36-20:44
+    Evaluate
+    ShortCircuit
+  And in 2 at 20:49-20:57
+    Evaluate
+    ShortCircuit
+  And in 3 at 25:12-25:52
+    Evaluate
+    ShortCircuit
+  Or in 3 at 25:19-25:51
+    Evaluate
+    ShortCircuit
+  And in 4 at 30:12-30:40
+    Evaluate
+    ShortCircuit
+  And in 4 at 30:12-30:34
+    Evaluate
+    ShortCircuit
+  Ternary in 5 at 37:19-37:38
+    IfTrue
+    IfFalse
+  Ternary in 5 at 38:20-38:40
+    IfTrue
+    IfFalse
+  Ternary in 5 at 39:23-39:37
+    IfTrue
+    IfFalse
+  Ternary in 5 at 40:21-40:41
+    IfTrue
+    IfFalse
+  Coalesce in 6 at 47:20-47:39
+    CoalesceValue
+    CoalesceFallback
+  Coalesce in 6 at 48:22-48:43
+    CoalesceValue
+    CoalesceFallback
+  Ternary in 6 at 49:20-49:47
+    IfTrue
+    IfFalse
+  If in 7 at 59:13-62:10
+    IfTrue
+    IfFalse
+  Coalesce in 7 at 65:16-68:15
+    CoalesceValue
+    CoalesceFallback
+  ShortTernary in 8 at 73:16-81:15
+    TernaryValue
+    TernaryFallback
+  ShortTernary in 8 at 73:16-81:10
+    TernaryValue
+    TernaryFallback
+  Coalesce in 8 at 73:16-78:10
+    CoalesceValue
+    CoalesceFallback
+  If in 10 at 92:9-93:17
+    IfTrue
+    IfFalse
+  If in 11 at 101:9-104:13
+    IfTrue
+    IfFalse
+  Coalesce in 12 at 112:12-114:12
+    CoalesceValue
+    CoalesceFallback
+  Coalesce in 12 at 112:14-112:21
+    CoalesceValue
+    CoalesceFallback
+  For in 14 at 119:5-126:6
+    LoopBack
+    LoopExit
+    LoopAgain
+  Foreach in 14 at 120:9-124:10
+    LoopEnter
+    LoopSkip
+    LoopBack
+    LoopExit
+    LoopZero
+    LoopAgain
+  If in 14 at 121:17-121:20
+    IfTrue
+    IfFalse
+  Finally in 15 at 131:5-139:6
+    Finally at 133:7-139:6
+    FinallyException at 133:7-139:6
+  Finally in 15 at 134:9-138:10
+    Finally at 136:11-138:10
+    FinallyException at 136:11-138:10
+  Match in 16 at 144:12-150:6
+    MatchArm(0) at 145:9-148:10
+    MatchArm(1) at 149:9-149:23
+    MatchNoArm
+  Match in 16 at 145:16-148:10
+    MatchArm(0) at 146:13-146:23
+    MatchArm(1) at 147:13-147:23
+    MatchNoArm
+  Match in 17 at 155:12-158:6
+    MatchArm(0) at 156:9-156:53
+    MatchArm(1) at 157:9-157:16
+    MatchNoArm
+  Match in 17 at 156:15-156:53
+    MatchArm(0) at 156:30-156:37
+    MatchArm(1) at 156:39-156:51
+  Match in 18 at 163:12-169:6
+    MatchArm(0) at 166:9-166:18
+    MatchArm(1) at 167:9-167:19
+    MatchArm(2) at 168:9-168:21
+  Match in 19 at 174:12-177:6
+    MatchArm(0) at 175:9-175:25
+    MatchArm(1) at 176:9-176:26
+    MatchNoArm
+  If in 20 at 182:9-183:11
+    IfTrue
+    IfFalse
+  Or in 20 at 182:9-183:11
+    Evaluate
+    ShortCircuit
+  Ternary in 21 at 191:14-191:41
+    IfTrue
+    IfFalse
+  Ternary in 21 at 191:46-191:56
+    IfTrue
+    IfFalse
+  Match in 22 at 196:12-198:6
+    MatchArm(0) at 197:9-197:49
+    MatchNoArm
+  Match in 22 at 197:16-197:49
+    MatchArm(0) at 197:29-197:37
+    MatchArm(1) at 197:39-197:47
+    MatchNoArm
+  Match in 23 at 203:12-206:6
+    MatchArm(0) at 204:9-204:30
+    MatchArm(1) at 205:9-205:29
+    MatchNoArm
+  And in 24 at 211:13-211:35
+    Evaluate
+    ShortCircuit
+  Or in 24 at 211:37-211:70
+    Evaluate
+    ShortCircuit
+  And in 24 at 211:61-211:69
+    Evaluate
+    ShortCircuit
+  Match in 25 at 216:12-219:6
+    MatchArm(0) at 217:9-217:17
+    MatchArm(1) at 218:9-218:15
+    MatchNoArm
+  Match in 26 at 224:12-227:6
+    MatchArm(0) at 225:9-225:39
+    MatchArm(1) at 226:9-226:16
+    MatchNoArm
+  Match in 26 at 225:15-225:39
+    MatchArm(0) at 225:30-225:37
+    MatchNoArm

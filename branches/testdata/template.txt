@@ -1,0 +1,13 @@
+file in 0 at 1:1-9:1
+  Foreach in 0 at 2:7-4:20
+    LoopEnter
+    LoopSkip
+    LoopBack
+    LoopExit
+    LoopZero
+    LoopAgain
+  While in 0 at 6:7-8:18
+    LoopBack
+    LoopExit
+    LoopZero
+    LoopAgain

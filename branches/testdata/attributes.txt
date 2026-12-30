@@ -1,0 +1,5 @@
+file in 0 at 1:1-18:1
+function in 0 at 2:1-4:27
+method of 6:1 in 0 at 8:5-10:37
+method of 6:1 in 0 at 12:5-16:6
+closure in 3 at 14:16-15:42

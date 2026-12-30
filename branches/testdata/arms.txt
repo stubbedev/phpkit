@@ -1,0 +1,22 @@
+file in 0 at 1:1-37:1
+function in 0 at 2:1-36:2
+  Match in 1 at 4:10-8:6
+    MatchArm(0) at 5:9-5:22
+    MatchArm(1) at 6:9-6:27
+    MatchArm(2) at 7:9-7:20
+  Match in 1 at 9:10-12:6
+    MatchArm(0) at 10:9-10:24
+    MatchArm(1) at 11:9-11:18
+    MatchNoArm
+  Switch in 1 at 13:5-22:6
+    SwitchCase(0) at 14:9-17:19
+    SwitchCase(1) at 18:9-20:22
+    SwitchCase(2) at 21:9-21:16
+    SwitchDefault at 18:9-18:17
+  Switch in 1 at 23:5-27:6
+    SwitchCase(0) at 24:9-26:19
+    SwitchDefault
+  Switch in 1 at 28:5-34:6
+    SwitchCase(0) at 29:9-31:19
+    SwitchCase(1) at 32:9-33:22
+    SwitchDefault

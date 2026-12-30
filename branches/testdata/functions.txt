@@ -1,0 +1,35 @@
+file in 0 at 1:1-64:1
+hook of 6:1 in 0 at 10:9-10:41
+hook of 6:1 in 0 at 11:9-13:10
+method of 6:1 in 0 at 16:5-20:6
+hook of 6:1 in 3 at 18:31-18:51
+method of 6:1 in 0 at 22:5-32:6
+arrow function in 5 at 24:29-24:46
+arrow function in 5 at 24:69-24:86
+arrow function in 5 at 25:19-25:49
+arrow function in 8 at 25:30-25:49
+closure in 5 at 26:20-28:10
+arrow function in 5 at 29:32-30:22
+method of 40:1 in 0 at 42:5-45:6
+method of 48:1 in 0 at 52:5-55:6
+function in 0 at 58:1-61:2
+method of 63:14 in 0 at 63:22-63:62
+method of 63:80 in 0 at 63:88-63:123
+  ShortTernary in 2 at 12:28-12:44
+    TernaryValue
+    TernaryFallback
+  Coalesce in 9 at 25:41-25:49
+    CoalesceValue
+    CoalesceFallback
+  ShortTernary in 10 at 27:20-27:32
+    TernaryValue
+    TernaryFallback
+  Coalesce in 12 at 44:16-44:42
+    CoalesceValue
+    CoalesceFallback
+  Ternary in 13 at 54:16-54:56
+    IfTrue
+    IfFalse
+  ShortTernary in 15 at 63:53-63:59
+    TernaryValue
+    TernaryFallback

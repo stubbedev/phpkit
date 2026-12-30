@@ -1,0 +1,29 @@
+file in 0 at 1:1-10:1
+function in 0 at 2:1-9:2
+  If in 1 at 3:9-3:13
+    IfTrue
+    IfFalse
+  If in 1 at 4:10-4:18
+    IfTrue
+    IfFalse
+  If in 1 at 5:9-5:23
+    IfTrue
+    IfFalse
+  And in 1 at 5:11-5:21
+    Evaluate
+    ShortCircuit
+  ElseIf in 1 at 6:24-6:30
+    IfTrue
+    IfFalse
+  If in 1 at 7:9-7:21
+    IfTrue
+    IfFalse
+  And in 1 at 7:9-7:21
+    Evaluate
+    ShortCircuit
+  If in 1 at 8:9-8:11
+    IfTrue
+    IfFalse
+  ElseIf in 1 at 8:22-8:26
+    IfTrue
+    IfFalse

@@ -1,0 +1,50 @@
+file in 0 at 1:1-25:1
+function in 0 at 2:1-24:2
+  If in 1 at 4:9-4:11
+    IfTrue
+    IfFalse
+  ElseIf in 1 at 6:15-6:23
+    IfTrue
+    IfFalse
+  And in 1 at 6:15-6:23
+    Evaluate
+    ShortCircuit
+  If in 1 at 11:9-11:17
+    IfTrue
+    IfFalse
+  Or in 1 at 11:9-11:17
+    Evaluate
+    ShortCircuit
+  Ternary in 1 at 14:10-14:22
+    IfTrue
+    IfFalse
+  ShortTernary in 1 at 15:10-15:18
+    TernaryValue
+    TernaryFallback
+  Coalesce in 1 at 16:10-16:24
+    CoalesceValue
+    CoalesceFallback
+  Coalesce in 1 at 16:16-16:24
+    CoalesceValue
+    CoalesceFallback
+  CoalesceAssign in 1 at 17:5-17:14
+    CoalesceValue
+    CoalesceFallback
+  NullsafeMethodCall in 1 at 18:10-18:22
+    NullsafeValue
+    NullsafeNull
+  NullsafeProperty in 1 at 18:10-18:16
+    NullsafeValue
+    NullsafeNull
+  LogicalOr in 1 at 19:11-19:28
+    Evaluate
+    ShortCircuit
+  LogicalAnd in 1 at 19:12-19:21
+    Evaluate
+    ShortCircuit
+  Ternary in 1 at 20:10-22:12
+    IfTrue
+    IfFalse
+  Ternary in 1 at 21:12-21:22
+    IfTrue
+    IfFalse
