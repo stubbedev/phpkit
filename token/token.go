@@ -746,6 +746,12 @@ func (k Kind) IsTrivia() bool {
 	return k == Whitespace || k == Comment || k == DocComment
 }
 
+// IsText tells whether the token holds text that PHP does not read: a string, a part of one, or
+// what is outside of PHP.
+func (k Kind) IsText() bool {
+	return k == ConstantString || k == EncapsedAndWhitespace || k == InlineHTML
+}
+
 // IsAssignment tells whether the token is = or one such as +=.
 func (k Kind) IsAssignment() bool {
 	return k == Equals || k >= PlusEqual && k <= PowEqual
