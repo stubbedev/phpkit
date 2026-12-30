@@ -830,8 +830,23 @@ func (c *Checker) inArray(y, x Type) bool {
 	if x.Kind() == KindShape && x.Unsealed() == c.accepting {
 		return c.itemsIn(y, x)
 	}
+	if x.Kind() == KindShape && isMixed(y.Value()) {
+		return c.keysOf(y, x)
+	}
 	key, value := c.arrayParams(x)
 	return c.arrayKeyIn(y.Key(), key) && c.contains(y.Value(), value)
+}
+
+// keysOf tells whether an array may have the keys of a shape. That is all there is to ask of one
+// that holds anything, for which its values need not be joined.
+func (c *Checker) keysOf(array, shape Type) bool {
+	for at := range shape.Len() {
+		if !c.arrayKeyIn(array.Key(), shape.At(at).Key()) {
+			return false
+		}
+	}
+	rest, _ := c.scratch.RestParams(shape)
+	return rest.IsNil() || c.arrayKeyIn(array.Key(), rest)
 }
 
 func (c *Checker) itemsIn(array, shape Type) bool {

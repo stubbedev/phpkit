@@ -91,6 +91,7 @@ type builder struct {
 	outlines   map[ID]shapeOutline
 	itemsHeld  map[ID]int
 	merged     map[mergedPair]ID
+	spread     map[settledID]arrayParts
 	grown      grownShapes
 	passed     int
 	joinedOf   int
@@ -135,7 +136,7 @@ func (a *Arena) Adopt(from *Arena) {
 func (a *Arena) forgetTypes() {
 	clear(a.outlines)
 	a.lineages.forget()
-	a.itemsHeld, a.merged = emptied(a.itemsHeld), emptied(a.merged)
+	a.itemsHeld, a.merged, a.spread = emptied(a.itemsHeld), emptied(a.merged), emptied(a.spread)
 	a.grown.reset()
 }
 

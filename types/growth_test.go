@@ -20,6 +20,8 @@ const (
 	linearGrowth  = 3
 	deepLevels    = 20
 	deeperLevels  = 800
+	shapeLevels   = 8
+	nestedGrowth  = 8
 	errGrown      = "adding a class to a union of %d compared %d classes, to one of %d compared %d"
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
 	manyClasses   = 512
@@ -56,6 +58,7 @@ const (
 	errSubtracted  = "%s subtracted from %s beside many classes: got %s, want %s"
 	errContained   = "%s is contained in a set of %s: got %t, want %t"
 	errDeep        = "joining arrays of %d levels relates %d pairs and passes %d parts, of %d levels %d and %d"
+	errOpen        = "joining a shape of %d levels relates %d pairs, one of %d relates %d"
 	errLonger      = "joining a shape of %d items with one of %d relates %d pairs, one of %d with one of %d relates %d"
 	errNumbered    = "joining %d shapes whose keys were numbered %d apart passes %d parts, joining %d passes %d"
 	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
@@ -599,6 +602,35 @@ func TestJoiningDeepArraysGrowsLinearly(t *testing.T) {
 		morePairs, moreParts := workJoiningDeep(2 * levels)
 		if morePairs > linearGrowth*pairs || moreParts > linearGrowth*parts {
 			t.Errorf(errDeep, levels, pairs, parts, 2*levels, morePairs, moreParts)
+		}
+	}
+}
+
+// pairsJoiningOpen counts what joining an array of value with a shape of so many levels looks at,
+// in which the items beside one that is such an array are the next level.
+func pairsJoiningOpen(value func(*types.Arena) types.Type, levels int) int {
+	a := types.NewArena()
+	array := a.Array(a.ArrayKey(), value(a), types.MaybeEmpty)
+	item := []types.Type{a.ShapeItem(a.StringLit(selfClass), a.Union(array, a.Null()), false)}
+	shape := a.Shape(types.ShapeSpec{Items: item})
+	for range levels {
+		shape = a.Shape(types.ShapeSpec{Items: item, Unsealed: true, RestKey: a.ArrayKey(), RestValue: shape})
+	}
+	a.Union(shape, array)
+	return a.PairsRelated()
+}
+
+func TestJoiningDeepShapesDoublesWithNoLevel(t *testing.T) {
+	for _, c := range [...]struct {
+		value  func(*types.Arena) types.Type
+		growth int
+	}{
+		{value: func(a *types.Arena) types.Type { return a.Mixed(types.MixedAny) }, growth: linearGrowth},
+		{value: (*types.Arena).Null, growth: nestedGrowth},
+	} {
+		pairs, more := pairsJoiningOpen(c.value, shapeLevels), pairsJoiningOpen(c.value, 2*shapeLevels)
+		if more > c.growth*pairs {
+			t.Errorf(errOpen, shapeLevels, pairs, 2*shapeLevels, more)
 		}
 	}
 }

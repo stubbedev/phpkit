@@ -53,7 +53,7 @@ func (a *Arena) normalizer() *Checker {
 func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	if a.hierarchy != h {
 		a.lineages.forget()
-		a.hierarchy, a.norm, a.merged = h, nil, emptied(a.merged)
+		a.hierarchy, a.norm, a.merged, a.spread = h, nil, emptied(a.merged), emptied(a.spread)
 	}
 }
 
@@ -909,7 +909,25 @@ func (a *Arena) ListKey(lists Type) Type {
 	return key
 }
 
+// shapeParams gives what the keys and the values of a shape are together. It is remembered of
+// heavy shapes, as each level of nested ones asks for it several times.
 func (a *Arena) shapeParams(shape Type) (Type, Type) {
+	if shape.a != a || shape.n().weight <= heavyWeight {
+		return a.shapeParamsAnew(shape)
+	}
+	of := settledID{ID: shape.id, settings: a.settings()}
+	if held, ok := a.spread[of]; ok {
+		return a.Type(held.key), a.Type(held.value)
+	}
+	key, value := a.shapeParamsAnew(shape)
+	if a.spread == nil {
+		a.spread = map[settledID]arrayParts{}
+	}
+	a.spread[of] = arrayParts{key: key.id, value: value.id}
+	return key, value
+}
+
+func (a *Arena) shapeParamsAnew(shape Type) (Type, Type) {
 	var key, value Type
 	for at := range shape.Len() {
 		item := shape.At(at)
@@ -925,17 +943,33 @@ func (a *Arena) shapeParams(shape Type) (Type, Type) {
 	return key, value
 }
 
+// settings are what an arena is set to make of types that it joins.
+type settings struct{ apart, exact, joins, signed bool }
+
+func (a *Arena) settings() settings {
+	return settings{apart: a.apart, exact: a.exact, joins: a.joins, signed: a.signed}
+}
+
+// settledID is a type for which something was worked out, and what the arena was set to then.
+type settledID struct {
+	ID
+	settings
+}
+
+// arrayParts are the types of the keys and of the values of an array.
+type arrayParts struct{ key, value ID }
+
 // mergedPair is two arrays that were merged, and what their arena was set to make of it.
 type mergedPair struct {
-	y, x                        ID
-	apart, exact, joins, signed bool
+	y, x ID
+	settings
 }
 
 func (a *Arena) mergeArrays(y, x Type) Type {
 	if !heavy(y, x) {
 		return a.mergeArraysAnew(y, x)
 	}
-	pair := mergedPair{y: a.own(y), x: a.own(x), apart: a.apart, exact: a.exact, joins: a.joins, signed: a.signed}
+	pair := mergedPair{y: a.own(y), x: a.own(x), settings: a.settings()}
 	if merged, ok := a.merged[pair]; ok {
 		return a.Type(merged)
 	}
