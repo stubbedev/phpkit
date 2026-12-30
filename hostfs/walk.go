@@ -14,6 +14,9 @@ type Visit func(abs string, dir bool) bool
 // directory in byte order. Symbolic links below root are visited, not
 // followed.
 func Walk(fsys fs.FS, root string, visit Visit) error {
+	if t, ok := fsys.(traced); ok {
+		return Walk(t.FS, root, t.entered(visit))
+	}
 	if _, ok := fsys.(host); ok {
 		return walkHost(root, visit)
 	}
