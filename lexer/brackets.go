@@ -3,18 +3,24 @@ package lexer
 import "github.com/stubbedev/phpkit/token"
 
 var closingKinds = map[token.Kind]token.Kind{
-	token.LeftParen:   token.RightParen,
-	token.LeftBracket: token.RightBracket,
-	token.Attribute:   token.RightBracket,
-	token.LeftBrace:   token.RightBrace,
+	token.LeftParen:             token.RightParen,
+	token.LeftBracket:           token.RightBracket,
+	token.Attribute:             token.RightBracket,
+	token.LeftBrace:             token.RightBrace,
+	token.CurlyOpen:             token.RightBrace,
+	token.DollarOpenCurlyBraces: token.RightBrace,
+}
+
+// ClosedBy gives the kind of the bracket that closes one of another kind, if that opens any.
+func ClosedBy(open token.Kind) (token.Kind, bool) {
+	closer, ok := closingKinds[open]
+	return closer, ok
 }
 
 // MatchingClose returns the index of the bracket that closes the `(`, `[`,
-// `#[` or `{` at tokens[open], or -1. It expects interpolated strings as
-// whole literals (see WholeLiterals): on Lex's own output, the `}` that
-// ends a `{$` or `${` inside a string would close a `{` early.
+// `#[`, `{`, or the `{$` or `${` inside a string, at tokens[open], or -1.
 func MatchingClose(tokens []Token, open int) int {
-	closer, ok := closingKinds[tokens[open].Kind]
+	closer, ok := ClosedBy(tokens[open].Kind)
 	if !ok {
 		return -1
 	}

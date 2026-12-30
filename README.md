@@ -187,6 +187,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `parser` | Build a tree from source, once or incrementally while it is edited |
 | `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
 | `cursor` | Find the call argument, array key or member access at a cursor |
+| `folding` | Find what a reader can fold away: blocks, comments, imports, heredocs and regions |
 | `names` | Resolve class, function and constant names to fully qualified ones |
 | `symbols` | List what a file declares and includes |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |

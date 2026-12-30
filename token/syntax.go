@@ -84,6 +84,7 @@ const (
 	TextRightBracket           = string(rune(CharRightBracket))
 	TextRightBrace             = string(rune(CharRightBrace))
 	TextPercent                = string(rune(CharPercent))
+	TextHash                   = string(rune(CharHash))
 	TextObjectOperator         = "->"
 	TextNullsafeObjectOperator = "?->"
 	TextEllipsis               = "..."
