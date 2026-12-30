@@ -504,6 +504,7 @@ func (a *Analyzer) run(in Input) {
 	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
 	if in.Tree.Template != nil {
 		top.extract()
+		a.templateVariables(top)
 	}
 	a.namesInUse(in.Tree.Program())
 	a.fileWhitespace(in.Tree.Program().Stmts())
@@ -524,6 +525,15 @@ func (a *Analyzer) run(in Input) {
 	if a.enabled.has(UnusedPragma) {
 		for _, p := range a.pragmas.unused() {
 			a.issues = append(a.issues, Issue{Code: UnusedPragma, Severity: a.severities[UnusedPragma], Span: p.span, name: p.span.Text(in.Src)})
+		}
+	}
+}
+
+func (a *Analyzer) templateVariables(s *scope) {
+	for _, e := range a.hooks.variables {
+		for name, t := range e.Variables(a.arena, a.file.Path()) {
+			s.set(name, documented(t))
+			s.possibly(name)
 		}
 	}
 }

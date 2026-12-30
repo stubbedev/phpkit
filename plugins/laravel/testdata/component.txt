@@ -1,0 +1,5 @@
+1: method Illuminate\View\ComponentAttributeBag::nope() does not exist "$attributes->nope()"
+2: method Illuminate\View\ComponentSlot::gone() does not exist "$slot->gone()"
+3: method Illuminate\Support\ViewErrorBag::nope() does not exist "$errors->nope()"
+6: property object{iteration: int<1, max>, index: int<0, max>, remaining: int<0, max>, count: int<1, max>, first: bool, last: bool, odd: bool, even: bool, depth: int<1, max>, parent: mixed}::$nope does not exist "$loop->nope"
+12: property $first accessed on list<string> "$errors->first"

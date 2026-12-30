@@ -23,6 +23,7 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | `Generics` | `TypeArguments(Class) int` | how many type arguments a class takes that declares no templates |
 | `ClosureParams` | `ClosureParams(Call, arg) ([]Type, bool)` | the parameter types of a closure argument |
 | `Globals` | `Global(dst, name) (Type, bool)` | the type of `global $x` |
+| `Variables` | `Variables(dst, path) iter.Seq2[string, Type]` | variables that a template may find set |
 | `Contracts` | `Contracted(Callee) bool` | functions whose unused parameters a contract requires |
 | `Checks` | `CheckCall(Call)` | issues on a call |
 | `Guards` | `Guards(Call, AssertKind) []Guard` | facts that hold where the call's condition does |
@@ -194,7 +195,9 @@ and point at the template itself.
 | `<x-card :title="$a" :$b>` | the expressions |
 
 A variable that a template does not set may come from outside, so it is no
-undefined one, and has no type unless a `@var` gives it. Fixes and refactorings
+undefined one, and has no type unless a `@var` gives it. Those that Laravel sets
+have theirs: `$errors`, `$loop`, `$__env` and `$app`, and in `views/components`
+`$slot` and `$attributes`. Fixes and refactorings
 are not offered in templates. Directives of the application itself are not known.
 
 A tool that reads a Laravel app and needs no analyzer uses

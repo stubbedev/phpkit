@@ -17,16 +17,18 @@ import (
 )
 
 const (
-	templateFile   = "resources/views/shop/list.blade.php"
-	templateGolden = "testdata/template.txt"
-	memberTyped    = "->ti"
-	memberOther    = "->title }} {{ $other"
-	memberName     = "title"
-	memberRenamed  = "heading"
-	lineIssue      = "%d: %s %q\n"
-	lineCompletion = "completes %s: %s\n"
-	lineTemplate   = "renamed %s\n"
-	errChanges     = "%s offers %d changes in a template"
+	templateFile    = "resources/views/shop/list.blade.php"
+	templateGolden  = "testdata/template.txt"
+	componentFile   = "resources/views/components/panel.blade.php"
+	componentGolden = "testdata/component.txt"
+	memberTyped     = "->ti"
+	memberOther     = "->title }} {{ $other"
+	memberName      = "title"
+	memberRenamed   = "heading"
+	lineIssue       = "%d: %s %q\n"
+	lineCompletion  = "completes %s: %s\n"
+	lineTemplate    = "renamed %s\n"
+	errChanges      = "%s offers %d changes in a template"
 )
 
 func TestTemplates(t *testing.T) {
@@ -76,4 +78,18 @@ func TestTemplates(t *testing.T) {
 		}
 	}
 	golden.Check(t, templateGolden, out.String())
+}
+
+// TestComponents has the variables that Laravel gives a component.
+func TestComponents(t *testing.T) {
+	dir, s := namingtest.Open(t, namedApp, laravel.Plugin())
+	seen, err := s.Inspect(filepath.Join(dir, filepath.FromSlash(componentFile)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	for _, issue := range seen.Issues() {
+		fmt.Fprintf(&out, lineIssue, 1+strings.Count(seen.Src[:issue.Span.Start], token.TextNewline), issue.Message(), issue.Span.Text(seen.Src))
+	}
+	golden.Check(t, componentGolden, out.String())
 }
