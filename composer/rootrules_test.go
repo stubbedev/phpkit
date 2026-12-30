@@ -15,6 +15,7 @@ const (
 	sectionAutoload    = "autoload"
 	sectionDev         = "autoload-dev"
 	rulePSR0           = "psr-0"
+	rootAnyCases       = "root_any_namespaces.txt"
 	noNamespace        = "none"
 
 	errLocatedRules = "located rules %+v, %v, Load found %+v"
@@ -56,6 +57,15 @@ func TestRootRules(t *testing.T) {
 		}
 		for _, c := range casefile.Fixed(t, rootNamespaceCases, 2) {
 			got, ok := root.Autoload.Namespace(abs(c[0]))
+			if !ok {
+				got = noNamespace
+			}
+			if got != c[1] {
+				t.Errorf(errNamespace, c[0], got, c[1])
+			}
+		}
+		for _, c := range casefile.Fixed(t, rootAnyCases, 2) {
+			got, ok := root.Namespace(abs(c[0]))
 			if !ok {
 				got = noNamespace
 			}

@@ -1,0 +1,7 @@
+# A directory, then the namespace of its classes by either section of manifest.json, or none.
+src App
+src/Http/Middleware App\Http\Middleware
+tests App\Tests
+tests/Unit App\Tests\Unit
+fallback ""
+lib none

@@ -83,3 +83,13 @@ func (r Rules) Namespace(dir string) (string, bool) {
 	}
 	return namespace, innermost >= 0
 }
+
+// Namespace gives that of the classes in a directory by the rules of the project, first those that
+// are not for development only. It has no separator at its end.
+func (r RootRules) Namespace(dir string) (string, bool) {
+	namespace, ok := r.Autoload.Namespace(dir)
+	if !ok {
+		namespace, ok = r.AutoloadDev.Namespace(dir)
+	}
+	return strings.TrimSuffix(namespace, token.TextNamespaceSeparator), ok
+}
