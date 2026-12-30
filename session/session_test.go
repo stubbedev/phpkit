@@ -17,7 +17,6 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -1282,7 +1281,7 @@ func TestCompletions(t *testing.T) {
 		checkPrefixes(t, s, path, at, found)
 		builtin := map[session.SymbolKind]int{}
 		for _, c := range found {
-			if at, _ := s.Declaration(c.Symbol); at.Path == builtins.Path {
+			if at, _ := s.Declaration(c.Symbol); at.Builtin() {
 				builtin[c.Symbol.Kind]++
 				continue
 			}

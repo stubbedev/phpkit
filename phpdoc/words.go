@@ -4,6 +4,7 @@ import "github.com/stubbedev/phpkit/token"
 
 const (
 	utf8Start = 0x80
+	tagMark   = "@"
 
 	nameTemplateCovariant     = "template-covariant"
 	nameTemplateContravariant = "template-contravariant"

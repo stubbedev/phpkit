@@ -89,7 +89,7 @@ func (s *Session) Rename(ctx context.Context, name string, of ...Symbol) (Renami
 
 func (s *Session) renames(of Symbol, name string, search *referenceSearch, out Renaming) (err error) {
 	if of.Kind == SymbolVariable {
-		return s.variableRenames(of, name, search)
+		return s.variableRenames(of, name)
 	}
 	s.Read(func(in Declarations) {
 		if of.Class != token.TextNone || of.Kind == SymbolFunction {
@@ -186,7 +186,7 @@ var resolvedSymbols = map[SymbolKind]names.Symbol{SymbolClass: names.Class, Symb
 
 // variableRenames looks for a variable of the new name in the code that has the one to rename,
 // and among those of closures in it and around it that would then be the same.
-func (s *Session) variableRenames(of Symbol, name string, search *referenceSearch) error {
+func (s *Session) variableRenames(of Symbol, name string) error {
 	seen, err := s.InspectUses(of.Scope.Path)
 	if err != nil {
 		return err

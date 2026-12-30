@@ -1,0 +1,205 @@
+<?php
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ * @implements \IteratorAggregate<TKey, TValue>
+ * @implements \ArrayAccess<TKey, TValue>
+ */
+class ArrayObject implements \ArrayAccess, \Countable, \IteratorAggregate, \Serializable, \Traversable
+{
+    public const int ARRAY_AS_PROPS = 2;
+
+    public const int STD_PROP_LIST = 1;
+
+    /**
+     * @param array<TKey, TValue>|object $array
+     * @param class-string $iteratorClass
+     */
+    public function __construct(object|array $array = [], int $flags = 0, string $iteratorClass = 'ArrayIterator') {}
+
+    public function __debugInfo(): array {}
+
+    /**
+     * @return array
+     */
+    public function __serialize(): array {}
+
+    public function __unserialize(array $data): void {}
+
+    /**
+     * @param TValue $value
+     */
+    public function append(mixed $value): void {}
+
+    /**
+     * @impure
+     */
+    public function asort(int $flags = \SORT_REGULAR): true {}
+
+    /**
+     * @return int<0, max>
+     * @pure
+     */
+    public function count(): int {}
+
+    public function exchangeArray(object|array $array): array {}
+
+    /**
+     * @return array<TKey, TValue>
+     * @pure
+     */
+    public function getArrayCopy(): array {}
+
+    /**
+     * @pure
+     */
+    public function getFlags(): int {}
+
+    /**
+     * @return \ArrayIterator<TKey, TValue>
+     */
+    public function getIterator(): \Iterator {}
+
+    /**
+     * @return class-string<\ArrayIterator>
+     * @pure
+     */
+    public function getIteratorClass(): string {}
+
+    /**
+     * @impure
+     */
+    public function ksort(int $flags = \SORT_REGULAR): true {}
+
+    /**
+     * @impure
+     */
+    public function natcasesort(): true {}
+
+    /**
+     * @impure
+     */
+    public function natsort(): true {}
+
+    /**
+     * @param TKey $key
+     * @pure
+     */
+    public function offsetExists(mixed $key): bool {}
+
+    /**
+     * @param TKey $key
+     * @return TValue|null
+     * @pure
+     */
+    public function offsetGet(mixed $key): mixed {}
+
+    /**
+     * @param TKey|null $key
+     * @param TValue $value
+     */
+    public function offsetSet(mixed $key, mixed $value): void {}
+
+    /**
+     * @param TKey $key
+     */
+    public function offsetUnset(mixed $key): void {}
+
+    /**
+     * @throws \Exception
+     */
+    public function serialize(): string {}
+
+    public function setFlags(int $flags): void {}
+
+    /**
+     * @param class-string $iteratorClass
+     */
+    public function setIteratorClass(string $iteratorClass): void {}
+
+    /**
+     * @param callable(TValue, TValue): int $callback
+     * @impure
+     */
+    public function uasort(callable $callback): true {}
+
+    /**
+     * @param callable(TKey, TKey): int $callback
+     * @impure
+     */
+    public function uksort(callable $callback): true {}
+
+    public function unserialize(string $data): void {}
+}
+<?php
+
+enum RoundingMode
+{
+    case HalfAwayFromZero;
+
+    case HalfTowardsZero;
+
+    case HalfEven;
+
+    case HalfOdd;
+
+    case TowardsZero;
+
+    case AwayFromZero;
+
+    case NegativeInfinity;
+
+    case PositiveInfinity;
+
+    public static function cases(): array {}
+}
+<?php
+
+namespace Dom;
+
+class Attr extends \Dom\Node
+{
+    public string $localName;
+
+    public string $name;
+
+    public string|null $namespaceURI;
+
+    public \Dom\Element|null $ownerElement;
+
+    public string|null $prefix;
+
+    public bool $specified;
+
+    public string $value;
+
+    public function isId(): bool {}
+
+    /**
+     * @throws \DOMException
+     */
+    public function rename(string|null $namespaceURI, string $qualifiedName): void {}
+}
+<?php
+
+/**
+ * @template TKey of array-key
+ * @template TValue
+ * @param array<TKey, TValue> $array
+ * @param (callable(mixed): bool)|(callable(mixed, mixed): bool)|null $callback
+ * @pure-unless-callable-is-impure $callback
+ * @return array<TKey, TValue>
+ */
+function array_filter(array $array, callable|null $callback = null, int $mode = 0): array {}
+<?php
+
+/**
+ * @template TFlags of int-mask<0, 256, 512>
+ * @param mixed $matches
+ * @param-out (TFlags is 256 ? array<array{'', -1}|array{string, int<0, max>}> : (TFlags is 512 ? array<string|null> : (TFlags is 768 ? array<array{null, -1}|array{string, int<0, max>}> : array<string>))) $matches
+ * @pure-unless-parameter-passed $matches
+ * @param TFlags $flags
+ * @return 0|1|false
+ */
+function preg_match(string $pattern, string $subject, &$matches = null, int $flags = 0, int $offset = 0): false|int {}

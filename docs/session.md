@@ -339,6 +339,10 @@ func uses(ctx context.Context, s *session.Session) error {
   variables that a name in the code or a docblock stands for,
   `Session.Declaration(symbol)` where one is declared, and
   `Session.References(symbols...)` where the project declares and uses them.
+- What PHP itself declares has no file. `Declaration` gives a path such as
+  `php://builtins/classes/ArrayObject.php` for it, and `Session.Source(path)` its text: the
+  class, function or constant as PHP, with the types that phpkit knows of it in docblocks.
+  `Location.Builtin` tells such a place from one in a file.
 - `Session.Rename(ctx, name, symbols...)` gives the edits that write a new name in each
   file, as `ast.TextEdits`, whose `Apply` makes them, and the new path of a file that is
   named after its class. It takes in docblock types, callables like `[$object, 'name']`,

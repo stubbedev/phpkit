@@ -9,6 +9,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
@@ -191,13 +192,18 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 	return found, nil
 }
 
-// Declaration tells where the project or PHP's own stubs declare a symbol.
+// Declaration tells where a symbol is declared. For what PHP itself declares that is a path of
+// which only Source has the text.
 // A variable is where the code first gives it a value: as a parameter, or by a write.
 func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
 	if of.Kind == SymbolVariable {
 		return s.variableDeclared(of)
 	}
-	s.Read(func(in Declarations) { at, ok = declaredIn(of, in) })
+	s.Read(func(in Declarations) {
+		if at, ok = declaredIn(of, in); ok && at.Path == builtins.Path {
+			at = stubbed(of, in)
+		}
+	})
 	return at, ok
 }
 
