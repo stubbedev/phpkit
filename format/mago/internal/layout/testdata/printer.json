@@ -1,0 +1,17 @@
+[
+{"width": 12, "doc": ["sequence", "prefix ", ["group", "word", ["line"], "word"]], "want": "prefix word\nword"},
+{"doc": ["sequence", "a  ", ["trim"], "b"], "want": "ab"},
+{"doc": ["sequence", "code", ["suffix", " # comment"]], "want": "code # comment"},
+{"doc": ["sequence", "code", ["suffix", " # comment"], ["hard"], "next"], "want": "code # comment\nnext"},
+{"width": 9, "doc": ["sequence", "prefix ", "content\n", ["group", "word", ["line"], "word"]], "want": "prefix content\nword word"},
+{"width": 13, "doc": ["align", " \t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n \tword word"},
+{"width": 8, "doc": ["group", "if", ["indent", ["line"], "word"], ["line"], "end"], "want": "if\n    word\nend"},
+{"tab": 1, "width": 10, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword word"},
+{"tab": 1, "width": 9, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword\n\tword"},
+{"tab": 2, "width": 11, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword word"},
+{"tab": 2, "width": 10, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword\n\tword"},
+{"tab": 4, "width": 13, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword word"},
+{"tab": 4, "width": 12, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword\n\tword"},
+{"tab": 8, "width": 17, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword word"},
+{"tab": 8, "width": 16, "doc": ["align", "\t", ["hard"], ["group", "word", ["line"], "word"]], "want": "\n\tword\n\tword"}
+]
