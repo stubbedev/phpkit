@@ -692,13 +692,13 @@ type leakedKey struct {
 	strict Strictness
 }
 
-// sharesLeaked tells whether what code leaks is the same for the other files, as their bodies
-// are at hand too and no class of the file stands for another.
-func (a *Analyzer) sharesLeaked() bool { return a.load != nil && !a.twin.analysed() }
+// sharesFindings tells whether what is found of a body is the same for the other files, as their
+// bodies are at hand too and no class of the file stands for another.
+func (a *Analyzer) sharesFindings() bool { return a.load != nil && !a.twin.analysed() }
 
 func (a *Analyzer) leakedOf(c codex.Code) ([]string, bool) {
 	names, known := a.leaked[c]
-	if known || !a.sharesLeaked() {
+	if known || !a.sharesFindings() {
 		return names, known
 	}
 	if names, known = a.inferences().leakedOf(leakedKey{c, a.strict}); known {
@@ -708,7 +708,7 @@ func (a *Analyzer) leakedOf(c codex.Code) ([]string, bool) {
 }
 
 func (a *Analyzer) keepLeaked(by []codex.Code) {
-	if !a.sharesLeaked() {
+	if !a.sharesFindings() {
 		return
 	}
 	i := a.inferences()

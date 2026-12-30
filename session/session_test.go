@@ -101,6 +101,8 @@ const (
 	labelFile         = "src/Label.php"
 	loneFile          = "src/Lone.php"
 	bodyEdits         = "testdata/bodies.txt"
+	followed          = "testdata/followed"
+	followedEdits     = "testdata/followedbodies.txt"
 	priceFile         = "src/Price.php"
 	entityFile        = "src/Entity.php"
 	invoiceFile       = "src/Invoice.php"
@@ -439,9 +441,9 @@ func (r *reaching) edit(path string, edits []string) {
 	r.set(fmt.Sprintf(lineStep, name, stepRestored), path, seen.Src)
 }
 
-func editsOf(tb testing.TB) []string {
+func editsOf(tb testing.TB, file string) []string {
 	tb.Helper()
-	data, err := os.ReadFile(bodyEdits)
+	data, err := os.ReadFile(file)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -450,7 +452,7 @@ func editsOf(tb testing.TB) []string {
 
 func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
 	r := newReaching(t, untyped, provingConfig())
-	files, edits := r.s.Files(), editsOf(t)
+	files, edits := r.s.Files(), editsOf(t, bodyEdits)
 	analysed(t, r.dir, r.s, files, r.kept)
 	for _, path := range files {
 		r.edit(path, edits)
@@ -468,7 +470,7 @@ func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
 // The edits stay, so that each meets what others left. Without the proof rules, a file may
 // rest on what the bodies of another one do and not on the bodies.
 func TestUpdatesInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
-	edits := editsOf(t)
+	edits := editsOf(t, bodyEdits)
 	for _, dir := range [...]string{untyped, getters} {
 		for seed := range uint64(shuffles) {
 			random, cfg := rand.New(rand.NewPCG(seed, seed)), provingConfig()
@@ -508,6 +510,43 @@ func TestUpdatesInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
 	}
 }
 
+// TestUpdatesReachWhatIsFollowedThroughOtherFiles edits one body at a time, of code whose callers
+// in other files rest on what all of it does.
+func TestUpdatesReachWhatIsFollowedThroughOtherFiles(t *testing.T) {
+	r := newReaching(t, followed, provingConfig())
+	files := r.s.Files()
+	analysed(t, r.dir, r.s, files, r.kept)
+	for _, path := range files {
+		seen, err := r.s.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, body := range bodiesOf(seen) {
+			for _, edit := range editsOf(t, followedEdits) {
+				src := seen.Src[:body.span.Start] + edit + seen.Src[body.span.End:]
+				change, err := r.s.Set(path, src)
+				if err != nil {
+					t.Fatal(err)
+				}
+				analysed(t, r.dir, r.s, change.Files, r.kept)
+				_, anew := openAt(t, followed, provingConfig())
+				if _, err := anew.Set(path, src); err != nil {
+					t.Fatal(err)
+				}
+				analysed(t, r.dir, anew, files, r.all)
+				if !maps.Equal(r.kept, r.all) {
+					t.Fatalf(errContext, r.kept, r.all)
+				}
+			}
+		}
+		change, err := r.s.Set(path, seen.Src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		analysed(t, r.dir, r.s, change.Files, r.kept)
+	}
+}
+
 // An extension does not tell for which file it reads what a body does.
 func TestAnyFileMayRestOnABodyThatAnExtensionRead(t *testing.T) {
 	reading := plugins.Library(pluginName, func(cb *codex.Codebase) analyzer.Extender {
@@ -530,7 +569,7 @@ func TestAnyFileMayRestOnABodyThatAnExtensionRead(t *testing.T) {
 			t.Fatal(err)
 		}
 		body := bodiesOf(seen)[0].span
-		change, err := s.Set(lone, seen.Src[:body.Start]+editsOf(t)[2]+seen.Src[body.End:])
+		change, err := s.Set(lone, seen.Src[:body.Start]+editsOf(t, bodyEdits)[2]+seen.Src[body.End:])
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -571,7 +610,7 @@ func TestUpdatesReachAFileAnalysedAlone(t *testing.T) {
 				t.Fatal(err)
 			}
 			body := bodiesOf(seen)[0].span
-			change, err := s.Set(changed, seen.Src[:body.Start]+editsOf(t)[1]+seen.Src[body.End:])
+			change, err := s.Set(changed, seen.Src[:body.Start]+editsOf(t, bodyEdits)[1]+seen.Src[body.End:])
 			if err != nil {
 				t.Fatal(err)
 			}

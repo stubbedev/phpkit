@@ -1,3 +1,4 @@
 # name shared user: what the shared file declares is called by each of two others
 leaked `<?php function leaks(int $n): int { if ($n > 3) { throw new TypeError; } return $n; } function passes(int $n): int { return leaks($n); }` `<?php echo passes(4);`
 leakedtogether `<?php function odd(int $n): bool { if ($n < 0) { throw new TypeError; } return $n > 0 && even($n - 1); } function even(int $n): bool { return $n === 0 || odd($n - 1); }` `<?php echo odd(4) ? 1 : 2;`
+followed `<?php /** @throws Exception */ function drains(iterable $g): void { foreach ($g as $v) { echo $v; } } /** @throws Exception */ function hands(iterable $g): void { drains($g); }` `<?php function f(iterable $g): void { hands($g); }`

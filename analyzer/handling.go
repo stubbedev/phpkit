@@ -391,6 +391,17 @@ func (a *Analyzer) givenHandling(d declared) *givenValues {
 	if given, ok := a.given[key]; ok {
 		return given
 	}
+	if d.member.Flags()&symbols.Abstract != 0 || !a.readable(d.member.File()) {
+		return nil
+	}
+	if a.sharesBodies() {
+		if given, ok := a.followShared(key, d); ok {
+			if a.following == nil {
+				a.given[key] = given
+			}
+			return given
+		}
+	}
 	a.given[key] = &givenValues{}
 	given := a.followGiven(d)
 	a.given[key] = given
@@ -410,9 +421,6 @@ func (a *Analyzer) bodyKeyOf(d declared) followedKey {
 }
 
 func (a *Analyzer) followGiven(d declared) *givenValues {
-	if d.member.Flags()&symbols.Abstract != 0 || !a.readable(d.member.File()) {
-		return nil
-	}
 	defer a.enterFile(d.member.File())()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)

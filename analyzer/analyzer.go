@@ -211,6 +211,7 @@ type Analyzer struct {
 	bodiless         map[*codex.File]struct{}
 	asks             asks
 	shared           *Inferences
+	following        *bodyChain
 	collected        map[string]*collectedFile
 	pure             map[callableKey]bool
 	writers          map[callableKey]bool

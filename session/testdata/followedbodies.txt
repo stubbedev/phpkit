@@ -1,0 +1,6 @@
+{ return 1; }
+{ throw new \TypeError(); }
+{ foreach ($g as $v) { echo $v; } return 1; }
+{ third($g, 1); return 1; }
+{ second($g, 1); return 1; }
+{ return even(3) + odd(4); }
