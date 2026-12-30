@@ -143,7 +143,9 @@ func BenchmarkCheck(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			s.Check(func(string, string, []analyzer.Issue) {})
+			if err := s.Check(b.Context(), func(string, string, []analyzer.Issue) {}); err != nil {
+				b.Fatal(err)
+			}
 		}
 	})
 }

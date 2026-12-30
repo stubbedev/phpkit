@@ -1,6 +1,7 @@
 package session
 
 import (
+	"context"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -14,11 +15,14 @@ import (
 // Throws gives the classes of what may leave a function or method of the project, as
 // analyzer.Result.Throws does, and goes into the code of the project that it runs and that
 // does not say what it throws, into every override of a method. Of code that runs itself again
-// it is not known, so what runs it is open.
-func (s *Session) Throws(m codex.Member) (classes []string, extent analyzer.ThrowsExtent) {
-	w := throwWalk{codeInspection: newCodeInspection(s), known: map[ranCode]leaves{}}
+// it is not known, so what runs it is open. The error is that of ctx, which ends the search.
+func (s *Session) Throws(ctx context.Context, m codex.Member) (classes []string, extent analyzer.ThrowsExtent, err error) {
+	w := throwWalk{codeInspection: newCodeInspection(s), done: ctx.Err, known: map[ranCode]leaves{}}
 	left := w.leaving(codeOf(m, false))
-	return left.classes, left.extent
+	if err := ctx.Err(); err != nil {
+		return nil, analyzer.ThrowsOpen, err
+	}
+	return left.classes, left.extent, nil
 }
 
 // leaves is what may leave a body.
@@ -33,9 +37,11 @@ func (l *leaves) add(class string) {
 	}
 }
 
-// throwWalk knows a body as open until it is through with it.
+// throwWalk knows a body as open until it is through with it. It goes no further once done
+// gives an error.
 type throwWalk struct {
 	codeInspection
+	done  func() error
 	known map[ranCode]leaves
 }
 
@@ -44,6 +50,9 @@ func (w *throwWalk) leaving(code ranCode) leaves {
 		return known
 	}
 	w.known[code] = leaves{}
+	if w.done() != nil {
+		return leaves{}
+	}
 	seen, ok := w.inspected(code.path)
 	if !ok {
 		return leaves{}

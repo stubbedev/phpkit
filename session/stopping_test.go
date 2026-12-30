@@ -1,0 +1,201 @@
+package session_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	searchCheck          = "Check"
+	searchInspectAll     = "InspectAll"
+	searchInspectAllUses = "InspectAllUses"
+	searchReferences     = "References"
+	searchFrom           = "From"
+	searchOrigins        = "Origins"
+	searchReaches        = "Reaches"
+	searchEffects        = "Effects"
+	searchThrows         = "Throws"
+
+	// looksGrow keeps the first stops close together, where the files are read.
+	looksGrow = 32
+
+	errStopped    = "%s stopped at look %d gives %v"
+	errAfterStop  = "%s asked again after a stop at look %d gives\n%s\nwant\n%s"
+	errNeverEnded = "%s was never stopped"
+)
+
+// stopping is a context that is canceled once it was looked at a number of times.
+type stopping struct {
+	context.Context
+	left atomic.Int64
+}
+
+func stopAt(ctx context.Context, look int) *stopping {
+	c := &stopping{Context: ctx}
+	c.left.Store(int64(look))
+	return c
+}
+
+func (c *stopping) Err() error {
+	if c.left.Add(-1) < 0 {
+		return context.Canceled
+	}
+	return nil
+}
+
+type place struct {
+	path string
+	node ast.NodeID
+}
+
+type following func(context.Context, string, ast.NodeID, func(session.FlowStep) bool) (session.FlowWalk, error)
+
+// farthest gives the place from which a walk goes through the most files.
+func farthest(t *testing.T, ask following, from []place) (far place) {
+	t.Helper()
+	most := 0
+	for _, at := range from {
+		walk, err := ask(t.Context(), at.path, at.node, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files := map[string]struct{}{}
+		for _, step := range walk.Steps {
+			files[step.Path] = struct{}{}
+		}
+		if len(files) > most {
+			far, most = at, len(files)
+		}
+	}
+	return far
+}
+
+// flowEnds gives what is handed to sink() and the literals of a project.
+func flowEnds(t *testing.T, s *session.Session) (sinks, literals []place) {
+	t.Helper()
+	for _, path := range s.Files() {
+		seen, err := s.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			if of, ok := sinkArgument(n, seen.Src); ok {
+				sinks = append(sinks, place{path, of.ID()})
+			}
+			if n.Kind() == ast.KindLiteral {
+				literals = append(literals, place{path, n.ID()})
+			}
+			return true
+		})
+	}
+	return sinks, literals
+}
+
+type search func(context.Context) (string, error)
+
+// searches gives all questions that go through the project, each time with a new graph and flow.
+func searches(t *testing.T, s *session.Session) map[string]func() search {
+	t.Helper()
+	members := bodied(t, s)
+	var entries []session.Code
+	for _, path := range s.Files() {
+		entries = append(entries, s.Graph().In(path)...)
+	}
+	sinks, literals := flowEnds(t, s)
+	inspected := func(all func(context.Context, func(string, session.Inspection)) error) search {
+		return func(ctx context.Context) (string, error) {
+			var files []string
+			err := all(ctx, func(path string, _ session.Inspection) { files = append(files, path) })
+			return strings.Join(files, separator), err
+		}
+	}
+	followed := func(from []place, by func(*session.Flow) following) func() search {
+		far := farthest(t, by(s.Flow()), from)
+		return func() search {
+			ask := by(s.Flow())
+			return func(ctx context.Context) (string, error) {
+				walk, err := ask(ctx, far.path, far.node, nil)
+				return fmt.Sprint(walk), err
+			}
+		}
+	}
+	same := func(ask search) func() search { return func() search { return ask } }
+	return map[string]func() search{
+		searchCheck: same(func(ctx context.Context) (string, error) {
+			var files []string
+			err := s.Check(ctx, func(path, _ string, issues []analyzer.Issue) { files = append(files, fmt.Sprint(path, len(issues))) })
+			return strings.Join(files, separator), err
+		}),
+		searchInspectAll:     same(inspected(s.InspectAll)),
+		searchInspectAllUses: same(inspected(s.InspectAllUses)),
+		searchReferences: same(func(ctx context.Context) (string, error) {
+			found, err := s.References(ctx, session.Symbol{Kind: session.SymbolFunction, Name: flowSink})
+			return fmt.Sprint(found), err
+		}),
+		searchFrom: func() search {
+			graph := s.Graph()
+			return askAll(entries, func(ctx context.Context, entry session.Code) (string, error) {
+				walk, err := graph.From(ctx, entry)
+				return fmt.Sprint(walk.Steps, walk.Open), err
+			})
+		},
+		searchOrigins: followed(sinks, func(f *session.Flow) following { return f.Origins }),
+		searchReaches: followed(literals, func(f *session.Flow) following { return f.Reaches }),
+		searchEffects: same(askAll(members, func(ctx context.Context, m codex.Member) (string, error) {
+			does, err := s.Effects(ctx, m)
+			return fmt.Sprint(does), err
+		})),
+		searchThrows: same(askAll(members, func(ctx context.Context, m codex.Member) (string, error) {
+			classes, extent, err := s.Throws(ctx, m)
+			return fmt.Sprint(classes, extent), err
+		})),
+	}
+}
+
+// askAll asks about all of some things, one after the other.
+func askAll[T any](of []T, ask func(context.Context, T) (string, error)) search {
+	return func(ctx context.Context) (string, error) {
+		told := make([]string, len(of))
+		for i, one := range of {
+			var err error
+			if told[i], err = ask(ctx, one); err != nil {
+				return token.TextNone, err
+			}
+		}
+		return strings.Join(told, token.TextNewline), nil
+	}
+}
+
+func TestStoppedSearchesCanBeAskedAgain(t *testing.T) {
+	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
+	for name, anew := range searches(t, s) {
+		want, err := anew()(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for look := 0; ; look += 1 + look*look/looksGrow {
+			again := anew()
+			if _, err := again(stopAt(t.Context(), look)); err == nil {
+				if look == 0 {
+					t.Errorf(errNeverEnded, name)
+				}
+				break
+			} else if !errors.Is(err, context.Canceled) {
+				t.Errorf(errStopped, name, look, err)
+			}
+			if got, err := again(t.Context()); err != nil || got != want {
+				t.Errorf(errAfterStop, name, look, got, want)
+			}
+		}
+	}
+}

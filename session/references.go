@@ -2,6 +2,7 @@ package session
 
 import (
 	"cmp"
+	"context"
 	"iter"
 	"slices"
 	"strings"
@@ -224,8 +225,8 @@ func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
 // those that ReferenceImplies keep working or have to be looked at, and those that
 // ReferenceMayName are not known. A member comes with those it overrides, implements or
 // that do so to it, as they have to keep the same name, and a promoted property with the
-// parameter that it is.
-func (s *Session) References(of ...Symbol) []Reference {
+// parameter that it is. The error is that of ctx, which ends the search.
+func (s *Session) References(ctx context.Context, of ...Symbol) ([]Reference, error) {
 	search := referenceSearch{of: slices.Clone(of), members: map[Location]bool{}, parameters: map[Location][]string{}, related: map[Location][]string{}, globals: map[Symbol]bool{}}
 	for widened := 0; widened < len(search.of); {
 		next := search.of[widened]
@@ -245,10 +246,12 @@ func (s *Session) References(of ...Symbol) []Reference {
 		if seen, err := s.InspectUses(path); err == nil {
 			find(path, seen)
 		}
-		return search.found
+		return search.found, ctx.Err()
 	}
-	s.InspectAllUses(find)
-	return search.found
+	if err := s.InspectAllUses(ctx, find); err != nil {
+		return nil, err
+	}
+	return search.found, nil
 }
 
 type referenceSearch struct {

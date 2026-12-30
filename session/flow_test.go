@@ -118,7 +118,7 @@ func originsOf(t *testing.T, project, golden string) {
 	r := newFlowReport(t, project)
 	r.each(func(path string, seen session.Inspection, n ast.Node) {
 		if of, ok := sinkArgument(n, seen.Src); ok {
-			walk, err := r.flow.Origins(path, of.ID(), nil)
+			walk, err := r.flow.Origins(t.Context(), path, of.ID(), nil)
 			r.asked(path, of.ID(), walk, err, func(step session.FlowStep) bool { return step.End })
 		}
 	})
@@ -139,7 +139,7 @@ func TestReaches(t *testing.T) {
 	})
 	r.each(func(path string, seen session.Inspection, n ast.Node) {
 		if n.Kind() == ast.KindLiteral || n.Kind() == ast.KindParam {
-			walk, err := r.flow.Reaches(path, n.ID(), nil)
+			walk, err := r.flow.Reaches(t.Context(), path, n.ID(), nil)
 			r.asked(path, n.ID(), walk, err, func(step session.FlowStep) bool { return sinks[place{step.Path, step.Node}] })
 		}
 	})

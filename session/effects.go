@@ -1,6 +1,7 @@
 package session
 
 import (
+	"context"
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
@@ -62,16 +63,19 @@ type Effect struct {
 // method runs what the classes of the project override. None means that only its result
 // tells that it ran, and what it throws, which analyzer.Result.Throws gives. What a
 // constructor does to its new object is no effect of new. A parameter that is taken by
-// reference is written, which its symbols.ByRef flag tells.
-func (s *Session) Effects(m codex.Member) []Effect {
+// reference is written, which its symbols.ByRef flag tells. The error is that of ctx, which ends the search.
+func (s *Session) Effects(ctx context.Context, m codex.Member) ([]Effect, error) {
 	w := effectWalk{codeInspection: newCodeInspection(s), known: map[effectKey]bool{}, queued: map[ranCode]bool{}}
 	w.run(codeOf(m, false))
 	for len(w.queue) > 0 {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		next := w.queue[0]
 		w.queue = w.queue[1:]
 		w.follow(next)
 	}
-	return w.effects
+	return w.effects, nil
 }
 
 type effectKey struct {

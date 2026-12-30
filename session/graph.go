@@ -1,6 +1,7 @@
 package session
 
 import (
+	"context"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -160,15 +161,17 @@ func (w Walk) Way(step int) (way []int) {
 // file, which runs as the file is loaded. A method of an object of which nothing tells the
 // class leads to all of that name, and a value that is let go to all destructors. The project
 // is taken as installed: an object is of a class that it declares, and a call on one of another
-// class is Open.
-func (g *Graph) From(entries ...Code) Walk {
+// class is Open. The error is that of ctx, which ends the walk; the graph can be asked again.
+func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 	w := Walk{at: map[Code]int{}, g: g}
 	for _, e := range entries {
 		w.reach(e, len(w.Steps), 0)
 	}
 	for from := 0; from < len(w.Steps); {
 		level := len(w.Steps)
-		g.read(w.Steps[from:level])
+		if err := g.read(ctx, w.Steps[from:level]); err != nil {
+			return Walk{}, err
+		}
 		for ; from < level; from++ {
 			step := w.Steps[from]
 			for _, e := range g.files[step.Path][step.Symbol] {
@@ -186,7 +189,7 @@ func (g *Graph) From(entries ...Code) Walk {
 			}
 		}
 	}
-	return w
+	return w, nil
 }
 
 func (w *Walk) reach(c Code, by int, node ast.NodeID) {
@@ -224,15 +227,20 @@ func (g *Graph) In(path string) []Code {
 }
 
 // read takes in the files of steps that are new.
-func (g *Graph) read(steps []Step) {
+func (g *Graph) read(ctx context.Context, steps []Step) error {
 	var paths []string
+	asked := map[string]struct{}{}
 	for _, step := range steps {
-		if _, known := g.files[step.Path]; !known && step.Path != builtins.Path {
-			g.files[step.Path] = nil
+		_, known := g.files[step.Path]
+		if _, twice := asked[step.Path]; !known && !twice && step.Path != builtins.Path {
+			asked[step.Path] = struct{}{}
 			paths = append(paths, step.Path)
 		}
 	}
 	parallel.Ordered(len(paths), func(i int) map[Symbol][]graphEdge {
+		if ctx.Err() != nil {
+			return nil
+		}
 		seen, err := g.s.InspectUses(paths[i])
 		if err != nil {
 			return nil
@@ -243,7 +251,12 @@ func (g *Graph) read(steps []Step) {
 			edges.find()
 		})
 		return edges.found
-	}, func(i int, found map[Symbol][]graphEdge) { g.files[paths[i]] = found })
+	}, func(i int, found map[Symbol][]graphEdge) {
+		if ctx.Err() == nil {
+			g.files[paths[i]] = found
+		}
+	})
+	return ctx.Err()
 }
 
 // fileEdges collects what each piece of code of a file leads to.

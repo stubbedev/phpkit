@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"os"
@@ -27,6 +28,12 @@ func open(root string) *session.Session {
 	return s
 }
 
+func must(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
 func main() {
 	s, newer, path := open(os.Args[1]), open(os.Args[2]), os.Args[3]
 	seen, err := s.InspectUses(path)
@@ -36,12 +43,13 @@ func main() {
 	last := func(text string) uint32 { return uint32(strings.LastIndex(seen.Src, text)) }
 	show := session.Symbol{Kind: session.SymbolFunction, Name: `Acme\show`}
 	find := session.Symbol{Kind: session.SymbolMethod, Class: `Acme\Orders`, Name: "find"}
-	uses(s)
-	neverRun(s, session.Code{Symbol: show, Path: path})
+	ctx := context.Background()
+	must(uses(ctx, s))
+	must(neverRun(ctx, s, session.Code{Symbol: show, Path: path}))
 	order, _ := seen.TypeAt(last("$order\")"))
-	sources(s, path, order.ID())
-	effects(s, find.Class, find.Name)
-	rename(s, path, last("find("), "fetch")
+	must(sources(ctx, s, path, order.ID()))
+	must(effects(ctx, s, find.Class, find.Name))
+	must(rename(ctx, s, path, last("find("), "fetch"))
 	breaks(s, newer, find.Class, find.Name)
 	below(s, `Acme\Counted`)
 	changed(s, newer, find.Class)
@@ -54,8 +62,8 @@ func main() {
 }
 
 // What does each piece of code run, read and write, also where PHP calls something unasked?
-func uses(s *session.Session) {
-	s.InspectAllUses(func(path string, seen session.Inspection) {
+func uses(ctx context.Context, s *session.Session) error {
+	return s.InspectAllUses(ctx, func(path string, seen session.Inspection) {
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			for _, use := range seen.Uses(n.ID()) {
 				fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why)
@@ -66,9 +74,12 @@ func uses(s *session.Session) {
 }
 
 // Which code does none of the entries reach?
-func neverRun(s *session.Session, entries ...session.Code) {
+func neverRun(ctx context.Context, s *session.Session, entries ...session.Code) error {
 	graph := s.Graph()
-	walk := graph.From(entries...)
+	walk, err := graph.From(ctx, entries...)
+	if err != nil {
+		return err
+	}
 	for _, path := range s.Files() {
 		for _, code := range graph.In(path) {
 			_, reached := walk.Reached(code)
@@ -77,39 +88,53 @@ func neverRun(s *session.Session, entries ...session.Code) {
 			}
 		}
 	}
+	return nil
 }
 
 // Where may the value of an expression come from, through the whole project?
-func sources(s *session.Session, path string, expr ast.NodeID) {
-	walk, err := s.Flow().Origins(path, expr, nil)
+func sources(ctx context.Context, s *session.Session, path string, expr ast.NodeID) error {
+	walk, err := s.Flow().Origins(ctx, path, expr, nil)
+	if err != nil {
+		return err
+	}
 	for i, step := range walk.Steps {
 		if seen, _ := s.Inspect(step.Path); step.End && step.Node != 0 {
 			fmt.Println("from", seen.Tree.Node(step.Node).Span().Text(seen.Src), "in", len(walk.Way(i)), "steps")
 		}
 	}
-	fmt.Println("all known:", err == nil && len(walk.Open) == 0)
+	fmt.Println("all known:", len(walk.Open) == 0)
+	return nil
 }
 
 // What does running a method do besides giving a result, and what does it throw?
-func effects(s *session.Session, class, method string) {
+func effects(ctx context.Context, s *session.Session, class, method string) error {
+	var look codex.Lookup
 	s.Read(func(in session.Declarations) {
 		k, _ := in.Class(class)
-		look, _ := k.Method(method)
-		for _, effect := range s.Effects(look.Member()) {
-			fmt.Println(effect.Kind, effect.Use.Class, effect.Use.Name)
-		}
-		fmt.Println(s.Throws(look.Member()))
+		look, _ = k.Method(method)
 	})
+	does, err := s.Effects(ctx, look.Member())
+	if err != nil {
+		return err
+	}
+	for _, effect := range does {
+		fmt.Println(effect.Kind, effect.Use.Class, effect.Use.Name)
+	}
+	classes, extent, err := s.Throws(ctx, look.Member())
+	fmt.Println(classes, extent)
+	return err
 }
 
 // What has to be written anew to rename what stands at an offset?
-func rename(s *session.Session, path string, offset uint32, name string) {
+func rename(ctx context.Context, s *session.Session, path string, offset uint32, name string) error {
 	symbols, _ := s.SymbolsAt(path, offset)
-	for _, at := range s.References(symbols...) {
+	found, err := s.References(ctx, symbols...)
+	for _, at := range found {
 		if at.Kind == session.ReferenceDeclares || at.Kind == session.ReferenceNames {
 			fmt.Println("write", name, "at", at.Span)
 		}
 	}
+	return err
 }
 
 // Does a method of a new version still take the calls that the old one took?

@@ -1,6 +1,7 @@
 package soundness
 
 import (
+	"context"
 	"fmt"
 	"maps"
 	"path/filepath"
@@ -217,8 +218,8 @@ func byMark(x, y place) int {
 	return x.node - y.node
 }
 
-func (m *marked) walk(from place, ask func(string, ast.NodeID, func(session.FlowStep) bool) (session.FlowWalk, error)) (reached map[place]bool, open bool) {
-	walk, err := ask(m.files[from.file].Path, ast.NodeID(from.node), nil)
+func (m *marked) walk(from place, ask func(context.Context, string, ast.NodeID, func(session.FlowStep) bool) (session.FlowWalk, error)) (reached map[place]bool, open bool) {
+	walk, err := ask(m.t.Context(), m.files[from.file].Path, ast.NodeID(from.node), nil)
 	if err != nil {
 		m.t.Fatal(err)
 	}

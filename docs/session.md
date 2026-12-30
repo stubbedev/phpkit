@@ -28,6 +28,10 @@ fmt.Println("analyze again", change.Files)
   sorted by path; `Issues` analyzes one.
 - `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
   all files on all cores and hands them over one at a time, sorted by path.
+- What goes through the project takes a context: `Check`, `InspectAll`, `InspectAllUses`,
+  `References`, `Effects`, `Throws`, `Graph.From`, `Flow.Origins` and `Flow.Reaches`. Once
+  that is done they end after the files they are at and give its error. The session, the
+  graph and the flow can be asked again.
 - `Inspect` does not record what the code uses. The first call of `Uses`, `Callees`,
   `Throws`, `Origins` or `Text` analyses the file once more, in the project as it is
   then; when the file itself has changed since, they answer that nothing is known.
@@ -78,9 +82,12 @@ code runs; [What code uses](#what-code-uses) has the rest and what each answer l
 
 ```go
 // Which code does none of the entries reach?
-func neverRun(s *session.Session, entries ...session.Code) {
+func neverRun(ctx context.Context, s *session.Session, entries ...session.Code) error {
 	graph := s.Graph()
-	walk := graph.From(entries...)
+	walk, err := graph.From(ctx, entries...)
+	if err != nil {
+		return err
+	}
 	for _, path := range s.Files() {
 		for _, code := range graph.In(path) {
 			_, reached := walk.Reached(code)
@@ -89,45 +96,59 @@ func neverRun(s *session.Session, entries ...session.Code) {
 			}
 		}
 	}
+	return nil
 }
 ```
 
 ```go
 // Where may the value of an expression come from, through the whole project?
-func sources(s *session.Session, path string, expr ast.NodeID) {
-	walk, err := s.Flow().Origins(path, expr, nil)
+func sources(ctx context.Context, s *session.Session, path string, expr ast.NodeID) error {
+	walk, err := s.Flow().Origins(ctx, path, expr, nil)
+	if err != nil {
+		return err
+	}
 	for i, step := range walk.Steps {
 		if seen, _ := s.Inspect(step.Path); step.End && step.Node != 0 {
 			fmt.Println("from", seen.Tree.Node(step.Node).Span().Text(seen.Src), "in", len(walk.Way(i)), "steps")
 		}
 	}
-	fmt.Println("all known:", err == nil && len(walk.Open) == 0)
+	fmt.Println("all known:", len(walk.Open) == 0)
+	return nil
 }
 ```
 
 ```go
 // What does running a method do besides giving a result, and what does it throw?
-func effects(s *session.Session, class, method string) {
+func effects(ctx context.Context, s *session.Session, class, method string) error {
+	var look codex.Lookup
 	s.Read(func(in session.Declarations) {
 		k, _ := in.Class(class)
-		look, _ := k.Method(method)
-		for _, effect := range s.Effects(look.Member()) {
-			fmt.Println(effect.Kind, effect.Use.Class, effect.Use.Name)
-		}
-		fmt.Println(s.Throws(look.Member()))
+		look, _ = k.Method(method)
 	})
+	does, err := s.Effects(ctx, look.Member())
+	if err != nil {
+		return err
+	}
+	for _, effect := range does {
+		fmt.Println(effect.Kind, effect.Use.Class, effect.Use.Name)
+	}
+	classes, extent, err := s.Throws(ctx, look.Member())
+	fmt.Println(classes, extent)
+	return err
 }
 ```
 
 ```go
 // What has to be written anew to rename what stands at an offset?
-func rename(s *session.Session, path string, offset uint32, name string) {
+func rename(ctx context.Context, s *session.Session, path string, offset uint32, name string) error {
 	symbols, _ := s.SymbolsAt(path, offset)
-	for _, at := range s.References(symbols...) {
+	found, err := s.References(ctx, symbols...)
+	for _, at := range found {
 		if at.Kind == session.ReferenceDeclares || at.Kind == session.ReferenceNames {
 			fmt.Println("write", name, "at", at.Span)
 		}
 	}
+	return err
 }
 ```
 
@@ -239,8 +260,8 @@ methods named by strings and arrays that are passed as callables.
 
 ```go
 // What does each piece of code run, read and write, also where PHP calls something unasked?
-func uses(s *session.Session) {
-	s.InspectAllUses(func(path string, seen session.Inspection) {
+func uses(ctx context.Context, s *session.Session) error {
+	return s.InspectAllUses(ctx, func(path string, seen session.Inspection) {
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			for _, use := range seen.Uses(n.ID()) {
 				fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why)

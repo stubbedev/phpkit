@@ -269,7 +269,7 @@ func TestCheckReportsWhatIssuesDoes(t *testing.T) {
 	cfg.Analysed = everything
 	s := open(t, cfg)
 	var checked []string
-	s.Check(func(path, src string, issues []analyzer.Issue) {
+	if err := s.Check(t.Context(), func(path, src string, issues []analyzer.Issue) {
 		checked = append(checked, path)
 		if err := s.Issues(path, func(want string, one []analyzer.Issue) {
 			if src != want || !slices.EqualFunc(issues, one, sameIssue) {
@@ -278,7 +278,9 @@ func TestCheckReportsWhatIssuesDoes(t *testing.T) {
 		}); err != nil {
 			t.Error(err)
 		}
-	})
+	}); err != nil {
+		t.Fatal(err)
+	}
 	if want := s.Files(); !slices.Equal(checked, want) {
 		t.Errorf(errContext, checked, want)
 	}
@@ -289,7 +291,9 @@ func TestCheckInfersTheSameOnAnyNumberOfCores(t *testing.T) {
 	for _, cores := range [...]int{1, 2, lookups} {
 		runtime.GOMAXPROCS(cores)
 		root, s := openUntyped(t, provingConfig())
-		s.Check(func(string, string, []analyzer.Issue) {})
+		if err := s.Check(t.Context(), func(string, string, []analyzer.Issue) {}); err != nil {
+			t.Fatal(err)
+		}
 		golden.Check(t, untypedFound, reportFrom(t, root, s))
 	}
 }
@@ -757,16 +761,20 @@ func named(tb testing.TB, dir string, files, all []string) string {
 
 func TestCheckLeavesOutARemovedFile(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
-	s.Check(func(string, string, []analyzer.Issue) {
+	if err := s.Check(t.Context(), func(string, string, []analyzer.Issue) {
 		if _, err := s.Remove(at(t, reportFile)); err != nil {
 			t.Error(err)
 		}
-	})
-	s.Check(func(path, _ string, _ []analyzer.Issue) {
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Check(t.Context(), func(path, _ string, _ []analyzer.Issue) {
 		if path == at(t, reportFile) {
 			t.Errorf(errFound, path, true)
 		}
-	})
+	}); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestUpdates(t *testing.T) {
@@ -1035,7 +1043,7 @@ func TestPluginFacts(t *testing.T) {
 func TestInspectAllGivesWhatInspectDoesInOrder(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	var paths []string
-	s.InspectAll(func(path string, seen session.Inspection) {
+	if err := s.InspectAll(t.Context(), func(path string, seen session.Inspection) {
 		paths = append(paths, path)
 		alone, err := s.Inspect(path)
 		if err != nil {
@@ -1047,7 +1055,9 @@ func TestInspectAllGivesWhatInspectDoesInOrder(t *testing.T) {
 			}
 			return true
 		})
-	})
+	}); err != nil {
+		t.Fatal(err)
+	}
 	if want := s.Files(); !slices.Equal(paths, want) {
 		t.Errorf(errContext, paths, want)
 	}
@@ -1087,7 +1097,10 @@ func TestThrows(t *testing.T) {
 	_, s := openAt(t, throwsProject, analyzer.Configure(analyzer.DefaultLevel))
 	var lines []string
 	for _, m := range bodied(t, s) {
-		classes, extent := s.Throws(m)
+		classes, extent, err := s.Throws(t.Context(), m)
+		if err != nil {
+			t.Fatal(err)
+		}
 		lines = append(lines, fmt.Sprintf(effectsLine, calleeOf(m), strings.Join(append(classes, extent.String()), effectSeparator)))
 	}
 	golden.Check(t, throwsGolden, strings.Join(lines, token.TextNewline))
@@ -1098,7 +1111,11 @@ func TestEffects(t *testing.T) {
 	var lines []string
 	for _, m := range bodied(t, s) {
 		var does []string
-		for _, e := range s.Effects(m) {
+		effects, err := s.Effects(t.Context(), m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range effects {
 			seen, err := s.Inspect(e.Path)
 			if err != nil {
 				t.Fatal(err)
@@ -1121,7 +1138,11 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 	for _, of := range asked {
 		name := analyzer.Callee{Class: of.Class, Name: of.Name}
 		lines = append(lines, fmt.Sprintf(symbolLine, of.Kind, name))
-		for _, r := range s.References(of) {
+		found, err := s.References(t.Context(), of)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range found {
 			seen, err := s.Inspect(r.Path)
 			if err != nil {
 				t.Fatal(err)
@@ -1232,7 +1253,10 @@ func TestGraph(t *testing.T) {
 		if at < 0 {
 			t.Fatal(name)
 		}
-		walk := g.From(all[at])
+		walk, err := g.From(t.Context(), all[at])
+		if err != nil {
+			t.Fatal(err)
+		}
 		lines = append(lines, name)
 		for i := range walk.Steps {
 			var way []string
@@ -1267,7 +1291,11 @@ func fromRoot(text string, root project.Root, s *session.Session) string {
 func TestReferencedCall(t *testing.T) {
 	_, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
 	called := 0
-	for _, r := range s.References(session.Symbol{Kind: session.SymbolFunction, Name: graphCalled}) {
+	found, err := s.References(t.Context(), session.Symbol{Kind: session.SymbolFunction, Name: graphCalled})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range found {
 		if r.Kind != session.ReferenceNames {
 			continue
 		}
@@ -1314,7 +1342,7 @@ func TestVariables(t *testing.T) {
 func TestParameterAt(t *testing.T) {
 	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
 	var lines []string
-	s.InspectAll(func(path string, seen session.Inspection) {
+	if err := s.InspectAll(t.Context(), func(path string, seen session.Inspection) {
 		if _, ok := seen.ParameterAt(0); ok {
 			t.Errorf(errParameter, path, 0)
 		}
@@ -1337,7 +1365,9 @@ func TestParameterAt(t *testing.T) {
 			lines = append(lines, fmt.Sprintf(parameterLine, param.Var().Span().Text(seen.Src), found.At, found.Code.Kind(), member))
 			return true
 		})
-	})
+	}); err != nil {
+		t.Fatal(err)
+	}
 	golden.Check(t, parametersGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }
 

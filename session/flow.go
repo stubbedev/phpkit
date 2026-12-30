@@ -2,6 +2,7 @@ package session
 
 import (
 	"cmp"
+	"context"
 	"maps"
 	"slices"
 	"strings"
@@ -149,18 +150,19 @@ func (w FlowWalk) inside(way []int, left, call int) []int {
 }
 
 // Origins gives all that the value of an expression may be, or be made of. Follow, when it is
-// not nil, decides whether to go on from a step.
-func (f *Flow) Origins(path string, of ast.NodeID, follow func(FlowStep) bool) (FlowWalk, error) {
-	return f.walk(path, of, false, follow)
+// not nil, decides whether to go on from a step. The error may be that of ctx, which ends the
+// search; the flow can be asked again.
+func (f *Flow) Origins(ctx context.Context, path string, of ast.NodeID, follow func(FlowStep) bool) (FlowWalk, error) {
+	return f.walk(ctx, path, of, false, follow)
 }
 
 // Reaches gives all that may get the value of an expression, or a value that is made of it:
 // Origins the other way.
-func (f *Flow) Reaches(path string, of ast.NodeID, follow func(FlowStep) bool) (FlowWalk, error) {
-	return f.walk(path, of, true, follow)
+func (f *Flow) Reaches(ctx context.Context, path string, of ast.NodeID, follow func(FlowStep) bool) (FlowWalk, error) {
+	return f.walk(ctx, path, of, true, follow)
 }
 
-func (f *Flow) walk(path string, of ast.NodeID, forward bool, follow func(FlowStep) bool) (FlowWalk, error) {
+func (f *Flow) walk(ctx context.Context, path string, of ast.NodeID, forward bool, follow func(FlowStep) bool) (FlowWalk, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if err := f.load(path); err != nil {
@@ -171,6 +173,9 @@ func (f *Flow) walk(path string, of ast.NodeID, forward bool, follow func(FlowSt
 	w.forward = forward
 	decided := map[cellID]bool{}
 	w.enters = func(at cellID, s flowStep) bool {
+		if ctx.Err() != nil {
+			return false
+		}
 		goesOn, known := decided[at]
 		if !known {
 			c := &f.graph.cells[at]
@@ -179,8 +184,11 @@ func (f *Flow) walk(path string, of ast.NodeID, forward bool, follow func(FlowSt
 		}
 		return goesOn
 	}
-	w.reach = func(at cellID, anyCall bool) { f.reach(at, forward, anyCall) }
+	w.reach = func(at cellID, anyCall bool) { f.reach(ctx, at, forward, anyCall) }
 	w.run(from)
+	if err := ctx.Err(); err != nil {
+		return FlowWalk{}, err
+	}
 	return f.found(w), nil
 }
 
@@ -272,7 +280,7 @@ func (f *Flow) found(w *flowWalk) FlowWalk {
 }
 
 // reach takes in the code that leads on from a cell.
-func (f *Flow) reach(at cellID, forward, anyCall bool) {
+func (f *Flow) reach(ctx context.Context, at cellID, forward, anyCall bool) {
 	key := f.graph.cells[at].key
 	leaves := !key.ofFile()
 	switch key.kind {
@@ -286,12 +294,12 @@ func (f *Flow) reach(at cellID, forward, anyCall bool) {
 		leaves = forward && anyCall
 	}
 	if leaves {
-		f.loadAll()
+		f.loadAll(ctx)
 	} else if !f.read[key.path] {
 		// The file was there when another one was found to lead into it.
 		_ = f.load(key.path)
 	}
-	if !anyCall {
+	if !anyCall || ctx.Err() != nil {
 		return
 	}
 	if key.kind == cellParam && !forward {
@@ -326,13 +334,15 @@ func (f *Flow) load(path string) error {
 	return nil
 }
 
-func (f *Flow) loadAll() {
+func (f *Flow) loadAll(ctx context.Context) {
 	if f.all {
 		return
 	}
-	f.all = true
 	paths := slices.DeleteFunc(f.s.Files(), func(path string) bool { return f.read[path] })
 	parallel.Ordered(len(paths), func(i int) *fileFlows {
+		if ctx.Err() != nil {
+			return nil
+		}
 		seen, err := f.s.InspectUses(paths[i])
 		if err != nil {
 			return nil
@@ -345,6 +355,7 @@ func (f *Flow) loadAll() {
 			f.add(paths[i], *found)
 		}
 	})
+	f.all = ctx.Err() == nil
 }
 
 // add takes the flows of a file into the graph.
