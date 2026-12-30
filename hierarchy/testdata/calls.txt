@@ -1,0 +1,43 @@
+{App\Runs run}
+  called by {App\Job stop} in Runs.php: 65 run
+  called by { App\each} in functions.php: 14 run 14 run
+{App\Stops stop}
+{App\Counts count}
+  called by {App\Task run} in Runs.php: 45 count
+  calls {App\Task note} in Runs.php: 23 note
+{App\Notes note}
+  called by {App\Counts count} in Runs.php: 23 note
+{App\Task __construct}
+  called by {App\Job stop} in Runs.php: 65 new self(2)
+  called by { } in functions.php: 17 new Job()
+{App\Task run}
+  called by {App\Job run} in Runs.php: 58 run 58 run
+  called by {App\Job stop} in Runs.php: 65 run
+  called by { App\each} in functions.php: 14 run 14 run
+  calls {App\Task count} in Runs.php: 45 count
+  calls {App\Task unit} in Runs.php: 45 unit 45 unit
+{App\Task unit}
+  called by {App\Task run} in Runs.php: 45 unit 45 unit
+  called by {App\Job unit} in Runs.php: 71 unit
+{App\Job run}
+  called by {App\Job stop} in Runs.php: 65 run
+  called by { App\each} in functions.php: 14 run 14 run
+  calls {App\Task run} in Runs.php: 58 run 58 run
+{App\Job stop}
+  calls {App\Job run} in Runs.php: 65 run
+  calls {App\Job __construct} in Runs.php: 65 self
+  calls { App\half} in Runs.php: 66 half
+  calls { strlen} in Runs.php: 66 strlen
+{App\Job unit}
+  called by {App\Task run} in Runs.php: 45 unit
+  calls {App\Task unit} in Runs.php: 71 unit
+{ App\half}
+  called by {App\Job stop} in Runs.php: 66 half
+  called by { App\each} in functions.php: 14 half 14 HALF
+  called by { } in functions.php: 18 half
+  calls { intdiv} in functions.php: 9 intdiv
+{ App\each}
+  called by { } in functions.php: 17 each
+  calls { App\half} in functions.php: 14 half 14 HALF
+  calls {App\Runs run} in functions.php: 14 run
+  calls {App\Job run} in functions.php: 14 run

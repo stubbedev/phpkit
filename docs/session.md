@@ -417,6 +417,15 @@ func uses(ctx context.Context, s *session.Session) error {
 - A third argument narrows them to the names that begin with it, whatever their case, with
   or without their namespace; pass what is typed so far.
 
+### From one declaration to the next
+
+- `Symbol.Lookup` and `Symbol.Member` find the member or function that a symbol is,
+  `Symbol.Implementations` what is below a class or runs in place of a method, and
+  `Symbol.Promised` where a method is asked for first. `Session.Whole` gives the whole
+  declaration instead of the name, and `SymbolAround` the function that an offset is in.
+- `hierarchy.Above` and `hierarchy.Under` give the classes directly around one,
+  `hierarchy.Callers` and `hierarchy.Called` the calls to and from a function.
+
 ### What is reached
 
 - `Session.Graph()` answers what is reached from given code: `From(entries...)` walks the
