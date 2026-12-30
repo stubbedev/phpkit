@@ -12,6 +12,7 @@ const (
 	errRelease     = "releasing what %s held: %w"
 	errIssues      = "analysing %s: %w"
 	errInspect     = "inspecting %s: %w"
+	errDocs        = "reading the docblock of %s: %w"
 	errSource      = "reading %s: %w"
 	errRename      = "renaming %s to %s: %w"
 	errRenameAt    = "%w: %s"

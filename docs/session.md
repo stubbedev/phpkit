@@ -347,6 +347,8 @@ func uses(ctx context.Context, s *session.Session) error {
   each with a title and its edits: an import for an unknown class, function or constant, the
   missing methods of a class, the right case of a name, an attribute, a cast or a `?->` that
   is not needed. `fixes.Codes` lists the rules that have some.
+- `Session.Documentation(symbol)` gives what docblocks say about a symbol in words: its text
+  and tags, through `{@inheritDoc}` and from the methods it overrides where it says nothing.
 - `Session.Rename(ctx, name, symbols...)` gives the edits that write a new name in each
   file, as `ast.TextEdits`, whose `Apply` makes them, and the new path of a file that is
   named after its class. It takes in docblock types, callables like `[$object, 'name']`,

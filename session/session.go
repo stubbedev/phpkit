@@ -40,6 +40,7 @@ type Session struct {
 	version token.Version
 	config  analyzer.Config
 	extend  []plugins.Extend
+	host    fs.FS
 
 	gate     *gate
 	index    *project.Index
@@ -126,7 +127,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
+	s := &Session{version: root.Version, host: root.Host.FS, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
@@ -146,7 +147,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		}
 		s.set(src.Path, declared)
 	}
-	if err := s.scan(root.Host.FS, added.sources, analysed); err != nil {
+	if err := s.scan(added.sources, analysed); err != nil {
 		return nil, fmt.Errorf(errScan, root.Dir, err)
 	}
 	s.renewAnalyzers()
@@ -182,11 +183,11 @@ func parse(path, src string, version token.Version) (scanned, error) {
 	return scanned{table: table, input: analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: codex.Scan(path, tree, src, resolved, table)}}, nil
 }
 
-func (s *Session) scan(fsys fs.FS, sources []string, analysed func(path string) bool) error {
+func (s *Session) scan(sources []string, analysed func(path string) bool) error {
 	out := make([]scanned, len(sources))
 	errs := make([]error, len(sources))
 	parallel.For(len(sources), 1, func(int) func(int) {
-		r := hostfs.NewReader(fsys)
+		r := hostfs.NewReader(s.host)
 		return func(i int) { out[i], errs[i] = read(r, sources[i], s.version, analysed(sources[i])) }
 	})
 	if err := errors.Join(errs...); err != nil {
