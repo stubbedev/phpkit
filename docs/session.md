@@ -1,0 +1,384 @@
+# Sessions
+
+A session opens a project, keeps it up to date and answers questions about it. The
+[README](../README.md#quick-start) has a whole program.
+
+## Updating
+
+When a file changes, `Set` gives it its new source, and `Remove` drops a
+deleted one:
+
+```go
+change, err := s.Set(path, src)
+if err != nil {
+	return err
+}
+fmt.Println("analyze again", change.Files)
+```
+
+- `Config.Analysed` picks the files to analyze, by default those outside
+  Composer's vendor directory and the packages linked into it from outside of
+  the project. Only these keep their source, tree and names in
+  memory; `Set` adds its file to them. Asking about another file gives
+  `session.ErrNotAnalysed`.
+- Every method may be called from any goroutine. Lookups run side by side, each
+  with an analyzer of its own from a pool; `Set` and `Remove` wait for the
+  running lookups and hold back the next.
+- `Check` analyzes all files on all cores and hands them over one at a time,
+  sorted by path; `Issues` analyzes one.
+- `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
+  all files on all cores and hands them over one at a time, sorted by path.
+- `Inspect` does not record what the code uses. The first call of `Uses`, `Callees`,
+  `Throws`, `Origins` or `Text` analyses the file once more, in the project as it is
+  then; when the file itself has changed since, they answer that nothing is known.
+  `InspectUses` and `InspectAllUses` record it at once.
+- `Issues` and `Check` lend the issues until their callback returns. An `Inspection` is a
+  snapshot: it stays valid, and unchanged, after its file is updated or
+  removed.
+- `Read` lends the declarations for looking up classes, functions and
+  constants (see [Codex](codebase.md#codex)). Its callback may ask the
+  session more, but must not update it.
+- A session reads Composer's rules and the frameworks' configuration once. Open
+  the project again when they change.
+- `Config.Load` and `Config.Asked` cannot be set. With `FeatureInferUndeclared` a
+  session gives the analyzers the bodies of the analyzed files itself.
+- A change of one file can change issues in others, with that feature also a new body.
+  `Change.Files` names the files to analyze again, the changed one among them:
+  those that asked for a declaration that is another now, also one that was not
+  there, and those whose analysis rests on the bodies of any of these. All are named
+  where a file that includes others or calls `class_alias` declares something else,
+  and where an extension asked for what changed, as it does not tell for which
+  file. A file may not be named again before it was analyzed again, so keep the
+  names until then.
+
+## Plugins
+
+`all.Plugins()` holds every plugin. Each applies to the projects whose Composer
+packages it names; `Always()` applies one regardless, for example to a WordPress
+theme without a `composer.json` entry for core. `.With(plugins...)` and
+`.Without(plugins...)` change the set. The package links every plugin; to link
+only some, name them:
+
+```go
+s, err := session.Open(root, cfg, laravel.Plugin(), phpunit.Plugin())
+```
+
+## Without a session
+
+A tool that only looks up where things are declared needs no session:
+
+```go
+index, err := project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}.Index()
+```
+
+## What a tool can ask
+
+A linter gets by with `Check`. These answer what is otherwise known only once the
+code runs; [What code uses](#what-code-uses) has the rest and what each answer leaves open.
+
+```go
+// Which code does none of the entries reach?
+func neverRun(s *session.Session, entries ...session.Code) {
+	graph := s.Graph()
+	walk := graph.From(entries...)
+	for _, path := range s.Files() {
+		for _, code := range graph.In(path) {
+			_, reached := walk.Reached(code)
+			if _, may := walk.MayReach(code); !reached && !may {
+				fmt.Println("never runs", code.Symbol.Class, code.Symbol.Name)
+			}
+		}
+	}
+}
+```
+
+```go
+// Where may the value of an expression come from, through the whole project?
+func sources(s *session.Session, path string, expr ast.NodeID) {
+	walk, err := s.Flow().Origins(path, expr, nil)
+	for i, step := range walk.Steps {
+		if seen, _ := s.Inspect(step.Path); step.End && step.Node != 0 {
+			fmt.Println("from", seen.Tree.Node(step.Node).Span().Text(seen.Src), "in", len(walk.Way(i)), "steps")
+		}
+	}
+	fmt.Println("all known:", err == nil && len(walk.Open) == 0)
+}
+```
+
+```go
+// What does running a method do besides giving a result, and what does it throw?
+func effects(s *session.Session, class, method string) {
+	s.Read(func(in session.Declarations) {
+		k, _ := in.Class(class)
+		look, _ := k.Method(method)
+		for _, effect := range s.Effects(look.Member()) {
+			fmt.Println(effect.Kind, effect.Use.Class, effect.Use.Name)
+		}
+		fmt.Println(s.Throws(look.Member()))
+	})
+}
+```
+
+```go
+// What has to be written anew to rename what stands at an offset?
+func rename(s *session.Session, path string, offset uint32, name string) {
+	symbols, _ := s.SymbolsAt(path, offset)
+	for _, at := range s.References(symbols...) {
+		if at.Kind == session.ReferenceDeclares || at.Kind == session.ReferenceNames {
+			fmt.Println("write", name, "at", at.Span)
+		}
+	}
+}
+```
+
+```go
+// What has to be looked at again when a class, interface or trait changes?
+func below(s *session.Session, name string) {
+	s.Read(func(in session.Declarations) {
+		declared, all := in.Below(name)
+		for _, k := range declared {
+			fmt.Println("below", name, k.Kind(), k.Name())
+		}
+		fmt.Println("all:", all)
+	})
+}
+```
+
+```go
+// Which methods of a class do something else in a new version?
+func changed(before, after *session.Session, class string) {
+	before.Read(func(was session.Declarations) {
+		after.Read(func(is session.Declarations) {
+			old, _ := was.Class(class)
+			now, _ := is.Class(class)
+			for look := range old.Members() {
+				if look.Member().Kind() != symbols.Method {
+					continue
+				}
+				given, still := now.Method(look.Member().Name())
+				if !still || !look.Member().Body(codex.Unnoted{}).DoesAs(given.Member().Body(codex.Unnoted{})) {
+					fmt.Println("does something else", look.Member().Name())
+				}
+			}
+		})
+	})
+}
+```
+
+```go
+// What does each function return and yield itself, and not a closure in it?
+func returned(path, src string) error {
+	tree, err := parser.Parse(src, token.PHP85)
+	if err != nil {
+		return err
+	}
+	defer tree.Close()
+	if err := tree.Err(path, src); err != nil {
+		return err
+	}
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if f, ok := ast.As[ast.FunctionDecl](n); ok {
+			for r := range ast.Returns(f) {
+				fmt.Println(f.Name().Span().Text(src), r.Span().Text(src))
+			}
+			fmt.Println("a generator:", ast.HasYield(f))
+		}
+		return true
+	})
+	return nil
+}
+```
+
+```go
+// In which namespace is a new class of a directory, and is it for development only?
+func namespace(root, dir string) error {
+	_, rules, err := composer.LocateRules(composer.OSHost(), root)
+	if err != nil {
+		return err
+	}
+	name, ruled := rules.Autoload.Namespace(dir)
+	_, dev := rules.AutoloadDev.Namespace(dir)
+	fmt.Println("namespace", name, ruled, "for development", dev)
+	return nil
+}
+```
+
+`plugins/laravel/config` reads the configuration of a Laravel application without a session. It goes
+through the providers in the order in which Laravel registers and boots them, with
+`mergeConfigFrom()`, `spatie/laravel-package-tools`, `config([...])` and `Config::set()`. `Open()` gives
+the code that may set more than is known, and `MayChange(key)` whether that is while the application
+boots or only later; `Get(key).Is` tells whether a key is there at all.
+
+```go
+// What does config($key) give once the providers have booted, and from where?
+func configured(root, key string) error {
+	p, err := plugins.Read(project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP85})
+	if err != nil {
+		return err
+	}
+	c, err := config.Read(p)
+	if err != nil {
+		return err
+	}
+	fmt.Println(key, "gives", c.Get(key).Value, "of type", c.Type(key))
+	for _, at := range c.Places(key) {
+		fmt.Println("from", at.Path, at.Span.Start)
+	}
+	fmt.Println("all is known:", c.All(key))
+	return nil
+}
+```
+
+## What code uses
+
+`Result.Uses(node)` tells what a node runs, reads and writes, once `Inspect`
+has seen it: also what PHP calls without a call being written, such as
+`__toString` for `"$object"`, `offsetGet` for `$object['key']`, the methods of
+an iterator for `foreach`, a property hook or a destructor, and functions and
+methods named by strings and arrays that are passed as callables.
+
+```go
+// What does each piece of code run, read and write, also where PHP calls something unasked?
+func uses(s *session.Session) {
+	s.InspectAllUses(func(path string, seen session.Inspection) {
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			for _, use := range seen.Uses(n.ID()) {
+				fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why)
+			}
+			return true
+		})
+	})
+}
+```
+
+- `Use.Declared` gives the member of the project or of PHP that a use is of.
+- A node has one use for each class its object may have. A use without a name
+  (`Known` is false) stands for whatever else may run or be touched there, as by
+  `$name()` for any string, so a node without one runs nothing that is not
+  listed, as far as its types are right. Only class loaders and error handlers
+  are left out, which may run anywhere. `Why` tells what is missing, as
+  `UnknownClass` for a method of a `Class` that is not declared, and `Method` which
+  method that is.
+- The body of a function, and the program for a file, has uses of the kind
+  `UseRelease`: the destructors that may run when it lets go of its variables and
+  of what it was given by calls, also those of the objects that these hold in their
+  properties. There are none in a project without destructors.
+- An `include` has a `UseInclude` with the path of the file, whose nodes tell what
+  running it does, and one that is not known where the path or the file is not.
+- A callable handed to a builtin that calls it at once is both a `UseCallable` and
+  a `UseImplicitCall`.
+- A method is the one the class of the expression has. An object of a subclass
+  may run another: `Codebase.Overrides` lists those.
+- `$f()` has a use for each closure of the function that `$f` may hold, by the ID of
+  its `ast.Closure` or `ast.ArrowFunction` in `Closure`. A closure that comes from
+  elsewhere is not known.
+- `Callees(node)` gives only the calls that are written.
+- `Result.Throws(body)` gives the classes that may leave a function, by the ID of
+  its body, with the errors PHP is known to raise in it, and a `ThrowsExtent`:
+  `ThrowsOpen` when it runs something that does not say what it throws, such as a
+  function without `@throws` or an included file; `ThrowsStated` when all of it says
+  so, but an `Error` for a value that a tag got wrong may be missing; and
+  `ThrowsAll` when PHP's own types show that nothing else can leave. What PHP's own
+  functions throw is known for those that `builtins.ThrownBy` lists.
+  `Result.ThrowsBesides` gives the code apart that keeps it from being told, and
+  `Session.Throws(member)` goes into that code, through files, overrides and the
+  `catch` around each call. Of code that runs itself again it stays open.
+- `Result.Origins(expr)` follows an expression back to what may have made its value,
+  as far as the function goes: `$x` to the expressions it was assigned, through `??`,
+  `?:`, `match` and the variables a closure captures, or to its `ast.Param`, and
+  tells whether these are all. They are not where something may write the variable
+  without naming it, as a reference, `$$name`, `extract()`, `global` or an included
+  file that is not known. One that is known only does so to the variables it names.
+- `Result.Text(expr)` splits the text an expression has into its parts, as for the
+  path of an `include` or the name in `new $class` and `$object->$name`:
+  `__DIR__ . "/lang/$name.php"`, also from a variable, is a `consteval.PartDir`,
+  `/lang/`, the expression `$name`, whose type tells the rest, and `.php`.
+- `Result.Reach(stmt)` tells whether control may get to a statement: `Reached`,
+  `Unreached` also for a branch whose condition PHP's own types show to never hold,
+  or `ReachedAgainstTags` where only a docblock says so. It is `Unreached` too after
+  `include` or `require` of a file that always exits, which no rule reports.
+
+### Effects
+
+- `Session.Effects(function)` tells what running a function may do, by itself and by all
+  it calls: the properties it reads and writes, printing, exiting, global and static
+  variables, the files it includes, the functions of PHP it runs, and code that is not
+  known.
+- It follows overriding methods, closures, hooks and included files, and has nothing for a
+  function that only gives a result.
+- Of PHP's own functions it leaves out those that `builtins.Effectless` knows: the ones
+  PHP's source marks as safe to run while compiling.
+- The rest it names, `strlen` too.
+
+### Symbols, references and renames
+
+- `Session.SymbolsAt(path, offset)` gives the classes, functions, constants, members and
+  variables that a name in the code or a docblock stands for,
+  `Session.Declaration(symbol)` where one is declared, and
+  `Session.References(symbols...)` where the project declares and uses them.
+- A rename is to write the new name at each `ReferenceDeclares` and `ReferenceNames`: they
+  span the name alone, also in docblock types, in callables like `[$object, 'name']`, in
+  imports and in named arguments, and take in every method that overrides, implements or
+  is overridden.
+- `ReferenceImplies` is a use without the name, as under an alias or by `$object->$name`,
+  and `ReferenceMayName` the same name on an object of an unknown class.
+
+- A variable is a symbol with the code that has it as its `Scope`: a function, a closure,
+  or the file for code outside of them.
+- What a closure takes by `use` and an arrow function from the code around it is the same
+  variable.
+- A parameter comes with its `@param`, its named arguments and the property that it is
+  where it is promoted.
+- What may use any variable, as `$$name`, `extract()`, `compact($names)`, `eval()` and an
+  `include` do, is a `ReferenceMayName`: without one the list is complete.
+- So are the places of a global variable in other files and functions, as nothing tells
+  which files run together.
+
+### Completions
+
+- `Session.CompletionsAt(path, offset, prefix)` gives what can stand at a position, also
+  in code that is not finished: each symbol with its type.
+- After `->` and `::` these are the members that the code there may use, with the
+  templates of the object filled in, after `new`, `extends` and in a type the classes that
+  fit, and in an expression the parameters an argument can still name, the variables that
+  are set, functions, classes and constants.
+- `Possibly` marks a variable that may not be set and a member that not every class of the
+  object has.
+- A third argument narrows them to the names that begin with it, whatever their case, with
+  or without their namespace; pass what is typed so far.
+
+### What is reached
+
+- `Session.Graph()` answers what is reached from given code: `From(entries...)` walks the
+  uses, through closures, overriding methods, hooks, included files and the code of the
+  files that are loaded, and gives each step with the one that led to it (`Way`) and the
+  places where something unknown is used (`Open`), with the reason in `Use.Why`.
+- A method called on a value without a type leads to every method of that name.
+- The project is taken as installed: without its dependencies each call on an object of
+  theirs is open, as `UnknownClass`.
+- Code that no walk reaches is dead unless `MayReach` gives an open end that may lead to
+  it, and a test needs to run again if its walk reaches the changed file.
+- A class that is only named in a string is no use.
+
+### Where values come from and go
+
+- `Session.Flow()` follows values through the whole project.
+- `Origins(path, expr, follow)` gives all that an expression may be or be made of, and
+  `Reaches` the other way all that may get its value: through variables, parameters with
+  named, spread, default and by-reference arguments, what functions return, yield and
+  throw, properties, constants, globals, captured variables, included files and the items
+  of arrays, by their key where that is known.
+- Each `FlowStep` has its place and its `Kind`; `Way(step)` gives the steps to it, by the
+  call that a function was entered by and no other.
+- `FlowComputes` is a value that is made of the other, as `trim($x)` or `"a $x"` is:
+  `follow` decides whether to go on from a step.
+- `Open` has the places where something unknown may give or take the value, with the
+  reason, each once; without one the answer is complete but for two things: what `$x`
+  decides, as in `$x ? 1 : 2`, and what is written to a file, a database or the output
+  buffer and read back.
+- `unserialize()` may write the properties of the classes that `allowed_classes` lists, or
+  of all that PHP can unserialize.
+- The first question reads the file it is about, one that leaves it by a parameter or a
+  property all files, and what was read stays for the next.
+- `Inspection.ParameterAt(offset)` gives the function that has a parameter, and its place
+  there.

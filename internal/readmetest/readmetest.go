@@ -1,4 +1,4 @@
-// Package readmetest checks that the README shows the examples that the tests run.
+// Package readmetest checks that the documentation shows the examples that the tests run.
 package readmetest
 
 import (
@@ -18,17 +18,18 @@ const (
 	question   = `(?ms)^// [^\n]*\nfunc .*?^}\n`
 	goTool     = "go"
 	goRun      = "run"
-	errReadme  = "README.md does not show %s as it is"
+	docsFiles  = "docs/*.md"
+	errReadme  = "neither README.md nor docs shows %s as it is"
 	errRun     = "running %s: %v\n%s"
 )
 
-// Shows checks that the README has a program as it is.
+// Shows checks that the documentation has a program as it is.
 func Shows(t *testing.T, source string) {
 	t.Helper()
 	shows(t, read(t, source))
 }
 
-// ShowsQuestions checks that the README has each function of a program that a one-line question
+// ShowsQuestions checks that the documentation has each function of a program that a one-line question
 // is above.
 func ShowsQuestions(t *testing.T, source string) {
 	t.Helper()
@@ -55,9 +56,16 @@ func Run(t *testing.T, env []string, source string, args ...string) string {
 
 func shows(t *testing.T, examples ...[]byte) {
 	t.Helper()
-	readme := read(t, filepath.Join(phpref.Root(), readmeFile))
+	pages, err := filepath.Glob(filepath.Join(phpref.Root(), docsFiles))
+	if err != nil {
+		t.Fatal(err)
+	}
+	documented := read(t, filepath.Join(phpref.Root(), readmeFile))
+	for _, page := range pages {
+		documented = append(documented, read(t, page)...)
+	}
 	for _, example := range examples {
-		if !bytes.Contains(readme, example) {
+		if !bytes.Contains(documented, example) {
 			t.Errorf(errReadme, example)
 		}
 	}

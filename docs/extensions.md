@@ -1,0 +1,175 @@
+# Extensions and plugins
+
+## Extensions
+
+Extensions teach the analyzer what code does at run time. Each
+`analyzer.Extender` in `Config.Extenders` builds an `analyzer.Extensions` when
+`analyzer.New` runs, so every `Analyzer` owns the state its extensions cache
+and one `Config` serves Analyzers on several goroutines. Each field of
+`Extensions` takes implementations of one interface:
+
+| Field | Interface method | Gives |
+| --- | --- | --- |
+| `ReturnTypes` | `ReturnType(Call) (Type, bool)` | the return type of a call |
+| `ParameterOuts` | `ParameterOut(Call, arg) (Type, bool)` | a by-reference argument's type after the call |
+| `ParameterTypes` | `ParameterType(Call, param) (Type, bool)` | a declared method parameter's type in place of the signature's, for checking arguments and typing closures passed to it |
+| `Specifiers` | `Specify(Call, AssertKind) []Narrowing` | narrowing when the call is a condition |
+| `ClosureThis` | `ClosureThis(Call, arg) (Type, bool)` | `$this` in a closure argument |
+| `SelfOuts` | `SelfOut(Call) (Type, bool)` | the receiver's type after the call |
+| `Methods` | `Method(dst, MemberAccess) (ResolvedMethod, bool)` | methods a class has at run time, and the declared method each forwards to |
+| `Properties` | `Property(dst, MemberAccess) (Type, bool)` | properties a class has at run time |
+| `PropertyTypes` | `PropertyType(dst, MemberAccess, declared) (Type, bool)` | a refined declared property type |
+| `ArrayAccesses` | `ArrayAccess(Class) (Class, bool)` | the `ArrayAccess` class behind a type that does not extend it |
+| `Generics` | `TypeArguments(Class) int` | how many type arguments a class takes that declares no templates |
+| `ClosureParams` | `ClosureParams(Call, arg) ([]Type, bool)` | the parameter types of a closure argument |
+| `Globals` | `Global(dst, name) (Type, bool)` | the type of `global $x` |
+| `Contracts` | `Contracted(Callee) bool` | functions whose unused parameters a contract requires |
+| `Checks` | `CheckCall(Call)` | issues on a call |
+| `Guards` | `Guards(Call, AssertKind) []Guard` | facts that hold where the call's condition does |
+| `Declarations` | `CheckDeclaration(Declaration)` | issues on each class, method and function |
+
+Call hooks also implement `Callees()`, naming functions or class methods
+(matched without case). A container whose `get()` returns the service
+class and reports ids no `has()` guards:
+
+```go
+const topicService = "service"
+
+var unguardedService = analyzer.RegisterCode(analyzer.CodeSpec{
+	Name:    "unguarded-service",
+	Format:  "service %q is used without has()",
+	PHPStan: "app.unguardedService",
+})
+
+type container struct{ services map[string]string }
+
+func (container) Callees() []analyzer.Callee {
+	return []analyzer.Callee{{Class: `App\Container`, Name: "get"}, {Class: `App\Container`, Name: "has"}}
+}
+
+func (c container) ReturnType(call analyzer.Call) (types.Type, bool) {
+	id, ok := serviceID(call, "get")
+	if !ok || c.services[id] == "" {
+		return types.Type{}, false
+	}
+	return call.Arena.Named(c.services[id], types.Exact), true
+}
+
+func (container) Guards(call analyzer.Call, when codex.AssertKind) []analyzer.Guard {
+	id, ok := serviceID(call, "has")
+	if !ok || when != codex.AssertsIfTrue {
+		return nil
+	}
+	return []analyzer.Guard{{Topic: topicService, Subject: id}}
+}
+
+func (container) CheckCall(call analyzer.Call) {
+	if id, ok := serviceID(call, "get"); ok && !call.Guarded(analyzer.Guard{Topic: topicService, Subject: id}) {
+		call.Report(unguardedService, 0, id)
+	}
+}
+
+func serviceID(call analyzer.Call, method string) (string, bool) {
+	if call.Callee.Name != method || len(call.Args) == 0 {
+		return "", false
+	}
+	return call.Args[0].StringValue()
+}
+
+func withContainer(cfg analyzer.Config, services map[string]string) analyzer.Config {
+	c := container{services}
+	cfg.Extenders = append(cfg.Extenders, func() analyzer.Extensions {
+		return analyzer.Extensions{
+			ReturnTypes: []analyzer.ReturnTypeExtension{c},
+			Guards:      []analyzer.GuardingExtension{c},
+			Checks:      []analyzer.CallCheckExtension{c},
+		}
+	})
+	return cfg
+}
+```
+
+- Call `analyzer.RegisterCode` at package initialization, before
+  `Configure`; the code then follows levels, severities, suppressions and
+  baselines. `Report` takes an argument index or `analyzer.WholeCall`.
+- Every check for a callee runs once per call, whatever extension types it.
+
+## Plugins
+
+A plugin is a `plugins.Plugin`: a name, the Composer packages it applies to and a
+function that reads a `plugins.Project` once, without running PHP, and returns
+`plugins.Facts`: sources to declare, add or leave out, classes to supply, and the
+analyzer extensions for a codebase. A session does the rest. Every package under
+`plugins/` has the same shape:
+
+- `Plugin(options...)` gives the `plugins.Plugin`.
+- Framework packages also have `Discover(project, options...)`, which returns an
+  `*App` with what it found, and `app.Extend(cb)`, its `analyzer.Extender`.
+  Library packages have `Extend(cb)`.
+- `laravel.Find` gives what one file tells the Laravel plugin, which has
+  `Encode` and `DecodeFindings`. `laravel.DiscoverHeld` takes such findings
+  from the caller and reads only the files it has none for.
+- `Plugin.Reads(src)`, where a plugin has it, tells whether discovery reads a
+  source with that text. Keep the answer per file and leave the others out of
+  `Project.Sources`; serve text already in memory through `Project.Host.FS`.
+
+Write your own the same way:
+
+```go
+func containerPlugin() plugins.Plugin {
+	return plugins.Plugin{
+		Name:     "acme",
+		Packages: []string{"acme/container"},
+		Discover: func(p plugins.Project) (plugins.Facts, error) {
+			services, err := readServices(p.Host.FS, p.Autoload.Dir())
+			if err != nil {
+				return plugins.Facts{}, err
+			}
+			return plugins.Facts{Extend: func(*codex.Codebase) analyzer.Extender { return extender(services) }}, nil
+		},
+	}
+}
+```
+
+Without a session, read the project and give the extenders to the analyzer:
+
+```go
+func newAnalyzer(cb *codex.Codebase, root project.Root) (*analyzer.Analyzer, error) {
+	p, err := plugins.Read(root)
+	if err != nil {
+		return nil, err
+	}
+	app, err := doctrine.Discover(p)
+	if err != nil {
+		return nil, err
+	}
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Extenders = []analyzer.Extender{app.Extend(cb), phpunit.Extend(cb)}
+	return analyzer.New(cb, cfg), nil
+}
+```
+
+`Extend` is called again when the codebase changes, as a session does. The other
+`Facts` a plugin returns must then be applied by hand too, before analyzing:
+index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pass
+`LoadOrder` to `index.SetLoadOrder` and `Classes(index)` to `cb.SupplyClasses`.
+
+| Package | Types and reports |
+| --- | --- |
+| `laravel` | auth users, Eloquent builders, scopes, relations (also untyped ones, from the model their body names), `Attribute` accessors, model events, model columns from the migrations (with those `loadMigrationsFrom()` registers; `app.Migrations()` gives them) with their casts (`$casts`, `casts()`, or with the option `ParseModelCastsMethod` only the first array it returns), the same on a class with the model as `@mixin`, factories, macros, facades bound in providers and what `app('key')`, `make('key')` and `$app['key']` return, as Larastan; the option `ReportUnknownBuilderMethods` reports a method an Eloquent builder with a known model does not know, unless the sources may add one to a builder at run time (a macro of that name, a `mixin()`, a macro whose name or call the code computes) or declare a query builder of their own; it is off by default because Laravel also runs files that are not among the sources; `app.Facades()` lists the facades it resolved and `app.FacadeRootNamed(class)` the root of one, `app.Concrete(abstract)` names the class the container builds, `laravel.CastType(arena, cb, cast, column)` types a cast, with a zero `Column` when none is known |
+| `symfony` | container services, parameters, console input, forms, messenger; unknown options and private services |
+| `doctrine` | repositories, magic finders, query results; unknown fields and DQL classes |
+| `wordpress` | core functions by argument, filters, globals; hook callback arity, action and filter returns |
+| `drupal` | services, entity storages, queries, fields; `\Drupal` calls where injection is possible |
+| `magento` | generated factories and proxies, ObjectManager, `DataObject` magic |
+| `cakephp` | tables, finders, associations, behaviors, entity properties |
+| `codeigniter` | `model()`, `config()`, `service()`, model results, entities |
+| `yii` | `Yii::$app` components, containers, ActiveRecord, relations |
+| `laminas` | service and plugin managers, controller plugins, view helpers |
+| `nette` | DI services, components, validators, `Html` magic |
+| `phpunit`, `mockery`, `prophecy` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
+| `assert` | narrowing after webmozart/assert and beberlei/assert |
+
+`symfony.Container(path)` reads that compiled container in place of the one in
+`var/cache/dev`. With `symfony.VaryingContainer()`, `has()` and
+`hasParameter()` stay `bool` instead of what that one container answers.

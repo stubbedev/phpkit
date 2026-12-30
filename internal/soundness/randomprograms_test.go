@@ -65,7 +65,7 @@ var (
 )
 
 // occupiedElement is what PHP says when it appends to an array that has the largest integer as
-// key. The README says that no array is taken to get there where that is not known.
+// key. docs/analyzer.md says that no array is taken to get there where that is not known.
 const occupiedElement = "next element is already occupied"
 
 type faultKind uint8
