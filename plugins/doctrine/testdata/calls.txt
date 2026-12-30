@@ -1,0 +1,26 @@
+App\Invoice::number
+	config/doctrine/Invoice.orm.xml:5 model certain
+App\Order::stamp
+	src/Order.php:12 model certain
+App\Order::restore
+	src/Order.php:17 model certain
+App\OrderListener::prePersist
+	src/Order.php:9 model certain
+App\OrderListener::onFlush
+	src/Order.php:9 model certain
+	src/OrderListener.php:8 event onFlush possible
+App\OrderListener::changed
+	src/OrderListener.php:9 event postUpdate possible
+App\Subscriber::getSubscribedEvents
+	src/Subscriber.php:7 hook possible
+App\Subscriber::postRemove
+	src/Subscriber.php:11 event certain
+App\Version1::up
+	src/Version1.php:7 migration certain
+entry App\Invoice::number
+entry App\Order::restore
+entry App\Order::stamp
+entry App\OrderListener::changed
+entry App\OrderListener::onFlush
+entry App\Subscriber::getSubscribedEvents
+entry App\Version1::up

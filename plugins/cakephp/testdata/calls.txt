@@ -1,0 +1,21 @@
+App\Article::_getFullTitle
+	src/ArticlesController.php:20 model certain
+App\ArticlesController::__construct
+	src/ArticlesController.php:8 route certain
+App\ArticlesController::viewAll
+	src/ArticlesController.php:8 route certain
+	src/ArticlesTest.php:13 route GET /articles/view-all/1 possible
+App\ArticlesTable::findPublished
+	src/ArticlesController.php:16 model certain
+App\ArticlesTable::beforeSave
+	src/ArticlesTable.php:7 model certain
+App\Letters::welcome
+	src/ArticlesController.php:17 mail certain
+App\Letters::implementedEvents
+	src/Letters.php:8 hook possible
+App\Letters::onViewed
+	src/Letters.php:16 event Article.viewed certain
+entry App\ArticlesController::__construct
+entry App\ArticlesController::viewAll
+entry App\ArticlesTable::beforeSave
+entry App\Letters::implementedEvents

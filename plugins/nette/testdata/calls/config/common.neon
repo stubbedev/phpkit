@@ -1,0 +1,7 @@
+services:
+	- App\Prices(1.25)
+	other: App\Prices::create
+	third:
+		create: App\Prices(1)
+		setup:
+			- setLogger(@logger)

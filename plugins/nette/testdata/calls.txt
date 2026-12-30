@@ -1,0 +1,30 @@
+App\HomePresenter::injectPrices
+	app/HomePresenter.php:8 service certain
+App\HomePresenter::actionShow
+	app/HomePresenter.php:8 route certain
+App\HomePresenter::renderShow
+	app/HomePresenter.php:8 route certain
+	app/HomePresenter.php:8 template certain
+App\HomePresenter::handleDelete
+	app/HomePresenter.php:8 route certain
+App\HomePresenter::createComponentOrder
+	app/HomePresenter.php:8 template certain
+App\HomePresenter::ordered
+	app/HomePresenter.php:30 event certain
+App\Prices::__construct
+	config/common.neon:2 service certain
+	config/common.neon:4 service certain
+App\Prices::create
+	config/common.neon:3 service certain
+App\Prices::getTotal
+	app/HomePresenter.php:16 extension certain
+App\Prices::setLogger
+	config/common.neon:7 service certain
+entry App\HomePresenter::actionShow
+entry App\HomePresenter::createComponentOrder
+entry App\HomePresenter::handleDelete
+entry App\HomePresenter::injectPrices
+entry App\HomePresenter::renderShow
+entry App\Prices::__construct
+entry App\Prices::create
+entry App\Prices::setLogger

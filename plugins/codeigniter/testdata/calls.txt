@@ -1,0 +1,14 @@
+App\Controllers\Orders::show
+	app/Config/Routes.php:7 route GET /orders/{:num} certain
+	app/Controllers/Orders.php:8 route possible
+	app/OrdersTest.php:13 route GET /orders/7 certain
+App\Controllers\Photos::index
+	app/Config/Routes.php:8 route * /photos/* possible
+	app/Controllers/Photos.php:7 route possible
+App\Models\OrderModel::number
+	app/Models/OrderModel.php:9 model certain
+App\Models\OrderModel::onPaid
+	app/Config/Routes.php:9 event paid certain
+	app/Controllers/Orders.php:12 event paid certain
+entry App\Controllers\Orders::show
+entry App\Controllers\Photos::index

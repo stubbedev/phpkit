@@ -201,6 +201,8 @@ func Library(name string, extend Extend, packages ...string) Plugin {
 // App is what a framework plugin discovered in a project.
 type App interface {
 	Extend(*codex.Codebase) analyzer.Extender
+	// Calls tells what the framework runs of the project.
+	Calls(Project) calling.Rules
 }
 
 // Framework is a plugin whose discovery gives an App and nothing else.
@@ -210,7 +212,7 @@ func Framework[A App](name string, discover func(Project) (A, error), packages .
 		if err != nil {
 			return Facts{}, err
 		}
-		return Facts{Extend: app.Extend}, nil
+		return Facts{Extend: app.Extend, Calls: app.Calls(p)}, nil
 	}}
 }
 

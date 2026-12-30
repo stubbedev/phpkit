@@ -1,0 +1,23 @@
+app\controllers\OrderController::actionView
+	controllers/OrderController.php:8 route certain
+app\controllers\OrderController::onPaid
+	controllers/OrderController.php:12 event paid certain
+	controllers/OrderController.php:13 event paid certain
+app\models\Order::rules
+	models/Order.php:7 hook possible
+app\models\Order::validateNumber
+	models/Order.php:11 validation certain
+app\models\Order::getTitle
+	controllers/OrderController.php:16 model certain
+app\models\Order::getCustomer
+	controllers/OrderController.php:14 model possible
+app\models\Order::beforeSave
+	models/Order.php:7 hook possible
+app\models\Stamps::events
+	models/Stamps.php:7 hook possible
+app\models\Stamps::stamp
+	models/Stamps.php:11 event beforeInsert certain
+entry app\controllers\OrderController::actionView
+entry app\models\Order::beforeSave
+entry app\models\Order::rules
+entry app\models\Stamps::events

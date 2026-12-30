@@ -1,0 +1,19 @@
+Shop\Module::getConfig
+	src/Module.php:8 setup certain
+Shop\Module::onBootstrap
+	src/Module.php:8 setup certain
+Shop\Module::onPaid
+	src/Module.php:17 event paid certain
+	src/OrderController.php:16 event paid certain
+Shop\OrderController::payAction
+	src/OrderController.php:8 route certain
+Shop\OrderControllerFactory::__invoke
+	src/OrderControllerFactory.php:7 hook possible
+Shop\Ping::handle
+	src/Module.php:18 route certain
+	src/Ping.php:7 route certain
+entry Shop\Module::getConfig
+entry Shop\Module::onBootstrap
+entry Shop\OrderController::payAction
+entry Shop\OrderControllerFactory::__invoke
+entry Shop\Ping::handle
