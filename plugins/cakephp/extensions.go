@@ -9,6 +9,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -190,7 +191,7 @@ func (r *resolver) defaultTable(k codex.Class) (alias, class string, ok bool) {
 		return token.TextNone, token.TextNone, false
 	}
 	name := k.Name()
-	namespace := name[:max(strings.LastIndexByte(name, token.CharBackslash), 0)]
+	namespace := lexer.Namespace(name)
 	base, _, found := strings.CutLast(namespace, dirController)
 	if !found {
 		return token.TextNone, token.TextNone, false

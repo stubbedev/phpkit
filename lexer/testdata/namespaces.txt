@@ -1,0 +1,6 @@
+# A name, and the namespace that it is in.
+User ""
+App\Models\User App\Models
+\User ""
+\App\User \App
+"" ""

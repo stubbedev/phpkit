@@ -12,6 +12,11 @@ func LastSegment(name string) string {
 	return name[strings.LastIndexByte(name, token.CharBackslash)+1:]
 }
 
+// Namespace gives what is before the last segment of a name, without a separator at its end.
+func Namespace(name string) string {
+	return name[:max(strings.LastIndexByte(name, token.CharBackslash), 0)]
+}
+
 // IsLabel tells whether s can be the name of a variable, function or class.
 func IsLabel(s string) bool { return s != token.TextNone && labelEndAt(s, 0) == len(s) }
 

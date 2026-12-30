@@ -173,7 +173,7 @@ func (v *moves) plan(files []Moving) error {
 func (v *moves) declared(f *source) error {
 	found := slices.DeleteFunc(declarationsOf(f.seen.Scan), func(d declaration) bool {
 		// define() gives a constant any name, whatever the namespace of its file.
-		return d.symbol == names.Constant && !strings.EqualFold(namespaceOf(d.Name), f.seen.Names.Namespace(d.at.Start))
+		return d.symbol == names.Constant && !strings.EqualFold(lexer.Namespace(d.Name), f.seen.Names.Namespace(d.at.Start))
 	})
 	only := f.inNamespace()
 	if !only && f.at == (ast.Span{}) && len(found) == 0 {
@@ -223,10 +223,6 @@ func declarationsOf(file *codex.File) (found []declaration) {
 		found = append(found, declaration{session.Symbol{Kind: session.SymbolConstant, Name: c.Name()}, names.Constant, c.Span()})
 	}
 	return found
-}
-
-func namespaceOf(name string) string {
-	return strings.TrimSuffix(name[:len(name)-len(lexer.LastSegment(name))], token.TextNamespaceSeparator)
 }
 
 func base(path string) string { return strings.TrimSuffix(filepath.Base(path), phpExtension) }
@@ -429,7 +425,7 @@ func (f *changed) name(at ast.Span, text string, of names.Symbol, full string, f
 		if !names.SameName(of, prefixed(namespace, text), to) {
 			f.write(at, token.TextNamespaceSeparator+to)
 		}
-	case strings.EqualFold(namespaceOf(to), namespace):
+	case strings.EqualFold(lexer.Namespace(to), namespace):
 		if text != last {
 			f.write(at, last)
 		}
