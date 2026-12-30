@@ -158,7 +158,7 @@ func TestImported(t *testing.T) {
 	table := resolvedClasses(t)
 	for _, c := range casefile.Fixed(t, importedCases, 3) {
 		name, at, want := c[0], uint32(strings.Index(classSource, c[1])), c[2]
-		if got, ok := table.Imported(name, at); ok != (want != notImported) || ok && got != want {
+		if got, ok := table.Imported(names.Class, name, at); ok != (want != notImported) || ok && got != want {
 			t.Errorf(errImported, name, at, got, ok, want)
 		}
 	}

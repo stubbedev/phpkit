@@ -1440,10 +1440,10 @@ func TestParameterAt(t *testing.T) {
 	golden.Check(t, parametersGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)
 }
 
-func TestReferences(t *testing.T) {
-	_, s := openAt(t, referencesProject, analyzer.Configure(analyzer.DefaultLevel))
+// declaredSymbols gives all that a project declares but its variables.
+func declaredSymbols(t *testing.T, s *session.Session) (asked []session.Symbol) {
+	t.Helper()
 	declared := map[session.Symbol]bool{}
-	var asked []session.Symbol
 	declares := func(path string, at ast.Span) {
 		found, err := s.SymbolsAt(path, at.Start)
 		if err != nil {
@@ -1473,6 +1473,12 @@ func TestReferences(t *testing.T) {
 			declares(path, c.NameSpan())
 		}
 	}
+	return asked
+}
+
+func TestReferences(t *testing.T) {
+	_, s := openAt(t, referencesProject, analyzer.Configure(analyzer.DefaultLevel))
+	asked := declaredSymbols(t, s)
 	for _, of := range asked {
 		if _, ok := s.Declaration(of); !ok {
 			t.Errorf(errNotDeclared, of)

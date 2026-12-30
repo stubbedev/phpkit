@@ -30,6 +30,8 @@ type variablePlace struct {
 	sets, global bool
 	// given is of a place that sets it, or that takes it into a closure.
 	given bool
+	// key is of one that is named to compact().
+	key bool
 }
 
 func (v variablePlace) named() bool { return v.name != token.TextNone }
@@ -214,7 +216,7 @@ func (v *variableSearch) compacted(names ast.Expr) {
 		if at.Text(v.seen.Src) != text {
 			at = names.Span()
 		}
-		v.add(variablePlace{name: text, at: at, node: names.ID()}, v.around)
+		v.add(variablePlace{name: text, at: at, node: names.ID(), key: true}, v.around)
 	default:
 		v.add(variablePlace{at: names.Span(), node: names.ID()}, v.around)
 	}
@@ -300,7 +302,7 @@ func (s *Session) widenVariable(r *referenceSearch, of Symbol) {
 		if token.EqualFoldASCII(m.Name(), token.TextConstructor) {
 			return
 		}
-		family := referenceSearch{members: map[Location]bool{}}
+		family := referenceSearch{members: map[Location]bool{}, families: map[string]struct{}{}}
 		family.widen(symbolOf(class, m), in)
 		for other := range family.members {
 			if other != at {
@@ -370,6 +372,7 @@ func (f fileReferences) variables() {
 				f.add(ReferenceDeclares, p.at, p.node)
 			case within && p.name == of.Name:
 				f.add(ReferenceNames, p.at, p.node)
+				f.found[len(f.found)-1].Key = p.key
 			case within && !p.named(), p.global && p.name == of.Name && f.globals[of]:
 				f.add(ReferenceMayName, p.at, p.node)
 			}

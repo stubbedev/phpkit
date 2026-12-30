@@ -109,6 +109,7 @@ func sinkArgument(n ast.Node, src string) (ast.Expr, bool) {
 }
 
 func TestOrigins(t *testing.T) {
+	t.Parallel()
 	for project, golden := range map[string]string{flowsProject: originsGolden, restoringProject: restoringGolden} {
 		t.Run(golden, func(t *testing.T) { originsOf(t, project, golden) })
 	}
@@ -126,6 +127,7 @@ func originsOf(t *testing.T, project, golden string) {
 }
 
 func TestReaches(t *testing.T) {
+	t.Parallel()
 	r := newFlowReport(t, flowsProject)
 	type place struct {
 		path string

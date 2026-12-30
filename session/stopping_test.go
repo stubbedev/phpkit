@@ -177,6 +177,7 @@ func askAll[T any](of []T, ask func(context.Context, T) (string, error)) search 
 }
 
 func TestStoppedSearchesCanBeAskedAgain(t *testing.T) {
+	t.Parallel()
 	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
 	for name, anew := range searches(t, s) {
 		want, err := anew()(t.Context())

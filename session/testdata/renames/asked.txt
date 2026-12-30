@@ -1,0 +1,26 @@
+src/Box.php class Box Case
+src/Box.php class Box Chest
+src/Box.php class Box Crate
+src/Box.php class Box 1st
+src/Box.php class Box string
+src/Box.php function count size
+src/Box.php function open list
+src/Box.php function open count
+src/Box.php function open co-unt
+src/Box.php $label name
+src/Box.php $label width
+src/Box.php $wide broad
+src/Box.php $wide narrow
+src/Box.php $wide this
+src/Box.php $wide _GET
+src/Box.php $narrow item
+src/Box.php $narrow own
+src/Box.php $narrow thin
+src/Lid.php class Lid Cover
+src/Lid.php class Lid Box
+src/Lid.php class Lid Top
+src/Lid.php function shut close
+src/Lid.php function tight strlen
+src/Lid.php function tight firm
+src/Box.php function __construct build
+src/Lid.php function close __get

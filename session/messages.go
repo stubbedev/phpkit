@@ -12,6 +12,11 @@ const (
 	errRelease     = "releasing what %s held: %w"
 	errIssues      = "analysing %s: %w"
 	errInspect     = "inspecting %s: %w"
+	errRename      = "renaming %s to %s: %w"
+	errRenameAt    = "%w: %s"
+	msgNoName      = "it cannot have this name"
+	msgNameTaken   = "the name is taken"
+	msgNotOurs     = "it is declared outside of the analysed files"
 	msgLoad        = "Config.Load or Config.Asked is set, but a session pairs trees with scans itself"
 	msgNotAnalysed = "the file is not analysed: it was removed, never set, or excluded by Config.Analysed"
 	msgNotAbsolute = "the path is not absolute"
@@ -21,4 +26,10 @@ var (
 	ErrLoad        = errors.New(msgLoad)
 	ErrNotAnalysed = errors.New(msgNotAnalysed)
 	ErrNotAbsolute = errors.New(msgNotAbsolute)
+	// ErrNoName is of a new name that PHP does not allow, ErrNameTaken of one that is, or that
+	// would mean something else in one of the files, and ErrNotOurs of a symbol that code
+	// outside of the analysed files declares too.
+	ErrNoName    = errors.New(msgNoName)
+	ErrNameTaken = errors.New(msgNameTaken)
+	ErrNotOurs   = errors.New(msgNotOurs)
 )

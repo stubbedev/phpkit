@@ -1,0 +1,46 @@
+class Box as Case: renaming App\Box to Case: it cannot have this name
+class Box as Chest: <nil>
+	src/Box.php:8 writes over Box
+	src/Lid.php:5 writes over Box
+	src/Lid.php:9 writes over Box
+	moves src/Box.php to src/Chest.php
+class Box as Crate: renaming App\Box to Crate: the name is taken: /src/Box.php
+class Box as 1st: renaming App\Box to 1st: it cannot have this name
+class Box as string: renaming App\Box to string: it cannot have this name
+function count as size: renaming count to size: it is declared outside of the analysed files
+function open as list: <nil>
+	src/Box.php:21 writes over open
+function open as count: renaming open to count: the name is taken: App\Box::count
+function open as co-unt: renaming open to co-unt: it cannot have this name
+$label as name: <nil>
+	src/Box.php:10 writes over label
+$label as width: renaming label to width: the name is taken: App\Box::width
+$wide as broad: <nil>
+	src/Box.php:23 writes over wide
+	src/Box.php:25 writes over wide
+	src/Box.php:32 writes over wide
+	src/Box.php:32 names wide
+$wide as narrow: renaming wide to narrow: the name is taken: /src/Box.php
+$wide as this: renaming wide to this: it cannot have this name
+$wide as _GET: renaming wide to _GET: it cannot have this name
+$narrow as item: renaming narrow to item: the name is taken: /src/Box.php
+$narrow as own: renaming narrow to own: the name is taken: /src/Box.php
+$narrow as thin: <nil>
+	src/Box.php:24 writes over narrow
+	src/Box.php:25 writes over narrow
+	src/Box.php:26 writes over narrow
+	src/Box.php:29 writes over narrow
+class Lid as Cover: renaming App\Things\Lid to Cover: the name is taken: /src/Lid.php
+class Lid as Box: renaming App\Things\Lid to Box: the name is taken: /src/Lid.php
+class Lid as Top: <nil>
+	src/Box.php:5 writes over Lid
+	src/Box.php:12 writes over Lid
+	src/Lid.php:7 writes over Lid
+	moves src/Lid.php to src/Top.php
+function shut as close: renaming shut to close: the name is taken: App\Things\Lid::close
+function tight as strlen: renaming App\Things\tight to strlen: the name is taken: /src/Lid.php
+function tight as firm: <nil>
+	src/Lid.php:14 writes over tight
+	src/Lid.php:25 writes over tight
+function __construct as build: renaming __construct to build: it cannot have this name
+function close as __get: renaming close to __get: it cannot have this name

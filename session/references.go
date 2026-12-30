@@ -121,12 +121,14 @@ func (k ReferenceKind) String() string { return referenceKindTexts[k] }
 // Reference is one place of a symbol. Node is what names or uses it there, as the
 // call of a function or a method, and none in a declaration and a docblock. Value is the
 // expression that gives the symbol its value there, if one does: what is assigned to it, what
-// a call gives the parameter by its name, or the default or value in the declaration.
+// a call gives the parameter by its name, or the default or value in the declaration. Key
+// is of a variable that compact() is given, as its name is then a key of the array too.
 type Reference struct {
 	Location
 	Kind  ReferenceKind
 	Node  ast.NodeID
 	Value ast.NodeID
+	Key   bool
 }
 
 // SymbolsAt gives what the name at an offset of a file declares or stands for: several
@@ -165,7 +167,7 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 				add(Symbol{Kind: namedSymbols[r.Symbol], Name: resolvedName(r, in)})
 				return true
 			}
-			if at, _ := writtenName(n, seen.Src); !holds(at) {
+			if at, written := writtenName(n, seen.Src); written == token.TextNone || !holds(at) {
 				return true
 			}
 			for _, use := range seen.Uses(n.ID()) {
@@ -195,29 +197,33 @@ func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
 	if of.Kind == SymbolVariable {
 		return s.variableDeclared(of)
 	}
-	s.Read(func(in Declarations) {
-		switch of.Kind {
-		case SymbolClass:
-			if k, found := in.Class(of.Name); found {
-				at, ok = Location{Path: k.Decl().File().Path(), Span: k.Decl().NameSpan()}, true
-			}
-		case SymbolConstant:
-			if c, found := in.Constant(of.Name); found {
-				at, ok = Location{Path: c.File().Path(), Span: c.NameSpan()}, true
-			}
-		case SymbolFunction:
-			if fn, found := in.Function(of.Name); found {
-				at, ok = memberAt(fn), true
-			}
-		default:
-			if k, found := in.Class(of.Class); found {
-				if look, found := declares(k, of); found {
-					at, ok = memberAt(look.Member()), true
-				}
+	s.Read(func(in Declarations) { at, ok = declaredIn(of, in) })
+	return at, ok
+}
+
+// declaredIn gives where anything but a variable is declared.
+func declaredIn(of Symbol, in Declarations) (Location, bool) {
+	switch of.Kind {
+	case SymbolClass:
+		if k, found := in.Class(of.Name); found {
+			return Location{Path: k.Decl().File().Path(), Span: k.Decl().NameSpan()}, true
+		}
+	case SymbolConstant:
+		if c, found := in.Constant(of.Name); found {
+			return Location{Path: c.File().Path(), Span: c.NameSpan()}, true
+		}
+	case SymbolFunction:
+		if fn, found := in.Function(of.Name); found {
+			return memberAt(fn), true
+		}
+	default:
+		if k, found := in.Class(of.Class); found {
+			if look, found := declares(k, of); found {
+				return memberAt(look.Member()), true
 			}
 		}
-	})
-	return at, ok
+	}
+	return Location{}, false
 }
 
 // References finds where the project declares and uses any of the symbols, in the order of
@@ -227,31 +233,36 @@ func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
 // that do so to it, as they have to keep the same name, and a promoted property with the
 // parameter that it is. The error is that of ctx, which ends the search.
 func (s *Session) References(ctx context.Context, of ...Symbol) ([]Reference, error) {
-	search := referenceSearch{of: slices.Clone(of), members: map[Location]bool{}, parameters: map[Location][]string{}, related: map[Location][]string{}, globals: map[Symbol]bool{}}
+	search, err := s.search(ctx, of)
+	if err != nil {
+		return nil, err
+	}
+	return search.found, nil
+}
+
+func (s *Session) search(ctx context.Context, of []Symbol) (*referenceSearch, error) {
+	search := &referenceSearch{of: slices.Clone(of), members: map[Location]bool{}, parameters: map[Location][]string{}, related: map[Location][]string{}, globals: map[Symbol]bool{}, families: map[string]struct{}{}}
 	for widened := 0; widened < len(search.of); {
 		next := search.of[widened]
 		widened++
 		if next.Kind == SymbolVariable {
-			s.widenVariable(&search, next)
+			s.widenVariable(search, next)
 			continue
 		}
 		s.Read(func(in Declarations) { search.widen(next, in) })
 	}
 	find := func(path string, seen Inspection) {
 		s.Read(func(in Declarations) {
-			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}}.find()
+			fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}}.find()
 		})
 	}
 	if path, ok := search.onlyIn(); ok {
 		if seen, err := s.InspectUses(path); err == nil {
 			find(path, seen)
 		}
-		return search.found, ctx.Err()
+		return search, ctx.Err()
 	}
-	if err := s.InspectAllUses(ctx, find); err != nil {
-		return nil, err
-	}
-	return search.found, nil
+	return search, s.InspectAllUses(ctx, find)
 }
 
 type referenceSearch struct {
@@ -262,7 +273,9 @@ type referenceSearch struct {
 	parameters, related map[Location][]string
 	// globals tells of the variables whether other files may mean the same.
 	globals map[Symbol]bool
-	found   []Reference
+	// families are the classes that have one of the members.
+	families map[string]struct{}
+	found    []Reference
 }
 
 // onlyIn gives the file that has all there is to find: that of the variables of its functions.
@@ -304,6 +317,7 @@ func (r *referenceSearch) widen(of Symbol, in Declarations) {
 			continue
 		}
 		r.members[memberAt(look.Member())] = true
+		r.families[k.Name()] = struct{}{}
 		if of.Kind == SymbolProperty && look.Member().Flags()&symbols.Promoted != 0 {
 			if constructor, ok := k.Method(token.TextConstructor); ok {
 				r.include(Symbol{Kind: SymbolVariable, Name: of.Name, Scope: codeAtMember(constructor.Member())})

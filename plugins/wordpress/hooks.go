@@ -193,4 +193,6 @@ type fileScope struct {
 
 func (f fileScope) Class(name string, at uint32) string { return f.names.Class(name, at) }
 
-func (f fileScope) Imported(name string, at uint32) (string, bool) { return f.names.Imported(name, at) }
+func (f fileScope) Imported(name string, at uint32) (string, bool) {
+	return f.names.Imported(names.Class, name, at)
+}

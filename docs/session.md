@@ -339,10 +339,15 @@ func uses(ctx context.Context, s *session.Session) error {
   variables that a name in the code or a docblock stands for,
   `Session.Declaration(symbol)` where one is declared, and
   `Session.References(symbols...)` where the project declares and uses them.
-- A rename is to write the new name at each `ReferenceDeclares` and `ReferenceNames`: they
-  span the name alone, also in docblock types, in callables like `[$object, 'name']`, in
-  imports and in named arguments, and take in every method that overrides, implements or
-  is overridden.
+- `Session.Rename(ctx, name, symbols...)` gives the edits that write a new name in each
+  file, as `ast.TextEdits`, whose `Apply` makes them, and the new path of a file that is
+  named after its class. It takes in docblock types, callables like `[$object, 'name']`,
+  imports, named arguments and every method that overrides, implements or is overridden.
+- It is refused with `ErrNoName` for a name that PHP does not allow there, `ErrNameTaken`
+  for one that is taken or would mean something else in one of the files, and `ErrNotOurs`
+  for what PHP or a dependency declares too.
+- `Renaming.Unsure` are the uses to look at: those of the kinds below, and a variable that
+  `compact()` makes a key of an array.
 - `ReferenceImplies` is a use without the name, as under an alias or by `$object->$name`,
   and `ReferenceMayName` the same name on an object of an unknown class.
 
