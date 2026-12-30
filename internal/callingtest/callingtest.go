@@ -66,7 +66,7 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 		t.Fatal(err)
 	}
 	for _, code := range entries {
-		if code.Symbol.Kind != session.SymbolClass && !strings.HasPrefix(slashed(code.Path), vendorDir) {
+		if (code.Symbol.Kind != session.SymbolClass || code.Symbol == session.Symbol{}) && !strings.HasPrefix(slashed(code.Path), vendorDir) {
 			fmt.Fprintf(&out, lineEntry, name(code))
 		}
 	}

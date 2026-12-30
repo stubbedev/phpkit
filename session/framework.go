@@ -59,6 +59,8 @@ type framework struct {
 	// itself are the calls that need no code.
 	itself []inward
 	joined bool
+	// acting are the files that do more than declare and return something.
+	acting []string
 	// others are the files that are no PHP.
 	others map[string]struct{}
 
@@ -82,6 +84,7 @@ type frameworkFile struct {
 	registered []registeredCall
 	asked      []asking
 	itself     []inward
+	acts       bool
 }
 
 // piece is the code of a function, a member or a class at its place.
@@ -108,12 +111,12 @@ func (g *Graph) frameworkOf(f *fileEdges) (found frameworkFile) {
 		Result: f.seen.Result, Scan: f.seen.Scan, Declared: s.codebase,
 	}
 	f.pairs(in)
-	found.asked = f.renders(g)
+	found.asked, found.acts = f.renders(g), s.templates.Of(f.path) == nil && acts(f.seen.Tree.Program())
 	if s.calls.IsEmpty() {
 		return found
 	}
 	read := f.take(s.calls, s.calls.Read(in))
-	read.asked = append(read.asked, found.asked...)
+	read.asked, read.acts = append(read.asked, found.asked...), found.acts
 	return read
 }
 
@@ -128,6 +131,20 @@ func (f *fileEdges) take(rules *calling.Reader, read calling.Found) (found frame
 	}
 	f.calls(rules, read.Calls, &found)
 	return found
+}
+
+// acts tells whether a file does something as it is loaded, other than to declare or return something.
+func acts(program ast.Program) (does bool) {
+	ast.Walk(program, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindProgram, ast.KindNamespace, ast.KindDeclare, ast.KindBlock, ast.KindIf, ast.KindElseIf:
+			return !does
+		case ast.KindExprStmt, ast.KindEcho, ast.KindWhile, ast.KindDoWhile, ast.KindFor, ast.KindForeach, ast.KindSwitch, ast.KindTry, ast.KindUnset:
+			does = true
+		}
+		return false
+	})
+	return does
 }
 
 // pairs leads from each array that can be a callable, as [Post::class, 'show'], to the method, as
@@ -224,6 +241,9 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 func (g *Graph) take(path string, found frameworkFile) {
 	g.registered = append(g.registered, found.registered...)
 	g.itself = append(g.itself, found.itself...)
+	if found.acts {
+		g.acting = append(g.acting, path)
+	}
 	if len(found.asked) > 0 {
 		g.asked[path] = found.asked
 	}
@@ -398,12 +418,18 @@ func (g *Graph) readOthers() (paths []string, err error) {
 }
 
 // Entries gives the code that frameworks run by themselves or as something outside of the project
-// asks for it, as a request does: where a walk From can begin.
+// asks for it, as a request does: where a walk From can begin. A file that does something and that
+// nothing is seen to load is taken as a script that is run by itself.
 func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 	if err := g.readAll(ctx); err != nil {
 		return nil, err
 	}
 	var entries []Code
+	for _, path := range g.acting {
+		if file := (Code{Path: path}); len(g.into[file]) == 0 {
+			entries = append(entries, file)
+		}
+	}
 	for _, one := range g.itself {
 		entries = append(entries, one.to)
 	}

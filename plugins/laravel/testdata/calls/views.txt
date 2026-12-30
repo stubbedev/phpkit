@@ -67,3 +67,5 @@ entry App\Livewire\Counter::updatingCount
 entry App\Livewire\Search::updatedQuery
 entry App\Providers\AppServiceProvider::boot
 entry App\View\Components\Alert::render
+entry file resources/views/livewire/⚡tally/tally.php
+entry file routes/web.php

@@ -177,4 +177,12 @@ entry App\Http\Controllers\ProfileController::show
 entry App\Http\Controllers\ReportController::__invoke
 entry App\Http\Middleware\Audit::handle
 entry App\Providers\RouteServiceProvider::boot
+entry file routes/admin.php
+entry file routes/api.php
+entry file routes/back.php
+entry file routes/provided.php
+entry file routes/web.php
 entry Tests\Feature\OrderTest::setUp
+entry file tests/Feature/PestOrderTest.php
+entry file tests/Pest.php
+entry file tests/Unit/PestUnitTest.php

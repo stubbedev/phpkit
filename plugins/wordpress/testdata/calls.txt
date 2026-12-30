@@ -27,9 +27,13 @@ file wp-content/themes/shop/index.php
 file wp-content/themes/shop/parts/price.php
 	wp-content/themes/shop/index.php:4 file */parts/price* possible
 	wp-content/themes/shop/parts/price.php:1 file possible
+entry file shop.php
 entry shop_install
 entry shop_orders
 entry Shop_Prices::allowed
 entry Shop_Widget::widget
+entry file wp-content/themes/shop/header.php
+entry file wp-content/themes/shop/index.php
+entry file wp-content/themes/shop/parts/price.php
 entry WP_Widget::form
 entry WP_Widget::update

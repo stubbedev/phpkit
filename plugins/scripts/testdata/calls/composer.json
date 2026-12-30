@@ -1,0 +1,16 @@
+{
+    "bin": ["bin/report"],
+    "autoload": {
+        "psr-4": {"App\\": "src/"},
+        "files": ["src/helpers.php"]
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "App\\Installer::install",
+            "@php tools/build.php --all",
+            "@report"
+        ],
+        "report": "php -d memory_limit=1G bin/report",
+        "greet": "App\\Greeting"
+    }
+}

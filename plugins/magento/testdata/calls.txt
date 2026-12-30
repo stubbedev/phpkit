@@ -30,3 +30,4 @@ entry Vendor\Shop\Model\Orders::save
 entry Vendor\Shop\Observer\Saved::execute
 entry Vendor\Shop\Plugin\Audit::afterSave
 entry Vendor\Shop\Plugin\Audit::beforeSave
+entry file app/code/Vendor/Shop/registration.php

@@ -74,3 +74,4 @@ entry App\Providers\WarehouseProvider::boot
 entry App\Support\ChannelPool::getDefaultInstance
 entry App\Support\ChannelPool::getInstanceConfig
 entry App\Support\ReportManager::getDefaultDriver
+entry file bootstrap/app.php

@@ -124,3 +124,4 @@ entry App\Events\StockReserved::broadcastOn
 entry App\Models\Customer::preferredLocale
 entry App\Models\Subscriber::preferredLocale
 entry App\Models\User::preferredLocale
+entry file routes/channels.php

@@ -310,4 +310,5 @@ entry App\Rules\Legacy::passes
 entry App\Rules\Uppercase::setData
 entry App\Rules\Uppercase::validate
 entry App\Validation\Checked::validateResolved
+entry file routes/web.php
 entry Exception::__construct

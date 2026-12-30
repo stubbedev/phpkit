@@ -68,3 +68,4 @@ entry App\Models\Post::prunable
 entry App\Models\Post::pruning
 entry App\Models\Visit::prunable
 entry App\Models\Visit::pruning
+entry file routes/console.php
