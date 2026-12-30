@@ -22,6 +22,26 @@ type Code struct {
 	Path   string
 }
 
+// CodeAt gives the code that an offset of a file is in: the innermost function or member, or else
+// the class, the constant or the file.
+func CodeAt(f *codex.File, offset uint32) Code {
+	code := Code{Path: f.Path()}
+	class, m := f.Around(offset)
+	switch {
+	case m != (codex.Member{}):
+		code.Symbol = SymbolOf(class, m)
+	case class != (codex.ClassLike{}):
+		code.Symbol = Symbol{Kind: SymbolClass, Name: class.Name()}
+	default:
+		for c := range f.Constants() {
+			if at := c.Span(); at.Start <= offset && offset < at.End {
+				code.Symbol = Symbol{Kind: SymbolConstant, Name: c.Name()}
+			}
+		}
+	}
+	return code
+}
+
 // Graph tells what code of the project may run and need, by what analyzer.Result.Uses gives.
 // It reads a file once that is reached and serves one goroutine. It tells of the project as it
 // is meanwhile: make another after a change.

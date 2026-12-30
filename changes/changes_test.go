@@ -9,11 +9,15 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/changes"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -31,6 +35,11 @@ const (
 	lineMember   = "%v %s%s at %s:%d-%d"
 	lineFile     = "the code of %s"
 	classMark    = token.TextDoubleColon
+
+	affectedDir    = "testdata/affected"
+	affectedGolden = "testdata/affected.txt"
+	lineCode       = "%v %s %s in %s"
+	lineEffect     = "\t%v: %s\n"
 
 	malformedDiffs = "malformed.txt"
 	diffs          = "diffs.txt"
@@ -146,4 +155,38 @@ func TestAMalformedDiffIsRefused(t *testing.T) {
 			t.Errorf(errMalformed, c[0], err, c[1])
 		}
 	}
+}
+
+func TestWhatTakesFromAChange(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join(affectedDir, afterDir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, after := sourcesIn(t, filepath.Join(affectedDir, beforeDir)), sourcesIn(t, filepath.Join(affectedDir, afterDir))
+	found, err := changes.Of(changes.Pair(before, after), nil, token.Latest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	effects, err := changes.Affected(t.Context(), s, found)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := func(code session.Code) string {
+		path := filepath.ToSlash(strings.TrimPrefix(code.Path, root+string(filepath.Separator)))
+		return strings.TrimSpace(fmt.Sprintf(lineCode, code.Symbol.Kind, code.Symbol.Class, code.Symbol.Name, path))
+	}
+	var b strings.Builder
+	for i, c := range found {
+		b.WriteString(name(c.Now().Code) + token.TextNewline)
+		for _, e := range effects {
+			if e.Of == i {
+				fmt.Fprintf(&b, lineEffect, e.Taking, name(e.Code))
+			}
+		}
+	}
+	golden.Check(t, affectedGolden, b.String())
 }

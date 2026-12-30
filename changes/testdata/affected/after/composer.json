@@ -1,0 +1,1 @@
+{"name": "shop/affected", "autoload": {"psr-4": {"Shop\\": "src/"}, "files": ["src/functions.php"]}}

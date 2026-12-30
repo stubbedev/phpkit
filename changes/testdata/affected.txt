@@ -1,0 +1,26 @@
+class  Shop\Document in src/Document.php
+	inherits: class  Shop\Invoice in src/Invoice.php
+	inherits: class  Shop\Order in src/Order.php
+property Shop\Document language in src/Document.php
+	inherits: property Shop\Invoice language in src/Invoice.php
+	inherits: property Shop\Order language in src/Order.php
+method Shop\Document title in src/Document.php
+method Shop\Document printed in src/Document.php
+	inherits: method Shop\Invoice printed in src/Invoice.php
+	inherits: method Shop\Order printed in src/Order.php
+method Shop\Document dropped in src/Document.php
+method Shop\Numbered number in src/Numbered.php
+	overrides: method Shop\Invoice number in src/Invoice.php
+	inherits: method Shop\Order number in src/Order.php
+class constant Shop\Payable TERM in src/Payable.php
+	inherits: class constant Shop\Invoice TERM in src/Invoice.php
+	reads: method Shop\Order due in src/Order.php
+	inherits: class constant Shop\Order TERM in src/Order.php
+method Shop\Payable due in src/Payable.php
+	overrides: method Shop\Order due in src/Order.php
+class constant Shop\Terms DAYS in src/Terms.php
+	reads: method Shop\Order late in src/Order.php
+	reads: class constant Shop\Terms STRICT in src/Terms.php
+	reads: function  Shop\grace in src/functions.php
+	may read: function  Shop\guessed in src/functions.php
+	reads: constant  Shop\GRACE in src/functions.php
