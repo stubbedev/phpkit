@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"slices"
 	"strings"
@@ -18,6 +19,8 @@ import (
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
+
+const errNamesOf = "finding the names that %s gives: %w"
 
 // Name is one that a framework gives in the project, such as a route. The span is empty where the
 // whole file has the name.
@@ -124,6 +127,26 @@ func (s *Session) Names(kind naming.Kind) ([]Name, error) {
 	slices.SortFunc(found, func(x, y Name) int {
 		return cmp.Or(cmp.Compare(x.Text, y.Text), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start))
 	})
+	return found, nil
+}
+
+// NamesGivenAt gives the names that an analysed file gives at an offset, as the key of a
+// configuration or the string that names a route.
+func (s *Session) NamesGivenAt(path string, offset uint32) ([]Name, error) {
+	s.gate.read()
+	defer s.gate.leave()
+	f, err := s.file(path)
+	if err != nil {
+		return nil, fmt.Errorf(errNamesOf, path, err)
+	}
+	s.names.mu.Lock()
+	defer s.names.mu.Unlock()
+	var found []Name
+	for _, name := range s.names.ofCode(f) {
+		if name.Span.Start <= offset && offset < name.Span.End {
+			found = append(found, name)
+		}
+	}
 	return found, nil
 }
 

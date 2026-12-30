@@ -20,15 +20,18 @@ import (
 )
 
 const (
-	namedApp    = "testdata/named"
-	namedGolden = "testdata/named.txt"
-	routesFile  = "routes/web.php"
-	oldRoute    = "'about'"
-	newRoute    = "'imprint'"
-	errNoName   = "no route %s in %+v"
-	lineName    = "%s %q: %s %q\n"
-	lineNameUse = "\tused %s:%d %q\n"
-	errNoNameAt = "%s %q is used at %d of %s, and NameAt gives %+v, %v"
+	namedApp     = "testdata/named"
+	namedGolden  = "testdata/named.txt"
+	routesFile   = "routes/web.php"
+	oldRoute     = "'about'"
+	newRoute     = "'imprint'"
+	errNotGiven  = "%+v is given, and NamesGivenAt gives %+v, %v"
+	phpExtension = ".php"
+	vendorDir    = "framework"
+	errNoName    = "no route %s in %+v"
+	lineName     = "%s %q: %s %q\n"
+	lineNameUse  = "\tused %s:%d %q\n"
+	errNoNameAt  = "%s %q is used at %d of %s, and NameAt gives %+v, %v"
 )
 
 func openNamed(t *testing.T) (dir string, s *session.Session) {
@@ -63,6 +66,11 @@ func TestNames(t *testing.T) {
 					t.Fatal(err)
 				}
 				src = name.Span.Text(read)
+			}
+			if strings.HasSuffix(name.Path, phpExtension) && src != token.TextNone && !strings.Contains(name.Path, vendorDir) {
+				if given, err := s.NamesGivenAt(name.Path, name.Span.Start); err != nil || !slices.Contains(given, name) {
+					t.Errorf(errNotGiven, name, given, err)
+				}
 			}
 			fmt.Fprintf(&out, lineName, kind, name.Text, slashed(name.Path), src)
 			if i+1 < len(names) && names[i+1].Text == name.Text {
