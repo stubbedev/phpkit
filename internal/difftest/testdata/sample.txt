@@ -225,6 +225,7 @@ precision disallowed-construct                    0 / 0       100.0%
 precision useless-cast                            0 / 0       100.0%
 precision non-numeric-operand                     0 / 0       100.0%
 precision dynamic-static-method-call              0 / 0       100.0%
+precision closure-uses-this                       0 / 0       100.0%
 precision explicit-constructor-call               0 / 0       100.0%
 precision missing-parent-constructor-call         0 / 0       100.0%
 precision loose-function-call                     0 / 0       100.0%

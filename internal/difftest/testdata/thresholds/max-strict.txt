@@ -225,6 +225,7 @@ precision disallowed-construct 1.000
 precision useless-cast 1.000
 precision non-numeric-operand 1.000
 precision dynamic-static-method-call 1.000
+precision closure-uses-this 1.000
 precision explicit-constructor-call 1.000
 precision missing-parent-constructor-call 1.000
 precision loose-function-call 1.000

@@ -1,5 +1,11 @@
 anonymous.php:8:5 unused-method private method class@anonymoustestdata/strictrules/anonymous.php:53::idle() is never called
 anonymous.php:6:5 unused-class-constant private constant class@anonymoustestdata/strictrules/anonymous.php:53::Q is never used
+closureusesthis.php:23:30 closure-uses-this the closure takes $this as $self, but has $this itself
+closureusesthis.php:24:38 closure-uses-this the closure takes $this as $other, but has $this itself
+closureusesthis.php:25:30 closure-uses-this the closure takes $this as $self, but has $this itself
+closureusesthis.php:26:30 closure-uses-this the closure takes $this as $self, but has $this itself
+closureusesthis.php:26:73 closure-uses-this the closure takes $this as $self, but has $this itself
+closureusesthis.php:34:58 closure-uses-this the closure takes $this as $self, but has $this itself
 dynamicproperties.php:13:32 dynamic-name-access a property is accessed by a dynamic name
 dynamicproperties.php:44:5 invalid-array-access offset [] accessed on 2
 dynamicproperties.php:59:1 missing-type-arguments App\DynamicProperties\reported has parameter $access with generic ArrayIterator but no type arguments

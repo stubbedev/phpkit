@@ -450,7 +450,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		c := ast.Narrow[ast.Closure](e)
 		a.usageParams(e, c.Params())
 		a.lambdaDeclared(c.Attrs(), c.Params(), c.ReturnType(), s)
-		a.closureUses(c)
+		a.closureUses(c, s)
 		a.closureKeeps(c, s)
 		return a.lambda(e, s)
 	case ast.KindArrowFunction:

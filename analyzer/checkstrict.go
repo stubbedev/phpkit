@@ -32,6 +32,7 @@ const (
 	msgUselessCast        = "%s converts a value that is already %s"
 	msgNonNumeric         = "%s expects a number, %s given"
 	msgDynamicStaticCall  = "static method %s::%s is called on an object"
+	msgClosureUsesThis    = "the closure takes $this as $%s, but has $this itself"
 	msgConstructorCall    = "__construct is called outside of a child class constructor"
 	msgMissingParentCall  = "%s::__construct does not call the constructor of %s"
 	msgLooseArgument      = "%s compares loosely unless its argument %d is true"
