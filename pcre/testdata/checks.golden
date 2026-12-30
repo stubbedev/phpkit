@@ -85,7 +85,7 @@ abc
 /(?<!a*b)c/
   error: the pattern is not valid
 /(?<=^*)c/
-  valid
+  error: the pattern is not valid
 /(?<!(a{1,2}).{256})/
   error: the pattern is not valid
 /(?<!(a{1,2}).{200})/
@@ -118,3 +118,15 @@ abc
   error: the pattern is not valid
 /[9-\7]/
   error: the pattern is not valid
+/^*a/
+  error: the pattern is not valid
+/a$+/
+  error: the pattern is not valid
+/\b{2}a/
+  error: the pattern is not valid
+/\K?a/
+  error: the pattern is not valid
+/(^)*a/
+  valid
+/^{a/
+  valid
