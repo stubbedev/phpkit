@@ -49,6 +49,9 @@ func moves(t *testing.T, root string) (all [][]refactor.Moving) {
 }
 
 // TestMove moves files, and looks at what the analyzer finds then and at what the program does.
+// below gives a path as it is under the root, with slashes on every system.
+func below(root, path string) string { return filepath.ToSlash(strings.TrimPrefix(path, root)) }
+
 func TestMove(t *testing.T) {
 	root, s := opened(t)
 	before := inspected(t, s, try{}, told, s.Files()...)
@@ -58,7 +61,7 @@ func TestMove(t *testing.T) {
 		one := try{sources: map[string]string{}}
 		runs := true
 		for _, m := range files {
-			one.Title += fmt.Sprintf(lineMoved, strings.TrimPrefix(m.From, root), strings.TrimPrefix(m.To, root))
+			one.Title += fmt.Sprintf(lineMoved, below(root, m.From), below(root, m.To))
 			one.gone = append(one.gone, m.From)
 			runs = runs && m.From != filepath.Join(root, functions)
 		}
@@ -83,7 +86,7 @@ func TestMove(t *testing.T) {
 			if err != nil {
 				t.Errorf(errApply, path, one.Title, token.TextNone, err, src)
 			}
-			one.diff += edited(strings.TrimPrefix(path, root), src, found.Edits[path])
+			one.diff += edited(below(root, path), src, found.Edits[path])
 			if to, moved := found.Moves[path]; moved {
 				path = to
 			}
