@@ -1,13 +1,11 @@
 package codeigniter
 
 import (
-	"errors"
 	"slices"
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
-	"github.com/stubbedev/phpkit/token"
 )
 
 type App struct {
@@ -16,13 +14,12 @@ type App struct {
 	schemas   map[string][]field
 }
 
+// Discover reads the models and tables of an application. A project that names no
+// APP_NAMESPACE is a library that works with CodeIgniter, and has none.
 func Discover(p plugins.Project) (*App, error) {
 	app := &App{schemas: map[string][]field{}}
 	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
 		return nil, err
-	}
-	if app.namespace == token.TextNone {
-		return nil, errors.New(errNoNamespace)
 	}
 	slices.Sort(app.models)
 	app.models = slices.Compact(app.models)

@@ -24,18 +24,24 @@ import (
 )
 
 const (
-	pluginsRoot  = ".."
-	nameDrupal   = "drupal"
-	nameLaravel  = "laravel"
-	fixtureCases = "fixtures.txt"
-	packageCases = "packages.txt"
-	manifest     = "composer.json"
-	noManifest   = "testdata/composer.json"
-	fileMode     = 0o600
-	labelBase    = "base"
-	separator    = " "
-	errSelected  = "%q installed, with %q, without %q: selected %q, want %q"
-	errUnknown   = "no plugin is named %s"
+	pluginsRoot       = ".."
+	nameDrupal        = "drupal"
+	nameLaravel       = "laravel"
+	fixtureCases      = "fixtures.txt"
+	packageCases      = "packages.txt"
+	manifest          = "composer.json"
+	noManifest        = "testdata/composer.json"
+	fileMode          = 0o600
+	dirMode           = 0o700
+	installedPackages = "vendor/composer/installed.json"
+	noAppPackages     = "testdata/installed.json"
+	packageLaravel    = "laravel/framework"
+	packageYii        = "yiisoft/yii2"
+	packageMark       = "PACKAGE"
+	labelBase         = "base"
+	separator         = " "
+	errSelected       = "%q installed, with %q, without %q: selected %q, want %q"
+	errUnknown        = "no plugin is named %s"
 )
 
 type fixture struct {
@@ -45,6 +51,8 @@ type fixture struct {
 	base     bool
 	analysed []string
 }
+
+var readPackages = [...]string{packageLaravel, packageYii}
 
 func named(tb testing.TB, name string) plugins.Plugin {
 	tb.Helper()
@@ -207,5 +215,40 @@ func TestAPluginThatCannotBeDiscoveredIsNamed(t *testing.T) {
 	_, err = session.Open(p, analyzer.Configure(analyzer.DefaultLevel), application)
 	if !errors.Is(err, laravel.ErrNotLaravel) || !strings.Contains(err.Error(), application.Name) || !strings.Contains(err.Error(), root) {
 		t.Error(err)
+	}
+}
+
+// TestAProjectThatIsNoApp opens a project that only installs a package, as a library does
+// that works with a framework. The plugins of readPackages read the files of the package.
+func TestAProjectThatIsNoApp(t *testing.T) {
+	read := func(path string) []byte {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+	for _, p := range all.Plugins() {
+		for _, name := range p.Packages {
+			if slices.Contains(readPackages[:], name) {
+				continue
+			}
+			t.Run(p.Name+separator+name, func(t *testing.T) {
+				t.Parallel()
+				dir := t.TempDir()
+				at := filepath.Join(dir, filepath.FromSlash(installedPackages))
+				if err := os.MkdirAll(filepath.Dir(at), dirMode); err != nil {
+					t.Fatal(err)
+				}
+				packages := strings.ReplaceAll(string(read(noAppPackages)), packageMark, name)
+				if err := errors.Join(os.WriteFile(at, []byte(packages), fileMode), os.WriteFile(filepath.Join(dir, manifest), read(noManifest), fileMode)); err != nil {
+					t.Fatal(err)
+				}
+				root := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}
+				if _, err := session.Open(root, analyzer.Configure(analyzer.DefaultLevel), p); err != nil {
+					t.Error(err)
+				}
+			})
+		}
 	}
 }

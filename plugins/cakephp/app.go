@@ -32,9 +32,11 @@ type App struct {
 	schemas   map[string]map[string]column
 }
 
+// Discover reads the tables of an application. A project without a config is a library that
+// works with CakePHP, whose classes are found under no namespace but that of the framework.
 func Discover(p plugins.Project) (*App, error) {
 	app := &App{tables: map[string]*table{}, schemas: map[string]map[string]column{}}
-	if err := app.readNamespace(p.Host.FS, filepath.Join(p.Autoload.Dir(), configDir, appConfig)); err != nil {
+	if err := app.readNamespace(p.Host.FS, filepath.Join(p.Autoload.Dir(), configDir, appConfig)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
 	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
