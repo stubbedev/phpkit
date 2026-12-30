@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -18,6 +19,7 @@ const (
 	errMade    = "%s: the edits make\n%q\nand not\n%q"
 	errEdits   = "%s: %v and not %v"
 	errBroken  = "%s: %v"
+	errMoved   = "%s: the lines are now %v and not %v"
 )
 
 type edit struct {
@@ -36,6 +38,7 @@ func editsOf(all ast.TextEdits) []edit {
 type editsCase struct {
 	Name, Before, After string
 	Edits               []edit
+	Moved               []uint32
 	Range               *edit
 	InRange             []edit
 	Broken              bool
@@ -60,6 +63,14 @@ func TestEdits(t *testing.T) {
 		expectEdits(t, c.Name, edits, c.Edits)
 		if made, err := edits.Apply(c.Before); err != nil || made != c.After {
 			t.Errorf(errMade, c.Name, made, c.After)
+		}
+	}
+}
+
+func TestMoved(t *testing.T) {
+	for _, c := range readCases(t) {
+		if got := format.Moved(c.Before, c.After); !slices.Equal(got, c.Moved) {
+			t.Errorf(errMoved, c.Name, got, c.Moved)
 		}
 	}
 }

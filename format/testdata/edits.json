@@ -3,12 +3,14 @@
   "Name": "nothing changes",
   "Before": "<?php\n",
   "After": "<?php\n",
+  "Moved": [1],
   "Edits": []
  },
  {
   "Name": "two lines apart",
   "Before": "<?php\n$a=1;\n$b = 2;\n$c=3;\n",
   "After": "<?php\n$a = 1;\n$b = 2;\n$c = 3;\n",
+  "Moved": [1, 0, 3, 0],
   "Edits": [
    {
     "Start": 8,
@@ -37,6 +39,7 @@
   "Name": "lines put in and taken out",
   "Before": "<?php\na();\n\n\nb();\nc();",
   "After": "<?php\n\na();\nb();\nc();\n",
+  "Moved": [1, 3, 0, 0, 4, 0],
   "Edits": [
    {
     "Start": 6,
@@ -59,6 +62,7 @@
   "Name": "characters of several bytes stay whole",
   "Before": "<?php\n$a='é';\n",
   "After": "<?php\n$a='è';\n",
+  "Moved": [1, 0],
   "Edits": [
    {
     "Start": 10,
@@ -71,6 +75,7 @@
   "Name": "lines that change places",
   "Before": "<?php\nuse B;\nuse A;\n",
   "After": "<?php\nuse A;\nuse B;\n",
+  "Moved": [1, 0, 2],
   "Edits": [
    {
     "Start": 6,
@@ -88,6 +93,7 @@
   "Name": "half of a pair of braces",
   "Before": "<?php\nif (1):\na();\nb();\nendif;\n",
   "After": "<?php\nif (1) {\na();\nb();\n}\n",
+  "Moved": [1, 0, 3, 4, 0],
   "Edits": [
    {
     "Start": 12,

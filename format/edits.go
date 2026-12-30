@@ -23,9 +23,28 @@ func Edits(before, after string) ast.TextEdits {
 	if before == after {
 		return nil
 	}
-	d := differ{before: linesOf(before), after: linesOf(after)}
-	d.compare(chunk{endBefore: len(d.before.starts) - 1, endAfter: len(d.after.starts) - 1})
-	return d.edits
+	d := differing(before, after)
+	edits := make(ast.TextEdits, len(d.chunks))
+	for i, c := range d.chunks {
+		edits[i] = d.edit(c)
+	}
+	return edits
+}
+
+// Moved gives for each line of a source the one that it is in another, counted from 1, and 0 for a line that the other
+// does not have. It is how what is known of the lines of a file is kept while the file is edited.
+func Moved(before, after string) []uint32 {
+	d := differing(before, after)
+	moved := make([]uint32, d.before.count())
+	line, now := 0, 0
+	for _, c := range append(d.chunks, chunk{before: d.before.count(), endBefore: d.before.count()}) {
+		for ; line < c.before; line++ {
+			now++
+			moved[line] = uint32(now)
+		}
+		line, now = c.endBefore, c.endAfter
+	}
+	return moved
 }
 
 // EditsIn gives those of the edits that touch a span of the source before, or ErrBroken when PHP can
@@ -64,6 +83,8 @@ func linesOf(src string) lines {
 	return lines{src: src, starts: starts}
 }
 
+func (l lines) count() int { return len(l.starts) - 1 }
+
 func (l lines) line(i int) string {
 	return l.src[l.starts[i]:l.starts[i+1]]
 }
@@ -80,11 +101,18 @@ func (c chunk) isEmpty() bool {
 
 type differ struct {
 	before, after lines
-	edits         ast.TextEdits
+	chunks        []chunk
 }
 
-// compare splits a chunk at the lines that both sources have once in it, in the same order, and makes an
-// edit of what has none.
+// differing gives the chunks that differ, in the order of the sources.
+func differing(before, after string) differ {
+	d := differ{before: linesOf(before), after: linesOf(after)}
+	d.compare(chunk{endBefore: d.before.count(), endAfter: d.after.count()})
+	return d
+}
+
+// compare splits a chunk at the lines that both sources have once in it, in the same order, and keeps
+// what has none.
 func (d *differ) compare(c chunk) {
 	for c.before < c.endBefore && c.after < c.endAfter && d.before.line(c.before) == d.after.line(c.after) {
 		c.before++
@@ -99,7 +127,7 @@ func (d *differ) compare(c chunk) {
 	}
 	common := d.common(c)
 	if len(common) == 0 {
-		d.edit(c)
+		d.chunks = append(d.chunks, c)
 		return
 	}
 	for _, at := range common {
@@ -178,7 +206,7 @@ func longestAscending(all []pair) []pair {
 	return longest
 }
 
-func (d *differ) edit(c chunk) {
+func (d *differ) edit(c chunk) ast.TextEdit {
 	start, end := d.before.starts[c.before], d.before.starts[c.endBefore]
 	old := d.before.src[start:end]
 	made := d.after.src[d.after.starts[c.after]:d.after.starts[c.endAfter]]
@@ -186,10 +214,10 @@ func (d *differ) edit(c chunk) {
 	old, made = old[same:], made[same:]
 	start += uint32(same)
 	same = sharedEnd(old, made)
-	d.edits = append(d.edits, ast.TextEdit{
+	return ast.TextEdit{
 		Span: ast.Span{Start: start, End: end - uint32(same)},
 		Text: made[:len(made)-same],
-	})
+	}
 }
 
 // sharedStart gives how many bytes both texts start with, up to the end of a character.
