@@ -356,10 +356,14 @@ func (a *Analyzer) goesOver(subject ast.Expr, r *slotReference, s *scope) bool {
 }
 
 // sweptMade notes that a reference makes an item, which a foreach by reference over the
-// array comes to as well.
+// array comes to as well and one by value does not.
 func (a *Analyzer) sweptMade(r *slotReference, s *scope) {
 	for i := range a.exits[a.fn.exits:] {
 		e := &a.exits[a.fn.exits+i]
+		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && !e.rearranged {
+			e.rearranged = a.goesOver(f.Subject(), r, s)
+			continue
+		}
 		if subject, ok := a.sweeping(e.stmt); ok && e.swept.IsNil() && a.goesOver(subject, r, s) {
 			e.swept = subject
 		}
