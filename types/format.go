@@ -666,16 +666,16 @@ func keyIdentifier(key string) bool {
 }
 
 func (t Type) appendCallable(b []byte, v verbosity) []byte {
-	if v == asSource && t.Form() == Closure {
-		b = append(b, token.CharBackslash)
+	switch {
+	case v == asSource && t.Form() == Closure:
+		b = append(append(b, token.CharBackslash), token.TextClosure...)
+	case v == valueLevel && t.Form() == Closure && t.HasSignature():
+		b = append(b, token.TextClosure...)
+	default:
+		b = append(b, callableWord(t)...)
 	}
 	if !t.HasSignature() {
-		return append(b, callableWord(t)...)
-	}
-	if v == valueLevel && t.Form() == Closure {
-		b = append(b, token.TextClosure...)
-	} else {
-		b = append(b, callableWord(t)...)
+		return b
 	}
 	if templates := t.templateIDs(); len(templates) > 0 {
 		b = append(b, token.CharLessThan)
@@ -688,10 +688,15 @@ func (t Type) appendCallable(b []byte, v verbosity) []byte {
 		b = append(b, token.CharGreaterThan)
 	}
 	b = append(t.appendElems(append(b, token.CharLeftParen), v), token.CharRightParen)
-	if r := t.Return(); !r.IsNil() {
-		b = appendOperand(append(b, phpdoc.TextTypeSeparator...), r, v)
+	r := t.Return()
+	if r.IsNil() {
+		return b
 	}
-	return b
+	b = append(b, phpdoc.TextTypeSeparator...)
+	if v == asSource && r.Kind() == KindCallable && r.HasSignature() {
+		return append(r.appendAt(append(b, token.CharLeftParen), v), token.CharRightParen)
+	}
+	return appendOperand(b, r, v)
 }
 
 func (t Type) appendDeclaration(b []byte, v verbosity) []byte {
