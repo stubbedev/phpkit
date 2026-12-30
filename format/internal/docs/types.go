@@ -25,7 +25,6 @@ const (
 	methodTag        = phpdoc.TextTagMark + TagMethod
 	prefixBinary     = "0b"
 	prefixOctal      = "0o"
-	prefixHex        = "0x"
 )
 
 // ErrType is what a rule stops with that makes a type which cannot be read.
@@ -477,7 +476,7 @@ func literalEnds(s string, i int) []int {
 	for _, p := range [...]struct {
 		prefix string
 		base   byte
-	}{{prefixBinary, baseBinary}, {prefixOctal, baseOctal}, {prefixHex, baseHex}} {
+	}{{prefixBinary, baseBinary}, {prefixOctal, baseOctal}, {token.TextHexPrefix, baseHex}} {
 		if hasWord(s, i, p.prefix) {
 			if end := digitsEnd(s, i+len(p.prefix), p.base); end > 0 {
 				ends = append(ends, end)

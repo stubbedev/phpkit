@@ -76,7 +76,7 @@ reports := justfile_directory() / "testdata/reports"
 difftest: corpus (install "phpstan") (install "psalm") (run "bridge" "go" "mod" "download") (run "none" "internal/difftest/reports.sh" reports) (run "none" "env" ("DIFFTEST_REPORTS=" + reports) "go" "test" "-count=1" "-timeout" "600s" "-run" quote("^TestReports$") "-v" "./internal/difftest")
 
 # Format the corpus as Pint does and compare it with what PHP CS Fixer makes of it.
-formatter: corpus (install "fixer") (test "-count=1" "-run" quote("^TestFormatsAsTool$") "./format/pint")
+formatter: corpus (install "fixer") (test "-count=1" "-run" quote("^TestFormatsAsTool$") "./format/pint" "./format/mago")
 
 # Call every builtin function and method and compare what PHP gives with its type.
 builtins: builtin-functions builtin-methods

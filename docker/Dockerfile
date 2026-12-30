@@ -155,6 +155,8 @@ RUN ldconfig
 COPY extensions.ini /usr/local/etc/php/conf.d/zz-extensions.ini
 # event needs the symbols of sockets, and the files of this directory load by name.
 RUN mv /usr/local/etc/php/conf.d/docker-php-ext-sockets.ini /usr/local/etc/php/conf.d/00-sockets.ini
+ADD --checksum=sha256:205e70058cd156907f7234f97f09f90b3451f5c958503180d120a31b84d621f0 https://github.com/carthage-software/mago/releases/download/1.74.0/mago-1.74.0-x86_64-unknown-linux-musl.tar.gz /tmp/mago.tar.gz
+RUN tar -xzOf /tmp/mago.tar.gz mago-1.74.0-x86_64-unknown-linux-musl/mago > /usr/local/bin/mago && chmod 755 /usr/local/bin/mago && rm /tmp/mago.tar.gz
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=go /usr/local/go /usr/local/go
 ENV PHPKIT_IN_IMAGE=1 PATH=/usr/local/go/bin:$PATH GOTOOLCHAIN=local GOCACHE=/cache/build GOMODCACHE=/cache/mod COMPOSER_HOME=/cache/composer \

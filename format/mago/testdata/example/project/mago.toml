@@ -1,0 +1,8 @@
+php-version = "8.4"
+
+[source]
+paths = ["src"]
+
+[formatter]
+preset = "pint"
+print-width = 60

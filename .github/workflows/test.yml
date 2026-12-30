@@ -102,7 +102,7 @@ jobs:
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Test, checking the analyzer against what PHP, PHPStan and Psalm do and the formatter against PHP CS Fixer
+      - name: Test, checking the analyzer against what PHP, PHPStan and Psalm do and the formatters against PHP CS Fixer and mago
         env:
           PHPKIT_IMAGE: phpkit-test
         run: just ${{ matrix.recipe }}

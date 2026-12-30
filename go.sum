@@ -1,3 +1,5 @@
+github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
+github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
 github.com/ajitpratap0/GoSQLX v1.19.0 h1:GEif1QAm+AAdYruJL6bq/8XHdiJaTqHNMtCu1SIFHIE=
 github.com/ajitpratap0/GoSQLX v1.19.0/go.mod h1:BMU6fUHK20tfgMY2e975lpELVOpmuQQ5KGDErBMlECs=
 github.com/stubbedev/memory-go v0.10.0 h1:7lySaxWqaTMtVESVrHMCSVoLLRIJFuOHN+ZBdoJNsAI=
