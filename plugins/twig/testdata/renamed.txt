@@ -1,4 +1,7 @@
 src/Order.php: public function getCode(): int
+templates/components/Alert.html.twig: {{ first.missing }} {{ buyer.missing }} {{ rows.x }} {{ this.missing }} {{ this.secret }} {{ computed.latest.missing }} {{ made.x }} {{ secret.x }} {{ latest.code }}
+templates/shop/components.html.twig: <twig:block name="footer">Bye {{ block('content') }}<twig:Button label="Ok" :order="order" size="{{ order.code }}"/></twig:block>
+templates/shop/components.html.twig: <twig:Card title="{{ order }}" text="Of {{ order.code }}" wide :of="order"><twig:block name="title">T</twig:block></twig:Card>
 templates/shop/globals.html.twig: {% macro footer() %}{{ latest.missing }} {{ latest.code }}{% endmacro %}
 templates/shop/show.html.twig: {{ order.code }} {{ order.total }} {{ order.shipped }} {{ order.discount }} {{ order.note }} {{ order.CURRENCY }}
 templates/shop/show.html.twig: {{ latest_order(3).numbr }} {{ latest_order('x').code }} {{ locale().x }}

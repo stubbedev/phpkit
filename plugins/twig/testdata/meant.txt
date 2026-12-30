@@ -116,3 +116,70 @@
 		footer
 		title
 {{ forms.inp<|>ut }}
+<twig:Al<|>ert type="a" />
+	component "Alert", written "Al"
+	is at src/Components/Alert.php "Alert"
+		Alert
+		Badge
+		Button
+		Card
+		Form:Input
+		Plain
+		Widget:Clock
+		named
+<twig:<|>
+	component "", written ""
+		Alert
+		Badge
+		Button
+		Card
+		Form:Input
+		Plain
+		Widget:Clock
+		named
+{% component Al<|> %}{% endcomponent %}
+	component "Al", written "Al"
+		Alert
+		Badge
+		Button
+		Card
+		Form:Input
+		Plain
+		Widget:Clock
+		named
+{% component 'Widget:<|>' %}{% endcomponent %}
+	component "Widget:", written "Widget:"
+		Alert
+		Badge
+		Button
+		Card
+		Form:Input
+		Plain
+		Widget:Clock
+		named
+{{ component('But<|>ton') }}
+	component "Button", written "But"
+	is at templates/components/Button.html.twig ""
+		Alert
+		Badge
+		Button
+		Card
+		Form:Input
+		Plain
+		Widget:Clock
+		named
+<twig:Alert><twig:block name="foo<|>ter"></twig:block></twig:Alert>
+	block "footer", written "foo"
+	is at templates/components/Alert.html.twig "footer"
+		content
+		footer
+{% component Alert %}{% block foo<|> %}{% endblock %}{% endcomponent %}
+	block "foo", written "foo"
+	is at templates/named/page.html.twig "foo"
+		content
+		foo
+		footer
+<twig:Alert>{{ block('<|>') }}</twig:Alert>
+	block "", written ""
+		content
+		footer

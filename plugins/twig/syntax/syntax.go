@@ -37,6 +37,8 @@ const (
 	trims             = "-~"
 	lineEnds          = "\r\n"
 	blank             = " "
+	codeMark          = "{"
+	codeOrMarkup      = "{<"
 	spaces            = token.TextBlanks + lineEnds + "\v\f"
 )
 
@@ -53,6 +55,8 @@ type reader struct {
 	src    string
 	tokens []lexer.Token
 	pos    int
+	// html is where the text begins that has no token yet.
+	html int
 	// closing is what ends the code that pos is in.
 	closing string
 	// braces counts the open ones, within which }} ends mappings and no echo.
@@ -69,50 +73,70 @@ type reader struct {
 	around []scope
 	// parts are filled if they are asked for.
 	parts []naming.Part
+	// components are those that tags stand for, if they are asked for.
+	components *[]naming.Tag
 }
 
 func (r *reader) read() {
-	html := 0
-	text := func(to int) {
-		if to > html {
-			r.word(token.InlineHTML, html, to)
-		}
+	marks := codeMark
+	if r.own.Components != nil {
+		marks = codeOrMarkup
 	}
 	for {
-		brace := strings.IndexByte(r.src[r.pos:], token.CharLeftBrace)
-		if brace < 0 || r.pos+brace+1 == len(r.src) {
+		at := strings.IndexAny(r.src[r.pos:], marks)
+		if at < 0 {
 			break
 		}
-		r.pos += brace
-		begin := r.pos
-		switch r.src[begin+1] {
-		case token.CharHash:
-			text(begin)
-			r.pos = begin + endOf(r.src[begin:], commentClose)
-			r.word(token.Comment, begin, r.pos)
-		case token.CharLeftBrace:
-			text(begin)
-			r.begin(token.OpenTagWithEcho, echoClose)
-			r.expression(bindsLowest)
-			r.end()
-		case token.CharPercent:
-			text(begin)
-			r.begin(token.OpenTag, tagClose)
-			raw := r.is(tagVerbatim)
-			r.tag()
-			r.end()
-			if raw {
-				html = r.pos
-				r.pos += rawLength(r.src[r.pos:])
-				continue
-			}
-		default:
+		r.pos += at
+		if r.src[r.pos] == token.CharLessThan {
+			r.markup()
+		} else if !r.code() {
 			r.pos++
-			continue
 		}
-		html = r.pos
 	}
-	text(len(r.src))
+	r.text(len(r.src))
+}
+
+// text adds what stands before a place and is no code.
+func (r *reader) text(to int) {
+	if to > r.html {
+		r.word(token.InlineHTML, r.html, to)
+	}
+	r.html = to
+}
+
+// code reads what begins with a brace, unless that is text.
+func (r *reader) code() bool {
+	begin := r.pos
+	if begin+1 == len(r.src) {
+		return false
+	}
+	switch r.src[begin+1] {
+	case token.CharHash:
+		r.text(begin)
+		r.pos = begin + endOf(r.src[begin:], commentClose)
+		r.word(token.Comment, begin, r.pos)
+	case token.CharLeftBrace:
+		r.text(begin)
+		r.begin(token.OpenTagWithEcho, echoClose)
+		r.expression(bindsLowest)
+		r.end()
+	case token.CharPercent:
+		r.text(begin)
+		r.begin(token.OpenTag, tagClose)
+		raw := r.is(tagVerbatim)
+		r.tag()
+		r.end()
+		if raw {
+			r.html = r.pos
+			r.pos += rawLength(r.src[r.pos:])
+			return true
+		}
+	default:
+		return false
+	}
+	r.html = r.pos
+	return true
 }
 
 // endOf gives where a mark ends, and the end of the text without one.

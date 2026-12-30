@@ -22,9 +22,10 @@ const renderingGrain = 16
 // renders knows which files render the templates of the project, and what they pass to them.
 type renders struct {
 	names *frameworkNames
-	// functions are those that render a template, and adding the methods that pass it more
-	// variables, in lower case.
-	functions, adding map[string]struct{}
+	// functions are those that render a template, with the kinds of its name, and adding the methods
+	// that pass it more variables, in lower case.
+	functions map[string][]naming.Kind
+	adding    map[string]struct{}
 
 	mu sync.Mutex
 	// named are the names that a file may render, by what is written in it.
@@ -71,10 +72,12 @@ type renderingCall struct {
 }
 
 func newRenders(names *frameworkNames) *renders {
-	r := &renders{names: names, functions: map[string]struct{}{}, adding: map[string]struct{}{}, named: map[string][]templateName{}, passed: map[passingOf]*passing{}}
+	r := &renders{names: names, functions: map[string][]naming.Kind{}, adding: map[string]struct{}{}, named: map[string][]templateName{}, passed: map[passingOf]*passing{}}
 	for of, takers := range names.takers {
-		if slices.ContainsFunc(takers, func(t taker) bool { return t.rendering.Renders }) {
-			r.functions[lexer.LastSegment(of.Name)] = struct{}{}
+		for _, t := range takers {
+			if name := lexer.LastSegment(of.Name); t.rendering.Renders && !slices.Contains(r.functions[name], t.kind) {
+				r.functions[name] = append(r.functions[name], t.kind)
+			}
 		}
 	}
 	for _, name := range names.Adding {
@@ -120,12 +123,15 @@ func (r *renders) of(key passingOf) *passing {
 func (r *renders) written(in analyzer.Input) []templateName {
 	var found []templateName
 	ast.Walk(in.Tree.Program(), func(n ast.Node) bool {
-		if !r.mayRender(n, in.Src) {
+		kinds := r.mayRender(n, in.Src)
+		if len(kinds) == 0 {
 			return true
 		}
 		for _, arg := range argsOf(n).All() {
 			if text, ok := ast.StringValue(arg.Value(), in.Src); ok {
-				found = append(found, templateName{naming.View, text})
+				for _, kind := range kinds {
+					found = append(found, templateName{kind, text})
+				}
 			}
 		}
 		return true
@@ -137,19 +143,14 @@ func (r *renders) written(in analyzer.Input) []templateName {
 	return slices.Compact(found)
 }
 
-// mayRender tells whether a call is of something named as what renders a template. Of which
-// class it is, only the types tell.
-func (r *renders) mayRender(n ast.Node, src string) bool {
+// mayRender gives the kinds of the names that a call takes if it is of something named as what
+// renders a template. Of which class it is, only the types tell.
+func (r *renders) mayRender(n ast.Node, src string) []naming.Kind {
 	if n.Kind() == ast.KindNew || n.Kind() == ast.KindAttribute {
-		_, constructed := r.functions[token.TextConstructor]
-		return constructed
+		return r.functions[token.TextConstructor]
 	}
-	name, ok := calledName(n, src)
-	if !ok {
-		return false
-	}
-	_, renders := r.functions[name]
-	return renders
+	name, _ := calledName(n, src)
+	return r.functions[name]
 }
 
 // calledName gives the name that a call writes, without its namespace and in lower case.
@@ -422,10 +423,15 @@ func (r *passingReader) call(n ast.Node) {
 			r.added[m.Object().ID()] = added
 		}
 	}
-	if e, ok := ast.As[ast.Switch](n); ok && r.seen.Tree.Template != nil {
-		r.at[e.Subject().Span()] = e.Subject().ID()
-	}
 	args := argsOf(n)
+	if e, ok := ast.As[ast.Switch](n); ok && r.seen.Tree.Template != nil {
+		r.at[e.Subject().OuterSpan()] = e.Subject().ID()
+	}
+	if u, ok := ast.As[ast.TemplateUse](n); ok && u.Use() == token.TemplateTag {
+		for _, arg := range args.All() {
+			r.at[arg.Value().OuterSpan()] = arg.Value().ID()
+		}
+	}
 	if name, ok := calledName(n, r.seen.Src); ok && args.Len() > 0 {
 		of := r.seen.TypeOf(args.At(0).Value().ID())
 		switch {
@@ -446,7 +452,7 @@ func (r *passingReader) call(n ast.Node) {
 		if !ok || !t.rendering.Renders {
 			continue
 		}
-		call := renderingCall{template: templateName{naming.View, name}, scoped: t.rendering.Scope != naming.ScopeNone}
+		call := renderingCall{template: templateName{t.kind, name}, scoped: t.rendering.Scope != naming.ScopeNone}
 		if call.scoped = call.scoped && !r.closes(t.rendering, by); call.scoped {
 			r.addScope(&call, t.rendering.Scope)
 		}
@@ -586,6 +592,9 @@ func (r *passingReader) tags() {
 				r.add(&call, v.Name, r.seen.TypeOf(r.at[v.At]))
 			}
 		}
+		for _, at := range tag.More {
+			r.addItems(&call, r.seen.TypeOf(r.at[at]))
+		}
 		r.calls = append(r.calls, call)
 	}
 }
@@ -617,9 +626,12 @@ func (r *passingReader) addMore(to *renderingCall, by ast.MethodCall) {
 // addItems adds the items of an array that has them by known names.
 func (r *passingReader) addItems(to *renderingCall, array types.Type) {
 	if array.Kind() != types.KindShape {
+		to.open = true
 		return
 	}
+	to.open = to.open || array.Unsealed()
 	for item := range array.Elems() {
+		to.open = to.open || item.Optional()
 		if name, ok := item.Key().StringValue(); ok && !item.Optional() {
 			r.add(to, name, item.Value())
 		}

@@ -53,7 +53,7 @@ func scopesOf(k codex.Class) modelScopes {
 		if !attributed {
 			continue
 		}
-		if _, ok := attributeNamed(m.Attributes(), classScope); ok {
+		if _, ok := codex.AttributeNamed(m.Attributes(), classScope); ok {
 			scopes = slices.Insert(scopes, 0, scope{called: name, method: name})
 		}
 	}

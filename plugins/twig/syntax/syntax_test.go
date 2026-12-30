@@ -25,6 +25,7 @@ const (
 	lineError    = "%d: %s\n"
 	errOutside   = "%s at %v is not within the %s at %v"
 	own          = "testdata/own" + syntax.Extension
+	components   = "testdata/components" + syntax.Extension
 	and          = "&&"
 	or           = "||"
 	contains     = "contains any"
@@ -34,7 +35,7 @@ const (
 	errOrder     = "%v is out of order in the first %d bytes"
 )
 
-var lex = syntax.Lexer(syntax.Additions{Operators: syntax.Operators{
+var lex = syntax.Lexer(syntax.Additions{Components: func(name string) []string { return []string{name} }, Operators: syntax.Operators{
 	{Text: and, Class: classAnd, Precedence: 15}, {Text: or, Class: classOr, Precedence: 10}, {Text: contains, Class: classOwn, Precedence: 20},
 }})
 
@@ -92,7 +93,7 @@ func TestTemplates(t *testing.T) {
 
 // TestUnfinished reads a template as far as it may be written.
 func TestUnfinished(t *testing.T) {
-	src := read(t, language) + read(t, own)
+	src := read(t, language) + read(t, own) + read(t, components)
 	var tokens []lexer.Token
 	for end := range src {
 		tokens = lex(tokens[:0], src[:end], token.Latest)

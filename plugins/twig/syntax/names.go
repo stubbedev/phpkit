@@ -57,17 +57,25 @@ func (r *reader) enter() {
 
 // embed begins a part that sees no import from around it.
 func (r *reader) embed(tag []lexer.Token) {
+	var parent string
+	if len(tag) > 0 {
+		first, _ := single(tag)
+		parent, _, _ = r.textIn(first)
+	}
+	r.partOf(parent)
+}
+
+// partOf begins one that extends any of some templates.
+func (r *reader) partOf(templates ...string) {
 	r.around = append(r.around, r.scope)
 	at := len(r.imports)
 	r.scope = scope{part: r.scope.part, outer: at, inner: at, local: at}
 	if r.parts != nil {
 		r.scope.part = len(r.parts)
 		r.parts = append(r.parts, naming.Part{})
-		if len(tag) > 0 {
-			parent, _ := single(tag)
-			name, _, _ := r.text(parent)
-			r.inherits(name)
-		}
+	}
+	for _, template := range templates {
+		r.inherits(template)
 	}
 }
 
@@ -122,8 +130,8 @@ func (r *reader) awaited(behind int) ast.Span {
 	return ast.Span{Start: uint32(behind), End: uint32(behind)}
 }
 
-// text gives the string that a token without expressions in it is, and where its text is.
-func (r *reader) text(t lexer.Token) (string, ast.Span, bool) {
+// textIn gives the string that a token without expressions in it is, and where its text is.
+func (r *reader) textIn(t lexer.Token) (string, ast.Span, bool) {
 	if t.Kind != token.ConstantString {
 		return token.TextNone, ast.Span{}, false
 	}
@@ -142,7 +150,7 @@ func (r *reader) templateNamed() origin {
 	if only.Kind == token.Variable && r.src[only.Start:only.End] == variableSelf {
 		return origin{known: true}
 	}
-	name, _, known := r.text(only)
+	name, _, known := r.textIn(only)
 	return origin{name, known && name != token.TextNone}
 }
 
@@ -152,7 +160,7 @@ func (r *reader) inheritsAny(expression []lexer.Token) {
 		return
 	}
 	for _, t := range expression {
-		if name, _, ok := r.text(t); ok {
+		if name, _, ok := r.textIn(t); ok {
 			r.inherits(name)
 		}
 	}
@@ -292,9 +300,9 @@ func (r *reader) usesBlock(call []lexer.Token) {
 	}
 	of := origin{known: true}
 	if template, given := r.argument(call, paramTemplate, 1); given {
-		of.template, _, of.known = r.text(template)
+		of.template, _, of.known = r.textIn(template)
 	}
-	if text, at, ok := r.text(name); ok {
+	if text, at, ok := r.textIn(name); ok {
 		r.uses(naming.Block, text, at, of)
 	}
 }

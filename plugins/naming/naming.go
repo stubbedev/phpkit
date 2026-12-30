@@ -137,6 +137,8 @@ type Tag struct {
 	At      ast.Span
 	Classes []string
 	Passed  []TagVariable
+	// More are the places of expressions that give arrays of further variables.
+	More []ast.Span
 	// Open tells that more may be passed than is written.
 	Open bool
 }

@@ -262,7 +262,28 @@ A global that code adds with `addGlobal()` counts if the `Environment` is one th
 the code is given, as a parameter or a property with that type. Its type is that of
 the value: one that is written there, a new object, or a typed parameter or property.
 
-A macro that a template does not have is not reported yet.
+With `symfony/ux-twig-component` the templates have components:
+
+| In the template | Read as |
+| --- | --- |
+| `<twig:Alert type="a" :order="b" {{ ...c }}>` | HTML, and the expressions |
+| `{{ component('Alert', {type: 'a'}) }}` | an `ast.TemplateUse` of a function |
+| `{% component Alert with {type: 'a'} %}` | an `ast.TemplateUse` with the expressions in it |
+| `{% props type = 'a', label %}` | an `ast.TemplateUse` with an array of the defaults |
+
+`Alert` is a `naming.Component` as that of Blade is, given by a class with
+`#[AsTwigComponent]` or `#[AsLiveComponent]`, or by a template without a class. How
+they are named is read from `config/packages/twig_component.yaml`. What a tag
+encloses extends the template of the component, so its blocks are those of that. A
+template with a class has its public properties, what `#[ExposeInTemplate]` exposes,
+`this`, `computed` and `attributes`; one without has what is passed, with what
+`{% props %}` has for the others.
+
+What is not known yet: a macro that a template does not have is not reported. A
+template that `FromMethod` computes, what `ExposeInTemplate(destruct: true)` spreads
+and `outerScope` have no types. The text between the tags of a component is not
+shown as its block `content`, and what is set around the tag is not known to be
+passed to the template.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

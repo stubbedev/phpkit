@@ -466,7 +466,6 @@ func (s *Session) NameUses(ctx context.Context, of NameKey) ([]Location, error) 
 					found = append(found, Location{Path: path, Span: tag.At})
 				}
 			}
-			continue
 		}
 		s.Read(func(in Declarations) {
 			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {

@@ -70,6 +70,9 @@ func (r *reader) tag() {
 	if l.form != formName {
 		return
 	}
+	if r.own.Components != nil && r.ofComponents(l) {
+		return
+	}
 	switch name := r.own.of(r.textOf(l)); name {
 	case tagIf:
 		r.forks = append(r.forks, forkIf)

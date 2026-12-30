@@ -1,0 +1,14 @@
+{# <twig:Ignored :a="b"> #}
+{% types {order: 'App\\Order', words: 'array<string, string>'} %}
+<twig:Alert type="x" :order="order.missing" class="a {{ order.missing }}">
+    {{ order.missing }}
+    <twig:block name="footer">Bye {{ block('content') }}<twig:Button label="Ok" :order="order" size="{{ order.number }}"/></twig:block>
+</twig:Alert>
+<twig:Card title="{{ order }}" text="Of {{ order.number }}" wide :of="order"><twig:block name="title">T</twig:block></twig:Card>
+{{ component('Button', {label: 'x', kind: 3}) }} {{ component('Alert', {type: 'x'}) }}
+{% component Card with {title: order, text: 'x', wide: false, of: order} only %}{% block title %}{{ parent() }}{% endblock %}{% endcomponent %}
+{% component 'Widget:Clock' %}{% endcomponent %}
+<twig:Form:Input data-x='1' {{ ...words }} /> <twig:named /> <twig:Missing /> <b title=":x">a < b</b>
+{{ component('Badge', words) }}
+<twig:Plain {{ ...({of: order}) }} :to="(order)" /><twig:Plain :of="(order)" :to="order" />{% component Plain with ({of: order, to: order}) %}{% endcomponent %}
+{% verbatim %}<twig:Alert :x="y">{% endverbatim %}

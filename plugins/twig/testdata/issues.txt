@@ -5,6 +5,31 @@ templates/base.html.twig
 	2: property App\Order::$nubmer does not exist "order.nubmer"
 	3: property $x accessed on int "total.x"
 templates/bundles/ToolsBundle/panel.html.twig
+templates/components/Alert.html.twig
+	1: property $x accessed on string "type.x"
+	1: property App\Order::$missing does not exist "order.missing"
+	1: property Symfony\UX\TwigComponent\ComponentAttributes::$missing does not exist "attributes.missing"
+	2: property App\Line::$missing does not exist "first.missing"
+	2: property App\Order::$missing does not exist "buyer.missing"
+	2: echo cannot convert App\Line to a string "rows.x"
+	2: property App\Components\Alert::$missing does not exist "this.missing"
+	2: property App\Components\Alert::$secret does not exist "this.secret"
+	2: property App\Order::$missing does not exist "computed.latest.missing"
+templates/components/Badge.html.twig
+templates/components/Button.html.twig
+	2: property $x accessed on int|string "kind.x"
+	2: property $x accessed on string "label.x"
+	2: property App\Order::$missing does not exist "order.missing"
+	2: property $x accessed on int "size.x"
+	2: property Symfony\UX\TwigComponent\AnonymousComponent::$missing does not exist "this.missing"
+templates/components/Card/index.html.twig
+	1: property App\Order::$x does not exist "title.x"
+	1: property $x accessed on string "text.x"
+	1: property $x accessed on bool "wide.x"
+	1: property App\Order::$missing does not exist "of.missing"
+templates/components/Plain.html.twig
+	1: property App\Order::$missing does not exist "of.missing"
+	1: property App\Order::$missing does not exist "to.missing"
 templates/named/blocks.html.twig
 templates/named/forms.html.twig
 	2: echo converts array<int<0, max>|string, mixed> to a string "more"
@@ -17,8 +42,17 @@ templates/named/page.html.twig
 	8: property Twig\Markup::$x does not exist "field('a').x"
 	8: property Twig\Markup::$x does not exist "forms.input.x"
 templates/named/tags.html.twig
+templates/parts/Clock.html.twig
+	1: property $x accessed on int "zone.x"
+templates/parts/input.html.twig
+	1: property Symfony\UX\TwigComponent\ComponentAttributes::$missing does not exist "given.missing"
+	1: property App\Order::$missing does not exist "this.order.missing"
 templates/shop/alone.html.twig
 	1: property App\Line::$titel does not exist "line.titel"
+templates/shop/components.html.twig
+	3: property App\Order::$missing does not exist "order.missing"
+	3: property App\Order::$missing does not exist "order.missing"
+	4: property App\Order::$missing does not exist "order.missing"
 templates/shop/globalised.html.twig
 	1: property App\Order::$missing does not exist "featured.missing"
 	1: property App\Order::$missing does not exist "latest.missing"

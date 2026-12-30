@@ -303,7 +303,7 @@ func (r *resolver) collectedBy(k codex.Class) (string, bool) {
 }
 
 func collectionAttribute(decl codex.ClassLike) (string, bool) {
-	attr, ok := attributeNamed(decl.Attributes(), classCollectedBy)
+	attr, ok := codex.AttributeNamed(decl.Attributes(), classCollectedBy)
 	if !ok {
 		return token.TextNone, false
 	}

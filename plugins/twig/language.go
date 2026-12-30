@@ -198,7 +198,7 @@ func (s *speaker) Names(use token.Kind) iter.Seq[string] {
 			return
 		}
 		for f := range s.cb.Files() {
-			if f.Path() != languagePath {
+			if !isLanguage(f.Path()) {
 				continue
 			}
 			for fn := range f.Functions() {
@@ -260,7 +260,9 @@ func contextOf(dst *types.Arena) types.Type {
 func (s *speaker) Variables(dst *types.Arena, path, _ string) iter.Seq2[string, types.Type] {
 	return func(yield func(string, types.Type) bool) {
 		if s.Speaks(path) {
-			s.everywhere(dst, yield)
+			if s.everywhere(dst, yield) && s.app.additions.Components != nil {
+				s.variablesOf(dst, path, yield)
+			}
 		}
 	}
 }

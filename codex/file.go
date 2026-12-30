@@ -784,6 +784,29 @@ func (a Attribute) r() *attributeRecord { return &a.f.attributes()[a.i] }
 func (a Attribute) Name() string     { return a.f.str(a.r().name) }
 func (a Attribute) Args() types.Type { return a.f.typ(a.r().args) }
 
+// Arg gives what a parameter of the constructor is given, by its position or name.
+func (a Attribute) Arg(index int, name string) (types.Type, bool) {
+	for arg := range a.Args().Elems() {
+		if key := arg.Key(); key.Kind() == types.KindIntLit && key.IntValue() == int64(index) {
+			return arg.Value(), true
+		}
+		if key, named := arg.Key().StringValue(); named && key == name {
+			return arg.Value(), true
+		}
+	}
+	return types.Type{}, false
+}
+
+// AttributeNamed gives the first attribute of a class among some.
+func AttributeNamed(attributes iter.Seq[Attribute], class string) (Attribute, bool) {
+	for attr := range attributes {
+		if strings.EqualFold(attr.Name(), class) {
+			return attr, true
+		}
+	}
+	return Attribute{}, false
+}
+
 // Adaptation is a rule of a use of traits: an insteadof or an as.
 type Adaptation struct {
 	f *File

@@ -4,6 +4,9 @@ package syntax
 type Additions struct {
 	Operators Operators
 	Tags      []Tag
+	// Components gives the views that may be the template of a component, and is none for an application
+	// without components.
+	Components func(name string) []string
 }
 
 // Tag is one of an application that does what one of Twig does. End is the name of what closes it.

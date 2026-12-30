@@ -25,3 +25,11 @@
 {% use 'named/blocks.html.twig' with sidebar as other %}{{ block('<|>') }}
 {% embed 'named/layout.html.twig' %}{% block <|> %}
 {{ forms.inp<|>ut }}
+<twig:Al<|>ert type="a" />
+<twig:<|>
+{% component Al<|> %}{% endcomponent %}
+{% component 'Widget:<|>' %}{% endcomponent %}
+{{ component('But<|>ton') }}
+<twig:Alert><twig:block name="foo<|>ter"></twig:block></twig:Alert>
+{% component Alert %}{% block foo<|> %}{% endblock %}{% endcomponent %}
+<twig:Alert>{{ block('<|>') }}</twig:Alert>

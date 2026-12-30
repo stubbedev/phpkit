@@ -1,0 +1,11 @@
+<?php
+
+namespace Twig\Function;
+
+/** @param array<string, mixed> $props */
+function component(string $name, array $props = []): string {}
+
+namespace Twig\Tag;
+
+function component(mixed ...$with): void {}
+function props(array $defaults): void {}

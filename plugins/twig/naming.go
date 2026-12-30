@@ -49,6 +49,9 @@ func (app *App) names(fsys fs.FS) naming.Names {
 			return nil
 		}})
 	}
+	if app.additions.Components != nil {
+		app.addComponents(fsys, &named)
+	}
 	return named
 }
 

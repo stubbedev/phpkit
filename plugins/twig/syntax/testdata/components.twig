@@ -1,0 +1,10 @@
+{% props kind = 'plain', label, size = 1 + 2, %}
+<twig:Alert type="x" :order="order.lines|first" class="a {{ b.c }} d" wide data-x='1' empty="" {{ ...rest }}>
+  <twig:block name="footer">{{ a }} <twig:Form:Input value="{{ a ~ b }}" # a comment
+    :map='{a: "b"}' /></twig:block>
+</twig:Alert>
+<b title="{{ a }}" :x="b">1 < 2</b>
+{# <twig:Alert :a="b"> #}{% verbatim %}<twig:Alert :a="b">{% endverbatim %}{{ '<twig:Alert :a="b">' }}
+{% component Alert with {type: 'a'} only %}{% block footer %}{% endblock %}{% endcomponent %}
+{% component 'Form:Input' %}{% endcomponent %}{{ component('Alert', {type: 'a'}) }}
+<twig:Alert :a="b

@@ -300,6 +300,7 @@ func (r scanner) declared(class string, decl symbols.ClassDecl) {
 		}
 	}
 	r.tag(decl)
+	r.component(class, decl)
 	r.app.bundles.add(r.f, class, decl)
 }
 

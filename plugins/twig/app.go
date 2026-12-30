@@ -42,9 +42,10 @@ const (
 	wordBundle    = "Bundle"
 	wordTag       = "getTag"
 	wordGlobal    = methodAddGlobal
+	wordLive      = "AsLiveComponent"
 )
 
-var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal}
+var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal, wordLive}
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
@@ -53,13 +54,14 @@ func Reads(src []byte) bool {
 
 // App is what an application adds to Twig.
 type App struct {
-	autoload  *composer.Autoload
-	arena     *types.Arena
-	callables []registered
-	additions syntax.Additions
-	globals   []global
-	roots     []root
-	bundles   bundles
+	autoload   *composer.Autoload
+	arena      *types.Arena
+	callables  []registered
+	additions  syntax.Additions
+	globals    []global
+	components components
+	roots      []root
+	bundles    bundles
 }
 
 // Discover reads the extensions of the packages that ask for Twig and those of the project, which come
@@ -85,6 +87,11 @@ func Discover(p plugins.Project) (*App, error) {
 	}
 	if p.Installs(packageTwigBundle) {
 		if err := app.readBundle(p.Host.FS); err != nil {
+			return nil, err
+		}
+	}
+	if p.Installs(packageComponents) {
+		if err := app.readComponents(p.Host.FS); err != nil {
 			return nil, err
 		}
 	}
