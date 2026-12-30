@@ -156,6 +156,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `analyzer` | Report type errors, and get the type of any expression |
 | `codex` | Get classes, members and functions with their types across inheritance |
 | `types` | Build, combine and compare PHP types |
+| `search` | Find what a project declares by a part of its name |
 | `signature` | Write a declaration in one line with its full types, and find the parameter that an argument is for |
 | `stub` | Write a class, function or constant that `codex` knows as PHP |
 

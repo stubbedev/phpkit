@@ -1,0 +1,26 @@
+""
+  whole: trait { App\Kept} in Kept.php
+  whole: class { App\User} in User.php
+  whole: interface { App\Uses} in User.php
+  whole: function { App\user} in functions.php
+  whole: constant { App\USER_LIMIT} in functions.php
+  whole: enum { App\UnderSizeError} in User.php
+"User"
+  whole: enum case {App\UnderSizeError User} in User.php
+  whole: class { App\User} in User.php
+  whole: function { App\user} in functions.php
+  start: method {App\User userName} in User.php
+  start: constant { App\USER_LIMIT} in functions.php
+  letters: enum { App\UnderSizeError} in User.php
+"name"
+  whole: property {App\User name} in User.php
+  part: method {App\User userName} in User.php
+"app\\u"
+  namespace: class { App\User} in User.php
+  namespace: interface { App\Uses} in User.php
+  namespace: function { App\user} in functions.php
+  namespace: constant { App\USER_LIMIT} in functions.php
+  namespace: enum { App\UnderSizeError} in User.php
+"cons"
+  part: constructor {App\User __construct} in User.php
+"xyz"
