@@ -228,6 +228,17 @@ func (t *Table) Of(branch int) []Outcome {
 	return t.Outcomes[from:to]
 }
 
+// CaseAt gives the outcome of a switch that the case at an offset leads to.
+func (t *Table) CaseAt(branch, offset uint32) uint32 {
+	from, to := t.Range(int(branch))
+	for i := from; i < to; i++ {
+		if of := t.Outcomes[i]; of.Kind == SwitchCase && of.Span.Start <= offset && offset < of.Span.End {
+			return uint32(i)
+		}
+	}
+	return uint32(to - 1)
+}
+
 // UnitAt gives the innermost unit that has an offset.
 func (t *Table) UnitAt(offset uint32) int {
 	at := sort.Search(len(t.Units), func(i int) bool { return t.Units[i].Span.Start > offset }) - 1

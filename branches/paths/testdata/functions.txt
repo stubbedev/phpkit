@@ -1,0 +1,165 @@
+function unionOfEdges(bool $a, bool $b): string
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+  Returned IfFalse IfFalse
+function sameCondition(?string $s): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+function impliedByShortCircuit(bool $a, bool $b): int
+  all: 5 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned Evaluate IfTrue
+  Returned Evaluate IfFalse IfTrue
+  Returned ShortCircuit IfFalse IfFalse
+function rewritten(bool $a): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+function referenced(bool $a): int
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+  Returned IfFalse IfFalse
+function flips(bool &$a): void
+  all: 1 returned, 0 left
+  possible: 1 returned, 0 left
+  Returned 
+function writtenInALoop(bool $a): int
+  all: 10 returned, 0 left
+  possible: 6 returned, 0 left
+  Returned LoopBack IfTrue LoopExit IfFalse
+  Returned LoopBack IfTrue LoopAgain IfTrue
+  Returned LoopBack IfTrue LoopAgain IfFalse
+  Returned LoopBack IfFalse LoopExit IfTrue
+  Returned LoopBack IfFalse LoopAgain IfTrue
+  Returned LoopBack IfFalse LoopAgain IfFalse
+function literals(int $k): int
+  all: 6 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned MatchArm(0) IfFalse
+  Returned MatchArm(1) IfTrue
+  Returned MatchArm(2) IfFalse
+function repeatedLiteral(int $k): int
+  all: 6 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned MatchArm(0) IfTrue
+  Returned MatchArm(2) IfFalse
+function foldedLiteral(int $k): int
+  all: 8 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned MatchArm(0) IfFalse
+  Returned MatchArm(2) IfTrue
+  Returned MatchArm(3) IfFalse
+function extracts(bool $a): int
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+  Returned IfFalse IfFalse
+function mutableObject(ArrayObject $o): int
+  all: 4 returned, 0 left
+  possible: 1 returned, 0 left
+  Returned IfTrue IfTrue
+function truthyAndNull(mixed $v): int
+  all: 4 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+  Returned IfFalse IfFalse
+function parameters(int|string $v): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+function instance(object $o): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfFalse IfFalse
+function repeatedCall(): int
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+  Returned IfFalse IfFalse
+function alternates(): bool
+  all: 1 returned, 0 left
+  possible: 1 returned, 0 left
+  Returned 
+function assignedAnew(bool $a): int
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfTrue IfFalse
+  Returned IfFalse IfTrue
+  Returned IfFalse IfFalse
+function assignedInOneBranch(int $k): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfFalse IfFalse
+function assignedInEveryBranch(int $k): string
+  all: 8 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned IfTrue CoalesceValue
+  Returned IfFalse IfTrue IfTrue CoalesceFallback
+  Returned IfFalse IfTrue IfFalse CoalesceValue
+  Returned IfFalse IfFalse CoalesceFallback
+function assignedACondition(int $k): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfFalse IfFalse
+function leftThroughFinally(bool $a, bool $b): int
+  all: 6 returned, 2 left
+  possible: 3 returned, 2 left
+  Left FinallyException IfTrue
+  Left FinallyException IfFalse
+  Returned IfTrue IfTrue Finally IfTrue
+  Returned IfTrue IfFalse Finally IfFalse
+  Returned IfFalse Finally IfTrue
+function matchesTrue(int $k, ?string $s): int
+  all: 6 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned MatchArm(0) IfTrue
+  Returned MatchArm(0) IfFalse
+  Returned MatchArm(1) IfTrue
+  Returned MatchArm(2) IfFalse
+function switchesOverLiterals(int $k): int
+  all: 6 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned SwitchCase(0) IfTrue
+  Returned SwitchCase(0) IfFalse
+  Returned SwitchCase(1) IfFalse
+  Returned SwitchDefault IfFalse
+function switchesOnTrue(?string $s): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned SwitchCase(0) IfFalse
+  Returned SwitchDefault IfTrue
+function numericStrings(string $s): int
+  all: 4 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfTrue IfFalse
+  Returned IfFalse IfFalse
+function matchBesideASwitch(string $a, int $k): int
+  all: 2 returned, 1 left
+  possible: 2 returned, 1 left
+  Returned MatchArm(0) SwitchCase(0)
+  Returned MatchArm(0) SwitchDefault
+  Left MatchNoArm
+function exercise(): void
+  all: 1 returned, 0 left
+  possible: 1 returned, 0 left
+  Returned 

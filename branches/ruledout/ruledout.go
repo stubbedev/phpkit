@@ -214,7 +214,7 @@ func (f *finder) branch(at int) {
 			f.arm(i, m.Subject().ID(), f.result.Answer(analyzer.AskTaken, arm.ID()))
 		}
 	case branches.KindSwitch:
-		f.cases(ast.Narrow[ast.Switch](n))
+		f.cases(at, ast.Narrow[ast.Switch](n))
 	case branches.KindCatch, branches.KindFinally:
 	}
 }
@@ -226,7 +226,7 @@ func (f *finder) tested(loop, condition ast.NodeID) {
 }
 
 // cases asks of each body of a switch the cases that lead to it.
-func (f *finder) cases(n ast.Switch) {
+func (f *finder) cases(at int, n ast.Switch) {
 	subject, cases := n.Subject().ID(), n.Cases()
 	otherwise := false
 	arms := len(f.of) - 1
@@ -240,13 +240,9 @@ func (f *finder) cases(n ast.Switch) {
 			otherwise = true
 			continue
 		}
-		at := one.Span().Start
-		for i := range taken {
-			if span := f.of[i].Span; span.Start <= at && at < span.End {
-				answer := f.result.Answer(analyzer.AskTaken, one.ID())
-				taken[i] = analyzer.Answer{Typed: either(taken[i].Typed, answer.Typed), Native: either(taken[i].Native, answer.Native)}
-			}
-		}
+		i := int(f.table.CaseAt(uint32(at), one.Span().Start)) - f.first
+		answer := f.result.Answer(analyzer.AskTaken, one.ID())
+		taken[i] = analyzer.Answer{Typed: either(taken[i].Typed, answer.Typed), Native: either(taken[i].Native, answer.Native)}
 	}
 	for i, answer := range taken {
 		f.arm(i, subject, answer)

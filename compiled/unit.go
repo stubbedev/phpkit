@@ -1,7 +1,6 @@
 package compiled
 
 import (
-	"cmp"
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -31,8 +30,7 @@ type compiler struct {
 	live  bool
 	lines []uint64
 	jumps []Jump
-	// byNode are the branches in the order of the nodes that they are of.
-	byNode []uint32
+	index branches.Index
 	// folded are the constant expressions that PHP replaced before it compiled them, which then
 	// have the line that it was at.
 	folded    []foldedAt
@@ -91,13 +89,7 @@ func newCompiler(source Source, known Declarations) *compiler {
 	c := &compiler{Source: source, known: known, at: ast.NewLines(source.Text), live: true, line: 1, evaluator: consteval.New(source.Text, source.Names, consteval.Options{})}
 	c.lines = make([]uint64, len(c.at)/wordBits+2)
 	c.jumps = make([]Jump, 0, len(source.Branches.Branches))
-	c.byNode = make([]uint32, len(source.Branches.Branches))
-	for i := range c.byNode {
-		c.byNode[i] = uint32(i)
-	}
-	slices.SortStableFunc(c.byNode, func(x, y uint32) int {
-		return cmp.Compare(source.Branches.Branches[x].Node, source.Branches.Branches[y].Node)
-	})
+	c.index = branches.NewIndex(&source.Branches)
 	return c
 }
 
@@ -116,19 +108,11 @@ func (c *compiler) emitAt(line uint32) {
 	}
 }
 
-func (c *compiler) branch(node ast.NodeID, is func(branches.Kind) bool) uint32 {
-	all := c.Branches.Branches
-	i, _ := slices.BinarySearchFunc(c.byNode, node, func(b uint32, node ast.NodeID) int { return cmp.Compare(all[b].Node, node) })
-	for ; i < len(c.byNode) && all[c.byNode[i]].Node == node; i++ {
-		if is(all[c.byNode[i]].Kind) {
-			return c.byNode[i]
-		}
+func (c *compiler) branchOf(node ast.NodeID, kinds ...branches.Kind) uint32 {
+	if branch, ok := c.index.At(node, kinds...); ok {
+		return branch
 	}
 	return None
-}
-
-func (c *compiler) branchOf(node ast.NodeID, kinds ...branches.Kind) uint32 {
-	return c.branch(node, func(k branches.Kind) bool { return slices.Contains(kinds, k) })
 }
 
 func (c *compiler) outcome(branch uint32, kind branches.OutcomeKind) uint32 {

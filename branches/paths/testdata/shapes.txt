@@ -1,0 +1,142 @@
+public function __construct(public ?Suit $suit, public ?Card $next)
+  all: 1 returned, 0 left
+  possible: 1 returned, 0 left
+  Returned 
+public function over(Card $other): ?string
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned NullsafeValue NullsafeValue NullsafeValue
+  Returned NullsafeValue NullsafeValue NullsafeNull
+  Returned NullsafeValue NullsafeNull
+  Returned NullsafeNull
+function skipped(array $rows): int
+  all: 8 returned, 0 left
+  possible: 5 returned, 0 left
+  Returned LoopBack IfTrue LoopExit IfTrue
+  Returned LoopBack IfTrue LoopAgain
+  Returned LoopBack IfTrue LoopAgain IfTrue
+  Returned LoopBack IfFalse
+  Returned LoopZero IfFalse
+function empties(array $rows): int
+  all: 6 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned LoopBack LoopExit IfTrue
+  Returned LoopBack LoopAgain IfTrue
+  Returned LoopZero IfFalse
+function counts(int $from): int
+  all: 12 returned, 0 left
+  possible: 8 returned, 0 left
+  Returned LoopBack IfTrue LoopBack IfTrue
+  Returned LoopBack IfTrue LoopBack IfFalse LoopAgain
+  Returned LoopBack IfFalse LoopExit LoopBack IfTrue
+  Returned LoopBack IfFalse LoopExit LoopBack IfFalse LoopAgain
+  Returned LoopBack IfFalse LoopAgain LoopBack IfTrue
+  Returned LoopBack IfFalse LoopAgain LoopBack IfFalse LoopAgain
+  Returned LoopZero LoopBack IfTrue
+  Returned LoopZero LoopBack IfFalse LoopAgain
+function again(int $n): int
+  all: 2 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned LoopExit
+  Returned LoopAgain
+function nested(array $rows): ?string
+  all: 9 returned, 0 left
+  possible: 9 returned, 0 left
+  Returned LoopBack LoopBack IfTrue
+  Returned LoopBack LoopBack IfFalse LoopExit LoopExit
+  Returned LoopBack LoopBack IfFalse LoopExit LoopAgain
+  Returned LoopBack LoopBack IfFalse LoopAgain
+  Returned LoopBack LoopBack IfFalse LoopAgain LoopExit
+  Returned LoopBack LoopBack IfFalse LoopAgain LoopAgain
+  Returned LoopBack LoopZero LoopExit
+  Returned LoopBack LoopZero LoopAgain
+  Returned LoopZero
+function guarded(?string $path): string
+  all: 2 returned, 1 left
+  possible: 1 returned, 1 left
+  Left IfTrue
+  Returned IfFalse CoalesceValue
+function handled(?int $n): int
+  all: 6 returned, 3 left
+  possible: 5 returned, 3 left
+  Left FinallyException CoalesceValue
+  Left FinallyException CoalesceFallback
+  Returned CoalesceValue Finally CoalesceValue
+  Left CoalesceFallback
+  Returned Catch(0) Finally CoalesceValue
+  Returned Catch(0) Finally CoalesceFallback
+  Returned Catch(1) Finally CoalesceValue
+  Returned Catch(1) Finally CoalesceFallback
+function around(array $rows): int
+  all: 7 returned, 2 left
+  possible: 4 returned, 2 left
+  Returned LoopBack IfTrue Finally IfTrue LoopExit
+  Returned LoopBack IfTrue Finally IfTrue LoopAgain
+  Returned LoopBack IfFalse Finally IfFalse
+  Returned LoopZero
+  Left FinallyException IfTrue
+  Left FinallyException IfFalse
+function falls(int $k): int
+  all: 8 returned, 0 left
+  possible: 6 returned, 0 left
+  Returned SwitchCase(0) IfTrue
+  Returned SwitchCase(0) IfFalse
+  Returned SwitchCase(1) IfFalse
+  Returned SwitchCase(2) IfTrue
+  Returned SwitchCase(2) IfFalse
+  Returned SwitchDefault IfFalse
+function unmatched(Suit $suit): int
+  all: 4 returned, 2 left
+  possible: 2 returned, 0 left
+  Returned IfTrue MatchArm(0)
+  Returned IfFalse MatchArm(1)
+function either(bool $a, bool $b): int
+  all: 10 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned Evaluate IfTrue Evaluate IfTrue
+  Returned Evaluate IfFalse ShortCircuit IfFalse
+  Returned ShortCircuit IfTrue ShortCircuit IfTrue
+function listed(array $pair): int
+  all: 5 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned Evaluate IfTrue
+  Returned Evaluate IfFalse IfFalse
+  Returned ShortCircuit IfFalse IfTrue
+function read(string $text): int
+  all: 4 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfFalse IfTrue
+function kept(?int $n): int
+  all: 5 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue IfTrue
+  Returned IfFalse IfFalse IfFalse
+function jumps(int $n): int
+  a goto leads through the function
+static fn (?Card $card) => $card?->suit === null && $card === null
+  all: 4 returned, 0 left
+  possible: 4 returned, 0 left
+  Returned NullsafeValue Evaluate
+  Returned NullsafeValue ShortCircuit
+  Returned NullsafeNull Evaluate
+  Returned NullsafeNull ShortCircuit
+function perhaps(bool $a): ?int
+  all: 12 returned, 0 left
+  possible: 6 returned, 0 left
+  Returned IfTrue CoalesceValue IfTrue
+  Returned IfTrue CoalesceValue IfFalse IfTrue
+  Returned IfTrue CoalesceValue IfFalse IfFalse
+  Returned IfFalse CoalesceFallback IfTrue
+  Returned IfFalse CoalesceFallback IfFalse IfTrue
+  Returned IfFalse CoalesceFallback IfFalse IfFalse
+function latest(array $rows): int
+  all: 20 returned, 2 left
+  possible: 5 returned, 2 left
+  Returned LoopBack CoalesceFallback LoopExit Finally IfTrue IfTrue
+  Returned LoopBack CoalesceFallback LoopExit Finally IfTrue IfFalse
+  Returned LoopBack CoalesceFallback LoopAgain Finally IfTrue IfTrue
+  Returned LoopBack CoalesceFallback LoopAgain Finally IfTrue IfFalse
+  Returned LoopZero Finally IfTrue IfFalse
+  Left FinallyException IfTrue
+  Left FinallyException IfFalse
