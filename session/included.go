@@ -1,12 +1,14 @@
 package session
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -39,8 +41,8 @@ func (i Inspection) Included(path string, include ast.Include) (string, bool) {
 	if to == token.TextNone {
 		return token.TextNone, false
 	}
-	if !filepath.IsAbs(to) {
+	if !filepath.IsAbs(to) && !os.IsPathSeparator(to[0]) {
 		to = filepath.Join(dir, to)
 	}
-	return filepath.Clean(to), true
+	return hostfs.OnVolumeOf(to, path), true
 }

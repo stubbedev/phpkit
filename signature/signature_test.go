@@ -3,6 +3,7 @@ package signature_test
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,7 +68,9 @@ func TestOf(t *testing.T) {
 				out.WriteString(lineDeprecated)
 			}
 		}
-		for file := range in.Files() {
+		for _, file := range slices.SortedFunc(in.Files(), func(a, b *codex.File) int {
+			return strings.Compare(filepath.ToSlash(a.Path()), filepath.ToSlash(b.Path()))
+		}) {
 			if (session.Location{Path: file.Path()}).Builtin() {
 				continue
 			}

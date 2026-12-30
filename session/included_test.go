@@ -29,7 +29,9 @@ func TestIncluded(t *testing.T) {
 	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 		if include, ok := ast.As[ast.Include](n); ok {
 			to, known := seen.Included(path, include)
-			fmt.Fprintf(&out, lineIncluded, include.Operand().Span().Text(seen.Src), filepath.ToSlash(strings.TrimPrefix(to, root.Dir)), known)
+			to = strings.TrimPrefix(to, root.Dir)
+			to = filepath.ToSlash(strings.TrimPrefix(to, filepath.VolumeName(to)))
+			fmt.Fprintf(&out, lineIncluded, include.Operand().Span().Text(seen.Src), to, known)
 		}
 		return true
 	})
