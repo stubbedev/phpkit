@@ -246,7 +246,36 @@ func (s *Session) References(ctx context.Context, of ...Symbol) ([]Reference, er
 	return search.found, nil
 }
 
+// ReferencesIn is References in one analysed file only.
+func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
+	seen, err := s.InspectUses(path)
+	if err != nil {
+		return nil, err
+	}
+	search := s.widened(of)
+	s.findIn(search, path, seen)
+	return search.found, nil
+}
+
 func (s *Session) search(ctx context.Context, of []Symbol) (*referenceSearch, error) {
+	search := s.widened(of)
+	if path, ok := search.onlyIn(); ok {
+		if seen, err := s.InspectUses(path); err == nil {
+			s.findIn(search, path, seen)
+		}
+		return search, ctx.Err()
+	}
+	return search, s.InspectAllUses(ctx, func(path string, seen Inspection) { s.findIn(search, path, seen) })
+}
+
+func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) {
+	s.Read(func(in Declarations) {
+		fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}}.find()
+	})
+}
+
+// widened starts a search with all that has to keep the name of the symbols.
+func (s *Session) widened(of []Symbol) *referenceSearch {
 	search := &referenceSearch{of: slices.Clone(of), members: map[Location]bool{}, parameters: map[Location][]string{}, related: map[Location][]string{}, globals: map[Symbol]bool{}, families: map[string]struct{}{}}
 	for widened := 0; widened < len(search.of); {
 		next := search.of[widened]
@@ -257,18 +286,7 @@ func (s *Session) search(ctx context.Context, of []Symbol) (*referenceSearch, er
 		}
 		s.Read(func(in Declarations) { search.widen(next, in) })
 	}
-	find := func(path string, seen Inspection) {
-		s.Read(func(in Declarations) {
-			fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}}.find()
-		})
-	}
-	if path, ok := search.onlyIn(); ok {
-		if seen, err := s.InspectUses(path); err == nil {
-			find(path, seen)
-		}
-		return search, ctx.Err()
-	}
-	return search, s.InspectAllUses(ctx, find)
+	return search
 }
 
 type referenceSearch struct {

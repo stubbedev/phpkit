@@ -143,20 +143,21 @@ const (
 	chainedFiles      = 1000
 	looksPerFile      = 5
 
-	errVariables   = "variables at %s: %v"
-	errDiffers     = "%s differs:\n%s"
-	errIssues      = "%s reports %v"
-	errNotAnalysed = "%s: got %v, want ErrNotAnalysed"
-	errCount       = "%s has %d issues"
-	errLooks       = "a chain of %d files reaches %d by looking at %d asks"
-	errUnnamed     = "%v names every file or not %s"
-	errTreeHeld    = "the replaced tree of %s is still held"
-	errPosition    = "%s at %s is %s, want %s"
-	errPluginRuns  = "the plugin was built %d times, want %d"
-	errAlias       = "%s is declared before %t, during %t, after %t"
-	errFound       = "%s found: %t"
-	errContext     = "got %v, want %v"
-	errUnreached   = "%s changes %s, which is not named:\n%s\nis now\n%s"
+	errVariables    = "variables at %s: %v"
+	errDiffers      = "%s differs:\n%s"
+	errIssues       = "%s reports %v"
+	errReferencesIn = "%v: by file %v, together %v"
+	errNotAnalysed  = "%s: got %v, want ErrNotAnalysed"
+	errCount        = "%s has %d issues"
+	errLooks        = "a chain of %d files reaches %d by looking at %d asks"
+	errUnnamed      = "%v names every file or not %s"
+	errTreeHeld     = "the replaced tree of %s is still held"
+	errPosition     = "%s at %s is %s, want %s"
+	errPluginRuns   = "the plugin was built %d times, want %d"
+	errAlias        = "%s is declared before %t, during %t, after %t"
+	errFound        = "%s found: %t"
+	errContext      = "got %v, want %v"
+	errUnreached    = "%s changes %s, which is not named:\n%s\nis now\n%s"
 )
 
 func at(tb testing.TB, name string) string {
@@ -1492,6 +1493,23 @@ func TestReferences(t *testing.T) {
 		}
 	}
 	golden.Check(t, referencesGolden, strings.Join(referenceLines(t, s, asked), token.TextNewline))
+	for _, of := range asked {
+		whole, err := s.References(t.Context(), of)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var parts []session.Reference
+		for _, path := range s.Files() {
+			found, err := s.ReferencesIn(path, of)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parts = append(parts, found...)
+		}
+		if !slices.Equal(whole, parts) {
+			t.Errorf(errReferencesIn, of, parts, whole)
+		}
+	}
 }
 
 func TestUseMayUpdate(t *testing.T) {
