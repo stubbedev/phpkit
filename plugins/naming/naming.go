@@ -82,6 +82,12 @@ type Rendering struct {
 	// Variables is the parameter that takes the variables by their names, if any.
 	Variables int
 	Scope     Scope
+	// Closing is an argument with which nothing of the Scope is passed, if there is one.
+	Closing string
+	// Scoping is the parameter that tells whether the Scope is passed, if any.
+	Scoping int
+	// Returned tells that the variables are what the method returns that has the attribute.
+	Returned bool
 }
 
 // Scope tells which variables of the code that renders a template are passed too.

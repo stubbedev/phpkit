@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -138,7 +137,7 @@ func (c Custom) directives() map[string]directive {
 	return own
 }
 
-// Declarations is a source that declares the directives, for DeclarationLexer to read.
+// Declarations is a source that declares the directives, for declaring.Lexer to read.
 func (c Custom) Declarations() string {
 	var out strings.Builder
 	out.WriteString(declaredDirectives)
@@ -151,19 +150,4 @@ func (c Custom) Declarations() string {
 		}
 	}
 	return out.String()
-}
-
-// DeclarationLexer reads PHP whose functions have names that begin with an @ or are braces.
-func DeclarationLexer(dst []lexer.Token, src string, version token.Version) []lexer.Token {
-	begun := len(dst)
-	read := lexer.AppendSyntax(dst, src, version)
-	out := read[:begun]
-	for _, t := range read[begun:] {
-		if last := len(out) - 1; last > begun && out[last-1].Kind == token.Function && out[last].End == t.Start && t.Kind != token.LeftParen {
-			out[last] = lexer.Token{Kind: token.Identifier, Start: out[last].Start, End: t.End}
-			continue
-		}
-		out = append(out, t)
-	}
-	return out
 }

@@ -16,7 +16,6 @@ import (
 
 const (
 	configDir       = "config"
-	templatesDir    = "templates"
 	translationsDir = "translations"
 	envPattern      = ".env*"
 	environmentKey  = "when@"
@@ -24,7 +23,6 @@ const (
 	keyPath         = "path"
 	keySeparator    = "."
 
-	twigExtension      = ".twig"
 	yamlExtension      = ".yaml"
 	ymlExtension       = ".yml"
 	xliffExtension     = ".xlf"
@@ -35,21 +33,22 @@ const (
 	elemSource    = "source"
 	attrResname   = "resname"
 
-	classPsrContainer       = `Psr\Container\ContainerInterface`
-	classContainerImpl      = `Symfony\Component\DependencyInjection\Container`
-	classParameterBagImpl   = `Symfony\Component\DependencyInjection\ParameterBag\ParameterBag`
-	classContainerBagImpl   = `Symfony\Component\DependencyInjection\ParameterBag\ContainerBag`
-	classAutowire           = `Symfony\Component\DependencyInjection\Attribute\Autowire`
-	classURLGeneratorIface  = `Symfony\Component\Routing\Generator\UrlGeneratorInterface`
-	classURLGenerator       = `Symfony\Component\Routing\Generator\UrlGenerator`
-	classRouter             = `Symfony\Component\Routing\Router`
-	classTwig               = `Twig\Environment`
-	classTemplate           = `Symfony\Bridge\Twig\Attribute\Template`
-	classTemplatedEmail     = `Symfony\Bridge\Twig\Mime\TemplatedEmail`
-	classTranslatorContract = `Symfony\Contracts\Translation\TranslatorInterface`
-	classTranslator         = `Symfony\Component\Translation\Translator`
-	classTranslatable       = `Symfony\Component\Translation\TranslatableMessage`
-	functionTranslatable    = `Symfony\Component\Translation\t`
+	classPsrContainer         = `Psr\Container\ContainerInterface`
+	classContainerImpl        = `Symfony\Component\DependencyInjection\Container`
+	classParameterBagImpl     = `Symfony\Component\DependencyInjection\ParameterBag\ParameterBag`
+	classContainerBagImpl     = `Symfony\Component\DependencyInjection\ParameterBag\ContainerBag`
+	classAutowire             = `Symfony\Component\DependencyInjection\Attribute\Autowire`
+	classURLGeneratorIface    = `Symfony\Component\Routing\Generator\UrlGeneratorInterface`
+	classURLGenerator         = `Symfony\Component\Routing\Generator\UrlGenerator`
+	classRouter               = `Symfony\Component\Routing\Router`
+	classTemplate             = `Symfony\Bridge\Twig\Attribute\Template`
+	classTemplatedEmail       = `Symfony\Bridge\Twig\Mime\TemplatedEmail`
+	classTranslatorContract   = `Symfony\Contracts\Translation\TranslatorInterface`
+	classTranslator           = `Symfony\Component\Translation\Translator`
+	classTranslationExtension = `Symfony\Bridge\Twig\Extension\TranslationExtension`
+	classRoutingExtension     = `Symfony\Bridge\Twig\Extension\RoutingExtension`
+	classTranslatable         = `Symfony\Component\Translation\TranslatableMessage`
+	functionTranslatable      = `Symfony\Component\Translation\t`
 
 	methodGet             = "get"
 	methodHas             = "has"
@@ -67,11 +66,12 @@ const (
 	methodRenderBlockView = "renderBlockView"
 	methodRenderForm      = "renderForm"
 	methodStream          = "stream"
-	methodLoad            = "load"
-	methodDisplay         = "display"
+	methodContext         = "context"
 	methodHTMLTemplate    = "htmlTemplate"
 	methodTextTemplate    = "textTemplate"
 	methodTrans           = "trans"
+	methodGetPath         = "getPath"
+	methodGetURL          = "getUrl"
 
 	autowireServiceAt = 1
 	autowireEnvAt     = 3
@@ -87,10 +87,12 @@ var takings = [...]naming.Taking{
 	{Kind: naming.Parameter, Parameter: autowireParamAt, Classes: []string{classAutowire}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.Route, Classes: []string{classURLGeneratorIface, classURLGenerator, classRouter}, Functions: []string{methodGenerate}},
 	{Kind: naming.Route, Classes: []string{classAbstractController}, Functions: []string{methodGenerateURL, methodRedirectToRoute}},
-	{Kind: naming.View, Classes: []string{classAbstractController}, Functions: []string{methodRender, methodRenderView, methodRenderBlock, methodRenderBlockView, methodRenderForm, methodStream}},
-	{Kind: naming.View, Classes: []string{classTwig}, Functions: []string{methodRender, methodDisplay, methodLoad}},
-	{Kind: naming.View, Classes: []string{classTemplate}, Functions: []string{token.TextConstructor}},
-	{Kind: naming.View, Classes: []string{classTemplatedEmail}, Functions: []string{methodHTMLTemplate, methodTextTemplate}},
+	{Kind: naming.View, Classes: []string{classAbstractController}, Functions: []string{methodRender, methodRenderView, methodRenderForm, methodStream}, Rendering: naming.Rendering{Renders: true, Variables: 1}},
+	{Kind: naming.View, Classes: []string{classAbstractController}, Functions: []string{methodRenderBlock, methodRenderBlockView}, Rendering: naming.Rendering{Renders: true, Variables: 2}},
+	{Kind: naming.View, Classes: []string{classTemplate}, Functions: []string{token.TextConstructor}, Rendering: naming.Rendering{Renders: true, Returned: true}},
+	{Kind: naming.View, Classes: []string{classTemplatedEmail}, Functions: []string{methodHTMLTemplate, methodTextTemplate}, Rendering: naming.Rendering{Renders: true}},
+	{Kind: naming.Route, Classes: []string{classRoutingExtension}, Functions: []string{methodGetPath, methodGetURL}},
+	{Kind: naming.Translation, Classes: []string{classTranslationExtension}, Functions: []string{methodTrans}},
 	{Kind: naming.Translation, Classes: []string{classTranslatorContract, classTranslator}, Functions: []string{methodTrans}},
 	{Kind: naming.Translation, Classes: []string{classTranslatable}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{functionTranslatable}},
@@ -100,10 +102,11 @@ var takings = [...]naming.Taking{
 // names tells where the application gives the names that its code has in strings. What bundles
 // and configuration written in PHP give is not among them.
 func names(fsys fs.FS, root string) naming.Names {
-	config, templates, translations := filepath.Join(root, configDir), filepath.Join(root, templatesDir), filepath.Join(root, translationsDir)
+	config, translations := filepath.Join(root, configDir), filepath.Join(root, translationsDir)
 	configured := naming.Listing(fsys, config, yamlExtension, ymlExtension)
 	return naming.Names{
 		Takers: naming.Takers(takings[:]),
+		Adding: []string{methodContext},
 		Code:   []naming.Code{{Kind: naming.Route, In: attributesRoutes, Read: attributeRoutes}},
 		Files: []naming.Files{
 			{Kind: naming.Service, List: configured, Read: inYAML(serviceIDs)},
@@ -113,11 +116,6 @@ func names(fsys fs.FS, root string) naming.Names {
 					return nil
 				}
 				return inYAML(routeNames)(path, text, add)
-			}},
-			{Kind: naming.View, Templates: true, List: naming.Listing(fsys, templates, twigExtension), Read: func(path string, _ naming.Text, add naming.Add) error {
-				rest, _ := hostfs.Within(templates, path)
-				add(filepath.ToSlash(rest), ast.Span{})
-				return nil
 			}},
 			{Kind: naming.Translation, List: naming.Listing(fsys, translations, yamlExtension, ymlExtension), Read: inYAML(func(doc yaml.Node, add naming.Add) { messages(token.TextNone, doc, add) })},
 			{Kind: naming.Translation, List: naming.Listing(fsys, translations, xliffExtension, xliffLongExtension), Read: xliffSources},

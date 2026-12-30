@@ -74,7 +74,7 @@ func newRenders(names *frameworkNames) *renders {
 	r := &renders{names: names, functions: map[string]struct{}{}, adding: map[string]struct{}{}, named: map[string][]templateName{}, passed: map[passingOf]*passing{}}
 	for of, takers := range names.takers {
 		if slices.ContainsFunc(takers, func(t taker) bool { return t.rendering.Renders }) {
-			r.functions[of.Name] = struct{}{}
+			r.functions[lexer.LastSegment(of.Name)] = struct{}{}
 		}
 	}
 	for _, name := range names.Adding {
@@ -123,7 +123,7 @@ func (r *renders) written(in analyzer.Input) []templateName {
 		if !r.mayRender(n, in.Src) {
 			return true
 		}
-		for _, arg := range ast.ArgsOf(n).Args().All() {
+		for _, arg := range argsOf(n).All() {
 			if text, ok := ast.StringValue(arg.Value(), in.Src); ok {
 				found = append(found, templateName{naming.View, text})
 			}
@@ -140,7 +140,7 @@ func (r *renders) written(in analyzer.Input) []templateName {
 // mayRender tells whether a call is of something named as what renders a template. Of which
 // class it is, only the types tell.
 func (r *renders) mayRender(n ast.Node, src string) bool {
-	if n.Kind() == ast.KindNew {
+	if n.Kind() == ast.KindNew || n.Kind() == ast.KindAttribute {
 		_, constructed := r.functions[token.TextConstructor]
 		return constructed
 	}
@@ -162,6 +162,8 @@ func calledName(n ast.Node, src string) (string, bool) {
 		name = ast.Narrow[ast.MethodCall](n).Name()
 	case ast.KindStaticCall:
 		name = ast.Narrow[ast.StaticCall](n).Name()
+	case ast.KindTemplateUse:
+		name = ast.Narrow[ast.TemplateUse](n).Name()
 	default:
 		return token.TextNone, false
 	}
@@ -423,7 +425,7 @@ func (r *passingReader) call(n ast.Node) {
 	if e, ok := ast.As[ast.Switch](n); ok && r.seen.Tree.Template != nil {
 		r.at[e.Subject().Span()] = e.Subject().ID()
 	}
-	args := ast.ArgsOf(n).Args()
+	args := argsOf(n)
 	if name, ok := calledName(n, r.seen.Src); ok && args.Len() > 0 {
 		of := r.seen.TypeOf(args.At(0).Value().ID())
 		switch {
@@ -445,10 +447,12 @@ func (r *passingReader) call(n ast.Node) {
 			continue
 		}
 		call := renderingCall{template: templateName{naming.View, name}, scoped: t.rendering.Scope != naming.ScopeNone}
-		r.addScope(&call, t.rendering.Scope)
+		if call.scoped = call.scoped && !r.closes(t.rendering, by); call.scoped {
+			r.addScope(&call, t.rendering.Scope)
+		}
 		if at := t.rendering.Variables; at > 0 {
 			for j := range args.All() {
-				if parameterOf(by, r.seen.Src, args, j) == at {
+				if by.parameter(j) == at {
 					r.addItems(&call, r.seen.TypeOf(args.At(j).Value().ID()))
 				}
 			}
@@ -457,8 +461,52 @@ func (r *passingReader) call(n ast.Node) {
 			r.addMore(&call, more)
 		}
 		r.addOwn(&call, n)
+		if t.rendering.Returned {
+			r.returned(call, n)
+			continue
+		}
 		r.calls = append(r.calls, call)
 	}
+}
+
+// returned adds a call for each return of the method that has an attribute.
+func (r *passingReader) returned(call renderingCall, attribute ast.Node) {
+	_, method := r.seen.Scan.Around(attribute.Span().Start)
+	if method == (codex.Member{}) {
+		return
+	}
+	ast.Walk(r.seen.Tree.Program(), func(n ast.Node) bool {
+		if at := n.Span(); at.End <= method.Span().Start || at.Start >= method.Span().End {
+			return false
+		}
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl, ast.KindClassDecl:
+			return n.Span().Start < method.Span().Start
+		case ast.KindReturn:
+			one := call
+			one.passed = slices.Clone(call.passed)
+			if value := ast.Narrow[ast.Return](n).Value(); !value.IsNil() {
+				r.addItems(&one, r.seen.TypeOf(value.ID()))
+			}
+			r.calls = append(r.calls, one)
+		}
+		return true
+	})
+}
+
+// closes tells whether a call says that nothing of its scope is passed.
+func (r *passingReader) closes(rendering naming.Rendering, by given) bool {
+	for i, arg := range by.args.All() {
+		if rendering.Closing != token.TextNone {
+			if text, ok := ast.StringValue(arg.Value(), r.seen.Src); ok && text == rendering.Closing {
+				return true
+			}
+		}
+		if rendering.Scoping > 0 && by.parameter(i) == rendering.Scoping && r.seen.TypeOf(arg.Value().ID()).Kind() == types.KindFalse {
+			return true
+		}
+	}
+	return false
 }
 
 // addOwn adds what the object that renders passes of itself.

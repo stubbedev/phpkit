@@ -219,6 +219,30 @@ What `<x-card>` has is a `naming.Component`. Its name is given by a template, by
 class, or by what a provider or package registers: `Blade::component()` and its
 kin, `loadViewComponentsAs()`, `loadViewsFrom()` and `View::addNamespace()`.
 
+`twig` reads Twig, in the directories that a `FilesystemLoader` is given, those of
+`config/packages/twig.yaml` and those of bundles:
+
+| In the template | Read as |
+| --- | --- |
+| `{{ a.b }}` | an `ast.TemplateUse`: an item, a property, a constant or a method `b`, `getB`, `isB` or `hasB` |
+| `a\|f(b)`, `f(b)`, `a is t` and operators that PHP does not have | an `ast.TemplateUse` of what they run |
+| `{% if %}`, `{% for %}`, `{% set %}`, operators as in PHP | the PHP they stand for |
+| `{% include %}`, `{% extends %}` and other tags | an `ast.TemplateUse` with the expressions in them |
+
+What a filter, function, test or operator runs is what the extensions of the
+project and its packages register, with `new TwigFilter()` and its kin or with
+`#[AsTwigFilter]`, or else what Twig declares itself. An extension gives
+that to the analyzer as an `analyzer.TemplateExtension`, so another language can
+say the same of its own.
+
+Variables are those that a call passes which renders the template, as for Blade:
+of `Environment::render()`, `{% include %}` with its scope, `with` and `only`, and
+with `symfony` of `$this->render()`, `#[Template]` and `TemplatedEmail`. To them come
+`loop`, `_self`, `_context`, `_charset`, the globals and `app`.
+
+What is not known yet: macros, `{% types %}`, blocks as names, and what
+`addGlobal()` adds in code.
+
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.
 

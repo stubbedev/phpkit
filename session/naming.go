@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/cursor"
@@ -226,6 +227,15 @@ func (s *Session) NameAt(path string, offset uint32) (use NameUse, ok bool, err 
 	if use, ok := s.names.tagAt(seen, offset); ok {
 		return use, true, nil
 	}
+	if u, ok := filteredAt(seen.Tree, seen.Src, offset); ok {
+		at := u.Object().Span()
+		at.Start, at.End = at.Start+1, at.End-1
+		use = NameUse{Text: at.Text(seen.Src), Written: seen.Src[at.Start:offset], Span: at}
+		s.Read(func(in Declarations) {
+			use.Kind, ok = s.names.taken(seen, in, u.Node(), filtered)
+		})
+		return use, ok, nil
+	}
 	arg, ok := cursor.CallArgAt(seen.Tree, seen.Src, offset)
 	call := arg.Call.Node()
 	if !ok {
@@ -243,6 +253,67 @@ func (s *Session) NameAt(path string, offset uint32) (use NameUse, ok bool, err 
 	return use, ok, nil
 }
 
+// given are the arguments of a call or an attribute, whose parameters are those of by.
+type given struct {
+	by      codex.Member
+	leading int
+	args    ast.Nodes[ast.Arg]
+	src     string
+	// template tells that names are spelled as in a template.
+	template bool
+}
+
+// filtered is the index of what a filter of a template is of, which is given before the arguments.
+const filtered = -1
+
+// parameter gives the position of the parameter that takes an argument.
+func (g given) parameter(index int) int {
+	if index == filtered {
+		return g.leading - 1
+	}
+	name := g.args.At(index).Name()
+	if name.IsNil() || g.by == (codex.Member{}) {
+		return g.leading + index
+	}
+	wanted := name.Span().Text(g.src)
+	if g.template {
+		wanted = analyzer.TemplateParameter(g.by, wanted)
+	}
+	return slices.IndexFunc(slices.Collect(g.by.Params()), func(p codex.Param) bool { return p.Name() == wanted })
+}
+
+// givenStrings gives the strings that are given to a call, by their indexes.
+func givenStrings(n ast.Node, src string) iter.Seq2[int, ast.Expr] {
+	return func(yield func(int, ast.Expr) bool) {
+		if u, ok := ast.As[ast.TemplateUse](n); ok && u.Use() == token.TemplateFilter {
+			if _, ok := ast.StringValue(u.Object(), src); ok && !yield(filtered, u.Object()) {
+				return
+			}
+		}
+		for i, arg := range argsOf(n).All() {
+			if _, ok := ast.StringValue(arg.Value(), src); ok && !yield(i, arg.Value()) {
+				return
+			}
+		}
+	}
+}
+
+// filteredAt gives the filter of a template that a string at an offset is given to.
+func filteredAt(tree *ast.File, src string, offset uint32) (u ast.TemplateUse, ok bool) {
+	if tree.Template == nil {
+		return u, false
+	}
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		if one, is := ast.As[ast.TemplateUse](n); is && one.Use() == token.TemplateFilter {
+			if _, text := ast.StringValue(one.Object(), src); text && one.Object().Span().Start < offset && offset < one.Object().Span().End {
+				u, ok = one, true
+			}
+		}
+		return !ok
+	})
+	return u, ok
+}
+
 // argsOf gives the arguments of a call or an attribute.
 func argsOf(n ast.Node) ast.Nodes[ast.Arg] {
 	if attribute, ok := ast.As[ast.Attribute](n); ok {
@@ -257,21 +328,21 @@ func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Node, 
 	return t.kind, ok
 }
 
-// taking gives the parameter that takes a name, and what is called, if that is declared.
-func (n *frameworkNames) taking(seen Inspection, in Declarations, call ast.Node, index int) (taker, codex.Member, bool) {
+// taking gives the parameter that takes a name, and what the call is given.
+func (n *frameworkNames) taking(seen Inspection, in Declarations, call ast.Node, index int) (taker, given, bool) {
+	to := given{args: argsOf(call), src: seen.Src, template: call.Kind() == ast.KindTemplateUse}
 	if attribute, ok := ast.As[ast.Attribute](call); ok {
 		class, ok := codex.ClassNamed(attribute.Name(), codex.Source{Text: seen.Src, Names: seen.Names})
 		if !ok {
-			return taker{}, codex.Member{}, false
+			return taker{}, given{}, false
 		}
-		var constructor codex.Member
 		if k, ok := in.Class(class.Name); ok {
 			if look, ok := k.Method(token.TextConstructor); ok {
-				constructor = look.Member()
+				to.by = look.Member()
 			}
 		}
-		t, ok := n.takenBy(calledSymbol(class.Name, token.TextConstructor), constructor, seen, call, index)
-		return t, constructor, ok
+		t, ok := n.takenBy(calledSymbol(class.Name, token.TextConstructor), to, index)
+		return t, to, ok
 	}
 	for _, use := range seen.Uses(call.ID()) {
 		of, ok := declared(use, in)
@@ -282,34 +353,26 @@ func (n *frameworkNames) taking(seen Inspection, in Declarations, call ast.Node,
 		if of.Class != (codex.ClassLike{}) {
 			class = of.Class.Name()
 		}
-		if t, ok := n.takenBy(calledSymbol(class, of.Member.Name()), of.Member, seen, call, index); ok {
-			return t, of.Member, true
+		to.by, to.leading = of.Member, use.Leading
+		if t, ok := n.takenBy(calledSymbol(class, of.Member.Name()), to, index); ok {
+			return t, to, true
 		}
 	}
-	return taker{}, codex.Member{}, false
+	return taker{}, given{}, false
 }
 
-func (n *frameworkNames) takenBy(called Symbol, by codex.Member, seen Inspection, call ast.Node, index int) (taker, bool) {
+func (n *frameworkNames) takenBy(called Symbol, by given, index int) (taker, bool) {
 	takers := n.takers[called]
 	if len(takers) == 0 {
 		return taker{}, false
 	}
-	index = parameterOf(by, seen.Src, argsOf(call), index)
+	index = by.parameter(index)
 	for _, t := range takers {
 		if t.parameter == index {
 			return t, true
 		}
 	}
 	return taker{}, false
-}
-
-// parameterOf gives the position of the parameter that takes an argument.
-func parameterOf(by codex.Member, src string, args ast.Nodes[ast.Arg], index int) int {
-	name := args.At(index).Name()
-	if name.IsNil() || by == (codex.Member{}) {
-		return index
-	}
-	return slices.IndexFunc(slices.Collect(by.Params()), func(p codex.Param) bool { return p.Name() == name.Span().Text(src) })
 }
 
 // tagAt gives the name of the component that a tag of a template has at an offset.
@@ -364,12 +427,12 @@ func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) (
 		}
 		s.Read(func(in Declarations) {
 			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
-				for i, arg := range argsOf(n).All() {
-					if text, ok := ast.StringValue(arg.Value(), seen.Src); !ok || text != name {
+				for i, x := range givenStrings(n, seen.Src) {
+					if text, _ := ast.StringValue(x, seen.Src); text != name {
 						continue
 					}
 					if of, ok := s.names.taken(seen, in, n, i); ok && of == kind {
-						at := arg.Value().Span()
+						at := x.Span()
 						found = append(found, Location{Path: path, Span: ast.Span{Start: at.Start + 1, End: at.End - 1}})
 					}
 				}

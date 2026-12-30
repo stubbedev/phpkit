@@ -1,0 +1,232 @@
+<?php
+
+namespace Twig\Filter;
+
+function abs(int|float|string|null $value): int|float {}
+/**
+ * @template V
+ * @param iterable<V> $items
+ * @return list<array<V>>
+ */
+function batch($items, int|float $size, mixed $fill = null, bool $preserve_keys = true): array {}
+function capitalize(string|\Stringable|int|float|bool|null $string): string {}
+/**
+ * @param iterable $array
+ * @return array<mixed>
+ */
+function column($array, int|string $name, int|string|null $index = null): array {}
+function convert_encoding(string|\Stringable|int|float|bool|null $string, string $to, string $from): string {}
+function date(\DateTimeInterface|\DateInterval|string|int|float|null $date, ?string $format = null, \DateTimeZone|string|false|null $timezone = null): string {}
+/** @return \DateTime|\DateTimeImmutable */
+function date_modify(\DateTimeInterface|string|int|float|null $date, string $modifier) {}
+/**
+ * @template V
+ * @template D
+ * @param V $value
+ * @param D $default
+ * @return D|(V is null|false|'' ? never : V)
+ */
+function default($value, $default = '') {}
+function e(mixed $string, string $strategy = 'html', ?string $charset = null, bool $autoescape = false): string {}
+function escape(mixed $string, string $strategy = 'html', ?string $charset = null, bool $autoescape = false): string {}
+/**
+ * @template K
+ * @template V
+ * @param iterable<K, V> $array
+ * @param callable(V, K): mixed $arrow
+ * @return array<K, V>
+ */
+function filter($array, $arrow) {}
+/**
+ * @template V
+ * @param iterable<V> $array
+ * @param callable(V, array-key): mixed $arrow
+ * @return V|null
+ */
+function find($array, $arrow) {}
+/**
+ * @template V = mixed
+ * @param iterable<V>|string|\Stringable|int|float|bool|null $item
+ * @return ($item is iterable ? V|false : string)
+ */
+function first($item) {}
+function format(string|\Stringable|int|float|bool|null $format, mixed ...$values): string {}
+function invoke(\Closure $arrow, mixed ...$arguments): mixed {}
+function join(iterable|string|float|int|bool|null $value, string $glue = '', ?string $and = null): string {}
+function json_encode(mixed $value, int $flags = 0, int $depth = 512): string|false {}
+/**
+ * @template K = array-key
+ * @param iterable<K, mixed> $array
+ * @return list<K>
+ */
+function keys($array): array {}
+/**
+ * @template V = mixed
+ * @param iterable<V>|string|\Stringable|int|float|bool|null $item
+ * @return ($item is iterable ? V|false : string)
+ */
+function last($item) {}
+/** @return int<0, max> */
+function length(mixed $thing): int {}
+function lower(string|\Stringable|int|float|bool|null $string): string {}
+/**
+ * @template K
+ * @template V
+ * @template R
+ * @param iterable<K, V> $array
+ * @param callable(V, K): R $arrow
+ * @return array<K, R>
+ */
+function map($array, $arrow) {}
+/**
+ * @template K
+ * @template V
+ * @param iterable<K, V> ...$arrays
+ * @return array<K, V>
+ */
+function merge(...$arrays): array {}
+function nl2br(string|\Stringable|int|float|bool|null $string): string {}
+function number_format(mixed $number, ?int $decimal = null, ?string $decimal_point = null, ?string $thousand_sep = null): string {}
+/**
+ * @template T
+ * @param T $value
+ * @return T
+ */
+function raw($value) {}
+/**
+ * @template K
+ * @template V
+ * @template I
+ * @template R
+ * @param iterable<K, V> $array
+ * @param callable(R|I, V, K): R $arrow
+ * @param I $initial
+ * @return R|I
+ */
+function reduce($array, $arrow, $initial = null) {}
+function replace(string|\Stringable|int|float|bool|null $str, iterable $from): string {}
+/**
+ * @template K = array-key
+ * @template V = mixed
+ * @param iterable<K, V>|string|\Stringable|int|float|bool|null $item
+ * @return ($item is iterable ? array<K, V> : string)
+ */
+function reverse($item, bool $preserve_keys = false) {}
+/** @param 'common'|'ceil'|'floor' $method */
+function round(int|float|string|null $value, int|float $precision = 0, string $method = 'common'): float {}
+/**
+ * @template V
+ * @param iterable<V>|string $item
+ * @return ($item is iterable ? list<V> : string)
+ */
+function shuffle($item) {}
+/**
+ * @template K = array-key
+ * @template V = mixed
+ * @param iterable<K, V>|string|\Stringable|int|float|bool|null $item
+ * @return ($item is iterable ? array<K, V> : string)
+ */
+function slice($item, int $start, ?int $length = null, bool $preserve_keys = false) {}
+/**
+ * @template K
+ * @template V
+ * @param iterable<K, V> $array
+ * @param (callable(V, V): int)|null $arrow
+ * @return array<K, V>
+ */
+function sort($array, $arrow = null): array {}
+function spaceless(string|\Stringable|int|float|bool|null $content): string {}
+/** @return list<string> */
+function split(string|\Stringable|int|float|bool|null $value, string $delimiter, ?int $limit = null): array {}
+/** @param string[]|string|null $allowable_tags */
+function striptags(string|\Stringable|int|float|bool|null $string, $allowable_tags = null): string {}
+function title(string|\Stringable|int|float|bool|null $string): string {}
+function trim(string|\Stringable|int|float|bool|null $string, ?string $character_mask = null, string $side = 'both'): string {}
+function upper(string|\Stringable|int|float|bool|null $string): string {}
+function url_encode(string|array|int|float|null $url): string {}
+
+namespace Twig\Function;
+
+function attribute(mixed $variable, mixed $attribute, array $arguments = []): mixed {}
+function block(string $name, ?string $template = null): string {}
+function constant(string $constant, ?object $object = null, bool $check_defined = false): mixed {}
+/**
+ * @template V
+ * @param array<V> $values
+ * @return V
+ */
+function cycle($values, int $position): mixed {}
+/** @return \DateTime|\DateTimeImmutable */
+function date(\DateTimeInterface|string|int|float|null $date = null, \DateTimeZone|string|false|null $timezone = null) {}
+function dump(mixed ...$vars): string {}
+/**
+ * @template T of \UnitEnum
+ * @param class-string<T> $enum
+ * @return T
+ */
+function enum(string $enum): \UnitEnum {}
+/**
+ * @template T of \UnitEnum
+ * @param class-string<T> $enum
+ * @return list<T>
+ */
+function enum_cases(string $enum): array {}
+/** @param string|array<string|\Twig\TemplateWrapper>|\Twig\TemplateWrapper $template */
+function include($template, array $variables = [], bool $with_context = true, bool $ignore_missing = false, bool $sandboxed = false): string|\Twig\Markup {}
+/** @param string|array<string|\Twig\TemplateWrapper>|\Twig\TemplateWrapper $template */
+function include_only($template, array $variables = [], bool $ignore_missing = false): string|\Twig\Markup {}
+function parent(): string {}
+function random(mixed $values = null, ?int $max = null): mixed {}
+function source(string $name, bool $ignore_missing = false): string {}
+function template_from_string(string|\Stringable $template, ?string $name = null): \Twig\TemplateWrapper {}
+
+namespace Twig\Test;
+
+function constant(mixed $value, string $constant, ?object $object = null): bool {}
+function defined(mixed $value): bool {}
+function divisible_by(int|float|string|null $value, int $by): bool {}
+function empty(mixed $value): bool {}
+function even(mixed $value): bool {}
+/** @phpstan-assert-if-true false $value */
+function false(mixed $value): bool {}
+/** @phpstan-assert-if-true iterable $value */
+function iterable(mixed $value): bool {}
+/** @phpstan-assert-if-true iterable|object $value */
+function mapping(mixed $value): bool {}
+/** @phpstan-assert-if-true null $value */
+function none(mixed $value): bool {}
+/** @phpstan-assert-if-true null $value */
+function null(mixed $value): bool {}
+function odd(mixed $value): bool {}
+function same_as(mixed $value, mixed $other): bool {}
+/** @phpstan-assert-if-true iterable $value */
+function sequence(mixed $value): bool {}
+/** @phpstan-assert-if-true true $value */
+function true(mixed $value): bool {}
+
+namespace Twig\Operator;
+
+function ends_with(mixed $value, mixed $suffix): bool {}
+function floor(mixed $dividend, mixed $divisor): int {}
+/** @param callable $arrow */
+function has_every(iterable $values, $arrow): bool {}
+/** @param callable $arrow */
+function has_some(iterable $values, $arrow): bool {}
+function in(mixed $value, mixed $values): bool {}
+function matches(string|\Stringable|int|float|bool|null $value, string $pattern): bool {}
+function not_in(mixed $value, mixed $values): bool {}
+/** @return list<int|float|string> */
+function range(int|float|string $start, int|float|string $end): array {}
+function starts_with(mixed $value, mixed $prefix): bool {}
+
+namespace Twig\Tag;
+
+function apply(): string {}
+function else(): bool {}
+function embed(mixed $template, mixed ...$with): void {}
+function extends(mixed $template): void {}
+function from(mixed $template, string ...$names): void {}
+function import(mixed $template, string $as): void {}
+function include(mixed $template, mixed ...$with): void {}
+function use(mixed $template, string ...$names): void {}
+function with(mixed ...$with): void {}

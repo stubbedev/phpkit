@@ -1,0 +1,1 @@
+{"autoload": {"psr-4": {"App\\": "src/", "Acme\\Blog\\": "modules/Blog/", "Twig\\": "vendor/twig/twig/src/", "Symfony\\Component\\HttpKernel\\": "vendor/symfony/http-kernel/", "Acme\\Tools\\": "vendor/acme/twig-tools/src/"}}}

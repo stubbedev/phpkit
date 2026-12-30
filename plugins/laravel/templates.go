@@ -9,6 +9,7 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/declaring"
 	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/types"
@@ -97,6 +98,6 @@ func (app *App) templates(fsys fs.FS) ([]plugins.Template, error) {
 	slices.Sort(files)
 	return []plugins.Template{
 		{Is: func(path string) bool { return hostfs.HasSuffix(path, blade.Extension) }, Lex: blade.Lexer(app.directives), Files: slices.Compact(files)},
-		{Is: func(path string) bool { return path == blade.Path }, Lex: blade.DeclarationLexer},
+		{Is: func(path string) bool { return path == blade.Path }, Lex: declaring.Lexer},
 	}, nil
 }

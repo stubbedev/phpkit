@@ -1,0 +1,1 @@
+{"packages": [{"name": "twig/twig", "install-path": "../twig/twig"}, {"name": "symfony/twig-bundle", "install-path": "../symfony/twig-bundle", "require": {"twig/twig": "^3"}}, {"name": "acme/twig-tools", "install-path": "../acme/twig-tools", "require": {"twig/twig": "^3"}}]}

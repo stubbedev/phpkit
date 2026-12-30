@@ -138,6 +138,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `laravel`, `symfony`, `nette`, `laminas`, `cakephp`, `codeigniter`, `yii` | frameworks |
 | `wordpress`, `drupal`, `magento` | CMS and shops |
 | `doctrine` | databases |
+| `twig`, and Blade in `laravel` | templates |
 | `phpunit`, `mockery`, `prophecy`, `assert` | tests and assertions |
 
 [What each one knows, and how to write your own](docs/extensions.md).

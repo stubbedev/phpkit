@@ -22,7 +22,7 @@ const (
 	errNoName   = "no route %s in %+v"
 )
 
-func TestNames(t *testing.T) { namingtest.Check(t, namedApp, laravel.Plugin(), namedGolden) }
+func TestNames(t *testing.T) { namingtest.Check(t, namedApp, namedGolden, laravel.Plugin()) }
 
 func TestNamesFollowTheFiles(t *testing.T) {
 	dir, s := namingtest.Open(t, namedApp, laravel.Plugin())

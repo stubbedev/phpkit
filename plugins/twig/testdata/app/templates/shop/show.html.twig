@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% set total = order.total %}
+{{ order.number }} {{ order.total }} {{ order.shipped }} {{ order.discount }} {{ order.note }} {{ order.CURRENCY }}
+{{ order.missing }} {{ order.secret }} {{ order.withNote() }} {{ order.withNote(total) }} {{ order.withNote('x').nothing }}
+{{ total|price }} {{ total|price(5) }} {{ total|price(currency = 5) }}
+{{ user|initials }} {{ total|format_percent_number }} {{ user|format_percent_number }}
+{{ latest_order(3).numbr }} {{ latest_order('x').number }} {{ locale().x }}
+{% for line in order.lines %}
+    {{ loop.index }} {{ loop.indx }} {{ line.quantity }} {{ line.quantitty }} {{ line.labels.any }}
+    {% include 'shop/line.html.twig' %}
+    {{ include('shop/alone.html.twig', {line: line}, with_context = false) }}
+    {% include 'shop/alone.html.twig' with {line: line} only %}
+{% else %}
+    {{ order.lines|first.titel }}
+{% endfor %}
+{{ names.a }} {{ names.c }} {{ names.c|default('none').x }}
+{% if order.whatever is defined %}{{ order.whatever }} {{ order.whatever.x }}{% endif %}
+{% if order is paid and names is paid %}{% endif %}
+{{ order.lines|map(l => l.title)|join(', ') }} {{ order.lines|map(l => l.titel)|join(', ') }}
+{{ order.lines|filter(l => l.quantity > 1)|first.titel }} {{ order.lines[0:2]|last.titel }} {{ order.lines[:1]|last.titel }}
+{{ total|intval.x }} {{ (total // 2).x }} {{ (1..3).x }} {{ (user in names).x }}
+{% set text %}caption{% endset %}{{ text.nothing }}
+{{ max(1, total).x }}
+{{ names is paid }} {{ total|price(names) }} {{ total|price(currency = names) }}
+{% if names is paid %}{% endif %}
+{% if order is paid %}{{ order is paid }}{% endif %}
+{% set nothing = none %}{{ nothing.x }} {{ nothing?.x }} {{ nothing ?? 'x' }}
+{{ order.lines|reduce((sum, l) => sum + l.quantity, 0).x }} {{ order.lines|sort((a, b) => a.titel <=> b.titel)|length.x }}
+{{ order.lines|column('title')|first }} {{ [1, 2]|merge([3])|first.x }} {{ {a: 1}|keys|first.x }}
+{{ scripts()|first }} {{ scripts(1)|first }} {{ total|spell(in_language: 'da') }} {{ total|spell(inLanguage: 5) }} {{ total|spell(language: 'da') }}
+{% if position is empty %}{% set position = 'top' %}{% endif %}{% if position == 'side' %}{{ position }}{% endif %}

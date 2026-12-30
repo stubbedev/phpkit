@@ -27,14 +27,14 @@ const (
 	errNoNameAt = "%s %q is used at %d of %s, and NameAt gives %+v, %v"
 )
 
-// Open opens a project with one plugin.
-func Open(t *testing.T, app string, plugin plugins.Plugin) (dir string, s *session.Session) {
+// Open opens a project with some plugins.
+func Open(t *testing.T, app string, with ...plugins.Plugin) (dir string, s *session.Session) {
 	t.Helper()
 	dir, err := filepath.Abs(app)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err = session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel), plugin)
+	s, err = session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel), with...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,9 +43,9 @@ func Open(t *testing.T, app string, plugin plugins.Plugin) (dir string, s *sessi
 
 // Check compares the names of a project and their uses with a golden file, and asks for each at
 // its place.
-func Check(t *testing.T, app string, plugin plugins.Plugin, goldenFile string) {
+func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 	t.Helper()
-	dir, s := Open(t, app, plugin)
+	dir, s := Open(t, app, with...)
 	analysed := s.Files()
 	slashed := func(path string) string {
 		return filepath.ToSlash(strings.TrimPrefix(path, dir+string(filepath.Separator)))
