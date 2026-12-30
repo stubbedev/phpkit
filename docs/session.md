@@ -288,6 +288,8 @@ func uses(ctx context.Context, s *session.Session) error {
   properties. There are none in a project without destructors.
 - An `include` has a `UseInclude` with the path of the file, whose nodes tell what
   running it does, and one that is not known where the path or the file is not.
+- `Inspection.Included(path, include)` gives the path of that file also where it is not
+  there, as long as every part of it is known.
 - A callable handed to a builtin that calls it at once is both a `UseCallable` and
   a `UseImplicitCall`.
 - A method is the one the class of the expression has. An object of a subclass

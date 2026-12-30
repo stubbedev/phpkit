@@ -1,0 +1,8 @@
+https://example.org/a?b=c&d#e, included false
+https://example.org/a(b, included false
+http://example.org/, included false
+https://[bad, included false
+__DIR__ . '/../shop.php', included true
+https://example.org/, included false
+https://example.net/x, included false
+'a.php', included true

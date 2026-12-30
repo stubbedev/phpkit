@@ -1,0 +1,10 @@
+__DIR__ . '/' . NAME . '.php': "/src/other.php" true
+dirname(__DIR__) . '/lib/there.php': "/lib/there.php" true
+'beside.php': "/src/beside.php" true
+'absent.php': "/src/absent.php" true
+__DIR__ . '/../lib/absent.php': "/lib/absent.php" true
+__FILE__: "/src/start.php" true
+'/etc/absent.php': "/etc/absent.php" true
+$any: "" false
+"$any.php": "" false
+'': "" false
