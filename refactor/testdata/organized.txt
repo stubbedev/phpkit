@@ -1,0 +1,16 @@
+braced.php
+  braced.php:4: "" becomes "    use ArrayObject;\n"
+  braced.php:5: "    use ArrayObject;\n" becomes ""
+  braced.php:15: "    use ArrayObject;\n" becomes ""
+
+mixed.php
+  mixed.php:7: "use function strlen;\nuse App\\Support\\Labels;\nuse App\\Models\\User;\nuse const PHP_EOL;\n" becomes ""
+  mixed.php:12: "Admin as Chief;\nuse App\\Reports\\Neighbou" becomes "Use"
+  mixed.php:15: "" becomes "use function strlen;\nuse const PHP_EOL;\n"
+
+ordered.php
+
+returns.php
+  returns.php:3: "use Foo\\Zoo;\r\n" becomes ""
+  returns.php:5: "Not" becomes "Zoo"
+
