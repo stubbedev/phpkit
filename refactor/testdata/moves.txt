@@ -1,0 +1,8 @@
+src/Models/User.php src/Domain/Person.php App\Domain
+src/Models/User.php src/Models/Account.php App\Models
+src/Models/Level.php src/Level.php App
+src/Models/Admin.php src/Support/Admin.php App\Support
+src/Support/Labels.php src/Models/Labels.php App\Models
+src/Support/Labels.php src/Names.php App
+src/Point.php src/Models/Geometry/Dot.php App\Models\Geometry
+src/functions.php src/Support/functions.php App\Support

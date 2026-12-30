@@ -1,0 +1,68 @@
+src/Models/User.php to src/Domain/Person.php
+  /run.php:16: "App\\Models\\User" becomes "App\\Domain\\Person"
+  /run.php:44: "User" becomes "Person"
+  /src/Models/Admin.php:7: "" becomes "use App\\Domain\\Person;\n"
+  /src/Models/Admin.php:9: "User" becomes "Person"
+  /src/Models/User.php:5: "App\\Models" becomes "App\\Domain"
+  /src/Models/User.php:9: "User" becomes "Person"
+  /src/Support/Labels.php:7: "App\\Models\\User" becomes "App\\Domain\\Person"
+  /src/Support/Labels.php:13: "User" becomes "Person"
+  /src/Support/Labels.php:21: "User" becomes "Person"
+  /src/Support/Labels.php:23: "User" becomes "Person"
+  /src/functions.php:7: "App\\Models\\User" becomes "App\\Domain\\Person"
+  /src/functions.php:42: "User" becomes "Person"
+
+src/Models/User.php to src/Models/Account.php
+  /run.php:16: "App\\Models\\User" becomes "App\\Models\\Account"
+  /run.php:44: "User" becomes "Account"
+  /src/Models/Admin.php:9: "User" becomes "Account"
+  /src/Models/User.php:9: "User" becomes "Account"
+  /src/Support/Labels.php:7: "App\\Models\\User" becomes "App\\Models\\Account"
+  /src/Support/Labels.php:13: "User" becomes "Account"
+  /src/Support/Labels.php:21: "User" becomes "Account"
+  /src/Support/Labels.php:23: "User" becomes "Account"
+  /src/functions.php:7: "App\\Models\\User" becomes "App\\Models\\Account"
+  /src/functions.php:42: "User" becomes "Account"
+
+src/Models/Level.php to src/Level.php
+  /run.php:15: "App\\Models\\Level" becomes "App\\Level"
+  /src/Models/Admin.php:7: "" becomes "use App\\Level;\n"
+  /src/Models/Level.php:5: "App\\Models" becomes "App"
+  /src/Statements.php:7: "App\\Models\\Level" becomes "App\\Level"
+
+src/Models/Admin.php to src/Support/Admin.php
+  /run.php:14: "App\\Models\\Admin" becomes "App\\Support\\Admin"
+  /src/Models/Admin.php:5: "App\\Models" becomes "App\\Support"
+  /src/Models/Admin.php:7: "" becomes "use App\\Models\\User;\n"
+  /src/Models/Admin.php:7: "" becomes "use App\\Models\\Level;\n"
+
+src/Support/Labels.php to src/Models/Labels.php
+  /run.php:19: "App\\Support\\Labels" becomes "App\\Models\\Labels"
+  /src/Models/Admin.php:7: "App\\Support\\Labels" becomes "App\\Models\\Labels"
+  /src/Models/User.php:7: "App\\Support\\Labels" becomes "App\\Models\\Labels"
+  /src/Support/Labels.php:5: "App\\Support" becomes "App\\Models"
+
+src/Support/Labels.php to src/Names.php
+  /run.php:19: "App\\Support\\Labels" becomes "App\\Names"
+  /run.php:49: "Labels" becomes "Names"
+  /src/Models/Admin.php:7: "App\\Support\\Labels" becomes "App\\Names"
+  /src/Models/Admin.php:29: "Labels" becomes "Names"
+  /src/Models/User.php:7: "App\\Support\\Labels" becomes "App\\Names"
+  /src/Models/User.php:36: "Labels" becomes "Names"
+  /src/Support/Labels.php:5: "App\\Support" becomes "App"
+  /src/Support/Labels.php:11: "Labels" becomes "Names"
+
+src/Point.php to src/Models/Geometry/Dot.php
+  /run.php:17: "App\\Point" becomes "App\\Models\\Geometry\\Dot"
+  /run.php:53: "Point" becomes "Dot"
+  /src/Point.php:5: "App" becomes "App\\Models\\Geometry"
+  /src/Point.php:7: "Point" becomes "Dot"
+  /src/Point.php:31: "Point" becomes "Dot"
+
+src/functions.php to src/Support/functions.php
+  /run.php:50: "App\\average" becomes "\\App\\Support\\average"
+  /run.php:51: "App\\shout" becomes "\\App\\Support\\shout"
+  /run.php:52: "App\\twice" becomes "\\App\\Support\\twice"
+  /src/Support/Labels.php:9: "App\\upper" becomes "App\\Support\\upper"
+  /src/functions.php:5: "App" becomes "App\\Support"
+
