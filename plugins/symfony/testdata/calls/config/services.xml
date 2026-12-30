@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<container>
+    <services>
+        <service id="reports.xml" class="App\Service\Reports">
+            <call method="warmUp"/>
+            <factory class="App\Service\Reports" method="create"/>
+            <tag name="kernel.event_listener" event="order.lost" method="onPaid"/>
+        </service>
+    </services>
+</container>

@@ -1,0 +1,9 @@
+status:
+    path: /status/{format}
+    controller: App\Controller\Status::index
+    methods: [GET, HEAD]
+
+health:
+    path: /health
+    defaults:
+        _controller: App\Controller\Status

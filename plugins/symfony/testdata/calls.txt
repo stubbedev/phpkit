@@ -1,0 +1,106 @@
+App\Command\ImportCommand::configure
+	src/Command/ImportCommand.php:9 command certain
+	src/Command/Nightly.php:13 command app:import certain
+App\Command\ImportCommand::execute
+	src/Command/ImportCommand.php:9 command certain
+	src/Command/Nightly.php:13 command app:import certain
+App\Command\Nightly::clean
+	src/Command/Nightly.php:8 schedule certain
+App\Controller\PostController::__construct
+	src/Controller/PostController.php:22 route App\Controller\PostController::show certain
+	src/Controller/PostController.php:30 route App\Controller\PostController::pay certain
+	tests/PostTest.php:12 route GET /posts/* certain
+	tests/PostTest.php:14 route POST /posts/7/pay certain
+App\Controller\PostController::show
+	src/Controller/PostController.php:22 route App\Controller\PostController::show certain
+	tests/PostTest.php:12 route GET /posts/* certain
+App\Controller\PostController::pay
+	src/Controller/PostController.php:30 route App\Controller\PostController::pay certain
+	tests/PostTest.php:14 route POST /posts/7/pay certain
+App\Controller\Status::index
+	config/routes.yaml:1 route App\Controller\Status::index certain
+	src/Controller/PostController.php:37 route certain
+	tests/PostTest.php:13 route GET /status/json certain
+App\Controller\Status::__invoke
+	config/routes.yaml:6 route App\Controller\Status::__invoke certain
+App\EventListener\PaidListener::onKernelRequest
+	src/EventListener/PaidListener.php:8 event kernel.request possible
+App\EventListener\PaidListener::byName
+	src/Controller/PostController.php:35 event order.paid certain
+	src/EventListener/PaidListener.php:9 event order.paid possible
+App\EventListener\PaidListener::byType
+	src/Controller/PostController.php:35 event App\Message\OrderPaid certain
+	src/Controller/PostController.php:35 event App\Message\OrderPaid possible
+App\EventListener\SendInvoiceHandler::__invoke
+	src/Controller/PostController.php:34 job App\Message\SendInvoice certain
+App\EventListener\Subscriber::getSubscribedEvents
+	src/EventListener/Subscriber.php:8 hook possible
+App\EventListener\Subscriber::onPaid
+	src/Controller/PostController.php:35 event App\Message\OrderPaid certain
+	src/Controller/PostController.php:35 event App\Message\OrderPaid possible
+	src/EventListener/Subscriber.php:13 event App\Message\OrderPaid certain
+App\EventListener\Subscriber::onResponse
+	src/EventListener/Subscriber.php:14 event kernel.response certain
+App\EventListener\Subscriber::afterResponse
+	src/EventListener/Subscriber.php:14 event kernel.response certain
+App\Form\PostType::buildForm
+	src/Controller/PostController.php:27 validation certain
+	src/Form/PostType.php:8 validation certain
+App\Form\PostType::transform
+	src/Form/PostType.php:8 hook possible
+App\Form\PostType::reverseTransform
+	src/Form/PostType.php:8 hook possible
+App\Security\PostVoter::supports
+	src/Controller/PostController.php:25 policy view certain
+	src/Security/PostVoter.php:7 policy certain
+App\Security\PostVoter::voteOnAttribute
+	src/Controller/PostController.php:25 policy view certain
+	src/Security/PostVoter.php:7 policy certain
+App\Service\Reports::__construct
+	config/services.php:10 service certain
+	config/services.xml:4 service certain
+	config/services.yaml:8 service certain
+	src/Controller/PostController.php:23 service certain
+App\Service\Reports::setClock
+	src/Service/Reports.php:13 service certain
+App\Service\Reports::setLogger
+	config/services.php:11 service certain
+	config/services.yaml:8 service certain
+App\Service\Reports::warmUp
+	config/services.xml:5 service certain
+	config/services.yaml:8 service certain
+App\Service\Reports::onPaid
+	config/services.php:12 event order.refunded certain
+	config/services.xml:7 event order.lost certain
+	config/services.yaml:8 event order.paid certain
+	src/Controller/PostController.php:35 event order.paid certain
+App\Service\Reports::create
+	config/services.php:10 service certain
+	config/services.xml:6 service certain
+	config/services.yaml:8 service certain
+App\Validator\EvenValidator::validate
+	src/Validator/Even.php:8 validation certain
+	src/Validator/EvenValidator.php:8 validation certain
+entry App\Command\ImportCommand::configure
+entry App\Command\ImportCommand::execute
+entry App\Command\Nightly::clean
+entry App\Controller\PostController::__construct
+entry App\Controller\PostController::pay
+entry App\Controller\PostController::show
+entry App\Controller\Status::__invoke
+entry App\Controller\Status::index
+entry App\EventListener\PaidListener::byName
+entry App\EventListener\PaidListener::onKernelRequest
+entry App\EventListener\Subscriber::getSubscribedEvents
+entry App\Form\PostType::buildForm
+entry App\Form\PostType::reverseTransform
+entry App\Form\PostType::transform
+entry App\Security\PostVoter::supports
+entry App\Security\PostVoter::voteOnAttribute
+entry App\Service\Reports::__construct
+entry App\Service\Reports::create
+entry App\Service\Reports::onPaid
+entry App\Service\Reports::setClock
+entry App\Service\Reports::setLogger
+entry App\Service\Reports::warmUp
+entry App\Validator\EvenValidator::validate

@@ -13,6 +13,6 @@ func Plugin(options ...Option) plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Extend: app.Extend, Names: names(p.Host.FS, p.Autoload.Dir())}, nil
+		return plugins.Facts{Extend: app.Extend, Names: names(p.Host.FS, p.Autoload.Dir()), Calls: app.calls(p)}, nil
 	}, Reads: Reads}
 }

@@ -1,0 +1,14 @@
+services:
+    _defaults:
+        autowire: true
+
+    App\:
+        resource: '../src/'
+
+    App\Service\Reports:
+        factory: ['App\Service\Reports', 'create']
+        calls:
+            - setLogger: ['@logger']
+            - [warmUp]
+        tags:
+            - { name: kernel.event_listener, event: order.paid, method: onPaid }
