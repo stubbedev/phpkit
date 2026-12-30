@@ -498,7 +498,7 @@ func (r *passingReader) returned(call renderingCall, attribute ast.Node) {
 func (r *passingReader) closes(rendering naming.Rendering, by given) bool {
 	for i, arg := range by.args.All() {
 		if rendering.Closing != token.TextNone {
-			if text, ok := ast.StringValue(arg.Value(), r.seen.Src); ok && text == rendering.Closing {
+			if text, ok := r.seen.TypeOf(arg.Value().ID()).StringValue(); ok && text == rendering.Closing {
 				return true
 			}
 		}
