@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -58,6 +59,7 @@ type App struct {
 	contextuals  []ContextualBinding
 	models       map[string]discovery.Model
 	attributes   map[extension.Member]accessor
+	directives   blade.Custom
 	loading      migrationSources
 	migrations   discovery.Migrations
 	version      token.Version
@@ -225,7 +227,7 @@ func (app *App) Model(class string) (discovery.Model, bool) {
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
-	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) {
+	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) {
 		return true
 	}
 	if discovery.MentionsMigrations(src) {

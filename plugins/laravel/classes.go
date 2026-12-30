@@ -35,6 +35,8 @@ const (
 	classGuard           = `Illuminate\Contracts\Auth\Guard`
 	classStatefulGuard   = `Illuminate\Contracts\Auth\StatefulGuard`
 	classAuthFactory     = `Illuminate\Contracts\Auth\Factory`
+	classBladeFacade     = `Illuminate\Support\Facades\Blade`
+	classBladeCompiler   = `Illuminate\View\Compilers\BladeCompiler`
 	classAuthFacade      = `Illuminate\Support\Facades\Auth`
 	classRequest         = `Illuminate\Http\Request`
 	classFilesystem      = `Illuminate\Contracts\Filesystem\Filesystem`

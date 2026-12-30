@@ -5,6 +5,9 @@
 4: property $nope accessed on string "$title->nope"
 5: property $nope accessed on array{b: int}|array{string} "$tags->nope"
 8: property $title accessed on App\Models\Product|null, which might be null "$product->title"
+10: property $gone accessed on float|int "$count->gone"
+12: property $other accessed on float|int "$count->other"
+14: property $last accessed on float|int "$count->last"
 View::make('shop.page' to View::make('shop.part', named true:
 1: PHPDoc tag @var for variable $errors with no value type in iterable type array ""
 2: property App\Models\Product::$nope does not exist "$product->nope"
@@ -12,6 +15,9 @@ View::make('shop.page' to View::make('shop.part', named true:
 4: property $nope accessed on string "$title->nope"
 5: property $nope accessed on array{string} "$tags->nope"
 6: property $nope accessed on bool "$only->nope"
+10: property $gone accessed on int "$count->gone"
+12: property $other accessed on int "$count->other"
+14: property $last accessed on int "$count->last"
 View::make('shop.part' to View::make('shop.page', named true:
 1: PHPDoc tag @var for variable $errors with no value type in iterable type array ""
 2: property $nope accessed on App\Models\Product|null, which might be null "$product->nope"
@@ -19,3 +25,6 @@ View::make('shop.part' to View::make('shop.page', named true:
 4: property $nope accessed on string "$title->nope"
 5: property $nope accessed on array{b: int}|array{string} "$tags->nope"
 8: property $title accessed on App\Models\Product|null, which might be null "$product->title"
+10: property $gone accessed on float|int "$count->gone"
+12: property $other accessed on float|int "$count->other"
+14: property $last accessed on float|int "$count->last"

@@ -208,8 +208,8 @@ Literals are passed as their general type, as other code may render the template
 with a computed name. After a change of what renders a template, `Change.Files`
 names the template too.
 
-Fixes and refactorings are not offered in templates. Directives of the
-application itself are not known.
+Directives that the application adds with `Blade::directive()` and `Blade::if()`
+are read too. Fixes and refactorings are not offered in templates.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

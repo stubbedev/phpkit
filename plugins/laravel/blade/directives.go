@@ -3,6 +3,7 @@ package blade
 import (
 	_ "embed"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/lexer"
@@ -103,6 +104,21 @@ var directives = func() map[string]directive {
 
 // Custom are the directives that an application adds, by Blade::directive() and Blade::if().
 type Custom struct{ Calls, Conditions []string }
+
+// Add adds those of others that are not among them yet.
+func (c *Custom) Add(other Custom) {
+	c.Calls = addNew(c.Calls, other.Calls)
+	c.Conditions = addNew(c.Conditions, other.Conditions)
+}
+
+func addNew(names, more []string) []string {
+	for _, name := range more {
+		if !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
 
 func (c Custom) directives() map[string]directive {
 	if len(c.Calls)+len(c.Conditions) == 0 {

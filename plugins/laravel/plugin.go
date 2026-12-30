@@ -18,11 +18,10 @@ func Plugin(options ...Option) plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		custom := blade.Custom{}
-		templates, err := app.templates(p.Host.FS, custom)
+		templates, err := app.templates(p.Host.FS)
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: custom.Declarations()}}, Extend: app.Extend, Names: app.names(p.Host.FS), Templates: templates}, nil
+		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: app.directives.Declarations()}}, Extend: app.Extend, Names: app.names(p.Host.FS), Templates: templates}, nil
 	}, Reads: Reads}
 }

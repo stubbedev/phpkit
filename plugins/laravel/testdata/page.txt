@@ -4,3 +4,6 @@
 4: property $nope accessed on string "$title->nope"
 5: property $nope accessed on array{b: int}|array{string} "$tags->nope"
 8: property $title accessed on App\Models\Product|null, which might be null "$product->title"
+10: property $gone accessed on int|string "$count->gone"
+12: property $other accessed on int|string "$count->other"
+14: property $last accessed on int|string "$count->last"

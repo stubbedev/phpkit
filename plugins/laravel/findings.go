@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -27,6 +28,7 @@ type Findings struct {
 	accessors   []foundAccessor
 	models      []foundModel
 	attributes  []foundAttribute
+	directives  blade.Custom
 	migrates    bool
 	ownQuery    bool
 	arena       *types.Arena
@@ -115,6 +117,7 @@ func (app *App) add(found *Findings) {
 	for _, m := range found.models {
 		app.models[m.class] = m.model
 	}
+	app.directives.Add(found.directives)
 	for _, a := range found.attributes {
 		app.attributes[a.member] = a.read
 	}

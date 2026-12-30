@@ -1,6 +1,7 @@
 package laravel
 
 import (
+	"bytes"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -13,10 +14,12 @@ import (
 )
 
 const (
-	macroMethod = "macro"
-	castsMethod = "casts"
-	macroArgs   = 2
-	builderArg  = 1
+	macroMethod     = "macro"
+	castsMethod     = "casts"
+	directiveMethod = "directive"
+	ifMethod        = token.TextIf
+	macroArgs       = 2
+	builderArg      = 1
 )
 
 type place struct {
@@ -55,10 +58,12 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 		switch n.Kind() {
 		case ast.KindStaticCall:
 			call := ast.Narrow[ast.StaticCall](n)
+			found.directive(f, in.called(f, call.Class()), call.Name(), call.Args().Args())
 			found.methodsAdded(f, in, receiver{class: in.called(f, call.Class())}, call.Name(), call.Args(), 0)
 		case ast.KindMethodCall:
 			call := ast.Narrow[ast.MethodCall](n)
 			to, passed := in.receiver(f, call.Object()), 0
+			found.directive(f, to.class, call.Name(), call.Args().Args())
 			if strings.EqualFold(to.class, classEloquentBuilder) {
 				passed = builderArg
 			}
@@ -85,6 +90,29 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 		}
 		return true
 	})
+}
+
+// directive finds one that the application adds to Blade.
+func (found *Findings) directive(f *phpfile.File, class string, method ast.Expr, args ast.Nodes[ast.Arg]) {
+	if !strings.EqualFold(class, classBladeFacade) && !strings.EqualFold(class, classBladeCompiler) {
+		return
+	}
+	var to *[]string
+	switch {
+	case f.Is(method, directiveMethod):
+		to = &found.directives.Calls
+	case f.Is(method, ifMethod):
+		to = &found.directives.Conditions
+	default:
+		return
+	}
+	if name, ok := macroName(f, args); ok {
+		*to = append(*to, strings.Clone(name))
+	}
+}
+
+func mentionsDirectives(src []byte) bool {
+	return bytes.Contains(src, []byte(classBladeFacade)) || bytes.Contains(src, []byte(classBladeCompiler))
 }
 
 func paramClasses(f *phpfile.File, params ast.Nodes[ast.Param]) map[string]string {

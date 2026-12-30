@@ -19,7 +19,7 @@ import (
 
 const (
 	encodingMagic      = "phplrv\x00\x01"
-	encodingFormat     = 2
+	encodingFormat     = 3
 	encodingName       = "file of Laravel findings"
 	headerSize         = int(unsafe.Sizeof(header{}))
 	headerSummed       = int(unsafe.Offsetof(header{}.sum))
@@ -136,6 +136,8 @@ func (found *Findings) code(c *codec.Codec) {
 		c.Flag(&a.read.stored)
 		found.codeType(c, &a.read.typ)
 	})
+	codec.Texts(c, &found.directives.Calls)
+	codec.Texts(c, &found.directives.Conditions)
 }
 
 // codeType writes a type by its place in the arena, where no type has the
