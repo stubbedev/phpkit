@@ -65,6 +65,10 @@ func HasPrefixFold(s, prefix string) bool {
 	return len(s) >= len(prefix) && EqualFoldASCII(s[:len(prefix)], prefix)
 }
 
+func HasSuffixFold(s, suffix string) bool {
+	return len(s) >= len(suffix) && EqualFoldASCII(s[len(s)-len(suffix):], suffix)
+}
+
 func EqualFoldASCII[A, B ~string | ~[]byte](a A, b B) bool {
 	if len(a) != len(b) {
 		return false

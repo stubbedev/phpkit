@@ -1,0 +1,5 @@
+# A text, a part, and whether the text begins and ends with it.
+"lastName" "NAME" false true
+"nameLast" "Name" true false
+"name" "lastName" false false
+"name" "" true true

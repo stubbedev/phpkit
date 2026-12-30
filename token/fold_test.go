@@ -8,6 +8,8 @@ import (
 
 const (
 	foldCases   = "fold.txt"
+	affixCases  = "affixes.txt"
+	errAffix    = "%q begins and ends with %q: want %v and %v"
 	errCompare  = "CompareFoldASCII(%q, %q) = %d, want %d"
 	errEqual    = "EqualFoldASCII(%q, %q) = %v, want %v"
 	errLower    = "AppendLowerASCII(%q) = %q, want %q"
@@ -56,6 +58,15 @@ func TestCaseASCII(t *testing.T) {
 		}
 		if got := IsLetterASCII(b); got != isLetter {
 			t.Errorf(errLetter, b, got, isLetter)
+		}
+	}
+}
+
+func TestAffixFold(t *testing.T) {
+	for _, c := range casefile.Fixed(t, affixCases, 4) {
+		text, part, prefix, suffix := c[0], c[1], casefile.Bool(t, c[2]), casefile.Bool(t, c[3])
+		if HasPrefixFold(text, part) != prefix || HasSuffixFold(text, part) != suffix {
+			t.Errorf(errAffix, text, part, prefix, suffix)
 		}
 	}
 }

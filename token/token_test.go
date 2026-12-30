@@ -2,6 +2,7 @@ package token
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -35,6 +36,7 @@ const (
 	errFixedTexts     = "fixed texts"
 	errKindClasses    = "kind classes"
 	errIsSemiReserved = "%s: IsSemiReserved() = %v, want %v"
+	errIsOperator     = "%v.IsOperator() = %v, want %v"
 	errIsAssignment   = "%s: IsAssignment() = %v, want %v"
 )
 
@@ -147,6 +149,18 @@ func TestLookups(t *testing.T) {
 	}
 }
 
+func TestWords(t *testing.T) {
+	words := Words()
+	if !slices.IsSorted(words) || len(slices.Compact(slices.Clone(words))) != len(words) {
+		t.Error(words)
+	}
+	for _, word := range []string{TextNull, TextSelf, TextFunction, TextDie} {
+		if !slices.Contains(words, word) {
+			t.Errorf(errKeyword, word, Invalid, false)
+		}
+	}
+}
+
 func TestIsSemiReserved(t *testing.T) {
 	for k, want := range map[Kind]bool{
 		Identifier: true, If: true, Class: true, Abstract: true, TraitConst: true, Enum: true,
@@ -154,6 +168,20 @@ func TestIsSemiReserved(t *testing.T) {
 	} {
 		if got := k.IsSemiReserved(); got != want {
 			t.Errorf(errIsSemiReserved, k, got, want)
+		}
+	}
+}
+
+func TestIsOperator(t *testing.T) {
+	for k, want := range map[Kind]bool{
+		Plus: true, ObjectOperator: true, DoubleColon: true, AmpersandFollowedByVarOrVararg: true, IntCast: true, Question: true, At: true,
+		InstanceOf: false, Comma: false, LeftParen: false, Attribute: false, CloseTag: false, Variable: false, PublicSet: false,
+	} {
+		if got := k.IsOperator(); got != want {
+			t.Errorf(errIsOperator, k, got, want)
+		}
+		if k.IsOperator() && k.IsKeyword() {
+			t.Errorf(errIsOperator, k, true, false)
 		}
 	}
 }

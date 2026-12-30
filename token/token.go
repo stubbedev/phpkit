@@ -761,9 +761,24 @@ func (k Kind) IsVisibility() bool {
 	return k == Public || k == Protected || k == Private
 }
 
+// IsKeyword tells whether the token is a word of the language, as Keyword finds it.
+func (k Kind) IsKeyword() bool { return k >= Abstract && k <= TraitConst }
+
+const operatorStarts = "+-*/%.=!<>&|^~?:@"
+
+// IsOperator tells whether the token joins or changes what is beside it by signs, as +, ->, => and
+// a cast do. A word such as instanceof is a keyword, and a bracket, comma or semicolon neither.
+func (k Kind) IsOperator() bool {
+	if k.Canonical() == Ampersand || k >= IntCast && k <= VoidCast {
+		return true
+	}
+	text := specs[k].text
+	return text != TextNone && strings.IndexByte(operatorStarts, text[0]) >= 0
+}
+
 // IsSemiReserved tells whether a member may have the token as its name.
 func (k Kind) IsSemiReserved() bool {
-	return k == Identifier || k >= Abstract && k <= TraitConst && k != HaltCompiler
+	return k == Identifier || k.IsKeyword() && k != HaltCompiler
 }
 
 const LongestKeyword = len(TextHaltCompiler)
@@ -821,6 +836,17 @@ func Keyword(label string) (Kind, bool) {
 		}
 	}
 	return Invalid, false
+}
+
+// Words gives what the language has a word for, sorted: the keywords, and the constants and class
+// references whose names nothing else can have.
+func Words() []string {
+	words := []string{TextNull, TextTrue, TextFalse, TextSelf, TextParent}
+	for _, e := range keywords.entries {
+		words = append(words, e.text)
+	}
+	slices.Sort(words)
+	return words
 }
 
 func IsUpperASCII(c byte) bool { return CharUpperA <= c && c <= CharUpperZ }
