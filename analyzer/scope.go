@@ -1253,7 +1253,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			dst.vars.remove(i)
 			continue
 		default:
-			joined.maybe, joined.partly = true, v.partly || isLinkKey(v.name)
+			a.joinAlone(&joined, src)
 		}
 		if joined != *v {
 			dst.vars.write(i, joined)
@@ -1269,7 +1269,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		case v.holdsWrittenItems():
 			joined.typ = a.writtenItems(v, src)
 		case v.joinsAlone():
-			joined.maybe, joined.partly = true, v.partly || isLinkKey(v.name)
+			a.joinAlone(&joined, dst)
 		default:
 			continue
 		}
@@ -1278,6 +1278,15 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	a.settleReferences(dst)
 	if dst.made = (madeSlot{}); sameSlot {
 		dst.noteMade(int(made.by)-1, made.before)
+	}
+}
+
+// joinAlone joins a variable with a scope that does not hold it, where it may be set to anything if code
+// ran there that is not known.
+func (a *Analyzer) joinAlone(v *variable, without *scope) {
+	v.maybe, v.partly = true, v.partly || isLinkKey(v.name)
+	if !v.path && without.mayHold(v.name) {
+		v.valued = a.joinedPair(v.valued, documented(a.arena.Mixed(types.MixedAny)))
 	}
 }
 
