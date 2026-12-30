@@ -1,0 +1,2650 @@
+src/Expressions.php: extract: Extract an interface at Expressions
+  Expressions.php:7: "" becomes " implements ExpressionsInterface"
+
+new /src/ExpressionsInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+interface ExpressionsInterface
+{
+    public function sum(int $a, int $b): int;
+
+    public function order(): string;
+
+    public function conditional(?string $value): string;
+
+    /**
+     * @param list<int> $numbers
+     * @return list<int>
+     */
+    public function closures(array $numbers): array;
+
+    /**
+     * @param list<int> $numbers
+     */
+    public function sorted(array $numbers): string;
+
+    public function described(string $name): string;
+
+    public function quoted(): string;
+}
+src/Expressions.php: inline: Inline the variable at $sum = $this->base + $a * $b;
+  Expressions.php:18: "        $sum = $this->base + $a * $b;\n\n" becomes ""
+  Expressions.php:20: "$sum" becomes "($this->base + $a * $b)"
+
+src/Expressions.php: extract: Extract a method at $sum = $this->base + $a * $b;
+  Expressions.php:18: "$sum = $this->base + $a * $b;" becomes "$sum = $this->extracted($a, $b);"
+  Expressions.php:21: "" becomes "\n\n    private function extracted(int $a, int $b): int\n    {\n        $sum = $this->base + $a * $b;\n\n        return $sum;\n    }"
+
+src/Expressions.php: extract: Extract a method at $sum = $this->base + $a * $b;
+  Expressions.php:18: "$sum = $this->base + $a * $b;\n\n        return $sum + strlen('four') - ($a + $b);" becomes "return $this->extracted($a, $b);"
+  Expressions.php:21: "" becomes "\n\n    private function extracted(int $a, int $b): int\n    {\n        $sum = $this->base + $a * $b;\n\n        return $sum + strlen('four') - ($a + $b);\n    }"
+
+src/Expressions.php: extract: Extract a variable at $this->base
+  Expressions.php:18: "" becomes "$base = $this->base;\n        "
+  Expressions.php:18: "$this->base" becomes "$base"
+
+src/Expressions.php: extract: Extract a variable at $this->base + $a * $b
+  Expressions.php:18: "" becomes "$value = $this->base + $a * $b;\n        "
+  Expressions.php:18: "$this->base + $a * $b" becomes "$value"
+
+src/Expressions.php: extract: Extract a method at return $sum + strlen('four') - ($a + $b);
+  Expressions.php:20: "return $sum + strlen('four') - ($a + $b);" becomes "return $this->extracted($sum, $a, $b);"
+  Expressions.php:21: "" becomes "\n\n    private function extracted(int $sum, int $a, int $b): int\n    {\n        return $sum + strlen('four') - ($a + $b);\n    }"
+
+src/Expressions.php: extract: Extract a variable at $sum + strlen('four')
+  Expressions.php:20: "" becomes "$value = $sum + strlen('four');\n        "
+  Expressions.php:20: "$sum + strlen('four')" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $sum + strlen('four') - ($a + $b)
+  Expressions.php:20: "" becomes "$value = $sum + strlen('four') - ($a + $b);\n        "
+  Expressions.php:20: "$sum + strlen('four') - ($a + $b)" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at strlen('four')
+  Expressions.php:20: "" becomes "$strlen = strlen('four');\n        "
+  Expressions.php:20: "strlen('four')" becomes "$strlen"
+
+src/Expressions.php: extract: Extract a variable at 'four'
+  Expressions.php:20: "" becomes "$value = 'four';\n        "
+  Expressions.php:20: "'four'" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'four'
+  Expressions.php:8: "" becomes "\n    private const FOUR = 'four';\n"
+  Expressions.php:20: "'four'" becomes "self::FOUR"
+
+src/Expressions.php: extract: Extract a method at $text = $this->note('one') . $this->note('two');
+  Expressions.php:25: "$text = $this->note('one') . $this->note('two');" becomes "$text = $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = $this->note('one') . $this->note('two');\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a method at $text = $this->note('one') . $this->note('two');
+  Expressions.php:25: "$text = $this->note('one') . $this->note('two');\n        $this->show($this->note('three'), $this->note('four'));" becomes "$text = $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = $this->note('one') . $this->note('two');\n        $this->show($this->note('three'), $this->note('four'));\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a method at $text = $this->note('one') . $this->note('two');
+  Expressions.php:25: "$text = $this->note('one') . $this->note('two');\n        $this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);" becomes "return $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = $this->note('one') . $this->note('two');\n        $this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);\n    }"
+
+src/Expressions.php: extract: Extract a variable at $this->note('one')
+  Expressions.php:25: "" becomes "$note = $this->note('one');\n        "
+  Expressions.php:25: "$this->note('one')" becomes "$note"
+
+src/Expressions.php: extract: Extract a variable at $this->note('one') . $this->note('two')
+  Expressions.php:25: "" becomes "$value = $this->note('one') . $this->note('two');\n        "
+  Expressions.php:25: "$this->note('one') . $this->note('two')" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at 'one'
+  Expressions.php:25: "" becomes "$value = 'one';\n        "
+  Expressions.php:25: "'one'" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'one'
+  Expressions.php:8: "" becomes "\n    private const ONE = 'one';\n"
+  Expressions.php:25: "'one'" becomes "self::ONE"
+
+src/Expressions.php: extract: Extract a constant at 'two'
+  Expressions.php:8: "" becomes "\n    private const TWO = 'two';\n"
+  Expressions.php:25: "'two'" becomes "self::TWO"
+
+src/Expressions.php: extract: Extract a method at $this->show($this->note('three'), $this->note('four'));
+  Expressions.php:26: "$this->show($this->note('three'), $this->note('four'));" becomes "$this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(): void\n    {\n        $this->show($this->note('three'), $this->note('four'));\n    }"
+
+src/Expressions.php: extract: Extract a method at $this->show($this->note('three'), $this->note('four'));
+  Expressions.php:26: "$this->show($this->note('three'), $this->note('four'));\n        $i = 1;" becomes "$i = $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(): int\n    {\n        $this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n\n        return $i;\n    }"
+
+src/Expressions.php: extract: Extract a method at $this->show($this->note('three'), $this->note('four'));
+  Expressions.php:26: "$this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n        $list = [$i++, $i + 1, $i];" becomes "$list = $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    /**\n     * @return list<int>\n     */\n    private function extracted(): array\n    {\n        $this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $list;\n    }"
+
+src/Expressions.php: extract: Extract a method at $this->show($this->note('three'), $this->note('four'));
+  Expressions.php:26: "$this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);" becomes "return $this->extracted($text);"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        $this->show($this->note('three'), $this->note('four'));\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);\n    }"
+
+src/Expressions.php: extract: Extract a variable at $this->note('three')
+  Expressions.php:26: "" becomes "$note = $this->note('three');\n        "
+  Expressions.php:26: "$this->note('three')" becomes "$note"
+
+src/Expressions.php: extract: Extract a variable at 'three'
+  Expressions.php:26: "" becomes "$value = 'three';\n        "
+  Expressions.php:26: "'three'" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'three'
+  Expressions.php:8: "" becomes "\n    private const THREE = 'three';\n"
+  Expressions.php:26: "'three'" becomes "self::THREE"
+
+src/Expressions.php: extract: Extract a constant at 'four'
+  Expressions.php:8: "" becomes "\n    private const FOUR = 'four';\n"
+  Expressions.php:26: "'four'" becomes "self::FOUR"
+
+src/Expressions.php: extract: Extract a method at $i = 1;
+  Expressions.php:27: "$i = 1;" becomes "$i = $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(): int\n    {\n        $i = 1;\n\n        return $i;\n    }"
+
+src/Expressions.php: extract: Extract a method at $i = 1;
+  Expressions.php:27: "$i = 1;\n        $list = [$i++, $i + 1, $i];" becomes "$list = $this->extracted();"
+  Expressions.php:31: "" becomes "\n\n    /**\n     * @return list<int>\n     */\n    private function extracted(): array\n    {\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $list;\n    }"
+
+src/Expressions.php: extract: Extract a method at $i = 1;
+  Expressions.php:27: "$i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);" becomes "return $this->extracted($text);"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        $i = 1;\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);\n    }"
+
+src/Expressions.php: extract: Extract a variable at 1
+  Expressions.php:27: "" becomes "$value = 1;\n        "
+  Expressions.php:27: "1" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 1
+  Expressions.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Expressions.php:27: "1" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at $list = [$i++, $i + 1, $i];
+  Expressions.php:28: "$list = [$i++, $i + 1, $i];" becomes "$list = $this->extracted($i);"
+  Expressions.php:31: "" becomes "\n\n    /**\n     * @return list<int>\n     */\n    private function extracted(int $i): array\n    {\n        $list = [$i++, $i + 1, $i];\n\n        return $list;\n    }"
+
+src/Expressions.php: extract: Extract a method at $list = [$i++, $i + 1, $i];
+  Expressions.php:28: "$list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);" becomes "return $this->extracted($i, $text);"
+  Expressions.php:31: "" becomes "\n\n    private function extracted(int $i, string $text): string\n    {\n        $list = [$i++, $i + 1, $i];\n\n        return $text . implode(',', $this->log) . implode(',', $list);\n    }"
+
+src/Expressions.php: extract: Extract a variable at [$i++, $i + 1, $i]
+  Expressions.php:28: "" becomes "$value = [$i++, $i + 1, $i];\n        "
+  Expressions.php:28: "[$i++, $i + 1, $i]" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $i++
+  Expressions.php:28: "" becomes "$value = $i++;\n        "
+  Expressions.php:28: "$i++" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 1
+  Expressions.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Expressions.php:28: "1" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at return $text . implode(',', $this->log) . implode(',', $list
+  Expressions.php:30: "return $text . implode(',', $this->log) . implode(',', $list);" becomes "return $this->extracted($text, $list);"
+  Expressions.php:31: "" becomes "\n\n    /**\n     * @param list<int> $list\n     */\n    private function extracted(string $text, array $list): string\n    {\n        return $text . implode(',', $this->log) . implode(',', $list);\n    }"
+
+src/Expressions.php: extract: Extract a variable at $text . implode(',', $this->log)
+  Expressions.php:30: "" becomes "$value = $text . implode(',', $this->log);\n        "
+  Expressions.php:30: "$text . implode(',', $this->log)" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $text . implode(',', $this->log) . implode(',', $list)
+  Expressions.php:30: "" becomes "$value = $text . implode(',', $this->log) . implode(',', $list);\n        "
+  Expressions.php:30: "$text . implode(',', $this->log) . implode(',', $list)" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at implode(',', $this->log)
+  Expressions.php:30: "" becomes "$implode = implode(',', $this->log);\n        "
+  Expressions.php:30: "implode(',', $this->log)" becomes "$implode"
+
+src/Expressions.php: extract: Extract a variable at ','
+  Expressions.php:30: "" becomes "$value = ',';\n        "
+  Expressions.php:30: "','" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at ','
+  Expressions.php:8: "" becomes "\n    private const VALUE = ',';\n"
+  Expressions.php:30: "','" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a variable at $this->log
+  Expressions.php:30: "" becomes "$log = $this->log;\n        "
+  Expressions.php:30: "$this->log" becomes "$log"
+
+src/Expressions.php: extract: Extract a constant at ','
+  Expressions.php:8: "" becomes "\n    private const VALUE = ',';\n"
+  Expressions.php:30: "','" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at $this->log[] = $word;
+  Expressions.php:35: "$this->log[] = $word;" becomes "$this->extracted($word);"
+  Expressions.php:38: "" becomes "\n\n    private function extracted(string $word): void\n    {\n        $this->log[] = $word;\n    }"
+
+src/Expressions.php: extract: Extract a method at $this->log[] = $word;
+  Expressions.php:35: "$this->log[] = $word;\n\n        return $word . count($this->log);" becomes "return $this->extracted($word);"
+  Expressions.php:38: "" becomes "\n\n    private function extracted(string $word): string\n    {\n        $this->log[] = $word;\n\n        return $word . count($this->log);\n    }"
+
+src/Expressions.php: extract: Extract a method at return $word . count($this->log);
+  Expressions.php:37: "return $word . count($this->log);" becomes "return $this->extracted($word);"
+  Expressions.php:38: "" becomes "\n\n    private function extracted(string $word): string\n    {\n        return $word . count($this->log);\n    }"
+
+src/Expressions.php: extract: Extract a variable at $word . count($this->log)
+  Expressions.php:37: "" becomes "$value = $word . count($this->log);\n        "
+  Expressions.php:37: "$word . count($this->log)" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at count($this->log)
+  Expressions.php:37: "" becomes "$count = count($this->log);\n        "
+  Expressions.php:37: "count($this->log)" becomes "$count"
+
+src/Expressions.php: extract: Extract a variable at $this->log
+  Expressions.php:37: "" becomes "$log = $this->log;\n        "
+  Expressions.php:37: "$this->log" becomes "$log"
+
+src/Expressions.php: extract: Extract a method at $this->log[] = $a . '-' . $b;
+  Expressions.php:42: "$this->log[] = $a . '-' . $b;" becomes "$this->extracted($a, $b);"
+  Expressions.php:43: "" becomes "\n\n    private function extracted(string $a, string $b): void\n    {\n        $this->log[] = $a . '-' . $b;\n    }"
+
+src/Expressions.php: extract: Extract a constant at '-'
+  Expressions.php:8: "" becomes "\n    private const VALUE = '-';\n"
+  Expressions.php:42: "'-'" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at $length = $value === null ? 0 : strlen($value);
+  Expressions.php:47: "$length = $value === null ? 0 : strlen($value);" becomes "$length = $this->extracted($value);"
+  Expressions.php:53: "" becomes "\n\n    private function extracted(?string $value): int\n    {\n        $length = $value === null ? 0 : strlen($value);\n\n        return $length;\n    }"
+
+src/Expressions.php: extract: Extract a method at $length = $value === null ? 0 : strlen($value);
+  Expressions.php:47: "$length = $value === null ? 0 : strlen($value);\n        if ($value !== null && strlen($value) > 0) {\n            return trim($value) . $length;\n        }\n\n        return $value ?? strtoupper('none') . $length;" becomes "return $this->extracted($value);"
+  Expressions.php:53: "" becomes "\n\n    private function extracted(?string $value): string\n    {\n        $length = $value === null ? 0 : strlen($value);\n        if ($value !== null && strlen($value) > 0) {\n            return trim($value) . $length;\n        }\n\n        return $value ?? strtoupper('none') . $length;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $value === null
+  Expressions.php:47: "" becomes "$value2 = $value === null;\n        "
+  Expressions.php:47: "$value === null" becomes "$value2"
+
+src/Expressions.php: extract: Extract a variable at $value === null ? 0 : strlen($value)
+  Expressions.php:47: "" becomes "$value2 = $value === null ? 0 : strlen($value);\n        "
+  Expressions.php:47: "$value === null ? 0 : strlen($value)" becomes "$value2"
+
+src/Expressions.php: extract: Extract a variable at null
+  Expressions.php:47: "" becomes "$value2 = null;\n        "
+  Expressions.php:47: "null" becomes "$value2"
+
+src/Expressions.php: extract: Extract a constant at 0
+  Expressions.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Expressions.php:47: "0" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at if ($value !== null && strlen($value) > 0) {
+  Expressions.php:48: "if ($value !== null && strlen($value) > 0) {\n            return trim($value) . $length;\n        }\n\n        return $value ?? strtoupper('none') . $length;" becomes "return $this->extracted($value, $length);"
+  Expressions.php:53: "" becomes "\n\n    private function extracted(?string $value, int $length): string\n    {\n        if ($value !== null && strlen($value) > 0) {\n            return trim($value) . $length;\n        }\n\n        return $value ?? strtoupper('none') . $length;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $value !== null
+  Expressions.php:48: "" becomes "$value2 = $value !== null;\n        "
+  Expressions.php:48: "$value !== null" becomes "$value2"
+
+src/Expressions.php: extract: Extract a variable at $value !== null && strlen($value) > 0
+  Expressions.php:48: "" becomes "$value2 = $value !== null && strlen($value) > 0;\n        "
+  Expressions.php:48: "$value !== null && strlen($value) > 0" becomes "$value2"
+
+src/Expressions.php: extract: Extract a variable at null
+  Expressions.php:48: "" becomes "$value2 = null;\n        "
+  Expressions.php:48: "null" becomes "$value2"
+
+src/Expressions.php: extract: Extract a constant at 0
+  Expressions.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Expressions.php:48: "0" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at return trim($value) . $length;
+  Expressions.php:49: "return trim($value) . $length;" becomes "return $this->extracted($value, $length);"
+  Expressions.php:53: "" becomes "\n\n    private function extracted(string $value, int $length): string\n    {\n        return trim($value) . $length;\n    }"
+
+src/Expressions.php: extract: Extract a variable at trim($value)
+  Expressions.php:49: "" becomes "$trim = trim($value);\n            "
+  Expressions.php:49: "trim($value)" becomes "$trim"
+
+src/Expressions.php: extract: Extract a variable at trim($value) . $length
+  Expressions.php:49: "" becomes "$value2 = trim($value) . $length;\n            "
+  Expressions.php:49: "trim($value) . $length" becomes "$value2"
+
+src/Expressions.php: extract: Extract a method at return $value ?? strtoupper('none') . $length;
+  Expressions.php:52: "return $value ?? strtoupper('none') . $length;" becomes "return $this->extracted($value, $length);"
+  Expressions.php:53: "" becomes "\n\n    private function extracted(?string $value, int $length): string\n    {\n        return $value ?? strtoupper('none') . $length;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $value ?? strtoupper('none') . $length
+  Expressions.php:52: "" becomes "$value2 = $value ?? strtoupper('none') . $length;\n        "
+  Expressions.php:52: "$value ?? strtoupper('none') . $length" becomes "$value2"
+
+src/Expressions.php: extract: Extract a constant at 'none'
+  Expressions.php:8: "" becomes "\n    private const NONE = 'none';\n"
+  Expressions.php:52: "'none'" becomes "self::NONE"
+
+src/Expressions.php: extract: Extract a method at $by = $this->base;
+  Expressions.php:61: "$by = $this->base;" becomes "$by = $this->extracted();"
+  Expressions.php:70: "" becomes "\n\n    private function extracted(): int\n    {\n        $by = $this->base;\n\n        return $by;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $this->base
+  Expressions.php:61: "" becomes "$base = $this->base;\n        "
+  Expressions.php:61: "$this->base" becomes "$base"
+
+src/Expressions.php: extract: Extract a variable at array_map(function (int $n) use ($by): int {
+  Expressions.php:62: "" becomes "$arrayMap = array_map(function (int $n) use ($by): int {\n            return $n * $by;\n        }, $numbers);\n        "
+  Expressions.php:62: "array_map(function (int $n) use ($by): int {\n            return $n * $by;\n        }, $numbers)" becomes "$arrayMap"
+
+src/Expressions.php: rewrite: Write an arrow function at function (int $n) use ($by): int {
+  Expressions.php:62: "function " becomes "fn"
+  Expressions.php:62: " use ($by)" becomes ""
+  Expressions.php:62: " {\n            return " becomes " => "
+  Expressions.php:63: ";\n        }" becomes ""
+
+src/Expressions.php: extract: Extract a variable at $n * $by
+  Expressions.php:63: "" becomes "$value = $n * $by;\n            "
+  Expressions.php:63: "$n * $by" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at array_map(static function (int $n): int {
+  Expressions.php:65: "" becomes "$arrayMap = array_map(static function (int $n): int {\n            return $n + 1;\n        }, $times);\n        "
+  Expressions.php:65: "array_map(static function (int $n): int {\n            return $n + 1;\n        }, $times)" becomes "$arrayMap"
+
+src/Expressions.php: rewrite: Write an arrow function at static function (int $n): int {
+  Expressions.php:65: "function " becomes "fn"
+  Expressions.php:65: " {\n            return " becomes " => "
+  Expressions.php:66: ";\n        }" becomes ""
+
+src/Expressions.php: extract: Extract a variable at $n + 1
+  Expressions.php:66: "" becomes "$value = $n + 1;\n            "
+  Expressions.php:66: "$n + 1" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at 1
+  Expressions.php:66: "" becomes "$value = 1;\n            "
+  Expressions.php:66: "1" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at array_map(fn (int $n): int => $n - $this->base, $plus)
+  Expressions.php:69: "" becomes "$arrayMap = array_map(fn (int $n): int => $n - $this->base, $plus);\n        "
+  Expressions.php:69: "array_map(fn (int $n): int => $n - $this->base, $plus)" becomes "$arrayMap"
+
+src/Expressions.php: extract: Extract a method at sort($numbers);
+  Expressions.php:77: "sort($numbers);" becomes "$numbers = $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @return list<int>\n     */\n    private function extracted(array $numbers): mixed\n    {\n        sort($numbers);\n\n        return $numbers;\n    }"
+
+src/Expressions.php: extract: Extract a method at sort($numbers);
+  Expressions.php:77: "sort($numbers);\n        $first = $numbers[0] ?? 0;" becomes "$first = $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @return int\n     */\n    private function extracted(array $numbers): mixed\n    {\n        sort($numbers);\n        $first = $numbers[0] ?? 0;\n\n        return $first;\n    }"
+
+src/Expressions.php: extract: Extract a method at sort($numbers);
+  Expressions.php:77: "sort($numbers);\n        $first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;" becomes "$text = $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     */\n    private function extracted(array $numbers): string\n    {\n        sort($numbers);\n        $first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a method at sort($numbers);
+  Expressions.php:77: "sort($numbers);\n        $first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;\n\n        return $text;" becomes "return $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     */\n    private function extracted(array $numbers): string\n    {\n        sort($numbers);\n        $first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;\n\n        return $text;\n    }"
+
+src/Expressions.php: inline: Inline the variable at $first = $numbers[0] ?? 0;
+  Expressions.php:78: "        $first = $numbers[0] ?? 0;\n" becomes ""
+  Expressions.php:79: "$first" becomes "($numbers[0] ?? 0)"
+
+src/Expressions.php: extract: Extract a method at $first = $numbers[0] ?? 0;
+  Expressions.php:78: "$first = $numbers[0] ?? 0;" becomes "$first = $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @return int\n     */\n    private function extracted(array $numbers): mixed\n    {\n        $first = $numbers[0] ?? 0;\n\n        return $first;\n    }"
+
+src/Expressions.php: extract: Extract a method at $first = $numbers[0] ?? 0;
+  Expressions.php:78: "$first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;" becomes "$text = $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     */\n    private function extracted(array $numbers): string\n    {\n        $first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a method at $first = $numbers[0] ?? 0;
+  Expressions.php:78: "$first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;\n\n        return $text;" becomes "return $this->extracted($numbers);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     */\n    private function extracted(array $numbers): string\n    {\n        $first = $numbers[0] ?? 0;\n        $text = 'first ' . $first;\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $numbers[0] ?? 0
+  Expressions.php:78: "" becomes "$value = $numbers[0] ?? 0;\n        "
+  Expressions.php:78: "$numbers[0] ?? 0" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 0
+  Expressions.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Expressions.php:78: "0" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a constant at 0
+  Expressions.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Expressions.php:78: "0" becomes "self::VALUE"
+
+src/Expressions.php: inline: Inline the variable at $text = 'first ' . $first;
+  Expressions.php:79: "        $text = 'first ' . $first;\n" becomes ""
+  Expressions.php:81: "$text" becomes "'first ' . $first"
+
+src/Expressions.php: extract: Extract a method at $text = 'first ' . $first;
+  Expressions.php:79: "$text = 'first ' . $first;" becomes "$text = $this->extracted($first);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param int $first\n     */\n    private function extracted(mixed $first): string\n    {\n        $text = 'first ' . $first;\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a method at $text = 'first ' . $first;
+  Expressions.php:79: "$text = 'first ' . $first;\n\n        return $text;" becomes "return $this->extracted($first);"
+  Expressions.php:82: "" becomes "\n\n    /**\n     * @param int $first\n     */\n    private function extracted(mixed $first): string\n    {\n        $text = 'first ' . $first;\n\n        return $text;\n    }"
+
+src/Expressions.php: extract: Extract a variable at 'first '
+  Expressions.php:79: "" becomes "$value = 'first ';\n        "
+  Expressions.php:79: "'first '" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'first '
+  Expressions.php:8: "" becomes "\n    private const FIRST = 'first ';\n"
+  Expressions.php:79: "'first '" becomes "self::FIRST"
+
+src/Expressions.php: extract: Extract a variable at 'first ' . $first
+  Expressions.php:79: "" becomes "$value = 'first ' . $first;\n        "
+  Expressions.php:79: "'first ' . $first" becomes "$value"
+
+src/Expressions.php: extract: Extract a method at return $text;
+  Expressions.php:81: "return $text;" becomes "return $this->extracted($text);"
+  Expressions.php:82: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return $text;\n    }"
+
+src/Expressions.php: inline: Inline the variable at $prefix = 'the ';
+  Expressions.php:86: "        $prefix = 'the ';\n" becomes ""
+  Expressions.php:89: "$prefix" becomes "'the '"
+
+src/Expressions.php: extract: Extract a method at $prefix = 'the ';
+  Expressions.php:86: "$prefix = 'the ';" becomes "$prefix = $this->extracted();"
+  Expressions.php:90: "" becomes "\n\n    private function extracted(): string\n    {\n        $prefix = 'the ';\n\n        return $prefix;\n    }"
+
+src/Expressions.php: extract: Extract a method at $prefix = 'the ';
+  Expressions.php:86: "$prefix = 'the ';\n        $suffix = ' one';\n\n        return $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;" becomes "return $this->extracted($name);"
+  Expressions.php:90: "" becomes "\n\n    private function extracted(string $name): string\n    {\n        $prefix = 'the ';\n        $suffix = ' one';\n\n        return $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;\n    }"
+
+src/Expressions.php: extract: Extract a variable at 'the '
+  Expressions.php:86: "" becomes "$value = 'the ';\n        "
+  Expressions.php:86: "'the '" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'the '
+  Expressions.php:8: "" becomes "\n    private const THE = 'the ';\n"
+  Expressions.php:86: "'the '" becomes "self::THE"
+
+src/Expressions.php: inline: Inline the variable at $suffix = ' one';
+  Expressions.php:87: "        $suffix = ' one';\n" becomes ""
+  Expressions.php:89: "$suffix" becomes "' one'"
+
+src/Expressions.php: extract: Extract a method at $suffix = ' one';
+  Expressions.php:87: "$suffix = ' one';" becomes "$suffix = $this->extracted();"
+  Expressions.php:90: "" becomes "\n\n    private function extracted(): string\n    {\n        $suffix = ' one';\n\n        return $suffix;\n    }"
+
+src/Expressions.php: extract: Extract a method at $suffix = ' one';
+  Expressions.php:87: "$suffix = ' one';\n\n        return $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;" becomes "return $this->extracted($prefix, $name);"
+  Expressions.php:90: "" becomes "\n\n    private function extracted(string $prefix, string $name): string\n    {\n        $suffix = ' one';\n\n        return $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;\n    }"
+
+src/Expressions.php: extract: Extract a variable at ' one'
+  Expressions.php:87: "" becomes "$value = ' one';\n        "
+  Expressions.php:87: "' one'" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at ' one'
+  Expressions.php:8: "" becomes "\n    private const ONE = ' one';\n"
+  Expressions.php:87: "' one'" becomes "self::ONE"
+
+src/Expressions.php: extract: Extract a method at return $this->wrapped($prefix . $name) . $this->plain($name)
+  Expressions.php:89: "return $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;" becomes "return $this->extracted($prefix, $name, $suffix);"
+  Expressions.php:90: "" becomes "\n\n    private function extracted(string $prefix, string $name, string $suffix): string\n    {\n        return $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $this->wrapped($prefix . $name)
+  Expressions.php:89: "" becomes "$wrapped = $this->wrapped($prefix . $name);\n        "
+  Expressions.php:89: "$this->wrapped($prefix . $name)" becomes "$wrapped"
+
+src/Expressions.php: extract: Extract a variable at $this->wrapped($prefix . $name) . $this->plain($name)
+  Expressions.php:89: "" becomes "$value = $this->wrapped($prefix . $name) . $this->plain($name);\n        "
+  Expressions.php:89: "$this->wrapped($prefix . $name) . $this->plain($name)" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $this->wrapped($prefix . $name) . $this->plain($name) . $thi
+  Expressions.php:89: "" becomes "$value = $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z');\n        "
+  Expressions.php:89: "$this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z')" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $this->wrapped($prefix . $name) . $this->plain($name) . $thi
+  Expressions.php:89: "" becomes "$value = $this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix;\n        "
+  Expressions.php:89: "$this->wrapped($prefix . $name) . $this->plain($name) . $this->plain('z') . $suffix" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $prefix . $name
+  Expressions.php:89: "" becomes "$value = $prefix . $name;\n        "
+  Expressions.php:89: "$prefix . $name" becomes "$value"
+
+src/Expressions.php: inline: Inline the call at plain($name) . $this->plain('z') . $suffix;
+  Expressions.php:89: "$this->plain($name)" becomes "($name . $this->base)"
+
+src/Expressions.php: inline: Inline the call at plain('z') . $suffix;
+  Expressions.php:89: "$this->plain('z')" becomes "('z' . $this->base)"
+
+src/Expressions.php: extract: Extract a constant at 'z'
+  Expressions.php:8: "" becomes "\n    private const Z = 'z';\n"
+  Expressions.php:89: "'z'" becomes "self::Z"
+
+src/Expressions.php: extract: Extract a method at return '[' . $text . ']';
+  Expressions.php:94: "return '[' . $text . ']';" becomes "return $this->extracted($text);"
+  Expressions.php:95: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return '[' . $text . ']';\n    }"
+
+src/Expressions.php: extract: Extract a variable at '['
+  Expressions.php:94: "" becomes "$value = '[';\n        "
+  Expressions.php:94: "'['" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at '['
+  Expressions.php:8: "" becomes "\n    private const VALUE = '[';\n"
+  Expressions.php:94: "'['" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a variable at '[' . $text
+  Expressions.php:94: "" becomes "$value = '[' . $text;\n        "
+  Expressions.php:94: "'[' . $text" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at '[' . $text . ']'
+  Expressions.php:94: "" becomes "$value = '[' . $text . ']';\n        "
+  Expressions.php:94: "'[' . $text . ']'" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at ']'
+  Expressions.php:8: "" becomes "\n    private const VALUE = ']';\n"
+  Expressions.php:94: "']'" becomes "self::VALUE"
+
+src/Expressions.php: extract: Extract a method at return $text . $this->base;
+  Expressions.php:99: "return $text . $this->base;" becomes "return $this->extracted($text);"
+  Expressions.php:100: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return $text . $this->base;\n    }"
+
+src/Expressions.php: extract: Extract a variable at $text . $this->base
+  Expressions.php:99: "" becomes "$value = $text . $this->base;\n        "
+  Expressions.php:99: "$text . $this->base" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at $this->base
+  Expressions.php:99: "" becomes "$base = $this->base;\n        "
+  Expressions.php:99: "$this->base" becomes "$base"
+
+src/Expressions.php: extract: Extract a method at $name = 'x';
+  Expressions.php:104: "$name = 'x';" becomes "$name = $this->extracted();"
+  Expressions.php:107: "" becomes "\n\n    private function extracted(): string\n    {\n        $name = 'x';\n\n        return $name;\n    }"
+
+src/Expressions.php: extract: Extract a method at $name = 'x';
+  Expressions.php:104: "$name = 'x';\n\n        return \"a $name b\" . 'it is' . PHP_EOL;" becomes "return $this->extracted();"
+  Expressions.php:107: "" becomes "\n\n    private function extracted(): string\n    {\n        $name = 'x';\n\n        return \"a $name b\" . 'it is' . PHP_EOL;\n    }"
+
+src/Expressions.php: extract: Extract a variable at 'x'
+  Expressions.php:104: "" becomes "$value = 'x';\n        "
+  Expressions.php:104: "'x'" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'x'
+  Expressions.php:8: "" becomes "\n    private const X = 'x';\n"
+  Expressions.php:104: "'x'" becomes "self::X"
+
+src/Expressions.php: extract: Extract a method at return "a $name b" . 'it is' . PHP_EOL;
+  Expressions.php:106: "return \"a $name b\" . 'it is' . PHP_EOL;" becomes "return $this->extracted($name);"
+  Expressions.php:107: "" becomes "\n\n    private function extracted(string $name): string\n    {\n        return \"a $name b\" . 'it is' . PHP_EOL;\n    }"
+
+src/Expressions.php: extract: Extract a variable at "a $name b"
+  Expressions.php:106: "" becomes "$value = \"a $name b\";\n        "
+  Expressions.php:106: "\"a $name b\"" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at "a $name b" . 'it is'
+  Expressions.php:106: "" becomes "$value = \"a $name b\" . 'it is';\n        "
+  Expressions.php:106: "\"a $name b\" . 'it is'" becomes "$value"
+
+src/Expressions.php: extract: Extract a variable at "a $name b" . 'it is' . PHP_EOL
+  Expressions.php:106: "" becomes "$value = \"a $name b\" . 'it is' . PHP_EOL;\n        "
+  Expressions.php:106: "\"a $name b\" . 'it is' . PHP_EOL" becomes "$value"
+
+src/Expressions.php: extract: Extract a constant at 'it is'
+  Expressions.php:8: "" becomes "\n    private const IT_IS = 'it is';\n"
+  Expressions.php:106: "'it is'" becomes "self::IT_IS"
+
+src/Models/Admin.php: extract: Extract an interface at Admin extends User
+  Admin.php:9: "" becomes " implements AdminInterface"
+
+new /src/Models/AdminInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Support\Labels;
+
+interface AdminInterface
+{
+    public function describe(): string;
+
+    /** The label by way of Labels. */
+    public function labelled(): string;
+
+    public function rights(): string;
+}
+src/Models/Admin.php: move: Move to App\Models\User at PREFIX = 'admin ';
+  Admin.php:11: "    private const PREFIX = 'admin ';\n\n" becomes ""
+  User.php:37: "\n" becomes "\n\n    protected const PREFIX = 'admin ';\n"
+
+src/Models/Admin.php: extract: Extract a method at parent::__construct($name, $age);
+  Admin.php:18: "parent::__construct($name, $age);" becomes "$this->extracted($name, $age);"
+  Admin.php:19: "" becomes "\n\n    private function extracted(string $name, int $age): void\n    {\n        parent::__construct($name, $age);\n    }"
+
+src/Models/Admin.php: extract: Extract a method at return self::PREFIX . $this->labelled() . $this->shown();
+  Admin.php:23: "return self::PREFIX . $this->labelled() . $this->shown();" becomes "return $this->extracted();"
+  Admin.php:24: "" becomes "\n\n    private function extracted(): string\n    {\n        return self::PREFIX . $this->labelled() . $this->shown();\n    }"
+
+src/Models/Admin.php: extract: Extract a variable at self::PREFIX
+  Admin.php:23: "" becomes "$prefix = self::PREFIX;\n        "
+  Admin.php:23: "self::PREFIX" becomes "$prefix"
+
+src/Models/Admin.php: extract: Extract a variable at self::PREFIX . $this->labelled()
+  Admin.php:23: "" becomes "$value = self::PREFIX . $this->labelled();\n        "
+  Admin.php:23: "self::PREFIX . $this->labelled()" becomes "$value"
+
+src/Models/Admin.php: extract: Extract a variable at self::PREFIX . $this->labelled() . $this->shown()
+  Admin.php:23: "" becomes "$value = self::PREFIX . $this->labelled() . $this->shown();\n        "
+  Admin.php:23: "self::PREFIX . $this->labelled() . $this->shown()" becomes "$value"
+
+src/Models/Admin.php: inline: Inline the call at labelled() . $this->shown();
+  Admin.php:23: "$this->labelled()" becomes "(new Labels())->of($this)"
+
+src/Models/Admin.php: inline: Inline the call at shown();
+  Admin.php:23: "$this->shown()" becomes "(' ' . $this->name . Level::Low->text())"
+
+src/Models/Admin.php: move: Move to App\Models\User at labelled(): string
+  Admin.php:26: "    /** The label by way of Labels. */\n    public function labelled(): string\n    {\n        return (new Labels())->of($this);\n    }\n\n" becomes ""
+  User.php:37: "\n" becomes "\n\n    /** The label by way of Labels. */\n    public function labelled(): string\n    {\n        return (new Labels())->of($this);\n    }\n"
+
+src/Models/Admin.php: extract: Extract a method at return (new Labels())->of($this);
+  Admin.php:29: "return (new Labels())->of($this);" becomes "return $this->extracted();"
+  Admin.php:30: "" becomes "\n\n    private function extracted(): string\n    {\n        return (new Labels())->of($this);\n    }"
+
+src/Models/Admin.php: extract: Extract a variable at (new Labels())->of($this)
+  Admin.php:29: "" becomes "$of = (new Labels())->of($this);\n        "
+  Admin.php:29: "(new Labels())->of($this)" becomes "$of"
+
+src/Models/Admin.php: extract: Extract a variable at new Labels()
+  Admin.php:29: "" becomes "$labels = new Labels();\n        "
+  Admin.php:29: "new Labels()" becomes "$labels"
+
+src/Models/Admin.php: extract: Extract a method at return ' ' . $this->name . Level::Low->text();
+  Admin.php:34: "return ' ' . $this->name . Level::Low->text();" becomes "return $this->extracted();"
+  Admin.php:35: "" becomes "\n\n    private function extracted(): string\n    {\n        return ' ' . $this->name . Level::Low->text();\n    }"
+
+src/Models/Admin.php: extract: Extract a variable at ' '
+  Admin.php:34: "" becomes "$value = ' ';\n        "
+  Admin.php:34: "' '" becomes "$value"
+
+src/Models/Admin.php: extract: Extract a constant at ' '
+  Admin.php:10: "" becomes "\n    private const VALUE = ' ';"
+  Admin.php:34: "' '" becomes "self::VALUE"
+
+src/Models/Admin.php: extract: Extract a variable at ' ' . $this->name
+  Admin.php:34: "" becomes "$value = ' ' . $this->name;\n        "
+  Admin.php:34: "' ' . $this->name" becomes "$value"
+
+src/Models/Admin.php: extract: Extract a variable at ' ' . $this->name . Level::Low->text()
+  Admin.php:34: "" becomes "$value = ' ' . $this->name . Level::Low->text();\n        "
+  Admin.php:34: "' ' . $this->name . Level::Low->text()" becomes "$value"
+
+src/Models/Admin.php: extract: Extract a variable at $this->name
+  Admin.php:34: "" becomes "$name = $this->name;\n        "
+  Admin.php:34: "$this->name" becomes "$name"
+
+src/Models/Admin.php: extract: Extract a method at return implode(',', $this->rights);
+  Admin.php:39: "return implode(',', $this->rights);" becomes "return $this->extracted();"
+  Admin.php:40: "" becomes "\n\n    private function extracted(): string\n    {\n        return implode(',', $this->rights);\n    }"
+
+src/Models/Admin.php: extract: Extract a variable at implode(',', $this->rights)
+  Admin.php:39: "" becomes "$implode = implode(',', $this->rights);\n        "
+  Admin.php:39: "implode(',', $this->rights)" becomes "$implode"
+
+src/Models/Admin.php: extract: Extract a variable at ','
+  Admin.php:39: "" becomes "$value = ',';\n        "
+  Admin.php:39: "','" becomes "$value"
+
+src/Models/Admin.php: extract: Extract a constant at ','
+  Admin.php:10: "" becomes "\n    private const VALUE = ',';"
+  Admin.php:39: "','" becomes "self::VALUE"
+
+src/Models/Admin.php: extract: Extract a variable at $this->rights
+  Admin.php:39: "" becomes "$rights = $this->rights;\n        "
+  Admin.php:39: "$this->rights" becomes "$rights"
+
+src/Models/Level.php: extract: Extract an interface at Level: int
+  Level.php:7: "" becomes " implements LevelInterface"
+
+new /src/Models/LevelInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+interface LevelInterface
+{
+    public function text(): string;
+}
+src/Models/Level.php: extract: Extract a method at return 'level ' . $this->value;
+  Level.php:15: "return 'level ' . $this->value;" becomes "return $this->extracted();"
+  Level.php:16: "" becomes "\n\n    private function extracted(): string\n    {\n        return 'level ' . $this->value;\n    }"
+
+src/Models/Level.php: extract: Extract a variable at 'level '
+  Level.php:15: "" becomes "$value = 'level ';\n        "
+  Level.php:15: "'level '" becomes "$value"
+
+src/Models/Level.php: extract: Extract a constant at 'level '
+  Level.php:8: "" becomes "\n    private const LEVEL = 'level ';\n"
+  Level.php:15: "'level '" becomes "self::LEVEL"
+
+src/Models/Level.php: extract: Extract a variable at 'level ' . $this->value
+  Level.php:15: "" becomes "$value = 'level ' . $this->value;\n        "
+  Level.php:15: "'level ' . $this->value" becomes "$value"
+
+src/Models/Level.php: extract: Extract a variable at $this->value
+  Level.php:15: "" becomes "$value = $this->value;\n        "
+  Level.php:15: "$this->value" becomes "$value"
+
+src/Models/User.php: extract: Extract an interface at User
+  User.php:9: "" becomes " implements UserInterface"
+
+new /src/Models/UserInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+interface UserInterface
+{
+    public function label(): string;
+
+    /**
+     * @param string $word
+     * @return string
+     */
+    public function greeting($word);
+}
+src/Models/User.php: rewrite: Declare the type of the docblock at $visits;
+  User.php:17: "" becomes "?int "
+  User.php:17: "" becomes " = null"
+
+src/Models/User.php: extract: Extract a method at $this->name = $name;
+  User.php:21: "$this->name = $name;" becomes "$this->extracted($name);"
+  User.php:23: "" becomes "\n\n    private function extracted(string $name): void\n    {\n        $this->name = $name;\n    }"
+
+src/Models/User.php: extract: Extract a method at $this->name = $name;
+  User.php:21: "$this->name = $name;\n        $this->age = $age;" becomes "$this->extracted($name, $age);"
+  User.php:23: "" becomes "\n\n    private function extracted(string $name, int $age): void\n    {\n        $this->name = $name;\n        $this->age = $age;\n    }"
+
+src/Models/User.php: extract: Extract a method at $this->age = $age;
+  User.php:22: "$this->age = $age;" becomes "$this->extracted($age);"
+  User.php:23: "" becomes "\n\n    private function extracted(int $age): void\n    {\n        $this->age = $age;\n    }"
+
+src/Models/User.php: extract: Extract a method at return $this->name . ' (' . $this->age . ')';
+  User.php:27: "return $this->name . ' (' . $this->age . ')';" becomes "return $this->extracted();"
+  User.php:28: "" becomes "\n\n    private function extracted(): string\n    {\n        return $this->name . ' (' . $this->age . ')';\n    }"
+
+src/Models/User.php: extract: Extract a variable at $this->name
+  User.php:27: "" becomes "$name = $this->name;\n        "
+  User.php:27: "$this->name" becomes "$name"
+
+src/Models/User.php: extract: Extract a variable at $this->name . ' ('
+  User.php:27: "" becomes "$value = $this->name . ' (';\n        "
+  User.php:27: "$this->name . ' ('" becomes "$value"
+
+src/Models/User.php: extract: Extract a variable at $this->name . ' (' . $this->age
+  User.php:27: "" becomes "$value = $this->name . ' (' . $this->age;\n        "
+  User.php:27: "$this->name . ' (' . $this->age" becomes "$value"
+
+src/Models/User.php: extract: Extract a variable at $this->name . ' (' . $this->age . ')'
+  User.php:27: "" becomes "$value = $this->name . ' (' . $this->age . ')';\n        "
+  User.php:27: "$this->name . ' (' . $this->age . ')'" becomes "$value"
+
+src/Models/User.php: extract: Extract a constant at ' ('
+  User.php:10: "" becomes "\n    private const VALUE = ' (';\n"
+  User.php:27: "' ('" becomes "self::VALUE"
+
+src/Models/User.php: extract: Extract a constant at ')'
+  User.php:10: "" becomes "\n    private const VALUE = ')';\n"
+  User.php:27: "')'" becomes "self::VALUE"
+
+src/Models/User.php: rewrite: Declare the type of the docblock at greeting($word)
+  User.php:34: "" becomes ": string"
+
+src/Models/User.php: rewrite: Declare the type of the docblock at $word)
+  User.php:34: "" becomes "string "
+
+src/Models/User.php: extract: Extract a method at return $word . ' ' . (new Labels())->of($this);
+  User.php:36: "return $word . ' ' . (new Labels())->of($this);" becomes "return $this->extracted($word);"
+  User.php:37: "" becomes "\n\n    /**\n     * @param string $word\n     */\n    private function extracted(mixed $word): string\n    {\n        return $word . ' ' . (new Labels())->of($this);\n    }"
+
+src/Models/User.php: extract: Extract a variable at $word . ' '
+  User.php:36: "" becomes "$value = $word . ' ';\n        "
+  User.php:36: "$word . ' '" becomes "$value"
+
+src/Models/User.php: extract: Extract a variable at $word . ' ' . (new Labels())->of($this)
+  User.php:36: "" becomes "$value = $word . ' ' . (new Labels())->of($this);\n        "
+  User.php:36: "$word . ' ' . (new Labels())->of($this)" becomes "$value"
+
+src/Models/User.php: extract: Extract a variable at ' '
+  User.php:36: "" becomes "$value = ' ';\n        "
+  User.php:36: "' '" becomes "$value"
+
+src/Models/User.php: extract: Extract a constant at ' '
+  User.php:10: "" becomes "\n    private const VALUE = ' ';\n"
+  User.php:36: "' '" becomes "self::VALUE"
+
+src/Point.php: extract: Extract a constant at 'point'
+  Point.php:8: "" becomes "\n    private const POINT = 'point';\n"
+  Point.php:9: "'point'" becomes "self::POINT"
+
+src/Point.php: rewrite: Promote the properties of the constructor at private readonly int $x;
+  Point.php:18: "" becomes "/** From the left. */ private readonly "
+  Point.php:11: "    /** From the left. */\n    private readonly int $x;\n\n" becomes ""
+  Point.php:20: "        $this->x = $x;\n" becomes ""
+  Point.php:18: "" becomes "private readonly "
+  Point.php:14: "    private readonly int $y;\n\n" becomes ""
+  Point.php:21: "        $this->y = $y;\n" becomes ""
+  Point.php:18: "" becomes "protected "
+  Point.php:16: "    protected ?string $name;\n\n" becomes ""
+  Point.php:22: "        $this->name = $name;\n" becomes ""
+
+src/Point.php: extract: Extract a method at $this->x = $x;
+  Point.php:20: "$this->x = $x;" becomes "$this->extracted($x);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $x): void\n    {\n        $this->x = $x;\n    }"
+
+src/Point.php: extract: Extract a method at $this->x = $x;
+  Point.php:20: "$this->x = $x;\n        $this->y = $y;" becomes "$this->extracted($x, $y);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $x, int $y): void\n    {\n        $this->x = $x;\n        $this->y = $y;\n    }"
+
+src/Point.php: extract: Extract a method at $this->x = $x;
+  Point.php:20: "$this->x = $x;\n        $this->y = $y;\n        $this->name = $name;" becomes "$this->extracted($x, $y, $name);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $x, int $y, ?string $name): void\n    {\n        $this->x = $x;\n        $this->y = $y;\n        $this->name = $name;\n    }"
+
+src/Point.php: extract: Extract a method at $this->x = $x;
+  Point.php:20: "$this->x = $x;\n        $this->y = $y;\n        $this->name = $name;\n        $this->kind .= $x;" becomes "$this->extracted($x, $y, $name);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $x, int $y, ?string $name): void\n    {\n        $this->x = $x;\n        $this->y = $y;\n        $this->name = $name;\n        $this->kind .= $x;\n    }"
+
+src/Point.php: extract: Extract a method at $this->y = $y;
+  Point.php:21: "$this->y = $y;" becomes "$this->extracted($y);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $y): void\n    {\n        $this->y = $y;\n    }"
+
+src/Point.php: extract: Extract a method at $this->y = $y;
+  Point.php:21: "$this->y = $y;\n        $this->name = $name;" becomes "$this->extracted($y, $name);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $y, ?string $name): void\n    {\n        $this->y = $y;\n        $this->name = $name;\n    }"
+
+src/Point.php: extract: Extract a method at $this->y = $y;
+  Point.php:21: "$this->y = $y;\n        $this->name = $name;\n        $this->kind .= $x;" becomes "$this->extracted($y, $name, $x);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $y, ?string $name, int $x): void\n    {\n        $this->y = $y;\n        $this->name = $name;\n        $this->kind .= $x;\n    }"
+
+src/Point.php: extract: Extract a method at $this->name = $name;
+  Point.php:22: "$this->name = $name;" becomes "$this->extracted($name);"
+  Point.php:24: "" becomes "\n\n    private function extracted(?string $name): void\n    {\n        $this->name = $name;\n    }"
+
+src/Point.php: extract: Extract a method at $this->name = $name;
+  Point.php:22: "$this->name = $name;\n        $this->kind .= $x;" becomes "$this->extracted($name, $x);"
+  Point.php:24: "" becomes "\n\n    private function extracted(?string $name, int $x): void\n    {\n        $this->name = $name;\n        $this->kind .= $x;\n    }"
+
+src/Point.php: extract: Extract a method at $this->kind .= $x;
+  Point.php:23: "$this->kind .= $x;" becomes "$this->extracted($x);"
+  Point.php:24: "" becomes "\n\n    private function extracted(int $x): void\n    {\n        $this->kind .= $x;\n    }"
+
+src/Point.php: extract: Extract a method at return new self($this->x + $by, $this->y, $this->name);
+  Point.php:28: "return new self($this->x + $by, $this->y, $this->name);" becomes "return $this->extracted($by);"
+  Point.php:29: "" becomes "\n\n    private function extracted(int $by): Point\n    {\n        return new self($this->x + $by, $this->y, $this->name);\n    }"
+
+src/Point.php: extract: Extract a variable at new self($this->x + $by, $this->y, $this->name)
+  Point.php:28: "" becomes "$self = new self($this->x + $by, $this->y, $this->name);\n        "
+  Point.php:28: "new self($this->x + $by, $this->y, $this->name)" becomes "$self"
+
+src/Point.php: extract: Extract a variable at $this->x
+  Point.php:28: "" becomes "$x = $this->x;\n        "
+  Point.php:28: "$this->x" becomes "$x"
+
+src/Point.php: extract: Extract a variable at $this->x + $by
+  Point.php:28: "" becomes "$value = $this->x + $by;\n        "
+  Point.php:28: "$this->x + $by" becomes "$value"
+
+src/Point.php: extract: Extract a method at return $this->x === $other->x && $this->y === $other->y;
+  Point.php:33: "return $this->x === $other->x && $this->y === $other->y;" becomes "return $this->extracted($other);"
+  Point.php:34: "" becomes "\n\n    private function extracted(Point $other): bool\n    {\n        return $this->x === $other->x && $this->y === $other->y;\n    }"
+
+src/Point.php: extract: Extract a variable at $this->x
+  Point.php:33: "" becomes "$x = $this->x;\n        "
+  Point.php:33: "$this->x" becomes "$x"
+
+src/Point.php: extract: Extract a variable at $this->x === $other->x
+  Point.php:33: "" becomes "$value = $this->x === $other->x;\n        "
+  Point.php:33: "$this->x === $other->x" becomes "$value"
+
+src/Point.php: extract: Extract a variable at $this->x === $other->x && $this->y === $other->y
+  Point.php:33: "" becomes "$value = $this->x === $other->x && $this->y === $other->y;\n        "
+  Point.php:33: "$this->x === $other->x && $this->y === $other->y" becomes "$value"
+
+src/Statements.php: extract: Extract an interface at Statements
+  Statements.php:9: "" becomes " implements StatementsInterface"
+
+new /src/StatementsInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+use App\Models\Level;
+
+interface StatementsInterface
+{
+    /**
+     * @param list<int> $numbers
+     */
+    public function total(array $numbers): string;
+
+    /**
+     * @param array<string, int> $map
+     */
+    public function first(array $map): string;
+
+    public function early(int $n): string;
+
+    public function level(Level $level): string;
+
+    public function code(int $code): string;
+
+    public function word(string $word): int;
+
+    public static function doubled(int $n): int;
+}
+src/Statements.php: extract: Extract a method at $sum = 0;
+  Statements.php:16: "$sum = 0;" becomes "$sum = $this->extracted();"
+  Statements.php:28: "" becomes "\n\n    private function extracted(): int\n    {\n        $sum = 0;\n\n        return $sum;\n    }"
+
+src/Statements.php: extract: Extract a method at $sum = 0;
+  Statements.php:16: "$sum = 0;\n        $most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;" becomes "$text = $this->extracted($numbers);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     */\n    private function extracted(array $numbers): string\n    {\n        $sum = 0;\n        $most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at $sum = 0;
+  Statements.php:16: "$sum = 0;\n        $most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;" becomes "return $this->extracted($numbers);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     */\n    private function extracted(array $numbers): string\n    {\n        $sum = 0;\n        $most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a variable at 0
+  Statements.php:16: "" becomes "$value = 0;\n        "
+  Statements.php:16: "0" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 0
+  Statements.php:10: "" becomes "\n    private const VALUE = 0;\n"
+  Statements.php:16: "0" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at $most = 0;
+  Statements.php:17: "$most = 0;" becomes "$most = $this->extracted();"
+  Statements.php:28: "" becomes "\n\n    private function extracted(): int\n    {\n        $most = 0;\n\n        return $most;\n    }"
+
+src/Statements.php: extract: Extract a method at $most = 0;
+  Statements.php:17: "$most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;" becomes "$text = $this->extracted($numbers, $sum);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @param int $sum\n     */\n    private function extracted(array $numbers, int|float $sum): string\n    {\n        $most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at $most = 0;
+  Statements.php:17: "$most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;" becomes "return $this->extracted($numbers, $sum);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @param int $sum\n     */\n    private function extracted(array $numbers, int|float $sum): string\n    {\n        $most = 0;\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a variable at 0
+  Statements.php:17: "" becomes "$value = 0;\n        "
+  Statements.php:17: "0" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 0
+  Statements.php:10: "" becomes "\n    private const VALUE = 0;\n"
+  Statements.php:17: "0" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at foreach ($numbers as $number) {
+  Statements.php:18: "foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;" becomes "$text = $this->extracted($numbers, $sum, $most);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @param int $sum\n     * @param int $most\n     */\n    private function extracted(array $numbers, int|float $sum, int|float|true $most): string\n    {\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at foreach ($numbers as $number) {
+  Statements.php:18: "foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;" becomes "return $this->extracted($numbers, $sum, $most);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param list<int> $numbers\n     * @param int $sum\n     * @param int $most\n     */\n    private function extracted(array $numbers, int|float $sum, int|float|true $most): string\n    {\n        foreach ($numbers as $number) {\n            $sum += $number;\n            if ($number > $most) {\n                $most = $number;\n            }\n        }\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at $sum += $number;
+  Statements.php:19: "$sum += $number;" becomes "$sum = $this->extracted($sum, $number);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param int $sum\n     * @param int $number\n     * @return int\n     */\n    private function extracted(int|float $sum, mixed $number): int|float\n    {\n        $sum += $number;\n\n        return $sum;\n    }"
+
+src/Statements.php: extract: Extract a variable at $number > $most
+  Statements.php:20: "" becomes "$value = $number > $most;\n            "
+  Statements.php:20: "$number > $most" becomes "$value"
+
+src/Statements.php: extract: Extract a method at $text = 'sum ' . $sum;
+  Statements.php:24: "$text = 'sum ' . $sum;" becomes "$text = $this->extracted($sum);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param int $sum\n     */\n    private function extracted(int|float $sum): string\n    {\n        $text = 'sum ' . $sum;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at $text = 'sum ' . $sum;
+  Statements.php:24: "$text = 'sum ' . $sum;\n        $text .= ' most ' . $most;" becomes "$text = $this->extracted($sum, $most);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param int $sum\n     * @param int $most\n     */\n    private function extracted(int|float $sum, int|float|true $most): string\n    {\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at $text = 'sum ' . $sum;
+  Statements.php:24: "$text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;" becomes "return $this->extracted($sum, $most);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param int $sum\n     * @param int $most\n     */\n    private function extracted(int|float $sum, int|float|true $most): string\n    {\n        $text = 'sum ' . $sum;\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a variable at 'sum '
+  Statements.php:24: "" becomes "$value = 'sum ';\n        "
+  Statements.php:24: "'sum '" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'sum '
+  Statements.php:10: "" becomes "\n    private const SUM = 'sum ';\n"
+  Statements.php:24: "'sum '" becomes "self::SUM"
+
+src/Statements.php: extract: Extract a variable at 'sum ' . $sum
+  Statements.php:24: "" becomes "$value = 'sum ' . $sum;\n        "
+  Statements.php:24: "'sum ' . $sum" becomes "$value"
+
+src/Statements.php: extract: Extract a method at $text .= ' most ' . $most;
+  Statements.php:25: "$text .= ' most ' . $most;" becomes "$text = $this->extracted($text, $most);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param int $most\n     */\n    private function extracted(string $text, int|float|true $most): string\n    {\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at $text .= ' most ' . $most;
+  Statements.php:25: "$text .= ' most ' . $most;\n\n        return $text;" becomes "return $this->extracted($text, $most);"
+  Statements.php:28: "" becomes "\n\n    /**\n     * @param int $most\n     */\n    private function extracted(string $text, int|float|true $most): string\n    {\n        $text .= ' most ' . $most;\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a variable at ' most '
+  Statements.php:25: "" becomes "$value = ' most ';\n        "
+  Statements.php:25: "' most '" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at ' most '
+  Statements.php:10: "" becomes "\n    private const MOST = ' most ';\n"
+  Statements.php:25: "' most '" becomes "self::MOST"
+
+src/Statements.php: extract: Extract a variable at ' most ' . $most
+  Statements.php:25: "" becomes "$value = ' most ' . $most;\n        "
+  Statements.php:25: "' most ' . $most" becomes "$value"
+
+src/Statements.php: extract: Extract a method at return $text;
+  Statements.php:27: "return $text;" becomes "return $this->extracted($text);"
+  Statements.php:28: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at ksort($map);
+  Statements.php:35: "ksort($map);" becomes "$map = $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     * @return array<string, int>\n     */\n    private function extracted(array $map): mixed\n    {\n        ksort($map);\n\n        return $map;\n    }"
+
+src/Statements.php: extract: Extract a method at ksort($map);
+  Statements.php:35: "ksort($map);\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }" becomes "$map = $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     * @return array<string, int>\n     */\n    private function extracted(array $map): mixed\n    {\n        ksort($map);\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n\n        return $map;\n    }"
+
+src/Statements.php: extract: Extract a method at ksort($map);
+  Statements.php:35: "ksort($map);\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);" becomes "return $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     */\n    private function extracted(array $map): string\n    {\n        ksort($map);\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);\n    }"
+
+src/Statements.php: extract: Extract a method at foreach ($map as $key => $value) {
+  Statements.php:36: "foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }" becomes "$this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     */\n    private function extracted(array $map): void\n    {\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n    }"
+
+src/Statements.php: extract: Extract a method at foreach ($map as $key => $value) {
+  Statements.php:36: "foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);" becomes "$keys = $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     * @return list<string>\n     */\n    private function extracted(array $map): array\n    {\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n\n        return $keys;\n    }"
+
+src/Statements.php: extract: Extract a method at foreach ($map as $key => $value) {
+  Statements.php:36: "foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';" becomes "$found = $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     * @return string\n     */\n    private function extracted(array $map): mixed\n    {\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found;\n    }"
+
+src/Statements.php: extract: Extract a method at foreach ($map as $key => $value) {
+  Statements.php:36: "foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);" becomes "return $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     */\n    private function extracted(array $map): string\n    {\n        foreach ($map as $key => $value) {\n            if ($value > 0) {\n                break;\n            }\n        }\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);\n    }"
+
+src/Statements.php: extract: Extract a variable at $value > 0
+  Statements.php:37: "" becomes "$value2 = $value > 0;\n            "
+  Statements.php:37: "$value > 0" becomes "$value2"
+
+src/Statements.php: extract: Extract a variable at 0
+  Statements.php:37: "" becomes "$value2 = 0;\n            "
+  Statements.php:37: "0" becomes "$value2"
+
+src/Statements.php: extract: Extract a constant at 0
+  Statements.php:10: "" becomes "\n    private const VALUE = 0;\n"
+  Statements.php:37: "0" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at $keys = array_keys($map);
+  Statements.php:41: "$keys = array_keys($map);" becomes "$keys = $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     * @return list<string>\n     */\n    private function extracted(array $map): array\n    {\n        $keys = array_keys($map);\n\n        return $keys;\n    }"
+
+src/Statements.php: extract: Extract a method at $keys = array_keys($map);
+  Statements.php:41: "$keys = array_keys($map);\n        $found = $keys[0] ?? 'none';" becomes "$found = $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     * @return string\n     */\n    private function extracted(array $map): mixed\n    {\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found;\n    }"
+
+src/Statements.php: extract: Extract a method at $keys = array_keys($map);
+  Statements.php:41: "$keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);" becomes "return $this->extracted($map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param array<string, int> $map\n     */\n    private function extracted(array $map): string\n    {\n        $keys = array_keys($map);\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);\n    }"
+
+src/Statements.php: extract: Extract a variable at array_keys($map)
+  Statements.php:41: "" becomes "$arrayKeys = array_keys($map);\n        "
+  Statements.php:41: "array_keys($map)" becomes "$arrayKeys"
+
+src/Statements.php: inline: Inline the variable at $found = $keys[0] ?? 'none';
+  Statements.php:42: "        $found = $keys[0] ?? 'none';\n" becomes ""
+  Statements.php:44: "$found" becomes "($keys[0] ?? 'none')"
+
+src/Statements.php: extract: Extract a method at $found = $keys[0] ?? 'none';
+  Statements.php:42: "$found = $keys[0] ?? 'none';" becomes "$found = $this->extracted($keys);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param list<string> $keys\n     * @return string\n     */\n    private function extracted(array $keys): mixed\n    {\n        $found = $keys[0] ?? 'none';\n\n        return $found;\n    }"
+
+src/Statements.php: extract: Extract a method at $found = $keys[0] ?? 'none';
+  Statements.php:42: "$found = $keys[0] ?? 'none';\n\n        return $found . count($map);" becomes "return $this->extracted($keys, $map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param list<string> $keys\n     * @param array<string, int> $map\n     */\n    private function extracted(array $keys, array $map): string\n    {\n        $found = $keys[0] ?? 'none';\n\n        return $found . count($map);\n    }"
+
+src/Statements.php: extract: Extract a variable at $keys[0] ?? 'none'
+  Statements.php:42: "" becomes "$value2 = $keys[0] ?? 'none';\n        "
+  Statements.php:42: "$keys[0] ?? 'none'" becomes "$value2"
+
+src/Statements.php: extract: Extract a constant at 0
+  Statements.php:10: "" becomes "\n    private const VALUE = 0;\n"
+  Statements.php:42: "0" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a constant at 'none'
+  Statements.php:10: "" becomes "\n    private const NONE = 'none';\n"
+  Statements.php:42: "'none'" becomes "self::NONE"
+
+src/Statements.php: extract: Extract a method at return $found . count($map);
+  Statements.php:44: "return $found . count($map);" becomes "return $this->extracted($found, $map);"
+  Statements.php:45: "" becomes "\n\n    /**\n     * @param string $found\n     * @param array<string, int> $map\n     */\n    private function extracted(mixed $found, array $map): string\n    {\n        return $found . count($map);\n    }"
+
+src/Statements.php: extract: Extract a variable at $found . count($map)
+  Statements.php:44: "" becomes "$value2 = $found . count($map);\n        "
+  Statements.php:44: "$found . count($map)" becomes "$value2"
+
+src/Statements.php: extract: Extract a variable at count($map)
+  Statements.php:44: "" becomes "$count = count($map);\n        "
+  Statements.php:44: "count($map)" becomes "$count"
+
+src/Statements.php: extract: Extract a method at if ($n < 0) {
+  Statements.php:49: "if ($n < 0) {\n            return 'negative';\n        }\n        $half = intdiv($n, 2);\n        $rest = $n % 2;\n\n        return $half . ' and ' . $rest;" becomes "return $this->extracted($n);"
+  Statements.php:56: "" becomes "\n\n    private function extracted(int $n): string\n    {\n        if ($n < 0) {\n            return 'negative';\n        }\n        $half = intdiv($n, 2);\n        $rest = $n % 2;\n\n        return $half . ' and ' . $rest;\n    }"
+
+src/Statements.php: extract: Extract a variable at $n < 0
+  Statements.php:49: "" becomes "$value = $n < 0;\n        "
+  Statements.php:49: "$n < 0" becomes "$value"
+
+src/Statements.php: extract: Extract a variable at 0
+  Statements.php:49: "" becomes "$value = 0;\n        "
+  Statements.php:49: "0" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 0
+  Statements.php:10: "" becomes "\n    private const VALUE = 0;\n"
+  Statements.php:49: "0" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at return 'negative';
+  Statements.php:50: "return 'negative';" becomes "return $this->extracted();"
+  Statements.php:56: "" becomes "\n\n    private function extracted(): string\n    {\n        return 'negative';\n    }"
+
+src/Statements.php: extract: Extract a variable at 'negative'
+  Statements.php:50: "" becomes "$value = 'negative';\n            "
+  Statements.php:50: "'negative'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'negative'
+  Statements.php:10: "" becomes "\n    private const NEGATIVE = 'negative';\n"
+  Statements.php:50: "'negative'" becomes "self::NEGATIVE"
+
+src/Statements.php: extract: Extract a method at $half = intdiv($n, 2);
+  Statements.php:52: "$half = intdiv($n, 2);" becomes "$half = $this->extracted($n);"
+  Statements.php:56: "" becomes "\n\n    private function extracted(int $n): int\n    {\n        $half = intdiv($n, 2);\n\n        return $half;\n    }"
+
+src/Statements.php: extract: Extract a method at $half = intdiv($n, 2);
+  Statements.php:52: "$half = intdiv($n, 2);\n        $rest = $n % 2;\n\n        return $half . ' and ' . $rest;" becomes "return $this->extracted($n);"
+  Statements.php:56: "" becomes "\n\n    private function extracted(int $n): string\n    {\n        $half = intdiv($n, 2);\n        $rest = $n % 2;\n\n        return $half . ' and ' . $rest;\n    }"
+
+src/Statements.php: extract: Extract a variable at intdiv($n, 2)
+  Statements.php:52: "" becomes "$intdiv = intdiv($n, 2);\n        "
+  Statements.php:52: "intdiv($n, 2)" becomes "$intdiv"
+
+src/Statements.php: extract: Extract a variable at 2
+  Statements.php:52: "" becomes "$value = 2;\n        "
+  Statements.php:52: "2" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 2
+  Statements.php:10: "" becomes "\n    private const VALUE = 2;\n"
+  Statements.php:52: "2" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at $rest = $n % 2;
+  Statements.php:53: "$rest = $n % 2;" becomes "$rest = $this->extracted($n);"
+  Statements.php:56: "" becomes "\n\n    private function extracted(int $n): int\n    {\n        $rest = $n % 2;\n\n        return $rest;\n    }"
+
+src/Statements.php: extract: Extract a method at $rest = $n % 2;
+  Statements.php:53: "$rest = $n % 2;\n\n        return $half . ' and ' . $rest;" becomes "return $this->extracted($n, $half);"
+  Statements.php:56: "" becomes "\n\n    private function extracted(int $n, int $half): string\n    {\n        $rest = $n % 2;\n\n        return $half . ' and ' . $rest;\n    }"
+
+src/Statements.php: extract: Extract a variable at $n % 2
+  Statements.php:53: "" becomes "$value = $n % 2;\n        "
+  Statements.php:53: "$n % 2" becomes "$value"
+
+src/Statements.php: extract: Extract a variable at 2
+  Statements.php:53: "" becomes "$value = 2;\n        "
+  Statements.php:53: "2" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 2
+  Statements.php:10: "" becomes "\n    private const VALUE = 2;\n"
+  Statements.php:53: "2" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at return $half . ' and ' . $rest;
+  Statements.php:55: "return $half . ' and ' . $rest;" becomes "return $this->extracted($half, $rest);"
+  Statements.php:56: "" becomes "\n\n    private function extracted(int $half, int $rest): string\n    {\n        return $half . ' and ' . $rest;\n    }"
+
+src/Statements.php: extract: Extract a variable at $half . ' and '
+  Statements.php:55: "" becomes "$value = $half . ' and ';\n        "
+  Statements.php:55: "$half . ' and '" becomes "$value"
+
+src/Statements.php: extract: Extract a variable at $half . ' and ' . $rest
+  Statements.php:55: "" becomes "$value = $half . ' and ' . $rest;\n        "
+  Statements.php:55: "$half . ' and ' . $rest" becomes "$value"
+
+src/Statements.php: extract: Extract a variable at ' and '
+  Statements.php:55: "" becomes "$value = ' and ';\n        "
+  Statements.php:55: "' and '" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at ' and '
+  Statements.php:10: "" becomes "\n    private const AND = ' and ';\n"
+  Statements.php:55: "' and '" becomes "self::AND"
+
+src/Statements.php: rewrite: Write a match at switch ($level) {
+  Statements.php:60: "switch ($level) {\n            case Level::Low:\n                return 'low';\n            case Level::Middle:\n            case Level::High:\n                return 'more';\n            default:\n                throw new \\LogicException('none');\n        }" becomes "return match ($level) {\n            Level::Low => 'low',\n            Level::Middle, Level::High => 'more',\n            default => throw new \\LogicException('none'),\n        };"
+
+src/Statements.php: extract: Extract a method at return 'low';
+  Statements.php:62: "return 'low';" becomes "return $this->extracted();"
+  Statements.php:69: "" becomes "\n\n    private function extracted(): string\n    {\n        return 'low';\n    }"
+
+src/Statements.php: extract: Extract a variable at 'low'
+  Statements.php:62: "" becomes "$value = 'low';\n                "
+  Statements.php:62: "'low'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'low'
+  Statements.php:10: "" becomes "\n    private const LOW = 'low';\n"
+  Statements.php:62: "'low'" becomes "self::LOW"
+
+src/Statements.php: extract: Extract a method at return 'more';
+  Statements.php:65: "return 'more';" becomes "return $this->extracted();"
+  Statements.php:69: "" becomes "\n\n    private function extracted(): string\n    {\n        return 'more';\n    }"
+
+src/Statements.php: extract: Extract a variable at 'more'
+  Statements.php:65: "" becomes "$value = 'more';\n                "
+  Statements.php:65: "'more'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'more'
+  Statements.php:10: "" becomes "\n    private const MORE = 'more';\n"
+  Statements.php:65: "'more'" becomes "self::MORE"
+
+src/Statements.php: extract: Extract a method at throw new \LogicException('none');
+  Statements.php:67: "throw new \\LogicException('none');" becomes "$this->extracted();"
+  Statements.php:69: "" becomes "\n\n    private function extracted(): never\n    {\n        throw new \\LogicException('none');\n    }"
+
+src/Statements.php: extract: Extract a variable at new \LogicException('none')
+  Statements.php:67: "" becomes "$logicException = new \\LogicException('none');\n                "
+  Statements.php:67: "new \\LogicException('none')" becomes "$logicException"
+
+src/Statements.php: extract: Extract a variable at 'none'
+  Statements.php:67: "" becomes "$value = 'none';\n                "
+  Statements.php:67: "'none'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'none'
+  Statements.php:10: "" becomes "\n    private const NONE = 'none';\n"
+  Statements.php:67: "'none'" becomes "self::NONE"
+
+src/Statements.php: rewrite: Write a match at switch ($code) {
+  Statements.php:73: "switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }" becomes "$text = match ($code) {\n            1 => 'one',\n            2, 3 => 'few',\n            default => 'many',\n        };"
+
+src/Statements.php: extract: Extract a method at switch ($code) {
+  Statements.php:73: "switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }" becomes "$text = $this->extracted($code);"
+  Statements.php:86: "" becomes "\n\n    private function extracted(int $code): string\n    {\n        switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a method at switch ($code) {
+  Statements.php:73: "switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }\n\n        return $text;" becomes "return $this->extracted($code);"
+  Statements.php:86: "" becomes "\n\n    private function extracted(int $code): string\n    {\n        switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a constant at 1
+  Statements.php:10: "" becomes "\n    private const VALUE = 1;\n"
+  Statements.php:74: "1" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at $text = 'one';
+  Statements.php:75: "$text = 'one';" becomes "$text = $this->extracted();"
+  Statements.php:86: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = 'one';\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a variable at 'one'
+  Statements.php:75: "" becomes "$value = 'one';\n                "
+  Statements.php:75: "'one'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'one'
+  Statements.php:10: "" becomes "\n    private const ONE = 'one';\n"
+  Statements.php:75: "'one'" becomes "self::ONE"
+
+src/Statements.php: extract: Extract a constant at 2
+  Statements.php:10: "" becomes "\n    private const VALUE = 2;\n"
+  Statements.php:77: "2" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a constant at 3
+  Statements.php:10: "" becomes "\n    private const VALUE = 3;\n"
+  Statements.php:78: "3" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at $text = 'few';
+  Statements.php:79: "$text = 'few';" becomes "$text = $this->extracted();"
+  Statements.php:86: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = 'few';\n\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a variable at 'few'
+  Statements.php:79: "" becomes "$value = 'few';\n                "
+  Statements.php:79: "'few'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'few'
+  Statements.php:10: "" becomes "\n    private const FEW = 'few';\n"
+  Statements.php:79: "'few'" becomes "self::FEW"
+
+src/Statements.php: extract: Extract a variable at 'many'
+  Statements.php:82: "" becomes "$value = 'many';\n                "
+  Statements.php:82: "'many'" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 'many'
+  Statements.php:10: "" becomes "\n    private const MANY = 'many';\n"
+  Statements.php:82: "'many'" becomes "self::MANY"
+
+src/Statements.php: extract: Extract a method at return $text;
+  Statements.php:85: "return $text;" becomes "return $this->extracted($text);"
+  Statements.php:86: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return $text;\n    }"
+
+src/Statements.php: extract: Extract a constant at 'one'
+  Statements.php:10: "" becomes "\n    private const ONE = 'one';\n"
+  Statements.php:91: "'one'" becomes "self::ONE"
+
+src/Statements.php: extract: Extract a method at return 1;
+  Statements.php:92: "return 1;" becomes "return $this->extracted();"
+  Statements.php:98: "" becomes "\n\n    private function extracted(): int\n    {\n        return 1;\n    }"
+
+src/Statements.php: extract: Extract a variable at 1
+  Statements.php:92: "" becomes "$value = 1;\n                "
+  Statements.php:92: "1" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 1
+  Statements.php:10: "" becomes "\n    private const VALUE = 1;\n"
+  Statements.php:92: "1" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a constant at '10'
+  Statements.php:10: "" becomes "\n    private const VALUE = '10';\n"
+  Statements.php:93: "'10'" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at return 10;
+  Statements.php:94: "return 10;" becomes "return $this->extracted();"
+  Statements.php:98: "" becomes "\n\n    private function extracted(): int\n    {\n        return 10;\n    }"
+
+src/Statements.php: extract: Extract a variable at 10
+  Statements.php:94: "" becomes "$value = 10;\n                "
+  Statements.php:94: "10" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 10
+  Statements.php:10: "" becomes "\n    private const VALUE = 10;\n"
+  Statements.php:94: "10" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at return 0;
+  Statements.php:96: "return 0;" becomes "return $this->extracted();"
+  Statements.php:98: "" becomes "\n\n    private function extracted(): int\n    {\n        return 0;\n    }"
+
+src/Statements.php: extract: Extract a variable at 0
+  Statements.php:96: "" becomes "$value = 0;\n                "
+  Statements.php:96: "0" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 0
+  Statements.php:10: "" becomes "\n    private const VALUE = 0;\n"
+  Statements.php:96: "0" becomes "self::VALUE"
+
+src/Statements.php: inline: Inline the variable at $twice = $n * 2;
+  Statements.php:102: "        $twice = $n * 2;\n" becomes ""
+  Statements.php:103: "$twice" becomes "($n * 2)"
+
+src/Statements.php: extract: Extract a method at $twice = $n * 2;
+  Statements.php:102: "$twice = $n * 2;" becomes "$twice = self::extracted($n);"
+  Statements.php:106: "" becomes "\n\n    private static function extracted(int $n): int\n    {\n        $twice = $n * 2;\n\n        return $twice;\n    }"
+
+src/Statements.php: extract: Extract a method at $twice = $n * 2;
+  Statements.php:102: "$twice = $n * 2;\n        $more = $twice + 1;" becomes "$more = self::extracted($n);"
+  Statements.php:106: "" becomes "\n\n    private static function extracted(int $n): int\n    {\n        $twice = $n * 2;\n        $more = $twice + 1;\n\n        return $more;\n    }"
+
+src/Statements.php: extract: Extract a method at $twice = $n * 2;
+  Statements.php:102: "$twice = $n * 2;\n        $more = $twice + 1;\n\n        return $more;" becomes "return self::extracted($n);"
+  Statements.php:106: "" becomes "\n\n    private static function extracted(int $n): int\n    {\n        $twice = $n * 2;\n        $more = $twice + 1;\n\n        return $more;\n    }"
+
+src/Statements.php: extract: Extract a variable at $n * 2
+  Statements.php:102: "" becomes "$value = $n * 2;\n        "
+  Statements.php:102: "$n * 2" becomes "$value"
+
+src/Statements.php: extract: Extract a variable at 2
+  Statements.php:102: "" becomes "$value = 2;\n        "
+  Statements.php:102: "2" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 2
+  Statements.php:10: "" becomes "\n    private const VALUE = 2;\n"
+  Statements.php:102: "2" becomes "self::VALUE"
+
+src/Statements.php: inline: Inline the variable at $more = $twice + 1;
+  Statements.php:103: "        $more = $twice + 1;\n" becomes ""
+  Statements.php:105: "$more" becomes "$twice + 1"
+
+src/Statements.php: extract: Extract a method at $more = $twice + 1;
+  Statements.php:103: "$more = $twice + 1;" becomes "$more = self::extracted($twice);"
+  Statements.php:106: "" becomes "\n\n    private static function extracted(int $twice): int\n    {\n        $more = $twice + 1;\n\n        return $more;\n    }"
+
+src/Statements.php: extract: Extract a method at $more = $twice + 1;
+  Statements.php:103: "$more = $twice + 1;\n\n        return $more;" becomes "return self::extracted($twice);"
+  Statements.php:106: "" becomes "\n\n    private static function extracted(int $twice): int\n    {\n        $more = $twice + 1;\n\n        return $more;\n    }"
+
+src/Statements.php: extract: Extract a variable at $twice + 1
+  Statements.php:103: "" becomes "$value = $twice + 1;\n        "
+  Statements.php:103: "$twice + 1" becomes "$value"
+
+src/Statements.php: extract: Extract a variable at 1
+  Statements.php:103: "" becomes "$value = 1;\n        "
+  Statements.php:103: "1" becomes "$value"
+
+src/Statements.php: extract: Extract a constant at 1
+  Statements.php:10: "" becomes "\n    private const VALUE = 1;\n"
+  Statements.php:103: "1" becomes "self::VALUE"
+
+src/Statements.php: extract: Extract a method at return $more;
+  Statements.php:105: "return $more;" becomes "return self::extracted($more);"
+  Statements.php:106: "" becomes "\n\n    private static function extracted(int $more): int\n    {\n        return $more;\n    }"
+
+src/Support/Labels.php: extract: Extract an interface at Labels
+  Labels.php:11: "" becomes " implements LabelsInterface"
+
+new /src/Support/LabelsInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use App\Models\User;
+
+interface LabelsInterface
+{
+    public function of(User $user): string;
+
+    /**
+     * @return array<string, User>
+     */
+    public function all(User ...$users): array;
+}
+src/Support/Labels.php: inline: Inline the variable at $label = $user->label();
+  Labels.php:15: "        $label = $user->label();\n\n" becomes ""
+  Labels.php:17: "$label" becomes "$user->label()"
+
+src/Support/Labels.php: extract: Extract a method at $label = $user->label();
+  Labels.php:15: "$label = $user->label();" becomes "$label = $this->extracted($user);"
+  Labels.php:18: "" becomes "\n\n    private function extracted(User $user): string\n    {\n        $label = $user->label();\n\n        return $label;\n    }"
+
+src/Support/Labels.php: extract: Extract a method at $label = $user->label();
+  Labels.php:15: "$label = $user->label();\n\n        return upper($label);" becomes "return $this->extracted($user);"
+  Labels.php:18: "" becomes "\n\n    private function extracted(User $user): string\n    {\n        $label = $user->label();\n\n        return upper($label);\n    }"
+
+src/Support/Labels.php: extract: Extract a variable at $user->label()
+  Labels.php:15: "" becomes "$label2 = $user->label();\n        "
+  Labels.php:15: "$user->label()" becomes "$label2"
+
+src/Support/Labels.php: extract: Extract a method at return upper($label);
+  Labels.php:17: "return upper($label);" becomes "return $this->extracted($label);"
+  Labels.php:18: "" becomes "\n\n    private function extracted(string $label): string\n    {\n        return upper($label);\n    }"
+
+src/Support/Labels.php: inline: Inline the call at upper($label);
+  Labels.php:17: "upper($label)" becomes "strtoupper($label) . '!'"
+
+src/Support/Labels.php: extract: Extract a variable at upper($label)
+  Labels.php:17: "" becomes "$upper = upper($label);\n        "
+  Labels.php:17: "upper($label)" becomes "$upper"
+
+src/Support/Labels.php: extract: Extract a method at $all = [];
+  Labels.php:25: "$all = [];\n        foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }" becomes "$all = $this->extracted($users);"
+  Labels.php:31: "" becomes "\n\n    /**\n     * @param array<int|string, \\App\\Models\\User> $users\n     * @return array<string, \\App\\Models\\User>\n     */\n    private function extracted(array $users): mixed\n    {\n        $all = [];\n        foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }\n\n        return $all;\n    }"
+
+src/Support/Labels.php: extract: Extract a method at $all = [];
+  Labels.php:25: "$all = [];\n        foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }\n\n        return $all;" becomes "return $this->extracted($users);"
+  Labels.php:31: "" becomes "\n\n    /**\n     * @param array<int|string, \\App\\Models\\User> $users\n     * @return array<string, \\App\\Models\\User>\n     */\n    private function extracted(array $users): array\n    {\n        $all = [];\n        foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }\n\n        return $all;\n    }"
+
+src/Support/Labels.php: extract: Extract a variable at []
+  Labels.php:25: "" becomes "$value = [];\n        "
+  Labels.php:25: "[]" becomes "$value"
+
+src/Support/Labels.php: extract: Extract a method at foreach ($users as $user) {
+  Labels.php:26: "foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }" becomes "$all = $this->extracted($users, $all);"
+  Labels.php:31: "" becomes "\n\n    /**\n     * @param array<int|string, \\App\\Models\\User> $users\n     * @param array<string, \\App\\Models\\User> $all\n     * @return array<string, \\App\\Models\\User>\n     */\n    private function extracted(array $users, array $all): mixed\n    {\n        foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }\n\n        return $all;\n    }"
+
+src/Support/Labels.php: extract: Extract a method at foreach ($users as $user) {
+  Labels.php:26: "foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }\n\n        return $all;" becomes "return $this->extracted($users, $all);"
+  Labels.php:31: "" becomes "\n\n    /**\n     * @param array<int|string, \\App\\Models\\User> $users\n     * @param array<string, \\App\\Models\\User> $all\n     * @return array<string, \\App\\Models\\User>\n     */\n    private function extracted(array $users, array $all): array\n    {\n        foreach ($users as $user) {\n            $all[$this->of($user)] = $user;\n        }\n\n        return $all;\n    }"
+
+src/Support/Labels.php: extract: Extract a method at return $all;
+  Labels.php:30: "return $all;" becomes "return $this->extracted($all);"
+  Labels.php:31: "" becomes "\n\n    /**\n     * @param array<string, \\App\\Models\\User> $all\n     * @return array<string, \\App\\Models\\User>\n     */\n    private function extracted(array $all): array\n    {\n        return $all;\n    }"
+
+src/Tricky.php: extract: Extract an interface at Tricky
+  Tricky.php:7: "" becomes " implements TrickyInterface"
+
+new /src/TrickyInterface.php
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+interface TrickyInterface
+{
+    /**
+     * @return list<mixed>
+     */
+    public function all(): array;
+}
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:12: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at $words = ['b', 'a'];
+  Tricky.php:19: "$words = ['b', 'a'];" becomes "$words = $this->extracted();"
+  Tricky.php:48: "" becomes "\n\n    /**\n     * @return list<string>\n     */\n    private function extracted(): array\n    {\n        $words = ['b', 'a'];\n\n        return $words;\n    }"
+
+src/Tricky.php: extract: Extract a method at $words = ['b', 'a'];
+  Tricky.php:19: "$words = ['b', 'a'];\n        $found = 0;\n\n        return [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];" becomes "return $this->extracted();"
+  Tricky.php:48: "" becomes "\n\n    /**\n     * @return list<int|list<string>|string>\n     */\n    private function extracted(): array\n    {\n        $words = ['b', 'a'];\n        $found = 0;\n\n        return [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];\n    }"
+
+src/Tricky.php: extract: Extract a variable at ['b', 'a']
+  Tricky.php:19: "" becomes "$value = ['b', 'a'];\n        "
+  Tricky.php:19: "['b', 'a']" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 'b'
+  Tricky.php:19: "" becomes "$value = 'b';\n        "
+  Tricky.php:19: "'b'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'b'
+  Tricky.php:8: "" becomes "\n    private const B = 'b';\n"
+  Tricky.php:19: "'b'" becomes "self::B"
+
+src/Tricky.php: extract: Extract a variable at 'a'
+  Tricky.php:19: "" becomes "$value = 'a';\n        "
+  Tricky.php:19: "'a'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'a'
+  Tricky.php:8: "" becomes "\n    private const A = 'a';\n"
+  Tricky.php:19: "'a'" becomes "self::A"
+
+src/Tricky.php: extract: Extract a method at $found = 0;
+  Tricky.php:20: "$found = 0;" becomes "$found = $this->extracted();"
+  Tricky.php:48: "" becomes "\n\n    private function extracted(): int\n    {\n        $found = 0;\n\n        return $found;\n    }"
+
+src/Tricky.php: extract: Extract a method at $found = 0;
+  Tricky.php:20: "$found = 0;\n\n        return [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];" becomes "return $this->extracted($words);"
+  Tricky.php:48: "" becomes "\n\n    /**\n     * @param list<string> $words\n     * @return list<int|list<string>|string>\n     */\n    private function extracted(array $words): array\n    {\n        $found = 0;\n\n        return [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];\n    }"
+
+src/Tricky.php: extract: Extract a variable at 0
+  Tricky.php:20: "" becomes "$value = 0;\n        "
+  Tricky.php:20: "0" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:20: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return [
+  Tricky.php:22: "return [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];" becomes "return $this->extracted($words, $found);"
+  Tricky.php:48: "" becomes "\n\n    /**\n     * @param list<string> $words\n     * @return list<int|list<string>|string>\n     */\n    private function extracted(array $words, int $found): array\n    {\n        return [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];\n    }"
+
+src/Tricky.php: extract: Extract a variable at [
+  Tricky.php:22: "" becomes "$value = [\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ];\n        "
+  Tricky.php:22: "[\n            $this->referred($words),\n            $words,\n            $this->filled($found),\n            $found,\n            $this->guarded(null),\n            $this->guarded($this),\n            $this->looped(5),\n            $this->counted() - $this->counted(),\n            $this->nested(['x' => ['y' => 3]]),\n            $this->generated(),\n            $this->caught(0),\n            $this->caught(2),\n            $this->text(3),\n            $this->swapped(1, 2),\n            $this->captured(4),\n            $this->loose('1'),\n            $this->loose('01'),\n            $this->shared(),\n            $this->compacted(),\n            $this->multi(),\n            $this->maybe(false),\n            $this->maybe(true),\n            $this->floats(3),\n            $this->piped(' a '),\n        ]" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $this->referred($words)
+  Tricky.php:22: "" becomes "$referred = $this->referred($words);\n        "
+  Tricky.php:23: "$this->referred($words)" becomes "$referred"
+
+src/Tricky.php: extract: Extract a constant at 5
+  Tricky.php:8: "" becomes "\n    private const VALUE = 5;\n"
+  Tricky.php:29: "5" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 'x'
+  Tricky.php:8: "" becomes "\n    private const X = 'x';\n"
+  Tricky.php:31: "'x'" becomes "self::X"
+
+src/Tricky.php: extract: Extract a constant at 'y'
+  Tricky.php:8: "" becomes "\n    private const Y = 'y';\n"
+  Tricky.php:31: "'y'" becomes "self::Y"
+
+src/Tricky.php: extract: Extract a constant at 3
+  Tricky.php:8: "" becomes "\n    private const VALUE = 3;\n"
+  Tricky.php:31: "3" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:33: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 2
+  Tricky.php:8: "" becomes "\n    private const VALUE = 2;\n"
+  Tricky.php:34: "2" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 3
+  Tricky.php:8: "" becomes "\n    private const VALUE = 3;\n"
+  Tricky.php:35: "3" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 1
+  Tricky.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Tricky.php:36: "1" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 2
+  Tricky.php:8: "" becomes "\n    private const VALUE = 2;\n"
+  Tricky.php:36: "2" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 4
+  Tricky.php:8: "" becomes "\n    private const VALUE = 4;\n"
+  Tricky.php:37: "4" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at '1'
+  Tricky.php:8: "" becomes "\n    private const VALUE = '1';\n"
+  Tricky.php:38: "'1'" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at '01'
+  Tricky.php:8: "" becomes "\n    private const VALUE = '01';\n"
+  Tricky.php:39: "'01'" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 3
+  Tricky.php:8: "" becomes "\n    private const VALUE = 3;\n"
+  Tricky.php:45: "3" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at ' a '
+  Tricky.php:8: "" becomes "\n    private const A = ' a ';\n"
+  Tricky.php:46: "' a '" becomes "self::A"
+
+src/Tricky.php: extract: Extract a constant at 'c'
+  Tricky.php:8: "" becomes "\n    private const C = 'c';\n"
+  Tricky.php:56: "'c'" becomes "self::C"
+
+src/Tricky.php: inline: Inline the variable at $last = end($words);
+  Tricky.php:57: "        $last = end($words);\n" becomes ""
+  Tricky.php:59: "$last" becomes "end($words)"
+
+src/Tricky.php: extract: Extract a variable at end($words)
+  Tricky.php:57: "" becomes "$end = end($words);\n        "
+  Tricky.php:57: "end($words)" becomes "$end"
+
+src/Tricky.php: extract: Extract a variable at $last . implode('', $words)
+  Tricky.php:59: "" becomes "$value = $last . implode('', $words);\n        "
+  Tricky.php:59: "$last . implode('', $words)" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at implode('', $words)
+  Tricky.php:59: "" becomes "$implode = implode('', $words);\n        "
+  Tricky.php:59: "implode('', $words)" becomes "$implode"
+
+src/Tricky.php: extract: Extract a variable at ''
+  Tricky.php:59: "" becomes "$value = '';\n        "
+  Tricky.php:59: "''" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at ''
+  Tricky.php:8: "" becomes "\n    private const VALUE = '';\n"
+  Tricky.php:59: "''" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at []
+  Tricky.php:64: "" becomes "$value = [];\n        "
+  Tricky.php:64: "[]" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at preg_match('/(\d)(\d)/', 'a12', $matches)
+  Tricky.php:65: "" becomes "$pregMatch = preg_match('/(\\d)(\\d)/', 'a12', $matches);\n        "
+  Tricky.php:65: "preg_match('/(\\d)(\\d)/', 'a12', $matches)" becomes "$pregMatch"
+
+src/Tricky.php: extract: Extract a variable at '/(\d)(\d)/'
+  Tricky.php:65: "" becomes "$value = '/(\\d)(\\d)/';\n        "
+  Tricky.php:65: "'/(\\d)(\\d)/'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at '/(\d)(\d)/'
+  Tricky.php:8: "" becomes "\n    private const D_D = '/(\\d)(\\d)/';\n"
+  Tricky.php:65: "'/(\\d)(\\d)/'" becomes "self::D_D"
+
+src/Tricky.php: extract: Extract a variable at 'a12'
+  Tricky.php:65: "" becomes "$value = 'a12';\n        "
+  Tricky.php:65: "'a12'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'a12'
+  Tricky.php:8: "" becomes "\n    private const A12 = 'a12';\n"
+  Tricky.php:65: "'a12'" becomes "self::A12"
+
+src/Tricky.php: inline: Inline the variable at $first = $matches[1] ?? '';
+  Tricky.php:66: "        $first = $matches[1] ?? '';\n" becomes ""
+  Tricky.php:68: "$first" becomes "($matches[1] ?? '')"
+
+src/Tricky.php: extract: Extract a variable at $matches[1] ?? ''
+  Tricky.php:66: "" becomes "$value = $matches[1] ?? '';\n        "
+  Tricky.php:66: "$matches[1] ?? ''" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 1
+  Tricky.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Tricky.php:66: "1" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at ''
+  Tricky.php:8: "" becomes "\n    private const VALUE = '';\n"
+  Tricky.php:66: "''" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at $found + (int) $first
+  Tricky.php:68: "" becomes "$value = $found + (int) $first;\n        "
+  Tricky.php:68: "$found + (int) $first" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at (int) $first
+  Tricky.php:68: "" becomes "$value = (int) $first;\n        "
+  Tricky.php:68: "(int) $first" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at $count = $other?->counted() ?? -1;
+  Tricky.php:73: "$count = $other?->counted() ?? -1;" becomes "$count = $this->extracted($other);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(?Tricky $other): int\n    {\n        $count = $other?->counted() ?? -1;\n\n        return $count;\n    }"
+
+src/Tricky.php: extract: Extract a method at $count = $other?->counted() ?? -1;
+  Tricky.php:73: "$count = $other?->counted() ?? -1;\n        if ($other === null || $other->counted() > 100) {\n            return $count;\n        }\n        $next = $other->counted() + $other->counted();\n\n        return $next + ($count > 0 ? $this->counted() : 0);" becomes "return $this->extracted($other);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(?Tricky $other): int\n    {\n        $count = $other?->counted() ?? -1;\n        if ($other === null || $other->counted() > 100) {\n            return $count;\n        }\n        $next = $other->counted() + $other->counted();\n\n        return $next + ($count > 0 ? $this->counted() : 0);\n    }"
+
+src/Tricky.php: extract: Extract a variable at $other?->counted() ?? -1
+  Tricky.php:73: "" becomes "$value = $other?->counted() ?? -1;\n        "
+  Tricky.php:73: "$other?->counted() ?? -1" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 1
+  Tricky.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Tricky.php:73: "1" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at if ($other === null || $other->counted() > 100) {
+  Tricky.php:74: "if ($other === null || $other->counted() > 100) {\n            return $count;\n        }\n        $next = $other->counted() + $other->counted();\n\n        return $next + ($count > 0 ? $this->counted() : 0);" becomes "return $this->extracted($other, $count);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(?Tricky $other, int $count): int\n    {\n        if ($other === null || $other->counted() > 100) {\n            return $count;\n        }\n        $next = $other->counted() + $other->counted();\n\n        return $next + ($count > 0 ? $this->counted() : 0);\n    }"
+
+src/Tricky.php: extract: Extract a variable at $other === null
+  Tricky.php:74: "" becomes "$value = $other === null;\n        "
+  Tricky.php:74: "$other === null" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $other === null || $other->counted() > 100
+  Tricky.php:74: "" becomes "$value = $other === null || $other->counted() > 100;\n        "
+  Tricky.php:74: "$other === null || $other->counted() > 100" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at null
+  Tricky.php:74: "" becomes "$value = null;\n        "
+  Tricky.php:74: "null" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 100
+  Tricky.php:8: "" becomes "\n    private const VALUE = 100;\n"
+  Tricky.php:74: "100" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return $count;
+  Tricky.php:75: "return $count;" becomes "return $this->extracted($count);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(int $count): int\n    {\n        return $count;\n    }"
+
+src/Tricky.php: inline: Inline the variable at $next = $other->counted() + $other->counted();
+  Tricky.php:77: "        $next = $other->counted() + $other->counted();\n" becomes ""
+  Tricky.php:79: "$next" becomes "($other->counted() + $other->counted())"
+
+src/Tricky.php: extract: Extract a method at $next = $other->counted() + $other->counted();
+  Tricky.php:77: "$next = $other->counted() + $other->counted();" becomes "$next = $this->extracted($other);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(Tricky $other): int\n    {\n        $next = $other->counted() + $other->counted();\n\n        return $next;\n    }"
+
+src/Tricky.php: extract: Extract a method at $next = $other->counted() + $other->counted();
+  Tricky.php:77: "$next = $other->counted() + $other->counted();\n\n        return $next + ($count > 0 ? $this->counted() : 0);" becomes "return $this->extracted($other, $count);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(Tricky $other, int $count): int\n    {\n        $next = $other->counted() + $other->counted();\n\n        return $next + ($count > 0 ? $this->counted() : 0);\n    }"
+
+src/Tricky.php: extract: Extract a variable at $other->counted()
+  Tricky.php:77: "" becomes "$counted = $other->counted();\n        "
+  Tricky.php:77: "$other->counted()" becomes "$counted"
+
+src/Tricky.php: extract: Extract a variable at $other->counted() + $other->counted()
+  Tricky.php:77: "" becomes "$value = $other->counted() + $other->counted();\n        "
+  Tricky.php:77: "$other->counted() + $other->counted()" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at return $next + ($count > 0 ? $this->counted() : 0);
+  Tricky.php:79: "return $next + ($count > 0 ? $this->counted() : 0);" becomes "return $this->extracted($next, $count);"
+  Tricky.php:80: "" becomes "\n\n    private function extracted(int $next, int $count): int\n    {\n        return $next + ($count > 0 ? $this->counted() : 0);\n    }"
+
+src/Tricky.php: extract: Extract a variable at $next + ($count > 0 ? $this->counted() : 0)
+  Tricky.php:79: "" becomes "$value = $next + ($count > 0 ? $this->counted() : 0);\n        "
+  Tricky.php:79: "$next + ($count > 0 ? $this->counted() : 0)" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $count > 0
+  Tricky.php:79: "" becomes "$value = $count > 0;\n        "
+  Tricky.php:79: "$count > 0" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $count > 0 ? $this->counted() : 0
+  Tricky.php:79: "" becomes "$value = $count > 0 ? $this->counted() : 0;\n        "
+  Tricky.php:79: "$count > 0 ? $this->counted() : 0" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 0
+  Tricky.php:79: "" becomes "$value = 0;\n        "
+  Tricky.php:79: "0" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:79: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:79: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return ++$this->count;
+  Tricky.php:84: "return ++$this->count;" becomes "return $this->extracted();"
+  Tricky.php:85: "" becomes "\n\n    private function extracted(): int\n    {\n        return ++$this->count;\n    }"
+
+src/Tricky.php: extract: Extract a variable at ++$this->count
+  Tricky.php:84: "" becomes "$value = ++$this->count;\n        "
+  Tricky.php:84: "++$this->count" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at $text = '';
+  Tricky.php:89: "$text = '';" becomes "$text = $this->extracted();"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = '';\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $text = '';
+  Tricky.php:89: "$text = '';\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }" becomes "$text = $this->extracted($most);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most): string\n    {\n        $text = '';\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $text = '';
+  Tricky.php:89: "$text = '';\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }" becomes "$text = $this->extracted($most);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most): string\n    {\n        $text = '';\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $text = '';
+  Tricky.php:89: "$text = '';\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;" becomes "return $this->extracted($most);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most): string\n    {\n        $text = '';\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a variable at ''
+  Tricky.php:89: "" becomes "$value = '';\n        "
+  Tricky.php:89: "''" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at ''
+  Tricky.php:8: "" becomes "\n    private const VALUE = '';\n"
+  Tricky.php:89: "''" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at for ($i = 0; $i < $most; $i++) {
+  Tricky.php:90: "for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }" becomes "$text = $this->extracted($most, $text);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most, string $text): string\n    {\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at for ($i = 0; $i < $most; $i++) {
+  Tricky.php:90: "for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }" becomes "$text = $this->extracted($most, $text);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most, string $text): string\n    {\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at for ($i = 0; $i < $most; $i++) {
+  Tricky.php:90: "for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;" becomes "return $this->extracted($most, $text);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most, string $text): string\n    {\n        for ($i = 0; $i < $most; $i++) {\n            if ($i === 1) {\n                continue;\n            }\n            $square = $i * $i;\n            if ($square > 10) {\n                break;\n            }\n            $text .= $square;\n        }\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:90: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at $i === 1
+  Tricky.php:91: "" becomes "$value = $i === 1;\n            "
+  Tricky.php:91: "$i === 1" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 1
+  Tricky.php:91: "" becomes "$value = 1;\n            "
+  Tricky.php:91: "1" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 1
+  Tricky.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Tricky.php:91: "1" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at $square = $i * $i;
+  Tricky.php:94: "$square = $i * $i;" becomes "$square = $this->extracted($i);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $i): int\n    {\n        $square = $i * $i;\n\n        return $square;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $i * $i
+  Tricky.php:94: "" becomes "$value = $i * $i;\n            "
+  Tricky.php:94: "$i * $i" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $square > 10
+  Tricky.php:95: "" becomes "$value = $square > 10;\n            "
+  Tricky.php:95: "$square > 10" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 10
+  Tricky.php:95: "" becomes "$value = 10;\n            "
+  Tricky.php:95: "10" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 10
+  Tricky.php:8: "" becomes "\n    private const VALUE = 10;\n"
+  Tricky.php:95: "10" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at while ($most > 0) {
+  Tricky.php:100: "while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }" becomes "$text = $this->extracted($most, $text);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most, string $text): string\n    {\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at while ($most > 0) {
+  Tricky.php:100: "while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;" becomes "return $this->extracted($most, $text);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(int $most, string $text): string\n    {\n        while ($most > 0) {\n            $most--;\n            $text .= $most;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:100: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at $most--;
+  Tricky.php:101: "$most--;" becomes "$most = $this->extracted($most);"
+  Tricky.php:106: "" becomes "\n\n    /**\n     * @return int\n     */\n    private function extracted(int $most): mixed\n    {\n        $most--;\n\n        return $most;\n    }"
+
+src/Tricky.php: extract: Extract a method at return $text;
+  Tricky.php:105: "return $text;" becomes "return $this->extracted($text);"
+  Tricky.php:106: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $map['x']['z'] = 4;
+  Tricky.php:113: "$map['x']['z'] = 4;" becomes "$map = $this->extracted($map);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, array<string, int>> $map\n     * @return array<string, array<string, int>>\n     */\n    private function extracted(array $map): mixed\n    {\n        $map['x']['z'] = 4;\n\n        return $map;\n    }"
+
+src/Tricky.php: extract: Extract a method at $map['x']['z'] = 4;
+  Tricky.php:113: "$map['x']['z'] = 4;\n        $inner = $map['x'];\n        $inner['y'] = 5;\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);" becomes "return $this->extracted($map);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, array<string, int>> $map\n     * @return int\n     */\n    private function extracted(array $map): int|float\n    {\n        $map['x']['z'] = 4;\n        $inner = $map['x'];\n        $inner['y'] = 5;\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);\n    }"
+
+src/Tricky.php: extract: Extract a constant at 'x'
+  Tricky.php:8: "" becomes "\n    private const X = 'x';\n"
+  Tricky.php:113: "'x'" becomes "self::X"
+
+src/Tricky.php: extract: Extract a constant at 'z'
+  Tricky.php:8: "" becomes "\n    private const Z = 'z';\n"
+  Tricky.php:113: "'z'" becomes "self::Z"
+
+src/Tricky.php: extract: Extract a constant at 4
+  Tricky.php:8: "" becomes "\n    private const VALUE = 4;\n"
+  Tricky.php:113: "4" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at $inner = $map['x'];
+  Tricky.php:114: "$inner = $map['x'];" becomes "$inner = $this->extracted($map);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, array<string, int>> $map\n     * @return array<string, int>\n     */\n    private function extracted(array $map): mixed\n    {\n        $inner = $map['x'];\n\n        return $inner;\n    }"
+
+src/Tricky.php: extract: Extract a method at $inner = $map['x'];
+  Tricky.php:114: "$inner = $map['x'];\n        $inner['y'] = 5;" becomes "$inner = $this->extracted($map);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, array<string, int>> $map\n     * @return array<string, int>\n     */\n    private function extracted(array $map): mixed\n    {\n        $inner = $map['x'];\n        $inner['y'] = 5;\n\n        return $inner;\n    }"
+
+src/Tricky.php: extract: Extract a method at $inner = $map['x'];
+  Tricky.php:114: "$inner = $map['x'];\n        $inner['y'] = 5;\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);" becomes "return $this->extracted($map);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, array<string, int>> $map\n     * @return int\n     */\n    private function extracted(array $map): int|float\n    {\n        $inner = $map['x'];\n        $inner['y'] = 5;\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);\n    }"
+
+src/Tricky.php: extract: Extract a variable at $map['x']
+  Tricky.php:114: "" becomes "$value = $map['x'];\n        "
+  Tricky.php:114: "$map['x']" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 'x'
+  Tricky.php:114: "" becomes "$value = 'x';\n        "
+  Tricky.php:114: "'x'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'x'
+  Tricky.php:8: "" becomes "\n    private const X = 'x';\n"
+  Tricky.php:114: "'x'" becomes "self::X"
+
+src/Tricky.php: extract: Extract a method at $inner['y'] = 5;
+  Tricky.php:115: "$inner['y'] = 5;" becomes "$inner = $this->extracted($inner);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, int> $inner\n     * @return array<string, int>\n     */\n    private function extracted(mixed $inner): mixed\n    {\n        $inner['y'] = 5;\n\n        return $inner;\n    }"
+
+src/Tricky.php: extract: Extract a method at $inner['y'] = 5;
+  Tricky.php:115: "$inner['y'] = 5;\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);" becomes "return $this->extracted($inner, $map);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, int> $inner\n     * @param array<string, array<string, int>> $map\n     * @return int\n     */\n    private function extracted(mixed $inner, array $map): int|float\n    {\n        $inner['y'] = 5;\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);\n    }"
+
+src/Tricky.php: extract: Extract a constant at 'y'
+  Tricky.php:8: "" becomes "\n    private const Y = 'y';\n"
+  Tricky.php:115: "'y'" becomes "self::Y"
+
+src/Tricky.php: extract: Extract a constant at 5
+  Tricky.php:8: "" becomes "\n    private const VALUE = 5;\n"
+  Tricky.php:115: "5" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at ['y' => $y, 'z' => $z] = $map['x'];
+  Tricky.php:116: "['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);" becomes "return $this->extracted($map, $inner);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param array<string, array<string, int>> $map\n     * @param array<string, int> $inner\n     * @return int\n     */\n    private function extracted(array $map, mixed $inner): int|float\n    {\n        ['y' => $y, 'z' => $z] = $map['x'];\n\n        return $y * 10 + $z + count($inner);\n    }"
+
+src/Tricky.php: extract: Extract a constant at 'y'
+  Tricky.php:8: "" becomes "\n    private const Y = 'y';\n"
+  Tricky.php:116: "'y'" becomes "self::Y"
+
+src/Tricky.php: extract: Extract a constant at 'z'
+  Tricky.php:8: "" becomes "\n    private const Z = 'z';\n"
+  Tricky.php:116: "'z'" becomes "self::Z"
+
+src/Tricky.php: extract: Extract a constant at 'x'
+  Tricky.php:8: "" becomes "\n    private const X = 'x';\n"
+  Tricky.php:116: "'x'" becomes "self::X"
+
+src/Tricky.php: extract: Extract a method at return $y * 10 + $z + count($inner);
+  Tricky.php:118: "return $y * 10 + $z + count($inner);" becomes "return $this->extracted($y, $z, $inner);"
+  Tricky.php:119: "" becomes "\n\n    /**\n     * @param int $y\n     * @param array<string, int> $inner\n     * @return int\n     */\n    private function extracted(mixed $y, int $z, mixed $inner): int|float\n    {\n        return $y * 10 + $z + count($inner);\n    }"
+
+src/Tricky.php: extract: Extract a variable at $y * 10
+  Tricky.php:118: "" becomes "$value = $y * 10;\n        "
+  Tricky.php:118: "$y * 10" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $y * 10 + $z
+  Tricky.php:118: "" becomes "$value = $y * 10 + $z;\n        "
+  Tricky.php:118: "$y * 10 + $z" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $y * 10 + $z + count($inner)
+  Tricky.php:118: "" becomes "$value = $y * 10 + $z + count($inner);\n        "
+  Tricky.php:118: "$y * 10 + $z + count($inner)" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 10
+  Tricky.php:118: "" becomes "$value = 10;\n        "
+  Tricky.php:118: "10" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 10
+  Tricky.php:8: "" becomes "\n    private const VALUE = 10;\n"
+  Tricky.php:118: "10" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at yield $i
+  Tricky.php:125: "" becomes "$value = yield $i;\n                "
+  Tricky.php:125: "yield $i" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at return implode(',', iterator_to_array($numbers(2)));
+  Tricky.php:130: "return implode(',', iterator_to_array($numbers(2)));" becomes "return $this->extracted($numbers);"
+  Tricky.php:131: "" becomes "\n\n    /**\n     * @param \\Closure(int $to): \\Generator<int, int, mixed, void> $numbers\n     */\n    private function extracted(\\Closure $numbers): string\n    {\n        return implode(',', iterator_to_array($numbers(2)));\n    }"
+
+src/Tricky.php: extract: Extract a variable at implode(',', iterator_to_array($numbers(2)))
+  Tricky.php:130: "" becomes "$implode = implode(',', iterator_to_array($numbers(2)));\n        "
+  Tricky.php:130: "implode(',', iterator_to_array($numbers(2)))" becomes "$implode"
+
+src/Tricky.php: extract: Extract a variable at ','
+  Tricky.php:130: "" becomes "$value = ',';\n        "
+  Tricky.php:130: "','" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at ','
+  Tricky.php:8: "" becomes "\n    private const VALUE = ',';\n"
+  Tricky.php:130: "','" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at iterator_to_array($numbers(2))
+  Tricky.php:130: "" becomes "$iteratorToArray = iterator_to_array($numbers(2));\n        "
+  Tricky.php:130: "iterator_to_array($numbers(2))" becomes "$iteratorToArray"
+
+src/Tricky.php: extract: Extract a variable at $numbers(2)
+  Tricky.php:130: "" becomes "$value = $numbers(2);\n        "
+  Tricky.php:130: "$numbers(2)" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 2
+  Tricky.php:8: "" becomes "\n    private const VALUE = 2;\n"
+  Tricky.php:130: "2" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at $text = 'start';
+  Tricky.php:135: "$text = 'start';" becomes "$text = $this->extracted();"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(): string\n    {\n        $text = 'start';\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $text = 'start';
+  Tricky.php:135: "$text = 'start';\n        try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }" becomes "$text = $this->extracted($by);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(int $by): string\n    {\n        $text = 'start';\n        try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $text = 'start';
+  Tricky.php:135: "$text = 'start';\n        try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }\n\n        return $text;" becomes "return $this->extracted($by);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(int $by): string\n    {\n        $text = 'start';\n        try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a variable at 'start'
+  Tricky.php:135: "" becomes "$value = 'start';\n        "
+  Tricky.php:135: "'start'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'start'
+  Tricky.php:8: "" becomes "\n    private const START = 'start';\n"
+  Tricky.php:135: "'start'" becomes "self::START"
+
+src/Tricky.php: extract: Extract a method at try {
+  Tricky.php:136: "try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }" becomes "$text = $this->extracted($by, $text);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(int $by, string $text): string\n    {\n        try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at try {
+  Tricky.php:136: "try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }\n\n        return $text;" becomes "return $this->extracted($by, $text);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(int $by, string $text): string\n    {\n        try {\n            $result = intdiv(10, $by);\n            $text = 'got ' . $result;\n        } catch (\\DivisionByZeroError $error) {\n            $text .= ' ' . $error->getMessage();\n        } finally {\n            $this->log[] = $text;\n        }\n\n        return $text;\n    }"
+
+src/Tricky.php: inline: Inline the variable at $result = intdiv(10, $by);
+  Tricky.php:137: "            $result = intdiv(10, $by);\n" becomes ""
+  Tricky.php:138: "$result" becomes "intdiv(10, $by)"
+
+src/Tricky.php: extract: Extract a method at $result = intdiv(10, $by);
+  Tricky.php:137: "$result = intdiv(10, $by);" becomes "$result = $this->extracted($by);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(int $by): int\n    {\n        $result = intdiv(10, $by);\n\n        return $result;\n    }"
+
+src/Tricky.php: extract: Extract a variable at intdiv(10, $by)
+  Tricky.php:137: "" becomes "$intdiv = intdiv(10, $by);\n            "
+  Tricky.php:137: "intdiv(10, $by)" becomes "$intdiv"
+
+src/Tricky.php: extract: Extract a variable at 10
+  Tricky.php:137: "" becomes "$value = 10;\n            "
+  Tricky.php:137: "10" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 10
+  Tricky.php:8: "" becomes "\n    private const VALUE = 10;\n"
+  Tricky.php:137: "10" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at 'got '
+  Tricky.php:138: "" becomes "$value = 'got ';\n            "
+  Tricky.php:138: "'got '" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'got '
+  Tricky.php:8: "" becomes "\n    private const GOT = 'got ';\n"
+  Tricky.php:138: "'got '" becomes "self::GOT"
+
+src/Tricky.php: extract: Extract a variable at 'got ' . $result
+  Tricky.php:138: "" becomes "$value = 'got ' . $result;\n            "
+  Tricky.php:138: "'got ' . $result" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at ' '
+  Tricky.php:140: "" becomes "$value = ' ';\n            "
+  Tricky.php:140: "' '" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at ' '
+  Tricky.php:8: "" becomes "\n    private const VALUE = ' ';\n"
+  Tricky.php:140: "' '" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at ' ' . $error->getMessage()
+  Tricky.php:140: "" becomes "$value = ' ' . $error->getMessage();\n            "
+  Tricky.php:140: "' ' . $error->getMessage()" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $error->getMessage()
+  Tricky.php:140: "" becomes "$message = $error->getMessage();\n            "
+  Tricky.php:140: "$error->getMessage()" becomes "$message"
+
+src/Tricky.php: extract: Extract a method at $this->log[] = $text;
+  Tricky.php:142: "$this->log[] = $text;" becomes "$this->extracted($text);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(string $text): void\n    {\n        $this->log[] = $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at return $text;
+  Tricky.php:145: "return $text;" becomes "return $this->extracted($text);"
+  Tricky.php:146: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        return $text;\n    }"
+
+src/Tricky.php: extract: Extract a method at $word = 'w' . $n;
+  Tricky.php:150: "$word = 'w' . $n;" becomes "$word = $this->extracted($n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(int $n): string\n    {\n        $word = 'w' . $n;\n\n        return $word;\n    }"
+
+src/Tricky.php: extract: Extract a method at $word = 'w' . $n;
+  Tricky.php:150: "$word = 'w' . $n;\n        $more = \"{$word}s and $word\";" becomes "$more = $this->extracted($n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(int $n): string\n    {\n        $word = 'w' . $n;\n        $more = \"{$word}s and $word\";\n\n        return $more;\n    }"
+
+src/Tricky.php: extract: Extract a method at $word = 'w' . $n;
+  Tricky.php:150: "$word = 'w' . $n;\n        $more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;" becomes "$long = $this->extracted($n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(int $n): string\n    {\n        $word = 'w' . $n;\n        $more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long;\n    }"
+
+src/Tricky.php: extract: Extract a method at $word = 'w' . $n;
+  Tricky.php:150: "$word = 'w' . $n;\n        $more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long . $n;" becomes "return $this->extracted($n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(int $n): string\n    {\n        $word = 'w' . $n;\n        $more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long . $n;\n    }"
+
+src/Tricky.php: extract: Extract a variable at 'w'
+  Tricky.php:150: "" becomes "$value = 'w';\n        "
+  Tricky.php:150: "'w'" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'w'
+  Tricky.php:8: "" becomes "\n    private const W = 'w';\n"
+  Tricky.php:150: "'w'" becomes "self::W"
+
+src/Tricky.php: extract: Extract a variable at 'w' . $n
+  Tricky.php:150: "" becomes "$value = 'w' . $n;\n        "
+  Tricky.php:150: "'w' . $n" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at $more = "{$word}s and $word";
+  Tricky.php:151: "$more = \"{$word}s and $word\";" becomes "$more = $this->extracted($word);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(string $word): string\n    {\n        $more = \"{$word}s and $word\";\n\n        return $more;\n    }"
+
+src/Tricky.php: extract: Extract a method at $more = "{$word}s and $word";
+  Tricky.php:151: "$more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;" becomes "$long = $this->extracted($word);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(string $word): string\n    {\n        $more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long;\n    }"
+
+src/Tricky.php: extract: Extract a method at $more = "{$word}s and $word";
+  Tricky.php:151: "$more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long . $n;" becomes "return $this->extracted($word, $n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(string $word, int $n): string\n    {\n        $more = \"{$word}s and $word\";\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long . $n;\n    }"
+
+src/Tricky.php: extract: Extract a variable at "{$word}s and $word"
+  Tricky.php:151: "" becomes "$value = \"{$word}s and $word\";\n        "
+  Tricky.php:151: "\"{$word}s and $word\"" becomes "$value"
+
+src/Tricky.php: inline: Inline the variable at $long = <<<TEXT
+  Tricky.php:152: "        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n" becomes ""
+  Tricky.php:157: "$long" becomes "<<<TEXT\n            $more\n              kept\n            TEXT"
+
+src/Tricky.php: extract: Extract a method at $long = <<<TEXT
+  Tricky.php:152: "$long = <<<TEXT\n            $more\n              kept\n            TEXT;" becomes "$long = $this->extracted($more);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(string $more): string\n    {\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long;\n    }"
+
+src/Tricky.php: extract: Extract a method at $long = <<<TEXT
+  Tricky.php:152: "$long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long . $n;" becomes "return $this->extracted($more, $n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(string $more, int $n): string\n    {\n        $long = <<<TEXT\n            $more\n              kept\n            TEXT;\n\n        return $long . $n;\n    }"
+
+src/Tricky.php: extract: Extract a variable at <<<TEXT
+  Tricky.php:152: "" becomes "$value = <<<TEXT\n            $more\n              kept\n            TEXT;\n        "
+  Tricky.php:152: "<<<TEXT\n            $more\n              kept\n            TEXT" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at return $long . $n;
+  Tricky.php:157: "return $long . $n;" becomes "return $this->extracted($long, $n);"
+  Tricky.php:158: "" becomes "\n\n    private function extracted(string $long, int $n): string\n    {\n        return $long . $n;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $long . $n
+  Tricky.php:157: "" becomes "$value = $long . $n;\n        "
+  Tricky.php:157: "$long . $n" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at [$a, $b] = [$b, $a];
+  Tricky.php:162: "[$a, $b] = [$b, $a];\n        $old = $a;\n        $a = 9;\n\n        return $old . $a . $b;" becomes "return $this->extracted($a, $b);"
+  Tricky.php:167: "" becomes "\n\n    private function extracted(int $a, int $b): string\n    {\n        [$a, $b] = [$b, $a];\n        $old = $a;\n        $a = 9;\n\n        return $old . $a . $b;\n    }"
+
+src/Tricky.php: extract: Extract a method at $old = $a;
+  Tricky.php:163: "$old = $a;" becomes "$old = $this->extracted($a);"
+  Tricky.php:167: "" becomes "\n\n    private function extracted(int $a): int\n    {\n        $old = $a;\n\n        return $old;\n    }"
+
+src/Tricky.php: extract: Extract a method at $old = $a;
+  Tricky.php:163: "$old = $a;\n        $a = 9;\n\n        return $old . $a . $b;" becomes "return $this->extracted($a, $b);"
+  Tricky.php:167: "" becomes "\n\n    private function extracted(int $a, int $b): string\n    {\n        $old = $a;\n        $a = 9;\n\n        return $old . $a . $b;\n    }"
+
+src/Tricky.php: extract: Extract a method at $a = 9;
+  Tricky.php:164: "$a = 9;" becomes "$a = $this->extracted();"
+  Tricky.php:167: "" becomes "\n\n    private function extracted(): int\n    {\n        $a = 9;\n\n        return $a;\n    }"
+
+src/Tricky.php: extract: Extract a method at $a = 9;
+  Tricky.php:164: "$a = 9;\n\n        return $old . $a . $b;" becomes "return $this->extracted($old, $b);"
+  Tricky.php:167: "" becomes "\n\n    private function extracted(int $old, int $b): string\n    {\n        $a = 9;\n\n        return $old . $a . $b;\n    }"
+
+src/Tricky.php: extract: Extract a variable at 9
+  Tricky.php:164: "" becomes "$value = 9;\n        "
+  Tricky.php:164: "9" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 9
+  Tricky.php:8: "" becomes "\n    private const VALUE = 9;\n"
+  Tricky.php:164: "9" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return $old . $a . $b;
+  Tricky.php:166: "return $old . $a . $b;" becomes "return $this->extracted($old, $a, $b);"
+  Tricky.php:167: "" becomes "\n\n    private function extracted(int $old, int $a, int $b): string\n    {\n        return $old . $a . $b;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $old . $a
+  Tricky.php:166: "" becomes "$value = $old . $a;\n        "
+  Tricky.php:166: "$old . $a" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $old . $a . $b
+  Tricky.php:166: "" becomes "$value = $old . $a . $b;\n        "
+  Tricky.php:166: "$old . $a . $b" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 0
+  Tricky.php:171: "" becomes "$value = 0;\n        "
+  Tricky.php:171: "0" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 0
+  Tricky.php:8: "" becomes "\n    private const VALUE = 0;\n"
+  Tricky.php:171: "0" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at $by * $n
+  Tricky.php:173: "" becomes "$value = $by * $n;\n            "
+  Tricky.php:173: "$by * $n" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 2
+  Tricky.php:8: "" becomes "\n    private const VALUE = 2;\n"
+  Tricky.php:175: "2" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 3
+  Tricky.php:8: "" becomes "\n    private const VALUE = 3;\n"
+  Tricky.php:177: "3" becomes "self::VALUE"
+
+src/Tricky.php: rewrite: Write an arrow function at function () use ($n): int {
+  Tricky.php:178: "function " becomes "fn"
+  Tricky.php:178: " use ($n)" becomes ""
+  Tricky.php:178: " {\n            return " becomes " => "
+  Tricky.php:179: ";\n        }" becomes ""
+
+src/Tricky.php: extract: Extract a variable at $n * 2
+  Tricky.php:179: "" becomes "$value = $n * 2;\n            "
+  Tricky.php:179: "$n * 2" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 2
+  Tricky.php:179: "" becomes "$value = 2;\n            "
+  Tricky.php:179: "2" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 100
+  Tricky.php:181: "" becomes "$value = 100;\n        "
+  Tricky.php:181: "100" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 100
+  Tricky.php:8: "" becomes "\n    private const VALUE = 100;\n"
+  Tricky.php:181: "100" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at $total + $before
+  Tricky.php:183: "" becomes "$value = $total + $before;\n        "
+  Tricky.php:183: "$total + $before" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $total + $before + $twice()
+  Tricky.php:183: "" becomes "$value = $total + $before + $twice();\n        "
+  Tricky.php:183: "$total + $before + $twice()" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $total + $before + $twice() + $n
+  Tricky.php:183: "" becomes "$value = $total + $before + $twice() + $n;\n        "
+  Tricky.php:183: "$total + $before + $twice() + $n" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at '1'
+  Tricky.php:8: "" becomes "\n    private const VALUE = '1';\n"
+  Tricky.php:189: "'1'" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return 'one';
+  Tricky.php:190: "return 'one';" becomes "return $this->extracted();"
+  Tricky.php:194: "" becomes "\n\n    private function extracted(): string\n    {\n        return 'one';\n    }"
+
+src/Tricky.php: extract: Extract a variable at 'one'
+  Tricky.php:190: "" becomes "$value2 = 'one';\n                "
+  Tricky.php:190: "'one'" becomes "$value2"
+
+src/Tricky.php: extract: Extract a constant at 'one'
+  Tricky.php:8: "" becomes "\n    private const ONE = 'one';\n"
+  Tricky.php:190: "'one'" becomes "self::ONE"
+
+src/Tricky.php: extract: Extract a method at return 'other';
+  Tricky.php:192: "return 'other';" becomes "return $this->extracted();"
+  Tricky.php:194: "" becomes "\n\n    private function extracted(): string\n    {\n        return 'other';\n    }"
+
+src/Tricky.php: extract: Extract a variable at 'other'
+  Tricky.php:192: "" becomes "$value2 = 'other';\n                "
+  Tricky.php:192: "'other'" becomes "$value2"
+
+src/Tricky.php: extract: Extract a constant at 'other'
+  Tricky.php:8: "" becomes "\n    private const OTHER = 'other';\n"
+  Tricky.php:192: "'other'" becomes "self::OTHER"
+
+src/Tricky.php: extract: Extract a variable at 1
+  Tricky.php:198: "" becomes "$value = 1;\n        "
+  Tricky.php:198: "1" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 1
+  Tricky.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Tricky.php:198: "1" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at $a + 1
+  Tricky.php:200: "" becomes "$value = $a + 1;\n        "
+  Tricky.php:200: "$a + 1" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 1
+  Tricky.php:200: "" becomes "$value = 1;\n        "
+  Tricky.php:200: "1" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 1
+  Tricky.php:8: "" becomes "\n    private const VALUE = 1;\n"
+  Tricky.php:200: "1" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at 5
+  Tricky.php:201: "" becomes "$value = 5;\n        "
+  Tricky.php:201: "5" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 5
+  Tricky.php:8: "" becomes "\n    private const VALUE = 5;\n"
+  Tricky.php:201: "5" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a variable at $a + $c
+  Tricky.php:203: "" becomes "$value = $a + $c;\n        "
+  Tricky.php:203: "$a + $c" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 'l'
+  Tricky.php:8: "" becomes "\n    private const L = 'l';\n"
+  Tricky.php:208: "'l'" becomes "self::L"
+
+src/Tricky.php: extract: Extract a constant at 'r'
+  Tricky.php:8: "" becomes "\n    private const R = 'r';\n"
+  Tricky.php:209: "'r'" becomes "self::R"
+
+src/Tricky.php: extract: Extract a constant at ''
+  Tricky.php:8: "" becomes "\n    private const VALUE = '';\n"
+  Tricky.php:211: "''" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a constant at 'left'
+  Tricky.php:8: "" becomes "\n    private const LEFT = 'left';\n"
+  Tricky.php:211: "'left'" becomes "self::LEFT"
+
+src/Tricky.php: extract: Extract a constant at 'right'
+  Tricky.php:8: "" becomes "\n    private const RIGHT = 'right';\n"
+  Tricky.php:211: "'right'" becomes "self::RIGHT"
+
+src/Tricky.php: extract: Extract a method at $x = $y = 3;
+  Tricky.php:216: "$x = $y = 3;\n        $z = $x;\n        $x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;" becomes "return $this->extracted();"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(): int\n    {\n        $x = $y = 3;\n        $z = $x;\n        $x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $y = 3
+  Tricky.php:216: "" becomes "$value = $y = 3;\n        "
+  Tricky.php:216: "$y = 3" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 3
+  Tricky.php:216: "" becomes "$value = 3;\n        "
+  Tricky.php:216: "3" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 3
+  Tricky.php:8: "" becomes "\n    private const VALUE = 3;\n"
+  Tricky.php:216: "3" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at $z = $x;
+  Tricky.php:217: "$z = $x;" becomes "$z = $this->extracted($x);"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(int $x): int\n    {\n        $z = $x;\n\n        return $z;\n    }"
+
+src/Tricky.php: extract: Extract a method at $z = $x;
+  Tricky.php:217: "$z = $x;\n        $x = 4;" becomes "$z = $this->extracted($x);"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(int $x): int\n    {\n        $z = $x;\n        $x = 4;\n\n        return $z;\n    }"
+
+src/Tricky.php: extract: Extract a method at $z = $x;
+  Tricky.php:217: "$z = $x;\n        $x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;" becomes "return $this->extracted($x, $y);"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(int $x, int $y): int\n    {\n        $z = $x;\n        $x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;\n    }"
+
+src/Tricky.php: extract: Extract a method at $x = 4;
+  Tricky.php:218: "$x = 4;" becomes "$this->extracted();"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(): void\n    {\n        $x = 4;\n    }"
+
+src/Tricky.php: extract: Extract a method at $x = 4;
+  Tricky.php:218: "$x = 4;\n        $sum = $x + ($x = 5) + $x;" becomes "$sum = $this->extracted();"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(): int\n    {\n        $x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum;\n    }"
+
+src/Tricky.php: extract: Extract a method at $x = 4;
+  Tricky.php:218: "$x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;" becomes "return $this->extracted($y, $z);"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(int $y, int $z): int\n    {\n        $x = 4;\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;\n    }"
+
+src/Tricky.php: extract: Extract a variable at 4
+  Tricky.php:218: "" becomes "$value = 4;\n        "
+  Tricky.php:218: "4" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 4
+  Tricky.php:8: "" becomes "\n    private const VALUE = 4;\n"
+  Tricky.php:218: "4" becomes "self::VALUE"
+
+src/Tricky.php: inline: Inline the variable at $sum = $x + ($x = 5) + $x;
+  Tricky.php:219: "        $sum = $x + ($x = 5) + $x;\n" becomes ""
+  Tricky.php:221: "$sum" becomes "($x + ($x = 5) + $x)"
+
+src/Tricky.php: extract: Extract a method at $sum = $x + ($x = 5) + $x;
+  Tricky.php:219: "$sum = $x + ($x = 5) + $x;" becomes "$sum = $this->extracted();"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(): int\n    {\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum;\n    }"
+
+src/Tricky.php: extract: Extract a method at $sum = $x + ($x = 5) + $x;
+  Tricky.php:219: "$sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;" becomes "return $this->extracted($y, $z);"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(int $y, int $z): int\n    {\n        $sum = $x + ($x = 5) + $x;\n\n        return $sum + $y + $z;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $x + ($x = 5)
+  Tricky.php:219: "" becomes "$value = $x + ($x = 5);\n        "
+  Tricky.php:219: "$x + ($x = 5)" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $x + ($x = 5) + $x
+  Tricky.php:219: "" becomes "$value = $x + ($x = 5) + $x;\n        "
+  Tricky.php:219: "$x + ($x = 5) + $x" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at 5
+  Tricky.php:219: "" becomes "$value = 5;\n        "
+  Tricky.php:219: "5" becomes "$value"
+
+src/Tricky.php: extract: Extract a constant at 5
+  Tricky.php:8: "" becomes "\n    private const VALUE = 5;\n"
+  Tricky.php:219: "5" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return $sum + $y + $z;
+  Tricky.php:221: "return $sum + $y + $z;" becomes "return $this->extracted($sum, $y, $z);"
+  Tricky.php:222: "" becomes "\n\n    private function extracted(int $sum, int $y, int $z): int\n    {\n        return $sum + $y + $z;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $sum + $y
+  Tricky.php:221: "" becomes "$value = $sum + $y;\n        "
+  Tricky.php:221: "$sum + $y" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $sum + $y + $z
+  Tricky.php:221: "" becomes "$value = $sum + $y + $z;\n        "
+  Tricky.php:221: "$sum + $y + $z" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at if ($set) {
+  Tricky.php:226: "if ($set) {\n            $value = 'set';\n        }\n        $text = $value ?? 'none';\n\n        return $text . (isset($value) ? 'yes' : 'no');" becomes "return $this->extracted($set);"
+  Tricky.php:232: "" becomes "\n\n    private function extracted(bool $set): string\n    {\n        if ($set) {\n            $value = 'set';\n        }\n        $text = $value ?? 'none';\n\n        return $text . (isset($value) ? 'yes' : 'no');\n    }"
+
+src/Tricky.php: extract: Extract a variable at 'set'
+  Tricky.php:227: "" becomes "$value2 = 'set';\n            "
+  Tricky.php:227: "'set'" becomes "$value2"
+
+src/Tricky.php: extract: Extract a constant at 'set'
+  Tricky.php:8: "" becomes "\n    private const SET = 'set';\n"
+  Tricky.php:227: "'set'" becomes "self::SET"
+
+src/Tricky.php: inline: Inline the variable at $text = $value ?? 'none';
+  Tricky.php:229: "        $text = $value ?? 'none';\n" becomes ""
+  Tricky.php:231: "$text" becomes "($value ?? 'none')"
+
+src/Tricky.php: extract: Extract a variable at $value ?? 'none'
+  Tricky.php:229: "" becomes "$value2 = $value ?? 'none';\n        "
+  Tricky.php:229: "$value ?? 'none'" becomes "$value2"
+
+src/Tricky.php: extract: Extract a constant at 'none'
+  Tricky.php:8: "" becomes "\n    private const NONE = 'none';\n"
+  Tricky.php:229: "'none'" becomes "self::NONE"
+
+src/Tricky.php: extract: Extract a variable at $text . (isset($value) ? 'yes' : 'no')
+  Tricky.php:231: "" becomes "$value2 = $text . (isset($value) ? 'yes' : 'no');\n        "
+  Tricky.php:231: "$text . (isset($value) ? 'yes' : 'no')" becomes "$value2"
+
+src/Tricky.php: extract: Extract a variable at isset($value)
+  Tricky.php:231: "" becomes "$value2 = isset($value);\n        "
+  Tricky.php:231: "isset($value)" becomes "$value2"
+
+src/Tricky.php: extract: Extract a variable at isset($value) ? 'yes' : 'no'
+  Tricky.php:231: "" becomes "$value2 = isset($value) ? 'yes' : 'no';\n        "
+  Tricky.php:231: "isset($value) ? 'yes' : 'no'" becomes "$value2"
+
+src/Tricky.php: extract: Extract a constant at 'yes'
+  Tricky.php:8: "" becomes "\n    private const YES = 'yes';\n"
+  Tricky.php:231: "'yes'" becomes "self::YES"
+
+src/Tricky.php: extract: Extract a constant at 'no'
+  Tricky.php:8: "" becomes "\n    private const NO = 'no';\n"
+  Tricky.php:231: "'no'" becomes "self::NO"
+
+src/Tricky.php: extract: Extract a method at return var_export($this->half($n), true) . var_export($this-
+  Tricky.php:236: "return var_export($this->half($n), true) . var_export($this->whole(4), true);" becomes "return $this->extracted($n);"
+  Tricky.php:237: "" becomes "\n\n    private function extracted(float $n): string\n    {\n        return var_export($this->half($n), true) . var_export($this->whole(4), true);\n    }"
+
+src/Tricky.php: extract: Extract a variable at var_export($this->half($n), true)
+  Tricky.php:236: "" becomes "$varExport = var_export($this->half($n), true);\n        "
+  Tricky.php:236: "var_export($this->half($n), true)" becomes "$varExport"
+
+src/Tricky.php: extract: Extract a variable at var_export($this->half($n), true) . var_export($this->whole(
+  Tricky.php:236: "" becomes "$value = var_export($this->half($n), true) . var_export($this->whole(4), true);\n        "
+  Tricky.php:236: "var_export($this->half($n), true) . var_export($this->whole(4), true)" becomes "$value"
+
+src/Tricky.php: extract: Extract a variable at $this->half($n)
+  Tricky.php:236: "" becomes "$half = $this->half($n);\n        "
+  Tricky.php:236: "$this->half($n)" becomes "$half"
+
+src/Tricky.php: inline: Inline the call at half($n), true) . var_export($this->whole(4), true);
+  Tricky.php:236: "$this->half($n)" becomes "$n"
+
+src/Tricky.php: extract: Extract a constant at 4
+  Tricky.php:8: "" becomes "\n    private const VALUE = 4;\n"
+  Tricky.php:236: "4" becomes "self::VALUE"
+
+src/Tricky.php: extract: Extract a method at return $n;
+  Tricky.php:241: "return $n;" becomes "return $this->extracted($n);"
+  Tricky.php:242: "" becomes "\n\n    private function extracted(float $n): float\n    {\n        return $n;\n    }"
+
+src/Tricky.php: extract: Extract a method at return $n;
+  Tricky.php:246: "return $n;" becomes "return $this->extracted($n);"
+  Tricky.php:247: "" becomes "\n\n    private function extracted(float $n): float\n    {\n        return $n;\n    }"
+
+src/Tricky.php: extract: Extract a method at $short = $text |> trim(...);
+  Tricky.php:251: "$short = $text |> trim(...);" becomes "$short = $this->extracted($text);"
+  Tricky.php:255: "" becomes "\n\n    private function extracted(string $text): string\n    {\n        $short = $text |> trim(...);\n\n        return $short;\n    }"
+
+src/Tricky.php: extract: Extract a variable at $text |> trim(...)
+  Tricky.php:251: "" becomes "$value = $text |> trim(...);\n        "
+  Tricky.php:251: "$text |> trim(...)" becomes "$value"
+
+src/Tricky.php: inline: Inline the variable at $long = $text |> (fn (string $t): string => $t . $short);
+  Tricky.php:252: "        $long = $text |> (fn (string $t): string => $t . $short);\n" becomes ""
+  Tricky.php:254: "$long" becomes "$text |> (fn (string $t): string => $t . $short)"
+
+src/Tricky.php: extract: Extract a variable at $text |> (fn (string $t): string => $t . $short)
+  Tricky.php:252: "" becomes "$value = $text |> (fn (string $t): string => $t . $short);\n        "
+  Tricky.php:252: "$text |> (fn (string $t): string => $t . $short)" becomes "$value"
+
+src/Tricky.php: extract: Extract a method at return $long;
+  Tricky.php:254: "return $long;" becomes "return $this->extracted($long);"
+  Tricky.php:255: "" becomes "\n\n    private function extracted(string $long): string\n    {\n        return $long;\n    }"
+
+src/functions.php: extract: Extract a function at $sum = 0;
+  functions.php:14: "$sum = 0;" becomes "$sum = extracted();"
+  functions.php:21: "" becomes "\n\nfunction extracted(): int\n{\n    $sum = 0;\n\n    return $sum;\n}"
+
+src/functions.php: extract: Extract a function at $sum = 0;
+  functions.php:14: "$sum = 0;\n    foreach ($numbers as $number) {\n        $sum += $number;\n    }" becomes "$sum = extracted($numbers);"
+  functions.php:21: "" becomes "\n\n/**\n * @param list<int> $numbers\n * @return int\n */\nfunction extracted(array $numbers): int|float\n{\n    $sum = 0;\n    foreach ($numbers as $number) {\n        $sum += $number;\n    }\n\n    return $sum;\n}"
+
+src/functions.php: extract: Extract a function at $sum = 0;
+  functions.php:14: "$sum = 0;\n    foreach ($numbers as $number) {\n        $sum += $number;\n    }\n    $count = count($numbers);\n\n    return $sum / max($count, 1);" becomes "return extracted($numbers);"
+  functions.php:21: "" becomes "\n\n/**\n * @param list<int> $numbers\n */\nfunction extracted(array $numbers): int|float\n{\n    $sum = 0;\n    foreach ($numbers as $number) {\n        $sum += $number;\n    }\n    $count = count($numbers);\n\n    return $sum / max($count, 1);\n}"
+
+src/functions.php: extract: Extract a variable at 0
+  functions.php:14: "" becomes "$value = 0;\n    "
+  functions.php:14: "0" becomes "$value"
+
+src/functions.php: extract: Extract a function at foreach ($numbers as $number) {
+  functions.php:15: "foreach ($numbers as $number) {\n        $sum += $number;\n    }" becomes "$sum = extracted($numbers, $sum);"
+  functions.php:21: "" becomes "\n\n/**\n * @param list<int> $numbers\n * @param int $sum\n * @return int\n */\nfunction extracted(array $numbers, int|float $sum): int|float\n{\n    foreach ($numbers as $number) {\n        $sum += $number;\n    }\n\n    return $sum;\n}"
+
+src/functions.php: extract: Extract a function at foreach ($numbers as $number) {
+  functions.php:15: "foreach ($numbers as $number) {\n        $sum += $number;\n    }\n    $count = count($numbers);\n\n    return $sum / max($count, 1);" becomes "return extracted($numbers, $sum);"
+  functions.php:21: "" becomes "\n\n/**\n * @param list<int> $numbers\n * @param int $sum\n */\nfunction extracted(array $numbers, int|float $sum): int|float\n{\n    foreach ($numbers as $number) {\n        $sum += $number;\n    }\n    $count = count($numbers);\n\n    return $sum / max($count, 1);\n}"
+
+src/functions.php: inline: Inline the variable at $count = count($numbers);
+  functions.php:18: "    $count = count($numbers);\n" becomes ""
+  functions.php:20: "$count" becomes "count($numbers)"
+
+src/functions.php: extract: Extract a function at $count = count($numbers);
+  functions.php:18: "$count = count($numbers);" becomes "$count = extracted($numbers);"
+  functions.php:21: "" becomes "\n\n/**\n * @param list<int> $numbers\n */\nfunction extracted(array $numbers): int\n{\n    $count = count($numbers);\n\n    return $count;\n}"
+
+src/functions.php: extract: Extract a function at $count = count($numbers);
+  functions.php:18: "$count = count($numbers);\n\n    return $sum / max($count, 1);" becomes "return extracted($numbers, $sum);"
+  functions.php:21: "" becomes "\n\n/**\n * @param list<int> $numbers\n * @param int $sum\n */\nfunction extracted(array $numbers, int|float $sum): int|float\n{\n    $count = count($numbers);\n\n    return $sum / max($count, 1);\n}"
+
+src/functions.php: extract: Extract a variable at count($numbers)
+  functions.php:18: "" becomes "$count2 = count($numbers);\n    "
+  functions.php:18: "count($numbers)" becomes "$count2"
+
+src/functions.php: extract: Extract a function at return $sum / max($count, 1);
+  functions.php:20: "return $sum / max($count, 1);" becomes "return extracted($sum, $count);"
+  functions.php:21: "" becomes "\n\n/**\n * @param int $sum\n */\nfunction extracted(int|float $sum, int $count): int|float\n{\n    return $sum / max($count, 1);\n}"
+
+src/functions.php: extract: Extract a variable at $sum / max($count, 1)
+  functions.php:20: "" becomes "$value = $sum / max($count, 1);\n    "
+  functions.php:20: "$sum / max($count, 1)" becomes "$value"
+
+src/functions.php: extract: Extract a variable at max($count, 1)
+  functions.php:20: "" becomes "$max = max($count, 1);\n    "
+  functions.php:20: "max($count, 1)" becomes "$max"
+
+src/functions.php: extract: Extract a variable at 1
+  functions.php:20: "" becomes "$value = 1;\n    "
+  functions.php:20: "1" becomes "$value"
+
+src/functions.php: extract: Extract a function at return strtoupper($text) . '!';
+  functions.php:25: "return strtoupper($text) . '!';" becomes "return extracted($text);"
+  functions.php:26: "" becomes "\n\nfunction extracted(string $text): string\n{\n    return strtoupper($text) . '!';\n}"
+
+src/functions.php: extract: Extract a variable at strtoupper($text)
+  functions.php:25: "" becomes "$strtoupper = strtoupper($text);\n    "
+  functions.php:25: "strtoupper($text)" becomes "$strtoupper"
+
+src/functions.php: extract: Extract a variable at strtoupper($text) . '!'
+  functions.php:25: "" becomes "$value = strtoupper($text) . '!';\n    "
+  functions.php:25: "strtoupper($text) . '!'" becomes "$value"
+
+src/functions.php: extract: Extract a function at return upper($text) . upper('so');
+  functions.php:30: "return upper($text) . upper('so');" becomes "return extracted($text);"
+  functions.php:31: "" becomes "\n\nfunction extracted(string $text): string\n{\n    return upper($text) . upper('so');\n}"
+
+src/functions.php: inline: Inline the call at upper($text) . upper('so');
+  functions.php:30: "upper($text)" becomes "(strtoupper($text) . '!')"
+
+src/functions.php: extract: Extract a variable at upper($text)
+  functions.php:30: "" becomes "$upper = upper($text);\n    "
+  functions.php:30: "upper($text)" becomes "$upper"
+
+src/functions.php: extract: Extract a variable at upper($text) . upper('so')
+  functions.php:30: "" becomes "$value = upper($text) . upper('so');\n    "
+  functions.php:30: "upper($text) . upper('so')" becomes "$value"
+
+src/functions.php: inline: Inline the call at upper('so');
+  functions.php:30: "upper('so')" becomes "(strtoupper('so') . '!')"
+
+src/functions.php: rewrite: Declare the type of the docblock at twice($number)
+  functions.php:37: "" becomes ": int"
+
+src/functions.php: rewrite: Declare the type of the docblock at $number)
+  functions.php:37: "" becomes "int "
+
+src/functions.php: extract: Extract a function at return $number * 2;
+  functions.php:39: "return $number * 2;" becomes "return extracted($number);"
+  functions.php:40: "" becomes "\n\n/**\n * @param int $number\n * @return int\n */\nfunction extracted(mixed $number): int|float\n{\n    return $number * 2;\n}"
+
+src/functions.php: extract: Extract a variable at $number * 2
+  functions.php:39: "" becomes "$value = $number * 2;\n    "
+  functions.php:39: "$number * 2" becomes "$value"
+
+src/functions.php: extract: Extract a variable at 2
+  functions.php:39: "" becomes "$value = 2;\n    "
+  functions.php:39: "2" becomes "$value"
+
+src/functions.php: inline: Inline the variable at $name = $user->label();
+  functions.php:44: "    $name = $user->label();\n\n" becomes ""
+  functions.php:46: "$name" becomes "$user->label()"
+
+src/functions.php: extract: Extract a function at $name = $user->label();
+  functions.php:44: "$name = $user->label();" becomes "$name = extracted($user);"
+  functions.php:47: "" becomes "\n\nfunction extracted(User $user): string\n{\n    $name = $user->label();\n\n    return $name;\n}"
+
+src/functions.php: extract: Extract a function at $name = $user->label();
+  functions.php:44: "$name = $user->label();\n\n    return $name;" becomes "return extracted($user);"
+  functions.php:47: "" becomes "\n\nfunction extracted(User $user): string\n{\n    $name = $user->label();\n\n    return $name;\n}"
+
+src/functions.php: extract: Extract a variable at $user->label()
+  functions.php:44: "" becomes "$label = $user->label();\n    "
+  functions.php:44: "$user->label()" becomes "$label"
+
+src/functions.php: extract: Extract a function at return $name;
+  functions.php:46: "return $name;" becomes "return extracted($name);"
+  functions.php:47: "" becomes "\n\nfunction extracted(string $name): string\n{\n    return $name;\n}"
+
