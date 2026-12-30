@@ -1,0 +1,10 @@
+# A type, and the classes that a value of it leads to.
+User User
+User|null User
+"array<string, list<User>|Post>" Post User
+"array{a: User, b?: array{Post, User}, ...<int, Tag>}" User Post Tag
+"Countable&Traversable" Countable Traversable
+class-string<User> User
+"iterable<User, Post>" Post
+"int|string"
+"callable(User): Post"
