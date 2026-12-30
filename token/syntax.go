@@ -80,6 +80,9 @@ const (
 	TextNamespaceSeparator     = string(rune(CharBackslash))
 	TextLeftParen              = string(rune(CharLeftParen))
 	TextRightParen             = string(rune(CharRightParen))
+	TextGreaterThan            = string(rune(CharGreaterThan))
+	TextRightBracket           = string(rune(CharRightBracket))
+	TextRightBrace             = string(rune(CharRightBrace))
 	TextPercent                = string(rune(CharPercent))
 	TextObjectOperator         = "->"
 	TextNullsafeObjectOperator = "?->"

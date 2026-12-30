@@ -448,3 +448,37 @@ function f(?Item $maybe, Item $item, int $n) { buy($item, $|>); }
 	variable { maybe}: Shop\Item|null argument false possibly false fits unknown
 	variable { item}: Shop\Item argument false possibly false fits unknown
 	builtins map[]
+/** @var |> */ $x = 1;
+	class { Shop\Cart}:  argument false possibly false fits unknown
+	class { Shop\Holder}:  argument false possibly false fits unknown
+	class { Shop\Item}:  argument false possibly false fits unknown
+	class { Shop\Lost}:  argument false possibly false fits unknown
+	class { Shop\Priced}:  argument false possibly false fits unknown
+	class { Shop\Size}:  argument false possibly false fits unknown
+	builtins map[class:1]
+/** @param list<non-empty-string|Bo|> $x */ function g($x) {}
+	class { Shop\Cart}:  argument false possibly false fits unknown
+	class { Shop\Holder}:  argument false possibly false fits unknown
+	class { Shop\Item}:  argument false possibly false fits unknown
+	class { Shop\Lost}:  argument false possibly false fits unknown
+	class { Shop\Priced}:  argument false possibly false fits unknown
+	class { Shop\Size}:  argument false possibly false fits unknown
+	builtins map[class:1]
+/** @return array{of: |>
+	class { Shop\Cart}:  argument false possibly false fits unknown
+	class { Shop\Holder}:  argument false possibly false fits unknown
+	class { Shop\Item}:  argument false possibly false fits unknown
+	class { Shop\Lost}:  argument false possibly false fits unknown
+	class { Shop\Priced}:  argument false possibly false fits unknown
+	class { Shop\Size}:  argument false possibly false fits unknown
+	builtins map[class:1]
+/** @var non-empty-|> */ $x = 1;
+	builtins map[]
+/** Bo|> */ $x = 1;
+	builtins map[]
+/** @var Book $|> */ $x = 1;
+	builtins map[]
+/** @return int  the Bo|> */ function g() {}
+	builtins map[]
+/* @var |> */ $x = 1;
+	builtins map[]

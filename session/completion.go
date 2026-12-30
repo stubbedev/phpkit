@@ -59,9 +59,9 @@ func (f Fit) String() string { return fitTexts[f] }
 // else the variables, functions, classes and constants, first of all the parameters that an
 // argument can name. They are those whose name begins with prefix, whatever its case, with or
 // without the namespace, and all of them if it is empty: what is typed at the offset is not
-// looked at. There is none in a string or a comment, where a name is declared, and for an
-// object that is not known. Those that have the type which the place asks for come first, the
-// variables and members before what the project declares. Keywords and builtin types are no symbols.
+// looked at. A docblock takes classes in its types. There is none in a string or another
+// comment, where a name is declared, and for an object that is not known. Those that have the type
+// which the place asks for come first, the variables and members before what the project declares. Keywords and builtin types are no symbols.
 func (s *Session) CompletionsAt(path string, offset uint32, prefix string) (found []Completion, err error) {
 	seen, err := s.InspectUses(path)
 	if err != nil {
@@ -112,7 +112,7 @@ func slotAt(seen Inspection, offset uint32) slot {
 			return slot{}
 		case last.Kind == token.Comment || last.Kind == token.DocComment:
 			if text := last.Text(seen.Src); !strings.HasSuffix(text, token.TextBlockCommentEnd) && !strings.HasSuffix(text, token.TextNewline) {
-				return slot{}
+				return docSlot(text, offset)
 			}
 		case last.Kind == token.Variable || last.Kind == token.Dollar || lexer.IsLabel(lexer.LastSegment(last.Text(seen.Src))) || strings.HasSuffix(last.Text(seen.Src), token.TextNamespaceSeparator):
 			typed, start, tokens = last.Kind, last.Start, tokens[:n-1]
@@ -133,6 +133,15 @@ func slotAt(seen Inspection, offset uint32) slot {
 		}
 	}
 	return slot{kind: kind, start: start, fits: fits, tokens: tokens}
+}
+
+// docSlot is that of a docblock which is read up to an offset.
+func docSlot(text string, offset uint32) slot {
+	partial, ok := cursor.DocTypeAt(text)
+	if !ok || strings.IndexByte(partial, token.CharMinus) >= 0 {
+		return slot{}
+	}
+	return slot{kind: slotClass, start: offset - uint32(len(partial)), fits: isType}
 }
 
 // leading is what is written before the start of a slot, without white space and comments.

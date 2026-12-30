@@ -65,3 +65,11 @@ function f(Item $item, Cart $cart, int $n) { $item->cart = |> }
 function f(string $s, Size $size) { return Size::from($|>); }
 function f(?Item $maybe, Item $item, int $n) { buy($|>); }
 function f(?Item $maybe, Item $item, int $n) { buy($item, $|>); }
+/** @var |> */ $x = 1;
+/** @param list<non-empty-string|Bo|> $x */ function g($x) {}
+/** @return array{of: |>
+/** @var non-empty-|> */ $x = 1;
+/** Bo|> */ $x = 1;
+/** @var Book $|> */ $x = 1;
+/** @return int  the Bo|> */ function g() {}
+/* @var |> */ $x = 1;

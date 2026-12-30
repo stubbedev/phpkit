@@ -1,6 +1,10 @@
 package phpdoc
 
-import "github.com/stubbedev/phpkit/token"
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 const (
 	utf8Start   = 0x80
@@ -189,6 +193,22 @@ var keywords = set(
 	token.TextInt, token.TextFloat, token.TextString, token.TextBool, token.TextTrue, token.TextFalse, token.TextNull, token.TextVoid, token.TextNever, token.TextMixed, token.TextObject, token.TextArray, token.TextIterable, token.TextCallable, token.TextStatic, token.TextSelf, token.TextParent,
 	KeywordInteger, KeywordDouble, KeywordBoolean, KeywordNeverReturn, KeywordNeverReturns, KeywordNoReturn, KeywordNoreturn, KeywordNonEmptyMixed, KeywordPureCallable, KeywordResource, KeywordClosedResource, KeywordOpenResource, KeywordScalar, KeywordNumeric, KeywordNumber, KeywordArrayKey, KeywordList, KeywordNonEmptyList, KeywordNonEmptyArray, KeywordAssociativeArray, KeywordClassString, KeywordInterfaceString, KeywordTraitString, KeywordEnumString, KeywordCallableString, KeywordNumericString, KeywordNonEmptyString, KeywordNonFalsyString, KeywordTruthyString, KeywordLiteralString, KeywordNonEmptyLiteralString, KeywordLowercaseString, KeywordNonEmptyLowercaseString, KeywordUppercaseString, KeywordNonEmptyUppercaseString, KeywordPositiveInt, KeywordNegativeInt, KeywordNonPositiveInt, KeywordNonNegativeInt, KeywordNonZeroInt, KeywordPositiveFloat, KeywordNegativeFloat, KeywordNonPositiveFloat, KeywordNonNegativeFloat, KeywordFiniteFloat, KeywordDecimalIntString, KeywordNonDecimalIntString, KeywordRecursive, KeywordRecursion, KeywordLiteralInt, KeywordIntMask, KeywordIntMaskOf, KeywordKeyOf, KeywordValueOf, KeywordPropertiesOf, KeywordTemplateType, KeywordNew, KeywordEmpty, KeywordMax, KeywordMin, KeywordCallableObject, KeywordCallableArray, KeywordEmptyScalar, KeywordNonEmptyScalar, KeywordStringAndStringable, KeywordStringNotStringable, KeywordBenevolent, KeywordImplicitMixed, KeywordClassStringMap, KeywordPureClosure, KeywordStaticClosure, KeywordStaticPureClosure,
 )
+
+// TypeWords gives the words that name a type in a docblock without being a class, sorted.
+func TypeWords() []string {
+	return slices.Sorted(func(yield func(string) bool) {
+		for word := range keywords {
+			if !yield(word) {
+				return
+			}
+		}
+		for _, word := range [...]string{token.TextCallable, token.TextIterable, token.TextSelf, token.TextStatic, token.TextParent} {
+			if !yield(word) {
+				return
+			}
+		}
+	})
+}
 
 var shapeKeywords = set(token.TextArray, KeywordList, KeywordNonEmptyArray, KeywordNonEmptyList)
 
