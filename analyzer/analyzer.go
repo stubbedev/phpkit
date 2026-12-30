@@ -690,7 +690,7 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 	if a.quiet > 0 || a.fn.followed {
 		return true
 	}
-	outer := a.otherVersion
+	outer, constants := a.otherVersion, a.inheritConstants(s)
 	a.otherVersion = outer || a.infersAsPsalm() && a.releasesReaching(s).only
 	switch {
 	case declaresFunction:
@@ -699,7 +699,7 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 		a.unknownAncestors(decl.Span, s)
 		a.classDecl(n, decl)
 	}
-	a.otherVersion = outer
+	a.otherVersion, a.constants = outer, a.constants[:constants]
 	return true
 }
 

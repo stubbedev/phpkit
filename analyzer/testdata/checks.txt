@@ -678,6 +678,8 @@ evaluated.php:10:10 invalid-eval eval cannot compile this code: syntax error, un
 evaluated.php:11:11 invalid-eval eval cannot compile this code: syntax error, unexpected '<', expected an expression
 evaluated.php:16:13 invalid-eval eval cannot compile this code: break is used outside of a loop or a switch
 evaluated.php:20:10 invalid-eval eval cannot compile this code: syntax error, unexpected end of file, expected ';'
+exitedconstants.php:19:11 possibly-invalid-argument argument $path of ExitedConstants\takes expects string, string|false given
+exitedconstants.php:31:9 possibly-invalid-return-statement ExitedConstants\Runner::user returns string|false, declared string
 failingcalls.php:17:30 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
 failingcalls.php:18:27 invalid-argument argument $values of array_combine expects array{}, array{x: 1} given
 failingcalls.php:19:23 invalid-argument argument $values of array_combine expects array{mixed, mixed}, array{1} given

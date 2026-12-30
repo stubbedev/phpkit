@@ -16,10 +16,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	if st.IsNil() {
 		return
 	}
-	constants := a.inheritConstants(s)
-	declares := a.declaration(st.Node(), s)
-	a.constants = a.constants[:constants]
-	if declares {
+	if a.declaration(st.Node(), s) {
 		return
 	}
 	a.noteSkipped(st, s.exited)
