@@ -55,25 +55,28 @@ type declarations struct {
 	supplies     []string
 	files        map[string]source
 	// sorted is the keys of files, until one is added or taken out.
-	sorted     atomic.Pointer[[]string]
-	read       atomic.Pointer[classMap]
-	mu         sync.Mutex
-	dirty      classMap
-	misses     int
-	users      map[string][]*class
-	traitUses  map[string][]string
-	aliases    map[string]int
-	shadows    map[ClassLike]*class
-	visiting   []string
-	parents    []*class
-	kept       []*class
-	scratch    []resolved
-	owners     []owner
-	fromParent [len(memberPasses)][]resolved
-	derived    derived
-	declared   declared
-	lineage    lineage
-	answered   []ask
+	sorted    atomic.Pointer[[]string]
+	read      atomic.Pointer[classMap]
+	mu        sync.Mutex
+	dirty     classMap
+	misses    int
+	users     map[string][]*class
+	traitUses map[string][]string
+	aliases   map[string]int
+	// aliasedTraits are those of the aliases under which a trait is used, or nil until they
+	// are asked for again.
+	aliasedTraits []string
+	shadows       map[ClassLike]*class
+	visiting      []string
+	parents       []*class
+	kept          []*class
+	scratch       []resolved
+	owners        []owner
+	fromParent    [len(memberPasses)][]resolved
+	derived       derived
+	declared      declared
+	lineage       lineage
+	answered      []ask
 }
 
 // New makes a codebase over the files that index has and the symbols of PHP.
@@ -175,7 +178,7 @@ func (c *declarations) source(path string) source {
 
 func (c *declarations) indexAliases(old, now []string) {
 	if len(old)+len(now) > 0 {
-		c.lineage = nil
+		c.lineage, c.aliasedTraits = nil, nil
 	}
 	for _, key := range now {
 		c.aliases[key]++
@@ -1860,10 +1863,7 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 	traits := []string{trait}
 	for next := 0; next < len(traits); next++ {
 		name := traits[next]
-		for alias := range c.d.aliases {
-			if len(c.d.traitUses[alias]) == 0 {
-				continue
-			}
+		for _, alias := range c.d.traitAliases() {
 			c.noteName(ofClass, alias)
 			if original, ok := c.d.decl(alias); ok && sameTrait(original.Name(), name) {
 				traits = withTrait(traits, alias)
@@ -1910,6 +1910,19 @@ func sameTrait(x, y string) bool {
 	return token.EqualFoldASCII(lexer.TrimLeadingSeparator(x), lexer.TrimLeadingSeparator(y))
 }
 
+func (c *declarations) traitAliases() []string {
+	if c.aliasedTraits == nil {
+		c.aliasedTraits = []string{}
+		for alias := range c.aliases {
+			if len(c.traitUses[alias]) > 0 {
+				c.aliasedTraits = append(c.aliasedTraits, alias)
+			}
+		}
+		slices.Sort(c.aliasedTraits)
+	}
+	return c.aliasedTraits
+}
+
 func (c *declarations) indexTraitUses(key string, old, now *File) {
 	for _, f := range [...]*File{old, now} {
 		if f == nil {
@@ -1918,6 +1931,7 @@ func (c *declarations) indexTraitUses(key string, old, now *File) {
 		for k := range f.Classes() {
 			for used := range k.Traits() {
 				t := traitKey(used)
+				c.aliasedTraits = nil
 				keys := slices.DeleteFunc(c.traitUses[t], func(k string) bool { return k == key })
 				if f == now {
 					keys = append(keys, key)
