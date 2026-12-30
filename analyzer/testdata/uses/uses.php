@@ -308,3 +308,19 @@ function classes(string $class, object $object, string $method): void
     new ($object::class)();
     new Absent(Magic::MADE);
 }
+
+final class Sleeper
+{
+    public int $held = 1;
+
+    /** @return list<string> */
+    public function __sleep(): array
+    {
+        return ['held'];
+    }
+}
+
+function sleeps(Sleeper $sleeper): string
+{
+    return serialize($sleeper);
+}

@@ -58,12 +58,14 @@ type implicitWrite struct {
 
 type conversion struct {
 	method string
+	// older is the method that PHP calls of a class that lacks the first one.
+	older  string
 	within bool
 }
 
 var convertingFunctions = map[string]conversion{
 	functionCount: {method: functionCount}, functionSizeof: {method: functionCount},
-	functionJSONEncode: {method: methodJSONSerialize, within: true}, functionSerialize: {method: token.TextSerializeMethod, within: true},
+	functionJSONEncode: {method: methodJSONSerialize, within: true}, functionSerialize: {method: token.TextSerializeMethod, older: token.TextSleep, within: true},
 	functionPrintR: {method: token.TextDebugInfo, within: true}, functionVarDump: {method: token.TextDebugInfo, within: true},
 }
 
@@ -1354,6 +1356,13 @@ func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
 	a.unknownRuns(t, by.method)
 	for depth := 0; depth <= deepestLeaves && a.carriesObject(t, depth); depth++ {
 		a.methodRuns(t, by.method, at)
+		if by.older != token.TextNone {
+			a.eachDeclared(t, by.older, func(d declared) {
+				if _, newer := d.class.Method(by.method); !newer && a.followsImplicitCalls() {
+					a.implicitlyRun(d, at)
+				}
+			})
+		}
 		if !by.within {
 			return
 		}

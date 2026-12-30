@@ -159,12 +159,24 @@ func mayLeadTo(use analyzer.Use, of Symbol) bool {
 	case analyzer.UnknownCallable:
 		return fits
 	case analyzer.UnknownValue, analyzer.UnknownHeld:
-		return fits && use.Method != token.TextNone && of.sameName(use.Method)
+		return fits && use.Method != token.TextNone && mayName(use, of)
 	case analyzer.UnknownName:
 		makes := kind == SymbolClass && of.Name != token.TextNone && use.Method == token.TextConstructor
-		return makes || fits && (use.Method == token.TextNone || of.sameName(use.Method))
+		return makes || fits && (use.Method == token.TextNone || mayName(use, of))
 	}
 	return false
+}
+
+// olderMethods are those that PHP calls of a class that lacks the other one.
+var olderMethods = map[string]string{token.TextSerializeMethod: token.TextSleep, token.TextUnserializeMethod: token.TextWakeup}
+
+// mayName tells whether a use that names a method may be of a member.
+func mayName(use analyzer.Use, of Symbol) bool {
+	if of.sameName(use.Method) {
+		return true
+	}
+	older, ok := olderMethods[use.Method]
+	return ok && use.Kind == analyzer.UseImplicitCall && of.sameName(older)
 }
 
 // written gives the kind of use by which code does what PHP does by itself in others.

@@ -436,7 +436,8 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 		}
 	}
 	slices.SortFunc(calls, func(x, y Call) int {
-		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Kind, y.Kind), compareCode(x.Runs, y.Runs), cmp.Compare(x.On.String(), y.On.String()))
+		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Kind, y.Kind), compareCode(x.Runs, y.Runs), cmp.Compare(x.On.String(), y.On.String()),
+			cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Certainty, y.Certainty), cmp.Compare(x.On.Class, y.On.Class), cmp.Compare(x.On.Like, y.On.Like))
 	})
 	return slices.Compact(calls), nil
 }

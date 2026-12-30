@@ -349,7 +349,19 @@ Graph\RemoteDisk::upload
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
+Graph\Woken
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+Graph\Woken::__wakeup
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+	open in Graph\wakes: computed name
 Graph\uploads
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+Graph\wakes
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere

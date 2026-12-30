@@ -17,3 +17,15 @@ function uploads(Disk $disk): void
 {
     $disk->upload();
 }
+
+final class Woken
+{
+    public function __wakeup(): void
+    {
+    }
+}
+
+function wakes(string $stored): mixed
+{
+    return unserialize($stored);
+}

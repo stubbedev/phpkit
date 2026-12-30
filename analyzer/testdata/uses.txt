@@ -282,3 +282,4 @@ uses.php:306:5 $class::make() => calls computed name make
 uses.php:307:5 Magic::$method() => calls computed name Uses\Magic::
 uses.php:308:5 new ($object::class)() => calls computed name __construct
 uses.php:309:5 new Absent(Magic::MADE) => calls undeclared class Uses\Absent::__construct
+uses.php:325:12 serialize($sleeper) => calls serialize, implicitly calls Uses\Sleeper::__sleep
