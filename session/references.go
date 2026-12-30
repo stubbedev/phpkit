@@ -183,6 +183,16 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 				add(Symbol{Kind: SymbolClass, Name: k.Name()})
 			}
 		}
+		for at, look := range mentioned(seen, in) {
+			if holds(at) {
+				add(symbolOf(look.Declaring(), look.Member()))
+			}
+		}
+		for at, name := range functionsMentioned(seen, in) {
+			if holds(at) {
+				add(Symbol{Kind: SymbolFunction, Name: name})
+			}
+		}
 	})
 	for _, v := range variablesOf(seen) {
 		if holds(v.at) && v.named() {
@@ -498,6 +508,22 @@ func (f fileReferences) named(of Symbol, at ast.Span, node ast.NodeID) {
 }
 
 func (f fileReferences) docblocks() {
+	if len(f.members) > 0 {
+		for at, look := range mentioned(f.seen, f.in) {
+			if _, wanted := f.members[memberAt(look.Member())]; wanted {
+				f.add(ReferenceNames, at, 0)
+			}
+		}
+	}
+	if slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolFunction }) {
+		for at, name := range functionsMentioned(f.seen, f.in) {
+			for _, of := range f.of {
+				if of.Kind == SymbolFunction && of.sameName(name) {
+					f.named(of, at, 0)
+				}
+			}
+		}
+	}
 	if !slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolClass }) {
 		return
 	}
@@ -510,7 +536,8 @@ func (f fileReferences) docblocks() {
 	}
 }
 
-// namesInDocs gives the names that types in the docblocks of a file have, as those of classes.
+// namesInDocs gives the names that types in the docblocks of a file have, and those that tags like
+// @see point at, as those of classes.
 func namesInDocs(seen Inspection) iter.Seq2[ast.Span, string] {
 	return func(yield func(ast.Span, string) bool) {
 		var doc phpdoc.Doc
@@ -518,6 +545,11 @@ func namesInDocs(seen Inspection) iter.Seq2[ast.Span, string] {
 			doc.Parse(seen.Src, comment.Doc)
 			for name := range doc.Names() {
 				if !yield(name.Span(), seen.Names.Class(name.Text(), comment.Next)) {
+					return
+				}
+			}
+			for m := range phpdoc.Mentions(seen.Src, comment.Doc) {
+				if (!m.Call || m.Member.Start < m.Member.End) && !yield(m.Name, seen.Names.Class(m.Name.Text(seen.Src), comment.Next)) {
 					return
 				}
 			}

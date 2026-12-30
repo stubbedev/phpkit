@@ -46,3 +46,27 @@ function sizes(): array
 {
     return array_map('App\total', [new Box(1)]) + array_map(total(...), [new Box(2)]) + [Size::DEFAULT];
 }
+
+/**
+ * Not {@see total}, which would be a class, but {@see total()} and {@link sum() the sum} and @see \strlen().
+ *
+ * @see Carton::area() with its {@see \App\Box::$made} and {@see Size::Small}
+ * @see Size::DEFAULT
+ * @see \App\Box
+ * @see https://example.org/Box::area()
+ * @see Carton::area
+ * @see Carton::nothing()
+ * @see Shape::
+ * @uses Room::none()
+ */
+function pointing(): void
+{
+}
+
+class Pointing extends Carton
+{
+    /** Is {@see self::here()} and {@see static::area()}. */
+    public function here(): void
+    {
+    }
+}

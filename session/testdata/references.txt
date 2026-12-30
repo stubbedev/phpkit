@@ -20,10 +20,17 @@ class { App\Box}
 	functions.php:42:83 may name 'App\Box'
 	functions.php:47:40 names Box
 	functions.php:47:78 names Box
+	functions.php:53:9 implies Carton
+	functions.php:53:44 names Box
+	functions.php:55:14 names Box
+	functions.php:57:9 implies Carton
+	functions.php:58:9 implies Carton
+	functions.php:66:24 implies Carton
 property {App\Box made}
 	Box.php:21:24 declares made = 0
 	Box.php:26:16 names made
 	functions.php:31:47 names made
+	functions.php:53:50 names made
 method {App\Box __construct}
 	Box.php:24:21 declares __construct
 	functions.php:29:12 implies new Carton(width: 3)
@@ -59,6 +66,9 @@ method {App\Box area}
 	functions.php:39:13 names area
 	functions.php:40:51 names Area
 	functions.php:40:66 names area
+	functions.php:53:17 names area
+	functions.php:57:17 names area
+	functions.php:68:50 names area
 method {App\Box __toString}
 	Box.php:46:21 declares __toString
 	functions.php:31:5 implies echo $box, $box->inner?->area(), Carton::$made, Size::Small->value;
@@ -87,6 +97,9 @@ method {App\Crate area}
 	functions.php:39:13 names area
 	functions.php:40:51 names Area
 	functions.php:40:66 names area
+	functions.php:53:17 names area
+	functions.php:57:17 names area
+	functions.php:68:50 names area
 method {App\Crate secret}
 	Box.php:69:22 declares secret
 	Box.php:76:23 names secret
@@ -96,6 +109,7 @@ class { App\Room}
 	Box.php:80:13 declares Room
 	functions.php:35:37 names Room
 	functions.php:42:23 names Room
+	functions.php:60:10 names Room
 method {App\Room area}
 	Box.php:82:21 declares area
 	functions.php:27:11 may name area
@@ -105,15 +119,19 @@ class { App\Size}
 	functions.php:6:17 names Size
 	functions.php:31:53 names Size
 	functions.php:47:90 names Size
+	functions.php:53:66 names Size
+	functions.php:54:9 names Size
 class constant {App\Size Small}
 	Box.php:90:10 declares Small = 's'
 	Box.php:93:27 names Small
 	functions.php:31:59 names Small
+	functions.php:53:72 names Small
 class constant {App\Size Large}
 	Box.php:91:10 declares Large = 'l'
 class constant {App\Size DEFAULT}
 	Box.php:93:11 declares DEFAULT = self::Small
 	functions.php:47:96 names DEFAULT
+	functions.php:54:15 names DEFAULT
 class { App\Shape}
 	Box.php:17:22 names Shape
 	Shape.php:5:11 declares Shape
@@ -135,6 +153,14 @@ method {App\Shape area}
 	functions.php:39:13 names area
 	functions.php:40:51 names Area
 	functions.php:40:66 names area
+	functions.php:53:17 names area
+	functions.php:57:17 names area
+	functions.php:68:50 names area
+class { App\Pointing}
+	functions.php:66:7 declares Pointing
+method {App\Pointing here}
+	functions.php:68:24 names here
+	functions.php:69:21 declares here
 function { App\total}
 	functions.php:7:18 names total
 	functions.php:11:10 declares total
@@ -143,10 +169,14 @@ function { App\total}
 	functions.php:42:57 names total
 	functions.php:47:27 names total
 	functions.php:47:61 names total
+	functions.php:51:56 names total
+	functions.php:51:76 implies sum
 function { App\areas}
 	functions.php:25:10 declares areas
 function { App\sizes}
 	functions.php:45:10 declares sizes
+function { App\pointing}
+	functions.php:62:10 declares pointing
 constant { App\LIMIT}
 	functions.php:9:7 declares LIMIT = 10
 	functions.php:18:22 names LIMIT
