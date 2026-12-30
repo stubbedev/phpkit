@@ -331,3 +331,7 @@
 "<?php class K { const B = ($x)::f(...); }" never
 "<?php class K { const B = (\"a$x\")::f(...); }" never
 "<?php class K { const B = (f())::f(...); }" never
+"<?php class A { function f(self|static $x) {} }" never
+"<?php class A { public int|static $x; }" never
+"<?php class A { function f((B&static)|null $x) {} }" never
+"<?php class A { function f(): self|static {} }" 8.0
