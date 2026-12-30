@@ -252,3 +252,15 @@ App\Providers\AuthServiceProvider::boot
 	app/Providers/AuthServiceProvider.php:15 setup certain
 entry App\Http\Controllers\ArticleController::middleware
 entry App\Providers\AuthServiceProvider::boot
+missing App\Http\Controllers\PostController::update at app/Uses/Routes.php:12 route App\Http\Controllers\PostController::update
+missing App\Http\Controllers\PostController::update at app/Uses/Routes.php:12 route PUT /posts/{post}
+missing App\Http\Controllers\PostController::update at app/Uses/Routes.php:12 route PUT /posts/{post}
+missing App\Http\Controllers\PostController::update at app/Uses/Routes.php:12 route 
+missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route App\Http\Controllers\PostController::create
+missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route GET /posts/create
+missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route GET /posts/create
+missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route 
+missing App\Http\Controllers\PostController::index at app/Uses/Routes.php:14 route App\Http\Controllers\PostController::index
+missing App\Http\Controllers\PostController::index at app/Uses/Routes.php:14 route GET /posts
+missing App\Http\Controllers\PostController::index at app/Uses/Routes.php:14 route GET /posts
+missing App\Http\Controllers\PostController::index at app/Uses/Routes.php:14 route 

@@ -162,7 +162,7 @@ func (m manifest) script(event, line string, at ast.Span, found *calling.Found) 
 		}
 		if strings.Contains(line, token.TextNamespaceSeparator) {
 			for _, method := range append(strings.Fields(commandMethods), token.TextConstructor) {
-				run(calling.Target{Class: target.Class, Method: method})
+				run(calling.Target{Class: target.Class, Method: method, IfAny: true})
 			}
 			return
 		}

@@ -11,6 +11,7 @@
             "@report"
         ],
         "report": "php -d memory_limit=1G bin/report",
-        "greet": "App\\Greeting"
+        "greet": "App\\Greeting",
+        "gone": ["App\\Installer::gone", "App\\Gone::run"]
     }
 }

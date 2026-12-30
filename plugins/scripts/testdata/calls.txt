@@ -18,3 +18,5 @@ entry App\Greeting::execute
 entry App\Installer::install
 entry file src/helpers.php
 entry file tools/build.php
+missing App\Installer::gone at composer.json:15 script gone
+missing App\Gone::run at composer.json:15 script gone

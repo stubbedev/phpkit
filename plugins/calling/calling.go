@@ -225,6 +225,8 @@ type Target struct {
 	Class, Method string
 	Function      string
 	Path          string
+	// IfAny tells that the class need not have the method. A constructor never has to be there.
+	IfAny bool
 }
 
 // Call is something that a framework runs. At is what says so. Itself tells that no code does: the

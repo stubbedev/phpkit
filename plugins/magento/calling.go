@@ -113,7 +113,7 @@ func (app *App) configuredCalls(path, src string, found *calling.Found) error {
 				return
 			}
 			for _, method := range append(methods, token.TextConstructor) {
-				found.Run(calling.Call{Kind: kind, On: on, Runs: calling.Target{Class: class, Method: method}, At: at})
+				found.Run(calling.Call{Kind: kind, On: on, Runs: calling.Target{Class: class, Method: method, IfAny: t.Name.Local == indexerTag}, At: at})
 			}
 		}
 		none := calling.Subject{}

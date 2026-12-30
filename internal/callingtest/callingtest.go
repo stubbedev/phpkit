@@ -17,13 +17,15 @@ import (
 )
 
 const (
-	vendorDir  = "vendor"
-	fileName   = "file %s"
-	memberName = "%s::%s"
-	lineCode   = "%s\n"
-	lineUse    = "\t%s:%d %s%s %s\n"
-	lineEntry  = "entry %s\n"
-	subject    = " %s"
+	vendorDir   = "vendor"
+	fileName    = "file %s"
+	memberName  = "%s::%s"
+	lineCode    = "%s\n"
+	lineUse     = "\t%s %s%s %s\n"
+	filePlace   = "%s:%d"
+	lineMissing = "missing %s at %s %s %s\n"
+	lineEntry   = "entry %s\n"
+	subject     = " %s"
 )
 
 // Check compares what frameworks run of the code of a project, by the place that has it run, with
@@ -70,7 +72,26 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 			fmt.Fprintf(&out, lineEntry, name(code))
 		}
 	}
+	calls, err := g.Calls(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, call := range calls {
+		if call.Runs.Path == token.TextNone && !strings.HasPrefix(slashed(call.Path), vendorDir) {
+			fmt.Fprintf(&out, lineMissing, name(call.Runs), place(t, call.Location, slashed), call.Kind, call.On)
+		}
+	}
 	golden.Check(t, goldenFile, out.String())
+}
+
+// place gives a file with the line in it.
+func place(t *testing.T, at session.Location, slashed func(string) string) string {
+	t.Helper()
+	src, err := hostfs.ReadString(hostfs.OS(), at.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return fmt.Sprintf(filePlace, slashed(at.Path), 1+strings.Count(src[:at.Span.Start], token.TextNewline))
 }
 
 func usesOf(t *testing.T, g *session.Graph, code session.Code, slashed func(string) string) string {
@@ -84,15 +105,11 @@ func usesOf(t *testing.T, g *session.Graph, code session.Code, slashed func(stri
 		if a.By != session.Framework || strings.HasPrefix(slashed(a.Path), vendorDir) {
 			continue
 		}
-		src, err := hostfs.ReadString(hostfs.OS(), a.Path)
-		if err != nil {
-			t.Fatal(err)
-		}
 		on := token.TextNone
 		if a.On != (calling.Subject{}) {
 			on = fmt.Sprintf(subject, a.On)
 		}
-		fmt.Fprintf(&out, lineUse, slashed(a.Path), 1+strings.Count(src[:a.Span.Start], token.TextNewline), a.Kind, on, a.Certainty)
+		fmt.Fprintf(&out, lineUse, place(t, a.Location, slashed), a.Kind, on, a.Certainty)
 	}
 	return out.String()
 }

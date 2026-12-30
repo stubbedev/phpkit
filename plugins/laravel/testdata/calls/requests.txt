@@ -312,3 +312,55 @@ entry App\Rules\Uppercase::validate
 entry App\Validation\Checked::validateResolved
 entry file routes/web.php
 entry Exception::__construct
+missing App\Http\Controllers\Modern\PhotoController::create at routes/web.php:19 route App\Http\Controllers\Modern\PhotoController::create
+missing App\Http\Controllers\Modern\PhotoController::create at routes/web.php:19 route GET /photos/create
+missing App\Http\Controllers\Modern\PhotoController::create at routes/web.php:19 route GET /photos/create
+missing App\Http\Controllers\Modern\PhotoController::create at routes/web.php:19 route photos.create
+missing App\Http\Controllers\Modern\PhotoController::create at routes/web.php:19 route photos.create
+missing App\Http\Controllers\Modern\PhotoController::edit at routes/web.php:19 route App\Http\Controllers\Modern\PhotoController::edit
+missing App\Http\Controllers\Modern\PhotoController::edit at routes/web.php:19 route GET /photos/{id}/edit
+missing App\Http\Controllers\Modern\PhotoController::edit at routes/web.php:19 route GET /photos/{id}/edit
+missing App\Http\Controllers\Modern\PhotoController::edit at routes/web.php:19 route photos.edit
+missing App\Http\Controllers\Modern\PhotoController::edit at routes/web.php:19 route photos.edit
+missing App\Http\Controllers\Modern\PhotoController::index at routes/web.php:19 route App\Http\Controllers\Modern\PhotoController::index
+missing App\Http\Controllers\Modern\PhotoController::index at routes/web.php:19 route GET /photos
+missing App\Http\Controllers\Modern\PhotoController::index at routes/web.php:19 route GET /photos
+missing App\Http\Controllers\Modern\PhotoController::index at routes/web.php:19 route photos.index
+missing App\Http\Controllers\Modern\PhotoController::index at routes/web.php:19 route photos.index
+missing App\Http\Controllers\Modern\PhotoController::show at routes/web.php:19 route App\Http\Controllers\Modern\PhotoController::show
+missing App\Http\Controllers\Modern\PhotoController::show at routes/web.php:19 route GET /photos/{id}
+missing App\Http\Controllers\Modern\PhotoController::show at routes/web.php:19 route GET /photos/{id}
+missing App\Http\Controllers\Modern\PhotoController::show at routes/web.php:19 route photos.show
+missing App\Http\Controllers\Modern\PhotoController::show at routes/web.php:19 route photos.show
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route App\Http\Controllers\Modern\PhotoController::update
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route PATCH /photos/{id}
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route PATCH /photos/{id}
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route PUT /photos/{id}
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route PUT /photos/{id}
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
+missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
+missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route App\Http\Controllers\Modern\ProfileController::show
+missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route GET /profile/{id}
+missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route GET /profile/{id}
+missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route profile.show
+missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route profile.show
+missing App\Http\Controllers\Modern\TaggedController::destroy at routes/web.php:21 route App\Http\Controllers\Modern\TaggedController::destroy
+missing App\Http\Controllers\Modern\TaggedController::destroy at routes/web.php:21 route DELETE /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::destroy at routes/web.php:21 route DELETE /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::destroy at routes/web.php:21 route tags.destroy
+missing App\Http\Controllers\Modern\TaggedController::destroy at routes/web.php:21 route tags.destroy
+missing App\Http\Controllers\Modern\TaggedController::show at routes/web.php:21 route App\Http\Controllers\Modern\TaggedController::show
+missing App\Http\Controllers\Modern\TaggedController::show at routes/web.php:21 route GET /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::show at routes/web.php:21 route GET /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::show at routes/web.php:21 route tags.show
+missing App\Http\Controllers\Modern\TaggedController::show at routes/web.php:21 route tags.show
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route App\Http\Controllers\Modern\TaggedController::update
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PATCH /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PATCH /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PUT /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PUT /tags/{id}
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update
+missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update

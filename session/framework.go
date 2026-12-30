@@ -61,6 +61,8 @@ type framework struct {
 	joined bool
 	// acting are the files that do more than declare and return something.
 	acting []string
+	// missing are the calls of what the project does not have.
+	missing []Call
 	// others are the files that are no PHP.
 	others map[string]struct{}
 
@@ -85,6 +87,7 @@ type frameworkFile struct {
 	asked      []asking
 	itself     []inward
 	acts       bool
+	missing    []Call
 }
 
 // piece is the code of a function, a member or a class at its place.
@@ -172,6 +175,14 @@ func (f *fileEdges) calls(rules *calling.Reader, calls []calling.Call, found *fr
 	path := f.path
 	for _, call := range calls {
 		of := f.codeAt(call.At)
+		if lacks(f.in, call.Runs) {
+			runs := Symbol{Kind: SymbolMethod, Class: call.Runs.Class, Name: call.Runs.Method}
+			if call.Runs.Class == token.TextNone {
+				runs = Symbol{Kind: SymbolFunction, Name: call.Runs.Function}
+			}
+			found.missing = append(found.missing, Call{Location{path, call.At}, call.Kind, call.On, Code{Symbol: runs}, call.Certainty})
+			continue
+		}
 		if call.Leads != nil {
 			found.registered = append(found.registered, registeredCall{call, path, Code{}})
 			continue
@@ -193,6 +204,28 @@ func (f *fileEdges) calls(rules *calling.Reader, calls []calling.Call, found *fr
 			}
 		}
 	}
+}
+
+// lacks tells whether the project has no such method or function, though what names it takes it to
+// be there.
+func lacks(in Declarations, t calling.Target) bool {
+	if t.Function != token.TextNone {
+		_, ok := in.Function(t.Function)
+		return !ok
+	}
+	if t.Class == token.TextNone || t.Method == token.TextNone || t.IfAny || token.EqualFoldASCII(t.Method, token.TextConstructor) {
+		return false
+	}
+	k, ok := in.Class(t.Class)
+	if !ok {
+		return true
+	}
+	for _, method := range [...]string{t.Method, token.TextCall, token.TextCallStatic} {
+		if _, ok := k.Method(method); ok {
+			return false
+		}
+	}
+	return true
 }
 
 // prefer adds an edge in place of those that say less of the same at that place.
@@ -241,6 +274,7 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 func (g *Graph) take(path string, found frameworkFile) {
 	g.registered = append(g.registered, found.registered...)
 	g.itself = append(g.itself, found.itself...)
+	g.missing = append(g.missing, found.missing...)
 	if found.acts {
 		g.acting = append(g.acting, path)
 	}
@@ -346,12 +380,13 @@ type Call struct {
 }
 
 // Calls gives all that frameworks run in the project, sorted by place: the routes with their
-// actions, the commands, the listeners.
+// actions, the commands, the listeners. What Runs has no Path where the project has no such code, as
+// where a route names a method that is gone.
 func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 	if err := g.readAll(ctx); err != nil {
 		return nil, err
 	}
-	var calls []Call
+	calls := slices.Clone(g.missing)
 	add := func(path string, e graphEdge) {
 		if e.by == Framework && !e.isOpen() && e.to.Symbol.Kind != SymbolClass {
 			calls = append(calls, Call{Location{path, e.at}, e.kind, e.on, e.to, e.certainty})

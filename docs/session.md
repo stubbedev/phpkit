@@ -135,9 +135,10 @@ route, a listener by the class of the event, a mail by the job that sends it.
 - `Limit{}` follows every use to its end. `Depth` stops after so many uses, and `Beyond` marks the
   steps that a limit left. A use that is `ByName` is given, and followed with `Limit.ByName`.
 - A step has the certainty of the surest way there, by the least sure use of it.
-- `Graph.Calls` lists what frameworks run, as the routes with their actions, and `Graph.Entries`
-  the code that runs without the project asking for it: where a `From` can begin. A script that
-  nothing is seen to load is one of these.
+- `Graph.Calls` lists what frameworks run, as the routes with their actions. One whose `Runs` has no
+  `Path` names code that the project does not have, as a route to a method that is gone.
+  `Graph.Entries` gives the code that runs without the project asking for it: where a `From` can
+  begin. A script that nothing is seen to load is one of these.
 - For the uses from before a change, ask a session with the files from then:
   `changes.Files` restores them from a diff, and `Update` puts them into a session.
 

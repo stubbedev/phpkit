@@ -100,8 +100,8 @@ func annotatedEvents(in calling.Reading, doc ast.Span) func(func(ast.Span) bool)
 func mappedCallbacks(path, src string, found *calling.Found) error {
 	err := xmlattr.Walk(src, func(t xml.StartElement, at ast.Span, within []xml.StartElement) {
 		value := func(of xml.StartElement, name string) string { return xmlattr.Value(of, token.TextNone, name) }
-		run := func(class, method string) {
-			found.Run(calling.Call{Kind: calling.Model, Runs: calling.Target{Class: class, Method: method}, At: at})
+	run := func(class, method string) {
+			found.Run(calling.Call{Kind: calling.Model, Runs: calling.Target{Class: class, Method: method, IfAny: t.Name.Local == xmlListener}, At: at})
 		}
 		switch t.Name.Local {
 		case xmlEntity, xmlDocument:

@@ -181,14 +181,14 @@ func (s *App) route(it yaml.Item, at ast.Span, found *calling.Found) {
 				target.Class = s.classOf(target.Class)
 				run(target)
 				for _, made := range [...]string{token.TextConstructor, createMethod} {
-					run(calling.Target{Class: target.Class, Method: made})
+					run(calling.Target{Class: target.Class, Method: made, IfAny: true})
 				}
 			}
 		}
 		for key := range strings.FieldsSeq(formKeys) {
 			if form, ok := options.Get(key); ok {
 				for _, method := range append(strings.Fields(formMethods), token.TextConstructor) {
-					run(calling.Target{Class: strings.TrimPrefix(form.Text, token.TextNamespaceSeparator), Method: method})
+					run(calling.Target{Class: strings.TrimPrefix(form.Text, token.TextNamespaceSeparator), Method: method, IfAny: true})
 				}
 			}
 		}
