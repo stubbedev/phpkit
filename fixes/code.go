@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/session"
@@ -16,51 +17,22 @@ const (
 	titleRemove   = "Remove %s"
 	titleWrite    = "Write %s"
 	whitespace    = "the white space around the code"
-	blanks        = " \t"
-	spaces        = " \t\r\n"
 	signs         = "+-"
-	space         = " "
-	nullable      = "?"
 	listSeparator = ","
 	overrideMark  = "#[\\Override]"
 )
 
-func removal(at ast.Span) ast.TextEdit { return ast.TextEdit{Span: at} }
-
-// withSpace widens a place by the white space of a set after it.
-func (f *fixer) withSpace(at ast.Span, set string) ast.Span {
-	rest := f.seen.Src[at.End:]
-	at.End += uint32(len(rest) - len(strings.TrimLeft(rest, set)))
-	return at
+func (f *fixer) whitespace() {
+	f.offer(fmt.Sprintf(titleRemove, whitespace), phpedit.Removal(f.issue.Span))
 }
-
-// withLine widens a place to the whole of its lines where they hold nothing else.
-func (f *fixer) withLine(at ast.Span) ast.Span {
-	before := strings.TrimRight(f.seen.Src[:at.Start], blanks)
-	after := strings.TrimLeft(f.seen.Src[at.End:], blanks)
-	after, ends := strings.CutPrefix(strings.TrimPrefix(after, string(rune(token.CharCarriageReturn))), token.TextNewline)
-	if !ends || !strings.HasSuffix(before, token.TextNewline) {
-		return f.withSpace(at, blanks)
-	}
-	return ast.Span{Start: uint32(len(before)), End: uint32(len(f.seen.Src) - len(after))}
-}
-
-// indentAt gives the white space that the line of an offset starts with.
-func indentAt(src string, at uint32) string {
-	line := src[:at]
-	line = line[strings.LastIndex(line, token.TextNewline)+1:]
-	return line[:len(line)-len(strings.TrimLeft(line, blanks))]
-}
-
-func (f *fixer) whitespace() { f.offer(fmt.Sprintf(titleRemove, whitespace), removal(f.issue.Span)) }
 
 func (f *fixer) label() {
-	f.offer(fmt.Sprintf(titleRemove, f.text(f.issue.Span)), removal(f.withLine(f.issue.Span)))
+	f.offer(fmt.Sprintf(titleRemove, f.text(f.issue.Span)), phpedit.Removal(phpedit.Lines(f.seen.Src, f.issue.Span)))
 }
 
 func (f *fixer) staticClosure() {
 	if at := (ast.Span{Start: f.issue.Span.Start, End: f.issue.Span.Start + uint32(len(token.TextStatic))}); at.End <= f.issue.Span.End && strings.EqualFold(f.text(at), token.TextStatic) {
-		f.offer(fmt.Sprintf(titleRemove, token.TextStatic), removal(f.withSpace(at, spaces)))
+		f.offer(fmt.Sprintf(titleRemove, token.TextStatic), phpedit.Removal(phpedit.After(f.seen.Src, at, phpedit.Spaces)))
 	}
 }
 
@@ -68,7 +40,7 @@ func (f *fixer) finalMethod() {
 	method, _ := around(f, f.issue.Span, func(ast.Method) bool { return true })
 	for _, m := range method.Modifiers().All() {
 		if m.Token() == token.Final {
-			f.offer(fmt.Sprintf(titleRemove, token.TextFinal), removal(f.withSpace(m.Span(), spaces)))
+			f.offer(fmt.Sprintf(titleRemove, token.TextFinal), phpedit.Removal(phpedit.After(f.seen.Src, m.Span(), phpedit.Spaces)))
 		}
 	}
 }
@@ -79,7 +51,7 @@ func (f *fixer) nullableParameter() {
 		return
 	}
 	at := p.Type().Span()
-	written := nullable + f.text(at)
+	written := phpedit.Nullable + f.text(at)
 	switch p.Type().Kind() {
 	case ast.KindUnionType:
 		written = f.text(at) + phpdoc.TextUnion + token.TextNull
@@ -88,7 +60,7 @@ func (f *fixer) nullableParameter() {
 	}
 	edits := ast.TextEdits{{Span: at, Text: written}}
 	if f.precedesRequired(p) {
-		edits = append(edits, removal(ast.Span{Start: p.Var().Span().End, End: p.Default().Span().End}))
+		edits = append(edits, phpedit.Removal(ast.Span{Start: p.Var().Span().End, End: p.Default().Span().End}))
 	}
 	f.offer(fmt.Sprintf(titleWrite, written), edits...)
 }
@@ -134,11 +106,11 @@ func (f *fixer) unwrap(title string, outer, inner ast.Span) {
 	switch {
 	case before == token.TextNone || after == token.TextNone:
 	case lexer.IsLabelChar(before[len(before)-1]) && lexer.IsLabelChar(after[0]), strings.IndexByte(signs, after[0]) >= 0 && before[len(before)-1] == after[0]:
-		between = space
+		between = phpedit.Space
 	}
 	edits := ast.TextEdits{{Span: ast.Span{Start: outer.Start, End: inner.Start}, Text: between}}
 	if inner.End < outer.End {
-		edits = append(edits, removal(ast.Span{Start: inner.End, End: outer.End}))
+		edits = append(edits, phpedit.Removal(ast.Span{Start: inner.End, End: outer.End}))
 	}
 	f.offer(title, edits...)
 }
@@ -157,17 +129,8 @@ func (f *fixer) coalesce() {
 	c, ok := around(f, f.issue.Span, func(c ast.Binary) bool { return c.Span() == f.issue.Span })
 	if ok {
 		left := c.Left().OuterSpan()
-		f.offer(fmt.Sprintf(titleRemove, strings.TrimSpace(f.text(ast.Span{Start: left.End, End: c.Span().End}))), removal(ast.Span{Start: left.End, End: c.Span().End}))
+		f.offer(fmt.Sprintf(titleRemove, strings.TrimSpace(f.text(ast.Span{Start: left.End, End: c.Span().End}))), phpedit.Removal(ast.Span{Start: left.End, End: c.Span().End}))
 	}
-}
-
-// alone tells of the expressions that bind as tightly as the call they stand in for.
-func alone(e ast.Expr) bool {
-	switch e.Kind() {
-	case ast.KindVariable, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindArrayDimFetch, ast.KindArray:
-		return true
-	}
-	return e.Parenthesized()
 }
 
 func (f *fixer) arrayValues() {
@@ -181,7 +144,7 @@ func (f *fixer) arrayValues() {
 		}
 		return c.Args().Args().Len() == 1
 	})
-	if ok && alone(only.Value()) {
+	if ok && phpedit.Alone(only.Value()) {
 		f.unwrap(fmt.Sprintf(titleRemove, f.text(call.Callee().Span())), call.Span(), only.Value().OuterSpan())
 	}
 }
@@ -213,7 +176,7 @@ func (f *fixer) closureUse() {
 		at := use.Span()
 		switch {
 		case uses.Len() == 1:
-			opens := uint32(len(strings.TrimRight(f.seen.Src[:f.lastWord(token.Use, at.Start)], spaces)))
+			opens := uint32(len(strings.TrimRight(f.seen.Src[:f.lastWord(token.Use, at.Start)], phpedit.Spaces)))
 			closes := strings.Index(f.seen.Src[at.End:], token.TextRightParen)
 			at = ast.Span{Start: opens, End: at.End + uint32(closes) + 1}
 		case i+1 < uses.Len():
@@ -221,7 +184,7 @@ func (f *fixer) closureUse() {
 		default:
 			at.Start = uses.At(i - 1).Span().End
 		}
-		f.offer(fmt.Sprintf(titleRemove, f.text(use.Span())), removal(at))
+		f.offer(fmt.Sprintf(titleRemove, f.text(use.Span())), phpedit.Removal(at))
 	}
 }
 

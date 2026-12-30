@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/session"
@@ -39,8 +40,8 @@ type statement struct {
 
 var statements = map[names.Symbol]statement{
 	names.Class:    {token.Use, token.TextNone},
-	names.Function: {token.Function, token.TextFunction + space},
-	names.Constant: {token.Const, token.TextConst + space},
+	names.Function: {token.Function, token.TextFunction + phpedit.Space},
+	names.Constant: {token.Const, token.TextConst + phpedit.Space},
 }
 
 func knownClass(in session.Declarations, r names.Resolved) bool {
@@ -165,7 +166,7 @@ func (m Importer) Written(in session.Declarations, of names.Symbol, name string)
 	if !taken && strings.EqualFold(strings.TrimSuffix(inNamespace, token.TextNamespaceSeparator), namespace) {
 		return last, true
 	}
-	hidden := taken || namespace != token.TextNone && known(in, of, namespace+token.TextNamespaceSeparator+last)
+	hidden := taken || namespace != token.TextNone && Declared(in, of, namespace+token.TextNamespaceSeparator+last)
 	switch {
 	case hidden:
 		return token.TextNamespaceSeparator + name, true
@@ -175,7 +176,8 @@ func (m Importer) Written(in session.Declarations, of names.Symbol, name string)
 	return last, false
 }
 
-func known(in session.Declarations, of names.Symbol, name string) (ok bool) {
+// Declared tells whether there is something of a kind with a full name.
+func Declared(in session.Declarations, of names.Symbol, name string) (ok bool) {
 	switch of {
 	case names.Class:
 		_, ok = in.Class(name)
@@ -209,12 +211,17 @@ func (m Importer) alias(of names.Symbol, name string) (string, bool) {
 
 func (m Importer) text(at ast.Span) string { return at.Text(m.seen.Src) }
 
-func (m Importer) indented(at uint32) string { return indentAt(m.seen.Src, at) }
+func (m Importer) indented(at uint32) string { return phpedit.Indentation(m.seen.Src, at) }
+
+// UseStatement imports something with a full name.
+func UseStatement(of names.Symbol, name string) string {
+	return token.TextUse + phpedit.Space + statements[of].word + name + importEnds
+}
 
 // Import writes a use statement among those of the namespace, in their order if they have one.
 func (m Importer) Import(symbol names.Symbol, name string) ast.TextEdit {
 	of := statements[symbol]
-	written := token.TextUse + space + of.word + name + importEnds
+	written := UseStatement(symbol, name)
 	var last, before, other ast.Use
 	previous, sorted := token.TextNone, true
 	for _, stmt := range m.stmts {
@@ -279,7 +286,7 @@ func (m Importer) head() uint32 {
 	at := m.start
 	for _, t := range lexer.Lex(m.seen.Src, m.seen.Tree.Version) {
 		if t.Start >= m.start && (t.Kind == token.OpenTag && !m.named || m.named && (t.Kind == token.Semicolon || t.Kind == token.LeftBrace)) {
-			at = t.Start + uint32(len(strings.TrimRight(t.Text(m.seen.Src), spaces)))
+			at = t.Start + uint32(len(strings.TrimRight(t.Text(m.seen.Src), phpedit.Spaces)))
 			break
 		}
 	}

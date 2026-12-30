@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/stub"
@@ -15,10 +16,7 @@ import (
 
 const (
 	titleImplement = "Implement %s"
-	implementation = `throw new \LogicException('Not implemented');`
 	inClass        = "<?php class A {%s}"
-	indentation    = "    "
-	and            = ", "
 	opens          = "{"
 	verb           = "%s"
 )
@@ -56,8 +54,8 @@ func (f *fixer) markOverride() {
 	line := f.seen.Src[:at]
 	line = line[strings.LastIndex(line, token.TextNewline)+1:]
 	after := token.TextNewline + line
-	if strings.TrimLeft(line, blanks) != token.TextNone {
-		after = space
+	if strings.TrimLeft(line, phpedit.Blanks) != token.TextNone {
+		after = phpedit.Space
 	}
 	f.offer(fmt.Sprintf(titleWrite, overrideMark), ast.TextEdit{Span: ast.Span{Start: at, End: at}, Text: overrideMark + after})
 }
@@ -73,13 +71,13 @@ func (f *fixer) unmarkOverride() {
 			at := attr.Span()
 			switch {
 			case attrs.Len() == 1:
-				at = f.withSpace(group.Span(), spaces)
+				at = phpedit.After(f.seen.Src, group.Span(), phpedit.Spaces)
 			case i+1 < attrs.Len():
 				at.End = attrs.At(i + 1).Span().Start
 			default:
 				at.Start = attrs.At(i - 1).Span().End
 			}
-			f.offer(fmt.Sprintf(titleRemove, overrideMark), removal(at))
+			f.offer(fmt.Sprintf(titleRemove, overrideMark), phpedit.Removal(at))
 		}
 	}
 }
@@ -111,27 +109,27 @@ func (f *fixer) missingMethods() {
 	if !ok {
 		return
 	}
-	outer := indentAt(f.seen.Src, f.issue.Span.Start)
+	outer := phpedit.Indentation(f.seen.Src, f.issue.Span.Start)
 	var text strings.Builder
 	var called []string
 	for _, look := range missing(k) {
-		method, ok := f.shortened(stub.Implementation(look.Member(), implementation), f.issue.Span.Start)
+		method, ok := f.shortened(stub.Implementation(look.Member(), phpedit.NotDone), f.issue.Span.Start)
 		if !ok {
 			return
 		}
-		if len(called) > 0 || !strings.HasSuffix(strings.TrimRight(f.seen.Src[:body], spaces), opens) {
+		if len(called) > 0 || !strings.HasSuffix(strings.TrimRight(f.seen.Src[:body], phpedit.Spaces), opens) {
 			text.WriteString(token.TextNewline)
 		}
 		for part := range strings.SplitSeq(method, token.TextNewline) {
-			text.WriteString(outer + indentation + part + token.TextNewline)
+			text.WriteString(outer + phpedit.Step + part + token.TextNewline)
 		}
 		called = append(called, look.Name())
 	}
 	if len(called) == 0 {
 		return
 	}
-	at := ast.Span{Start: uint32(len(strings.TrimRight(f.seen.Src[:body], spaces))), End: body}
-	f.offer(fmt.Sprintf(titleImplement, strings.Join(called, and)), ast.TextEdit{Span: at, Text: token.TextNewline + text.String() + outer})
+	at := ast.Span{Start: uint32(len(strings.TrimRight(f.seen.Src[:body], phpedit.Spaces))), End: body}
+	f.offer(fmt.Sprintf(titleImplement, strings.Join(called, phpedit.And)), ast.TextEdit{Span: at, Text: token.TextNewline + text.String() + outer})
 }
 
 func (f *fixer) declaresConstant(name string) bool {
