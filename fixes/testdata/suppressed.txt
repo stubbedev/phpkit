@@ -1,0 +1,44 @@
+undefined-variable variable $first is not defined
+mixed-conversion echo cannot convert mixed
+missing-parameter-type App\untyped has parameter $a with no type
+  7: "" becomes "// @phpstan-ignore missingType.parameter\n"
+missing-return-type App\untyped has no return type
+  7: "" becomes "// @phpstan-ignore missingType.return\n"
+undefined-variable variable $undefined is not defined
+  10: "" becomes " // @mago-ignore analysis:undefined-variable"
+mixed-conversion interpolation cannot convert mixed
+  10: "" becomes " // @mago-ignore analysis:mixed-conversion"
+undefined-variable variable $missing is not defined
+mixed-conversion interpolation cannot convert mixed
+undefined-variable variable $undefined is not defined
+  14: "" becomes "// @mago-ignore analysis:undefined-variable\n"
+too-many-arguments strlen expects at most 1 arguments, 2 given
+  14: "" becomes "// @mago-ignore analysis:too-many-arguments\n"
+invalid-argument argument $string of strlen expects string, mixed given
+  14: "" becomes "// @phpstan-ignore argument.type\n"
+non-existent-function function nothing does not exist
+  15: "" becomes "// @phpstan-ignore function.notFound\n"
+non-existent-function function gone does not exist
+  14: "" becomes "// @phpstan-ignore function.notFound\n"
+invalid-operand + on int<0, max> and mixed
+  14: "" becomes "// @mago-ignore analysis:invalid-operand\n"
+undefined-variable variable $this is not defined
+  18: "" becomes "// @mago-ignore analysis:undefined-variable\n"
+mixed-property-access property $none accessed on mixed
+  18: "" becomes "// @mago-ignore analysis:mixed-property-access\n"
+invalid-operand . on non-falsy-string and mixed
+  18: "" becomes "// @mago-ignore analysis:invalid-operand\n"
+mismatching-docblock-return-type @return of count is list<string>, which the native int does not allow
+  26: "" becomes "// @phpstan-ignore return.phpDocType\n"
+missing-override-attribute method App\Empty_::count() overrides an inherited member but is not marked #[Override]
+  26: "" becomes "// @mago-ignore analysis:missing-override-attribute\n"
+missing-template-parameter ArrayObject is generic but its type arguments are not given
+  21: "" becomes "// @phpstan-ignore missingType.generics\n"
+missing-property-type property App\Empty_::$name has no type
+  23: "" becomes "// @phpstan-ignore missingType.property\n"
+non-existent-method method App\Empty_::away() does not exist
+  29: "" becomes "// @mago-ignore analysis:non-existent-method\n"
+invalid-return-statement App\Empty_::count returns mixed, declared int
+  29: "" becomes "// @phpstan-ignore return.type\n"
+undefined-variable variable $last is not defined
+mixed-conversion echo cannot convert mixed

@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
-	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/fixes"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/composertest"
@@ -146,11 +145,7 @@ func TestFixes(t *testing.T) {
 		tried(t, s, path, name, func(issue analyzer.Issue, fix fixes.Fix) {
 			used[issue.Code] = true
 			fmt.Fprintf(&out, lineFix, name, issue.Message(), fix.Title)
-			lines := ast.NewLines(seen.Src)
-			for _, edit := range fix.Edits {
-				line, _ := lines.Position(edit.Span.Start)
-				fmt.Fprintf(&out, lineEdit, line+1, edit.Span.Text(seen.Src), edit.Text)
-			}
+			out.WriteString(shownEdits(seen.Src, fix.Edits))
 		})
 	}
 	golden.Check(t, written, out.String())
