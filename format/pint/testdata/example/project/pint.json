@@ -1,0 +1,7 @@
+{
+    "preset": "per",
+    "rules": {
+        "ordered_imports": true,
+        "no_unused_imports": true
+    }
+}

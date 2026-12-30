@@ -8,6 +8,7 @@ A Go library that reads and understands PHP without running it.
 - **Knows** every class, function and constant of a project, and its types
 - **Reports** type errors as PHPStan and Psalm do, and mistakes that neither finds
 - **Answers** what is usually known only at run time: what code runs, writes, throws and returns
+- **Formats** as Laravel Pint and PHP CS Fixer do
 - **Understands** Laravel, Symfony, Doctrine, WordPress and other frameworks
 
 It is a library only; there is no CLI.
@@ -145,6 +146,9 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | --- | --- |
 | `session` | Open a project, update its files and get issues, types and variables per file |
 | `fixes` | Get the edits that make an issue go away |
+| `format/pint` | Format as Laravel Pint does, from a project's `pint.json` |
+| `format/csfixer` | Apply rules of PHP CS Fixer by name |
+| `format` | Turn a formatted file into small edits |
 | `plugins/all` | List every plugin, each applied to the projects that install its packages |
 | `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
 | `lexer` | Turn source into tokens that cover every byte |
@@ -178,6 +182,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | [Analyzer](docs/analyzer.md) | choosing rules, inference, proof rules, baselines |
 | [Extensions and plugins](docs/extensions.md) | teaching it what code does at run time |
 | [Types and the codebase](docs/codebase.md) | types, classes and members, the pipeline by hand |
+| [Formatting](docs/formatting.md) | `pint.json`, rules, edits |
 | [Reading source](docs/source.md) | lexer, parser, edits, names, doc comments, constant expressions |
 | [Finding code](docs/project.md) | Composer, builtins, config files, facade aliases |
 | [Testing](docs/testing.md) | what the tests need and compare with |
@@ -204,6 +209,7 @@ just compare   # install the corpus, then test all but soundness and the builtin
 just soundness # compare what PHP gives with the types of fixtures
 just generated-programs # compare it with the types of generated programs
 just difftest  # run PHPStan and Psalm over the corpus and compare with them
+just formatter # format the corpus and compare with PHP CS Fixer
 just builtins  # call every builtin and compare what PHP gives with its type
 ```
 

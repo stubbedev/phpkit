@@ -1,0 +1,6 @@
+[class_definition function_declaration spaces_inside_parentheses blank_line_after_opening_tag braces_position no_unused_imports return_type_declaration single_line_empty_body]
+6-6 "\n"
+22-44 ""
+81-82 "\n"
+174-190 "array $lines)"
+227-235 "$lines"
