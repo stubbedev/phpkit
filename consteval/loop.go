@@ -9,7 +9,7 @@ const maxUnrolled = 1 << 13
 
 var scopeBreakers = map[ast.Kind]bool{
 	ast.KindGlobal: true, ast.KindStatic: true, ast.KindInclude: true, ast.KindEval: true,
-	ast.KindVariableVariable: true, ast.KindClosure: true,
+	ast.KindVariableVariable: true,
 }
 
 // Iterations gives an evaluator for each turn of a foreach over an array that is known, and
@@ -65,6 +65,13 @@ func (e *Evaluator) breaksScope(body ast.Node) bool {
 			found = true
 		case kind == ast.KindCall:
 			found = e.writesScope(ast.Narrow[ast.Call](n))
+		case kind == ast.KindClosure:
+			for _, used := range ast.Narrow[ast.Closure](n).Uses().All() {
+				found = found || used.ByRef()
+			}
+			return false
+		case kind == ast.KindArrowFunction:
+			return false
 		}
 		return !found
 	})

@@ -75,3 +75,5 @@ readonly class Frozen
 
     public function __construct(public int $count, private int $hidden) {}
 }
+foreach (['LOOP_D' => 9] as $name => $value) { define($name, $value); later(function () use ($name) { return $name; }); }
+foreach (['LOOP_E' => 9] as $name => $value) { define($name, $value); later(function () use (&$name) { $name = 'x'; }); }

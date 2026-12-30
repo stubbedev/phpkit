@@ -53,6 +53,7 @@
 `const AFTER_GUARD = 10 at "'AFTER_GUARD'" [text:10] []`
 `const FN_A = $id at "$name" [] [guarded]`
 `const FN_B = $id at "$name" [] [guarded]`
+`const LOOP_D = $value at "$name" [text:9] []`
 `require_once from file "bootstrap.php" at "require_once __DIR__ . '/bootstrap.php'" [dir:bootstrap.php]`
 `include from file "../config/app.php" at "include $root . '/config/app.php'" [dir:../config/app.php]`
 `require from include path "lib/legacy.php" at "require 'lib/legacy.php'" [text:lib/legacy.php]`
