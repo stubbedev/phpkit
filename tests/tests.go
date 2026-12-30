@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -161,6 +162,20 @@ type Target struct {
 	Name, Method string
 	Kind         TargetKind
 	Use          Use
+}
+
+// Named is what a test covers that only gives a name, which may be that of a class, a trait or a
+// function. It is taken for a class where there is none.
+func Named(cb *codex.Codebase, name string, use Use) Target {
+	target := Target{Name: name, Kind: TargetClass, Use: use}
+	if k, ok := cb.Class(name); ok {
+		if k.Decl().Kind() == symbols.Trait {
+			target.Kind = TargetTrait
+		}
+	} else if _, ok := cb.Function(name); ok {
+		target.Kind = TargetFunction
+	}
+	return target
 }
 
 type HookKind uint8

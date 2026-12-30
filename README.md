@@ -142,7 +142,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `wordpress`, `drupal`, `magento`, `shopware` | CMS and shops |
 | `doctrine` | databases |
 | `twig`, and Blade in `laravel` | templates |
-| `phpunit`, `mockery`, `prophecy`, `assert` | tests and assertions |
+| `phpunit`, `pest`, `mockery`, `prophecy`, `assert` | tests and assertions |
 | `scripts` | what `composer.json` runs, in any project |
 
 [What each one knows, and how to write your own](docs/extensions.md).

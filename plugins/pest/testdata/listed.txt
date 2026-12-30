@@ -1,0 +1,17 @@
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_costs_what_it__weighs
+P\Tests\Unit\ShippingTest::__pest_evaluable_cost_depends_on_weight"dataset "light""
+P\Tests\Unit\ShippingTest::__pest_evaluable_cost_depends_on_weight"dataset "heavy""
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_takes_numbers"(1) / dataset "one""
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_takes_numbers"(1) / dataset "two""
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_takes_numbers"(2) / dataset "one""
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_takes_numbers"(2) / dataset "two""
+P\Tests\Unit\ShippingTest::__pest_evaluable_needs_another
+P\Tests\Unit\ShippingTest::__pest_evaluable_ships_by_sea
+P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→_it_rounds_up
+P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→__down__→_it_rounds__down_"(1)"
+P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→__down__→_it_rounds__down_"(2)"
+P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→__down__→_it_comes_after
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_bakes_a_éclair
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_bakes_a_tarte
+P\Tests\Unit\ShippingTest::__pest_evaluable_it_runs_on_a_new_release
+P\Tests\Feature\Shop\order::__pest_evaluable_it_is_ordered"(3)"

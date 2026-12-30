@@ -1,0 +1,7 @@
+# path class whether there is one
+tests/Unit/OrderTest.php `P\Tests\Unit\OrderTest` true
+tests/Unit/order-page.test.php `P\Tests\Unit\orderpage` true
+`tests/a b/it's.php` `P\Tests\ab\its` true
+OrderTest.php `P\OrderTest` true
+tests/2fa/LoginTest.php "" false
+tests/%20x/LoginTest.php `P\Tests\x\LoginTest` true

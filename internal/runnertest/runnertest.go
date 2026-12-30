@@ -3,6 +3,7 @@ package runnertest
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -38,6 +39,9 @@ const (
 	linePattern    = "  %s %s %q %q %s\n"
 	wordIn, wordNo = "include", "exclude"
 	errRunners     = "%s has %d runners of tests"
+	errUnlisted    = "%s is found, but the runner does not list it"
+	errUnfound     = "the runner lists %s, which is not found"
+	errID          = "%s does not read as the ID of a test"
 )
 
 // Project is a project of testdata that a session has open.
@@ -164,5 +168,34 @@ func (p Project) selection(b *strings.Builder, chosen tests.Selection) {
 	}
 	for _, out := range chosen.Exclude {
 		fmt.Fprintf(b, linePattern, wordNo, p.relative(out.Path), out.Prefix, out.Suffix, strings.Join(out.Groups, listSeparator))
+	}
+}
+
+// CheckListed compares the tests of a project with those that the runner itself lists in a file.
+func (p Project) CheckListed(t *testing.T, path string) {
+	t.Helper()
+	runner, found := p.Tests(t)
+	listed, err := os.ReadFile(path) //nolint:gosec
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := map[string]bool{}
+	for line := range strings.Lines(string(listed)) {
+		line = strings.TrimSuffix(line, token.TextNewline)
+		id, ok := runner.Read(line)
+		if !ok {
+			t.Errorf(errID, line)
+		}
+		runs[runner.Write(id.Whole())] = true
+	}
+	for _, test := range found.Tests {
+		id := runner.Write(test.ID)
+		if !runs[id] {
+			t.Errorf(errUnlisted, id)
+		}
+		delete(runs, id)
+	}
+	for id := range runs {
+		t.Errorf(errUnfound, id)
 	}
 }

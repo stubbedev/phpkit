@@ -1,0 +1,95 @@
+call P\Tests\Feature\Shop\order::__pest_evaluable_it_is_ordered at tests/Feature/Shop/order.page.test.php:5
+  title it is ordered
+  base Tests\TestCase
+  data shared numbers at tests/Feature/Datasets/Numbers.php:3
+  groups feature, shop
+call P\Tests\Unit\ShippingTest::__pest_evaluable_it_costs_what_it__weighs at tests/Unit/ShippingTest.php:19
+  title it costs what it_weighs
+  base PHPUnit\Framework\TestCase
+  groups unit
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable_cost_depends_on_weight at tests/Unit/ShippingTest.php:23
+  title cost depends on weight
+  base PHPUnit\Framework\TestCase
+  data shared weights at tests/Pest.php:10
+  groups unit, shipping, slow
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable_it_takes_numbers at tests/Unit/ShippingTest.php:27
+  title it takes numbers
+  base PHPUnit\Framework\TestCase
+  data shared numbers at tests/Datasets/Numbers.php:3
+  data list  at tests/Unit/ShippingTest.php:29
+  groups unit
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable_needs_another at tests/Unit/ShippingTest.php:31
+  title needs another
+  base PHPUnit\Framework\TestCase
+  groups unit
+  needs P\Tests\Unit\ShippingTest::__pest_evaluable_it_costs_what_it__weighs
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+  covers nothing
+call P\Tests\Unit\ShippingTest::__pest_evaluable_ships_by_sea at tests/Unit/ShippingTest.php:35
+  title ships by sea
+  base PHPUnit\Framework\TestCase
+  groups unit
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→_it_rounds_up at tests/Unit/ShippingTest.php:41
+  title `rounding` → it rounds up
+  base PHPUnit\Framework\TestCase
+  groups unit, rounding
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→__down__→_it_rounds__down_ at tests/Unit/ShippingTest.php:46
+  title `rounding` → `down` → it rounds (down)
+  base PHPUnit\Framework\TestCase
+  data list  at tests/Unit/ShippingTest.php:48
+  groups unit, rounding, down
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→__down__→_it_comes_after at tests/Unit/ShippingTest.php:50
+  title `rounding` → `down` → it comes after
+  base PHPUnit\Framework\TestCase
+  groups unit, rounding, down
+  needs P\Tests\Unit\ShippingTest::__pest_evaluable__rounding__→__down__→_it_rounds__down_
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable_it_bakes_a_éclair at tests/Unit/ShippingTest.php:57
+  title it bakes a éclair
+  base PHPUnit\Framework\TestCase
+  groups unit
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable_it_bakes_a_tarte at tests/Unit/ShippingTest.php:57
+  title it bakes a tarte
+  base PHPUnit\Framework\TestCase
+  groups unit
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+call P\Tests\Unit\ShippingTest::__pest_evaluable_it_runs_on_a_new_release at tests/Unit/ShippingTest.php:69
+  title it runs on a new release
+  base PHPUnit\Framework\TestCase
+  groups unit
+  covers class App\Shipping
+  covers trait App\Rounds
+  covers function App\total
+before each P\Tests\Feature\Shop\order at tests/Pest.php:5
+before all P\Tests\Unit\ShippingTest at tests/Unit/ShippingTest.php:10
+before each P\Tests\Unit\ShippingTest at tests/Unit/ShippingTest.php:13
+after each P\Tests\Unit\ShippingTest at tests/Unit/ShippingTest.php:17
+before each P\Tests\Unit\ShippingTest at tests/Unit/ShippingTest.php:38 within tests/Unit/ShippingTest.php:37
+unread name at tests/Unit/ShippingTest.php:63

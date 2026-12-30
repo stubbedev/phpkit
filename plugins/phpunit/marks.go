@@ -10,7 +10,6 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -353,22 +352,9 @@ func (m *marker) target(value string, use tests.Use) mark {
 	case member:
 		found.class, found.name, found.target = class, name, tests.TargetMethod
 	default:
-		found.name, found.target = class, m.kindOf(class)
+		found.name, found.target = class, tests.Named(m.cb, class, use).Kind
 	}
 	return found
-}
-
-func (m *marker) kindOf(name string) tests.TargetKind {
-	if k, ok := m.cb.Class(name); ok {
-		if k.Decl().Kind() == symbols.Trait {
-			return tests.TargetTrait
-		}
-		return tests.TargetClass
-	}
-	if _, ok := m.cb.Function(name); ok {
-		return tests.TargetFunction
-	}
-	return tests.TargetClass
 }
 
 // tagsOf gives the tags of a doc comment with the rest of their line.

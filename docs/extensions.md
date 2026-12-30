@@ -397,6 +397,7 @@ index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pas
 | `laminas` | service and plugin managers, controller plugins, view helpers |
 | `nette` | DI services, components, validators, `Html` magic |
 | `phpunit`, `mockery`, `prophecy` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
+| `pest` | the tests of a file: `it()`, `test()`, `describe()`, datasets, hooks, `tests/Pest.php` |
 | `assert` | narrowing after webmozart/assert and beberlei/assert |
 | `scripts` | nothing; it tells what Composer runs and adds binaries without an extension to the sources |
 
