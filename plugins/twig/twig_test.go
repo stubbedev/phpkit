@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/internal/callingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/namingtest"
 	"github.com/stubbedev/phpkit/lexer"
@@ -27,6 +28,7 @@ const (
 	askedGolden   = "testdata/answers.txt"
 	askedFile     = "templates/shop/show.html.twig"
 	renamedGolden = "testdata/renamed.txt"
+	callsGolden   = "testdata/calls.txt"
 	askedMark     = "<|>"
 	renamedText   = "order.number"
 	renamedAt     = "number"
@@ -48,6 +50,8 @@ const (
 	spaced        = " "
 	lineRefused   = "\t%v\n"
 )
+
+func TestCalls(t *testing.T) { callingtest.Check(t, app, callsGolden, twig.Plugin()) }
 
 func TestNames(t *testing.T) { namingtest.Check(t, app, namesGolden, twig.Plugin()) }
 

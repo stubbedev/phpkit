@@ -17,6 +17,12 @@ import (
 // Extension is how the names of templates end.
 const Extension = ".twig"
 
+// CommentOpen and CommentClose are around what is no part of a template.
+const (
+	CommentOpen  = "{#"
+	CommentClose = "#}"
+)
+
 const (
 	// Slice is the name that the filter of a[1:2] has, and SliceStart that of a[:2], which has no
 	// start among its arguments.
@@ -27,8 +33,6 @@ const (
 )
 
 const (
-	commentOpen       = "{#"
-	commentClose      = "#}"
 	tagOpen           = "{%"
 	tagClose          = "%}"
 	echoOpen          = "{{"
@@ -114,7 +118,7 @@ func (r *reader) code() bool {
 	switch r.src[begin+1] {
 	case token.CharHash:
 		r.text(begin)
-		r.pos = begin + endOf(r.src[begin:], commentClose)
+		r.pos = begin + endOf(r.src[begin:], CommentClose)
 		r.word(token.Comment, begin, r.pos)
 	case token.CharLeftBrace:
 		r.text(begin)

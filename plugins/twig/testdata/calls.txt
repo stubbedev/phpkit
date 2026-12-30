@@ -1,0 +1,41 @@
+file resources/mail/shipped.html.twig
+	src/Controller/ShopController.php:21 template @mail/shipped.html.twig certain
+App\Twig\ShopExtension::getFilters
+	src/Twig/ShopExtension.php:14 template certain
+App\Twig\ShopExtension::getFunctions
+	src/Twig/ShopExtension.php:14 template certain
+App\Twig\ShopExtension::getTests
+	src/Twig/ShopExtension.php:14 template certain
+file templates/base.html.twig
+	templates/shop/show.html.twig:1 template base.html.twig certain
+file templates/bundles/ToolsBundle/panel.html.twig
+	src/Controller/ShopController.php:26 template @Tools/panel.html.twig certain
+file templates/components/Badge.html.twig
+	templates/shop/components.html.twig:12 template Badge certain
+file templates/components/Button.html.twig
+	templates/shop/components.html.twig:5 template Button certain
+	templates/shop/components.html.twig:8 template Button certain
+file templates/components/Card/index.html.twig
+	templates/shop/components.html.twig:7 template Card certain
+	templates/shop/components.html.twig:9 template Card certain
+file templates/components/Plain.html.twig
+	templates/shop/components.html.twig:13 template Plain certain
+	templates/shop/components.html.twig:13 template Plain certain
+	templates/shop/components.html.twig:13 template Plain certain
+file templates/named/forms.html.twig
+	templates/named/more.html.twig:1 template named/forms.html.twig certain
+file templates/named/layout.html.twig
+	templates/named/page.html.twig:1 template named/layout.html.twig certain
+	templates/named/page.html.twig:14 template named/layout.html.twig certain
+file templates/shop/alone.html.twig
+	templates/shop/show.html.twig:11 template shop/alone.html.twig certain
+	templates/shop/show.html.twig:12 template shop/alone.html.twig certain
+file templates/shop/globalised.html.twig
+	templates/shop/globals.html.twig:4 template shop/globalised.html.twig certain
+file templates/shop/line.html.twig
+	templates/shop/show.html.twig:10 template shop/line.html.twig certain
+file templates/shop/show.html.twig
+	src/Controller/ShopController.php:16 template shop/show.html.twig certain
+entry App\Twig\ShopExtension::getFilters
+entry App\Twig\ShopExtension::getFunctions
+entry App\Twig\ShopExtension::getTests

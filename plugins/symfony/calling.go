@@ -21,7 +21,6 @@ import (
 
 const (
 	namespaceSymfony = `Symfony\`
-	namespaceTwig    = `Twig\`
 	namespacePsr     = `Psr\`
 
 	classAsEventListener  = `Symfony\Component\EventDispatcher\Attribute\AsEventListener`
@@ -50,8 +49,6 @@ const (
 	classExtension        = `Symfony\Component\DependencyInjection\Extension\ExtensionInterface`
 	classConfiguration    = `Symfony\Component\Config\Definition\ConfigurationInterface`
 	classCompilerStep     = `Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface`
-	classTwigExtension    = `Twig\Extension\ExtensionInterface`
-	classRuntime          = `Twig\Extension\RuntimeExtensionInterface`
 	classServiceConfig    = `Symfony\Component\DependencyInjection\Loader\Configurator\AbstractServiceConfigurator`
 	classRouteConfig      = `Symfony\Component\Routing\Loader\Configurator\RouteConfigurator`
 	classBrowser          = `Symfony\Component\BrowserKit\AbstractBrowser`
@@ -83,14 +80,12 @@ const (
 	periodicMethodAt = 6
 	routeMethodsAt   = 6
 
-	everyMethod       = calling.Any
 	voterMethods      = "supports voteOnAttribute vote supportsAttribute supportsType"
 	validatorMethods  = "validate initialize"
 	normalizerMethods = "normalize supportsNormalization getSupportedTypes denormalize supportsDenormalization"
 	formMethods       = "buildForm configureOptions buildView finishView getParent getBlockPrefix getExtendedTypes"
 	kernelMethods     = "registerBundles configureContainer configureRoutes build boot process"
 	extensionMethods  = "load prepend getConfigTreeBuilder build boot loadExtension configure prependExtension registerBundles process"
-	twigMethods       = "getFilters getFunctions getTests getTokenParsers getNodeVisitors getOperators getGlobals"
 	scheduleMethods   = "getSchedule"
 	grantCalls        = "isGranted denyAccessUnlessGranted"
 	registerCalls     = "add addCommand"
@@ -121,7 +116,7 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 		return calling.Convention{Kind: kind, Base: base, Methods: methods}
 	}
 	return calling.Rules{
-		Own: []string{namespaceSymfony, namespaceTwig, namespacePsr},
+		Own: []string{namespaceSymfony, namespacePsr},
 		Marking: []calling.Marking{
 			{Kind: calling.Event, Attribute: classAsEventListener, On: event, Taken: true, Method: calling.Parameter{At: listenerMethodAt, Name: paramMethod}, Methods: invoked(), Named: servicecalls.ListenerFor},
 			{Kind: calling.Job, Attribute: classAsMessageHandler, On: calling.Parameter{At: handlerHandlesAt, Name: paramHandles}, Taken: true, Method: calling.Parameter{At: handlerMethodAt, Name: paramMethod}, Methods: invoked()},
@@ -145,8 +140,6 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 			convention(calling.Setup, classExtension, each(extensionMethods)),
 			convention(calling.Setup, classConfiguration, each(extensionMethods)),
 			convention(calling.Setup, classCompilerStep, each(extensionMethods)),
-			convention(calling.Template, classTwigExtension, each(twigMethods)),
-			{Kind: calling.Template, Base: classRuntime, Methods: each(everyMethod), Certainty: calling.Possible},
 			convention(calling.Schedule, classScheduleProvider, each(scheduleMethods)),
 			{Kind: calling.Job, Base: classMessageHandler, Start: calling.ByParameter, Methods: invoked()},
 		},

@@ -45,6 +45,6 @@ func Plugin() plugins.Plugin {
 		if app.additions.Components != nil {
 			declared = append(declared, plugins.Source{Path: componentsPath, Src: languageOfComponents})
 		}
-		return plugins.Facts{Declared: declared, Extend: app.Extend, Names: app.names(p.Host.FS), Templates: templates}, nil
+		return plugins.Facts{Declared: declared, Extend: app.Extend, Names: app.names(p.Host.FS), Templates: templates, Calls: calls()}, nil
 	}, Reads: Reads}
 }

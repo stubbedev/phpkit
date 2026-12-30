@@ -55,11 +55,11 @@ func (r *reader) declared(yield func(string, string) bool) bool {
 
 func commented(src string, yield func(string, string) bool) bool {
 	for {
-		_, from, opened := strings.Cut(src, commentOpen)
+		_, from, opened := strings.Cut(src, CommentOpen)
 		if !opened {
 			return true
 		}
-		comment, rest, _ := strings.Cut(from, commentClose)
+		comment, rest, _ := strings.Cut(from, CommentClose)
 		src = rest
 		_, comment, _ = strings.Cut(comment, tagVar)
 		for tag := range strings.SplitSeq(comment, tagVar) {

@@ -2,6 +2,6 @@
 
 namespace Twig\Extension;
 
-abstract class AbstractExtension
+abstract class AbstractExtension implements ExtensionInterface
 {
 }
