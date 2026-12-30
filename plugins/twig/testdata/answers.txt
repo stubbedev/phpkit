@@ -25,6 +25,7 @@
 {{ ord<|> }}
 	variable order, written "", called false: App\Order
 {{ lat<|> }}
+	variable latest, written "", called false: App\Order
 	method App\Twig\OrderRuntime::latest, written "latest_order", called true: App\Order
 {{ user|ini<|> }}
 	method App\Twig\ShopExtension::initials, written "initials", called false: string
@@ -52,8 +53,8 @@
 	variable sandboxed, written "", called false: bool
 	variable _self, written "", called false: non-empty-string
 	variable _charset, written "", called false: non-empty-string
-	variable site, written "", called false: string
 	variable names, written "", called false: array{a: string, b: string}
 	variable user, written "", called false: string
 	method App\Twig\ShopExtension::locale, written "locale", called true: string
 	method App\Twig\ShopExtension::scripts, written "scripts", called true: list<string>
+	variable _context, written "", called false: array<string, mixed>

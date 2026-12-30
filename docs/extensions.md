@@ -258,8 +258,11 @@ only its parameters, `varargs`, the globals and what Twig sets are defined. What
 known of a tag of the application too, by what its class tells the parser of Twig.
 A template whose name is computed has unknown macros and blocks.
 
-What is not known yet: what `addGlobal()` adds in code, and a macro that a template
-does not have is not reported.
+A global that code adds with `addGlobal()` counts if the `Environment` is one that
+the code is given, as a parameter or a property with that type. Its type is that of
+the value: one that is written there, a new object, or a typed parameter or property.
+
+A macro that a template does not have is not reported yet.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

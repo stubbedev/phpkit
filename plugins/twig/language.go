@@ -279,7 +279,7 @@ func (s *speaker) everywhere(dst *types.Arena, yield func(string, types.Type) bo
 		return false
 	}
 	for _, global := range s.app.globals {
-		if !yield(global.name, dst.Import(global.of)) {
+		if !global.of.IsNil() && !yield(global.name, dst.Import(global.of)) {
 			return false
 		}
 	}

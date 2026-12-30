@@ -41,18 +41,14 @@ const (
 	wordLoader    = "FilesystemLoader"
 	wordBundle    = "Bundle"
 	wordTag       = "getTag"
+	wordGlobal    = methodAddGlobal
 )
 
-var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag}
+var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal}
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
 	return slices.ContainsFunc(needles[:], func(needle string) bool { return bytes.Contains(src, []byte(needle)) })
-}
-
-type global struct {
-	name string
-	of   types.Type
 }
 
 // App is what an application adds to Twig.
@@ -113,7 +109,7 @@ func extendingPackages(p plugins.Project) (dirs []string) {
 
 // readBundle reads what the bundle of Symfony is told and does by itself.
 func (app *App) readBundle(fsys fs.FS) error {
-	app.globals = append(app.globals, global{globalApp, app.arena.Named(classOfVariable, types.Exact)})
+	app.addGlobal(globalApp, app.arena.Named(classOfVariable, types.Exact))
 	dir := app.autoload.Dir()
 	base := filepath.Join(dir, templatesDir)
 	src, err := hostfs.ReadString(fsys, filepath.Join(dir, filepath.FromSlash(configFile)))
@@ -135,9 +131,7 @@ func (app *App) readBundle(fsys fs.FS) error {
 		}
 		globals, _ := config.Get(keyGlobals)
 		for _, it := range globals.Items {
-			if of := app.configuredValue(it.Value); !of.IsNil() {
-				app.globals = append(app.globals, global{strings.Clone(it.Key), of})
-			}
+			app.addGlobal(it.Key, app.configuredValue(it.Value))
 		}
 	})
 	app.root(base, token.TextNone)

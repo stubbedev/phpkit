@@ -19,6 +19,17 @@ templates/named/page.html.twig
 templates/named/tags.html.twig
 templates/shop/alone.html.twig
 	1: property App\Line::$titel does not exist "line.titel"
+templates/shop/globalised.html.twig
+	1: property App\Order::$missing does not exist "featured.missing"
+	1: property App\Order::$missing does not exist "latest.missing"
+templates/shop/globals.html.twig
+	1: property App\Order::$missing does not exist "basket.missing"
+	1: property App\Order::$missing does not exist "latest.missing"
+	1: property App\Line::$missing does not exist "featured.missing"
+	1: property $x accessed on int|string "version.x"
+	1: property $x accessed on bool "debug.x"
+	1: property $x accessed on int|string "site.x"
+	3: property App\Order::$missing does not exist "latest.missing"
 templates/shop/line.html.twig
 	1: property App\Line::$titel does not exist "line.titel"
 	1: property App\Order::$numbre does not exist "order.numbre"

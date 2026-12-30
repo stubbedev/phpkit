@@ -139,6 +139,7 @@ func (r scanner) walk(root ast.Node, class string) {
 		}
 		if call, ok := ast.As[ast.MethodCall](n); ok {
 			r.pathAdded(call)
+			r.globalAdded(call, root)
 		}
 		return true
 	})
