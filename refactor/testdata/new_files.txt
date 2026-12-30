@@ -1,0 +1,8 @@
+# The path of a new file, and what it starts with.
+src/Other.php "<?php\n\nnamespace App;\n\nclass Other\n{\n}\n"
+src/Domain/Shop/Cart.php "<?php\n\nnamespace App\\Domain\\Shop;\n\nclass Cart\n{\n}\n"
+src/String.php ""
+src/two-words.php ""
+src/page.blade.php ""
+src/Cart.txt ""
+elsewhere/Cart.php ""

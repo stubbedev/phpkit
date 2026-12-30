@@ -171,7 +171,10 @@ func (v *moves) plan(files []Moving) error {
 }
 
 func (v *moves) declared(f *source) error {
-	found := declarationsOf(f.seen)
+	found := slices.DeleteFunc(declarationsOf(f.seen.Scan), func(d declaration) bool {
+		// define() gives a constant any name, whatever the namespace of its file.
+		return d.symbol == names.Constant && !strings.EqualFold(namespaceOf(d.Name), f.seen.Names.Namespace(d.at.Start))
+	})
 	only := f.inNamespace()
 	if !only && f.at == (ast.Span{}) && len(found) == 0 {
 		f.Namespace = f.was
@@ -204,21 +207,20 @@ func (v *moves) declared(f *source) error {
 type declaration struct {
 	session.Symbol
 	symbol names.Symbol
+	at     ast.Span
 }
 
-func declarationsOf(seen session.Inspection) (found []declaration) {
-	for class := range seen.Scan.Classes() {
+func declarationsOf(file *codex.File) (found []declaration) {
+	for class := range file.Classes() {
 		if _, _, anonymous := codex.ParseAnonymousClassName(class.Name()); !anonymous {
-			found = append(found, declaration{session.Symbol{Kind: session.SymbolClass, Name: class.Name()}, names.Class})
+			found = append(found, declaration{session.Symbol{Kind: session.SymbolClass, Name: class.Name()}, names.Class, class.Span()})
 		}
 	}
-	for fn := range seen.Scan.Functions() {
-		found = append(found, declaration{session.Symbol{Kind: session.SymbolFunction, Name: fn.Name()}, names.Function})
+	for fn := range file.Functions() {
+		found = append(found, declaration{session.Symbol{Kind: session.SymbolFunction, Name: fn.Name()}, names.Function, fn.Span()})
 	}
-	for c := range seen.Scan.Constants() {
-		if strings.EqualFold(namespaceOf(c.Name()), seen.Names.Namespace(c.Span().Start)) {
-			found = append(found, declaration{session.Symbol{Kind: session.SymbolConstant, Name: c.Name()}, names.Constant})
-		}
+	for c := range file.Constants() {
+		found = append(found, declaration{session.Symbol{Kind: session.SymbolConstant, Name: c.Name()}, names.Constant, c.Span()})
 	}
 	return found
 }

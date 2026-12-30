@@ -366,6 +366,10 @@ func uses(ctx context.Context, s *session.Session) error {
 - `refactor.Move(ctx, session, files)` gives the edits for files that get another path and
   namespace, in all files that name what they declare, and `refactor.OrganizeImports` those
   that remove unused use statements and put the others in order.
+- `refactor.Follow(rules, files, renamed)` gives what `Move` is asked for when files and
+  directories get other paths, `refactor.NewFile(rules, path, version)` what a new file starts
+  with by PSR-4, and `refactor.Missed(ctx, session, gone)` what others still use of files that
+  are to be deleted.
 - `Session.Documentation(symbol)` gives what docblocks say about a symbol in words: its text
   and tags, through `{@inheritDoc}` and from the methods it overrides where it says nothing.
 - `Session.Rename(ctx, name, symbols...)` gives the edits that write a new name in each

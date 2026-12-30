@@ -1,0 +1,6 @@
+# What is renamed, and each file that follows with its namespace.
+src/Point.php src/Dot.php "/src/Point.php /src/Dot.php App"
+src/Models src/Domain/People "/src/Models/Admin.php /src/Domain/People/Admin.php App\\Domain\\People" "/src/Models/Level.php /src/Domain/People/Level.php App\\Domain\\People" "/src/Models/User.php /src/Domain/People/User.php App\\Domain\\People"
+src/Mod src/Domain
+src/Models elsewhere
+src/Point.php src/Point.txt

@@ -1,0 +1,12 @@
+without /src/Expressions.php: class App\Expressions in 2 places
+without /src/Models/Admin.php: class App\Models\Admin in 3 places
+without /src/Models/Level.php: class App\Models\Level in 9 places
+without /src/Models/User.php: class App\Models\User in 9 places
+without /src/Point.php: class App\Point in 2 places
+without /src/Statements.php: class App\Statements in 3 places
+without /src/Support/Labels.php: class App\Support\Labels in 6 places
+without /src/Tricky.php: class App\Tricky in 2 places
+without /src/functions.php: function App\average in 1 places
+without /src/functions.php: function App\upper in 2 places
+without /src/functions.php: function App\shout in 1 places
+without /src/functions.php: function App\twice in 1 places
