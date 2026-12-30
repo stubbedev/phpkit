@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [compare, soundness, generated-programs, builtin-functions, builtin-methods, difftest]
+        recipe: [compare, soundness, generated-programs, builtin-functions, builtin-methods, difftest, formatter]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,7 +102,7 @@ jobs:
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Test, checking the analyzer against what PHP, PHPStan and Psalm do
+      - name: Test, checking the analyzer against what PHP, PHPStan and Psalm do and the formatter against PHP CS Fixer
         env:
           PHPKIT_IMAGE: phpkit-test
         run: just ${{ matrix.recipe }}
