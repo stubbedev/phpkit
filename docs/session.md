@@ -22,8 +22,10 @@ fmt.Println("analyze again", change.Files)
   memory; `Set` adds its file to them. Asking about another file gives
   `session.ErrNotAnalysed`.
 - Every method may be called from any goroutine. Lookups run side by side, each
-  with an analyzer of its own from a pool; `Set` and `Remove` wait for the
+  with an analyzer of its own from a pool; `Set`, `Remove` and `Update` wait for the
   running lookups and hold back the next.
+- `Update` sets and removes many files at once, as after a checkout of another branch. It
+  reads them on all cores, and nobody finds only a part of them changed.
 - `Check` analyzes all files on all cores and hands them over one at a time,
   sorted by path; `Issues` analyzes one.
 - `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects

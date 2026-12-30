@@ -514,6 +514,75 @@ func TestUpdatesInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
 	}
 }
 
+// TestAnUpdateOfManyFilesDoesWhatOneOfEachDoes changes, removes and brings back files in batches.
+func TestAnUpdateOfManyFilesDoesWhatOneOfEachDoes(t *testing.T) {
+	edits := editsOf(t, bodyEdits)
+	for seed := range uint64(shuffles) {
+		random := rand.New(rand.NewPCG(seed, seed))
+		r := newReaching(t, untyped, provingConfig())
+		texts := map[string]string{}
+		files := r.s.Files()
+		for _, path := range files {
+			seen, err := r.s.Inspect(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			texts[path] = seen.Src
+		}
+		analysed(t, r.dir, r.s, files, r.kept)
+		for batch := range randomEdits {
+			var set []plugins.Source
+			var remove []string
+			for _, at := range random.Perm(len(files))[:1+random.IntN(len(files)-1)] {
+				path := files[at]
+				seen, err := r.whole.Inspect(path)
+				switch {
+				case err != nil:
+					set = append(set, plugins.Source{Path: path, Src: texts[path]})
+				case random.IntN(shuffles) == 0:
+					remove = append(remove, path)
+				default:
+					bodies := bodiesOf(seen)
+					if len(bodies) == 0 {
+						continue
+					}
+					body := bodies[random.IntN(len(bodies))]
+					set = append(set, plugins.Source{Path: path, Src: seen.Src[:body.span.Start] + edits[random.IntN(len(edits))] + seen.Src[body.span.End:]})
+				}
+			}
+			r.update(fmt.Sprint(set, remove, batch), func(s *session.Session) (session.Change, error) {
+				if s == r.s {
+					return s.Update(set, remove)
+				}
+				for _, path := range remove {
+					if _, err := s.Remove(path); err != nil {
+						return session.Change{}, err
+					}
+				}
+				for _, f := range set {
+					if _, err := s.Set(f.Path, f.Src); err != nil {
+						return session.Change{}, err
+					}
+				}
+				return session.Change{}, nil
+			})
+		}
+	}
+}
+
+func TestAnUpdateThatFailsChangesNothing(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	before := report(t, s)
+	gone := at(t, reportFile)
+	change, err := s.Update([]plugins.Source{{Path: at(t, entityFile)}, {Path: entityFile}}, []string{gone})
+	if !errors.Is(err, session.ErrNotAbsolute) || len(change.Files)+len(change.Classes) > 0 {
+		t.Errorf(errContext, err, session.ErrNotAbsolute)
+	}
+	if after := report(t, s); after != before {
+		t.Errorf(errContext, after, before)
+	}
+}
+
 // TestUpdatesReachWhatIsFollowedThroughOtherFiles edits one body at a time, of code whose callers
 // in other files rest on what all of it does.
 func TestUpdatesReachWhatIsFollowedThroughOtherFiles(t *testing.T) {

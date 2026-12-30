@@ -228,13 +228,6 @@ type update struct {
 	replaced *ast.File
 }
 
-func (u update) release() error {
-	if u.replaced == nil {
-		return nil
-	}
-	return u.replaced.Close()
-}
-
 func (s *Session) set(path string, read scanned) update {
 	s.index.Set(path, read.table)
 	out := update{Classes: s.codebase.Set(path, read.input.Scan), replaced: s.drop(path)}
@@ -242,6 +235,11 @@ func (s *Session) set(path string, read scanned) update {
 		s.hold(path, read.input)
 	}
 	return out
+}
+
+func (s *Session) unset(path string) update {
+	s.index.Remove(path)
+	return update{Classes: s.codebase.Remove(path), replaced: s.drop(path)}
 }
 
 func (s *Session) hold(path string, in analyzer.Input) {
@@ -299,35 +297,96 @@ func (s *Session) renewAnalyzers() {
 // Set gives the file at path new contents, or adds it, and analyses it from
 // now on.
 func (s *Session) Set(path, src string) (Change, error) {
-	path, err := s.physical(path)
-	if err != nil {
-		return Change{}, fmt.Errorf(errSet, path, err)
-	}
-	read, err := parse(path, src, s.version)
-	if err != nil {
-		return Change{}, fmt.Errorf(errSet, path, err)
-	}
-	return s.update(errSet, path, func() update {
-		return s.renewed(path, read, func() update { return s.set(path, read) })
-	})
+	return s.Update([]plugins.Source{{Path: path, Src: src}}, nil)
 }
 
 // Remove forgets the file at path and returns what Set does. Removing a file
 // the session does not hold changes nothing.
-func (s *Session) Remove(path string) (Change, error) {
-	path, err := s.physical(path)
-	if err != nil {
-		return Change{}, fmt.Errorf(errRemove, path, err)
-	}
-	return s.update(errRemove, path, func() update {
-		if _, ok := s.index.Table(path); !ok {
-			return update{}
+func (s *Session) Remove(path string) (Change, error) { return s.Update(nil, []string{path}) }
+
+// Update is Remove and then Set for many files at once, as when another branch is checked
+// out. Nobody finds a part of them changed only, and when one cannot be read none is.
+func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) {
+	gone := make([]string, len(remove))
+	for i, path := range remove {
+		var err error
+		if gone[i], err = s.physical(path); err != nil {
+			return Change{}, fmt.Errorf(errRemove, path, err)
 		}
-		return s.renewed(path, scanned{}, func() update {
-			s.index.Remove(path)
-			return update{Classes: s.codebase.Remove(path), replaced: s.drop(path)}
-		})
+	}
+	paths, read, errs := make([]string, len(set)), make([]scanned, len(set)), make([]error, len(set))
+	parallel.For(len(set), 1, func(int) func(int) {
+		return func(i int) {
+			if paths[i], errs[i] = s.physical(set[i].Path); errs[i] == nil {
+				read[i], errs[i] = parse(paths[i], set[i].Src, s.version)
+			}
+			if errs[i] != nil {
+				errs[i] = fmt.Errorf(errSet, set[i].Path, errs[i])
+			}
+		}
 	})
+	if err := errors.Join(errs...); err != nil {
+		return Change{}, err
+	}
+	all := newUpdates()
+	s.locked(func() {
+		for _, path := range gone {
+			if _, held := s.index.Table(path); held {
+				all.add(path, s.renewed(path, scanned{}, func() update { return s.unset(path) }))
+			}
+		}
+		for i, path := range paths {
+			all.add(path, s.renewed(path, read[i], func() update { return s.set(path, read[i]) }))
+		}
+		all.Files = slices.DeleteFunc(all.Files, func(path string) bool { return !s.analysed(path) })
+		slices.Sort(all.Files)
+	})
+	return all.Change, all.release()
+}
+
+// updates are those of many files, one after the other.
+type updates struct {
+	Change
+	classes, files map[string]struct{}
+	replaced       []replaced
+}
+
+type replaced struct {
+	path string
+	tree *ast.File
+}
+
+func newUpdates() *updates {
+	return &updates{classes: map[string]struct{}{}, files: map[string]struct{}{}}
+}
+
+func (u *updates) add(path string, one update) {
+	u.Classes = appendNew(u.Classes, u.classes, one.Classes)
+	u.Files = appendNew(u.Files, u.files, one.Files)
+	if one.replaced != nil {
+		u.replaced = append(u.replaced, replaced{path, one.replaced})
+	}
+}
+
+// appendNew adds the names that were not seen yet.
+func appendNew(names []string, seen map[string]struct{}, more []string) []string {
+	for _, name := range more {
+		if _, ok := seen[name]; !ok {
+			seen[name] = struct{}{}
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func (u *updates) release() error {
+	var errs []error
+	for _, r := range u.replaced {
+		if err := r.tree.Close(); err != nil {
+			errs = append(errs, fmt.Errorf(errRelease, r.path, err))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 func (s *Session) physical(path string) (string, error) {
@@ -337,20 +396,11 @@ func (s *Session) physical(path string) (string, error) {
 	return s.index.Physical(path), nil
 }
 
-func (s *Session) update(step, path string, apply func() update) (Change, error) {
-	done := s.locked(apply)
-	if err := done.release(); err != nil {
-		return done.Change, fmt.Errorf(step, path, err)
-	}
-	return done.Change, nil
-}
-
-func (s *Session) locked(apply func() update) update {
+func (s *Session) locked(apply func()) {
 	s.gate.write()
 	defer s.gate.written()
-	done := apply()
+	apply()
 	s.renewAnalyzers()
-	return done
 }
 
 // Files lists the analysed files, sorted.

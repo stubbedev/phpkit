@@ -9,6 +9,7 @@ const (
 	errOpen        = "opening %s: %w"
 	errSet         = "setting %s: %w"
 	errRemove      = "removing %s: %w"
+	errRelease     = "releasing what %s held: %w"
 	errIssues      = "analysing %s: %w"
 	errInspect     = "inspecting %s: %w"
 	msgLoad        = "Config.Load or Config.Asked is set, but a session pairs trees with scans itself"
