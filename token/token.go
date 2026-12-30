@@ -286,6 +286,9 @@ const (
 	Backtick
 	Ampersand
 
+	// In is between the target and the subject of a loop in the templates that have them in that order.
+	In
+
 	NumKinds
 )
 
@@ -297,6 +300,7 @@ type spec struct {
 }
 
 const (
+	phpIn                                = "T_IN"
 	phpInvalid                           = "T_INVALID"
 	phpInlineHTML                        = "T_INLINE_HTML"
 	phpOpenTag                           = "T_OPEN_TAG"
@@ -648,6 +652,8 @@ var specs = [NumKinds]spec{
 	DoubleQuote:  charSpec(CharDoubleQuote),
 	Backtick:     charSpec(CharBacktick),
 	Ampersand:    charSpec(CharAmpersand),
+
+	In: {php: phpIn},
 }
 
 // String is the name that PHP gives the token, as token_name() does, or the character for

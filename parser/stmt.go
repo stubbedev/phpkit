@@ -491,8 +491,22 @@ func (p *parser) foreachStmt() ast.Stmt {
 	p.next()
 	var d ast.ForeachData
 	p.expect(token.LeftParen)
-	d.Subject = p.expr()
-	p.expect(token.As)
+	if next := p.peekAt(1); next == token.In || next == token.DoubleArrow && p.peekAt(3) == token.In {
+		p.foreachTargets(&d)
+		p.next()
+		d.Subject = p.expr()
+	} else {
+		d.Subject = p.expr()
+		p.expect(token.As)
+		p.foreachTargets(&d)
+	}
+	p.expect(token.RightParen)
+	d.Body = p.loopBody(token.EndForeach)
+	d.Span = p.span(start)
+	return p.b.AddForeach(d).Stmt()
+}
+
+func (p *parser) foreachTargets(d *ast.ForeachData) {
 	value, byRef := p.foreachTarget()
 	if p.accept(token.DoubleArrow) {
 		switch {
@@ -505,10 +519,6 @@ func (p *parser) foreachStmt() ast.Stmt {
 		value, byRef = p.foreachTarget()
 	}
 	d.Value, d.ByRef = value, byRef
-	p.expect(token.RightParen)
-	d.Body = p.loopBody(token.EndForeach)
-	d.Span = p.span(start)
-	return p.b.AddForeach(d).Stmt()
 }
 
 func (p *parser) foreachTarget() (ast.Expr, bool) {

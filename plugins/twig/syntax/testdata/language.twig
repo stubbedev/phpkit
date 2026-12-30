@@ -1,0 +1,32 @@
+{# a comment {{ a }} #}{#- trimmed -#}
+{{ a }}{{- a.b -}}{{~ a.b.c() ~}}{{ a?.b }}{{ a.0 }}{{ a.0.b }}{{ a[0] }}{{ a['b'].c }}{{ a.(b ~ c) }}{{ a.(b)(1) }}
+{{ a[1:2] }}{{ a[:2] }}{{ a[1:] }}{{ a[b.c:d|length] }}{{ f(a)[0] }}
+{{ 1 }}{{ 1_000 }}{{ 1.5 }}{{ 1.5e3 }}{{ -1 }}{{ 'a' }}{{ "a" }}{{ 'it\'s' }}{{ true }}{{ FALSE }}{{ null }}{{ none }}
+{{ "a #{b} c" }}{{ "#{a.b|upper}#{c}" }}{{ "a \" #{ {b: 1}.b } } }}" }}{{ "a # b" }}
+{{ [] }}{{ [1, a, ...b] }}{{ {} }}{{ {a: 1, 'b': 2, 3: c, (d): e, ...f} }}{{ {a, b} }}{{ {a: {b: {c: 1}}} }}{{ [1, 2,] }}
+{{ a|upper }}{{ a|slice(1, 2)|join(', ') }}{{ a|date(format='Y', timezone: b) }}{{ 1|abs }}{{ 'a'|upper.b }}{{ (a ? b : c)|raw }}
+{{ f() }}{{ f(a, b.c) }}{{ f(a, name=b) }}{{ f(...a) }}{{ f(name: b,) }}{{ f(a ? b : c) }}
+{{ a is odd }}{{ a is not odd }}{{ a.b is defined }}{{ a is empty and b is not empty }}{{ a is null }}{{ a is not null }}{{ a is none }}
+{{ a is same as(b) }}{{ a is not same as(b.c) }}{{ a is divisible by(3) }}{{ a is divisible by 3 }}{{ a is not divisible by(b + 1) }}{{ not a is odd }}{{ -a is odd }}
+{{ a|filter(v => v > 1)|map((v, k) => k ~ v)|reduce((carry, v) => carry + v, 0) }}{{ a|sort((x, y) => x.p <=> y.p)|first }}
+{{ a ? b }}{{ a ? b : c ? d : e }}{{ a ? b ? c : d : e }}{{ a ?: b ?: c }}{{ a ?? b ?? c }}{{ a.b ?? 'x' }}
+{{ a and b or c and not d }}{{ (a or b) and c }}{{ ((a)) }}{{ -a ** 2 }}{{ -1|abs }}{{ a - b - c }}{{ a - (b - c) }}
+{{ a # inline
+   + b }}
+{% if a %}x{% elseif b.c > 1 %}y{%- else -%}z{% endif %}
+{% for v in a %}{{ loop.index }}{% endfor %}
+{% for k, v in a.b|sort %}{{ k }}{% if v %}1{% else %}2{% endif %}{% else %}none{% endfor %}
+{% for i in 1..10 %}{{ i }}{% endfor %}
+{% set a = 1 %}{% set b, c = 1, [2, 3] %}{% set d %}text {{ a }}{% endset %}{% set e = a ? b : c %}
+{% do f(a) %}{% do a = b + 1 %}{% do [b, c] = d %}
+{% include 'a.twig' %}{% include a ? 'b' : 'c' with {d: 1} only %}{% include ['a', 'b'] ignore missing with b.c %}
+{% embed 'a.twig' with {b: 1} %}{% block c %}{{ parent() }}{% endblock c %}{% endembed %}
+{% block title %}{{ a }}{% endblock %}{% block short a ~ b %}
+{% import 'forms.twig' as forms %}{{ forms.input('a', 1) }}{% import _self as own %}{% from 'forms.twig' import input as field, label %}{{ field(1) }}
+{% macro input(name, value = 1, type = 'text') %}<input name="{{ name }}">{% endmacro %}
+{% with {a: 1} only %}{{ a }}{% endwith %}{% with %}{% set a = 1 %}{% endwith %}
+{% apply upper|escape('html') %}text{% endapply %}
+{% autoescape 'html' %}{{ a }}{% endautoescape %}{% verbatim %}{{ a }}{% if %}{% endverbatim %}{{ a }}
+{% types {a: 'string', b?: 'int'} %}{% types c: 'string' %}
+{% own a.b 'c' with {d: 1} style e %}{% unknown %}
+{{ block('title') }}{{ include('a.twig', {b: 1}, with_context = false) }}

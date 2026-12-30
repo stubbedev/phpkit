@@ -1,0 +1,327 @@
+package syntax
+
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	tagVerbatim    = "verbatim"
+	tagEndVerbatim = "endverbatim"
+	tagIf          = "if"
+	tagElseIf      = "elseif"
+	tagElse        = "else"
+	tagEndIf       = "endif"
+	tagFor         = "for"
+	tagEndFor      = "endfor"
+	tagSet         = "set"
+	tagDo          = "do"
+	tagBlock       = "block"
+	tagMacro       = "macro"
+	tagEndMacro    = "endmacro"
+	tagApply       = "apply"
+	tagTypes       = "types"
+	endPrefix      = "end"
+
+	wordNone    = "none"
+	wordWith    = "with"
+	wordFrom    = "from"
+	wordInto    = "into"
+	wordAs      = "as"
+	wordImport  = "import"
+	wordOnly    = "only"
+	wordIgnore  = "ignore"
+	wordMissing = "missing"
+	upperTrue   = "TRUE"
+	upperFalse  = "FALSE"
+	upperNull   = "NULL"
+	upperNone   = "NONE"
+)
+
+// fork is an open tag that may have an else.
+type fork uint8
+
+const (
+	forkIf fork = iota
+	forkFor
+	// forkForElse is a loop behind its else, which is a condition of its own.
+	forkForElse
+)
+
+// tag reads a tag up to what closes it.
+func (r *reader) tag() {
+	l := r.peek()
+	if l.form != formName {
+		return
+	}
+	switch name := r.textOf(l); name {
+	case tagIf:
+		r.forks = append(r.forks, forkIf)
+		r.condition(token.If, l)
+	case tagElseIf:
+		r.condition(token.ElseIf, l)
+	case tagElse:
+		r.otherwise(l)
+	case tagEndIf:
+		r.leave()
+		r.takeAs(token.EndIf, l)
+	case tagFor:
+		r.forks = append(r.forks, forkFor)
+		r.loop(l)
+	case tagEndFor:
+		kind := token.EndForeach
+		if r.leave() == forkForElse {
+			kind = token.EndIf
+		}
+		r.takeAs(kind, l)
+	case tagSet:
+		r.set(l)
+	case tagDo:
+		r.pos = l.to
+		r.expression(bindsLowest)
+	case tagBlock:
+		r.take(l)
+		r.imply(token.LeftParen)
+		if block := r.peek(); block.form == formName {
+			r.takeText(block)
+		}
+		r.rest(true)
+		r.imply(token.RightParen)
+	case tagMacro:
+		r.macro(l)
+	case tagEndMacro:
+		r.takeAs(token.RightBrace, l)
+		r.imply(token.RightParen)
+		r.skip()
+	case tagApply:
+		r.take(l)
+		r.imply(token.LeftParen, token.RightParen, token.ObjectOperator)
+		o := r.method(operand{at: len(r.tokens) - 4})
+		for more := true; more && o.shape != shapeNone; {
+			o, more = r.infix(o, bindsLowest)
+		}
+	case tagTypes:
+		r.take(l)
+		r.imply(token.LeftParen)
+		if mapping := r.peek(); mapping.form == formLeftBrace {
+			r.mapping(mapping)
+		} else {
+			r.imply(token.LeftBracket)
+			r.pairs(formEnd)
+			r.imply(token.RightBracket)
+		}
+		r.imply(token.RightParen)
+	default:
+		if strings.HasPrefix(name, endPrefix) {
+			r.skip()
+			return
+		}
+		r.take(l)
+		r.imply(token.LeftParen)
+		r.rest(false)
+		r.imply(token.RightParen)
+	}
+}
+
+// skip passes over the rest of a tag, which says nothing.
+func (r *reader) skip() {
+	for l := r.peek(); l.form != formEnd; l = r.peek() {
+		r.pos = l.to
+	}
+}
+
+// leave closes the last fork.
+func (r *reader) leave() fork {
+	last := len(r.forks) - 1
+	if last < 0 {
+		return forkIf
+	}
+	f := r.forks[last]
+	r.forks = r.forks[:last]
+	return f
+}
+
+func (r *reader) condition(kind token.Kind, l lexeme) {
+	r.takeAs(kind, l)
+	r.imply(token.LeftParen)
+	r.expression(bindsLowest)
+	r.imply(token.RightParen, token.Colon)
+}
+
+// otherwise reads an else. That of a loop runs if there was no item, which a call of a function
+// "else" stands for.
+func (r *reader) otherwise(l lexeme) {
+	last := len(r.forks) - 1
+	if last < 0 || r.forks[last] != forkFor {
+		r.takeAs(token.Else, l)
+		r.imply(token.Colon)
+		return
+	}
+	r.forks[last] = forkForElse
+	r.imply(token.EndForeach, token.Semicolon, token.If, token.LeftParen)
+	r.take(l)
+	r.imply(token.LeftParen, token.RightParen, token.RightParen, token.Colon)
+}
+
+// loop reads a loop, whose targets are before what it goes through.
+func (r *reader) loop(l lexeme) {
+	r.takeAs(token.Foreach, l)
+	r.imply(token.LeftParen)
+	for target := r.peek(); target.form == formName; target = r.peek() {
+		r.takeAs(token.Variable, target)
+		comma := r.peek()
+		if comma.form != formComma {
+			break
+		}
+		r.takeAs(token.DoubleArrow, comma)
+	}
+	if r.is(wordIn) {
+		r.takeAs(token.In, r.peek())
+		r.expression(bindsLowest)
+	}
+	r.imply(token.RightParen, token.Colon)
+}
+
+// set reads the assignment of one or more variables. That of the text up to {% endset %} is a call
+// of a function without a name.
+func (r *reader) set(l lexeme) {
+	r.pos = l.to
+	first := r.peek()
+	next := formInvalid
+	if first.form == formName {
+		next = r.behind(first).form
+	}
+	switch next {
+	case formComma:
+	case formEnd:
+		r.takeAs(token.Variable, first)
+		r.imply(token.Equals, token.Identifier, token.LeftParen, token.RightParen)
+		return
+	default:
+		r.expression(bindsLowest)
+		return
+	}
+	r.word(token.LeftBracket, first.from, first.from)
+	for target := first; target.form == formName; target = r.peek() {
+		r.takeAs(token.Variable, target)
+		if !r.accept(formComma) {
+			break
+		}
+	}
+	r.imply(token.RightBracket)
+	if !r.accept(formAssign) {
+		return
+	}
+	r.imply(token.LeftBracket)
+	r.expression(bindsLowest)
+	for r.accept(formComma) {
+		r.expression(bindsLowest)
+	}
+	r.imply(token.RightBracket)
+}
+
+// macro reads a macro as a function that is given to one of the name of the tag.
+func (r *reader) macro(l lexeme) {
+	r.take(l)
+	r.imply(token.LeftParen)
+	name := r.peek()
+	if name.form != formName {
+		return
+	}
+	r.takeText(name)
+	r.imply(token.Comma, token.Function)
+	if !r.accept(formLeftParen) {
+		r.imply(token.LeftParen)
+	}
+	for {
+		r.accept(formSpread)
+		l := r.peek()
+		if l.form != formName {
+			break
+		}
+		r.takeAs(token.Variable, l)
+		if r.accept(formAssign) {
+			r.expression(bindsLowest)
+		}
+		if !r.accept(formComma) {
+			break
+		}
+	}
+	if !r.accept(formRightParen) {
+		r.imply(token.RightParen)
+	}
+	r.imply(token.LeftBrace)
+}
+
+// rest reads what a tag takes as the arguments of a call, between which there are commas or words.
+// Two operands never follow each other, so a word before one is of the tag and no variable.
+func (r *reader) rest(given bool) {
+	names := false
+	comma := !given
+	separate := func() {
+		if !comma {
+			r.imply(token.Comma)
+		}
+		comma = false
+	}
+	for {
+		l := r.peek()
+		switch l.form {
+		case formEnd:
+			return
+		case formComma:
+			if !comma {
+				r.take(l)
+				comma = true
+			} else {
+				r.pos = l.to
+			}
+			continue
+		case formName:
+			word := r.textOf(l)
+			switch {
+			case word == wordAs || word == wordImport:
+				names = true
+				r.pos = l.to
+				continue
+			case word == wordOnly || word == wordIgnore || word == wordMissing || names:
+				separate()
+				r.takeText(l)
+				continue
+			case r.leads(l):
+				if !comma {
+					r.takeAs(token.Comma, l)
+					comma = true
+				}
+				r.pos = l.to
+				continue
+			}
+		}
+		separate()
+		if r.expression(bindsLowest).shape == shapeNone {
+			return
+		}
+	}
+}
+
+// leads tells whether a word is before an operand that it is not part of.
+func (r *reader) leads(l lexeme) bool {
+	next := r.behind(l)
+	switch next.form {
+	case formString, formTemplate, formInteger, formFloat, formLeftBrace:
+		return true
+	case formName:
+		switch r.textOf(next) {
+		case wordWith, wordFrom, wordInto, wordAs, wordImport, wordOnly, wordIgnore, wordMissing, wordIs:
+			return false
+		}
+		for _, op := range worded {
+			if phrase(r.src[next.from:], op.text) > 0 {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}

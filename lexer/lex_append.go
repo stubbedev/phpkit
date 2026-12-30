@@ -7,7 +7,8 @@ import (
 )
 
 // Func appends the tokens of a source to dst, without whitespace: those in it at their places and
-// in order, and empty ones for what the source only implies, as a template does.
+// in order, and empty ones for what the source only implies, as a template does. A word that says
+// two things, as the a of {a} is a key and a variable, gives two tokens with the same end.
 type Func func(dst []Token, src string, version token.Version) []Token
 
 // AppendLex is Lex, appending the tokens to dst: a caller that lexes many
