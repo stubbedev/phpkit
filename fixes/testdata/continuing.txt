@@ -1,0 +1,12 @@
+# A file that is being written, with the cursor.
+"<?php\nnamespace App;\nclass W extends Base\n{\n    protected function kindOf|\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    protected function kindOf(|)\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    public static function shared|\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    public function &shown|\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    public function unheard|\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    public function sho|wn\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    public $a; function shown|\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n    |\n}\n"
+"<?php\nnamespace App;\nclass W extends Base\n{\n|}\n"
+"<?php\nnamespace App;\nfunction shown|\n"
+"<?php\n|\n"

@@ -1,0 +1,75 @@
+<?php
+namespace App;
+class W extends Base
+{
+    protected function kindOf|
+}
+
+"(\\App\\Shapes\\Kind $kind): ?\\App\\Shapes\\Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }"
+<?php
+namespace App;
+class W extends Base
+{
+    protected function kindOf(|)
+}
+
+"\\App\\Shapes\\Kind $kind): ?\\App\\Shapes\\Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }"
+<?php
+namespace App;
+class W extends Base
+{
+    public static function shared|
+}
+
+"(): void\n    {\n        parent::shared();\n    }"
+<?php
+namespace App;
+class W extends Base
+{
+    public function &shown|
+}
+
+<?php
+namespace App;
+class W extends Base
+{
+    public function unheard|
+}
+
+<?php
+namespace App;
+class W extends Base
+{
+    public function sho|wn
+}
+
+<?php
+namespace App;
+class W extends Base
+{
+    public $a; function shown|
+}
+
+"\n\n    protected function kindOf(\\App\\Shapes\\Kind $kind): ?\\App\\Shapes\\Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }"
+<?php
+namespace App;
+class W extends Base
+{
+    |
+}
+
+"protected function kindOf(\\App\\Shapes\\Kind $kind): ?\\App\\Shapes\\Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }"
+<?php
+namespace App;
+class W extends Base
+{
+|}
+
+"    protected function kindOf(\\App\\Shapes\\Kind $kind): ?\\App\\Shapes\\Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+<?php
+namespace App;
+function shown|
+
+<?php
+|
+
