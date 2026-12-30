@@ -51,7 +51,7 @@ func TestTrees(t *testing.T) {
 	var p Parser
 	for _, file := range files {
 		version := token.Latest
-		if file == php74File {
+		if filepath.ToSlash(file) == php74File {
 			version = token.PHP74
 		}
 		tree, err := p.Parse(file, read(t, file), version)
