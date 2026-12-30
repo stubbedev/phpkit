@@ -1,0 +1,9 @@
+templates/alone.html.twig
+	1: property $x accessed on string "title.x"
+templates/base.html.twig
+	1: property App\Item::$lable does not exist "item.lable"
+templates/page.html.twig
+	2: property App\Item::$labl does not exist "item.labl"
+templates/part.html.twig
+	1: property $x accessed on string "title.x"
+	1: property $y accessed on int "item.y"

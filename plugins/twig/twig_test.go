@@ -22,9 +22,6 @@ const (
 	app           = "testdata/app"
 	namesGolden   = "testdata/names.txt"
 	issuesGolden  = "testdata/issues.txt"
-	lineTemplate  = "%s\n"
-	lineProblem   = "\t%d: syntax: %s\n"
-	lineIssue     = "\t%d: %s %q\n"
 	askedInput    = "testdata/asked.txt"
 	askedGolden   = "testdata/answers.txt"
 	askedFile     = "templates/shop/show.html.twig"
@@ -43,26 +40,7 @@ func TestNames(t *testing.T) { namingtest.Check(t, app, namesGolden, twig.Plugin
 
 // TestIssues has what is reported of each template of an application.
 func TestIssues(t *testing.T) {
-	dir, s := namingtest.Open(t, app, twig.Plugin())
-	var out strings.Builder
-	for _, path := range s.Files() {
-		if !strings.HasSuffix(path, syntax.Extension) {
-			continue
-		}
-		seen, err := s.Inspect(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		fmt.Fprintf(&out, lineTemplate, filepath.ToSlash(strings.TrimPrefix(path, dir+string(filepath.Separator))))
-		line := func(at uint32) int { return 1 + strings.Count(seen.Src[:at], token.TextNewline) }
-		for _, e := range seen.Tree.Errors {
-			fmt.Fprintf(&out, lineProblem, line(e.Start), e.Message)
-		}
-		for _, issue := range seen.Issues() {
-			fmt.Fprintf(&out, lineIssue, line(issue.Span.Start), issue.Message(), issue.Span.Text(seen.Src))
-		}
-	}
-	golden.Check(t, issuesGolden, out.String())
+	namingtest.CheckIssues(t, app, syntax.Extension, issuesGolden, twig.Plugin())
 }
 
 // TestCompletions has what each line of a file completes where its mark is, and at most the first ones.

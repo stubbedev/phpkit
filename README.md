@@ -136,7 +136,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | Plugins | For |
 | --- | --- |
 | `laravel`, `symfony`, `nette`, `laminas`, `cakephp`, `codeigniter`, `yii` | frameworks |
-| `wordpress`, `drupal`, `magento` | CMS and shops |
+| `wordpress`, `drupal`, `magento`, `shopware` | CMS and shops |
 | `doctrine` | databases |
 | `twig`, and Blade in `laravel` | templates |
 | `phpunit`, `mockery`, `prophecy`, `assert` | tests and assertions |

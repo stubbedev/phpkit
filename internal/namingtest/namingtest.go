@@ -24,6 +24,9 @@ const (
 	errNotGiven = "%+v is given, and NamesGivenAt gives %+v, %v"
 	lineName    = "%s %q: %s %q\n"
 	lineNameUse = "\tused %s:%d %q\n"
+	lineFile    = "%s\n"
+	lineProblem = "\t%d: syntax: %s\n"
+	lineIssue   = "\t%d: %s %q\n"
 	errNoNameAt = "%s %q is used at %d of %s, and NameAt gives %+v, %v"
 )
 
@@ -90,6 +93,31 @@ func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 					t.Errorf(errNoNameAt, kind, name.Text, at, use.Path, found, ok)
 				}
 			}
+		}
+	}
+	golden.Check(t, goldenFile, out.String())
+}
+
+// CheckIssues compares what is reported of the files of a project that have an extension with a golden file.
+func CheckIssues(t *testing.T, app, extension, goldenFile string, with ...plugins.Plugin) {
+	t.Helper()
+	dir, s := Open(t, app, with...)
+	var out strings.Builder
+	for _, path := range s.Files() {
+		if !strings.HasSuffix(path, extension) {
+			continue
+		}
+		seen, err := s.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&out, lineFile, filepath.ToSlash(strings.TrimPrefix(path, dir+string(filepath.Separator))))
+		line := func(at uint32) int { return 1 + strings.Count(seen.Src[:at], token.TextNewline) }
+		for _, e := range seen.Tree.Errors {
+			fmt.Fprintf(&out, lineProblem, line(e.Start), e.Message)
+		}
+		for _, issue := range seen.Issues() {
+			fmt.Fprintf(&out, lineIssue, line(issue.Span.Start), issue.Message(), issue.Span.Text(seen.Src))
 		}
 	}
 	golden.Check(t, goldenFile, out.String())

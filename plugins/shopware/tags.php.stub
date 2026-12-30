@@ -1,0 +1,10 @@
+<?php
+
+namespace Twig\Tag;
+
+function sw_embed(mixed $template, mixed ...$with): void {}
+function sw_extends(mixed $template): void {}
+function sw_from(mixed $template, string ...$names): void {}
+function sw_import(mixed $template, string $as): void {}
+function sw_include(mixed $template, mixed ...$with): void {}
+function sw_use(mixed $template, string ...$names): void {}

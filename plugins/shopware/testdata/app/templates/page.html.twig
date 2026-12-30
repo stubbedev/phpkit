@@ -1,0 +1,5 @@
+{% sw_extends 'base.html.twig' %}
+{{ item.labl }}
+{% sw_include 'part.html.twig' with {title: item.label, item: 5} %}
+{% sw_include 'alone.html.twig' with {title: item.label} only %}
+{% sw_import 'part.html.twig' as part %}
