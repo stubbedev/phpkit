@@ -14,6 +14,10 @@ const (
 	paramGuard   = "guard"
 	paramName    = "name"
 	paramParam   = "param"
+	postMethod   = "post"
+	cookieMethod = "cookie"
+	headerMethod = "header"
+	serverMethod = "server"
 	guardMethod  = guardKey
 )
 
@@ -24,6 +28,7 @@ func (r *resolver) authReturns() []extension.Return {
 		{On: []analyzer.Callee{{Class: classGuard, Name: userMethod}, {Class: classAuthFacade, Name: userMethod}}, Of: r.guardUser},
 		{On: extension.Callees(classRequest, userMethod), Of: r.requestUser},
 		{On: extension.Callees(classRequest, routeMethod), Of: r.route},
+		{On: extension.Callees(classRequest, inputMethods[:]...), Of: allInput},
 	}
 }
 
@@ -84,6 +89,16 @@ func user(dst *types.Arena, g guard, ok bool) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return dst.Union(dst.Named(g.model, types.Exact), dst.Null()), true
+}
+
+// inputMethods give one value of a request, or all in an array when they are given no key.
+var inputMethods = [...]string{queryMethod, postMethod, cookieMethod, headerMethod, serverMethod}
+
+func allInput(c analyzer.Call) (types.Type, bool) {
+	if key := extension.ArgNamed(c, 0, keyParam); !key.IsNil() && key.Kind() != types.KindNull {
+		return types.Type{}, false
+	}
+	return c.Arena.Array(c.Arena.ArrayKey(), c.Arena.Mixed(types.MixedAny), types.MaybeEmpty), true
 }
 
 func (r *resolver) route(c analyzer.Call) (types.Type, bool) {

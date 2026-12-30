@@ -153,6 +153,11 @@ factories.php:23 $forUser = Profile::factory()->forUser()->create() => App\Model
 factories.php:24 $hasUsers = Profile::factory(2)->hasUser(3, ['name' => 'a'])->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
 factories.php:25 $notRelation = Profile::factory()->hasPosts() => mixed
 factories.php:26 $untypedFactory = User::factory()->hasPosts() => Database\Factories\UserFactory<App\Models\User>
+input.php:8 $all = $request->query() => array
+input.php:9 $none = $request->query(null) => array
+input.php:10 $one = $request->query('page') => array|string|null
+input.php:11 $named = $request->header(key: 'accept') => array|string|null
+input.php:12 $default = $request->header(default: 'none') => array
 keys.php:12 $helper = app('clock') => App\Services\Clock
 keys.php:13 $resolved = resolve('clock') => App\Services\Clock
 keys.php:14 $offset = $app['clock'] => App\Services\Clock

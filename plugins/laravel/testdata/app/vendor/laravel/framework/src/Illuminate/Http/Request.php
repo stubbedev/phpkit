@@ -3,6 +3,8 @@ namespace Illuminate\Http;
 
 class Request
 {
+    use Concerns\InteractsWithInput;
+
     /** @return ($param is null ? \Illuminate\Routing\Route|null : object|string|null) */
     public function route($param = null, $default = null)
     {
