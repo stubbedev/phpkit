@@ -382,6 +382,8 @@ func uses(ctx context.Context, s *session.Session) error {
   are set, functions, classes and constants.
 - `Possibly` marks a variable that may not be set and a member that not every class of the
   object has.
+- `Fits` tells whether a value has the type that the place asks for, as an argument, a
+  returned value or a property that is written. Those that do come first.
 - A third argument narrows them to the names that begin with it, whatever their case, with
   or without their namespace; pass what is typed so far.
 

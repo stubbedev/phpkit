@@ -53,7 +53,7 @@ const (
 	completionGolden   = "testdata/completion.txt"
 	completionMark     = "|>"
 	completionHead     = "<?php namespace Shop; "
-	completionLine     = "\t%s %v: %v argument %v possibly %v"
+	completionLine     = "\t%s %v: %v argument %v possibly %v fits %v"
 	completionBuiltins = "\tbuiltins %v"
 	builtinsListed     = 1
 	graphProject       = "testdata/graph"
@@ -1294,7 +1294,7 @@ func TestCompletions(t *testing.T) {
 				builtin[c.Symbol.Kind]++
 				continue
 			}
-			lines = append(lines, fmt.Sprintf(completionLine, c.Symbol.Kind, analyzer.Callee{Class: c.Symbol.Class, Name: c.Symbol.Name}, c.Type, c.Argument, c.Possibly))
+			lines = append(lines, fmt.Sprintf(completionLine, c.Symbol.Kind, analyzer.Callee{Class: c.Symbol.Class, Name: c.Symbol.Name}, c.Type, c.Argument, c.Possibly, c.Fits))
 		}
 		for kind, n := range builtin {
 			if n > builtinsListed {

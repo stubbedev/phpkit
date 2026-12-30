@@ -28,7 +28,31 @@ type Completion struct {
 	// Possibly is of a variable that may not be set, and of a member that not every object has
 	// which may be there.
 	Possibly bool
+	Fits     Fit
 }
+
+// Fit tells whether a value has the type that the place asks for: that of a parameter, of what the
+// function returns, or of the property that is written.
+type Fit uint8
+
+const (
+	// FitUnknown is of what does not have the type, and of all where the place asks for none.
+	FitUnknown Fit = iota
+	// FitPossible is of a value whose type has that which is asked for among others.
+	FitPossible
+	FitCertain
+	fits
+)
+
+const (
+	textFitUnknown  = "unknown"
+	textFitPossible = "possible"
+	textFitCertain  = "certain"
+)
+
+var fitTexts = [fits]string{FitUnknown: textFitUnknown, FitPossible: textFitPossible, FitCertain: textFitCertain}
+
+func (f Fit) String() string { return fitTexts[f] }
 
 // CompletionsAt gives what can stand at an offset of a file: the visible members of an object
 // or a class after -> or ::, the classes that fit after new, extends, a type and the like, and
@@ -36,7 +60,8 @@ type Completion struct {
 // argument can name. They are those whose name begins with prefix, whatever its case, with or
 // without the namespace, and all of them if it is empty: what is typed at the offset is not
 // looked at. There is none in a string or a comment, where a name is declared, and for an
-// object that is not known. Keywords and builtin types are no symbols.
+// object that is not known. Those that have the type which the place asks for come first, the
+// variables and members before what the project declares. Keywords and builtin types are no symbols.
 func (s *Session) CompletionsAt(path string, offset uint32, prefix string) (found []Completion, err error) {
 	seen, err := s.InspectUses(path)
 	if err != nil {
@@ -47,6 +72,7 @@ func (s *Session) CompletionsAt(path string, offset uint32, prefix string) (foun
 		c := completing{path: path, seen: seen, in: in, at: at, prefix: lexer.TrimLeadingSeparator(prefix), builtin: s.offered(), arena: types.NewArena()}
 		c.around, _ = seen.Scan.Around(at.start)
 		c.find()
+		c.ranked()
 		found = c.found
 	})
 	return found, nil
@@ -59,6 +85,8 @@ type slot struct {
 	start uint32
 	// fits tells which classes a slot for them takes, and all of them if it is nil.
 	fits func(codex.Class) bool
+	// tokens are those before the start without white space and comments.
+	tokens []lexer.Token
 }
 
 type slotKind uint8
@@ -104,7 +132,7 @@ func slotAt(seen Inspection, offset uint32) slot {
 			kind = slotVariable
 		}
 	}
-	return slot{kind: kind, start: start, fits: fits}
+	return slot{kind: kind, start: start, fits: fits, tokens: tokens}
 }
 
 // leading is what is written before the start of a slot, without white space and comments.
