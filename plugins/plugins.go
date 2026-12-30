@@ -86,17 +86,30 @@ type Template struct {
 	Lex lexer.Func
 	// Files are those that there are when the project is opened.
 	Files []string
+	// Comment is how the language marks what is no part of a template.
+	Comment Marks
 }
+
+// Marks are what a part of a text begins and ends with.
+type Marks struct{ Open, Close string }
 
 // Templates are the languages other than PHP that a project has.
 type Templates []Template
 
+// Of gives the language of a file, which is none for one of PHP.
+func (t Templates) Of(path string) *Template {
+	for i := range t {
+		if t[i].Is(path) {
+			return &t[i]
+		}
+	}
+	return nil
+}
+
 // Lexer gives what reads a file, which is nothing for one of PHP.
 func (t Templates) Lexer(path string) lexer.Func {
-	for _, one := range t {
-		if one.Is(path) {
-			return one.Lex
-		}
+	if one := t.Of(path); one != nil {
+		return one.Lex
 	}
 	return nil
 }

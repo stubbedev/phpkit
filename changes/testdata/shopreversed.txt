@@ -1,0 +1,28 @@
+removed class App\Counter at Counter.php:4-10
+name, place of class App\Mailer at Mailer.php:4-24, which was class App\Mail\Postman at Mail/Postman.php:6-26
+place of property App\Mailer::sent at Mailer.php:6-6, which was property App\Mail\Postman::sent at Mail/Postman.php:8-8
+place of method App\Mailer::send at Mailer.php:8-13, which was method App\Mail\Postman::send at Mail/Postman.php:10-15
+body, place of method App\Mailer::note at Mailer.php:15-18, which was method App\Mail\Postman::note at Mail/Postman.php:17-20
+place of method App\Mailer::sent at Mailer.php:20-23, which was method App\Mail\Postman::sent at Mail/Postman.php:22-25
+signature of class constant App\Order::LIMIT at Order.php:19-19
+name of class constant App\Order::OLD_NAME at Order.php:21-21, which was class constant App\Order::NEW_NAME at Order.php:22-22
+signature of property App\Order::lines at Order.php:24-24
+signature of property App\Order::size at Order.php:26-26
+signature of property App\Order::label at Order.php:29-29
+body of property App\Order::name at Order.php:31-34
+signature of method App\Order::__construct at Order.php:36-39
+signature of property App\Order::taxes at Order.php:36-36
+body of method App\Order::typed at Order.php:66-71
+signature of method App\Order::documented at Order.php:74-77
+name of method App\Order::oldName at Order.php:84-87, which was method App\Order::newName at Order.php:96-99
+signature, body of method App\Order::imported at Order.php:89-92
+added method App\Order::dropped at Order.php:100-102
+body of method App\Order::anonymous at Order.php:104-113
+place of method App\Order::moved at Order.php:115-118, which was method App\Counter::moved at Counter.php:6-9
+signature, body of function App\helper at Order.php:121-124
+removed method App\Order::added at Order.php:122-124
+signature of constant App\VERSION at Order.php:127-127
+body of the code of Suit.php
+signature of class App\Suit at Suit.php:4-13
+place of the code of old.php, which was the code of config.php
+body of the code of page.php

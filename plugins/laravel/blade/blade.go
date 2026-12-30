@@ -17,9 +17,13 @@ const Extension = ".blade.php"
 // Name is what editors call the language.
 const Name = "blade"
 
+// CommentOpen and CommentClose are around what is no part of a template.
 const (
-	commentOpen   = "{{--"
-	commentClose  = "--}}"
+	CommentOpen  = "{{--"
+	CommentClose = "--}}"
+)
+
+const (
 	rawOpen       = "{!!"
 	rawClose      = "!!}"
 	escapedOpen   = "{{{"
@@ -136,9 +140,9 @@ func (r *reader) code(from, to int) {
 }
 
 func (r *reader) braces(rest string) bool {
-	if strings.HasPrefix(rest, commentOpen) {
-		if end := strings.Index(rest, commentClose); end >= 0 {
-			to := r.pos + end + len(commentClose)
+	if strings.HasPrefix(rest, CommentOpen) {
+		if end := strings.Index(rest, CommentClose); end >= 0 {
+			to := r.pos + end + len(CommentClose)
 			r.text(r.pos)
 			r.word(token.Comment, r.pos, to)
 			r.skip(to)

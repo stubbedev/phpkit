@@ -97,7 +97,7 @@ func (app *App) templates(fsys fs.FS) ([]plugins.Template, error) {
 	}
 	slices.Sort(files)
 	return []plugins.Template{
-		{Is: func(path string) bool { return hostfs.HasSuffix(path, blade.Extension) }, Lex: blade.Lexer(app.directives), Files: slices.Compact(files)},
+		{Is: func(path string) bool { return hostfs.HasSuffix(path, blade.Extension) }, Lex: blade.Lexer(app.directives), Files: slices.Compact(files), Comment: plugins.Marks{Open: blade.CommentOpen, Close: blade.CommentClose}},
 		{Is: func(path string) bool { return path == blade.Path }, Lex: declaring.Lexer},
 	}, nil
 }

@@ -1,0 +1,12 @@
+# The diff, the text after it, the path before it and the text before it, or why there is none.
+"--- a/app/A.php\n+++ b/app/A.php\n@@ -2 +2 @@\n-b\n+B\n" "a\nB\nc\n" app/A.php "a\nb\nc\n"
+"--- a/A.php\n+++ b/A.php\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+c\n\\ No newline at end of file\n" "a\nc" A.php "a\nb"
+"--- a/A.php\n+++ b/A.php\n@@ -2,2 +1,0 @@\n-b\n-c\n@@ -5,0 +4,1 @@\n+f\n" "a\nd\ne\nf\n" A.php "a\nb\nc\nd\ne\n"
+"diff --git a/old.php b/new.php\nsimilarity index 90%\nrename from old.php\nrename to new.php\n--- a/old.php\n+++ b/new.php\n@@ -2 +2 @@\n-x\n+y\n" "a\ny\n" old.php "a\nx\n"
+"diff --git a/old.php b/new.php\nsimilarity index 100%\nrename from old.php\nrename to new.php\n" "a\n" old.php "a\n"
+"diff --git a/gone.php b/gone.php\ndeleted file mode 100644\nindex 1..0\n--- a/gone.php\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n" "" gone.php "x\n"
+"diff --git a/new.php b/new.php\nnew file mode 100644\n--- /dev/null\n+++ b/new.php\n@@ -0,0 +1 @@\n+x\n" "x\n" "" ""
+"--- \"a/sp ace\\303\\251.php\"\n+++ \"b/sp ace\\303\\251.php\"\n@@ -1 +1 @@\n-x\n+y\n" "y\n" "sp aceé.php" "x\n"
+"--- a/A.php\n+++ b/A.php\n@@ -1,2 +1,2 @@\n a\n-b\n+B\n" "a\nX\nc\n" A.php "undoing the change of A.php: the text is not the one that the diff leads to at line 2"
+"--- a/A.php\n+++ b/A.php\n@@ -5 +5 @@\n-b\n+B\n" "a\n" A.php "undoing the change of A.php: the text is not the one that the diff leads to at line 5"
+"--- a/A.php\n+++ b/A.php\n@@ -1,2 +1,2 @@\n-- a\n+++ c\n d\n" "++ c\nd\n" A.php "- a\nd\n"

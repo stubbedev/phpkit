@@ -1,0 +1,7 @@
+# The diff and what is wrong with it.
+"@@ -1 +1 @@\n" "line 1 of the diff: a hunk without the file it is of"
+"--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-x\n" "line 4 of the diff: the diff ends within a hunk"
+"--- a/x\n+++ b/x\n@@ -1 +1 @@\n+x\n+y\n" "line 5 of the diff: a line that does not fit the counts of its hunk"
+"--- a/x\n+++ b/x\n@@ -1 +a @@\n" "line 3 of the diff: malformed hunk header"
+"--- x\n" "line 1 of the diff: a path has fewer directories than are to be taken off: 1 of x"
+"--- a/x\n+++ b/x\n@@ -0 +1 @@\n" "line 3 of the diff: malformed hunk header"
