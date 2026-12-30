@@ -334,6 +334,25 @@ App\dispatches
 App\LIMIT
 	1 App\main uses App\LIMIT, written, certain
 	open in App\evaluates: code made at run time
+/src/below.php
+	open in App\evaluates: code made at run time
+Graph\Disk
+	1 Graph\RemoteDisk uses Graph\Disk, written, certain
+	1 Graph\uploads uses Graph\Disk, written, certain
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+Graph\RemoteDisk
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+Graph\RemoteDisk::upload
+	1 Graph\uploads uses Graph\RemoteDisk::upload, written, possible
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+Graph\uploads
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
 /src/other.php
 	open in App\evaluates: code made at run time
 App\loaded

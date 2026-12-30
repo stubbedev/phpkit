@@ -114,6 +114,7 @@ func (g *Graph) frameworkOf(f *fileEdges) (found frameworkFile) {
 		Result: f.seen.Result, Scan: f.seen.Scan, Declared: s.codebase,
 	}
 	f.pairs(in)
+	f.lacking(in)
 	found.asked, found.acts = f.renders(g), s.templates.Of(f.path) == nil && acts(f.seen.Tree.Program())
 	if s.calls.IsEmpty() {
 		return found
@@ -169,6 +170,31 @@ func (f *fileEdges) pairs(in calling.Reading) {
 			}
 		}
 	}
+}
+
+// lacking leads from each call of a method that the class of the object does not have to those below
+// it that do, as the object may be of one of these.
+func (f *fileEdges) lacking(in calling.Reading) {
+	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
+		if _, ok := in.Written(n); !ok {
+			return true
+		}
+		c, ok := in.Call(n)
+		if !ok || c.Name == token.TextNone || runsNamed(n, f.seen.Src) {
+			return true
+		}
+		of := f.codeAt(c.At)
+		for _, class := range in.Lacking(c) {
+			overrides, _ := f.in.Overrides(class, c.Name)
+			for _, look := range overrides {
+				e := graphEdge{to: codeOfMember(look.Declaring(), look.Member()), node: n.ID(), at: c.At, certainty: Possible}
+				if !slices.ContainsFunc(f.found[of], func(other graphEdge) bool { return other.to == e.to && other.at == e.at }) {
+					f.found[of] = append(f.found[of], e)
+				}
+			}
+		}
+		return true
+	})
 }
 
 func (f *fileEdges) calls(rules *calling.Reader, calls []calling.Call, found *frameworkFile) {

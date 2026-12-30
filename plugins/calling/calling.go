@@ -63,6 +63,9 @@ const (
 	Extension
 	// Hook is of a method that a class has in place of one of the framework, which calls it.
 	Hook
+	// Double is of a method that a test says of what a double of its class does in place of it. The
+	// method itself does not run, but the test needs it to be there.
+	Double
 	NumKinds
 )
 
@@ -90,13 +93,14 @@ const (
 	textScript       = "script"
 	textExtension    = "extension"
 	textHook         = "hook"
+	textDouble       = "double"
 )
 
 var kindTexts = [NumKinds]string{
 	Route: textRoute, Middleware: textMiddleware, Command: textCommand, Schedule: textSchedule, Event: textEvent, Job: textJob,
 	Validation: textValidation, Policy: textPolicy, Mail: textMail, Notification: textNotification, Broadcast: textBroadcast,
 	Model: textModel, Service: textService, Template: textTemplate, Response: textResponse, Error: textError, Setup: textSetup,
-	Migration: textMigration, File: textFile, Test: textTest, Script: textScript, Extension: textExtension, Hook: textHook,
+	Migration: textMigration, File: textFile, Test: textTest, Script: textScript, Extension: textExtension, Hook: textHook, Double: textDouble,
 }
 
 func (k Kind) String() string { return kindTexts[k] }

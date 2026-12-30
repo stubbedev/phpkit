@@ -61,6 +61,14 @@ function { App\fetches} in app.php: function fetches(string $class): string { re
 function { App\names} in app.php: function names(string $constant): mixed { return Meter::{$constant}; }
 function { App\dispatches} in app.php: function dispatches(Job $job, string $name): void { $job->$name(); }
 constant { App\LIMIT} in app.php: LIMIT
+class { Graph\Disk} in below.php: interface Disk
+  implemented by class { Graph\RemoteDisk}
+class { Graph\RemoteDisk} in below.php: final class RemoteDisk implements Disk
+method {Graph\RemoteDisk upload} in below.php: public function upload(): void
+class { Graph\Woken} in below.php: final class Woken
+method {Graph\Woken __wakeup} in below.php: public function __wakeup(): void
+function { Graph\uploads} in below.php: function uploads(Disk $disk): void
+function { Graph\wakes} in below.php: function wakes(string $stored): mixed
 function { App\loaded} in other.php: function loaded(): void {}
 function { App\shown} in other.php: function shown(): void {}
 constant { App\DEFAULT_LIMIT} in other.php: DEFAULT_LIMIT

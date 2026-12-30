@@ -7,8 +7,4 @@ const (
 	packagePHPUnit = "phpunit/phpunit"
 )
 
-func Plugin() plugins.Plugin {
-	return plugins.Plugin{Name: name, Packages: []string{packagePHPUnit}, Discover: func(plugins.Project) (plugins.Facts, error) {
-		return plugins.Facts{Extend: Extend, Calls: calls()}, nil
-	}}
-}
+func Plugin() plugins.Plugin { return plugins.Library(name, Extend, packagePHPUnit).Running(calls()) }

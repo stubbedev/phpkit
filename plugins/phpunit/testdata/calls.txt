@@ -1,3 +1,5 @@
+App\MockTest::testMocks
+	tests/MockTest.php:7 test certain
 App\PriceTest::setUp
 	tests/PriceTest.php:10 test certain
 App\PriceTest::prepare
@@ -12,6 +14,13 @@ App\PriceTest::documented
 	tests/PriceTest.php:40 test certain
 App\PriceTest::old
 	tests/PriceTest.php:40 test certain
+App\Prices::total
+	tests/MockTest.php:12 double certain
+App\Prices::rate
+	tests/MockTest.php:13 double certain
+App\Prices::tax
+	tests/MockTest.php:14 double certain
+entry App\MockTest::testMocks
 entry App\PriceTest::documented
 entry App\PriceTest::old
 entry App\PriceTest::prepare

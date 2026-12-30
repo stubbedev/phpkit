@@ -198,6 +198,17 @@ func Library(name string, extend Extend, packages ...string) Plugin {
 	return Plugin{Name: name, Packages: packages, Discover: func(Project) (Facts, error) { return Facts{Extend: extend}, nil }}
 }
 
+// Running adds what the framework runs, for a plugin whose Discover does not tell it.
+func (p Plugin) Running(calls calling.Rules) Plugin {
+	discover := p.Discover
+	p.Discover = func(to Project) (Facts, error) {
+		facts, err := discover(to)
+		facts.Calls = calls
+		return facts, err
+	}
+	return p
+}
+
 // App is what a framework plugin discovered in a project.
 type App interface {
 	Extend(*codex.Codebase) analyzer.Extender

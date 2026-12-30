@@ -398,7 +398,8 @@ What each of the frameworks runs, the graph of a session has as well:
 | `yii` | actions, events, behaviors, inline validators, getters behind properties, relations that a query names |
 | `laminas` | actions, middleware, module classes, events, routes of Mezzio |
 | `nette` | presenters, signals, components, handlers of events, injection, services in NEON |
-| `phpunit` | tests, what runs around them and what gives them data |
+| `phpunit` | tests, what runs around them and what gives them data; the methods that a double is told about |
+| `mockery` | the methods that an expectation is of |
 | `scripts` | scripts, binaries and files of `composer.json`, Composer plugins |
 
 `symfony.Container(path)` reads that compiled container in place of the one in

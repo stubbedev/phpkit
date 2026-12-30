@@ -7,4 +7,4 @@ const (
 	packageMockery = "mockery/mockery"
 )
 
-func Plugin() plugins.Plugin { return plugins.Library(name, Extend, packageMockery) }
+func Plugin() plugins.Plugin { return plugins.Library(name, Extend, packageMockery).Running(calls()) }

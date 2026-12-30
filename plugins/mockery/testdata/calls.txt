@@ -1,0 +1,10 @@
+App\Mailer::send
+	tests/MailerTest.php:13 double certain
+App\Mailer::queue
+	tests/MailerTest.php:14 double certain
+App\Mailer::close
+	tests/MailerTest.php:15 double certain
+App\Mailer::open
+	tests/MailerTest.php:16 double certain
+App\Mailer::reset
+	tests/MailerTest.php:18 double certain

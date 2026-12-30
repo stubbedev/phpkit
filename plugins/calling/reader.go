@@ -344,11 +344,48 @@ func (f *fileReader) fills(at ast.Span) bool {
 	return ok && slices.ContainsFunc(f.containers, func(c Container) bool { return c.Fills != nil && c.Fills(k, method.Name()) })
 }
 
-// classesOf gives the classes that the objects of a type have.
+// classesOf gives the classes that the objects of a type have, those of an intersection too.
 func classesOf(t types.Type) (classes []string) {
 	for atom := range t.Atoms() {
-		if atom.Kind() == types.KindNamed {
+		switch atom.Kind() {
+		case types.KindNamed:
 			classes = append(classes, atom.Class())
+		case types.KindIntersection:
+			for part := range atom.Elems() {
+				classes = append(classes, classesOf(part)...)
+			}
+		}
+	}
+	return classes
+}
+
+// Lacking gives the classes that the object of a call may be of and that do not have the method. An
+// object of an intersection has it where one of the parts does.
+func (in Reading) Lacking(c Called) (classes []string) {
+	lacks := func(class string) bool {
+		k, ok := in.Class(class)
+		if !ok {
+			return false
+		}
+		_, has := k.Method(c.Name)
+		return !has
+	}
+	has := func(class string) bool { return !lacks(class) }
+	known := map[string]struct{}{}
+	if call, ok := ast.As[ast.MethodCall](c.Node); ok {
+		for atom := range in.TypeOf(call.Object().ID()).Atoms() {
+			parts := classesOf(atom)
+			for _, class := range parts {
+				known[class] = struct{}{}
+			}
+			if !slices.ContainsFunc(parts, has) {
+				classes = append(classes, parts...)
+			}
+		}
+	}
+	for _, class := range c.Classes {
+		if _, done := known[class]; !done && lacks(class) {
+			classes = append(classes, class)
 		}
 	}
 	return classes

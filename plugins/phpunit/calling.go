@@ -4,18 +4,30 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/mocking"
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	attributesNS  = `PHPUnit\Framework\Attributes\`
-	attributeTest = attributesNS + `Test`
-	aroundTests   = "Before After BeforeClass AfterClass PreCondition PostCondition"
-	testStart     = "test"
-	aroundTest    = "setUp tearDown setUpBeforeClass tearDownAfterClass assertPreConditions assertPostConditions onNotSuccessfulTest"
-	docTags       = "@test @before @after @beforeClass @afterClass @preCondition @postCondition"
+	attributesNS     = `PHPUnit\Framework\Attributes\`
+	attributeTest    = attributesNS + `Test`
+	aroundTests      = "Before After BeforeClass AfterClass PreCondition PostCondition"
+	testStart        = "test"
+	aroundTest       = "setUp tearDown setUpBeforeClass tearDownAfterClass assertPreConditions assertPostConditions onNotSuccessfulTest"
+	methodConfigured = "method"
+	methodOnly       = "onlyMethods"
+	methodAdd        = "setMethods"
+	docTags          = "@test @before @after @beforeClass @afterClass @preCondition @postCondition"
 )
+
+var doubles = mocking.Doubles{
+	Making: []string{
+		methodCreateMock, methodCreateConfiguredMock, methodCreatePartialMock, methodCreateTestProxy, methodGetMockForAbstractClass,
+		methodCreateMockIntersection, methodCreateStub, methodCreateConfiguredStub, methodCreateStubIntersection, methodGetMockBuilder,
+	},
+	Naming: []string{methodConfigured, methodOnly, methodAdd},
+}
 
 // calls tells what PHPUnit runs: the tests, what is around them, and what gives them data.
 func calls() calling.Rules {
@@ -27,7 +39,7 @@ func calls() calling.Rules {
 		Marking: []calling.Marking{
 			{Kind: calling.Test, Attribute: attributeTest},
 		},
-		Code: []calling.Code{{In: func(_, src string) bool {
+		Code: []calling.Code{doubles.Code(), {In: func(_, src string) bool {
 			return strings.Contains(src, testStart)
 		}, Read: documentedTests}},
 	}
