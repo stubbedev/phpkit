@@ -16,9 +16,8 @@ const (
 	errEndOfLine     = "end of line %d: %d, want %d"
 	errEmptySource   = "empty source has one line, got %v"
 	errOffset        = "%d:%d: %d %v, want %d %v"
-	errUTF16Position = "position of %d: %d:%d, want %d:%d"
-	errUTF16Offset   = "offset of %d:%d: %d %v, want %d"
-	errUTF16OffsetIn = "offset of %d:%d: %d %v, want %d %v"
+	errUTFPosition   = "UTF-%d position of %d: %d:%d, want %d:%d"
+	errUTFOffset     = "UTF-%d offset of %d:%d: %d %v, want %d %v"
 )
 
 func TestLinesPosition(t *testing.T) {
@@ -66,42 +65,54 @@ func TestLinesOffsetStaysOnItsLine(t *testing.T) {
 	}
 }
 
-func TestLinesUTF16(t *testing.T) {
+func TestLinesInUnits(t *testing.T) {
 	src := utf16Source
 	lines := NewLines(src)
-	for _, c := range []struct {
-		offset    uint32
-		line, col int
+	for bits, as := range map[int]struct {
+		position func(string, uint32) (int, int)
+		offset   func(string, int, int) (uint32, bool)
+		// wide is how many units the character outside of the basic plane has.
+		wide int
 	}{
-		{0, 0, 0},
-		{1, 0, 1},
-		{3, 0, 2},
-		{7, 0, 4},
-		{8, 0, 5},
-		{9, 1, 0},
-		{10, 1, 1},
-		{12, 2, 0},
+		16: {lines.UTF16Position, lines.UTF16Offset, 2},
+		32: {lines.UTF32Position, lines.UTF32Offset, 1},
 	} {
-		if line, col := lines.UTF16Position(src, c.offset); line != c.line || col != c.col {
-			t.Errorf(errUTF16Position, c.offset, line, col, c.line, c.col)
+		for _, c := range []struct {
+			offset    uint32
+			line, col int
+		}{
+			{0, 0, 0},
+			{1, 0, 1},
+			{3, 0, 2},
+			{7, 0, 2 + as.wide},
+			{8, 0, 3 + as.wide},
+			{9, 1, 0},
+			{10, 1, 1},
+			{12, 2, 0},
+		} {
+			if line, col := as.position(src, c.offset); line != c.line || col != c.col {
+				t.Errorf(errUTFPosition, bits, c.offset, line, col, c.line, c.col)
+			}
+			if off, inside := as.offset(src, c.line, c.col); off != c.offset || !inside {
+				t.Errorf(errUTFOffset, bits, c.line, c.col, off, inside, c.offset, true)
+			}
 		}
-		if off, inside := lines.UTF16Offset(src, c.line, c.col); off != c.offset || !inside {
-			t.Errorf(errUTF16Offset, c.line, c.col, off, inside, c.offset)
+		for _, c := range []struct {
+			line, col int
+			want      uint32
+			inside    bool
+		}{
+			{0, 99, 8, true},
+			{1, 99, 10, true},
+			{3, 0, uint32(len(src)), false},
+			{-1, 0, 0, false},
+		} {
+			if off, inside := as.offset(src, c.line, c.col); off != c.want || inside != c.inside {
+				t.Errorf(errUTFOffset, bits, c.line, c.col, off, inside, c.want, c.inside)
+			}
 		}
 	}
-	for _, c := range []struct {
-		line, col int
-		want      uint32
-		inside    bool
-	}{
-		{0, 3, 3, true},
-		{0, 99, 8, true},
-		{1, 99, 10, true},
-		{3, 0, uint32(len(src)), false},
-		{-1, 0, 0, false},
-	} {
-		if off, inside := lines.UTF16Offset(src, c.line, c.col); off != c.want || inside != c.inside {
-			t.Errorf(errUTF16OffsetIn, c.line, c.col, off, inside, c.want, c.inside)
-		}
+	if off, inside := lines.UTF16Offset(src, 0, 3); off != 3 || !inside {
+		t.Errorf(errUTFOffset, 16, 0, 3, off, inside, 3, true)
 	}
 }

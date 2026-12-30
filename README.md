@@ -184,7 +184,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 
 - Positions are byte offsets (`ast.Span`); `span.Text(src)` is the text.
   `ast.NewLines(src)` converts to zero-based lines and columns, in bytes
-  or in UTF-16 units as LSP counts them.
+  in UTF-16 units, as LSP counts them by default, or in characters.
 - Paths are absolute native paths, read through an `fs.FS` that names them
   as `hostfs.Name` does. On Windows and macOS, paths differing only in case
   are the same file: compare with `hostfs.Same`, key maps with `hostfs.Key`.
