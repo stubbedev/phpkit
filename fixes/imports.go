@@ -133,7 +133,7 @@ func (f *fixer) importsOf(of imported, written string) {
 	importer := NewImporter(f.seen, f.issue.Span.Start)
 	slices.Sort(found)
 	for _, name := range slices.Compact(found) {
-		f.offer(fmt.Sprintf(titleImport, name), importer.Import(of.symbol, name))
+		f.found = append(f.found, Fix{Title: fmt.Sprintf(titleImport, name), Path: f.path, Edits: ast.TextEdits{importer.Import(of.symbol, name)}, imports: true})
 	}
 }
 

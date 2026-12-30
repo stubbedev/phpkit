@@ -19,6 +19,8 @@ type Fix struct {
 	Path       string
 	Edits      ast.TextEdits
 	Unfinished bool
+	// imports tells that the edits only add a use statement.
+	imports bool
 }
 
 type fixer struct {

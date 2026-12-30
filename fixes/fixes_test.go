@@ -196,6 +196,7 @@ func TestFixesOfCorpus(t *testing.T) {
 					t.Fatal(err)
 				}
 				tried(t, s, path, files[i], func(analyzer.Issue, fixes.Fix) {})
+				fixedAll(t, s, path, files[i], func(int, string) {})
 			}
 		})
 	}

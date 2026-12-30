@@ -1,0 +1,40 @@
+src/Circle.php: 1
+  12: "" becomes "#[\\Override]\n    "
+src/Expressions.php: 1
+  7: "App\\Shapes\\kind" becomes "App\\Shapes\\Kind"
+  11: "final " becomes ""
+  35: "#[\\Override]\n    " becomes ""
+  38: ", \\Override" becomes ""
+  14: "string" becomes "?string"
+  14: "int|string" becomes "int|string|null"
+  17: "Sealed" becomes "sealed"
+  18: "array_values(" becomes ""
+  18: ")" becomes ""
+  20: "(string) " becomes ""
+  20: "(int)" becomes ""
+  24: "$used, " becomes ""
+  25: " use ($used)" becomes ""
+  27: " ?? null" becomes ""
+  29: "        unused:\n" becomes ""
+  43: "?->" becomes "->"
+  49: "" becomes "#[\\Override]\n    "
+  57: "(void) " becomes ""
+  67: "static " becomes ""
+src/Imports.php: 1
+  7: "" becomes "use App\\Shapes\\Kind;\n"
+  8: "" becomes "\nuse DateTimeImmutable;"
+  8: "" becomes "\n\nuse function App\\Text\\wrapped;"
+  8: "" becomes "\n\nuse const App\\Text\\WIDTH;"
+src/Missing.php: 1
+  64: "" becomes ": ?string"
+  73: "" becomes ": void"
+  78: "" becomes ": \\Generator"
+  117: "" becomes "#[\\Override]\n    "
+  117: "" becomes ": string"
+src/braced.php: 1
+  3: "" becomes "\n\n    use DateTime;"
+  8: "" becomes "\n    use DateTime;"
+src/page.php: 1
+  5: "\n" becomes ""
+src/unimported.php: 1
+  1: "" becomes "\n\nuse function App\\Text\\wrapped;"
