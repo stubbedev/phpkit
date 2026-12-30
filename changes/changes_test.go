@@ -17,6 +17,8 @@ import (
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/scripts"
+	"github.com/stubbedev/phpkit/plugins/symfony"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
@@ -40,6 +42,14 @@ const (
 	affectedGolden = "testdata/affected.txt"
 	lineCode       = "%v %s %s in %s"
 	lineEffect     = "\t%v: %s\n"
+
+	configuredDir    = "testdata/configured"
+	configuredGolden = "testdata/configured.txt"
+	lineConfigured   = "%s known %t\n"
+	lineCall         = "\t%s %s %s: %s\n"
+	callAdded        = "added"
+	callRemoved      = "removed"
+	callKept         = "kept"
 
 	malformedDiffs = "malformed.txt"
 	diffs          = "diffs.txt"
@@ -157,15 +167,54 @@ func TestAMalformedDiffIsRefused(t *testing.T) {
 	}
 }
 
+func open(t *testing.T, dir string, set ...plugins.Plugin) (string, *session.Session) {
+	t.Helper()
+	root, err := filepath.Abs(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel), set...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return root, s
+}
+
+func nameOf(root string, code session.Code) string {
+	path := filepath.ToSlash(strings.TrimPrefix(code.Path, root+string(filepath.Separator)))
+	return strings.TrimSpace(fmt.Sprintf(lineCode, code.Symbol.Kind, code.Symbol.Class, code.Symbol.Name, path))
+}
+
+func TestWhatConfigurationRuns(t *testing.T) {
+	root, s := open(t, filepath.Join(configuredDir, afterDir), scripts.Plugin(), symfony.Plugin().Always())
+	var sides [2][]plugins.Source
+	for i, dir := range [...]string{beforeDir, afterDir} {
+		sides[i] = sourcesIn(t, filepath.Join(configuredDir, dir))
+		for at := range sides[i] {
+			sides[i][at].Path = filepath.Join(root, filepath.FromSlash(sides[i][at].Path))
+		}
+	}
+	found, err := changes.Configured(s, changes.Pair(sides[0], sides[1]), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	for _, c := range found {
+		fmt.Fprintf(&b, lineConfigured, filepath.ToSlash(strings.TrimPrefix(c.Path, root+string(filepath.Separator))), c.Known)
+		for _, side := range [...]struct {
+			what  string
+			calls []session.Call
+		}{{callAdded, c.Added}, {callRemoved, c.Removed}, {callKept, c.Kept}} {
+			for _, call := range side.calls {
+				fmt.Fprintf(&b, lineCall, side.what, call.Kind, call.On, nameOf(root, call.Runs))
+			}
+		}
+	}
+	golden.Check(t, configuredGolden, b.String())
+}
+
 func TestWhatTakesFromAChange(t *testing.T) {
-	root, err := filepath.Abs(filepath.Join(affectedDir, afterDir))
-	if err != nil {
-		t.Fatal(err)
-	}
-	s, err := session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel))
-	if err != nil {
-		t.Fatal(err)
-	}
+	root, s := open(t, filepath.Join(affectedDir, afterDir))
 	before, after := sourcesIn(t, filepath.Join(affectedDir, beforeDir)), sourcesIn(t, filepath.Join(affectedDir, afterDir))
 	found, err := changes.Of(changes.Pair(before, after), nil, token.Latest)
 	if err != nil {
@@ -175,16 +224,12 @@ func TestWhatTakesFromAChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := func(code session.Code) string {
-		path := filepath.ToSlash(strings.TrimPrefix(code.Path, root+string(filepath.Separator)))
-		return strings.TrimSpace(fmt.Sprintf(lineCode, code.Symbol.Kind, code.Symbol.Class, code.Symbol.Name, path))
-	}
 	var b strings.Builder
 	for i, c := range found {
-		b.WriteString(name(c.Now().Code) + token.TextNewline)
+		b.WriteString(nameOf(root, c.Now().Code) + token.TextNewline)
 		for _, e := range effects {
 			if e.Of == i {
-				fmt.Fprintf(&b, lineEffect, e.Taking, name(e.Code))
+				fmt.Fprintf(&b, lineEffect, e.Taking, nameOf(root, e.Code))
 			}
 		}
 	}

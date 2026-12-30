@@ -136,7 +136,8 @@ route, a listener by the class of the event, a mail by the job that sends it.
   steps that a limit left. A use that is `ByName` is given, and followed with `Limit.ByName`.
 - A step has the certainty of the surest way there, by the least sure use of it.
 - `Graph.Calls` lists what frameworks run, as the routes with their actions, and `Graph.Entries`
-  the code that runs without the project asking for it: where a `From` can begin.
+  the code that runs without the project asking for it: where a `From` can begin. A script that
+  nothing is seen to load is one of these.
 - For the uses from before a change, ask a session with the files from then:
   `changes.Files` restores them from a diff, and `Update` puts them into a session.
 
@@ -237,8 +238,15 @@ func touched(ctx context.Context, after *session.Session, files []changes.File) 
 		fmt.Println("changed", c.Now().Symbol.Name, c.Parts)
 	}
 	effects, err := changes.Affected(ctx, after, found)
+	if err != nil {
+		return err
+	}
 	for _, e := range effects {
 		fmt.Println(e.Symbol.Class, e.Symbol.Name, e.Taking, found[e.Of].Now().Symbol.Name)
+	}
+	configured, err := changes.Configured(after, files, nil)
+	for _, c := range configured {
+		fmt.Println(c.Path, "known", c.Known, "runs more", len(c.Added), "less", len(c.Removed))
 	}
 	return err
 }
@@ -247,7 +255,9 @@ func touched(ctx context.Context, after *session.Session, files []changes.File) 
 Package `changes` compares two versions of files by what they say: formatting, comments, imports and
 a docblock that repeats a type are no change, a doc type that says something else is one. It finds
 renamed and moved members and tells a changed signature from a changed body. `Affected` gives what
-inherits, overrides or reads what changed.
+inherits, overrides or reads what changed. `Configured` takes the files that are no PHP, as services in
+YAML, a `di.xml` or `composer.json`, and gives what frameworks run by them since the change, no longer,
+and still; one that no plugin reads is given as not known.
 
 ```go
 // What does each function return and yield itself, and not a closure in it?

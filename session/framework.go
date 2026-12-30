@@ -380,6 +380,36 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 	return slices.Compact(calls), nil
 }
 
+// Configured gives what frameworks run by a file that is no PHP, as services in YAML, with the text
+// that it has or had. The path is one of the project as it is now. The answer is false where no plugin
+// reads the file.
+func (s *Session) Configured(path, src string) (calls []Call, read bool, err error) {
+	for _, rule := range s.calls.Files() {
+		listed, err := rule.List()
+		if err != nil {
+			return nil, false, err
+		}
+		if !slices.ContainsFunc(listed, func(one string) bool { return hostfs.Same(one, path) }) {
+			continue
+		}
+		read = true
+		var found calling.Found
+		if err := rule.Read(path, src, &found); err != nil {
+			return nil, true, fmt.Errorf(errCallsOf, path, err)
+		}
+		s.Read(func(in Declarations) {
+			for _, call := range found.Calls {
+				for _, to := range targets(in, call.Runs, Code{Path: path}) {
+					if to.Symbol.Kind != SymbolClass || to.Symbol == (Symbol{}) {
+						calls = append(calls, Call{Location{path, call.At}, call.Kind, call.On, to, call.Certainty})
+					}
+				}
+			}
+		})
+	}
+	return calls, read, nil
+}
+
 // readOthers reads what the plugins find in files that are no PHP, and gives these.
 func (g *Graph) readOthers() (paths []string, err error) {
 	for _, rule := range g.s.calls.Files() {

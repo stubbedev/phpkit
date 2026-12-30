@@ -381,6 +381,25 @@ index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pas
 | `nette` | DI services, components, validators, `Html` magic |
 | `phpunit`, `mockery`, `prophecy` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
 | `assert` | narrowing after webmozart/assert and beberlei/assert |
+| `scripts` | nothing; it tells what Composer runs and adds binaries without an extension to the sources |
+
+What each of the frameworks runs, the graph of a session has as well:
+
+| Package | Runs |
+| --- | --- |
+| `laravel` | routes with their middleware and form requests, commands, schedules, events, jobs, mails, notifications, policies, validation, broadcasts, model hooks, accessors, scopes, casts and relations, views and components, what the container builds and fills |
+| `symfony` | routes, commands, listeners, message handlers, schedules, voters, validators, forms, normalizers, services with their factories and calls, Twig extensions |
+| `doctrine` | lifecycle callbacks by attribute, annotation and XML, entity listeners, subscribers, migrations, fixtures |
+| `wordpress` | actions, filters, shortcodes, REST routes, widgets, activation, templates |
+| `drupal` | hooks by name and attribute, routes, forms, access checks, services, permissions, subscribers |
+| `magento` | plugins, observers, jobs, consumers, web API, controllers, blocks, patches, preferences |
+| `cakephp` | actions, callbacks of tables, behaviors and components, finders, accessors, mails, events, commands |
+| `codeigniter` | routes, filters, events, model callbacks, accessors, seeds |
+| `yii` | actions, events, behaviors, inline validators, getters behind properties, relations that a query names |
+| `laminas` | actions, middleware, module classes, events, routes of Mezzio |
+| `nette` | presenters, signals, components, handlers of events, injection, services in NEON |
+| `phpunit` | tests, what runs around them and what gives them data |
+| `scripts` | scripts, binaries and files of `composer.json`, Composer plugins |
 
 `symfony.Container(path)` reads that compiled container in place of the one in
 `var/cache/dev`. With `symfony.VaryingContainer()`, `has()` and

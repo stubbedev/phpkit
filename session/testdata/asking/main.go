@@ -219,8 +219,15 @@ func touched(ctx context.Context, after *session.Session, files []changes.File) 
 		fmt.Println("changed", c.Now().Symbol.Name, c.Parts)
 	}
 	effects, err := changes.Affected(ctx, after, found)
+	if err != nil {
+		return err
+	}
 	for _, e := range effects {
 		fmt.Println(e.Symbol.Class, e.Symbol.Name, e.Taking, found[e.Of].Now().Symbol.Name)
+	}
+	configured, err := changes.Configured(after, files, nil)
+	for _, c := range configured {
+		fmt.Println(c.Path, "known", c.Known, "runs more", len(c.Added), "less", len(c.Removed))
 	}
 	return err
 }

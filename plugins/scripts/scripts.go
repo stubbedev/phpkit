@@ -186,11 +186,6 @@ func (m manifest) path(text string) string {
 }
 
 func (m manifest) isFile(path string) bool {
-	f, err := m.project.Host.FS.Open(hostfs.Name(path))
-	if err != nil {
-		return false
-	}
-	defer f.Close()
-	info, err := f.Stat()
+	info, err := fs.Stat(m.project.Host.FS, hostfs.Name(path))
 	return err == nil && info.Mode().IsRegular()
 }

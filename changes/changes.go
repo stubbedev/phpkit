@@ -6,13 +6,14 @@
 // a trailing comma and imports that name the same are no change.
 //
 // ParseDiff reads a unified diff, whose files give the text from before the change by that from
-// after it. Affected goes on from the members that changed to those that take from them, in a
+// after it. Configured compares the files that are no PHP by what they have frameworks run. Affected goes on from the members that changed to those that take from them, in a
 // session.
 package changes
 
 import (
 	"cmp"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -111,16 +112,30 @@ func (c Change) Now() Member {
 	return c.After
 }
 
+const phpExtension = ".php"
+
 const errCompare = "comparing the versions of %s: %w"
+
+// hasCode tells whether a file is one of PHP or of a template language, by its text or its name.
+func (f File) hasCode(in plugins.Templates) bool {
+	for _, of := range [...]*plugins.Source{f.Before, f.After} {
+		if of != nil && (in.Of(of.Path) != nil || filepath.Ext(of.Path) == phpExtension || strings.Contains(of.Src, token.TextOpenTag) || strings.Contains(of.Src, token.TextOpenTagWithEcho)) {
+			return true
+		}
+	}
+	return false
+}
 
 // Of gives the members that differ between the versions of files of PHP or of a template language of
 // the project, sorted by where they are now. A member that was removed and one that was added are the
-// same with another name or place where nothing else in the files is as alike.
+// same with another name or place where nothing else in the files is as alike. Other files are left to
+// Configured.
 func Of(files []File, in plugins.Templates, version token.Version) ([]Change, error) {
 	type side struct {
 		pieces []piece
 		err    error
 	}
+	files = slices.DeleteFunc(slices.Clone(files), func(f File) bool { return !f.hasCode(in) })
 	read := make([][2]side, len(files))
 	parallel.For(len(files), 1, func(int) func(int) {
 		return func(i int) {

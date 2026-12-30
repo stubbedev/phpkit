@@ -1,0 +1,6 @@
+services:
+    # by hand
+    App\Reports:
+        factory: ['App\Reports', 'create']
+        tags:
+            - { name: kernel.event_listener, event: order.paid, method: onPaid }

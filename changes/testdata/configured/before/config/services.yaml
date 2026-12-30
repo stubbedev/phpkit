@@ -1,0 +1,5 @@
+services:
+    App\Reports:
+        factory: ['App\Reports', 'create']
+        calls:
+            - [warmUp]

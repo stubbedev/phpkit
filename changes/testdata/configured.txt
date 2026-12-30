@@ -1,0 +1,8 @@
+composer.json known true
+	added script post-update-cmd: method App\Reports update in src/Reports.php
+	kept script post-install-cmd: method App\Reports install in src/Reports.php
+config/services.yaml known true
+	added event order.paid: method App\Reports onPaid in src/Reports.php
+	removed service : method App\Reports warmUp in src/Reports.php
+	kept service : method App\Reports create in src/Reports.php
+notes.txt known false

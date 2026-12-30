@@ -121,7 +121,7 @@ When a file changes, `s.Set(path, src)` tells which files to analyze again.
 | What is reached from here, and what is dead? | `s.Graph` |
 | What uses this member, also through a framework, and what uses that? | `Graph.To` |
 | Which routes, commands, listeners and jobs run what? | `Graph.Calls`, `Graph.Entries` |
-| Which members does a change touch, and what takes from them? | `changes.Of`, `changes.Affected` |
+| Which members does a change touch, and what takes from them? | `changes.Of`, `changes.Affected`, `changes.Configured` |
 | Where does a value come from, and where does it go? | `s.Flow` |
 | Where is this declared and used? What does a rename change? | `s.SymbolsAt`, `s.Declaration`, `s.References` |
 | What can be typed here? | `s.CompletionsAt` |
@@ -143,6 +143,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `doctrine` | databases |
 | `twig`, and Blade in `laravel` | templates |
 | `phpunit`, `mockery`, `prophecy`, `assert` | tests and assertions |
+| `scripts` | what `composer.json` runs, in any project |
 
 [What each one knows, and how to write your own](docs/extensions.md).
 
