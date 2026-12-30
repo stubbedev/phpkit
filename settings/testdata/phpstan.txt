@@ -7,6 +7,3 @@ src/Deep/Third.php: 3 non-existent-method: method App\Third::absent() does not e
 src/Deep/Third.php: 3 non-existent-function: function nowhere does not exist
 src/First.php: 3 non-existent-method: method App\First::absent() does not exist
 src/First.php: 3 non-existent-function: function nowhere does not exist
-src/First.php: 3 invalid-return-statement: App\First::run returns 'text', declared int
-src/Second.php: 3 non-existent-function: function nowhere does not exist
-src/Second.php: 3 invalid-return-statement: App\Second::run returns 'text', declared int

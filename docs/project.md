@@ -87,8 +87,8 @@ return opened.Check(ctx, func(path, src string, issues []analyzer.Issue) {
   with the file. The tools word their messages in their own way, so an entry
   that has only a pattern for the message matches the messages of phpkit.
 - `Accept` gives what to write into the baseline for one more issue of a rule in
-  a file to be known. Psalm tells apart what is one rule in phpkit, so there it
-  gives an entry for each issue type that it may be.
+  a file to be known. PHPStan and Psalm tell apart some of what is one rule in
+  phpkit, so it gives an entry for each identifier or issue type that it may be.
 - `Unread` lists what could not be followed: identifiers without a rule,
   conditions on methods or variables, and configuration written in PHP.
 

@@ -192,7 +192,7 @@ type Known struct {
 }
 
 // Accept gives what to write, and in which file, for the tool to have one more issue of a rule in
-// a file as known. There are several where Psalm tells apart what is one rule here, and only
+// a file as known. There are several where the tool tells apart what is one rule here, and only
 // somebody who sees its report knows which it is. There is none where the tool has no name for
 // the rule, or where its file is written in a way that is left to somebody.
 func (s *Settings) Accept(fsys fs.FS, path string, code analyzer.Code) (file string, known []Known, err error) {

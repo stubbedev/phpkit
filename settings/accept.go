@@ -17,10 +17,7 @@ const (
 	neonTab      = "\t"
 	neonIndents  = " \t"
 	neonColon    = ":"
-	neonSeparate = ", "
-	neonEntry    = "%[1]s-\n%[1]s%[2]s%[3]s\n%[1]s%[2]scount: 1\n%[1]s%[2]spath: %[4]s\n"
-	neonOne      = "identifier: %s"
-	neonSome     = "identifiers: [%s]"
+	neonEntry    = "%[1]s-\n%[1]s%[2]sidentifier: %[3]s\n%[1]s%[2]scount: 1\n%[1]s%[2]spath: %[4]s\n"
 
 	psalmFileOpen  = "<file src=\"%s\">\n"
 	psalmFilesEnd  = "</files>"
@@ -59,16 +56,21 @@ func neonSection(src, key string, from, until int) (indent string, end int, ok b
 	return token.TextNone, 0, false
 }
 
-func acceptedByPHPStan(src, name string, code analyzer.Code) []Known {
-	identifiers := named(codesOfPHPStan(), code)
-	if len(identifiers) == 0 {
+func acceptedByPHPStan(src, name string, code analyzer.Code) (known []Known) {
+	at, before, indent, step, ok := neonPlace(src)
+	if !ok {
 		return nil
 	}
-	all := strings.Join(identifiers, neonSeparate)
-	which := fmt.Sprintf(neonOne, all)
-	if len(identifiers) > 1 {
-		which = fmt.Sprintf(neonSome, all)
+	for _, identifier := range named(codesOfPHPStan(), code) {
+		text := before + fmt.Sprintf(neonEntry, indent, step, identifier, name)
+		known = append(known, Known{Name: identifier, Edit: insertion(at, text)})
 	}
+	return known
+}
+
+// neonPlace finds where an entry for an ignored error goes, what has to be written before it, and
+// how it is indented.
+func neonPlace(src string) (at int, before, indent, step string, ok bool) {
 	entries := neon.Parse(src)
 	has := func(parent int, key string) (int, bool) {
 		for _, i := range neon.Children(entries, parent) {
@@ -78,34 +80,30 @@ func acceptedByPHPStan(src, name string, code analyzer.Code) []Known {
 		}
 		return neon.NoParent, false
 	}
-	step := neonTab
+	step = neonTab
 	for line := range strings.Lines(src) {
 		if blank := line[:len(line)-len(strings.TrimLeft(line, neonIndents))]; blank != token.TextNone && strings.TrimSpace(line) != token.TextNone {
 			step = blank
 			break
 		}
 	}
-	entry := func(indent string) string { return fmt.Sprintf(neonEntry, indent, step, which, name) }
+	list := step + keyIgnoreErrors + neonColon + token.TextNewline
 	parameters, ok := has(neon.NoParent, keyParameters)
 	if !ok {
-		before := token.TextNone
 		if src != token.TextNone && !strings.HasSuffix(src, token.TextNewline) {
 			before = token.TextNewline
 		}
-		return []Known{{Name: all, Edit: insertion(len(src), before+keyParameters+neonColon+token.TextNewline+step+keyIgnoreErrors+neonColon+token.TextNewline+entry(step+step))}}
+		return len(src), before + keyParameters + neonColon + token.TextNewline + list, step + step, step, true
 	}
 	_, below, ok := neonSection(src, keyParameters, 0, len(src))
 	if !ok {
-		return nil
+		return 0, token.TextNone, token.TextNone, token.TextNone, false
 	}
 	if _, listed := has(parameters, keyIgnoreErrors); !listed {
-		return []Known{{Name: all, Edit: insertion(below, step+keyIgnoreErrors+neonColon+token.TextNewline+entry(step+step))}}
+		return below, list, step + step, step, true
 	}
-	indent, at, ok := neonSection(src, keyIgnoreErrors, below, len(src))
-	if !ok {
-		return nil
-	}
-	return []Known{{Name: all, Edit: insertion(at, entry(indent+step))}}
+	indent, at, ok = neonSection(src, keyIgnoreErrors, below, len(src))
+	return at, token.TextNone, indent + step, step, ok
 }
 
 func acceptedByPsalm(src, name string, code analyzer.Code) (known []Known) {

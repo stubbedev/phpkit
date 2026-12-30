@@ -40,6 +40,7 @@ const (
 	keyRawMessage   = "rawMessage"
 	keyIdentifier   = "identifier"
 	keyIdentifiers  = "identifiers"
+	keyRawMessages  = "rawMessages"
 	keyCount        = "count"
 	keyPHPVersion   = "phpVersion"
 	keyMin          = "min"
@@ -242,8 +243,10 @@ func (s section) ignore(at int) {
 		switch s.entries[i].Key {
 		case keyMessage, keyMessages:
 			messages = append(messages, s.values(i)...)
-		case keyRawMessage:
-			messages = append(messages, regexp.QuoteMeta(s.entries[i].Value))
+		case keyRawMessage, keyRawMessages:
+			for _, raw := range s.values(i) {
+				messages = append(messages, regexp.QuoteMeta(raw))
+			}
 		case keyIdentifier, keyIdentifiers:
 			identifiers = append(identifiers, s.values(i)...)
 		case keyPath, keyPaths:
@@ -258,24 +261,31 @@ func (s section) ignore(at int) {
 		if !ok {
 			out.Unread = append(out.Unread, fmt.Sprintf(unreadIdentifier, s.path, identifier))
 		}
+		if len(codes) == 0 {
+			continue
+		}
+		// PHPStan counts the errors of each identifier by itself.
+		one := k
+		one.codes = make(map[analyzer.Code]bool, len(codes))
 		for _, code := range codes {
-			if k.codes == nil {
-				k.codes = map[analyzer.Code]bool{}
-			}
-			k.codes[code] = true
+			one.codes[code] = true
 		}
+		out.known = append(out.known, one)
 	}
-	if len(identifiers) == 0 {
-		for _, message := range messages {
-			pattern, err := pcre(message)
-			if err != nil {
-				out.Unread = append(out.Unread, fmt.Sprintf(unreadMessage, s.path, message, err))
-				continue
-			}
-			k.messages = append(k.messages, pattern)
+	if len(identifiers) > 0 {
+		return
+	}
+	for _, message := range messages {
+		pattern, err := pcre(message)
+		if err != nil {
+			out.Unread = append(out.Unread, fmt.Sprintf(unreadMessage, s.path, message, err))
+			continue
 		}
+		one := k
+		one.messages = []*regexp.Regexp{pattern}
+		out.known = append(out.known, one)
 	}
-	if len(k.codes) > 0 || len(k.messages) > 0 || len(k.paths) > 0 && len(identifiers)+len(messages) == 0 {
+	if len(k.paths) > 0 && len(messages) == 0 {
 		out.known = append(out.known, k)
 	}
 }

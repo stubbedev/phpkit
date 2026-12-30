@@ -6,3 +6,4 @@ phpstan src/Second.php non-existent-function phpstan-baseline.neon "parameters:\
 psalm src/First.php invalid-return-declaration psalm-baseline.xml "<files>\n</files>\n" "  <file src=\"src/First.php\">\n    <InvalidReturnType occurrences=\"1\"/>\n  </file>\n" InvalidReturnType
 psalm src/First.php invalid-return-declaration psalm-baseline.xml "<files>\n  <file src=\"src/First.php\">\n  </file>\n</files>\n" "    <InvalidReturnType occurrences=\"1\"/>\n" InvalidReturnType
 psalm src/First.php invalid-return-declaration psalm-baseline.xml "<files>\n  <file src=\"src/First.php\">\n    <InvalidReturnType occurrences=\"1\"/>\n  </file>\n</files>\n" "" InvalidReturnType
+phpstan src/Second.php non-existent-class phpstan-baseline.neon "parameters:\n\tignoreErrors:\n" "\t\t-\n\t\t\tidentifier: class.notFound\n\t\t\tcount: 1\n\t\t\tpath: src/Second.php\n" class.notFound

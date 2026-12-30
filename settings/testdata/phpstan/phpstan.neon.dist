@@ -21,4 +21,6 @@ parameters:
             path: src/Second.php
         - identifier: no.such
         - { identifier: return.type, paths: [src/Deep] }
+        - { identifiers: [function.notFound, return.type], path: src/Second.php, count: 1 }
+        - { rawMessages: ["App\\First::run returns 'text', declared int"], path: src/First.php }
         - '#(#'
