@@ -45,10 +45,10 @@ App\Http\Controllers\OrderController::__construct
 	tests/Feature/OrderTest.php:58 route ? possible
 	tests/Feature/OrderTest.php:69 route GET /api/orders possible
 	tests/Feature/OrderTest.php:74 route ? possible
-	tests/Feature/PestOrderTest.php:7 route orders.index by name
 	tests/Feature/PestOrderTest.php:11 route POST /orders certain
 	tests/Feature/PestOrderTest.php:16 route orders.show by name
 	tests/Feature/PestOrderTest.php:17 route GET /orders/create certain
+	tests/Feature/PestOrderTest.php:7 route orders.index by name
 	tests/Unit/PestUnitTest.php:4 route GET /orders by name
 App\Http\Controllers\OrderController::index
 	routes/web.php:9 route App\Http\Controllers\OrderController::index certain
@@ -134,8 +134,8 @@ App\Http\Controllers\ReportController::__invoke
 App\Http\Middleware\Audit::handle
 	bootstrap/app.php:22 middleware audited certain
 	bootstrap/app.php:24 middleware audited certain
-	routes/web.php:9 route App\Http\Controllers\OrderController::destroy certain
 	routes/web.php:9 middleware by name
+	routes/web.php:9 route App\Http\Controllers\OrderController::destroy certain
 	tests/Feature/OrderTest.php:21 route orders.index certain
 	tests/Feature/OrderTest.php:26 route orders.show certain
 	tests/Feature/OrderTest.php:31 route POST /orders certain
@@ -146,10 +146,10 @@ App\Http\Middleware\Audit::handle
 	tests/Feature/OrderTest.php:58 route ? possible
 	tests/Feature/OrderTest.php:69 route GET /api/orders possible
 	tests/Feature/OrderTest.php:74 route ? possible
-	tests/Feature/PestOrderTest.php:7 route orders.index by name
 	tests/Feature/PestOrderTest.php:11 route POST /orders certain
 	tests/Feature/PestOrderTest.php:16 route orders.show by name
 	tests/Feature/PestOrderTest.php:17 route GET /orders/create certain
+	tests/Feature/PestOrderTest.php:7 route orders.index by name
 	tests/Feature/ReportTest.php:13 middleware App\Http\Controllers\ReportController::__invoke certain
 	tests/Unit/PestUnitTest.php:4 route GET /orders by name
 App\Providers\RouteServiceProvider::boot
@@ -177,12 +177,12 @@ entry App\Http\Controllers\ProfileController::show
 entry App\Http\Controllers\ReportController::__invoke
 entry App\Http\Middleware\Audit::handle
 entry App\Providers\RouteServiceProvider::boot
+entry Tests\Feature\OrderTest::setUp
 entry file routes/admin.php
 entry file routes/api.php
 entry file routes/back.php
 entry file routes/provided.php
 entry file routes/web.php
-entry Tests\Feature\OrderTest::setUp
 entry file tests/Feature/PestOrderTest.php
 entry file tests/Pest.php
 entry file tests/Unit/PestUnitTest.php

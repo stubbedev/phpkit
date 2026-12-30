@@ -2,8 +2,8 @@ file shop.php
 	shop.php:1 file certain
 	shop.php:16 event shop_nightly certain
 Shop_Prices::round
-	shop.php:8 event shop_price certain
 	shop.php:19 event shop_price certain
+	shop.php:8 event shop_price certain
 Shop_Prices::allowed
 	shop.php:13 route certain
 Shop_Widget::widget
@@ -11,8 +11,8 @@ Shop_Widget::widget
 shop_start
 	shop.php:6 event init certain
 shop_saved
-	shop.php:7 event save_post_product certain
 	shop.php:21 event save_post_* certain
+	shop.php:7 event save_post_product certain
 shop_shortcode
 	shop.php:10 template shop certain
 shop_install
@@ -27,13 +27,13 @@ file wp-content/themes/shop/index.php
 file wp-content/themes/shop/parts/price.php
 	wp-content/themes/shop/index.php:4 file */parts/price* possible
 	wp-content/themes/shop/parts/price.php:1 file possible
-entry file shop.php
-entry shop_install
-entry shop_orders
 entry Shop_Prices::allowed
 entry Shop_Widget::widget
+entry WP_Widget::form
+entry WP_Widget::update
+entry file shop.php
 entry file wp-content/themes/shop/header.php
 entry file wp-content/themes/shop/index.php
 entry file wp-content/themes/shop/parts/price.php
-entry WP_Widget::form
-entry WP_Widget::update
+entry shop_install
+entry shop_orders

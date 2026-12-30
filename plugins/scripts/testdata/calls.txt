@@ -1,6 +1,6 @@
 file bin/report
-	composer.json:2 script certain
 	composer.json:13 script report certain
+	composer.json:2 script certain
 App\Greeting::__construct
 	composer.json:14 script greet certain
 App\Greeting::execute
@@ -11,12 +11,12 @@ file src/helpers.php
 	composer.json:5 file certain
 file tools/build.php
 	composer.json:10 script post-install-cmd certain
-entry file bin/report
-entry file public/index.php
 entry App\Greeting::__construct
 entry App\Greeting::execute
 entry App\Installer::install
+entry file bin/report
+entry file public/index.php
 entry file src/helpers.php
 entry file tools/build.php
-missing App\Installer::gone at composer.json:15 script gone
 missing App\Gone::run at composer.json:15 script gone
+missing App\Installer::gone at composer.json:15 script gone

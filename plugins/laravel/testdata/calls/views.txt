@@ -17,8 +17,8 @@ App\Livewire\Counter::refresh
 App\Livewire\Counter::render
 	app/Livewire/Counter.php:10 route certain
 App\Livewire\Inbox::reload
-	app/Livewire/Inbox.php:11 event saved certain
 	app/Livewire/Inbox.php:11 event archived certain
+	app/Livewire/Inbox.php:11 event saved certain
 	app/Livewire/Search.php:13 event saved certain
 	resources/views/livewire/counter.blade.php:5 event saved certain
 App\Livewire\Search::updatedQuery
@@ -52,10 +52,10 @@ App\View\Composers\CartComposer::compose
 	resources/views/badged.blade.php:1 template kit::badge possible
 	resources/views/feed.blade.php:1 template partials.item possible
 	resources/views/profile.blade.php:1 template layouts.app possible
-	resources/views/profile.blade.php:6 template button possible
-	resources/views/profile.blade.php:8 template partials.footer possible
 	resources/views/profile.blade.php:11 template partials.post possible
 	resources/views/profile.blade.php:12 template byline possible
+	resources/views/profile.blade.php:6 template button possible
+	resources/views/profile.blade.php:8 template partials.footer possible
 	resources/views/stamped.blade.php:2 template banner possible
 App\View\Composers\NavigationComposer::compose
 	app/Providers/AppServiceProvider.php:23 template layouts.* certain

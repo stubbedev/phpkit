@@ -4,6 +4,7 @@ package callingtest
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -48,7 +49,7 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 	}
 	g := s.Graph()
 	var out strings.Builder
-	for _, path := range s.Files() {
+	for _, path := range slices.SortedFunc(slices.Values(s.Files()), func(a, b string) int { return strings.Compare(slashed(a), slashed(b)) }) {
 		if strings.HasPrefix(slashed(path), vendorDir) {
 			continue
 		}
@@ -67,9 +68,10 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var lines []string
 	for _, code := range entries {
 		if (code.Symbol.Kind != session.SymbolClass || code.Symbol == session.Symbol{}) && !strings.HasPrefix(slashed(code.Path), vendorDir) {
-			fmt.Fprintf(&out, lineEntry, name(code))
+			lines = append(lines, fmt.Sprintf(lineEntry, name(code)))
 		}
 	}
 	calls, err := g.Calls(t.Context())
@@ -78,9 +80,11 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 	}
 	for _, call := range calls {
 		if call.Runs.Path == token.TextNone && !strings.HasPrefix(slashed(call.Path), vendorDir) {
-			fmt.Fprintf(&out, lineMissing, name(call.Runs), place(t, call.Location, slashed), call.Kind, call.On)
+			lines = append(lines, fmt.Sprintf(lineMissing, name(call.Runs), place(t, call.Location, slashed), call.Kind, call.On))
 		}
 	}
+	slices.Sort(lines)
+	out.WriteString(strings.Join(lines, token.TextNone))
 	golden.Check(t, goldenFile, strings.ReplaceAll(out.String(), dir+string(filepath.Separator), token.TextNone))
 }
 
@@ -96,7 +100,7 @@ func place(t *testing.T, at session.Location, slashed func(string) string) strin
 
 func usesOf(t *testing.T, g *session.Graph, code session.Code, slashed func(string) string) string {
 	t.Helper()
-	var out strings.Builder
+	var lines []string
 	callers, err := g.To(t.Context(), session.Limit{Depth: 1}, code)
 	if err != nil {
 		t.Fatal(err)
@@ -109,7 +113,8 @@ func usesOf(t *testing.T, g *session.Graph, code session.Code, slashed func(stri
 		if a.On != (calling.Subject{}) {
 			on = fmt.Sprintf(subject, a.On)
 		}
-		fmt.Fprintf(&out, lineUse, place(t, a.Location, slashed), a.Kind, on, a.Certainty)
+		lines = append(lines, fmt.Sprintf(lineUse, place(t, a.Location, slashed), a.Kind, on, a.Certainty))
 	}
-	return out.String()
+	slices.Sort(lines)
+	return strings.Join(lines, token.TextNone)
 }

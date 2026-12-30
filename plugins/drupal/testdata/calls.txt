@@ -29,9 +29,6 @@ Drupal\shop\SettingsForm::submitForm
 	web/modules/custom/shop/src/SettingsForm.php:7 route certain
 Drupal\shop\SettingsForm::reset
 	web/modules/custom/shop/src/SettingsForm.php:10 event possible
-entry shop_clean
-entry shop_cron
-entry shop_prices_alter
 entry Drupal\shop\Prices::__construct
 entry Drupal\shop\Prices::access
 entry Drupal\shop\Prices::page
@@ -41,3 +38,6 @@ entry Drupal\shop\Prices::shown
 entry Drupal\shop\Prices::title
 entry Drupal\shop\SettingsForm::buildForm
 entry Drupal\shop\SettingsForm::submitForm
+entry shop_clean
+entry shop_cron
+entry shop_prices_alter

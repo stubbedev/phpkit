@@ -10,6 +10,6 @@ App\Models\OrderModel::number
 App\Models\OrderModel::onPaid
 	app/Config/Routes.php:9 event paid certain
 	app/Controllers/Orders.php:12 event paid certain
-entry file app/Config/Routes.php
 entry App\Controllers\Orders::show
 entry App\Controllers\Photos::index
+entry file app/Config/Routes.php
