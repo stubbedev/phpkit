@@ -4,12 +4,16 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/project"
@@ -19,14 +23,20 @@ import (
 )
 
 const (
-	projects    = "testdata"
-	withPHPStan = "phpstan"
-	withPsalm   = "psalm"
-	goldenFile  = ".txt"
-	summary     = "level %d (%t) strict %t psalm %t PHP %s (%t)\n"
-	issueLine   = "%s: %v %v: %s\n"
-	unreadLine  = "unread %s\n"
-	msgNoError  = "%s: got %v, want %v"
+	projects     = "testdata"
+	withPHPStan  = "phpstan"
+	withPsalm    = "psalm"
+	goldenFile   = ".txt"
+	summary      = "level %d (%t) strict %t psalm %t PHP %s (%t)\n"
+	issueLine    = "%s: %v %v: %s\n"
+	unreadLine   = "unread %s\n"
+	acceptCases  = "accept.txt"
+	acceptFields = 7
+	fileMode     = 0o600
+	msgAccept    = "%q: accepted as %v: %v"
+	msgText      = "%q: writes %q, want %q"
+	msgLeft      = "%q: %d issues are left of %d"
+	msgNoError   = "%s: got %v, want %v"
 )
 
 func TestSettings(t *testing.T) {
@@ -43,6 +53,63 @@ func TestSettings(t *testing.T) {
 			}
 			golden.Check(t, filepath.Join(projects, name+goldenFile), report(t, host, dir, &set))
 		})
+	}
+}
+
+// TestAccept has an issue left over become a known one, and reads the settings again.
+func TestAccept(t *testing.T) {
+	for _, c := range casefile.Fixed(t, acceptCases, acceptFields) {
+		name, file, code := c[0], c[1], c[2]
+		dir := t.TempDir()
+		if err := os.CopyFS(dir, os.DirFS(filepath.Join(projects, name))); err != nil {
+			t.Fatal(err)
+		}
+		for path, src := range map[string]string{c[3]: c[4]} {
+			if err := os.WriteFile(filepath.Join(dir, path), []byte(src), fileMode); err != nil {
+				t.Fatal(err)
+			}
+		}
+		host := composertest.Host(t, composer.OSHost().FS)
+		set, err := settings.Read(host, dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rule, ok := analyzer.ParseCode(code)
+		if !ok {
+			t.Fatal(code)
+		}
+		path := filepath.Join(dir, filepath.FromSlash(file))
+		issues := []analyzer.Issue{{Code: rule}, {Code: rule}}
+		before := len(set.Filter(path, issues))
+		at, known, err := set.Accept(host.FS, path, rule)
+		chosen := slices.IndexFunc(known, func(k settings.Known) bool { return k.Name == c[6] })
+		if err != nil || (chosen >= 0) != (c[5] != token.TextNone) {
+			t.Fatalf(msgAccept, c, known, err)
+		}
+		if chosen < 0 {
+			continue
+		}
+		edit := known[chosen].Edit
+		src, err := os.ReadFile(at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if edit.Text != c[5] {
+			t.Errorf(msgText, c[:3], edit.Text, c[5])
+		}
+		written, err := ast.TextEdits{edit}.Apply(string(src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(at, []byte(written), fileMode); err != nil {
+			t.Fatal(err)
+		}
+		if set, err = settings.Read(host, dir); err != nil {
+			t.Fatal(err)
+		}
+		if after := len(set.Filter(path, issues)); after != before-1 {
+			t.Errorf(msgLeft, c[:3], after, before)
+		}
 	}
 }
 

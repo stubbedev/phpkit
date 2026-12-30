@@ -74,7 +74,7 @@ func PHPStan(host composer.Host, dir string) (Settings, error) {
 	if !ok {
 		return Settings{}, fmt.Errorf(errSettings, filepath.Join(dir, phpstanFile), fs.ErrNotExist)
 	}
-	r := &phpstanReader{fsys: host.FS, dir: dir, seen: map[string]bool{}, out: Settings{Path: path}}
+	r := &phpstanReader{fsys: host.FS, dir: dir, seen: map[string]bool{}, out: Settings{Path: path, baseline: path, accept: acceptedByPHPStan}}
 	if layout, err := composer.Locate(host, dir); err == nil {
 		r.vendor = layout.VendorDir
 		r.installed()
@@ -156,6 +156,9 @@ func (s section) include(name string) error {
 	if filepath.Ext(path) != neonFile && !strings.HasSuffix(path, phpstanFileDist) {
 		r.out.Unread = append(r.out.Unread, fmt.Sprintf(unreadInclude, s.path, name))
 		return nil
+	}
+	if strings.Contains(filepath.Base(path), baselineWord) {
+		r.out.baseline = path
 	}
 	return r.file(path)
 }

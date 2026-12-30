@@ -4,6 +4,7 @@ package settings
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"path/filepath"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
@@ -44,7 +46,10 @@ type Settings struct {
 	Unread []string
 
 	paths, excludes []pathPattern
-	known           []known
+	// baseline is the file that known issues are added to, by the tool that reads it.
+	baseline string
+	accept   func(src, name string, code analyzer.Code) []Known
+	known    []known
 }
 
 // known are issues that are not to be reported: some rules in some files, up to a number.
@@ -178,6 +183,31 @@ func (s *Settings) accepts(path string, issue analyzer.Issue, used map[int]int) 
 		return true
 	}
 	return false
+}
+
+// Known is one way to write down an issue as known: by a name that the tool has for its rule.
+type Known struct {
+	Name string
+	Edit ast.TextEdit
+}
+
+// Accept gives what to write, and in which file, for the tool to have one more issue of a rule in
+// a file as known. There are several where Psalm tells apart what is one rule here, and only
+// somebody who sees its report knows which it is. There is none where the tool has no name for
+// the rule, or where its file is written in a way that is left to somebody.
+func (s *Settings) Accept(fsys fs.FS, path string, code analyzer.Code) (file string, known []Known, err error) {
+	if s.accept == nil {
+		return token.TextNone, nil, nil
+	}
+	src, err := hostfs.ReadString(fsys, s.baseline)
+	if err != nil {
+		return token.TextNone, nil, fmt.Errorf(errSettings, s.baseline, err)
+	}
+	name, err := filepath.Rel(filepath.Dir(s.baseline), path)
+	if err != nil {
+		return token.TextNone, nil, fmt.Errorf(errSettings, s.baseline, err)
+	}
+	return s.baseline, s.accept(src, filepath.ToSlash(name), code), nil
 }
 
 // first gives the first of some files of a directory that exists.

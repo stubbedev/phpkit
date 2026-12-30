@@ -72,6 +72,7 @@ func Psalm(fsys fs.FS, dir string) (Settings, error) {
 	if r.baseline == token.TextNone {
 		return r.out, nil
 	}
+	r.out.baseline, r.out.accept = r.absolute(r.baseline), acceptedByPsalm
 	b := &psalmBaseline{psalmReader: r}
 	return r.out, eachElement(fsys, r.absolute(r.baseline), b.open, b.close)
 }

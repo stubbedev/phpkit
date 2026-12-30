@@ -1,0 +1,8 @@
+# Project, file, rule, a file that is written first with its text, the text to add for one more known issue ("" for none), and the name to know it by.
+phpstan src/Second.php non-existent-function phpstan-baseline.neon "parameters:\n\tignoreErrors:\n\t\t- identifier: x.y\n" "\t\t-\n\t\t\tidentifier: function.notFound\n\t\t\tcount: 1\n\t\t\tpath: src/Second.php\n" function.notFound
+phpstan src/Second.php non-existent-function phpstan-baseline.neon "" "parameters:\n\tignoreErrors:\n\t\t-\n\t\t\tidentifier: function.notFound\n\t\t\tcount: 1\n\t\t\tpath: src/Second.php\n" function.notFound
+phpstan src/Second.php non-existent-function phpstan-baseline.neon "parameters:\n    level: 5" "    ignoreErrors:\n        -\n            identifier: function.notFound\n            count: 1\n            path: src/Second.php\n" function.notFound
+phpstan src/Second.php non-existent-function phpstan-baseline.neon "parameters:\n\tignoreErrors: []\n" "" function.notFound
+psalm src/First.php invalid-return-declaration psalm-baseline.xml "<files>\n</files>\n" "  <file src=\"src/First.php\">\n    <InvalidReturnType occurrences=\"1\"/>\n  </file>\n" InvalidReturnType
+psalm src/First.php invalid-return-declaration psalm-baseline.xml "<files>\n  <file src=\"src/First.php\">\n  </file>\n</files>\n" "    <InvalidReturnType occurrences=\"1\"/>\n" InvalidReturnType
+psalm src/First.php invalid-return-declaration psalm-baseline.xml "<files>\n  <file src=\"src/First.php\">\n    <InvalidReturnType occurrences=\"1\"/>\n  </file>\n</files>\n" "" InvalidReturnType
