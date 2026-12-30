@@ -1,0 +1,72 @@
+7 "App\\Other" namespace
+7 "Thing" class
+9 "LIMIT" constant declared
+12 "Shape" interface declared
+14 "SIDES" class constant declared
+16 "area" method declared
+16 "$scale" parameter
+19 "Named" trait declared
+22 "name" method declared static deprecated
+25 "Side" enum declared
+27 "Left" enum case declared
+28 "FIRST" class constant declared
+28 "Left" enum case
+32 "Base" class declared abstract deprecated
+32 "Shape" interface
+34 "Named" trait
+36 "$count" property declared static
+37 "$size" property declared readonly
+38 "__construct" method declared
+38 "$kept" parameter
+40 "next" method declared abstract
+42 "area" method declared
+42 "$scale" parameter
+45 "$twice" variable
+45 "$by" parameter
+45 "$by" parameter
+45 "$scale" parameter
+45 "$this" variable readonly
+45 "size" property
+46 "$made" variable
+46 "Shape" interface
+46 "$scale" parameter
+46 "$twice" variable
+46 "$scale" parameter
+46 "area" method
+46 "scale" parameter
+46 "$twice" variable
+47 "$count" property static
+48 "name" method static deprecated
+50 "$made" variable
+50 "$this" variable readonly
+50 "SIDES" class constant
+50 "strlen" function builtin
+50 "$scale" parameter
+50 "\\App" namespace
+50 "LIMIT" constant
+55 "old" function declared deprecated
+55 "Base" class abstract deprecated
+55 "$base" parameter
+55 "Renamed" class
+55 "$thing" parameter
+57 "again" label declared
+57 "$base" parameter
+57 "next" method
+57 "area" method
+58 "$base" parameter
+58 "Base" class abstract deprecated
+59 "again" label
+61 "$class" variable
+61 "Base" class abstract deprecated
+61 "next" method declared
+61 "$this" variable readonly
+62 "$class" variable
+62 "class" keyword
+62 "Side" enum
+62 "Left" enum case
+62 "value" property
+62 "PHP_EOL" constant builtin
+62 "Side" enum
+62 "FIRST" class constant
+64 "old" function deprecated
+64 "$thing" parameter

@@ -1,0 +1,188 @@
+3 "declare" keyword
+3 "=" operator
+3 "1" number
+5 "namespace" keyword
+7 "use" keyword
+7 "App\\Other" namespace
+7 "Thing" class
+7 "as" keyword
+9 "const" keyword
+9 "LIMIT" constant declared
+9 "=" operator
+9 "9" number
+11 "/** A shape. */" doc comment
+12 "interface" keyword
+12 "Shape" interface declared
+14 "public" keyword
+14 "const" keyword
+14 "SIDES" class constant declared
+14 "=" operator
+14 "4" number
+16 "public" keyword
+16 "function" keyword
+16 "area" method declared
+16 "$scale" parameter
+16 ":" operator
+19 "trait" keyword
+19 "Named" trait declared
+21 "/** @deprecated */" doc comment
+22 "protected" keyword
+22 "static" keyword
+22 "function" keyword
+22 "name" method declared static deprecated
+22 ":" operator
+22 "return" keyword
+22 "'n'" string
+25 "enum" keyword
+25 "Side" enum declared
+25 ":" operator
+27 "case" keyword
+27 "Left" enum case declared
+27 "=" operator
+27 "'left'" string
+28 "const" keyword
+28 "FIRST" class constant declared
+28 "=" operator
+28 "::" operator
+28 "Left" enum case
+31 "/** @deprecated */" doc comment
+32 "abstract" keyword
+32 "class" keyword
+32 "Base" class declared abstract deprecated
+32 "implements" keyword
+32 "Shape" interface
+34 "use" keyword
+34 "Named" trait
+36 "public" keyword
+36 "static" keyword
+36 "$count" property declared static
+36 "=" operator
+36 "0" number
+37 "public" keyword
+37 "readonly" keyword
+37 "$size" property declared readonly
+38 "public" keyword
+38 "function" keyword
+38 "__construct" method declared
+38 "private" keyword
+38 "$kept" parameter
+40 "abstract" keyword
+40 "protected" keyword
+40 "function" keyword
+40 "next" method declared abstract
+40 ":" operator
+40 "static" keyword
+42 "public" keyword
+42 "function" keyword
+42 "area" method declared
+42 "$scale" parameter
+42 ":" operator
+44 "# one" comment
+45 "$twice" variable
+45 "=" operator
+45 "fn" keyword
+45 "$by" parameter
+45 ":" operator
+45 "=>" operator
+45 "$by" parameter
+45 "*" operator
+45 "$scale" parameter
+45 "+" operator
+45 "$this" variable readonly
+45 "->" operator
+45 "size" property
+46 "$made" variable
+46 "=" operator
+46 "function" keyword
+46 "Shape" interface
+46 "$scale" parameter
+46 "use" keyword
+46 "$twice" variable
+46 ":" operator
+46 "return" keyword
+46 "$scale" parameter
+46 "->" operator
+46 "area" method
+46 "scale" parameter
+46 ":" operator
+46 "1" number
+46 "+" operator
+46 "$twice" variable
+46 "2" number
+47 "::" operator
+47 "$count" property static
+47 "++" operator
+48 "static" keyword
+48 "::" operator
+48 "name" method static deprecated
+50 "return" keyword
+50 "(int)" operator
+50 "$made" variable
+50 "$this" variable readonly
+50 "*" operator
+50 "1.5" number
+50 "+" operator
+50 "::" operator
+50 "SIDES" class constant
+50 "+" operator
+50 "strlen" function builtin
+50 "a " string
+50 "$scale" parameter
+50 " b" string
+50 "+" operator
+50 "\\App" namespace
+50 "LIMIT" constant
+54 "/** @deprecated */" doc comment
+55 "function" keyword
+55 "old" function declared deprecated
+55 "?" operator
+55 "Base" class abstract deprecated
+55 "$base" parameter
+55 "Renamed" class
+55 "$thing" parameter
+55 ":" operator
+55 "?" operator
+57 "again" label declared
+57 ":" operator
+57 "$base" parameter
+57 "?->" operator
+57 "next" method
+57 "->" operator
+57 "area" method
+57 "1" number
+58 "if" keyword
+58 "$base" parameter
+58 "instanceof" keyword
+58 "Base" class abstract deprecated
+58 "&&" operator
+59 "goto" keyword
+59 "again" label
+61 "$class" variable
+61 "=" operator
+61 "new" keyword
+61 "class" keyword
+61 "extends" keyword
+61 "Base" class abstract deprecated
+61 "protected" keyword
+61 "function" keyword
+61 "next" method declared
+61 ":" operator
+61 "static" keyword
+61 "return" keyword
+61 "$this" variable readonly
+62 "echo" keyword
+62 "$class" variable
+62 "::" operator
+62 "class" keyword
+62 "Side" enum
+62 "::" operator
+62 "Left" enum case
+62 "->" operator
+62 "value" property
+62 "PHP_EOL" constant builtin
+62 "Side" enum
+62 "::" operator
+62 "FIRST" class constant
+64 "return" keyword
+64 "old" function deprecated
+64 "$thing" parameter
