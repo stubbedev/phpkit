@@ -140,3 +140,8 @@ function latest(array $rows): int
   Returned LoopZero Finally IfTrue IfFalse
   Left FinallyException IfTrue
   Left FinallyException IfFalse
+function overflows(int $page): int
+  all: 3 returned, 0 left
+  possible: 2 returned, 0 left
+  Returned IfTrue
+  Returned IfFalse IfTrue

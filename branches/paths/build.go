@@ -97,6 +97,18 @@ func (b *builder) follow(unit ast.Node) {
 	}
 }
 
+// unset gives what an unset changes, and whether that is a variable itself.
+func (b *builder) unset(x ast.Expr) (gone uint64, whole bool) {
+	v, whole := ast.As[ast.Variable](x)
+	if !whole {
+		return b.mentioned(x.ID()), false
+	}
+	if at := slices.Index(b.names, ast.VariableName(b.Text, v)); at >= 0 {
+		gone = 1 << at
+	}
+	return gone, true
+}
+
 func (b *builder) body(unit ast.Node) uint32 {
 	switch unit.Kind() {
 	case ast.KindProgram:
@@ -142,7 +154,7 @@ func (b *builder) asked(f fact) uint64 {
 	return asked
 }
 
-func (b *builder) mentioned(of ast.NodeID) uint64 { return b.variables.in(b.Tree.Node(of)) }
+func (b *builder) mentioned(of ast.NodeID) uint64 { return b.in(b.Tree.Node(of)) }
 
 // in gives the variables that code reads.
 func (v *variables) in(code ast.Node) uint64 {
@@ -163,7 +175,8 @@ func (b *builder) writtenIn(code ast.Node) uint64 {
 		found |= b.written[n.ID()]
 		if unset, ok := ast.As[ast.Unset](n); ok {
 			for _, x := range unset.Vars().All() {
-				found |= b.mentioned(x.ID())
+				gone, _ := b.unset(x)
+				found |= gone
 			}
 		}
 		return true
@@ -294,11 +307,12 @@ func (b *builder) stmt(st ast.Stmt, next uint32) uint32 {
 		return dead
 	case ast.KindUnset:
 		for _, x := range ast.Narrow[ast.Unset](st).Vars().All() {
-			if at, ok := b.read[x.ID()]; ok {
-				b.gone |= 1 << at
-				next = b.changes(unsets, 1<<at, next)
+			gone, whole := b.unset(x)
+			if whole {
+				b.gone |= gone
+				next = b.changes(unsets, gone, next)
 			} else {
-				next = b.changes(mayWrite, b.mentioned(x.ID()), next)
+				next = b.changes(mayWrite, gone, next)
 			}
 		}
 		return b.parts(st.Node(), next)

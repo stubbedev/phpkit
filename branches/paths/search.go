@@ -17,12 +17,28 @@ type search struct {
 	states *states
 	places []place
 	ids    map[string]uint32
-	key    []byte
 	start  uint32
+	// The rest are kept for the next place that is drawn.
+	key     []byte
+	open    []spot
+	seen    map[spot]struct{}
+	after   []uint32
+	reached []arrival
+	at      []spot
+}
+
+// arrival is a spot that an outcome leads to.
+type arrival struct {
+	outcome uint32
+	spot
 }
 
 // spot is a node with the state that it is reached in.
 type spot struct{ node, state uint32 }
+
+func (s spot) compare(other spot) int {
+	return cmp.Or(cmp.Compare(s.node, other.node), cmp.Compare(s.state, other.state))
+}
 
 // place is where the outcomes of a path lead to.
 type place struct {
@@ -37,7 +53,7 @@ type place struct {
 type way struct{ outcome, to uint32 }
 
 func newSearch(of graph, states *states) *search {
-	s := &search{graph: of, states: states, ids: map[string]uint32{}}
+	s := &search{graph: of, states: states, ids: map[string]uint32{}, seen: map[spot]struct{}{}}
 	starts := make([]spot, len(of.starts))
 	for i, n := range of.starts {
 		starts[i] = spot{node: n}
@@ -49,8 +65,9 @@ func newSearch(of graph, states *states) *search {
 	return s
 }
 
+// place gives the number of the place that is at some spots.
 func (s *search) place(at []spot) uint32 {
-	slices.SortFunc(at, func(x, y spot) int { return cmp.Or(cmp.Compare(x.node, y.node), cmp.Compare(x.state, y.state)) })
+	slices.SortFunc(at, spot.compare)
 	at = slices.Compact(at)
 	s.key = s.key[:0]
 	for _, one := range at {
@@ -65,7 +82,7 @@ func (s *search) place(at []spot) uint32 {
 		s.states.full = true
 	}
 	s.ids[string(s.key)] = id
-	s.places = append(s.places, place{spots: at})
+	s.places = append(s.places, place{spots: slices.Clone(at)})
 	return id
 }
 
@@ -75,53 +92,60 @@ func (s *search) draw(id uint32) *place {
 		return at
 	}
 	var ends [numEnds]bool
-	var after []uint32
-	reached := map[uint32][]spot{}
-	open := slices.Clone(s.places[id].spots)
-	seen := map[spot]bool{}
-	for _, one := range open {
-		seen[one] = true
+	clear(s.seen)
+	s.open, s.reached = append(s.open[:0], s.places[id].spots...), s.reached[:0]
+	for _, one := range s.open {
+		s.seen[one] = struct{}{}
 	}
-	for len(open) > 0 {
-		at := open[len(open)-1]
-		open = open[:len(open)-1]
+	for len(s.open) > 0 {
+		at := s.open[len(s.open)-1]
+		s.open = s.open[:len(s.open)-1]
 		switch s.graph.nodes[at.node].kind {
 		case returns:
 			ends[Returned] = true
-			continue
 		case leaves:
 			ends[Left] = true
-			continue
 		case goesOn:
-		}
-		for _, e := range s.graph.of(at.node) {
-			after = append(after[:0], at.state)
-			if s.states != nil {
-				after = s.states.take(after[:0], at.state, e.fact, s.graph.nodes[e.to].tested)
-			}
-			for _, state := range after {
-				to := spot{node: e.to, state: state}
-				switch {
-				case e.outcome != 0:
-					reached[e.outcome-1] = append(reached[e.outcome-1], to)
-				case !seen[to]:
-					seen[to] = true
-					open = append(open, to)
-				}
+			for _, e := range s.graph.of(at.node) {
+				s.follow(at, e)
 			}
 		}
 	}
-	ways := make([]way, 0, len(reached))
-	for outcome := range reached {
-		ways = append(ways, way{outcome: outcome})
-	}
-	slices.SortFunc(ways, func(x, y way) int { return cmp.Compare(x.outcome, y.outcome) })
-	for i := range ways {
-		ways[i].to = s.place(reached[ways[i].outcome])
-	}
+	ways := s.arrive()
 	at := &s.places[id]
 	at.ends, at.ways, at.drawn = ends, ways, true
 	return at
+}
+
+func (s *search) follow(at spot, e edge) {
+	s.after = append(s.after[:0], at.state)
+	if s.states != nil {
+		s.after = s.states.take(s.after[:0], at.state, e.fact, s.graph.nodes[e.to].tested)
+	}
+	for _, state := range s.after {
+		to := spot{node: e.to, state: state}
+		if e.outcome != 0 {
+			s.reached = append(s.reached, arrival{outcome: e.outcome - 1, spot: to})
+		} else if _, seen := s.seen[to]; !seen {
+			s.seen[to] = struct{}{}
+			s.open = append(s.open, to)
+		}
+	}
+}
+
+// arrive makes a way of each outcome that was reached.
+func (s *search) arrive() []way {
+	slices.SortStableFunc(s.reached, func(x, y arrival) int { return cmp.Compare(x.outcome, y.outcome) })
+	var ways []way
+	for from := 0; from < len(s.reached); {
+		outcome := s.reached[from].outcome
+		s.at = s.at[:0]
+		for ; from < len(s.reached) && s.reached[from].outcome == outcome; from++ {
+			s.at = append(s.at, s.reached[from].spot)
+		}
+		ways = append(ways, way{outcome: outcome, to: s.place(s.at)})
+	}
+	return ways
 }
 
 func (s *search) count() Count {

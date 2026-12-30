@@ -207,3 +207,12 @@ function latest(array $rows): int
     }
     return isset($last) ? $n : 0;
 }
+
+function overflows(int $page): int
+{
+    $offset = $page * 20;
+    if (!is_int($offset)) {
+        return 1;
+    }
+    return is_int($page) ? 2 : 3;
+}

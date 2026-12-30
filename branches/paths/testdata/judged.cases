@@ -1,0 +1,9 @@
+# function, the outcomes left out, how many paths are possible then, a path, what it is
+sameCondition - 2 0:IfTrue+1:IfFalse Possible
+sameCondition - 2 0:IfTrue+1:IfTrue Contradictory
+sameCondition - 2 0:IfTrue NoPath
+sameCondition 0:IfTrue 1 0:IfTrue+1:IfFalse NoPath
+unionOfEdges 0:IfTrue 2 0:IfFalse+1:IfTrue Possible
+impliedByShortCircuit 1:Evaluate 1 1:ShortCircuit+0:IfFalse+2:IfFalse Possible
+writtenInALoop 0:LoopAgain 2 0:LoopBack+1:IfTrue+0:LoopExit+2:IfFalse Possible
+writtenInALoop - 6 0:LoopBack+1:IfTrue+0:LoopExit+2:IfTrue Contradictory

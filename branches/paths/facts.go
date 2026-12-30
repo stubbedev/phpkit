@@ -2,11 +2,11 @@ package paths
 
 import (
 	"encoding/binary"
-	"github.com/stubbedev/phpkit/builtins"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/token"
@@ -40,8 +40,9 @@ func newFacts(source *Source) *facts {
 	}
 }
 
+// native gives the type that a value has whatever docblocks say.
 func (f *facts) native(of ast.NodeID) types.Type {
-	if t := f.Result.NativeTypeOf(of); !t.IsNil() {
+	if t := f.Result.NativeTypeOf(of); !t.IsNil() && !f.Result.Beside(of) {
 		return f.arena.Import(t)
 	}
 	return f.arena.ExplicitMixed()

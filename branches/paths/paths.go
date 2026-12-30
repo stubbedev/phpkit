@@ -49,11 +49,16 @@ type Declarations interface {
 	Function(name string) (codex.Member, bool)
 }
 
+const (
+	gotoFound   = "a goto leads through the function"
+	graphTooBig = "the graph of the function is too large"
+)
+
 var (
 	// ErrGoto is of a function with a goto, which may go round without a loop.
-	ErrGoto = errors.New("a goto leads through the function")
+	ErrGoto = errors.New(gotoFound)
 	// ErrTooLarge is of a function whose graph has more than 65536 nodes.
-	ErrTooLarge = errors.New("the graph of the function is too large")
+	ErrTooLarge = errors.New(graphTooBig)
 )
 
 // End is how a path is over.

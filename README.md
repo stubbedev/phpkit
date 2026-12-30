@@ -209,6 +209,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `symbols` | List what a file declares and includes |
 | `branches` | List every condition, operator, loop, match, switch, catch and finally of a file, and what each may come to |
 | `branches/ruledout` | Tell which of these outcomes cannot come about by the types there, and why |
+| `branches/paths` | Count and list the ways through a function, and tell those that contradict themselves |
 | `compiled` | Tell on which lines PHP puts instructions, as PCOV counts them, which of them jump, and lead what an extension saw back to an outcome |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
 | `consteval` | Evaluate constant expressions without running PHP |
