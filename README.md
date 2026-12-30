@@ -159,6 +159,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `search` | Find what a project declares by a part of its name |
 | `signature` | Write a declaration in one line with its full types, and find the parameter that an argument is for |
 | `highlight` | Find what every name of a file stands for, and what its other tokens are, to color them |
+| `hints` | Find the names of parameters and the types that code leaves out |
 | `stub` | Write a class, function or constant that `codex` knows as PHP |
 
 ### Formatting

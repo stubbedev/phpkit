@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+final class User
+{
+    public function __construct(public string $last_name, int ...$ages)
+    {
+    }
+
+    public function lastName(): string
+    {
+        return $this->last_name;
+    }
+
+    public static function make(string $last_name, bool $new = true): self
+    {
+        return new self($last_name, [[parameter name: ...ages]]1, 2);
+    }
+}
+
+function hinted(User $user, mixed $any, ?User $other, callable $run, string $text): void
+{
+    $made[[variable type: App\User]] = User::make($user->lastName());
+    $made[[variable type: App\User]] = User::make($user->last_name, [[parameter name: new]]false);
+    $made[[variable type: App\User]] = User::make([[parameter name: last_name]]'Doe', new: false);
+    $unknown = $any;
+    $user->lastName();
+    $any->call(1);
+    $run(1);
+    $twice[[variable type: array{2, 4}]] = array_map([[parameter name: callback]]fn ([[parameter type: 1|2]]$one)[[return type: 2|4]] => $one * 2, [[parameter name: array]][1, 2]);
+    $twice[[variable type: list<non-falsy-string>]] = array_map([[parameter name: callback]]function ([[parameter type: 1]]$one /* ) */) use ($text): string { return $text . $one; }, ...[[1]]);
+    $none[[variable type: Closure(): 'x']] = #[\Deprecated(message: 'x')] fn ()[[return type: 'x']] => 'x';
+    $length[[variable type: Closure(string): int<0, max>]] = \strlen(...);
+    str_replace([[parameter name: search]]'a', [[parameter name: replace]]'b', [[parameter name: subject]]$text);
+    [$first, $second] = [1, 2];
+    $text[[variable type: non-falsy-string]] .= 'x';
+}
