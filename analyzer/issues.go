@@ -1895,6 +1895,24 @@ func registeredCodes() iter.Seq[Code] {
 // String is the name of the code in reports, baselines and Config, such as undefined-variable.
 func (c Code) String() string { return codeTable[c].name }
 
+var (
+	deprecations = codes(DeprecatedUsage, DeprecatedSyntax, LaterDeprecated)
+	unnecessary  = codes(
+		UnreachableCode, UnusedVariable, UnusedParameter, UnusedPragma, UnusedAssignment, OverwrittenAssignment, UnusedExpression,
+		UnusedAssignmentFlow, UnreadVariable, RedundantAssignment, UnusedStep, UnusedStepFlow, UnusedForeachValue, UnusedForeachValueFlow,
+		UnusedForeachKey, UnusedForeachKeyFlow, UnusedCaughtFlow, UnusedArrayItem, UnusedArrayItemFlow, UnusedLabel, UselessCast,
+		UnusedMethod, UnusedClassConstant, UnusedConstructor, UnusedLocalParameter, UnusedLocalParameterFlow, UnusedConstructorParameter,
+		UnusedConstructorParameterFlow, UnusedClosureUse, UnusedClosureUseFlow, UnusedClosureParameter, UnnecessaryNullsafe,
+		UnnecessaryVarAnnotation, UnnecessaryCoalesce, DeadCatch,
+	)
+)
+
+// Deprecation tells whether an issue with the code is about something that is deprecated.
+func (c Code) Deprecation() bool { return deprecations.has(c) }
+
+// Unnecessary tells whether the place of an issue with the code is one that the program does without.
+func (c Code) Unnecessary() bool { return unnecessary.has(c) }
+
 // ParseCode finds the code whose String is name.
 func ParseCode(name string) (Code, bool) {
 	for c := range registeredCodes() {

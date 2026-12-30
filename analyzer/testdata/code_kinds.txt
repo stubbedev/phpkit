@@ -1,0 +1,6 @@
+# A code, and whether it is about something deprecated, and about code that nothing needs.
+deprecated-usage true false
+later-deprecated true false
+unused-variable false true
+unreachable-code false true
+undefined-variable false false
