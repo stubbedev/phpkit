@@ -139,6 +139,26 @@ func (s *Settings) Config(otherwise analyzer.Level) analyzer.Config {
 	return cfg
 }
 
+// PHP gives the version that the code of a project is for: that of the settings, or what its
+// composer.json asks for, or else the latest.
+func (s *Settings) PHP(fsys fs.FS, manifest string) (token.Version, error) {
+	if s.HasVersion {
+		return s.Version, nil
+	}
+	data, err := hostfs.ReadFile(fsys, manifest)
+	if errors.Is(err, fs.ErrNotExist) {
+		return token.Latest, nil
+	}
+	if err != nil {
+		return token.Latest, hostfs.ReadError(manifest, err)
+	}
+	version, err := composer.PHPVersion(data)
+	if errors.Is(err, composer.ErrNoRelease) {
+		return token.Latest, nil
+	}
+	return version, err
+}
+
 // Read gives the settings of the project in a directory: those of PHPStan, or of Psalm where it has
 // none of PHPStan. The error is fs.ErrNotExist when it has neither.
 func Read(host composer.Host, dir string) (Settings, error) {

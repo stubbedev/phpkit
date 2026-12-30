@@ -1,0 +1,6 @@
+# The top (empty for the root), a directory, the one that is found, and the files there are.
+"" /work/app/src /work /composer.jsonx /work/composer.json /work/app/composer.json
+/work/app /work/app/src /work/app /work/composer.json /work/app/composer.json
+/work /work/app/src /work/app /work/app/composer.json
+/work/app /work/app/src none /work/composer.json
+"" /work/app none /work/composer.json/x

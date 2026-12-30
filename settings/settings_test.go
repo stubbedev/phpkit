@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -37,6 +38,9 @@ const (
 	msgAccept    = "%q: accepted as %v: %v"
 	msgText      = "%q: writes %q, want %q"
 	msgLeft      = "%q: %d issues are left of %d"
+	versionCases = "versions.txt"
+	latest       = "latest"
+	msgPHP       = "%q: PHP %v, %v, want %v"
 	msgNoError   = "%s: got %v, want %v"
 )
 
@@ -141,4 +145,33 @@ func TestNoSettings(t *testing.T) {
 	if _, err := settings.Read(composertest.Host(t, composer.OSHost().FS), t.TempDir()); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf(msgNoError, t.Name(), err, fs.ErrNotExist)
 	}
+}
+
+func TestPHP(t *testing.T) {
+	for _, c := range casefile.Fixed(t, versionCases, 3) {
+		files := fstest.MapFS{}
+		if c[1] != token.TextNone {
+			files[composer.ManifestName] = &fstest.MapFile{Data: []byte(c[1])}
+		}
+		var set settings.Settings
+		if c[0] != token.TextNone {
+			set.Version, set.HasVersion = version(t, c[0]), true
+		}
+		want := version(t, c[2])
+		if got, err := set.PHP(files, string(filepath.Separator)+composer.ManifestName); err != nil || got != want {
+			t.Errorf(msgPHP, c, got, err, want)
+		}
+	}
+}
+
+func version(t *testing.T, text string) token.Version {
+	t.Helper()
+	if text == latest {
+		return token.Latest
+	}
+	v, err := token.ParseVersion(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
 }

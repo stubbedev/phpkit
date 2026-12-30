@@ -1,0 +1,5 @@
+# A file of the project, and the package that it is of.
+src/Cart.php app/shop
+vendor/a/tools/src/Tool.php a/tools
+vendor/a/tools-more/More.php a/tools-more
+vendor/composer/ClassLoader.php ""

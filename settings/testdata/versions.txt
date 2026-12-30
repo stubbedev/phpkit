@@ -1,0 +1,5 @@
+# The version of the settings, a composer.json (each empty for none), and the PHP that the code is for.
+8.1 "{\"require\": {\"php\": \"^8.3\"}}" 8.1
+"" "{\"require\": {\"php\": \"^8.3\"}}" 8.3
+"" "{}" latest
+"" "" latest
