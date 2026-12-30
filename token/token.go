@@ -289,6 +289,16 @@ const (
 	// In is between the target and the subject of a loop in the templates that have them in that order.
 	In
 
+	// What a template uses that PHP has no expression for, each before the name of it: a member of
+	// any kind, one of what may be null, a filter, a test, an operator, a function and a tag.
+	TemplateMember
+	TemplateSafeMember
+	TemplateFilter
+	TemplateTest
+	TemplateOperator
+	TemplateFunction
+	TemplateTag
+
 	NumKinds
 )
 
@@ -301,6 +311,13 @@ type spec struct {
 
 const (
 	phpIn                                = "T_IN"
+	phpTemplateMember                    = "T_TEMPLATE_MEMBER"
+	phpTemplateSafeMember                = "T_TEMPLATE_SAFE_MEMBER"
+	phpTemplateFilter                    = "T_TEMPLATE_FILTER"
+	phpTemplateTest                      = "T_TEMPLATE_TEST"
+	phpTemplateOperator                  = "T_TEMPLATE_OPERATOR"
+	phpTemplateFunction                  = "T_TEMPLATE_FUNCTION"
+	phpTemplateTag                       = "T_TEMPLATE_TAG"
 	phpInvalid                           = "T_INVALID"
 	phpInlineHTML                        = "T_INLINE_HTML"
 	phpOpenTag                           = "T_OPEN_TAG"
@@ -654,6 +671,14 @@ var specs = [NumKinds]spec{
 	Ampersand:    charSpec(CharAmpersand),
 
 	In: {php: phpIn},
+
+	TemplateMember:     {php: phpTemplateMember},
+	TemplateSafeMember: {php: phpTemplateSafeMember},
+	TemplateFilter:     {php: phpTemplateFilter},
+	TemplateTest:       {php: phpTemplateTest},
+	TemplateOperator:   {php: phpTemplateOperator},
+	TemplateFunction:   {php: phpTemplateFunction},
+	TemplateTag:        {php: phpTemplateTag},
 }
 
 // String is the name that PHP gives the token, as token_name() does, or the character for

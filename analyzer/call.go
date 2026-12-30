@@ -33,6 +33,8 @@ type argument struct {
 	unpack  bool
 	// mayLack tells that what is unpacked may have no value for the parameter.
 	mayLack bool
+	// implied tells that it is not written, as what a template passes to all it calls.
+	implied bool
 	// unset tells that the variable passed may not be set.
 	unset bool
 	// left is what the callee leaves in the variable, where only its body tells.
@@ -388,7 +390,13 @@ func isLambda(e ast.Expr) bool {
 }
 
 func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument {
-	mark := len(a.argBuf)
+	return a.argumentsAfter(nil, list, s, d)
+}
+
+// argumentsAfter reads the arguments of a call that has some before those that are written.
+func (a *Analyzer) argumentsAfter(lead []argument, list ast.ArgList, s *scope, d declared) []argument {
+	mark, before := len(a.argBuf), len(lead)
+	a.argBuf = append(a.argBuf, lead...)
 	if value := a.assigning.value; !value.IsNil() && value.Span() == d.at {
 		a.assigning.callee = d
 	}
@@ -399,7 +407,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	lambdas := false
 	for i, arg := range list.Args().All() {
 		at := argument{name: a.argumentName(arg), unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: a.strict&StrictUnpacking != 0 && a.holdsArguments(arg.Value(), s)}
-		a.noteArgument(d, i, arg)
+		a.noteArgument(d, before+i, arg)
 		literal := !arg.Unpack() && a.holdsLambda(arg.Value())
 		at.lambda = isLambda(arg.Value())
 		if at.lambda || literal && onlyLambdas(arg.Value()) {
@@ -408,11 +416,11 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		}
 		lambdas = lambdas || at.deferred
 		if !at.deferred && !literal {
-			a.argument(&at, arg, i, s, d)
+			a.argument(&at, arg, before+i, s, d)
 		}
 		a.argBuf = append(a.argBuf, at)
 		if literal && !at.deferred {
-			a.lambdaLiteral(d, i, a.argBuf[mark:], s)
+			a.lambdaLiteral(d, before+i, a.argBuf[mark:], s)
 		}
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
@@ -421,7 +429,8 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	if !lambdas {
 		return args
 	}
-	for i, arg := range list.Args().All() {
+	for written, arg := range list.Args().All() {
+		i := before + written
 		if !args[i].deferred {
 			continue
 		}
@@ -1334,11 +1343,22 @@ func (a *Analyzer) checkPassed(c callee, args []argument, matched []pairing, at 
 		a.namedArguments(c, args, matched, at)
 	default:
 		if given, counted := countedArguments(args); counted {
-			a.checkArity(arityOf(c, given, at))
+			n := arityOf(c, given, at)
+			n.allowed = max(n.allowed, impliedArguments(args))
+			a.checkArity(n)
 		} else {
 			a.spreadArity(c, args, at)
 		}
 	}
+}
+
+// impliedArguments counts those that are not written, which a function need not take.
+func impliedArguments(args []argument) int {
+	implied := 0
+	for implied < len(args) && args[implied].implied {
+		implied++
+	}
+	return implied
 }
 
 func countedArguments(args []argument) (int, bool) {

@@ -49,6 +49,7 @@ const (
 	KindCall
 	KindNew
 	KindMethodCall
+	KindTemplateUse
 	KindStaticCall
 	KindPropertyFetch
 	KindStaticPropertyFetch
@@ -110,7 +111,7 @@ const (
 	KindBadStmt
 )
 
-const NumKinds = 103
+const NumKinds = 104
 
 const (
 	kindNameInvalid             = "Invalid"
@@ -157,6 +158,7 @@ const (
 	kindNameCall                = "Call"
 	kindNameNew                 = "New"
 	kindNameMethodCall          = "MethodCall"
+	kindNameTemplateUse         = "TemplateUse"
 	kindNameStaticCall          = "StaticCall"
 	kindNamePropertyFetch       = "PropertyFetch"
 	kindNameStaticPropertyFetch = "StaticPropertyFetch"
@@ -263,6 +265,7 @@ var kindNames = [NumKinds]string{
 	KindCall:                kindNameCall,
 	KindNew:                 kindNameNew,
 	KindMethodCall:          kindNameMethodCall,
+	KindTemplateUse:         kindNameTemplateUse,
 	KindStaticCall:          kindNameStaticCall,
 	KindPropertyFetch:       kindNamePropertyFetch,
 	KindStaticPropertyFetch: kindNameStaticPropertyFetch,
@@ -358,6 +361,7 @@ var kindCategories = [NumKinds]category{
 	KindCall:                categoryExpr,
 	KindNew:                 categoryExpr,
 	KindMethodCall:          categoryExpr,
+	KindTemplateUse:         categoryExpr,
 	KindStaticCall:          categoryExpr,
 	KindPropertyFetch:       categoryExpr,
 	KindStaticPropertyFetch: categoryExpr,
@@ -444,6 +448,7 @@ var kindLayouts = [NumKinds]layout{
 	KindCall:                {inline: false, slots: []slot{slotChild, slotChild}},
 	KindNew:                 {inline: false, slots: []slot{slotChild, slotChild, slotChild}},
 	KindMethodCall:          {inline: false, slots: []slot{slotChild, slotChild, slotChild}},
+	KindTemplateUse:         {inline: false, slots: []slot{slotChild, slotChild, slotChild}},
 	KindStaticCall:          {inline: false, slots: []slot{slotChild, slotChild, slotChild}},
 	KindPropertyFetch:       {inline: false, slots: []slot{slotChild, slotChild}},
 	KindStaticPropertyFetch: {inline: false, slots: []slot{slotChild, slotChild}},
@@ -1717,6 +1722,43 @@ func (b *Builder) AddMethodCall(d MethodCallData) MethodCall {
 	w, at := b.reserve(3)
 	w[0], w[1], w[2] = uint32(d.Object.id), uint32(d.Name.id), uint32(d.Args.id)
 	return MethodCall{node: b.add(KindMethodCall, d.Span, token.Invalid, bit(d.Nullsafe, 0), at)}
+}
+
+type TemplateUse struct {
+	_ [0]*TemplateUse
+	node
+}
+
+func (TemplateUse) wrap(n node) TemplateUse { return TemplateUse{node: n} }
+
+func (TemplateUse) is(k Kind) bool { return k == KindTemplateUse }
+
+func (n TemplateUse) Expr() Expr { return Expr{node: n.node} }
+
+func (n TemplateUse) Parenthesized() bool { return n.flag(parenthesizedBit) }
+
+func (n TemplateUse) OuterSpan() Span { return n.outerSpan() }
+
+func (n TemplateUse) Object() Expr { return Expr{node: n.at(n.word(0))} }
+
+func (n TemplateUse) Name() Expr { return Expr{node: n.at(n.word(1))} }
+
+func (n TemplateUse) Use() token.Kind { return n.token() }
+
+func (n TemplateUse) Args() ArgList { return ArgList{node: n.at(n.word(2))} }
+
+type TemplateUseData struct {
+	Span   Span
+	Object Expr
+	Name   Expr
+	Use    token.Kind
+	Args   ArgList
+}
+
+func (b *Builder) AddTemplateUse(d TemplateUseData) TemplateUse {
+	w, at := b.reserve(3)
+	w[0], w[1], w[2] = uint32(d.Object.id), uint32(d.Name.id), uint32(d.Args.id)
+	return TemplateUse{node: b.add(KindTemplateUse, d.Span, d.Use, 0, at)}
 }
 
 type StaticCall struct {

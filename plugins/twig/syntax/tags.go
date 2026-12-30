@@ -35,7 +35,6 @@ const (
 	tagWith        = "with"
 	endPrefix      = "end"
 
-	wordNone    = "none"
 	wordWith    = "with"
 	wordFrom    = "from"
 	wordInto    = "into"
@@ -111,7 +110,7 @@ func (r *reader) tag() {
 		r.pos = l.to
 		r.expression(bindsLowest)
 	case tagBlock:
-		r.take(l)
+		r.use(token.TemplateTag, l)
 		r.imply(token.LeftParen)
 		if block := r.peek(); block.form == formName {
 			r.takeText(block)
@@ -125,14 +124,15 @@ func (r *reader) tag() {
 		r.imply(token.RightParen)
 		r.skip()
 	case tagApply:
-		r.take(l)
-		r.imply(token.LeftParen, token.RightParen, token.ObjectOperator)
-		o := r.method(operand{at: len(r.tokens) - 4})
+		text := len(r.tokens)
+		r.use(token.TemplateTag, l)
+		r.imply(token.LeftParen, token.RightParen, token.TemplateFilter)
+		o := r.filter(operand{at: text})
 		for more := true; more && o.shape != shapeNone; {
 			o, more = r.infix(o, bindsLowest)
 		}
 	case tagTypes:
-		r.take(l)
+		r.use(token.TemplateTag, l)
 		r.imply(token.LeftParen)
 		if mapping := r.peek(); mapping.form == formLeftBrace {
 			r.mapping(mapping)
@@ -147,7 +147,7 @@ func (r *reader) tag() {
 			r.skip()
 			return
 		}
-		r.take(l)
+		r.use(token.TemplateTag, l)
 		r.imply(token.LeftParen)
 		begun := len(r.tokens)
 		r.missing = false
@@ -189,8 +189,7 @@ func (r *reader) condition(kind token.Kind, l lexeme) {
 	r.imply(token.RightParen, token.Colon)
 }
 
-// otherwise reads an else. That of a loop runs if there was no item, which a call of a function
-// "else" stands for.
+// otherwise reads an else. That of a loop runs if there was no item, which the tag tells.
 func (r *reader) otherwise(l lexeme) {
 	last := len(r.forks) - 1
 	if last < 0 || r.forks[last] != forkFor {
@@ -200,7 +199,7 @@ func (r *reader) otherwise(l lexeme) {
 	}
 	r.forks[last] = forkForElse
 	r.imply(token.EndForeach, token.Semicolon, token.If, token.LeftParen)
-	r.take(l)
+	r.use(token.TemplateTag, l)
 	r.imply(token.LeftParen, token.RightParen, token.RightParen, token.Colon)
 }
 
@@ -228,8 +227,8 @@ func (r *reader) targets(between form) {
 	}
 }
 
-// set reads the assignment of one or more variables. That of the text up to {% endset %} is a call
-// of a function without a name.
+// set reads the assignment of one or more variables. That of the text up to {% endset %} is a tag
+// without a name.
 func (r *reader) set(l lexeme) {
 	r.pos = l.to
 	first := r.peek()
@@ -241,7 +240,7 @@ func (r *reader) set(l lexeme) {
 	case formComma:
 	case formEnd:
 		r.takeAs(token.Variable, first)
-		r.imply(token.Equals, token.Identifier, token.LeftParen, token.RightParen)
+		r.imply(token.Equals, token.TemplateTag, token.Identifier, token.LeftParen, token.RightParen)
 		return
 	default:
 		r.expression(bindsLowest)
@@ -268,7 +267,7 @@ func (r *reader) set(l lexeme) {
 
 // macro reads a macro as a function that is given to one of the name of the tag.
 func (r *reader) macro(l lexeme) {
-	r.take(l)
+	r.use(token.TemplateTag, l)
 	r.imply(token.LeftParen)
 	name := r.peek()
 	if name.form != formName {

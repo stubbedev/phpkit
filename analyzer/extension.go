@@ -306,6 +306,7 @@ type Extensions struct {
 	Generics       []GenericsExtension
 	Globals        []GlobalsExtension
 	Variables      []VariablesExtension
+	Templates      []TemplateExtension
 	Contracts      []ContractExtension
 	Checks         []CallCheckExtension
 	Guards         []GuardingExtension
@@ -330,6 +331,7 @@ func join(sets ...Extensions) Extensions {
 		out.Generics = append(out.Generics, s.Generics...)
 		out.Globals = append(out.Globals, s.Globals...)
 		out.Variables = append(out.Variables, s.Variables...)
+		out.Templates = append(out.Templates, s.Templates...)
 		out.Contracts = append(out.Contracts, s.Contracts...)
 		out.Checks = append(out.Checks, s.Checks...)
 		out.Guards = append(out.Guards, s.Guards...)
@@ -422,6 +424,7 @@ type hooks struct {
 	generics       []GenericsExtension
 	globals        []GlobalsExtension
 	variables      []VariablesExtension
+	templates      []TemplateExtension
 	contracts      []ContractExtension
 	declarations   []DeclarationExtension
 	lower          []byte
@@ -449,7 +452,7 @@ func newHooks(e Extensions) hooks {
 		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), parameterTypes: prepare(e.ParameterTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		closureParams: prepare(e.ClosureParams),
 		selfOuts:      prepare(e.SelfOuts), checks: prepare(checks),
-		methods: e.Methods, refusals: e.Refusals, properties: e.Properties, propertyTypes: e.PropertyTypes, arrayAccesses: e.ArrayAccesses, generics: e.Generics, globals: e.Globals, variables: e.Variables, contracts: e.Contracts,
+		methods: e.Methods, refusals: e.Refusals, properties: e.Properties, propertyTypes: e.PropertyTypes, arrayAccesses: e.ArrayAccesses, generics: e.Generics, globals: e.Globals, variables: e.Variables, templates: e.Templates, contracts: e.Contracts,
 		declarations: e.Declarations,
 	}
 }

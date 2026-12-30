@@ -21,6 +21,7 @@ const (
 	goldenSuffix = ".txt"
 	indentUnit   = "  "
 	lineNode     = "%s%s %q\n"
+	lineUse      = "%s%s %s %q\n"
 	lineError    = "%d: %s\n"
 	errOutside   = "%s at %v is not within the %s at %v"
 	own          = "testdata/own" + syntax.Extension
@@ -69,7 +70,11 @@ func TestTemplates(t *testing.T) {
 			}
 			var show func(n ast.Node, depth int)
 			show = func(n ast.Node, depth int) {
-				fmt.Fprintf(&out, lineNode, strings.Repeat(indentUnit, depth), n.Kind(), n.Span().Text(src))
+				if use, ok := ast.As[ast.TemplateUse](n); ok {
+					fmt.Fprintf(&out, lineUse, strings.Repeat(indentUnit, depth), n.Kind(), use.Use(), n.Span().Text(src))
+				} else {
+					fmt.Fprintf(&out, lineNode, strings.Repeat(indentUnit, depth), n.Kind(), n.Span().Text(src))
+				}
 				ast.Children(n, func(c ast.Node) {
 					if c.Span().Start < n.Span().Start || c.Span().End > n.Span().End {
 						t.Errorf(errOutside, c.Kind(), c.Span(), n.Kind(), n.Span())

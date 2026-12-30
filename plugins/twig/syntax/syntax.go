@@ -1,9 +1,9 @@
 // Package syntax reads the templates of Twig as PHP that stands where the template has it.
 //
-// What Twig writes in another way becomes tokens of PHP in the same order: a.b is a property by the
-// ".", a|f(b) a call of the method f by the "|", and a is odd one of the method odd. What is only
-// implied, such as the parentheses that the precedence of Twig asks for, becomes tokens without
-// text. A tag that PHP has no statement for is a call of a function with its name.
+// What Twig writes in another way becomes tokens of PHP in the same order, and what PHP has nothing
+// for an ast.TemplateUse: a member, a filter, a test, a function, an operator such as "in", and a tag
+// that is no statement of PHP. What is only implied, such as the parentheses that the precedence of
+// Twig asks for, becomes tokens without text.
 package syntax
 
 import (
@@ -15,6 +15,15 @@ import (
 
 // Extension is how the names of templates end.
 const Extension = ".twig"
+
+const (
+	// Slice is the name that the filter of a[1:2] has, and SliceStart that of a[:2], which has no
+	// start among its arguments.
+	Slice      = "["
+	SliceStart = "[:"
+	// WordNone is null.
+	WordNone = "none"
+)
 
 const (
 	commentClose      = "#}"
@@ -150,6 +159,12 @@ func (r *reader) imply(kinds ...token.Kind) {
 	for _, kind := range kinds {
 		r.word(kind, at, at)
 	}
+}
+
+// use takes the name of what the language has in place of PHP.
+func (r *reader) use(as token.Kind, l lexeme) {
+	r.word(as, l.from, l.from)
+	r.takeAs(token.Identifier, l)
 }
 
 func (r *reader) take(l lexeme) { r.takeAs(specs[l.form].kind, l) }

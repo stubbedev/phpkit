@@ -150,6 +150,8 @@ func (a *Analyzer) narrowEach(cond ast.Expr, s *scope, truthy bool) {
 		if !a.outwritten[as.Target().ID()] {
 			a.narrow(as.Target(), s, truthy)
 		}
+	case ast.KindTemplateUse:
+		a.narrowTemplateUse(ast.Narrow[ast.TemplateUse](cond), s, truthy)
 	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindConstFetch:
 		a.narrowTruthiness(cond, s, truthy)
 	case ast.KindArrayDimFetch:
@@ -633,6 +635,8 @@ func inner(e ast.Expr) ast.Expr {
 		return ast.Narrow[ast.PropertyFetch](e).Object()
 	case ast.KindMethodCall:
 		return ast.Narrow[ast.MethodCall](e).Object()
+	case ast.KindTemplateUse:
+		return ast.Narrow[ast.TemplateUse](e).Object()
 	case ast.KindArrayDimFetch:
 		return ast.Narrow[ast.ArrayDimFetch](e).Array()
 	}
@@ -826,6 +830,9 @@ func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
 		return a.appendProperty(append(a.appendPath(b, p.Object()), pathSeparator...), p)
+	case ast.KindTemplateUse:
+		u := ast.Narrow[ast.TemplateUse](e)
+		return append(append(a.appendPath(b, u.Object()), pathSeparator...), u.Name().Span().Text(a.src.Text)...)
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)
 		return append(a.appendOperand(append(a.appendPath(b, d.Array()), dimOpen...), d.Dim()), token.CharRightBracket)
@@ -894,7 +901,7 @@ func pathable(e ast.Expr) bool { return steady(e) && !shortCircuits(e) }
 func shortCircuits(e ast.Expr) bool {
 	for {
 		switch e.Kind() {
-		case ast.KindPropertyFetch, ast.KindMethodCall, ast.KindArrayDimFetch:
+		case ast.KindPropertyFetch, ast.KindMethodCall, ast.KindArrayDimFetch, ast.KindTemplateUse:
 			if nullsafe(e) {
 				return true
 			}
@@ -919,6 +926,11 @@ func steady(e ast.Expr) bool {
 				return false
 			}
 			e = p.Object()
+		case ast.KindTemplateUse:
+			if !isTemplateMember(e) {
+				return false
+			}
+			e = ast.Narrow[ast.TemplateUse](e).Object()
 		case ast.KindArrayDimFetch:
 			d := ast.Narrow[ast.ArrayDimFetch](e)
 			if !pure(d.Dim()) {

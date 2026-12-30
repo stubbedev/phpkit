@@ -98,6 +98,9 @@ type Use struct {
 	Closure     ast.NodeID
 	Why         Unknown
 	Method      string
+	// Leading counts the arguments that a template gives before those that it writes: the object of
+	// a filter as the last one, and what the callee asks for before.
+	Leading int
 }
 
 // Unknown is why it is not known what is used.
@@ -269,7 +272,7 @@ func (r Result) Uses(n ast.NodeID) []Use {
 		case c.why != 0:
 			add(Use{Kind: c.kind, Why: c.why, Class: r.inspection.nameAt(c.class), Method: r.inspection.nameAt(c.name)})
 		case c.from == 0:
-			add(Use{Kind: c.kind, Class: r.inspection.nameAt(c.class), Name: r.inspection.nameAt(c.name)})
+			add(Use{Kind: c.kind, Class: r.inspection.nameAt(c.class), Name: r.inspection.nameAt(c.name), Leading: int(c.leading)})
 		default:
 			made, all := r.made(c.from)
 			for _, u := range made {

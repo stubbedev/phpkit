@@ -10,6 +10,9 @@ func MemberAccess(n Node) (receiver, name Expr, static bool) {
 	case KindPropertyFetch:
 		f := PropertyFetch{node: n.node}
 		return f.Object(), f.Name(), false
+	case KindTemplateUse:
+		u := TemplateUse{node: n.node}
+		return u.Object(), u.Name(), false
 	case KindStaticCall:
 		c := StaticCall{node: n.node}
 		return c.Class(), c.Name(), true

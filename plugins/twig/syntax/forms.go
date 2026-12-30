@@ -103,7 +103,7 @@ const (
 )
 
 // operator is one between two operands. It has the kind Identifier if PHP has none like it, which
-// makes it a method of its left side.
+// makes it a use of the template by its name.
 type operator struct {
 	kind  token.Kind
 	binds int
@@ -142,7 +142,7 @@ var specs = [numForms]spec{
 	formCoalesce:       {token.TextCoalesce, token.Coalesce, operator{kind: token.Coalesce, binds: bindsCoalesce, right: true}},
 	formPower:          {token.TextPow, token.Pow, operator{kind: token.Pow, binds: bindsPower, right: true}},
 	formElvis:          {text: textElvis, kind: token.Question},
-	formSafeDot:        {text: textSafeDot, kind: token.NullsafeObjectOperator},
+	formSafeDot:        {text: textSafeDot, kind: token.TemplateSafeMember},
 	formRange:          {textRange, token.BadCharacter, operator{kind: token.Identifier, binds: bindsRange}},
 	formFloor:          {textFloor, token.BadCharacter, operator{kind: token.Identifier, binds: bindsProduct}},
 	formLeftParen:      {text: string(rune(token.CharLeftParen)), kind: token.LeftParen},
@@ -151,11 +151,11 @@ var specs = [numForms]spec{
 	formRightBracket:   {text: string(rune(token.CharRightBracket)), kind: token.RightBracket},
 	formLeftBrace:      {text: string(rune(token.CharLeftBrace)), kind: token.LeftBracket},
 	formRightBrace:     {text: string(rune(token.CharRightBrace)), kind: token.RightBracket},
-	formDot:            {text: string(rune(token.CharDot)), kind: token.ObjectOperator},
+	formDot:            {text: string(rune(token.CharDot)), kind: token.TemplateMember},
 	formComma:          {text: string(rune(token.CharComma)), kind: token.Comma},
 	formColon:          {text: string(rune(token.CharColon)), kind: token.Colon},
 	formQuestion:       {text: string(rune(token.CharQuestion)), kind: token.Question},
-	formFilter:         {text: string(rune(token.CharVerticalBar)), kind: token.ObjectOperator},
+	formFilter:         {text: string(rune(token.CharVerticalBar)), kind: token.TemplateFilter},
 	formConcat:         {string(rune(token.CharTilde)), token.Dot, operator{kind: token.Dot, binds: bindsConcat, chains: true}},
 	formAssign:         {text: string(rune(token.CharEquals)), kind: token.Equals},
 	formPlus:           {string(rune(token.CharPlus)), token.Plus, operator{kind: token.Plus, binds: bindsSum, chains: true}},

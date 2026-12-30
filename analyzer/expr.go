@@ -160,7 +160,7 @@ func (a *Analyzer) settleReached(e ast.Expr, s *scope) types.Type {
 
 func readsPath(kind ast.Kind) bool {
 	switch kind {
-	case ast.KindVariable, ast.KindVariableVariable, ast.KindArrayDimFetch, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+	case ast.KindVariable, ast.KindVariableVariable, ast.KindArrayDimFetch, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindTemplateUse:
 		return true
 	}
 	return false
@@ -436,6 +436,8 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.callEffect(e, a.written(a.methodCall(ast.Narrow[ast.MethodCall](e), s), s), s)
 	case ast.KindStaticCall:
 		return a.callEffect(e, a.written(a.staticCall(ast.Narrow[ast.StaticCall](e), s), s), s)
+	case ast.KindTemplateUse:
+		return a.callEffect(e, a.templateUse(ast.Narrow[ast.TemplateUse](e), s), s)
 	case ast.KindPropertyFetch:
 		return a.propertyFetch(ast.Narrow[ast.PropertyFetch](e), s)
 	case ast.KindStaticPropertyFetch:

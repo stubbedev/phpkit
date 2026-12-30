@@ -288,6 +288,15 @@ type MethodCall struct {
 	Args *ArgList
 }
 
+type TemplateUse struct {
+	Span
+	Object Expr
+	Name   Expr
+	Use    token.Kind
+	expr
+	Args *ArgList
+}
+
 type StaticCall struct {
 	expr
 	Span

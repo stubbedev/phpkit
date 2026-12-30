@@ -13,11 +13,13 @@ import (
 	"github.com/stubbedev/phpkit/internal/offheap"
 	"github.com/stubbedev/phpkit/internal/treetest"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
 	syntaxFixture       = "testdata/syntax.php"
+	templateFixture     = "testdata/template.twig"
 	cleanFileCases      = "clean_files.txt"
 	docBeforeCases      = "doc_before.txt"
 	badSource           = "<?php class C { 1 } $x = ; }"
@@ -89,8 +91,14 @@ func TestWalkReachesEveryNodeKind(t *testing.T) {
 		t.Fatalf(errFixtureErrors, good.Errors)
 	}
 	bad := mustParse(t, badSource, token.Latest)
+	template, err := os.ReadFile(templateFixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree, err := parser.ParseWith(syntax.Lexer(nil), string(template), token.Latest)
+	treetest.Keep(t, tree, err)
 	seen := map[ast.Kind]bool{}
-	for _, file := range []*ast.File{good, bad} {
+	for _, file := range []*ast.File{good, bad, tree} {
 		ast.Walk(file.Program(), func(n ast.Node) bool {
 			seen[n.Kind()] = true
 			return true

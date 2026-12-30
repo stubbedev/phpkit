@@ -110,13 +110,17 @@ func (r *reader) named(l lexeme, o operand) operand {
 		r.operand(bindsNot)
 		o.shape = shapeOperation
 		return o
-	case token.TextTrue, token.TextFalse, token.TextNull, wordNone, upperTrue, upperFalse, upperNull, upperNone:
+	case token.TextTrue, token.TextFalse, token.TextNull, upperTrue, upperFalse, upperNull:
 		r.take(l)
 		o.shape = shapeLiteral
 		return o
+	case WordNone, upperNone:
+		r.use(token.TemplateFunction, l)
+		o.shape = shapePlace
+		return o
 	}
 	if r.behind(l).form == formLeftParen {
-		r.take(l)
+		r.use(token.TemplateFunction, l)
 		r.arguments()
 		o.shape = shapePlace
 		return o
@@ -308,7 +312,7 @@ func (r *reader) infix(o operand, binds int) (operand, bool) {
 	case formFilter:
 		r.place(o)
 		r.take(l)
-		return r.method(o), true
+		return r.filter(o), true
 	case formName:
 		return r.infixWord(l, o, binds)
 	case formArrow:
@@ -375,7 +379,7 @@ func (r *reader) ternary(l lexeme, o operand) {
 func (r *reader) binary(l lexeme, op operator, o operand) operand {
 	if op.kind == token.Identifier {
 		r.place(o)
-		r.imply(token.ObjectOperator)
+		r.imply(token.TemplateOperator)
 		r.takeAs(op.kind, l)
 		r.imply(token.LeftParen)
 		r.expression(op.binds + 1)
@@ -417,7 +421,7 @@ func (r *reader) infixWord(l lexeme, o operand, binds int) (operand, bool) {
 	return o, false
 }
 
-// test reads a test: one of PHP if that has it, and a method of what is tested otherwise.
+// test reads a test: an operator of PHP if that has it, and one by its name otherwise.
 func (r *reader) test(is lexeme, o operand) operand {
 	at, not := is.to, phrase(r.src[is.from:], wordIs+blank+wordNot)
 	if not > 0 {
@@ -430,7 +434,7 @@ func (r *reader) test(is lexeme, o operand) operand {
 	if not > 0 {
 		identical = token.IsNotIdentical
 	}
-	if phrase(name, token.TextNull) > 0 {
+	if phrase(name, token.TextNull) > 0 || phrase(name, WordNone) > 0 {
 		r.close(o)
 		r.takeAs(identical, lexeme{from: is.from, to: at})
 		r.take(r.peek())
@@ -451,7 +455,7 @@ func (r *reader) test(is lexeme, o operand) operand {
 		o.at++
 	}
 	r.place(o)
-	r.takeAs(token.ObjectOperator, lexeme{from: is.from, to: at})
+	r.takeAs(token.TemplateTest, lexeme{from: is.from, to: at})
 	length := phrase(name, testDivisible)
 	divisible := length > 0
 	if !divisible {
@@ -505,8 +509,8 @@ func (r *reader) member(l lexeme, o operand) operand {
 	return whole
 }
 
-// method reads the name and the arguments of a filter.
-func (r *reader) method(o operand) operand {
+// filter reads the name and the arguments of one.
+func (r *reader) filter(o operand) operand {
 	whole := operand{at: o.at, shape: shapePlace}
 	if r.accept(formName) {
 		r.arguments()
@@ -514,13 +518,13 @@ func (r *reader) method(o operand) operand {
 	return whole
 }
 
-// item reads an item, or a part as a[1:2], which is a call of a method "[", or "[:" without a start.
+// item reads an item, or a part as a[1:2], which is a filter of the name Slice, or SliceStart without a start.
 func (r *reader) item(l lexeme, o operand) operand {
 	r.place(o)
 	whole := operand{at: o.at, shape: shapePlace}
 	open := len(r.tokens)
 	if colon := r.behind(l); colon.form == formColon {
-		r.imply(token.ObjectOperator)
+		r.imply(token.TemplateFilter)
 		r.takeAs(token.Identifier, lexeme{from: l.from, to: colon.to})
 		r.imply(token.LeftParen)
 		r.expression(bindsLowest)
@@ -535,7 +539,7 @@ func (r *reader) item(l lexeme, o operand) operand {
 	}
 	r.tokens[len(r.tokens)-1].Kind = token.Comma
 	r.tokens[open].Kind = token.Identifier
-	r.insert(open, token.ObjectOperator)
+	r.insert(open, token.TemplateFilter)
 	r.insert(open+2, token.LeftParen)
 	r.expression(bindsLowest)
 	r.closeSlice()

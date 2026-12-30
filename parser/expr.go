@@ -143,7 +143,7 @@ func (p *parser) canFollow(e ast.Expr, k token.Kind) bool {
 	case ast.KindLiteral:
 		lit, _ := ast.As[ast.Literal](e)
 		return lit.Token() == token.ConstantString
-	case ast.KindArray:
+	case ast.KindArray, ast.KindTemplateUse:
 		return true
 	case ast.KindConstFetch:
 		return p.version >= token.PHP80 || k == token.LeftBracket || k == token.LeftParen || k == token.DoubleColon
@@ -459,6 +459,8 @@ func (p *parser) primary() ast.Expr {
 		return p.b.AddVariable(ast.VariableData{Span: p.span(start)}).Expr()
 	case token.Dollar:
 		return p.variableVariable()
+	case token.TemplateFunction, token.TemplateTag:
+		return p.templateUse(ast.Expr{}, start)
 	case token.IntegerLiteral, token.FloatLiteral:
 		if e, ok := lexer.OctalError(p.src, p.next()); ok {
 			p.lexical(e)
@@ -631,6 +633,8 @@ func (p *parser) postfix(e ast.Expr, start uint32) ast.Expr {
 			} else {
 				e = p.propertyFetch(e, name, nullsafe, start)
 			}
+		case token.TemplateMember, token.TemplateSafeMember, token.TemplateFilter, token.TemplateTest, token.TemplateOperator:
+			e = p.templateUse(e, start)
 		case token.DoubleColon:
 			p.next()
 			e = p.staticMember(e, start)
@@ -644,6 +648,29 @@ func (p *parser) postfix(e ast.Expr, start uint32) ast.Expr {
 			return e
 		}
 	}
+}
+
+// templateUse reads what a template uses by a name, on an object or without one.
+func (p *parser) templateUse(object ast.Expr, start uint32) ast.Expr {
+	use := p.next().Kind
+	var name ast.Expr
+	switch nameStart := p.start(); p.peek() {
+	case token.Identifier:
+		p.next()
+		name = p.identifierExpr(nameStart)
+	case token.LeftBrace:
+		p.next()
+		name = p.expr()
+		p.expect(token.RightBrace)
+	default:
+		p.unexpected(msgExpected + descMemberName)
+		name = p.badExpr(nameStart)
+	}
+	var args ast.ArgList
+	if p.peek() == token.LeftParen {
+		args = p.args()
+	}
+	return p.b.AddTemplateUse(ast.TemplateUseData{Object: object, Name: name, Use: use, Args: args, Span: p.span(start)}).Expr()
 }
 
 func (p *parser) propertyFetch(object, name ast.Expr, nullsafe bool, start uint32) ast.Expr {

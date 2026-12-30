@@ -26,6 +26,8 @@ func ArgsOf(n Node) ArgList {
 		return Narrow[Call](n).Args()
 	case KindMethodCall:
 		return Narrow[MethodCall](n).Args()
+	case KindTemplateUse:
+		return Narrow[TemplateUse](n).Args()
 	case KindStaticCall:
 		return Narrow[StaticCall](n).Args()
 	case KindNew:

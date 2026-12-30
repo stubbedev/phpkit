@@ -83,7 +83,8 @@ type calleeRef struct {
 	kind   UseKind
 	direct bool
 	// why is of a use that is not known, whose class and name are those of its doubt.
-	why Unknown
+	why     Unknown
+	leading uint8
 }
 
 const nodesPerWord = 32
@@ -280,6 +281,8 @@ type calleeSite struct {
 	pass   uint32
 	user   uint32
 	direct bool
+	// leading counts what is given before the arguments that are written.
+	leading uint8
 }
 
 type calleeFrame struct {
@@ -300,11 +303,14 @@ type callRange struct {
 	first, last uint32
 }
 
-func (a *Analyzer) enterCallee(n ast.NodeID) calleeFrame {
+func (a *Analyzer) enterCallee(n ast.NodeID) calleeFrame { return a.enterCalleeAfter(n, 0) }
+
+// enterCalleeAfter is enterCallee for a call that is given some arguments before those it writes.
+func (a *Analyzer) enterCalleeAfter(n ast.NodeID, leading int) calleeFrame {
 	outer := calleeFrame{site: a.calleeSite, sources: a.enterSources()}
 	if a.rec != nil {
 		a.rec.passes++
-		a.calleeSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user, direct: true}
+		a.calleeSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user, direct: true, leading: uint8(leading)}
 		if a.rec.traced {
 			a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite})
 		}
@@ -390,7 +396,7 @@ func (in *recorder) addCallee(r resolution, first uint32) {
 	if r.doubt.why != 0 {
 		named = Callee{Class: r.doubt.class, Name: r.doubt.method}
 	}
-	in.addRef(calleeRef{class: in.name(named.Class), name: in.name(named.Name), from: r.from, kind: r.kind, direct: r.site.direct, why: r.doubt.why}, first)
+	in.addRef(calleeRef{class: in.name(named.Class), name: in.name(named.Name), from: r.from, kind: r.kind, direct: r.site.direct, why: r.doubt.why, leading: r.site.leading}, first)
 }
 
 // addRef adds what a node uses to those from the first on, once.
