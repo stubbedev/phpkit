@@ -1,0 +1,6 @@
+# The code after a line break was typed at the cursor, and what becomes of it.
+"/**\n|\n */\nfunction f() {}" "/**\n * \n */\nfunction f() {}"
+"class A {\n    /**\n     * A.\n    |\n     */\n    public $a;\n}" "class A {\n    /**\n     * A.\n     * \n     */\n    public $a;\n}"
+"/**\n * |\n */" "/**\n * \n */"
+"/** |a */" "/** a */"
+"f();\n|\n" "f();\n\n"

@@ -1,0 +1,8 @@
+# The code with the cursor, and what was ended there.
+"$a = 1;| $b = 2;" "$a = 1;"
+"if ($a) { f(); }| g();" "if ($a) { f(); }"
+"class A { function f() { return 1;| } }" "return 1;"
+"class A { function f() { return 1; }| }" "function f() { return 1; }"
+"$a =| 1;" ""
+"f(|" ""
+"if ($a) { f();|" ""

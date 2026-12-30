@@ -64,3 +64,13 @@ func closers(text string) string {
 	slices.Reverse(open)
 	return strings.Join(open, token.TextNone)
 }
+
+// DocAt gives the docblock that an offset is in.
+func DocAt(tree *ast.File, off uint32) (ast.DocComment, bool) {
+	for doc := range tree.Docs() {
+		if doc.Doc.Start < off && off < doc.Doc.End {
+			return doc, true
+		}
+	}
+	return ast.DocComment{}, false
+}
