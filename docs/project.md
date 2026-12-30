@@ -31,6 +31,9 @@ if err := autoload.AddPSR4(`Drupal\node\`, filepath.Join(root, "core", "modules"
 - `Autoload.Root()` gives the rules that the project's own `composer.json` has,
   those for development apart; `LocateRules` gives them without loading the
   maps, and `Rules.Namespace` the namespace of a directory by them.
+- `Load` gives `ErrNoManifest` for a directory without a `composer.json`, and
+  `Bare` loads it as a project without rules and packages. `project.Root`, and
+  with it a session, does so by itself.
 - `Locate` finds the project root and vendor dir the same way without reading
   the maps, for `Installed` or when only the layout is needed.
 - `PHPVersion` gives the version of PHP that a `composer.json` is for: that of

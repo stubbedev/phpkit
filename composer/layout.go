@@ -1,7 +1,9 @@
 package composer
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"path/filepath"
 	"strings"
@@ -123,6 +125,9 @@ func locate(host Host, dir string) (Layout, manifest, *physicalPaths, error) {
 	m, data, err := readManifest(host.FS, name)
 	if err != nil && fromEnv && hostfs.IsDir(host.FS, name) {
 		err = fmt.Errorf(errManifestDir, manifestEnv, name, ErrManifestDir)
+	}
+	if !fromEnv && errors.Is(err, fs.ErrNotExist) {
+		err = noManifest{err}
 	}
 	if err != nil {
 		return Layout{}, m, nil, err

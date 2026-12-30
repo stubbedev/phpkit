@@ -3,8 +3,11 @@ package composer
 import "errors"
 
 var (
-	ErrFormat       = errors.New(msgFormat)
-	ErrRule         = errors.New(msgRule)
+	ErrFormat = errors.New(msgFormat)
+	ErrRule   = errors.New(msgRule)
+	// ErrNoManifest is that of Load and Locate for a directory without a composer.json. Bare
+	// loads one all the same.
+	ErrNoManifest   = errors.New(msgNoManifest)
 	ErrManifestDir  = errors.New(msgManifestDir)
 	ErrSetting      = errors.New(msgSetting)
 	ErrEnvironment  = errors.New(msgEnvironment)
@@ -24,6 +27,7 @@ var (
 )
 
 const (
+	msgNoManifest    = "there is no composer.json"
 	msgFormat        = "not in the form Composer writes"
 	msgNotGenerated  = "no generated autoload maps"
 	msgRule          = "not a rule Composer's ClassLoader accepts"

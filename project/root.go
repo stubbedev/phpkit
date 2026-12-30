@@ -1,6 +1,7 @@
 package project
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/stubbedev/phpkit/composer"
@@ -15,12 +16,24 @@ type Root struct {
 	Version token.Version
 }
 
+// Autoload loads Composer's rules for the project. One without a composer.json has none.
+func (r Root) Autoload() (*composer.Autoload, error) {
+	autoload, err := composer.Load(r.Host, r.Dir)
+	if errors.Is(err, composer.ErrNoManifest) {
+		autoload, err = composer.Bare(r.Host, r.Dir)
+	}
+	if err != nil {
+		return nil, fmt.Errorf(errAutoload, r.Dir, err)
+	}
+	return autoload, nil
+}
+
 // Sources loads Composer's autoload rules and lists the PHP files of the
 // project and its packages.
 func (r Root) Sources() (*composer.Autoload, []string, error) {
-	autoload, err := composer.Load(r.Host, r.Dir)
+	autoload, err := r.Autoload()
 	if err != nil {
-		return nil, nil, fmt.Errorf(errAutoload, r.Dir, err)
+		return nil, nil, err
 	}
 	sources, err := Workspace{FS: r.Host.FS, Dir: r.Dir, Autoload: autoload}.Sources()
 	if err != nil {

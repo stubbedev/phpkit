@@ -252,7 +252,7 @@ func (s *Session) References(ctx context.Context, of ...Symbol) ([]Reference, er
 	return search.found, nil
 }
 
-// ReferencesIn is References in one analysed file only.
+// ReferencesIn is References in one file only, which may be one that PHP or a plugin declares.
 func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
 	seen, err := s.InspectUses(path)
 	if err != nil {
@@ -260,6 +260,13 @@ func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
 	}
 	search := s.widened(of)
 	s.findIn(search, path, seen)
+	if _, ok := s.written(path); ok {
+		for _, one := range of {
+			if at, ok := s.Declaration(one); ok && at.Path == path {
+				search.found = append(search.found, Reference{Location: at, Kind: ReferenceDeclares})
+			}
+		}
+	}
 	return search.found, nil
 }
 

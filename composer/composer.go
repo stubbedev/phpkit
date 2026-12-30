@@ -118,6 +118,28 @@ func Load(host Host, dir string) (*Autoload, error) {
 	return a, nil
 }
 
+// noManifest is ErrNoManifest that says what it says of the file.
+type noManifest struct{ error }
+
+func (e noManifest) Unwrap() error      { return e.error }
+func (noManifest) Is(target error) bool { return target == ErrNoManifest }
+
+// Bare gives the project at dir, an absolute path, that has no composer.json: one without rules
+// and packages. Composer would keep the latter in the directory vendor.
+func Bare(host Host, dir string) (*Autoload, error) {
+	if !filepath.IsAbs(dir) {
+		return nil, fmt.Errorf(errNotAbsolute, dir)
+	}
+	paths := newPhysicalPaths(host.FS)
+	dir, err := paths.resolve(dir, dir)
+	if err != nil {
+		return nil, err
+	}
+	layout := Layout{Dir: dir, VendorDir: filepath.Join(dir, defaultVendorDir), Manifest: filepath.Join(dir, ManifestName)}
+	a := &Autoload{source: Manifest, layout: layout, psr4At: map[string]int{}, classMap: map[string]string{}}
+	return a, a.followLinks(paths)
+}
+
 // Source tells whether the rules are from the maps that Composer generated or from
 // composer.json, which knows nothing of the dependencies.
 func (a *Autoload) Source() Source    { return a.source }
