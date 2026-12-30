@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/stub"
 	"github.com/stubbedev/phpkit/token"
@@ -102,4 +103,16 @@ func (s *Session) Source(path string) (src string, err error) {
 		return token.TextNone, fmt.Errorf(errSource, path, err)
 	}
 	return f.input.Src, nil
+}
+
+// Tree gives the source and the tree of an analysed file as the session has them, without
+// analysing it. The tree tells what PHP does not parse, and is shared: do not close it.
+func (s *Session) Tree(path string) (src string, tree *ast.File, err error) {
+	s.gate.read()
+	defer s.gate.leave()
+	f, err := s.file(path)
+	if err != nil {
+		return token.TextNone, nil, fmt.Errorf(errSource, path, err)
+	}
+	return f.input.Src, f.input.Tree, nil
 }

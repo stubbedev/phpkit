@@ -76,7 +76,12 @@ func TestSource(t *testing.T) {
 	if src, err := s.Source(path); src != seen.Src || err != nil {
 		t.Errorf(errContext, src, seen.Src)
 	}
-	if _, err := s.Source(noDeclaration); !errors.Is(err, session.ErrNotAnalysed) {
-		t.Errorf(errNotAnalysed, noDeclaration, err)
+	if src, tree, err := s.Tree(path); src != seen.Src || tree != seen.Tree || err != nil {
+		t.Errorf(errContext, src, seen.Src)
+	}
+	_, _, err = s.Tree(noDeclaration)
+	_, errSource := s.Source(noDeclaration)
+	if !errors.Is(err, session.ErrNotAnalysed) || !errors.Is(errSource, session.ErrNotAnalysed) {
+		t.Errorf(errNotAnalysed, noDeclaration, errors.Join(err, errSource))
 	}
 }
