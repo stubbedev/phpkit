@@ -87,7 +87,7 @@ variable { n}
 variable { total}
 	names.php:42:6 declares total = 0
 	names.php:43:37 names total
-	names.php:43:66 names total
+	names.php:43:66 names total, written
 	names.php:44:44 names total
 	names.php:45:58 names total
 	names.php:48:20 names total
@@ -123,24 +123,24 @@ function { Names\sums}
 	names.php:52:10 declares sums
 variable { calls}
 	names.php:54:13 declares calls = 0
-	names.php:66:41 names calls
+	names.php:66:41 names calls, written
 variable { sum}
 	names.php:55:6 declares sum = 0
-	names.php:58:10 names sum
+	names.php:58:10 names sum, written
 	names.php:66:13 names sum
 variable { at}
-	names.php:56:24 declares at
+	names.php:56:24 declares at, written
 	names.php:58:26 names at
 variable { item}
-	names.php:56:31 declares item
+	names.php:56:31 declares item, written
 	names.php:57:23 names item
 	names.php:58:18 names item
 variable { first}
-	names.php:61:11 declares first
+	names.php:61:11 declares first, written
 	names.php:63:10 names first = $second = $e->getLine()
 	names.php:66:20 names first
 variable { second}
-	names.php:61:26 declares second
+	names.php:61:26 declares second, written
 	names.php:63:19 names second = $e->getLine()
 	names.php:66:29 names second
 class { Throwable}
@@ -191,7 +191,7 @@ variable { counter}
 	names.php:87:15 names counter
 	names.php:87:35 may name counter
 	other.php:3:15 may name counter
-	other.php:4:2 may name counter
+	other.php:4:2 may name counter, written
 	page.php:3:2 may name counter = 1
 	page.php:4:28 may name counter
 variable { local}
@@ -201,7 +201,7 @@ variable { counter}
 	names.php:86:13 may name counter
 	names.php:87:35 names counter
 	other.php:3:15 may name counter
-	other.php:4:2 may name counter
+	other.php:4:2 may name counter, written
 	page.php:3:2 may name counter = 1
 	page.php:4:28 may name counter
 function { Names\declares}
@@ -222,7 +222,7 @@ class { Names\Kinds}
 	names.php:95:13 declares Kinds
 property {Names\Kinds count}
 	names.php:95:40 declares count = 0
-	names.php:95:115 names count
+	names.php:95:115 names count, written
 method {Names\Kinds next}
 	names.php:95:74 declares next
 variable { which}
@@ -250,14 +250,14 @@ variable { counter}
 	names.php:86:13 may name counter
 	names.php:87:35 may name counter
 	other.php:3:15 names counter
-	other.php:4:2 declares counter
+	other.php:4:2 declares counter, written
 	page.php:3:2 may name counter = 1
 	page.php:4:28 may name counter
 variable { counter}
 	names.php:86:13 may name counter
 	names.php:87:35 may name counter
 	other.php:3:15 may name counter
-	other.php:4:2 may name counter
+	other.php:4:2 may name counter, written
 	page.php:3:2 declares counter = 1
 	page.php:4:28 names counter
 	page.php:5:1 may name include __DIR__ . '/other.php'

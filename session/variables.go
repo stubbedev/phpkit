@@ -303,7 +303,7 @@ func (s *Session) widenVariable(r *referenceSearch, of Symbol) {
 			return
 		}
 		family := referenceSearch{members: map[Location]bool{}, families: map[string]struct{}{}}
-		family.widen(symbolOf(class, m), in)
+		family.widen(SymbolOf(class, m), in)
 		for other := range family.members {
 			if other != at {
 				r.related[other] = append(r.related[other], of.Name)

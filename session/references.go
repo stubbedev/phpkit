@@ -123,13 +123,17 @@ func (k ReferenceKind) String() string { return referenceKindTexts[k] }
 // call of a function or a method, and none in a declaration and a docblock. Value is the
 // expression that gives the symbol its value there, if one does: what is assigned to it, what
 // a call gives the parameter by its name, or the default or value in the declaration. Key
-// is of a variable that compact() is given, as its name is then a key of the array too.
+// is of a variable that compact() is given, as its name is then a key of the array too. Writes
+// tells that the symbol gets a value there, also one that no expression gives: that of ++, of
+// .= or of a foreach, or a part of an array.
 type Reference struct {
 	Location
 	Kind  ReferenceKind
 	Node  ast.NodeID
 	Value ast.NodeID
 	Key   bool
+	// Writes is not set where a declaration leaves the symbol without a value.
+	Writes bool
 	// Prefix is what a template leaves out of the name, as "get" where it writes title for getTitle().
 	Prefix string
 }
@@ -160,7 +164,7 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 		for class := range seen.Scan.Classes() {
 			for m := range class.Members(codex.Unnoted{}) {
 				if m.Origin() == codex.Declared && holds(m.NameSpan()) {
-					add(symbolOf(class, m))
+					add(SymbolOf(class, m))
 					return
 				}
 			}
@@ -183,7 +187,7 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 			}
 			for _, use := range seen.Uses(n.ID()) {
 				if of, ok := declared(use, in); ok {
-					add(symbolOf(of.Class, of.Member))
+					add(SymbolOf(of.Class, of.Member))
 				}
 			}
 			return true
@@ -195,7 +199,7 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 		}
 		for at, look := range mentioned(seen, in) {
 			if holds(at) {
-				add(symbolOf(look.Declaring(), look.Member()))
+				add(SymbolOf(look.Declaring(), look.Member()))
 			}
 		}
 		for at, name := range functionsMentioned(seen, in) {
@@ -303,7 +307,7 @@ func (s *Session) search(ctx context.Context, of []Symbol) (*referenceSearch, er
 
 func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) {
 	s.Read(func(in Declarations) {
-		fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}}.find()
+		fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}, written: map[uint32]bool{}}.find()
 	})
 }
 
@@ -406,6 +410,8 @@ type fileReferences struct {
 	calls map[ast.NodeID]ast.NodeID
 	// values are the expressions that give something its value, by where the name of that ends.
 	values map[uint32]ast.NodeID
+	// written are the places where the names end of what is written to.
+	written map[uint32]bool
 }
 
 func (f fileReferences) find() {
@@ -415,13 +421,20 @@ func (f fileReferences) find() {
 	f.variables()
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
 		f.used(n)
-		f.gives(n)
 		return true
 	})
 	f.namesResolved()
 	here := f.found[first:]
+	if len(here) == 0 {
+		return
+	}
+	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
+		f.gives(n)
+		return true
+	})
 	for i, r := range here {
 		here[i].Value = f.values[r.Span.End]
+		here[i].Writes = here[i].Value != 0 || f.written[r.Span.End]
 	}
 	slices.SortStableFunc(here, func(x, y Reference) int {
 		return cmp.Or(cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
@@ -435,6 +448,13 @@ func (f fileReferences) gives(n ast.Node) {
 		if !value.IsNil() {
 			f.values[name.End] = value.ID()
 		}
+	}
+	if n.Kind() != ast.KindUnset {
+		codex.WriteTargets(n, func(target ast.Expr) {
+			if !target.IsNil() {
+				f.written[f.nameEnd(codex.OffsetsRemoved(target))] = true
+			}
+		})
 	}
 	switch n.Kind() {
 	case ast.KindAssign:
@@ -462,6 +482,11 @@ func (f fileReferences) gives(n ast.Node) {
 		c := ast.Narrow[ast.EnumCase](n)
 		given(c.Name().Span(), c.Value())
 	}
+}
+
+func (f fileReferences) nameEnd(e ast.Expr) uint32 {
+	at, _ := writtenName(e.Node(), f.seen.Src)
+	return at.End
 }
 
 func (f fileReferences) add(kind ReferenceKind, at ast.Span, node ast.NodeID) {
@@ -588,11 +613,11 @@ func (f fileReferences) used(n ast.Node) {
 		f.argumentsNamed(ReferenceMayName, n, f.related[declaration])
 		switch {
 		case !f.members[declaration]:
-		case use.Kind != analyzer.UseImplicitCall && symbolOf(of.Class, of.Member).writes(written):
+		case use.Kind != analyzer.UseImplicitCall && SymbolOf(of.Class, of.Member).writes(written):
 			f.add(ReferenceNames, at, n.ID())
 		case leftOut(n, of.Member.Name(), written) != token.TextNone:
 			f.found = append(f.found, Reference{Kind: ReferenceNames, Path: f.path, Span: at, Node: n.ID(), Prefix: leftOut(n, of.Member.Name(), written)})
-		case f.handed(n, symbolOf(of.Class, of.Member)):
+		case f.handed(n, SymbolOf(of.Class, of.Member)):
 		case !callsName(n) || use.Kind == analyzer.UseCallable && !ast.ArgsOf(n).CreatesClosure():
 			f.add(ReferenceImplies, n.Span(), n.ID())
 		}
@@ -677,13 +702,6 @@ func declares(k codex.Class, of Symbol) (codex.Lookup, bool) {
 		return look, true
 	}
 	return k.Constant(of.Name)
-}
-
-func symbolOf(class codex.ClassLike, m codex.Member) Symbol {
-	if class == (codex.ClassLike{}) {
-		return Symbol{Kind: SymbolFunction, Name: m.Name()}
-	}
-	return Symbol{Kind: memberSymbols[m.Kind()], Class: class.Name(), Name: m.Name()}
 }
 
 func memberAt(m codex.Member) Location {

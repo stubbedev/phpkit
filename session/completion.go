@@ -395,7 +395,7 @@ func (c *completing) inTemplate() {
 		runs, _ := c.language.Callable(c.arena, use, name)
 		one := Completion{Symbol: Symbol{Kind: SymbolFunction, Name: runs.Callee.Name}, Text: name, Type: runs.Returns, Call: use == token.TemplateFunction}
 		if of, ok := declared(analyzer.Use{Kind: analyzer.UseCall, Class: runs.Callee.Class, Name: runs.Callee.Name}, c.in); ok {
-			one.Symbol = symbolOf(of.Class, of.Member)
+			one.Symbol = SymbolOf(of.Class, of.Member)
 			if one.Type.IsNil() {
 				one.Type = c.arena.Import(of.Member.Type())
 			}
@@ -472,7 +472,7 @@ func offers(f *codex.File) iter.Seq[Completion] {
 		}
 		for fn := range f.Functions() {
 			// That of a directive has a name that no code can write.
-			if lexer.IsLabel(lexer.LastSegment(fn.Name())) && !yield(Completion{Symbol: symbolOf(codex.ClassLike{}, fn), Type: fn.Type()}) {
+			if lexer.IsLabel(lexer.LastSegment(fn.Name())) && !yield(Completion{Symbol: SymbolOf(codex.ClassLike{}, fn), Type: fn.Type()}) {
 				return
 			}
 		}
@@ -544,7 +544,7 @@ func (c *completing) members() {
 		}
 		for look := range k.Members() {
 			m := look.Member()
-			of := symbolOf(look.Declaring(), m)
+			of := SymbolOf(look.Declaring(), m)
 			of.Name = look.Name()
 			text, readable := of.Name, true
 			if c.language != nil {

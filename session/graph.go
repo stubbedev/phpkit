@@ -107,7 +107,7 @@ func membersBelow(in Declarations, class string) map[Symbol]bool {
 	heirs, _ := in.Subtypes(class)
 	for _, k := range append([]codex.Class{k}, heirs...) {
 		for look := range k.Members() {
-			members[symbolOf(look.Declaring(), look.Member())] = true
+			members[SymbolOf(look.Declaring(), look.Member())] = true
 		}
 	}
 	return members
@@ -211,12 +211,12 @@ func (g *Graph) In(path string) []Code {
 				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolClass, Name: class.Name()}})
 				for m := range class.Members(codex.Unnoted{}) {
 					if m.Origin() == codex.Declared {
-						code = append(code, Code{Path: path, Symbol: symbolOf(class, m)})
+						code = append(code, Code{Path: path, Symbol: SymbolOf(class, m)})
 					}
 				}
 			}
 			for fn := range f.Functions() {
-				code = append(code, Code{Path: path, Symbol: symbolOf(codex.ClassLike{}, fn)})
+				code = append(code, Code{Path: path, Symbol: SymbolOf(codex.ClassLike{}, fn)})
 			}
 			for constant := range f.Constants() {
 				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolConstant, Name: constant.Name()}})
@@ -277,12 +277,12 @@ func (f *fileEdges) find() {
 	for class := range f.seen.Scan.Classes() {
 		for m := range class.Members(codex.Unnoted{}) {
 			if m.Origin() == codex.Declared && (m.Kind() == symbols.Method || m.Kind() == symbols.Property) {
-				declared[m.NameSpan().Start] = symbolOf(class, m)
+				declared[m.NameSpan().Start] = SymbolOf(class, m)
 			}
 		}
 	}
 	for fn := range f.seen.Scan.Functions() {
-		declared[fn.NameSpan().Start] = symbolOf(codex.ClassLike{}, fn)
+		declared[fn.NameSpan().Start] = SymbolOf(codex.ClassLike{}, fn)
 	}
 	f.around = []codeAround{{end: uint32(len(f.seen.Src))}}
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
@@ -419,5 +419,5 @@ func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 }
 
 func codeOfMember(class codex.ClassLike, m codex.Member) Code {
-	return Code{Symbol: symbolOf(class, m), Path: m.File().Path()}
+	return Code{Symbol: SymbolOf(class, m), Path: m.File().Path()}
 }

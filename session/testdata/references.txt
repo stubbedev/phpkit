@@ -28,7 +28,7 @@ class { App\Box}
 	functions.php:66:24 implies Carton
 property {App\Box made}
 	Box.php:21:24 declares made = 0
-	Box.php:26:16 names made
+	Box.php:26:16 names made, written
 	functions.php:31:47 names made
 	functions.php:53:50 names made
 method {App\Box __construct}

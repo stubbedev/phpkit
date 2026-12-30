@@ -1,0 +1,115 @@
+class { App\Sender} in app.php: interface Sender { public function send(string $text): void; }
+  implemented by class { App\Base}
+  implemented by class { App\Letter}
+  implemented by class { App\Mail}
+method {App\Sender send} in app.php: public function send(string $text): void;
+  implemented by method {App\Letter send}
+  implemented by method {App\Mail send}
+class { App\Base} in app.php: abstract class Base implements Sender
+  implemented by class { App\Letter}
+  implemented by class { App\Mail}
+method {App\Base __construct} in app.php: public function __construct() { prepare(); }
+method {App\Base log} in app.php: protected function log(string $text): void { echo $text; }
+class { App\Mail} in app.php: final class Mail extends Base
+method {App\Mail send} in app.php: public function send(string $text): void { $this->log($text); }
+  promised by {App\Sender send}
+class { App\Letter} in app.php: final class Letter extends Base
+method {App\Letter send} in app.php: public function send(string $text): void { fold($text); }
+  promised by {App\Sender send}
+method {App\Letter unused} in app.php: public function unused(): void { neverCalled(); }
+class { App\Meter} in app.php: final class Meter
+property {App\Meter value} in app.php: public int $value { get => measure(); }
+property {App\Meter count} in app.php: public static int $count = 0;
+class constant {App\Meter UNIT} in app.php: public const UNIT = self::WATT . "h";
+class constant {App\Meter WATT} in app.php: private const WATT = "W";
+method {class@anonymous/src/app.php:1133 run} in app.php: public function run(): void { fold('x'); }
+class { App\Label} in app.php: final class Label
+method {App\Label __construct} in app.php: public function __construct(private Sender $sender) {}
+property {App\Label sender} in app.php: private Sender $sender
+  around it is method {App\Label __construct}
+method {App\Label __toString} in app.php: public function __toString(): string { $this->sender->send('shown'); return 'label'; }
+  promised by {Stringable __toString}
+class { App\Job} in app.php: class Job { public function run(): void {} public static function make(): void {} }
+  implemented by class { App\LateJob}
+method {App\Job run} in app.php: public function run(): void {}
+method {App\Job make} in app.php: public static function make(): void {}
+class { App\LateJob} in app.php: final class LateJob extends Job { public function late(): void {} }
+method {App\LateJob late} in app.php: public function late(): void {}
+function { App\main} in app.php: function main(Sender $sender): void
+function { App\read} in app.php: function read(Meter $meter): int { return $meter->value; }
+function { App\made} in app.php: function made(): Sender { return new Mail(); }
+function { App\unit} in app.php: function unit(): string { Meter::$count++; return Meter::UNIT; }
+function { App\open} in app.php: function open(string $name): void { $name(); }
+function { App\later} in app.php: function later(): object { return new class { public function run(): void { fold('x'); } }; }
+function { App\twice} in app.php: function twice(string $text): string { return $text . $text; }
+function { App\fold} in app.php: function fold(string $text): string { return \strrev($text); }
+function { App\measure} in app.php: function measure(): int { return 1; }
+function { App\prepare} in app.php: function prepare(): void {}
+function { App\neverCalled} in app.php: function neverCalled(): void { neverCalled(); }
+function { App\untyped} in app.php: function untyped(mixed $object): void { $object->send('a'); $object->nothing(); }
+function { App\undeclared} in app.php: function undeclared(\Missing\Thing $thing): void { $thing->send('a'); $thing->size = 1; }
+function { App\shows} in app.php: function shows(Label $label): string { return "<$label>"; }
+function { App\overwrites} in app.php: function overwrites(Sender $sender, Meter $meter, \Missing\Thing $thing): void
+function { App\builds} in app.php: function builds(string $class): object { return new $class(); }
+function { App\picks} in app.php: function picks(Meter $meter, string $method): void { $meter->$method(); }
+function { App\lacks} in app.php: function lacks(): void { absent(); }
+function { App\evaluates} in app.php: function evaluates(string $code): void { eval($code); }
+function { App\keeps} in app.php: function keeps(array $tasks): void { foreach ($tasks as $task) { $task(); } }
+function { App\invokes} in app.php: function invokes(object $task): void { $task->__invoke(); }
+function { App\reads} in app.php: function reads(object $meter): int { return $meter->value; }
+function { App\fetches} in app.php: function fetches(string $class): string { return $class::UNIT; }
+function { App\names} in app.php: function names(string $constant): mixed { return Meter::{$constant}; }
+function { App\dispatches} in app.php: function dispatches(Job $job, string $name): void { $job->$name(); }
+constant { App\LIMIT} in app.php: LIMIT
+function { App\loaded} in other.php: function loaded(): void {}
+function { App\shown} in other.php: function shown(): void {}
+constant { App\DEFAULT_LIMIT} in other.php: DEFAULT_LIMIT
+class { App\Named} in Box.php: trait Named
+  implemented by class { App\Box}
+  implemented by class { App\Crate}
+  implemented by class { App\Pointing}
+property {App\Named label} in Box.php: protected string $label = '';
+method {App\Named rename} in Box.php: public function rename(string $label): static
+class { App\Box} in Box.php: class Box implements Shape
+  implemented by class { App\Crate}
+  implemented by class { App\Pointing}
+property {App\Box made} in Box.php: public static int $made = 0;
+method {App\Box __construct} in Box.php: public function __construct(protected int $width, public ?Box $inner = null)
+property {App\Box width} in Box.php: protected int $width
+  around it is method {App\Box __construct}
+property {App\Box inner} in Box.php: public ?Box $inner = null
+  around it is method {App\Box __construct}
+method {App\Box area} in Box.php: public function area(): int
+  promised by {App\Shape area}
+  implemented by method {App\Crate area}
+method {App\Box __toString} in Box.php: public function __toString(): string
+  promised by {Stringable __toString}
+method {App\Box secret} in Box.php: private function secret(): int
+  implemented by method {App\Crate secret}
+method {App\Box told} in Box.php: public function told(): int
+class { App\Crate} in Box.php: final class Crate extends Box
+method {App\Crate area} in Box.php: public function area(): int
+  promised by {App\Shape area}
+method {App\Crate secret} in Box.php: private function secret(): string
+method {App\Crate whispers} in Box.php: public function whispers(): string
+class { App\Room} in Box.php: final class Room
+method {App\Room area} in Box.php: public function area(): int
+class { App\Size} in Box.php: enum Size: string
+class constant {App\Size Small} in Box.php: case Small = 's';
+class constant {App\Size Large} in Box.php: case Large = 'l';
+class constant {App\Size DEFAULT} in Box.php: const DEFAULT = self::Small;
+class { App\Shape} in Shape.php: interface Shape
+  implemented by class { App\Box}
+  implemented by class { App\Crate}
+  implemented by class { App\Pointing}
+class constant {App\Shape UNIT} in Shape.php: const UNIT = 'cm';
+method {App\Shape area} in Shape.php: public function area(): int;
+  implemented by method {App\Box area}
+  implemented by method {App\Crate area}
+class { App\Pointing} in functions.php: class Pointing extends Carton
+method {App\Pointing here} in functions.php: public function here(): void
+function { App\total} in functions.php: function total(Shape ...$shapes): int
+function { App\areas} in functions.php: function areas(array $crates, $any, string $method): array
+function { App\sizes} in functions.php: function sizes(): array
+function { App\pointing} in functions.php: function pointing(): void
+constant { App\LIMIT} in functions.php: LIMIT

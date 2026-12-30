@@ -80,6 +80,7 @@ const (
 	referencesGolden  = "testdata/references.txt"
 	symbolLine        = "%v %v"
 	referenceLine     = "\t%s:%d:%d %v %s"
+	writtenMark       = ", written"
 	valueMark         = " = "
 	parametersGolden  = "testdata/parameters.txt"
 	parameterLine     = "%s %d of %v %s"
@@ -1228,6 +1229,8 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 			lines = append(lines, fmt.Sprintf(referenceLine, filepath.Base(r.Path), line+1, col+1, r.Kind, r.Span.Text(seen.Src)))
 			if r.Value != 0 {
 				lines[len(lines)-1] += valueMark + seen.Tree.Node(r.Value).Span().Text(seen.Src)
+			} else if r.Writes {
+				lines[len(lines)-1] += writtenMark
 			}
 		}
 	}
