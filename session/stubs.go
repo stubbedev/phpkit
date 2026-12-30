@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
+	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/stub"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -77,23 +78,26 @@ func writeStub(of Symbol, in Declarations) (text stub.Text, name string, ok bool
 	return stub.Text{}, token.TextNone, false
 }
 
+// written gives the text of what PHP or a plugin declares.
+func (s *Session) written(path string) (src string, ok bool) {
+	of, ok := stubOf(path)
+	if !ok {
+		src, ok = s.declared[path]
+		return src, ok
+	}
+	s.Read(func(in Declarations) {
+		var text stub.Text
+		text, _, ok = writeStub(of, in)
+		src = text.Src
+	})
+	return src, ok
+}
+
 // Source gives the text of an analysed file as the session has it, of what a plugin declares,
 // and that of a path which Declaration gives for what PHP itself declares: its signature with all that phpkit knows of
 // its types.
 func (s *Session) Source(path string) (src string, err error) {
-	if of, ok := stubOf(path); ok {
-		s.Read(func(in Declarations) {
-			var text stub.Text
-			if text, _, ok = writeStub(of, in); ok {
-				src = text.Src
-			}
-		})
-		if !ok {
-			return token.TextNone, fmt.Errorf(errSource, path, ErrNotAnalysed)
-		}
-		return src, nil
-	}
-	if src, ok := s.declared[path]; ok {
+	if src, ok := s.written(path); ok {
 		return src, nil
 	}
 	s.gate.read()
@@ -108,6 +112,13 @@ func (s *Session) Source(path string) (src string, err error) {
 // Tree gives the source and the tree of an analysed file as the session has them, without
 // analysing it. The tree tells what PHP does not parse, and is shared: do not close it.
 func (s *Session) Tree(path string) (src string, tree *ast.File, err error) {
+	if src, ok := s.written(path); ok {
+		tree, err := parser.Parse(src, s.version)
+		if err != nil {
+			return token.TextNone, nil, fmt.Errorf(errSource, path, err)
+		}
+		return src, tree, nil
+	}
 	s.gate.read()
 	defer s.gate.leave()
 	f, err := s.file(path)

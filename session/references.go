@@ -189,6 +189,12 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 			add(v.symbol(path))
 		}
 	}
+	// The name of a magic constant is a keyword, which names nothing where it is declared.
+	if of, ok := stubOf(path); ok && len(found) == 0 {
+		if at, ok := s.Declaration(of); ok && holds(at.Span) {
+			add(of)
+		}
+	}
 	return found, nil
 }
 

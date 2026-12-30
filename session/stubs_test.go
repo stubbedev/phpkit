@@ -2,6 +2,7 @@ package session_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -16,6 +17,7 @@ import (
 const (
 	membersApart  = 12
 	errDeclared   = "%v is declared at %s as %q: %v"
+	errFoundAt    = "found %v at the start of the name in %s, want %v: %v"
 	noDeclaration = "php://builtins/classes/None.php"
 )
 
@@ -59,6 +61,10 @@ func TestWhatPHPDeclaresHasAPlace(t *testing.T) {
 		if !known {
 			src, err = s.Source(at.Path)
 			texts[at.Path] = src
+			found, askErr := s.SymbolsAt(at.Path, at.Span.Start)
+			if askErr != nil || !slices.Contains(found, of) {
+				t.Errorf(errFoundAt, found, at.Path, of, askErr)
+			}
 		}
 		if !ok || err != nil || !token.EqualFoldASCII(at.Span.Text(src), lexer.LastSegment(of.Name)) {
 			t.Fatalf(errDeclared, of, at.Path, at.Span.Text(src), err)

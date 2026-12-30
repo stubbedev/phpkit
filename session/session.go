@@ -482,6 +482,9 @@ type Inspection struct {
 // to ask about several positions. The first question about what the code uses, as Uses,
 // Throws and Origins answer it, analyses the file once more, in the project as it is then.
 // After the file itself changed nothing is known of what the old code uses.
+//
+// A path that Declaration gives for what PHP or a plugin declares can be asked about as well. Its
+// issues mean nothing, as the bodies are not there.
 func (s *Session) Inspect(path string) (Inspection, error) {
 	return s.inspect(path, (*analyzer.Analyzer).Inspect)
 }
@@ -492,6 +495,17 @@ func (s *Session) InspectUses(path string) (Inspection, error) {
 }
 
 func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
+	if src, ok := s.written(path); ok {
+		read, err := parse(path, src, s.version)
+		if err != nil {
+			return Inspection{}, fmt.Errorf(errInspect, path, err)
+		}
+		read.input.Asks = codex.NewAsks()
+		s.gate.read()
+		defer s.gate.leave()
+		// No analyzer is lent for the file later, so what it uses is traced at once.
+		return s.inspected(read.input, (*analyzer.Analyzer).InspectUses), nil
+	}
 	s.gate.read()
 	defer s.gate.leave()
 	f, err := s.file(path)
@@ -499,12 +513,16 @@ func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Inpu
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
 	atomic.StoreUint32(&f.lent, 1)
+	return s.inspected(f.input, by), nil
+}
+
+func (s *Session) inspected(in analyzer.Input, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) Inspection {
 	arena := types.NewArena()
 	a := s.pool.take()
-	result := by(a, f.input, arena)
+	result := by(a, in, arena)
 	s.pool.put(a)
 	arena.Freeze()
-	return Inspection{Result: result, Src: f.input.Src, Tree: f.input.Tree, Names: f.input.Names, Scan: f.input.Scan}, nil
+	return Inspection{Result: result, Src: in.Src, Tree: in.Tree, Names: in.Names, Scan: in.Scan}
 }
 
 // lend gives an analyzer for a file that was inspected and is still the same.
