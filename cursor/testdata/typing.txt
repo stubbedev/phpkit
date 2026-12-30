@@ -1,0 +1,10 @@
+# The code with the cursor, what is typed there, what gets to the member that it names, and whether a call follows.
+"new App\\Us|er" "App\\Us" - false
+"\\App\\| " "\\App\\" - false
+"$th|is" "$th" - false
+"$a->na|(1);" na -> true
+"$a?->| ();" "" ?-> true
+"A::\n  ma|" ma :: false
+"A::$co|" "$co" :: false
+"$a > fo|" fo - false
+"| f();" "" - false

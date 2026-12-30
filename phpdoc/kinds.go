@@ -1,6 +1,10 @@
 package phpdoc
 
-import "github.com/stubbedev/phpkit/token"
+import (
+	"iter"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 type TypeKind uint8
 
@@ -290,6 +294,17 @@ func (k TagKind) Written() string {
 		return TextTagMark + prefixPHPStan + tagSpecs[k].label
 	}
 	return TextTagMark + tagSpecs[k].label
+}
+
+// WrittenTags gives each tag that has a meaning as a comment has it, in the order of their kinds.
+func WrittenTags() iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for k := TagOther + 1; k < numTagKinds; k++ {
+			if !yield(k.Written()) {
+				return
+			}
+		}
+	}
 }
 
 // TemplateWritten gives the tag of a template with a variance.

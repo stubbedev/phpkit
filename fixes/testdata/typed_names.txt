@@ -1,0 +1,9 @@
+# A file with the cursor behind a name, the class that is taken, and how the name goes on.
+"<?php\nnamespace App;\nnew Kin|;" "App\\Shapes\\Kind" Kind
+"<?php\nnamespace App;\nnew Shapes\\Kin|;" "App\\Shapes\\Kind" "Shapes\\Kind"
+"<?php\nnamespace App;\nuse App\\Shapes as Forms;\nnew Forms\\Kin|;" "App\\Shapes\\Kind" "Forms\\Kind"
+"<?php\nnamespace App;\nnew \\App\\Sh|;" "App\\Shapes\\Kind" "\\App\\Shapes\\Kind"
+"<?php\nnamespace App;\nnew App\\Sh|;" "App\\Shapes\\Kind" "\\App\\Shapes\\Kind"
+"<?php\nnamespace App;\nuse App\\Sh|;" "App\\Shapes\\Kind" "App\\Shapes\\Kind"
+"<?php\nnew App\\Sh|;" "App\\Shapes\\Kind" "App\\Shapes\\Kind"
+"<?php\nnamespace App;\nuse Kin|;" "App\\Shapes\\Kind" "App\\Shapes\\Kind"

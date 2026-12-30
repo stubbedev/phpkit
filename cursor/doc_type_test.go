@@ -14,6 +14,7 @@ const (
 	docTypeCases = "doc_types.txt"
 	docVar       = "/** @var "
 	errDocType   = "%q: got %q, %v, want %q, %v"
+	errTag       = "%q is given twice or is no tag"
 	errTypeWord  = "%q is no type"
 )
 
@@ -34,5 +35,19 @@ func TestTypeWords(t *testing.T) {
 				t.Errorf(errTypeWord, word)
 			}
 		})
+	}
+}
+
+func TestWrittenTags(t *testing.T) {
+	given := map[string]bool{}
+	for tag := range phpdoc.WrittenTags() {
+		text := token.TextDocCommentStart + tag + token.TextBlockCommentEnd
+		phpdoc.Inspect(func(doc *phpdoc.Doc) {
+			doc.Parse(text, ast.Span{End: uint32(len(text))})
+			if len(doc.Tags) != 1 || doc.Tags[0].Kind.Written() != tag || given[tag] {
+				t.Errorf(errTag, tag)
+			}
+		})
+		given[tag] = true
 	}
 }

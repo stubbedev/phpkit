@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/cursor"
 	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
@@ -175,6 +176,26 @@ func (m Importer) Written(in session.Declarations, of names.Symbol, name string)
 		return last, true
 	}
 	return last, false
+}
+
+// Continued is Written where a part of the name is typed already. A use statement has names in full.
+// Behind a namespace the name goes on from what is there, if its first part leads to it by a use
+// statement or the namespace of the code.
+func (m Importer) Continued(in session.Declarations, of names.Symbol, name, typed string) (written string, imported bool) {
+	if strings.HasPrefix(typed, token.TextNamespaceSeparator) {
+		return token.TextNamespaceSeparator + name, true
+	}
+	if slot, ok := cursor.NameSlotAt(m.seen.Tree, m.seen.Src, m.at+uint32(len(typed))); ok && slot.Kind == cursor.NameUse {
+		return name, true
+	}
+	first, _, qualified := strings.Cut(typed, token.TextNamespaceSeparator)
+	if !qualified {
+		return m.Written(in, of, name)
+	}
+	if full := m.seen.Names.Class(first, m.at); token.HasPrefixFold(name, full+token.TextNamespaceSeparator) {
+		return first + name[len(full):], true
+	}
+	return token.TextNamespaceSeparator + name, true
 }
 
 // Reads is Written for code that goes without another use statement.

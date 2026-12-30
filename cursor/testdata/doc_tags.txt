@@ -1,0 +1,7 @@
+# The code with the cursor, and the tag that is being written.
+"/** @pa| */" "@pa"
+"/**\n * Mail a@b.\n * @|\n */" "@"
+"/** @param int| */" ""
+"/** text| */" ""
+"/** @phpstan-pa|ram */" "@phpstan-pa"
+"f(); // @pa|" ""

@@ -1,0 +1,5 @@
+# A type, and the keys that a value of it is known to have.
+"array{a: int, b?: string, 0: bool}" "a: int false" "b: string true"
+"array{a: int}|array{a: string, c: bool}|null" "a: int false" "c: bool false"
+"array<string, int>"
+"int"
