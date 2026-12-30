@@ -1297,6 +1297,13 @@ keycallbacks.php:13:37 invalid-argument argument $type of Keycallbacks\show expe
 keycallbacks.php:12:55 unread-variable variable $c is never read
 keycallbacks.php:38:14 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, Closure(string): 1 given
 keycallbacks.php:38:50 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, callable(string): int given
+keyelementwrites.php:8:5 invalid-offset-write offset 'b' cannot be written to array-key
+keyelementwrites.php:8:5 unused-assignment value assigned to $keys['a']['b'] is never read
+keyelementwrites.php:16:9 invalid-offset-write offset [] cannot be written to array-key
+keyelementwrites.php:23:11 invalid-offset-unset offset 'b' cannot be unset on array-key
+keyelementwrites.php:21:1 void-without-effects App\KeyElementWrites\removed returns nothing and has no effects
+keyelementwrites.php:29:5 unused-assignment value assigned to $keys['a'][0] is never read
+keyelementwrites.php:27:1 void-without-effects App\KeyElementWrites\placed returns nothing and has no effects
 lackingarguments.php:11:33 unread-property private property LackingArguments\Bag::$items is never read
 lackingarguments.php:31:1 undetermined-template @template T of LackingArguments\bag is not used by any parameter
 lackingarguments.php:42:5 undetermined-template @template T of LackingArguments\Bags::bag is not used by any parameter

@@ -391,6 +391,11 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span(), keepsOpen: a.keepsOpen(d.Array(), array, s), read: d, in: s})
 }
 
+// numberOrText tells of the types of values that are either, of which only the text has offsets.
+func numberOrText(atom types.Type) bool {
+	return isArrayKey(atom) || atom.Kind() == types.KindNumeric
+}
+
 func (a *Analyzer) offsetInaccessible(array types.Type) bool {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
@@ -1186,7 +1191,7 @@ func (a *Analyzer) lacksOffset(container, key types.Type) bool {
 		if !a.offsetAccessible(atom) {
 			return a.maybeOffsetAccessible(atom)
 		}
-		return a.atomPresence(atom, key) != absent
+		return !numberOrText(atom) && a.atomPresence(atom, key) != absent
 	})
 }
 

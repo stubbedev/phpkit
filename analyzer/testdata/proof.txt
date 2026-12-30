@@ -1539,6 +1539,15 @@ keycallbacks.php:40:164 missing-throws-docblock KeyCallbacks\walkedByHeld can th
 keycallbacks.php:42:230 missing-throws-docblock KeyCallbacks\walkedByEither can throw Exception, which it does not declare
 keycallbacks.php:44:82 missing-throws-docblock KeyCallbacks\walkedInLoop can throw Exception, which it does not declare
 keycallbacks.php:48:145 missing-throws-docblock KeyCallbacks\walkHeld can throw Exception, which it does not declare
+keyelementwrites.php:8:5 invalid-offset-write offset 'b' cannot be written to array-key
+keyelementwrites.php:8:5 unused-assignment value assigned to $keys['a']['b'] is never read
+keyelementwrites.php:16:9 mismatched-var-tag @var of $key is array-key, which the assigned string does not allow
+keyelementwrites.php:16:9 invalid-offset-write offset [] cannot be written to array-key
+keyelementwrites.php:23:11 invalid-offset-unset offset 'b' cannot be unset on array-key
+keyelementwrites.php:21:1 void-without-effects Proof\KeyElementWrites\removed returns nothing and has no effects
+keyelementwrites.php:29:5 unproven-offset nothing shows that the offset 0 exists on array-key
+keyelementwrites.php:29:5 unused-assignment value assigned to $keys['a'][0] is never read
+keyelementwrites.php:27:1 void-without-effects Proof\KeyElementWrites\placed returns nothing and has no effects
 keysofvalues.php:13:25 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 keysofvalues.php:14:30 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 keysofvalues.php:15:33 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
