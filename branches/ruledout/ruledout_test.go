@@ -37,6 +37,9 @@ const (
 	foreachValue   = " as $%s)"
 	everyKind      = "app/Everything.php"
 	everyKindFound = "testdata/everything.txt"
+	endings        = "app/Ends.php"
+	endingsFound   = "testdata/ends.txt"
+	linesFound     = "%d-%d %s by line %d\n"
 	ruledLine      = "%d %s %s: %s %s\n"
 	forCounter     = "for ($%s = "
 )
@@ -171,4 +174,15 @@ func TestEveryKindOfBranchIsRuledOut(t *testing.T) {
 		fmt.Fprintf(&out, ruledLine, line+1, of.Kind, outcome.Kind, one.Reason, one.Grounds)
 	}
 	golden.Check(t, everyKindFound, out.String())
+}
+
+func TestLinesThatNoRunGetsTo(t *testing.T) {
+	in := inspect(t, open(t, projectDir), projectDir, endings)
+	lines := ast.NewLines(in.Src)
+	var out strings.Builder
+	for _, one := range ruledout.FindLines(in.found, in.Tree, in.Src, in.Result) {
+		by, _ := lines.Position(in.Tree.Node(one.By).Span().Start)
+		fmt.Fprintf(&out, linesFound, one.First, one.Last, one.Grounds, by+1)
+	}
+	golden.Check(t, endingsFound, out.String())
 }

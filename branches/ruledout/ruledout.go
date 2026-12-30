@@ -309,10 +309,8 @@ func (f *finder) rule(at int, one Outcome) {
 // reach tells whether control gets to the statement that a branch is in. That is not
 // known of a trait, which others than the analysed classes may use.
 func (f *finder) reach(b branches.Branch) (ast.NodeID, analyzer.Reach) {
-	for unit := range f.table.Within(int(b.Unit)) {
-		if class := f.table.Units[unit].Class; class != 0 && f.tree.Node(class).Kind() == ast.KindTraitDecl {
-			return 0, analyzer.Reached
-		}
+	if f.inTrait(int(b.Unit)) {
+		return 0, analyzer.Reached
 	}
 	var in ast.Kind
 	var statement ast.NodeID
@@ -327,6 +325,15 @@ func (f *finder) reach(b branches.Branch) (ast.NodeID, analyzer.Reach) {
 		return 0, analyzer.Reached
 	}
 	return statement, f.result.Reach(statement)
+}
+
+func (f *finder) inTrait(unit int) bool {
+	for around := range f.table.Within(unit) {
+		if class := f.table.Units[around].Class; class != 0 && f.tree.Node(class).Kind() == ast.KindTraitDecl {
+			return true
+		}
+	}
+	return false
 }
 
 func holdsStatements(kind ast.Kind) bool {
