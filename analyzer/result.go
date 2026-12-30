@@ -68,10 +68,13 @@ type inspection struct {
 	calls   []callRange
 	callees []calleeRef
 	ruled   []ruledStatement
+	answers []askedNode
 	// later traces what the code uses, where that was not recorded, and outdated tells that
 	// it cannot be any more.
 	later    *tracing
 	outdated bool
+	// proves tells that the Config had every Strictness.
+	proves bool
 }
 
 // calleeRef is what a node uses. Direct tells that the node calls it, as Callees gives it.
@@ -195,6 +198,7 @@ func (in *recorder) begin(of Input, from, dst *types.Arena, traced bool) {
 
 func (in *recorder) finish(issues []Issue, dst *types.Arena) Result {
 	in.finishRuled()
+	in.finishAnswers()
 	in.finishScopes()
 	in.finishCalls()
 	in.finishNodes()
@@ -213,7 +217,7 @@ func (in *recorder) finish(issues []Issue, dst *types.Arena) Result {
 }
 
 func (in *inspection) packed() *inspection {
-	kept := &inspection{tree: in.tree, src: in.src, namesAt: in.namesAt, arena: in.arena}
+	kept := &inspection{tree: in.tree, src: in.src, namesAt: in.namesAt, arena: in.arena, proves: in.proves}
 	rest := packed.Block(in.size())
 	rest = packed.Move(&kept.types.words, rest, in.types.words)
 	rest = packed.Move(&kept.types.ids, rest, in.types.ids)
@@ -225,14 +229,15 @@ func (in *inspection) packed() *inspection {
 	rest = packed.Move(&kept.paths, rest, in.paths)
 	rest = packed.Move(&kept.calls, rest, in.calls)
 	rest = packed.Move(&kept.callees, rest, in.callees)
-	packed.Move(&kept.ruled, rest, in.ruled)
+	rest = packed.Move(&kept.ruled, rest, in.ruled)
+	packed.Move(&kept.answers, rest, in.answers)
 	return kept
 }
 
 func (in *inspection) size() int {
 	return len(memory.BorrowBytes(in.types.words)) + len(memory.BorrowBytes(in.types.ids)) + len(memory.BorrowBytes(in.natives)) + len(memory.BorrowBytes(in.facts)) +
 		len(memory.BorrowBytes(in.scopes)) + len(memory.BorrowBytes(in.names)) + len(memory.BorrowBytes(in.vars)) + len(memory.BorrowBytes(in.paths)) +
-		len(memory.BorrowBytes(in.calls)) + len(memory.BorrowBytes(in.callees)) + len(memory.BorrowBytes(in.ruled))
+		len(memory.BorrowBytes(in.calls)) + len(memory.BorrowBytes(in.callees)) + len(memory.BorrowBytes(in.ruled)) + len(memory.BorrowBytes(in.answers))
 }
 
 func (in *recorder) finishNodes() {
@@ -254,7 +259,7 @@ func (in *recorder) release() {
 	in.imports.Reset(nil, nil)
 	in.staged.Reset()
 	in.nodes, in.texts = packed.Emptied(in.nodes), in.texts[:0]
-	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0], ruled: in.ruled[:0]}
+	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0], ruled: in.ruled[:0], answers: in.answers[:0]}
 	in.sites, in.passes, in.leaving, in.unstated, in.destructed, in.bodies = in.sites[:0], 0, in.leaving[:0], in.unstated[:0], destructedClasses{}, in.bodies[:0]
 }
 

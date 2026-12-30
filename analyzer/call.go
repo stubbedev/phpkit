@@ -3965,6 +3965,9 @@ func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.T
 
 func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x access, s *scope) types.Type {
 	c := accessCodesOf[x.kind]
+	if nullsafe {
+		a.answerNullsafe(x.object)
+	}
 	object = a.openly(object)
 	x.among = object
 	if isUnknown(object) {

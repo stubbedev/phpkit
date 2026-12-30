@@ -394,6 +394,11 @@ func uses(ctx context.Context, s *session.Session) error {
   `Unreached` also for a branch whose condition PHP's own types show to never hold,
   or `ReachedAgainstTags` where only a docblock says so. It is `Unreached` too after
   `include` or `require` of a file that always exits, which no rule reports.
+- `Result.Answer(question, node)` tells what types say of what decides there: whether a
+  condition holds, what is left of a `??` is set, a `match` or `switch` takes every value,
+  and whether a loop is entered and runs again. `Typed` counts docblocks, `Native` does not.
+  `ruledout.Find` makes the outcomes of the `branches` of a file from it that cannot come
+  about, each with its reason. They are `Proven` only with `EnableProofRules`.
 
 ### Effects
 

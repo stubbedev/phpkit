@@ -43,6 +43,18 @@ type armReach struct {
 	natively   bool
 }
 
+// decision tells whether an arm is ever taken. A default takes what is left, which is only known of
+// the last arm.
+func (r armReach) decision(before matching, arm ast.MatchArm, last bool) decision {
+	switch {
+	case arm.Conds().Len() > 0:
+		return decision{ordered(false, !r.documented), ordered(false, !r.natively)}
+	case last && !before.remaining.missable:
+		return decision{ordered(false, before.exhausted), ordered(false, before.natively.exhausted)}
+	}
+	return undecidable
+}
+
 func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	subject := a.evaluate(m.Subject(), s)
 	matched := matching{subject: m.Subject(), whole: subject.typ, remaining: subject.each(a.namingFinals), conditions: subject.typ.Kind() == types.KindTrue}
@@ -57,6 +69,7 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	for i, arm := range m.Arms().All() {
 		before := matched
 		branch, taken := a.armTaken(&matched, arm.Conds(), rest, i == m.Arms().Len()-1)
+		a.noteAnswer(AskTaken, arm.ID(), taken.decision(before, arm, i == m.Arms().Len()-1))
 		if matched.settled {
 			a.silence(conditionCodes)
 		}
@@ -77,6 +90,7 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 		a.endArm(arm.Body(), body, branch)
 		joined = a.pile(joined, branch)
 	}
+	a.noteAnswer(AskMatched, m.ID(), decision{ordered(matched.leavesNothing(), false), ordered(matched.natively.exhausted && (!matched.remaining.missable || matched.natively.settled), false)})
 	a.dropPostponed(&matched.postponed)
 	after := a.unpile(joined)
 	if matched.exhausted && !matched.natively.exhausted && a.strict&StrictNativeBranches != 0 {

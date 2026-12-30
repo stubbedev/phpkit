@@ -35,17 +35,19 @@ type exit struct {
 	key      valued
 	value    valued
 	iterated types.Type
-	added    []aliasedObject
-	some     handling
-	whole    handling
-	bound    handling
-	again    handling
-	judged   bool
-	counters ast.Nodes[ast.Expr]
-	held     handling
-	dim      string
-	element  string
-	item     string
+	// iteratedNatively is what PHP makes sure of what the loop goes over.
+	iteratedNatively types.Type
+	added            []aliasedObject
+	some             handling
+	whole            handling
+	bound            handling
+	again            handling
+	judged           bool
+	counters         ast.Nodes[ast.Expr]
+	held             handling
+	dim              string
+	element          string
+	item             string
 	// swept is what a foreach goes over, where it comes to items that were written on the
 	// way otherwise than through its variable.
 	swept ast.Expr
@@ -90,6 +92,8 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		e.held, e.some = a.itemsHeld(f, t, s)
 		iterated, e.iterated = t, t
 		subject := a.after(f.Subject(), t)
+		e.iteratedNatively = subject.native
+		a.answerForeach(f, subject)
 		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
 		a.needsArray(t)
@@ -130,13 +134,15 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	defer a.leaveRereads()
 	lost := a.flow.mixed.lost
 	first := 1
+	var enters, repeats decision
 	head, resumed := a.keptHead(reading, start)
 	if resumed {
 		a.exits[len(a.exits)-1].once = false
 		if a.rereads.widens(reading) {
 			first = widenAfter
 		}
-		iterates = iterates || a.entersAlways(st, start)
+		enters = a.entersAlways(st, start)
+		iterates = iterates || enters.truth == types.AlwaysTruthy
 	} else {
 		a.rereads.again(reading)
 		a.rereads.forgetWidened(reading)
@@ -153,6 +159,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		if a.exits[len(a.exits)-1].once {
 			back.takeGained(start)
 		}
+		enters = out.leftAlways()
 		iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
 		a.release(out)
 		head = a.rejoin(start, back)
@@ -165,6 +172,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.flow.mixed.lost = lost
 		back, out = a.pass(st, head)
 		advances = !back.exited
+		repeats = back.leftAlways().negated()
 		more := a.sweepWritten(back, round)
 		a.bodyEnded(st, back)
 		keepForeachReferences(out, back)
@@ -226,6 +234,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	a.release(head)
 	a.replace(s, out)
 	f, iterating := ast.As[ast.Foreach](st)
+	a.answerLoop(st, enters, repeats, e)
 	broken := a.exits[len(a.exits)-1].scope != nil
 	walked := a.exits[len(a.exits)-1]
 	e.added, e.whole, e.replaced = walked.added, walked.whole, walked.replaced
@@ -431,13 +440,18 @@ func (a *Analyzer) sweptThrough(r *slotReference, stored types.Type) {
 	}
 }
 
-func (a *Analyzer) entersAlways(st ast.Stmt, start *scope) bool {
+func (a *Analyzer) entersAlways(st ast.Stmt, start *scope) decision {
 	if st.Kind() != ast.KindWhile && st.Kind() != ast.KindFor {
-		return false
+		return undecidable
 	}
 	out := a.exhausted(st, start)
 	defer a.release(out)
-	return out.exited
+	return out.leftAlways()
+}
+
+// leftAlways tells whether control never gets to the end of a scope.
+func (s *scope) leftAlways() decision {
+	return decision{ordered(s.exited, false), ordered(s.exited && !s.byTag, false)}
 }
 
 func (a *Analyzer) walksOneItem(f ast.Foreach, back *scope) bool {
@@ -704,6 +718,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		w := ast.Narrow[ast.While](st)
 		at := a.clone(head)
 		body, met := a.enterTest(w.Cond(), at)
+		a.noteAnswer(AskHolds, w.Cond().ID(), met.decision)
 		a.loopOperand(met.held, w.Span())
 		a.skipped(met, st, at)
 		a.stmt(w.Body(), body)
@@ -726,6 +741,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 			a.discardValue(f.Cond().At(k), at)
 		}
 		body, met := a.enter(f.Cond().At(n-1), at)
+		a.noteAnswer(AskHolds, f.Cond().At(n-1).ID(), met.decision)
 		a.skipped(met, st, at)
 		a.forBody(f, body)
 		return body, at
@@ -755,6 +771,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 	a.continued(body)
 	reachable := !body.exited
 	back, met := a.enterTest(d.Cond(), body)
+	a.noteAnswer(AskHolds, d.Cond().ID(), met.decision)
 	a.loopOperand(met.held, d.Span())
 	e := a.exits[len(a.exits)-1]
 	if reachable && !e.broken && (met.truth == types.AlwaysFalsy || !e.escaped) {

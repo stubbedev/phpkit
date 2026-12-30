@@ -1,0 +1,130 @@
+# path function context condition reason grounds
+# a condition whose narrowed type is always truthy or falsy decides its branch
+app/Branches.php instance `if ($type instanceof CleanType)` `$type instanceof CleanType` AlwaysTruthy Proven
+app/Branches.php missing `if ($flag)` `$flag` - -
+app/Branches.php missing `elseif ($type === null)` `$type === null` AlwaysFalsy Proven
+app/Branches.php open `if ($flag)` `$flag` - -
+# a short circuit is decided by its left side and each operator is asked apart
+app/Branches.php chained `$type instanceof CleanType && $flag && $other` `$type instanceof CleanType && $flag && $other` - -
+app/Branches.php chained `$type instanceof CleanType && $flag && $other` `$type instanceof CleanType && $flag && $other` - -
+app/Branches.php chained `$type instanceof CleanType && $flag && $other` `$type instanceof CleanType && $flag` AlwaysTruthy Proven
+app/Branches.php chained `return $type === null || $flag` `$type === null || $flag` AlwaysFalsy Proven
+# a ternary is decided by its condition
+app/Branches.php ternary `$picked = $maybe ?: CleanType::ADMIN` `$maybe ?: CleanType::ADMIN` - -
+app/Branches.php ternary `$kept = $type ?: CleanType::ADMIN` `$type ?: CleanType::ADMIN` AlwaysTruthy Proven
+app/Branches.php ternary `return $type instanceof CleanType ? $picked->value : $kept->value` `$type instanceof CleanType ? $picked->value : $kept->value` AlwaysTruthy Proven
+# a coalesce or null safe access on a value that is never null or undefined never falls back
+app/Branches.php coalesced `$first = $type ?? CleanType::ADMIN` `$type ?? CleanType::ADMIN` NeverNull Proven
+app/Branches.php coalesced `$second = $maybe ?? $first` `$maybe ?? $first` - -
+app/Branches.php coalesced `return $map['key'] ?? $second` `$map['key'] ?? $second` - -
+app/Branches.php offsets `return $map['key'] ?? 0` `$map['key'] ?? 0` - -
+app/Branches.php counted `return $count ??= 1` `$count ??= 1` - -
+app/Branches.php nullsafe `$type?->value` `$type?->value` NeverNull Proven
+app/Branches.php nullsafe `$maybe?->value` `$maybe?->value` - -
+# a lookup of a required shape key is decided by its type
+app/Branches.php documentedShape `return $shape['key'] ?? CleanType::ADMIN` `$shape['key'] ?? CleanType::ADMIN` NeverNull Assumed
+# a value typed only by a docblock or overwritten behind the analyzer s back decides no outcome
+app/Leaks.php documentedProperty `$this->kind?->value` `$this->kind?->value` NeverNull Assumed
+app/Leaks.php nativeProperty `$this->native?->value` `$this->native?->value` NeverNull Proven
+app/Leaks.php documentedParameter `$type?->value` `$type?->value` NeverNull Assumed
+app/Leaks.php nullableParameter `$type?->value` `$type?->value` - -
+app/Leaks.php nativeParameter `$type?->value` `$type?->value` NeverNull Proven
+app/Leaks.php extracted `$type?->value` `$type?->value` - -
+app/Leaks.php renamed `$type?->value` `$type?->value` - -
+app/Leaks.php returnedLookup `$this->find($map, $key)?->value` `$this->find($map, $key)?->value` NeverNull Assumed
+# an element built from lookups may be null though the list holding it is not
+app/Leaks.php mappedLookups `return $element ?? CleanType::ADMIN` `$element ?? CleanType::ADMIN` NeverNull Assumed
+# a variable passed to a by reference parameter may hold whatever the callee wrote
+app/Leaks.php writtenThroughReference `$kind?->value` `$kind?->value` NeverNull Assumed
+app/Leaks.php rewrittenThroughReference `$kind?->value` `$kind?->value` NeverNull Assumed
+app/Leaks.php passedByValue `$kind?->value` `$kind?->value` NeverNull Proven
+app/Leaks.php calledBack `$kind?->value` `$kind?->value` - -
+# a callback a constructor or a setter stores may later receive a lookup that missed
+app/Deferred.php constructed `$type?->value` `$type?->value` NeverNull Assumed
+app/Deferred.php registered `$type?->value` `$type?->value` NeverNull Assumed
+# a callback a native function invokes with its own arguments keeps their type
+app/Deferred.php mapped `$type?->value` `$type?->value` NeverNull Assumed
+app/Deferred.php sorted `$left?->value` `$left?->value` NeverNull Assumed
+app/Deferred.php forwarded `$type?->value` `$type?->value` - -
+# a method call stores its arguments in its receiver unless it is mutation free
+app/Stored.php pushed `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php put `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php offsetSet `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php appended `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php added `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php pushedCase `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php held `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php transformed `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php transformedShelf `$type?->value` `$type?->value` NeverNull Assumed
+app/Stored.php pushedHolder `$holder?->promoted()` `$holder?->promoted()` NeverNull Assumed
+# a call on this or parent stores its arguments in this
+app/Kinds.php pushed `$type?->value` `$type?->value` NeverNull Assumed
+app/Kinds.php pushedToParent `$type?->value` `$type?->value` NeverNull Assumed
+# the elements a class declares by docblock may be null wherever its object comes from
+app/Pile.php walked `$type?->value` `$type?->value` NeverNull Assumed
+app/Pile.php iterated `$type?->value` `$type?->value` NeverNull Assumed
+app/Pile.php itemized `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php nativeParameter `$type?->value` `$type?->value` NeverNull Assumed
+# a collection that escapes to project code may hold what it stored there
+app/Shared.php filledByCallee `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php filledByConstructor `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php stashed `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php chained `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php returnedWithReader `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php yielded `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php compacted `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php kept `$type?->value` `$type?->value` NeverNull Assumed
+app/Shared.php returnedAfterReading `$type?->value` `$type?->value` NeverNull Assumed
+# a collection reached through another variable shares its elements
+app/Aliased.php aliased `$type?->value` `$type?->value` NeverNull Assumed
+app/Aliased.php listed `$type?->value` `$type?->value` NeverNull Assumed
+app/Aliased.php returnedByPush `$type?->value` `$type?->value` NeverNull Assumed
+app/Aliased.php iteratedAlias `$type?->value` `$type?->value` NeverNull Assumed
+app/Aliased.php handedToCallback `$type?->value` `$type?->value` NeverNull Assumed
+# a generic container that is not traversable holds what any holder stored
+app/Boxed.php registered `$registry->find($id)?->value` `$registry->find($id)?->value` NeverNull Assumed
+app/Boxed.php filledByCallee `$box->get()?->value` `$box->get()?->value` NeverNull Assumed
+app/Boxed.php set `$box->get()?->value` `$box->get()?->value` NeverNull Assumed
+app/Boxed.php aliased `$box->get()?->value` `$box->get()?->value` NeverNull Assumed
+app/Boxed.php kept `$box->get()?->value` `$box->get()?->value` NeverNull Assumed
+app/Registry.php found `$this->find($id)?->value` `$this->find($id)?->value` NeverNull Assumed
+# an unserialized value proves nothing whatever its docblock says
+app/Unserialized.php restored `$type?->value` `$type?->value` NeverNull Assumed
+app/Unserialized.php restoredEach `$type?->value` `$type?->value` NeverNull Assumed
+# a by reference write of a method a subclass may override is unproven
+app/Refills.php overridable `$kind?->value` `$kind?->value` NeverNull Assumed
+# anonymous class parameters and property hooks follow the native type rule
+app/Leaks.php anonymousNative `$type?->value` `$type?->value` NeverNull Proven
+app/Leaks.php anonymousDocumented `$type?->value` `$type?->value` NeverNull Assumed
+app/Leaks.php anonymousStatic `self::pick()?->value` `self::pick()?->value` NeverNull Proven
+app/Leaks.php anonymous `nativeLabel = $value?->value` `$value?->value` NeverNull Proven
+app/Leaks.php anonymous `hintedLabel = $value?->value` `$value?->value` NeverNull Proven
+app/Leaks.php anonymous `documentedLabel = $value?->value` `$value?->value` NeverNull Assumed
+app/Leaks.php anonymous `untypedLabel = $value?->value` `$value?->value` NeverNull Assumed
+# a coalesce on a typed property that may be uninitialized may fall back
+app/Holder.php late `return $this->late ?? CleanType::NORMAL` `$this->late ?? CleanType::NORMAL` - -
+app/Holder.php preset `return $this->preset ?? CleanType::NORMAL` `$this->preset ?? CleanType::NORMAL` NeverNull Proven
+app/Holder.php promoted `return $this->promoted ?? CleanType::NORMAL` `$this->promoted ?? CleanType::NORMAL` NeverNull Assumed
+# isset() and empty() are as certain as what they ask about: a document can be wrong and a closure can be bound
+app/Presence.php documentedMissing `if (isset($row['name']))` `isset($row['name'])` AlwaysFalsy Assumed
+app/Presence.php documentedValue `if (isset($id))` `isset($id)` AlwaysTruthy Assumed
+app/Presence.php certain `if (isset($row['name']))` `isset($row['name'])` AlwaysFalsy Proven
+app/Presence.php certain `if (empty($row['label']))` `empty($row['label'])` AlwaysTruthy Proven
+app/Presence.php certainValue `if (isset($id))` `isset($id)` AlwaysTruthy Proven
+app/Presence.php certainProperty `if (isset($this->count))` `isset($this->count)` AlwaysTruthy Proven
+app/Presence.php rebound `if (isset($this))` `isset($this)` - -
+# the size of an array does not depend on what its entries hold
+app/Presence.php counted `if (count($names) === 0)` `count($names) === 0` AlwaysFalsy Assumed
+app/Presence.php counted `if (count($others) === 0)` `count($others) === 0` - -
+# a default leaves the entries of a documented array as doubtful as they were
+app/Presence.php defaulted `if (is_string($name))` `is_string($name)` AlwaysTruthy Assumed
+# a variable only one path assigned is null on the other
+app/Presence.php sometimes `if ($name)` `$name` - -
+app/Presence.php sometimes `return $name ?? null` `$name ?? null` - -
+# explode() returns at least one piece of whatever text it is given
+app/Presence.php exploded `if (!$pieces)` `!$pieces` AlwaysFalsy Assumed
+# whether a native array is null does not depend on what its entries hold
+app/Presence.php initialised `if ($names === null)` `$names === null` AlwaysFalsy Proven
+# a native class is certain though a document says what it holds
+app/Presence.php returned `if (!$this->declared() instanceof \ArrayObject)` `!$this->declared() instanceof \ArrayObject` AlwaysFalsy Proven
+app/Presence.php returned `if (!$this->documented() instanceof \ArrayObject)` `!$this->documented() instanceof \ArrayObject` AlwaysFalsy Assumed

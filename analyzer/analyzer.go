@@ -399,6 +399,7 @@ func (a *Analyzer) inspect(in Input, dst *types.Arena, traced bool) Result {
 		a.leaveFile()
 	}()
 	a.rec.begin(in, a.arena, dst, traced)
+	a.rec.proves = a.strict == everyStrictness
 	a.run(in)
 	return a.rec.finish(a.issues, dst)
 }

@@ -47,7 +47,7 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 	a.quiet++
 	found := a.setness(e, check, maybeSet, s)
 	a.quiet--
-	if found != maybeSet && a.doubtful(e, s) || found == alwaysSet && a.quietly(e, s).missable {
+	if found == neverSet && a.mayBeBound(e) || found != maybeSet && a.doubtful(e, s) || found == alwaysSet && a.quietly(e, s).missable {
 		found = maybeSet
 	}
 	text := func() string { return e.Span().Text(a.src.Text) }

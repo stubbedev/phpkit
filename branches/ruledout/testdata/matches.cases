@@ -1,0 +1,16 @@
+# path function grounds
+app/Users.php isSsoUser Proven
+app/Users.php ofCleanType Proven
+app/Users.php missingNull -
+app/Users.php narrowed Proven
+app/Users.php declaredOnly -
+app/Users.php literals Proven
+app/Users.php open -
+app/Users.php fromString Proven
+app/Users.php tryFromString -
+app/Suit.php label Proven
+app/Branches.php matchedLookup -
+app/Claims.php status -
+app/Tagged.php status Assumed
+# a match over a method's nullable enum return, from #235
+app/Provenance.php label Proven

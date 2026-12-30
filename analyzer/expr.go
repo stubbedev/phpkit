@@ -351,7 +351,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			a.expr(v, s)
 			a.testedWhole = whole
 			a.leaveUndefinedRead(outer)
-			switch found := a.checkSet(v, issetCheck, s); {
+			found := a.checkSet(v, issetCheck, s)
+			a.answerIsset(v, found, s)
+			switch {
 			case found == neverSet:
 				all = neverSet
 			case all == alwaysSet:
@@ -680,6 +682,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.leaveUndefinedRead(outer)
 		read := issueRange{before, len(a.issues)}
 		held := a.checkSet(as.Target(), coalesceCheck, s)
+		a.answerCoalesced(as.Target(), current, held, s)
 		if held == neverSet {
 			current = certain(a.arena.Never())
 		}
@@ -2369,6 +2372,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		l := a.evaluate(left, s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
+		a.answerCoalesced(left, l, held, s)
 		reached := held != alwaysSet || a.onlyDocumentedSet(left, l, held, s)
 		r := a.fallback(coalescing{left: left, right: right, held: held, reached: reached}, s).typ
 		a.checkCoalesceNeeded(coalescing{op: op, left: left, right: right, held: held, fallback: r}, s)
@@ -2537,6 +2541,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	held := a.expr(left, s)
 	a.testing = false
 	ruled := a.truthAfter(left)
+	a.noteAnswer(AskHolds, left.ID(), ruled)
 	a.booleanOperand(held, op.Text(), at)
 	taken := a.takenType(left, held, s)
 	before := a.chainEnd
@@ -3234,6 +3239,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	}
 	a.riskyOperand(t.Cond(), a.takenType(t.Cond(), cond, s))
 	truth := a.truthAfter(t.Cond())
+	a.noteAnswer(AskHolds, t.Cond().ID(), truth)
 	whenFalse := a.clone(s)
 	untracked := a.untrackedItems(t.Cond(), s, branching)
 	whenTrue := a.parted(t.Cond(), end, whenFalse)

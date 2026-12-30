@@ -135,6 +135,10 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	}
 	a.iterationDefined(f, body)
 	a.stmt(f.Body(), body)
+	repeats := undecidable
+	if a.exits[len(a.exits)-1].next == nil {
+		repeats = body.leftAlways().negated()
+	}
 	a.release(body)
 	if !a.anyOf(iterated.typ, types.Type.Unsealed) {
 		a.judgeEachItem(f, iterated, start, reported)
@@ -163,7 +167,8 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	if !endsWithLastItem(iterated.typ) {
 		last.item, last.whole = token.TextNone, 0
 	}
-	last.iterated = iterated.typ
+	last.iterated, last.iteratedNatively = iterated.typ, iterated.native
+	a.answerLoop(f.Stmt(), undecidable, repeats, last)
 	a.itemsHandled(f, last, s)
 }
 

@@ -796,6 +796,7 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	a.booleanOperand(held, token.If.Text(), cond.Span())
 	a.riskyOperand(cond, a.takenType(cond, held, s))
 	truth := a.truthAfter(cond)
+	a.noteAnswer(AskHolds, cond.ID(), truth)
 	if !a.checked(cond) {
 		a.condition(cond, truth)
 	}

@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -47,16 +48,23 @@ func (a *Analyzer) onlyDocumentedSet(e ast.Expr, v valued, held setness, s *scop
 }
 
 func (a *Analyzer) staysInitialized(e ast.Expr, s *scope) bool {
+	class, starts := a.startsInitialized(e, s)
+	return starts || class != (codex.Class{}) && a.finalClass(class)
+}
+
+// startsInitialized tells whether what is read has a value before any constructor ran, or is known
+// to have one by now, and else gives the class of the property.
+func (a *Analyzer) startsInitialized(e ast.Expr, s *scope) (codex.Class, bool) {
 	if e.Kind() != ast.KindPropertyFetch && e.Kind() != ast.KindStaticPropertyFetch {
-		return true
+		return codex.Class{}, true
 	}
 	defer a.unrecorded()()
 	p, ok := a.fetchedProperty(e, s)
 	if !ok {
-		return false
+		return codex.Class{}, false
 	}
 	_, tracked := a.pathType(e, s)
-	return tracked || !p.look.Member().Value().IsNil() || a.finalClass(p.class)
+	return p.class, tracked || !p.look.Member().Value().IsNil()
 }
 
 func (a *Analyzer) reachedWith(s, live *scope) bool {

@@ -25,6 +25,7 @@ type switched struct {
 	conditions bool
 	settled    bool
 	exhausted  bool
+	defaulted  bool
 	natively   coverage
 	postponed  postponed
 	reach      Reach
@@ -44,6 +45,7 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 	for _, c := range sw.Cases().All() {
 		a.endedBySemicolon(c)
 		branch := a.caseBranch(&matched, c, subject.typ, rest)
+		a.noteAnswer(AskTaken, c.ID(), matched.takes())
 		a.absorb(branch, after)
 		reached := max(fallen, matched.reach)
 		outer := a.reachesWithin(reached)
@@ -53,6 +55,10 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 		a.replace(after, branch)
 	}
 	a.takePostponedCases(&matched, rest)
+	if matched.defaulted {
+		matched.exhausted, matched.natively.exhausted = true, true
+	}
+	a.noteAnswer(AskMatched, sw.ID(), matched.leaves().negated())
 	switch {
 	case !matched.exhausted:
 		a.absorb(after, rest)
@@ -69,6 +75,22 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 		s.joinNatives(rest, a.join)
 	}
 	a.release(rest)
+}
+
+// takes tells whether the case at hand is ever the one that is taken.
+func (m *switched) takes() decision {
+	if m.remaining.missable {
+		return undecidable
+	}
+	return decision{ordered(false, m.reach != Reached), ordered(false, m.reach == Unreached)}
+}
+
+// leaves tells whether a value of the subject is left for what comes after the cases.
+func (m *switched) leaves() decision {
+	if m.remaining.missable && !m.settled {
+		return undecidable
+	}
+	return decision{ordered(false, m.exhausted), ordered(false, m.natively.exhausted)}
 }
 
 func lastCase(cases ast.Nodes[ast.Case]) ast.NodeID {
@@ -91,7 +113,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 		m.reach = reachUnder(types.AlwaysFalsy, m.natively.exhausted)
 	}
 	if c.Cond().IsNil() {
-		m.exhausted, m.natively.exhausted = true, true
+		m.defaulted = true
 		return a.clone(rest)
 	}
 	value := a.evaluate(c.Cond(), rest)
