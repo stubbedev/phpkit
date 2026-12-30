@@ -1,0 +1,4 @@
+# name source statement bytes: as in straight.txt, and how much code each repetition has searched: a body is searched once for what it writes, and once more if it is followed
+inherited `<?php class A { public function each(iterable $l): void { foreach ($l as $v) { echo $v; } } } /* repeated */ function f(iterable $l): void { /* repeated */ }` `class B@ extends A {} /* repeated */ (new B@)->each($l);` 0
+refusing `<?php /* repeated */ function f(mixed $m): void { /* repeated */ }` `/** @throws LogicException */ function t@(string $s): void { echo $s; } /* repeated */ t@($m);` 12
+taking `<?php /* repeated */ function f(mixed $m): void { /* repeated */ }` `/** @throws LogicException */ function t@(iterable $s): void { echo 1; } /* repeated */ t@($m);` 22

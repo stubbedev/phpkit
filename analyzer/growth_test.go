@@ -54,6 +54,8 @@ const (
 	userFile        = "user@.php"
 	sharedCases     = "sharedbodies.txt"
 	sharedFile      = "shared.php"
+	onceCases       = "followedonce.txt"
+	onceRepeats     = 20
 	joinsSource     = "growthjoins.php"
 	joinsCases      = "growthjoins.txt"
 	joinsItems      = "/* items */"
@@ -124,6 +126,7 @@ const (
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
 	errEvaluated    = "a call is evaluated %d times, want %s"
 	errShared       = "the first user of a body searches %d bytes of code, the second %d, want some and none"
+	errOnce         = "one repetition searches %d bytes of code, %d search %d, want %d more for each"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
@@ -587,6 +590,28 @@ func TestComparisonsWithConstantsGrowLinearlyForPsalm(t *testing.T) {
 
 func TestContractsGrowLinearly(t *testing.T) {
 	straightGrowsLinearly(t, contractCases, forPsalm(), straightRepeats)
+}
+
+// TestBodiesAreFollowedOnce calls one method on heirs of its class, and functions with what
+// their parameter refuses if it is worth following.
+func TestBodiesAreFollowedOnce(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnableProofRules()
+	searches := func(c []string, repeats int) int {
+		a, in := straightFile(t, cfg, c, repeats)
+		return a.Searches(in)
+	}
+	for _, c := range casefile.Fixed(t, onceCases, 4) {
+		t.Run(c[0], func(t *testing.T) {
+			each, err := strconv.Atoi(c[3])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if once, often := searches(c, 1), searches(c, onceRepeats); often-once != each*(onceRepeats-1) {
+				t.Errorf(errOnce, once, onceRepeats, often, each)
+			}
+		})
+	}
 }
 
 // TestBodiesAreFollowedOnceForAllFiles has two files call what is in a third one.
