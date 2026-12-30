@@ -347,6 +347,21 @@ func uses(ctx context.Context, s *session.Session) error {
   each with a title and its edits: an import for an unknown class, function or constant, the
   missing methods of a class, the right case of a name, an attribute, a cast or a `?->` that
   is not needed. `fixes.Codes` lists the rules that have some.
+- For a missing method, property, argument or match arm a fix writes code that somebody has
+  to finish, which its `Unfinished` tells, and its `Path` may be another file than that of
+  the issue.
+- `fixes.All` gives the edits for every issue of a file that has one finished fix,
+  `fixes.Suppress` the comment that keeps an issue quiet, and `fixes.Overriding` the text
+  of a method that overrides an inherited one.
+- `refactor.At(session, path, inspection, span)` gives what can be done with a piece of code:
+  extract a variable, constant, method, function or interface, inline a variable, method or
+  function, move a member to the parent class, or write it in a newer way. Each has its
+  edits and the place of a name that was made up.
+- It offers only what keeps the behaviour, and nothing where the code does not show that.
+  A docblock type that becomes a native one is the exception, as PHP then checks it.
+- `refactor.Move(ctx, session, files)` gives the edits for files that get another path and
+  namespace, in all files that name what they declare, and `refactor.OrganizeImports` those
+  that remove unused use statements and put the others in order.
 - `Session.Documentation(symbol)` gives what docblocks say about a symbol in words: its text
   and tags, through `{@inheritDoc}` and from the methods it overrides where it says nothing.
 - `Session.Rename(ctx, name, symbols...)` gives the edits that write a new name in each

@@ -149,6 +149,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | --- | --- |
 | `session` | Open a project, update its files and get issues, types and variables per file |
 | `fixes` | Get the edits that make an issue go away |
+| `refactor` | Get the edits that extract, inline, move or rewrite code and do not change what it does |
 | `analyzer` | Report type errors, and get the type of any expression |
 | `codex` | Get classes, members and functions with their types across inheritance |
 | `types` | Build, combine and compare PHP types |
