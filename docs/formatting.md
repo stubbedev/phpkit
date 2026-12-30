@@ -87,8 +87,8 @@ by half of a configuration.
 - Where a rule of PHP CS Fixer would change what the code does, phpkit leaves
   the code alone. `standardize_increment`, for one, turns
   `$y; foo()->x += 1;` into `++$y; foo()->x;`.
-- `Pint/laravel_blade` is not supported, and neither are the sets that go by
-  `composer.json` (`@auto`, ...).
+- `Pint/laravel_blade` is not supported, as Pint runs Prettier for it (#240).
+- The sets that go by `composer.json` (`@auto`, ...) are not known yet (#239).
 
 ## mago
 
