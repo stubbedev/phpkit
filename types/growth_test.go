@@ -58,6 +58,7 @@ const (
 	errSubtracted  = "%s subtracted from %s beside many classes: got %s, want %s"
 	errContained   = "%s is contained in a set of %s: got %t, want %t"
 	errDeep        = "joining arrays of %d levels relates %d pairs and passes %d parts, of %d levels %d and %d"
+	errAgain       = "joining the same %d shapes again relates %d pairs and passes %d parts"
 	errOpen        = "joining a shape of %d levels relates %d pairs, one of %d relates %d"
 	errLonger      = "joining a shape of %d items with one of %d relates %d pairs, one of %d with one of %d relates %d"
 	errNumbered    = "joining %d shapes whose keys were numbered %d apart passes %d parts, joining %d passes %d"
@@ -336,6 +337,26 @@ func TestJoiningWhatAUnionHasComparesNothing(t *testing.T) {
 		if joined := a.Union(union, held); joined != union || h.compared != 0 {
 			t.Errorf(errHeld, held, joined, h.compared)
 		}
+	}
+}
+
+// TestJoiningTheSameShapesAgainRelatesNothing joins the items of a long list, as each look at any
+// one of them does.
+func TestJoiningTheSameShapesAgainRelatesNothing(t *testing.T) {
+	a := types.NewArena()
+	items := make([]types.Type, manyClasses)
+	for i := range items {
+		items[i] = a.Shape(types.ShapeSpec{Items: []types.Type{
+			a.ShapeItem(a.StringLit(selfClass), a.IntLit(int64(i%shorterItems)), false),
+			a.ShapeItem(a.StringLit(unknownClass), a.StringLit(strconv.Itoa(i)), false),
+		}})
+	}
+	once := a.Union(items...)
+	pairs, parts := a.PairsRelated(), a.PartsPassed()
+	again := a.Union(items...)
+	pairs, parts = a.PairsRelated()-pairs, a.PartsPassed()-parts
+	if again != once || pairs+parts != 0 {
+		t.Errorf(errAgain, manyClasses, pairs, parts)
 	}
 }
 

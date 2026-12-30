@@ -54,6 +54,7 @@ func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	if a.hierarchy != h {
 		a.lineages.forget()
 		a.hierarchy, a.norm, a.merged, a.spread = h, nil, emptied(a.merged), emptied(a.spread)
+		a.unions.forget()
 	}
 }
 
@@ -88,17 +89,24 @@ func (a *Arena) union(ts []Type) Type {
 	if startsWithCase(first) && atomsOf(ts) > searchedAtoms && a.holdCasesLike(first, ts...) {
 		return a.joinedCases(ts)
 	}
+	few := fewLiterals(ts, most)
+	many := !few && atomsOf(ts) > manyAtoms
+	remembers := !few && weightOf(ts) > heavyWeight && a.ownsAll(ts)
+	if remembers {
+		if joined, ok := a.unions.find(ts, a.settings()); ok {
+			return a.Type(joined)
+		}
+	}
 	defer a.Relate().Done()
 	mark := len(a.scratch)
 	defer a.truncate(mark)
 	j := joining{mark: mark, emptyShape: slices.ContainsFunc(ts, holdsEmptyShape)}
 	a.takeAtoms(first)
-	few := fewLiterals(ts, most)
 	var classes *lineages
 	switch {
 	case few && apartLiterals(first, ts, most):
 		a.insertLiterals(first, ts, most)
-	case !few && atomsOf(ts) > manyAtoms:
+	case many:
 		classes = a.insertMany(j, ts, most, first.id)
 	default:
 		a.insertAll(j, ts, most)
@@ -108,6 +116,9 @@ func (a *Arena) union(ts []Type) Type {
 	if classes != nil {
 		classes.of = joined.id
 		a.lineages = classes
+	}
+	if remembers {
+		a.unions.keep(ts, a.settings(), joined.id)
 	}
 	return joined
 }
