@@ -2,6 +2,7 @@ package session
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/tests"
@@ -9,17 +10,25 @@ import (
 
 const errTests = "reading the tests of %s: %w"
 
-// Tests lends use the tests in the analysed files, one table for each library of the project that
+// Tests lends use the tests in the analysed files, and in those that are not PHP, one table for each library of the project that
 // runs tests, in the order the plugins were given. Use may ask the session more, but must not
 // update it.
 func (s *Session) Tests(use func(runner tests.Runner, found tests.Table)) error {
 	s.gate.lend()
 	defer s.gate.returned()
-	paths := s.sorted()
+	analysed := s.sorted()
 	for _, runner := range s.runners {
 		finder, err := runner.Open(s.codebase, testFiles{s})
 		if err != nil {
 			return err
+		}
+		paths := analysed
+		if lister, ok := finder.(tests.Lister); ok {
+			own, err := lister.Paths()
+			if err != nil {
+				return err
+			}
+			paths = slices.Concat(analysed, own)
 		}
 		var found tests.Table
 		for _, path := range paths {

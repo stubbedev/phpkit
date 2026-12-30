@@ -3,6 +3,7 @@
 "acme/clock"  ""  ""  "scripts"
 "webmozart/assert"  ""  ""  "assert scripts"
 "beberlei/assert"  ""  ""  "assert scripts"
+"behat/behat"  ""  ""  "behat scripts"
 "cakephp/cakephp"  ""  ""  "cakephp scripts"
 "codeigniter4/framework"  ""  ""  "codeigniter scripts"
 "doctrine/orm"  ""  ""  "doctrine scripts"

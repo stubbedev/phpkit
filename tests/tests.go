@@ -267,6 +267,12 @@ type Finder interface {
 	Find(dst *Table, path string) error
 }
 
+// Lister is a Finder that finds tests in files that are not PHP as well, which it lists.
+type Lister interface {
+	Finder
+	Paths() ([]string, error)
+}
+
 // Runner is what runs tests: how a project tells it where they are, what it takes for a test, and
 // how it writes the ID of one in its reports.
 type Runner interface {

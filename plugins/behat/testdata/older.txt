@@ -1,0 +1,10 @@
+settings config/behat.yml
+bootstrap 
+suite default
+  include config/here/one.feature "" ".feature" 
+suite kept
+  include config/features "" ".feature" 
+suite orders
+  include config/orders "" ".feature" 
+  include config/more "" ".feature" 
+source

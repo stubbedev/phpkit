@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/doctags"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
@@ -93,7 +94,7 @@ func (p *providers) annotated(dst []provider, self string, m ast.Method, src str
 	if !strings.Contains(m.Doc().Text(src), tagDataProvider) {
 		return dst
 	}
-	for tag, line := range tagsOf(&p.doc, src, m.Doc()) {
+	for tag, line := range doctags.Of(&p.doc, src, m.Doc()) {
 		if tag != tagDataProvider {
 			continue
 		}

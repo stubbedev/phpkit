@@ -1,0 +1,9 @@
+settings behat.php
+bootstrap 
+suite shared
+  include features/members "" ".feature" 
+suite orders
+  include features/orders.feature "" ".feature" 
+suite members
+  include features/members "" ".feature" 
+source

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/doctags"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/tests"
@@ -281,17 +281,7 @@ func (m *marker) tags(dst []mark, at tests.Place) ([]mark, error) {
 	if err != nil {
 		return dst, err
 	}
-	var doc ast.Span
-	ast.Covering(file.Tree, at.Span, func(n ast.Node) bool {
-		if found := ast.DocOf(n); n.Span() == at.Span && found != (ast.Span{}) {
-			doc = found
-		}
-		return true
-	})
-	if doc == (ast.Span{}) {
-		return dst, nil
-	}
-	for name, value := range tagsOf(&m.doc, file.Src, doc) {
+	for name, value := range doctags.At(&m.doc, file, at.Span) {
 		dst = m.tag(dst, name, value)
 	}
 	return dst, nil
@@ -355,20 +345,6 @@ func (m *marker) target(value string, use tests.Use) mark {
 		found.name, found.target = class, tests.Named(m.cb, class, use).Kind
 	}
 	return found
-}
-
-// tagsOf gives the tags of a doc comment with the rest of their line.
-func tagsOf(into *phpdoc.Doc, src string, doc ast.Span) iter.Seq2[string, string] {
-	return func(yield func(name, value string) bool) {
-		into.Parse(src, doc)
-		for i := range into.Tags {
-			name := into.Tags[i].Name
-			line, _, _ := strings.Cut(src[name.End:doc.End-uint32(len(token.TextBlockCommentEnd))], token.TextNewline)
-			if !yield(name.Text(src), strings.TrimSpace(line)) {
-				return
-			}
-		}
-	}
 }
 
 func firstWord(line string) string {

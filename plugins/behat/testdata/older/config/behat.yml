@@ -1,0 +1,12 @@
+default:
+  suites:
+    default: ~
+imports:
+  - other.yml
+preferredProfileName: ci
+ci:
+  suites:
+    orders:
+      paths: [ "%paths.base%/orders", more ]
+      contexts:
+        - Shop\Tests\ShopContext

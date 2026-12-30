@@ -142,7 +142,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `wordpress`, `drupal`, `magento`, `shopware` | CMS and shops |
 | `doctrine` | databases |
 | `twig`, and Blade in `laravel` | templates |
-| `phpunit`, `pest`, `mockery`, `prophecy`, `assert` | tests and assertions |
+| `phpunit`, `pest`, `behat`, `mockery`, `prophecy`, `assert` | tests and assertions |
 | `scripts` | what `composer.json` runs, in any project |
 
 [What each one knows, and how to write your own](docs/extensions.md).
@@ -212,6 +212,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `branches/paths` | Count and list the ways through a function, and tell those that contradict themselves |
 | `compiled` | Tell on which lines PHP puts instructions, as PCOV counts them, which of them jump, and lead what an extension saw back to an outcome |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
+| `gherkin` | Read `.feature` files in any language: scenarios, steps, tags, rows of examples |
 | `consteval` | Evaluate constant expressions without running PHP |
 | `pcre` | Read what a PCRE pattern captures: its groups and the text each matches; build an input on which it backtracks exponentially |
 

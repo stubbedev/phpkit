@@ -1,0 +1,7 @@
+default:
+  suites:
+    default:
+      paths: here/one.feature
+ci:
+  suites:
+    kept: ~

@@ -1,0 +1,1 @@
+behat.php: only running it tells what line 7 says

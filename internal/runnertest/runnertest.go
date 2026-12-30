@@ -132,11 +132,11 @@ func (p Project) place(tb testing.TB, at tests.Place) string {
 	if at.File == token.TextNone {
 		return nowhere
 	}
-	src, err := p.Session.Source(at.File)
+	src, err := os.ReadFile(at.File)
 	if err != nil {
 		tb.Fatal(err)
 	}
-	line, _ := ast.NewLines(src).Position(at.Span.Start)
+	line, _ := ast.NewLines(string(src)).Position(at.Span.Start)
 	return fmt.Sprintf(placeForm, p.relative(at.File), line+1)
 }
 

@@ -1,0 +1,30 @@
+scenario features/members/danish.feature:4 at features/members/danish.feature:4
+  title En tom ordre
+  base 
+scenario features/members/danish.feature:15 at features/members/danish.feature:15
+  title Flere
+  base 
+scenario features/orders.feature:11 at features/orders.feature:11
+  title An empty order
+  base 
+  groups shop, billing, fast
+scenario features/orders.feature:29 at features/orders.feature:29
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+scenario features/orders.feature:31 at features/orders.feature:31
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+scenario features/orders.feature:36 at features/orders.feature:36
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow, many
+scenario features/orders.feature:44 at features/orders.feature:44
+  title One item
+  base 
+  groups shop, billing, rule
+before all Shop\Tests\ShopContext::boot at tests/ShopContext.php:18
+before all Shop\Tests\ShopContext::fill at tests/ShopContext.php:26
+after each Shop\Tests\ShopContext::look at tests/ShopContext.php:30
+after each Shop\Tests\ShopContext::record at tests/ShopContext.php:12
