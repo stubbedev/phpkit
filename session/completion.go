@@ -23,6 +23,11 @@ import (
 type Completion struct {
 	Symbol Symbol
 	Type   types.Type
+	// Text is what is written for the symbol, if that is not its name: in a template of a language that
+	// has its own, as a filter for the method that it runs and "title" for getTitle().
+	Text string
+	// Call tells, in such a template, that the symbol needs parentheses there.
+	Call bool
 	// Argument is of a parameter that the call around the position can name.
 	Argument bool
 	// Possibly is of a variable that may not be set, and of a member that not every object has
@@ -69,7 +74,7 @@ func (s *Session) CompletionsAt(path string, offset uint32, prefix string) (foun
 	}
 	at := slotAt(seen, offset)
 	s.Read(func(in Declarations) {
-		c := completing{path: path, seen: seen, in: in, at: at, prefix: lexer.TrimLeadingSeparator(prefix), builtin: s.offered(), arena: types.NewArena()}
+		c := completing{path: path, seen: seen, in: in, at: at, language: s.languageOf(path), prefix: lexer.TrimLeadingSeparator(prefix), builtin: s.offered(), arena: types.NewArena()}
 		c.around, _ = seen.Scan.Around(at.start)
 		c.find()
 		c.ranked()
@@ -89,6 +94,24 @@ type slot struct {
 	tokens []lexer.Token
 }
 
+// uses tells what a name in the slot is of in a template, by the token before it.
+func (s slot) uses() token.Kind {
+	if s.kind == slotTemplateUse {
+		return s.tokens[len(s.tokens)-1].Kind
+	}
+	return token.TemplateFunction
+}
+
+// languageOf gives the language of a template that has no PHP in it, if it is one.
+func (s *Session) languageOf(path string) analyzer.TemplateExtension {
+	for _, one := range s.pool.languages() {
+		if one.Speaks(path) {
+			return one
+		}
+	}
+	return nil
+}
+
 type slotKind uint8
 
 const (
@@ -100,6 +123,8 @@ const (
 	slotMember
 	slotStaticMember
 	slotStaticProperty
+	// slotTemplateUse is of the name of a filter or test in a template.
+	slotTemplateUse
 )
 
 // implied tells of a last token that a template only implies where its text ends, which is any but
@@ -169,8 +194,10 @@ func (l leading) slot() (slotKind, func(codex.Class) bool) {
 		return slotNone, nil
 	}
 	switch kind := tokens[before].Kind; kind {
-	case token.ObjectOperator, token.NullsafeObjectOperator:
+	case token.ObjectOperator, token.NullsafeObjectOperator, token.TemplateMember, token.TemplateSafeMember:
 		return slotMember, nil
+	case token.TemplateFilter, token.TemplateTest:
+		return slotTemplateUse, nil
 	case token.DoubleColon:
 		return slotStaticMember, nil
 	case token.New:
@@ -319,9 +346,11 @@ type completing struct {
 	prefix string
 	// builtin is what offers gives for PHP's own symbols.
 	builtin []Completion
-	around  codex.ClassLike
-	arena   *types.Arena
-	found   []Completion
+	// language is that of a template which has no PHP in it.
+	language analyzer.TemplateExtension
+	around   codex.ClassLike
+	arena    *types.Arena
+	found    []Completion
 }
 
 func (c *completing) begins(name string) bool {
@@ -329,6 +358,10 @@ func (c *completing) begins(name string) bool {
 }
 
 func (c *completing) find() {
+	if c.language != nil {
+		c.inTemplate()
+		return
+	}
 	switch c.at.kind {
 	case slotMember, slotStaticMember, slotStaticProperty:
 		c.members()
@@ -344,6 +377,62 @@ func (c *completing) find() {
 		c.variables()
 		c.declared(true)
 	}
+}
+
+// inTemplate adds what a language has that knows no classes, functions and constants of PHP.
+func (c *completing) inTemplate() {
+	switch c.at.kind {
+	case slotMember:
+		c.members()
+		return
+	case slotTemplateUse:
+	case slotExpression, slotVariable:
+		c.arguments()
+		c.variables()
+	default:
+		return
+	}
+	first, use := len(c.found), c.at.uses()
+	for name := range c.language.Names(use) {
+		if !c.begins(name) {
+			continue
+		}
+		runs, _ := c.language.Callable(c.arena, use, name)
+		one := Completion{Symbol: Symbol{Kind: SymbolFunction, Name: runs.Callee.Name}, Text: name, Type: runs.Returns, Call: use == token.TemplateFunction}
+		if of, ok := declared(analyzer.Use{Kind: analyzer.UseCall, Class: runs.Callee.Class, Name: runs.Callee.Name}, c.in); ok {
+			one.Symbol = symbolOf(of.Class, of.Member)
+			if one.Type.IsNil() {
+				one.Type = c.arena.Import(of.Member.Type())
+			}
+		}
+		c.found = append(c.found, one)
+	}
+	added := c.found[first:]
+	slices.SortStableFunc(added, func(x, y Completion) int { return cmp.Compare(x.Text, y.Text) })
+	c.found = append(c.found[:first], slices.CompactFunc(added, func(x, y Completion) bool { return x.Text == y.Text })...)
+}
+
+// readAs gives the shortest name by which a template reads a member, and whether it can.
+func (c *completing) readAs(m codex.Member, name string) (short string, ok bool) {
+	if m.Kind() == symbols.Method && magic(name) {
+		return token.TextNone, false
+	}
+	for _, reading := range c.language.Readings() {
+		if !reading.Kind.Of(m.Kind()) || reading.Prefix != token.TextNone && requiresArguments(m) {
+			continue
+		}
+		if text, fits := reading.Short(name); fits && (!ok || len(text) < len(short)) {
+			short, ok = text, true
+		}
+	}
+	return short, ok
+}
+
+func requiresArguments(m codex.Member) bool {
+	for p := range m.Params() {
+		return p.Flags()&(symbols.Optional|symbols.Variadic) == 0
+	}
+	return false
 }
 
 func (c *completing) declared(all bool) {
@@ -436,31 +525,40 @@ func (c *completing) members() {
 		scope, _ = c.in.Class(c.around.Name())
 	}
 	at, had := map[Symbol]int{}, map[Symbol]int{}
-	add := func(of Symbol, t func() types.Type) {
+	add := func(of Symbol, text string, needs bool, t func() types.Type) {
 		named := Symbol{Kind: of.Kind, Name: of.Name}
 		had[named]++
 		if _, known := at[named]; !known {
 			at[named] = len(c.found)
-			c.found = append(c.found, Completion{Symbol: of, Type: t()})
+			one := Completion{Symbol: of, Type: t()}
+			if text != of.Name {
+				one.Text = text
+			}
+			one.Call = needs
+			c.found = append(c.found, one)
 		}
 	}
 	for _, k := range receivers {
 		if k.Decl().Kind() == symbols.Enum && c.at.kind == slotMember {
 			if c.begins(token.TextEnumName) {
-				add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumName}, func() types.Type { return c.arena.String(0) })
+				add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumName}, token.TextEnumName, false, func() types.Type { return c.arena.String(0) })
 			}
 			if backing := k.Decl().Backing(); !backing.IsNil() && c.begins(token.TextEnumValue) {
-				add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumValue}, func() types.Type { return c.arena.Import(backing) })
+				add(Symbol{Kind: SymbolProperty, Class: k.Name(), Name: token.TextEnumValue}, token.TextEnumValue, false, func() types.Type { return c.arena.Import(backing) })
 			}
 		}
 		for look := range k.Members() {
 			m := look.Member()
 			of := symbolOf(look.Declaring(), m)
 			of.Name = look.Name()
-			if !c.begins(of.Name) || !c.takes(m, scope != (codex.Class{}) && scope.Extends(k.Name())) || !k.Shows(look, look.Visibility(), scope) {
+			text, readable := of.Name, true
+			if c.language != nil {
+				text, readable = c.readAs(m, of.Name)
+			}
+			if !readable || !c.begins(text) && !c.begins(of.Name) || c.language == nil && !c.takes(m, scope != (codex.Class{}) && scope.Extends(k.Name())) || !k.Shows(look, look.Visibility(), scope) {
 				continue
 			}
-			add(of, func() types.Type {
+			add(of, text, c.language != nil && requiresArguments(m), func() types.Type {
 				if m.Kind() == symbols.Case {
 					return c.arena.Named(k.Name(), types.Exact)
 				}
@@ -568,7 +666,7 @@ func (c *completing) arguments() {
 		i := 0
 		for p := range of.Member.Params() {
 			sym := Symbol{Kind: SymbolVariable, Name: p.Name(), Scope: codeAtMember(of.Member)}
-			if i >= given && c.begins(p.Name()) && !named[p.Name()] && p.Flags()&symbols.Variadic == 0 && !slices.ContainsFunc(c.found, func(had Completion) bool { return had.Symbol == sym }) {
+			if i >= given+use.Leading && c.begins(p.Name()) && !named[p.Name()] && p.Flags()&symbols.Variadic == 0 && !slices.ContainsFunc(c.found, func(had Completion) bool { return had.Symbol == sym }) {
 				c.found = append(c.found, Completion{Symbol: sym, Type: c.arena.Import(p.Type()), Argument: true})
 			}
 			i++

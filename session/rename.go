@@ -73,7 +73,7 @@ func (s *Session) Rename(ctx context.Context, name string, of ...Symbol) (Renami
 	out := Renaming{Edits: map[string]ast.TextEdits{}, Moves: map[string]string{}}
 	for _, r := range search.found {
 		if r.Kind == ReferenceDeclares || r.Kind == ReferenceNames {
-			out.Edits[r.Path] = append(out.Edits[r.Path], ast.TextEdit{Span: r.Span, Text: name})
+			out.Edits[r.Path] = append(out.Edits[r.Path], ast.TextEdit{Span: r.Span, Text: r.writing(name)})
 		}
 		if r.Kind != ReferenceDeclares && (r.Kind != ReferenceNames || r.Key) {
 			out.Unsure = append(out.Unsure, r)
@@ -85,6 +85,31 @@ func (s *Session) Rename(ctx context.Context, name string, of ...Symbol) (Renami
 		}
 	}
 	return out, nil
+}
+
+// RenameAt is Rename for what the name at an offset of a file stands for, which gets the name written
+// there instead: where a template writes title for getTitle(), "heading" makes that getHeading().
+func (s *Session) RenameAt(ctx context.Context, path string, offset uint32, name string) (Renaming, error) {
+	of, err := s.SymbolsAt(path, offset)
+	if err != nil {
+		return Renaming{}, err
+	}
+	seen, err := s.Inspect(path)
+	if err != nil {
+		return Renaming{}, err
+	}
+	if seen.Tree.Template != nil {
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			if at, written := writtenName(n, seen.Src); at.Start <= offset && offset < at.End && len(of) > 0 {
+				if prefix := leftOut(n, of[0].Name, written); prefix != token.TextNone {
+					name = analyzer.Reading{Kind: analyzer.ReadMethod, Prefix: prefix}.Full(name)
+					return false
+				}
+			}
+			return true
+		})
+	}
+	return s.Rename(ctx, name, of...)
 }
 
 func (s *Session) renames(of Symbol, name string, search *referenceSearch, out Renaming) (err error) {

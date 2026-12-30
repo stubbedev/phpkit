@@ -106,7 +106,7 @@ func (c *completing) parameters(start uint32, add func(types.Type)) {
 		}
 		i := 0
 		for p := range of.Member.Params() {
-			if arg.Name == p.Name() || arg.Name == token.TextNone && (i == arg.Index || i < arg.Index && p.Flags()&symbols.Variadic != 0) {
+			if arg.Name == p.Name() || arg.Name == token.TextNone && (i == arg.Index+use.Leading || i < arg.Index+use.Leading && p.Flags()&symbols.Variadic != 0) {
 				if inherits {
 					add(look.ParamType(c.arena, i))
 				} else {

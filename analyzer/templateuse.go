@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -30,6 +31,41 @@ type Reading struct {
 	Prefix string
 }
 
+// Of tells whether members of a kind are read so.
+func (k ReadingKind) Of(member symbols.MemberKind) bool {
+	switch k {
+	case ReadProperty:
+		return member == symbols.Property
+	case ReadConstant:
+		return member == symbols.Constant || member == symbols.Case
+	case ReadMethod:
+		return member == symbols.Method
+	case ReadItem:
+	}
+	return false
+}
+
+// Short gives what a template writes for a member of a name, as title for getTitle, if this reading
+// finds the member by it.
+func (r Reading) Short(name string) (short string, ok bool) {
+	if r.Prefix == token.TextNone {
+		return name, true
+	}
+	if len(name) <= len(r.Prefix) || !token.HasPrefixFold(name, r.Prefix) || !token.IsUpperASCII(name[len(r.Prefix)]) {
+		return token.TextNone, false
+	}
+	rest := name[len(r.Prefix):]
+	return string(rune(token.LowerASCII(rest[0]))) + rest[1:], true
+}
+
+// Full gives the name of the member that a template means by one, if it has no prefix yet.
+func (r Reading) Full(short string) string {
+	if _, whole := r.Short(short); whole || short == token.TextNone {
+		return short
+	}
+	return r.Prefix + string(rune(token.UpperASCII(short[0]))) + short[1:]
+}
+
 // TemplateCallable is what a filter, a test, an operator, a function or a tag of a template runs.
 type TemplateCallable struct {
 	// Callee takes the Given arguments, the object of the use, those of Then and the written ones. It
@@ -46,10 +82,14 @@ type TemplateCallable struct {
 
 // TemplateExtension tells what an ast.TemplateUse means in its language.
 type TemplateExtension interface {
+	// Speaks tells whether a file is in the language.
+	Speaks(path string) bool
 	// Readings gives what the name of a member may stand for, in the order in which they are tried.
 	Readings() []Reading
 	// Callable gives what a use of any other kind runs.
 	Callable(dst *types.Arena, use token.Kind, name string) (TemplateCallable, bool)
+	// Names gives the names for which Callable knows a use, except those that only have a pattern.
+	Names(use token.Kind) iter.Seq[string]
 }
 
 // isTemplateMember tells of a member that is read by its name alone.

@@ -1,0 +1,3 @@
+src/Order.php: public function getCode(): int
+templates/shop/show.html.twig: {{ order.code }} {{ order.total }} {{ order.shipped }} {{ order.discount }} {{ order.note }} {{ order.CURRENCY }}
+templates/shop/show.html.twig: {{ latest_order(3).numbr }} {{ latest_order('x').code }} {{ locale().x }}

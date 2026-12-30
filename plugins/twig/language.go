@@ -44,6 +44,8 @@ const (
 	loopLast      = "last"
 	loopLength    = "length"
 
+	blank = " "
+
 	prefixGet = "get"
 	prefixIs  = "is"
 	prefixHas = "has"
@@ -105,13 +107,13 @@ func (s *speaker) callable(dst *types.Arena, use token.Kind, name string) (analy
 	case token.TemplateFilter:
 		switch name {
 		case syntax.Slice:
-			return s.own(namespaceFilter, filterSlice)
+			return s.own(token.TemplateFilter, filterSlice)
 		case syntax.SliceStart:
-			runs, ok := s.own(namespaceFilter, filterSlice)
+			runs, ok := s.own(token.TemplateFilter, filterSlice)
 			runs.Then = []types.Type{dst.IntLit(0)}
 			return runs, ok
 		}
-		return s.own(namespaceFilter, name)
+		return s.own(token.TemplateFilter, name)
 	case token.TemplateFunction:
 		if strings.EqualFold(name, syntax.WordNone) {
 			return analyzer.TemplateCallable{Returns: dst.Null()}, true
@@ -120,30 +122,65 @@ func (s *speaker) callable(dst *types.Arena, use token.Kind, name string) (analy
 		case functionMax, functionMin, functionRange:
 			return analyzer.TemplateCallable{Callee: analyzer.Callee{Name: name}}, true
 		}
-		return s.own(namespaceFunction, name)
+		return s.own(token.TemplateFunction, name)
 	case token.TemplateTest:
-		return s.own(namespaceTest, name)
+		return s.own(token.TemplateTest, name)
 	case token.TemplateOperator:
 		if named, ok := marked[name]; ok {
 			name = named
 		}
-		return s.own(namespaceOperator, name)
+		return s.own(token.TemplateOperator, name)
 	case token.TemplateTag:
 		if name == token.TextNone {
 			return analyzer.TemplateCallable{Returns: dst.Union(dst.String(0), dst.Named(classMarkup, types.Exact))}, true
 		}
-		runs, _ := s.own(namespaceTag, name)
+		runs, _ := s.own(token.TemplateTag, name)
 		return runs, true
 	}
 	return analyzer.TemplateCallable{}, false
 }
 
+func (s *speaker) Speaks(path string) bool { return hostfs.HasSuffix(path, syntax.Extension) }
+
+// namespaces are those of what Twig has itself.
+var namespaces = map[token.Kind]string{
+	token.TemplateFilter: namespaceFilter, token.TemplateFunction: namespaceFunction, token.TemplateTest: namespaceTest,
+	token.TemplateOperator: namespaceOperator, token.TemplateTag: namespaceTag,
+}
+
+func (s *speaker) Names(use token.Kind) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for _, one := range s.app.callables {
+			if one.use == use && !strings.Contains(one.name, wildcard) && !yield(one.name) {
+				return
+			}
+		}
+		if use == token.TemplateFunction && (!yield(functionMax) || !yield(functionMin) || !yield(functionRange)) {
+			return
+		}
+		for f := range s.cb.Files() {
+			if f.Path() != languagePath {
+				continue
+			}
+			for fn := range f.Functions() {
+				name, ok := strings.CutPrefix(fn.Name(), namespaces[use])
+				if use == token.TemplateTest {
+					name = strings.ReplaceAll(name, joint, blank)
+				}
+				if ok && !yield(name) {
+					return
+				}
+			}
+		}
+	}
+}
+
 // own gives what Twig has itself. A name of more words has any blanks between them.
-func (s *speaker) own(namespace, name string) (analyzer.TemplateCallable, bool) {
+func (s *speaker) own(use token.Kind, name string) (analyzer.TemplateCallable, bool) {
 	if strings.ContainsAny(name, token.TextBlanks+token.TextNewline) {
 		name = strings.Join(strings.Fields(name), joint)
 	}
-	callee := analyzer.Callee{Name: namespace + name}
+	callee := analyzer.Callee{Name: namespaces[use] + name}
 	if _, ok := s.cb.Function(callee.Name); !ok {
 		return analyzer.TemplateCallable{}, false
 	}
@@ -183,7 +220,7 @@ func contextOf(dst *types.Arena) types.Type {
 // Variables gives those that Twig sets for each template, and for its loops.
 func (s *speaker) Variables(dst *types.Arena, path, _ string) iter.Seq2[string, types.Type] {
 	return func(yield func(string, types.Type) bool) {
-		if !hostfs.HasSuffix(path, syntax.Extension) {
+		if !s.Speaks(path) {
 			return
 		}
 		if !yield(variableSelf, dst.String(types.NonEmpty)) || !yield(variableContext, contextOf(dst)) || !yield(variableCharset, dst.String(types.NonEmpty)) || !yield(variableLoop, loopOf(dst)) {

@@ -1,0 +1,16 @@
+{{ order.<|> }}
+{{ order.nu<|> }}
+{{ order.<|>
+{{ order?.shi<|> }}
+{{ order.CUR<|> }}
+{{ ord<|> }}
+{{ lat<|> }}
+{{ user|ini<|> }}
+{{ user|for<|>
+{% if order is pa<|> %}{% endif %}
+{% if order is div<|> %}{% endif %}
+{% for line in order.lines %}{{ line.<|> }}{% endfor %}
+{% for line in order.lines %}{{ li<|> }}{% endfor %}
+{{ 5|price(cur<|>) }}
+{% set total = order.to<|> %}
+{{ include(<|>) }}

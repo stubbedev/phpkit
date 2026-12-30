@@ -69,19 +69,28 @@ type file struct {
 type analyzers struct {
 	codebase *codex.Codebase
 	config   func() analyzer.Config
-	mu       sync.Mutex
-	idle     []*analyzer.Analyzer
+	// languages are those of the templates that have no PHP in them.
+	languages func() []analyzer.TemplateExtension
+	mu        sync.Mutex
+	idle      []*analyzer.Analyzer
 }
 
 // newAnalyzers makes analyzers of a codebase that ask extensions, which share a view of it.
 func newAnalyzers(cb, shared *codex.Codebase, cfg analyzer.Config, extend []plugins.Extend) *analyzers {
-	return &analyzers{codebase: cb, config: sync.OnceValue(func() analyzer.Config {
+	p := &analyzers{codebase: cb, config: sync.OnceValue(func() analyzer.Config {
 		cfg.Extenders = slices.Clone(cfg.Extenders)
 		for _, e := range extend {
 			cfg.Extenders = append(cfg.Extenders, e(shared))
 		}
 		return cfg
 	})}
+	p.languages = sync.OnceValue(func() (all []analyzer.TemplateExtension) {
+		for _, extender := range p.config().Extenders {
+			all = append(all, extender().Templates...)
+		}
+		return all
+	})
+	return p
 }
 
 func (p *analyzers) take() *analyzer.Analyzer {

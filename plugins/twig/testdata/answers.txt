@@ -1,0 +1,59 @@
+{{ order.<|> }}
+	method App\Order::getNumber, written "number", called false: int
+	method App\Order::getTotal, written "total", called false: int
+	method App\Order::hasDiscount, written "discount", called false: bool
+	method App\Order::isShipped, written "shipped", called false: bool
+	method App\Order::lines, written "", called false: list<App\Line>
+	method App\Order::withNote, written "", called true: static(App\Order)
+	property App\Order::note, written "", called false: string|null
+	class constant App\Order::CURRENCY, written "", called false: 'EUR'
+{{ order.nu<|> }}
+	method App\Order::getNumber, written "number", called false: int
+{{ order.<|>
+	method App\Order::getNumber, written "number", called false: int
+	method App\Order::getTotal, written "total", called false: int
+	method App\Order::hasDiscount, written "discount", called false: bool
+	method App\Order::isShipped, written "shipped", called false: bool
+	method App\Order::lines, written "", called false: list<App\Line>
+	method App\Order::withNote, written "", called true: static(App\Order)
+	property App\Order::note, written "", called false: string|null
+	class constant App\Order::CURRENCY, written "", called false: 'EUR'
+{{ order?.shi<|> }}
+	method App\Order::isShipped, written "shipped", called false: bool
+{{ order.CUR<|> }}
+	class constant App\Order::CURRENCY, written "", called false: 'EUR'
+{{ ord<|> }}
+	variable order, written "", called false: App\Order
+{{ lat<|> }}
+	method App\Twig\OrderRuntime::latest, written "latest_order", called true: App\Order
+{{ user|ini<|> }}
+	method App\Twig\ShopExtension::initials, written "initials", called false: string
+{{ user|for<|>
+	function Twig\Filter\format, written "format", called false: string
+{% if order is pa<|> %}{% endif %}
+	method App\Twig\ShopExtension::isPaid, written "paid", called false: bool
+{% if order is div<|> %}{% endif %}
+	function Twig\Test\divisible_by, written "divisible by", called false: bool
+{% for line in order.lines %}{{ line.<|> }}{% endfor %}
+	property App\Line::labels, written "", called false: array<string, string>
+	property App\Line::quantity, written "", called false: int
+	property App\Line::title, written "", called false: string
+{% for line in order.lines %}{{ li<|> }}{% endfor %}
+	variable line, written "", called false: App\Line
+{{ 5|price(cur<|>) }}
+	variable currency, written "", called false: string
+{% set total = order.to<|> %}
+	method App\Order::getTotal, written "total", called false: int
+{{ include(<|>) }}
+	variable template, written "", called false: array<string|Twig\TemplateWrapper>|string|Twig\TemplateWrapper
+	variable variables, written "", called false: array
+	variable with_context, written "", called false: bool
+	variable ignore_missing, written "", called false: bool
+	variable sandboxed, written "", called false: bool
+	variable _self, written "", called false: non-empty-string
+	variable _charset, written "", called false: non-empty-string
+	variable site, written "", called false: string
+	variable names, written "", called false: array{a: string, b: string}
+	variable user, written "", called false: string
+	method App\Twig\ShopExtension::locale, written "locale", called true: string
+	method App\Twig\ShopExtension::scripts, written "scripts", called true: list<string>

@@ -371,6 +371,8 @@ func uses(ctx context.Context, s *session.Session) error {
 - It is refused with `ErrNoName` for a name that PHP does not allow there, `ErrNameTaken`
   for one that is taken or would mean something else in one of the files, and `ErrNotOurs`
   for what PHP or a dependency declares too.
+- `Session.RenameAt(ctx, path, offset, name)` renames what a name at a position stands for.
+  In Twig, `heading` in place of the `title` of `getTitle()` makes that `getHeading()`.
 - `Renaming.Unsure` are the uses to look at: those of the kinds below, and a variable that
   `compact()` makes a key of an array.
 - `ReferenceImplies` is a use without the name, as under an alias or by `$object->$name`,
@@ -401,6 +403,9 @@ func uses(ctx context.Context, s *session.Session) error {
   object has.
 - `Fits` tells whether a value has the type that the place asks for, as an argument, a
   returned value or a property that is written. Those that do come first.
+- In a template of a language without PHP, as Twig, these are its filters, tests and
+  functions, the variables and the members. `Text` is what is written there if that is not
+  the name of the symbol, as `title` for `getTitle()`.
 - A third argument narrows them to the names that begin with it, whatever their case, with
   or without their namespace; pass what is typed so far.
 

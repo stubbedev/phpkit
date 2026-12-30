@@ -130,6 +130,16 @@ type Reference struct {
 	Node  ast.NodeID
 	Value ast.NodeID
 	Key   bool
+	// Prefix is what a template leaves out of the name, as "get" where it writes title for getTitle().
+	Prefix string
+}
+
+// writing gives what is written at a reference for a symbol of another name.
+func (r Reference) writing(name string) string {
+	if short, ok := (analyzer.Reading{Kind: analyzer.ReadMethod, Prefix: r.Prefix}).Short(name); ok {
+		return short
+	}
+	return name
 }
 
 // SymbolsAt gives what the name at an offset of a file declares or stands for: several
@@ -580,6 +590,8 @@ func (f fileReferences) used(n ast.Node) {
 		case !f.members[declaration]:
 		case use.Kind != analyzer.UseImplicitCall && symbolOf(of.Class, of.Member).writes(written):
 			f.add(ReferenceNames, at, n.ID())
+		case leftOut(n, of.Member.Name(), written) != token.TextNone:
+			f.found = append(f.found, Reference{Kind: ReferenceNames, Path: f.path, Span: at, Node: n.ID(), Prefix: leftOut(n, of.Member.Name(), written)})
 		case f.handed(n, symbolOf(of.Class, of.Member)):
 		case !callsName(n) || use.Kind == analyzer.UseCallable && !ast.ArgsOf(n).CreatesClosure():
 			f.add(ReferenceImplies, n.Span(), n.ID())
@@ -593,6 +605,20 @@ func (f fileReferences) used(n ast.Node) {
 			}
 		}
 	}
+}
+
+// leftOut gives what a template leaves out of the name of a method, as "get" where it writes title for
+// getTitle().
+func leftOut(n ast.Node, method, written string) string {
+	u, ok := ast.As[ast.TemplateUse](n)
+	if !ok || u.Use() != token.TemplateMember && u.Use() != token.TemplateSafeMember || written == token.TextNone {
+		return token.TextNone
+	}
+	at := len(method) - len(written)
+	if at <= 0 || !token.EqualFoldASCII(method[at:], written) {
+		return token.TextNone
+	}
+	return method[:at]
 }
 
 func (f fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameters []string) {
