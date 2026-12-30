@@ -1,0 +1,6 @@
+{{ a && b || c }}{{ a || b && not c }}{{ a contains any b && c|f }}{{ (a || b)|f }}{{ a|f || b }}
+{% foreach a.b as c %}{{ c }}{% if c %}{% break %}{% else %}{% continue 2 %}{% endif %}{% endforeach %}
+{% foreach a as k => v %}{{ k }}{% endforeach %}
+{% sw_extends '@Storefront/base.html.twig' %}{% sw_extends {'template': 'a.twig', 'scopes': ['b']} %}
+{% sw_icon 'x' style {'size': 's'} %}{% sw_thumbnails 'a' with {media: b} %}{% return a.b %}
+{% strange -> a = > %}{{ a }}

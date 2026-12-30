@@ -22,6 +22,17 @@ const (
 	tagEndMacro    = "endmacro"
 	tagApply       = "apply"
 	tagTypes       = "types"
+	tagForeach     = "foreach"
+	tagEndForeach  = "endforeach"
+	tagBreak       = "break"
+	tagContinue    = "continue"
+	tagExtends     = "extends"
+	tagInclude     = "include"
+	tagEmbed       = "embed"
+	tagUse         = "use"
+	tagImport      = "import"
+	tagFrom        = "from"
+	tagWith        = "with"
 	endPrefix      = "end"
 
 	wordNone    = "none"
@@ -49,7 +60,9 @@ const (
 	forkForElse
 )
 
-// tag reads a tag up to what closes it.
+// tag reads a tag up to what closes it. One that Twig does not have may have a syntax of its own, which
+// is read only if it is one of expressions and words. The loop that has the order of
+// PHP, with its break and continue, is of squirrelphp/twig-php-syntax.
 func (r *reader) tag() {
 	l := r.peek()
 	if l.form != formName {
@@ -75,6 +88,23 @@ func (r *reader) tag() {
 			kind = token.EndIf
 		}
 		r.takeAs(kind, l)
+	case tagForeach:
+		r.takeAs(token.Foreach, l)
+		r.imply(token.LeftParen)
+		r.expression(bindsLowest)
+		if r.is(wordAs) {
+			r.takeAs(token.As, r.peek())
+			r.targets(formArrow)
+		}
+		r.imply(token.RightParen, token.Colon)
+	case tagEndForeach:
+		r.takeAs(token.EndForeach, l)
+	case tagBreak:
+		r.takeAs(token.Break, l)
+		r.accept(formInteger)
+	case tagContinue:
+		r.takeAs(token.Continue, l)
+		r.accept(formInteger)
 	case tagSet:
 		r.set(l)
 	case tagDo:
@@ -119,7 +149,17 @@ func (r *reader) tag() {
 		}
 		r.take(l)
 		r.imply(token.LeftParen)
+		begun := len(r.tokens)
+		r.missing = false
 		r.rest(false)
+		switch name {
+		case tagExtends, tagInclude, tagEmbed, tagUse, tagImport, tagFrom, tagWith:
+		default:
+			if r.missing {
+				r.tokens = r.tokens[:begun]
+			}
+			r.skip()
+		}
 		r.imply(token.RightParen)
 	}
 }
@@ -168,19 +208,24 @@ func (r *reader) otherwise(l lexeme) {
 func (r *reader) loop(l lexeme) {
 	r.takeAs(token.Foreach, l)
 	r.imply(token.LeftParen)
-	for target := r.peek(); target.form == formName; target = r.peek() {
-		r.takeAs(token.Variable, target)
-		comma := r.peek()
-		if comma.form != formComma {
-			break
-		}
-		r.takeAs(token.DoubleArrow, comma)
-	}
+	r.targets(formComma)
 	if r.is(wordIn) {
 		r.takeAs(token.In, r.peek())
 		r.expression(bindsLowest)
 	}
 	r.imply(token.RightParen, token.Colon)
+}
+
+// targets reads the variables of a loop: the item, or its key and the item.
+func (r *reader) targets(between form) {
+	for target := r.peek(); target.form == formName; target = r.peek() {
+		r.takeAs(token.Variable, target)
+		separator := r.peek()
+		if separator.form != between {
+			return
+		}
+		r.takeAs(token.DoubleArrow, separator)
+	}
 }
 
 // set reads the assignment of one or more variables. That of the text up to {% endset %} is a call

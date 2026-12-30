@@ -29,11 +29,13 @@ const (
 	spaces            = token.TextBlanks + lineEnds + "\v\f"
 )
 
-// Lex appends the tokens of a template.
-func Lex(dst []lexer.Token, src string, _ token.Version) []lexer.Token {
-	r := reader{src: src, tokens: dst}
-	r.read()
-	return r.tokens
+// Lexer reads templates with the operators of Twig and those of an application.
+func Lexer(own Operators) lexer.Func {
+	return func(dst []lexer.Token, src string, _ token.Version) []lexer.Token {
+		r := reader{src: src, tokens: dst, own: own}
+		r.read()
+		return r.tokens
+	}
 }
 
 type reader struct {
@@ -44,6 +46,9 @@ type reader struct {
 	closing string
 	// braces counts the open ones, within which }} ends mappings and no echo.
 	braces int
+	own    Operators
+	// missing tells that an expression lacked a part since it was last unset.
+	missing bool
 	// forks are the open tags that an else may belong to.
 	forks []fork
 }

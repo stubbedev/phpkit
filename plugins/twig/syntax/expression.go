@@ -97,6 +97,8 @@ func (r *reader) prefix() operand {
 	case formLeftBrace:
 		r.mapping(l)
 		o.shape = shapeLiteral
+	default:
+		r.missing = true
 	}
 	return o
 }
@@ -288,9 +290,17 @@ func (r *reader) arguments() {
 // infix reads what follows an operand, if it binds as strongly as that.
 func (r *reader) infix(o operand, binds int) (operand, bool) {
 	l := r.peek()
-	switch l.form {
-	case formEnd:
+	if l.form == formEnd {
 		return o, false
+	}
+	if op, length := r.own.at(r.src[l.from:]); length > 0 {
+		if op.binds < binds {
+			return o, false
+		}
+		l.to = l.from + length
+		return r.binary(l, op, o), true
+	}
+	switch l.form {
 	case formDot, formSafeDot:
 		return r.member(l, o), true
 	case formLeftBracket:
@@ -486,6 +496,7 @@ func (r *reader) member(l lexeme, o operand) operand {
 		r.take(name)
 	default:
 		r.take(l)
+		r.missing = true
 		return whole
 	}
 	if r.peek().form == formLeftParen {

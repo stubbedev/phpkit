@@ -23,8 +23,19 @@ const (
 	lineNode     = "%s%s %q\n"
 	lineError    = "%d: %s\n"
 	errOutside   = "%s at %v is not within the %s at %v"
+	own          = "testdata/own" + syntax.Extension
+	and          = "&&"
+	or           = "||"
+	contains     = "contains any"
+	classAnd     = `Twig\Node\Expression\Binary\AndBinary`
+	classOr      = `Twig\Node\Expression\Binary\OrBinary`
+	classOwn     = `App\ContainsBinary`
 	errOrder     = "%v is out of order in the first %d bytes"
 )
+
+var lex = syntax.Lexer(syntax.Operators{
+	{Text: and, Class: classAnd, Precedence: 15}, {Text: or, Class: classOr, Precedence: 10}, {Text: contains, Class: classOwn, Precedence: 20},
+})
 
 func read(t *testing.T, path string) string {
 	t.Helper()
@@ -37,7 +48,7 @@ func read(t *testing.T, path string) string {
 
 func inspect(t *testing.T, src string, use func(*ast.File)) {
 	t.Helper()
-	if err := parser.InspectWith(syntax.Lex, src, token.Latest, use); err != nil {
+	if err := parser.InspectWith(lex, src, token.Latest, use); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -76,10 +87,10 @@ func TestTemplates(t *testing.T) {
 
 // TestUnfinished reads a template as far as it may be written.
 func TestUnfinished(t *testing.T) {
-	src := read(t, language)
+	src := read(t, language) + read(t, own)
 	var tokens []lexer.Token
 	for end := range src {
-		tokens = syntax.Lex(tokens[:0], src[:end], token.Latest)
+		tokens = lex(tokens[:0], src[:end], token.Latest)
 		last := uint32(0)
 		for _, at := range tokens {
 			if at.Start > at.End || at.End < last || int(at.End) > end {
