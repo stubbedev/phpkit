@@ -131,8 +131,10 @@ func (r *reader) code(from, to int) {
 func (r *reader) braces(rest string) bool {
 	if strings.HasPrefix(rest, commentOpen) {
 		if end := strings.Index(rest, commentClose); end >= 0 {
+			to := r.pos + end + len(commentClose)
 			r.text(r.pos)
-			r.skip(r.pos + end + len(commentClose))
+			r.word(token.Comment, r.pos, to)
+			r.skip(to)
 			return true
 		}
 	}
