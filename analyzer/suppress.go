@@ -192,7 +192,7 @@ func (p *pragmas) parse(tree *ast.File, src string) {
 	if !p.tools.In(src) {
 		return
 	}
-	p.tokens = lexer.AppendSyntax(p.tokens[:0], src, token.Latest)
+	p.tokens = tree.Tokens(p.tokens[:0], src)
 	for i, t := range p.tokens {
 		if t.Kind != token.Comment && t.Kind != token.DocComment {
 			continue

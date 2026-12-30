@@ -54,9 +54,7 @@ const (
 	tokenSlack = 2
 )
 
-type lexFunc func(dst []lexer.Token, src string, version token.Version) []lexer.Token
-
-var lexers = [...]lexFunc{
+var lexers = [...]lexer.Func{
 	lexer.ModeFile: lexer.AppendSyntax,
 	lexer.ModeCode: lexer.AppendSyntaxCode,
 }
@@ -65,6 +63,8 @@ type input struct {
 	src     string
 	version token.Version
 	mode    lexer.Mode
+	// template reads a source that is no file of PHP.
+	template lexer.Func
 }
 
 // FileError says which file could not be parsed.
@@ -74,24 +74,34 @@ func FileError(name string, err error) error { return fmt.Errorf(errFile, name, 
 // of the tree tells of it, and what could not be read is a bad node. It fails only for a
 // source that is too large.
 func Parse(src string, version token.Version) (*ast.File, error) {
-	return run(input{src, version, lexer.ModeFile})
+	return run(input{src: src, version: version, mode: lexer.ModeFile})
 }
 
 // ParseCode parses PHP without an opening tag, as eval() takes it.
 func ParseCode(src string, version token.Version) (*ast.File, error) {
-	return run(input{src, version, lexer.ModeCode})
+	return run(input{src: src, version: version, mode: lexer.ModeCode})
 }
 
 // Inspect parses src like Parse and lends use the tree, which is closed once
 // use returns: for a tree read once and thrown away, it skips copying the tree
 // out of the parser's memory.
 func Inspect(src string, version token.Version, use func(*ast.File)) error {
-	return inspect(input{src, version, lexer.ModeFile}, use)
+	return inspect(input{src: src, version: version, mode: lexer.ModeFile}, use)
 }
 
 // InspectCode is Inspect for code without an open tag, as ParseCode reads it.
 func InspectCode(src string, version token.Version, use func(*ast.File)) error {
-	return inspect(input{src, version, lexer.ModeCode}, use)
+	return inspect(input{src: src, version: version, mode: lexer.ModeCode}, use)
+}
+
+// ParseWith is Parse for a language that holds PHP, such as that of templates, which lex reads.
+func ParseWith(lex lexer.Func, src string, version token.Version) (*ast.File, error) {
+	return run(input{src: src, version: version, template: lex})
+}
+
+// InspectWith is Inspect for what ParseWith parses.
+func InspectWith(lex lexer.Func, src string, version token.Version, use func(*ast.File)) error {
+	return inspect(input{src: src, version: version, template: lex}, use)
 }
 
 func inspect(in input, use func(*ast.File)) error {
@@ -106,7 +116,7 @@ func inspect(in input, use func(*ast.File)) error {
 // lexer.Lex returns, lexing them once for both: it appends them to dst, which
 // stays the caller's after use returns.
 func InspectTokens(src string, version token.Version, dst []lexer.Token, use func(*ast.File, []lexer.Token)) error {
-	in := input{src, version, lexer.ModeFile}
+	in := input{src: src, version: version, mode: lexer.ModeFile}
 	w, buf, err := takeTokens(src)
 	if err != nil {
 		return err
@@ -188,6 +198,9 @@ func lex(in input) (*workspace, []lexer.Token, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	if in.template != nil {
+		return w, in.template(buf, in.src, in.version), nil
+	}
 	return w, lexers[in.mode](buf, in.src, in.version), nil
 }
 
@@ -206,14 +219,14 @@ func (w *workspace) parse(in input, all, toks []lexer.Token, inc *increment) (*a
 	if err != nil {
 		return nil, fmt.Errorf(errParsing, len(in.src), err)
 	}
-	w.p.describe(file, in.mode)
+	w.p.describe(file, in)
 	return file, nil
 }
 
 func (w *workspace) inspect(in input, all, toks []lexer.Token, use func(*ast.File)) error {
 	defer w.release()
 	err := w.b.View(w.build(in, all, toks, nil), func(file *ast.File) {
-		w.p.describe(file, in.mode)
+		w.p.describe(file, in)
 		use(file)
 	})
 	if err != nil {
@@ -222,8 +235,8 @@ func (w *workspace) inspect(in input, all, toks []lexer.Token, use func(*ast.Fil
 	return nil
 }
 
-func (p *parser) describe(f *ast.File, mode lexer.Mode) {
-	f.Version, f.Mode, f.Shebang, f.Errors, f.Warnings = p.version, mode, p.shebang, p.errors, p.warnings
+func (p *parser) describe(f *ast.File, in input) {
+	f.Version, f.Mode, f.Template, f.Shebang, f.Errors, f.Warnings = p.version, in.mode, in.template, p.shebang, p.errors, p.warnings
 }
 
 func (w *workspace) build(in input, all, toks []lexer.Token, inc *increment) ast.Program {

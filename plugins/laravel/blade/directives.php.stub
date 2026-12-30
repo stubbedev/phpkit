@@ -1,0 +1,84 @@
+<?php
+
+function {{(\Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|\BackedEnum|\Stringable|string|int|float|bool|null $value, bool $doubleEncode = true): string {}
+function {{{(\Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|\BackedEnum|\Stringable|string|int|float|bool|null $value, bool $doubleEncode = true): string {}
+
+function @aware(array $names): void {}
+function @class(array $classes = []): void {}
+function @checked(mixed $condition): void {}
+function @choice(string $key, \Countable|int|float|array $number, array $replace = [], ?string $locale = null): void {}
+function @component(mixed $view, array $data = []): void {}
+function @componentFirst(array $names, array $data = []): void {}
+function @csrf(): void {}
+function @dd(mixed ...$values): void {}
+function @disabled(mixed $condition): void {}
+function @dump(mixed ...$values): void {}
+function @each(string $view, iterable $data, string $iterator, string $empty = 'raw|'): void {}
+function @extends(mixed $view, array $data = []): void {}
+function @extendsFirst(array $views, array $data = []): void {}
+function @fonts(mixed ...$families): void {}
+function @fragment(string $fragment): void {}
+function @include(mixed $view, array $data = []): void {}
+function @includeFirst(array $views, array $data = []): void {}
+function @includeIf(mixed $view, array $data = []): void {}
+function @includeIsolated(mixed $view, array $data = []): void {}
+function @includeUnless(mixed $condition, mixed $view, array $data = []): void {}
+function @includeWhen(mixed $condition, mixed $view, array $data = []): void {}
+function @inject(string $variable, string $service): void {}
+function @js(mixed $data, int $flags = 0, int $depth = 512): void {}
+function @json(mixed $data, int $options = 15, int $depth = 512): void {}
+function @lang(string|array $key = [], array $replace = [], ?string $locale = null): void {}
+function @method(string $method): void {}
+function @overwrite(): void {}
+function @parent(): void {}
+function @prepend(string $section, string $content = ''): void {}
+function @props(array $names): void {}
+function @push(string $section, string $content = ''): void {}
+function @readonly(mixed $condition): void {}
+function @required(mixed $condition): void {}
+function @section(string $section, mixed $content = null): void {}
+function @selected(mixed $condition): void {}
+function @show(): void {}
+function @slot(string $name, mixed $content = null, array $attributes = []): void {}
+function @stack(string $section, string $default = ''): void {}
+function @stop(): void {}
+function @style(array $styles = []): void {}
+function @append(): void {}
+function @vite(string|array $entrypoints = [], ?string $buildDirectory = null): void {}
+function @viteReactRefresh(): void {}
+function @yield(string $section, mixed $default = ''): void {}
+function @bool(mixed $condition): void {}
+function @endcomponent(): void {}
+function @endcomponentClass(): void {}
+function @endcomponentFirst(): void {}
+function @endfragment(): void {}
+function @endlang(): void {}
+function @endprepend(): void {}
+function @endpush(): void {}
+function @endsection(): void {}
+function @endslot(): void {}
+
+function @auth(?string $guard = null): bool {}
+function @can(iterable|\UnitEnum|string $abilities, mixed $arguments = []): bool {}
+function @canany(iterable|\UnitEnum|string $abilities, mixed $arguments = []): bool {}
+function @cannot(iterable|\UnitEnum|string $ability, mixed $arguments = []): bool {}
+function @context(string $key): bool {}
+function @empty(): bool {}
+function @env(string|array ...$environments): bool {}
+function @error(string $key, string $bag = 'default'): bool {}
+function @guest(?string $guard = null): bool {}
+function @hasSection(string $name): bool {}
+function @hasStack(string $section): bool {}
+function @once(?string $id = null): bool {}
+function @prependOnce(string $section, ?string $id = null): bool {}
+function @production(): bool {}
+function @pushIf(mixed $condition, string $section): bool {}
+function @pushOnce(string $section, ?string $id = null): bool {}
+function @sectionMissing(string $name): bool {}
+function @session(string $key): bool {}
+function @elseauth(?string $guard = null): bool {}
+function @elsecan(iterable|\UnitEnum|string $abilities, mixed $arguments = []): bool {}
+function @elsecanany(iterable|\UnitEnum|string $abilities, mixed $arguments = []): bool {}
+function @elsecannot(iterable|\UnitEnum|string $ability, mixed $arguments = []): bool {}
+function @elseguest(?string $guard = null): bool {}
+function @elsePushIf(mixed $condition, string $section): bool {}

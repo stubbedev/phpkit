@@ -221,8 +221,10 @@ func (l Nodes[T]) All() iter.Seq2[int, T] {
 // File is the tree of a source file. It is not changed once it is parsed, and serves any number
 // of goroutines.
 type File struct {
-	Version  token.Version
-	Mode     lexer.Mode
+	Version token.Version
+	Mode    lexer.Mode
+	// Template reads the source if that is one of a language that holds PHP.
+	Template lexer.Func
 	Shebang  Span
 	Errors   []Error
 	Warnings []Error
@@ -242,6 +244,14 @@ type sections struct {
 type parenSpan struct {
 	id   NodeID
 	span Span
+}
+
+// Tokens appends the tokens of a source as the file was read, without whitespace.
+func (f *File) Tokens(dst []lexer.Token, src string) []lexer.Token {
+	if f.Template != nil {
+		return f.Template(dst, src, f.Version)
+	}
+	return lexer.AppendSyntax(dst, src, f.Version)
 }
 
 func (f *File) parenSpan(id NodeID) Span {

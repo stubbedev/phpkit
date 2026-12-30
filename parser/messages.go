@@ -9,6 +9,7 @@ const (
 	msgSyntaxError     = "syntax error, unexpected "
 	msgDetailSeparator = ", "
 	msgEndOfFile       = "end of file"
+	msgEndOfCode       = "end of the code"
 	msgExpected        = "expected "
 	msgRequiresVersion = "%s requires PHP %s"
 	msgNestingTooDeep  = "nesting is too deep to parse"

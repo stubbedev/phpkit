@@ -80,6 +80,9 @@ func (p *parser) unexpected(detail string) {
 	if t.Kind != eof {
 		found, quote = t.Text(p.src), string(token.CharSingleQuote)
 	}
+	if t.Start == t.End && t.Kind != eof {
+		found, quote = msgEndOfCode, token.TextNone
+	}
 	if detail != token.TextNone {
 		separator = msgDetailSeparator
 	}

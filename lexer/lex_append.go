@@ -6,6 +6,10 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Func appends the tokens of a source to dst, without whitespace: those in it at their places and
+// in order, and empty ones for what the source only implies, as a template does.
+type Func func(dst []Token, src string, version token.Version) []Token
+
 // AppendLex is Lex, appending the tokens to dst: a caller that lexes many
 // sources and keeps few of their tokens reuses one buffer, as
 // AppendLex(buf[:0], src, version).
