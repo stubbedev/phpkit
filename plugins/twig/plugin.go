@@ -6,6 +6,7 @@ import (
 	_ "embed"
 
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 )
 
 const (
@@ -21,7 +22,7 @@ const languagePath = "twig://language.php"
 var language string
 
 func Plugin() plugins.Plugin {
-	return plugins.Plugin{Name: name, Packages: []string{packageTwig}, Discover: func(p plugins.Project) (plugins.Facts, error) {
+	return plugins.Plugin{Name: name, Packages: []string{packageTwig}, Languages: plugins.Languages{{Name: name, Extension: syntax.Extension, Lex: syntax.Lexer(nil)}}, Discover: func(p plugins.Project) (plugins.Facts, error) {
 		app, err := Discover(p)
 		if err != nil {
 			return plugins.Facts{}, err

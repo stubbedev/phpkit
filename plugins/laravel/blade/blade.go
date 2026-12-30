@@ -14,6 +14,9 @@ import (
 // Extension is how the names of templates end.
 const Extension = ".blade.php"
 
+// Name is what editors call the language.
+const Name = "blade"
+
 const (
 	commentOpen   = "{{--"
 	commentClose  = "--}}"

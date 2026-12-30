@@ -9,7 +9,7 @@ import (
 const name = "laravel"
 
 func Plugin(options ...Option) plugins.Plugin {
-	return plugins.Plugin{Name: name, Packages: []string{discovery.FrameworkPackage}, Discover: func(p plugins.Project) (plugins.Facts, error) {
+	return plugins.Plugin{Name: name, Packages: []string{discovery.FrameworkPackage}, Languages: plugins.Languages{{Name: blade.Name, Extension: blade.Extension, PHP: true, Lex: blade.Lexer(blade.Custom{})}}, Discover: func(p plugins.Project) (plugins.Facts, error) {
 		app, err := Discover(p, options...)
 		if err != nil {
 			return plugins.Facts{}, err

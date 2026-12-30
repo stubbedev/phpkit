@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -116,6 +117,36 @@ func (t Templates) Inspect(path, src string, version token.Version, use func(*as
 	return parser.Inspect(src, version, use)
 }
 
+// Language is a language of templates as it is by itself, without what an application adds to it.
+type Language struct {
+	// Name is what editors call it.
+	Name string
+	// Extension is what the names of its files end in.
+	Extension string
+	// PHP tells whether code of PHP may be written in it.
+	PHP bool
+	Lex lexer.Func
+}
+
+type Languages []Language
+
+// Named gives the language of a name.
+func (l Languages) Named(name string) (Language, bool) {
+	return l.find(func(one Language) bool { return one.Name == name })
+}
+
+// Of gives the language of a file by its extension.
+func (l Languages) Of(path string) (Language, bool) {
+	return l.find(func(one Language) bool { return hostfs.HasSuffix(path, one.Extension) })
+}
+
+func (l Languages) find(is func(Language) bool) (Language, bool) {
+	if at := slices.IndexFunc(l, is); at >= 0 {
+		return l[at], true
+	}
+	return Language{}, false
+}
+
 type Extend func(*codex.Codebase) analyzer.Extender
 
 // Plugin discovers a project once, before it is indexed. It applies to projects
@@ -128,6 +159,8 @@ type Plugin struct {
 	// that keeps the answers can leave the other files out of Project.Sources.
 	// It is nil when Discover does not choose its sources by their text.
 	Reads func(src []byte) bool
+	// Languages are those whose templates the plugin reads.
+	Languages Languages
 }
 
 // Reading sets the sources the plugin reads.
@@ -175,6 +208,14 @@ func (s Set) Without(plugins ...Plugin) Set {
 	return slices.DeleteFunc(slices.Clone(s), func(p Plugin) bool {
 		return slices.ContainsFunc(plugins, func(left Plugin) bool { return left.Name == p.Name })
 	})
+}
+
+// Languages gives those of all the plugins.
+func (s Set) Languages() (all Languages) {
+	for _, plugin := range s {
+		all = append(all, plugin.Languages...)
+	}
+	return all
 }
 
 // Discover asks the plugins that apply to the project, in order.
