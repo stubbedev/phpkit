@@ -144,10 +144,11 @@ over the Laravel and Symfony corpus:
 
 | With | Precision | Recall |
 | --- | --- | --- |
-| PHPStan 2.4, level max, strict rules, bleeding edge | 100 % | 99.1 % |
-| Psalm 7, errorLevel 1 | 100 % | 91.3 % |
+| PHPStan 2.4, level max, strict rules, bleeding edge | 100 % | 99.9 % |
+| Psalm 7, errorLevel 1 | 100 % | 98.4 % |
 
-Levels 5, 8 and 9 are compared too, for what each level turns on.
+Levels 5, 8 and 9 are compared too, for what each level turns on. Where a tool is wrong,
+`internal/difftest/testdata` has the PHP that shows it, and the report does not count.
 
 ## Asking about a file
 
