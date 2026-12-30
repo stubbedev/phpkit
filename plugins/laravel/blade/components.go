@@ -23,6 +23,7 @@ const (
 // Component is a tag as <x-card title="a" :$user>, by its name behind the x- or x:.
 type Component struct {
 	Name       string
+	At         ast.Span
 	Attributes []Attribute
 	// Slots are the names of those that are given by tags within it.
 	Slots []string
@@ -69,7 +70,7 @@ func (c *components) begin(src string, pos int) {
 	name := t.name()
 	short, isSlot := strings.CutPrefix(name, slotName)
 	isSlot = isSlot && (short == token.TextNone || short[0] == token.CharColon)
-	found := Component{Name: name}
+	found := Component{Name: name, At: ast.Span{Start: uint32(t.pos - len(name)), End: uint32(t.pos)}}
 	closed := t.attributes(&found)
 	if isSlot {
 		c.slot(src, strings.TrimPrefix(short, colon), found.Attributes)

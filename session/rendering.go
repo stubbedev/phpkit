@@ -362,9 +362,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 			reader.call(n)
 			return true
 		})
-		if f.input.Tree.Template != nil {
-			reader.tags()
-		}
+		reader.tags()
 		reader.arena.Freeze()
 		p.calls, p.defaults = reader.calls, reader.defaults
 	})
@@ -455,29 +453,19 @@ func (r *passingReader) addScope(to *renderingCall, scope naming.Scope) {
 
 // tags adds what the markup of a template renders.
 func (r *passingReader) tags() {
-	for _, read := range r.names.tags {
-		for _, tag := range read(r.seen.Src) {
-			if slices.ContainsFunc(tag.Classes, r.declares) {
-				continue
-			}
-			for _, view := range tag.Views {
-				call := renderingCall{template: view, open: tag.Open}
-				for _, v := range tag.Passed {
-					if v.Type != nil {
-						r.add(&call, v.Name, v.Type(r.arena))
-					} else {
-						r.add(&call, v.Name, r.seen.TypeOf(r.at[v.At]))
-					}
+	for tag := range r.names.tagsOf(r.seen, r.in) {
+		for _, view := range tag.Views {
+			call := renderingCall{template: view, open: tag.Open}
+			for _, v := range tag.Passed {
+				if v.Type != nil {
+					r.add(&call, v.Name, v.Type(r.arena))
+				} else {
+					r.add(&call, v.Name, r.seen.TypeOf(r.at[v.At]))
 				}
-				r.calls = append(r.calls, call)
 			}
+			r.calls = append(r.calls, call)
 		}
 	}
-}
-
-func (r *passingReader) declares(class string) bool {
-	_, ok := r.in.Class(class)
-	return ok
 }
 
 func (r *passingReader) adds(method string) bool {

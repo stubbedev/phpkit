@@ -11,6 +11,7 @@ import (
 
 const (
 	componentClasses = `View\Components\`
+	componentPrefix  = componentsDir + keySeparator
 	componentIndex   = "index"
 	directiveProps   = "@props"
 	wordMarks        = "-_ "
@@ -27,7 +28,7 @@ func (app *App) tags(src string) (found []naming.Tag) {
 }
 
 func tagOf(c blade.Component) naming.Tag {
-	view := componentsDir + keySeparator + c.Name
+	view := componentPrefix + c.Name
 	last := c.Name[strings.LastIndex(c.Name, keySeparator)+1:]
 	pieces := strings.Split(c.Name, keySeparator)
 	for i, piece := range pieces {
@@ -37,6 +38,8 @@ func tagOf(c blade.Component) naming.Tag {
 	tag := naming.Tag{
 		Views:   []string{view, view + keySeparator + componentIndex, view + keySeparator + last},
 		Classes: []string{class, class + token.TextNamespaceSeparator + pieces[len(pieces)-1]},
+		At:      c.At,
+		Prefix:  componentPrefix,
 		Open:    c.Open,
 	}
 	for _, a := range c.Attributes {

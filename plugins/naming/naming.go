@@ -113,7 +113,10 @@ type Tag struct {
 	// Views are the names of which the first that is a template is rendered, unless one of the
 	// Classes is declared, which renders what it likes.
 	Views, Classes []string
-	Passed         []TagVariable
+	// At is where the name of the first view is written, without the Prefix that all have.
+	At     ast.Span
+	Prefix string
+	Passed []TagVariable
 	// Open tells that more may be passed than is written.
 	Open bool
 }

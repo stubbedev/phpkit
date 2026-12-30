@@ -212,6 +212,9 @@ names the template too.
 Directives that the application adds with `Blade::directive()` and `Blade::if()`
 are read too. Fixes and refactorings are not offered in templates.
 
+`<x-card>` is a use of the view `components.card`, unless a class is declared for
+it: `NameUse.Prefix` has the part of the name that is not written.
+
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.
 
