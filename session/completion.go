@@ -104,12 +104,7 @@ func (s slot) uses() token.Kind {
 
 // languageOf gives the language of a template that has no PHP in it, if it is one.
 func (s *Session) languageOf(path string) analyzer.TemplateExtension {
-	for _, one := range s.pool.languages() {
-		if one.Speaks(path) {
-			return one
-		}
-	}
-	return nil
+	return analyzer.TemplateLanguageOf(s.pool.languages(), path)
 }
 
 type slotKind uint8

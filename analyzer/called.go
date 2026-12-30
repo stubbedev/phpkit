@@ -137,11 +137,12 @@ func (a *Analyzer) enterFile(f *codex.File) func() {
 		return func() {}
 	}
 	in := a.fileInput(f)
-	tree, src, file, asserted, anonymous, names, outer := a.tree, a.src, a.file, a.asserting, a.anonymous, a.memberNames, a.flow
+	tree, src, file, language, asserted, anonymous, names, outer := a.tree, a.src, a.file, a.language, a.asserting, a.anonymous, a.memberNames, a.flow
 	a.tree, a.src.Text, a.src.Names, a.file = in.Tree, in.Src, in.Names, in.Scan
+	a.language = TemplateLanguageOf(a.hooks.templates, f.Path())
 	a.asserting, a.anonymous, a.memberNames, a.flow = newAssertingCalls(), nil, nil, a.innerFlow()
 	return func() {
-		a.tree, a.src, a.file, a.asserting, a.anonymous, a.memberNames, a.flow = tree, src, file, asserted, anonymous, names, outer
+		a.tree, a.src, a.file, a.language, a.asserting, a.anonymous, a.memberNames, a.flow = tree, src, file, language, asserted, anonymous, names, outer
 	}
 }
 

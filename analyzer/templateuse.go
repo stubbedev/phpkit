@@ -90,6 +90,18 @@ type TemplateExtension interface {
 	Callable(dst *types.Arena, use token.Kind, name string) (TemplateCallable, bool)
 	// Names gives the names for which Callable knows a use, except those that only have a pattern.
 	Names(use token.Kind) iter.Seq[string]
+	// SkipsLoops tells whether a loop over what cannot be iterated runs zero times.
+	SkipsLoops() bool
+}
+
+// TemplateLanguageOf gives the extension for the language that a file is in, or nil for a file of PHP.
+func TemplateLanguageOf(extensions []TemplateExtension, path string) TemplateExtension {
+	for _, e := range extensions {
+		if e.Speaks(path) {
+			return e
+		}
+	}
+	return nil
 }
 
 // isTemplateMember tells of a member that is read by its name alone.
@@ -132,13 +144,10 @@ func (a *Analyzer) templateUse(u ast.TemplateUse, s *scope) types.Type {
 }
 
 func (a *Analyzer) templateCallable(u ast.TemplateUse) (TemplateCallable, bool) {
-	name := u.Name().Span().Text(a.src.Text)
-	for _, e := range a.hooks.templates {
-		if runs, ok := e.Callable(a.arena, u.Use(), name); ok {
-			return runs, true
-		}
+	if a.language == nil {
+		return TemplateCallable{}, false
 	}
-	return TemplateCallable{}, false
+	return a.language.Callable(a.arena, u.Use(), u.Name().Span().Text(a.src.Text))
 }
 
 func (a *Analyzer) templateObject(u ast.TemplateUse, mayLack bool, s *scope) types.Type {
@@ -388,11 +397,12 @@ func (a *Analyzer) methodRead(objects []types.Type, name string, at ast.Span) de
 }
 
 func (a *Analyzer) readings(yield func(Reading) bool) {
-	for _, e := range a.hooks.templates {
-		for _, reading := range e.Readings() {
-			if !yield(reading) {
-				return
-			}
+	if a.language == nil {
+		return
+	}
+	for _, reading := range a.language.Readings() {
+		if !yield(reading) {
+			return
 		}
 	}
 }

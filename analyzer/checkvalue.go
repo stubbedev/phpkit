@@ -1463,6 +1463,7 @@ func (a *Analyzer) checkIterable(t types.Type, at ast.Span) {
 	case misses == 0 && !a.anyOf(checked, a.maybeIterable):
 	case fits == 0:
 		a.report(described(InvalidIterator, at, checked))
+	case a.language != nil && a.language.SkipsLoops():
 	default:
 		a.report(described(PossiblyInvalidIterator, at, checked))
 	}

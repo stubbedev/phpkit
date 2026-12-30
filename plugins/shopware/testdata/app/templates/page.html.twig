@@ -3,3 +3,6 @@
 {% sw_include 'part.html.twig' with {title: item.label, item: 5} %}
 {% sw_include 'alone.html.twig' with {title: item.label} only %}
 {% sw_import 'part.html.twig' as part %}
+{% sw_include 'child.html.twig' with {child: item} only %}
+{% for tag in item.tags %}{{ tag }}{% endfor %}
+{% for tag in item.label %}{{ tag }}{% endfor %}

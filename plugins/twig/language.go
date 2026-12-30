@@ -79,6 +79,8 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	}
 }
 
+func (s *speaker) SkipsLoops() bool { return true }
+
 func (s *speaker) Readings() []analyzer.Reading { return readings[:] }
 
 func (s *speaker) Callable(dst *types.Arena, use token.Kind, name string) (analyzer.TemplateCallable, bool) {

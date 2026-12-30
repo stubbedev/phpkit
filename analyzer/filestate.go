@@ -5,7 +5,7 @@ import "github.com/stubbedev/phpkit/codex"
 // leaveFile lets go of the tree of a file that is analysed, which the buffers
 // kept for the next file would hold on to.
 func (a *Analyzer) leaveFile() {
-	a.tree, a.file, a.src, a.fn = nil, nil, codex.Source{}, function{}
+	a.tree, a.file, a.language, a.src, a.fn = nil, nil, nil, codex.Source{}, function{}
 	clear(a.shapes)
 	clear(a.bodiless)
 	wipe(&a.anonymous)

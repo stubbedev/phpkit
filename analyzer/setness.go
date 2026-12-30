@@ -197,6 +197,8 @@ func (a *Analyzer) setness(e ast.Expr, check setCheck, found setness, s *scope) 
 		if !nullsafeFetch(e) {
 			return a.propertySetness(e, check, found, s)
 		}
+	case ast.KindTemplateUse:
+		defer a.leaveUndefinedRead(a.enterExistenceTest())
 	}
 	if found != maybeSet {
 		return found
