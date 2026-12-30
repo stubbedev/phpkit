@@ -39,6 +39,8 @@ const (
 	wordpressLinks      = "wordpress_links.txt"
 	orderSeparator      = ","
 	appSourceCases      = "app_sources.txt"
+	hiddenDir           = "hidden"
+	hiddenSourceCases   = "hidden_sources.txt"
 	appLookupCases      = "app_lookups.txt"
 	appLinkCases        = "app_links.txt"
 	includesLinkCases   = "includes_links.txt"
@@ -249,6 +251,13 @@ func TestIndex(t *testing.T) {
 	}
 	checkPaths(t, afterUpdate, []string{pathOf(function(x, helperFunction)), pathOf(function(x, helper2Function))}, []string{nowhere, helpersFile})
 	checkPaths(t, includedByAfter, x.IncludedBy(abs(incFile)[0]), nil)
+}
+
+func TestHiddenFoldersAreNoSources(t *testing.T) {
+	_, files := index(t, token.Latest, hiddenDir, nil)
+	if want := abs(casefile.Strings(t, hiddenSourceCases)...); !slices.Equal(files, want) {
+		t.Errorf(errSourcesNot, files, want)
+	}
 }
 
 func TestWithoutComposer(t *testing.T) {

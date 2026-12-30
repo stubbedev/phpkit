@@ -1,0 +1,4 @@
+# The sources of the hidden project: files with a dot are there, folders with one only below an autoload rule.
+.meta.php
+.tools/src/Hammer.php
+src/User.php
