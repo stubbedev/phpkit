@@ -19,9 +19,9 @@ const (
 	constantPHPZTS              = "PHP_ZTS"
 	constantPHPDebug            = "PHP_DEBUG"
 	constantPHPMaxPathLen       = "PHP_MAXPATHLEN"
-	constantPHPOS               = "PHP_OS"
-	constantPHPOSFamily         = "PHP_OS_FAMILY"
-	constantPHPSAPI             = "PHP_SAPI"
+	ConstantPHPOS               = "PHP_OS"
+	ConstantPHPOSFamily         = "PHP_OS_FAMILY"
+	ConstantPHPSAPI             = "PHP_SAPI"
 	constantPHPIntMax           = "PHP_INT_MAX"
 	constantPHPIntMin           = "PHP_INT_MIN"
 	constantPHPIntSize          = "PHP_INT_SIZE"
@@ -48,9 +48,9 @@ const (
 	constantLibXMLDottedVersion = "LIBXML_DOTTED_VERSION"
 	constantOpenSSLVersion      = "OPENSSL_VERSION_NUMBER"
 	constantPCREVersion         = "PCRE_VERSION"
-	constantStdin               = "STDIN"
-	constantStdout              = "STDOUT"
-	constantStderr              = "STDERR"
+	ConstantStdin               = "STDIN"
+	ConstantStdout              = "STDOUT"
+	ConstantStderr              = "STDERR"
 	constantPHPExtraVersion     = "PHP_EXTRA_VERSION"
 	constantPHPFloatEpsilon     = "PHP_FLOAT_EPSILON"
 	constantPHPFloatMin         = "PHP_FLOAT_MIN"
@@ -67,13 +67,13 @@ const (
 	osFamilyBSD     = "BSD"
 	osFamilyDarwin  = "Darwin"
 	osFamilySolaris = "Solaris"
-	osFamilyLinux   = "Linux"
+	OSFamilyLinux   = "Linux"
 	osFamilyUnknown = "Unknown"
 
 	sapiApache         = "apache"
 	sapiApache2        = "apache2handler"
 	sapiCGI            = "cgi"
-	sapiCLI            = "cli"
+	SAPICLI            = "cli"
 	sapiCLIServer      = "cli-server"
 	sapiEmbed          = "embed"
 	sapiFPM            = "fpm-fcgi"
@@ -92,7 +92,7 @@ const (
 // PredefinedConstant gives the type of a constant of PHP whose value depends on where it runs.
 func PredefinedConstant(a *types.Arena, name string) (types.Type, bool) {
 	switch name {
-	case constantPHPVersion, constantPHPBuildDate, constantPHPOS, constantPHPExtensionDir, constantPHPPrefix,
+	case constantPHPVersion, constantPHPBuildDate, ConstantPHPOS, constantPHPExtensionDir, constantPHPPrefix,
 		constantPHPBinDir, constantPHPSBinDir, constantPHPBinary, constantPHPManDir, constantPHPLibDir,
 		constantPHPDataDir, constantPHPSysConfDir, constantPHPLocalStateDir, constantPHPConfigFilePath,
 		constantIconvImpl, constantLibXMLDottedVersion, constantPCREVersion:
@@ -125,18 +125,18 @@ func PredefinedConstant(a *types.Arena, name string) (types.Type, bool) {
 		return a.Union(a.IntLit(math.MinInt64), a.IntLit(math.MinInt32)), true
 	case constantPHPIntSize:
 		return a.Union(a.IntLit(int32Size), a.IntLit(int64Size)), true
-	case constantPHPOSFamily:
+	case ConstantPHPOSFamily:
 		return a.Union(a.StringLit(osFamilyWindows), a.StringLit(osFamilyBSD), a.StringLit(osFamilyDarwin),
-			a.StringLit(osFamilySolaris), a.StringLit(osFamilyLinux), a.StringLit(osFamilyUnknown)), true
-	case constantPHPSAPI:
-		return a.Union(a.StringLit(sapiApache), a.StringLit(sapiApache2), a.StringLit(sapiCGI), a.StringLit(sapiCLI),
+			a.StringLit(osFamilySolaris), a.StringLit(OSFamilyLinux), a.StringLit(osFamilyUnknown)), true
+	case ConstantPHPSAPI:
+		return a.Union(a.StringLit(sapiApache), a.StringLit(sapiApache2), a.StringLit(sapiCGI), a.StringLit(SAPICLI),
 			a.StringLit(sapiCLIServer), a.StringLit(sapiEmbed), a.StringLit(sapiFPM), a.StringLit(sapiLiteSpeed),
 			a.StringLit(sapiPHPDBG), a.String(types.NonFalsy)), true
 	case constantPHPShlibSuffix:
 		return a.Union(a.StringLit(shlibSuffixUnix), a.StringLit(shlibSuffixWindows)), true
 	case token.TextEOLConstant, token.TextDirectorySeparator, token.TextPathSeparatorConstant:
 		return a.Union(platformText(a, consteval.Unix, name), platformText(a, consteval.Windows, name)), true
-	case constantStdin, constantStdout, constantStderr:
+	case ConstantStdin, ConstantStdout, ConstantStderr:
 		return a.Resource(types.AnyResource), true
 	}
 	return types.Type{}, false
