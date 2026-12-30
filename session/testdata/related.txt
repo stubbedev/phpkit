@@ -1,0 +1,30 @@
+public function area: App\Square::area() returns string, which int does not cover, unlike the overridden method of App\Shape
+	declares.php: area
+public function fixed: method App\Shape::fixed() is final and cannot be overridden
+	declares.php: fixed
+private function shown: App\Square::shown() is private, but the overridden method of App\Shape is protected
+	declares.php: shown
+public const int UNIT: constant App\Square::UNIT overrides constant App\Shape::UNIT, which has the type string
+	declares.php: UNIT
+$sides: property App\Square::$sides overrides property App\Shape::$sides, which has the type int
+	declares.php: sides
+private function shown: private method App\Square::shown() is never called
+'x': argument $times of App\Square::scale expects int, 'x' given
+	declares.php: int $times = 1
+$s->scale(): App\Square::scale expects at least 1 arguments, 0 given
+	declares.php: scale
+(new Shape())->sides: property $sides of App\Shape expects int, 'x' given
+	declares.php: sides
+	declares.php: Shape
+$s->secret(): method App\Square::secret() is not visible here
+	declares.php: secret
+$s->missing(): method App\Square::missing() does not exist
+'x': argument $all of App\count_all expects int, 'x' given
+	declares.php: int ...$all
+1: argument $text of App\count expects string, 1 given
+	declares.php: string $text
+strlen(1, 2, 3): calling strlen on its own has no effect: it is pure and its result is not used
+strlen(1, 2, 3): strlen expects at most 1 arguments, 3 given
+1: argument $string of strlen expects string, 1 given
+$undefined: variable $undefined is not defined
+$undefined: echo cannot convert mixed

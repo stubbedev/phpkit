@@ -371,6 +371,8 @@ func uses(ctx context.Context, s *session.Session) error {
   `include` do, is a `ReferenceMayName`: without one the list is complete.
 - So are the places of a global variable in other files and functions, as nothing tells
   which files run together.
+- `Session.Related(path, seen, issue)` gives where that is declared which an issue is about:
+  the parameter that an argument is for, the member that is used, or the one overridden.
 
 ### Completions
 
