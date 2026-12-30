@@ -1,0 +1,48 @@
+interface: interface App\Sized
+method: public function size(): int
+  value int
+interface: interface App\Shape extends App\Sized, Countable
+class constant: public const SIDES = 4
+  value 4
+trait: trait App\Named
+property: protected static string|null $name
+  value string|null
+method: private function name(): non-empty-string
+  value non-empty-string
+class: abstract class App\Holder implements App\Sized
+constructor: public function __construct(T $held): void
+  value void
+  takes T $held
+property: public readonly T $held
+  value T
+method: final public static function made(object $of): T
+  value T
+  takes object $of
+method: abstract protected function next(): static(App\Holder)
+  value static(App\Holder)
+class: final readonly class App\Point
+  deprecated
+class constant: protected const UNIT = 'cm'
+  value 'cm'
+property: public readonly int $x
+  value int
+enum: enum App\Side: string implements App\Sized
+enum case: case Left = 'left'
+  value 'left'
+enum case: case Right = 'right'
+  value 'right'
+method: public function size(): int
+  value int
+enum: enum App\Mode
+enum case: case On
+function: function total(list<int> $all, int &$count, string|null $name = null, string ...$more): int
+  value int
+  takes list<int> $all
+  takes int &$count
+  takes string|null $name = null
+  takes string ...$more
+function: function untyped($any = array{})
+  takes $any = array{}
+  deprecated
+constant: const LIMIT = 9
+  value 9

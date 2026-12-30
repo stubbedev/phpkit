@@ -3,6 +3,7 @@ package symbols
 import (
 	"fmt"
 	"iter"
+	"math/bits"
 	"strings"
 	"unsafe"
 
@@ -145,6 +146,20 @@ func (f Flags) String() string {
 		}
 	}
 	return strings.Join(set, flagSeparator)
+}
+
+var modifiers = [...]Flags{Abstract, Final, Static, Readonly}
+
+// Modifiers gives the words that a declaration has for its flags, in the order that they are
+// written in. The visibility of a member is no flag and stands behind final.
+func (f Flags) Modifiers() iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for _, one := range modifiers {
+			if f&one != 0 && !yield(flagNames[bits.TrailingZeros16(uint16(one))]) {
+				return
+			}
+		}
+	}
 }
 
 type text struct {

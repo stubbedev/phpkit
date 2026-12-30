@@ -1,0 +1,9 @@
+# A call with the cursor, and the parameter of total(all, count, name, ...more) that takes the argument.
+"total(|);" 0
+"total($a|);" 0
+"total($a, |);" 1
+"total($a, $b, 'x', 'y', 'z|');" 3
+"total(name: '|');" 2
+"total(other: 1|);" 4
+"total($a, name: 'x', count: $|b);" 1
+"untyped(1, 2|);" 1

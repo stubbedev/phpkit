@@ -247,18 +247,9 @@ func (w *writer) named(name string) ast.Span {
 
 func (w *writer) name(full string) { w.text.Name = w.named(lexer.LastSegment(full)) }
 
-var declarationFlags = [...]struct {
-	flag symbols.Flags
-	word string
-}{
-	{symbols.Abstract, token.TextAbstract}, {symbols.Final, token.TextFinal}, {symbols.Static, token.TextStatic}, {symbols.Readonly, token.TextReadonly},
-}
-
 func (w *writer) flags(f symbols.Flags) {
-	for _, known := range declarationFlags {
-		if f&known.flag != 0 {
-			w.add(known.word, between)
-		}
+	for word := range f.Modifiers() {
+		w.add(word, between)
 	}
 }
 
