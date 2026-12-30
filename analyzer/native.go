@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
@@ -217,12 +219,20 @@ func (a *Analyzer) alongside(union, next types.Type, joined uint32) types.Type {
 	return a.arena.Union(union, next)
 }
 
-func (a *Analyzer) outWritten(p parameter, out types.Type, c callee) valued {
-	if a.builtin(c) && independent(p.written) {
+// outWritten gives what a callee leaves in a variable that it takes by reference. PHP checks the
+// type of the parameter as the call starts and not what is written to it. What a builtin makes
+// of what it is given is as sure as that.
+func (a *Analyzer) outWritten(p parameter, out types.Type, c callee, given []pairing) valued {
+	switch {
+	case a.strict&StrictNativeBranches != 0 && (!a.builtin(c) || !types.Equal(out, p.written) && slices.ContainsFunc(given, func(m pairing) bool { return uncertainlyPassed(m.arg) })):
+		return documented(out)
+	case a.builtin(c) && independent(p.written):
 		return certain(out)
 	}
 	return normalized(out, a.boundNative(p.native, nil, c))
 }
+
+func uncertainlyPassed(arg argument) bool { return !arg.certain() || arg.missable }
 
 func (a *Analyzer) returnedNatively(c callee, args []argument, returned types.Type, binds []bound) {
 	declared := a.boundNative(a.nativeInClass(c), binds, c)
@@ -332,6 +342,9 @@ func (a *Analyzer) containerForWrite(d ast.ArrayDimFetch, held valued, s *scope)
 
 func (a *Analyzer) iterateValue(v valued) (valued, valued) {
 	key, value := a.iterate(v.typ)
+	if a.strict&StrictNativeBranches != 0 && a.anyOf(v.typ, isObject) {
+		return v.given(documented(key), documented(value))
+	}
 	if v.certain() {
 		return v.given(certain(key), certain(value))
 	}
@@ -412,7 +425,7 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 			if held.nothingKnown() {
 				held.native = t
 			}
-			return normalized(t, held.native).overflowing(held.overflows).doubting(held.doubted).missing(held.missable || held.maybe && a.atFileLevel()).yielding(held.yieldsMissable)
+			return normalized(t, held.native).overflowing(held.overflows).doubting(held.doubted).missing(held.missable || held.maybe && (a.atFileLevel() || a.strict&StrictNativeBranches != 0)).yielding(held.yieldsMissable)
 		}
 		return certain(t)
 	}

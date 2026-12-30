@@ -414,6 +414,8 @@ func (builtinWriting) ParameterOut(c Call, arg int) (types.Type, bool) {
 
 func (w builtinWriting) rewritten(c Call, arg int, from valued, out types.Type) valued {
 	switch {
+	case c.from.strict&StrictNativeBranches != 0 && slices.ContainsFunc(c.args, uncertainlyPassed):
+		return w.rewrittenNatively(c, arg, out)
 	case from.certain():
 		return certain(out)
 	case from.native.IsNil():
@@ -421,6 +423,24 @@ func (w builtinWriting) rewritten(c Call, arg int, from valued, out types.Type) 
 	}
 	defer func() { c.Args[arg] = from.typ }()
 	c.Args[arg] = from.native
+	native, _ := w.ParameterOut(c, arg)
+	return normalized(out, native)
+}
+
+// rewrittenNatively has the write told a second time, from what PHP makes sure of for every
+// argument and not only for the one that is written to.
+func (w builtinWriting) rewrittenNatively(c Call, arg int, out types.Type) valued {
+	a := c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, passed := range c.args {
+		native := a.orMixed(passed.native)
+		if passed.missable {
+			native = a.arena.Union(native, a.arena.Null())
+		}
+		a.typeBuf = append(a.typeBuf, native)
+	}
+	c.Args = a.typeBuf[mark:len(a.typeBuf):len(a.typeBuf)]
 	native, _ := w.ParameterOut(c, arg)
 	return normalized(out, native)
 }
