@@ -86,7 +86,7 @@ func (h *hookScanner) scan(s *App, path, src string) error {
 		return nil
 	}
 	if !namespaced {
-		h.record(s, src, globalScope{})
+		h.record(s, src, types.GlobalScope{})
 		return nil
 	}
 	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) {
@@ -175,19 +175,8 @@ func prefixRank(p phpdoc.Prefix) int {
 	return 0
 }
 
-type globalScope struct{}
-
-func (globalScope) Class(name string, _ uint32) string {
-	return strings.TrimPrefix(name, token.TextNamespaceSeparator)
-}
-func (globalScope) Imported(string, uint32) (string, bool) { return token.TextNone, false }
-func (globalScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
-func (globalScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
-func (globalScope) Self() string                           { return token.TextNone }
-func (globalScope) Parent(*types.Arena) (types.Type, bool) { return types.Type{}, false }
-
 type fileScope struct {
-	globalScope
+	types.GlobalScope
 	names *names.Table
 }
 

@@ -95,6 +95,12 @@ func TestTypes(t *testing.T) {
 		if got := typ.String(); got != want || typ.Kind().String() != kind {
 			t.Errorf(errType, src, typ.Kind(), got, kind, want)
 		}
+		phpdoc.Inspect(func(d *phpdoc.Doc) {
+			alone, ok := d.ParseType(want)
+			if !ok || alone.String() != want {
+				t.Errorf(errType, want, alone.Kind(), alone, kind, want)
+			}
+		})
 	}
 }
 

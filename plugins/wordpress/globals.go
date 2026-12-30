@@ -23,7 +23,7 @@ var globals = sync.OnceValue(func() globalTypes {
 	var doc phpdoc.Doc
 	doc.Parse(src, ast.Span{Start: uint32(strings.Index(src, token.TextDocCommentStart)), End: uint32(len(src))})
 	for tag := range doc.TagsOf(phpdoc.TagVar) {
-		t, err := g.arena.FromDoc(tag.Type, globalScope{})
+		t, err := g.arena.FromDoc(tag.Type, types.GlobalScope{})
 		if err != nil {
 			panic(fmt.Errorf(errGlobal, tag.Variable.Text(src), err))
 		}

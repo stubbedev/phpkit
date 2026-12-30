@@ -58,16 +58,9 @@ func (p *parser) tag(t *Tag) {
 	name, t.Prefix = lookupTag(t.Name.Text(p.d.src))
 	t.Kind, t.Variance = name.kind, name.variance
 	spec := &tagSpecs[t.Kind]
-	p.toks, p.pos, p.depth, p.failed, p.stack, p.globals = p.toks[:0], 0, 0, false, p.stack[:0], ast.Span{}
 	reported := spec.reported.has(t.Prefix)
 	p.lenient = !reported
-	for {
-		next := s.next()
-		p.toks = append(p.toks, next)
-		if next.kind == tokEnd {
-			break
-		}
-	}
+	p.scan(s)
 	spec.grammar(p, t)
 	switch {
 	case p.failed:
@@ -80,6 +73,17 @@ func (p *parser) tag(t *Tag) {
 	}
 	if rest := p.toks[p.pos]; rest.kind != tokEnd {
 		t.Description = ast.Span{Start: rest.span.Start, End: t.Span.End}
+	}
+}
+
+func (p *parser) scan(s scanner) {
+	p.toks, p.pos, p.depth, p.failed, p.stack, p.globals = p.toks[:0], 0, 0, false, p.stack[:0], ast.Span{}
+	for {
+		next := s.next()
+		p.toks = append(p.toks, next)
+		if next.kind == tokEnd {
+			return
+		}
 	}
 }
 

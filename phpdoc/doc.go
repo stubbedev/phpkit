@@ -89,13 +89,26 @@ func (d *Doc) release() {
 	docs.Put(d)
 }
 
-// Parse reads the comment at a place of src, and forgets the one before.
-func (d *Doc) Parse(src string, comment ast.Span) {
-	d.src, d.Span = src, comment
+// ParseType reads a type that is written on its own, and forgets the comment before.
+func (d *Doc) ParseType(src string) (Type, bool) {
+	d.begin(src, ast.Span{End: uint32(len(src))})
+	d.p.heading, d.p.lenient = ast.Span{}, false
+	d.p.scan(scanner{src: src, end: len(src)})
+	t := d.p.required()
+	return t, !d.p.failed && d.p.at(tokEnd)
+}
+
+func (d *Doc) begin(src string, at ast.Span) {
+	d.src, d.Span = src, at
 	d.Summary, d.Description = ast.Span{}, ast.Span{}
 	d.Tags, d.Errors = d.Tags[:0], d.Errors[:0]
 	d.nodes, d.lists = append(d.nodes[:0], node{}), d.lists[:0]
 	d.p.d = d
+}
+
+// Parse reads the comment at a place of src, and forgets the one before.
+func (d *Doc) Parse(src string, comment ast.Span) {
+	d.begin(src, comment)
 	body := ast.Span{Start: comment.Start, End: comment.End}
 	if strings.HasPrefix(comment.Text(src), token.TextDocCommentStart) {
 		body.Start += uint32(len(token.TextDocCommentStart))

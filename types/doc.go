@@ -23,6 +23,18 @@ type Scope interface {
 	Parent(a *Arena) (Type, bool)
 }
 
+// GlobalScope is that of a type which is written where nothing is imported or declared.
+type GlobalScope struct{}
+
+func (GlobalScope) Class(name string, _ uint32) string {
+	return strings.TrimPrefix(name, token.TextNamespaceSeparator)
+}
+func (GlobalScope) Imported(string, uint32) (string, bool) { return token.TextNone, false }
+func (GlobalScope) Template(string) (Type, bool)           { return Type{}, false }
+func (GlobalScope) Alias(string) (Type, bool)              { return Type{}, false }
+func (GlobalScope) Self() string                           { return token.TextNone }
+func (GlobalScope) Parent(*Arena) (Type, bool)             { return Type{}, false }
+
 const (
 	errUnknownKeyword = "unknown type keyword %q"
 	errArguments      = "%s takes %d to %d type arguments, got %d"
