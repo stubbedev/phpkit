@@ -61,6 +61,7 @@ type nameFile struct {
 type frameworkNames struct {
 	naming.Names
 	takers map[Symbol][]taker
+	tags   []func(src string) []naming.Tag
 
 	mu   sync.Mutex
 	code map[string][]Name
@@ -82,6 +83,10 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 		n.Files = append(n.Files, one.Files...)
 		n.Adding = append(n.Adding, one.Adding...)
 		n.Shared = append(n.Shared, one.Shared...)
+		n.Defaults = append(n.Defaults, one.Defaults...)
+		if one.Tags != nil {
+			n.tags = append(n.tags, one.Tags)
+		}
 		for _, t := range one.Takers {
 			called := calledSymbol(t.Class, t.Function)
 			n.takers[called] = append(n.takers[called], taker{t.Kind, t.Parameter, t.Rendering})

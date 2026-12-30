@@ -1,0 +1,8 @@
+2: property $nope accessed on string "$label->nope"
+3: property $nope accessed on int|string "$size->nope"
+4: property $nope accessed on string|null "$tone->nope"
+5: property $nope accessed on bool "$on->nope"
+6: property $nope accessed on App\Models\Product|null, which might be null "$of->nope"
+7: property $nope accessed on int|string "$fontSize->nope"
+8: property $nope accessed on Illuminate\View\ComponentSlot|string "$head->nope"
+9: property Illuminate\View\ComponentSlot::$nope does not exist "$slot->nope"

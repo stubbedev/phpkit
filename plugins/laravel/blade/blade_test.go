@@ -15,15 +15,19 @@ import (
 )
 
 const (
-	inputs       = "testdata/*.blade.php"
-	inputSuffix  = ".blade.php"
-	goldenSuffix = ".txt"
-	call         = "datetime"
-	condition    = "disk"
-	indentUnit   = "  "
-	lineNode     = "%s%s %q\n"
-	lineError    = "%d: %s\n"
-	errOutside   = "%s at %v is not within the %s at %v"
+	inputs           = "testdata/*.blade.php"
+	inputSuffix      = ".blade.php"
+	goldenSuffix     = ".txt"
+	call             = "datetime"
+	condition        = "disk"
+	componentsInput  = "testdata/components/tags.blade.php"
+	componentsGolden = "testdata/components/tags.txt"
+	lineComponent    = "%s open:%t slots:%v\n"
+	lineAttribute    = "\t%s %d %q\n"
+	indentUnit       = "  "
+	lineNode         = "%s%s %q\n"
+	lineError        = "%d: %s\n"
+	errOutside       = "%s at %v is not within the %s at %v"
 )
 
 func TestTemplates(t *testing.T) {
@@ -61,5 +65,25 @@ func TestTemplates(t *testing.T) {
 			t.Fatal(err)
 		}
 		golden.Check(t, strings.TrimSuffix(path, inputSuffix)+goldenSuffix, out.String())
+	}
+}
+
+// TestComponents lists the components of a template, and reads it as far as it may be written.
+func TestComponents(t *testing.T) {
+	read, err := os.ReadFile(componentsInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := string(read)
+	var out strings.Builder
+	for _, c := range (blade.Custom{}).Components(src) {
+		fmt.Fprintf(&out, lineComponent, c.Name, c.Open, c.Slots)
+		for _, a := range c.Attributes {
+			fmt.Fprintf(&out, lineAttribute, a.Name, a.Kind, a.At.Text(src))
+		}
+	}
+	golden.Check(t, componentsGolden, out.String())
+	for end := range src {
+		blade.Custom{}.Components(src[:end])
 	}
 }

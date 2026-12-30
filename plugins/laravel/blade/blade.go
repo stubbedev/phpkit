@@ -27,7 +27,7 @@ const (
 	endPHP        = "@endphp"
 	endVerbatim   = "@endverbatim"
 	componentOpen = "<x-"
-	slotOpen      = "<x:"
+	colonOpen     = "<x:"
 	assign        = "="
 	marks         = "@{<>:"
 	quotes        = token.TextQuotes
@@ -62,6 +62,8 @@ type reader struct {
 	quoted byte
 	// cases tells that a switch waits for its first case, before which there is no text.
 	cases bool
+	// components gathers those of the template, if anybody asks for them.
+	components *components
 }
 
 func (r *reader) read() {
@@ -187,9 +189,15 @@ func lineEnd(s string) int {
 
 // less reads a tag of PHP, and the begin of that of a component.
 func (r *reader) less(rest string) bool {
-	if strings.HasPrefix(rest, componentOpen) || strings.HasPrefix(rest, slotOpen) {
+	if strings.HasPrefix(rest, componentOpen) || strings.HasPrefix(rest, colonOpen) {
 		r.tag, r.quoted = true, 0
+		if r.components != nil {
+			r.components.begin(r.src, r.pos)
+		}
 		return false
+	}
+	if r.components != nil && (strings.HasPrefix(rest, componentClose) || strings.HasPrefix(rest, colonClose)) {
+		r.components.end(rest)
 	}
 	if !strings.HasPrefix(rest, token.TextOpenTag) && !strings.HasPrefix(rest, token.TextOpenTagWithEcho) {
 		return false

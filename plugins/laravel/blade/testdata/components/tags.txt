@@ -1,0 +1,14 @@
+card open:true slots:[head foot-note]
+	title 0 "a {{ $b }}"
+	of 2 "$c > 1"
+	:js 0 "d"
+	user 2 "$user"
+	on 1 ""
+	@click 0 "f"
+	wire:model.live 0 "g"
+inner.part open:false slots:[]
+other open:true slots:[]
+	size 0 "3"
+kon::table.tr open:false slots:[cell]
+	data-id 0 "1"
+cut open:true slots:[]

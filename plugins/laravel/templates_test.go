@@ -28,6 +28,8 @@ const (
 	partFile        = "resources/views/shop/part.blade.php"
 	partGolden      = "testdata/part.txt"
 	mailFile        = "resources/views/shop/mail.blade.php"
+	badgeFile       = "resources/views/components/badge.blade.php"
+	badgeGolden     = "testdata/badge.txt"
 	mailGolden      = "testdata/mail.txt"
 	rendererFile    = "app/Pages.php"
 	passedGolden    = "testdata/passed.txt"
@@ -104,6 +106,7 @@ func TestVariables(t *testing.T) {
 		{pageFile, pageGolden},
 		{partFile, partGolden},
 		{mailFile, mailGolden},
+		{badgeFile, badgeGolden},
 	} {
 		golden.Check(t, tt.golden, issuesOf(t, s, filepath.Join(dir, filepath.FromSlash(tt.template))))
 	}

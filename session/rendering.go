@@ -2,6 +2,7 @@ package session
 
 import (
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -42,6 +43,8 @@ type passingOf struct {
 type passing struct {
 	once  sync.Once
 	calls []renderingCall
+	// defaults are what the variables of a template hold where nothing is passed.
+	defaults []analyzer.Variable
 }
 
 type renderingCall struct {
@@ -49,6 +52,8 @@ type renderingCall struct {
 	// scoped tells that what is set where the call is, is passed too.
 	scoped bool
 	passed []analyzer.Variable
+	// open tells that more may be passed than is known.
+	open bool
 }
 
 func newRenders(names *frameworkNames) *renders {
@@ -111,6 +116,13 @@ func (r *renders) written(in analyzer.Input) []string {
 		}
 		return true
 	})
+	if in.Tree.Template != nil {
+		for _, read := range r.names.tags {
+			for _, tag := range read(in.Src) {
+				found = append(found, tag.Views...)
+			}
+		}
+	}
 	slices.Sort(found)
 	return slices.Compact(found)
 }
@@ -221,20 +233,30 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 	path := in.Scan.Path()
 	arena := types.NewArena()
 	var passed []analyzer.Variable
+	var defaults []analyzer.Variable
+	if slices.ContainsFunc(s.names.Defaults, func(function string) bool { return strings.Contains(in.Src, function) }) {
+		defaults = s.passedBy(path, true).defaults
+	}
 	var again [][]analyzer.Variable
 	calls := 0
 	for _, name := range s.names.ofTemplate(path) {
 		for _, by := range s.renderers(name) {
-			for _, call := range s.passedBy(by, s.renderedFrom(path, by)) {
+			for _, call := range s.passedBy(by, s.renderedFrom(path, by)).calls {
 				switch {
 				case call.template != name:
 				case call.scoped && by == path:
 					again = append(again, call.passed)
-				case calls == 0:
-					passed, calls = slices.Clone(call.passed), 1
 				default:
-					passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool { return !passes(call.passed, v.Name) })
-					joinPassed(arena, passed, call.passed)
+					given := call.passed
+					if !call.open {
+						given = withDefaults(arena, given, defaults)
+					}
+					if calls++; calls == 1 {
+						passed = slices.Clone(given)
+						continue
+					}
+					passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool { return !passes(given, v.Name) })
+					joinPassed(arena, passed, given)
 				}
 			}
 			s.asks(path, by, analyzer.AskBodies)
@@ -245,8 +267,41 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 		joinPassed(arena, passed, own)
 	}
 	arena.Freeze()
-	in.Passed = passed
+	// Of what may be anything no more is known than of what nobody passes.
+	in.Passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool { return v.Type.Kind() == types.KindMixed })
 	return in
+}
+
+// withDefaults gives what a template that has defaults holds after a call: the default where
+// that passes nothing, or null.
+func withDefaults(arena *types.Arena, passed, defaults []analyzer.Variable) []analyzer.Variable {
+	if len(defaults) == 0 {
+		return passed
+	}
+	held := slices.Clone(passed)
+	for _, d := range defaults {
+		at := slices.IndexFunc(held, func(v analyzer.Variable) bool { return v.Name == d.Name })
+		if at < 0 {
+			held = append(held, d)
+			continue
+		}
+		held[at].Type = notNullOr(arena, held[at].Type, d.Type)
+	}
+	return held
+}
+
+// notNullOr gives the type of $a ?? $b.
+func notNullOr(arena *types.Arena, t, otherwise types.Type) types.Type {
+	var set []types.Type
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindNull {
+			set = append(set, arena.Import(atom))
+		}
+	}
+	if len(set) == t.NumAtoms() {
+		return t
+	}
+	return arena.Union(append(set, arena.Import(otherwise))...)
 }
 
 func passes(all []analyzer.Variable, name string) bool {
@@ -290,7 +345,7 @@ func (s *Session) renderedFrom(template, file string) bool {
 
 // passedBy reads the code of a file for what it passes to templates, bare without what is passed
 // to that.
-func (s *Session) passedBy(path string, bare bool) []renderingCall {
+func (s *Session) passedBy(path string, bare bool) *passing {
 	p := s.renders.of(passingOf{file: hostfs.Key(path), bare: bare})
 	p.once.Do(func() {
 		f, err := s.file(path)
@@ -302,15 +357,18 @@ func (s *Session) passedBy(path string, bare bool) []renderingCall {
 			in = s.withPassed(in)
 		}
 		seen := s.inspected(in, (*analyzer.Analyzer).InspectUses)
-		reader := passingReader{names: s.names, adding: s.renders.adding, seen: seen, in: s.codebase, arena: types.NewArena(), added: map[ast.NodeID][]ast.MethodCall{}}
+		reader := passingReader{names: s.names, adding: s.renders.adding, seen: seen, in: s.codebase, arena: types.NewArena(), added: map[ast.NodeID][]ast.MethodCall{}, at: map[ast.Span]ast.NodeID{}}
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			reader.call(n)
 			return true
 		})
+		if f.input.Tree.Template != nil {
+			reader.tags()
+		}
 		reader.arena.Freeze()
-		p.calls = reader.calls
+		p.calls, p.defaults = reader.calls, reader.defaults
 	})
-	return p.calls
+	return p
 }
 
 type passingReader struct {
@@ -323,7 +381,10 @@ type passingReader struct {
 	added map[ast.NodeID][]ast.MethodCall
 	// statement is the last one that began.
 	statement ast.NodeID
-	calls     []renderingCall
+	// at are the expressions that a tag may pass, by their place.
+	at       map[ast.Span]ast.NodeID
+	calls    []renderingCall
+	defaults []analyzer.Variable
 }
 
 func (r *passingReader) call(n ast.Node) {
@@ -339,7 +400,15 @@ func (r *passingReader) call(n ast.Node) {
 			r.added[m.Object().ID()] = added
 		}
 	}
+	if e, ok := ast.As[ast.Switch](n); ok && r.seen.Tree.Template != nil {
+		r.at[e.Subject().Span()] = e.Subject().ID()
+	}
 	args := ast.ArgsOf(n).Args()
+	if name, ok := calledName(n, r.seen.Src); ok && args.Len() > 0 && slices.Contains(r.names.Defaults, name) {
+		var defaults renderingCall
+		r.addItems(&defaults, r.seen.TypeOf(args.At(0).Value().ID()))
+		r.defaults = append(r.defaults, defaults.passed...)
+	}
 	for i, arg := range args.All() {
 		name, ok := ast.StringValue(arg.Value(), r.seen.Src)
 		if !ok {
@@ -382,6 +451,33 @@ func (r *passingReader) addScope(to *renderingCall, scope naming.Scope) {
 			r.add(to, v.Name, v.Type)
 		}
 	}
+}
+
+// tags adds what the markup of a template renders.
+func (r *passingReader) tags() {
+	for _, read := range r.names.tags {
+		for _, tag := range read(r.seen.Src) {
+			if slices.ContainsFunc(tag.Classes, r.declares) {
+				continue
+			}
+			for _, view := range tag.Views {
+				call := renderingCall{template: view, open: tag.Open}
+				for _, v := range tag.Passed {
+					if v.Type != nil {
+						r.add(&call, v.Name, v.Type(r.arena))
+					} else {
+						r.add(&call, v.Name, r.seen.TypeOf(r.at[v.At]))
+					}
+				}
+				r.calls = append(r.calls, call)
+			}
+		}
+	}
+}
+
+func (r *passingReader) declares(class string) bool {
+	_, ok := r.in.Class(class)
+	return ok
 }
 
 func (r *passingReader) adds(method string) bool {

@@ -200,7 +200,8 @@ undefined one. Its type is that of
 - a `@var` in the template
 - what every call that renders the template passes, where it is known: the array
   given to `view()`, `View::make()`, `@include`, a `Content` of a mail and the
-  like, `->with()`, and the variables of the template that includes this one
+  like, `->with()`, the variables of the template that includes this one, and
+  the attributes and slots of `<x-card>` with what `@props` has for the others
 - those that Laravel sets: `$errors`, `$loop`, `$__env` and `$app`, and in
   `views/components` `$slot` and `$attributes`
 

@@ -6,6 +6,7 @@ package naming
 import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type Kind uint8
@@ -107,6 +108,23 @@ func Takers(takings []Taking) (all []Taker) {
 	return all
 }
 
+// Tag is markup that renders a template, as <x-card title="a"> does.
+type Tag struct {
+	// Views are the names of which the first that is a template is rendered, unless one of the
+	// Classes is declared, which renders what it likes.
+	Views, Classes []string
+	Passed         []TagVariable
+	// Open tells that more may be passed than is written.
+	Open bool
+}
+
+// TagVariable is one that a tag passes: the value of the expression at a place, or else a type.
+type TagVariable struct {
+	Name string
+	At   ast.Span
+	Type func(*types.Arena) types.Type
+}
+
 // Names is what a plugin knows of names.
 type Names struct {
 	Code   []Code
@@ -118,4 +136,9 @@ type Names struct {
 	// Shared are the variables that the framework gives each template anew, so that they are not
 	// passed on with others of a scope.
 	Shared []string
+	// Tags reads the markup of a template that renders others.
+	Tags func(src string) []Tag
+	// Defaults are the functions with an array of the variables that a template takes: those
+	// with a key have its value where nothing is passed, or null.
+	Defaults []string
 }
