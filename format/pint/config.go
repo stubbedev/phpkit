@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/format/csfixer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/onemany"
@@ -50,6 +51,8 @@ type Config struct {
 	NotPath onemany.Texts    `json:"notPath"`
 	NotName onemany.Texts    `json:"notName"`
 	Extend  string           `json:"extend"`
+	// Manifest is the composer.json of the project, or nil without one. Sets such as @auto go by it.
+	Manifest []byte `json:"-"`
 }
 
 // Default is the configuration of a project without a pint.json.
@@ -68,6 +71,19 @@ func Load(fsys fs.FS, root string) (Config, error) {
 
 // Read reads a configuration at a path of its own, for the project in a directory.
 func Read(fsys fs.FS, root, path string) (Config, error) {
+	c, err := readExtended(fsys, root, path)
+	if err != nil {
+		return Config{}, err
+	}
+	manifest := filepath.Join(root, composer.ManifestName)
+	c.Manifest, err = hostfs.ReadFile(fsys, manifest)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return Config{}, hostfs.ReadError(manifest, err)
+	}
+	return c, nil
+}
+
+func readExtended(fsys fs.FS, root, path string) (Config, error) {
 	data, c, err := read(fsys, path)
 	if err != nil || c.Extend == token.TextNone {
 		return c, err
@@ -138,7 +154,7 @@ func (c Config) rules() ([]csfixer.Rule, error) {
 	if !ok {
 		return nil, fmt.Errorf(errPreset, ErrPreset, c.Preset)
 	}
-	rules, err := preset.With(c.Rules...).Rules()
+	rules, err := preset.With(c.Rules...).Rules(c.Manifest)
 	if err != nil {
 		return nil, fmt.Errorf(errFormatting, c.Preset, err)
 	}

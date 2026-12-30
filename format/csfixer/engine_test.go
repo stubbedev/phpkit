@@ -5,21 +5,26 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"reflect"
 	"testing"
 
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	engineCases   = "testdata/engine.jsonl"
-	failsRule     = "unknown rule"
-	failsSet      = "unknown set"
-	failsOption   = "option"
-	failsSetting  = "setting"
-	failsIgnored  = "ignored"
-	errSet        = "%s: %v"
-	errEngine     = "%s\nbecomes\n%s\nand not\n%s"
-	errEngineFail = "%s\nwith %v gives the error %v and not that of %q"
+	engineCases  = "testdata/engine.jsonl"
+	failsRule    = "unknown rule"
+	failsSet     = "unknown set"
+	failsOption  = "option"
+	failsSetting = "setting"
+	failsIgnored = "ignored"
+	errSet       = "%s: %v"
+	errSets      = "with %s\n%s is not what the tool has: %v"
+
+	automaticCases    = "testdata/auto.jsonl"
+	noMigrationOfTool = "UnresolvableAutoRuleSetConfigurationException"
+	errEngine         = "%s\nbecomes\n%s\nand not\n%s"
+	errEngineFail     = "%s\nwith %v gives the error %v and not that of %q"
 )
 
 var failures = map[string]error{
@@ -61,7 +66,7 @@ func TestEngine(t *testing.T) {
 // TestEverySetIsKnown has no set with a rule or an option that phpkit does not know.
 func TestEverySetIsKnown(t *testing.T) {
 	for name := range ruleSets() {
-		rules, err := Settings{{Name: name, Value: json.RawMessage(valueTrue)}}.Rules()
+		rules, err := Settings{{Name: name, Value: json.RawMessage(valueTrue)}}.Rules(nil)
 		if err != nil {
 			t.Error(err)
 			continue
@@ -72,8 +77,49 @@ func TestEverySetIsKnown(t *testing.T) {
 	}
 }
 
+// TestAutomaticSets has files composer.json with the sets that those which go by it are for PHP CS Fixer, or
+// the name of the exception.
+func TestAutomaticSets(t *testing.T) {
+	f, err := os.Open(automaticCases)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	for lines := bufio.NewScanner(f); lines.Scan(); {
+		var c struct {
+			Manifest *string
+			Sets     map[string]any
+		}
+		if err := json.Unmarshal(lines.Bytes(), &c); err != nil {
+			t.Fatal(err)
+		}
+		var manifest []byte
+		if c.Manifest != nil {
+			manifest = []byte(*c.Manifest)
+		}
+		for name, want := range c.Sets {
+			got, err := Settings{{Name: name, Value: json.RawMessage(valueTrue)}}.Rules(manifest)
+			sets, resolved := want.([]any)
+			if !resolved {
+				if err == nil || want == noMigrationOfTool && !errors.Is(err, ErrNoMigration) {
+					t.Errorf(errSets, lines.Text(), name, err)
+				}
+				continue
+			}
+			var settings Settings
+			for _, set := range sets {
+				settings = append(settings, Setting{Name: set.(string), Value: json.RawMessage(valueTrue)})
+			}
+			rules, errSettings := settings.Rules(nil)
+			if err := errors.Join(err, errSettings); err != nil || !reflect.DeepEqual(got, rules) {
+				t.Errorf(errSets, lines.Text(), name, err)
+			}
+		}
+	}
+}
+
 func formatWith(c engineCase) (Result, error) {
-	rules, err := c.Rules.Rules()
+	rules, err := c.Rules.Rules(nil)
 	if err != nil {
 		return Result{}, err
 	}

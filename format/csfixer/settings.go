@@ -96,12 +96,13 @@ var ruleSets = sync.OnceValue(func() map[string]ruleSet {
 	return sets
 })
 
-// Rules gives the rules that are on in the end, in the order of their names.
-func (s Settings) Rules() ([]Rule, error) {
+// Rules gives the rules that are on in the end, in the order of their names. Sets such as @auto go by the
+// composer.json of the project, which is nil when there is none.
+func (s Settings) Rules(manifest []byte) ([]Rule, error) {
 	on := map[string]json.RawMessage{}
 	var wrong []error
 	for _, setting := range s {
-		if err := setting.apply(on); err != nil {
+		if err := setting.apply(on, manifest); err != nil {
 			wrong = append(wrong, err)
 		}
 	}
@@ -112,12 +113,12 @@ func (s Settings) Rules() ([]Rule, error) {
 	return rules, errors.Join(wrong...)
 }
 
-func (s Setting) apply(on map[string]json.RawMessage) error {
+func (s Setting) apply(on map[string]json.RawMessage, manifest []byte) error {
 	value := string(bytes.TrimSpace(s.Value))
 	isSet := strings.HasPrefix(s.Name, setPrefix)
 	switch {
 	case isSet && (value == valueTrue || value == valueFalse):
-		return applySet(on, s.Name, value == valueTrue)
+		return applySet(on, s.Name, value == valueTrue, manifest)
 	case value == valueTrue:
 		on[s.Name] = nil
 	case value == valueFalse:
@@ -130,13 +131,28 @@ func (s Setting) apply(on map[string]json.RawMessage) error {
 	return nil
 }
 
-func applySet(on map[string]json.RawMessage, name string, enabled bool) error {
+func applySet(on map[string]json.RawMessage, name string, enabled bool, manifest []byte) error {
+	if sets, ok := automatic[name]; ok {
+		for _, set := range sets {
+			if err := applySet(on, set, enabled, manifest); err != nil && !errors.Is(err, ErrNoMigration) {
+				return err
+			}
+		}
+		return nil
+	}
+	if m, ok := migrations[name]; ok {
+		set, err := m.set(manifest)
+		if err != nil {
+			return fmt.Errorf(errSettingName, name, err)
+		}
+		name = set
+	}
 	set, ok := ruleSets()[name]
 	if !ok {
 		return fmt.Errorf(errRule, ErrUnknownSet, name)
 	}
 	for _, nested := range set.Sets {
-		if err := applySet(on, nested, enabled); err != nil {
+		if err := applySet(on, nested, enabled, manifest); err != nil {
 			return fmt.Errorf(errSettingName, name, err)
 		}
 	}
@@ -145,7 +161,7 @@ func applySet(on map[string]json.RawMessage, name string, enabled bool) error {
 			delete(on, rule)
 			continue
 		}
-		if err := (Setting{Name: rule, Value: value}).apply(on); err != nil {
+		if err := (Setting{Name: rule, Value: value}).apply(on, manifest); err != nil {
 			return err
 		}
 	}

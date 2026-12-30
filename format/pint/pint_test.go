@@ -8,6 +8,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/format/csfixer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/token"
@@ -63,14 +64,17 @@ func TestFilesAreThoseOfTool(t *testing.T) {
 
 func TestRulesAreThoseOfTool(t *testing.T) {
 	type rulesCase struct {
-		Base, Config string
-		Rules        csfixer.Settings
+		Base, Config, Manifest string
+		Rules                  csfixer.Settings
 	}
 	for _, c := range cases[rulesCase](t, rulesCases) {
 		root := t.TempDir()
 		write(t, filepath.Join(root, FileName), c.Config)
 		if c.Base != token.TextNone {
 			write(t, filepath.Join(root, baseName), c.Base)
+		}
+		if c.Manifest != token.TextNone {
+			write(t, filepath.Join(root, composer.ManifestName), c.Manifest)
 		}
 		config, err := Load(hostfs.OS(), root)
 		if err != nil {
@@ -80,7 +84,7 @@ func TestRulesAreThoseOfTool(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, err := c.Rules.Rules()
+		want, err := c.Rules.Rules(nil)
 		if err != nil {
 			t.Fatal(err)
 		}

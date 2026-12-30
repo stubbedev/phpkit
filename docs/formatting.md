@@ -63,7 +63,7 @@ func main() {
 | `pint.json` | Supported |
 | --- | --- |
 | `preset` | `laravel` (the default), `per`, `psr12`, `symfony`, `empty` |
-| `rules` | all 300 rules of PHP CS Fixer with their options, and its rule sets (`@PSR12`, ...) |
+| `rules` | all 300 rules of PHP CS Fixer with their options, and its rule sets, also those that go by `composer.json` (`@PSR12`, `@auto`, ...) |
 | `extend` | yes |
 | `in`, `exclude`, `notName`, `notPath` | yes: `config.Files()` tells whether Pint formats a file |
 
@@ -88,7 +88,6 @@ by half of a configuration.
   the code alone. `standardize_increment`, for one, turns
   `$y; foo()->x += 1;` into `++$y; foo()->x;`.
 - `Pint/laravel_blade` is not supported, as Pint runs Prettier for it (#240).
-- The sets that go by `composer.json` (`@auto`, ...) are not known yet (#239).
 
 ## mago
 
