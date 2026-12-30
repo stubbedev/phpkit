@@ -37,8 +37,10 @@ jobs:
               go generate ./ast
               git diff --exit-code
               packages=$(go list ./...)
-              go test -race -timeout 600s $(grep -v '/analyzer$\|/session$' <<< "$packages")
+              go test -race -timeout 600s $(grep -v '/analyzer$\|/session$\|/fixes$\|/refactor$' <<< "$packages")
           # Each needs every core to stay within the limit.
+          - name: fixes and refactorings
+            run: go test -race -timeout 600s -p 1 ./fixes ./refactor
           - name: session
             run: go test -race -timeout 600s -skip "$FLOWS" ./session
           - name: session, data flow
