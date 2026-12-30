@@ -1,0 +1,7 @@
+language ja
+feature "注文" at 2:1-6:24
+scenario "空の注文" in -1 at 3:3-6:24
+  counts
+  Given "店がある" at 4:5-4:23
+  When "何も注文しない" at 5:5-5:32
+  Then "合計は0" at 6:5-6:24

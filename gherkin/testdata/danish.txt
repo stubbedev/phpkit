@@ -1,0 +1,12 @@
+language da
+feature "Ordrer" at 2:1-15:16
+scenario "En tom ordre" in -1 at 4:3-8:20
+  counts
+  Given "en butik" at 5:5-5:19
+  When "jeg intet bestiller" at 6:5-6:29
+  Then "er prisen 0" at 7:5-7:20
+  But "alt er godt" at 8:5-8:20
+outline "Flere" in -1 at 10:3-15:16
+  counts
+  Given "<antal>" at 11:5-11:18
+  row at 15:7-15:16
