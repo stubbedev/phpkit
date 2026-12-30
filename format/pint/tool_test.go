@@ -2,12 +2,14 @@ package pint
 
 import (
 	"encoding/base64"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/format"
+	"github.com/stubbedev/phpkit/format/csfixer"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/token"
@@ -27,6 +29,8 @@ const (
 )
 
 // TestFormatsAsTool formats a part of the corpus with each preset and compares it with what the tool makes.
+// The script applies the rules without the command around them, which is what refuses a file whose comments
+// turn off a rule that is not on; the package csfixer has that recorded.
 func TestFormatsAsTool(t *testing.T) {
 	autoload, err := filepath.Abs(toolAutoload)
 	if err != nil {
@@ -81,6 +85,9 @@ func compare(t *testing.T, preset string, sources, made map[string]string) {
 			return
 		}
 		got, err := f.Format(path, src)
+		if errors.Is(err, csfixer.ErrIgnored) {
+			continue
+		}
 		if refused := len(want) == 0 && src != token.TextNone; refused || err != nil {
 			if !refused || err == nil {
 				t.Errorf(errRefused, path, err, refused)
