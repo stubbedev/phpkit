@@ -13,7 +13,6 @@ import (
 	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
-	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -26,10 +25,8 @@ const (
 	titleFunction  = "Extract a function"
 	titleInterface = "Extract an interface"
 
-	nameValue     = "value"
 	nameConstant  = "VALUE"
 	nameExtracted = "extracted"
-	getterPrefix  = "get"
 	suffix        = "Interface"
 	phpExtension  = ".php"
 
@@ -74,7 +71,7 @@ func (w *work) extractVariable() {
 		return
 	}
 	taken := w.variables(f.node)
-	name := free(nameOf(w.seen, e), func(name string) bool {
+	name := free(phpedit.NameOf(w.seen.Src, e), func(name string) bool {
 		_, used := taken[token.TextVariablePrefix+name]
 		return used
 	})
@@ -106,44 +103,6 @@ func stmtNodes(n ast.Node) (nodes []ast.Node) {
 	return nodes
 }
 
-// nameOf gives a name for the value of an expression, after what it is.
-func nameOf(seen session.Inspection, e ast.Expr) string {
-	var word string
-	if class := ast.ClassName(seen.Src, e); class == token.TextNone {
-		switch e.Kind() {
-		case ast.KindNew:
-			word = lexer.LastSegment(ast.ClassName(seen.Src, ast.Narrow[ast.New](e).Class()))
-		case ast.KindCall:
-			word = lexer.LastSegment(ast.FunctionName(seen.Src, ast.Narrow[ast.Call](e)))
-		default:
-			if _, name, _ := ast.MemberAccess(e.Node()); !name.IsNil() && name.Kind() == ast.KindIdentifierExpr {
-				word = name.Span().Text(seen.Src)
-			}
-		}
-	}
-	if len(word) > len(getterPrefix) && strings.HasPrefix(word, getterPrefix) && unicode.IsUpper(rune(word[len(getterPrefix)])) {
-		word = word[len(getterPrefix):]
-	}
-	var out strings.Builder
-	for part := range strings.SplitSeq(word, noWord) {
-		if part == token.TextNone {
-			continue
-		}
-		if out.Len() == 0 {
-			if strings.ToUpper(part) == part {
-				part = strings.ToLower(part)
-			}
-			out.WriteString(strings.ToLower(part[:1]) + part[1:])
-		} else {
-			out.WriteString(strings.ToUpper(part[:1]) + part[1:])
-		}
-	}
-	if name := out.String(); lexer.IsLabel(name) && name != token.TextThis {
-		return name
-	}
-	return nameValue
-}
-
 // class gives the class that the place is in, with its declaration in the tree.
 func (w *work) class() (k codex.Class, decl ast.Node, ok bool) {
 	for _, n := range slices.Backward(w.chain) {
@@ -158,15 +117,6 @@ func (w *work) class() (k codex.Class, decl ast.Node, ok bool) {
 		}
 	}
 	return k, decl, false
-}
-
-// opened gives where the body of a class begins.
-func (w *work) opened(decl ast.Node) uint32 {
-	from := decl.Span().Start
-	if c, ok := ast.As[ast.ClassDecl](decl); ok && !c.Args().IsNil() {
-		from = c.Args().Span().End
-	}
-	return from + uint32(strings.IndexByte(w.seen.Src[from:], token.CharLeftBrace)) + 1
 }
 
 func (w *work) extractConstant() {
@@ -202,16 +152,11 @@ func (w *work) extractConstant() {
 		return constant || enumCase
 	})
 	before := private + token.TextConst + phpedit.Space
-	opens := w.opened(decl)
-	inner := phpedit.Indentation(w.seen.Src, decl.Span().Start) + phpedit.Step
-	text := token.TextNewline + inner + before + name + assigned + w.text(e.Span()) + statementEnds
-	if rest := strings.TrimLeft(w.seen.Src[opens:], phpedit.Blanks); !strings.HasPrefix(rest, token.TextNewline) {
-		text += token.TextNewline + inner
-	} else if !strings.HasPrefix(strings.TrimLeft(rest, phpedit.Spaces), private+token.TextConst) {
-		text += token.TextNewline
-	}
-	edits := ast.TextEdits{phpedit.Insertion(opens, text), {Span: e.Span(), Text: token.TextSelf + token.TextDoubleColon + name}}
-	w.offer(Extract, titleConstant, placed(edits, 0, len(token.TextNewline+inner+before), len(name)), edits...)
+	opening, at := phpedit.First(w.seen.Src, decl, before+name+assigned+w.text(e.Span())+statementEnds, func(line string) bool {
+		return strings.HasPrefix(line, private+token.TextConst)
+	})
+	edits := ast.TextEdits{opening, {Span: e.Span(), Text: token.TextSelf + token.TextDoubleColon + name}}
+	w.offer(Extract, titleConstant, placed(edits, 0, at+len(before), len(name)), edits...)
 }
 
 // constantName makes a name of the words in a literal.
@@ -291,35 +236,6 @@ func (l *leaves) walk(w *work, n ast.Node, loops int) {
 		return
 	}
 	ast.Children(n, func(child ast.Node) { l.walk(w, child, loops) })
-}
-
-// ends tells whether control never gets behind a statement.
-func ends(s ast.Node) bool {
-	switch s.Kind() {
-	case ast.KindReturn:
-		return true
-	case ast.KindExprStmt:
-		kind := ast.Narrow[ast.ExprStmt](s).Expr().Kind()
-		return kind == ast.KindThrow || kind == ast.KindExit
-	case ast.KindBlock:
-		stmts := ast.Narrow[ast.Block](s).Stmts()
-		return stmts.Len() > 0 && ends(stmts.At(stmts.Len()-1).Node())
-	case ast.KindIf:
-		n := ast.Narrow[ast.If](s)
-		all := !n.Else().IsNil() && ends(n.Then().Node()) && ends(n.Else().Node())
-		for _, other := range n.ElseIfs().All() {
-			all = all && ends(other.Body().Node())
-		}
-		return all
-	case ast.KindTry:
-		n := ast.Narrow[ast.Try](s)
-		all := ends(n.Body().Node())
-		for _, c := range n.Catches().All() {
-			all = all && ends(c.Body().Node())
-		}
-		return all || !n.Finally().IsNil() && ends(n.Finally().Node())
-	}
-	return false
 }
 
 // flow is what goes into selected code and comes out of it.
@@ -486,47 +402,6 @@ func (w *work) native(of ...types.Type) string {
 	return token.TextNone
 }
 
-// told writes a type for a docblock where it says more than what PHP makes sure of. It is that
-// of the kind of values, as those of the moment are no promise.
-func told(arena *types.Arena, known, enforced types.Type) string {
-	if known.IsNil() || types.HasTemplate(known) {
-		return token.TextNone
-	}
-	known = usual(arena, known)
-	if known.Kind() == types.KindMixed || !enforced.IsNil() && !contains(known) && types.Equal(known, usual(arena, enforced)) {
-		return token.TextNone
-	}
-	return string(known.AppendSource(nil))
-}
-
-// contains tells whether a type has others in it, which PHP has no words for.
-func contains(t types.Type) bool {
-	for atom := range t.Atoms() {
-		switch atom.Kind() {
-		case types.KindArray, types.KindList, types.KindIterable, types.KindCallable, types.KindShape:
-			return true
-		}
-		if atom.Len() > 0 {
-			return true
-		}
-	}
-	return false
-}
-
-func usual(arena *types.Arena, t types.Type) types.Type {
-	return arena.MapWider(arena.GeneralizeLessSpecific(t), func(atom types.Type) (types.Type, bool) {
-		switch atom.Kind() {
-		case types.KindArray:
-			return arena.Array(atom.Key(), usual(arena, atom.Value()), types.MaybeEmpty), true
-		case types.KindList:
-			return arena.List(usual(arena, atom.Value()), types.MaybeEmpty), true
-		case types.KindMixed:
-			return arena.Mixed(types.MixedAny), true
-		}
-		return types.Type{}, false
-	})
-}
-
 func (w *work) extractMethod() {
 	chain, list, from, to, ok := w.selectedStatements()
 	if !ok || w.beforeTag(w.at.Start) != w.at.Start {
@@ -545,7 +420,7 @@ func (w *work) extractMethod() {
 		stmts = append(stmts, list.At(i))
 	}
 	l := w.leavesOf(stmts)
-	always := ends(stmts[len(stmts)-1].Node())
+	always := phpedit.Ends(stmts[len(stmts)-1].Node())
 	if l.bound || len(l.returns) > 0 && !always {
 		return
 	}
@@ -657,7 +532,7 @@ func (w *work) signature(flows flow, returns []ast.Return, list ast.Nodes[ast.St
 		case token.TextStatic:
 			native = strings.Replace(native, token.TextStatic, token.TextSelf, 1)
 		}
-		if doc := told(arena, w.seen.TypeOf(in.read.ID()), enforced); doc != token.TextNone {
+		if doc := phpedit.Told(arena, w.seen.TypeOf(in.read.ID()), enforced); doc != token.TextNone {
 			lines = append(lines, phpdocParam+doc+phpedit.Space+in.name)
 		}
 		sig.args = append(sig.args, in.name)
@@ -695,7 +570,7 @@ func (w *work) signature(flows flow, returns []ast.Return, list ast.Nodes[ast.St
 		}
 	}
 	native := token.TextVoid
-	if len(returns) == 0 && ends(list.At(to).Node()) && w.seen.Tree.Version >= token.PHP81 {
+	if len(returns) == 0 && phpedit.Ends(list.At(to).Node()) && w.seen.Tree.Version >= token.PHP81 {
 		native = token.TextNever
 	}
 	if sig.value {
@@ -707,7 +582,7 @@ func (w *work) signature(flows flow, returns []ast.Return, list ast.Nodes[ast.St
 			return nil
 		}
 		if !slices.ContainsFunc(known, types.Type.IsNil) {
-			if doc := told(arena, arena.Union(known...), sure); doc != token.TextNone {
+			if doc := phpedit.Told(arena, arena.Union(known...), sure); doc != token.TextNone {
 				lines = append(lines, phpdocReturn+doc)
 			}
 		}

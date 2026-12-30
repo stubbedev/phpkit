@@ -19,7 +19,6 @@ import (
 const (
 	titleImplement = "Implement %s"
 	inClass        = "<?php class A {%s}"
-	opens          = "{"
 	verb           = "%s"
 )
 
@@ -111,27 +110,20 @@ func (f *fixer) missingMethods() {
 	if !ok {
 		return
 	}
-	outer := phpedit.Indentation(f.seen.Src, f.issue.Span.Start)
-	var text strings.Builder
-	var called []string
+	var methods, called []string
 	for _, look := range missing(k) {
 		method, ok := shortened(f.in, f.seen, stub.Implementation(look.Member(), phpedit.NotDone), f.issue.Span.Start)
 		if !ok {
 			return
 		}
-		if len(called) > 0 || !strings.HasSuffix(strings.TrimRight(f.seen.Src[:body], phpedit.Spaces), opens) {
-			text.WriteString(token.TextNewline)
-		}
-		for part := range strings.SplitSeq(method, token.TextNewline) {
-			text.WriteString(outer + phpedit.Step + part + token.TextNewline)
-		}
+		methods = append(methods, method)
 		called = append(called, look.Name())
 	}
 	if len(called) == 0 {
 		return
 	}
-	at := ast.Span{Start: uint32(len(strings.TrimRight(f.seen.Src[:body], phpedit.Spaces))), End: body}
-	f.offer(fmt.Sprintf(titleImplement, strings.Join(called, phpedit.And)), ast.TextEdit{Span: at, Text: token.TextNewline + text.String() + outer})
+	indent := phpedit.Indentation(f.seen.Src, f.issue.Span.Start)
+	f.stub(fmt.Sprintf(titleImplement, strings.Join(called, phpedit.And)), f.path, phpedit.Last(f.seen.Src, body, indent, strings.Join(methods, token.TextNewline+token.TextNewline)))
 }
 
 // Overriding writes the method that a class would declare around a place in its body to override
@@ -144,12 +136,9 @@ func Overriding(s *session.Session, seen session.Inspection, at uint32, name str
 }
 
 func overriding(in session.Declarations, seen session.Inspection, at uint32, name string) (string, bool) {
-	class, _ := seen.Scan.Around(at)
-	if class == (codex.ClassLike{}) {
-		return token.TextNone, false
-	}
-	k, ok := in.Class(class.Name())
-	if !ok {
+	class, inside := enclosing(seen, at)
+	k, ok := in.Class(class)
+	if !inside || !ok {
 		return token.TextNone, false
 	}
 	look, ok := inherited(in, seen, k, at, name)

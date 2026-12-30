@@ -98,6 +98,81 @@ src/Imports.php: class App\DateTimeImmutable does not exist
 src/Imports.php: class App\DateTimeImmutable does not exist
   Import DateTimeImmutable
   8: "" becomes "\nuse DateTimeImmutable;"
+src/Missing.php: App\Missing::text has no return type
+  Declare that it returns ?string
+  64: "" becomes ": ?string"
+src/Missing.php: App\Missing::none has no return type
+  Declare that it returns void
+  73: "" becomes ": void"
+src/Missing.php: App\Missing::each has no return type
+  Declare that it returns \Generator
+  78: "" becomes ": \\Generator"
+src/Missing.php: method App\Missing::away() does not exist
+  Declare the method away
+  88: "\n" becomes "\n\n    private function away(int $known, string $value, Later $value2, array $value3, mixed ...$value4): void\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Missing.php: method App\Missing::given() does not exist
+  Declare the method given
+  88: "\n" becomes "\n\n    private function given(int $size): mixed\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Missing.php: method App\Later::store() does not exist
+  Declare the method store
+  112: "\n" becomes "\n\n    public function store(Kind $value, Kind $value2, mixed $value3): void\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Missing.php: method App\Later::made() does not exist
+  Declare the method made
+  112: "\n" becomes "\n\n    public static function made(bool $value): void\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Missing.php: method App\Missing::own() does not exist
+  Declare the method own
+  88: "\n" becomes "\n\n    private static function own(float $name): void\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Missing.php: property App\Missing::$count does not exist
+  Declare the property $count
+  17: "" becomes "\n    private int $count;"
+src/Missing.php: property App\Missing::$kind does not exist
+  Declare the property $kind
+  17: "" becomes "\n    private Kind $kind;"
+src/Missing.php: property App\Later::$label does not exist
+  Declare the property $label
+  92: "" becomes "\n    public mixed $label = null;\n"
+src/Missing.php: property App\Later::$all does not exist
+  Declare the property $all
+  92: "" becomes "\n    public static mixed $all = null;\n"
+src/Missing.php: App\Later::takes expects at least 6 arguments, 1 given
+  Pass $text, $by, $yes, $numbers, $next
+  35: "" becomes ", '', 0.0, false, [], null"
+src/Missing.php: App\Later::takes expects at least 6 arguments, 0 given
+  Pass $count, $text, $by, $yes, $numbers, $next
+  36: "" becomes "0, '', 0.0, false, [], null"
+src/Missing.php: App\Later::takes is called without its required parameter $count
+  Pass $count, $by, $yes, $numbers, $next
+  38: "" becomes ", count: 0, by: 0.0, yes: false, numbers: [], next: null"
+src/Missing.php: App\Later::takes is called without its required parameter $by
+  Pass $count, $by, $yes, $numbers, $next
+  38: "" becomes ", count: 0, by: 0.0, yes: false, numbers: [], next: null"
+src/Missing.php: App\Later::takes is called without its required parameter $yes
+  Pass $count, $by, $yes, $numbers, $next
+  38: "" becomes ", count: 0, by: 0.0, yes: false, numbers: [], next: null"
+src/Missing.php: App\Later::takes is called without its required parameter $numbers
+  Pass $count, $by, $yes, $numbers, $next
+  38: "" becomes ", count: 0, by: 0.0, yes: false, numbers: [], next: null"
+src/Missing.php: App\Later::takes is called without its required parameter $next
+  Pass $count, $by, $yes, $numbers, $next
+  38: "" becomes ", count: 0, by: 0.0, yes: false, numbers: [], next: null"
+src/Missing.php: match on $color does not handle App\Color::Blue|App\Color::Green
+  Add the arms for Color::Blue, Color::Green
+  47: "" becomes "\n            Color::Blue => throw new \\LogicException('Not implemented'),\n            Color::Green => throw new \\LogicException('Not implemented'),"
+src/Missing.php: match on $other does not handle App\Color::Green
+  Add the arms for Color::Green
+  49: "" becomes ",\n            Color::Green => throw new \\LogicException('Not implemented'),\n        "
+src/Missing.php: match on $yes does not handle false
+  Add the arms for false
+  51: "" becomes "\n            false => throw new \\LogicException('Not implemented'),"
+src/Missing.php: match on $size does not handle App\Shapes\Size::Large
+  Add the arms for \App\Shapes\Size::Large
+  60: "" becomes "\n            \\App\\Shapes\\Size::Large => throw new \\LogicException('Not implemented'),"
+src/Missing.php: method App\Latest::overridden() overrides an inherited member but is not marked #[Override]
+  Write #[\Override]
+  117: "" becomes "#[\\Override]\n    "
+src/Missing.php: App\Latest::overridden has no return type
+  Declare that it returns string
+  117: "" becomes ": string"
 src/braced.php: class One\DateTime does not exist
   Import DateTime
   3: "" becomes "\n\n    use DateTime;"

@@ -359,7 +359,7 @@ func carry(from *work, span ast.Span, to *work, at uint32, instead map[string]st
 	}
 	class := func(place ast.Span, name string) {
 		if text := from.text(place); !strings.HasPrefix(text, token.TextNamespaceSeparator) && !strings.EqualFold(to.seen.Names.Class(text, at), name) {
-			write(place, written(from.in, importer, names.Class, name))
+			write(place, importer.Reads(from.in, names.Class, name))
 		}
 	}
 	ast.Walk(from.seen.Tree.Program(), func(n ast.Node) bool {
@@ -388,7 +388,7 @@ func carry(from *work, span ast.Span, to *work, at uint32, instead map[string]st
 			if text := from.text(place); r.Fallback && name == r.Global() && !fixes.Declared(from.in, r.Symbol, prefixed(to.seen.Names.Namespace(at), text)) {
 				return true
 			}
-			write(place, written(from.in, importer, r.Symbol, name))
+			write(place, importer.Reads(from.in, r.Symbol, name))
 		}
 		return true
 	})

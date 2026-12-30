@@ -2,6 +2,7 @@
 package phpedit
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -233,4 +234,63 @@ func (n *native) written(version token.Version) (string, bool) {
 	}
 	text := strings.Join(words, union)
 	return text, version >= token.PHP80 && (version >= token.PHP82 || !strings.Contains(text, token.TextLeftParen))
+}
+
+// Told writes a type for a docblock where it says more than what PHP makes sure of. It is that
+// of the kind of values, as those of the moment are no promise.
+func Told(arena *types.Arena, known, enforced types.Type) string {
+	if known.IsNil() || types.HasTemplate(known) {
+		return token.TextNone
+	}
+	known = usual(arena, known)
+	if vague(known) || !enforced.IsNil() && !contains(known) && types.Equal(known, usual(arena, enforced)) {
+		return token.TextNone
+	}
+	return string(known.AppendSource(nil))
+}
+
+// vague tells whether a type is or has a mixed of which a docblock would tell nothing.
+func vague(t types.Type) bool {
+	for atom := range t.Atoms() {
+		switch atom.Kind() {
+		case types.KindMixed:
+			return true
+		case types.KindArray, types.KindList:
+			if vague(atom.Value()) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// contains tells whether a type has others in it, which PHP has no words for.
+func contains(t types.Type) bool {
+	for atom := range t.Atoms() {
+		switch atom.Kind() {
+		case types.KindArray, types.KindList, types.KindIterable, types.KindCallable, types.KindShape:
+			return true
+		}
+		if atom.Len() > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func usual(arena *types.Arena, t types.Type) types.Type {
+	if t.Benevolent() {
+		t = arena.Union(slices.Collect(t.Atoms())...)
+	}
+	return arena.MapWider(arena.GeneralizeLessSpecific(t), func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindArray:
+			return arena.Array(atom.Key(), usual(arena, atom.Value()), types.MaybeEmpty), true
+		case types.KindList:
+			return arena.List(usual(arena, atom.Value()), types.MaybeEmpty), true
+		case types.KindMixed:
+			return arena.Mixed(types.MixedAny), true
+		}
+		return types.Type{}, false
+	})
 }

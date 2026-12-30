@@ -11,10 +11,14 @@ import (
 	"github.com/stubbedev/phpkit/session"
 )
 
-// Fix is one way to make an issue go away. The edits are of the file that has the issue.
+// Fix is one way to make an issue go away. Path is the file that the edits are of, which another
+// one than that of the issue may be when that declares what is missing. Unfinished tells that it
+// is left to somebody to say what the new code does, or which values it takes.
 type Fix struct {
-	Title string
-	Edits ast.TextEdits
+	Title      string
+	Path       string
+	Edits      ast.TextEdits
+	Unfinished bool
 }
 
 type fixer struct {
@@ -34,6 +38,12 @@ var byCode = map[analyzer.Code]func(*fixer){
 	analyzer.IncorrectClassCase:          (*fixer).nameCase,
 	analyzer.IncorrectNameCase:           (*fixer).nameCase,
 	analyzer.InvalidOverrideAttribute:    (*fixer).unmarkOverride,
+	analyzer.MatchNotExhaustive:          (*fixer).matchArms,
+	analyzer.MissingArgument:             (*fixer).arguments,
+	analyzer.MissingReturnType:           (*fixer).returnType,
+	analyzer.NonExistentMethod:           (*fixer).method,
+	analyzer.NonExistentProperty:         (*fixer).property,
+	analyzer.TooFewArguments:             (*fixer).arguments,
 	analyzer.MissingOverrideAttribute:    (*fixer).markOverride,
 	analyzer.NonExistentClass:            (*fixer).imports,
 	analyzer.NonExistentConstant:         (*fixer).imports,
@@ -73,7 +83,12 @@ func For(s *session.Session, path string, seen session.Inspection, issue analyze
 }
 
 func (f *fixer) offer(title string, edits ...ast.TextEdit) {
-	f.found = append(f.found, Fix{Title: title, Edits: edits})
+	f.found = append(f.found, Fix{Title: title, Path: f.path, Edits: edits})
+}
+
+// stub offers code that somebody has to finish.
+func (f *fixer) stub(title, path string, edits ...ast.TextEdit) {
+	f.found = append(f.found, Fix{Title: title, Path: path, Edits: edits, Unfinished: true})
 }
 
 func (f *fixer) text(at ast.Span) string { return at.Text(f.seen.Src) }

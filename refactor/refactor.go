@@ -482,13 +482,5 @@ func (w *work) destroyed(e ast.Expr) (found bool) {
 
 // className writes that of a class where the refactoring is, and in full if it is not imported.
 func (w *work) className(name string) string {
-	return written(w.in, w.importer, names.Class, name)
-}
-
-func written(in session.Declarations, by fixes.Importer, of names.Symbol, name string) string {
-	short, imported := by.Written(in, of, name)
-	if !imported {
-		return token.TextNamespaceSeparator + name
-	}
-	return short
+	return w.importer.Reads(w.in, names.Class, name)
 }

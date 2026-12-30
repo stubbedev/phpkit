@@ -176,6 +176,15 @@ func (m Importer) Written(in session.Declarations, of names.Symbol, name string)
 	return last, false
 }
 
+// Reads is Written for code that goes without another use statement.
+func (m Importer) Reads(in session.Declarations, of names.Symbol, name string) string {
+	written, imported := m.Written(in, of, name)
+	if !imported {
+		return token.TextNamespaceSeparator + name
+	}
+	return written
+}
+
 // Declared tells whether there is something of a kind with a full name.
 func Declared(in session.Declarations, of names.Symbol, name string) (ok bool) {
 	switch of {

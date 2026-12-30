@@ -781,12 +781,6 @@ src/Models/User.php: extract: Extract a constant at ')'
   User.php:10: "" becomes "\n    private const VALUE = ')';\n"
   User.php:27: "')'" becomes "self::VALUE"
 
-src/Models/User.php: rewrite: Declare the type of the docblock at greeting($word)
-  User.php:34: "" becomes ": string"
-
-src/Models/User.php: rewrite: Declare the type of the docblock at $word)
-  User.php:34: "" becomes "string "
-
 src/Models/User.php: extract: Extract a method at return $word . ' ' . (new Labels())->of($this);
   User.php:36: "return $word . ' ' . (new Labels())->of($this);" becomes "return $this->extracted($word);"
   User.php:37: "" becomes "\n\n    /**\n     * @param string $word\n     */\n    private function extracted(mixed $word): string\n    {\n        return $word . ' ' . (new Labels())->of($this);\n    }"

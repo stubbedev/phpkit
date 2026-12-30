@@ -71,10 +71,15 @@ func told(issue analyzer.Issue) string {
 }
 
 // follows are the rules that may have more to say once another is met: of a class that is
-// known at last, of code that no longer hides what it does, and of new methods.
+// known at last, of code that no longer hides what it does, of new methods, of a value that
+// only stands for one, and of a result of which the declared type says less than its code did.
 var follows = map[analyzer.Code][]analyzer.Code{
 	analyzer.UnimplementedAbstractMethod: {analyzer.MissingOverrideAttribute, analyzer.MissingReturnType, analyzer.MissingParameterType, analyzer.MissingIterableValueType, analyzer.UnusedLocalParameter},
 	analyzer.UnnecessaryNullsafe:         {analyzer.NonNullableCoalesce, analyzer.ImpossibleCoalesce, analyzer.ImpossibleCondition, analyzer.RedundantCondition},
+	analyzer.NonExistentMethod:           {analyzer.UnusedLocalParameter, analyzer.MissingIterableValueType},
+	analyzer.NonExistentProperty:         {analyzer.UnreadProperty},
+	analyzer.TooFewArguments:             {analyzer.InvalidArgument},
+	analyzer.MissingReturnType:           {analyzer.VoidWithoutEffects, analyzer.VoidResultUsed, analyzer.MixedMethodCall, analyzer.MixedConversion, analyzer.InvalidArgument, analyzer.PossiblyInvalidArgument, analyzer.InvalidOperand, analyzer.InvalidReturnStatement, analyzer.PossiblyInvalidReturnStatement, analyzer.PossiblyInvalidFunctionCall, analyzer.ImpossibleCondition, analyzer.RedundantCondition, analyzer.TooWideReturnType},
 	analyzer.UselessVoidCast:             {analyzer.UnusedPureResult},
 	analyzer.UnusedClosureUse:            {analyzer.UnusedClosureUse, analyzer.UnusedConstructorParameter, analyzer.UnusedLocalParameter, analyzer.RedundantCondition},
 	analyzer.UnnecessaryCoalesce:         {analyzer.TooWideReturnType},
@@ -82,8 +87,8 @@ var follows = map[analyzer.Code][]analyzer.Code{
 	analyzer.IncorrectClassCase:          {analyzer.ImpossibleCondition, analyzer.RedundantCondition, analyzer.UnreachableCode},
 }
 
-// naming are the rules whose fixes make a name known, of which any rule may then have more to say.
-var naming = []analyzer.Code{analyzer.NonExistentClass, analyzer.NonExistentFunction, analyzer.NonExistentConstant}
+// naming are the rules whose fixes make a name or a member known, of which any rule may then have more to say.
+var naming = []analyzer.Code{analyzer.NonExistentClass, analyzer.NonExistentFunction, analyzer.NonExistentConstant, analyzer.NonExistentMethod, analyzer.NonExistentProperty}
 
 func issuesOf(t *testing.T, s *session.Session, path string) (seen session.Inspection, count map[string]int) {
 	t.Helper()
@@ -103,20 +108,29 @@ func tried(t *testing.T, s *session.Session, path, name string, use func(analyze
 	t.Helper()
 	seen, before := issuesOf(t, s, path)
 	src := seen.Src
-	for _, issue := range slices.Clone(seen.Issues()) {
+	issues := slices.Clone(seen.Issues())
+	offered := make([][]fixes.Fix, len(issues))
+	for i, issue := range issues {
+		offered[i] = fixes.For(s, path, seen, issue)
+	}
+	for i, issue := range issues {
 		about := told(issue)
 		fixed := issue.Code
-		for _, fix := range fixes.For(s, path, seen, issue) {
-			out, err := fix.Edits.Apply(src)
+		for _, fix := range offered[i] {
+			was, err := s.Source(fix.Path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, err := fix.Edits.Apply(was)
 			if err == nil {
-				_, err = s.Set(path, out)
+				_, err = s.Set(fix.Path, out)
 			}
 			if err != nil {
 				t.Errorf(errFix, name, fix.Title, issue.Code, issue.Message(), err, out)
 				continue
 			}
 			again, after := issuesOf(t, s, path)
-			if err := again.Tree.Err(name, out); err != nil && seen.Tree.Clean() {
+			if err := again.Tree.Err(name, again.Src); err != nil && seen.Tree.Clean() {
 				t.Errorf(errFix, name, fix.Title, issue.Code, issue.Message(), err, golden.Diff(out, src))
 			}
 			if after[about] >= before[about] && !slices.Contains(follows[fixed], fixed) {
@@ -128,7 +142,7 @@ func tried(t *testing.T, s *session.Session, path, name string, use func(analyze
 				}
 			}
 			use(issue, fix)
-			if _, err := s.Set(path, src); err != nil {
+			if _, err := s.Set(fix.Path, was); err != nil {
 				t.Fatal(err)
 			}
 		}

@@ -458,11 +458,11 @@ func (w *work) alone(n ast.Node, look codex.Lookup, k codex.Class) bool {
 	if n.Kind() == ast.KindFunctionDecl || strings.EqualFold(look.Name(), token.TextConstructor) || look.Visibility() == symbols.Private {
 		return true
 	}
-	overrides, _ := w.in.Overrides(k.Name(), look.Name())
 	for range look.Overridden() {
 		return false
 	}
-	return len(overrides) == 0
+	below, _ := w.in.Below(k.Name())
+	return len(below) == 0
 }
 
 func (w *work) nativeOf(doc types.Type) (string, bool) {

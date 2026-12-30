@@ -36,7 +36,7 @@ var identifiers = func() map[analyzer.Code]string {
 // Suppress gives the comment that keeps an issue from being reported: that of PHPStan if it has one
 // identifier for the rule, and else that of Mago. It stands on the line before the issue, or at the
 // end of the line where PHP would not read one before it as a comment. It is false where neither
-// can be.
+// can be. The path of the fix is left empty.
 func Suppress(seen session.Inspection, issue analyzer.Issue) (Fix, bool) {
 	comment := fmt.Sprintf(ignoreMago, issue.Code)
 	if id, ok := identifiers[issue.Code]; ok {
