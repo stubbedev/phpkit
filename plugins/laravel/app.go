@@ -63,6 +63,7 @@ type App struct {
 	version      token.Version
 	installed    discovery.Installation
 	options      Option
+	texts        *texts
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
@@ -80,7 +81,7 @@ func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error)
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{}, extended: map[string]bool{},
-		models: map[string]discovery.Model{}, attributes: map[extension.Member]accessor{}, version: p.Version, installed: installed, loading: migrationsOf(p),
+		models: map[string]discovery.Model{}, attributes: map[extension.Member]accessor{}, version: p.Version, installed: installed, texts: newTexts(fsys, langDirs(autoload.Dir(), installed)), loading: migrationsOf(p),
 	}
 	for _, option := range options {
 		app.options |= option

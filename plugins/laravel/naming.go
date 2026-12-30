@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -113,8 +114,8 @@ var takings = [...]naming.Taking{
 func (app *App) names(fsys fs.FS) naming.Names {
 	root := app.installed.Autoload.Dir()
 	config := filepath.Join(root, configDir)
-	langs := []string{filepath.Join(root, langDir), filepath.Join(root, resourcesDir, langDir)}
-	shipped := filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkLang))
+	langs := langDirs(root, app.installed)
+	shipped := langs[len(langs)-1]
 	views := filepath.Join(root, resourcesDir, viewsDir)
 	named := naming.Names{Takers: naming.Takers(takings[:])}
 	named.Code = []naming.Code{
@@ -124,7 +125,7 @@ func (app *App) names(fsys fs.FS) naming.Names {
 		}},
 		{Kind: naming.Route, In: func(_, src string) bool { return strings.Contains(src, routeCall) }, Read: routeNames},
 	}
-	for _, dir := range langs {
+	for _, dir := range langs[:len(langs)-1] {
 		named.Code = append(named.Code, naming.Code{Kind: naming.Translation, In: func(path, _ string) bool { return isPHPIn(dir, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			translations(f, dir, add)
 		}})
@@ -149,6 +150,12 @@ func (app *App) names(fsys fs.FS) naming.Names {
 		}, Read: naming.Variables},
 	)
 	return named
+}
+
+// langDirs are the directories with translations: those of the application, and last that of the
+// framework.
+func langDirs(root string, installed discovery.Installation) []string {
+	return []string{filepath.Join(root, langDir), filepath.Join(root, resourcesDir, langDir), filepath.Join(installed.Dir, filepath.FromSlash(frameworkLang))}
 }
 
 func isPHPIn(dir, path string) bool {

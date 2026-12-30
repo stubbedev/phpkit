@@ -1,6 +1,8 @@
 package laravel
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/types"
@@ -19,6 +21,7 @@ func (r *resolver) supportReturns() []extension.Return {
 	return []extension.Return{
 		{On: append(extension.Callees(classEnv, getMethod), analyzer.Callee{Name: envFunction}), Of: r.untyped(environment)},
 		{On: append(extension.Callees(classArr, getMethod), analyzer.Callee{Name: dataGetFunction}), Of: r.untyped(itemAt)},
+		{On: append(extension.Callees(classTranslator, methodGet), slices.Concat(extension.Callees(classTranslatorContr, methodGet), extension.Callees(classTranslatorFacade, methodGet), []analyzer.Callee{{Name: functionTranslate}, {Name: functionTrans}})...), Of: r.translation},
 	}
 }
 
