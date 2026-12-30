@@ -6,7 +6,6 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
-	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/stub"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -113,7 +112,7 @@ func (s *Session) Source(path string) (src string, err error) {
 // analysing it. The tree tells what PHP does not parse, and is shared: do not close it.
 func (s *Session) Tree(path string) (src string, tree *ast.File, err error) {
 	if src, ok := s.written(path); ok {
-		tree, err := parser.Parse(src, s.version)
+		tree, err := s.templates.Parse(path, src, s.version)
 		if err != nil {
 			return token.TextNone, nil, fmt.Errorf(errSource, path, err)
 		}

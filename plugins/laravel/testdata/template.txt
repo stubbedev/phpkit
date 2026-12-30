@@ -1,0 +1,10 @@
+9: argument $value of {{ expects BackedEnum|bool|float|Illuminate\Contracts\Support\DeferringDisplayableValue|Illuminate\Contracts\Support\Htmlable|int|string|Stringable|null, array|string|null given "__('cart.items')"
+11: argument $decimals of App\Models\Product::price expects int, 'two' given "'two'"
+11: echo converts list<App\Models\Product> to a string "$product->variants()"
+15: property $title accessed on App\Models\Product|null, which might be null "$other->parent->title"
+16: method App\Models\Product::missing() does not exist "$other->missing()"
+17: argument $value of {{ expects BackedEnum|bool|float|Illuminate\Contracts\Support\DeferringDisplayableValue|Illuminate\Contracts\Support\Htmlable|int|string|Stringable|null, list<App\Models\Product> given "$other->variants()"
+22: argument $bag of @error expects string, 1 given "1"
+25: property App\Models\Product::$ti does not exist "$product->ti"
+completes title: string
+renamed {{ $loop->index }}: {{ $other->heading }} {{ $other->parent->heading }}

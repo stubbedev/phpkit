@@ -2,6 +2,7 @@ package laravel
 
 import (
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 )
 
@@ -17,6 +18,11 @@ func Plugin(options ...Option) plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}}, Extend: app.Extend, Names: app.names(p.Host.FS)}, nil
+		custom := blade.Custom{}
+		templates, err := app.templates(p.Host.FS, custom)
+		if err != nil {
+			return plugins.Facts{}, err
+		}
+		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: custom.Declarations()}}, Extend: app.Extend, Names: app.names(p.Host.FS), Templates: templates}, nil
 	}, Reads: Reads}
 }

@@ -502,6 +502,9 @@ func (a *Analyzer) run(in Input) {
 	top.watched.unlisted = true
 	top.set(argv, certain(a.arena.List(a.arena.String(0), types.NonEmptySize)))
 	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
+	if in.Tree.Template != nil {
+		top.extract()
+	}
 	a.namesInUse(in.Tree.Program())
 	a.fileWhitespace(in.Tree.Program().Stmts())
 	a.tagNames(in.Tree.Program())

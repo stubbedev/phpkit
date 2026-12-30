@@ -9,8 +9,11 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
@@ -71,8 +74,46 @@ type Facts struct {
 	Classes func(*project.Index) project.ClassSource
 	// Extend is asked for the analyzer's extensions again after every update,
 	// and must not change the codebase.
-	Extend Extend
-	Names  naming.Names
+	Extend    Extend
+	Names     naming.Names
+	Templates Templates
+}
+
+// Template are files of a language that holds PHP. They are analysed like the PHP of the project.
+type Template struct {
+	Is  func(path string) bool
+	Lex lexer.Func
+	// Files are those that there are when the project is opened.
+	Files []string
+}
+
+// Templates are the languages other than PHP that a project has.
+type Templates []Template
+
+// Lexer gives what reads a file, which is nothing for one of PHP.
+func (t Templates) Lexer(path string) lexer.Func {
+	for _, one := range t {
+		if one.Is(path) {
+			return one.Lex
+		}
+	}
+	return nil
+}
+
+// Parse is parser.Parse for a file of the project, in its own language.
+func (t Templates) Parse(path, src string, version token.Version) (*ast.File, error) {
+	if lex := t.Lexer(path); lex != nil {
+		return parser.ParseWith(lex, src, version)
+	}
+	return parser.Parse(src, version)
+}
+
+// Inspect is parser.Inspect for a file of the project, in its own language.
+func (t Templates) Inspect(path, src string, version token.Version, use func(*ast.File)) error {
+	if lex := t.Lexer(path); lex != nil {
+		return parser.InspectWith(lex, src, version, use)
+	}
+	return parser.Inspect(src, version, use)
 }
 
 type Extend func(*codex.Codebase) analyzer.Extender

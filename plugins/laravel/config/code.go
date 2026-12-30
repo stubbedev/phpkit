@@ -68,7 +68,7 @@ func newCode(p plugins.Project) (*code, error) {
 	c.codebase.SupplyClasses(c.class)
 	for _, f := range facts {
 		for _, src := range f.Declared {
-			in, err := parse(src.Path, src.Src, p)
+			in, err := parse(f.Templates, src.Path, src.Src, p.Version)
 			if err != nil {
 				return nil, err
 			}
@@ -112,8 +112,8 @@ func (c *code) find(name string) classFile {
 	return classFile{}
 }
 
-func parse(path, src string, p plugins.Project) (analyzer.Input, error) {
-	tree, err := parser.Parse(src, p.Version)
+func parse(in plugins.Templates, path, src string, version token.Version) (analyzer.Input, error) {
+	tree, err := in.Parse(path, src, version)
 	if err != nil {
 		return analyzer.Input{}, parser.FileError(path, err)
 	}
@@ -159,7 +159,7 @@ func (c *code) read(path string) (*source, error) {
 	if err != nil {
 		return nil, hostfs.ReadError(path, err)
 	}
-	in, err := parse(path, src, c.project)
+	in, err := parse(nil, path, src, c.project.Version)
 	if err != nil {
 		return nil, err
 	}

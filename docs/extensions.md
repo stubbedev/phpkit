@@ -175,6 +175,28 @@ among them are:
 - what packages and bundles give, unless the project publishes it
 - for Symfony, configuration in PHP or XML
 
+### Templates
+
+A template is a file of the session like any other: a plugin gives the
+languages in `Facts.Templates`, each with a `lexer.Func` that reads a source as
+tokens of PHP at their places in it. What the template only implies is an empty
+token. So issues, types, completion, references and renaming work in templates
+and point at the template itself.
+
+`laravel` reads Blade, in `resources/views/` and wherever Composer autoloads:
+
+| In the template | Read as |
+| --- | --- |
+| `{{ $a }}` | an echo of a function `{{`, which takes what `e()` does |
+| `{!! $a !!}` | an echo |
+| `@if`, `@foreach`, `@isset`, `@php`, `@use` and the like | the PHP they stand for |
+| `@include('a')`, `@can('b')` and others that call Laravel | a call of a function of that name |
+| `<x-card :title="$a" :$b>` | the expressions |
+
+A variable that a template does not set may come from outside, so it is no
+undefined one, and has no type unless a `@var` gives it. Fixes and refactorings
+are not offered in templates. Directives of the application itself are not known.
+
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.
 

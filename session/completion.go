@@ -102,8 +102,18 @@ const (
 	slotStaticProperty
 )
 
+// implied tells of a last token that a template only implies where its text ends, which is any but
+// a parenthesis behind something that is complete.
+func implied(tokens []lexer.Token, typed string) bool {
+	last := tokens[len(tokens)-1]
+	return last.Start == last.End && (last.Kind != token.LeftParen || typed != token.TextNone && lexer.IsLabelChar(typed[len(typed)-1]))
+}
+
 func slotAt(seen Inspection, offset uint32) slot {
-	tokens := lexer.Lex(seen.Src[:offset], seen.Tree.Version)
+	tokens := seen.Tree.Tokens(nil, seen.Src[:offset])
+	for n := len(tokens); n > 0 && implied(tokens, seen.Src[:offset]); n = len(tokens) {
+		tokens = tokens[:n-1]
+	}
 	typed := token.Whitespace
 	start := offset
 	if n := len(tokens); n > 0 {
@@ -114,12 +124,13 @@ func slotAt(seen Inspection, offset uint32) slot {
 			if text := last.Text(seen.Src); !strings.HasSuffix(text, token.TextBlockCommentEnd) && !strings.HasSuffix(text, token.TextNewline) {
 				return docSlot(text, offset)
 			}
+		case last.End < offset:
 		case last.Kind == token.Variable || last.Kind == token.Dollar || lexer.IsLabel(lexer.LastSegment(last.Text(seen.Src))) || strings.HasSuffix(last.Text(seen.Src), token.TextNamespaceSeparator):
 			typed, start, tokens = last.Kind, last.Start, tokens[:n-1]
 		}
 	}
 	tokens = slices.DeleteFunc(tokens, func(t lexer.Token) bool {
-		return t.Kind == token.Whitespace || t.Kind == token.Comment || t.Kind == token.DocComment
+		return t.Kind == token.Comment || t.Kind == token.DocComment
 	})
 	kind, fits := (leading{seen: seen, tokens: tokens, start: start}).slot()
 	if typed == token.Variable || typed == token.Dollar {
@@ -376,7 +387,8 @@ func offers(f *codex.File) iter.Seq[Completion] {
 			}
 		}
 		for fn := range f.Functions() {
-			if !yield(Completion{Symbol: symbolOf(codex.ClassLike{}, fn), Type: fn.Type()}) {
+			// That of a directive has a name that no code can write.
+			if lexer.IsLabel(lexer.LastSegment(fn.Name())) && !yield(Completion{Symbol: symbolOf(codex.ClassLike{}, fn), Type: fn.Type()}) {
 				return
 			}
 		}

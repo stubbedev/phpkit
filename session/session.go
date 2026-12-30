@@ -54,8 +54,9 @@ type Session struct {
 	extended *codex.Asks
 	pool     *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
-	offered func() []Completion
-	names   *frameworkNames
+	offered   func() []Completion
+	names     *frameworkNames
+	templates templates
 }
 
 type file struct {
@@ -130,7 +131,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names)}
+	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), templates: added.templates}
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
@@ -144,7 +145,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		s.codebase.SupplyClasses(added.classSource(index))
 	}
 	for _, src := range added.declared {
-		declared, err := declare(src.Path, src.Src, root.Version)
+		declared, err := added.templates.declare(src.Path, src.Src, root.Version)
 		if err != nil {
 			return nil, fmt.Errorf(errDeclare, root.Dir, err)
 		}
@@ -163,9 +164,12 @@ type scanned struct {
 	input analyzer.Input
 }
 
-func declare(path, src string, version token.Version) (scanned, error) {
+// templates are the languages other than PHP that files of the project are in.
+type templates struct{ plugins.Templates }
+
+func (t templates) declare(path, src string, version token.Version) (scanned, error) {
 	var out scanned
-	err := parser.Inspect(src, version, func(tree *ast.File) {
+	err := t.Inspect(path, src, version, func(tree *ast.File) {
 		names.Inspect(tree, src, func(resolved *names.Table) {
 			out.table = symbols.Build(tree, src, resolved)
 			out.input.Scan = codex.Scan(path, tree, src, resolved, out.table)
@@ -177,8 +181,8 @@ func declare(path, src string, version token.Version) (scanned, error) {
 	return out, nil
 }
 
-func parse(path, src string, version token.Version) (scanned, error) {
-	tree, err := parser.Parse(src, version)
+func (t templates) read(path, src string, version token.Version) (scanned, error) {
+	tree, err := t.Parse(path, src, version)
 	if err != nil {
 		return scanned{}, parser.FileError(path, err)
 	}
@@ -192,7 +196,7 @@ func (s *Session) scan(sources []string, analysed func(path string) bool) error 
 	errs := make([]error, len(sources))
 	parallel.For(len(sources), 1, func(int) func(int) {
 		r := hostfs.NewReader(s.host)
-		return func(i int) { out[i], errs[i] = read(r, sources[i], s.version, analysed(sources[i])) }
+		return func(i int) { out[i], errs[i] = s.templates.readFile(r, sources[i], s.version, analysed(sources[i])) }
 	})
 	if err := errors.Join(errs...); err != nil {
 		return err
@@ -203,15 +207,15 @@ func (s *Session) scan(sources []string, analysed func(path string) bool) error 
 	return nil
 }
 
-func read(r *hostfs.Reader, path string, version token.Version, analysed bool) (scanned, error) {
+func (t templates) readFile(r *hostfs.Reader, path string, version token.Version, analysed bool) (scanned, error) {
 	data, err := r.Read(path)
 	if err != nil {
 		return scanned{}, hostfs.ReadError(path, err)
 	}
 	if analysed {
-		return parse(path, string(data), version)
+		return t.read(path, string(data), version)
 	}
-	return declare(path, memory.BorrowString(data), version)
+	return t.declare(path, memory.BorrowString(data), version)
 }
 
 // Change is what an update touches.
@@ -324,7 +328,7 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 	parallel.For(len(set), 1, func(int) func(int) {
 		return func(i int) {
 			if paths[i], errs[i] = s.physical(set[i].Path); errs[i] == nil {
-				read[i], errs[i] = parse(paths[i], set[i].Src, s.version)
+				read[i], errs[i] = s.templates.read(paths[i], set[i].Src, s.version)
 			}
 			if errs[i] != nil {
 				errs[i] = fmt.Errorf(errSet, set[i].Path, errs[i])
@@ -498,7 +502,7 @@ func (s *Session) InspectUses(path string) (Inspection, error) {
 
 func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
 	if src, ok := s.written(path); ok {
-		read, err := parse(path, src, s.version)
+		read, err := s.templates.read(path, src, s.version)
 		if err != nil {
 			return Inspection{}, fmt.Errorf(errInspect, path, err)
 		}

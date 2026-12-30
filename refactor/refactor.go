@@ -76,9 +76,10 @@ type work struct {
 }
 
 // At gives what can be done with a place in a file, as the session found it there with Inspect or
-// InspectUses: the text that is selected, or an empty span for a cursor.
+// InspectUses: the text that is selected, or an empty span for a cursor. In a template that is
+// nothing.
 func At(s *session.Session, path string, seen session.Inspection, span ast.Span) []Refactoring {
-	if !seen.Tree.Clean() || span.End > uint32(len(seen.Src)) {
+	if seen.Tree.Template != nil || !seen.Tree.Clean() || span.End > uint32(len(seen.Src)) {
 		return nil
 	}
 	w := &work{s: s, path: path, seen: seen, at: trimmed(seen.Src, span)}

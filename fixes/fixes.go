@@ -70,10 +70,11 @@ func Codes() []analyzer.Code {
 	return codes
 }
 
-// For gives the fixes of an issue in a file, as the session found it there with Inspect.
+// For gives the fixes of an issue in a file, as the session found it there with Inspect. A template
+// has none.
 func For(s *session.Session, path string, seen session.Inspection, issue analyzer.Issue) []Fix {
 	fix, ok := byCode[issue.Code]
-	if !ok {
+	if !ok || seen.Tree.Template != nil {
 		return nil
 	}
 	f := &fixer{s: s, path: path, seen: seen, issue: issue}

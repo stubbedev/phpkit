@@ -17,6 +17,7 @@ type additions struct {
 	classes   []func(*project.Index) project.ClassSource
 	extend    []plugins.Extend
 	names     []naming.Names
+	templates templates
 }
 
 func combine(sources []string, found []plugins.Facts) additions {
@@ -28,6 +29,10 @@ func combine(sources []string, found []plugins.Facts) additions {
 		further = append(further, facts.Sources...)
 		excludes = append(excludes, facts.Excludes...)
 		out.names = append(out.names, facts.Names)
+		out.templates.Templates = append(out.templates.Templates, facts.Templates...)
+		for _, t := range facts.Templates {
+			further = append(further, t.Files...)
+		}
 		if facts.Classes != nil {
 			out.classes = append(out.classes, facts.Classes)
 		}

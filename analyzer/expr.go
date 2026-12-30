@@ -541,6 +541,8 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 	got, ok := s.get(name)
 	switch {
+	case !ok && name == token.TextThis && a.atFileLevel() && a.tree.Template != nil:
+		return types.Type{}
 	case !ok && name == token.TextThis && a.atFileLevel():
 		a.report(named(PossiblyUndefinedVariable, v.Span(), name))
 		return types.Type{}

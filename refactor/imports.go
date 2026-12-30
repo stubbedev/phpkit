@@ -20,8 +20,11 @@ const (
 
 // OrganizeImports removes the use statements that neither the code nor a comment has a word of and
 // orders the others by kind and name. None are given for a file that is in order already, and an
-// error for one that PHP cannot parse.
+// error for one that PHP cannot parse. Those of a template are left as they are.
 func OrganizeImports(path string, seen session.Inspection) (ast.TextEdits, error) {
+	if seen.Tree.Template != nil {
+		return nil, nil
+	}
 	style := csfixer.DefaultStyle()
 	style.Version = seen.Tree.Version
 	if strings.Contains(seen.Src, token.TextCRLF) {

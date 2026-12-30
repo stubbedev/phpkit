@@ -86,6 +86,17 @@ const (
 	methodChoice           = "choice"
 	methodHasForLocale     = "hasForLocale"
 	methodCurrentRouteName = "currentRouteNamed"
+
+	directiveInclude         = "@include"
+	directiveIncludeIf       = "@includeIf"
+	directiveIncludeIsolated = "@includeIsolated"
+	directiveExtends         = "@extends"
+	directiveComponent       = "@component"
+	directiveEach            = "@each"
+	directiveIncludeWhen     = "@includeWhen"
+	directiveIncludeUnless   = "@includeUnless"
+	directiveLang            = "@lang"
+	directiveChoice          = "@choice"
 )
 
 var viewExtensions = [...]string{bladeExtension, phpExtension, htmlExtension, cssExtension}
@@ -104,6 +115,9 @@ var takings = [...]naming.Taking{
 	{Kind: naming.View, Parameter: 2, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.View, Parameter: 3, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.View, Parameter: 1, Classes: []string{classRouter, classRouteFacade}, Functions: []string{methodView}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{directiveInclude, directiveIncludeIf, directiveIncludeIsolated, directiveExtends, directiveComponent, directiveEach}},
+	{Kind: naming.View, Parameter: 1, Classes: []string{token.TextNone}, Functions: []string{directiveIncludeWhen, directiveIncludeUnless}},
+	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{directiveLang, directiveChoice}},
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{functionTranslate, functionTrans, functionTransChoice}},
 	{Kind: naming.Translation, Classes: []string{classTranslator, classTranslatorContr, classTranslatorFacade}, Functions: []string{methodGet, methodChoice, methodHas, methodHasForLocale}},
 	{Kind: naming.Environment, Classes: []string{token.TextNone}, Functions: []string{functionEnv}},

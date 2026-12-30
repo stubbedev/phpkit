@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/phpedit"
-	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -65,7 +64,7 @@ func comments(seen session.Inspection, edit ast.TextEdit, from int) bool {
 		return false
 	}
 	at := edit.Span.Start + uint32(from)
-	for _, t := range lexer.Lex(out, seen.Tree.Version) {
+	for _, t := range seen.Tree.Tokens(nil, out) {
 		if t.Start >= at {
 			return t.Start == at && t.Kind == token.Comment
 		}

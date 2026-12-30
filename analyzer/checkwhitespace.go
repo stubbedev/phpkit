@@ -13,7 +13,7 @@ const (
 )
 
 func (a *Analyzer) fileWhitespace(stmts ast.Nodes[ast.Stmt]) {
-	if !a.enabled.has(FileWhitespace) || stmts.Len() == 0 {
+	if !a.enabled.has(FileWhitespace) || stmts.Len() == 0 || a.tree.Template != nil {
 		return
 	}
 	first := stmts.At(0)

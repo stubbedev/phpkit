@@ -155,7 +155,8 @@ func NewImporter(seen session.Inspection, at uint32) Importer {
 }
 
 // Written gives how the code names something with a full name: in one word where it can, which
-// takes the use statement of Import if imported is false, and else in full.
+// takes the use statement of Import if imported is false, and else in full. A template gets no use
+// statements.
 func (m Importer) Written(in session.Declarations, of names.Symbol, name string) (written string, imported bool) {
 	if alias, ok := m.alias(of, name); ok {
 		return alias, true
@@ -168,7 +169,7 @@ func (m Importer) Written(in session.Declarations, of names.Symbol, name string)
 	}
 	hidden := taken || namespace != token.TextNone && Declared(in, of, namespace+token.TextNamespaceSeparator+last)
 	switch {
-	case hidden:
+	case hidden, m.seen.Tree.Template != nil && inNamespace != token.TextNone:
 		return token.TextNamespaceSeparator + name, true
 	case of != names.Class && inNamespace == token.TextNone:
 		return last, true

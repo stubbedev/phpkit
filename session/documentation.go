@@ -10,7 +10,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -164,7 +163,7 @@ func (d documenting) at(l Location) (out comment, err error) {
 			return comment{}, hostfs.ReadError(l.Path, err)
 		}
 	}
-	err = parser.Inspect(src, d.s.version, func(tree *ast.File) { out = documented(tree, src, l.Span) })
+	err = d.s.templates.Inspect(l.Path, src, d.s.version, func(tree *ast.File) { out = documented(tree, src, l.Span) })
 	return out, err
 }
 
