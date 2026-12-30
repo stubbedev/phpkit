@@ -1,9 +1,11 @@
 package calling
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
@@ -26,8 +28,8 @@ type Marking struct {
 	// Taken is set.
 	On    Parameter
 	Taken bool
-	// Method names the method where the attribute is on a class, and Methods are those that run if
-	// that is not given.
+	// Method names the method that runs, if it is not the one that the attribute is on. Of a class it
+	// is one of the Methods where that is not given.
 	Method  Parameter
 	Methods Methods
 	// Named gives the name of the method for a subject, where nothing else tells it.
@@ -80,13 +82,16 @@ func (f *fileReader) mark(k codex.Class, method string, a ast.Attribute, rule *M
 		subjects = f.Subjects(x)
 	}
 	methods := []string{method}
-	if method == token.TextNone {
+	if x, ok := f.passed(a, rule.Method); ok {
+		text, ok := f.File.Text(x)
+		if !ok {
+			f.found.Miss(Gap{Kind: rule.Kind, At: x.Span(), Why: analyzer.UnknownCallable})
+			return
+		}
+		methods[0] = text
+	} else if method == token.TextNone {
 		methods = rule.Methods.Of(k)
-		if x, ok := f.passed(a, rule.Method); ok {
-			if text, ok := f.File.Text(x); ok {
-				methods = []string{text}
-			}
-		} else if rule.Named != nil && len(subjects) == 1 {
+		if rule.Named != nil && len(subjects) == 1 {
 			methods = append(Methods{Each: []string{rule.Named(subjects[0].String())}}.Of(k), methods...)
 		}
 	}
@@ -161,4 +166,25 @@ func Method(text, alone string) (Target, bool) {
 		}
 	}
 	return Target{Class: text, Method: alone}, text != token.TextNone
+}
+
+// Methods gives the methods that the classes of the file declare, with the name of the class.
+func (in Reading) Methods() iter.Seq2[string, ast.Method] {
+	return func(yield func(string, ast.Method) bool) {
+		more := true
+		ast.Walk(in.Tree.Program(), func(n ast.Node) bool {
+			decl, ok := symbols.ClassDeclOf(n)
+			if !ok {
+				return more
+			}
+			if class, ok := in.File.Declared(decl); ok {
+				for _, member := range decl.Members.All() {
+					if m, ok := ast.As[ast.Method](member); ok && more {
+						more = yield(class, m)
+					}
+				}
+			}
+			return more
+		})
+	}
 }

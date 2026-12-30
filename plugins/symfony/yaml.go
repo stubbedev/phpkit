@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/stubbedev/phpkit/internal/servicecalls"
 	"github.com/stubbedev/phpkit/internal/yaml"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
@@ -42,13 +43,8 @@ func (app *App) servicesYAML(path string, doc yaml.Node, aliases map[string]stri
 	return nil
 }
 
-// isServiceID tells an id from the defaults of a file and the namespaces that it registers.
-func isServiceID(key string) bool {
-	return !strings.HasPrefix(key, extension.PrivateServicePrefix) && !strings.HasSuffix(key, token.TextNamespaceSeparator)
-}
-
 func (app *App) yamlService(id string, def yaml.Node, aliases map[string]string) {
-	if !isServiceID(id) {
+	if !extension.IsServiceID(id) {
 		return
 	}
 	switch def.Kind {
@@ -107,7 +103,7 @@ func (app *App) yamlTags(class string, tags yaml.Node) {
 			n, _ := tag.Get(keyName)
 			name = n.Text
 		}
-		if name != handlerTag {
+		if name != servicecalls.HandlerTag {
 			continue
 		}
 		h := Handler{Class: class}

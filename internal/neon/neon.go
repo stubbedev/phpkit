@@ -4,6 +4,7 @@ package neon
 import (
 	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -32,6 +33,8 @@ type Entry struct {
 	Item   bool
 	// Quoted tells that the value is text, whatever it looks like.
 	Quoted bool
+	// At is the line that it begins on.
+	At ast.Span
 }
 
 type level struct {
@@ -40,7 +43,10 @@ type level struct {
 }
 
 type reader struct {
-	lines   []string
+	lines []string
+	// start is where the next line begins, and at the line that is read.
+	start   uint32
+	at      ast.Span
 	next    int
 	entries []Entry
 	stack   []level
@@ -65,10 +71,19 @@ func Children(entries []Entry, parent int) (indexes []int) {
 	return indexes
 }
 
-func (r *reader) line() {
-	content := strings.TrimRight(stripComment(r.lines[r.next]), blanks)
+// take gives the next line.
+func (r *reader) take() string {
+	line := r.lines[r.next]
 	r.next++
+	r.start += uint32(len(line) + len(token.TextNewline))
+	return line
+}
+
+func (r *reader) line() {
+	start := r.start
+	content := strings.TrimRight(stripComment(r.take()), blanks)
 	indent := len(content) - len(strings.TrimLeft(content, blanks))
+	r.at = ast.Span{Start: start + uint32(indent), End: start + uint32(len(content))}
 	content = content[indent:]
 	if content == token.TextNone {
 		return
@@ -103,8 +118,7 @@ func (r *reader) whole(value string) string {
 		}
 		var lines []string
 		for r.next < len(r.lines) {
-			line := r.lines[r.next]
-			r.next++
+			line := r.take()
 			if strings.TrimSpace(line) == quote {
 				break
 			}
@@ -113,8 +127,7 @@ func (r *reader) whole(value string) string {
 		return quote + strings.Join(unindented(lines), token.TextNewline) + quote
 	}
 	for r.next < len(r.lines) && open(value) {
-		value += token.TextNewline + stripComment(r.lines[r.next])
-		r.next++
+		value += token.TextNewline + stripComment(r.take())
 	}
 	return strings.TrimRight(value, blanks)
 }
@@ -133,7 +146,7 @@ func unindented(lines []string) []string {
 func (r *reader) add(parent int, key, raw string, item bool) int {
 	at := len(r.entries)
 	value, quoted := unquote(raw)
-	r.entries = append(r.entries, Entry{Parent: parent, Key: key, Value: value, Item: item, Quoted: quoted})
+	r.entries = append(r.entries, Entry{Parent: parent, Key: key, Value: value, Item: item, Quoted: quoted, At: r.at})
 	if inner, ok := bracketed(raw); ok {
 		for part := range parts(inner) {
 			if name, of, mapped := splitKey(part); mapped {

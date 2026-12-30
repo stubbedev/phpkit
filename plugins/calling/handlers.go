@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -239,7 +240,29 @@ func (in Reading) Subjects(x ast.Expr) []Subject {
 	for atom := range t.Atoms() {
 		all = append(all, in.subject(atom)...)
 	}
+	for i, one := range all {
+		if one == (Subject{Open: true}) {
+			if like, ok := in.like(x); ok {
+				all[i] = Subject{Name: like, Like: like}
+			}
+		}
+	}
 	return all
+}
+
+// like gives the pattern of a text of which a part is known, as "save_post_$type".
+func (in Reading) like(x ast.Expr) (string, bool) {
+	var out strings.Builder
+	known := false
+	for _, part := range in.Result.Text(x.ID()) {
+		if part.Of == 0 && part.Kind == consteval.PartText {
+			known = known || part.Text != token.TextNone
+			out.WriteString(part.Text)
+			continue
+		}
+		out.WriteString(Any)
+	}
+	return out.String(), known
 }
 
 // SubjectOf gives what a string names: a class of the project, or a name.

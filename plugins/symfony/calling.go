@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/servicecalls"
 	"github.com/stubbedev/phpkit/internal/yaml"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
@@ -82,35 +83,27 @@ const (
 	periodicMethodAt = 6
 	routeMethodsAt   = 6
 
-	everyMethod        = calling.Any
-	commandMethods     = "initialize interact execute configure __invoke run complete"
-	voterMethods       = "supports voteOnAttribute vote supportsAttribute supportsType"
-	validatorMethods   = "validate initialize"
-	normalizerMethods  = "normalize supportsNormalization getSupportedTypes denormalize supportsDenormalization"
-	formMethods        = "buildForm configureOptions buildView finishView getParent getBlockPrefix getExtendedTypes"
-	kernelMethods      = "registerBundles configureContainer configureRoutes build boot process"
-	extensionMethods   = "load prepend getConfigTreeBuilder build boot loadExtension configure prependExtension registerBundles process"
-	twigMethods        = "getFilters getFunctions getTests getTokenParsers getNodeVisitors getOperators getGlobals"
-	scheduleMethods    = "getSchedule"
-	grantCalls         = "isGranted denyAccessUnlessGranted"
-	registerCalls      = "add addCommand"
-	validatorEnd       = "Validator"
-	eventMethodStart   = "on"
-	namePartSeparators = "._- "
-	aliasMark          = "|"
-	controllerKey      = "_controller"
-	keyDefaults        = "defaults"
-	keyFactory         = "factory"
-	keyConfigurator    = "configurator"
-	keyCalls           = "calls"
-	listSeparators     = ",| "
-	xmlExtension       = ".xml"
-	commandTag         = "console.command"
-	attrCommand        = "command"
-	elemCall           = "call"
-	elemService        = "service"
-	elemFactory        = "factory"
-	elemConfigurator   = "configurator"
+	everyMethod       = calling.Any
+	voterMethods      = "supports voteOnAttribute vote supportsAttribute supportsType"
+	validatorMethods  = "validate initialize"
+	normalizerMethods = "normalize supportsNormalization getSupportedTypes denormalize supportsDenormalization"
+	formMethods       = "buildForm configureOptions buildView finishView getParent getBlockPrefix getExtendedTypes"
+	kernelMethods     = "registerBundles configureContainer configureRoutes build boot process"
+	extensionMethods  = "load prepend getConfigTreeBuilder build boot loadExtension configure prependExtension registerBundles process"
+	twigMethods       = "getFilters getFunctions getTests getTokenParsers getNodeVisitors getOperators getGlobals"
+	scheduleMethods   = "getSchedule"
+	grantCalls        = "isGranted denyAccessUnlessGranted"
+	registerCalls     = "add addCommand"
+	validatorEnd      = "Validator"
+	controllerKey     = "_controller"
+	keyDefaults       = "defaults"
+	listSeparators    = ",| "
+	xmlExtension      = ".xml"
+	attrCommand       = "command"
+	elemCall          = "call"
+	elemService       = "service"
+	elemFactory       = "factory"
+	elemConfigurator  = "configurator"
 )
 
 func list(names string) []string { return strings.Fields(names) }
@@ -118,23 +111,6 @@ func list(names string) []string { return strings.Fields(names) }
 func each(names string) calling.Methods { return calling.Methods{Each: list(names)} }
 
 func invoked() calling.Methods { return calling.Methods{First: []string{token.TextInvoke}} }
-
-// beforeAliases gives the name of a command that may have others after it.
-func beforeAliases(name string) string {
-	name, _, _ = strings.Cut(name, aliasMark)
-	return name
-}
-
-// listenerFor names the method that listens to an event as RegisterListenersPass does.
-func listenerFor(event string) string {
-	event = event[strings.LastIndex(event, token.TextNamespaceSeparator)+1:]
-	var out strings.Builder
-	out.WriteString(eventMethodStart)
-	for _, part := range strings.FieldsFunc(event, func(r rune) bool { return strings.ContainsRune(namePartSeparators, r) }) {
-		out.WriteString(strings.ToUpper(part[:1]) + part[1:])
-	}
-	return out.String()
-}
 
 // calls tells what Symfony runs of an application.
 func (app *App) calls(p plugins.Project) calling.Rules {
@@ -147,16 +123,16 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 	return calling.Rules{
 		Own: []string{namespaceSymfony, namespaceTwig, namespacePsr},
 		Marking: []calling.Marking{
-			{Kind: calling.Event, Attribute: classAsEventListener, On: event, Taken: true, Method: calling.Parameter{At: listenerMethodAt, Name: paramMethod}, Methods: invoked(), Named: listenerFor},
+			{Kind: calling.Event, Attribute: classAsEventListener, On: event, Taken: true, Method: calling.Parameter{At: listenerMethodAt, Name: paramMethod}, Methods: invoked(), Named: servicecalls.ListenerFor},
 			{Kind: calling.Job, Attribute: classAsMessageHandler, On: calling.Parameter{At: handlerHandlesAt, Name: paramHandles}, Taken: true, Method: calling.Parameter{At: handlerMethodAt, Name: paramMethod}, Methods: invoked()},
-			{Kind: calling.Command, Attribute: classAsCommand, On: calling.Parameter{Name: paramName}, Methods: each(commandMethods), Subject: beforeAliases},
+			{Kind: calling.Command, Attribute: classAsCommand, On: calling.Parameter{Name: paramName}, Methods: each(servicecalls.CommandMethods), Subject: servicecalls.BeforeAliases},
 			{Kind: calling.Schedule, Attribute: classAsCronTask, Method: calling.Parameter{At: taskMethodAt, Name: paramMethod}, Methods: invoked()},
 			{Kind: calling.Schedule, Attribute: classAsPeriodicTask, Method: calling.Parameter{At: periodicMethodAt, Name: paramMethod}, Methods: invoked()},
 			{Kind: calling.Service, Attribute: classRequired},
 			{Kind: calling.Validation, Attribute: classCallback},
 		},
 		Conventions: []calling.Convention{
-			convention(calling.Command, classCommand, each(commandMethods)),
+			convention(calling.Command, classCommand, each(servicecalls.CommandMethods)),
 			convention(calling.Policy, classVoter, each(voterMethods)),
 			{Kind: calling.Policy, Base: classVoter, Methods: each(voterMethods), On: calling.Subject{Name: calling.Any}},
 			convention(calling.Validation, classValidator, each(validatorMethods)),
@@ -186,7 +162,7 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 			{Kind: calling.Service, Classes: []string{classServiceConfig}, Functions: []string{methodFactory, methodConfigurator}, On: none, Methods: invoked()},
 			{Kind: calling.Validation, Classes: []string{classAbstractController, classFormFactory}, Functions: []string{createFormMethod, createMethod, createBuilderMethod, createNamedMethod, createNamedBuilderMethod}, On: none, Methods: each(formMethods)},
 			{Kind: calling.Validation, Classes: []string{classFormBuilder, classForm}, Functions: []string{methodAdd}, On: none, Handler: 1, Methods: each(formMethods)},
-			{Kind: calling.Command, Classes: []string{classConsoleApp}, Functions: list(registerCalls), On: none, Methods: each(commandMethods)},
+			{Kind: calling.Command, Classes: []string{classConsoleApp}, Functions: list(registerCalls), On: none, Methods: each(servicecalls.CommandMethods)},
 			{Kind: calling.Schedule, Classes: []string{classRecurring}, Functions: []string{methodTrigger}, On: none},
 		},
 		Triggering: []calling.Triggering{
@@ -194,7 +170,7 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 			{Kind: calling.Event, Classes: []string{classEventDispatcher}, Functions: []string{methodDispatch}, On: 1, Of: none},
 			{Kind: calling.Job, Classes: []string{classMessageBus, classHandleTrait}, Functions: []string{methodDispatch, handleMethod}, Of: none},
 			{Kind: calling.Policy, Classes: []string{classAuthChecker, classAbstractController, classIsGranted}, Functions: append(list(grantCalls), token.TextConstructor), Of: none},
-			{Kind: calling.Command, Classes: []string{classConsoleApp}, Functions: []string{methodFind, methodGet}, Of: none, Named: beforeAliases},
+			{Kind: calling.Command, Classes: []string{classConsoleApp}, Functions: []string{methodFind, methodGet}, Of: none, Named: servicecalls.BeforeAliases},
 		},
 		Code: []calling.Code{
 			{In: attributesRoutes, Read: runsRoutes},
@@ -209,7 +185,7 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 				rest, _ := hostfs.Within(config, path)
 				yaml.Read(src, func(doc yaml.Node) {
 					inEnvironments(doc, func(n yaml.Node) {
-						app.runsServices(n, found)
+						servicecalls.Read(n, app.classOf, found)
 						if strings.HasPrefix(rest, routesName) {
 							app.runsRoutesOf(n, found)
 						}
@@ -377,7 +353,7 @@ func configured(in calling.Reading, found *calling.Found) {
 				}
 			}
 		}
-		tagged(class, tag, func(key string) string { return options[key] }, c.At, found)
+		servicecalls.Tagged(class, tag, func(key string) string { return options[key] }, c.At, found)
 		return true
 	})
 }
@@ -403,43 +379,6 @@ func configures(in calling.Reading, x ast.Expr) (string, bool) {
 	}
 }
 
-// tagged has the method run that a tag of a service names.
-func tagged(class, tag string, option func(string) string, at ast.Span, found *calling.Found) {
-	method, event := option(attrMethod), option(paramEvent)
-	call := calling.Call{Kind: calling.Service, At: at}
-	switch {
-	case tag == handlerTag:
-		call.Kind, event = calling.Job, option(attrHandles)
-	case tag == commandTag:
-		call.Kind, event = calling.Command, beforeAliases(option(attrCommand))
-	case event != token.TextNone:
-		call.Kind = calling.Event
-	}
-	methods := []string{method}
-	if method == token.TextNone {
-		switch call.Kind {
-		case calling.Event:
-			methods = []string{listenerFor(event), strings.TrimPrefix(event, eventMethodStart), token.TextInvoke}
-		case calling.Job:
-			methods[0] = token.TextInvoke
-		case calling.Command:
-			methods = list(commandMethods)
-		default:
-			return
-		}
-	}
-	if event != token.TextNone {
-		call.On.Name = event
-		if strings.Contains(event, token.TextNamespaceSeparator) {
-			call.On = calling.Subject{Class: strings.TrimPrefix(event, token.TextNamespaceSeparator)}
-		}
-	}
-	for _, name := range methods {
-		call.Runs = calling.Target{Class: class, Method: name}
-		found.Run(call)
-	}
-}
-
 // classOf gives the class of a service, by its id.
 func (app *App) classOf(id string) string {
 	id = strings.TrimPrefix(id, extension.ServiceReference)
@@ -447,90 +386,6 @@ func (app *App) classOf(id string) string {
 		return class
 	}
 	return id
-}
-
-// spanOf gives the place of an entry, or of the one around it where it has none.
-func spanOf(it yaml.Item, around ast.Span) ast.Span {
-	if it.End == 0 {
-		return around
-	}
-	return keySpan(it)
-}
-
-// runsServices reads what the container runs to make the services of a file.
-func (app *App) runsServices(doc yaml.Node, found *calling.Found) {
-	services, _ := doc.Get(extension.ServicesKey)
-	for _, it := range services.Items {
-		if !isServiceID(it.Key) {
-			continue
-		}
-		at := keySpan(it)
-		class := app.classOf(it.Key)
-		if c, ok := it.Value.Get(extension.ServiceClassKey); ok && c.Text != token.TextNone {
-			class = c.Text
-		}
-		if it.Value.Kind == yaml.Null || it.Value.Kind == yaml.Map {
-			app.makes(class, token.TextConstructor, at, found)
-		}
-		for _, key := range [...]string{keyFactory, keyConfigurator} {
-			if by, ok := it.Value.Get(key); ok {
-				app.madeBy(by, class, at, found)
-			}
-		}
-		calls, _ := it.Value.Get(keyCalls)
-		for _, call := range calls.Items {
-			for _, name := range calledIn(call.Value) {
-				app.makes(class, name, spanOf(call, at), found)
-			}
-		}
-		tags, _ := it.Value.Get(keyTags)
-		for _, tag := range tags.Items {
-			name := tag.Value.Text
-			options := tag.Value
-			if n, ok := options.Get(keyName); ok {
-				name = n.Text
-			} else if options.Kind == yaml.Map && len(options.Items) == 1 {
-				name, options = options.Items[0].Key, options.Items[0].Value
-			}
-			tagged(class, name, func(key string) string { value, _ := options.Get(key); return value.Text }, spanOf(tag, at), found)
-		}
-	}
-}
-
-func (app *App) makes(class, method string, at ast.Span, found *calling.Found) {
-	found.Run(calling.Call{Kind: calling.Service, Runs: calling.Target{Class: strings.TrimPrefix(class, token.TextNamespaceSeparator), Method: method}, At: at})
-}
-
-// calledIn gives the methods that an entry of the calls of a service names: [setLogger, [...]],
-// {method: setLogger} or {setLogger: [...]}.
-func calledIn(n yaml.Node) (methods []string) {
-	if n.Kind == yaml.Seq && len(n.Items) > 0 {
-		return []string{n.Items[0].Value.Text}
-	}
-	if method, ok := n.Get(attrMethod); ok {
-		return []string{method.Text}
-	}
-	for _, it := range n.Items {
-		methods = append(methods, it.Key)
-	}
-	return methods
-}
-
-// madeBy reads a factory: ['@id', 'create'], [null, 'create'], 'Factory::create' or '@id'.
-func (app *App) madeBy(by yaml.Node, class string, at ast.Span, found *calling.Found) {
-	if by.Kind == yaml.Seq {
-		if len(by.Items) != codex.CallablePairItems {
-			return
-		}
-		if of := by.Items[0].Value; of.Kind != yaml.Null {
-			class = app.classOf(of.Text)
-		}
-		app.makes(class, by.Items[1].Value.Text, at, found)
-		return
-	}
-	if target, ok := calling.Method(by.Text, token.TextInvoke); ok {
-		app.makes(app.classOf(target.Class), target.Method, at, found)
-	}
 }
 
 // runsRoutesOf reads the routes of a file of the configuration.
@@ -547,7 +402,7 @@ func (app *App) runsRoutesOf(doc yaml.Node, found *calling.Found) {
 		}
 		target, ok := calling.Method(controller.Text, token.TextInvoke)
 		if !ok {
-			found.Miss(calling.Gap{Kind: calling.Route, At: keySpan(it), Why: analyzer.UnknownCallable})
+			found.Miss(calling.Gap{Kind: calling.Route, At: servicecalls.KeySpan(it), Why: analyzer.UnknownCallable})
 			continue
 		}
 		target.Class = app.classOf(target.Class)
@@ -556,7 +411,7 @@ func (app *App) runsRoutesOf(doc yaml.Node, found *calling.Found) {
 		for _, verb := range methods.Items {
 			verbs = append(verbs, verb.Value.Text)
 		}
-		run(found, target, subjectsOf(verbs, path.Text, it.Key, target), keySpan(it))
+		run(found, target, subjectsOf(verbs, path.Text, it.Key, target), servicecalls.KeySpan(it))
 	}
 }
 
@@ -576,10 +431,10 @@ func (app *App) runsServicesXML(src string, found *calling.Found) {
 				class = option(attrID)
 			}
 			if class != token.TextNone && option(attrAlias) == token.TextNone {
-				app.makes(class, token.TextConstructor, at, found)
+				servicecalls.Makes(class, token.TextConstructor, at, found)
 			}
 		case elemCall:
-			app.makes(class, option(attrMethod), at, found)
+			servicecalls.Makes(class, option(attrMethod), at, found)
 		case elemFactory, elemConfigurator:
 			by := class
 			if of := option(attrClass); of != token.TextNone {
@@ -591,9 +446,9 @@ func (app *App) runsServicesXML(src string, found *calling.Found) {
 			if method == token.TextNone {
 				method = token.TextInvoke
 			}
-			app.makes(by, method, at, found)
+			servicecalls.Makes(by, method, at, found)
 		case elemTag:
-			tagged(class, option(attrName), option, at, found)
+			servicecalls.Tagged(class, option(attrName), option, at, found)
 		}
 	}
 }

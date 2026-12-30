@@ -213,7 +213,8 @@ calling.Rules{
 - `Conventions` are classes whose methods run by what the class is: by itself, as an object of it is
   made, or as a container gives one.
 - `Holding` are the properties and methods that list what to run, as `$listen` or
-  `getSubscribedEvents()`, and `Hidden` the methods behind properties and other calls.
+  `getSubscribedEvents()`. `Wraps` tells that methods run around those of other classes, as the
+  plugins of Magento do, and `Hidden` has the methods behind properties and other calls.
 - `Code` reads what no rule can say, and `Files` what is not PHP, as services in YAML.
 - A kind is one of a closed set; `calling.Kind` has them all. What a rule cannot resolve becomes a
   `Gap` with the reason.

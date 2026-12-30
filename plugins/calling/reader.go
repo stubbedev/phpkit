@@ -35,6 +35,7 @@ type Reader struct {
 	hidden      []Hidden
 	marking     []Marking
 	namespaces  []string
+	wraps       bool
 	code        []Code
 	files       []Files
 	containers  []Container
@@ -70,6 +71,8 @@ func NewReader(rules []Rules) *Reader {
 		r.holding = append(r.holding, one.Holding...)
 		r.hidden = append(r.hidden, one.Hidden...)
 		r.marking = append(r.marking, one.Marking...)
+		r.wraps = r.wraps || one.Wraps
+		r.kinds[Extension] = r.kinds[Extension] || one.Wraps
 		r.namespaces = append(r.namespaces, one.Own...)
 		r.code = append(r.code, one.Code...)
 		r.files = append(r.files, one.Files...)
@@ -165,8 +168,10 @@ func (m Methods) Of(k codex.Class) (run []string) {
 	return run
 }
 
+func isPattern(name string) bool { return strings.Contains(name, Any) }
+
 func named(k codex.Class, name string) (methods []string) {
-	if !strings.Contains(name, Any) {
+	if !isPattern(name) {
 		if look, ok := k.Method(name); ok && !look.Abstract() {
 			methods = append(methods, look.Name())
 		}
@@ -174,7 +179,7 @@ func named(k codex.Class, name string) (methods []string) {
 	}
 	pattern := token.ToLowerASCII(name)
 	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Method && look.Visibility() == symbols.Public && !look.Abstract() && fits(pattern, token.ToLowerASCII(look.Name())) {
+		if look.Member().Kind() == symbols.Method && (look.Visibility() == symbols.Public || name != Any && look.Visibility() == symbols.Protected) && !look.Abstract() && fits(pattern, token.ToLowerASCII(look.Name())) {
 			methods = append(methods, look.Name())
 		}
 	}
@@ -197,12 +202,15 @@ func (f *fileReader) classes() {
 				continue
 			}
 			for _, method := range c.Methods.Of(k) {
+				look, _ := k.Method(method)
+				if slices.ContainsFunc(c.Methods.Each, isPattern) && f.isOwn(look.Declaring().Name()) {
+					continue
+				}
 				call := Call{Kind: c.Kind, On: c.On, Runs: Target{Class: k.Name(), Method: method}, At: class.NameSpan(), Itself: true, Certainty: c.Certainty}
 				if c.Start == ByItself {
 					f.found.Run(call)
 					continue
 				}
-				look, _ := k.Method(method)
 				for on := range f.firstParameter(look) {
 					call.On = Subject{Class: on}
 					f.found.Run(call)
@@ -626,7 +634,7 @@ func (f *fileReader) call(n ast.Node) {
 	}
 }
 
-// lacks finds a call of a method that a class does not have itself.
+// lacks finds a call of a method that a class does not have itself, or that others may run around.
 func (f *fileReader) lacks(c Called) {
 	if !f.kinds[Extension] || c.Kind() == ast.KindCall {
 		return
@@ -636,7 +644,7 @@ func (f *fileReader) lacks(c Called) {
 		if !ok {
 			continue
 		}
-		if look, has := k.Method(c.Name); !has || look.Member().Origin() != codex.Declared {
+		if look, has := k.Method(c.Name); f.wraps || !has || look.Member().Origin() != codex.Declared {
 			f.found.Trigger(Trigger{Kind: Extension, On: Subject{Class: k.Name(), Name: c.Name}, At: c.At})
 		}
 	}

@@ -60,6 +60,10 @@ App\Models\Track::broadcastAs
 App\Models\Track::broadcastTrashed
 	app/Uses/Sends.php:33 broadcast certain
 	app/Uses/Sends.php:34 broadcast certain
+App\Models\User::routeNotificationForSlack
+	app/Uses/Sends.php:24 mail certain
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
 App\Models\User::routeNotificationForMail
 	app/Uses/Sends.php:24 mail certain
 	app/Uses/Sends.php:25 notification certain
@@ -94,6 +98,11 @@ App\Notifications\InvoicePaid::toSlack
 	app/Uses/Sends.php:27 notification certain
 	app/Uses/Sends.php:28 notification certain
 App\Notifications\InvoicePaid::shouldSend
+	app/Uses/Sends.php:25 notification certain
+	app/Uses/Sends.php:26 notification certain
+	app/Uses/Sends.php:27 notification certain
+	app/Uses/Sends.php:28 notification certain
+App\Notifications\InvoicePaid::toInternal
 	app/Uses/Sends.php:25 notification certain
 	app/Uses/Sends.php:26 notification certain
 	app/Uses/Sends.php:27 notification certain

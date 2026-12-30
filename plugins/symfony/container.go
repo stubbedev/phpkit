@@ -4,6 +4,7 @@ import (
 	"html"
 	"strings"
 
+	"github.com/stubbedev/phpkit/internal/servicecalls"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -25,7 +26,6 @@ const (
 	typeCollection = "collection"
 	typeString     = "string"
 	typeBinary     = "binary"
-	handlerTag     = "messenger.message_handler"
 )
 
 func (app *App) readContainer(src string, aliases map[string]string) {
@@ -121,7 +121,7 @@ func (app *App) readServices(s *xmlScanner, aliases map[string]string) {
 
 func (app *App) readTags(s *xmlScanner, class string) {
 	for t := s.next(); t.kind == xmlStart; t = s.next() {
-		if name, _ := attr(t.attrs, attrName); t.name == elemTag && name == handlerTag {
+		if name, _ := attr(t.attrs, attrName); t.name == elemTag && name == servicecalls.HandlerTag {
 			h := Handler{Class: strings.Clone(class)}
 			if handles, ok := attr(t.attrs, attrHandles); ok {
 				h.Message = strings.Clone(handles)

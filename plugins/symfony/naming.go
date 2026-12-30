@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/servicecalls"
 	"github.com/stubbedev/phpkit/internal/yaml"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -153,14 +154,12 @@ func inEnvironments(doc yaml.Node, use func(yaml.Node)) {
 	}
 }
 
-func keySpan(it yaml.Item) ast.Span { return ast.Span{Start: it.At, End: it.End} }
-
 func serviceIDs(doc yaml.Node, add naming.Add) {
 	inEnvironments(doc, func(n yaml.Node) {
 		services, _ := n.Get(extension.ServicesKey)
 		for _, it := range services.Items {
-			if isServiceID(it.Key) {
-				add(it.Key, keySpan(it))
+			if extension.IsServiceID(it.Key) {
+				add(it.Key, servicecalls.KeySpan(it))
 			}
 		}
 	})
@@ -170,7 +169,7 @@ func parameterNames(doc yaml.Node, add naming.Add) {
 	inEnvironments(doc, func(n yaml.Node) {
 		parameters, _ := n.Get(keyParameters)
 		for _, it := range parameters.Items {
-			add(it.Key, keySpan(it))
+			add(it.Key, servicecalls.KeySpan(it))
 		}
 	})
 }
@@ -181,7 +180,7 @@ func routeNames(doc yaml.Node, add naming.Add) {
 			_, path := it.Value.Get(keyPath)
 			_, alias := it.Value.Get(extension.ServiceAliasKey)
 			if path || alias {
-				add(it.Key, keySpan(it))
+				add(it.Key, servicecalls.KeySpan(it))
 			}
 		}
 	})
@@ -195,7 +194,7 @@ func messages(above string, n yaml.Node, add naming.Add) {
 		case yaml.Map:
 			messages(above+it.Key+keySeparator, it.Value, add)
 		case yaml.Plain, yaml.Quoted, yaml.Seq, yaml.Opaque:
-			add(above+it.Key, keySpan(it))
+			add(above+it.Key, servicecalls.KeySpan(it))
 		}
 	}
 }

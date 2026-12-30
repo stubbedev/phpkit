@@ -285,7 +285,8 @@ type Reading struct {
 }
 
 // Methods are what a framework runs of a class: the First that it has, if no method is given, and
-// Each of the others. One with Any in its name stands for all public ones that fit it.
+// Each of the others. Any stands for all public ones, and a name with Any in it for all that fit it
+// and are not private.
 type Methods struct{ First, Each []string }
 
 // None is the position of a parameter that there is not.
@@ -463,6 +464,8 @@ type Rules struct {
 	// Own are the namespaces of the framework. It may run any method that a class of the project has
 	// in place of one of theirs.
 	Own []string
+	// Wraps tells that what is registered as an Extension of a method that a class has runs around it.
+	Wraps bool
 	// Behind gives the classes that take the calls on another one, as the service behind a facade.
 	Behind func(of codex.Class) []string
 }
