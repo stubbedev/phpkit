@@ -7,8 +7,12 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+type classes interface {
+	Class(name string) (codex.Class, bool)
+}
+
 type closedClasses struct {
-	cb    *codex.Codebase
+	cb    classes
 	parts []types.Type
 }
 
@@ -57,3 +61,7 @@ func (e *closedClasses) Permitted(dst *types.Arena, sealed string) (types.Type, 
 	}
 	return dst.Union(e.parts...), true
 }
+
+// NewCases gives what types.Checker.Subtract asks of the enums and the sealed classes of a
+// project. It serves one goroutine.
+func NewCases(in classes) types.Cases { return &closedClasses{cb: in} }

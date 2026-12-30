@@ -415,7 +415,7 @@ func (in *recorder) addRef(added calleeRef, first uint32) {
 	in.callees = append(in.callees, added)
 }
 
-type nodeFact uint8
+type nodeFact uint16
 
 const (
 	factOffsetExists nodeFact = 1 << iota
@@ -428,6 +428,8 @@ const (
 	factReferred
 	// factReferenceKept is of one whose reference may outlive the call.
 	factReferenceKept
+	// factBeside is of a value that may be what its native type does not say.
+	factBeside
 	passingFacts = factEvaluated | factModified
 )
 
@@ -458,6 +460,9 @@ func (in *recorder) reevaluated(e ast.Expr, t valued) {
 func (in *recorder) expr(e ast.Expr, t valued) {
 	n := &in.nodes[e.ID()]
 	n.typ = in.imports.Import(t.typ).ID()
+	if t.overflows&besideNative != 0 || t.doubted || t.missable {
+		n.fact |= factBeside
+	}
 	switch {
 	case t.certain():
 		n.native = n.typ
@@ -518,6 +523,11 @@ func (r Result) OffsetExists(n ast.NodeID) bool {
 // Enforced tells whether PHP itself makes sure of the type of an expression, so that no
 // docblock can be wrong about it.
 func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, factDocumented) }
+
+// Beside tells whether the value of an expression may be what NativeTypeOf does not say: a float
+// where an integer left its range, an integer where such a string was a key, null for an item that
+// is not there, or what a callee that is not known has put in its place.
+func (r Result) Beside(n ast.NodeID) bool { return r.holds(n, factBeside, 0) }
 
 func (in *recorder) stmt(st ast.Stmt, s *scope) {
 	var vars, paths entryRange
