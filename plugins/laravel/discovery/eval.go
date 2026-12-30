@@ -223,8 +223,13 @@ func snake(args []consteval.Value) consteval.Value {
 	if !ok || !delimiterOK || !isASCII(value) {
 		return consteval.UnknownValue()
 	}
+	return consteval.StringValue(Snake(value, delimiter))
+}
+
+// Snake is Str::snake() of an ASCII text: fontSize becomes font_size.
+func Snake(value, delimiter string) string {
 	if value != token.TextNone && strings.IndexFunc(value, func(r rune) bool { return !token.IsLowerASCII(byte(r)) }) < 0 {
-		return consteval.StringValue(value)
+		return value
 	}
 	value = replaceRuns(ucwords(value), isSpace, token.TextNone)
 	var b strings.Builder
@@ -235,7 +240,7 @@ func snake(args []consteval.Value) consteval.Value {
 		}
 		b.WriteByte(value[i])
 	}
-	return consteval.StringValue(strings.ToLower(b.String()))
+	return strings.ToLower(b.String())
 }
 
 func ucwords(value string) string {

@@ -184,7 +184,8 @@ tokens of PHP at their places in it. What the template only implies is an empty
 token. So issues, types, completion, references and renaming work in templates
 and point at the template itself.
 
-`laravel` reads Blade, in `resources/views/` and wherever Composer autoloads:
+`laravel` reads Blade, in `resources/views/`, in the directories of the project that a
+provider registers, and wherever Composer autoloads:
 
 | In the template | Read as |
 | --- | --- |
@@ -202,8 +203,10 @@ undefined one. Its type is that of
   given to `view()`, `View::make()`, `@include`, a `Content` of a mail and the
   like, `->with()`, the variables of the template that includes this one, and
   the attributes and slots of `<x-card>` with what `@props` has for the others
-- those that Laravel sets: `$errors`, `$loop`, `$__env` and `$app`, and in
-  `views/components` `$slot` and `$attributes`
+- the public properties and methods of a component's class, and the public
+  properties that a mailable or a Livewire component adds
+- those that Laravel sets: `$errors`, `$loop`, `$__env` and `$app`, in
+  `views/components` `$slot` and `$attributes`, and the services of `@inject`
 
 Literals are passed as their general type, as other code may render the template
 with a computed name. After a change of what renders a template, `Change.Files`
@@ -212,8 +215,9 @@ names the template too.
 Directives that the application adds with `Blade::directive()` and `Blade::if()`
 are read too. Fixes and refactorings are not offered in templates.
 
-`<x-card>` is a use of the view `components.card`, unless a class is declared for
-it: `NameUse.Prefix` has the part of the name that is not written.
+What `<x-card>` has is a `naming.Component`. Its name is given by a template, by a
+class, or by what a provider or package registers: `Blade::component()` and its
+kin, `loadViewComponentsAs()`, `loadViewsFrom()` and `View::addNamespace()`.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

@@ -64,6 +64,8 @@ type reader struct {
 	cases bool
 	// components gathers those of the template, if anybody asks for them.
 	components *components
+	// injections gathers those of the template likewise.
+	injections *[]Injection
 }
 
 func (r *reader) read() {
@@ -337,7 +339,10 @@ func (r *reader) directive(d directive, word int) {
 	}
 	r.cases = false
 	switch d.form {
-	case formCall:
+	case formCall, formInject:
+		if d.form == formInject && r.injections != nil {
+			r.inject(open, end)
+		}
 		name(token.Identifier)
 		args()
 		r.imply(end, token.CloseTag)

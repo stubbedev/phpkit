@@ -19,19 +19,20 @@ import (
 // text of the file and the version of PHP, so a caller may keep them for as
 // long as those stay the same.
 type Findings struct {
-	version     token.Version
-	macros      []macro
-	additions   []addition
-	bindings    []foundBinding
-	constructed []string
-	contextuals []ContextualBinding
-	accessors   []foundAccessor
-	models      []foundModel
-	attributes  []foundAttribute
-	directives  blade.Custom
-	migrates    bool
-	ownQuery    bool
-	arena       *types.Arena
+	version       token.Version
+	macros        []macro
+	additions     []addition
+	bindings      []foundBinding
+	constructed   []string
+	contextuals   []ContextualBinding
+	accessors     []foundAccessor
+	models        []foundModel
+	attributes    []foundAttribute
+	directives    blade.Custom
+	registrations []registration
+	migrates      bool
+	ownQuery      bool
+	arena         *types.Arena
 }
 
 type foundBinding struct {
@@ -118,6 +119,7 @@ func (app *App) add(found *Findings) {
 		app.models[m.class] = m.model
 	}
 	app.directives.Add(found.directives)
+	app.registrations = append(app.registrations, found.registrations...)
 	for _, a := range found.attributes {
 		app.attributes[a.member] = a.read
 	}

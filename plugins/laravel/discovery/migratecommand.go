@@ -96,7 +96,7 @@ func (e Environment) migrated(f *phpfile.File, r registration) (paths []string, 
 	opts, known := e.migrateOptions(f, r)
 	resolve := func(path string) string { return filepath.Join(e.Root, path) }
 	if opts.realpath {
-		resolve = e.absolute
+		resolve = e.Absolute
 	}
 	for i, path := range opts.paths {
 		opts.paths[i] = resolve(path)

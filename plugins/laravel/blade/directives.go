@@ -33,6 +33,8 @@ const (
 	formPHP
 	formUse
 	formVerbatim
+	// formInject is a call that is gathered too, as it sets a variable.
+	formInject
 )
 
 type directive struct {
@@ -63,6 +65,7 @@ const (
 	elsePush     = "elsepush"
 	wordPHP      = "php"
 	wordVerbatim = "verbatim"
+	wordInject   = "inject"
 
 	endIfNames = "endauth endcan endcanany endcannot endcontext endempty endenv enderror endforelse endguest endif endisset endonce endprependonce endproduction endpushif endpushonce endsession endunless"
 )
@@ -76,7 +79,7 @@ var directives = func() map[string]directive {
 		token.TextEndFor: {formEnd, token.EndFor}, token.TextEndForeach: {formEnd, token.EndForeach}, token.TextEndWhile: {formEnd, token.EndWhile}, token.TextEndSwitch: {formEnd, token.EndSwitch},
 		token.TextBreak: {formJump, token.Break}, token.TextContinue: {formJump, token.Continue},
 		unlessPrefix: {form: formUnless}, token.TextIsset: {form: formIsset}, token.TextEmpty: {form: formEmpty}, forelse: {form: formForelse},
-		token.TextUnset: {formUnset, token.Unset}, wordPHP: {form: formPHP}, token.TextUse: {formUse, token.Use}, wordVerbatim: {form: formVerbatim},
+		token.TextUnset: {formUnset, token.Unset}, wordPHP: {form: formPHP}, token.TextUse: {formUse, token.Use}, wordVerbatim: {form: formVerbatim}, wordInject: {form: formInject},
 	}
 	for name := range strings.FieldsSeq(endIfNames) {
 		all[name] = directive{formEnd, token.EndIf}

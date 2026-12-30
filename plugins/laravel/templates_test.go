@@ -37,6 +37,18 @@ const (
 	shippedGolden   = "testdata/shipped.txt"
 	previewFile     = "resources/views/shop/preview.blade.php"
 	previewGolden   = "testdata/preview.txt"
+	boxFile         = "resources/extra/box.blade.php"
+	boxGolden       = "testdata/box.txt"
+	cardFile        = "modules/views/components/card/card.blade.php"
+	cardGolden      = "testdata/card.txt"
+	startFile       = "modules/views/start.blade.php"
+	startGolden     = "testdata/start.txt"
+	totalFile       = "resources/views/vendor/shop/total.blade.php"
+	totalGolden     = "testdata/total.txt"
+	stockFile       = "resources/views/shop/stock.blade.php"
+	stockGolden     = "testdata/stock.txt"
+	awareFile       = "resources/views/components/part.blade.php"
+	awareGolden     = "testdata/aware.txt"
 	counterFile     = "resources/views/livewire/counter.blade.php"
 	counterGolden   = "testdata/counter.txt"
 	rendererFile    = "app/Pages.php"
@@ -123,6 +135,12 @@ func TestVariables(t *testing.T) {
 		{shippedFile, shippedGolden},
 		{previewFile, previewGolden},
 		{counterFile, counterGolden},
+		{stockFile, stockGolden},
+		{awareFile, awareGolden},
+		{boxFile, boxGolden},
+		{cardFile, cardGolden},
+		{startFile, startGolden},
+		{totalFile, totalGolden},
 	} {
 		golden.Check(t, tt.golden, issuesOf(t, s, filepath.Join(dir, filepath.FromSlash(tt.template))))
 	}

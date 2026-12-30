@@ -22,6 +22,8 @@ const (
 	// Service is of what a container of services gives by its id.
 	Service
 	Parameter
+	// Component is of what a tag of a template stands for, as card in <x-card>.
+	Component
 	NumKinds
 )
 
@@ -33,9 +35,10 @@ const (
 	textEnvironment = "environment variable"
 	textService     = "service"
 	textParameter   = "parameter"
+	textComponent   = "component"
 )
 
-var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter}
+var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter, Component: textComponent}
 
 func (k Kind) String() string { return kindTexts[k] }
 
@@ -56,6 +59,8 @@ type Text func() (string, error)
 // Files finds names in files that are no PHP of the project.
 type Files struct {
 	Kind Kind
+	// Templates tells that these are templates, whose names follow from their paths.
+	Templates bool
 	// List gives the files that there are at the time.
 	List func() ([]string, error)
 	// Read asks for the text of a file only if the names are not those of its path.
@@ -109,15 +114,13 @@ func Takers(takings []Taking) (all []Taker) {
 	return all
 }
 
-// Tag is markup that renders a template, as <x-card title="a"> does.
+// Tag is markup that a component stands for, as <x-card title="a"> is. It renders the template of
+// that name, unless one of the Classes is declared, which renders what it likes.
 type Tag struct {
-	// Views are the names of which the first that is a template is rendered, unless one of the
-	// Classes is declared, which renders what it likes.
-	Views, Classes []string
-	// At is where the name of the first view is written, without the Prefix that all have.
-	At     ast.Span
-	Prefix string
-	Passed []TagVariable
+	// At is where the name of the component is written.
+	At      ast.Span
+	Classes []string
+	Passed  []TagVariable
 	// Open tells that more may be passed than is written.
 	Open bool
 }
@@ -150,10 +153,13 @@ type Names struct {
 	// Shared are the variables that the framework gives each template anew, so that they are not
 	// passed on with others of a scope.
 	Shared []string
-	// Tags reads the markup of a template that renders others.
+	// Tags reads the markup of a template that components stand for.
 	Tags func(src string) []Tag
 	// Defaults are the functions with an array of the variables that a template takes: those
 	// with a key have its value where nothing is passed, or null.
 	Defaults []string
-	Owners   []Owner
+	// Setting are the functions that set variables of a template whatever is passed: the one that
+	// a string names, or those of an array.
+	Setting []string
+	Owners  []Owner
 }

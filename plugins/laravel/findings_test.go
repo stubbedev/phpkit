@@ -77,7 +77,7 @@ func heldOf(tb testing.TB, p plugins.Project) map[string]*laravel.Findings {
 
 func TestDiscoverHeldGivesWhatDiscoverGives(t *testing.T) {
 	phpref.Corpus(t)
-	for dir, analysed := range map[string]string{fixture: appDir, partial: analysedDir, framework: appDir, unread: appDir} {
+	for dir, analysed := range map[string]string{fixture: appDir, partial: analysedDir, framework: appDir, unread: appDir, namedApp: appDir} {
 		p := codextest.Composer(t, dir)
 		cb, files := p.Load(t, token.Latest, []string{analysed})
 		want, err := laravel.Discover(p.Project)

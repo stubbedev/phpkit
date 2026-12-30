@@ -114,7 +114,7 @@ func names(fsys fs.FS, root string) naming.Names {
 				}
 				return inYAML(routeNames)(path, text, add)
 			}},
-			{Kind: naming.View, List: naming.Listing(fsys, templates, twigExtension), Read: func(path string, _ naming.Text, add naming.Add) error {
+			{Kind: naming.View, Templates: true, List: naming.Listing(fsys, templates, twigExtension), Read: func(path string, _ naming.Text, add naming.Add) error {
 				rest, _ := hostfs.Within(templates, path)
 				add(filepath.ToSlash(rest), ast.Span{})
 				return nil

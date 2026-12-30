@@ -85,7 +85,7 @@ func Check(t *testing.T, app string, plugin plugins.Plugin, goldenFile string) {
 				}
 				fmt.Fprintf(&out, lineNameUse, slashed(use.Path), 1+strings.Count(read[:use.Span.Start], token.TextNewline), use.Span.Text(read))
 				at, text := use.Span.Start+1, use.Span.Text(read)
-				want := session.NameUse{Kind: kind, Prefix: strings.TrimSuffix(name.Text, text), Text: name.Text, Written: text[:1], Span: use.Span}
+				want := session.NameUse{Kind: kind, Text: name.Text, Written: text[:1], Span: use.Span}
 				if found, ok, err := s.NameAt(use.Path, at); err != nil || !ok || found != want {
 					t.Errorf(errNoNameAt, kind, name.Text, at, use.Path, found, ok)
 				}

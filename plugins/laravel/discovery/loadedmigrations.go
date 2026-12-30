@@ -148,19 +148,20 @@ func (e Environment) registered(f *phpfile.File, r registration) (paths []string
 	in := consteval.New(f.Src, f.Names, e.Options(f.Name))
 	v := in.Eval(x)
 	if path, ok := v.Text(); ok {
-		return []string{e.absolute(path)}, true
+		return []string{e.Absolute(path)}, true
 	}
 	if v.Kind() != consteval.Array {
 		return nil, false
 	}
 	paths = texts(v)
 	for i, path := range paths {
-		paths[i] = e.absolute(path)
+		paths[i] = e.Absolute(path)
 	}
 	return paths, v.Complete() && len(paths) == v.Items().Len()
 }
 
-func (e Environment) absolute(path string) string {
+// Absolute gives a path of the application from its root.
+func (e Environment) Absolute(path string) string {
 	if symbols.PathBaseOf(path) == symbols.Absolute {
 		return hostfs.OnVolumeOf(path, e.Root)
 	}

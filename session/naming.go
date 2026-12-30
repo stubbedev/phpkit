@@ -33,13 +33,11 @@ type Name struct {
 }
 
 // NameUse is a string that is taken for a name. Written is what stands before the offset that was
-// asked for, and Span that between the quotes.
-//
-// Prefix is what the name begins with that is not written, as the directory of a component.
+// asked for, and Span that between the quotes, or in the tag of a component.
 type NameUse struct {
-	Kind                  naming.Kind
-	Prefix, Text, Written string
-	Span                  ast.Span
+	Kind          naming.Kind
+	Text, Written string
+	Span          ast.Span
 }
 
 type taker struct {
@@ -87,6 +85,7 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 		n.Adding = append(n.Adding, one.Adding...)
 		n.Shared = append(n.Shared, one.Shared...)
 		n.Defaults = append(n.Defaults, one.Defaults...)
+		n.Setting = append(n.Setting, one.Setting...)
 		n.Owners = append(n.Owners, one.Owners...)
 		if one.Tags != nil {
 			n.tags = append(n.tags, one.Tags)
@@ -224,8 +223,8 @@ func (s *Session) NameAt(path string, offset uint32) (use NameUse, ok bool, err 
 	if err != nil {
 		return NameUse{}, false, err
 	}
-	if use, ok, err := s.tagAt(seen, offset); ok || err != nil {
-		return use, ok, err
+	if use, ok := s.names.tagAt(seen, offset); ok {
+		return use, true, nil
 	}
 	arg, ok := cursor.CallArgAt(seen.Tree, seen.Src, offset)
 	call := arg.Call.Node()
@@ -313,56 +312,25 @@ func parameterOf(by codex.Member, src string, args ast.Nodes[ast.Arg], index int
 	return slices.IndexFunc(slices.Collect(by.Params()), func(p codex.Param) bool { return p.Name() == name.Span().Text(src) })
 }
 
-// tagAt gives the name of the template that markup renders at an offset.
-func (s *Session) tagAt(seen Inspection, offset uint32) (use NameUse, ok bool, err error) {
-	var at naming.Tag
-	s.Read(func(in Declarations) {
-		for tag := range s.names.tagsOf(seen, in) {
-			if tag.At.Start <= offset && offset <= tag.At.End {
-				at, ok = tag, true
-			}
-		}
-	})
-	if !ok {
-		return NameUse{}, false, nil
-	}
-	views, err := s.Names(naming.View)
-	if err != nil {
-		return NameUse{}, false, err
-	}
-	return NameUse{Kind: naming.View, Prefix: at.Prefix, Text: rendered(at, views), Written: seen.Src[at.At.Start:offset], Span: at.At}, true, nil
-}
-
-// rendered gives the view of a tag that the project has, and else the one that it names first.
-func rendered(tag naming.Tag, views []Name) string {
-	for _, view := range tag.Views {
-		if _, ok := slices.BinarySearchFunc(views, view, func(n Name, text string) int { return cmp.Compare(n.Text, text) }); ok {
-			return view
+// tagAt gives the name of the component that a tag of a template has at an offset.
+func (n *frameworkNames) tagAt(seen Inspection, offset uint32) (NameUse, bool) {
+	for tag := range n.tagsOf(seen.Tree, seen.Src) {
+		if tag.At.Start <= offset && offset <= tag.At.End {
+			return NameUse{Kind: naming.Component, Text: tag.At.Text(seen.Src), Written: seen.Src[tag.At.Start:offset], Span: tag.At}, true
 		}
 	}
-	return tag.Views[0]
+	return NameUse{}, false
 }
 
-// mayTag tells whether markup of a source may render a template of a name.
-func (n *frameworkNames) mayTag(src, name string) bool {
-	return slices.ContainsFunc(n.tags, func(read func(string) []naming.Tag) bool {
-		return slices.ContainsFunc(read(src), func(tag naming.Tag) bool { return slices.Contains(tag.Views, name) })
-	})
-}
-
-// tagsOf gives the markup of a template that renders others, without what has a class for it.
-func (n *frameworkNames) tagsOf(seen Inspection, in Declarations) iter.Seq[naming.Tag] {
+// tagsOf gives the tags of a template that components stand for.
+func (n *frameworkNames) tagsOf(tree *ast.File, src string) iter.Seq[naming.Tag] {
 	return func(yield func(naming.Tag) bool) {
-		if seen.Tree.Template == nil {
+		if tree.Template == nil {
 			return
 		}
 		for _, read := range n.tags {
-			for _, tag := range read(seen.Src) {
-				declared := slices.ContainsFunc(tag.Classes, func(class string) bool {
-					_, ok := in.Class(class)
-					return ok
-				})
-				if !declared && !yield(tag) {
+			for _, tag := range read(src) {
+				if !yield(tag) {
 					return
 				}
 			}
@@ -372,13 +340,6 @@ func (n *frameworkNames) tagsOf(seen Inspection, in Declarations) iter.Seq[namin
 
 // NameUses gives where the analysed files write a name of the project, between the quotes.
 func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) ([]Location, error) {
-	var views []Name
-	if kind == naming.View {
-		var err error
-		if views, err = s.Names(kind); err != nil {
-			return nil, err
-		}
-	}
 	var found []Location
 	for _, path := range s.Files() {
 		if err := ctx.Err(); err != nil {
@@ -386,19 +347,22 @@ func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) (
 		}
 		if src, err := s.Source(path); err != nil {
 			return nil, err
-		} else if !strings.Contains(src, name) && (kind != naming.View || !s.names.mayTag(src, name)) {
+		} else if !strings.Contains(src, name) {
 			continue
 		}
 		seen, err := s.InspectUses(path)
 		if err != nil {
 			return nil, err
 		}
-		s.Read(func(in Declarations) {
-			for tag := range s.names.tagsOf(seen, in) {
-				if kind == naming.View && rendered(tag, views) == name {
+		if kind == naming.Component {
+			for tag := range s.names.tagsOf(seen.Tree, seen.Src) {
+				if tag.At.Text(seen.Src) == name {
 					found = append(found, Location{Path: path, Span: tag.At})
 				}
 			}
+			continue
+		}
+		s.Read(func(in Declarations) {
 			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 				for i, arg := range argsOf(n).All() {
 					if text, ok := ast.StringValue(arg.Value(), seen.Src); !ok || text != name {

@@ -2,6 +2,7 @@ package laravel
 
 import (
 	"bytes"
+	"maps"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -25,6 +26,16 @@ const (
 type place struct {
 	class  string
 	params map[string]string
+}
+
+// within gives the place in a function that has further parameters.
+func (p place) within(params map[string]string) place {
+	inner := maps.Clone(p.params)
+	if inner == nil {
+		inner = make(map[string]string, len(params))
+	}
+	maps.Copy(inner, params)
+	return place{class: p.class, params: inner}
 }
 
 func (p place) called(f *phpfile.File, class ast.Expr) string {
@@ -59,11 +70,13 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 		case ast.KindStaticCall:
 			call := ast.Narrow[ast.StaticCall](n)
 			found.directive(f, in.called(f, call.Class()), call.Name(), call.Args().Args())
+			found.registered(f, in.called(f, call.Class()), false, call.Name(), call.Args())
 			found.methodsAdded(f, in, receiver{class: in.called(f, call.Class())}, call.Name(), call.Args(), 0)
 		case ast.KindMethodCall:
 			call := ast.Narrow[ast.MethodCall](n)
 			to, passed := in.receiver(f, call.Object()), 0
 			found.directive(f, to.class, call.Name(), call.Args().Args())
+			found.registered(f, to.class, f.IsThis(call.Object()), call.Name(), call.Args())
 			if strings.EqualFold(to.class, classEloquentBuilder) {
 				passed = builderArg
 			}
@@ -76,6 +89,16 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {
 				found.walk(f, n, place{class: in.class, params: paramClasses(f, m.Params())})
+				return false
+			}
+		case ast.KindClosure:
+			if params := paramClasses(f, ast.Narrow[ast.Closure](n).Params()); params != nil && n.ID() != root.ID() {
+				found.walk(f, n, in.within(params))
+				return false
+			}
+		case ast.KindArrowFunction:
+			if params := paramClasses(f, ast.Narrow[ast.ArrowFunction](n).Params()); params != nil && n.ID() != root.ID() {
+				found.walk(f, n, in.within(params))
 				return false
 			}
 		}

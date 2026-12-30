@@ -1,0 +1,4 @@
+6: property App\Models\Product::$nope does not exist "$product->nope"
+6: property App\Models\Product::$nope does not exist "$found->nope"
+6: property Illuminate\Config\Repository::$nope does not exist "$config->nope"
+6: property Illuminate\View\Factory::$nope does not exist "$view->nope"

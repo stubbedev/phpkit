@@ -134,13 +134,14 @@ func (app *App) names(fsys fs.FS) naming.Names {
 	config := filepath.Join(root, configDir)
 	langs := langDirs(root, app.installed)
 	shipped := langs[len(langs)-1]
-	views := filepath.Join(root, resourcesDir, viewsDir)
-	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: app.tags, Defaults: []string{directiveProps}, Owners: owners[:]}
+	templates := app.templateNames()
+	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: templates.tags(app.directives), Defaults: []string{directiveProps}, Setting: []string{directiveAware, directiveInject}, Owners: owners[:]}
 	named.Code = []naming.Code{
 		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			rest, _ := hostfs.Within(config, f.Name)
 			addKeys(f, dotted(strings.TrimSuffix(rest, phpExtension)), add)
 		}},
+		{Kind: naming.Component, In: func(_, src string) bool { return templates.mayDeclare(src) }, Read: templates.inClasses},
 		{Kind: naming.Route, In: func(_, src string) bool { return strings.Contains(src, routeCall) }, Read: routeNames},
 	}
 	for _, dir := range langs[:len(langs)-1] {
@@ -159,14 +160,14 @@ func (app *App) names(fsys fs.FS) naming.Names {
 		naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, shipped, phpExtension), Read: func(path string, text naming.Text, add naming.Add) error {
 			return inPHP(path, text, func(f *phpfile.File) { translations(f, shipped, add) })
 		}},
-		naming.Files{Kind: naming.View, List: naming.Listing(fsys, views, viewExtensions[:]...), Read: func(path string, _ naming.Text, add naming.Add) error {
-			add(viewName(views, path), ast.Span{})
-			return nil
-		}},
 		naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
 			return []string{filepath.Join(root, envFile), filepath.Join(root, envExample)}, nil
 		}, Read: naming.Variables},
+		naming.Files{Kind: naming.Component, List: func() ([]string, error) { return templates.packaged(fsys, app.installed.Autoload) }, Read: func(path string, text naming.Text, add naming.Add) error {
+			return inPHP(path, text, func(f *phpfile.File) { templates.inClasses(f, add) })
+		}},
 	)
+	named.Files = append(named.Files, templates.files(fsys)...)
 	return named
 }
 
@@ -231,16 +232,6 @@ func translations(f *phpfile.File, dir string, add naming.Add) {
 		return
 	}
 	addKeys(f, namespace+strings.Join(parts[1:], slash), add)
-}
-
-func viewName(dir, path string) string {
-	rest, _ := hostfs.Within(dir, path)
-	for _, extension := range viewExtensions {
-		if name, ok := strings.CutSuffix(rest, extension); ok {
-			return dotted(name)
-		}
-	}
-	return dotted(rest)
 }
 
 // jsonKeys adds the keys of a file of translations, which are texts themselves. One that is being

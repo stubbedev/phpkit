@@ -45,27 +45,28 @@ type macro struct {
 }
 
 type App struct {
-	guards       map[string]guard
-	defaultGuard string
-	bindings     map[string][]string
-	macros       []macro
-	additions    []addition
-	ownQuery     bool
-	facades      map[string]string
-	accessors    map[string]string
-	keys         map[string]string
-	bound        map[string]bound
-	extended     map[string]bool
-	contextuals  []ContextualBinding
-	models       map[string]discovery.Model
-	attributes   map[extension.Member]accessor
-	directives   blade.Custom
-	loading      migrationSources
-	migrations   discovery.Migrations
-	version      token.Version
-	installed    discovery.Installation
-	options      Option
-	texts        *texts
+	guards        map[string]guard
+	defaultGuard  string
+	bindings      map[string][]string
+	macros        []macro
+	additions     []addition
+	ownQuery      bool
+	facades       map[string]string
+	accessors     map[string]string
+	keys          map[string]string
+	bound         map[string]bound
+	extended      map[string]bool
+	contextuals   []ContextualBinding
+	models        map[string]discovery.Model
+	attributes    map[extension.Member]accessor
+	directives    blade.Custom
+	registrations []registration
+	loading       migrationSources
+	migrations    discovery.Migrations
+	version       token.Version
+	installed     discovery.Installation
+	options       Option
+	texts         *texts
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
@@ -227,7 +228,7 @@ func (app *App) Model(class string) (discovery.Model, bool) {
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
-	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) {
+	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) {
 		return true
 	}
 	if discovery.MentionsMigrations(src) {

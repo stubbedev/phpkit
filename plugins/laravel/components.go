@@ -1,47 +1,320 @@
 package laravel
 
 import (
+	"io/fs"
+	"path/filepath"
+	"slices"
 	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/naming"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 const (
 	componentClasses = `View\Components\`
-	componentPrefix  = componentsDir + keySeparator
 	componentIndex   = "index"
 	directiveProps   = "@props"
+	directiveAware   = "@aware"
+	directiveInject  = "@inject"
 	wordMarks        = "-_ "
+	viewVendorDir    = "vendor"
+	mailNamespace    = "mail"
+	mailTemplates    = "html"
+	frameworkMail    = "Mail/resources/views/html"
+	anyClass         = "X"
 )
 
-// tags gives what the components of a template render. Those of packages are not known.
-func (app *App) tags(src string) (found []naming.Tag) {
-	for _, c := range app.directives.Components(src) {
-		if !strings.Contains(c.Name, namespaceSeparator) && c.Name != token.TextNone {
-			found = append(found, tagOf(c))
-		}
-	}
-	return found
+// templateRoot is a directory whose templates have names that begin with one of some texts.
+type templateRoot struct {
+	dir      string
+	prefixes []string
 }
 
-func tagOf(c blade.Component) naming.Tag {
-	view := componentPrefix + c.Name
-	last := c.Name[strings.LastIndex(c.Name, keySeparator)+1:]
-	pieces := strings.Split(c.Name, keySeparator)
+// classRoot is a namespace whose classes are components with names that begin with a text.
+type classRoot struct{ namespace, prefix string }
+
+// componentAlias is the name of one component, of a class or of a template.
+type componentAlias struct{ name, of string }
+
+// templateNames are the ways in which an application names its templates and components.
+type templateNames struct {
+	views, components []templateRoot
+	classes           []classRoot
+	aliases           []componentAlias
+}
+
+// templateNames gives what the application and its packages register, and what Laravel does.
+func (app *App) templateNames() templateNames {
+	root := filepath.Join(app.installed.Autoload.Dir(), resourcesDir, viewsDir)
+	n := templateNames{classes: []classRoot{{namespace: appNamespace + componentClasses}}}
+	n.templates(root, token.TextNone)
+	mail := []string{filepath.Join(root, viewVendorDir, mailNamespace, mailTemplates), filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkMail))}
+	for _, dir := range mail {
+		names := templateRoot{dir, []string{mailNamespace + namespaceSeparator}}
+		n.views, n.components = append(n.views, names), append(n.components, names)
+	}
+	for _, r := range app.registrations {
+		prefix := r.name + namespaceSeparator
+		switch r.kind {
+		case registersComponent:
+			n.aliases = slices.DeleteFunc(n.aliases, func(a componentAlias) bool { return a.name == r.name })
+			n.aliases = append(n.aliases, componentAlias{r.name, r.of})
+		case registersClasses:
+			n.classes = append(n.classes, classRoot{strings.Trim(r.of, token.TextNamespaceSeparator) + token.TextNamespaceSeparator, prefix})
+		case registersDirectory:
+			dir := filepath.Join(root, strings.ReplaceAll(strings.Trim(r.of, dottedEnds), keySeparator, slash))
+			n.components = append(n.components, templateRoot{dir, []string{prefix}})
+		case registersPath:
+			prefixes := []string{token.TextNone}
+			if r.name != token.TextNone {
+				prefixes = append(prefixes, prefix)
+			}
+			n.components = append(n.components, templateRoot{app.loading.env.Absolute(r.of), prefixes})
+		case registersTemplates:
+			n.templates(filepath.Join(root, viewVendorDir, r.name), prefix)
+			n.templates(app.loading.env.Absolute(r.of), prefix)
+		}
+	}
+	return n
+}
+
+// templates adds a directory of templates, of which some may be components.
+func (n *templateNames) templates(dir, prefix string) {
+	n.views = append(n.views, templateRoot{dir, []string{prefix}})
+	n.components = append(n.components, templateRoot{filepath.Join(dir, componentsDir), []string{prefix}})
+}
+
+// named gives the name of a template from the directory, written with dots.
+func (r templateRoot) named(path string) (string, bool) {
+	rest, in := hostfs.Within(r.dir, path)
+	if !in {
+		return token.TextNone, false
+	}
+	for _, extension := range viewExtensions {
+		if name, ok := strings.CutSuffix(rest, extension); ok {
+			return dotted(name), true
+		}
+	}
+	return token.TextNone, false
+}
+
+func (r templateRoot) add(name string, add naming.Add) {
+	for _, prefix := range r.prefixes {
+		add(prefix+name, ast.Span{})
+	}
+}
+
+// files gives the templates by the names of views and of components.
+func (n templateNames) files(fsys fs.FS) (all []naming.Files) {
+	for _, root := range n.views {
+		all = append(all, naming.Files{Kind: naming.View, Templates: true, List: root.list(fsys), Read: func(path string, _ naming.Text, add naming.Add) error {
+			if name, ok := root.named(path); ok {
+				root.add(name, add)
+			}
+			return nil
+		}})
+	}
+	for _, root := range n.components {
+		all = append(all, naming.Files{Kind: naming.Component, Templates: true, List: root.list(fsys), Read: func(path string, _ naming.Text, add naming.Add) error {
+			if name, ok := root.named(path); ok {
+				root.add(name, add)
+				if above, last := lastOf(name); above != token.TextNone && last == componentIndex || doubled(above, last) {
+					root.add(above, add)
+				}
+			}
+			return nil
+		}})
+	}
+	return append(all, naming.Files{Kind: naming.Component, Templates: true, List: n.aliased(fsys), Read: func(path string, _ naming.Text, add naming.Add) error {
+		for _, alias := range n.aliasesOf(path) {
+			add(alias, ast.Span{})
+		}
+		return nil
+	}})
+}
+
+// aliased gives the templates that are components by a name of their own.
+func (n templateNames) aliased(fsys fs.FS) func() ([]string, error) {
+	return func() ([]string, error) {
+		var found []string
+		for _, alias := range n.aliases {
+			for _, root := range n.views {
+				for _, prefix := range root.prefixes {
+					rest, ok := strings.CutPrefix(alias.of, prefix)
+					if !ok || strings.Contains(rest, token.TextNamespaceSeparator) {
+						continue
+					}
+					for _, extension := range viewExtensions {
+						found = append(found, filepath.Join(root.dir, strings.ReplaceAll(rest, keySeparator, slash)+extension))
+					}
+				}
+			}
+		}
+		return slices.DeleteFunc(found, func(path string) bool {
+			_, err := fs.Stat(fsys, hostfs.Name(path))
+			return err != nil
+		}), nil
+	}
+}
+
+func (n templateNames) aliasesOf(path string) (names []string) {
+	for _, root := range n.views {
+		name, ok := root.named(path)
+		for _, alias := range n.aliases {
+			if ok && slices.ContainsFunc(root.prefixes, func(prefix string) bool { return prefix+name == alias.of }) {
+				names = append(names, alias.name)
+			}
+		}
+	}
+	return names
+}
+
+func (r templateRoot) list(fsys fs.FS) func() ([]string, error) {
+	return naming.Listing(fsys, r.dir, viewExtensions[:]...)
+}
+
+// lastOf splits a name before its last part.
+func lastOf(name string) (above, last string) {
+	above, last, ok := strings.CutLast(name, keySeparator)
+	if !ok {
+		return token.TextNone, token.TextNone
+	}
+	return above, last
+}
+
+// doubled tells whether a component has the name of what it is in, by which it is known too: card
+// for card.card.
+func doubled(above, last string) bool {
+	return above != token.TextNone && last == above[strings.LastIndex(above, keySeparator)+1:]
+}
+
+// inClasses gives the components of the classes that a file declares.
+func (n templateNames) inClasses(f *phpfile.File, add naming.Add) {
+	ast.Walk(f.Tree.Program().Node(), func(node ast.Node) bool {
+		decl, ok := symbols.ClassDeclOf(node)
+		if !ok {
+			return true
+		}
+		if class, named := f.Declared(decl); named && decl.Kind == symbols.Class && !abstract(f, decl) {
+			n.ofClass(class, func(name string) { add(name, decl.Name.Span()) })
+		}
+		return false
+	})
+}
+
+func abstract(f *phpfile.File, decl symbols.ClassDecl) bool {
+	for _, m := range decl.Modifiers.All() {
+		if strings.EqualFold(m.Span().Text(f.Src), token.TextAbstract) {
+			return true
+		}
+	}
+	return false
+}
+
+func (n templateNames) ofClass(class string, add func(name string)) {
+	for _, root := range n.classes {
+		if !token.HasPrefixFold(class, root.namespace) {
+			continue
+		}
+		name := componentName(class[len(root.namespace):], keySeparator)
+		add(root.prefix + name)
+		if above, last := lastOf(name); doubled(above, last) {
+			add(root.prefix + above)
+		}
+	}
+	for _, alias := range n.aliases {
+		if strings.EqualFold(strings.TrimPrefix(alias.of, token.TextNamespaceSeparator), class) {
+			add(alias.name)
+		}
+	}
+}
+
+// mayDeclare tells whether a source may have the class of a component.
+func (n templateNames) mayDeclare(src string) bool {
+	for _, root := range n.classes {
+		if strings.Contains(src, strings.TrimSuffix(root.namespace, token.TextNamespaceSeparator)) {
+			return true
+		}
+	}
+	return slices.ContainsFunc(n.aliases, func(a componentAlias) bool {
+		return strings.Contains(src, a.of[strings.LastIndex(a.of, token.TextNamespaceSeparator)+1:])
+	})
+}
+
+// packaged gives the files of packages that have the classes of components.
+func (n templateNames) packaged(fsys fs.FS, autoload *composer.Autoload) ([]string, error) {
+	var found []string
+	for _, root := range n.classes {
+		for file := range autoload.Candidates(root.namespace + anyClass) {
+			dir := filepath.Dir(file)
+			if !autoload.Vendored(file) {
+				continue
+			}
+			files, err := naming.Listing(fsys, dir, phpExtension)()
+			if err != nil {
+				return nil, err
+			}
+			found = append(found, files...)
+		}
+	}
+	for _, alias := range n.aliases {
+		for file := range autoload.Candidates(strings.TrimPrefix(alias.of, token.TextNamespaceSeparator)) {
+			if autoload.Vendored(file) {
+				found = append(found, file)
+			}
+		}
+	}
+	slices.Sort(found)
+	return slices.Compact(found), nil
+}
+
+// classesOf gives the classes of which the first that is declared is the component of a name.
+func (n templateNames) classesOf(name string) (classes []string) {
+	for _, alias := range n.aliases {
+		if alias.name == name {
+			return []string{strings.TrimPrefix(alias.of, token.TextNamespaceSeparator)}
+		}
+	}
+	prefix, below, ok := strings.Cut(name, namespaceSeparator)
+	if ok {
+		prefix += namespaceSeparator
+	} else {
+		prefix, below = token.TextNone, name
+	}
+	pieces := strings.Split(below, keySeparator)
 	for i, piece := range pieces {
 		pieces[i] = recased(camel(piece), token.UpperASCII)
 	}
-	class := appNamespace + componentClasses + strings.Join(pieces, token.TextNamespaceSeparator)
-	tag := naming.Tag{
-		Views:   []string{view, view + keySeparator + componentIndex, view + keySeparator + last},
-		Classes: []string{class, class + token.TextNamespaceSeparator + pieces[len(pieces)-1]},
-		At:      c.At,
-		Prefix:  componentPrefix,
-		Open:    c.Open,
+	below = strings.Join(pieces, token.TextNamespaceSeparator)
+	for _, root := range n.classes {
+		if root.prefix == prefix {
+			classes = append(classes, root.namespace+below, root.namespace+below+token.TextNamespaceSeparator+pieces[len(pieces)-1])
+		}
 	}
+	return classes
+}
+
+// tags gives the components of a template.
+func (n templateNames) tags(directives blade.Custom) func(src string) []naming.Tag {
+	return func(src string) (found []naming.Tag) {
+		for _, c := range directives.Components(src) {
+			if c.Name != token.TextNone {
+				found = append(found, n.tagOf(c))
+			}
+		}
+		return found
+	}
+}
+
+func (n templateNames) tagOf(c blade.Component) naming.Tag {
+	tag := naming.Tag{At: c.At, Classes: n.classesOf(c.Name), Open: c.Open}
 	for _, a := range c.Attributes {
 		v := naming.TagVariable{Name: camel(a.Name), At: a.At}
 		switch a.Kind {

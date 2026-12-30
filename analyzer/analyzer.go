@@ -533,7 +533,7 @@ func (a *Analyzer) run(in Input) {
 
 func (a *Analyzer) templateVariables(s *scope, passed []Variable) {
 	for _, e := range a.hooks.variables {
-		for name, t := range e.Variables(a.arena, a.file.Path()) {
+		for name, t := range e.Variables(a.arena, a.file.Path(), a.src.Text) {
 			s.set(name, documented(t))
 			s.possibly(name)
 		}

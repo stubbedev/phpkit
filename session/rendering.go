@@ -1,6 +1,7 @@
 package session
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"sync"
@@ -27,11 +28,21 @@ type renders struct {
 
 	mu sync.Mutex
 	// named are the names that a file may render, by what is written in it.
-	named map[string][]string
+	named map[string][]templateName
 	// by are the files that may render a name, once somebody asked since the last change.
-	by map[string][]string
+	by map[templateName][]string
 	// passed is what a file passes, until that may be something else.
 	passed map[passingOf]*passing
+}
+
+// templateName is that of a view, or of the component that a template is.
+type templateName struct {
+	kind naming.Kind
+	text string
+}
+
+func (n templateName) compare(other templateName) int {
+	return cmp.Or(cmp.Compare(n.kind, other.kind), cmp.Compare(n.text, other.text))
 }
 
 // passingOf is the code of a file, read with what is passed to it or without.
@@ -46,10 +57,12 @@ type passing struct {
 	calls []renderingCall
 	// defaults are what the variables of a template hold where nothing is passed.
 	defaults []analyzer.Variable
+	// set are the variables that a template sets itself, whatever is passed.
+	set []string
 }
 
 type renderingCall struct {
-	template string
+	template templateName
 	// scoped tells that what is set where the call is, is passed too.
 	scoped bool
 	passed []analyzer.Variable
@@ -58,7 +71,7 @@ type renderingCall struct {
 }
 
 func newRenders(names *frameworkNames) *renders {
-	r := &renders{names: names, functions: map[string]struct{}{}, adding: map[string]struct{}{}, named: map[string][]string{}, passed: map[passingOf]*passing{}}
+	r := &renders{names: names, functions: map[string]struct{}{}, adding: map[string]struct{}{}, named: map[string][]templateName{}, passed: map[passingOf]*passing{}}
 	for of, takers := range names.takers {
 		if slices.ContainsFunc(takers, func(t taker) bool { return t.rendering.Renders }) {
 			r.functions[of.Name] = struct{}{}
@@ -104,27 +117,23 @@ func (r *renders) of(key passingOf) *passing {
 }
 
 // written gives the names that a file may render, sorted.
-func (r *renders) written(in analyzer.Input) []string {
-	var found []string
+func (r *renders) written(in analyzer.Input) []templateName {
+	var found []templateName
 	ast.Walk(in.Tree.Program(), func(n ast.Node) bool {
 		if !r.mayRender(n, in.Src) {
 			return true
 		}
 		for _, arg := range ast.ArgsOf(n).Args().All() {
 			if text, ok := ast.StringValue(arg.Value(), in.Src); ok {
-				found = append(found, text)
+				found = append(found, templateName{naming.View, text})
 			}
 		}
 		return true
 	})
-	if in.Tree.Template != nil {
-		for _, read := range r.names.tags {
-			for _, tag := range read(in.Src) {
-				found = append(found, tag.Views...)
-			}
-		}
+	for tag := range r.names.tagsOf(in.Tree, in.Src) {
+		found = append(found, templateName{naming.Component, tag.At.Text(in.Src)})
 	}
-	slices.Sort(found)
+	slices.SortFunc(found, templateName.compare)
 	return slices.Compact(found)
 }
 
@@ -161,13 +170,13 @@ func calledName(n ast.Node, src string) (string, bool) {
 
 // renderers gives the files that may render a template of a name, sorted. The session is locked
 // for reading.
-func (s *Session) renderers(name string) []string {
+func (s *Session) renderers(name templateName) []string {
 	r := s.renders
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.by == nil {
 		s.readRendered()
-		r.by = map[string][]string{}
+		r.by = map[templateName][]string{}
 		for _, path := range s.sorted() {
 			for _, name := range r.named[hostfs.Key(path)] {
 				r.by[name] = append(r.by[name], path)
@@ -185,7 +194,7 @@ func (s *Session) readRendered() {
 			unread = append(unread, &s.files[id])
 		}
 	}
-	found := make([][]string, len(unread))
+	found := make([][]templateName, len(unread))
 	parallel.For(len(unread), renderingGrain, func(int) func(int) {
 		return func(i int) { found[i] = s.renders.written(unread[i].input) }
 	})
@@ -207,7 +216,7 @@ func (s *Session) renderedBy(path string) (templates []string) {
 	}
 	for _, id := range s.at {
 		f := &s.files[id]
-		if f.input.Tree.Template != nil && slices.ContainsFunc(s.names.ofTemplate(f.path), func(name string) bool { return slices.Contains(names, name) }) {
+		if f.input.Tree.Template != nil && slices.ContainsFunc(s.names.ofTemplate(f.path), func(name templateName) bool { return slices.Contains(names, name) }) {
 			templates = append(templates, f.path)
 		}
 	}
@@ -215,13 +224,13 @@ func (s *Session) renderedBy(path string) (templates []string) {
 }
 
 // ofTemplate gives the names that a template is rendered by.
-func (n *frameworkNames) ofTemplate(path string) (names []string) {
+func (n *frameworkNames) ofTemplate(path string) (names []templateName) {
 	for _, source := range n.Files {
-		if source.Kind != naming.View {
+		if !source.Templates {
 			continue
 		}
-		// A view has the name of its path, so nothing is read that could fail.
-		_ = source.Read(path, nil, func(name string, _ ast.Span) { names = append(names, name) })
+		// A template has the name of its path, so nothing is read that could fail.
+		_ = source.Read(path, nil, func(name string, _ ast.Span) { names = append(names, templateName{source.Kind, name}) })
 	}
 	return names
 }
@@ -235,8 +244,10 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 	arena := types.NewArena()
 	var passed []analyzer.Variable
 	var defaults []analyzer.Variable
-	if slices.ContainsFunc(s.names.Defaults, func(function string) bool { return strings.Contains(in.Src, function) }) {
-		defaults = s.passedBy(path, true).defaults
+	var set []string
+	if s.names.declaresVariables(in.Src) {
+		own := s.passedBy(path, true)
+		defaults, set = own.defaults, own.set
 	}
 	var again [][]analyzer.Variable
 	calls := 0
@@ -269,8 +280,17 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 	}
 	arena.Freeze()
 	// Of what may be anything no more is known than of what nobody passes.
-	in.Passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool { return v.Type.Kind() == types.KindMixed })
+	in.Passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool {
+		return v.Type.Kind() == types.KindMixed || slices.Contains(set, v.Name)
+	})
 	return in
+}
+
+// declaresVariables tells whether a source may call a function that says something of the variables
+// of a template.
+func (n *frameworkNames) declaresVariables(src string) bool {
+	mentioned := func(function string) bool { return strings.Contains(src, function) }
+	return slices.ContainsFunc(n.Defaults, mentioned) || slices.ContainsFunc(n.Setting, mentioned)
 }
 
 // withDefaults gives what a template that has defaults holds after a call: the default where
@@ -365,7 +385,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 		})
 		reader.tags()
 		reader.arena.Freeze()
-		p.calls, p.defaults = reader.calls, reader.defaults
+		p.calls, p.defaults, p.set = reader.calls, reader.defaults, reader.set
 	})
 	return p
 }
@@ -384,6 +404,7 @@ type passingReader struct {
 	at       map[ast.Span]ast.NodeID
 	calls    []renderingCall
 	defaults []analyzer.Variable
+	set      []string
 }
 
 func (r *passingReader) call(n ast.Node) {
@@ -403,10 +424,16 @@ func (r *passingReader) call(n ast.Node) {
 		r.at[e.Subject().Span()] = e.Subject().ID()
 	}
 	args := ast.ArgsOf(n).Args()
-	if name, ok := calledName(n, r.seen.Src); ok && args.Len() > 0 && slices.Contains(r.names.Defaults, name) {
-		var defaults renderingCall
-		r.addItems(&defaults, r.seen.TypeOf(args.At(0).Value().ID()))
-		r.defaults = append(r.defaults, defaults.passed...)
+	if name, ok := calledName(n, r.seen.Src); ok && args.Len() > 0 {
+		of := r.seen.TypeOf(args.At(0).Value().ID())
+		switch {
+		case slices.Contains(r.names.Defaults, name):
+			var defaults renderingCall
+			r.addItems(&defaults, of)
+			r.defaults = append(r.defaults, defaults.passed...)
+		case slices.Contains(r.names.Setting, name):
+			r.set = append(r.set, namedVariables(of)...)
+		}
 	}
 	for i, arg := range args.All() {
 		name, ok := ast.StringValue(arg.Value(), r.seen.Src)
@@ -417,7 +444,7 @@ func (r *passingReader) call(n ast.Node) {
 		if !ok || !t.rendering.Renders {
 			continue
 		}
-		call := renderingCall{template: name, scoped: t.rendering.Scope != naming.ScopeNone}
+		call := renderingCall{template: templateName{naming.View, name}, scoped: t.rendering.Scope != naming.ScopeNone}
 		r.addScope(&call, t.rendering.Scope)
 		if at := t.rendering.Variables; at > 0 {
 			for j := range args.All() {
@@ -459,6 +486,25 @@ func (r *passingReader) addOwn(to *renderingCall, by ast.Node) {
 	}
 }
 
+// namedVariables gives the variable that a string names, or those of an array, by the keys or else
+// by the values.
+func namedVariables(of types.Type) (names []string) {
+	if name, ok := of.StringValue(); ok {
+		return []string{name}
+	}
+	if of.Kind() != types.KindShape {
+		return nil
+	}
+	for item := range of.Elems() {
+		if name, ok := item.Key().StringValue(); ok {
+			names = append(names, name)
+		} else if name, ok := item.Value().StringValue(); ok {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
 // addScope adds the variables that are set where a call is, or at the end of the file.
 func (r *passingReader) addScope(to *renderingCall, scope naming.Scope) {
 	at := r.statement
@@ -480,19 +526,25 @@ func (r *passingReader) addScope(to *renderingCall, scope naming.Scope) {
 
 // tags adds what the markup of a template renders.
 func (r *passingReader) tags() {
-	for tag := range r.names.tagsOf(r.seen, r.in) {
-		for _, view := range tag.Views {
-			call := renderingCall{template: view, open: tag.Open}
-			for _, v := range tag.Passed {
-				if v.Type != nil {
-					r.add(&call, v.Name, v.Type(r.arena))
-				} else {
-					r.add(&call, v.Name, r.seen.TypeOf(r.at[v.At]))
-				}
-			}
-			r.calls = append(r.calls, call)
+	for tag := range r.names.tagsOf(r.seen.Tree, r.seen.Src) {
+		if slices.ContainsFunc(tag.Classes, r.declares) {
+			continue
 		}
+		call := renderingCall{template: templateName{naming.Component, tag.At.Text(r.seen.Src)}, open: tag.Open}
+		for _, v := range tag.Passed {
+			if v.Type != nil {
+				r.add(&call, v.Name, v.Type(r.arena))
+			} else {
+				r.add(&call, v.Name, r.seen.TypeOf(r.at[v.At]))
+			}
+		}
+		r.calls = append(r.calls, call)
 	}
+}
+
+func (r *passingReader) declares(class string) bool {
+	_, ok := r.in.Class(class)
+	return ok
 }
 
 func (r *passingReader) adds(method string) bool {
