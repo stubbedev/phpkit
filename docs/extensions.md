@@ -145,6 +145,24 @@ for service := range app.Services() {
 }
 ```
 
+### Names in strings
+
+A framework names things in strings, as `config('app.name')` does. A plugin
+gives them in `Facts.Names`: which files hold names of a kind, and which
+parameters take one. `laravel` has config keys, routes, views, translations and
+the variables of `.env`.
+
+```go
+use, ok, err := s.NameAt(path, offset)         // the name written there, and its kind
+names, err := s.Names(use.Kind)                // all of that kind, with their places
+places, err := s.NameUses(ctx, use.Kind, name) // the strings that use one
+```
+
+Names follow the files of the session, and other files as they are on disk. A
+route has the name prefixes of the groups around it in its file, not one of the
+group that includes the file. Views and translations of packages are not among
+them, unless the project publishes them.
+
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.
 

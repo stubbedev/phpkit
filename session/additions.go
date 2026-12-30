@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -15,6 +16,7 @@ type additions struct {
 	loadOrder []string
 	classes   []func(*project.Index) project.ClassSource
 	extend    []plugins.Extend
+	names     []naming.Names
 }
 
 func combine(sources []string, found []plugins.Facts) additions {
@@ -25,6 +27,7 @@ func combine(sources []string, found []plugins.Facts) additions {
 		out.loadOrder = append(out.loadOrder, facts.LoadOrder...)
 		further = append(further, facts.Sources...)
 		excludes = append(excludes, facts.Excludes...)
+		out.names = append(out.names, facts.Names)
 		if facts.Classes != nil {
 			out.classes = append(out.classes, facts.Classes)
 		}

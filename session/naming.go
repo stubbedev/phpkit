@@ -1,0 +1,257 @@
+package session
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"io/fs"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/cursor"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/naming"
+	"github.com/stubbedev/phpkit/token"
+)
+
+// Name is one that a framework gives in the project, such as a route. The span is empty where the
+// whole file has the name.
+type Name struct {
+	Kind naming.Kind
+	Text string
+	Path string
+	Span ast.Span
+}
+
+// NameUse is a string that is taken for a name. Written is what stands before the offset that was
+// asked for, and Span that between the quotes.
+type NameUse struct {
+	Kind          naming.Kind
+	Text, Written string
+	Span          ast.Span
+}
+
+type taker struct {
+	kind      naming.Kind
+	parameter int
+}
+
+type nameFile struct {
+	size  int64
+	at    time.Time
+	names []Name
+}
+
+// frameworkNames has the names that the plugins find, of each file until that changes.
+type frameworkNames struct {
+	naming.Names
+	takers map[Symbol][]taker
+
+	mu   sync.Mutex
+	code map[string][]Name
+	read map[string]nameFile
+}
+
+func calledSymbol(class, function string) Symbol {
+	of := Symbol{Kind: SymbolFunction, Class: strings.ToLower(class), Name: strings.ToLower(function)}
+	if class != token.TextNone {
+		of.Kind = SymbolMethod
+	}
+	return of
+}
+
+func newFrameworkNames(of []naming.Names) *frameworkNames {
+	n := &frameworkNames{takers: map[Symbol][]taker{}, code: map[string][]Name{}, read: map[string]nameFile{}}
+	for _, one := range of {
+		n.Code = append(n.Code, one.Code...)
+		n.Files = append(n.Files, one.Files...)
+		for _, t := range one.Takers {
+			called := calledSymbol(t.Class, t.Function)
+			n.takers[called] = append(n.takers[called], taker{t.Kind, t.Parameter})
+		}
+	}
+	return n
+}
+
+func (n *frameworkNames) drop(path string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	delete(n.code, hostfs.Key(path))
+}
+
+// Names gives the names of a kind that the project gives, sorted, one that is given twice for each
+// place. The files that are not PHP are looked at again each time, and read when they changed.
+func (s *Session) Names(kind naming.Kind) ([]Name, error) {
+	s.gate.read()
+	defer s.gate.leave()
+	n := s.names
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	var found []Name
+	add := func(names []Name) {
+		for _, name := range names {
+			if name.Kind == kind {
+				found = append(found, name)
+			}
+		}
+	}
+	if len(n.Code) > 0 {
+		for _, id := range s.at {
+			add(n.ofCode(&s.files[id]))
+		}
+	}
+	for _, source := range n.Files {
+		if source.Kind != kind {
+			continue
+		}
+		paths, err := source.List()
+		if err != nil {
+			return nil, err
+		}
+		for _, path := range paths {
+			names, err := n.ofFile(s.host, source, path)
+			if err != nil {
+				return nil, err
+			}
+			add(names)
+		}
+	}
+	slices.SortFunc(found, func(x, y Name) int {
+		return cmp.Or(cmp.Compare(x.Text, y.Text), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start))
+	})
+	return found, nil
+}
+
+func (n *frameworkNames) ofCode(f *file) []Name {
+	key := hostfs.Key(f.path)
+	names, known := n.code[key]
+	if known {
+		return names
+	}
+	var opened *phpfile.File
+	for _, source := range n.Code {
+		if !source.In(f.path, f.input.Src) {
+			continue
+		}
+		if opened == nil {
+			opened = phpfile.New(f.path, f.input.Src, f.input.Tree, f.input.Names)
+		}
+		source.Read(opened, func(name string, at ast.Span) {
+			names = append(names, Name{Kind: source.Kind, Text: name, Path: f.path, Span: at})
+		})
+	}
+	n.code[key] = names
+	return names
+}
+
+func (n *frameworkNames) ofFile(fsys fs.FS, source naming.Files, path string) ([]Name, error) {
+	info, err := fs.Stat(fsys, hostfs.Name(path))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	held, known := n.read[path]
+	if known && held.size == info.Size() && held.at.Equal(info.ModTime()) {
+		return held.names, nil
+	}
+	held = nameFile{size: info.Size(), at: info.ModTime()}
+	err = source.Read(path, func() (string, error) { return hostfs.ReadString(fsys, path) }, func(name string, at ast.Span) {
+		held.names = append(held.names, Name{Kind: source.Kind, Text: name, Path: path, Span: at})
+	})
+	if err != nil {
+		return nil, err
+	}
+	n.read[path] = held
+	return held.names, nil
+}
+
+// NameAt gives the string at an offset of a file that a framework takes for a name, also while it
+// is written.
+func (s *Session) NameAt(path string, offset uint32) (use NameUse, ok bool, err error) {
+	if len(s.names.takers) == 0 {
+		return NameUse{}, false, nil
+	}
+	seen, err := s.InspectUses(path)
+	if err != nil {
+		return NameUse{}, false, err
+	}
+	arg, ok := cursor.CallArgAt(seen.Tree, seen.Src, offset)
+	if !ok || arg.Value != cursor.ArgString || arg.InArray {
+		return NameUse{}, false, nil
+	}
+	start := offset - uint32(len(arg.Partial))
+	use = NameUse{Text: arg.Text, Written: arg.Partial, Span: ast.Span{Start: start, End: start + uint32(len(arg.Text))}}
+	s.Read(func(in Declarations) {
+		use.Kind, ok = s.names.taken(seen, in, arg.Call, ast.ArgsOf(arg.Call.Node()).Args().At(arg.Index), arg.Index)
+	})
+	return use, ok, nil
+}
+
+// taken tells which kind of name a call takes for an argument.
+func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Expr, arg ast.Arg, index int) (naming.Kind, bool) {
+	for _, use := range seen.Uses(call.ID()) {
+		of, ok := declared(use, in)
+		if !ok {
+			continue
+		}
+		at := index
+		if !arg.Name().IsNil() {
+			at = slices.IndexFunc(slices.Collect(of.Member.Params()), func(p codex.Param) bool { return p.Name() == arg.Name().Span().Text(seen.Src) })
+		}
+		class := token.TextNone
+		if of.Class != (codex.ClassLike{}) {
+			class = of.Class.Name()
+		}
+		for _, t := range n.takers[calledSymbol(class, of.Member.Name())] {
+			if t.parameter == at {
+				return t.kind, true
+			}
+		}
+	}
+	return 0, false
+}
+
+// NameUses gives where the analysed files write a name of the project, between the quotes.
+func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) ([]Location, error) {
+	var found []Location
+	for _, path := range s.Files() {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if src, err := s.Source(path); err != nil {
+			return nil, err
+		} else if !strings.Contains(src, name) {
+			continue
+		}
+		seen, err := s.InspectUses(path)
+		if err != nil {
+			return nil, err
+		}
+		s.Read(func(in Declarations) {
+			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+				call, ok := ast.As[ast.Expr](n)
+				if !ok {
+					return true
+				}
+				for i, arg := range ast.ArgsOf(n).Args().All() {
+					if text, ok := ast.StringValue(arg.Value(), seen.Src); !ok || text != name {
+						continue
+					}
+					if of, ok := s.names.taken(seen, in, call, arg, i); ok && of == kind {
+						at := arg.Value().Span()
+						found = append(found, Location{Path: path, Span: ast.Span{Start: at.Start + 1, End: at.End - 1}})
+					}
+				}
+				return true
+			})
+		})
+	}
+	return found, nil
+}

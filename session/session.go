@@ -55,6 +55,7 @@ type Session struct {
 	pool     *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
 	offered func() []Completion
+	names   *frameworkNames
 }
 
 type file struct {
@@ -129,7 +130,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
+	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names)}
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
@@ -260,6 +261,7 @@ func (s *Session) hold(path string, in analyzer.Input) {
 }
 
 func (s *Session) drop(path string) *ast.File {
+	s.names.drop(path)
 	key := hostfs.Key(path)
 	id, ok := s.at[key]
 	if !ok {

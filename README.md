@@ -122,6 +122,7 @@ When a file changes, `s.Set(path, src)` tells which files to analyze again.
 | Where does a value come from, and where does it go? | `s.Flow` |
 | Where is this declared and used? What does a rename change? | `s.SymbolsAt`, `s.Declaration`, `s.References` |
 | What can be typed here? | `s.CompletionsAt` |
+| Which routes, views, translations and config keys are there, and what uses them? | `s.Names`, `s.NameUses` |
 | Which classes extend this one? | `s.Read`, `Subtypes`, `Below` |
 | What does a Laravel config key hold once the app has booted? | `config.Read` |
 | Which services, entities, tables or hooks does the framework know? | `symfony.Discover`, `doctrine.Discover`, ... |
@@ -170,6 +171,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | --- | --- |
 | `plugins/all` | List every plugin, each applied to the projects that install its packages |
 | `plugins/<name>` | Teach the analyzer what one framework or library does at run time, and list what it finds: services, entities, tables, hooks, ... |
+| `plugins/naming` | Kinds of names that frameworks have in strings, for a plugin to give |
 | `plugins/laravel/discovery` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |
 | `phpfile` | Read the arrays that config files return |

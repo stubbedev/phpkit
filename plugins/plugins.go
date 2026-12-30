@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -71,6 +72,7 @@ type Facts struct {
 	// Extend is asked for the analyzer's extensions again after every update,
 	// and must not change the codebase.
 	Extend Extend
+	Names  naming.Names
 }
 
 type Extend func(*codex.Codebase) analyzer.Extender
