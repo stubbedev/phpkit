@@ -7,7 +7,6 @@ import (
 
 	"github.com/stubbedev/phpkit/format/internal/docs"
 	"github.com/stubbedev/phpkit/format/internal/tokens"
-	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -38,18 +37,7 @@ func newPhpdocTypesOrder(o *options) fixer {
 }
 
 func (r phpdocTypesOrder) fix(f *file) {
-	f.eachDocBlock(func(b *docs.Block) {
-		for _, a := range b.Tagged(docs.TagsWithTypes...) {
-			if t := a.Type(); t != nil {
-				a.SetTypes(t.Sort(r.compare).Types())
-			}
-			line := b.Lines[a.Start]
-			if at, ok := line.MethodSignature(); ok {
-				sorted := docs.ParseType(string(line[at.Start:at.End])).Sort(r.compare)
-				b.Lines[a.Start] = line[:at.Start] + docs.Line(strings.Join(sorted.Types(), phpdoc.TextUnion)) + line[at.End:]
-			}
-		}
-	})
+	f.changeDocTypes(func(t docs.Type) docs.Type { return t.Sort(r.compare) })
 }
 
 func (r phpdocTypesOrder) compare(a, b docs.Type) int {

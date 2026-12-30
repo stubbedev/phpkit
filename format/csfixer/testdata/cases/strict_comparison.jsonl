@@ -1,0 +1,4 @@
+{"config":{},"expected":"<?php $a === $b;","input":"<?php $a == $b;"}
+{"config":{},"expected":"<?php $a !== $b;","input":"<?php $a != $b;"}
+{"config":{},"expected":"<?php $a !== $b;","input":"<?php $a <> $b;"}
+{"config":{},"expected":"<?php echo \"$a === $b\";"}

@@ -6,6 +6,7 @@ import (
 )
 
 var controlRules = []definition{
+	{name: ruleBraces, priority: 35, build: newBraces},
 	{name: ruleControlStructureBraces, priority: 1, build: plain(controlStructureBraces{})},
 	{name: ruleControlStructureContinuationPosition, priority: 0, build: newControlStructureContinuationPosition},
 	{name: ruleEmptyLoopBody, priority: 39, build: newEmptyLoopBody},

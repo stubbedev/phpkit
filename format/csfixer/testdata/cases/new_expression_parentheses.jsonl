@@ -1,0 +1,42 @@
+{"config":{},"expected":"<?php (new class {});"}
+{"config":{},"expected":"<?php ((new class {}))->bar;"}
+{"config":{},"expected":"<?php new class {}->bar;","input":"<?php (new class {})->bar;"}
+{"config":{},"expected":"<?php  /**/ new /**/ class /**/ {} /**/ ->bar;","input":"<?php ( /**/ new /**/ class /**/ {} /**/ )->bar;"}
+{"config":{},"expected":"<?php new class ($x, (1 + 2) / 3) {}->bar;","input":"<?php (new class ($x, (1 + 2) / 3) {})->bar;"}
+{"config":{},"expected":"<?php new class (new class {}) {}->bar;","input":"<?php (new class (new class {}) {})->bar;"}
+{"config":{},"expected":"<?php new class ($x, (1 + 2) / 3) extends stdClass implements Throwable {}->bar;","input":"<?php (new class ($x, (1 + 2) / 3) extends stdClass implements Throwable {})->bar;"}
+{"config":{},"expected":"<?php new class { public function __construct() { new class {}->bar; } }->bar;","input":"<?php (new class { public function __construct() { (new class {})->bar; } })->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new class {})->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new class {})->bar;","input":"<?php new class {}->bar;"}
+{"config":{},"expected":"<?php (new stdClass());"}
+{"config":{},"expected":"<?php ((new stdClass()));"}
+{"config":{},"expected":"<?php new stdClass()->bar;","input":"<?php (new stdClass())->bar;"}
+{"config":{},"expected":"<?php new \\stdClass()->bar;","input":"<?php (new \\stdClass())->bar;"}
+{"config":{},"expected":"<?php new namespace\\Foo()->bar;","input":"<?php (new namespace\\Foo())->bar;"}
+{"config":{},"expected":"<?php new Name\\Space\\Foo()->bar;","input":"<?php (new Name\\Space\\Foo())->bar;"}
+{"config":{},"expected":"<?php new \\Name\\Space\\Foo()->bar;","input":"<?php (new \\Name\\Space\\Foo())->bar;"}
+{"config":{},"expected":"<?php  /**/ new /**/ \\Name\\Space\\Foo /**/ () /**/ ->bar;","input":"<?php ( /**/ new /**/ \\Name\\Space\\Foo /**/ () /**/ )->bar;"}
+{"config":{},"expected":"<?php new Foo($x, (1 + 2) / 3)->bar;","input":"<?php (new Foo($x, (1 + 2) / 3))->bar;"}
+{"config":{},"expected":"<?php new Foo(new Baz()->m())->bar;","input":"<?php (new Foo((new Baz())->m()))->bar;"}
+{"config":{},"expected":"<?php (new Foo)->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new Foo())->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new Foo())->bar;","input":"<?php new Foo()->bar;"}
+{"config":{},"expected":"<?php new $class()->bar;","input":"<?php (new $class())->bar;"}
+{"config":{},"expected":"<?php  /**/ new /**/ $class /**/ ( /**/ ) /**/ ->bar;","input":"<?php ( /**/ new /**/ $class /**/ ( /**/ ) /**/ )->bar;"}
+{"config":{},"expected":"<?php new $$var()->bar;","input":"<?php (new $$var())->bar;"}
+{"config":{},"expected":"<?php new ${\"var\"}()->bar;","input":"<?php (new ${\"var\"}())->bar;"}
+{"config":{},"expected":"<?php new $obj->prop()->bar;","input":"<?php (new $obj->prop())->bar;"}
+{"config":{},"expected":"<?php new $obj?->prop()->bar;","input":"<?php (new $obj?->prop())->bar;"}
+{"config":{},"expected":"<?php new $obj::$prop()->bar;","input":"<?php (new $obj::$prop())->bar;"}
+{"config":{},"expected":"<?php new SomeClass::$prop()->bar;","input":"<?php (new SomeClass::$prop())->bar;"}
+{"config":{},"expected":"<?php new $obj[\"x\"]()->bar;","input":"<?php (new $obj[\"x\"]())->bar;"}
+{"config":{},"expected":"<?php new $obj[1][2]()->bar;","input":"<?php (new $obj[1][2]())->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new $class)->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new $class())->bar;","input":"<?php new $class()->bar;"}
+{"config":{},"expected":"<?php (new (foo()));"}
+{"config":{},"expected":"<?php ((new (foo())));"}
+{"config":{},"expected":"<?php new (foo())()->bar;","input":"<?php (new (foo())())->bar;"}
+{"config":{},"expected":"<?php  /**/ new /**/ ( /**/ foo() /**/ ) /**/ ( /**/ ) /**/ ->bar;","input":"<?php ( /**/ new /**/ ( /**/ foo() /**/ ) /**/ ( /**/ ) /**/ )->bar;"}
+{"config":{},"expected":"<?php (new (foo()))->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new (foo()))->bar;"}
+{"config":{"use_parentheses":true},"expected":"<?php (new (foo())())->bar;","input":"<?php new (foo())()->bar;"}

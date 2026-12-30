@@ -1,0 +1,14 @@
+{"config":{},"expected":"<?php $a = ' foo\r bar\r\n\nbaz\n  ';","input":"<?php $a = ' foo  \r bar \r\n  \nbaz  \n  ';"}
+{"config":{},"expected":"<?php $a = \" foo\r bar\r\n\nbaz\n  \";","input":"<?php $a = \" foo  \r bar \r\n  \nbaz  \n  \";"}
+{"config":{},"expected":"<?php $a = \"  $foo\n\";","input":"<?php $a = \"  $foo  \n\";"}
+{"config":{},"expected":" foo\r bar\r\nbaz\n","input":" foo  \r bar \r\nbaz  \n  "}
+{"config":{},"expected":"\n<?php foo() ?>\n  foo","input":"  \n<?php foo() ?>  \n  foo"}
+{"config":{},"expected":"<?php foo() ?>\n<?php foo() ?>\n","input":"<?php foo() ?>  \n<?php foo() ?>  \n"}
+{"config":{},"expected":"<?php foo() ?>\n\nfoo","input":"<?php foo() ?>\n  \nfoo"}
+{"config":{},"expected":"<?php foo() ?>foo\n","input":"<?php foo() ?>foo  \n"}
+{"config":{},"expected":"","input":" "}
+{"config":{},"expected":"<?php echo 1; ?>","input":"<?php echo 1; ?> "}
+{"config":{},"expected":"\n<?php\n$a = <<<EOD\n  foo\nbar\n  $a\n$b\n\n   baz\nEOD;\n                ","input":"\n<?php\n$a = <<<EOD\n  foo  \nbar\n  $a \n$b\n    \n   baz  \nEOD;\n                "}
+{"config":{},"expected":"\n<?php\n$a = <<<'EOD'\n  foo\nbar\n\n   baz\nEOD;\n                ","input":"\n<?php\n$a = <<<'EOD'\n  foo  \nbar\n    \n   baz  \nEOD;\n                "}
+{"config":{},"expected":"\n<?php\n    $a = <<<'EOD'\n      foo\n    bar\n\n       baz\n    EOD;\n","input":"\n<?php\n    $a = <<<'EOD'\n      foo  \n    bar\n        \n       baz  \n    EOD;\n"}
+{"config":{},"expected":"<?php $a = b\"  $foo\n\";","input":"<?php $a = b\"  $foo  \n\";"}

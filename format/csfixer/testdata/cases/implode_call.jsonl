@@ -1,0 +1,22 @@
+{"config":{},"expected":"<?php implode('', [1,2,3]);"}
+{"config":{},"expected":"<?php implode(\"\", $foo);"}
+{"config":{},"expected":"<?php implode($foo, $bar);"}
+{"config":{},"expected":"<?php $arrayHelper->implode($foo);"}
+{"config":{},"expected":"<?php ArrayHelper::implode($foo);"}
+{"config":{},"expected":"<?php ArrayHelper\\implode($foo);"}
+{"config":{},"expected":"<?php define(\"implode\", \"foo\"); implode; bar($baz);"}
+{"config":{},"expected":"<?php implode(\"\", $foo);","input":"<?php implode($foo, \"\");"}
+{"config":{},"expected":"<?php \\implode(\"\", $foo);","input":"<?php \\implode($foo, \"\");"}
+{"config":{},"expected":"<?php implode(\"Lorem ipsum dolor sit amet\", $foo);","input":"<?php implode($foo, \"Lorem ipsum dolor sit amet\");"}
+{"config":{},"expected":"<?php implode('', $foo);","input":"<?php implode($foo);"}
+{"config":{},"expected":"<?php IMPlode(\"\", $foo);","input":"<?php IMPlode($foo, \"\");"}
+{"config":{},"expected":"<?php implode(\"\",$foo);","input":"<?php implode($foo,\"\");"}
+{"config":{},"expected":"<?php implode(\"\", $weirdStuff[mt_rand($min, getMax()) + 200]);","input":"<?php implode($weirdStuff[mt_rand($min, getMax()) + 200], \"\");"}
+{"config":{},"expected":"<?php\n                implode(\n                    \"\",\n                    $foo\n                );","input":"<?php\n                implode(\n                    $foo,\n                    \"\"\n                );"}
+{"config":{},"expected":"<?php\n                implode(\n                    '', $foo\n                );","input":"<?php\n                implode(\n                    $foo\n                );"}
+{"config":{},"expected":"<?php\nimplode(# 1\n\"\"/* 2.1 */,# 2.2\n$foo# 3\n);","input":"<?php\nimplode(# 1\n$foo/* 2.1 */,# 2.2\n\"\"# 3\n);"}
+{"config":{},"expected":"<?php\nimplode(# 1\n# 2\n'', $foo# 3\n# 4\n)# 5\n;","input":"<?php\nimplode(# 1\n# 2\n$foo# 3\n# 4\n)# 5\n;"}
+{"config":{},"expected":"<?php\nimplode('', $a);implode('', $a);implode('', $a);implode('', $a);implode('', $a);implode('', $a);\n// comment for testing\nimplode('', $a);implode('', $a);implode('', $a);implode('', $a);implode('', $a);implode('', $a);\n","input":"<?php\nimplode($a);implode($a);implode($a);implode($a);implode($a);implode($a);\n// comment for testing\nimplode($a);implode($a);implode($a);implode($a);implode($a);implode($a);\n"}
+{"config":{},"expected":"<?php implode(\"\", $foo, );","input":"<?php implode($foo, \"\", );"}
+{"config":{},"expected":"<?php implode('', $foo, );","input":"<?php implode($foo, );"}
+{"config":{},"expected":"<?php\n                implode(\n                    \"\",\n                    $foo,\n                );","input":"<?php\n                implode(\n                    $foo,\n                    \"\",\n                );"}

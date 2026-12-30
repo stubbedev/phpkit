@@ -1,0 +1,19 @@
+{"config":{},"expected":"<?php /** @tagNotSupportingTypes string[] */"}
+{"config":{},"expected":"<?php /** @var array<string, int> */"}
+{"config":{},"expected":"<?php /** @var array<int, array<string, bool>> */"}
+{"config":{},"expected":"<?php /** @var array<class-string<Foo>, bool> */"}
+{"config":{},"expected":"<?php /** @var array<int<1, 10>, bool> */"}
+{"config":{},"expected":"<?php /** @var array<Foo::BAR_*, bool> */"}
+{"config":{},"expected":"<?php /** @var array<'foo'|'bar', bool> */"}
+{"config":{},"expected":"<?php /** @var array{} */"}
+{"config":{},"expected":"<?php /** @var array{string, string, string} */"}
+{"config":{},"expected":"<?php /** @var array{\"a\", \"b[]\", \"c\"} */"}
+{"config":{},"expected":"<?php /** @var array{'a', 'b[]', 'c'} */"}
+{"config":{},"expected":"<?php /** @var list<Foo> */","input":"<?php /** @var array<Foo> */"}
+{"config":{},"expected":"<?php /** @var list<Foo> */","input":"<?php /** @var ARRAY<Foo> */"}
+{"config":{},"expected":"<?php /** @var ?list<Foo> */","input":"<?php /** @var ?array<Foo> */"}
+{"config":{},"expected":"<?php /** @var list<bool>|list<float>|list<int>|list<string> */","input":"<?php /** @var array<bool>|list<float>|array<int>|list<string> */"}
+{"config":{},"expected":"<?php /** @var non-empty-list<string> */","input":"<?php /** @var non-empty-array<string> */"}
+{"config":{},"expected":"<?php /** @var array{string, list<array{Foo, list<int>, Bar}>} */","input":"<?php /** @var array{string, array<array{Foo, array<int>, Bar}>} */"}
+{"config":{},"expected":"<?php /** @var list<int<1, 10>> */","input":"<?php /** @var array<int<1, 10>> */"}
+{"config":{},"expected":"<?php\n/** @var list<Foo> */\n/** @var \\SplFixedArray<Foo> */\n/** @var \\KůňArray<Foo> */\n/** @var \\My_Array<Foo> */\n/** @var \\My2Array<Foo> */","input":"<?php\n/** @var array<Foo> */\n/** @var \\SplFixedArray<Foo> */\n/** @var \\KůňArray<Foo> */\n/** @var \\My_Array<Foo> */\n/** @var \\My2Array<Foo> */"}

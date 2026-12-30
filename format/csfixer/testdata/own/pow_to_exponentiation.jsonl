@@ -1,0 +1,1 @@
+{"config":{},"expected":"<?php echo (($a+1)**2)**(($b+1)**2);","input":"<?php echo pow(pow($a+1,2),pow($b+1,2));"}

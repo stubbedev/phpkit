@@ -1,0 +1,31 @@
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo \"Hello World !\";","input":"<?php echo \"​Hello World !\";"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo \"Hello World !\";","input":"<?php echo \"​​​​​​Hello World !\";"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php\n// echo\necho \"Hello World !\";","input":"<?php\n// ec​ho\necho \"Hello World !\";"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php\n\n                /**\n                 * @param string $p Param\n                 */\n                function f(string $p)\n                {\n                    echo $p;\n                }","input":"<?php\n\n                /**\n                 * @param ​string $p Param\n                 */\n                function f(string $p)\n                {\n                    echo $p;\n                }"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo \"$a[0] ${a}\";","input":"<?php echo \"$a​[0]​ ${a​}\";"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo '12345';?>abc<?php ?>","input":"<?php echo '123​45';?>a​bc<?php ?>"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo \"${foo bar} is great!\";"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo $foo bar;"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php /* foo *​/ bar */"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php /** foo *​/ bar */"}
+{"config":{"use_escape_sequences_in_strings":false},"expected":"<?php echo b\"Hello World !\";","input":"<?php echo b\"​Hello World !\";"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php\n\n                /**\n                 * @param string $p Param\n                 */\n                function f(string $p)\n                {\n                    echo $p;\n                }","input":"<?php\n\n                /**\n                 * @param ​string $p Param\n                 */\n                function f(string $p)\n                {\n                    echo $p;\n                }"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo 'FooBar\\\\';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Foo\\u{200b}Bar\";","input":"<?php echo \"Foo​Bar\";"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Foo\\u{200b}Bar\";","input":"<?php echo 'Foo​Bar';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Foo\\u{200b} Bar \\\\n \\\\ \\$variableToEscape\";","input":"<?php echo 'Foo​ Bar \\n \\ $variableToEscape';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo <<<'TXT'\nFooBar\\\nTXT;\n"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo <<<TXT\nFoo\\u{200b}Bar\nTXT;\n","input":"<?php echo <<<TXT\nFoo​Bar\nTXT;\n"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo <<<TXT\nFoo\\u{200b}Bar\nTXT;\n","input":"<?php echo <<<'TXT'\nFoo​Bar\nTXT;\n"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo <<<TXT\nFoo\\u{200b} Bar \\\\n \\\\ \\$variableToEscape\nTXT;\n","input":"<?php echo <<<'TXT'\nFoo​ Bar \\n \\ $variableToEscape\nTXT;\n"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo '。';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Double \\\" quote \\u{200b} inside\";","input":"<?php echo 'Double \" quote ​ inside';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Single ' quote \\u{200b} inside\";","input":"<?php echo 'Single \\' quote ​ inside';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo <<<STRING\n    Quotes ' and \" to be handled \\u{200b} properly \\\\' and \\\\\"\nSTRING\n;","input":"<?php echo <<<'STRING'\n    Quotes ' and \" to be handled ​ properly \\' and \\\"\nSTRING\n;"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"\\\\\\u{200b}\\\"\";","input":"<?php echo '\\\\​\"';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"\\\\\\u{200b}'\";","input":"<?php echo '\\\\​\\'';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Backslash 1 \\\\ \\u{200b}\";","input":"<?php echo 'Backslash 1 \\ ​';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Backslash 2 \\\\ \\u{200b}\";","input":"<?php echo 'Backslash 2 \\\\ ​';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Backslash 3 \\\\\\\\ \\u{200b}\";","input":"<?php echo 'Backslash 3 \\\\\\ ​';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php echo \"Backslash 4 \\\\\\\\ \\u{200b}\";","input":"<?php echo 'Backslash 4 \\\\\\\\ ​';"}
+{"config":{"use_escape_sequences_in_strings":true},"expected":"<?php \"String in single quotes, having non-breaking space: \\u{a0}, linebreak: \n, and single quote inside: ' is a dangerous mix.\";","input":"<?php 'String in single quotes, having non-breaking space:  , linebreak: \n, and single quote inside: \\' is a dangerous mix.';"}

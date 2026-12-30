@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php /** Opening DocBlock */"}
+{"config":{},"expected":"<?php /* Opening comment */","input":"<?php /*** Opening comment */"}
+{"config":{},"expected":"<?php /*\\ Opening false-DocBlock */","input":"<?php /**\\ Opening false-DocBlock */"}
+{"config":{},"expected":"<?php /** Closing DocBlock */","input":"<?php /** Closing DocBlock ***/"}
+{"config":{},"expected":"<?php /* Closing comment */","input":"<?php /* Closing comment ***/"}
+{"config":{},"expected":"<?php /**/","input":"<?php /***/"}
+{"config":{},"expected":"<?php /**/","input":"<?php /********/"}
+{"config":{},"expected":"<?php\n\n/*\n * WUT\n */","input":"<?php\n\n/********\n * WUT\n ********/"}
+{"config":{},"expected":"<?php\n\n/*\\\n * False DocBlock\n */","input":"<?php\n\n/**\\\n * False DocBlock\n */"}
+{"config":{},"expected":"<?php\n# Hash\n#*** Hash asterisk\n// Slash\n//*** Slash asterisk\n\n/*\n/**\n/***\nWeird multiline comment\n*/\n"}

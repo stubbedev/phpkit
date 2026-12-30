@@ -152,9 +152,7 @@ func (f *file) mergeConstantStrings(first quotedString, dot int, second quotedSt
 
 func (f *file) mergeStringsWithVariables(first quotedString, dot int, second quotedString) {
 	content := f.meaningfulContent(first) + f.meaningfulContent(second)
-	for i := second.End; i >= second.Start; i = f.Prev(i) {
-		f.ClearMerging(i)
-	}
+	f.clearCode(second.Span)
 	f.clearConcat(dot)
 	for i := first.End; i > first.Start; i = f.Prev(i) {
 		f.ClearMerging(i)

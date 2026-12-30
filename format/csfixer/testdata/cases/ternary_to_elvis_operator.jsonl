@@ -1,0 +1,76 @@
+{"config":{},"expected":"<?php $z = $a += $b ?  : $c;","input":"<?php $z = $a += $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a -= $b ?  : $c;","input":"<?php $z = $a -= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a *= $b ?  : $c;","input":"<?php $z = $a *= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a **= $b ?  : $c;","input":"<?php $z = $a **= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a /= $b ?  : $c;","input":"<?php $z = $a /= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a .= $b ?  : $c;","input":"<?php $z = $a .= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a %= $b ?  : $c;","input":"<?php $z = $a %= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a &= $b ?  : $c;","input":"<?php $z = $a &= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a |= $b ?  : $c;","input":"<?php $z = $a |= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a ^= $b ?  : $c;","input":"<?php $z = $a ^= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a <<= $b ?  : $c;","input":"<?php $z = $a <<= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $z = $a >>= $b ?  : $c;","input":"<?php $z = $a >>= $b ? $b : $c;"}
+{"config":{},"expected":"<?php $a ?  : 1; $a ?  : 1; $a ?  : 1; $a ?  : 1; $a ?  : 1; $a ?  : 1; $a ?  : 1;","input":"<?php $a ? $a : 1; $a ? $a : 1; $a ? $a : 1; $a ? $a : 1; $a ? $a : 1; $a ? $a : 1; $a ? $a : 1;"}
+{"config":{},"expected":"<?php $z = $z ?  : \"a\";","input":"<?php $z = $z ? $z : \"a\";"}
+{"config":{},"expected":"<?php ${\"foo\"} ?  : \"a\";","input":"<?php ${\"foo\"} ? ${\"foo\"} : \"a\";"}
+{"config":{},"expected":"<?php $z::$a()[1] ?  : 1;","input":"<?php $z::$a()[1] ? $z::$a()[1] : 1;"}
+{"config":{},"expected":"<?php $z->$a ?  : 1;","input":"<?php $z->$a ? $z->$a : 1;"}
+{"config":{},"expected":"<?php $z = $z ?  : 1;","input":"<?php $z = $z ? $z : 1;"}
+{"config":{},"expected":"<?php $z = $z ?  : 1.1;","input":"<?php $z = $z ? $z : 1.1;"}
+{"config":{},"expected":"<?php $z = $a ?  : foo();","input":"<?php $z = $a ? $a : foo();"}
+{"config":{},"expected":"<?php $z = $a ?  : \\foo();","input":"<?php $z = $a ? $a : \\foo();"}
+{"config":{},"expected":"<?php $z = 1 ?  : $z;","input":"<?php $z = 1 ? 1 : $z;"}
+{"config":{},"expected":"<?php $z = 1.1 ?  : $z;","input":"<?php $z = 1.1 ? 1.1 : $z;"}
+{"config":{},"expected":"<?php $z = \"a\" ?  : \"b\";","input":"<?php $z = \"a\" ? \"a\" : \"b\";"}
+{"config":{},"expected":"<?php $z = foo() ?  : $a;","input":"<?php $z = foo() ? foo() : $a;"}
+{"config":{},"expected":"<?php $z = \\foo() ?  : $a;","input":"<?php $z = \\foo() ? \\foo() : $a;"}
+{"config":{},"expected":"<?php 1 ?  : $z->$a;","input":"<?php 1 ? 1 : $z->$a;"}
+{"config":{},"expected":"<?php 1 ?  : $z::$a()[1];","input":"<?php 1 ? 1 : $z::$a()[1];"}
+{"config":{},"expected":"<?php $a ?  : ${\"foo\"};","input":"<?php $a ? $a : ${\"foo\"};"}
+{"config":{},"expected":"<?php {$b ?  : 1;}","input":"<?php {$b ? $b : 1;}"}
+{"config":{},"expected":"<?php {echo 1;} $c = $c ?  : 1;","input":"<?php {echo 1;} $c = $c ? $c : 1;"}
+{"config":{},"expected":"<?php $d ?  : 1;","input":"<?php $d ? ($d) : 1;"}
+{"config":{},"expected":"<?php $d ?  : 1;","input":"<?php $d ? (($d)) : 1;"}
+{"config":{},"expected":"<?php ($d) ?  : 1;","input":"<?php ($d) ? $d : 1;"}
+{"config":{},"expected":"<?php ($d) ?  : 1;","input":"<?php ($d) ? (($d)) : 1;"}
+{"config":{},"expected":"<?php\n                a($d) ? $d : 1;\n                $d ? a($d) : 1;\n            "}
+{"config":{},"expected":"<?php ; $e ?  : 1;","input":"<?php ; $e ? $e : 1;"}
+{"config":{},"expected":"<?php $foo8 = $bar[0] ?  : $foo;","input":"<?php $foo8 = $bar[0] ? $bar[0] : $foo;"}
+{"config":{},"expected":"<?php $foo7 = $_GET[$a] ?  : $foo;","input":"<?php $foo7 = $_GET[$a] ? $_GET[$a] : $foo;"}
+{"config":{},"expected":"<?php $foo6 = $bar[$a][0][$a ? 1 : 2][2] ? /* 1 *//* 2 *//* 3 */    /* 4 */ : $foo;","input":"<?php $foo6 = $bar[$a][0][$a ? 1 : 2][2] ? $bar/* 1 */[$a]/* 2 */[0]/* 3 */[$a ? 1 : 2]/* 4 */[2] : $foo;"}
+{"config":{},"expected":"<?php ; 2 ?  : 1;","input":"<?php ; 2 ? 2 : 1;"}
+{"config":{},"expected":"<?php\n                $bar1[0][1] = $bar[0][1] ? $bar[0][1] + 1 : $bar[0][1];\n                $bar2[0] = $bar[0] ? $bar[0] + 1 : $bar[0];\n\n                $bar3[0][1] = $bar[0][1] ? ++$bar[0][1] : $bar[0][1];\n                $bar4[0] = $bar[0] ? --$bar[0] : $bar[0];\n            "}
+{"config":{},"expected":"<?php\n                $foo77 = $foo ? \"$foo\" : $foo;\n                $foo77 = $foo ? '$foo' : $foo;\n            "}
+{"config":{},"expected":"<?php $a /* a */ = /* b */ $a /* c */ ? /* d */  /* e */ : /* f */ 1;","input":"<?php $a /* a */ = /* b */ $a /* c */ ? /* d */ $a /* e */ : /* f */ 1;"}
+{"config":{},"expected":"<?php $foo = $bar/* a */?/* b *//* c */:/* d */$baz;","input":"<?php $foo = $bar/* a */?/* b */$bar/* c */:/* d */$baz;"}
+{"config":{},"expected":"<?php $b?:$c;","input":"<?php $b?$b:$c;"}
+{"config":{},"expected":"<?php $b?:$c;$f=$b?:$c;","input":"<?php $b?$b:$c;$f=$b?$b:$c;"}
+{"config":{},"expected":"<?php\n                $foo = $bar\n                    ? \n                    : $foo;\n            ","input":"<?php\n                $foo = $bar\n                    ? $bar\n                    : $foo;\n            "}
+{"config":{},"expected":"<?php\n                $foo = $bar # 1\n                    ?  # 2\n                    : $foo; # 3\n            ","input":"<?php\n                $foo = $bar # 1\n                    ? $bar # 2\n                    : $foo; # 3\n            "}
+{"config":{},"expected":"<?php foo($a ?  : $b, $c ?  : $d);","input":"<?php foo($a ? $a : $b, $c ? $c : $d);"}
+{"config":{},"expected":"<?php $j[$b ?  : $c];","input":"<?php $j[$b ? $b : $c];"}
+{"config":{},"expected":"<?php foo($a[0] ?  : $b[0], $c[0] ?  : $d[0]);","input":"<?php foo($a[0] ? $a[0] : $b[0], $c[0] ? $c[0] : $d[0]);"}
+{"config":{},"expected":"<?php $a + 1 ?    : $b;","input":"<?php $a + 1 ? $a + 1 : $b;"}
+{"config":{},"expected":"<?php\n\n$a ?  : <<<EOT\n\nEOT;\n\n$a ?  : <<<'EOT'\n\nEOT;\n\n<<<EOT\n\nEOT\n? \n: $a\n;\n\n<<<'EOT'\n\nEOT\n? \n: $a\n;\n","input":"<?php\n\n$a ? $a : <<<EOT\n\nEOT;\n\n$a ? $a : <<<'EOT'\n\nEOT;\n\n<<<EOT\n\nEOT\n? <<<EOT\n\nEOT\n: $a\n;\n\n<<<'EOT'\n\nEOT\n? <<<'EOT'\n\nEOT\n: $a\n;\n"}
+{"config":{},"expected":"<?php @foo() ?  : 1;","input":"<?php @foo() ? @foo() : 1;"}
+{"config":{},"expected":"<?php\n                $f = !foo() ?  : 1;\n                $f = !$a ?  : 1;\n                $f = $a[1][!$a][@foo()] ?  : 1;\n                $f = !foo() ?  : 1;\n            ","input":"<?php\n                $f = !foo() ? !foo() : 1;\n                $f = !$a ? !$a : 1;\n                $f = $a[1][!$a][@foo()] ? $a[1][!$a][@foo()] : 1;\n                $f = !foo() ? !foo() : 1;\n            "}
+{"config":{},"expected":"<?php $foo = $foo ? $bar : $foo;"}
+{"config":{},"expected":"<?php $foo1 = $bar[$a][0][1][2] ? 123 : $foo;"}
+{"config":{},"expected":"<?php $foo2 = $bar[$a] ? $bar[$b] : $foo;"}
+{"config":{},"expected":"<?php $foo2a = $bar[$a] ? $bar[$a][1] : $foo;"}
+{"config":{},"expected":"<?php $foo2b = $bar[$a][1] ? $bar[$a] : $foo;"}
+{"config":{},"expected":"<?php $foo3 = $bar[$a][1] ? $bar[$a][2] : $foo;"}
+{"config":{},"expected":"<?php $foo4 = 1 + $bar[0] ? $bar[0] : $foo;"}
+{"config":{},"expected":"<?php $foo = $bar ? $$bar : 1;"}
+{"config":{},"expected":"<?php $foo = !empty($bar) ? $bar : $baz;"}
+{"config":{},"expected":"<?php $foo = !!$bar ? $bar : $baz;"}
+{"config":{},"expected":"<?php $f = 1 + $f ? $f : 1;"}
+{"config":{},"expected":"<?php $g = $g ? $g - 1 : 1;"}
+{"config":{},"expected":"<?php\n                $c = ++$a ? ++$a : $b;\n                $c = (++$a) ? (++$a) : $b;\n                $c = ($a++) ? ($a++) : $b;\n                $c = fooBar(++$a) ? fooBar(++$a) : $b;\n                $c = [++$a] ? [++$a] : $b;\n            "}
+{"config":{},"expected":"<?php\n                $c = --$a ? --$a : $b;\n                $c = (--$a) ? (--$a) : $b;\n                $c = ($a--) ? ($a--) : $b;\n                $c = fooBar(--$a) ? fooBar(--$a) : $b;\n                $c = [--$a] ? [--$a] : $b;\n            "}
+{"config":{},"expected":"<?= $a ?  : $b ?>","input":"<?= $a ? $a : $b ?>"}
+{"config":{},"expected":"<?php new class() extends Foo {} ? new class{} : $a;"}
+{"config":{},"expected":"<?php $a ?  : new class{};","input":"<?php $a ? $a : new class{};"}
+{"config":{},"expected":"<?php $a ?  : new class($a) extends Foo {};","input":"<?php $a ? $a : new class($a) extends Foo {};"}
+{"config":{},"expected":"<?php\n\nfunction test(#[TestAttribute] ?User $user) {}\n"}
+{"config":{},"expected":"<?php\n\nfunction test(#[TestAttribute] ?User $user = null) {}\n"}

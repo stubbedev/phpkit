@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/stubbedev/phpkit/format/internal/docs"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -48,6 +49,23 @@ func (f *file) replaceDocTypes(replace func(name string) string) {
 				}
 				return t
 			}).Text})
+		}
+	})
+}
+
+// changeDocTypes puts what a function gives for the whole type of each annotation in the place of it,
+// and does so for the signature of each @method.
+func (f *file) changeDocTypes(change func(t docs.Type) docs.Type) {
+	f.eachDocBlock(func(b *docs.Block) {
+		for _, a := range b.Tagged(docs.TagsWithTypes...) {
+			if t := a.Type(); t != nil {
+				a.SetTypes(change(*t).Types())
+			}
+			line := b.Lines[a.Start]
+			if at, ok := line.MethodSignature(); ok {
+				signature := change(docs.ParseType(string(line[at.Start:at.End])))
+				b.Lines[a.Start] = line[:at.Start] + docs.Line(strings.Join(signature.Types(), phpdoc.TextUnion)) + line[at.End:]
+			}
 		}
 	})
 }

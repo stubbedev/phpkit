@@ -1,0 +1,47 @@
+{"config":{},"expected":"<?php $var1 = \"My name is {$name}!\"; $var2 = \"My name is {$name}!\"; $var3 = \"My name is {$name}!\"; $var4 = \"My name is {$name}!\"; $var5 = \"My name is {$name}!\"; $var6 = \"My name is {$name}!\"; $var7 = \"My name is {$name}!\"; $var8 = \"My name is {$name}!\"; $var9 = \"My name is {$name}!\"; $var10 = \"My name is {$name}!\"; $var11 = \"My name is {$name}!\"; $var12 = \"My name is {$name}!\"; $var13 = \"My name is {$name}!\"; $var14 = \"My name is {$name}!\";","input":"<?php $var1 = \"My name is $name!\"; $var2 = \"My name is $name!\"; $var3 = \"My name is $name!\"; $var4 = \"My name is $name!\"; $var5 = \"My name is $name!\"; $var6 = \"My name is $name!\"; $var7 = \"My name is $name!\"; $var8 = \"My name is $name!\"; $var9 = \"My name is $name!\"; $var10 = \"My name is $name!\"; $var11 = \"My name is $name!\"; $var12 = \"My name is $name!\"; $var13 = \"My name is $name!\"; $var14 = \"My name is $name!\";"}
+{"config":{},"expected":"<?php $a = \"My name is {$name}!\";","input":"<?php $a = \"My name is $name!\";"}
+{"config":{},"expected":"<?php \"My name is {$james}{$bond}!\";","input":"<?php \"My name is $james$bond!\";"}
+{"config":{},"expected":"<?php $a = <<<EOF\nMy name is {$name}!\nEOF;\n","input":"<?php $a = <<<EOF\nMy name is $name!\nEOF;\n"}
+{"config":{},"expected":"<?php $a = \"{$b}\";","input":"<?php $a = \"$b\";"}
+{"config":{},"expected":"<?php $a = \"{$b} start\";","input":"<?php $a = \"$b start\";"}
+{"config":{},"expected":"<?php $a = \"end {$b}\";","input":"<?php $a = \"end $b\";"}
+{"config":{},"expected":"<?php $a = <<<EOF\n{$b}\nEOF;\n","input":"<?php $a = <<<EOF\n$b\nEOF;\n"}
+{"config":{},"expected":"<?php $a = 'My name is $name!';"}
+{"config":{},"expected":"<?php $a = \"My name is \" . $name;"}
+{"config":{},"expected":"<?php $a = \"My name is {$name}!\";"}
+{"config":{},"expected":"<?php $a = <<<EOF\nMy name is {$name}!\nEOF;\n"}
+{"config":{},"expected":"<?php $a = \"My name is {$user->name}\";"}
+{"config":{},"expected":"<?php $a = <<<EOF\nMy name is {$user->name}\nEOF;\n"}
+{"config":{},"expected":"<?php $a = <<<'EOF'\n$b\nEOF;\n"}
+{"config":{},"expected":"<?php $a = \"My name is {$object->property} !\";","input":"<?php $a = \"My name is $object->property !\";"}
+{"config":{},"expected":"<?php $a = \"My name is {$array[1]} !\";","input":"<?php $a = \"My name is $array[1] !\";"}
+{"config":{},"expected":"<?php $a = \"My name is {$array['foo']} !\";","input":"<?php $a = \"My name is $array[foo] !\";"}
+{"config":{},"expected":"<?php $a = \"My name is {$array[$foo]} !\";","input":"<?php $a = \"My name is $array[$foo] !\";"}
+{"config":{},"expected":"<?php $a = \"My name is {$array[$foo]}[{$bar}] !\";","input":"<?php $a = \"My name is $array[$foo][$bar] !\";"}
+{"config":{},"expected":"<?php $a = \"Closure not allowed {$closure}() text\";","input":"<?php $a = \"Closure not allowed $closure() text\";"}
+{"config":{},"expected":"<?php $a = \"Complex object chaining not allowed {$object->property}->method()->array[1] text\";","input":"<?php $a = \"Complex object chaining not allowed $object->property->method()->array[1] text\";"}
+{"config":{},"expected":"<?php $a = \"Complex array chaining not allowed {$array[1]}[2][MY_CONSTANT] text\";","input":"<?php $a = \"Complex array chaining not allowed $array[1][2][MY_CONSTANT] text\";"}
+{"config":{},"expected":"<?php $a = \"Concatenation: {$james}{$bond}{$object->property}{$array[1]}!\";","input":"<?php $a = \"Concatenation: $james$bond$object->property$array[1]!\";"}
+{"config":{},"expected":"<?php $a = \"{$a->b} start\";","input":"<?php $a = \"$a->b start\";"}
+{"config":{},"expected":"<?php $a = \"end {$a->b}\";","input":"<?php $a = \"end $a->b\";"}
+{"config":{},"expected":"<?php $a = \"{$a[1]} start\";","input":"<?php $a = \"$a[1] start\";"}
+{"config":{},"expected":"<?php $a = \"end {$a[1]}\";","input":"<?php $a = \"end $a[1]\";"}
+{"config":{},"expected":"<?php $a = b\"{$a->b} start\";","input":"<?php $a = b\"$a->b start\";"}
+{"config":{},"expected":"<?php $a = b\"end {$a->b}\";","input":"<?php $a = b\"end $a->b\";"}
+{"config":{},"expected":"<?php $a = b\"{$a[1]} start\";","input":"<?php $a = b\"$a[1] start\";"}
+{"config":{},"expected":"<?php $a = b\"end {$a[1]}\";","input":"<?php $a = b\"end $a[1]\";"}
+{"config":{},"expected":"<?php $a = B\"{$a->b} start\";","input":"<?php $a = B\"$a->b start\";"}
+{"config":{},"expected":"<?php $a = B\"end {$a->b}\";","input":"<?php $a = B\"end $a->b\";"}
+{"config":{},"expected":"<?php $a = B\"{$a[1]} start\";","input":"<?php $a = B\"$a[1] start\";"}
+{"config":{},"expected":"<?php $a = B\"end {$a[1]}\";","input":"<?php $a = B\"end $a[1]\";"}
+{"config":{},"expected":"<?php $a = \"*{$a[0]}{$b[1]}X{$c[2]}{$d[3]}\";","input":"<?php $a = \"*$a[0]$b[1]X$c[2]$d[3]\";"}
+{"config":{},"expected":"<?php $a = `echo $foo`;"}
+{"config":{},"expected":"<?php $a = \"My name is {$name}!\"; $a = `echo $foo`; $a = \"{$a->b} start\";","input":"<?php $a = \"My name is $name!\"; $a = `echo $foo`; $a = \"$a->b start\";"}
+{"config":{},"expected":"<?php $mobileNumberVisible = \"***-***-{$last4Digits[0]}{$last4Digits[1]}-{$last4Digits[2]}{$last4Digits[3]}\";","input":"<?php $mobileNumberVisible = \"***-***-$last4Digits[0]$last4Digits[1]-$last4Digits[2]$last4Digits[3]\";"}
+{"config":{},"expected":"<?php $pair = \"{$foo} {$bar[0]}\";","input":"<?php $pair = \"$foo {$bar[0]}\";"}
+{"config":{},"expected":"<?php $pair = \"{$foo}{$bar[0]}\";","input":"<?php $pair = \"$foo{$bar[0]}\";"}
+{"config":{},"expected":"<?php $a = \"My name is {$array[-1]} !\";","input":"<?php $a = \"My name is $array[-1] !\";"}
+{"config":{},"expected":"<?php $a = \"{$a[-1]} start\";","input":"<?php $a = \"$a[-1] start\";"}
+{"config":{},"expected":"<?php $a = \"end {$a[-1]}\";","input":"<?php $a = \"end $a[-1]\";"}
+{"config":{},"expected":"<?php $a = b\"end {$a[-1]}\";","input":"<?php $a = b\"end $a[-1]\";"}
+{"config":{},"expected":"<?php $a = B\"end {$a[-1]}\";","input":"<?php $a = B\"end $a[-1]\";"}

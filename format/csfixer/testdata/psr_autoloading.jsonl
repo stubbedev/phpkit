@@ -1,0 +1,202 @@
+{"config":{},"expected":"<?php class PsrAutoloadingFixerTest {}","input":"<?php class Foo {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php interface PsrAutoloadingFixerTest {}","input":"<?php interface Foo {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php trait PsrAutoloadingFixerTest {}","input":"<?php trait Foo {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php abstract class PsrAutoloadingFixerTest {}","input":"<?php abstract class WrongName {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php final class PsrAutoloadingFixerTest {}","input":"<?php final class WrongName {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php class PsrAutoloadingFixerTest {}","input":"<?php class FooFooFooFooFooFooFooFooFooFooFooFooFoo {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php class PsrAutoloadingFixerTest {}","input":"<?php class psrautoloadingfixertest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace Foo; class PsrAutoloadingFixerTest {}","input":"<?php namespace Foo; class psrautoloadingfixertest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php class Basic_PsrAutoloadingFixerTest {}","input":"<?php class BASIC_PSRAUTOLOADINGFIXERTEST {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php class Fixer_Basic_PsrAutoloadingFixerTest {}","input":"<?php class FIXER_BASIC_PSRAUTOLOADINGFIXERTEST {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php class PsrAutoloadingFixerTest {}","input":"<?php class Aaaaa_Bbbbb_PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/.."},"expected":"<?php class Basic_PsrAutoloadingFixerTest {}","input":"<?php class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/../.."},"expected":"<?php class Fixer_Basic_PsrAutoloadingFixerTest {}","input":"<?php class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../Test"},"expected":"<?php namespace Basic; class Foobar {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php interface Foo {} class Bar {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/../.."},"expected":"<?php namespace Fixer\\Basic; class PsrAutoloadingFixerTest {}","input":"<?php namespace Fixer\\BASIC; class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace Foo\\Helpers; function helper() {}; namespace Foo\\Domain; class Feature {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace /* namespace here */ PhpCsFixer\\Tests\\Fixer\\Basic; class /* hi there */ PsrAutoloadingFixerTest /* hello */ {} /* class end */","input":"<?php namespace /* namespace here */ PhpCsFixer\\Tests\\Fixer\\Basic; class /* hi there */ Foo /* hello */ {} /* class end */","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace Foo\\Bar\\Baz\\FIXER\\Basic; class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace /* hi there */ Foo\\Bar\\Baz\\FIXER\\Basic; class /* hi there */ PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/../.."},"expected":"<?php namespace Foo\\Bar\\Baz\\Fixer\\Basic; class PsrAutoloadingFixerTest {}","input":"<?php namespace Foo\\Bar\\Baz\\FIXER\\Basic; class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/../.."},"expected":"<?php namespace /* hi there */ Foo\\Bar\\Baz\\Fixer\\Basic; class /* hi there */ PsrAutoloadingFixerTest {}","input":"<?php namespace /* hi there */ Foo\\Bar\\Baz\\FIXER\\Basic; class /* hi there */ PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace Foo\\Bar\\Baz; class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic"},"expected":"<?php namespace Foo\\Bar\\Baz; class PsrAutoloadingFixerTest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../../src"},"expected":"<?php\nnamespace PhpCsFixer\\Fixer;\nclass FixerInterface {}\n","input":"<?php\nnamespace PhpCsFixer\\fixer;\nclass FixerInterface {}\n","file":"src/Fixer/FixerInterface.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../../src"},"expected":"<?php\nclass Fixer_Basic_PsrAutoloadingFixer {}\n","input":"<?php\nclass Fixer_bASIc_PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../../src"},"expected":"<?php\nnamespace PhpCsFixer\\Fixer;\nclass FixerInterface {}\n","input":"<?php\nnamespace PhpCsFixer\\Fixer;\nclass fixerinterface {}\n","file":"src/Fixer/FixerInterface.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\ninterface SomeInterfaceToBeUsedInTests {}\nclass blah {}\n/* class foo */","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\ninterface SomeInterfaceToBeUsedInTests {}\nnamespace AnotherNamespace;\nclass blah {}\n/* class foo */","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nclass PsrAutoloadingFixerTest {}\n/* class foo */\n","input":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nclass blah {}\n/* class foo */\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nabstract class PsrAutoloadingFixerTest {}\n/* class foo */\n","input":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nabstract class blah {}\n/* class foo */\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nfinal class PsrAutoloadingFixerTest {}\n/* class foo */\n","input":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nfinal class blah {}\n/* class foo */\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace /* namespace here */ PhpCsFixer\\Fixer\\Psr;\nclass /* hi there */ PsrAutoloadingFixerTest /* why hello */ {}\n/* class foo */\n","input":"<?php\nnamespace /* namespace here */ PhpCsFixer\\Fixer\\Psr;\nclass /* hi there */ blah /* why hello */ {}\n/* class foo */\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace Foo\\Bar\\Baz\\FIXER\\Basic;\nclass PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{},"expected":"<?php\nnamespace /* hi there */ Foo\\Bar\\Baz\\FIXER\\Basic;\nclass /* hi there */ PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{},"expected":"<?php\nnamespace Foo\\Bar\\Baz;\nclass PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../../src"},"expected":"<?php\nnamespace Foo\\Bar\\Baz\\Fixer\\Basic;\nclass PsrAutoloadingFixer {}\n","input":"<?php\nnamespace Foo\\Bar\\Baz\\FIXER\\Basic;\nclass PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../../src"},"expected":"<?php\nnamespace /* hi there */ Foo\\Bar\\Baz\\Fixer\\Basic;\nclass /* hi there */ PsrAutoloadingFixer {}\n","input":"<?php\nnamespace /* hi there */ Foo\\Bar\\Baz\\FIXER\\Basic;\nclass /* hi there */ PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{"dir":"tests/Fixer/Basic/../../../src/Fixer/Basic"},"expected":"<?php\nnamespace Foo\\Bar\\Baz;\nclass PsrAutoloadingFixer {}\n","file":"src/Fixer/Basic/PsrAutoloadingFixer.php"}
+{"config":{},"expected":"<?php class PsrAutoloadingFixerTest {}","input":"<?php class PsrAutoloadingFixerTestFoo {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":".php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"Foo.class.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"4Foo.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"$#.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__halt_compiler.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__HALT_COMPILER.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"abstract.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ABSTRACT.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"and.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"AND.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"array.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ARRAY.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"as.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"AS.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"break.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"BREAK.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"callable.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CALLABLE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"case.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CASE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"catch.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CATCH.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"class.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CLASS.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"clone.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CLONE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"const.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CONST.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"continue.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"CONTINUE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"declare.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"DECLARE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"default.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"DEFAULT.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"die.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"DIE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"do.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"DO.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"echo.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ECHO.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"else.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ELSE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"elseif.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ELSEIF.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"empty.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"EMPTY.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"enddeclare.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ENDDECLARE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"endfor.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ENDFOR.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"endforeach.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ENDFOREACH.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"endif.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ENDIF.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"endswitch.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ENDSWITCH.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"endwhile.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ENDWHILE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"eval.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"EVAL.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"exit.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"EXIT.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"extends.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"EXTENDS.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"final.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"FINAL.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"finally.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"FINALLY.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"for.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"FOR.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"foreach.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"FOREACH.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"function.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"FUNCTION.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"global.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"GLOBAL.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"goto.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"GOTO.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"if.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"IF.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"implements.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"IMPLEMENTS.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"include.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"INCLUDE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"include_once.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"INCLUDE_ONCE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"instanceof.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"INSTANCEOF.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"insteadof.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"INSTEADOF.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"interface.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"INTERFACE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"isset.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"ISSET.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"list.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"LIST.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"namespace.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"NAMESPACE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"new.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"NEW.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"or.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"OR.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"print.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"PRINT.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"private.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"PRIVATE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"protected.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"PROTECTED.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"public.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"PUBLIC.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"require.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"REQUIRE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"require_once.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"REQUIRE_ONCE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"return.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"RETURN.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"static.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"STATIC.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"switch.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"SWITCH.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"throw.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"THROW.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"trait.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"TRAIT.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"try.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"TRY.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"unset.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"UNSET.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"use.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"USE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"var.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"VAR.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"while.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"WHILE.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"xor.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"XOR.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__CLASS__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__class__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__DIR__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__dir__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__FILE__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__file__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__FUNCTION__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__function__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__LINE__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__line__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__METHOD__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__method__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__NAMESPACE__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__namespace__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__TRAIT__.php"}
+{"config":{},"expected":"<?php\nnamespace Aaa;\nclass Bar {}","file":"__trait__.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nclass PsrAutoloadingFixerTest {\n    public function foo() {\n        return new class() implements FooInterface {};\n    }\n}\n","input":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nclass stdClass {\n    public function foo() {\n        return new class() implements FooInterface {};\n    }\n}\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nnew class implements Countable {};\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nnew class extends stdClass {};\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nclass ClassOne {};\nnew class extends stdClass {};\nclass ClassTwo {};\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php abstract class WrongName {}","file":"stdin.php"}
+{"config":{"dir":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"},"expected":"<?php namespace Foo; class PsrAutoloadingFixerTest {}","input":"<?php namespace Foo; class Bar {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php namespace Aaa; class Foo {}","file":"Bar.php"}
+{"config":{"dir":"tests/Fixer/Basic"},"expected":"<?php namespace Aaa; class Foo {}","file":"Bar.php"}
+{"config":{},"expected":"<?php\nnamespace PhpCsFixer\\Tests\\Fixer\\Basic;\nnew\n#[Foo]\nclass extends stdClass {};\n","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}
+{"config":{},"expected":"<?php enum PsrAutoloadingFixerTest {}","input":"<?php enum psrautoloadingfixertest {}","file":"tests/Fixer/Basic/PsrAutoloadingFixerTest.php"}

@@ -1,0 +1,32 @@
+{"config":{},"expected":"<?php return  ;"}
+{"config":{},"expected":"<?php return 'null';"}
+{"config":{},"expected":"<?php return false;"}
+{"config":{},"expected":"<?php return (false );"}
+{"config":{},"expected":"<?php return null === foo();"}
+{"config":{},"expected":"<?php return array() == null ;"}
+{"config":{},"expected":"<?php return;","input":"<?php return null;"}
+{"config":{},"expected":"<?php return;","input":"<?php return (null);"}
+{"config":{},"expected":"<?php return;","input":"<?php return ( null    );"}
+{"config":{},"expected":"<?php return;","input":"<?php return ( (( null)));"}
+{"config":{},"expected":"<?php return /* hello */;","input":"<?php return /* hello */ null  ;"}
+{"config":{},"expected":"<?php return;","input":"<?php return NULL;"}
+{"config":{},"expected":"<?php return;","input":"<?php return\n(\nnull\n)\n;"}
+{"config":{},"expected":"<?php function foo(): ? /* C */ int { return null; }"}
+{"config":{},"expected":"<?php function foo(): ?int { if (false) { return null; } }"}
+{"config":{},"expected":"<?php function foo(): int { return null; }"}
+{"config":{},"expected":"<?php function foo(): A\\B\\C { return null; }"}
+{"config":{},"expected":"<?php function foo(): ?int { return null; } return;","input":"<?php function foo(): ?int { return null; } return null;"}
+{"config":{},"expected":"<?php function foo() { return; } function bar(): ?A\\B\\C\\D { return null; } function baz() { return; }","input":"<?php function foo() { return null; } function bar(): ?A\\B\\C\\D { return null; } function baz() { return null; }"}
+{"config":{},"expected":"<?php function foo(): ?int { $bar = function() { return; }; return null; }","input":"<?php function foo(): ?int { $bar = function() { return null; }; return null; }"}
+{"config":{},"expected":"<?php function foo(): void { return; }"}
+{"config":{},"expected":"<?php return ?>","input":"<?php return null ?>"}
+{"config":{},"expected":"<?php return [] ?>"}
+{"config":{},"expected":"<?php\n                    return // hello\n                    ?>\n                ","input":"<?php\n                    return null // hello\n                    ?>\n                "}
+{"config":{},"expected":"<?php\n                    return\n                    // hello\n                    ?>\n                ","input":"<?php\n                    return null\n                    // hello\n                    ?>\n                "}
+{"config":{},"expected":"<?php\n                    return // hello\n                    ;\n                ","input":"<?php\n                    return null // hello\n                    ;\n                "}
+{"config":{},"expected":"<?php\n                    return\n                    // hello\n                    ;\n                ","input":"<?php\n                    return null\n                    // hello\n                    ;\n                "}
+{"config":{},"expected":"<?php\n            function test(): null|int\n            {\n                if (true) { return null; }\n                return 42;\n            }"}
+{"config":{},"expected":"<?php\n            function test(): null|array\n            {\n                if (true) { return null; }\n                return [];\n            }"}
+{"config":{},"expected":"<?php\n            function test(): array|null\n            {\n                if (true) { return null; }\n                return [];\n            }"}
+{"config":{},"expected":"<?php class Foo\n{\n    public ?string $bar {\n        get {\n            if ($this->bar === 'top secret') {\n                return null;\n            }\n            return $this->bar;\n        }\n    }\n}"}
+{"config":{},"expected":"<?php class Foo\n{\n    public ?string $bar {\n        get {\n            $getSecret = function () {\n                if (random_int(0, 1) === 0) {\n                    return;\n                }\n                return 'top secret';\n            };\n\n            if ($getSecret() === null) {\n                return null;\n            }\n            return $this->bar;\n        }\n    }\n}","input":"<?php class Foo\n{\n    public ?string $bar {\n        get {\n            $getSecret = function () {\n                if (random_int(0, 1) === 0) {\n                    return null;\n                }\n                return 'top secret';\n            };\n\n            if ($getSecret() === null) {\n                return null;\n            }\n            return $this->bar;\n        }\n    }\n}"}

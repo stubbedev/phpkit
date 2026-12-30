@@ -44,6 +44,9 @@ type Rule struct {
 type Style struct {
 	Indent, Newline string
 	Version         token.Version
+	// ClassExists tells whether there is a class, interface, trait or enum of a name, as it is written where
+	// it is declared. Without it only those of PHP are known.
+	ClassExists func(name string) bool
 }
 
 func DefaultStyle() Style {

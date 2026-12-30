@@ -1,0 +1,15 @@
+{"config":{},"expected":"<?php\n\nnamespace X;"}
+{"config":{},"expected":"<?php\n\nnamespace X;","input":"<?php\n\n\n\nnamespace X;"}
+{"config":{},"expected":"<?php\r\n\r\nnamespace X;"}
+{"config":{},"expected":"<?php\n\nnamespace X;","input":"<?php\r\n\r\n\r\n\r\nnamespace X;"}
+{"config":{},"expected":"<?php\n\nfoo();\nnamespace\\bar\\baz();"}
+{"config":{},"expected":"<?php\n\nnamespace X;","input":"<?php\nnamespace X;"}
+{"config":{},"expected":"<?php\n\nnamespace X;","input":"<?php namespace X;"}
+{"config":{},"expected":"<?php\n\nnamespace X;","input":"<?php\t\nnamespace X;"}
+{"config":{},"expected":"<?php \n\nnamespace X;"}
+{"config":{},"expected":"<?php\r\n\r\nnamespace X;","input":"<?php namespace X;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n\r\nnamespace X;","input":"<?php\nnamespace X;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n\r\nnamespace X;","input":"<?php\n\n\n\nnamespace X;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\r\n\r\nnamespace X;","input":"<?php\r\n\n\nnamespace X;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\n\n/*\n * This file is part of the PHP CS utility.\n *\n * (c) Fabien Potencier <fabien@symfony.com>\n *\n * This source file is subject to the MIT license that is bundled\n * with this source code in the file LICENSE.\n */\n\nnamespace PhpCsFixer\\Fixer\\Contrib;\n","input":"<?php\n\n/*\n * This file is part of the PHP CS utility.\n *\n * (c) Fabien Potencier <fabien@symfony.com>\n *\n * This source file is subject to the MIT license that is bundled\n * with this source code in the file LICENSE.\n */\n\n\nnamespace PhpCsFixer\\Fixer\\Contrib;\n"}
+{"config":{},"expected":"<?php\n\n/*\n * This file is part of the PHP CS utility.\n *\n * (c) Fabien Potencier <fabien@symfony.com>\n *\n * This source file is subject to the MIT license that is bundled\n * with this source code in the file LICENSE.\n */\n\nnamespace PhpCsFixer\\Fixer\\Contrib;\n","input":"<?php\n\n/*\n * This file is part of the PHP CS utility.\n *\n * (c) Fabien Potencier <fabien@symfony.com>\n *\n * This source file is subject to the MIT license that is bundled\n * with this source code in the file LICENSE.\n */\nnamespace PhpCsFixer\\Fixer\\Contrib;\n"}

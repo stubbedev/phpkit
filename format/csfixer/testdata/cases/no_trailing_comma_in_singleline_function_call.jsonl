@@ -1,0 +1,22 @@
+{"config":{},"expected":"<?php $a(1);","input":"<?php $a(1,);"}
+{"config":{},"expected":"<?php $a = &foo($a);","input":"<?php $a = &foo($a,);"}
+{"config":{},"expected":"<?php foo($a);","input":"<?php foo($a,);"}
+{"config":{},"expected":"<?php $b = foo($a);","input":"<?php $b = foo($a,);"}
+{"config":{},"expected":"<?php $c = $b . foo($a);","input":"<?php $c = $b . foo($a,);"}
+{"config":{},"expected":"<?php (foo($a/* 1 */   /* 2 */  ));","input":"<?php (foo($a /* 1 */  , /* 2 */  ));"}
+{"config":{},"expected":"<?php \\foo($a);","input":"<?php \\foo($a,);"}
+{"config":{},"expected":"<?php A\\foo($a);","input":"<?php A\\foo($a,);"}
+{"config":{},"expected":"<?php \\A\\foo($a);","input":"<?php \\A\\foo($a,);"}
+{"config":{},"expected":"<?php ; foo($a);","input":"<?php ; foo($a,);"}
+{"config":{},"expected":"<?php if ($a) { echo 1;} foo($a);","input":"<?php if ($a) { echo 1;} foo($a,);"}
+{"config":{},"expected":"<?php $o->abc($a);","input":"<?php $o->abc($a,);"}
+{"config":{},"expected":"<?php $o->abc($a,foo(1));","input":"<?php $o->abc($a,foo(1,));"}
+{"config":{},"expected":"<?php echo (new Process())->getOutput(1);","input":"<?php echo (new Process())->getOutput(1,);"}
+{"config":{},"expected":"<?php $b->$a(1); $c(\"\");","input":"<?php $b->$a(1,); $c(\"\",);"}
+{"config":{},"expected":"<?php\nunset($foo->bar);\n$b = isset($foo->bar);\nlist($a,$b) = $a;\n","input":"<?php\nunset($foo->bar,);\n$b = isset($foo->bar,);\nlist($a,$b,) = $a;\n"}
+{"config":{},"expected":"<?php A::foo(1);","input":"<?php A::foo(1,);"}
+{"config":{},"expected":"<?php new class(1, 2) {};","input":"<?php new class(1, 2,) {};"}
+{"config":{},"expected":"<?php\n$a = [\n    \"e\" => static function(int $a): void{ echo $a;},\n    \"d\" => [\n        [2 => static function(int $a): void{ echo $a;}]\n    ]\n];\n\n$a[\"e\"](1);\n$a[\"d\"][0][2](1);\n\n$z = new class { public static function b(int $a): void {echo $a; }};\n$z::b(1);\n\n${$e}(1);\n$$e(2);\n$f(0)(1);\n$g[\"e\"](1); // foo","input":"<?php\n$a = [\n    \"e\" => static function(int $a): void{ echo $a;},\n    \"d\" => [\n        [2 => static function(int $a): void{ echo $a;}]\n    ]\n];\n\n$a[\"e\"](1,);\n$a[\"d\"][0][2](1,);\n\n$z = new class { public static function b(int $a): void {echo $a; }};\n$z::b(1,);\n\n${$e}(1,);\n$$e(2,);\n$f(0,)(1,);\n$g[\"e\"](1,); // foo"}
+{"config":{},"expected":"<?php\n                function someFunction ($p1){}\n                function & foo($a,$b): array { return []; }\n\n                foo (\n                    1,\n                    2,\n                );\n\n                $a = new class (\n                    $a,\n                ) {};\n\n                isset($a, $b);\n                unset($a,$b);\n                list($a,$b) = $a;\n\n                $a = [1,2,3,];\n                $a = array(1,2,3,);\n\n                function foo1(string $param = null ): void\n                {\n                }\n            ;"}
+{"config":{},"expected":"<?php function foo(\n    #[MyAttr(1, 2,)] Type $myParam,\n) {}\n\n$foo1b = function() use ($bar, ) {};\n"}
+{"config":{},"expected":"<?php $object?->method(1); strlen(...);","input":"<?php $object?->method(1,); strlen(...);"}

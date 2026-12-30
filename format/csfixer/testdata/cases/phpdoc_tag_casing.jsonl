@@ -1,0 +1,6 @@
+{"config":{},"expected":"<?php /** @inheritDoc */","input":"<?php /** @inheritdoc */"}
+{"config":{"tags":["inheritDoc"]},"expected":"<?php /** @inheritDoc */","input":"<?php /** @inheritdoc */"}
+{"config":{"tags":["inheritdoc"]},"expected":"<?php /** @inheritdoc */","input":"<?php /** @inheritDoc */"}
+{"config":{},"expected":"<?php /** {@inheritDoc} */","input":"<?php /** {@inheritdoc} */"}
+{"config":{"tags":["inheritDoc"]},"expected":"<?php /** {@inheritDoc} */","input":"<?php /** {@inheritdoc} */"}
+{"config":{"tags":["inheritdoc"]},"expected":"<?php /** {@inheritdoc} */","input":"<?php /** {@inheritDoc} */"}

@@ -1,0 +1,19 @@
+{"config":{},"expected":"<?php dirname();"}
+{"config":{},"expected":"<?php dirname($path);"}
+{"config":{},"expected":"<?php dirname($path, 3);"}
+{"config":{},"expected":"<?php dirname($path, 2);","input":"<?php dirname(dirname($path));"}
+{"config":{},"expected":"<?php dirname /* a */ ( /* b */ /* c */ $path /* d */, 2);","input":"<?php dirname /* a */ ( /* b */ dirname( /* c */ $path) /* d */);"}
+{"config":{},"expected":"<?php dirname($path, 3);","input":"<?php dirname(\\dirname(dirname($path)));"}
+{"config":{},"expected":"<?php dirname($path, 4);","input":"<?php dirname(dirname($path, 3));"}
+{"config":{},"expected":"<?php dirname($path, 4);","input":"<?php dirname(dirname($path), 3);"}
+{"config":{},"expected":"<?php dirname($path, 5);","input":"<?php dirname(dirname($path, 2), 3);"}
+{"config":{},"expected":"<?php dirname($path, 5);","input":"<?php dirname(dirname(dirname($path), 3));"}
+{"config":{},"expected":"<?php dirname(dirname($path, $level));"}
+{"config":{},"expected":"<?php dirname(\"foo/\".dirname($path));"}
+{"config":{},"expected":"<?php dirname(dirname($path).$foo);"}
+{"config":{},"expected":"<?php foo\\dirname(dirname($path));"}
+{"config":{},"expected":"<?php dirname(foo(dirname($path, 2)), 2);","input":"<?php dirname(dirname(foo(dirname(dirname($path)))));"}
+{"config":{},"expected":"<?php new dirname(dirname($path, 2));","input":"<?php new dirname(dirname(dirname($path)));"}
+{"config":{},"expected":"<?php dirname($path, 3);","input":"<?php dirname(dirname(dirname($path, ), ));"}
+{"config":{},"expected":"<?php dirname($path, 3);","input":"<?php dirname(dirname(dirname($path, ), ), );"}
+{"config":{},"expected":"<?php $a = dirname(dirname(...));"}

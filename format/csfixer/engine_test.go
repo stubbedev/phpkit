@@ -17,6 +17,7 @@ const (
 	failsOption   = "option"
 	failsSetting  = "setting"
 	failsIgnored  = "ignored"
+	errSet        = "%s: %v"
 	errEngine     = "%s\nbecomes\n%s\nand not\n%s"
 	errEngineFail = "%s\nwith %v gives the error %v and not that of %q"
 )
@@ -53,6 +54,20 @@ func TestEngine(t *testing.T) {
 		}
 		if c.Error == token.TextNone && (err != nil || made.Source != c.Result) {
 			t.Errorf(errEngine, c.Source, made.Source, c.Result)
+		}
+	}
+}
+
+// TestEverySetIsKnown has no set with a rule or an option that phpkit does not know.
+func TestEverySetIsKnown(t *testing.T) {
+	for name := range ruleSets() {
+		rules, err := Settings{{Name: name, Value: json.RawMessage(valueTrue)}}.Rules()
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		if _, err := New(DefaultStyle(), rules); err != nil {
+			t.Errorf(errSet, name, err)
 		}
 	}
 }

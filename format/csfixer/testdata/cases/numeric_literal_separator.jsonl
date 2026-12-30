@@ -1,0 +1,83 @@
+{"config":{"override_existing":false,"strategy":"use_separator"},"expected":"<?php\necho 0B01010100_01101000;\necho 70_10_00;\n"}
+{"config":{"override_existing":true,"strategy":"use_separator"},"expected":"<?php\necho 1_234.5;\necho 701_000;","input":"<?php\necho 123_4.5;\necho 70_10_00;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1_234;","input":"<?php echo 1234;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo -1_234;","input":"<?php echo -1234;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 12_345;","input":"<?php echo 12345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 123_456;","input":"<?php echo 123456;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1234;","input":"<?php echo 1_234;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo -1234;","input":"<?php echo -1_234;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 12345;","input":"<?php echo 12_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 123456;","input":"<?php echo 123_456;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0b01010100_01101000;","input":"<?php echo 0b0101010001101000;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0b01010100_01101000_01100101_01101111;","input":"<?php echo 0b01010100011010000110010101101111;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0b1_10001000;","input":"<?php echo 0b110001000;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0b0101010001101000;","input":"<?php echo 0b01010100_01101000;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0b01010100011010000110010101101111;","input":"<?php echo 0b01010100_01101000_01100101_01101111;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0b110001000;","input":"<?php echo 0b1_10001000;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo .001;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo .100_1;","input":"<?php echo .1001;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0.000_1;","input":"<?php echo 0.0001;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0.001;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1_234.5;","input":"<?php echo 1234.5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1.234_5;","input":"<?php echo 1.2345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1_234e5;","input":"<?php echo 1234e5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1_234E5;","input":"<?php echo 1234E5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1e2_345;","input":"<?php echo 1e2345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1_234.567_8e1_234;","input":"<?php echo 1234.5678e1234;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo .567_8e1_234;","input":"<?php echo .5678e1234;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1.1e-1_234;","input":"<?php echo 1.1e-1234;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1.1e-12_345;","input":"<?php echo 1.1e-12345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1.1e-123_456;","input":"<?php echo 1.1e-123456;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo .1e-12_345;","input":"<?php echo .1e-12345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 01_234_567e10;","input":"<?php echo 01234567e10;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0_123E5;","input":"<?php echo 0123E5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 01e-12_345;","input":"<?php echo 01e-12345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1.5E+3;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo .5e+5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1e+12_345;","input":"<?php echo 1e+12345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1e+123_456;","input":"<?php echo 1e+123456;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 1_234.567_8e+1_234;","input":"<?php echo 1234.5678e+1234;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo .1001;","input":"<?php echo .100_1;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0.0001;","input":"<?php echo 0.000_1;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1234.5;","input":"<?php echo 1_234.5;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1.2345;","input":"<?php echo 1.234_5;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1234e5;","input":"<?php echo 1_234e5;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1234E5;","input":"<?php echo 1_234E5;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1e2345;","input":"<?php echo 1e2_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1234.5678e1234;","input":"<?php echo 1_234.567_8e1_234;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo .5678e1234;","input":"<?php echo .567_8e1_234;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1.1e-1234;","input":"<?php echo 1.1e-1_234;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1.1e-12345;","input":"<?php echo 1.1e-12_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1.1e-123456;","input":"<?php echo 1.1e-123_456;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo .1e-12345;","input":"<?php echo .1e-12_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 01234567e10;","input":"<?php echo 01_234_567e10;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0123E5;","input":"<?php echo 0_123E5;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 01e-12345;","input":"<?php echo 01e-12_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1e+12345;","input":"<?php echo 1e+12_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1e+123456;","input":"<?php echo 1e+123_456;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 1234.5678e+1234;","input":"<?php echo 1_234.567_8e+1_234;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0x42_72_6F_77_6E;","input":"<?php echo 0x42726F776E;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0X42_72_6F_77_6E;","input":"<?php echo 0X42726F776E;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0x2_72_6F_77_6E;","input":"<?php echo 0x2726F776E;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0x12_34_56_78_90_ab_cd_ef;","input":"<?php echo 0x1234567890abcdef;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0X12_34_56_78_90_AB_CD_EF;","input":"<?php echo 0X1234567890ABCDEF;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0x12_34_e5;","input":"<?php echo 0x1234e5;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0x42726F776E;","input":"<?php echo 0x42_72_6F_77_6E;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0X42726F776E;","input":"<?php echo 0X42_72_6F_77_6E;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0x2726F776E;","input":"<?php echo 0x2_72_6F_77_6E;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0x1234567890abcdef;","input":"<?php echo 0x12_34_56_78_90_ab_cd_ef;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0X1234567890ABCDEF;","input":"<?php echo 0X12_34_56_78_90_AB_CD_EF;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0x1234e5;","input":"<?php echo 0x12_34_e5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 012_345;","input":"<?php echo 012345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0123_456;","input":"<?php echo 0123456;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 01_234_567;","input":"<?php echo 01234567;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 012345;","input":"<?php echo 012_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0123456;","input":"<?php echo 0123_456;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 01234567;","input":"<?php echo 01_234_567;"}
+{"config":{},"expected":"<?php $x = 100.;"}
+{"config":{"override_existing":false,"strategy":"use_separator"},"expected":"<?php echo 0o123_45;"}
+{"config":{"override_existing":true,"strategy":"use_separator"},"expected":"<?php echo 1_234.5;","input":"<?php echo 123_4.5;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0o12_345;","input":"<?php echo 0o12345;"}
+{"config":{"strategy":"use_separator"},"expected":"<?php echo 0o123_456;","input":"<?php echo 0o123456;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0o12345;","input":"<?php echo 0o12_345;"}
+{"config":{"strategy":"no_separator"},"expected":"<?php echo 0o123456;","input":"<?php echo 0o123_456;"}

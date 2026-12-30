@@ -67,27 +67,40 @@ func (o *options) tagNames(otherwise []tagName, anyCase bool) []tagName {
 		return otherwise
 	}
 	var names []tagName
-	to := map[string]string{}
 	for _, from := range o.tableNames(optionReplacements) {
 		name, ok := table[from].(string)
-		if !ok || name == token.TextNone || docs.HasSpace(name) || strings.Contains(name, token.TextBlockCommentEnd) {
+		if !ok {
 			o.refuse(replacedBy, optionReplacements, from, table[from])
 			continue
 		}
-		from = strings.Trim(from, tokens.Blanks)
+		names = append(names, tagName{from, name})
+	}
+	return o.checkedTagNames(optionReplacements, names, anyCase)
+}
+
+// checkedTagNames gives those of the names that an option has which can replace another, each once.
+func (o *options) checkedTagNames(option string, given []tagName, anyCase bool) []tagName {
+	var names []tagName
+	to := map[string]string{}
+	for _, n := range given {
+		if n.to == token.TextNone || docs.HasSpace(n.to) || strings.Contains(n.to, token.TextBlockCommentEnd) {
+			o.refuse(replacedBy, option, n.from, n.to)
+			continue
+		}
+		from := strings.Trim(n.from, tokens.Blanks)
 		if anyCase {
 			from = token.ToLowerASCII(from)
 		}
 		if was, twice := to[from]; !twice {
-			names = append(names, tagName{from, name})
-		} else if was != name {
-			o.refuse(replacedBy, optionReplacements, from, name)
+			names = append(names, tagName{from, n.to})
+		} else if was != n.to {
+			o.refuse(replacedBy, option, from, n.to)
 		}
-		to[from] = name
+		to[from] = n.to
 	}
 	for _, n := range names {
 		if next, ok := to[n.to]; ok && next != n.to {
-			o.refuse(replacedTwice, optionReplacements, n.from, n.to)
+			o.refuse(replacedTwice, option, n.from, n.to)
 		}
 	}
 	return names

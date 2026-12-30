@@ -1,0 +1,5 @@
+{"config":{},"expected":"<?php $i = 0; $i++; ++$i; $foo = ! false || ( ! true);","input":"<?php $i = 0; $i++; ++$i; $foo = !false || (!true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; --$i; $foo = ! false || ($i && ! true);","input":"<?php $i = 0; $i--; --$i; $foo = !false || ($i && !true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i && ! /* some comment */true);","input":"<?php $i = 0; $i--; $foo = !false || ($i && !/* some comment */true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i && !    true);","input":"<?php $i = 0; $i--; $foo = !false || ($i && !    true);"}
+{"config":{},"expected":"<?php $i = 0; $i--; $foo = ! false || ($i &&    !    true);","input":"<?php $i = 0; $i--; $foo = !false || ($i &&    !    true);"}

@@ -12,14 +12,13 @@ import (
 )
 
 const (
-	tagAssert              = "assert"
-	tagAssertIfTrue        = "assert-if-true"
-	tagAssertIfFalse       = "assert-if-false"
-	spacingOfOthers        = "_default"
-	indentUnit             = "  "
-	staticWidth            = len(token.TextStatic)
-	defaultDocTagSpacing   = 1
-	inlineTextOfAnnotation = docLineText + phpdoc.TextTagMark
+	tagAssert            = "assert"
+	tagAssertIfTrue      = "assert-if-true"
+	tagAssertIfFalse     = "assert-if-false"
+	spacingOfOthers      = "_default"
+	indentUnit           = "  "
+	staticWidth          = len(token.TextStatic)
+	defaultDocTagSpacing = 1
 )
 
 // alignedTag is what follows a tag beyond a type and a text.
@@ -190,7 +189,7 @@ func (r phpdocAlign) alignTagged(l alignedLine, widths alignedWidths) string {
 		}
 		return spacing
 	}
-	text := l.indent + inlineTextOfAnnotation + l.tag
+	text := l.indent + docTagStart + l.tag
 	width := widths.tag - len(l.tag) + spacing
 	if widths.static {
 		text += r.pad(width, before(l.static)) + l.static

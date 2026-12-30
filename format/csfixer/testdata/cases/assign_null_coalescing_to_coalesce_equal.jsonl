@@ -1,0 +1,33 @@
+{"config":{},"expected":"<?php $a ??= 1;","input":"<?php $a = $a ?? 1;"}
+{"config":{},"expected":"<?php $a ??= 1;","input":"<?php $a=$a??1;"}
+{"config":{},"expected":"<?php $a[1] ??= 1;","input":"<?php $a[1] = $a[1] ?? 1;"}
+{"config":{},"expected":"<?php $a[1][0] ??= 1;","input":"<?php $a[1][0] = $a[1][0] ?? 1;"}
+{"config":{},"expected":"<?php $a[1][0] ??= 1;","input":"<?php $a[1][0] = ($a[1][0]) ?? 1;"}
+{"config":{},"expected":"<?php $a[1] /* 1 */ ??= /* 2 */ /* 3 */ /* 4 */ /* 5 */ 1;","input":"<?php $a[1]/* 1 */ = /* 2 */ $a[1/* 3 */] /* 4 */ ??/* 5 */ 1;"}
+{"config":{},"expected":"<?php a(1, $a ??= 1);","input":"<?php a(1, $a = $a ?? 1);"}
+{"config":{},"expected":"<?php \\A\\B::$foo ??= 1;","input":"<?php \\A\\B::$foo = \\A\\B::$foo ?? 1;"}
+{"config":{},"expected":"<?php $a ??= 1;","input":"<?php $a = ($a) ?? 1;"}
+{"config":{},"expected":"<?php $a->b ??= 1;","input":"<?php $a->b = $a->b ?? 1;"}
+{"config":{},"expected":"<?php $a->b[0]->{1} ??= 1;","input":"<?php $a->b[0]->{1} = $a->b[0]->{1} ?? 1;"}
+{"config":{},"expected":"<?php ; $a ??= 1;","input":"<?php ; $a = $a ?? 1;"}
+{"config":{},"expected":"<?php { $a ??= 1; }","input":"<?php { $a = $a ?? 1; }"}
+{"config":{},"expected":"<?php if ($a){} $a ??= 1;","input":"<?php if ($a){} $a = $a ?? 1;"}
+{"config":{},"expected":"<?php foo($a ??= 1);","input":"<?php foo($a = $a ?? 1);"}
+{"config":{},"expected":"<?php foo( $a ??= 1 ) ?><?php $b = $b ? $c : $d ?>","input":"<?php foo( $a = $a ?? 1 ) ?><?php $b = $b ? $c : $d ?>"}
+{"config":{},"expected":"<?php if ($a) $a ??= 1;","input":"<?php if ($a) $a = $a ?? 1;"}
+{"config":{},"expected":"<?php\n                if ($a) $a ??= 1;\n                foreach ($d as $i) $a ??= 1;\n                while (foo()) $a ??= 1;\n            ","input":"<?php\n                if ($a) $a = $a ?? 1;\n                foreach ($d as $i) $a = $a ?? 1;\n                while (foo()) $a = $a ?? 1;\n            "}
+{"config":{},"expected":"<?php $a ??= 1 ?>","input":"<?php $a = $a ?? 1 ?>"}
+{"config":{},"expected":"<?php $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1; $a ??= 1;","input":"<?php $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1; $a = $a ?? 1;"}
+{"config":{},"expected":"<?php\n            $a\n             ??=\n              \n               \n                1;","input":"<?php\n            $a\n             =\n              $a\n               ??\n                1;"}
+{"config":{},"expected":"<?php ${beers::$ale} ??= 1;","input":"<?php ${beers::$ale} = ${beers::$ale} ?? 1;"}
+{"config":{},"expected":"<?php $argv ??= $_SERVER['argv'] ?? [];","input":"<?php $argv = $argv ?? $_SERVER['argv'] ?? [];"}
+{"config":{},"expected":"<?php\n                $a = 1 + $a ?? $b;\n                $b + $a = $a ?? 1;\n                $b = $a ?? 1;\n                $b = $a ?? $b;\n                $d = $a + $c ; $c ?? $c;\n                $a = ($a ?? $b) && $c; // just to be sure\n                $a = (string) $a ?? 1;\n                $a = 1 ?? $a;\n            "}
+{"config":{},"expected":"<?php\n                foreach ($a ?? [] as $b) {}\n                while ($a ?? false) {}\n            "}
+{"config":{},"expected":"<?php if ($a ??= 1) {}","input":"<?php if ($a = $a ?? 1) {}"}
+{"config":{},"expected":"<?php $a = $a ?? $b ? $c : $d;"}
+{"config":{},"expected":"<?php $a = $a ?? $b ? $c : $d ?>"}
+{"config":{},"expected":"<?php $a[1][0] = $a ?? $a[1][0];"}
+{"config":{},"expected":"<?php\nswitch(foo()) {\n    case 1:\n        $a ??= 1;\n        break;\n    default:\n        $b ??= 1;\n        break;\n}\n","input":"<?php\nswitch(foo()) {\n    case 1:\n        $a = $a ?? 1;\n        break;\n    default:\n        $b = $b ?? 1;\n        break;\n}\n"}
+{"config":{},"expected":"<?php $x = $z ? $b : $a = $a ?? 123;"}
+{"config":{},"expected":"<?php foreach([1, 2, 3] as $i): $a ??= 1; endforeach;","input":"<?php foreach([1, 2, 3] as $i): $a = $a ?? 1; endforeach;"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    private $test;\n\n    public function bar($i)\n    {\n        return $this->test ??= $i;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    private $test;\n\n    public function bar($i)\n    {\n        return $this->test = $this->test ?? $i;\n    }\n}"}

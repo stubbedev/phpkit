@@ -1,0 +1,3 @@
+{"config":{},"expected":"<?php if (\\false === strpos($a, $b)) {}"}
+{"config":{"modernize_stripos":true},"expected":"<?php if (\\str_starts_with(\\strtolower($a),\\strtolower($b))  ) {}","input":"<?php if (\\stripos($a,$b) === 0) {}"}
+{"config":{"modernize_stripos":true},"expected":"<?php if (str_starts_with(strtolower($a), strtolower($b,))  ) {}","input":"<?php if (stripos($a, $b,) === 0) {}"}

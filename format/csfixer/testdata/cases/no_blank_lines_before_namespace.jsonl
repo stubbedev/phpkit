@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php namespace Some\\Name\\Space;"}
+{"config":{},"expected":"<?php\nnamespace X;"}
+{"config":{},"expected":"<?php\nnamespace X;","input":"<?php\n\n\n\nnamespace X;"}
+{"config":{},"expected":"<?php\r\nnamespace X;"}
+{"config":{},"expected":"<?php\nnamespace X;","input":"<?php\r\n\r\n\r\n\r\nnamespace X;"}
+{"config":{},"expected":"<?php\r\nnamespace X;","input":"<?php\r\n\r\n\r\n\r\nnamespace X;","indent":"    ","newline":"\r\n"}
+{"config":{},"expected":"<?php\n\nnamespace\\Sub\\Foo::bar();"}
+{"config":{},"expected":"<?php\n    // Foo\n    namespace Foo;\n","input":"<?php\n    // Foo\n    \n    namespace Foo;\n"}
+{"config":{},"expected":"<?php\n// Foo\nnamespace Foo;\n","input":"<?php\n// Foo\n    \nnamespace Foo;\n"}
+{"config":{},"expected":"<?php\n\n/*\n * This file is part of the PHP CS utility.\n *\n * (c) Fabien Potencier <fabien@symfony.com>\n *\n * This source file is subject to the MIT license that is bundled\n * with this source code in the file LICENSE.\n */\nnamespace PhpCsFixer\\Fixer\\Contrib;","input":"<?php\n\n/*\n * This file is part of the PHP CS utility.\n *\n * (c) Fabien Potencier <fabien@symfony.com>\n *\n * This source file is subject to the MIT license that is bundled\n * with this source code in the file LICENSE.\n */\n\nnamespace PhpCsFixer\\Fixer\\Contrib;"}

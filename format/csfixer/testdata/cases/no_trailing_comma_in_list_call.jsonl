@@ -1,0 +1,2 @@
+{"config":{},"expected":"<?php\n    list($a, $b) = foo();\n    list($a, , $c, $d) = foo();\n    list($a, , $c) = foo();\n    list($a) = foo();\n    list($a , $b) = foo();\n    list($a, /* $b */, $c) = foo();\n","input":"<?php\n    list($a, $b) = foo();\n    list($a, , $c, $d, ) = foo();\n    list($a, , $c, , ) = foo();\n    list($a, , , , , ) = foo();\n    list($a , $b , ) = foo();\n    list($a, /* $b */, $c, ) = foo();\n"}
+{"config":{},"expected":"<?php\nlist(\n$a#\n,#\n#\n) = $a;"}

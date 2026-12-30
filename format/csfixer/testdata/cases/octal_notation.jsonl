@@ -1,0 +1,6 @@
+{"config":{},"expected":"<?php\n                $a = 0;\n                $b = '0';\n                $foo = 0b01;\n                $foo = 0x01;\n                $foo = 0B01;\n                $foo = 0X01;\n                $foo = 0b0;\n                $foo = 0x0;\n                $foo = 0B0;\n                $foo = 0X0;\n                $foo = 1;\n                $foo = 10;\n            "}
+{"config":{},"expected":"<?php $foo = 0o0000;","input":"<?php $foo = 00000;"}
+{"config":{},"expected":"<?php\n                $foo = 0o123;\n                $foo = 0o1;\n            ","input":"<?php\n                $foo = 0123;\n                $foo = 01;\n            "}
+{"config":{},"expected":"<?php $foo = 0o1_234;","input":"<?php $foo = 01_234;"}
+{"config":{},"expected":"<?php $foo = +0o1_234;","input":"<?php $foo = +01_234;"}
+{"config":{},"expected":"<?php $foo = -0o123_456;","input":"<?php $foo = -0_123_456;"}

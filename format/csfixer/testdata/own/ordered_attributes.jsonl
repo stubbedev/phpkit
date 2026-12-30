@@ -1,0 +1,1 @@
+{"config":{},"expected":"<?php\n/* c */\n#[ A,B]\n#[Z]\nclass X {}","input":"<?php\n#[Z]\n/* c */\n#[B, A]\nclass X {}"}

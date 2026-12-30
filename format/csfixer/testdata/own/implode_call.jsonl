@@ -1,0 +1,1 @@
+{"config":{},"expected":"<?php implode($a, ',' . $b);\n"}

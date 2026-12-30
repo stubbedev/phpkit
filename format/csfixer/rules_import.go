@@ -13,6 +13,7 @@ var importRules = []definition{
 	{name: ruleConstantCase, priority: 0, build: newConstantCase},
 	{name: ruleFullyQualifiedStrictTypes, priority: 7, build: newFullyQualifiedStrictTypes},
 	{name: ruleGlobalNamespaceImport, priority: 0, build: newGlobalNamespaceImport},
+	{name: ruleGroupImport, priority: 0, build: newGroupImport},
 	{name: ruleIntegerLiteralCase, priority: 0, build: plain(integerLiteralCase{onKind(token.IntegerLiteral)})},
 	{name: ruleLowercaseKeywords, priority: 0, build: plain(lowercaseKeywords{onAny(tokens.Keywords)})},
 	{name: ruleLowercaseStaticReference, priority: 0, build: plain(lowercaseStaticReference{onAny(staticReferences)})},

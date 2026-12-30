@@ -1,0 +1,35 @@
+{"config":{},"expected":"<?php $foo->bar = null;","input":"<?php unset($foo->bar);"}
+{"config":{},"expected":"<?php $foo->bar = null ;","input":"<?php unset($foo->bar );"}
+{"config":{},"expected":"<?php TestClass::$bar = null;","input":"<?php unset(TestClass::$bar);"}
+{"config":{},"expected":"<?php $b->a; unset($foo);"}
+{"config":{},"expected":"<?php $foo->bar = null; $bar->foo = null; $bar->baz = null; $a->ba = null;","input":"<?php unset($foo->bar, $bar->foo, $bar->baz, $a->ba);"}
+{"config":{},"expected":"<?php $foo->bar = null; $bar->foo = null; unset($bar);","input":"<?php unset($foo->bar, $bar->foo, $bar);"}
+{"config":{},"expected":"<?php unset($foo); $bar->foo = null; unset($bar);","input":"<?php unset($foo, $bar->foo, $bar);"}
+{"config":{},"expected":"<?php $this->bar = null; self::$foo = null; unset($bar);","input":"<?php unset($this->bar, self::$foo, $bar);"}
+{"config":{},"expected":"<?php unset($bar->foo[0]);"}
+{"config":{},"expected":"<?php unset($bar->foo[0]); self::$foo = null; \\Test\\Baz::$fooBar = null; unset($bar->foo[0]); $this->foo = null; unset($a); unset($b);","input":"<?php unset($bar->foo[0], self::$foo, \\Test\\Baz::$fooBar, $bar->foo[0], $this->foo, $a, $b);"}
+{"config":{},"expected":"<?php $foo->bar = null; unset($foo); unset($bar); unset($baz); $this->ab = null;","input":"<?php unset($foo->bar, $foo, $bar, $baz, $this->ab);"}
+{"config":{},"expected":"<?php\n     unset($a); $this->b = null;\n     $this->a = null; unset($b);\n","input":"<?php\n     unset($a, $this->b);\n     unset($this->a, $b);\n"}
+{"config":{},"expected":"<?php unset/*foo*/(/*bar*/$bar->foo[0]); self::$foo = null/*baz*/; /*hello*/\\Test\\Baz::$fooBar = null/*comment*/; unset($bar->foo[0]); $this->foo = null; unset($a); unset($b);\n                unset/*foo*/(/*bar*/$bar);","input":"<?php unset/*foo*/(/*bar*/$bar->foo[0], self::$foo/*baz*/, /*hello*/\\Test\\Baz::$fooBar/*comment*/, $bar->foo[0], $this->foo, $a, $b);\n                unset/*foo*/(/*bar*/$bar);"}
+{"config":{},"expected":"<?php unset($a, $b, $c);\n                $this->a = null;","input":"<?php unset($a, $b, $c);\n                unset($this->a);"}
+{"config":{},"expected":"<?php unset($foos[array_search(BadFoo::NAME, $foos)]);"}
+{"config":{},"expected":"<?php unset($this->property[array_search(\\Types::TYPE_RANDOM, $this->property)]);"}
+{"config":{},"expected":"<?php\n                unset(a()[b()[\"a\"]]);\n                unset(a()[b()]);\n                unset(a()[\"a\"]);\n                unset(c($a)->a);\n            "}
+{"config":{},"expected":"<?php $foo->bar = null;","input":"<?php unset($foo->bar,);"}
+{"config":{},"expected":"<?php $foo->bar = null; $bar->foo = null; unset($bar,);","input":"<?php unset($foo->bar, $bar->foo, $bar,);"}
+{"config":{},"expected":"<?php TestClass::$bar = null;","input":"<?php unset(TestClass::$bar,);"}
+{"config":{},"expected":"<?php $b->a; unset($foo,);"}
+{"config":{},"expected":"<?php $foo->bar = null; $bar->foo = null; $bar->baz = null; $a->ba = null;","input":"<?php unset($foo->bar, $bar->foo, $bar->baz, $a->ba,);"}
+{"config":{},"expected":"<?php unset($foo); $bar->foo = null; unset($bar,);","input":"<?php unset($foo, $bar->foo, $bar,);"}
+{"config":{},"expected":"<?php $this->bar = null; self::$foo = null; unset($bar,);","input":"<?php unset($this->bar, self::$foo, $bar,);"}
+{"config":{},"expected":"<?php unset($bar->foo[0],);"}
+{"config":{},"expected":"<?php unset($bar->foo[0]); self::$foo = null; \\Test\\Baz::$fooBar = null; unset($bar->foo[0]); $this->foo = null; unset($a); unset($b,);","input":"<?php unset($bar->foo[0], self::$foo, \\Test\\Baz::$fooBar, $bar->foo[0], $this->foo, $a, $b,);"}
+{"config":{},"expected":"<?php $foo->bar = null; unset($foo); unset($bar); unset($baz); $this->ab = null;","input":"<?php unset($foo->bar, $foo, $bar, $baz, $this->ab,);"}
+{"config":{},"expected":"<?php\n     unset($a); $this->b = null;\n     $this->a = null; unset($b,);\n","input":"<?php\n     unset($a, $this->b,);\n     unset($this->a, $b,);\n"}
+{"config":{},"expected":"<?php unset/*foo*/(/*bar*/$bar->foo[0]); self::$foo = null/*baz*/; /*hello*/\\Test\\Baz::$fooBar = null/*comment*/; unset($bar->foo[0]); $this->foo = null; unset($a); unset($b,);\n                unset/*foo*/(/*bar*/$bar,);","input":"<?php unset/*foo*/(/*bar*/$bar->foo[0], self::$foo/*baz*/, /*hello*/\\Test\\Baz::$fooBar/*comment*/, $bar->foo[0], $this->foo, $a, $b,);\n                unset/*foo*/(/*bar*/$bar,);"}
+{"config":{},"expected":"<?php unset($a, $b, $c,);\n                $this->a = null;","input":"<?php unset($a, $b, $c,);\n                unset($this->a,);"}
+{"config":{},"expected":"<?php unset($foos[array_search(BadFoo::NAME, $foos)],);"}
+{"config":{},"expected":"<?php unset($this->property[array_search(\\Types::TYPE_RANDOM, $this->property)],);"}
+{"config":{},"expected":"<?php $foo->bar = null ;","input":"<?php unset($foo->bar, );"}
+{"config":{},"expected":"<?php $foo->bar = null ;","input":"<?php unset($foo->bar ,);"}
+{"config":{},"expected":"<?php $foo->bar = null  ;","input":"<?php unset($foo->bar , );"}

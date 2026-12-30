@@ -1,0 +1,23 @@
+{"config":{},"expected":"<?php $x = \"strlen\";"}
+{"config":{},"expected":"<?php $x = Foo::strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = new strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = new \\strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = new Foo\\strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = Foo\\strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = strlen::call(\"bar\");"}
+{"config":{},"expected":"<?php $x = $foo->strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = strlen();"}
+{"config":{},"expected":"<?php $x = strlen($a, $b);"}
+{"config":{},"expected":"<?php $x = mb_strlen(\"bar\");","input":"<?php $x = strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = \\mb_strlen(\"bar\");","input":"<?php $x = \\strlen(\"bar\");"}
+{"config":{},"expected":"<?php $x = mb_strtolower(mb_strstr(\"bar\", \"a\"));","input":"<?php $x = strtolower(strstr(\"bar\", \"a\"));"}
+{"config":{},"expected":"<?php $x = mb_strtolower( \\mb_strstr (\"bar\", \"a\"));","input":"<?php $x = strtolower( \\strstr (\"bar\", \"a\"));"}
+{"config":{},"expected":"<?php $x = mb_substr(\"bar\", 2, 1);","input":"<?php $x = substr(\"bar\", 2, 1);"}
+{"config":{},"expected":"<?php\n                interface Test\n                {\n                    public function &strlen($a);\n                    public function strtolower($a);\n                }"}
+{"config":{},"expected":"<?php $a = mb_str_split($a);","input":"<?php $a = str_split($a);"}
+{"config":{},"expected":"<?php\nnamespace Foo;\nuse function Bar\\strlen;\nuse function mb_strtolower;\nuse function mb_strtoupper;\nuse function \\mb_str_split;\nreturn strlen($x) > 10 ? mb_strtolower($x) : mb_strtoupper($x);","input":"<?php\nnamespace Foo;\nuse function Bar\\strlen;\nuse function strtolower;\nuse function strtoupper;\nuse function \\str_split;\nreturn strlen($x) > 10 ? strtolower($x) : strtoupper($x);"}
+{"config":{},"expected":"<?php $x = mb_str_pad(\"bar\", 2, \"0\", STR_PAD_LEFT);","input":"<?php $x = str_pad(\"bar\", 2, \"0\", STR_PAD_LEFT);"}
+{"config":{},"expected":"<?php $x = mb_trim(\"    foo  \");","input":"<?php $x = trim(\"    foo  \");"}
+{"config":{},"expected":"<?php $x = mb_trim(\"____foo__\", \"_\");","input":"<?php $x = trim(\"____foo__\", \"_\");"}
+{"config":{},"expected":"<?php $x = mb_ltrim(\"    foo  \");","input":"<?php $x = ltrim(\"    foo  \");"}
+{"config":{},"expected":"<?php $x = mb_rtrim(\"    foo  \");","input":"<?php $x = rtrim(\"    foo  \");"}

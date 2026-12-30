@@ -6,8 +6,6 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const heredocLabelEnds = token.TextSpaces + doubleQuoteText
-
 type heredocToNowdoc struct{ onKind }
 
 func (heredocToNowdoc) fix(f *file) {
@@ -32,11 +30,22 @@ func (heredocToNowdoc) fix(f *file) {
 }
 
 func nowdocStart(heredoc string) string {
-	operator, rest, _ := strings.Cut(heredoc, token.TextHeredocStart)
-	label := strings.TrimLeft(rest, token.TextBlanks)
-	blanks := rest[:len(rest)-len(label)]
-	label = strings.TrimPrefix(label, doubleQuoteText)
-	size := strings.IndexAny(label, heredocLabelEnds)
-	after := strings.TrimPrefix(label[size:], doubleQuoteText)
-	return operator + token.TextHeredocStart + blanks + singleQuoteText + label[:size] + singleQuoteText + after
+	return withHeredocLabel(heredoc, singleQuoteText+heredocLabel(heredoc)+singleQuoteText)
+}
+
+func heredocLabel(start string) string {
+	at, end := heredocLabelPlace(start)
+	return strings.Trim(start[at:end], token.TextQuotes)
+}
+
+// withHeredocLabel gives the start of a heredoc with another label, of which the quotes are part.
+func withHeredocLabel(start, label string) string {
+	at, end := heredocLabelPlace(start)
+	return start[:at] + label + start[end:]
+}
+
+func heredocLabelPlace(start string) (at, end int) {
+	at = strings.Index(start, token.TextHeredocStart) + len(token.TextHeredocStart)
+	at += blanksSize(start[at:])
+	return at, at + strings.IndexAny(start[at:], token.TextSpaces)
 }

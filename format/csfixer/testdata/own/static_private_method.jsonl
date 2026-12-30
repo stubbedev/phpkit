@@ -1,0 +1,1 @@
+{"config":{},"expected":"<?php class X { private function Foo() { return $this->Foo(); } private static function b() { return self::c(); } private static function c() { return fn() => 1; } }","input":"<?php class X { private function Foo() { return $this->Foo(); } private function b() { return $this->c(); } private function c() { return fn() => 1; } }"}

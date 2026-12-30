@@ -1,0 +1,3 @@
+{"config":{},"expected":"<?php echo get_class($a());"}
+{"config":{},"expected":"<?php echo get_class(($c)());"}
+{"config":{},"expected":"<?php echo $b::class;","input":"<?php echo get_class((($b)));"}

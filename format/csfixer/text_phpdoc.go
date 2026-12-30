@@ -22,6 +22,7 @@ const (
 	tagSource            = "source"
 	tagSubpackage        = "subpackage"
 	tagTableOfContents   = "toc"
+	tagNoNamedArguments  = "no-named-arguments"
 	tagTodo              = "todo"
 	tagTutorial          = "tutorial"
 	tagUses              = "uses"

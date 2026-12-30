@@ -1,0 +1,48 @@
+{"config":{},"expected":"<?php $x = isset($a) ? $a[1] : null;"}
+{"config":{},"expected":"<?php $x = isset($a) and $a ? $a : \"\";"}
+{"config":{},"expected":"<?php $x = \"isset($a) ? $a : null\";"}
+{"config":{},"expected":"<?php $x = isset($a) ? $$a : null;"}
+{"config":{},"expected":"<?php $x = isset($this) ? $this : null;"}
+{"config":{},"expected":"<?php $x = isset($A) ? $a : null;"}
+{"config":{},"expected":"<?php $x = isset($a) ? \"$a\" : null;"}
+{"config":{},"expected":"<?php $x = isset($a) ?: false;"}
+{"config":{},"expected":"<?php $x = $y ?? isset($a) ? $a : null;"}
+{"config":{},"expected":"<?php $x = isset($a) ?: $b;"}
+{"config":{},"expected":"<?php $x = isset($a, $b) ? $a : null;"}
+{"config":{},"expected":"<?php $x = $a && isset($b) ? $b : null;"}
+{"config":{},"expected":"<?php $x = $a & isset($b) ? $b : null;"}
+{"config":{},"expected":"<?php $x = ! isset($a) ? $a : null;"}
+{"config":{},"expected":"<?php $x = false === isset($a) ? $a : 2;"}
+{"config":{},"expected":"<?php $x = 4 * isset($a) ? $a : 2;"}
+{"config":{},"expected":"<?php $x = \"4\" . isset($a) ? $a : 2;"}
+{"config":{},"expected":"<?php $x = 3 ** isset($a) ? $a : 2;"}
+{"config":{},"expected":"<?php $x = 1 | isset($a) ? $a : 2;"}
+{"config":{},"expected":"<?php $x = (array) isset($a) ? $a : 2;"}
+{"config":{},"expected":"<?php $x = isset($a[++$i]) ? $a[++$i] : null;"}
+{"config":{},"expected":"<?php $x = function(){isset($a[yield]) ? $a[yield] : null;};"}
+{"config":{},"expected":"<?php $x = isset($a[foo()]) ? $a[foo()] : null;"}
+{"config":{},"expected":"<?php $x = isset($a[$callback()]) ? $a[$callback()] : null;"}
+{"config":{},"expected":"<?php $y = isset($a) ? 2**3 : 3**2;"}
+{"config":{},"expected":"<?php $x = function(){isset($a[yield from $a]) ? $a[yield from $a] : null;};"}
+{"config":{},"expected":"<?php $x = $a ?? null;","input":"<?php $x = isset($a) ? $a : null;"}
+{"config":{},"expected":"<?php $x = $a[0] ?? 1;","input":"<?php $x = isset($a[0]) ? $a[0] : 1;"}
+{"config":{},"expected":"<?php\n$x=$a??null?>","input":"<?php\n$x=isset($a)?$a:null?>"}
+{"config":{},"expected":"<?php $x = $a ?? 1; $y = isset($b) ? \"b\" : 2; $x = $c ?? 3;","input":"<?php $x = isset($a) ? $a : 1; $y = isset($b) ? \"b\" : 2; $x = isset($c) ? $c : 3;"}
+{"config":{},"expected":"<?php $x = $a[ $b[ \"c\"  ]]   ?? null;","input":"<?php $x = isset   (  $a[$b[\"c\"]]) ?$a[ $b[ \"c\"  ]]   : null;"}
+{"config":{},"expected":"<?php $x = $a ?? $b[func(1, true)];","input":"<?php $x = isset($a) ? $a : $b[func(1, true)];"}
+{"config":{},"expected":"<?php $x = $a ?? ($b ?? \"\");","input":"<?php $x = isset($a) ? $a : (isset($b) ? $b : \"\");"}
+{"config":{},"expected":"<?php $x = ($a ?? isset($b)) ? $b : \"\";","input":"<?php $x = (isset($a) ? $a : isset($b)) ? $b : \"\";"}
+{"config":{},"expected":"<?php $x = $obj->a ?? null;","input":"<?php $x = isset($obj->a) ? $obj->a : null;"}
+{"config":{},"expected":"<?php $x = $obj->a->b ?? null;","input":"<?php $x = isset($obj->a->b) ? $obj->a->b : null;"}
+{"config":{},"expected":"<?php $x = $obj->$a ?? null;","input":"<?php $x = isset($obj->$a) ? $obj->$a : null;"}
+{"config":{},"expected":"<?php $x = $obj->a->$b ?? null;","input":"<?php $x = isset($obj->a->$b) ? $obj->a->$b : null;"}
+{"config":{},"expected":"<?php $x = $obj->a[3] ?? null;","input":"<?php $x = isset($obj->a[3]) ? $obj->a[3] : null;"}
+{"config":{},"expected":"<?php $x = $obj->a['foo'] ?? null;","input":"<?php $x = isset($obj->a['foo']) ? $obj->a['foo'] : null;"}
+{"config":{},"expected":"<?php $x = $obj->a[$b] ?? null;","input":"<?php $x = isset($obj->a[$b]) ? $obj->a[$b] : null;"}
+{"config":{},"expected":"<?php $x = $obj->a[$b]['foo'] ?? null;","input":"<?php $x = isset($obj->a[$b]['foo']) ? $obj->a[$b]['foo'] : null;"}
+{"config":{},"expected":"<?php $x = $obj->a[$b['foo']] ?? null;","input":"<?php $x = isset($obj->a[$b['foo']]) ? $obj->a[$b['foo']] : null;"}
+{"config":{},"expected":"<?php $x = $a[$obj->b] ?? null;","input":"<?php $x = isset($a[$obj->b]) ? $a[$obj->b] : null;"}
+{"config":{},"expected":"<?php $x = Foo::A[$b] ?? null;","input":"<?php $x = isset(Foo::A[$b]) ? Foo::A[$b] : null;"}
+{"config":{},"expected":"<?php $x = $a[Foo::B] ?? null;","input":"<?php $x = isset($a[Foo::B]) ? $a[Foo::B] : null;"}
+{"config":{},"expected":"<?php $x = (\n// c1\n// c2\n// c3\n$a\n// c4\n??\n// c5\nnull\n/* c6 */\n)\n# c7\n;","input":"<?php $x = (\n// c1\nisset($a)\n// c2\n?\n// c3\n$a\n// c4\n:\n// c5\nnull\n/* c6 */\n)\n# c7\n;"}
+{"config":{},"expected":"<?php $x = $THIS ?? null;","input":"<?php $x = isset($THIS) ? $THIS : null;"}

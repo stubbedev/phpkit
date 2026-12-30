@@ -1,0 +1,37 @@
+{"config":{},"expected":"<?php new DateTimeImmutable();","input":"<?php new DateTime();"}
+{"config":{},"expected":"<?php new DateTimeImmutable();","input":"<?php new DATETIME();"}
+{"config":{},"expected":"<?php new \\DateTimeImmutable();","input":"<?php new \\DateTime();"}
+{"config":{},"expected":"<?php new Foo\\DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; new DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; new \\DateTimeImmutable();","input":"<?php namespace Foo; new \\DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; use DateTime; new \\DateTimeImmutable();","input":"<?php namespace Foo; use DateTime; new DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; use DateTime; new Bar\\DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; use DateTime\\Bar; new DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; use Bar\\DateTime; new DateTime();"}
+{"config":{},"expected":"<?php namespace Foo; use DateTime\\Bar; use DateTime; use Baz\\DateTime as BazDateTime; new \\DateTimeImmutable();","input":"<?php namespace Foo; use DateTime\\Bar; use DateTime; use Baz\\DateTime as BazDateTime; new DateTime();"}
+{"config":{},"expected":"<?php $foo = DateTime::ISO8601;"}
+{"config":{},"expected":"<?php $foo = \\datetime::ISO8601 + 24;"}
+{"config":{},"expected":"<?php DateTimeImmutable::createFromFormat('j-M-Y', '15-Feb-2009');","input":"<?php DateTime::createFromFormat('j-M-Y', '15-Feb-2009');"}
+{"config":{},"expected":"<?php \\DateTimeImmutable::getLastErrors();","input":"<?php \\DateTime::getLastErrors();"}
+{"config":{},"expected":"<?php Foo\\DateTime::createFromFormat();"}
+{"config":{},"expected":"<?php $foo->DateTime();"}
+{"config":{},"expected":"<?php Foo::DateTime();"}
+{"config":{},"expected":"<?php Foo\\DateTime();"}
+{"config":{},"expected":"<?php date_create_immutable(\"now\");","input":"<?php date_create(\"now\");"}
+{"config":{},"expected":"<?php date_create_immutable();","input":"<?php Date_Create();"}
+{"config":{},"expected":"<?php \\date_create_immutable();","input":"<?php \\date_create();"}
+{"config":{},"expected":"<?php namespace Foo; date_create_immutable();","input":"<?php namespace Foo; date_create();"}
+{"config":{},"expected":"<?php namespace Foo; \\date_create_immutable();","input":"<?php namespace Foo; \\date_create();"}
+{"config":{},"expected":"<?php date_create_immutable_from_format('j-M-Y', '15-Feb-2009');","input":"<?php date_create_from_format('j-M-Y', '15-Feb-2009');"}
+{"config":{},"expected":"<?php Foo\\date_create();"}
+{"config":{},"expected":"<?php $foo->date_create();"}
+{"config":{},"expected":"<?php Foo::date_create();"}
+{"config":{},"expected":"<?php new date_create();"}
+{"config":{},"expected":"<?php new \\date_create();"}
+{"config":{},"expected":"<?php new Foo\\date_create();"}
+{"config":{},"expected":"<?php class Foo { public function datetime() {} }"}
+{"config":{},"expected":"<?php class Foo { public function date_create() {} }"}
+{"config":{},"expected":"<?php namespace Foo; use DateTime; class Bar { public function datetime() {} }"}
+{"config":{},"expected":"<?php\n                namespace Foo;\n                use DateTime\\Bar;\n                use DateTime;\n                use Baz\\DateTime as BazDateTime;\n                new \\DateTimeImmutable();\n                new \\DateTimeImmutable();\n                new \\DateTimeImmutable();\n                new \\DateTimeImmutable();\n                ","input":"<?php\n                namespace Foo;\n                use DateTime\\Bar;\n                use DateTime;\n                use Baz\\DateTime as BazDateTime;\n                new DateTime();\n                new DateTime();\n                new DateTime();\n                new DateTime();\n                "}
+{"config":{},"expected":"<?php $foo?->DateTime();"}
+{"config":{},"expected":"<?php $foo?->date_create();"}

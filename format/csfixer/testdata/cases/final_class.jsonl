@@ -1,0 +1,53 @@
+{"config":{},"expected":"<?php /** @Entity */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; /** @ORM\\Entity */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; /** @ORM\\Entity(repositoryClass=\"MyRepository\") */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping; /** @Mapping\\Entity */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM; /** @ORM\\Mapping\\Entity */ class MyEntity {}"}
+{"config":{},"expected":"<?php /** @Document */ class MyDocument {}"}
+{"config":{},"expected":"<?php use Doctrine\\ODM\\MongoDB\\Mapping\\Annotations as ODM; /** @ODM\\Document */ class MyEntity {}"}
+{"config":{},"expected":"<?php /** @entity */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; /** @orm\\entity */ class MyEntity {}"}
+{"config":{},"expected":"<?php abstract class MyAbstract {}"}
+{"config":{},"expected":"<?php trait MyTrait {}"}
+{"config":{},"expected":"<?php interface MyInterface {}"}
+{"config":{},"expected":"<?php echo Exception::class;"}
+{"config":{},"expected":"<?php final class MyClass {}","input":"<?php class MyClass {}"}
+{"config":{},"expected":"<?php final class MyClass extends MyAbstract {}","input":"<?php class MyClass extends MyAbstract {}"}
+{"config":{},"expected":"<?php final class MyClass implements MyInterface {}","input":"<?php class MyClass implements MyInterface {}"}
+{"config":{},"expected":"<?php /** @codeCoverageIgnore */ final class MyEntity {}","input":"<?php /** @codeCoverageIgnore */ class MyEntity {}"}
+{"config":{},"expected":"<?php final class A {} abstract class B {} final class C {}","input":"<?php class A {} abstract class B {} class C {}"}
+{"config":{},"expected":"<?php /** @internal Map my app to an @Entity */ final class MyMapper {}","input":"<?php /** @internal Map my app to an @Entity */ class MyMapper {}"}
+{"config":{},"expected":"<?php $anonymClass = new class {};"}
+{"config":{},"expected":"<?php #[Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[ORM\\Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[ORM\\Entity(repositoryClass:\"MyRepository\")] class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM; #[ORM\\Mapping\\Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php #[Document] class MyDocument {}"}
+{"config":{},"expected":"<?php use Doctrine\\ODM\\MongoDB\\Mapping\\Annotations as ODM; #[ODM\\Document] class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[ORM\\entity] class MyEntity {}"}
+{"config":{},"expected":"<?php #[IgnoredAttribute] #[Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php #[IgnoredAttribute(\"Some-Value\"), Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php #[Entity] /* some comment */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[ORM\\Entity] /* some comment */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM; #[ORM\\Mapping\\Entity] /* some comment */ class MyEntity {}"}
+{"config":{},"expected":"<?php #[Document] /* some comment */ class MyDocument {}"}
+{"config":{},"expected":"<?php use Doctrine\\ODM\\MongoDB\\Mapping\\Annotations as ODM; #[ODM\\Document] /* some comment */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[IgnoredAttribute] #[Entity] /* some comment */ class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[IgnoredAttribute(\"Some-Value\"), Entity] /* some comment */ class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ #[Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ use Doctrine\\ORM\\Mapping as ORM; #[ORM\\Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ use Doctrine\\ORM; #[ORM\\Mapping\\Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ #[Document] class MyDocument {}"}
+{"config":{},"expected":"<?php /* some comment */ use Doctrine\\ODM\\MongoDB\\Mapping\\Annotations as ODM; #[ODM\\Document] class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ use Doctrine\\ORM\\Mapping as ORM; #[ORM\\entity] class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ use Doctrine\\ORM\\Mapping as ORM; #[IgnoredAttribute] #[Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php /* some comment */ use Doctrine\\ORM\\Mapping as ORM; #[IgnoredAttribute, Entity] class MyEntity {}"}
+{"config":{},"expected":"<?php\nuse Doctrine\\ORM;\n#[IgnoredAttribute(\"Some-Value\"), IgnoredAttribute(\"Another-Value\")]\n#[ORM\\Mapping\\Entity]\n/**\n * multi\n * line\n */\nclass MyEntity {}"}
+{"config":{},"expected":"<?php\nuse Doctrine\\ORM;\n#[\n    IgnoredAttribute(\"Some-Value\"),\n    IgnoredAttribute(\"Another-Value\"),#\n    ORM\\Mapping\\Entity,\n]\n/**\n * multi\n * line\n */\nclass MyEntity {}"}
+{"config":{},"expected":"<?php #[Entity] readonly class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM\\Mapping as ORM; #[ORM\\Entity] readonly class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM; #[ORM\\Mapping\\Entity] readonly class MyEntity {}"}
+{"config":{},"expected":"<?php #[Document] readonly class MyDocument {}"}
+{"config":{},"expected":"<?php use Doctrine\\ODM\\MongoDB\\Mapping\\Annotations as ODM; #[ODM\\Document] readonly class MyEntity {}"}
+{"config":{},"expected":"<?php use Doctrine\\ORM; #[ORM\\Mapping\\Entity] readonly /* ... */ class MyEntity {}"}
+{"config":{},"expected":"<?php\nuse Doctrine\\ORM;\n#[ORM\\Mapping\\Entity]\nreadonly\n/**\n * multi\n * line\n */\nclass MyEntity {}"}

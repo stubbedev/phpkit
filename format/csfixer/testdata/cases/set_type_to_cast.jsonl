@@ -1,0 +1,36 @@
+{"config":{},"expected":"<?php $foo = null;","input":"<?php settype($foo, \"null\");"}
+{"config":{},"expected":"<?php\n# 0\n$foo = null# 1\n# 2\n# 3\n# 4\n# 5\n# 6\n# 7\n# 8\n# 9\n# 10\n;","input":"<?php\n# 0\nsettype# 1\n# 2\n(# 3\n# 4\n$foo# 5\n# 6\n,# 7\n# 8\n\"null\"# 9\n)# 10\n;"}
+{"config":{},"expected":"<?php $foo = (array) $foo;","input":"<?php settype  (  $foo  , 'array');"}
+{"config":{},"expected":"<?php $foo = (bool) $foo;","input":"<?php settype  (  $foo  , \"Bool\");"}
+{"config":{},"expected":"<?php $foo = (bool) $foo;","input":"<?php settype  (  $foo  , \"boolean\");"}
+{"config":{},"expected":"<?php $foo = (float) $foo;","input":"<?php settype($foo, \"double\");"}
+{"config":{},"expected":"<?php $foo = (float) $foo;","input":"<?php settype($foo, \"float\");"}
+{"config":{},"expected":"<?php while(a()){$foo = (float) $foo;}","input":"<?php while(a()){settype($foo, \"float\");}"}
+{"config":{},"expected":"<?php $foo = (int) $foo;","input":"<?php settype($foo, \"INT\");"}
+{"config":{},"expected":"<?php $foo = (int) $foo;","input":"<?php settype($foo, \"integer\");"}
+{"config":{},"expected":"<?php echo 1; $foo = (object) $foo;","input":"<?php echo 1; settype($foo, \"object\");"}
+{"config":{},"expected":"<?php $foo = (string) $foo;","input":"<?php settype($foo, \"string\");"}
+{"config":{},"expected":"<?php function A(){ $foo = (string) $foo; return $foo; }","input":"<?php function A(){ settype($foo, \"string\"); return $foo; }"}
+{"config":{},"expected":"<?php $foo = (int) $foo;","input":"<?php settype($foo,\"integer\");"}
+{"config":{},"expected":"<?php /*0*//*1*/$foo = (int) $foo/*2*//*3*//*4*//*5*//*6*//*7*/;/*8*/","input":"<?php /*0*//*1*/settype/*2*/(/*3*/$foo/*4*/,/*5*/\"integer\"/*6*/)/*7*/;/*8*/"}
+{"config":{},"expected":"<?php #0\n#1\n$foo = (int) $foo#2\n#3\n#4\n#5\n#6\n#7\n#8\n;#9","input":"<?php #0\n#1\nsettype#2\n#3\n(#4\n$foo#5\n,#6\n\"integer\"#7\n)#8\n;#9"}
+{"config":{},"expected":"<?php\n                    namespace A\\B;             // comment\n                    function settype($a, $b){} // \"\n\n                    settype(1, \"double\");\n                "}
+{"config":{},"expected":"<?php\n                    namespace A\\B;                // comment\n                    function settype($a, $b){}    // \"\n\n                    settype($foo + 1, \"integer\"); // function must be overridden, so do not fix it\n                "}
+{"config":{},"expected":"<?php settype($foo, \"integer\", $a);"}
+{"config":{},"expected":"<?php a\\b\\settype($foo, \"integer\", $a);"}
+{"config":{},"expected":"<?php \\b\\settype($foo, \"integer\", $a);"}
+{"config":{},"expected":"<?php A::settype($foo, \"integer\");"}
+{"config":{},"expected":"<?php $a->settype($foo, \"integer\");"}
+{"config":{},"expected":"<?php $a->settype($foo, \"foo\");"}
+{"config":{},"expected":"<?php $a = settype($foo, \"integer\");"}
+{"config":{},"expected":"<?php a(settype($foo, \"integer\"));"}
+{"config":{},"expected":"<?php $a = \"123\"; $b = [settype($a, \"integer\")];"}
+{"config":{},"expected":"<?php $a = \"123\"; $b = [3 => settype($a, \"integer\")];"}
+{"config":{},"expected":"<?= settype($foo, \"object\");"}
+{"config":{},"expected":"<?php\n                    settype(/*1*//*2*/($a), 'int');\n                    settype($b, ('int'));\n                    settype(($c), ('int'));\n                    settype((($d)), (('int')));\n                "}
+{"config":{},"expected":"<?php\n                    namespace A\\B;                // comment\n                    function settype($a, $b){}    // \"\n\n                    settype($foo1, ((\"integer\").\"1\"));\n                    settype($foo2, (\"1\".(\"integer\")));\n                    settype($foo3, (((\"integer\").\"1\")));\n                    settype((($foo)+1), \"integer\");\n                "}
+{"config":{},"expected":"<?php\n                    settype($foo, settype($foo, \"double\"));\n                    settype(settype($foo, \"double\"), \"double\");\n                "}
+{"config":{},"expected":"<?php settype($foo, \"stringX\");"}
+{"config":{},"expected":"<?php $foo = (bool) $foo;","input":"<?php settype($foo, \"boolean\", );"}
+{"config":{},"expected":"<?php #0\n#1\n$foo = (int) $foo#2\n#3\n#4\n#5\n#6\n#7\n#8\n#9\n;#10","input":"<?php #0\n#1\nsettype#2\n#3\n(#4\n$foo#5\n,#6\n\"integer\"#7\n,#8\n)#9\n;#10"}
+{"config":{},"expected":"<?php settype($foo[1], \"bar\");"}

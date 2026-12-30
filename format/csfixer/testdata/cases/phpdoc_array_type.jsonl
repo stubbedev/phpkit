@@ -1,0 +1,15 @@
+{"config":{},"expected":"<?php\n/** @tagNotSupportingTypes string[] */\n/** @var array{'a', 'b[]', 'c'} */\n/** @var 'x|T1[][]|y' */\n/** @var \"x|T2[][]|y\" */"}
+{"config":{},"expected":"<?php /** @var array<int> */","input":"<?php /** @var int[] */"}
+{"config":{},"expected":"<?php /** @param array<array<array<array<int>>>> $x */","input":"<?php /** @param int[][][][] $x */"}
+{"config":{},"expected":"<?php /** @param array<array<array<array<int>>>> $x */","input":"<?php /** @param int    [][  ][]  [] $x */"}
+{"config":{},"expected":"<?php /** @return iterable<array<int>> */","input":"<?php /** @return iterable<int[]> */"}
+{"config":{},"expected":"<?php /** @var array<Foo\\Bar> */","input":"<?php /** @var Foo\\Bar[] */"}
+{"config":{},"expected":"<?php /** @var array<Foo_Bar> */","input":"<?php /** @var Foo_Bar[] */"}
+{"config":{},"expected":"<?php /** @var array<bool>|array<float>|array<int>|array<string> */","input":"<?php /** @var array<bool>|float[]|array<int>|string[] */"}
+{"config":{},"expected":"<?php\n/**\n * @param array{foo?: array<int>} $foo\n * @param callable(array<int>): array<int> $bar\n */","input":"<?php\n/**\n * @param array{foo?: int[]} $foo\n * @param callable(int[]): int[] $bar\n */"}
+{"config":{},"expected":"<?php\n/**\n * @var array<array{'a'}>\n * @var \\Closure(iterable<\\DateTime>): array<void>\n * @var array<Yes>|'No[][]'|array<array<Yes>>|'No[]'\n */","input":"<?php\n/**\n * @var array{'a'}[]\n * @var \\Closure(iterable<\\DateTime>): void[]\n * @var Yes[]|'No[][]'|Yes[][]|'No[]'\n */"}
+{"config":{},"expected":"<?php\n/**\n * @param ?array<type> $a\n * @param ?array<array<type>> $b\n * @param ?'literal[]' $c\n */","input":"<?php\n/**\n * @param ?type[] $a\n * @param ?type[][] $b\n * @param ?'literal[]' $c\n */"}
+{"config":{},"expected":"<?php /** @var array<Foo|Bar> */","input":"<?php /** @var (Foo|Bar)[] */"}
+{"config":{},"expected":"<?php /** @var (Foo&Bar)|array<Baz> */","input":"<?php /** @var (Foo&Bar)|Baz[] */"}
+{"config":{},"expected":"<?php /** @var array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<array<string>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */","input":"<?php /** @var string[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][] */"}
+{"config":{},"expected":"<?php /** @return array<Foo<covariant TEntity>> */","input":"<?php /** @return Foo<covariant TEntity>[] */"}

@@ -1,0 +1,50 @@
+{"config":{},"expected":"<?php var_dump(NULL, FALSE, TRUE, 1);"}
+{"config":{},"expected":"<?php echo CUSTOM_DEFINED_CONSTANT_123;"}
+{"config":{},"expected":"<?php echo m_pi; // Constant are case sensitive"}
+{"config":{},"expected":"<?php namespace M_PI;"}
+{"config":{},"expected":"<?php namespace Foo; use M_PI;"}
+{"config":{},"expected":"<?php class M_PI {}"}
+{"config":{},"expected":"<?php class Foo extends M_PI {}"}
+{"config":{},"expected":"<?php class Foo implements M_PI {}"}
+{"config":{},"expected":"<?php interface M_PI {};"}
+{"config":{},"expected":"<?php trait M_PI {};"}
+{"config":{},"expected":"<?php class Foo { const M_PI = 1; }"}
+{"config":{},"expected":"<?php class Foo { use M_PI; }"}
+{"config":{},"expected":"<?php class Foo { public $M_PI = 1; }"}
+{"config":{},"expected":"<?php class Foo { function M_PI($M_PI) {} }"}
+{"config":{},"expected":"<?php class Foo { function bar() { $M_PI = M_PI() + self::M_PI(); } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { $this->M_PI(self::M_PI); } }"}
+{"config":{},"expected":"<?php namespace Foo; use Bar as M_PI;"}
+{"config":{},"expected":"<?php echo Foo\\M_PI\\Bar;"}
+{"config":{},"expected":"<?php M_PI::foo();"}
+{"config":{},"expected":"<?php function x(M_PI $foo, M_PI &$bar, M_PI ...$baz) {}"}
+{"config":{},"expected":"<?php $foo instanceof M_PI;"}
+{"config":{},"expected":"<?php class x implements FOO, M_PI, BAZ {}"}
+{"config":{},"expected":"<?php class Foo { use Bar, M_PI { Bar::baz insteadof M_PI; } }"}
+{"config":{},"expected":"<?php M_PI: goto M_PI;"}
+{"config":{},"expected":"<?php echo \\M_PI;","input":"<?php echo M_PI;"}
+{"config":{},"expected":"<?php namespace Foo; use M_PI; echo \\M_PI;","input":"<?php namespace Foo; use M_PI; echo M_PI;"}
+{"config":{},"expected":"<?php namespace M_PI; const M_PI = 1; return \\M_PI;","input":"<?php namespace M_PI; const M_PI = 1; return M_PI;"}
+{"config":{},"expected":"<?php foo(\\E_DEPRECATED | \\E_USER_DEPRECATED);","input":"<?php foo(E_DEPRECATED | E_USER_DEPRECATED);"}
+{"config":{},"expected":"<?php function foo(): M_PI {}"}
+{"config":{},"expected":"<?php use X\\Y\\{FOO, BAR as BAR2, M_PI};"}
+{"config":{},"expected":"<?php\ntry {\n    foo(\\JSON_ERROR_DEPTH|\\JSON_PRETTY_PRINT|JOB_QUEUE_PRIORITY_HIGH);\n} catch (\\Exception | \\InvalidArgumentException|\\UnexpectedValueException|LogicException $e) {\n}\n","input":"<?php\ntry {\n    foo(\\JSON_ERROR_DEPTH|JSON_PRETTY_PRINT|\\JOB_QUEUE_PRIORITY_HIGH);\n} catch (\\Exception | \\InvalidArgumentException|\\UnexpectedValueException|LogicException $e) {\n}\n"}
+{"config":{"include":["FOO_BAR_BAZ"]},"expected":"<?php echo \\FOO_BAR_BAZ . \\M_PI;","input":"<?php echo FOO_BAR_BAZ . M_PI;"}
+{"config":{"include":["FOO_BAR_BAZ"]},"expected":"<?php class Foo { public function bar($foo) { return \\FOO_BAR_BAZ . \\M_PI; } }","input":"<?php class Foo { public function bar($foo) { return FOO_BAR_BAZ . M_PI; } }"}
+{"config":{"fix_built_in":false,"include":["M_PI"]},"expected":"<?php echo PHP_SAPI . FOO_BAR_BAZ . \\M_PI;","input":"<?php echo PHP_SAPI . FOO_BAR_BAZ . M_PI;"}
+{"config":{"fix_built_in":false,"include":["M_PI"]},"expected":"<?php class Foo { public function bar($foo) { return PHP_SAPI . FOO_BAR_BAZ . \\M_PI; } }","input":"<?php class Foo { public function bar($foo) { return PHP_SAPI . FOO_BAR_BAZ . M_PI; } }"}
+{"config":{"exclude":["M_PI"]},"expected":"<?php echo \\PHP_SAPI . M_PI;","input":"<?php echo PHP_SAPI . M_PI;"}
+{"config":{"exclude":["M_PI"]},"expected":"<?php class Foo { public function bar($foo) { return \\PHP_SAPI . M_PI; } }","input":"<?php class Foo { public function bar($foo) { return PHP_SAPI . M_PI; } }"}
+{"config":{"fix_built_in":false,"include":["null","false","M_PI","M_pi"],"exclude":[]},"expected":"<?php\nvar_dump(\n    \\null,\n    \\NULL,\n    \\Null,\n    \\nUlL,\n    \\false,\n    \\FALSE,\n    true,\n    TRUE,\n    \\M_PI,\n    \\M_pi,\n    m_pi,\n    m_PI\n);","input":"<?php\nvar_dump(\n    null,\n    NULL,\n    Null,\n    nUlL,\n    false,\n    FALSE,\n    true,\n    TRUE,\n    M_PI,\n    M_pi,\n    m_pi,\n    m_PI\n);"}
+{"config":{"fix_built_in":true,"include":["FIXME_PHPCSFIXER_TESTS_FIXER_CONSTANTNOTATION_NATIVECONSTANTINVOCATIONFIXERTEST6B34DEC49946E"],"exclude":[]},"expected":"<?php\nvar_dump(\n    \\null,\n    DONTFIXME_PHPCSFIXER_TESTS_FIXER_CONSTANTNOTATION_NATIVECONSTANTINVOCATIONFIXERTEST6B34DEC49946E,\n    \\FIXME_PHPCSFIXER_TESTS_FIXER_CONSTANTNOTATION_NATIVECONSTANTINVOCATIONFIXERTEST6B34DEC49946E\n);","input":"<?php\nvar_dump(\n    null,\n    DONTFIXME_PHPCSFIXER_TESTS_FIXER_CONSTANTNOTATION_NATIVECONSTANTINVOCATIONFIXERTEST6B34DEC49946E,\n    FIXME_PHPCSFIXER_TESTS_FIXER_CONSTANTNOTATION_NATIVECONSTANTINVOCATIONFIXERTEST6B34DEC49946E\n);"}
+{"config":{"fix_built_in":false,"include":["M_PI","M_EULER"],"exclude":[]},"expected":"<?php\n\nnamespace Foo;\n\nuse const M_EULER;\n\nvar_dump(\n    null,\n    \\M_PI,\n    M_EULER\n);","input":"<?php\n\nnamespace Foo;\n\nuse const M_EULER;\n\nvar_dump(\n    null,\n    M_PI,\n    M_EULER\n);"}
+{"config":{"scope":"namespaced"},"expected":"<?php\n\nnamespace space1 {\n    echo \\PHP_VERSION;\n}\nnamespace {\n    echo PHP_VERSION;\n}","input":"<?php\n\nnamespace space1 {\n    echo PHP_VERSION;\n}\nnamespace {\n    echo PHP_VERSION;\n}"}
+{"config":{"scope":"namespaced"},"expected":"<?php\n\necho PHP_VERSION . PHP_EOL;"}
+{"config":{"strict":true},"expected":"<?php\n                echo \\PHP_VERSION . \\PHP_EOL; // built-in constants to have backslash\n                echo MY_FRAMEWORK_MAJOR_VERSION . MY_FRAMEWORK_MINOR_VERSION; // non-built-in constants not to have backslash\n                echo \\Dont\\Touch\\Namespaced\\CONSTANT;\n            ","input":"<?php\n                echo \\PHP_VERSION . PHP_EOL; // built-in constants to have backslash\n                echo \\MY_FRAMEWORK_MAJOR_VERSION . MY_FRAMEWORK_MINOR_VERSION; // non-built-in constants not to have backslash\n                echo \\Dont\\Touch\\Namespaced\\CONSTANT;\n            "}
+{"config":{"strict":true},"expected":"<?php\n            try {\n            } catch (\\Exception) {\n            }"}
+{"config":{"strict":true},"expected":"<?php try { foo(); } catch(\\InvalidArgumentException|\\LogicException $e) {}"}
+{"config":{"strict":true},"expected":"<?php try { foo(); } catch(\\InvalidArgumentException|\\LogicException) {}"}
+{"config":{"strict":true},"expected":"<?php enum someEnum: int\n                {\n                    case E_ALL = 123;\n                }"}
+{"config":{"strict":true},"expected":"<?php class Foo { public (\\A&B)|(C&\\D)|E\\F|\\G|(A&H\\I)|(A&\\J\\K) $var; }"}
+{"config":{"strict":true},"expected":"<?php function foo ((\\A&B)|(C&\\D)|E\\F|\\G|(A&H\\I)|(A&\\J\\K) $var) {}"}
+{"config":{"strict":true},"expected":"<?php class Foo {\n                public const string C1 = \\PHP_EOL;\n                protected const string|int C2 = \\PHP_EOL;\n                private const string|(A&B) C3 = BAR;\n                public const EnumA C4 = EnumA::FOO;\n                private const array CONNECTION_TIMEOUT = ['foo'];\n            }","input":"<?php class Foo {\n                public const string C1 = PHP_EOL;\n                protected const string|int C2 = \\PHP_EOL;\n                private const string|(A&B) C3 = \\BAR;\n                public const EnumA C4 = EnumA::FOO;\n                private const array CONNECTION_TIMEOUT = ['foo'];\n            }"}

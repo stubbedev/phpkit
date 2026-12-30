@@ -412,14 +412,23 @@ func (l *List) HasAlternativeSyntax() bool {
 	return l.FoundAny(alternativeEnds)
 }
 
-// Match is a token that FindSequence looks for: of a kind and, unless it is empty, with a text.
+// Match is a token that FindSequence looks for: of a kind and, unless it is empty, with a text. The case
+// of the text counts when it is exact.
 type Match struct {
-	Kind token.Kind
-	Text string
+	Kind  token.Kind
+	Text  string
+	Exact bool
 }
 
 func (m Match) matches(t Token) bool {
-	return t.Kind == m.Kind && (m.Text == token.TextNone || token.EqualFoldASCII(t.Text, m.Text))
+	switch {
+	case t.Kind != m.Kind:
+		return false
+	case m.Exact:
+		return t.Text == m.Text
+	default:
+		return m.Text == token.TextNone || token.EqualFoldASCII(t.Text, m.Text)
+	}
 }
 
 // FindSequence gives the places of the first tokens from start up to and with end that are those

@@ -1,0 +1,15 @@
+{"config":{},"expected":"<?php $a = <<<EOD\nxxx EOD xxx\nEOD;","input":"<?php $a = <<<TEST\nxxx EOD xxx\nTEST;"}
+{"config":{},"expected":"<?php $a = <<<'EOD'\nxxx EOD xxx\nEOD;","input":"<?php $a = <<<'TEST'\nxxx EOD xxx\nTEST;"}
+{"config":{"closing_marker":"EOF"},"expected":"<?php $a = <<<EOF\nxxx\nEOF;","input":"<?php $a = <<<TEST\nxxx\nTEST;"}
+{"config":{"explicit_heredoc_style":true},"expected":"<?php $a = <<<\"EOD\"\nxxx\nEOD;\n$b = <<<\"EOD\"\nxxx2\nEOD;\n$b = <<<'EOD'\nxxx3\nEOD;","input":"<?php $a = <<<TEST\nxxx\nTEST;\n$b = <<<\"TEST\"\nxxx2\nTEST;\n$b = <<<'TEST'\nxxx3\nTEST;"}
+{"config":{},"expected":"<?php $a = b<<<EOD\nxxx EOD xxx\nEOD;","input":"<?php $a = b<<<TEST\nxxx EOD xxx\nTEST;"}
+{"config":{},"expected":"<?php $a = B<<<EOD\nxxx EOD xxx\nEOD;","input":"<?php $a = B<<<TEST\nxxx EOD xxx\nTEST;"}
+{"config":{},"expected":"<?php $a = <<<PHP\nxxx\nPHP;"}
+{"config":{},"expected":"<?php $a = <<<PHP\nxxx\nPHP;\n$a = <<<PHP\nPHP;","input":"<?php $a = <<<php\nxxx\nphp;\n$a = <<<Php\nPhp;"}
+{"config":{"reserved_closing_markers":["Žlutý"]},"expected":"<?php $a = <<<Žlutý\nxxx\nŽlutý;\n$aNormCase = <<<Žlutý\nxxx\nŽlutý;\n$aNormCase = <<<Žlutý\nxxx\nŽlutý;\n$b = <<<EOD\nxxx2\nEOD;\n$c = <<<EOD\nxxx3\nEOD;","input":"<?php $a = <<<Žlutý\nxxx\nŽlutý;\n$aNormCase = <<<ŽluTý\nxxx\nŽluTý;\n$aNormCase = <<<ŽLUTÝ\nxxx\nŽLUTÝ;\n$b = <<<Žlutý2\nxxx2\nŽlutý2;\n$c = <<<PHP\nxxx3\nPHP;"}
+{"config":{},"expected":"<?php\n$a = <<<CSS\n    CSS;\n$a = <<<CSS\n    CSS;\n$a = <<<CSS_\n    CSS\n    CSS_;\n$a = <<<CSS\n    CSS_\n    CSS;","input":"<?php\n$a = <<<CSS_\n    CSS_;\n$a = <<<CSS__\n    CSS__;\n$a = <<<CSS__\n    CSS\n    CSS__;\n$a = <<<CSS__\n    CSS_\n    CSS__;"}
+{"config":{},"expected":"<?php $a = <<<EOD_\nEOD xxx\nEOD_;","input":"<?php $a = <<<TEST\nEOD xxx\nTEST;"}
+{"config":{},"expected":"<?php $a = <<<EOD_\n EOD xxx\nEOD_;","input":"<?php $a = <<<TEST\n EOD xxx\nTEST;"}
+{"config":{},"expected":"<?php $a = <<<EOD_\nEOD'\nEOD_;","input":"<?php $a = <<<TEST\nEOD'\nTEST;"}
+{"config":{},"expected":"<?php $a = <<<EOD_\nEOD;\nEOD_;","input":"<?php $a = <<<TEST\nEOD;\nTEST;"}
+{"config":{},"expected":"<?php $a = <<<EOD\nxxx EOD\nEOD;","input":"<?php $a = <<<TEST\nxxx EOD\nTEST;"}

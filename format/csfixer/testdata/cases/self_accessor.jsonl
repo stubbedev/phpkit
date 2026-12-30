@@ -1,0 +1,42 @@
+{"config":{},"expected":"<?php class Foo { const BAR = self::BAZ; }","input":"<?php class Foo { const BAR = Foo::BAZ; }"}
+{"config":{},"expected":"<?php class Foo { private $bar = self::BAZ; }","input":"<?php class Foo { private $bar = fOO::BAZ; }"}
+{"config":{},"expected":"<?php class Foo { function bar($a = self::BAR) {} }","input":"<?php class Foo { function bar($a = Foo::BAR) {} }"}
+{"config":{},"expected":"<?php class Foo { function bar() { self::baz(); } }","input":"<?php class Foo { function bar() { Foo::baz(); } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { self::class; } }","input":"<?php class Foo { function bar() { Foo::class; } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { $x instanceof self; } }","input":"<?php class Foo { function bar() { $x instanceof Foo; } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { new self(); } }","input":"<?php class Foo { function bar() { new Foo(); } }"}
+{"config":{},"expected":"<?php interface Foo { const BAR = self::BAZ; function bar($a = self::BAR); }","input":"<?php interface Foo { const BAR = Foo::BAZ; function bar($a = Foo::BAR); }"}
+{"config":{},"expected":"<?php class Foo { const Foo = 1; }"}
+{"config":{},"expected":"<?php class Foo { function foo() { } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { new \\Baz\\Foo(); } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { new Foo\\Baz(); } }"}
+{"config":{},"expected":"<?php class Foo { function bar() { Baz\\Foo::class; } }"}
+{"config":{},"expected":"<?php trait Foo { function bar() { Foo::bar(); } } class Bar { use Foo; }"}
+{"config":{},"expected":"<?php class Foo { public function bar(self $foo, self $bar) { return new self(); } }","input":"<?php class Foo { public function bar(Foo $foo, Foo $bar) { return new Foo(); } }"}
+{"config":{},"expected":"<?php interface Foo { public function bar(self $foo, self $bar); }","input":"<?php interface Foo { public function bar(Foo $foo, Foo $bar); }"}
+{"config":{},"expected":"<?php interface Foo { public function bar(self $foo); }","input":"<?php interface Foo { public function bar(\\Foo $foo); }"}
+{"config":{},"expected":"<?php namespace Foo; interface Bar { public function baz(\\Bar $bar); }"}
+{"config":{},"expected":"<?php namespace Foo; interface Bar { public function baz(self $bar); }","input":"<?php namespace Foo; interface Bar { public function baz(Bar $bar); }"}
+{"config":{},"expected":"<?php namespace Foo; interface Bar { public function baz(self $bar); }","input":"<?php namespace Foo; interface Bar { public function baz(\\Foo\\Bar $bar); }"}
+{"config":{},"expected":"<?php namespace Foo; interface Bar { public function baz(Foo\\Bar $bar); }"}
+{"config":{},"expected":"<?php namespace Foo; interface Bar { public function baz(Bar\\Foo $bar); }"}
+{"config":{},"expected":"<?php\n                namespace Foo\\Foo2;\n                interface Bar {\n                    public function baz00(Foo2\\Bar $bar);\n                    public function baz10(\\Foo2\\Bar $bar);\n                    public function baz20(Foo\\Foo2\\Bar $bar);\n                    public function baz21(self $bar);\n                    public function baz30(Test\\Foo\\Foo2\\Bar $bar);\n                    public function baz31(\\Test\\Foo\\Foo2\\Bar $bar);\n                }","input":"<?php\n                namespace Foo\\Foo2;\n                interface Bar {\n                    public function baz00(Foo2\\Bar $bar);\n                    public function baz10(\\Foo2\\Bar $bar);\n                    public function baz20(Foo\\Foo2\\Bar $bar);\n                    public function baz21(\\Foo\\Foo2\\Bar $bar);\n                    public function baz30(Test\\Foo\\Foo2\\Bar $bar);\n                    public function baz31(\\Test\\Foo\\Foo2\\Bar $bar);\n                }"}
+{"config":{},"expected":"<?php class Foo { function bar() {\n                    new class() { function baz() { new Foo(); } };\n                } }"}
+{"config":{},"expected":"<?php class Foo { protected $foo; function bar() { return $this->foo::find(2); } }"}
+{"config":{},"expected":"<?php class Foo { public function bar(self $foo, self $bar): self { return new self(); } }","input":"<?php class Foo { public function bar(Foo $foo, Foo $bar): Foo { return new Foo(); } }"}
+{"config":{},"expected":"<?php interface Foo { public function bar(self $foo, self $bar): self; }","input":"<?php interface Foo { public function bar(Foo $foo, Foo $bar): Foo; }"}
+{"config":{},"expected":"<?php class Foo { public function bar(?self $foo, ?self $bar): ?self { return new self(); } }","input":"<?php class Foo { public function bar(?Foo $foo, ?Foo $bar): ?Foo { return new Foo(); } }"}
+{"config":{},"expected":"<?php interface Foo{ public function bar()\t/**/:?/**/self; }","input":"<?php interface Foo{ public function bar()\t/**/:?/**/Foo; }"}
+{"config":{},"expected":"<?php\n\nfinal class A\n{\n    public static function Z(): void\n    {\n        (function () {\n            var_dump(self::class, A::class);\n        })->bindTo(null, B::class)();\n    }\n}"}
+{"config":{},"expected":"<?php\n\nfinal class A\n{\n    public function Z($b): void\n    {\n        $a = fn($b) => self::class. A::class . $b;\n        echo $a;\n    }\n}"}
+{"config":{},"expected":"<?php interface Foo { public function bar(self $foo, self $bar,): self; }","input":"<?php interface Foo { public function bar(Foo $foo, Foo $bar,): Foo; }"}
+{"config":{},"expected":"<?php class Foo { function bar() { $x instanceof (Foo()); } }"}
+{"config":{},"expected":"<?php class Foo { protected $foo; function bar() { return $this?->foo::find(2); } }"}
+{"config":{},"expected":"<?php class Foo { public function f(self|Bar|Baz $b) {} }","input":"<?php class Foo { public function f(Foo|Bar|Baz $b) {} }"}
+{"config":{},"expected":"<?php class Foo { public function f(Bar|self|Baz $b) {} }","input":"<?php class Foo { public function f(Bar|Foo|Baz $b) {} }"}
+{"config":{},"expected":"<?php class Foo { public function f(Bar|Baz|self $b) {} }","input":"<?php class Foo { public function f(Bar|Baz|Foo $b) {} }"}
+{"config":{},"expected":"<?php class Foo { public function f(Bar|Foo\\C|Baz $b) {} }"}
+{"config":{},"expected":"<?php class Foo { public function f(Bar|C\\Foo|Baz $b) {} }"}
+{"config":{},"expected":"<?php\nclass Foo {\n    public static function create(): self {\n        return new self();\n    }\n}\nclass Bar {\n    const Baz = 'Foo';\n}\nclass Baz {\n    public static function f(): object {\n        return Bar::Baz::create();\n    }\n}"}
+{"config":{},"expected":"<?php class Foo { public function f(self|(Bar&Baz)|Qux $b) {} }","input":"<?php class Foo { public function f(Foo|(Bar&Baz)|Qux $b) {} }"}
+{"config":{},"expected":"<?php class Foo { public function f(Bar|(Baz&Qux)|self $b) {} }","input":"<?php class Foo { public function f(Bar|(Baz&Qux)|Foo $b) {} }"}

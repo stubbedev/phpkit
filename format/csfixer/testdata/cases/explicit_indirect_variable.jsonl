@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php echo ${$foo}($bar);","input":"<?php echo $$foo($bar);"}
+{"config":{},"expected":"<?php echo ${$foo}['bar']['baz'];","input":"<?php echo $$foo['bar']['baz'];"}
+{"config":{},"expected":"<?php echo $foo->{$bar}['baz'];","input":"<?php echo $foo->$bar['baz'];"}
+{"config":{},"expected":"<?php echo $foo->{$bar}['baz']();","input":"<?php echo $foo->$bar['baz']();"}
+{"config":{},"expected":"<?php echo $\n/* C1 */\n// C2\n{$foo}\n// C3\n;","input":"<?php echo $\n/* C1 */\n// C2\n$foo\n// C3\n;"}
+{"config":{},"expected":"<?php echo Foo::${$bar};","input":"<?php echo Foo::$$bar;"}
+{"config":{},"expected":"<?php echo Foo::${$bar}->baz();","input":"<?php echo Foo::$$bar->baz();"}
+{"config":{},"expected":"<?php echo $foo?->{$bar}[\"baz\"];","input":"<?php echo $foo?->$bar[\"baz\"];"}
+{"config":{},"expected":"<?php echo $foo?->{$bar}[\"baz\"]();","input":"<?php echo $foo?->$bar[\"baz\"]();"}
+{"config":{},"expected":"<?php echo Foo::{${$bar}};","input":"<?php echo Foo::{$$bar};"}

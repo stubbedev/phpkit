@@ -12,12 +12,12 @@ import (
 type phpUnitFqcnAnnotation struct{ onAll }
 
 const (
-	phpUnitClassTag = `(?m)^([\s\v\x{85}\p{Z}]*\*[\s\v\x{85}\p{Z}]*@(?:expectedException|covers|coversDefaultClass|uses)[\t\p{Zs}]+)([\pL\pN_].*)$`
-	selfMember      = token.TextSelf + token.TextDoubleColon
-	staticMember    = token.TextStatic + token.TextDoubleColon
+	phpUnitQualifiedTag = `(?m)^([\s\v\x{85}\p{Z}]*\*[\s\v\x{85}\p{Z}]*@(?:expectedException|covers|coversDefaultClass|uses)[\t\p{Zs}]+)([\pL\pN_].*)$`
+	selfMember          = token.TextSelf + token.TextDoubleColon
+	staticMember        = token.TextStatic + token.TextDoubleColon
 )
 
-var findPhpUnitClassTag = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(phpUnitClassTag) })
+var findPhpUnitClassTag = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(phpUnitQualifiedTag) })
 
 func (phpUnitFqcnAnnotation) fix(f *file) {
 	f.eachTestCase(func(open, end int) {

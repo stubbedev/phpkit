@@ -1,0 +1,74 @@
+{"config":{},"expected":"<?php $x = \"is_null\";"}
+{"config":{},"expected":"<?php $x = ClassA::is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = ScopeA\\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = namespace\\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = $object->is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = new \\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = new is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = new ScopeB\\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php is_nullSmth(json_decode($x));"}
+{"config":{},"expected":"<?php smth_is_null(json_decode($x));"}
+{"config":{},"expected":"<?php namespace Foo; function &is_null($x) { return null === $x; }"}
+{"config":{},"expected":"<?php \"SELECT ... is_null(json_decode($x)) ...\";"}
+{"config":{},"expected":"<?php \"test\" . \"is_null\" . \"in concatenation\";"}
+{"config":{},"expected":"<?php $x = null === json_decode($x);","input":"<?php $x = is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x);","input":"<?php $x = !is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x);","input":"<?php $x = ! is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x);","input":"<?php $x = ! is_null( json_decode($x) );"}
+{"config":{},"expected":"<?php $x = null === json_decode($x);","input":"<?php $x = \\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x);","input":"<?php $x = !\\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x);","input":"<?php $x = ! \\is_null(json_decode($x));"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x);","input":"<?php $x = ! \\is_null( json_decode($x) );"}
+{"config":{},"expected":"<?php $x = null === json_decode($x).\".dist\";","input":"<?php $x = is_null(json_decode($x)).\".dist\";"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x).\".dist\";","input":"<?php $x = !is_null(json_decode($x)).\".dist\";"}
+{"config":{},"expected":"<?php $x = null === json_decode($x).\".dist\";","input":"<?php $x = \\is_null(json_decode($x)).\".dist\";"}
+{"config":{},"expected":"<?php $x = null !== json_decode($x).\".dist\";","input":"<?php $x = !\\is_null(json_decode($x)).\".dist\";"}
+{"config":{},"expected":"<?php $x =\nnull === json_decode\n    (\n        $x\n    )\n\n;","input":"<?php $x =\nis_null\n\n(\n    json_decode\n    (\n        $x\n    )\n\n)\n\n;"}
+{"config":{},"expected":"<?php $x = /**/null === /**/ /** x*//**//** */json_decode($x)/***//*xx*/;","input":"<?php $x = /**/is_null/**/ /** x*/(/**//** */json_decode($x)/***/)/*xx*/;"}
+{"config":{},"expected":"<?php $x = null === (null === $x ? z(null === $y) : z(null === $z));","input":"<?php $x = is_null(is_null($x) ? z(is_null($y)) : z(is_null($z)));"}
+{"config":{},"expected":"<?php $x = null === ($x = array());","input":"<?php $x = is_null($x = array());"}
+{"config":{},"expected":"<?php null === a(null === a(null === a(null === b())));","input":"<?php \\is_null(a(\\is_null(a(\\is_null(a(\\is_null(b())))))));"}
+{"config":{},"expected":"<?php $d= null === ($a)/*=?*/?>","input":"<?php $d= is_null(\n($a)/*=?*/\n)?>"}
+{"config":{},"expected":"<?php is_null()?>"}
+{"config":{},"expected":"<?php $result = (false === (null === $a)); ?>","input":"<?php $result = (false === is_null($a)); ?>"}
+{"config":{},"expected":"<?php $result = ((null === $a) === false); ?>","input":"<?php $result = (is_null($a) === false); ?>"}
+{"config":{},"expected":"<?php $result = (false !== (null === $a)); ?>","input":"<?php $result = (false !== is_null($a)); ?>"}
+{"config":{},"expected":"<?php $result = ((null === $a) !== false); ?>","input":"<?php $result = (is_null($a) !== false); ?>"}
+{"config":{},"expected":"<?php $result = (false == (null === $a)); ?>","input":"<?php $result = (false == is_null($a)); ?>"}
+{"config":{},"expected":"<?php $result = ((null === $a) == false); ?>","input":"<?php $result = (is_null($a) == false); ?>"}
+{"config":{},"expected":"<?php $result = (false != (null === $a)); ?>","input":"<?php $result = (false != is_null($a)); ?>"}
+{"config":{},"expected":"<?php $result = ((null === $a) != false); ?>","input":"<?php $result = (is_null($a) != false); ?>"}
+{"config":{},"expected":"<?php $result = (false <> (null === $a)); ?>","input":"<?php $result = (false <> is_null($a)); ?>"}
+{"config":{},"expected":"<?php $result = ((null === $a) <> false); ?>","input":"<?php $result = (is_null($a) <> false); ?>"}
+{"config":{},"expected":"<?php if (null === $x) echo \"foo\"; ?>","input":"<?php if (is_null($x)) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php if (null === $x && $y) echo \"foo\"; ?>","input":"<?php if (is_null($x) && $y) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php if (null === $x || $y) echo \"foo\"; ?>","input":"<?php if (is_null($x) || $y) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php if (null === $x xor $y) echo \"foo\"; ?>","input":"<?php if (is_null($x) xor $y) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php if (null === $x and $y) echo \"foo\"; ?>","input":"<?php if (is_null($x) and $y) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php if (null === $x or $y) echo \"foo\"; ?>","input":"<?php if (is_null($x) or $y) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php if ((null === $u or $v) and ($w || null === $x) xor (null !== $y and $z)) echo \"foo\"; ?>","input":"<?php if ((is_null($u) or $v) and ($w || is_null($x)) xor (!is_null($y) and $z)) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php null === ($a ? $x : $y);","input":"<?php is_null($a ? $x : $y);"}
+{"config":{},"expected":"<?php $a === (null === $x);","input":"<?php $a === is_null($x);"}
+{"config":{},"expected":"<?php $a === (null === ($a ? $x : $y));","input":"<?php $a === is_null($a ? $x : $y);"}
+{"config":{},"expected":"<?php null !== ($a ?? null);","input":"<?php !is_null($a ?? null);"}
+{"config":{},"expected":"<?php null === $x;","input":"<?php is_null($x, );"}
+{"config":{},"expected":"<?php null === $x;","input":"<?php is_null( $x , );"}
+{"config":{},"expected":"<?php null === a(null === a(null === a(null === b(), ), ), );","input":"<?php \\is_null(a(\\is_null(a(\\is_null(a(\\is_null(b(), ), ), ), ), ), ), );"}
+{"config":{},"expected":"<?php if ((null === $u or $v) and ($w || null === $x) xor (null !== $y and $z)) echo \"foo\"; ?>","input":"<?php if ((is_null($u, ) or $v) and ($w || is_null($x, )) xor (!is_null($y, ) and $z)) echo \"foo\"; ?>"}
+{"config":{},"expected":"<?php null === ($a ? $x : $y );","input":"<?php is_null($a ? $x : $y, );"}
+{"config":{},"expected":"<?php $a === (null === $x);","input":"<?php $a === is_null($x, );"}
+{"config":{},"expected":"<?php $a === (null === ($a ? $x : $y ));","input":"<?php $a === is_null($a ? $x : $y, );"}
+{"config":{},"expected":"<?php $a === (int) (null === $x) + (int) (null !== $y);","input":"<?php $a === (int) is_null($x) + (int) !is_null($y);"}
+{"config":{},"expected":"<?php $a = is_null(...$args);"}
+{"config":{},"expected":"<?php $a = !is_null(...$args);"}
+{"config":{},"expected":"<?php $a = \\is_null(...$args);"}
+{"config":{},"expected":"<?php $a = null === strlen(...$args);","input":"<?php $a = is_null(strlen(...$args));"}
+{"config":{},"expected":"<?php $x = null === $y;","input":"<?php $x = is_null(value: $y);"}
+{"config":{},"expected":"<?php $x = null !== $y;","input":"<?php $x = !is_null(value: $y);"}
+{"config":{},"expected":"<?php $x = null === $y;","input":"<?php $x = is_null(  value:   $y ,  );"}
+{"config":{},"expected":"<?php $x = null === ($y ?? $z);","input":"<?php $x = is_null(value: $y ?? $z);"}
+{"config":{},"expected":"<?php $x = is_null(notValue: $y);"}
+{"config":{},"expected":"<?php $x = is_null(Value: $y);"}
+{"config":{},"expected":"<?php $x = null === strlen(string: $y);","input":"<?php $x = is_null(strlen(string: $y));"}
+{"config":{},"expected":"<?php array_filter([], is_null(...));"}
+{"config":{},"expected":"<?php array_filter([], \\is_null(...));"}

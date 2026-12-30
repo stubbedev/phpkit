@@ -1,0 +1,46 @@
+{"config":{},"expected":"<?php $a[] =$b;","input":"<?php array_push($a,$b);"}
+{"config":{},"expected":"<?php $a[] = $b;","input":"<?php array_push($a, $b);"}
+{"config":{},"expected":"<?php  $a   [] =$b ;","input":"<?php array_push( $a ,  $b );"}
+{"config":{},"expected":"<?php $a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;$a[] = $b;","input":"<?php array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);array_push($a, $b);"}
+{"config":{},"expected":"<?php $a[] = $b1;","input":"<?php \\array_push($a, $b1);"}
+{"config":{},"expected":"<?php ; $a1[] = $b2 ?>","input":"<?php ; array_push($a1, $b2) ?>"}
+{"config":{},"expected":"<?php\n                if ($c) $a[] = $b;\n\n                while (--$c > 0) $a[] = $c;\n            ","input":"<?php\n                if ($c) array_push($a, $b);\n\n                while (--$c > 0) array_push($a, $c);\n            "}
+{"config":{},"expected":"<?php $b3 = []; { $a = 1; } $b5[] = 1;","input":"<?php $b3 = []; { $a = 1; } \\array_push($b5, 1);"}
+{"config":{},"expected":"<?php { $a[] = $b8; }","input":"<?php { array_push($a, $b8); }"}
+{"config":{},"expected":"<?php /* */ $a2[] = $b3 /** */;","input":"<?php /* */ array_push($a2, $b3) /** */;"}
+{"config":{},"expected":"<?php $a4[1][] = $b6[2];","input":"<?php array_push($a4[1], $b6[2]);"}
+{"config":{},"expected":"<?php\n                $a[] = $b--;\n                $a[] = ++$b;\n                $a[] = !$b;\n                $a[] = $b + $c;\n                $a[] = 1 ** $c / 2 || !b && c(1,2,3) ^ $a[1];\n            ","input":"<?php\n                array_push($a, $b--);\n                ARRAY_push($a, ++$b);\n                array_PUSH($a, !$b);\n                ARRAY_PUSH($a, $b + $c);\n                \\array_push($a, 1 ** $c / 2 || !b && c(1,2,3) ^ $a[1]);\n            "}
+{"config":{},"expected":"<?php $a[] = array($b, $c);","input":"<?php array_push($a, array($b, $c));"}
+{"config":{},"expected":"<?php $a[] = [$b];","input":"<?php array_push($a, [$b]);"}
+{"config":{},"expected":"<?php $a[] = [[], [], $b, $c];","input":"<?php array_push($a, [[], [], $b, $c]);"}
+{"config":{},"expected":"<?php $a::$c[] = ($b);","input":"<?php array_push($a::$c, ($b));"}
+{"config":{},"expected":"<?php $a::$c[] = $b;","input":"<?php array_push($a::$c, $b);"}
+{"config":{},"expected":"<?php $a[foo(1,2,3)][] = $b[foo(1,2,3)];","input":"<?php array_push($a[foo(1,2,3)], $b[foo(1,2,3)]);"}
+{"config":{},"expected":"<?php \\A\\B::$foo[] = 1;","input":"<?php array_push(\\A\\B::$foo, 1);"}
+{"config":{},"expected":"<?php static::$foo[] = 1;","input":"<?php array_push(static::$foo, 1);"}
+{"config":{},"expected":"<?php namespace\\A::$foo[] = 1;","input":"<?php array_push(namespace\\A::$foo, 1);"}
+{"config":{},"expected":"<?php foo()->bar[] = 1;","input":"<?php array_push(foo()->bar, 1);"}
+{"config":{},"expected":"<?php foo()[] = 1;","input":"<?php array_push(foo(), 1);"}
+{"config":{},"expected":"<?php $a->$c[] = $b;","input":"<?php array_push($a->$c, $b);"}
+{"config":{},"expected":"<?php $a->$c[1]->$d[$a--]->$a[7][] = $b;","input":"<?php array_push($a->$c[1]->$d[$a--]->$a[7], $b);"}
+{"config":{},"expected":"<?php array_push($a6, $b9, $c);"}
+{"config":{},"expected":"<?php ; array_push($a6a, $b9->$a(1,2), $c);"}
+{"config":{},"expected":"<?php array_push($a6, [$b,$c], []);"}
+{"config":{},"expected":"<?php foo(array_push($a7, $b10)); // ;array_push($a, $b);"}
+{"config":{},"expected":"<?php $a = 3 * array_push($a8, $b11);"}
+{"config":{},"expected":"<?php $a = foo($z, array_push($a9, $b12));"}
+{"config":{},"expected":"<?php $z = array_push($a00, $b13);"}
+{"config":{},"expected":"<?php namespace Foo; function array_push($a11, $b14){};"}
+{"config":{},"expected":"<?php namespace Foo; array_push(1, $a15);"}
+{"config":{},"expected":"<?php namespace Foo; array_push($a + 1, $a16);"}
+{"config":{},"expected":"<?php\n                A\\array_push($a, $b17);\n                A::array_push($a, $b18);\n                $a->array_push($a, $b19);\n            "}
+{"config":{},"expected":"<?= array_push($a, $b20) ?> <?= array_push($a, $b20); ?>"}
+{"config":{},"expected":"<?php array_push($a, ...$b21);"}
+{"config":{},"expected":"<?php array_push($a, $b and $c);"}
+{"config":{},"expected":"<?php array_push($a, $b or $c);"}
+{"config":{},"expected":"<?php array_push($a, $b xor $c);"}
+{"config":{},"expected":"<?php\n                while (foo()) $a[] = $b;\n                foreach (foo() as $C) $a[] = $b;\n                if (foo()) $a[] = $b;\n                if ($b) {} elseif (foo()) $a[] = $b;\n            ","input":"<?php\n                while (foo()) array_push($a, $b);\n                foreach (foo() as $C) array_push($a, $b);\n                if (foo()) array_push($a, $b);\n                if ($b) {} elseif (foo()) array_push($a, $b);\n            "}
+{"config":{},"expected":"<?php\n    $a[] = 1;\n    array_push($a);\n    $a[] = 2;","input":"<?php\n    array_push($a, 1);\n    array_push($a);\n    array_push($a, 2);"}
+{"config":{},"expected":"<?php array_push($a, $b) + 1;"}
+{"config":{},"expected":"<?php array_push($b?->c[2], $b19);"}
+{"config":{},"expected":"<?php\n                $a[] = $b;\n                $a = array_push(...);\n            ","input":"<?php\n                array_push($a, $b);\n                $a = array_push(...);\n            "}

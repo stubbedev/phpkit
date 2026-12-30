@@ -1,0 +1,13 @@
+{"config":{},"expected":"<?php foo();","input":"<?php foo( );"}
+{"config":{},"expected":"<?php\nif (true) {\n    // if body\n}","input":"<?php\nif ( true ) {\n    // if body\n}"}
+{"config":{},"expected":"<?php\nif (true) {\n    // if body\n}","input":"<?php\nif (     true   ) {\n    // if body\n}"}
+{"config":{},"expected":"<?php\nfunction foo($bar, $baz)\n{\n    // function body\n}","input":"<?php\nfunction foo( $bar, $baz )\n{\n    // function body\n}"}
+{"config":{},"expected":"<?php\n$foo->bar($arg1, $arg2);","input":"<?php\n$foo->bar(  $arg1, $arg2   );"}
+{"config":{},"expected":"<?php\n$var = array( 1, 2, 3 );\n"}
+{"config":{},"expected":"<?php\n$var = [ 1, 2, 3 ];\n"}
+{"config":{},"expected":"<?php list($path, $mode, ) = foo();"}
+{"config":{},"expected":"<?php list($path, $mode,) = foo();"}
+{"config":{},"expected":"<?php\n$a = $b->test(  // do not remove space\n    $e          // between `(` and `)`\n                // and this comment\n);"}
+{"config":{},"expected":"<?php function foo(mixed $a){}","input":"<?php function foo( mixed $a ){}"}
+{"config":{},"expected":"<?php $a = strlen(...);","input":"<?php $a = strlen( ... );"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    private function bar()\n    {\n        if (foo(\n            'foo' ,\n            'bar'    ,\n            [1, 2, 3],\n            'baz' // a comment just to mix things up\n        )) {\n            return 1;\n        };\n    }\n}"}

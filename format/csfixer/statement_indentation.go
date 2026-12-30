@@ -10,6 +10,8 @@ import (
 type statementIndentation struct {
 	always
 	stickComment bool
+	// ofBraces tells that the rule is part of braces, which leaves some lines as they are.
+	ofBraces bool
 }
 
 func newStatementIndentation(o *options) fixer {
@@ -41,6 +43,7 @@ type indentScope struct {
 type statementIndenter struct {
 	*file
 	stickComment bool
+	ofBraces     bool
 	scopes       []indentScope
 	// lineIndent is the indent of the line, and was and now that of the last line of a block.
 	lineIndent, was, now string
@@ -73,9 +76,15 @@ func (r statementIndentation) fix(f *file) {
 		end--
 	}
 	indent := tokens.TrailingIndent(f.LineBreakText(0))
+	if tag, space := f.At(0), f.At(1); r.ofBraces && tag.Is(token.OpenTag) && tokens.Newlines(tag.Text) > 0 && space.IsWhitespace() {
+		if blanks := space.Text[len(strings.TrimRight(space.Text, token.TextBlanks)):]; blanks != token.TextNone {
+			indent = blanks
+		}
+	}
 	in := &statementIndenter{
 		file:         f,
 		stickComment: r.stickComment,
+		ofBraces:     r.ofBraces,
 		scopes:       []indentScope{{kind: scopeBlock, end: end, endInside: true, was: indent}},
 		lineIndent:   indent,
 		bareBlocks:   map[int]bool{},
@@ -126,11 +135,11 @@ func (r *statementIndenter) visit(i int) {
 	case t.Is(token.Function):
 		r.enter(indentScope{kind: scopeSignature, end: r.functionHeadEnd(i), endInside: true, was: r.lineIndent})
 	case t.IsWhitespace():
-		if tokens.Newlines(r.tagSpaceBefore(i)+t.Text) > 0 {
+		if tokens.Newlines(r.tagSpaceBefore(i)+t.Text) > 0 && !r.keepsComment(i+1) {
 			r.indentLine(i)
 		}
 	case r.At(i - 1).Is(token.OpenTag):
-		if tokens.Newlines(r.At(i-1).Text) > 0 {
+		if tokens.Newlines(r.At(i-1).Text) > 0 && !r.keepsComment(i+1) {
 			r.indentLine(i)
 			r.visitCode(i, t)
 		}
@@ -157,6 +166,7 @@ func (r *statementIndenter) enterBlock(i int) {
 	if before := r.scope(); before.kind == scopeSignature {
 		s.was = before.was
 	}
+	s.skip = r.ofBraces && r.At(r.Prev(r.Prev(i))).In(tokens.Functions)
 	switch t := r.At(i); {
 	case t.Is(tokens.UseTrait):
 		s.end = r.NextOf(i, semicolon)
@@ -263,6 +273,50 @@ func (r *statementIndenter) indentLine(i int) {
 	}
 	if comment := r.At(after); comment.IsComment() {
 		r.SetText(after, swapLineIndents(comment.Text, r.was, r.now))
+	}
+}
+
+// keepsComment tells whether the token at a place is a comment that braces does not indent: code that is
+// commented out, or one of several lines of comments with code between them.
+func (r *statementIndenter) keepsComment(i int) bool {
+	comment := r.At(i)
+	if !r.ofBraces || !comment.IsComment() || strings.HasPrefix(comment.Text, token.TextBlockCommentStart) {
+		return false
+	}
+	text := strings.TrimPrefix(strings.TrimPrefix(comment.Text, textHashComment), token.TextLineComment)
+	if text == token.TextNone || strings.HasPrefix(text, r.Indent) {
+		return true
+	}
+	first, last := r.farthestComment(i, r.PrevOf), r.farthestComment(i, r.NextOf)
+	for at := first + 1; at < last; at++ {
+		if t := r.At(at); !t.IsWhitespace() && !t.IsComment() {
+			return true
+		}
+	}
+	return false
+}
+
+// farthestComment gives the place of the last of the comments of one line that follow each other from a
+// place on, with nothing more than one end of a line between two of them.
+func (r *statementIndenter) farthestComment(i int, sibling func(int, tokens.Set) int) int {
+	for {
+		next := sibling(i, tokens.SetOf(token.Comment))
+		for next != tokens.None && strings.HasPrefix(r.At(next).Text, token.TextBlockCommentStart) {
+			next = sibling(next, tokens.SetOf(token.Comment))
+		}
+		if next == tokens.None {
+			return i
+		}
+		lines := 0
+		for at := min(i, next) + 1; at < max(i, next); at++ {
+			if t := r.At(at); t.IsWhitespace() {
+				lines += tokens.Newlines(t.Text)
+			}
+		}
+		if lines > 1 {
+			return i
+		}
+		i = next
 	}
 }
 

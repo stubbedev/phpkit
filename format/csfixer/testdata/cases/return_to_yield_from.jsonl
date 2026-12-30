@@ -1,0 +1,21 @@
+{"config":{},"expected":"<?php return [function() { return [1, 2, 3]; }];"}
+{"config":{},"expected":"<?php return [fn() => [1, 2, 3]];"}
+{"config":{},"expected":"<?php\n                function foo(): iterable { return $z; }\n\n                return [1,2] ?>  X  <?php { echo 2; }"}
+{"config":{},"expected":"<?php function foo() { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php function foo(): MyAwesomeIterableType { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php function foo(): iterable { if (true) { return [1]; } else { return [2]; } }"}
+{"config":{},"expected":"<?php function foo(): ?iterable { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php\n            abstract class Foo {\n                abstract public function bar(): iterable;\n                public function baz(): array { return []; }\n            }\n        "}
+{"config":{},"expected":"<?php return [function(): iterable { yield from [1, 2, 3]; }];","input":"<?php return [function(): iterable { return [1, 2, 3]; }];"}
+{"config":{},"expected":"<?php class Foo {\n                function bar(): iterable { yield from [1, 2, 3]; }\n            }","input":"<?php class Foo {\n                function bar(): iterable { return [1, 2, 3]; }\n            }"}
+{"config":{},"expected":"<?php function foo(): iterable { yield from [1, 2, 3];;;;;;;; }","input":"<?php function foo(): iterable { return [1, 2, 3];;;;;;;; }"}
+{"config":{},"expected":"<?php function foo(): iterable { yield from array(1, 2, 3); }","input":"<?php function foo(): iterable { return array(1, 2, 3); }"}
+{"config":{},"expected":"<?php function foo(): iterable { $x = 0; yield from [1, 2, 3]; }","input":"<?php function foo(): iterable { $x = 0; return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php function foo(): iterable { $x = 0; yield from array(1, 2, 3); }","input":"<?php function foo(): iterable { $x = 0; return array(1, 2, 3); }"}
+{"config":{},"expected":"<?php function foo(): ITERABLE { yield from [1, 2, 3]; }","input":"<?php function foo(): ITERABLE { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php $f = function(): iterable { yield from [1, 2, 3]; };","input":"<?php $f = function(): iterable { return [1, 2, 3]; };"}
+{"config":{},"expected":"<?php\n                function foo(): array { return [3, 4]; }\n                function bar(): iterable { yield from [1, 2]; }\n                function baz(): int { return 5; }\n            ","input":"<?php\n                function foo(): array { return [3, 4]; }\n                function bar(): iterable { return [1, 2]; }\n                function baz(): int { return 5; }\n            "}
+{"config":{},"expected":"<?php function foo(): null|iterable { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php function foo(): iterable|null { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php function foo(): ITERABLE|null { return [1, 2, 3]; }"}
+{"config":{},"expected":"<?php function foo(): Bar|iterable { return [1, 2, 3]; }"}

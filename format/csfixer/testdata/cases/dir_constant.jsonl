@@ -1,0 +1,31 @@
+{"config":{},"expected":"<?php $x = \"dirname\";"}
+{"config":{},"expected":"<?php $x = dirname(__FILE__.\".dist\");"}
+{"config":{},"expected":"<?php $x = ClassA::dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = ScopeA\\dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = namespace\\dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = $object->dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = new \\dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = new dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = new ScopeB\\dirname(__FILE__);"}
+{"config":{},"expected":"<?php dirnameSmth(__FILE__);"}
+{"config":{},"expected":"<?php smth_dirname(__FILE__);"}
+{"config":{},"expected":"<?php \"SELECT ... dirname(__FILE__) ...\";"}
+{"config":{},"expected":"<?php \"SELECT ... DIRNAME(__FILE__) ...\";"}
+{"config":{},"expected":"<?php \"test\" . \"dirname\" . \"in concatenation\";"}
+{"config":{},"expected":"<?php $x = dirname(__DIR__);","input":"<?php $x = dirname(dirname(__FILE__));"}
+{"config":{},"expected":"<?php $x = __DIR__;","input":"<?php $x = dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x =   /* A */ __DIR__     /* B */;","input":"<?php $x = dirname  (  /* A */ __FILE__  )   /* B */;"}
+{"config":{},"expected":"<?php $x = __DIR__;","input":"<?php $x = \\dirname(__FILE__);"}
+{"config":{},"expected":"<?php $x = __DIR__.\".dist\";","input":"<?php $x = dirname(__FILE__).\".dist\";"}
+{"config":{},"expected":"<?php $x = __DIR__.\".dist\";","input":"<?php $x = \\dirname(__FILE__).\".dist\";"}
+{"config":{},"expected":"<?php $x = /* 0 *//* 1 */ /** x2*//*3*//** 4*/__DIR__/**5*//*xx*/;","input":"<?php $x = /* 0 */dirname/* 1 */ /** x2*/(/*3*//** 4*/__FILE__/**5*/)/*xx*/;"}
+{"config":{},"expected":"<?php\n                interface Test\n                {\n                    public function dirname($a);\n                }"}
+{"config":{},"expected":"<?php\n                interface Test\n                {\n                    public function &dirname($a);\n                }"}
+{"config":{},"expected":"<?php echo __DIR__\n?>","input":"<?php echo dirname\n(\n__FILE__\n)\n?>"}
+{"config":{},"expected":"<?php echo __DIR__/*1*/\n?>","input":"<?php echo dirname\n(\n__FILE__/*1*/\n)\n?>"}
+{"config":{},"expected":"<?php $x =\n__DIR__\n\n;","input":"<?php $x =\ndirname\n\n(\n\n    __FILE__\n\n)\n\n;"}
+{"config":{},"expected":"<?php $x = __DIR__;","input":"<?php $x = \\dirname(\n                    __FILE__                     \n                );"}
+{"config":{},"expected":"<?php\n                    $x = dirname(dirname(\"a\".__FILE__));\n                    $x = dirname(dirname(__FILE__.\"a\"));\n                    $x = dirname(dirname(\"a\".__FILE__.\"a\"));\n                "}
+{"config":{},"expected":"<?php $x = __DIR__.\".dist\";","input":"<?php $x = dirname(__FILE__,   ).\".dist\";"}
+{"config":{},"expected":"<?php $x = __DIR__/* a */  /* b */  .\".dist\";","input":"<?php $x = \\dirname(__FILE__/* a */,  /* b */)  .\".dist\";"}
+{"config":{},"expected":"<?php $x = __DIR__;","input":"<?php $x = \\dirname(\n                    __FILE__   ,                     \n                );"}

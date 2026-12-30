@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @return void\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @return null\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @return null */\n"}
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @return null*/\n"}
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @return vOId\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     */\n","input":"<?php\n    /**\n     * @return nULl\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * Hello!\n     *\n     * @param string $foo\n     */\n","input":"<?php\n    /**\n     * Hello!\n     *\n     * @param string $foo\n     * @return void\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * @var null\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * @return null|int\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * @return int|null\n     */\n"}
+{"config":{},"expected":"<?php\n    /**\n     * @return null[]|string[]\n     */\n"}
+{"config":{},"expected":"<?php\n\n\n","input":"<?php\n\n/** @return null */\n"}

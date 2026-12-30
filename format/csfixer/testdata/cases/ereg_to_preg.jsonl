@@ -1,0 +1,24 @@
+{"config":{},"expected":"<?php $x = 1;"}
+{"config":{},"expected":"<?php $x = \"ereg\";"}
+{"config":{},"expected":"<?php $x = ereg(\"[A-Z]\".\"foo\", $m);"}
+{"config":{},"expected":"<?php $x = ereg(\"^*broken\", $m);"}
+{"config":{},"expected":"<?php $x = Foo::split(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = $foo->split(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = Foo\\split(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match('/[A-Z]/D');","input":"<?php $x = ereg('[A-Z]');"}
+{"config":{},"expected":"<?php $x = preg_match('/[A-Z]/D', $m);","input":"<?php $x = ereg('[A-Z]', $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"/[A-Z]/D\", $m);","input":"<?php $x = ereg(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"/[A-Z]/Di\", $m);","input":"<?php $x = eregi(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"#/[AZ]#D\", $m);","input":"<?php $x = ereg(\"/[AZ]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"#[AZ]/#D\", $m);","input":"<?php $x = ereg(\"[AZ]/\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"!#[A]/!D\", $m);","input":"<?php $x = ereg(\"#[A]/\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"!##[A\\!]//!D\", $m);","input":"<?php $x = ereg(\"##[A!]//\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"/##[A!!]\\/\\//D\", $m);","input":"<?php $x = ereg(\"##[A!!]//\", $m);"}
+{"config":{},"expected":"<?php $x = preg_match(\"#\\#\\#[A!!]///#D\", $m);","input":"<?php $x = ereg(\"##[A!!]///\", $m);"}
+{"config":{},"expected":"<?php $x = preg_replace(\"/[A-Z]/D\", \"\", $m);","input":"<?php $x = ereg_replace(\"[A-Z]\", \"\", $m);"}
+{"config":{},"expected":"<?php $x = preg_replace(\"/[A-Z]/Di\", \"\", $m);","input":"<?php $x = eregi_replace(\"[A-Z]\", \"\", $m);"}
+{"config":{},"expected":"<?php $x = preg_split(\"/[A-Z]/D\", $m);","input":"<?php $x = split(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_split(\"/[A-Z]/Di\", $m);","input":"<?php $x = spliti(\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_split(b\"/[A-Z]/Di\", $m);","input":"<?php $x = spliti(b\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = preg_split(B\"/[A-Z]/Di\", $m);","input":"<?php $x = spliti(B\"[A-Z]\", $m);"}
+{"config":{},"expected":"<?php $x = spliti(...);"}

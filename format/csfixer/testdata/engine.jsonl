@@ -14,3 +14,9 @@
 {"rules": {"cast_spaces": {"space": "both"}}, "source": "<?php\n", "error": "option"}
 {"rules": {"@PSR0": true}, "source": "<?php\n", "error": "unknown set"}
 {"rules": {"cast_spaces": 1}, "source": "<?php\n", "error": "setting"}
+{"rules":{"final_internal_class":{"include":["@A"],"annotation_include":["@B"]}},"source":"<?php\n","error":"option"}
+{"rules":{"final_internal_class":{"include":["@A"],"exclude":["a"]}},"source":"<?php\n","error":"option"}
+{"rules":{"final_internal_class":{"include":[""]}},"source":"<?php\n","error":"option"}
+{"rules":{"ordered_attributes":{"sort_algorithm":"custom"}},"source":"<?php\n","error":"option"}
+{"rules":{"ordered_attributes":{"sort_algorithm":"custom","order":["A","A"]}},"source":"<?php\n","error":"option"}
+{"rules":{"header_comment":true},"source":"<?php\n","error":"option"}

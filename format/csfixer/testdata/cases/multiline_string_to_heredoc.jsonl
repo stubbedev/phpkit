@@ -1,0 +1,16 @@
+{"config":{},"expected":"<?php $a = '';"}
+{"config":{},"expected":"<?php $a = 'a b';"}
+{"config":{},"expected":"<?php $a = 'a\\nb';"}
+{"config":{},"expected":"<?php\n$a = <<<'EOD'\nline1\nline2\nEOD;","input":"<?php\n$a = 'line1\nline2';"}
+{"config":{},"expected":"<?php\n$a = <<<EOD\nline1\nline2\nEOD;","input":"<?php\n$a = \"line1\nline2\";"}
+{"config":{},"expected":"<?php\n$a = <<<'EOD_'\nline1\nEOD\nline2\nEOD_;","input":"<?php\n$a = 'line1\nEOD\nline2';"}
+{"config":{},"expected":"<?php\n$a = <<<'EOD__'\nline1\nEOD\nEOD_\nline2\nEOD__;","input":"<?php\n$a = 'line1\nEOD\nEOD_\nline2';"}
+{"config":{},"expected":"<?php\n$a = <<<'EOD'\nline1\n\\\n\\n\n'\n\\\\'\n\\\"\n\\\n\nEOD;","input":"<?php\n$a = 'line1\n\\\\\n\\n\n\\'\n\\\\\\\\\\'\n\\\"\n\\\n';"}
+{"config":{},"expected":"<?php\n$a = <<<EOD\nline1\n\\\\\n\\n\n\"\n\\\\\\\\\"\n\\'\n\\\n\"{$rawPath}\"\n\nEOD;","input":"<?php\n$a = \"line1\n\\\\\n\\n\n\\\"\n\\\\\\\\\\\"\n\\'\n\\\n\\\"{$rawPath}\\\"\n\";"}
+{"config":{},"expected":"<?php\n$a = <<<'EOD'\nline1$var\nline2\nEOD;","input":"<?php\n$a = 'line1$var\nline2';"}
+{"config":{},"expected":"<?php\n$a = <<<EOD\nline1$var\nline2\nEOD;","input":"<?php\n$a = \"line1$var\nline2\";"}
+{"config":{},"expected":"<?php\n$a = <<<EOD\nline1{$var}\nline2\nEOD;","input":"<?php\n$a = \"line1{$var}\nline2\";"}
+{"config":{},"expected":"<?php\n$a = <<<EOD\n{$arr['foo'][3]}\n{ $obj->values[3]->name }\n{${getName()}}\nEOD;","input":"<?php\n$a = \"{$arr['foo'][3]}\n{ $obj->values[3]->name }\n{${getName()}}\";"}
+{"config":{},"expected":"<?php\n<<<EOD\n$a\n{$b['x']}\nEOD;\n<<<'EOD'\nc\nd\nEOD;\n\n<<<EOD\n$a\n$b\nEOD;\n<<<EOD\n$c\n$d\nEOD;\n\n'a';\n<<<'EOD'\nb\nc\nEOD;\n\n<<<'EOD'\nEOD;\n<<<EOD\n$a $b\nEOD;\n<<<'EOD'\nc d\nEOD;\n<<<EOD\n$a $b\nEOD;\n<<<EOD\n$a\n$b\nEOD;\n<<<'EOD'\n$c\n$d\nEOD;","input":"<?php\n\"$a\n{$b['x']}\";\n'c\nd';\n\n\"$a\n$b\";\n\"$c\n$d\";\n\n'a';\n'b\nc';\n\n<<<'EOD'\nEOD;\n<<<EOD\n$a $b\nEOD;\n<<<'EOD'\nc d\nEOD;\n<<<EOD\n$a $b\nEOD;\n<<<EOD\n$a\n$b\nEOD;\n<<<'EOD'\n$c\n$d\nEOD;"}
+{"config":{},"expected":"<?php\n$a = <<<'EOD'\nline1\nline2\nEOD;\n$b = <<<EOD\nline1\nline2\nEOD;","input":"<?php\n$a = b'line1\nline2';\n$b = B\"line1\nline2\";"}
+{"config":{},"expected":"<?php\n$a = <<<EOD\nline1$var\nline2\nEOD;\n$b = <<<EOD\nline1$var\nline2\nEOD;","input":"<?php\n$a = b\"line1$var\nline2\";\n$b = B\"line1$var\nline2\";"}

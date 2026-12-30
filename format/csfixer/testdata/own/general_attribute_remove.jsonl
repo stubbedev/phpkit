@@ -1,0 +1,1 @@
+{"config":{"attributes":["\\Foo"]},"expected":"<?php function f(int $a, $b, $c) {}","input":"<?php function f(int $a, #[Foo] $b, $c) {}"}

@@ -1,0 +1,9 @@
+{"config":{},"expected":"<?php /** @var string|null|int */","input":"<?php /** @var string|string|null|int */"}
+{"config":{},"expected":"<?php /** @var list<int> */","input":"<?php /** @var list<int|int> */"}
+{"config":{},"expected":"<?php /** @var string|array<string, string>|array<int, int> */","input":"<?php /** @var string|string|array<string, string|string>|array<int, int|int> */"}
+{"config":{},"expected":"<?php /** @var list<float|int> */","input":"<?php /** @var list<float|int>|list<int|float> */"}
+{"config":{},"expected":"<?php /** @var array<int|float, int|string|float|null>|string */","input":"<?php /** @var array<int|float, int|int|string|float|null>|array<float|int, string|null|int|int|float>|string|string */"}
+{"config":{},"expected":"<?php /** @var array{foo: string} */","input":"<?php /** @var array{foo: string|string} */"}
+{"config":{},"expected":"<?php /** @var Bar|Baz */","input":"<?php /** @var Bar|Bar|Baz */"}
+{"config":{},"expected":"<?php /** @var Bar|\\Bar */"}
+{"config":{},"expected":"<?php /** @var string|\\Foo\\Baz|\\Foo\\Bar|Foo\\Baz */","input":"<?php /** @var string|\\Foo\\Baz|\\Foo\\Bar|\\Foo\\Baz|Foo\\Baz */"}

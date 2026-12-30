@@ -1,0 +1,38 @@
+{"config":{},"expected":"<?php $x = \"intval\";"}
+{"config":{},"expected":"<?php $x = ClassA::intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = ScopeA\\intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = namespace\\intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = $object->intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = new \\intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = new intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = new ScopeB\\intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php intvalSmth(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php smth_intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php \"SELECT ... intval(mt_rand(0, 100)) ...\";"}
+{"config":{},"expected":"<?php \"test\" . \"intval\" . \"in concatenation\";"}
+{"config":{},"expected":"<?php $x = intval($x, 16);"}
+{"config":{},"expected":"<?php $x = intval($x, $options[\"base\"]);"}
+{"config":{},"expected":"<?php $x = intval($x, $options->get(\"base\", 16));"}
+{"config":{},"expected":"<?php $x = (int) $x;","input":"<?php $x = intval($x);"}
+{"config":{},"expected":"<?php $x = (float) $x;","input":"<?php $x = floatval($x);"}
+{"config":{},"expected":"<?php $x = (float) $x;","input":"<?php $x = doubleval($x);"}
+{"config":{},"expected":"<?php $x = (string) $x;","input":"<?php $x = strval($x);"}
+{"config":{},"expected":"<?php $x = (bool) $x;","input":"<?php $x = boolval   (  $x  );"}
+{"config":{},"expected":"<?php $x = (int) (mt_rand(0, 100));","input":"<?php $x = intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = (int) (mt_rand(0, 100));","input":"<?php $x = \\intval(mt_rand(0, 100));"}
+{"config":{},"expected":"<?php $x = (int) (mt_rand(0, 100)).\".dist\";","input":"<?php $x = intval(mt_rand(0, 100)).\".dist\";"}
+{"config":{},"expected":"<?php $x = (int) (mt_rand(0, 100)).\".dist\";","input":"<?php $x = \\intval(mt_rand(0, 100)).\".dist\";"}
+{"config":{},"expected":"<?php $x =\n(int) (\n    mt_rand\n    (\n        0, 100\n    )\n\n)\n\n;","input":"<?php $x =\nintval\n\n(\n    mt_rand\n    (\n        0, 100\n    )\n\n)\n\n;"}
+{"config":{},"expected":"<?php\n\nclass overridesIntval\n{\n    public function intval($x)\n    {\n        return (int) $x;\n    }\n\n    public function usesInval()\n    {\n        // that's why it is risky\n        return (int) (mt_rand(0, 100));\n    }\n}","input":"<?php\n\nclass overridesIntval\n{\n    public function intval($x)\n    {\n        return \\intval($x);\n    }\n\n    public function usesInval()\n    {\n        // that's why it is risky\n        return intval(mt_rand(0, 100));\n    }\n}"}
+{"config":{},"expected":"<?php $a = (string) ($b . $c);","input":"<?php $a = strval($b . $c);"}
+{"config":{},"expected":"<?php $x = /**/(int) /**/ /** x*/(/**//** */mt_rand(0, 100)/***/)/*xx*/;","input":"<?php $x = /**/intval/**/ /** x*/(/**//** */mt_rand(0, 100)/***/)/*xx*/;"}
+{"config":{},"expected":"<?php $x = (string) ((int) ((int) $x + (float) $x));","input":"<?php $x = strval(intval(intval($x) + floatval($x)));"}
+{"config":{},"expected":"<?php intval();intval(1,2,3);"}
+{"config":{},"expected":"<?php\n                interface Test\n                {\n                    public function floatval($a);\n                    public function &doubleval($a);\n                }"}
+{"config":{},"expected":"<?php $foo = ((int) $x)**2;","input":"<?php $foo = intval($x)**2;"}
+{"config":{},"expected":"<?php $foo = ((string) $x)[0];","input":"<?php $foo = strval($x)[0];"}
+{"config":{},"expected":"<?php $foo = ((string) ($x + $y))[0];","input":"<?php $foo = strval($x + $y)[0];"}
+{"config":{},"expected":"<?php $a = (int) $b;","input":"<?php $a = intval($b, );"}
+{"config":{},"expected":"<?php $a = (int) $b;","input":"<?php $a = intval($b , );"}
+{"config":{},"expected":"<?php $a = (string) ($b . $c);","input":"<?php $a = strval($b . $c, );"}
+{"config":{},"expected":"<?php $x = intval(...);"}

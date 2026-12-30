@@ -1,0 +1,36 @@
+{"config":{},"expected":"<?php $a = '' === $b;","input":"<?php $a = 0 === strlen($b);"}
+{"config":{},"expected":"<?php $a1 = '' === $b ?>","input":"<?php $a1 = 0 === \\STRlen($b) ?>"}
+{"config":{},"expected":"<?php $a2 = '' === foo('' === foo('' === foo('' === foo('' === foo('' === foo('' === $b))))));","input":"<?php $a2 = 0 === strlen(foo(0 === strlen(foo(0 === strlen(foo(0 === strlen(foo(0 === strlen(foo(0 === strlen(foo(0 === strlen($b)))))))))))));"}
+{"config":{},"expected":"<?php $a3 = '' !== $b;","input":"<?php $a3 = 0 !== strlen($b);"}
+{"config":{},"expected":"<?php $a4 = 0 <= strlen($b);"}
+{"config":{},"expected":"<?php $a5 = '' === $b;","input":"<?php $a5 = 0 >= strlen($b);"}
+{"config":{},"expected":"<?php $a6 = '' !== $b;","input":"<?php $a6 = 0 < strlen($b);"}
+{"config":{},"expected":"<?php $a7 = 0 > strlen($b);"}
+{"config":{},"expected":"<?php $a8 = 1 === strlen($b);"}
+{"config":{},"expected":"<?php $a9 = 1 !== strlen($b);"}
+{"config":{},"expected":"<?php $a10 = '' !== $b;","input":"<?php $a10 = 1 <= strlen($b);"}
+{"config":{},"expected":"<?php $a11 = 1 >= strlen($b);"}
+{"config":{},"expected":"<?php $a12 = 1 < strlen($b);"}
+{"config":{},"expected":"<?php $a13 = '' === $b;","input":"<?php $a13 = 1 > strlen($b);"}
+{"config":{},"expected":"<?php $a14 = $b === '';","input":"<?php $a14 = strlen($b) === 0;"}
+{"config":{},"expected":"<?php $a15 = $b !== '';","input":"<?php $a15 = strlen($b) !== 0;"}
+{"config":{},"expected":"<?php $a16 = $b === '';","input":"<?php $a16 = strlen($b) <= 0;"}
+{"config":{},"expected":"<?php $a17 = strlen($b) >= 0;"}
+{"config":{},"expected":"<?php $a18 = strlen($b) < 0;"}
+{"config":{},"expected":"<?php $a19 = $b !== '';","input":"<?php $a19 = strlen($b) > 0;"}
+{"config":{},"expected":"<?php $a20 = strlen($b) === 1;"}
+{"config":{},"expected":"<?php $a21 = strlen($b) !== 1;"}
+{"config":{},"expected":"<?php $a22 = strlen($b) <= 1;"}
+{"config":{},"expected":"<?php $a23 = $b !== '';","input":"<?php $a23 = strlen($b) >= 1;"}
+{"config":{},"expected":"<?php $a24 = $b === '';","input":"<?php $a24 = strlen($b) < 1;"}
+{"config":{},"expected":"<?php $a25 = strlen($b) > 1;"}
+{"config":{},"expected":"<?php $e = 0 === foo() ? -1 : '' === $a;","input":"<?php $e = 0 === foo() ? -1 : 0 === strlen($a);"}
+{"config":{},"expected":"<?php $x = /* 1 */ $b /* 2 */ ->a !== '';","input":"<?php $x = strlen(/* 1 */ $b /* 2 */ ->a) >= 1;"}
+{"config":{},"expected":"<?php $y = $b[0] === '';","input":"<?php $y = strlen($b[0]) < 1;"}
+{"config":{},"expected":"<?php $y1 = $b[0]->$a[$a++](1) /* 1 */  === '';","input":"<?php $y1 = strlen($b[0]->$a[$a++](1) /* 1 */ ) < 1;"}
+{"config":{},"expected":"<?php $z = '' === $b[1]->foo(++$i, static function () use ($z){ return $z + 1;});","input":"<?php $z = 0 === strlen($b[1]->foo(++$i, static function () use ($z){ return $z + 1;}));"}
+{"config":{},"expected":"<?php if ((string) $node !== '') { echo 1; }","input":"<?php if (\\strlen((string) $node) > 0) { echo 1; }"}
+{"config":{},"expected":"<?php\n//-----------------------------------\n// operator precedence\n\n$a01 = 0 === strlen($b) ** $c;\n$a03 = 0 === strlen($b) % $c;\n$a04 = 0 === strlen($b) / $c;\n$a05 = 0 === strlen($b) * $c;\n$a06 = 0 === strlen($b) + $c;\n$a07 = 0 === strlen($b) - $c;\n$a08 = 0 === strlen($b) . $c;\n$a09 = 0 === strlen($b) >> $c;\n$a10 = 0 === strlen($b) << $c;\n\n$a01n = strlen($b) === 0 ** $c;\n$a03n = strlen($b) === 0 % $c;\n$a04n = strlen($b) === 0 / $c;\n$a05n = strlen($b) === 0 * $c;\n$a06n = strlen($b) === 0 + $c;\n$a07n = strlen($b) === 0 - $c;\n$a08n = strlen($b) === 0 . $c;\n$a09n = strlen($b) === 0 >> $c;\n$a10n = strlen($b) === 0 << $c;\n\n$b = \"a\";\n\n$c = 0 === strlen($b) - 1;\nvar_dump($c);\n\n$c = \"\" === $b - 1;\nvar_dump($c);\n\n//-----------------------------------\n// type juggle\n\n$d = false;\n\n$e = 0 === strlen($d) ? -1 : 0;\nvar_dump($e);\n\n$e = \"\" === $d ? -1 : 0;\nvar_dump($e);\n\n//-----------------------------------\n// wrong argument count\n\n$f = strlen(1,2);\n$g = \\strlen(1,2,3);\n\n//-----------------------------------\n// others\n\n$h = 0 === (string) strlen($b);\n$i = 0 === @strlen($b);\n$j = 0 === !strlen($b);\n\n$jj = 2 === strlen($b);\n$jk = __DIR__ === strlen($b);\n$jl = 'X' !== strlen($b);\n\n$jj = strlen($b) === 2;\n$jk = strlen($b) === __DIR__;\n$jl = strlen($b) !== 'X';\n\n//-----------------------------------\n// not global calls\n\n$k = 0 === $a->strlen($b);\n$l = 0 === Foo::strlen($b);\n\n//-----------------------------------\n// comments\n\n// $a = 0 === strlen($b);\n# $a = 0 === strlen($b);\n/* $a = 0 === strlen($b); */\n/** $a = 0 === strlen($b); */\n"}
+{"config":{},"expected":"<?php $e = ($a = trim($b)) !== '';","input":"<?php $e = \\strlen($a = trim($b)) > 0;"}
+{"config":{},"expected":"<?php if ('' === ($value = foo())) { echo 2; }","input":"<?php if (0 === \\strlen($value = foo())) { echo 2; }"}
+{"config":{},"expected":"<?php\n                $a02 = 0 === strlen($b) instanceof stdClass;\n                $a02n = strlen($b) === 0 instanceof stdClass;"}

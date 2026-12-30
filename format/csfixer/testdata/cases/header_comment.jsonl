@@ -1,0 +1,51 @@
+{"config":{"header":""},"expected":"<?php\n\n$a;","input":"<?php\n\n/**\n * new\n */\n$a;"}
+{"config":{"header":"tmp","location":"after_declare_strict"},"expected":"<?php\ndeclare(strict_types=1);\n\n/*\n * tmp\n */\n\nnamespace A\\B;\n\necho 1;","input":"<?php\ndeclare(strict_types=1);namespace A\\B;\n\necho 1;"}
+{"config":{"header":"tmp","location":"after_declare_strict","separate":"bottom","comment_type":"PHPDoc"},"expected":"<?php\ndeclare(strict_types=1);\n/**\n * tmp\n */\n\nnamespace A\\B;\n\necho 1;","input":"<?php\ndeclare(strict_types=1);\n\nnamespace A\\B;\n\necho 1;"}
+{"config":{"header":"tmp","location":"after_open"},"expected":"<?php\n\n/*\n * tmp\n */\n\ndeclare(strict_types=1);\n\nnamespace A\\B;\n\necho 1;","input":"<?php\ndeclare(strict_types=1);\n\nnamespace A\\B;\n\necho 1;"}
+{"config":{"header":"new","comment_type":"comment"},"expected":"<?php\n\n/*\n * new\n */\n                ","input":"<?php\n                    /** test */\n                "}
+{"config":{"header":"new","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * new\n */\n                ","input":"<?php\n                    /* test */\n                "}
+{"config":{"header":"def","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * def\n */\n","input":"<?php\n"}
+{"config":{"header":"xyz"},"expected":"<?php\n\n/*\n * xyz\n */\n\n    $b;","input":"<?php\n    $b;"}
+{"config":{"header":"xyz123","separate":"none"},"expected":"<?php\n/*\n * xyz123\n */\n    $a;","input":"<?php\n    $a;"}
+{"config":{"header":"abc","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * abc\n */\n\n$c;","input":"<?php\n$c;"}
+{"config":{"header":"ghi","separate":"both"},"expected":"<?php\n\n/*\n * ghi\n */\n\n$d;","input":"<?php\n$d;"}
+{"config":{"header":"ghi","separate":"top"},"expected":"<?php\n\n/*\n * ghi\n */\n$d;","input":"<?php\n$d;"}
+{"config":{"header":"tmp","location":"after_declare_strict"},"expected":"<?php\n\n/*\n * tmp\n */\n\ndeclare(ticks=1);\n\necho 1;","input":"<?php\ndeclare(ticks=1);\n\necho 1;"}
+{"config":{"header":"Foo"},"expected":"<?php\n\n/*\n * Foo\n */\n\necho 'bar';","input":"<?php echo 'bar';"}
+{"config":{"header":"x"},"expected":"<?php\n\n/*\n * x\n */\n\necho 'a';","input":"<?php\n\n/*\n * y\n * z\n */\n\necho 'a';"}
+{"config":{"header":"a\na"},"expected":"<?php\n\n/*\n * a\n * a\n */\n\necho 'x';","input":"<?php\n\n\n/*\n * b\n * c\n */\n\n\necho 'x';"}
+{"config":{"header":"foo","location":"after_open","separate":"bottom","comment_type":"PHPDoc"},"expected":"<?php\n/**\n * foo\n */\n\ndeclare(strict_types=1);\n\nnamespace A;\n\necho 1;","input":"<?php\n\ndeclare(strict_types=1);\n/**\n * foo\n */\n\nnamespace A;\n\necho 1;"}
+{"config":{"header":"foo","location":"after_open","separate":"bottom","comment_type":"PHPDoc"},"expected":"<?php\n/**\n * foo\n */\n\ndeclare(strict_types=1);\n/**\n * bar\n */\n\nnamespace A;\n\necho 1;","input":"<?php\n\ndeclare(strict_types=1);\n/**\n * bar\n */\n\nnamespace A;\n\necho 1;"}
+{"config":{"header":"Foo","separate":"none"},"expected":"<?php\n\ndeclare(strict_types=1);\n/*\n * Foo\n */\nnamespace SebastianBergmann\\Foo;\n\nclass Bar\n{\n}","input":"<?php\n/*\n * Foo\n */\n\ndeclare(strict_types=1);\n\nnamespace SebastianBergmann\\Foo;\n\nclass Bar\n{\n}"}
+{"config":{"header":"tmp"},"expected":"<?php\n\n/*\n * tmp\n */\n\n/**\n * Foo class doc.\n */\nclass Foo {}","input":"<?php\n\n/**\n * Foo class doc.\n */\nclass Foo {}"}
+{"config":{"header":"tmp"},"expected":"<?php\n\n/*\n * tmp\n */\n\nclass Foo {}","input":"<?php\n\n/*\n * Foo class doc.\n */\nclass Foo {}"}
+{"config":{"header":"tmp1","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * tmp1\n */\n\n/**\n * Foo class doc.\n */\nclass Foo {}","input":"<?php\n\n/**\n * Foo class doc.\n */\nclass Foo {}"}
+{"config":{"header":"tmp2","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * tmp2\n */\n\nclass Foo {}","input":"<?php\n\n/**\n * tmp2\n */\nclass Foo {}"}
+{"config":{"header":"tmp3","separate":"top"},"expected":"<?php\n\n/*\n * tmp3\n */\nclass Foo {}","input":"<?php\n/**\n * Foo class doc.\n */\nclass Foo {}"}
+{"config":{"header":"bar","location":"after_open"},"expected":"<?php\n\n/*\n * bar\n */\n\ndeclare(strict_types=1);\n\n// foo\nfoo();","input":"<?php\n\n/*\n * foo\n */\n\ndeclare(strict_types=1);\n\n// foo\nfoo();"}
+{"config":{"header":"bar","location":"after_open"},"expected":"<?php\n\n/*\n * bar\n */\n\ndeclare(strict_types=1);\n\n/* foo */\nfoo();","input":"<?php\n\n/*\n * foo\n */\n\ndeclare(strict_types=1);\n\n/* foo */\nfoo();"}
+{"config":{"header":"tmp4","location":"after_declare_strict"},"expected":"<?php\n\n/*\n * tmp4\n */\n\ndeclare(strict_types=1) ?>","input":"<?php\ndeclare(strict_types=1) ?>"}
+{"config":{"header":"tmp5","location":"after_declare_strict"},"expected":"#!/usr/bin/env php\n<?php\ndeclare(strict_types=1);\n\n/*\n * tmp5\n */\n\nnamespace A\\B;\n\necho 1;","input":"#!/usr/bin/env php\n<?php\ndeclare(strict_types=1);namespace A\\B;\n\necho 1;"}
+{"config":{"header":"tmp","location":"after_open"},"expected":"Short mixed file A\nHello<?php echo \"World!\"; ?>"}
+{"config":{"header":"tmp","location":"after_open"},"expected":"Short mixed file B\n<?php echo \"Hello\"; ?>World!"}
+{"config":{"header":"tmp","location":"after_open"},"expected":"File with anything at the beginning and with multiple opening tags are not supported\n<?php\necho 1;\n?>Hello World!<?php\nscript_continues_here();"}
+{"config":{"header":"This file is part of the xxx.\n\n(c) Foo Bar <foo@bar.com>For the full copyright and license information, please view the LICENSE\nfile that was distributed with this source code.","validator":"/This file is part of the xxx\\.\n\n\\(c\\) Foo Bar \\<foo@bar\\.com\\>(?P<EXTRA>.*)??For the full copyright and license information, please view the LICENSE\nfile that was distributed with this source code\\./s","location":"after_open"},"expected":"<?php\n\n/*\n * This file is part of the xxx.\n *\n * (c) Foo Bar <foo@bar.com>\n *\n * This\n * is\n * sub\n * note.\n *\n * For the full copyright and license information, please view the LICENSE\n * file that was distributed with this source code.\n */\n\ndeclare(strict_types=1);\n\nnamespace A;\n\necho 1;","input":"<?php\n\ndeclare(strict_types=1);\n/*\n * This file is part of the xxx.\n *\n * (c) Foo Bar <foo@bar.com>\n *\n * This\n * is\n * sub\n * note.\n *\n * For the full copyright and license information, please view the LICENSE\n * file that was distributed with this source code.\n */\n\nnamespace A;\n\necho 1;"}
+{"config":{"header":"This file is part of the xxx.\n\n(c) Foo Bar <foo@bar.com>For the full copyright and license information, please view the LICENSE\nfile that was distributed with this source code.","validator":"/This file is part of the xxx\\.\n\n\\(c\\) Foo Bar \\<foo@bar\\.com\\>(?P<EXTRA>.*)??For the full copyright and license information, please view the LICENSE\nfile that was distributed with this source code\\./s","location":"after_open"},"expected":"<?php\n\n/*\n * This file is part of the xxx.\n *\n * (c) Foo Bar <foo@bar.com>\n *\n * This\n * is\n * sub\n * note.\n *\n * For the full copyright and license information, please view the LICENSE\n * file that was distributed with this source code.\n */\n\ndeclare(strict_types=1);\n\nnamespace A;\n\necho 1;"}
+{"config":{"header":"This file is part of the xxx.\n\n(c) Foo Bar <foo@bar.com>For the full copyright and license information, please view the LICENSE\nfile that was distributed with this source code.","validator":"/This file is part of the xxx\\.\n\n\\(c\\) Foo Bar \\<foo@bar\\.com\\>(?P<EXTRA>.*)??For the full copyright and license information, please view the LICENSE\nfile that was distributed with this source code\\./s","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * This file is part of the xxx.\n *\n * (c) Foo Bar <foo@bar.com>\n *\n * This\n * is\n * sub\n * note.\n *\n * For the full copyright and license information, please view the LICENSE\n * file that was distributed with this source code.\n */\n\nclass Foo {}","input":"<?php\n\n/**\n * This file is part of the xxx.\n *\n * (c) Foo Bar <foo@bar.com>\n *\n * This\n * is\n * sub\n * note.\n *\n * For the full copyright and license information, please view the LICENSE\n * file that was distributed with this source code.\n */\nclass Foo {}"}
+{"config":{"header":"a"},"expected":"<?php\n\n/*\n * a\n */\n\necho 1;","input":"<?php\necho 1;"}
+{"config":{"header":"a","comment_type":"comment"},"expected":"<?php\n\n/*\n * a\n */\n\necho 1;","input":"<?php\necho 1;"}
+{"config":{"header":"a","comment_type":"PHPDoc"},"expected":"<?php\n\n/**\n * a\n */\n\necho 1;","input":"<?php\necho 1;"}
+{"config":{"header":""},"expected":"<?php\nphpinfo();\n?>\n<?"}
+{"config":{"header":""},"expected":" <?php\nphpinfo();\n"}
+{"config":{"header":""},"expected":"<?php\nphpinfo();\n?><hr/>"}
+{"config":{"header":""},"expected":"  <?php\n"}
+{"config":{"header":""},"expected":"<?= 1?>"}
+{"config":{"header":""},"expected":"<?= 1?><?php\n"}
+{"config":{"header":""},"expected":"<?= 1?>\n<?php\n"}
+{"config":{"header":""},"expected":"<?php\n// comment 1\n?><?php\n// comment 2\n"}
+{"config":{"header":"whitemess","location":"after_declare_strict","separate":"bottom","comment_type":"PHPDoc"},"expected":"<?php\r\ndeclare(strict_types=1);\r\n/**\r\n * whitemess\r\n */\r\n\r\nnamespace A\\B;\r\n\r\necho 1;","input":"<?php\r\ndeclare(strict_types=1);\r\n\r\nnamespace A\\B;\r\n\r\necho 1;","indent":"\t","newline":"\r\n"}
+{"config":{"header":"Foo"},"expected":"<?php\n\n/*\n * Foo\n */\n\necho 1;","input":"<?php\necho 1;"}
+{"config":{"header":"Foo"},"expected":"<?php\r\n\r\n/*\r\n * Foo\r\n */\r\n\r\necho 1;","input":"<?php\r\necho 1;","indent":"    ","newline":"\r\n"}
+{"config":{"header":"Bar"},"expected":"<?php\r\n\r\n/*\r\n * Bar\r\n */\r\n\r\necho 1;","input":"<?php\r\necho 1;","indent":"    ","newline":"\r\n"}
+{"config":{"header":"Bar"},"expected":"<?php\n\n/*\n * Bar\n */\n\necho 1;","input":"<?php\necho 1;"}
+{"config":{"header":"tmp"},"expected":"<?php\n\n/*\n * tmp\n */\n\n/**\n * Foo class doc.\n */\nenum Foo {}","input":"<?php\n\n/**\n * Foo class doc.\n */\nenum Foo {}"}

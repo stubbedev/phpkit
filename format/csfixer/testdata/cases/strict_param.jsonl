@@ -1,0 +1,23 @@
+{"config":{},"expected":"<?php\n    in_array(1, $a, true);\n    in_array(1, $a, false);\n    in_array(1, $a, $useStrict);"}
+{"config":{},"expected":"<?php class Foo\n                {\n                    public function in_array($needle, $haystack) {}\n                }"}
+{"config":{},"expected":"<?php\n    in_array(1, $a, true);","input":"<?php\n    in_array(1, $a);"}
+{"config":{},"expected":"<?php\n    in_array(1, foo(), true);","input":"<?php\n    in_array(1, foo());"}
+{"config":{},"expected":"<?php\n    in_array(1, array(1, 2, 3), true);","input":"<?php\n    in_array(1, array(1, 2, 3));"}
+{"config":{},"expected":"<?php\n    in_array(1, [1, 2, 3], true);","input":"<?php\n    in_array(1, [1, 2, 3]);"}
+{"config":{},"expected":"<?php\n    in_array(in_array(1, [1, in_array(1, [1, 2, 3], true) ? 21 : 22, 3], true) ? 111 : 222, [1, in_array(1, [1, 2, 3], true) ? 21 : 22, 3], true);","input":"<?php\n    in_array(in_array(1, [1, in_array(1, [1, 2, 3]) ? 21 : 22, 3]) ? 111 : 222, [1, in_array(1, [1, 2, 3]) ? 21 : 22, 3]);"}
+{"config":{},"expected":"<?php\n    in_Array(1, $a, true);","input":"<?php\n    in_Array(1, $a);"}
+{"config":{},"expected":"<?php\n    base64_decode($foo, true);\n    base64_decode($foo, false);\n    base64_decode($foo, $useStrict);"}
+{"config":{},"expected":"<?php\n    base64_decode($foo, true);","input":"<?php\n    base64_decode($foo);"}
+{"config":{},"expected":"<?php\n    array_search($foo, $bar, true);\n    array_search($foo, $bar, false);\n    array_search($foo, $bar, $useStrict);"}
+{"config":{},"expected":"<?php\n    array_search($foo, $bar, true);","input":"<?php\n    array_search($foo, $bar);"}
+{"config":{},"expected":"<?php\n    array_keys($foo);\n    array_keys($foo, $bar, true);\n    array_keys($foo, $bar, false);\n    array_keys($foo, $bar, $useStrict);"}
+{"config":{},"expected":"<?php\n    array_keys($foo, $bar, true);","input":"<?php\n    array_keys($foo, $bar);"}
+{"config":{},"expected":"<?php\n    mb_detect_encoding($foo, $bar, true);\n    mb_detect_encoding($foo, $bar, false);\n    mb_detect_encoding($foo, $bar, $useStrict);"}
+{"config":{},"expected":"<?php\n    mb_detect_encoding($foo, mb_detect_order(), true);","input":"<?php\n    mb_detect_encoding($foo);"}
+{"config":{},"expected":"<?php\n    use function in_array;\n\n    class Foo\n    {\n        public function __construct($foo, $bar) {}\n    }"}
+{"config":{},"expected":"<?php\n    namespace Foo {\n        array_keys($foo, $bar, true);\n    }\n    namespace Bar {\n        use function Foo\\LoremIpsum;\n        array_keys($foo, $bar, true);\n    }","input":"<?php\n    namespace Foo {\n        array_keys($foo, $bar);\n    }\n    namespace Bar {\n        use function Foo\\LoremIpsum;\n        array_keys($foo, $bar);\n    }"}
+{"config":{},"expected":"<?php\n    use function \\base64_decode;\n    foo($bar);"}
+{"config":{},"expected":"<?php\n    use function Baz\\base64_decode;\n    foo($bar);"}
+{"config":{},"expected":"<?php\n    in_array(1, foo(), true /* 1 *//* 2 *//* 3 */);","input":"<?php\n    in_array(1, foo() /* 1 *//* 2 *//* 3 */);"}
+{"config":{},"expected":"<?php in_array($b, $c, true, );","input":"<?php in_array($b, $c, );"}
+{"config":{},"expected":"<?php in_array($b, $c/* 0 *//* 1 */, true,/* 2 *//* 3 */);","input":"<?php in_array($b, $c/* 0 *//* 1 */,/* 2 *//* 3 */);"}

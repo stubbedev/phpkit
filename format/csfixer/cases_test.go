@@ -22,6 +22,9 @@ const (
 	errMade             = "%s:%d: with %s\n%s\nbecomes\n%q\nand not\n%q"
 	errNoCases          = "%s has no cases"
 	cleanNamespaceCases = "testdata/clean_namespace.jsonl"
+	autoloadingCases    = "testdata/psr_autoloading.jsonl"
+	autoloadedFiles     = "testdata/autoloading"
+	classOfTool         = `PhpCsFixer\FixerDefinition\CodeSample`
 	errAgain            = "%s:%d: with %s\n%q\nis changed to\n%q"
 )
 
@@ -35,14 +38,17 @@ type fixerCase struct {
 	Newline  string
 }
 
+// TestCasesOfTool runs the rules where the only class that is declared is the one that the cases name.
 func TestCasesOfTool(t *testing.T) {
+	style := DefaultStyle()
+	style.ClassExists = func(name string) bool { return name == classOfTool }
 	for name := range byName {
-		if name == ruleCleanNamespace {
+		if name == ruleCleanNamespace || name == rulePsrAutoloading {
 			continue
 		}
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			checkCases(t, filepath.Join(casesDir, name+casesExtension), name, DefaultStyle())
+			checkCases(t, filepath.Join(casesDir, name+casesExtension), name, style)
 		})
 	}
 }
@@ -53,6 +59,16 @@ func TestCleanNamespace(t *testing.T) {
 	style := DefaultStyle()
 	style.Version = token.PHP74
 	checkCases(t, cleanNamespaceCases, ruleCleanNamespace, style)
+}
+
+// TestPsrAutoloading has the cases of the only rule that goes by where a file is on disk.
+func TestPsrAutoloading(t *testing.T) {
+	cases, err := filepath.Abs(autoloadingCases)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(autoloadedFiles)
+	checkCases(t, cases, rulePsrAutoloading, DefaultStyle())
 }
 
 // TestOwnCases has what the cases of the tool leave out, and where the rules differ from it on purpose:

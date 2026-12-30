@@ -1,0 +1,4 @@
+{"config":{},"expected":"<?php\nnamespace A;\n\nuse X\\{B, C};\nnamespace D;\n\nuse X\\E;\n","input":"<?php\nnamespace A;\n\nuse X\\B;\nuse X\\C;\n\nnamespace D;\n\nuse X\\E;\n"}
+{"config":{},"expected":"<?php\nnamespace A;\n\nuse X\\B;\n\nnamespace D;\n\nuse X\\E;\n"}
+{"config":{},"expected":"<?php\n\nuse App as A;\nuse App as B;\n"}
+{"config":{},"expected":"<?php\n\nuse \\Foo\\{Bar, Baz as Q};\n","input":"<?php\n\nuse \\Foo\\Bar;\nuse \\Foo\\Baz as Q;\n"}

@@ -3,7 +3,6 @@ package csfixer
 import (
 	"maps"
 	"slices"
-	"strings"
 
 	"github.com/stubbedev/phpkit/token"
 )
@@ -156,9 +155,8 @@ func newNoAliasFunctions(o *options) fixer {
 	}
 	aliases := map[string]aliased{}
 	for _, set := range sets {
-		words := strings.Fields(aliasSets[set])
-		for pair := range slices.Chunk(words, 2) {
-			aliases[pair[0]] = aliased{function: pair[1], bare: set == setTime}
+		for alias, function := range wordPairs(aliasSets[set]) {
+			aliases[alias] = aliased{function: function, bare: set == setTime}
 		}
 	}
 	return noAliasFunctions{onKind(token.Identifier), aliases}

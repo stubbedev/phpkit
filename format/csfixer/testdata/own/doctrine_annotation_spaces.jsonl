@@ -1,0 +1,2 @@
+{"config":{},"expected":"<?php /** @Foo(\"\"bar, a:b, c1:2={x = 1}) */ class X {}","input":"<?php /** @Foo(\"bar ,a:b, c1:2={x=1}) */ class X {}"}
+{"config":{},"expected":"<?php /** @Foo(\"a\"\"b\", 1e5, -1, +2.5, A, \\B\\C::D) é @X(\"é\", ) */ class X {}","input":"<?php /** @Foo( \"a\"\"b\" ,1e5,-1 , +2.5 , A , \\B\\C::D ) é @X(\"é\" ,é) */ class X {}"}

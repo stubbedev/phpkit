@@ -1,0 +1,20 @@
+{"config":{},"expected":"<?php trigger_error(\"This is not a deprecation warning.\"); @f(); ?>"}
+{"config":{},"expected":"<?php trigger_error(\"This is not a deprecation warning.\", E_USER_WARNING); ?>"}
+{"config":{},"expected":"<?php A\\B\\trigger_error(\"This is not a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php @trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>","input":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{"mute_deprecation_error":false},"expected":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php @\\trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>","input":"<?php \\trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php echo \"test\";@trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>","input":"<?php echo \"test\";trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php //\n@Trigger_Error/**/(\"This is a deprecation warning.\", E_USER_DEPRECATED/***/); ?>","input":"<?php //\nTrigger_Error/**/(\"This is a deprecation warning.\", E_USER_DEPRECATED/***/); ?>"}
+{"config":{},"expected":"<?php new trigger_error(\"This is not a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php new \\trigger_error(\"This is not a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php $foo->trigger_error(\"This is not a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{},"expected":"<?php Foo::trigger_error(\"This is not a deprecation warning.\", E_USER_DEPRECATED); ?>"}
+{"config":{"mute_deprecation_error":true,"noise_remaining_usages":true},"expected":"<?php @trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); mkdir(\"dir\"); ?>","input":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @mkdir(\"dir\"); ?>"}
+{"config":{"noise_remaining_usages":true},"expected":"<?php $foo->isBar(); ?>","input":"<?php @$foo->isBar(); ?>"}
+{"config":{"noise_remaining_usages":true},"expected":"<?php Foo::isBar(); ?>","input":"<?php @Foo::isBar(); ?>"}
+{"config":{"mute_deprecation_error":true,"noise_remaining_usages":true,"noise_remaining_usages_exclude":["mkdir"]},"expected":"<?php @trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @mkdir(\"dir\"); ?>","input":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @mkdir(\"dir\"); ?>"}
+{"config":{"mute_deprecation_error":true,"noise_remaining_usages":true,"noise_remaining_usages_exclude":["mkdir"]},"expected":"<?php @trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @mkdir(\"dir\"); unlink($path); ?>","input":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @mkdir(\"dir\"); @unlink($path); ?>"}
+{"config":{"mute_deprecation_error":true,"noise_remaining_usages":true,"noise_remaining_usages_exclude":["trigger_error"]},"expected":"<?php @trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @trigger_error(\"This is not a deprecation warning.\", E_USER_WARNING); ?>","input":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED); @trigger_error(\"This is not a deprecation warning.\", E_USER_WARNING); ?>"}
+{"config":{},"expected":"<?php @trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED, );","input":"<?php trigger_error(\"This is a deprecation warning.\", E_USER_DEPRECATED, );"}
+{"config":{},"expected":"<?php $a = trigger_error(...);"}

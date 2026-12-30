@@ -1,0 +1,23 @@
+{"config":{},"expected":"<?php $øøøøa = 1;"}
+{"config":{},"expected":"<?php $name = \"This should not be changed\";"}
+{"config":{},"expected":"<?php $name = \"Это не меняется\";"}
+{"config":{},"expected":"<?php $name = 'Это не меняется';"}
+{"config":{},"expected":"<?php // This should not be chаnged"}
+{"config":{},"expected":"<?php /* This should not be chаnged */"}
+{"config":{},"expected":"<?php $name = 'wrong';","input":"<?php $nаmе = 'wrong';"}
+{"config":{},"expected":"<?php $a->name = 'wrong';","input":"<?php $a->nаmе = 'wrong';"}
+{"config":{},"expected":"<?php class A { private $name; }","input":"<?php class A { private $nаmе; }"}
+{"config":{},"expected":"<?php class Broken {}","input":"<?php class Вroken {}"}
+{"config":{},"expected":"<?php interface Broken {}","input":"<?php interface Вroken {}"}
+{"config":{},"expected":"<?php trait Broken {}","input":"<?php trait Вroken {}"}
+{"config":{},"expected":"<?php $a = new Broken();","input":"<?php $a = new Вroken();"}
+{"config":{},"expected":"<?php class A extends Broken {}","input":"<?php class A extends Вroken {}"}
+{"config":{},"expected":"<?php class A implements Broken {}","input":"<?php class A implements Вroken {}"}
+{"config":{},"expected":"<?php class A { use Broken; }","input":"<?php class A { use Вroken; }"}
+{"config":{},"expected":"<?php echo Broken::class;","input":"<?php echo Вroken::class;"}
+{"config":{},"expected":"<?php function name() {}","input":"<?php function nаmе() {}"}
+{"config":{},"expected":"<?php name();","input":"<?php nаmе();"}
+{"config":{},"expected":"<?php $first_name = \"a\";","input":"<?php $first＿name = \"a\";"}
+{"config":{},"expected":"<?php class A { private string $name; }","input":"<?php class A { private string $nаmе; }"}
+{"config":{},"expected":"<?php class A { private ? Foo\\Bar $name; }","input":"<?php class A { private ? Foo\\Bar $nаmе; }"}
+{"config":{},"expected":"<?php class A { private array $name; }","input":"<?php class A { private array $nаmе; }"}

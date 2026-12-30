@@ -1,0 +1,14 @@
+{"config":{"header":"Mine","validator":"/Mine\\R?/D"},"expected":"<?php\n\n/*\n * Mine\n */\n\necho 1;\n","input":"<?php\n\n/*\n * Old 2020\n */\n\necho 1;\n"}
+{"config":{"header":"Mine","validator":"{^d?$}"},"expected":"<?php\n\n/*\n * Mine\n */\n\necho 1;\n","input":"<?php\n\n/*\n * Old 2020\n */\n\necho 1;\n"}
+{"config":{"header":"Mine","validator":"/^old \\d+$/i"},"expected":"<?php\r\n\n/*\n * Mine\n */\n\r\necho 1;","input":"<?php\r\n\r\n/*\r\n * x\r\n */\r\necho 1;"}
+{"config":{"header":"Mine","validator":"~\\s*\\w~"},"expected":"<?php\r\n\r\n/*\r\n * x\r\n */\n\r\necho 1;","input":"<?php\r\n\r\n/*\r\n * x\r\n */\r\necho 1;"}
+{"config":{"header":"Mine","validator":"/Mine\\R?/D"},"expected":"<?php\r\n\n/*\n * Mine\n */\n\r\necho 1;","input":"<?php\r\n\r\n/*\r\n * x\r\n */\r\necho 1;"}
+{"config":{"header":"Mine","validator":"{^d?$}"},"expected":"<?php\r\n\n/*\n * Mine\n */\n\r\necho 1;","input":"<?php\r\n\r\n/*\r\n * x\r\n */\r\necho 1;"}
+{"config":{"header":"Mine","validator":"/^old \\d+$/i"},"expected":"<?php\n\n/*\n * Mine\n */\n\n echo 1;","input":"<?php /* a */ echo 1;"}
+{"config":{"header":"Mine","validator":"~\\s*\\w~"},"expected":"<?php\n\n/*\n * Mine\n */\n\n echo 1;","input":"<?php /* a */ echo 1;"}
+{"config":{"header":"Mine","validator":"/Mine\\R?/D"},"expected":"<?php\n\n/*\n * Mine\n */\n\n echo 1;","input":"<?php /* a */ echo 1;"}
+{"config":{"header":"Mine","validator":"{^d?$}"},"expected":"<?php\n\n/* a */\n\n echo 1;","input":"<?php /* a */ echo 1;"}
+{"config":{"header":"Mine","validator":"/^old \\d+$/i"},"expected":"<?php\n\n/*\n * Mine\n */\n\n/** d */\nclass A {}","input":"<?php\n/** d */\nclass A {}"}
+{"config":{"header":"Mine","validator":"~\\s*\\w~"},"expected":"<?php\n\n/*\n * Mine\n */\n\n/** d */\nclass A {}","input":"<?php\n/** d */\nclass A {}"}
+{"config":{"header":"Mine","validator":"/Mine\\R?/D"},"expected":"<?php\n\n/*\n * Mine\n */\n\n/** d */\nclass A {}","input":"<?php\n/** d */\nclass A {}"}
+{"config":{"header":"Mine","validator":"{^d?$}"},"expected":"<?php\n\n/** d */\n\nclass A {}","input":"<?php\n/** d */\nclass A {}"}

@@ -1,0 +1,360 @@
+{"config":{"constructs":["abstract"]},"expected":"<?php abstract class Foo {}; if($a){}","input":"<?php abstract  class Foo {}; if($a){}"}
+{"config":{"constructs":["abstract"]},"expected":"<?php abstract class Foo {};","input":"<?php abstract\n\nclass Foo {};"}
+{"config":{"constructs":["abstract"]},"expected":"<?php abstract /* foo */class Foo {};","input":"<?php abstract/* foo */class Foo {};"}
+{"config":{"constructs":["abstract"]},"expected":"<?php abstract /* foo */class Foo {};","input":"<?php abstract  /* foo */class Foo {};"}
+{"config":{"constructs":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract  function bar();\n}"}
+{"config":{"constructs":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract\n\nfunction bar();\n}"}
+{"config":{"constructs":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract /* foo */function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract  /* foo */function bar();\n}"}
+{"config":{"constructs":["abstract"]},"expected":"<?php\n\nabstract class Foo\n{\n    abstract /* foo */function bar();\n}","input":"<?php\n\nabstract class Foo\n{\n    abstract/* foo */function bar();\n}"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break; }"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break /* foo */; }","input":"<?php while (true) { break/* foo */; }"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break /* foo */; }","input":"<?php while (true) { break  /* foo */; }"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break 1; }","input":"<?php while (true) { break  1; }"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break 1; }","input":"<?php while (true) { break\n\n1; }"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break /* foo */1; }","input":"<?php while (true) { break/* foo */1; }"}
+{"config":{"constructs":["break"]},"expected":"<?php while (true) { break /* foo */1; }","input":"<?php while (true) { break  /* foo */1; }"}
+{"config":{"constructs":["as"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo as$bar) {}"}
+{"config":{"constructs":["as"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo as  $bar) {}"}
+{"config":{"constructs":["as"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach ($foo as\n\n$bar) {}"}
+{"config":{"constructs":["as"]},"expected":"<?php foreach ($foo as /* foo */$bar) {}","input":"<?php foreach ($foo as/* foo */$bar) {}"}
+{"config":{"constructs":["as"]},"expected":"<?php foreach ($foo as /* foo */$bar) {}","input":"<?php foreach ($foo as  /* foo */$bar) {}"}
+{"config":{"constructs":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as  bar;\n    }\n}"}
+{"config":{"constructs":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as\n\nbar;\n    }\n}"}
+{"config":{"constructs":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as /* foo */bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as/* foo */bar;\n    }\n}"}
+{"config":{"constructs":["as"]},"expected":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as /* foo */bar;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    use Bar {\n        Bar::baz as  /* foo */bar;\n    }\n}"}
+{"config":{"constructs":["case"]},"expected":"<?php\nswitch ($i) {\n    case $j:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case$j:\n        break;\n}"}
+{"config":{"constructs":["case"]},"expected":"<?php\nswitch ($i) {\n    case 0:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case  0:\n        break;\n}"}
+{"config":{"constructs":["case"]},"expected":"<?php\nswitch ($i) {\n    case 0:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case\n\n0:\n        break;\n}"}
+{"config":{"constructs":["case"]},"expected":"<?php\nswitch ($i) {\n    case /* foo */0:\n        break;\n}","input":"<?php\nswitch ($i) {\n    case/* foo */0:\n        break;\n}"}
+{"config":{"constructs":["catch"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try {} catch(\\Exception $exception) {}"}
+{"config":{"constructs":["catch"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try {} catch  (\\Exception $exception) {}"}
+{"config":{"constructs":["catch"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try {} catch\n\n(\\Exception $exception) {}"}
+{"config":{"constructs":["catch"]},"expected":"<?php try {} catch /* foo */(Exception $exception) {}","input":"<?php try {} catch/* foo */(Exception $exception) {}"}
+{"config":{"constructs":["catch"]},"expected":"<?php try {} catch /* foo */(Exception $exception) {}","input":"<?php try {} catch  /* foo */(Exception $exception) {}"}
+{"config":{"constructs":["class"]},"expected":"<?php class Foo {}","input":"<?php class  Foo {}"}
+{"config":{"constructs":["class"]},"expected":"<?php class Foo {}","input":"<?php class\n\nFoo {}"}
+{"config":{"constructs":["class"]},"expected":"<?php class /* foo */Foo {}","input":"<?php class  /* foo */Foo {}"}
+{"config":{"constructs":["class"]},"expected":"<?php class /* foo */Foo {}","input":"<?php class/* foo */Foo {}"}
+{"config":{"constructs":["class"]},"expected":"<?php $foo = stdClass::class;"}
+{"config":{"constructs":["class"]},"expected":"<?php $foo = new class {};","input":"<?php $foo = new class  {};"}
+{"config":{"constructs":["class"]},"expected":"<?php $foo = new class {};","input":"<?php $foo = new class{};"}
+{"config":{"constructs":["class"]},"expected":"<?php $foo = new class /* foo */{};","input":"<?php $foo = new class/* foo */{};"}
+{"config":{"constructs":["class"]},"expected":"<?php $foo = new class /* foo */{};","input":"<?php $foo = new class  /* foo */{};"}
+{"config":{"constructs":["class"]},"expected":"<?php $foo = new class(){};"}
+{"config":{"constructs":["class"]},"expected":"<?php return\n                    $a ? new class(){ public function foo() { echo 1; }}\n                    : 1\n                ;"}
+{"config":{"constructs":["continue"]},"expected":"<?php while (true) { continue; }"}
+{"config":{"constructs":["continue"]},"expected":"<?php while (true) { continue /* foo */; }","input":"<?php while (true) { continue/* foo */; }"}
+{"config":{"constructs":["continue"]},"expected":"<?php while (true) { continue /* foo */; }","input":"<?php while (true) { continue  /* foo */; }"}
+{"config":{"constructs":["continue"]},"expected":"<?php while (true) { continue 1; }","input":"<?php while (true) { continue  1; }"}
+{"config":{"constructs":["continue"]},"expected":"<?php while (true) { continue 1; }","input":"<?php while (true) { continue\n\n1; }"}
+{"config":{"constructs":["continue"]},"expected":"<?php while (true) { continue /* foo*/ 1; }","input":"<?php while (true) { continue  /* foo*/ 1; }"}
+{"config":{"constructs":["const"]},"expected":"<?php class Foo { const FOO = 9000; }","input":"<?php class Foo { const  FOO = 9000; }"}
+{"config":{"constructs":["const"]},"expected":"<?php class Foo { const FOO = 9000; }","input":"<?php class Foo { const\n\nFOO = 9000; }"}
+{"config":{"constructs":["const"]},"expected":"<?php class Foo { const /* foo */FOO = 9000; }","input":"<?php class Foo { const/* foo */FOO = 9000; }"}
+{"config":{"constructs":["const"]},"expected":"<?php class Foo { const /* foo */FOO = 9000; }","input":"<?php class Foo { const  /* foo */FOO = 9000; }"}
+{"config":{"constructs":["const"]},"expected":"<?php class Foo {\n    const\n        FOO = 9000,\n        BAR = 10000;\n}"}
+{"config":{"constructs":["const"]},"expected":"<?php\nconst\n    A = 3,\n    B = 3\n?>"}
+{"config":{"constructs":["const"]},"expected":"<?php\nconst A = 3 ?>\n\n<?php\n[ ,\n,\n,$z\n] = foo()  ;","input":"<?php\nconst     A = 3 ?>\n\n<?php\n[ ,\n,\n,$z\n] = foo()  ;"}
+{"config":{"constructs":["const"]},"expected":"<?php\n    const A\n    =\n    1;\n","input":"<?php\n    const\n    A\n    =\n    1;\n"}
+{"config":{"constructs":["const_import"]},"expected":"<?php use const FOO\\BAR;","input":"<?php use const  FOO\\BAR;"}
+{"config":{"constructs":["const_import"]},"expected":"<?php use const FOO\\BAR;","input":"<?php use const\n\nFOO\\BAR;"}
+{"config":{"constructs":["const_import"]},"expected":"<?php use const /* foo */FOO\\BAR;","input":"<?php use const/* foo */FOO\\BAR;"}
+{"config":{"constructs":["const_import"]},"expected":"<?php use const /* foo */FOO\\BAR;","input":"<?php use const  /* foo */FOO\\BAR;"}
+{"config":{"constructs":["clone"]},"expected":"<?php clone $foo;","input":"<?php clone$foo;"}
+{"config":{"constructs":["clone"]},"expected":"<?php clone $foo;","input":"<?php clone  $foo;"}
+{"config":{"constructs":["clone"]},"expected":"<?php clone $foo;","input":"<?php clone\n\n$foo;"}
+{"config":{"constructs":["clone"]},"expected":"<?php clone /* foo */$foo;","input":"<?php clone/* foo */$foo;"}
+{"config":{"constructs":["do"]},"expected":"<?php do {} while (true);","input":"<?php do{} while (true);"}
+{"config":{"constructs":["do"]},"expected":"<?php DO {} while (true);","input":"<?php DO{} while (true);"}
+{"config":{"constructs":["do"]},"expected":"<?php do {} while (true);","input":"<?php do  {} while (true);"}
+{"config":{"constructs":["do"]},"expected":"<?php do {} while (true);","input":"<?php do\n\n{} while (true);"}
+{"config":{"constructs":["do"]},"expected":"<?php do /* foo*/{} while (true);","input":"<?php do/* foo*/{} while (true);"}
+{"config":{"constructs":["do"]},"expected":"<?php do /* foo*/{} while (true);","input":"<?php do  /* foo*/{} while (true);"}
+{"config":{"constructs":["echo"]},"expected":"<?php echo $foo;","input":"<?php echo$foo;"}
+{"config":{"constructs":["echo"]},"expected":"<?php echo 9000;","input":"<?php echo  9000;"}
+{"config":{"constructs":["echo"]},"expected":"<?php echo 9000;","input":"<?php echo\n\n9000;"}
+{"config":{"constructs":["echo"]},"expected":"<?php ECHO /* foo */9000;","input":"<?php ECHO/* foo */9000;"}
+{"config":{"constructs":["else"]},"expected":"<?php if (true) {} else {}","input":"<?php if (true) {} else{}"}
+{"config":{"constructs":["else"]},"expected":"<?php if (true) {} else {}","input":"<?php if (true) {} else  {}"}
+{"config":{"constructs":["else"]},"expected":"<?php if (true) {} else {}","input":"<?php if (true) {} else\n\n{}"}
+{"config":{"constructs":["else"]},"expected":"<?php if (true) {} else /* foo */{}","input":"<?php if (true) {} else/* foo */{}"}
+{"config":{"constructs":["elseif"]},"expected":"<?php if (true) {} elseif (false) {}","input":"<?php if (true) {} elseif(false) {}"}
+{"config":{"constructs":["elseif"]},"expected":"<?php if (true) {} elseif (false) {}","input":"<?php if (true) {} elseif  (false) {}"}
+{"config":{"constructs":["elseif"]},"expected":"<?php if (true) {} elseif (false) {}","input":"<?php if (true) {} elseif\n\n(false) {}"}
+{"config":{"constructs":["elseif"]},"expected":"<?php if (true) {} elseif /* foo */(false) {}","input":"<?php if (true) {} elseif/* foo */(false) {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php class Foo extends \\InvalidArgumentException {}","input":"<?php class Foo extends  \\InvalidArgumentException {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php class Foo extends \\InvalidArgumentException {}","input":"<?php class Foo extends\n\n\\InvalidArgumentException {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php class Foo extends /* foo */\\InvalidArgumentException {}","input":"<?php class Foo extends/* foo */\\InvalidArgumentException {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php class Foo extends /* foo */\\InvalidArgumentException {}","input":"<?php class Foo extends  /* foo */\\InvalidArgumentException {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends Bar1 {}","input":"<?php interface Foo extends  Bar1 {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends Bar2 {}","input":"<?php interface Foo extends\n\nBar2 {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar3 {}","input":"<?php interface Foo extends/* foo */Bar3 {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar4 {}","input":"<?php interface Foo extends  /* foo */Bar4 {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends Bar5, Baz, Qux {}","input":"<?php interface Foo extends  Bar5, Baz, Qux {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends Bar6, Baz, Qux {}","input":"<?php interface Foo extends\n\nBar6, Baz, Qux {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar7, Baz, Qux {}","input":"<?php interface Foo extends/* foo */Bar7, Baz, Qux {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends /* foo */Bar8, Baz, Qux {}","input":"<?php interface Foo extends  /* foo */Bar8, Baz, Qux {}"}
+{"config":{"constructs":["extends"]},"expected":"<?php interface Foo extends\n    Bar9,\n    Baz,\n    Qux\n{}"}
+{"config":{"constructs":["extends"]},"expected":"<?php $foo = new class extends \\InvalidArgumentException {};","input":"<?php $foo = new class extends  \\InvalidArgumentException {};"}
+{"config":{"constructs":["extends"]},"expected":"<?php $foo = new class extends \\InvalidArgumentException {};","input":"<?php $foo = new class extends\n\n\\InvalidArgumentException {};"}
+{"config":{"constructs":["extends"]},"expected":"<?php $foo = new class extends /* foo */\\InvalidArgumentException {};","input":"<?php $foo = new class extends/* foo */\\InvalidArgumentException {};"}
+{"config":{"constructs":["extends"]},"expected":"<?php $foo = new class extends /* foo */\\InvalidArgumentException {};","input":"<?php $foo = new class extends  /* foo */\\InvalidArgumentException {};"}
+{"config":{"constructs":["final"]},"expected":"<?php final class Foo {}","input":"<?php final  class Foo {}"}
+{"config":{"constructs":["final"]},"expected":"<?php final class Foo {}","input":"<?php final\n\nclass Foo {}"}
+{"config":{"constructs":["final"]},"expected":"<?php final /* foo */class Foo {}","input":"<?php final/* foo */class Foo {}"}
+{"config":{"constructs":["final"]},"expected":"<?php final /* foo */class Foo {}","input":"<?php final  /* foo */class Foo {}"}
+{"config":{"constructs":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final  function bar() {}\n}"}
+{"config":{"constructs":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final\n\nfunction bar() {}\n}"}
+{"config":{"constructs":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final /* foo */function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final/* foo */function bar() {}\n}"}
+{"config":{"constructs":["final"]},"expected":"<?php\n\nclass Foo\n{\n    final /* foo */function bar() {}\n}","input":"<?php\n\nclass Foo\n{\n    final  /* foo */function bar() {}\n}"}
+{"config":{"constructs":["finally"]},"expected":"<?php try {} finally {}","input":"<?php try {} finally{}"}
+{"config":{"constructs":["finally"]},"expected":"<?php try {} finally {}","input":"<?php try {} finally  {}"}
+{"config":{"constructs":["finally"]},"expected":"<?php try {} finally {}","input":"<?php try {} finally\n\n{}"}
+{"config":{"constructs":["finally"]},"expected":"<?php try {} finally /* foo */{}","input":"<?php try {} finally/* foo */{}"}
+{"config":{"constructs":["finally"]},"expected":"<?php try {} finally /* foo */{}","input":"<?php try {} finally  /* foo */{}"}
+{"config":{"constructs":["for"]},"expected":"<?php for ($i = 0; $i < 3; ++$i) {}","input":"<?php for($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs":["for"]},"expected":"<?php for ($i = 0; $i < 3; ++$i) {}","input":"<?php for  ($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs":["for"]},"expected":"<?php for ($i = 0; $i < 3; ++$i) {}","input":"<?php for\n\n($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs":["for"]},"expected":"<?php for /* foo */($i = 0; $i < 3; ++$i) {}","input":"<?php for/* foo */($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs":["for"]},"expected":"<?php for /* foo */($i = 0; $i < 3; ++$i) {}","input":"<?php for  /* foo */($i = 0; $i < 3; ++$i) {}"}
+{"config":{"constructs":["foreach"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach($foo as $bar) {}"}
+{"config":{"constructs":["foreach"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach  ($foo as $bar) {}"}
+{"config":{"constructs":["foreach"]},"expected":"<?php foreach ($foo as $bar) {}","input":"<?php foreach\n\n($foo as $bar) {}"}
+{"config":{"constructs":["foreach"]},"expected":"<?php foreach /* foo */($foo as $bar) {}","input":"<?php foreach/* foo */($foo as $bar) {}"}
+{"config":{"constructs":["foreach"]},"expected":"<?php foreach /* foo */($foo as $bar) {}","input":"<?php foreach  /* foo */($foo as $bar) {}"}
+{"config":{"constructs":["function"]},"expected":"<?php function foo() {}","input":"<?php function  foo() {}"}
+{"config":{"constructs":["function"]},"expected":"<?php function foo() {}","input":"<?php function\n\nfoo() {}"}
+{"config":{"constructs":["function"]},"expected":"<?php function /* foo */foo() {}","input":"<?php function/* foo */foo() {}"}
+{"config":{"constructs":["function"]},"expected":"<?php function /* foo */foo() {}","input":"<?php function  /* foo */foo() {}"}
+{"config":{"constructs":["function"]},"expected":"<?php\nclass Foo\n{\n    function bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function  bar() {}\n}\n"}
+{"config":{"constructs":["function"]},"expected":"<?php\nclass Foo\n{\n    function bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function\n\nbar() {}\n}\n"}
+{"config":{"constructs":["function"]},"expected":"<?php\nclass Foo\n{\n    function /* foo */bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function/* foo */bar() {}\n}\n"}
+{"config":{"constructs":["function"]},"expected":"<?php\nclass Foo\n{\n    function /* foo */bar() {}\n}\n","input":"<?php\nclass Foo\n{\n    function  /* foo */bar() {}\n}\n"}
+{"config":{"constructs":["function_import"]},"expected":"<?php use function Foo\\bar;","input":"<?php use function  Foo\\bar;"}
+{"config":{"constructs":["function_import"]},"expected":"<?php use function Foo\\bar;","input":"<?php use function\n\nFoo\\bar;"}
+{"config":{"constructs":["function_import"]},"expected":"<?php use function /* foo */Foo\\bar;","input":"<?php use function/* foo */Foo\\bar;"}
+{"config":{"constructs":["function_import"]},"expected":"<?php use function /* foo */Foo\\bar;","input":"<?php use function  /* foo */Foo\\bar;"}
+{"config":{"constructs":["global"]},"expected":"<?php function foo() { global $bar; }","input":"<?php function foo() { global$bar; }"}
+{"config":{"constructs":["global"]},"expected":"<?php function foo() { global $bar; }","input":"<?php function foo() { global  $bar; }"}
+{"config":{"constructs":["global"]},"expected":"<?php function foo() { global $bar; }","input":"<?php function foo() { global\n\n$bar; }"}
+{"config":{"constructs":["global"]},"expected":"<?php function foo() { global /* foo */$bar; }","input":"<?php function foo() { global/* foo */$bar; }"}
+{"config":{"constructs":["global"]},"expected":"<?php function foo() { global /* foo */$bar; }","input":"<?php function foo() { global  /* foo */$bar; }"}
+{"config":{"constructs":["goto"]},"expected":"<?php goto foo; foo: echo \"Bar\";","input":"<?php goto  foo; foo: echo \"Bar\";"}
+{"config":{"constructs":["goto"]},"expected":"<?php goto foo; foo: echo \"Bar\";","input":"<?php goto\n\nfoo; foo: echo \"Bar\";"}
+{"config":{"constructs":["goto"]},"expected":"<?php goto /* foo */foo; foo: echo \"Bar\";","input":"<?php goto/* foo */foo; foo: echo \"Bar\";"}
+{"config":{"constructs":["if"]},"expected":"<?php if ($foo === $bar) {}","input":"<?php if($foo === $bar) {}"}
+{"config":{"constructs":["if"]},"expected":"<?php if ($foo === $bar) {}","input":"<?php if  ($foo === $bar) {}"}
+{"config":{"constructs":["if"]},"expected":"<?php if ($foo === $bar) {}","input":"<?php if\n\n($foo === $bar) {}"}
+{"config":{"constructs":["if"]},"expected":"<?php if /* foo */($foo === $bar) {}","input":"<?php if/* foo */($foo === $bar) {}"}
+{"config":{"constructs":["implements"]},"expected":"<?php class Foo implements \\Countable {}","input":"<?php class Foo implements  \\Countable {}"}
+{"config":{"constructs":["implements"]},"expected":"<?php class Foo implements \\Countable {}","input":"<?php class Foo implements\n\n\\Countable {}"}
+{"config":{"constructs":["implements"]},"expected":"<?php class Foo implements /* foo */\\Countable {}","input":"<?php class Foo implements/* foo */\\Countable {}"}
+{"config":{"constructs":["implements"]},"expected":"<?php class Foo implements /* foo */\\Countable {}","input":"<?php class Foo implements  /* foo */\\Countable {}"}
+{"config":{"constructs":["implements"]},"expected":"<?php class Foo implements\n                    \\Countable,\n                    Bar,\n                    Baz\n                {}"}
+{"config":{"constructs":["implements"]},"expected":"<?php $foo = new class implements \\Countable {};","input":"<?php $foo = new class implements  \\Countable {};"}
+{"config":{"constructs":["implements"]},"expected":"<?php $foo = new class implements \\Countable {};","input":"<?php $foo = new class implements\n\n\\Countable {};"}
+{"config":{"constructs":["implements"]},"expected":"<?php $foo = new class implements /* foo */\\Countable {};","input":"<?php $foo = new class implements/* foo */\\Countable {};"}
+{"config":{"constructs":["implements"]},"expected":"<?php $foo = new class implements /* foo */\\Countable {};","input":"<?php $foo = new class implements  /* foo */\\Countable {};"}
+{"config":{"constructs":["include"]},"expected":"<?php include \"vendor/autoload.php\";","input":"<?php include\"vendor/autoload.php\";"}
+{"config":{"constructs":["include"]},"expected":"<?php include \"vendor/autoload.php\";","input":"<?php include  \"vendor/autoload.php\";"}
+{"config":{"constructs":["include"]},"expected":"<?php include \"vendor/autoload.php\";","input":"<?php include\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs":["include"]},"expected":"<?php include /* foo */\"vendor/autoload.php\";","input":"<?php include/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs":["include_once"]},"expected":"<?php include_once \"vendor/autoload.php\";","input":"<?php include_once\"vendor/autoload.php\";"}
+{"config":{"constructs":["include_once"]},"expected":"<?php include_once \"vendor/autoload.php\";","input":"<?php include_once  \"vendor/autoload.php\";"}
+{"config":{"constructs":["include_once"]},"expected":"<?php include_once \"vendor/autoload.php\";","input":"<?php include_once\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs":["include_once"]},"expected":"<?php include_once /* foo */\"vendor/autoload.php\";","input":"<?php include_once/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs":["instanceof"]},"expected":"<?php $foo instanceof \\stdClass;","input":"<?php $foo instanceof  \\stdClass;"}
+{"config":{"constructs":["instanceof"]},"expected":"<?php $foo instanceof \\stdClass;","input":"<?php $foo instanceof\n\n\\stdClass;"}
+{"config":{"constructs":["instanceof"]},"expected":"<?php $foo instanceof /* foo */\\stdClass;","input":"<?php $foo instanceof/* foo */\\stdClass;"}
+{"config":{"constructs":["instanceof"]},"expected":"<?php $foo instanceof /* foo */\\stdClass;","input":"<?php $foo instanceof  /* foo */\\stdClass;"}
+{"config":{"constructs":["instanceof"]},"expected":"<?php $foo instanceof $bar;","input":"<?php $foo instanceof$bar;"}
+{"config":{"constructs":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof  A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof\n\nA;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof /* foo */A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof/* foo */A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs":["insteadof"]},"expected":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof /* foo */A;\n        A::bigTalk insteadof B;\n    }\n}","input":"<?php\n\nclass Talker {\n    use A, B {\n        B::smallTalk insteadof  /* foo */A;\n        A::bigTalk insteadof B;\n    }\n}"}
+{"config":{"constructs":["interface"]},"expected":"<?php interface Foo {}","input":"<?php interface  Foo {}"}
+{"config":{"constructs":["interface"]},"expected":"<?php interface Foo {}","input":"<?php interface\n\nFoo {}"}
+{"config":{"constructs":["interface"]},"expected":"<?php interface /* foo */Foo {}","input":"<?php interface  /* foo */Foo {}"}
+{"config":{"constructs":["interface"]},"expected":"<?php interface /* foo */Foo {}","input":"<?php interface/* foo */Foo {}"}
+{"config":{"constructs":["new"]},"expected":"<?php new $foo();","input":"<?php new$foo();"}
+{"config":{"constructs":["new"]},"expected":"<?php new Bar();","input":"<?php new  Bar();"}
+{"config":{"constructs":["new"]},"expected":"<?php new Bar();","input":"<?php new\n\nBar();"}
+{"config":{"constructs":["new"]},"expected":"<?php new /* foo */Bar();","input":"<?php new/* foo */Bar();"}
+{"config":{"constructs":["new"]},"expected":"<?php\n$a = new\n#[FOO]\nclass() {};"}
+{"config":{"constructs":["new"]},"expected":"<?php\n$a = new\n/**\n @property string $x\n */\nclass() {};"}
+{"config":{"constructs":["open_tag_with_echo"]},"expected":"<?= $foo ?>","input":"<?=$foo ?>"}
+{"config":{"constructs":["open_tag_with_echo"]},"expected":"<?= $foo ?>","input":"<?=  $foo ?>"}
+{"config":{"constructs":["open_tag_with_echo"]},"expected":"<?= $foo ?>","input":"<?=\n\n$foo ?>"}
+{"config":{"constructs":["open_tag_with_echo"]},"expected":"<?= /* foo */$foo ?>","input":"<?=/* foo */$foo ?>"}
+{"config":{"constructs":["open_tag_with_echo"]},"expected":"<?= /* foo */$foo ?>","input":"<?=  /* foo */$foo ?>"}
+{"config":{"constructs":["print"]},"expected":"<?php print $foo;","input":"<?php print$foo;"}
+{"config":{"constructs":["print"]},"expected":"<?php print 9000;","input":"<?php print  9000;"}
+{"config":{"constructs":["print"]},"expected":"<?php print 9000;","input":"<?php print\n\n9000;"}
+{"config":{"constructs":["print"]},"expected":"<?php print /* foo */9000;","input":"<?php print/* foo */9000;"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private$bar; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private  $bar; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private $bar; }","input":"<?php class Foo { private\n\n$bar; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private /* foo */$bar; }","input":"<?php class Foo { private/* foo */$bar; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private /* foo */$bar; }","input":"<?php class Foo { private  /* foo */$bar; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private function bar() {} }","input":"<?php class Foo { private  function bar() {} }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private function bar() {} }","input":"<?php class Foo { private\n\nfunction bar() {} }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private /* foo */function bar() {} }","input":"<?php class Foo { private/* foo */function bar() {} }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private /* foo */function bar() {} }","input":"<?php class Foo { private  /* foo */function bar() {} }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private CONST BAR = 9000; }","input":"<?php class Foo { private  CONST BAR = 9000; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private CONST BAR = 9000; }","input":"<?php class Foo { private\n\nCONST BAR = 9000; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private /* foo */CONST BAR = 9000; }","input":"<?php class Foo { private/* foo */CONST BAR = 9000; }"}
+{"config":{"constructs":["private"]},"expected":"<?php class Foo { private /* foo */CONST BAR = 9000; }","input":"<?php class Foo { private  /* foo */CONST BAR = 9000; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected$bar; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected  $bar; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected $bar; }","input":"<?php class Foo { protected\n\n$bar; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected /* foo */$bar; }","input":"<?php class Foo { protected/* foo */$bar; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected /* foo */$bar; }","input":"<?php class Foo { protected  /* foo */$bar; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected function bar() {} }","input":"<?php class Foo { protected  function bar() {} }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected function bar() {} }","input":"<?php class Foo { protected\n\nfunction bar() {} }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected /* foo */function bar() {} }","input":"<?php class Foo { protected/* foo */function bar() {} }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected /* foo */function bar() {} }","input":"<?php class Foo { protected  /* foo */function bar() {} }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected CONST BAR = 9000; }","input":"<?php class Foo { protected  CONST BAR = 9000; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected CONST BAR = 9000; }","input":"<?php class Foo { protected\n\nCONST BAR = 9000; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected /* foo */CONST BAR = 9000; }","input":"<?php class Foo { protected/* foo */CONST BAR = 9000; }"}
+{"config":{"constructs":["protected"]},"expected":"<?php class Foo { protected /* foo */CONST BAR = 9000; }","input":"<?php class Foo { protected  /* foo */CONST BAR = 9000; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public$bar; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { Public $bar; }","input":"<?php class Foo { Public  $bar; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public $bar; }","input":"<?php class Foo { public\n\n$bar; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public /* foo */$bar; }","input":"<?php class Foo { public/* foo */$bar; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public /* foo */$bar; }","input":"<?php class Foo { public  /* foo */$bar; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public function bar() {} }","input":"<?php class Foo { public  function bar() {} }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public function bar() {} }","input":"<?php class Foo { public\n\nfunction bar() {} }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public /* foo */function bar() {} }","input":"<?php class Foo { public/* foo */function bar() {} }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public /* foo */function bar() {} }","input":"<?php class Foo { public  /* foo */function bar() {} }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public CONST BAR = 9000; }","input":"<?php class Foo { public  CONST BAR = 9000; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public CONST BAR = 9000; }","input":"<?php class Foo { public\n\nCONST BAR = 9000; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public /* foo */CONST BAR = 9000; }","input":"<?php class Foo { public/* foo */CONST BAR = 9000; }"}
+{"config":{"constructs":["public"]},"expected":"<?php class Foo { public /* foo */CONST BAR = 9000; }","input":"<?php class Foo { public  /* foo */CONST BAR = 9000; }"}
+{"config":{"constructs":["require"]},"expected":"<?php require \"vendor/autoload.php\";","input":"<?php require\"vendor/autoload.php\";"}
+{"config":{"constructs":["require"]},"expected":"<?php require \"vendor/autoload.php\";","input":"<?php require  \"vendor/autoload.php\";"}
+{"config":{"constructs":["require"]},"expected":"<?php require \"vendor/autoload.php\";","input":"<?php require\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs":["require"]},"expected":"<?php require /* foo */\"vendor/autoload.php\";","input":"<?php require/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs":["require_once"]},"expected":"<?php require_once \"vendor/autoload.php\";","input":"<?php require_once\"vendor/autoload.php\";"}
+{"config":{"constructs":["require_once"]},"expected":"<?php require_once \"vendor/autoload.php\";","input":"<?php require_once  \"vendor/autoload.php\";"}
+{"config":{"constructs":["require_once"]},"expected":"<?php require_once \"vendor/autoload.php\";","input":"<?php require_once\n\n\"vendor/autoload.php\";"}
+{"config":{"constructs":["require_once"]},"expected":"<?php require_once /* foo */\"vendor/autoload.php\";","input":"<?php require_once/* foo */\"vendor/autoload.php\";"}
+{"config":{"constructs":["return"]},"expected":"<?php return;"}
+{"config":{"constructs":["return"]},"expected":"<?php return /* foo */;","input":"<?php return/* foo */;"}
+{"config":{"constructs":["return"]},"expected":"<?php return /* foo */;","input":"<?php return  /* foo */;"}
+{"config":{"constructs":["return"]},"expected":"<?php return $foo;","input":"<?php return$foo;"}
+{"config":{"constructs":["return"]},"expected":"<?php return 9000;","input":"<?php return  9000;"}
+{"config":{"constructs":["return"]},"expected":"<?php return 9000;","input":"<?php return\n\n9000;"}
+{"config":{"constructs":["return"]},"expected":"<?php return /* */ 9000 + 1 /* foo */       ?>","input":"<?php return\n\n\n\n\n\n/* */ 9000 + 1 /* foo */       ?>"}
+{"config":{"constructs":["return"]},"expected":"<?php return /* foo */9000;","input":"<?php return/* foo */9000;"}
+{"config":{"constructs":["return"]},"expected":"<?php return $foo && $bar || $baz;","input":"<?php return\n\n$foo && $bar || $baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    && $bar\n    || $baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo &&\n    $bar ||\n    $baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    + $bar\n    - $baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo +\n    $bar -\n    $baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo ?\n    $bar :\n    $baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    ? $bar\n    : baz;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo ?:\n    $bar;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    ?: $bar;"}
+{"config":{"constructs":["return"]},"expected":"<?php\n\nreturn\n    $foo\n    ?: $bar?>"}
+{"config":{"constructs":["static"]},"expected":"<?php function foo() { static $bar; }","input":"<?php function foo() { static$bar; }"}
+{"config":{"constructs":["static"]},"expected":"<?php function foo() { static $bar; }","input":"<?php function foo() { static  $bar; }"}
+{"config":{"constructs":["static"]},"expected":"<?php function foo() { static $bar; }","input":"<?php function foo() { static\n\n$bar; }"}
+{"config":{"constructs":["static"]},"expected":"<?php function foo() { static /* foo */$bar; }","input":"<?php function foo() { static/* foo */$bar; }"}
+{"config":{"constructs":["static"]},"expected":"<?php function foo() { static /* foo */$bar; }","input":"<?php function foo() { static  /* foo */$bar; }"}
+{"config":{"constructs":["static"]},"expected":"<?php class Foo { static function bar() {} }","input":"<?php class Foo { static  function bar() {} }"}
+{"config":{"constructs":["static"]},"expected":"<?php class Foo { static function bar() {} }","input":"<?php class Foo { static\n\nfunction bar() {} }"}
+{"config":{"constructs":["static"]},"expected":"<?php class Foo { static /* foo */function bar() {} }","input":"<?php class Foo { static/* foo */function bar() {} }"}
+{"config":{"constructs":["static"]},"expected":"<?php class Foo { static /* foo */function bar() {} }","input":"<?php class Foo { static  /* foo */function bar() {} }"}
+{"config":{"constructs":["static"]},"expected":"<?php class Foo { function bar() { return new static(); } }"}
+{"config":{"constructs":["static"]},"expected":"<?php class Foo { function bar() { return static::class; } }"}
+{"config":{"constructs":["throw"]},"expected":"<?php throw $foo;","input":"<?php throw$foo;"}
+{"config":{"constructs":["throw"]},"expected":"<?php throw new Exception();","input":"<?php throw  new Exception();"}
+{"config":{"constructs":["throw"]},"expected":"<?php throw new Exception();","input":"<?php throw\n\nnew Exception();"}
+{"config":{"constructs":["throw"]},"expected":"<?php throw /* foo */new Exception();","input":"<?php throw/* foo */new Exception();"}
+{"config":{"constructs":["trait"]},"expected":"<?php trait Foo {}","input":"<?php trait  Foo {}"}
+{"config":{"constructs":["trait"]},"expected":"<?php trait Foo {}","input":"<?php trait\n\nFoo {}"}
+{"config":{"constructs":["trait"]},"expected":"<?php trait /* foo */Foo {}","input":"<?php trait  /* foo */Foo {}"}
+{"config":{"constructs":["trait"]},"expected":"<?php trait /* foo */Foo {}","input":"<?php trait/* foo */Foo {}"}
+{"config":{"constructs":["try"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try{} catch (\\Exception $exception) {}"}
+{"config":{"constructs":["try"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try  {} catch (\\Exception $exception) {}"}
+{"config":{"constructs":["try"]},"expected":"<?php try {} catch (\\Exception $exception) {}","input":"<?php try\n\n{} catch (\\Exception $exception) {}"}
+{"config":{"constructs":["try"]},"expected":"<?php try /* foo */{} catch (\\Exception $exception) {}","input":"<?php try/* foo */{} catch (\\Exception $exception) {}"}
+{"config":{"constructs":["try"]},"expected":"<?php try /* foo */{} catch (\\Exception $exception) {}","input":"<?php try  /* foo */{} catch (\\Exception $exception) {}"}
+{"config":{"constructs":["use"]},"expected":"<?php use Foo\\Bar;","input":"<?php use  Foo\\Bar;"}
+{"config":{"constructs":["use"]},"expected":"<?php use Foo\\Bar;","input":"<?php use\n\nFoo\\Bar;"}
+{"config":{"constructs":["use"]},"expected":"<?php use /* foo */Foo\\Bar;","input":"<?php use/* foo */Foo\\Bar;"}
+{"config":{"constructs":["use"]},"expected":"<?php use /* foo */Foo\\Bar;","input":"<?php use  /* foo */Foo\\Bar;"}
+{"config":{"constructs":["use"]},"expected":"<?php use const Foo\\BAR;","input":"<?php use  const Foo\\BAR;"}
+{"config":{"constructs":["use"]},"expected":"<?php use const Foo\\BAR;","input":"<?php use\n\nconst Foo\\BAR;"}
+{"config":{"constructs":["use"]},"expected":"<?php use /* foo */const Foo\\BAR;","input":"<?php use/* foo */const Foo\\BAR;"}
+{"config":{"constructs":["use"]},"expected":"<?php use function Foo\\bar;","input":"<?php use  function Foo\\bar;"}
+{"config":{"constructs":["use"]},"expected":"<?php use function Foo\\bar;","input":"<?php use\n\nfunction Foo\\bar;"}
+{"config":{"constructs":["use"]},"expected":"<?php use /* foo */function Foo\\bar;","input":"<?php use/* foo */function Foo\\bar;"}
+{"config":{"constructs":["use_lambda"]},"expected":"<?php $foo = function () use ($bar) {};","input":"<?php $foo = function () use($bar) {};"}
+{"config":{"constructs":["use_lambda"]},"expected":"<?php $foo = function () use ($bar) {};","input":"<?php $foo = function () use  ($bar) {};"}
+{"config":{"constructs":["use_lambda"]},"expected":"<?php $foo = function () use ($bar) {};","input":"<?php $foo = function () use\n\n($bar) {};"}
+{"config":{"constructs":["use_lambda"]},"expected":"<?php $foo = function () use /* foo */($bar) {};","input":"<?php $foo = function () use/* foo */($bar) {};"}
+{"config":{"constructs":["use_lambda"]},"expected":"<?php $foo = function () use /* foo */($bar) {};","input":"<?php $foo = function () use  /* foo */($bar) {};"}
+{"config":{"constructs":["use_trait"]},"expected":"<?php class Foo { use Bar; }","input":"<?php class Foo { use  Bar; }"}
+{"config":{"constructs":["use_trait"]},"expected":"<?php class Foo { use Bar; }","input":"<?php class Foo { use\n\nBar; }"}
+{"config":{"constructs":["use_trait"]},"expected":"<?php class Foo { use /* foo */Bar; }","input":"<?php class Foo { use/* foo */Bar; }"}
+{"config":{"constructs":["use_trait"]},"expected":"<?php class Foo { use /* foo */Bar; }","input":"<?php class Foo { use  /* foo */Bar; }"}
+{"config":{"constructs":["var"]},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var$bar; }"}
+{"config":{"constructs":["var"]},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var  $bar; }"}
+{"config":{"constructs":["var"]},"expected":"<?php class Foo { var $bar; }","input":"<?php class Foo { var\n\n$bar; }"}
+{"config":{"constructs":["var"]},"expected":"<?php class Foo { var /* foo */$bar; }","input":"<?php class Foo { var/* foo */$bar; }"}
+{"config":{"constructs":["var"]},"expected":"<?php class Foo { var /* foo */$bar; }","input":"<?php class Foo { var  /* foo */$bar; }"}
+{"config":{"constructs":["while"]},"expected":"<?php do {} while (true);","input":"<?php do {} while(true);"}
+{"config":{"constructs":["while"]},"expected":"<?php do {} while (true);","input":"<?php do {} while  (true);"}
+{"config":{"constructs":["while"]},"expected":"<?php do {} while (true);","input":"<?php do {} while\n\n(true);"}
+{"config":{"constructs":["while"]},"expected":"<?php do {} while /* foo */(true);","input":"<?php do {} while/* foo */(true);"}
+{"config":{"constructs":["while"]},"expected":"<?php do {} while /* foo */(true);","input":"<?php do {} while  /* foo */(true);"}
+{"config":{"constructs":["yield"]},"expected":"<?php function foo() { yield $foo; }","input":"<?php function foo() { yield$foo; }"}
+{"config":{"constructs":["yield"]},"expected":"<?php function foo() { yield \"Foo\"; }","input":"<?php function foo() { yield  \"Foo\"; }"}
+{"config":{"constructs":["yield"]},"expected":"<?php function foo() { yield \"Foo\"; }","input":"<?php function foo() { yield\n\n\"Foo\"; }"}
+{"config":{"constructs":["yield"]},"expected":"<?php function foo() { yield /* foo */\"Foo\"; }","input":"<?php function foo() { yield/* foo */\"Foo\"; }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield  from baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from $foo; }","input":"<?php function foo() { yield from$foo; }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield from  baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield  from  baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yIeLd fRoM baz(); }","input":"<?php function foo() { yIeLd  fRoM  baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield\n\nfrom baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield from\n\nbaz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from baz(); }","input":"<?php function foo() { yield\n\nfrom\n\nbaz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from /* foo */baz(); }","input":"<?php function foo() { yield from/* foo */baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from /* foo */baz(); }","input":"<?php function foo() { yield from  /* foo */baz(); }"}
+{"config":{"constructs":["yield_from"]},"expected":"<?php function foo() { yield from /* foo */baz(); }","input":"<?php function foo() { yield from\n\n/* foo */baz(); }"}
+{"config":{"constructs":["php_open"]},"expected":"<?php echo 1;","input":"<?php    echo 1;"}
+{"config":{"constructs":["php_open"]},"expected":"<?php\necho 1;"}
+{"config":{"constructs":["php_open"]},"expected":"<?php\n   echo 1;"}
+{"config":{"constructs":["php_open"]},"expected":"<?php "}
+{"config":{"constructs":["php_open"]},"expected":"<?php\n"}
+{"config":{"constructs":["php_open"]},"expected":"<?php \necho 1;"}
+{"config":{"constructs":["php_open"]},"expected":"<?php    \n\necho 1;"}
+{"config":{"constructs":["comment","php_doc"]},"expected":"<?php\n$a /* 1 */ = /**/ 1;\n$a /** 1 */ = /** 2 */ 1;\n\n$a = 3; # 3\n$a = 4; /** 4 */\necho 1;\n","input":"<?php\n$a /* 1 */= /**/1;\n$a /** 1 */= /** 2 */1;\n\n$a = 3; # 3\n$a = 4; /** 4 */\necho 1;\n"}
+{"config":{"constructs":["comment","php_doc"]},"expected":"<?php\nnew Dummy(/* a */);\nnew Dummy(/** b */);\nfoo(/* c */);\nfoo($a /* d */, $b);\n$arr = [/* empty */];\n"}
+{"config":{"constructs":["comment","php_doc"]},"expected":"<?php\nforeach ($fields as [$field/** @var string*/]) {\n}\n"}
+{"config":{"constructs":["namespace"]},"expected":"<?php\nnamespace Foo;\nnamespace Bar;","input":"<?php\nnamespace    Foo;\nnamespace    Bar;"}
+{"config":{"constructs":["namespace"]},"expected":"<?php\nnamespace Foo;\nnamespace Bar;","input":"<?php\nnamespace\nFoo;\nnamespace\nBar;"}
+{"config":{"constructs":["namespace"]},"expected":"<?php\nnamespace Foo {}\nnamespace Bar {}","input":"<?php\nnamespace    Foo {}\nnamespace    Bar {}"}
+{"config":{"constructs":["namespace"]},"expected":"<?php\nnamespace Foo {}\nnamespace Bar {}","input":"<?php\nnamespace\nFoo {}\nnamespace\nBar {}"}
+{"config":{"constructs":["namespace"]},"expected":"<?php\nnamespace // comment\nFoo;"}
+{"config":{"constructs":["namespace"]},"expected":"<?php\nnamespace /* comment */ Foo;","input":"<?php\nnamespace/* comment */ Foo;"}
+{"config":{},"expected":"<?php echo match ($x) {\n    1, 2 => \"Same for 1 and 2\",\n};","input":"<?php      echo              match     ($x) {\n    1, 2 => \"Same for 1 and 2\",\n};"}
+{"config":{},"expected":"<?php echo match ($x) {\n    1, 2 => \"Same for 1 and 2\",\n};","input":"<?php echo match($x) {\n    1, 2 => \"Same for 1 and 2\",\n};"}
+{"config":{},"expected":"<?php\nclass Point {\n    public function __construct(\n        public float $x = 0.0,\n        protected float $y = 0.0,\n        private float $z = 0.0,\n    ) {}\n}\n","input":"<?php\nclass Point {\n    public function __construct(\n        public       float $x = 0.0,\n        protected\tfloat $y = 0.0,\n        private\nfloat $z = 0.0,\n    ) {}\n}\n"}
+{"config":{},"expected":"<?php class Foo {\n    #[Required] // foo\n    public $bar1;\n\n    #[Required]\n    public $bar2;\n}","input":"<?php class Foo {\n    #[Required]// foo\n    public $bar1;\n\n    #[Required]\n    public $bar2;\n}"}
+{"config":{},"expected":"<?php $foo(test: 1);","input":"<?php $foo(test:    1);"}
+{"config":{},"expected":"<?php\nfinal class Foo\n{\n    public readonly string $prop;\n\n    public function __construct(\n        public readonly float $x = 0.0,\n    ) {}\n}\n            ","input":"<?php\nfinal class Foo\n{\n    public readonly  string $prop;\n\n    public function __construct(\n        public    readonly   float $x = 0.0,\n    ) {}\n}\n            "}
+{"config":{},"expected":"<?php\nenum Suit {\n    case Hearts;\n}\n","input":"<?php\nenum     Suit {\n    case Hearts;\n}\n"}
+{"config":{},"expected":"<?php\nENUM Suit {\n    case Hearts;\n}\n","input":"<?php\nENUM     Suit {\n    case     Hearts;\n}\n"}
+{"config":{},"expected":"<?php class Foo\n{\n    final public const X = \"foo\";\n}","input":"<?php class Foo\n{\n    final   public   const    X = \"foo\";\n}"}
+{"config":{},"expected":"<?php\nclass Test {\n    public function __construct(\n        public $prop = new Foo,\n    ) {}\n}\n","input":"<?php\nclass    Test {\n    public     function    __construct(\n        public    $prop = new     Foo,\n    ) {}\n}\n"}
+{"config":{"constructs":["switch"]},"expected":"<?php\n                switch ($a){ case 1: echo 123; }\n                switch ($b){ case 1: echo 123; }\n            ","input":"<?php\n                switch($a){ case 1: echo 123; }\n                switch  ($b){ case 1: echo 123; }\n            "}
+{"config":{"constructs":["type_colon"]},"expected":"<?php function foo(): array { return []; }","input":"<?php function foo():\narray { return []; }"}
+{"config":{"constructs":["type_colon"]},"expected":"<?php interface F { public function foo(): array; }","input":"<?php interface F { public function foo():\tarray; }"}
+{"config":{"constructs":["type_colon"]},"expected":"<?php $a=1; $f = function () use($a): array {};","input":"<?php $a=1; $f = function () use($a):array {};"}
+{"config":{"constructs":["type_colon"]},"expected":"<?php fn()        : array => [];","input":"<?php fn()        :      array => [];"}
+{"config":{"constructs":["type_colon"]},"expected":"<?php $a=1; $f = fn (): array => [];","input":"<?php $a=1; $f = fn ():      array => [];"}
+{"config":{"constructs":["type_colon"]},"expected":"<?php enum Foo: int {}","input":"<?php enum Foo:\nint {}"}
+{"config":{"constructs":["type_colon"]},"expected":"<?php enum Foo: string {}","input":"<?php enum Foo:string {}"}

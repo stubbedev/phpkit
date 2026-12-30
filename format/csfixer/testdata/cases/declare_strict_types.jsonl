@@ -1,0 +1,37 @@
+{"config":{"strategy":"remove"},"expected":"<?php ","input":"<?php declare(strict_types=1);"}
+{"config":{"strategy":"remove"},"expected":"<?php declare(ticks=1);","input":"<?php declare(strict_types=1, ticks=1);"}
+{"config":{"strategy":"remove"},"expected":"<?php declare(ticks=1);","input":"<?php declare(ticks=1, strict_types=1);"}
+{"config":{"strategy":"remove"},"expected":"<?php ","input":"<?php declare(strict_types=0);"}
+{"config":{"strategy":"remove"},"expected":"<?php /**/ ","input":"<?php /**/ declare(strict_types=1);"}
+{"config":{"strategy":"enforce"},"expected":"<?php declare(strict_types=1, ticks=1);","input":"<?php declare(strict_types=0, ticks=1);"}
+{"config":{},"expected":"<?php\ndeclare(ticks=1);\n//\ndeclare(strict_types=1);\n\nnamespace A\\B\\C;\nclass A {\n}"}
+{"config":{},"expected":"<?php declare/* A b C*/(strict_types=1);"}
+{"config":{},"expected":"<?php declare(strict_types=1, ticks=1);"}
+{"config":{},"expected":"<?php declare(ticks=1, strict_types=1);"}
+{"config":{},"expected":"<?php declare(ticks=1, strict_types=1);","input":"<?php declare(ticks=1, strict_types=0);"}
+{"config":{},"expected":"<?php /**/ /**/ deClarE  (strict_types=1)    ?>","input":"<?php /**/ /**/ deClarE  (STRICT_TYPES=1)    ?>"}
+{"config":{},"expected":"<?php /**/ /**/ deClarE  (strict_types=1)    ?>\n","input":"<?php /**/ /**/ deClarE  (STRICT_TYPES=1)    ?>\n"}
+{"config":{},"expected":"<?php /**/ /**/ deClarE  (STRICT_TYPES=1)    ?>Test"}
+{"config":{},"expected":"<?php            DECLARE  (    strict_types=1   )   ;"}
+{"config":{},"expected":"<?php\n                /**/\n                declare(strict_types=1);"}
+{"config":{},"expected":"<?php declare(strict_types=1);\n\n                phpinfo();","input":"<?php\n\n                phpinfo();"}
+{"config":{},"expected":"<?php declare(strict_types=1);\n\n/**\n * Foo\n */\nphpinfo();","input":"<?php\n\n/**\n * Foo\n */\nphpinfo();"}
+{"config":{},"expected":"<?php declare(strict_types=1);\n\n// comment after empty line","input":"<?php\n\n// comment after empty line"}
+{"config":{},"expected":"<?php declare(strict_types=1);\n// comment without empty line before","input":"<?php\n// comment without empty line before"}
+{"config":{},"expected":"<?php declare(strict_types=1);\nphpinfo();","input":"<?php phpinfo();"}
+{"config":{},"expected":"<?php declare(strict_types=1);\n$a = 456;\n","input":"<?php\n$a = 456;\n"}
+{"config":{},"expected":"<?php declare(strict_types=1);\n/**/","input":"<?php /**/"}
+{"config":{},"expected":"<?php declare(strict_types=1);","input":"<?php declare(strict_types=0);"}
+{"config":{"strategy":"enforce"},"expected":"<?php declare(strict_types=1);","input":"<?php declare(strict_types=0);"}
+{"config":{"strategy":"add_when_missing"},"expected":"<?php declare(strict_types=0);"}
+{"config":{},"expected":"  <?php echo 123;"}
+{"config":{},"expected":"<?= 123;"}
+{"config":{},"expected":""}
+{"config":{},"expected":"<?php declare(strict_types=1);","input":"<?php"}
+{"config":{},"expected":"x"}
+{"config":{},"expected":"x<?php"}
+{"config":{},"expected":"#!x\n<?php declare(strict_types=1);","input":"#!x\n<?php"}
+{"config":{},"expected":"#!x\ny"}
+{"config":{},"expected":"#!x\n#!not_a_shebang\n<?php"}
+{"config":{},"expected":"<?php declare(strict_types=1);\r\nphpinfo();","input":"<?php\r\n\tphpinfo();","indent":"\t","newline":"\r\n"}
+{"config":{},"expected":"<?php declare(strict_types=1);\r\nphpinfo();","input":"<?php\nphpinfo();","indent":"\t","newline":"\r\n"}

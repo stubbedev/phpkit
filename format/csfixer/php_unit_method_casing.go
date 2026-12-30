@@ -63,10 +63,12 @@ func (r phpUnitMethodCasing) rename(f *file, function int, taken map[string]bool
 }
 
 func (f *file) isTestMethod(i int) bool {
-	if !f.isNamedFunction(i) {
-		return false
-	}
-	if strings.HasPrefix(f.At(f.Next(i)).Text, phpUnitTestPrefix) || f.hasTestAttribute(i) {
+	return f.isNamedFunction(i) && (f.hasTestAttribute(i) || f.isMarkedTest(i))
+}
+
+// isMarkedTest tells whether the name or the docblock of the method at a place makes it a test.
+func (f *file) isMarkedTest(i int) bool {
+	if strings.HasPrefix(f.At(f.Next(i)).Text, phpUnitTestPrefix) {
 		return true
 	}
 	doc := f.At(f.methodDoc(i))

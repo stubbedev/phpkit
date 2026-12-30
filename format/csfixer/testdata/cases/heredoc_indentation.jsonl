@@ -1,0 +1,13 @@
+{"config":{},"expected":"<?php\n    foo(<<<EOD\n        EOD\n    );","input":"<?php\n    foo(<<<EOD\nEOD\n    );"}
+{"config":{},"expected":"<?php\n    foo(<<<EOD\n\n        EOD\n    );","input":"<?php\n    foo(<<<EOD\n\nEOD\n    );"}
+{"config":{},"expected":"<?php\n    foo(<<<EOD\n        abc\n\n            def\n        EOD\n    );","input":"<?php\n    foo(<<<EOD\nabc\n\n    def\nEOD\n    );"}
+{"config":{},"expected":"<?php\n    foo(<<<'EOD'\n\n        abc\n            def\n\n        EOD\n    );","input":"<?php\n    foo(<<<'EOD'\n\nabc\n    def\n\nEOD\n    );"}
+{"config":{},"expected":"<?php\n    foo(<<<'EOD'\n        abc\n            def\n        EOD\n    );","input":"<?php\n    foo(<<<'EOD'\n            abc\n                def\n            EOD\n    );"}
+{"config":{},"expected":"<?php\n    foo(<<<EOD\n        $abc\n            $def\n        {$ghi}\n        EOD\n    );","input":"<?php\n    foo(<<<EOD\n$abc\n    $def\n{$ghi}\nEOD\n    );"}
+{"config":{},"expected":"<?php\n    $a = <<<'EOD'\n        <?php\n            $b = <<<FOO\n        abc\n        FOO;\n        EOD;","input":"<?php\n    $a = <<<'EOD'\n<?php\n    $b = <<<FOO\nabc\nFOO;\nEOD;"}
+{"config":{},"expected":"\n<?php\n    foo(<<<EOD\n          \n        abc\n          \n        def\n          \n        EOD\n    );","input":"\n<?php\n    foo(<<<EOD\n        \n      abc\n        \n      def\n        \n      EOD\n    );"}
+{"config":{},"expected":"\n<?php\n    foo(<<<EOD\n\n        abc\n\n        def\n\n        EOD\n    );","input":"\n<?php\n    foo(<<<EOD\n  \n      abc\n  \n      def\n  \n      EOD\n    );"}
+{"config":{},"expected":"<?php foo(<<<EOD\n    EOD\n);","input":"<?php foo(<<<EOD\nEOD\n);"}
+{"config":{"indentation":"same_as_start"},"expected":"<?php\n    foo(<<<EOD\n    abc\n\n        def\n    EOD\n    );","input":"<?php\n    foo(<<<EOD\nabc\n\n    def\nEOD\n    );"}
+{"config":{"indentation":"same_as_start"},"expected":"<?php\n    foo(<<<EOD\n    abc\n\n        def\n    EOD\n    );","input":"<?php\n    foo(<<<EOD\n        abc\n\n            def\n        EOD\n    );"}
+{"config":{},"expected":"<?php\n\t$a = <<<'EOD'\n\t\tabc\n\t\t    def\n\t\t\tghi\n\t\tEOD;","input":"<?php\n\t$a = <<<'EOD'\nabc\n    def\n\tghi\nEOD;","indent":"\t","newline":"\n"}

@@ -1,0 +1,49 @@
+{"config":{},"expected":"<?php function foo($param) {}"}
+{"config":{},"expected":"<?php function foo($param1,$param2) {}"}
+{"config":{},"expected":"<?php function foo(&$param) {}"}
+{"config":{},"expected":"<?php function foo(& $param) {}"}
+{"config":{},"expected":"<?php function foo(/**int*/$param) {}"}
+{"config":{},"expected":"<?php function foo(bool /**bla bla*/ $param) {}"}
+{"config":{},"expected":"<?php function foo(bool /**bla bla*/$param) {}","input":"<?php function foo(bool/**bla bla*/$param) {}"}
+{"config":{},"expected":"<?php function foo(bool /**bla bla*/$param) {}","input":"<?php function foo(bool  /**bla bla*/$param) {}"}
+{"config":{},"expected":"<?php function foo(callable $param) {}","input":"<?php function foo(callable$param) {}"}
+{"config":{},"expected":"<?php function foo(callable $param) {}","input":"<?php function foo(callable  $param) {}"}
+{"config":{},"expected":"<?php function foo(array &$param) {}","input":"<?php function foo(array&$param) {}"}
+{"config":{},"expected":"<?php function foo(array &$param) {}","input":"<?php function foo(array  &$param) {}"}
+{"config":{},"expected":"<?php function foo(array & $param) {}","input":"<?php function foo(array& $param) {}"}
+{"config":{},"expected":"<?php function foo(array & $param) {}","input":"<?php function foo(array  & $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar $param) {}","input":"<?php function foo(Bar$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar $param) {}","input":"<?php function foo(Bar  $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz $param) {}","input":"<?php function foo(Bar\\Baz$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz $param) {}","input":"<?php function foo(Bar\\Baz  $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz &$param) {}","input":"<?php function foo(Bar\\Baz&$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz &$param) {}","input":"<?php function foo(Bar\\Baz  &$param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz & $param) {}","input":"<?php function foo(Bar\\Baz& $param) {}"}
+{"config":{},"expected":"<?php function foo(Bar\\Baz & $param) {}","input":"<?php function foo(Bar\\Baz  & $param) {}"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz $param) {};","input":"<?php $foo = function(Bar\\Baz$param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz $param) {};","input":"<?php $foo = function(Bar\\Baz  $param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz &$param) {};","input":"<?php $foo = function(Bar\\Baz&$param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz &$param) {};","input":"<?php $foo = function(Bar\\Baz  &$param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz & $param) {};","input":"<?php $foo = function(Bar\\Baz& $param) {};"}
+{"config":{},"expected":"<?php $foo = function(Bar\\Baz & $param) {};","input":"<?php $foo = function(Bar\\Baz  & $param) {};"}
+{"config":{},"expected":"<?php class Test { public function foo(Bar\\Baz $param) {} }","input":"<?php class Test { public function foo(Bar\\Baz$param) {} }"}
+{"config":{},"expected":"<?php class Test { public function foo(Bar\\Baz $param) {} }","input":"<?php class Test { public function foo(Bar\\Baz  $param) {} }"}
+{"config":{},"expected":"<?php $foo = function(array $a,\n                    array $b, array $c, array $d) {};","input":"<?php $foo = function(array $a,\n                    array$b, array     $c, array\n                    $d) {};"}
+{"config":{},"expected":"<?php $foo = function(\n                    array $a,\n                    $b\n                ) {};"}
+{"config":{},"expected":"<?php $foo = function(\n                    $a,\n                    array $b\n                ) {};"}
+{"config":{},"expected":"<?php function foo(...$param) {}"}
+{"config":{},"expected":"<?php function foo(&...$param) {}"}
+{"config":{},"expected":"<?php function foo(array ...$param) {}","input":"<?php function foo(array...$param) {}"}
+{"config":{},"expected":"<?php function foo(array & ...$param) {}","input":"<?php function foo(array& ...$param) {}"}
+{"config":{},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c};"}
+{"config":{},"expected":"<?php use function some\\test\\{fn_a, fn_b, fn_c} ?>"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz $param) => null;","input":"<?php $foo = fn(Bar\\Baz$param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz $param) => null;","input":"<?php $foo = fn(Bar\\Baz  $param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz &$param) => null;","input":"<?php $foo = fn(Bar\\Baz&$param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz &$param) => null;","input":"<?php $foo = fn(Bar\\Baz  &$param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz & $param) => null;","input":"<?php $foo = fn(Bar\\Baz& $param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(Bar\\Baz & $param) => null;","input":"<?php $foo = fn(Bar\\Baz  & $param) => null;"}
+{"config":{},"expected":"<?php $foo = fn(array $a,\n                    array $b, array $c, array $d) => null;","input":"<?php $foo = fn(array $a,\n                    array$b, array     $c, array\n                    $d) => null;"}
+{"config":{},"expected":"<?php $foo = fn(\n                    array $a,\n                    $b\n                ) => null;"}
+{"config":{},"expected":"<?php $foo = fn(\n                    $a,\n                    array $b\n                ) => null;"}
+{"config":{},"expected":"<?php function foo(mixed $a){}","input":"<?php function foo(mixed$a){}"}

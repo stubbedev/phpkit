@@ -1,0 +1,2 @@
+{"config":{},"expected":"<?php namespace A; echo namespace\\FOO, namespace\\M_PI;"}
+{"config":{"scope":"namespaced"},"expected":"<?php namespace A { echo \\M_PI; } namespace { echo M_PI; }","input":"<?php namespace A { echo M_PI; } namespace { echo M_PI; }"}

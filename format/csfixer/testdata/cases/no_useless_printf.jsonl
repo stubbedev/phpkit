@@ -1,0 +1,9 @@
+{"config":{},"expected":"<?php print 'bar';","input":"<?php printf('bar');"}
+{"config":{},"expected":"<?php print \"bar\\n\";","input":"<?php printf(\"bar\\n\");"}
+{"config":{},"expected":"<?php print \"bar\";","input":"<?php PrInTf(\"bar\");"}
+{"config":{},"expected":"<?php print \"bar\";","input":"<?php printf(\"bar\",);"}
+{"config":{},"expected":"<?php print \"bar\";","input":"<?php \\printf(\"bar\");"}
+{"config":{},"expected":"<?php\nnamespace Foo {\n    function printf($arg) {}\n}\n\nnamespace Bar {\n    use function Foo\\printf;\n    printf('bar');\n}"}
+{"config":{},"expected":"<?php\nprintf();\nprintf('%s%s', 'foo', 'bar');\n\\Foo\\printf('bar');\nprintf(...$bar);"}
+{"config":{},"expected":"<?php\nclass Foo {\n    public function printf($arg) {}\n}\n\nclass Bar {\n    public static function printf($arg) {}\n}\n\n(new Foo())->printf('bar');\nBar::printf('bar');"}
+{"config":{},"expected":"<?php return printf(...);"}

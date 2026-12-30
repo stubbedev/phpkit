@@ -1,13 +1,10 @@
 package csfixer
 
 import (
-	"github.com/stubbedev/phpkit/format/internal/tokens"
 	"github.com/stubbedev/phpkit/token"
 )
 
 type noShortBoolCast struct{ onKind }
-
-const textBoolCast = "(bool)"
 
 func (noShortBoolCast) fix(f *file) {
 	for i := f.Len() - 1; i > 1; i-- {
@@ -30,5 +27,5 @@ func (f *file) castToBool(start, end int) {
 			f.Clear(i)
 		}
 	}
-	f.Insert(end+1, tokens.Token{Kind: token.BoolCast, Text: textBoolCast})
+	f.Insert(end+1, boolCast)
 }

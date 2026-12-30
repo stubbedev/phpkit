@@ -1,0 +1,82 @@
+{"config":{},"expected":"<?php\n\n/**\n * @Foo\n */\nclass FooClass\n{\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo\n     */\n    private $foo;\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo()\n */\nclass FooClass\n{\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo()\n     */\n    private $foo;\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo()\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo(bar=\"baz\")\n */\nclass FooClass\n{\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(bar=\"baz\")\n     */\n    private $foo;\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(bar=\"baz\")\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo({bar=\"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo({bar:\"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar=\"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar:\"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar=\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar:\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo({bar = \"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo({bar : \"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * See {@link https://help Help} or {@see BarClass} for details.\n */\nclass FooClass\n{\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * See {@link https://help Help} or {@see BarClass} for details.\n     */\n    private $foo;\n}"}
+{"config":{},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * See {@link https://help Help} or {@see BarClass} for details.\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo()\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo(bar=\"baz\")\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo({bar=\"baz\"})\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php\n\n/**\n * @Foo({bar = \"baz\"})\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php\n\n/**\n * See {@link https://help Help} or {@see BarClass} for details.\n */\n$foo = bar();"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo\n     */\n    private $foo;\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo()\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo()\n     */\n    private $foo;\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo()\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo(bar=\"baz\")\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(bar=\"baz\")\n     */\n    private $foo;\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(bar=\"baz\")\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo({bar=\"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo({bar:\"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar=\"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar:\"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar=\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar:\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo({bar = \"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo({bar : \"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * See {@link https://help Help} or {@see BarClass} for details.\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * See {@link https://help Help} or {@see BarClass} for details.\n     */\n    private $foo;\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * See {@link https://help Help} or {@see BarClass} for details.\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo\n */\n$foo = bar();"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo()\n */\n$foo = bar();"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo(bar=\"baz\")\n */\n$foo = bar();"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo({bar=\"baz\"})\n */\n$foo = bar();"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * @Foo({bar = \"baz\"})\n */\n$foo = bar();"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n * See {@link https://help Help} or {@see BarClass} for details.\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php\n\n/**\n* @see \\User getId()\n*/\n"}
+{"config":{"operator":"="},"expected":"<?php\n\n/**\n* @see \\User getId()\n*/\n"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo()\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo()\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo()\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo(bar:\"baz\")\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(bar:\"baz\")\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(bar:\"baz\")\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo({bar:\"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo({bar=\"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar:\"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar=\"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar:\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar=\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo({bar : \"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo({bar = \"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo(foo=\"bar\", {bar:\"baz\"})\n */\nclass FooClass\n{\n}","input":"<?php\n\n/**\n * @Foo(foo=\"bar\", {bar=\"baz\"})\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(foo=\"bar\", {bar:\"baz\"})\n     */\n    private $foo;\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(foo=\"bar\", {bar=\"baz\"})\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(foo=\"bar\", {bar:\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}","input":"<?php\n\nclass FooClass\n{\n    /**\n     * @Foo(foo=\"bar\", {bar=\"baz\"})\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * See {@link https://help Help} or {@see BarClass} for details.\n */\nclass FooClass\n{\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * See {@link https://help Help} or {@see BarClass} for details.\n     */\n    private $foo;\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\nclass FooClass\n{\n    /**\n     * See {@link https://help Help} or {@see BarClass} for details.\n     */\n    public function foo()\n    {\n    }\n}"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo\n */\n$foo = bar();"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo()\n */\n$foo = bar();"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo(bar:\"baz\")\n */\n$foo = bar();"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo({bar:\"baz\"})\n */\n$foo = bar();"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo({bar : \"baz\"})\n */\n$foo = bar();"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * @Foo(foo=\"bar\", {bar:\"baz\"})\n */\n$foo = bar();"}
+{"config":{"operator":":"},"expected":"<?php\n\n/**\n * See {@link https://help Help} or {@see BarClass} for details.\n */\n$foo = bar();"}
+{"config":{},"expected":"<?php class FooClass{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    private readonly Foo $foo;\n}","input":"<?php class FooClass{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    private readonly Foo $foo;\n}"}
+{"config":{},"expected":"<?php class FooClass{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    readonly private Foo $foo;\n}","input":"<?php class FooClass{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    readonly private Foo $foo;\n}"}
+{"config":{},"expected":"<?php class FooClass{\n    /**\n     * @Foo({bar = \"baz\"})\n     */\n    readonly Foo $foo;\n}","input":"<?php class FooClass{\n    /**\n     * @Foo({bar : \"baz\"})\n     */\n    readonly Foo $foo;\n}"}
+{"config":{},"expected":"<?php class Entity {\n    /**\n     * @Foo({foo = \"foo\"})\n     */\n    public public(set) Foo $foo;\n    /**\n     * @Bar({bar = \"bar\"})\n     */\n    public protected(set) Bar $bar;\n    /**\n     * @Baz({baz = \"baz\"})\n     */\n    protected private(set) Baz $baz;\n}","input":"<?php class Entity {\n    /**\n     * @Foo({foo : \"foo\"})\n     */\n    public public(set) Foo $foo;\n    /**\n     * @Bar({bar : \"bar\"})\n     */\n    public protected(set) Bar $bar;\n    /**\n     * @Baz({baz : \"baz\"})\n     */\n    protected private(set) Baz $baz;\n}"}

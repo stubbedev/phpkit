@@ -1,0 +1,1 @@
+{"config":{},"expected":"<?php\n/**\n  * @Foo(\n*  a,\n *     b={\n\n *     1})\n *\n * \n */\nclass X {}","input":"<?php\n/**\n  * @Foo(\n*  a,\n *b={\n\n *  1})\n *\n * \n */\nclass X {}"}

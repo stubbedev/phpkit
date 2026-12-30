@@ -1,0 +1,10 @@
+{"config":{},"expected":"<?php\n\n$foo = [];\n","input":"<?php\n\n$foo = [\n];\n"}
+{"config":{},"expected":"<?php\n\n$foo = [];\n","input":"<?php\n\n$foo = [      ];\n"}
+{"config":{},"expected":"<?php\n\n$foo = [];\n","input":"<?php\n\n$foo = [\n\n];\n"}
+{"config":{},"expected":"<?php\n\n$foo = [\n    // foo\n];\n"}
+{"config":{},"expected":"<?php\n\n$foo = [];\n","input":"<?php\n\n$foo = [\n    \n];\n"}
+{"config":{},"expected":"<?php\n\n$foo = [ /* test */ ];\n"}
+{"config":{},"expected":"<?php class Foo {\n    private const Foo = [];\n}","input":"<?php class Foo {\n    private const Foo = [\n    ];\n}"}
+{"config":{},"expected":"<?php class Foo {\n    public function bar(): void {\n        $foo = [];\n    }\n}","input":"<?php class Foo {\n    public function bar(): void {\n        $foo = [   ];\n    }\n}"}
+{"config":{},"expected":"<?php class Foo {\n    public array $ignore = [];\n}","input":"<?php class Foo {\n    public array $ignore = [\n    ];\n}"}
+{"config":{},"expected":"<?php\n$a = [];\n$b = [];\n$c = [];\n$d = [ /**/  ];\n$e = [];\n$f = [];","input":"<?php\n$a = [\n];\n$b = [   ];\n$c = [];\n$d = [ /**/  ];\n$e = [   ];\n$f = [      ];"}

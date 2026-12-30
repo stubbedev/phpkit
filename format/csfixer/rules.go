@@ -13,7 +13,7 @@ var (
 
 var byName = func() map[string]definition {
 	all := map[string]definition{}
-	for _, group := range [][]definition{basicRules, classRules, controlRules, functionRules, importRules, operatorRules, phpdocRules, spaceRules} {
+	for _, group := range [][]definition{basicRules, callsRules, classRules, classlikeRules, controlRules, docblockRules, functionRules, importRules, languageRules, operatorRules, phpdocRules, phpUnitRules, spaceRules, textsRules} {
 		for _, d := range group {
 			all[d.name] = d
 		}

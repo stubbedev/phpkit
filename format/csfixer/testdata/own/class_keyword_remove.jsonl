@@ -1,0 +1,4 @@
+{"config":{},"expected":"<?php namespace A; use X\\Y as Z; echo 'X\\Y\\Q', 'X\\Y', namespace\\W::class, 'A\\B';","input":"<?php namespace A; use X\\Y as Z; echo Z\\Q::class, z::class, namespace\\W::class, B::class;"}
+{"config":{},"expected":"<?php use X\\{Y, Z as Q}; use function F\\Y; echo 'X\\Y\\T\\U', 'X\\Z\\R';","input":"<?php use X\\{Y, Z as Q}; use function F\\Y; echo Y\\T\\U::class, Q\\R::class;"}
+{"config":{},"expected":"<?php use X\\InvalidType; use Z\\Type; echo 'Z\\Type';","input":"<?php use X\\InvalidType; use Z\\Type; echo Type::class;"}
+{"config":{},"expected":"<?php namespace A { echo 'A\\B', 'A\\C'; } namespace E { echo 'E\\G'; }","input":"<?php namespace A { echo B::class, C::class; } namespace E { echo G::class; }"}

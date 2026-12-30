@@ -1,0 +1,77 @@
+{"config":{},"expected":"<?php $a += 123;","input":"<?php $a = $a + 123;"}
+{"config":{},"expected":"<?php $b[0] *= 789;","input":"<?php $b[0] = ($b[0]) * 789;"}
+{"config":{},"expected":"<?php ($b *= 789);","input":"<?php ($b = $b * 789);"}
+{"config":{},"expected":"<?php foo($c /= 1234, 1);","input":"<?php foo($c = $c / 1234, 1);"}
+{"config":{},"expected":"<?php foo(1, $x *= 1235, 1);","input":"<?php foo(1, $x = $x * 1235, 1);"}
+{"config":{},"expected":"<?php $aa[1] %= 963;","input":"<?php $aa[1] = $aa[1] % 963;"}
+{"config":{},"expected":"<?php $a[1][2] -= 852;","input":"<?php $a[1][2] = $a[1][2] - 852;"}
+{"config":{},"expected":"<?php {$a[0][1][122] ^= $a;}","input":"<?php {$a[0][1][122] = $a[0][1][122] ^ $a;}"}
+{"config":{},"expected":"<?php $xa .= $b;","input":"<?php $xa = $xa . $b;"}
+{"config":{},"expected":"<?php $fa .= \"foo\";","input":"<?php $fa = $fa . \"foo\";"}
+{"config":{},"expected":"<?php $ga *= \"foo\"  ;","input":"<?php $ga = \"foo\" * $ga;"}
+{"config":{},"expected":"<?php $fa .= 'foo';","input":"<?php $fa = $fa . 'foo';"}
+{"config":{},"expected":"<?php $ga *= 'foo'  ;","input":"<?php $ga = 'foo' * $ga;"}
+{"config":{},"expected":"<?php $fa .= 1;","input":"<?php $fa = $fa . 1;"}
+{"config":{},"expected":"<?php $ga *= 1  ;","input":"<?php $ga = 1 * $ga;"}
+{"config":{},"expected":"<?php $fa .= 1.1;","input":"<?php $fa = $fa . 1.1;"}
+{"config":{},"expected":"<?php $ga *= 1.1  ;","input":"<?php $ga = 1.1 * $ga;"}
+{"config":{},"expected":"<?php $nck = 5 - $nck;"}
+{"config":{},"expected":"<?php $nck = 5 / $nck;"}
+{"config":{},"expected":"<?php $nck = 5 . $nck;"}
+{"config":{},"expected":"<?php $nck = 5 % $nck;"}
+{"config":{},"expected":"<?php $a3 *= \"456\"  ;","input":"<?php $a3 = \"456\" * $a3;"}
+{"config":{},"expected":"<?php $a3 |= \"456\"  ;","input":"<?php $a3 = \"456\" | $a3;"}
+{"config":{},"expected":"<?php $a3 &= \"456\"  ;","input":"<?php $a3 = \"456\" & $a3;"}
+{"config":{},"expected":"<?php $a3 ^= \"456\"  ;","input":"<?php $a3 = \"456\" ^ $a3;"}
+{"config":{},"expected":"<?php $ai[1] += 566;","input":"<?php $ai[1] = $ai[1] + 566;"}
+{"config":{},"expected":"<?php $p[1] += 789;","input":"<?php $p[1] = $p[1] + 789;"}
+{"config":{},"expected":"<?php $a += 1;","input":"<?php $a=$a+1;"}
+{"config":{},"expected":"<?php $a += 1;$a += 1;$a += 1;$a += 1;","input":"<?php $a=$a+1;$a=$a+1;$a=$a+1;$a=$a+1;"}
+{"config":{},"expected":"<?php $a1 += $b;","input":"<?php $a1 = $a1 + $b;"}
+{"config":{},"expected":"<?php $a2 += 1;","input":"<?php $a2 = $a2 + 1;"}
+{"config":{},"expected":"<?php $a1 -= $b;","input":"<?php $a1 = $a1 - $b;"}
+{"config":{},"expected":"<?php $a2 -= 1;","input":"<?php $a2 = $a2 - 1;"}
+{"config":{},"expected":"<?php $a1 *= $b;","input":"<?php $a1 = $a1 * $b;"}
+{"config":{},"expected":"<?php $a2 *= 1;","input":"<?php $a2 = $a2 * 1;"}
+{"config":{},"expected":"<?php $a1 /= $b;","input":"<?php $a1 = $a1 / $b;"}
+{"config":{},"expected":"<?php $a2 /= 1;","input":"<?php $a2 = $a2 / 1;"}
+{"config":{},"expected":"<?php $a1 &= $b;","input":"<?php $a1 = $a1 & $b;"}
+{"config":{},"expected":"<?php $a2 &= 1;","input":"<?php $a2 = $a2 & 1;"}
+{"config":{},"expected":"<?php $a1 .= $b;","input":"<?php $a1 = $a1 . $b;"}
+{"config":{},"expected":"<?php $a2 .= 1;","input":"<?php $a2 = $a2 . 1;"}
+{"config":{},"expected":"<?php $a1 %= $b;","input":"<?php $a1 = $a1 % $b;"}
+{"config":{},"expected":"<?php $a2 %= 1;","input":"<?php $a2 = $a2 % 1;"}
+{"config":{},"expected":"<?php $a1 |= $b;","input":"<?php $a1 = $a1 | $b;"}
+{"config":{},"expected":"<?php $a2 |= 1;","input":"<?php $a2 = $a2 | 1;"}
+{"config":{},"expected":"<?php $a1 ^= $b;","input":"<?php $a1 = $a1 ^ $b;"}
+{"config":{},"expected":"<?php $a2 ^= 1;","input":"<?php $a2 = $a2 ^ 1;"}
+{"config":{},"expected":"<?php $a4 += ++$b;","input":"<?php $a4 = $a4 + ++$b;"}
+{"config":{},"expected":"<?php $a5 .=  \n<<<EOD\nEOD\n;","input":"<?php $a5 = $a5 .\n<<<EOD\nEOD\n;"}
+{"config":{},"expected":"<?php $a6 .=  \n<<<'EOD'\nEOD\n?>","input":"<?php $a6 = $a6 .\n<<<'EOD'\nEOD\n?>"}
+{"config":{},"expected":"<?php\n                $t += 1;\n                $t1 -= 1;\n                $t2 *= 1;\n                $t3 /= 1;\n                $t4 .= /* */  1;","input":"<?php\n                $t = ((($t))) + 1;\n                $t1 = ($t1) - 1;\n                $t2 = $t2 * 1;\n                $t3 = ($t3) / 1;\n                $t4 = ($t4) /* */ . 1;"}
+{"config":{},"expected":"<?php ;$a -= $a;","input":"<?php ;$a = $a - $a;"}
+{"config":{},"expected":"<?php {echo 1;} $a &= $a;","input":"<?php {echo 1;} $a = $a & $a;"}
+{"config":{},"expected":"<?php if($z){echo 2;} $a |= $a;","input":"<?php if($z){echo 2;} $a = $a | $a;"}
+{"config":{},"expected":"<?php foo(1, $an -= $an);","input":"<?php foo(1, $an = $an - $an);"}
+{"config":{},"expected":"<?php if ($a) $a .= \"X\"?>","input":"<?php if ($a) $a = $a . \"X\"?>"}
+{"config":{},"expected":"<?php\n                $a1 /= +$b1;\n                $a2 /= -$b2;\n            ","input":"<?php\n                $a1 = $a1 / +$b1;\n                $a2 = $a2 / -$b2;\n            "}
+{"config":{},"expected":"<?php\n            $a = ${foo} . 1;\n            $a = ${foo}++ + 1;\n            $a = $a[1] * 1;\n            $a = $a(1 + 2) . 1;\n            $a = $a[1][2] . 1;\n            $a = $a[1][2][3][foo()][$a++][1+$a][${\"foo\"}][99] . 1;\n            $a = ${foo}++ . 1;\n            $a = ($a /* */ /* */ /* */ /* */ + 1 /* */ ) + 1;\n            $a = 1 . 1 + foo();\n            $a = 1 . foo() + 1;\n            $a = 1 . foo();\n            $a = 1 . foo(1, ++$a);\n            $a = foo() . 1;\n            $a = foo(1, ++$a) . 1;\n            $a = $a[1] * 1;\n            $a[1] = $a[0] * 1;\n            $a = $a(1 + 2) . 1;\n            foo($b, ${foo} + 1);\n            foo($a + 1);\n            $a++ + 2;\n            2 + $a++;\n            $a = 7 . (int) $a;\n            $a = (int) $a . 7;\n            (int) $a = 7 . (int) $a;\n            (int) $a = (int) $a . 7;\n            $a = 1 . $a + foo();\n            $a = $a instanceof \\Foo & $b;\n            $a = $a + $b instanceof \\Foo;\n            $a = $d / $a + $b;\n            $d + $a = $a - $e;\n            $a = $a >= $b;\n            $a[1] = $a[1] instanceof \\Foo & $b;\n        "}
+{"config":{},"expected":"<?php $a = 123 + $a + $c ?>"}
+{"config":{},"expected":"<?php $a = $a + 123 + $c ?>"}
+{"config":{},"expected":"<?php ($a + 123);"}
+{"config":{},"expected":"<?php while(true){$a + 123;}"}
+{"config":{},"expected":"<?php $a + 123;"}
+{"config":{},"expected":"<?php ; $a + 123;"}
+{"config":{},"expected":"<?php\n                $a = 1;\n                $b = 3;\n                $a = $a + $b ? 1 : 2;\n                var_dump($a);\n\n                $a = 1;\n                $b = 3;\n                $a += $b ? 1 : 2;\n                var_dump($a);\n\n                //---------------------\n\n                $a = 2;\n                $b = null;\n                $a = $a + $b ?? 3;\n                var_dump($a);\n\n                $a = 2;\n                $b = null;\n                $a += $b ?? 3;\n                var_dump($a);\n\n                //---------------------\n\n                $a = 3;\n                $b = null;\n                $a = $a + $b === null ? 3 : 1;\n                var_dump($a);\n\n                $a = 3;\n                $b = null;\n                $a += $b === null ? 3 : 1;\n                var_dump($a);\n\n                //---------------------\n\n                $a = $a & $a ^ true;\n                $a = $a ^ true & $a;\n                $a = 1 . $a + foo();\n\n                //---------------------\n\n                $a = 1;\n                $b = false;\n                $z = true;\n\n                $a = $a + $b || $z;\n                var_dump($a);\n            "}
+{"config":{},"expected":"<?php {echo 1;} $a = new class{} & $a;"}
+{"config":{},"expected":"<?php $a *= 9988   ?>","input":"<?php $a = 9988 * $a ?>"}
+{"config":{},"expected":"<?php foo(1, /*1*/$x /*2*/*= /*3*/123/*4*//*5*//*6*/, 1);","input":"<?php foo(1, /*1*/$x/*2*/=/*3*/123/*4*/*/*5*/$x/*6*/, 1);"}
+{"config":{},"expected":"<?php foo(1, $x *= 123);","input":"<?php foo(1, $x=123*$x);"}
+{"config":{},"expected":"<?php $a99 .= // foo\n<<<EOD\nEOD\n    ;","input":"<?php $a99 = $a99 . // foo\n<<<EOD\nEOD\n    ;"}
+{"config":{},"expected":"<?php $a00 .= // foo2\n<<<'EOD'\nEOD\n;","input":"<?php $a00 = $a00 . // foo2\n<<<'EOD'\nEOD\n;"}
+{"config":{},"expected":"<?php\n                $a = 1 + $a + 2 + $a;\n                $a = $a + 1 + $a + 2;\n            "}
+{"config":{},"expected":"<?php\n                $r[1] = [&$r[1]];\n                $r[1] = [$r[1],&$r[1]];\n            "}
+{"config":{},"expected":"<?php\n                switch(foo()) {\n                    case 'X':\n                        $pX -= 789;\n                        break;\n                    default:\n                        $pY -= $b5;\n                }\n            ","input":"<?php\n                switch(foo()) {\n                    case 'X':\n                        $pX = $pX - 789;\n                        break;\n                    default:\n                        $pY = $pY - $b5;\n                }\n            "}
+{"config":{},"expected":"<?php $x = $z ? $b : $a = $a + 123;"}
+{"config":{},"expected":"<?php foreach([1, 2, 3] as $i): $a += $i; endforeach;","input":"<?php foreach([1, 2, 3] as $i): $a = $a + $i; endforeach;"}
+{"config":{},"expected":"<?php\n\nclass Foo\n{\n    private int $test = 1;\n\n    public function bar(int $i): int\n    {\n        return $this->test += $i;\n    }\n}","input":"<?php\n\nclass Foo\n{\n    private int $test = 1;\n\n    public function bar(int $i): int\n    {\n        return $this->test = $this->test + $i;\n    }\n}"}

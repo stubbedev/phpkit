@@ -282,8 +282,8 @@ var typedTags = func() map[string]bool {
 
 // TagsWithTypes are the tags that a type follows, in the order of PHP CS Fixer.
 var TagsWithTypes = []string{
-	TagExtends, TagImplements, TagMethod, TagParam, TagParamOut, tagPHPStanImport, tagPHPStanType, tagPHPStanVar,
-	TagProperty, TagPropertyRead, TagPropertyWrite, tagPsalmImport, tagPsalmType, tagPsalmVar, TagReturn, TagThrows,
+	TagExtends, TagImplements, TagMethod, TagParam, TagParamOut, TagPHPStanImport, TagPHPStanType, tagPHPStanVar,
+	TagProperty, TagPropertyRead, TagPropertyWrite, TagPsalmImport, TagPsalmType, tagPsalmVar, TagReturn, TagThrows,
 	TagType, TagVar,
 }
 
@@ -301,11 +301,11 @@ const (
 	TagThrows        = "throws"
 	TagType          = "type"
 	TagVar           = "var"
-	tagPHPStanImport = "phpstan-import-type"
-	tagPHPStanType   = "phpstan-type"
+	TagPHPStanImport = "phpstan-import-type"
+	TagPHPStanType   = "phpstan-type"
 	tagPHPStanVar    = "phpstan-var"
-	tagPsalmImport   = "psalm-import-type"
-	tagPsalmType     = "psalm-type"
+	TagPsalmImport   = "psalm-import-type"
+	TagPsalmType     = "psalm-type"
 	tagPsalmVar      = "psalm-var"
 )
 

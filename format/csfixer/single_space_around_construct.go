@@ -91,11 +91,28 @@ type singleSpaceAroundConstruct struct {
 func newSingleSpaceAroundConstruct(o *options) fixer {
 	every := slices.Sorted(maps.Keys(constructs))
 	contain := []string{valueYieldFrom}
+	return spacesAroundConstructs(
+		o.texts(optionConstructsContainASingleSpace, contain, contain),
+		o.texts(optionConstructsPrecededByASingleSpace, []string{valueAs, valueUseLambda},
+			[]string{valueAs, valueElse, valueElseif, valueUseLambda}),
+		o.texts(optionConstructsFollowedByASingleSpace, every, every),
+	)
+}
+
+// newSingleSpaceAfterConstruct gives the rule by its older name, which knows no visibility for writing.
+func newSingleSpaceAfterConstruct(o *options) fixer {
+	allowed := slices.DeleteFunc(slices.Sorted(maps.Keys(constructs)), func(name string) bool {
+		return tokens.SetScopes.Has(constructs[name])
+	})
+	otherwise := slices.DeleteFunc(slices.Clone(allowed), func(name string) bool { return name == valueTypeColon })
+	return spacesAroundConstructs([]string{valueYieldFrom}, nil, o.texts(optionConstructs, otherwise, allowed))
+}
+
+func spacesAroundConstructs(contain, preceded, followed []string) singleSpaceAroundConstruct {
 	r := singleSpaceAroundConstruct{
-		contain: constructKinds(o.texts(optionConstructsContainASingleSpace, contain, contain)),
-		preceded: constructKinds(o.texts(optionConstructsPrecededByASingleSpace, []string{valueAs, valueUseLambda},
-			[]string{valueAs, valueElse, valueElseif, valueUseLambda})),
-		followed: constructKinds(o.texts(optionConstructsFollowedByASingleSpace, every, every)),
+		contain:  constructKinds(contain),
+		preceded: constructKinds(preceded),
+		followed: constructKinds(followed),
 	}
 	for _, p := range promotedKinds {
 		if r.followed.Has(p.of) {

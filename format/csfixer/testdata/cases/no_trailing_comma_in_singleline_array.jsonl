@@ -1,0 +1,26 @@
+{"config":{},"expected":"<?php $x = array();"}
+{"config":{},"expected":"<?php $x = array(\"foo\");"}
+{"config":{},"expected":"<?php $x = array(\"foo\");","input":"<?php $x = array(\"foo\", );"}
+{"config":{},"expected":"<?php $x = array(\n'foo', \n);"}
+{"config":{},"expected":"<?php $x = array('foo', \n);"}
+{"config":{},"expected":"<?php $x = array(array('foo'), \n);","input":"<?php $x = array(array('foo',), \n);"}
+{"config":{},"expected":"<?php $x = array(array('foo',\n), \n);"}
+{"config":{},"expected":"<?php\n    $test = array(\"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, );"}
+{"config":{},"expected":"<?php\n    $test = array(\n        \"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, );"}
+{"config":{},"expected":"<?php\n    $test = array(\"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, );"}
+{"config":{},"expected":"<?php\n    $test = array(\n        \"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, );"}
+{"config":{},"expected":"<?php $x = array([]);"}
+{"config":{},"expected":"<?php $x = [[]];"}
+{"config":{},"expected":"<?php $x = [\"foo\"];","input":"<?php $x = [\"foo\",];"}
+{"config":{},"expected":"<?php $x = bar([\"foo\"]);","input":"<?php $x = bar([\"foo\",]);"}
+{"config":{},"expected":"<?php $x = bar([['foo'],\n]);"}
+{"config":{},"expected":"<?php $x = ['foo', \n];"}
+{"config":{},"expected":"<?php $x = array([]);","input":"<?php $x = array([],);"}
+{"config":{},"expected":"<?php $x = [[]];","input":"<?php $x = [[],];"}
+{"config":{},"expected":"<?php $x = [$y[\"\"]];","input":"<?php $x = [$y[\"\"],];"}
+{"config":{},"expected":"<?php\n    $test = [\"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{},"expected":"<?php\n    $test = [\n        \"foo\", <<<TWIG\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{},"expected":"<?php\n    $test = [\"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{},"expected":"<?php\n    $test = [\n        \"foo\", <<<'TWIG'\n        foo\nTWIG\n        , $twig, ];"}
+{"config":{},"expected":"<?php $x = array(...$foo);","input":"<?php $x = array(...$foo, );"}
+{"config":{},"expected":"<?php $x = [...$foo];","input":"<?php $x = [...$foo, ];"}

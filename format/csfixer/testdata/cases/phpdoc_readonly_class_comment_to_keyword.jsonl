@@ -1,0 +1,7 @@
+{"config":{},"expected":"<?php\n\n\nreadonly class C {\n}","input":"<?php\n\n/** @readonly */\nclass C {\n}"}
+{"config":{},"expected":"<?php\n\n/**\n */\nreadonly class C {\n}","input":"<?php\n\n/**\n * @readonly\n */\nclass C {\n}"}
+{"config":{},"expected":"<?php\n\n/**\n * Very impressive class\n *\n */\nreadonly class C {\n}","input":"<?php\n\n/**\n * Very impressive class\n *\n * @readonly\n */\nclass C {\n}"}
+{"config":{},"expected":"<?php\n\n/**\n */\nfinal readonly class C {\n}","input":"<?php\n\n/**\n * @readonly\n */\nfinal class C {\n}"}
+{"config":{},"expected":"<?php\n\n/**\n */\nabstract readonly class C {\n}","input":"<?php\n\n/**\n * @readonly\n */\nabstract class C {\n}"}
+{"config":{},"expected":"<?php\n/**\n */\nreadonly class A {\n}","input":"<?php\n/**\n * @readonly\n */\nreadonly class A {\n}"}
+{"config":{},"expected":"<?php\n/** Class A. */\nclass A {\n}"}

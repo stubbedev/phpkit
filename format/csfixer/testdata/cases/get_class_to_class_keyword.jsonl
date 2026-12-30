@@ -1,0 +1,25 @@
+{"config":{},"expected":"\n<?php\n\n$before = $before::class;\n$after = $after::class;\n","input":"\n<?php\n\n$before = get_class($before);\n$after = get_class($after);\n"}
+{"config":{},"expected":"<?php $abc::class;","input":"<?php get_class($abc);"}
+{"config":{},"expected":"<?php $a::class  ;","input":"<?php get_class( $a );"}
+{"config":{},"expected":"<?php $b::class;","input":"<?php \\get_class($b);"}
+{"config":{},"expected":"<?php $c::class;","input":"<?php GET_class($c);"}
+{"config":{},"expected":"<?php $d::class/* a */;","input":"<?php get_class($d/* a */);"}
+{"config":{},"expected":"<?php $e::class /** b */;","input":"<?php get_class($e /** b */);"}
+{"config":{},"expected":"<?php $f::class   ;","input":"<?php get_class ( $f );"}
+{"config":{},"expected":"<?php $g::class/* x */  /* y */;","input":"<?php \\get_class(/* x */ $g /* y */);"}
+{"config":{},"expected":"<?php $h::class;","input":"<?php get_class(($h));"}
+{"config":{},"expected":"<?php\necho $bar::class\n    \n;\n","input":"<?php\necho get_class(\n    $bar\n);\n"}
+{"config":{},"expected":"<?php get_class;"}
+{"config":{},"expected":"<?php get_class($this);"}
+{"config":{},"expected":"<?php get_class();"}
+{"config":{},"expected":"<?php get_class(/* $a */);"}
+{"config":{},"expected":"<?php get_class(/** $date */);"}
+{"config":{},"expected":"<?php $a = get_class(12);"}
+{"config":{},"expected":"<?php get_class($a.$b);"}
+{"config":{},"expected":"<?php get_class($a === $b);"}
+{"config":{},"expected":"<?php get_class($foo->bar);"}
+{"config":{},"expected":"<?php get_class($$foo);"}
+{"config":{},"expected":"<?php get_class($arr[$bar]);"}
+{"config":{},"expected":"<?php \\a\\get_class($foo);"}
+{"config":{},"expected":"<?php\nclass A\n{\n    public function get_class($foo) {}\n}\n"}
+{"config":{},"expected":"<?php get_class($a, $b);"}

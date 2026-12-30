@@ -1,0 +1,32 @@
+{"config":{},"expected":"<?php echo PHP_VERSION?>","input":"<?php echo PHPversion()?>"}
+{"config":{},"expected":"<?php echo PHP_VERSION/**/?>","input":"<?php echo phpversion(/**/)?>"}
+{"config":{},"expected":"<?php echo PHP_VERSION      ;","input":"<?php echo phpversion  (  )  ;"}
+{"config":{},"expected":"<?php echo\n                PHP_VERSION\n                \n                \n                ;","input":"<?php echo\n                phpversion\n                (\n                )\n                ;"}
+{"config":{},"expected":"<?php echo \\PHP_VERSION;","input":"<?php echo \\phpversion();"}
+{"config":{},"expected":"<?php phpversion($a);"}
+{"config":{},"expected":"<?php A\\B\\phpversion();"}
+{"config":{},"expected":"<?php new phpversion();"}
+{"config":{},"expected":"<?php A::phpversion();"}
+{"config":{},"expected":"<?php $a->phpversion();"}
+{"config":{},"expected":"<?php if (!function_exists(\"phpversion\")){function phpversion(){}}?>"}
+{"config":{"functions":["phpversion"]},"expected":"<?php echo PHP_VERSION; echo php_sapi_name(); echo pi();","input":"<?php echo phpversion(); echo php_sapi_name(); echo pi();"}
+{"config":{"functions":["php_sapi_name"]},"expected":"<?php echo phpversion(); echo PHP_SAPI; echo pi();","input":"<?php echo phpversion(); echo php_sapi_name(); echo pi();"}
+{"config":{"functions":["php_sapi_name"]},"expected":"<?php if (\"cli\" === PHP_SAPI && $a){ echo 123;}","input":"<?php if (\"cli\" === php_sapi_name() && $a){ echo 123;}"}
+{"config":{"functions":["pi"]},"expected":"<?php echo phpversion(); echo php_sapi_name(); echo M_PI;","input":"<?php echo phpversion(); echo php_sapi_name(); echo pi();"}
+{"config":{"functions":["pi"]},"expected":"<?php\n$a =\n    $b\n    || $c < M_PI\n;","input":"<?php\n$a =\n    $b\n    || $c < pi()\n;"}
+{"config":{"functions":["pi","phpversion"]},"expected":"<?php echo PHP_VERSION; echo php_sapi_name(); echo M_PI;","input":"<?php echo phpversion(); echo php_sapi_name(); echo M_PI;"}
+{"config":{},"expected":"<?php\n                    echo phpversion(1);\n                    echo php_sapi_name(1,2);\n                    echo pi(1);\n                "}
+{"config":{},"expected":"<?php\n                    class A\n                    {\n                        public function echoClassName($notMe)\n                        {\n                            echo get_class($notMe);\n                            echo self::class/** 1 *//* 2 */;\n                            echo self::class;\n                        }\n                    }\n\n                    class B\n                    {\n                        use A;\n                    }\n                ","input":"<?php\n                    class A\n                    {\n                        public function echoClassName($notMe)\n                        {\n                            echo get_class($notMe);\n                            echo get_class(/** 1 *//* 2 */);\n                            echo GET_Class();\n                        }\n                    }\n\n                    class B\n                    {\n                        use A;\n                    }\n                "}
+{"config":{},"expected":"<?php self::class;","input":"<?php \\get_class();"}
+{"config":{"functions":["phpversion"]},"expected":"<?php echo get_class();"}
+{"config":{"functions":["get_called_class"]},"expected":"<?php class A { function B(){ echo static::class; }}","input":"<?php class A { function B(){ echo get_called_class(); }}"}
+{"config":{"functions":["get_called_class"]},"expected":"<?php class A { function B(){\necho#.\n#0\nstatic::class#1\n#2\n#3\n#4\n#5\n#6\n;#7\n}}\n                ","input":"<?php class A { function B(){\necho#.\n#0\nget_called_class#1\n#2\n(#3\n#4\n)#5\n#6\n;#7\n}}\n                "}
+{"config":{"functions":["get_called_class"]},"expected":"<?php class A { function B(){echo static::class; }}","input":"<?php class A { function B(){echo \\get_called_class(); }}"}
+{"config":{"functions":["get_called_class"]},"expected":"<?php echo get_called_class(1);"}
+{"config":{"functions":["get_class_this"]},"expected":"<?php class Foo{ public function Bar(){ echo static::class  ; }}","input":"<?php class Foo{ public function Bar(){ echo get_class( $This ); }}"}
+{"config":{"functions":["get_class_this"]},"expected":"<?php class Foo{ public function Bar(){ echo static::class; get_class(1, 2); get_class($a); get_class($a, $b);}}","input":"<?php class Foo{ public function Bar(){ echo get_class($this); get_class(1, 2); get_class($a); get_class($a, $b);}}"}
+{"config":{"functions":["get_class_this"]},"expected":"<?php class Foo{ public function Bar(){ echo static::class /* 0 */  /* 1 */ ;}}","input":"<?php class Foo{ public function Bar(){ echo \\get_class( /* 0 */ $this /* 1 */ );}}"}
+{"config":{"functions":["get_class_this","get_class"]},"expected":"<?php class Foo{ public function Bar(){ echo static::class; echo self::class; }}","input":"<?php class Foo{ public function Bar(){ echo \\get_class((($this))); echo get_class(); }}"}
+{"config":{"functions":["get_class_this"]},"expected":"<?php\n                    class Foo{ public function Bar(){ echo $reflection = new \\ReflectionClass(get_class($this->extension)); }}\n                    class Foo{ public function Bar(){ echo $reflection = new \\ReflectionClass(get_class($this() )); }}\n                "}
+{"config":{},"expected":"<?php namespace Foo;\nfunction &PHPversion(){}"}
+{"config":{},"expected":"<?php $a = get_class(...);"}

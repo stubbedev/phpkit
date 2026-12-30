@@ -1,0 +1,2 @@
+{"config":{},"expected":"<?php\nNAMESPACE A;\nclass X { function X() {} }"}
+{"config":{},"expected":"<?php class X extends Y { function __construct($a) { $THIS->Y($a); parent::__construct($a); } }","input":"<?php class X extends Y { function X($a) { $THIS->Y($a); $this->Y($a); } }"}

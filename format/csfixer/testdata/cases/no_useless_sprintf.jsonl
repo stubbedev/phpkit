@@ -1,0 +1,12 @@
+{"config":{},"expected":"<?php echo \"bar\";","input":"<?php echo sprintf(\"bar\");"}
+{"config":{},"expected":"<?php echo 'bar' ?>","input":"<?php echo sprintf('bar') ?>"}
+{"config":{},"expected":"<?php echo $bar;","input":"<?php echo sprintf($bar);"}
+{"config":{},"expected":"<?php echo 1;","input":"<?php echo sprintf(1);"}
+{"config":{},"expected":"<?php $foo;","input":"<?php sprintf($foo);"}
+{"config":{},"expected":"<?php echo \"bar\";","input":"<?php echo SPRINTF(\"bar\");"}
+{"config":{},"expected":"<?php echo /* test */\"bar\";","input":"<?php echo sprintf(sprintf(sprintf(/* test */sprintf(sprintf(sprintf(\"bar\"))))));"}
+{"config":{},"expected":"<?php namespace Foo {\n                function sprintf($foo) {\n                    echo $foo;\n                }\n            }"}
+{"config":{},"expected":"<?php namespace Foo;\n                function sprintf($foo) {\n                    echo $foo;\n                }\n            "}
+{"config":{},"expected":"<?php\n                echo \\Foo\\sprintf(\"abc\");\n                echo $bar->sprintf($foo);\n                echo Bar::sprintf($foo);\n                echo sprint(...$foo);\n                echo sprint(\"%d\", 1);\n                echo sprint(\"%d%d%d\", 1, 2, 3);\n                echo sprint();\n            "}
+{"config":{},"expected":"<?php echo sprint[2](\"foo\");"}
+{"config":{},"expected":"<?php echo \"bar\";","input":"<?php echo sprintf(\"bar\",);"}

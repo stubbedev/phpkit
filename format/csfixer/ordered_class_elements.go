@@ -181,14 +181,19 @@ func (r orderedClassElements) fix(f *file) {
 		}
 		end := elements[len(elements)-1].end
 		if r.sort(elements) {
-			sorted := make([]tokens.Token, 0, end-i)
-			for _, e := range elements {
-				sorted = append(sorted, f.Copy(e.start, e.end)...)
-			}
-			f.Override(i+1, end, sorted)
+			f.arrangeElements(i, end, elements)
 		}
 		i = end
 	}
+}
+
+// arrangeElements writes the elements that are after a place up to and with another in the order given.
+func (f *file) arrangeElements(open, end int, elements []orderedElement) {
+	arranged := make([]tokens.Token, 0, end-open)
+	for _, e := range elements {
+		arranged = append(arranged, f.Copy(e.start, e.end)...)
+	}
+	f.Override(open+1, end, arranged)
 }
 
 // sort orders the elements and tells whether that changed anything.

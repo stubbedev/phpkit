@@ -1,0 +1,8 @@
+{"config":{},"expected":"<?php if ($a == \"foo\" && $b == \"bar\") {}","input":"<?php if ($a == \"foo\" and $b == \"bar\") {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" || $b == \"bar\") {}","input":"<?php if ($a == \"foo\" or $b == \"bar\") {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" && ($b == \"bar\" || $c == \"baz\")) {}","input":"<?php if ($a == \"foo\" and ($b == \"bar\" or $c == \"baz\")) {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" && ($b == \"bar\" || $c == \"baz\")) {}","input":"<?php if ($a == \"foo\" and ($b == \"bar\" || $c == \"baz\")) {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" && ($b == \"bar\" || $c == \"baz\")) {}","input":"<?php if ($a == \"foo\" && ($b == \"bar\" or $c == \"baz\")) {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" && ($b == \"bar\" || $c == \"baz\")) {}","input":"<?php if ($a == \"foo\" AND ($b == \"bar\" OR $c == \"baz\")) {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" && ($b == \"bar\" || $c == \"baz\")) {}","input":"<?php if ($a == \"foo\" and ($b == \"bar\" OR $c == \"baz\")) {}"}
+{"config":{},"expected":"<?php if ($a == \"foo\" && ($b == \"bar\" || $c == \"baz\")) {}","input":"<?php if ($a == \"foo\" AND ($b == \"bar\" or $c == \"baz\")) {}"}
