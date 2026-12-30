@@ -8,7 +8,7 @@ A Go library that reads and understands PHP without running it.
 - **Knows** every class, function and constant of a project, and its types
 - **Reports** type errors as PHPStan and Psalm do, and mistakes that neither finds
 - **Answers** what is usually known only at run time: what code runs, writes, throws and returns
-- **Formats** as Laravel Pint and PHP CS Fixer do
+- **Formats** as Laravel Pint, PHP CS Fixer and mago do
 - **Understands** Laravel, Symfony, Doctrine, WordPress and other frameworks
 
 It is a library only; there is no CLI.
@@ -147,6 +147,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `session` | Open a project, update its files and get issues, types and variables per file |
 | `fixes` | Get the edits that make an issue go away |
 | `format/pint` | Format as Laravel Pint does, from a project's `pint.json` |
+| `format/mago` | Format as mago does, from a project's `mago.toml` |
 | `format/csfixer` | Apply rules of PHP CS Fixer by name |
 | `format` | Turn a formatted file into small edits |
 | `plugins/all` | List every plugin, each applied to the projects that install its packages |
@@ -182,7 +183,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | [Analyzer](docs/analyzer.md) | choosing rules, inference, proof rules, baselines |
 | [Extensions and plugins](docs/extensions.md) | teaching it what code does at run time |
 | [Types and the codebase](docs/codebase.md) | types, classes and members, the pipeline by hand |
-| [Formatting](docs/formatting.md) | `pint.json`, rules, edits |
+| [Formatting](docs/formatting.md) | `pint.json`, `mago.toml`, edits |
 | [Reading source](docs/source.md) | lexer, parser, edits, names, doc comments, constant expressions |
 | [Finding code](docs/project.md) | Composer, builtins, config files, facade aliases |
 | [Testing](docs/testing.md) | what the tests need and compare with |
