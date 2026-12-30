@@ -1,0 +1,9 @@
+{
+    "autoload": {
+        "psr-4": {
+            "Shop\\": "src/",
+            "Other\\": "other/"
+        },
+        "files": ["src/functions.php"]
+    }
+}

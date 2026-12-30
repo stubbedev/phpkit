@@ -188,7 +188,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `plugins/laravel/discovery` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |
 | `tests` | What the tests of a project are, whatever runs them: data, groups, dependencies, what they cover, suites |
-| `plugins/phpunit/codecoverage` | Get the executable, dead and ignored lines of a file as php-code-coverage has them |
+| `plugins/phpunit/codecoverage` | Get the executable, dead and ignored lines of a file as php-code-coverage has them, and the code that a test says it covers |
 | `phpfile` | Read the arrays that config files return |
 | `settings` | What the configuration of PHPStan and Psalm says |
 
