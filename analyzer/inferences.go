@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"maps"
 	"sync"
 	"sync/atomic"
 
@@ -86,6 +87,7 @@ type Inferences struct {
 	lock     sync.Mutex
 	finished *sync.Cond
 	known    map[inferredKey]*keptInference
+	leaked   map[leakedKey]leakedErrors
 	spare    []*Analyzer
 	visited  atomic.Int64
 	bodies   atomic.Int64
@@ -93,7 +95,7 @@ type Inferences struct {
 }
 
 func NewInferences() *Inferences {
-	i := &Inferences{known: map[inferredKey]*keptInference{}}
+	i := &Inferences{known: map[inferredKey]*keptInference{}, leaked: map[leakedKey]leakedErrors{}}
 	i.finished = sync.NewCond(&i.lock)
 	return i
 }
@@ -107,6 +109,7 @@ func (i *Inferences) Forget(changed func(path string) bool) {
 			delete(i.known, key)
 		}
 	}
+	maps.DeleteFunc(i.leaked, func(_ leakedKey, by leakedErrors) bool { return changed(by.from.Path()) })
 }
 
 func (i *Inferences) of(key inferredKey) *keptInference {

@@ -73,51 +73,28 @@ func (a *Analyzer) throwsInstead(own, inherited codex.Code, at ast.Span, by, ins
 }
 
 func (a *Analyzer) leakedBy(c codex.Code) []string {
-	if known, ok := a.leaked[c]; ok {
-		return known
-	}
-	s := leakSearch{a: a, failure: a.arena.Named(token.TextError, types.Exact), open: map[codex.Code]bool{}}
-	s.visit(c)
-	for s.cyclic {
-		s.cyclic = false
-		for _, c := range s.found {
-			if leaked := s.leaving(c); len(leaked) != len(a.leaked[c]) {
-				a.leaked[c], s.cyclic = leaked, true
-			}
-		}
-	}
-	return a.leaked[c]
+	s := leakSearch{a: a, failure: a.arena.Named(token.TextError, types.Exact), restsOn: restsOnNone}
+	return s.visit(c)
 }
 
 const msgThrowsInstead = "%s can throw %s, which %s does not declare"
 
+// leakSearch follows the calls that code makes. Open is the code that is followed and is not
+// done: that which calls each other is done together, with the first of it that was met. RestsOn
+// is the outermost of it, by its place in there, that was met again.
 type leakSearch struct {
 	a       *Analyzer
 	failure types.Type
-	open    map[codex.Code]bool
-	found   []codex.Code
-	cyclic  bool
+	open    []codex.Code
+	restsOn int
 }
 
 func (s *leakSearch) visit(c codex.Code) []string {
-	if known, ok := s.a.leaked[c]; ok {
-		s.cyclic = s.cyclic || s.open[c]
-		return known
-	}
-	s.a.leaked[c], s.open[c] = nil, true
-	leaked := s.leaving(c)
-	s.a.leaked[c] = leaked
-	delete(s.open, c)
-	s.found = append(s.found, c)
-	return leaked
-}
-
-func (s *leakSearch) leaving(c codex.Code) []string {
 	if s.a.cb.Builtin(c.File()) {
 		return nil
 	}
-	w := leakWalk{leakSearch: s, of: c, restsOn: restsOnNone}
 	if tagged(c) {
+		w := leakWalk{leakSearch: s, of: c}
 		for t := range c.Throws() {
 			w.errors(s.a.expand(s.a.arena.Import(t)))
 		}
@@ -126,7 +103,57 @@ func (s *leakSearch) leaving(c codex.Code) []string {
 	if !s.a.readable(c.File()) {
 		return nil
 	}
+	if known, ok := s.a.leakedOf(c); ok {
+		if at := slices.Index(s.open, c); at >= 0 {
+			s.restsOn = min(s.restsOn, at)
+		}
+		return known
+	}
+	at, outer := len(s.open), s.restsOn
+	s.open, s.restsOn = append(s.open, c), restsOnNone
+	s.a.leaked[c] = nil
+	s.a.leaked[c] = s.leaving(c)
+	restsOn := s.restsOn
+	s.restsOn = outer
+	if restsOn < at {
+		s.restsOn = min(outer, restsOn)
+		return s.a.leaked[c]
+	}
+	together := s.open[at:]
+	if restsOn == at {
+		s.settle(together)
+	}
+	s.open, s.restsOn = s.open[:at], outer
+	s.a.keepLeaked(together)
+	return s.a.leaked[c]
+}
+
+// settle repeats what code that calls each other leaks until it is all that any of it does.
+// The names are sorted where the order would be that in which the code was met.
+func (s *leakSearch) settle(together []codex.Code) {
+	for grows := true; grows; {
+		grows = false
+		for _, c := range together {
+			if leaked := s.leaving(c); len(leaked) != len(s.a.leaked[c]) {
+				s.a.leaked[c], grows = leaked, true
+			}
+		}
+	}
+	if len(together) == 1 {
+		return
+	}
+	for _, c := range together {
+		slices.Sort(s.a.leaked[c])
+	}
+}
+
+// leaving reads the body of some code. What that asks for is noted for the file that it is in,
+// on whose bodies those rest that ask what it leaks.
+func (s *leakSearch) leaving(c codex.Code) []string {
+	defer s.a.enterFile(c.File())()
+	w := leakWalk{leakSearch: s, of: c, typesRestOn: restsOnNone}
 	in := s.a.fileInput(c.File())
+	defer s.a.notingIn(in.Asks)()
 	w.body, w.src = bodyOf(in, c), codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}
 	if w.body.IsNil() {
 		return nil
@@ -134,6 +161,7 @@ func (s *leakSearch) leaving(c codex.Code) []string {
 	if k, ok := s.a.enclosingClass(c.Member); ok {
 		w.src.In = k.Decl().Enclosing()
 	}
+	s.a.searches(w.body)
 	w.walk(w.body)
 	return w.leaked
 }
@@ -185,11 +213,11 @@ type leakWalk struct {
 	mentioned map[string]int
 	resolving []string
 	// typed are the types of the calls and the properties read, and heldBy those of variables,
-	// but for those that depend on a variable which was being resolved: restsOn is the outermost
-	// of these in resolving that was met.
-	typed   map[ast.NodeID]types.Type
-	heldBy  map[string]types.Type
-	restsOn int
+	// but for those that depend on a variable which was being resolved: typesRestOn is the
+	// outermost of these in resolving that was met.
+	typed       map[ast.NodeID]types.Type
+	heldBy      map[string]types.Type
+	typesRestOn int
 }
 
 const restsOnNone = math.MaxInt
@@ -548,7 +576,7 @@ func (w *leakWalk) typeOnce(e ast.Expr) types.Type {
 	}
 	t, restsOn := w.resting(func() types.Type { return w.typeFound(e) })
 	if restsOn != restsOnNone {
-		w.restsOn = min(w.restsOn, restsOn)
+		w.typesRestOn = min(w.typesRestOn, restsOn)
 		return t
 	}
 	if w.typed == nil {
@@ -593,7 +621,7 @@ func (w *leakWalk) held(name string) types.Type {
 		return t
 	}
 	if at := slices.Index(w.resolving, name); at >= 0 {
-		w.restsOn = min(w.restsOn, at)
+		w.typesRestOn = min(w.typesRestOn, at)
 		return types.Type{}
 	}
 	at := len(w.resolving)
@@ -601,7 +629,7 @@ func (w *leakWalk) held(name string) types.Type {
 	t, restsOn := w.resting(func() types.Type { return w.given(name) })
 	w.resolving = w.resolving[:at]
 	if restsOn < at {
-		w.restsOn = min(w.restsOn, restsOn)
+		w.typesRestOn = min(w.typesRestOn, restsOn)
 		return t
 	}
 	if w.heldBy == nil {
@@ -613,11 +641,11 @@ func (w *leakWalk) held(name string) types.Type {
 
 // resting tells what a type rests on beside the type itself.
 func (w *leakWalk) resting(find func() types.Type) (types.Type, int) {
-	outer := w.restsOn
-	w.restsOn = restsOnNone
+	outer := w.typesRestOn
+	w.typesRestOn = restsOnNone
 	t := find()
-	restsOn := w.restsOn
-	w.restsOn = outer
+	restsOn := w.typesRestOn
+	w.typesRestOn = outer
 	return t, restsOn
 }
 
@@ -651,4 +679,49 @@ func (w *leakWalk) assignments() map[string][]ast.Expr {
 		return n.Kind() != ast.KindClosure && n.Kind() != ast.KindFunctionDecl
 	})
 	return w.assigned
+}
+
+// leakedErrors are what some code leaks, for an analyzer that is so strict.
+type leakedErrors struct {
+	names []string
+	from  *codex.File
+}
+
+type leakedKey struct {
+	code   codex.Code
+	strict Strictness
+}
+
+// sharesLeaked tells whether what code leaks is the same for the other files, as their bodies
+// are at hand too and no class of the file stands for another.
+func (a *Analyzer) sharesLeaked() bool { return a.load != nil && !a.twin.analysed() }
+
+func (a *Analyzer) leakedOf(c codex.Code) ([]string, bool) {
+	names, known := a.leaked[c]
+	if known || !a.sharesLeaked() {
+		return names, known
+	}
+	if names, known = a.inferences().leakedOf(leakedKey{c, a.strict}); known {
+		a.leaked[c] = names
+	}
+	return names, known
+}
+
+func (a *Analyzer) keepLeaked(by []codex.Code) {
+	if !a.sharesLeaked() {
+		return
+	}
+	i := a.inferences()
+	i.lock.Lock()
+	defer i.lock.Unlock()
+	for _, c := range by {
+		i.leaked[leakedKey{c, a.strict}] = leakedErrors{names: a.leaked[c], from: c.File()}
+	}
+}
+
+func (i *Inferences) leakedOf(key leakedKey) ([]string, bool) {
+	i.lock.Lock()
+	defer i.lock.Unlock()
+	found, ok := i.leaked[key]
+	return found.names, ok
 }

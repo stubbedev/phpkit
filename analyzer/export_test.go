@@ -256,3 +256,10 @@ func (a *Analyzer) DepthBehind(in Input, others, levels int) int {
 	}
 	return a.arrayDepth(t)
 }
+
+// Searches counts the code that is searched to analyse a file after those that were before it.
+func (a *Analyzer) Searches(in Input) int {
+	before := a.codeSearched
+	a.File(in)
+	return a.codeSearched - before
+}

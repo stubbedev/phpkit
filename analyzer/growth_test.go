@@ -52,6 +52,8 @@ const (
 	takenCases      = "takenover.txt"
 	takenMethods    = 20
 	userFile        = "user@.php"
+	sharedCases     = "sharedbodies.txt"
+	sharedFile      = "shared.php"
 	joinsSource     = "growthjoins.php"
 	joinsCases      = "growthjoins.txt"
 	joinsItems      = "/* items */"
@@ -121,6 +123,7 @@ const (
 	errTree         = "%s: the tree of a file is held on to after its analysis"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
 	errEvaluated    = "a call is evaluated %d times, want %s"
+	errShared       = "the first user of a body searches %d bytes of code, the second %d, want some and none"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
@@ -584,6 +587,23 @@ func TestComparisonsWithConstantsGrowLinearlyForPsalm(t *testing.T) {
 
 func TestContractsGrowLinearly(t *testing.T) {
 	straightGrowsLinearly(t, contractCases, forPsalm(), straightRepeats)
+}
+
+// TestBodiesAreFollowedOnceForAllFiles has two files call what is in a third one.
+func TestBodiesAreFollowedOnceForAllFiles(t *testing.T) {
+	for _, c := range casefile.Fixed(t, sharedCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			b := codextest.NewBuilder(t, nil, token.PHP84)
+			files := []codextest.File{b.Add(sharedFile, c[1]), b.Add(casefile.Numbered(userFile, 1), c[2]), b.Add(casefile.Numbered(userFile, 2), c[2])}
+			cfg := analyzer.Configure(analyzer.MaxLevel)
+			cfg.EnableProofRules()
+			cfg.Load = codextest.SessionLoader(files)
+			a := analyzer.New(b.Codebase, cfg)
+			if first, second := a.Searches(files[1].Input()), a.Searches(files[2].Input()); first == 0 || second != 0 {
+				t.Errorf(errShared, first, second)
+			}
+		})
+	}
 }
 
 // TestChainsOfVariablesGrowLinearly has each variable of a chain use the one before twice, of
