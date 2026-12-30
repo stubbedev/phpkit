@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="bootstrap.php">
+    <testsuites>
+        <testsuite name="unit">
+            <directory groups="all, fast">tests/Unit</directory>
+            <directory phpVersion="8.99">tests/Future</directory>
+            <directory phpVersion="8" phpVersionOperator="&lt;">tests/Past</directory>
+            <file>tests/Smoke/ping.php</file>
+            <exclude>tests/Unit/Skipped</exclude>
+        </testsuite>
+        <testsuite name="modules">
+            <directory suffix="Spec.php" prefix="Api">modules/*/tests</directory>
+            <directory>packages/**/tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+            <directory suffix=".inc">legacy</directory>
+            <file>helpers.php</file>
+            <directory includeInCodeCoverage="false">src/Generated</directory>
+        </include>
+        <exclude>
+            <directory>src/Migrations</directory>
+            <file>src/bootstrap.php</file>
+        </exclude>
+    </source>
+</phpunit>

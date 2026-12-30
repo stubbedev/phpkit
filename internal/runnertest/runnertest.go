@@ -1,0 +1,168 @@
+// Package runnertest reads the tests of a project in testdata and writes them down.
+package runnertest
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/tests"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	lineTest       = "%s %s at %s\n"
+	lineTitle      = "  title %s\n"
+	lineBase       = "  base %s\n"
+	lineData       = "  data %s %s at %s\n"
+	lineGroups     = "  groups %s\n"
+	lineNeed       = "  needs %s\n"
+	lineTarget     = "  %s %s %s\n"
+	lineNothing    = "  covers nothing\n"
+	lineHook       = "%s %s at %s%s\n"
+	lineWithin     = " within %s"
+	lineUnread     = "unread %s at %s\n"
+	placeForm      = "%s:%d"
+	listSeparator  = ", "
+	nowhere        = "nowhere"
+	lineSettings   = "settings %s\nbootstrap %s\n"
+	lineSuite      = "suite %s\n"
+	lineSource     = "source\n"
+	linePattern    = "  %s %s %q %q %s\n"
+	wordIn, wordNo = "include", "exclude"
+	errRunners     = "%s has %d runners of tests"
+)
+
+// Project is a project of testdata that a session has open.
+type Project struct {
+	Dir     string
+	Session *session.Session
+}
+
+func Open(tb testing.TB, dir string, use ...plugins.Plugin) Project {
+	tb.Helper()
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	for i := range use {
+		use[i] = use[i].Always()
+	}
+	s, err := session.Open(project.Root{Host: composer.OSHost(), Dir: abs, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel), use...)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return Project{Dir: abs, Session: s}
+}
+
+// Tests gives the tests of a project that one runner is for.
+func (p Project) Tests(tb testing.TB) (tests.Runner, tests.Table) {
+	tb.Helper()
+	var runner tests.Runner
+	var table tests.Table
+	count := 0
+	if err := p.Session.Tests(func(by tests.Runner, found tests.Table) { runner, table, count = by, found, count+1 }); err != nil {
+		tb.Fatal(err)
+	}
+	if count != 1 {
+		tb.Fatalf(errRunners, p.Dir, count)
+	}
+	return runner, table
+}
+
+// Written tells all of a table.
+func (p Project) Written(tb testing.TB, runner tests.Runner, table tests.Table) string {
+	tb.Helper()
+	var b strings.Builder
+	for _, t := range table.Tests {
+		fmt.Fprintf(&b, lineTest, t.Kind, runner.Write(t.ID), p.place(tb, t.Place))
+		if t.Title != t.Name {
+			fmt.Fprintf(&b, lineTitle, t.Title)
+		}
+		fmt.Fprintf(&b, lineBase, t.Base)
+		for _, d := range t.Data {
+			fmt.Fprintf(&b, lineData, d.Kind, member(d.Class, d.Name), p.place(tb, d.Place))
+		}
+		if len(t.Groups) > 0 {
+			fmt.Fprintf(&b, lineGroups, strings.Join(t.Groups, listSeparator))
+		}
+		for _, n := range t.Needs {
+			fmt.Fprintf(&b, lineNeed, member(n.Class, n.Name))
+		}
+		for _, to := range t.Targets {
+			fmt.Fprintf(&b, lineTarget, to.Use, to.Kind, member(to.Name, to.Method))
+		}
+		if t.CoversNothing {
+			b.WriteString(lineNothing)
+		}
+	}
+	for _, h := range table.Hooks {
+		var within string
+		if h.Within != (ast.Span{}) {
+			within = fmt.Sprintf(lineWithin, p.place(tb, tests.Place{File: h.File, Span: h.Within}))
+		}
+		fmt.Fprintf(&b, lineHook, h.Kind, member(h.Class, h.Name), p.place(tb, h.Place), within)
+	}
+	for _, u := range table.Unread {
+		fmt.Fprintf(&b, lineUnread, u.Part, p.place(tb, u.Place))
+	}
+	return b.String()
+}
+
+func member(class, name string) string {
+	if class == token.TextNone || name == token.TextNone {
+		return class + name
+	}
+	return class + token.TextDoubleColon + name
+}
+
+func (p Project) place(tb testing.TB, at tests.Place) string {
+	tb.Helper()
+	if at.File == token.TextNone {
+		return nowhere
+	}
+	src, err := p.Session.Source(at.File)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	line, _ := ast.NewLines(src).Position(at.Span.Start)
+	return fmt.Sprintf(placeForm, p.relative(at.File), line+1)
+}
+
+func (p Project) relative(path string) string {
+	return filepath.ToSlash(strings.TrimPrefix(strings.TrimPrefix(path, p.Dir), string(filepath.Separator)))
+}
+
+// Settings tells what a project says to the runner.
+func (p Project) Settings(tb testing.TB, runner tests.Runner) string {
+	tb.Helper()
+	read, err := runner.Settings()
+	if err != nil {
+		tb.Fatal(err)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, lineSettings, p.relative(read.File), p.relative(read.Bootstrap))
+	for _, suite := range read.Suites {
+		fmt.Fprintf(&b, lineSuite, suite.Name)
+		p.selection(&b, suite.Selection)
+	}
+	b.WriteString(lineSource)
+	p.selection(&b, read.Source)
+	return b.String()
+}
+
+func (p Project) selection(b *strings.Builder, chosen tests.Selection) {
+	for _, in := range chosen.Include {
+		fmt.Fprintf(b, linePattern, wordIn, p.relative(in.Path), in.Prefix, in.Suffix, strings.Join(in.Groups, listSeparator))
+	}
+	for _, out := range chosen.Exclude {
+		fmt.Fprintf(b, linePattern, wordNo, p.relative(out.Path), out.Prefix, out.Suffix, strings.Join(out.Groups, listSeparator))
+	}
+}

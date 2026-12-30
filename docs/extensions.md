@@ -222,6 +222,23 @@ calling.Rules{
 `Graph.To`, `Graph.Calls` and `Graph.Entries` of a session [give the
 answers](session.md#what-a-tool-can-ask).
 
+### Tests
+
+A plugin for a library that runs tests gives a `tests.Runner` in `Facts.Tests`.
+It says what the project tells the library (`Settings`: suites, bootstrap,
+source), finds the tests of a file (`Open`, `Find`), and writes and reads the
+ID that a test has in reports. `Session.Tests` lends the tests in all analysed
+files, with their data, groups, dependencies, hooks and what they say they
+cover. What only running the tests tells is listed in `Table.Unread`.
+
+```go
+err := s.Tests(func(runner tests.Runner, found tests.Table) {
+	for _, test := range found.Tests {
+		fmt.Println(runner.Write(test.ID), test.File)
+	}
+})
+```
+
 ### Templates
 
 A template is a file of the session like any other: a plugin gives the

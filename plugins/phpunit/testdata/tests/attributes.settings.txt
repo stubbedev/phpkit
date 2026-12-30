@@ -1,0 +1,16 @@
+settings phpunit.xml
+bootstrap bootstrap.php
+suite unit
+  include tests/Unit "" "Test.php" all, fast
+  include tests/Smoke/ping.php "" "" 
+  exclude tests/Unit/Skipped "" "" 
+suite modules
+  include modules/*/tests "Api" "Spec.php" 
+  include packages/**/tests "" "Test.php" 
+source
+  include src "" ".php" 
+  include legacy "" ".inc" 
+  include helpers.php "" "" 
+  exclude src/Generated "" ".php" 
+  exclude src/Migrations "" ".php" 
+  exclude src/bootstrap.php "" "" 

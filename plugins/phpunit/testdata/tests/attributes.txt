@@ -1,0 +1,115 @@
+method Tests\Unit\OrderTest::testOrder at tests/Unit/OrderTest.php:14
+  base PHPUnit\Framework\TestCase
+method Tests\Unit\ProductTest::testInherited at tests/Unit/BaseTestCase.php:24
+  base Tests\Unit\BaseTestCase
+  groups small, unit, inherited
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::testLabel at tests/Unit/ChecksLabels.php:7
+  base Tests\Unit\BaseTestCase
+  groups small, unit
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::testPrice at tests/Unit/ProductTest.php:65
+  base Tests\Unit\BaseTestCase
+  data method Tests\Unit\ProductTest::prices at tests/Unit/ProductTest.php:54
+  data method Tests\Unit\Prices::few at tests/Unit/ProductTest.php:34
+  groups small, unit
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::rounds at tests/Unit/ProductTest.php:72
+  title Rounds a price
+  base Tests\Unit\BaseTestCase
+  groups small, unit, products, 12
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::testWith at tests/Unit/ProductTest.php:83
+  base Tests\Unit\BaseTestCase
+  data set 0 at tests/Unit/ProductTest.php:83
+  data set second at tests/Unit/ProductTest.php:83
+  data set 1 at tests/Unit/ProductTest.php:83
+  groups small, unit
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::testAfter at tests/Unit/ProductTest.php:91
+  base Tests\Unit\BaseTestCase
+  groups small, unit
+  needs Tests\Unit\ProductTest::rounds
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::testLater at tests/Unit/ProductTest.php:97
+  base Tests\Unit\BaseTestCase
+  groups small, unit
+  needs Tests\Unit\OrderTest::testOrder
+  needs Tests\Unit\OrderTest
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+  covers nothing
+method Tests\Unit\ProductTest::testNamedByConstant at tests/Unit/ProductTest.php:105
+  base Tests\Unit\BaseTestCase
+  data method Tests\Unit\ProductTest::prices at tests/Unit/ProductTest.php:54
+  groups small, unit
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+method Tests\Unit\ProductTest::testOverridden at tests/Unit/ProductTest.php:111
+  base Tests\Unit\BaseTestCase
+  groups small, unit
+  covers class App\Product
+  covers method App\Product::price
+  covers extending App\Item
+  covers implementing App\Priced
+  covers namespace App
+  uses class App\Item
+  uses trait App\Rounds
+  uses function App\total
+before each Tests\Unit\ProductTest::setUp at tests/Unit/BaseTestCase.php:14
+before each Tests\Unit\ProductTest::arrange at tests/Unit/BaseTestCase.php:19
+after all Tests\Unit\ProductTest::tidy at tests/Unit/ProductTest.php:60

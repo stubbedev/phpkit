@@ -1,0 +1,30 @@
+method Tests\Unit\OrderTest::orders at tests/Unit/OrderTest.php:10
+  base PHPUnit\Framework\TestCase
+method Tests\Unit\ProductTest::shared at tests/Unit/BaseTestCase.php:13
+  base Tests\Unit\BaseTestCase
+  groups unit, small, inherited
+  covers method App\Product::name
+  uses trait App\Rounds
+method Tests\Unit\ProductTest::testPrice at tests/Unit/ProductTest.php:27
+  base Tests\Unit\BaseTestCase
+  data method Tests\Unit\ProductTest::prices at tests/Unit/ProductTest.php:16
+  groups unit, small, 12
+  covers method App\Product::name
+  uses trait App\Rounds
+  covers method App\Product::price
+  covers function App\total
+method Tests\Unit\ProductTest::rounds at tests/Unit/ProductTest.php:39
+  title Rounds a price
+  base Tests\Unit\BaseTestCase
+  groups unit, small
+  needs Tests\Unit\ProductTest::shared
+  needs Tests\Unit\OrderTest
+  covers method App\Product::name
+  uses trait App\Rounds
+  covers nothing
+method Tests\Unit\ProductTest::testAttribute at tests/Unit/ProductTest.php:47
+  base Tests\Unit\BaseTestCase
+  groups unit, small, attribute
+  covers method App\Product::name
+  uses trait App\Rounds
+before each Tests\Unit\ProductTest::arrange at tests/Unit/BaseTestCase.php:19

@@ -1,0 +1,9 @@
+{
+    "autoload": {
+        "psr-4": {"App\\": "src/"},
+        "classmap": ["src/", "stubs/"]
+    },
+    "autoload-dev": {
+        "psr-4": {"Tests\\": "tests/"}
+    }
+}

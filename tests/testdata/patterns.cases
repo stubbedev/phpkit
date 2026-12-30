@@ -1,0 +1,19 @@
+# path prefix suffix file whether it is chosen
+/p/tests "" Test.php /p/tests/ATest.php true
+/p/tests/ "" Test.php /p/tests/Unit/Deep/ATest.php true
+/p/tests "" Test.php /p/tests/A.php false
+/p/tests "" Test.php /p/tests2/ATest.php false
+/p/tests Api Test.php /p/tests/ATest.php false
+/p/tests Api Test.php /p/tests/ApiTest.php true
+/p/tests "" Test.php /p/tests/.git/ATest.php false
+/p/tests "" .php /p/tests/.hidden.php true
+/p/.build/tests "" .php /p/.build/tests/a.php true
+/p/file.php "" "" /p/file.php true
+/p/file.php "" "" /p/file.phpt false
+/p/*/tests "" Test.php /p/a/tests/ATest.php true
+/p/*/tests "" Test.php /p/a/b/tests/ATest.php false
+/p/*/tests "" Test.php /p/a/tests/.x/ATest.php false
+/p/**/tests "" Test.php /p/a/b/tests/x/ATest.php true
+/p/**/tests "" Test.php /p/tests/ATest.php true
+/p/**/tests "" Test.php /p/a/other/ATest.php false
+/p/** "" Test.php /p/a/other/ATest.php true

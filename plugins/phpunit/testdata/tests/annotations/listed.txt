@@ -1,0 +1,6 @@
+Tests\Unit\OrderTest::orders
+Tests\Unit\ProductTest::shared
+Tests\Unit\ProductTest::testPrice"one"
+Tests\Unit\ProductTest::testPrice#0
+Tests\Unit\ProductTest::rounds
+Tests\Unit\ProductTest::testAttribute

@@ -26,6 +26,7 @@ import (
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -60,6 +61,7 @@ type Session struct {
 	calls     *calling.Reader
 	templates templates
 	renders   *renders
+	runners   []tests.Runner
 }
 
 type file struct {
@@ -143,7 +145,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: added.templates}
+	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: added.templates, runners: added.runners}
 	s.renders = newRenders(s.names)
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()

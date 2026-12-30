@@ -18,6 +18,7 @@ import (
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -81,6 +82,8 @@ type Facts struct {
 	Templates Templates
 	// Calls tells what the framework runs without a call being written.
 	Calls calling.Rules
+	// Tests reads the tests that the library runs, nothing when it runs none.
+	Tests tests.Runner
 }
 
 // Template are files of a language that holds PHP. They are analysed like the PHP of the project.

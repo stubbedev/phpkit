@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -20,6 +21,7 @@ type additions struct {
 	names     []naming.Names
 	templates templates
 	calls     []calling.Rules
+	runners   []tests.Runner
 }
 
 func combine(sources []string, found []plugins.Facts) additions {
@@ -38,6 +40,9 @@ func combine(sources []string, found []plugins.Facts) additions {
 		}
 		if facts.Classes != nil {
 			out.classes = append(out.classes, facts.Classes)
+		}
+		if facts.Tests != nil {
+			out.runners = append(out.runners, facts.Tests)
 		}
 		if facts.Extend != nil {
 			out.extend = append(out.extend, facts.Extend)

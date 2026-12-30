@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	classDataProvider         = `PHPUnit\Framework\Attributes\DataProvider`
-	classDataProviderExternal = `PHPUnit\Framework\Attributes\DataProviderExternal`
+	classDataProvider         = attributes + "DataProvider"
+	classDataProviderExternal = attributes + "DataProviderExternal"
 	tagDataProvider           = "dataProvider"
 	providerArgs              = 1
 	externalProviderArgs      = 2
@@ -93,13 +93,11 @@ func (p *providers) annotated(dst []provider, self string, m ast.Method, src str
 	if !strings.Contains(m.Doc().Text(src), tagDataProvider) {
 		return dst
 	}
-	p.doc.Parse(src, m.Doc())
-	for i := range p.doc.Tags {
-		t := &p.doc.Tags[i]
-		if t.Kind != phpdoc.TagOther || t.Name.Text(src) != tagDataProvider {
+	for tag, line := range tagsOf(&p.doc, src, m.Doc()) {
+		if tag != tagDataProvider {
 			continue
 		}
-		value, _, _ := strings.Cut(strings.TrimLeft(t.Description.Text(src), token.TextBlanks), token.TextBlanks)
+		value := firstWord(line)
 		if value == token.TextNone {
 			continue
 		}

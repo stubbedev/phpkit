@@ -1,0 +1,7 @@
+settings phpunit.xml.dist
+bootstrap 
+suite unit
+  include tests "" "Test.php" 
+source
+  include src "" ".php" 
+  exclude src/Old "" ".php" 
