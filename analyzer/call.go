@@ -3888,6 +3888,8 @@ type access struct {
 	linked    bool
 	guarded   bool
 	described types.Type
+	// among is the whole object where it may be of several classes.
+	among types.Type
 }
 
 func (x access) describing(object types.Type) types.Type {
@@ -3944,6 +3946,7 @@ func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.T
 func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x access, s *scope) types.Type {
 	c := accessCodesOf[x.kind]
 	object = a.openly(object)
+	x.among = object
 	if isUnknown(object) {
 		if !a.uncheckedMixed(object) {
 			a.report(typed(c.mixed, at, x.name, object))
@@ -4400,7 +4403,9 @@ func (a *Analyzer) callMethod(k codex.Class, receiver types.Type, x access) (typ
 	look, ok := a.callableMethod(k, receiver, x.name)
 	switch {
 	case ok:
-		a.nameCase(look.Name(), x.name, x.at)
+		if miscased(look.Name(), x.name) && !a.declaredSo(x) {
+			a.nameCase(look.Name(), x.name, x.at)
+		}
 		if !x.guarded {
 			a.provenMethod(kind, k, receiver, look.Name(), x.at)
 		}

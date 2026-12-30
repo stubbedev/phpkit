@@ -200,6 +200,9 @@ unitedcalls.php:19:36 invalid-argument argument $value of App\UnitedCalls\Double
 unitedcalls.php:25:12 possibly-invalid-function-call invoking (Closure(int): int)|null, which might not be callable
 unitedcalls.php:31:12 too-few-arguments (Closure(int): int)|(Closure(int, int): int) expects at least 1 arguments, 0 given
 unitedcalls.php:31:59 too-many-arguments (Closure(int): int)|(Closure(int, int): int) expects at most 2 arguments, 3 given
+unitedcalls.php:42:53 incorrect-name-case getname is written as GETNAME
+unitedcalls.php:42:53 incorrect-name-case getName is written as GETNAME
+unitedcalls.php:44:46 incorrect-name-case getName is written as getname
 unknownconditions.php:8:13 non-existent-class class Strictest\UndeclaredClient does not exist
 unknownconditions.php:17:5 non-existent-class class Strictest\UndeclaredClient does not exist
 unknownconditions.php:25:32 non-existent-class class Strictest\UndeclaredClient does not exist

@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -60,6 +61,22 @@ func (a *Analyzer) importedCase(written string, at ast.Span) {
 		return
 	}
 	a.prefixedClass(written, at)
+}
+
+// declaredSo tells whether one of the classes that an object may be of has the method as it is
+// written, where another one has it in another case.
+func (a *Analyzer) declaredSo(x access) bool {
+	return x.among.IsUnion() && a.anyOf(x.among, func(part types.Type) bool {
+		if !isNamed(part) {
+			return false
+		}
+		k, ok := a.classNamed(part.Class())
+		if !ok {
+			return false
+		}
+		look, ok := k.Method(x.name)
+		return ok && look.Name() == x.name
+	})
 }
 
 func (a *Analyzer) nameCase(declared, written string, at ast.Span) {

@@ -30,3 +30,15 @@ function counted(\Closure $callback): int
 {
     return $callback() + $callback(1) + $callback(1, 2) + $callback(1, 2, 3);
 }
+
+namespace UnitedCases;
+
+class Upper { public function getName(): string { return 'a'; } }
+
+class Lower { public function getname(): string { return 'b'; } }
+
+function united(Upper|Lower $any): string { return $any->getName() . $any->getname(); }
+
+function neither(Upper|Lower $any): string { return $any->GETNAME(); }
+
+function single(Upper $one): string { return $one->getname(); }
