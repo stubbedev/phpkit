@@ -458,7 +458,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 	case ast.KindInterpolatedString:
 		return ast.Narrow[ast.InterpolatedString](n).Token() != token.Backtick
 	case ast.KindVariable:
-		return !superglobals[ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n))]
+		return !token.IsSuperglobal(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)))
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](n)
 		return !as.ByRef() && assignable(as.Target()) && a.safeDivision(compoundOps[as.Op()], as.Value())
@@ -524,7 +524,7 @@ func (a *Analyzer) localTarget(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))
-		return !superglobals[name] && name != token.TextThis
+		return !token.IsSuperglobal(name) && name != token.TextThis
 	case ast.KindList, ast.KindArray:
 		return a.destructures(e)
 	}

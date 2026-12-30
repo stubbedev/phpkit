@@ -40,3 +40,12 @@ func inSince(words map[string]Version, name string, v Version) bool {
 	since, ok := words[string(AppendLowerASCII(buf[:0], name))]
 	return ok && since <= v
 }
+
+// IsSuperglobal tells whether a variable of this name is the same in every function.
+func IsSuperglobal(name string) bool {
+	switch name {
+	case TextGlobals, TextSuperServer, TextSuperGet, TextSuperPost, TextSuperFiles, TextSuperCookie, TextSuperSession, TextSuperRequest, TextSuperEnv:
+		return true
+	}
+	return false
+}

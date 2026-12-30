@@ -66,7 +66,7 @@ func (a *Analyzer) paramNames(params ast.Nodes[ast.Param]) {
 }
 
 func (a *Analyzer) reservedVariable(name, use string, at ast.Span) bool {
-	if name != token.TextThis && !superglobals[name] {
+	if name != token.TextThis && !token.IsSuperglobal(name) {
 		return false
 	}
 	a.breach(InvalidVariableName, at, msgVariableName, name, use)
@@ -339,7 +339,7 @@ func (a *Analyzer) unsetWithin(e ast.Expr, s *scope) {
 
 func (a *Analyzer) unsetVariable(v ast.Variable, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
-	if _, known := s.get(name); !known && !s.mayHold(name) && !superglobals[name] && name != token.TextThis {
+	if _, known := s.get(name); !known && !s.mayHold(name) && !token.IsSuperglobal(name) && name != token.TextThis {
 		a.report(named(UndefinedVariable, v.Span(), name))
 	}
 }

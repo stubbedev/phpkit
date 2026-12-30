@@ -373,7 +373,7 @@ func (a *Analyzer) exposedType(name string) valued {
 	switch {
 	case slices.Contains(a.fn.globals, name):
 		return a.globalType(name)
-	case superglobals[name]:
+	case token.IsSuperglobal(name):
 		return a.superglobalType(name)
 	}
 	return a.anyWritten()

@@ -1,6 +1,8 @@
 package tokens
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -286,28 +288,8 @@ func (l *List) IsEnumCase(i int) bool {
 	}
 }
 
-const (
-	superCookie  = "$_COOKIE"
-	superEnv     = "$_ENV"
-	superFiles   = "$_FILES"
-	superGet     = "$_GET"
-	superPost    = "$_POST"
-	superRequest = "$_REQUEST"
-	superServer  = "$_SERVER"
-	superSession = "$_SESSION"
-	superGlobals = "$GLOBALS"
-)
-
 func (l *List) IsSuperGlobal(i int) bool {
-	if !l.At(i).Is(token.Variable) {
-		return false
-	}
-	switch token.ToUpperASCII(l.At(i).Text) {
-	case superCookie, superEnv, superFiles, superGet, superPost, superRequest, superServer, superSession, superGlobals:
-		return true
-	default:
-		return false
-	}
+	return l.At(i).Is(token.Variable) && token.IsSuperglobal(token.ToUpperASCII(strings.TrimPrefix(l.At(i).Text, token.TextVariablePrefix)))
 }
 
 var reservedTypes = map[string]bool{

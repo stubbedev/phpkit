@@ -110,7 +110,7 @@ func (o *originSearch) from(id ast.NodeID) {
 
 func (o *originSearch) variable(v ast.Variable) {
 	name := ast.VariableName(o.r.inspection.src, v)
-	if name == token.TextThis || superglobals[name] {
+	if name == token.TextThis || token.IsSuperglobal(name) {
 		o.found = append(o.found, v.ID())
 		return
 	}

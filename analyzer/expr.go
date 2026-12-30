@@ -553,7 +553,7 @@ func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 	case !ok && name == token.TextThis:
 		a.report(named(UndefinedVariable, v.Span(), name))
 		return types.Type{}
-	case !ok && superglobals[name]:
+	case !ok && token.IsSuperglobal(name):
 		return a.superglobalHeld(name, s).typ
 	case !ok && s.mayHold(name):
 		return types.Type{}
@@ -3961,7 +3961,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			}
 		} else if s.mayHold(name) {
 			inner.maySet(name)
-		} else if !superglobals[name] {
+		} else if !token.IsSuperglobal(name) {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
 	}

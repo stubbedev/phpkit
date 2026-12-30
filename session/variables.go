@@ -118,7 +118,7 @@ func ownsVariable(n ast.Node, name, src string) bool {
 }
 
 func (v *variableSearch) add(p variablePlace, around []ast.Node) {
-	if p.name == token.TextThis || analyzer.Superglobal(p.name) {
+	if p.name == token.TextThis || token.IsSuperglobal(p.name) {
 		return
 	}
 	p.scope = v.scopeOf(p.name, around)

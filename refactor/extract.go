@@ -301,7 +301,7 @@ func (w *work) flowOf(f function, first ast.Stmt) (found flow, ok bool) {
 	places := w.variables(f.node)
 	for _, name := range slices.Sorted(maps.Keys(places)) {
 		here := slices.DeleteFunc(slices.Clone(places[name]), func(n ast.Node) bool { return !w.at.Covers(n.Span()) })
-		if len(here) == 0 || name == nameThis || analyzer.Superglobal(strings.TrimPrefix(name, token.TextVariablePrefix)) {
+		if len(here) == 0 || name == nameThis || token.IsSuperglobal(strings.TrimPrefix(name, token.TextVariablePrefix)) {
 			continue
 		}
 		written := slices.ContainsFunc(here, w.writesTo)

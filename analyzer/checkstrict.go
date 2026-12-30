@@ -408,7 +408,7 @@ func (a *Analyzer) implicitArray(as ast.Assign, s *scope) {
 		return
 	}
 	name := ast.VariableName(a.src.Text, v)
-	if held, known := s.get(name); (!known || held.maybe) && !superglobals[name] && name != token.TextThis {
+	if held, known := s.get(name); (!known || held.maybe) && !token.IsSuperglobal(name) && name != token.TextThis {
 		a.breach(ImplicitArrayCreation, as.Span(), msgImplicitArray, name)
 	}
 }

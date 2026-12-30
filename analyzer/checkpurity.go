@@ -113,7 +113,7 @@ func (a *Analyzer) impureTarget(target ast.Expr) {
 
 func (a *Analyzer) superglobal(e ast.Expr) bool {
 	v, ok := ast.As[ast.Variable](e)
-	return ok && superglobals[ast.VariableName(a.src.Text, v)]
+	return ok && token.IsSuperglobal(ast.VariableName(a.src.Text, v))
 }
 
 func offsetBase(e ast.Expr) ast.Expr {

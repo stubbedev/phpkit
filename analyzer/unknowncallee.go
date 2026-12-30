@@ -59,7 +59,7 @@ func (a *Analyzer) unwritten(target ast.Expr, s *scope) bool {
 		return false
 	}
 	name := ast.VariableName(a.src.Text, v)
-	return name != token.TextThis && !superglobals[name] && s.find(name) < 0
+	return name != token.TextThis && !token.IsSuperglobal(name) && s.find(name) < 0
 }
 
 func itemRoot(target ast.Expr) ast.Expr {

@@ -432,7 +432,7 @@ func (a *Analyzer) impureSyntax(params ast.Nodes[ast.Param], body ast.Node) bool
 		case ast.KindInterpolatedString:
 			impure = impure || ast.Narrow[ast.InterpolatedString](n).Token() == token.Backtick
 		case ast.KindVariable:
-			impure = impure || superglobals[ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n))]
+			impure = impure || token.IsSuperglobal(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)))
 		case ast.KindAssign:
 			impure = impure || writesProperty(ast.Narrow[ast.Assign](n).Target())
 		case ast.KindUnary:

@@ -215,7 +215,7 @@ func (a *Analyzer) variableSetness(v ast.Variable, check setCheck, found setness
 			return neverSet
 		}
 	case present:
-		if found == maybeSet && ast.VariableName(a.src.Text, v) != superSession {
+		if found == maybeSet && ast.VariableName(a.src.Text, v) != token.TextSuperSession {
 			return check.holds(a, a.expr(v.Expr(), s))
 		}
 	}
@@ -232,7 +232,7 @@ func (a *Analyzer) presenceOf(name string, s *scope) presence {
 	switch {
 	case global && (name == argc || name == argv):
 		return maybePresent
-	case ok && !found.maybe || superglobals[name]:
+	case ok && !found.maybe || token.IsSuperglobal(name):
 		return present
 	case ok || s.mayHold(name) || global || s.creates():
 		return maybePresent

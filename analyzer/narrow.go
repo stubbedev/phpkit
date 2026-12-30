@@ -653,7 +653,7 @@ func (a *Analyzer) define(e ast.Expr, s *scope) {
 		s.vars.edit(i).maybe = false
 		return
 	}
-	if superglobals[name] {
+	if token.IsSuperglobal(name) {
 		return
 	}
 	s.set(name, certain(a.arena.Mixed(types.MixedAny)))

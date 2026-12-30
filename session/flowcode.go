@@ -700,7 +700,7 @@ func (f *flowReader) variableNamed(v ast.Variable, at cellKey) {
 		f.connect(e)
 	case name == token.TextGlobals:
 		f.anywhere(cellKey{kind: cellGlobals}, at, FlowIs)
-	case analyzer.Superglobal(name):
+	case token.IsSuperglobal(name):
 		f.anywhere(cellKey{kind: cellSuperglobal, name: name}, at, FlowIs)
 	}
 }
@@ -906,7 +906,7 @@ func (f *flowReader) bound(e ast.Expr) cellKey {
 		if name == token.TextThis {
 			return f.valueOf(e)
 		}
-		if analyzer.Superglobal(name) {
+		if token.IsSuperglobal(name) {
 			return superglobalCell(name)
 		}
 		f.shared[f.variableOf(v)] = true
@@ -962,7 +962,7 @@ func (f *flowReader) write(from cellKey, target ast.Expr, kind FlowKind) {
 	switch target.Kind() {
 	case ast.KindVariable:
 		v := ast.Narrow[ast.Variable](target)
-		if name := ast.VariableName(f.seen.Src, v); analyzer.Superglobal(name) {
+		if name := ast.VariableName(f.seen.Src, v); token.IsSuperglobal(name) {
 			f.anywhere(from, superglobalCell(name), kind)
 			return
 		}

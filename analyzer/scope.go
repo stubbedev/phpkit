@@ -792,7 +792,7 @@ func (a *Analyzer) declaredOn(path string, s *scope) types.Type {
 }
 
 func (v *variable) joinsAlone() bool {
-	return (!v.path || survivesJoin(v.name)) && !superglobals[v.name]
+	return (!v.path || survivesJoin(v.name)) && !token.IsSuperglobal(v.name)
 }
 
 func (a *Analyzer) relateJoined(j joining) {

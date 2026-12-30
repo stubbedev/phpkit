@@ -226,7 +226,7 @@ func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
 // put is assign for what a target comes to hold through something that refers to it.
 func (a *Analyzer) put(target ast.Expr, value valued, s *scope) {
 	if v, ok := dimRoot(target); ok {
-		if name := ast.VariableName(a.src.Text, v); superglobals[name] && s.find(name) < 0 {
+		if name := ast.VariableName(a.src.Text, v); token.IsSuperglobal(name) && s.find(name) < 0 {
 			a.superglobalHeld(name, s)
 		}
 	}

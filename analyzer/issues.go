@@ -2054,25 +2054,6 @@ func typed(code Code, at ast.Span, name string, t types.Type) Issue {
 }
 
 const (
-	superServer  = "_SERVER"
-	superGet     = "_GET"
-	superPost    = "_POST"
-	superFiles   = "_FILES"
-	superCookie  = "_COOKIE"
-	superSession = "_SESSION"
-	superRequest = "_REQUEST"
-	superEnv     = "_ENV"
-)
-
-// Superglobal tells whether a variable of this name is the same in every function.
-func Superglobal(name string) bool { return superglobals[name] }
-
-var superglobals = map[string]bool{
-	token.TextGlobals: true, superServer: true, superGet: true, superPost: true, superFiles: true,
-	superCookie: true, superSession: true, superRequest: true, superEnv: true,
-}
-
-const (
 	argv = "argv"
 	argc = "argc"
 )

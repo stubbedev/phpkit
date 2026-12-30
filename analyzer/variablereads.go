@@ -63,7 +63,7 @@ func (v *variableReads) within(n ast.Node, owners []ast.Node) {
 
 func (v *variableReads) read(n ast.Variable, owners []ast.Node) {
 	name := ast.VariableName(v.r.inspection.src, n)
-	if name == token.TextThis || superglobals[name] {
+	if name == token.TextThis || token.IsSuperglobal(name) {
 		return
 	}
 	if _, reads := v.flow(owners[len(owners)-1]).reads[n.ID()]; !reads {

@@ -70,7 +70,7 @@ func (a *Analyzer) notesIncluded(does codex.Included, known bool) {
 
 // includedLeft sets a variable to what included code surely leaves in it.
 func (a *Analyzer) includedLeft(name string, left valued, s *scope) {
-	if name == token.TextThis || superglobals[name] {
+	if name == token.TextThis || token.IsSuperglobal(name) {
 		return
 	}
 	s.set(name, left)
@@ -80,7 +80,7 @@ func (a *Analyzer) includedLeft(name string, left valued, s *scope) {
 // includedWrote leaves nothing known of a variable that included code writes. It is not
 // certain to have run, nor to have written it on each path, which nobody is told of.
 func (a *Analyzer) includedWrote(name string, s *scope) {
-	if name == token.TextThis || superglobals[name] {
+	if name == token.TextThis || token.IsSuperglobal(name) {
 		return
 	}
 	if !s.surelyHolds(name) {
@@ -120,7 +120,7 @@ func (a *Analyzer) anyMayBeWritten(written valued, reached func(name string) boo
 // StrictCallees it is only doubted.
 func (a *Analyzer) mayBeWritten(name string, written valued, s *scope) {
 	held, ok := s.get(name)
-	if !ok || name == token.TextThis || superglobals[name] {
+	if !ok || name == token.TextThis || token.IsSuperglobal(name) {
 		return
 	}
 	if a.strict&StrictCallees == 0 {

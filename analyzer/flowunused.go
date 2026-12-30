@@ -138,7 +138,7 @@ func (a *Analyzer) unused(body ast.Block) {
 			if v.param && !unusedByName(v.name) && !u.args && a.enabled.has(UnusedParameter) && !a.overridesAncestor() && !a.contracted() {
 				a.report(named(UnusedParameter, v.written, v.name))
 			}
-		case v.write && v.name != token.TextThis && !superglobals[v.name]:
+		case v.write && v.name != token.TextThis && !token.IsSuperglobal(v.name):
 			a.report(named(UnusedVariable, v.written, v.name))
 		}
 	}

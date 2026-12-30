@@ -125,6 +125,16 @@ const (
 	TextAssert   = "assert"
 	TextAutoload = "__autoload"
 	TextGlobals  = "GLOBALS"
+
+	TextSuperServer  = "_SERVER"
+	TextSuperGet     = "_GET"
+	TextSuperPost    = "_POST"
+	TextSuperFiles   = "_FILES"
+	TextSuperCookie  = "_COOKIE"
+	TextSuperSession = "_SESSION"
+	TextSuperRequest = "_REQUEST"
+	TextSuperEnv     = "_ENV"
+
 	TextBool     = "bool"
 	TextInt      = "int"
 	TextFloat    = "float"

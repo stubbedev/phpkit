@@ -216,7 +216,7 @@ func (e effectSite) note() {
 	case ast.KindGlobal, ast.KindStatic:
 		e.effect(EffectShare, analyzer.Use{})
 	case ast.KindVariable:
-		if analyzer.Superglobal(ast.VariableName(e.seen.Src, ast.Narrow[ast.Variable](e.node))) {
+		if token.IsSuperglobal(ast.VariableName(e.seen.Src, ast.Narrow[ast.Variable](e.node))) {
 			e.effect(EffectShare, analyzer.Use{})
 		}
 	case ast.KindParam:

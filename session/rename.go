@@ -45,7 +45,7 @@ var declarationTexts = [symbolKinds]string{
 
 // allows tells whether PHP takes the name in a declaration of the kind.
 func (k SymbolKind) allows(name string, version token.Version) bool {
-	if !lexer.IsLabel(name) || k == SymbolVariable && (name == token.TextThis || analyzer.Superglobal(name)) {
+	if !lexer.IsLabel(name) || k == SymbolVariable && (name == token.TextThis || token.IsSuperglobal(name)) {
 		return false
 	}
 	src := fmt.Sprintf(declarationTexts[k], name)

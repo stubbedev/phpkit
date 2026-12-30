@@ -218,7 +218,7 @@ func (w *writeFlow) optional(build func()) {
 }
 
 func (w *writeFlow) named(name string) (uint32, bool) {
-	if name == token.TextThis || superglobals[name] {
+	if name == token.TextThis || token.IsSuperglobal(name) {
 		return 0, false
 	}
 	i, ok := w.index[name]

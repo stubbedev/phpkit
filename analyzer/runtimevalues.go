@@ -48,7 +48,7 @@ type superglobalTyping struct{}
 
 func (superglobalTyping) Global(ar *types.Arena, name string) (types.Type, bool) {
 	switch name {
-	case superServer:
+	case token.TextSuperServer:
 		return ar.Shape(types.ShapeSpec{
 			Items: []types.Type{
 				ar.ShapeItem(ar.StringLit(argv), ar.List(ar.String(0), types.NonEmptySize), true),
@@ -59,12 +59,12 @@ func (superglobalTyping) Global(ar *types.Arena, name string) (types.Type, bool)
 			},
 			Unsealed: true, RestKey: ar.String(types.NonEmpty), RestValue: ar.String(0),
 		}), true
-	case superEnv:
+	case token.TextSuperEnv:
 		return ar.Shape(types.ShapeSpec{
 			Items:    []types.Type{ar.ShapeItem(ar.StringLit(envAppDebug), ar.Union(ar.Bool(), ar.String(0)), true)},
 			Unsealed: true, RestKey: ar.String(types.NonEmpty), RestValue: ar.String(0),
 		}), true
-	case superGet, superPost, superCookie, superRequest:
+	case token.TextSuperGet, token.TextSuperPost, token.TextSuperCookie, token.TextSuperRequest:
 		return ar.Array(ar.ArrayKey(), ar.Union(ar.String(0), ar.MixedArray(types.MaybeEmpty)), types.MaybeEmpty), true
 	}
 	return types.Type{}, false
