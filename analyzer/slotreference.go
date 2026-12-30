@@ -63,6 +63,11 @@ func (x slot) holds(within slot) bool {
 	return len(x.keys) <= len(within.keys) && sameKeys(x.keys, within.keys[:len(x.keys)])
 }
 
+// nests tells whether one of two slots is in the other, so that they are never the same.
+func (x slot) nests(y slot) bool {
+	return len(x.keys) != len(y.keys) && x.base() == y.base()
+}
+
 // sameKeys tells whether keys may lead to the same slot.
 func sameKeys(x, y []types.Type) bool {
 	for i := range x {
@@ -990,7 +995,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		case stored != r.stored:
 			a.sweptThrough(&r, stored.typ)
 			a.sharedWritten(&r, s)
-			s.assignCell(r.name, a.readThrough(&r, stored, held.valued))
+			a.writeBack(i, &r, a.readThrough(&r, stored, held.valued), stored, s)
 			a.keepApart(&r, held.valued, s)
 			s.doubtBeneath(r.name)
 			changed = true
@@ -1006,6 +1011,41 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		}
 	}
 	return changed
+}
+
+// writeBack lets a variable hold what the slot of a reference to it was found to hold. Where it
+// may have held that before, nothing of it changes, and the other slots that it may refer to
+// take what was stored.
+func (a *Analyzer) writeBack(at int, r *slotReference, now, stored valued, s *scope) {
+	held, _ := s.get(r.name)
+	s.assignCell(r.name, now)
+	if held.valued != now || !r.maybe {
+		return
+	}
+	var few [aliasBuffer]int
+	places := few[:0]
+	for i, o := range s.references.named(s.vars.names.find(r.name)) {
+		if i != at && o.maybe && !o.dropped && !o.stored.unknown() && o.stored != stored && !r.excludes(o) && !r.nests(o.slot) {
+			places = append(places, i)
+		}
+	}
+	for _, i := range places {
+		a.mayTake(i, stored, s)
+	}
+}
+
+// mayTake lets a slot that a variable may refer to hold what was stored in another one, unless it
+// is known to or nothing is known of it.
+func (a *Analyzer) mayTake(at int, stored valued, s *scope) {
+	r := *s.references.at(at)
+	if holds := a.slotValue(r.slot, s); holds.unknown() || holds.with(stored, a.either) == holds {
+		return
+	}
+	a.fill(r, stored, s)
+	a.sharedWritten(&r, s)
+	r.stored = a.slotValue(r.slot, s)
+	a.noteReference(at, r, s)
+	s.ownReferences().narrowed(at)
 }
 
 // readThrough gives what a variable holds after something is written to the slot it

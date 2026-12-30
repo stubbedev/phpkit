@@ -32,6 +32,11 @@ func normalized(t, native types.Type) valued {
 	return valued{typ: t, native: native}
 }
 
+// unknown tells whether nothing is known of a value.
+func (v valued) unknown() bool {
+	return isUnknown(v.typ) && (v.native.IsNil() || isUnknown(v.native))
+}
+
 func (v valued) certain() bool { return v.typ == v.native }
 
 func (v valued) alike(other valued) bool {
