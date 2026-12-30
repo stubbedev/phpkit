@@ -1375,17 +1375,21 @@ func (d docScope) Parent(a *types.Arena) (types.Type, bool) {
 	return d.in.ParentType(a)
 }
 
-func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
-	at, ok := a.tree.DocBefore(st.Span().Start)
+// inlineDoc reads the docblocks before a statement, or those before the end of a block.
+func (a *Analyzer) inlineDoc(st ast.Stmt, before uint32, s *scope) {
+	at, ok := a.tree.DocBefore(before)
 	if !ok {
 		return
 	}
-	for doc := range a.tree.DocsBefore(st.Span().Start) {
+	alone := st.Kind() == ast.KindNop || before != st.Span().Start
+	for doc := range a.tree.DocsBefore(before) {
 		a.doc.Parse(a.src.Text, doc)
 		if doc == at && ownsDoc(st) {
 			a.docErrors()
 		}
-		a.varTagNames(st, s)
+		if unnamed := a.unnamedVarTags(st); unnamed == 0 && !alone {
+			a.varTagNames(st, s)
+		}
 		a.varTags(st)
 	}
 	for range a.doc.TagsOf(phpdoc.TagThrows) {

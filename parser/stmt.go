@@ -123,6 +123,9 @@ func (p *parser) statementBody() ast.Stmt {
 	switch k := p.peek(); k {
 	case token.CloseTag:
 		p.next()
+		if doc != (ast.Span{}) {
+			return p.b.AddNop(ast.NopData{Span: ast.Span{Start: start, End: start}}).Stmt()
+		}
 		return ast.Stmt{}
 	case token.InlineHTML:
 		p.next()

@@ -272,7 +272,7 @@ func (a *Analyzer) slotOutside(name string, s *scope) (slot lentSlot, ok bool) {
 func (a *Analyzer) statedOutside(st ast.Stmt, name string, only bool, s *scope) (types.Type, bool) {
 	mark, outer := len(a.declared), a.declaredFrom
 	a.quiet++
-	a.inlineDoc(st, s)
+	a.inlineDoc(st, st.Span().Start, s)
 	a.quiet--
 	a.declaredFrom = mark
 	defer func() { a.declared, a.declaredFrom = a.declared[:mark], outer }()

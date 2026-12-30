@@ -32,24 +32,9 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	}
 	mark, outer := len(a.declared), a.declaredFrom
 	assigned := a.assignedVariable(st)
-	a.inlineDoc(st, s)
+	a.inlineDoc(st, st.Span().Start, s)
 	a.declaredFrom = mark
-	for _, v := range a.declared[mark:] {
-		if v.variable == token.TextNone || v.variable == assigned {
-			continue
-		}
-		if v.path {
-			a.annotatePath(v, a.pathBefore(v.variable, st, s), st, s)
-			continue
-		}
-		held, exists := s.get(v.variable)
-		if exists && !slices.Contains(a.givenByStatement(st), v.variable) {
-			a.checkNamedTag(v, held.valued, st, s)
-		}
-		if exists || s.extracted() || a.fn.body.IsNil() {
-			s.set(v.variable, a.annotationHeld(v, s))
-		}
-	}
+	a.annotate(st, assigned, s)
 	evaluated, replaced, fetched := len(a.flow.evaluated), len(a.flow.replaced), len(a.undeclared)
 	performed := a.perform(s)
 	around, using := a.entersWithin(s), a.entersUse(st.ID())
@@ -494,6 +479,39 @@ func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, boo
 	return value, !value.IsNil()
 }
 
+// annotate gives the variables of the docblocks that were read the types that these state, but for
+// the one that the statement assigns.
+func (a *Analyzer) annotate(st ast.Stmt, assigned string, s *scope) {
+	for _, v := range a.declared[a.declaredFrom:] {
+		if v.variable == token.TextNone || v.variable == assigned {
+			continue
+		}
+		if v.path {
+			a.annotatePath(v, a.pathBefore(v.variable, st, s), st, s)
+			continue
+		}
+		held, exists := s.get(v.variable)
+		if exists && !slices.Contains(a.givenByStatement(st), v.variable) {
+			a.checkNamedTag(v, held.valued, st, s)
+		}
+		if exists || s.extracted() || a.fn.body.IsNil() {
+			s.set(v.variable, a.annotationHeld(v, s))
+		}
+	}
+}
+
+// closing reads the docblocks at the end of a block, which no statement follows.
+func (a *Analyzer) closing(st ast.Stmt, s *scope) {
+	if s.exited {
+		return
+	}
+	mark, outer := len(a.declared), a.declaredFrom
+	a.inlineDoc(st, st.Span().End-1, s)
+	a.declaredFrom = mark
+	a.annotate(st, token.TextNone, s)
+	a.declared, a.declaredFrom = a.declared[:mark], outer
+}
+
 func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	a.flow.statement, a.flow.voided = 0, 0
 	if a.fn.pure {
@@ -541,6 +559,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	case ast.KindBlock:
 		a.repeatedInBlock(ast.Narrow[ast.Block](st).Stmts())
 		a.block(ast.Narrow[ast.Block](st).Stmts(), s)
+		a.closing(st, s)
 	case ast.KindNamespace:
 		a.block(ast.Narrow[ast.Namespace](st).Stmts(), s)
 	case ast.KindDeclare:
