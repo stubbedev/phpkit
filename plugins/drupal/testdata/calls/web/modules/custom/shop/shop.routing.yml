@@ -1,0 +1,11 @@
+shop.prices:
+  path: '/prices/{product}'
+  defaults:
+    _controller: '\Drupal\shop\Prices::page'
+    _title_callback: '\Drupal\shop\Prices::title'
+  requirements:
+    _custom_access: 'shop.prices:access'
+shop.settings:
+  path: '/admin/shop'
+  defaults:
+    _form: '\Drupal\shop\SettingsForm'

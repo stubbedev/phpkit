@@ -1,0 +1,1 @@
+<config><group id="default"><job name="clean" instance="Vendor\Shop\Model\Orders" method="clean"><schedule>0 0 * * *</schedule></job></group></config>

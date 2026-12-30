@@ -68,8 +68,20 @@ func tokens(d *xml.Decoder, visit func(xml.Token)) error {
 }
 
 func (c *config) di(d *xml.Decoder) error {
+	of := token.TextNone
 	return tokens(d, func(t xml.Token) {
-		if start, ok := t.(xml.StartElement); ok && start.Name.Local == preferenceTag {
+		start, ok := t.(xml.StartElement)
+		if !ok {
+			return
+		}
+		switch start.Name.Local {
+		case typeTag:
+			of = className(xmlattr.Value(start, token.TextNone, nameAttr))
+		case pluginTag:
+			if by := className(xmlattr.Value(start, token.TextNone, typeAttr)); by != token.TextNone {
+				c.plugins = append(c.plugins, interception{of: of, by: by})
+			}
+		case preferenceTag:
 			c.preferences = append(c.preferences, preference{of: className(xmlattr.Value(start, token.TextNone, forAttr)), typ: className(xmlattr.Value(start, token.TextNone, typeAttr))})
 		}
 	})

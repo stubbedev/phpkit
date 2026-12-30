@@ -1,0 +1,1 @@
+<config><event name="shop_order_saved"><observer name="shop" instance="Vendor\Shop\Observer\Saved"/></event></config>

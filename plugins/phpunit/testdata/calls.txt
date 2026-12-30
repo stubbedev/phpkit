@@ -1,0 +1,21 @@
+App\PriceTest::setUp
+	tests/PriceTest.php:10 test certain
+App\PriceTest::prepare
+	tests/PriceTest.php:16 test certain
+App\PriceTest::testRounds
+	tests/PriceTest.php:10 test certain
+App\PriceTest::prices
+	tests/PriceTest.php:21 test certain
+App\PriceTest::rounds
+	tests/PriceTest.php:31 test certain
+App\PriceTest::documented
+	tests/PriceTest.php:40 test certain
+App\PriceTest::old
+	tests/PriceTest.php:40 test certain
+entry App\PriceTest::documented
+entry App\PriceTest::old
+entry App\PriceTest::prepare
+entry App\PriceTest::prices
+entry App\PriceTest::rounds
+entry App\PriceTest::setUp
+entry App\PriceTest::testRounds

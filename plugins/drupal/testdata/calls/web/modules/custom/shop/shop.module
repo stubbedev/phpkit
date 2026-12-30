@@ -1,0 +1,11 @@
+<?php
+
+function shop_cron() {
+  shop_clean();
+}
+
+function shop_prices_alter(&$prices) {
+}
+
+function shop_clean() {
+}

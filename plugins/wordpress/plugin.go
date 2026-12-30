@@ -19,6 +19,6 @@ func Plugin() plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Declared: stubs, Excludes: app.Excludes(), LoadOrder: app.LoadOrder(), Extend: app.Extend}, nil
+		return plugins.Facts{Declared: stubs, Excludes: app.Excludes(), LoadOrder: app.LoadOrder(), Extend: app.Extend, Calls: calls()}, nil
 	}}
 }

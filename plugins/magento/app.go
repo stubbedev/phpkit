@@ -42,7 +42,12 @@ type preference struct {
 	of, typ string
 }
 
+type interception struct {
+	of, by string
+}
+
 type config struct {
+	plugins     []interception
 	preferences []preference
 	extensions  []extension
 }
@@ -56,6 +61,8 @@ type App struct {
 	generated   string
 	preferences map[string]preference
 	extended    map[string]extension
+	// plugins has the classes whose methods each one runs around.
+	plugins map[string][]string
 }
 
 func Discover(p plugins.Project) (*App, error) {
@@ -78,7 +85,7 @@ func Discover(p plugins.Project) (*App, error) {
 	}
 	modules = slices.DeleteFunc(modules, func(m module) bool { return m.name == token.TextNone })
 	slices.SortFunc(modules, func(a, b module) int { return cmp.Compare(a.name, b.name) })
-	app := &App{generated: filepath.Join(root, generatedDir, codeDir), preferences: map[string]preference{}, extended: map[string]extension{}}
+	app := &App{generated: filepath.Join(root, generatedDir, codeDir), preferences: map[string]preference{}, extended: map[string]extension{}, plugins: map[string][]string{}}
 	app.merge(global)
 	for _, m := range modules {
 		app.merge(m.config)
@@ -89,6 +96,10 @@ func Discover(p plugins.Project) (*App, error) {
 func (app *App) merge(c config) {
 	for _, p := range c.preferences {
 		app.preferences[token.ToLowerASCII(p.of)] = p
+	}
+	for _, p := range c.plugins {
+		key := token.ToLowerASCII(p.by)
+		app.plugins[key] = append(app.plugins[key], p.of)
 	}
 	for _, e := range c.extensions {
 		key := token.ToLowerASCII(e.of)

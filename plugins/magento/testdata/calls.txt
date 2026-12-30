@@ -1,0 +1,32 @@
+Vendor\Shop\Controller\Save::execute
+	app/code/Vendor/Shop/Controller/Save.php:8 route certain
+Vendor\Shop\Model\Orders::__construct
+	app/code/Vendor/Shop/Controller/Save.php:10 service certain
+	app/code/Vendor/Shop/etc/crontab.xml:1 schedule certain
+	app/code/Vendor/Shop/etc/di.xml:7 service certain
+	app/code/Vendor/Shop/etc/queue_consumer.xml:1 job shop certain
+	app/code/Vendor/Shop/etc/webapi.xml:1 route POST /V1/orders/{id} certain
+Vendor\Shop\Model\Orders::save
+	app/code/Vendor/Shop/etc/webapi.xml:1 route POST /V1/orders/{id} certain
+Vendor\Shop\Model\Orders::clean
+	app/code/Vendor/Shop/etc/crontab.xml:1 schedule certain
+Vendor\Shop\Model\Orders::consume
+	app/code/Vendor/Shop/etc/queue_consumer.xml:1 job shop certain
+Vendor\Shop\Observer\Saved::execute
+	app/code/Vendor/Shop/Model/Orders.php:15 event shop_order_saved certain
+	app/code/Vendor/Shop/Observer/Saved.php:7 hook possible
+	app/code/Vendor/Shop/etc/events.xml:1 event shop_order_saved certain
+Vendor\Shop\Plugin\Audit::beforeSave
+	app/code/Vendor/Shop/Controller/Save.php:16 extension Vendor\Shop\Model\Orders::save certain
+	app/code/Vendor/Shop/Plugin/Audit.php:9 extension possible
+Vendor\Shop\Plugin\Audit::afterSave
+	app/code/Vendor/Shop/Controller/Save.php:16 extension Vendor\Shop\Model\Orders::save certain
+	app/code/Vendor/Shop/Plugin/Audit.php:14 extension possible
+entry Vendor\Shop\Controller\Save::execute
+entry Vendor\Shop\Model\Orders::__construct
+entry Vendor\Shop\Model\Orders::clean
+entry Vendor\Shop\Model\Orders::consume
+entry Vendor\Shop\Model\Orders::save
+entry Vendor\Shop\Observer\Saved::execute
+entry Vendor\Shop\Plugin\Audit::afterSave
+entry Vendor\Shop\Plugin\Audit::beforeSave

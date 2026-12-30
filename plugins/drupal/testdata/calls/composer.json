@@ -1,0 +1,1 @@
+{"autoload": {"files": ["web/core/lib/Drupal/Core/framework.php"]}, "extra": {"installer-paths": {"web/core": ["type:drupal-core"]}}}

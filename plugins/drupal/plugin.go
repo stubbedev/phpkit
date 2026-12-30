@@ -29,6 +29,6 @@ func Plugin() plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Sources: sources, Extend: app.Extend}, nil
+		return plugins.Facts{Sources: sources, Extend: app.Extend, Calls: app.Calls(p)}, nil
 	}}
 }

@@ -1,0 +1,1 @@
+<routes><route url="/V1/orders/:id" method="POST"><service class="Vendor\Shop\Model\OrdersInterface" method="save"/></route></routes>

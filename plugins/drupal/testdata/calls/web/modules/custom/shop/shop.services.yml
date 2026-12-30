@@ -1,0 +1,7 @@
+services:
+  shop.prices:
+    class: Drupal\shop\Prices
+    calls:
+      - [setLogger, ['@logger']]
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <preference for="Vendor\Shop\Model\OrdersInterface" type="Vendor\Shop\Model\Orders"/>
+    <type name="Vendor\Shop\Model\Orders">
+        <plugin name="audit" type="Vendor\Shop\Plugin\Audit"/>
+        <arguments>
+            <argument name="other" xsi:type="object">Vendor\Shop\Model\Orders</argument>
+        </arguments>
+    </type>
+</config>

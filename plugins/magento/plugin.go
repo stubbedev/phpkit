@@ -13,6 +13,6 @@ func Plugin() plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Classes: app.Classes, Extend: app.Extend}, nil
+		return plugins.Facts{Classes: app.Classes, Extend: app.Extend, Calls: app.Calls(p)}, nil
 	}}
 }

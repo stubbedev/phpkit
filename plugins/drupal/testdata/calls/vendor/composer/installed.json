@@ -1,0 +1,1 @@
+{"packages": [{"name": "drupal/core", "type": "drupal-core", "install-path": "../../web/core"}]}

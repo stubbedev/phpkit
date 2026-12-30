@@ -1,0 +1,43 @@
+shop_cron
+	web/modules/custom/shop/shop.module:3 event cron possible
+shop_prices_alter
+	web/modules/custom/shop/shop.module:7 event prices_alter possible
+	web/modules/custom/shop/src/Prices.php:16 event prices_alter certain
+shop_clean
+	web/modules/custom/shop/shop.module:10 event clean possible
+Drupal\shop\Prices::__construct
+	web/modules/custom/shop/shop.routing.yml:1 route * /prices/{product} certain
+	web/modules/custom/shop/shop.services.yml:2 service certain
+Drupal\shop\Prices::setLogger
+	web/modules/custom/shop/shop.services.yml:2 service certain
+Drupal\shop\Prices::page
+	web/modules/custom/shop/shop.routing.yml:1 route * /prices/{product} certain
+Drupal\shop\Prices::title
+	web/modules/custom/shop/shop.routing.yml:1 route * /prices/{product} certain
+Drupal\shop\Prices::access
+	web/modules/custom/shop/shop.routing.yml:1 route * /prices/{product} certain
+Drupal\shop\Prices::permissions
+	web/modules/custom/shop/shop.permissions.yml:1 policy certain
+Drupal\shop\Prices::shown
+	web/modules/custom/shop/src/Prices.php:17 event shop_shown certain
+	web/modules/custom/shop/src/Prices.php:33 event shop_shown possible
+Drupal\shop\SettingsForm::buildForm
+	web/modules/custom/shop/shop.routing.yml:8 route * /admin/shop certain
+	web/modules/custom/shop/src/SettingsForm.php:7 route certain
+Drupal\shop\SettingsForm::submitForm
+	web/modules/custom/shop/shop.routing.yml:8 route * /admin/shop certain
+	web/modules/custom/shop/src/SettingsForm.php:7 route certain
+Drupal\shop\SettingsForm::reset
+	web/modules/custom/shop/src/SettingsForm.php:10 event possible
+entry shop_clean
+entry shop_cron
+entry shop_prices_alter
+entry Drupal\shop\Prices::__construct
+entry Drupal\shop\Prices::access
+entry Drupal\shop\Prices::page
+entry Drupal\shop\Prices::permissions
+entry Drupal\shop\Prices::setLogger
+entry Drupal\shop\Prices::shown
+entry Drupal\shop\Prices::title
+entry Drupal\shop\SettingsForm::buildForm
+entry Drupal\shop\SettingsForm::submitForm
