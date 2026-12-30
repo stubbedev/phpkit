@@ -1,0 +1,1 @@
+wordpress.Hook {Name:the_title Argument:string}

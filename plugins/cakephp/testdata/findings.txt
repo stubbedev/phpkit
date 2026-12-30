@@ -1,0 +1,16 @@
+cakephp.Table {Class:App\Model\Table\AddressesTable Name: Entity: Behaviors:[] Associations:[]}
+cakephp.Table {Class:App\Model\Table\ArticlesTable Name:articles Entity: Behaviors:[Timestamp Blog.Sluggable] Associations:[{Method:belongsTo Alias:Authors Target:Users Property:author Many:false} {Method:hasMany Alias:Comments Target:Comments Property:comments Many:true} {Method:belongsToMany Alias:Tags Target:Tags Property:labels Many:true} {Method:hasOne Alias:Covers Target:App\Model\Table\CategoriesTable Property:cover Many:false}]}
+cakephp.Table {Class:App\Model\Table\CategoriesTable Name: Entity: Behaviors:[] Associations:[]}
+cakephp.Table {Class:App\Model\Table\CommentsTable Name: Entity:App\Model\Entity\Remark Behaviors:[] Associations:[]}
+cakephp.Table {Class:App\Model\Table\TagsTable Name: Entity: Behaviors:[] Associations:[]}
+cakephp.Table {Class:App\Model\Table\UsersTable Name: Entity: Behaviors:[] Associations:[{Method:hasMany Alias:Articles Target:Articles Property:articles Many:true}]}
+cakephp.Table {Class:Blog\Model\Table\PostsTable Name: Entity: Behaviors:[] Associations:[]}
+cakephp.Column {Table:articles Name:author_id Type:int}
+cakephp.Column {Table:articles Name:body Type:string|null}
+cakephp.Column {Table:articles Name:created Type:Cake\I18n\DateTime}
+cakephp.Column {Table:articles Name:id Type:int}
+cakephp.Column {Table:articles Name:published Type:bool}
+cakephp.Column {Table:articles Name:rating Type:string|null}
+cakephp.Column {Table:articles Name:title Type:string}
+cakephp.Column {Table:categories Name:published_on Type:Cake\I18n\Date|null}
+cakephp.Column {Table:categories Name:slug Type:string}

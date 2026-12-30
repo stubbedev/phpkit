@@ -41,9 +41,9 @@ func (r *resolver) formReturns() []extension.Return {
 
 func (r *resolver) formTypes() map[string]types.Type {
 	out := make(map[string]types.Type, len(r.app.forms))
-	for form, data := range r.app.forms {
-		if t := extension.Named(r.cb, r.arena, data); !t.IsNil() {
-			out[form] = r.arena.Union(t, r.arena.Null())
+	for class, form := range r.app.forms {
+		if t := extension.Named(r.cb, r.arena, form.Data); !t.IsNil() {
+			out[class] = r.arena.Union(t, r.arena.Null())
 		}
 	}
 	return out

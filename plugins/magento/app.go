@@ -54,8 +54,8 @@ type module struct {
 
 type App struct {
 	generated   string
-	preferences map[string]string
-	attributes  map[string][]attribute
+	preferences map[string]preference
+	extended    map[string]extension
 }
 
 func Discover(p plugins.Project) (*App, error) {
@@ -78,7 +78,7 @@ func Discover(p plugins.Project) (*App, error) {
 	}
 	modules = slices.DeleteFunc(modules, func(m module) bool { return m.name == token.TextNone })
 	slices.SortFunc(modules, func(a, b module) int { return cmp.Compare(a.name, b.name) })
-	app := &App{generated: filepath.Join(root, generatedDir, codeDir), preferences: map[string]string{}, attributes: map[string][]attribute{}}
+	app := &App{generated: filepath.Join(root, generatedDir, codeDir), preferences: map[string]preference{}, extended: map[string]extension{}}
 	app.merge(global)
 	for _, m := range modules {
 		app.merge(m.config)
@@ -88,11 +88,12 @@ func Discover(p plugins.Project) (*App, error) {
 
 func (app *App) merge(c config) {
 	for _, p := range c.preferences {
-		app.preferences[token.ToLowerASCII(p.of)] = p.typ
+		app.preferences[token.ToLowerASCII(p.of)] = p
 	}
 	for _, e := range c.extensions {
 		key := token.ToLowerASCII(e.of)
-		app.attributes[key] = append(app.attributes[key], e.attributes...)
+		all := app.extended[key]
+		app.extended[key] = extension{of: e.of, attributes: append(all.attributes, e.attributes...)}
 	}
 }
 

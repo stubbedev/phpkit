@@ -105,12 +105,12 @@ func (app *App) yamlTags(class string, tags yaml.Node) {
 		if name != handlerTag {
 			continue
 		}
-		h := handler{class: class}
+		h := Handler{Class: class}
 		if handles, ok := tag.Get(attrHandles); ok {
-			h.message = strings.Clone(handles.Text)
+			h.Message = strings.Clone(handles.Text)
 		}
 		if method, ok := tag.Get(attrMethod); ok {
-			h.method = strings.Clone(method.Text)
+			h.Method = strings.Clone(method.Text)
 		}
 		app.handlers = append(app.handlers, h)
 	}

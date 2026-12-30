@@ -106,12 +106,47 @@ analyzer extensions for a codebase. A session does the rest. Every package under
 - Framework packages also have `Discover(project, options...)`, which returns an
   `*App` with what it found, and `app.Extend(cb)`, its `analyzer.Extender`.
   Library packages have `Extend(cb)`.
+- The `App` of a framework lists what was found, in a fixed order; see
+  [below](#what-each-app-lists).
 - `laravel.Find` gives what one file tells the Laravel plugin, which has
   `Encode` and `DecodeFindings`. `laravel.DiscoverHeld` takes such findings
   from the caller and reads only the files it has none for.
 - `Plugin.Reads(src)`, where a plugin has it, tells whether discovery reads a
   source with that text. Keep the answer per file and leave the others out of
   `Project.Sources`; serve text already in memory through `Project.Host.FS`.
+
+### What each App lists
+
+| Plugin | Found in the project |
+| --- | --- |
+| `laravel` | `Bindings`, `ContextualBindings`, `Facades`, `Model`, `Migrations` |
+| `symfony` | `Services`, `Parameters`, `Commands`, `Forms`, `Handlers` |
+| `doctrine` | `Entities` with their fields and associations |
+| `cakephp` | `Tables` with their associations, `Columns` |
+| `codeigniter` | `Models`, `Columns` |
+| `yii` | `Components`, `Definitions`, `Identities`, `Behaviors`, `Relations` |
+| `laminas` | `Entries` of each manager of services |
+| `nette` | `Services` |
+| `drupal` | `Extensions`, `Services`, `EntityTypes`, `Hooks`, `HookMethods`, `ImplementsHook` |
+| `magento` | `Preferences`, `ExtensionAttributes` |
+| `wordpress` | `Hooks` |
+
+```go
+p, err := plugins.Read(root)
+if err != nil {
+	return err
+}
+app, err := symfony.Discover(p)
+if err != nil {
+	return err
+}
+for service := range app.Services() {
+	fmt.Println(service.ID, service.Class)
+}
+```
+
+A tool that reads a Laravel app and needs no analyzer uses
+`plugins/laravel/discovery` alone, which does not link it.
 
 Write your own the same way:
 

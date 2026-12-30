@@ -2,6 +2,7 @@ package codextest
 
 import (
 	"fmt"
+	"iter"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -22,6 +23,7 @@ const (
 	lineUse       = "%s %s"
 	linePlaced    = "%d `%s`"
 	lineText      = "%s %q"
+	lineFinding   = "%T %+v"
 	lineDoubt     = "%s %s"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
@@ -81,6 +83,14 @@ func AppendResult(lines []string, name string, tree *ast.File, src string, resul
 }
 
 // CalleeReport lists what Callees gives of each node.
+// AppendFindings adds a line for each thing that a plugin found.
+func AppendFindings[T any](lines []string, found iter.Seq[T]) []string {
+	for f := range found {
+		lines = append(lines, fmt.Sprintf(lineFinding, f, f))
+	}
+	return lines
+}
+
 func CalleeReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
 	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
 		for _, c := range result.Callees(n.ID()) {

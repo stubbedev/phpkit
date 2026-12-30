@@ -74,7 +74,7 @@ func (o *objectManager) implementation(name string) string {
 		if !ok {
 			break
 		}
-		k, ok := o.cb.Class(next)
+		k, ok := o.cb.Class(next.typ)
 		if !ok || !k.Extends(impl) || token.EqualFoldASCII(k.Name(), impl) {
 			break
 		}

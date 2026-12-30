@@ -179,7 +179,7 @@ func renderExtension(app *App, dst []byte, c class, short string) []byte {
 }
 
 func (app *App) accessors(dst []byte, base, end string) []byte {
-	attributes := app.attributes[token.ToLowerASCII(base)]
+	attributes := app.extended[token.ToLowerASCII(base)].attributes
 	for _, a := range attributes {
 		dst = append(fmt.Appendf(dst, getterTemplate, a.typ, nullableDoc, a.method), end...)
 		dst = append(fmt.Appendf(dst, setterTemplate, a.typ, a.param, a.method, a.param), end...)

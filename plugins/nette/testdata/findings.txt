@@ -1,0 +1,6 @@
+nette.Service {Name:articles Class:App\Model\ArticleRepository Method:}
+nette.Service {Name:clock Class:App\Model\Clock Method:}
+nette.Service {Name:legacy Class:App\Model\SmtpMailer Method:}
+nette.Service {Name:mailer Class:App\Model\Mailer Method:}
+nette.Service {Name:quoted Class:App\Model\Clock Method:}
+nette.Service {Name:router Class:App\Model\RouterFactory Method:createRouter}

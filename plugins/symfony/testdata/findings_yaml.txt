@@ -1,0 +1,21 @@
+symfony.Service {ID:App\QueryHandler\FindPostHandler Class:App\QueryHandler\FindPostHandler Private:false}
+symfony.Service {ID:app.clock Class:App\Service\Clock Private:false}
+symfony.Service {ID:app.mail Class:App\Service\Mailer Private:false}
+symfony.Service {ID:app.mailer Class:App\Service\Mailer Private:false}
+symfony.Parameter {Name:app.debug Type:bool}
+symfony.Parameter {Name:app.empty Type:array{}}
+symfony.Parameter {Name:app.env Type:int}
+symfony.Parameter {Name:app.limit Type:int}
+symfony.Parameter {Name:app.limits Type:non-empty-array<string, int>}
+symfony.Parameter {Name:app.list Type:non-empty-list<string>}
+symfony.Parameter {Name:app.locale Type:string}
+symfony.Parameter {Name:app.nothing Type:null}
+symfony.Parameter {Name:app.ratio Type:float}
+symfony.Command {Class:App\Command\DynamicCommand Inputs:[{Name:mode Kind:1 Default:null}] Complete:false}
+symfony.Command {Class:App\Command\ExportCommand Inputs:[{Name:target Kind:0 Default:null} {Name:format Kind:1 Default:null}] Complete:true}
+symfony.Command {Class:App\Command\GreetCommand Inputs:[{Name:full-name Kind:0 Default:null} {Name:place Kind:0 Default:null} {Name:extra-names Kind:0 Default:array{}} {Name:loud Kind:1 Default:false} {Name:polite Kind:1 Default:true} {Name:greeting Kind:1 Default:'Hello'} {Name:times Kind:1 Default:null} {Name:tags Kind:1 Default:array{}}] Complete:true}
+symfony.Command {Class:App\Command\ImportCommand Inputs:[{Name:level Kind:1 Default:null} {Name:color Kind:1 Default:null} {Name:only Kind:1 Default:null} {Name:format Kind:1 Default:'json'} {Name:dry-run Kind:1 Default:null} {Name:tags Kind:0 Default:null} {Name:limit Kind:0 Default:10} {Name:file Kind:0 Default:null}] Complete:true}
+symfony.Form {Class:App\Form\PostType Data:App\Entity\Post}
+symfony.Handler {Class:App\MessageHandler\PingHandler Method:onPing Message:}
+symfony.Handler {Class:App\MessageHandler\SendEmailHandler Method: Message:}
+symfony.Handler {Class:App\QueryHandler\FindPostHandler Method: Message:App\Query\FindPost}

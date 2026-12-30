@@ -45,7 +45,7 @@ func (r *resolver) messageTypes() map[string]types.Type {
 			continue
 		}
 		key := token.ToLowerASCII(message)
-		handler := token.ToLowerASCII(h.class + h.method)
+		handler := token.ToLowerASCII(h.Class + h.Method)
 		if prior, ok := seen[key]; ok && prior.handler != handler {
 			returns = types.Type{}
 		}
@@ -58,12 +58,12 @@ func (r *resolver) messageTypes() map[string]types.Type {
 	return out
 }
 
-func (r *resolver) handlerOf(h handler) (string, types.Type, bool) {
-	k, ok := r.cb.Class(h.class)
+func (r *resolver) handlerOf(h Handler) (string, types.Type, bool) {
+	k, ok := r.cb.Class(h.Class)
 	if !ok {
 		return token.TextNone, types.Type{}, false
 	}
-	method := h.method
+	method := h.Method
 	if method == token.TextNone {
 		method = token.TextInvoke
 	}
@@ -71,7 +71,7 @@ func (r *resolver) handlerOf(h handler) (string, types.Type, bool) {
 	if !ok {
 		return token.TextNone, types.Type{}, false
 	}
-	message := h.message
+	message := h.Message
 	if message == token.TextNone {
 		if look.Member().NumParams() == 0 {
 			return token.TextNone, types.Type{}, false

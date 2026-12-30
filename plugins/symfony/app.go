@@ -32,10 +32,6 @@ func Container(path string) Option { return func(app *App) { app.container = pat
 // one that is read, so that what has() and hasParameter() answer is not known.
 func VaryingContainer() Option { return func(app *App) { app.varying = true } }
 
-type handler struct {
-	class, method, message string
-}
-
 type App struct {
 	container  string
 	arena      *types.Arena
@@ -46,14 +42,14 @@ type App struct {
 	parameters map[string]types.Type
 	commands   []command
 	defaults   definition
-	forms      map[string]string
-	handlers   []handler
+	forms      map[string]Form
+	handlers   []Handler
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
 		arena: types.NewArena(), services: map[string]string{}, private: map[string]struct{}{},
-		parameters: map[string]types.Type{}, forms: map[string]string{},
+		parameters: map[string]types.Type{}, forms: map[string]Form{},
 	}
 	for _, option := range options {
 		option(app)

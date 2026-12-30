@@ -124,6 +124,7 @@ When a file changes, `s.Set(path, src)` tells which files to analyze again.
 | What can be typed here? | `s.CompletionsAt` |
 | Which classes extend this one? | `s.Read`, `Subtypes`, `Below` |
 | What does a Laravel config key hold once the app has booted? | `config.Read` |
+| Which services, entities, tables or hooks does the framework know? | `symfony.Discover`, `doctrine.Discover`, ... |
 
 What is told of run time also says what is left open. [Examples](docs/session.md#what-a-tool-can-ask).
 
@@ -142,37 +143,59 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 
 ## Packages
 
+### Whole projects
+
 | Package | Use it to |
 | --- | --- |
 | `session` | Open a project, update its files and get issues, types and variables per file |
 | `fixes` | Get the edits that make an issue go away |
+| `analyzer` | Report type errors, and get the type of any expression |
+| `codex` | Get classes, members and functions with their types across inheritance |
+| `types` | Build, combine and compare PHP types |
+| `stub` | Write a class, function or constant that `codex` knows as PHP |
+
+### Formatting
+
+| Package | Use it to |
+| --- | --- |
 | `format/pint` | Format as Laravel Pint does, from a project's `pint.json` |
 | `format/mago` | Format as mago does, from a project's `mago.toml` |
 | `format/csfixer` | Apply rules of PHP CS Fixer by name |
 | `format` | Turn a formatted file into small edits |
+
+### Frameworks and libraries
+
+| Package | Use it to |
+| --- | --- |
 | `plugins/all` | List every plugin, each applied to the projects that install its packages |
-| `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
-| `lexer` | Turn source into tokens that cover every byte |
-| `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
-| `parser` | Build a tree from source, once or incrementally while it is edited |
-| `cursor` | Find the call argument, array key or member access at a cursor |
-| `names` | Resolve class, function and constant names to fully qualified ones |
-| `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
-| `pcre` | Read what a PCRE pattern captures: its groups and the text each matches; build an input on which it backtracks exponentially |
-| `symbols` | List what a file declares and includes |
-| `consteval` | Evaluate constant expressions without running PHP |
-| `composer` | Read Composer's autoload rules and find a class's file |
-| `hostfs` | Read absolute host paths through an `fs.FS` and compare them as the host does |
-| `project` | Map every class, function and constant to the file PHP would load; `project.Root` opens one from a directory |
-| `builtins` | Get what each PHP version and common extensions declare |
-| `phpfile` | Read the arrays config files return, as framework discovery needs |
-| `types` | Build, combine and compare PHP types |
-| `codex` | Get classes, members and functions with their types across inheritance |
-| `stub` | Write a class, function or constant that `codex` knows as PHP |
-| `analyzer` | Report type errors, and get the type of any expression |
+| `plugins/<name>` | Teach the analyzer what one framework or library does at run time, and list what it finds: services, entities, tables, hooks, ... |
 | `plugins/laravel/discovery` | Read a Laravel app's facade aliases, package providers, config values and model metadata |
 | `plugins/laravel/config` | Read the configuration that a Laravel app has once its providers booted |
-| `plugins/...` | Give the analyzer the run-time behaviour of frameworks and test libraries |
+| `phpfile` | Read the arrays that config files return |
+
+### Reading PHP
+
+| Package | Use it to |
+| --- | --- |
+| `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
+| `lexer` | Turn source into tokens that cover every byte |
+| `parser` | Build a tree from source, once or incrementally while it is edited |
+| `ast` | Read the syntax tree: node views, spans, `ast.Walk`, line and column mapping |
+| `cursor` | Find the call argument, array key or member access at a cursor |
+| `names` | Resolve class, function and constant names to fully qualified ones |
+| `symbols` | List what a file declares and includes |
+| `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
+| `consteval` | Evaluate constant expressions without running PHP |
+| `pcre` | Read what a PCRE pattern captures: its groups and the text each matches; build an input on which it backtracks exponentially |
+
+### Finding code
+
+| Package | Use it to |
+| --- | --- |
+| `project` | Map every class, function and constant to the file PHP would load; `project.Root` opens one from a directory |
+| `composer` | Read Composer's autoload rules and find a class's file |
+| `builtins` | Get what each PHP version and common extensions declare |
+| `hostfs` | Read absolute host paths through an `fs.FS` and compare them as the host does |
 
 ## Documentation
 

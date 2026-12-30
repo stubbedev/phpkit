@@ -34,11 +34,11 @@ const (
 )
 
 var undefinedInputs = [...]analyzer.Code{
-	argumentInput: analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUndefinedArgument, Format: msgUndefinedArgument, PHPStan: idArgumentNotFound}),
-	optionInput:   analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUndefinedOption, Format: msgUndefinedOption, PHPStan: idOptionNotFound}),
+	InputArgument: analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUndefinedArgument, Format: msgUndefinedArgument, PHPStan: idArgumentNotFound}),
+	InputOption:   analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUndefinedOption, Format: msgUndefinedOption, PHPStan: idOptionNotFound}),
 }
 
-var implicitModes = [...]string{argumentInput: flagOptional, optionInput: flagValueNone}
+var implicitModes = [...]string{InputArgument: flagOptional, InputOption: flagValueNone}
 
 type consoleInput struct {
 	typ   types.Type
@@ -51,14 +51,14 @@ type console struct {
 }
 
 var inputGetters = [...][]analyzer.Callee{
-	argumentInput: {{Class: classInput, Name: getArgumentMethod}},
-	optionInput:   {{Class: classInput, Name: getOptionMethod}},
+	InputArgument: {{Class: classInput, Name: getArgumentMethod}},
+	InputOption:   {{Class: classInput, Name: getOptionMethod}},
 }
 
 func (r *resolver) consoleReturns() []extension.Return {
 	out := make([]extension.Return, len(inputGetters))
 	for kind, on := range inputGetters {
-		out[kind] = extension.Return{On: on, Of: r.consoleInput(inputKind(kind))}
+		out[kind] = extension.Return{On: on, Of: r.consoleInput(InputKind(kind))}
 	}
 	return out
 }
@@ -66,7 +66,7 @@ func (r *resolver) consoleReturns() []extension.Return {
 func (r *resolver) consoleChecks() []extension.Check {
 	out := make([]extension.Check, len(inputGetters))
 	for kind, on := range inputGetters {
-		out[kind] = extension.Check{On: on, Run: r.checkInput(inputKind(kind))}
+		out[kind] = extension.Check{On: on, Run: r.checkInput(InputKind(kind))}
 	}
 	return out
 }
@@ -83,7 +83,7 @@ func (r *resolver) inputOf(c analyzer.Call) (*console, int, bool) {
 	return cmd, i, true
 }
 
-func (r *resolver) checkInput(kind inputKind) func(analyzer.Call) {
+func (r *resolver) checkInput(kind InputKind) func(analyzer.Call) {
 	return func(c analyzer.Call) {
 		cmd, i, ok := r.inputOf(c)
 		if !ok || !cmd.complete {
@@ -95,12 +95,12 @@ func (r *resolver) checkInput(kind inputKind) func(analyzer.Call) {
 	}
 }
 
-func (cmd *console) defines(kind inputKind, name string) bool {
+func (cmd *console) defines(kind InputKind, name string) bool {
 	_, ok := cmd.inputs[kind][name]
 	return ok
 }
 
-func (r *resolver) consoleInput(kind inputKind) func(analyzer.Call) (types.Type, bool) {
+func (r *resolver) consoleInput(kind InputKind) func(analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
 		cmd, i, ok := r.inputOf(c)
 		if !ok {
@@ -189,7 +189,7 @@ func (r *resolver) define(cmd *console, inputs []input) {
 			continue
 		}
 		f, ok := r.modeOf(in)
-		early := ok && in.kind == argumentInput && f.has(flagRequired) && !f.has(flagIsArray)
+		early := ok && in.kind == InputArgument && f.has(flagRequired) && !f.has(flagIsArray)
 		cmd.inputs[in.kind][in.name] = consoleInput{typ: r.inputType(in), early: early}
 	}
 }
@@ -227,7 +227,7 @@ func (r *resolver) inputType(in input) types.Type {
 		return types.Type{}
 	}
 	value := r.arena.Import(in.value)
-	if in.kind == argumentInput {
+	if in.kind == InputArgument {
 		return r.argumentType(f, value)
 	}
 	return r.optionType(f, value)

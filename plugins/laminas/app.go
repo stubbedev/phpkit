@@ -51,7 +51,7 @@ func byLoadOrder(a, b string) int {
 
 type registry [numEntryKinds]map[string]string
 
-func (g *registry) set(kind entryKind, name, value string) {
+func (g *registry) set(kind EntryKind, name, value string) {
 	if g[kind] == nil {
 		g[kind] = map[string]string{}
 	}

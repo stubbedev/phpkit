@@ -91,6 +91,7 @@ func (app *App) classDecl(r *reader, src *source, class string, decl symbols.Cla
 				}
 			case extension.HasPrefixFold(name, getterPrefix):
 				if rel, ok := r.relation(returned); ok {
+					rel.getter = strings.Clone(name)
 					app.relations[extension.Member{Class: strings.Clone(class), Name: strings.ToLower(name)}] = rel
 				}
 			}

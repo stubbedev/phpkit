@@ -70,16 +70,16 @@ var sectionKeys = func() map[string]section {
 	return keys
 }()
 
-type entryKind uint8
+type EntryKind uint8
 
 const (
-	aliases entryKind = iota
-	factories
-	invokables
+	Alias EntryKind = iota
+	Factory
+	Invokable
 	numEntryKinds
 )
 
-var entryKeys = map[string]entryKind{keyAliases: aliases, keyFactories: factories, keyInvokables: invokables}
+var entryKeys = map[string]EntryKind{keyAliases: Alias, keyFactories: Factory, keyInvokables: Invokable}
 
 type defaultsSource struct {
 	class    string

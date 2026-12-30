@@ -122,12 +122,12 @@ func (app *App) readServices(s *xmlScanner, aliases map[string]string) {
 func (app *App) readTags(s *xmlScanner, class string) {
 	for t := s.next(); t.kind == xmlStart; t = s.next() {
 		if name, _ := attr(t.attrs, attrName); t.name == elemTag && name == handlerTag {
-			h := handler{class: strings.Clone(class)}
+			h := Handler{Class: strings.Clone(class)}
 			if handles, ok := attr(t.attrs, attrHandles); ok {
-				h.message = strings.Clone(handles)
+				h.Message = strings.Clone(handles)
 			}
 			if method, ok := attr(t.attrs, attrMethod); ok {
-				h.method = strings.Clone(method)
+				h.Method = strings.Clone(method)
 			}
 			app.handlers = append(app.handlers, h)
 		}

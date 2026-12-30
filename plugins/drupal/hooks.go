@@ -32,7 +32,7 @@ type hookSet struct {
 	implementers map[string]bool
 	exact        map[string]bool
 	patterns     [][]string
-	methods      map[string]bool
+	methods      map[string]HookMethod
 }
 
 func readHooks(files reader, apis []string, exts []Extension) (hookSet, error) {
@@ -149,7 +149,8 @@ func (h *hookSet) Contracted(fn analyzer.Callee) bool {
 		return h.implements(fn.Name)
 	}
 	var buf [memberKeyBuffer]byte
-	return h.methods[string(appendMemberKey(buf[:0], fn.Class, fn.Name))]
+	_, hooked := h.methods[string(appendMemberKey(buf[:0], fn.Class, fn.Name))]
+	return hooked
 }
 
 func appendMemberKey(dst []byte, class, method string) []byte {
@@ -175,7 +176,7 @@ func hookClassFiles(fsys fs.FS, exts []Extension) ([]string, error) {
 }
 
 func (h *hookSet) readClasses(files reader, paths []string) error {
-	h.methods = map[string]bool{}
+	h.methods = map[string]HookMethod{}
 	return phpfile.Scan(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(hookAttributeName)) }, func(f *phpfile.File) {
 		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 			decl, ok := ast.As[ast.ClassDecl](n)
@@ -192,7 +193,7 @@ func (h *hookSet) readClasses(files reader, paths []string) error {
 
 func (h *hookSet) addMethods(f *phpfile.File, class string, decl ast.ClassDecl) {
 	for attr := range hookAttributes(f, decl.Attrs()) {
-		h.methods[string(appendMemberKey(nil, class, invokedMethod(f, attr)))] = true
+		h.addMethod(class, invokedMethod(f, attr))
 	}
 	for _, m := range decl.Members().All() {
 		method, ok := ast.As[ast.Method](m)
@@ -200,9 +201,13 @@ func (h *hookSet) addMethods(f *phpfile.File, class string, decl ast.ClassDecl) 
 			continue
 		}
 		for range hookAttributes(f, method.Attrs()) {
-			h.methods[string(appendMemberKey(nil, class, method.Name().Span().Text(f.Src)))] = true
+			h.addMethod(class, method.Name().Span().Text(f.Src))
 		}
 	}
+}
+
+func (h *hookSet) addMethod(class, method string) {
+	h.methods[string(appendMemberKey(nil, class, method))] = HookMethod{Class: strings.Clone(class), Method: strings.Clone(method)}
 }
 
 func invokedMethod(f *phpfile.File, attr ast.Attribute) string {

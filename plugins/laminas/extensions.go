@@ -117,19 +117,19 @@ func (r resolver) service(dst *types.Arena, s section, name string) (types.Type,
 	g := &r.app.registries[s]
 	target := name
 	for range maxDepth {
-		next, ok := g[aliases][target]
+		next, ok := g[Alias][target]
 		if !ok {
 			break
 		}
 		target = next
 	}
-	if class, ok := g[invokables][target]; ok {
+	if class, ok := g[Invokable][target]; ok {
 		target = class
 	}
 	if k, ok := r.cb.Class(target); ok {
 		return dst.Named(k.Name(), types.Exact), true
 	}
-	factory, ok := g[factories][target]
+	factory, ok := g[Factory][target]
 	if !ok {
 		return types.Type{}, false
 	}

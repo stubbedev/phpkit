@@ -12,8 +12,9 @@ import (
 var ErrNotYii = errors.New(msgNotYii)
 
 type relation struct {
-	model string
-	many  bool
+	getter string
+	model  string
+	many   bool
 }
 
 type App struct {

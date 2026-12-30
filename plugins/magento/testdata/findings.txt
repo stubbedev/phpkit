@@ -1,0 +1,9 @@
+magento.Preference {For:Magento\Catalog\Api\Data\ProductInterface Type:Magento\Catalog\Model\Product}
+magento.Preference {For:Magento\Catalog\Api\Data\ProductSearchResultsInterface Type:Magento\Catalog\Api\Data\ProductSearchResults}
+magento.Preference {For:Magento\Catalog\Api\ProductRepositoryInterface Type:Magento\Catalog\Model\Missing}
+magento.Preference {For:Magento\Framework\ObjectManagerInterface Type:Magento\Framework\App\ObjectManager}
+magento.Preference {For:Vendor\Shop\Api\Data\StockInterface Type:Vendor\Shop\Model\Stock}
+magento.ExtensionAttribute {Of:Magento\Catalog\Api\Data\ProductInterface Name:StockItem Type:\Vendor\Shop\Api\Data\StockInterface}
+magento.ExtensionAttribute {Of:Magento\Catalog\Api\Data\ProductInterface Name:Tags Type:string[]}
+magento.ExtensionAttribute {Of:Magento\Catalog\Api\Data\ProductInterface Name:IsFeatured Type:bool}
+magento.ExtensionAttribute {Of:Vendor\Shop\Api\Data\StockInterface Name:WarehouseCode Type:string}

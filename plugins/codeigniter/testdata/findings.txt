@@ -1,0 +1,14 @@
+string App\Models\NewsModel
+string App\Models\ObjectModel
+string CodeIgniter\BaseModel
+codeigniter.Column {Table:news Name:id Type:__benevolent<int|numeric-string>}
+codeigniter.Column {Table:news Name:title Type:string}
+codeigniter.Column {Table:news Name:body Type:string|null}
+codeigniter.Column {Table:news Name:views Type:__benevolent<int|numeric-string>}
+codeigniter.Column {Table:news Name:score Type:float|numeric-string|null}
+codeigniter.Column {Table:news Name:published Type:__benevolent<int|numeric-string>}
+codeigniter.Column {Table:news Name:tags Type:string}
+codeigniter.Column {Table:news Name:created_at Type:string|null}
+codeigniter.Column {Table:users Name:id Type:__benevolent<int|numeric-string>}
+codeigniter.Column {Table:users Name:email Type:string}
+codeigniter.Column {Table:users Name:nickname Type:string|null}

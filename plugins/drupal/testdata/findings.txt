@@ -1,0 +1,32 @@
+drupal.Service {ID:Drupal\Core\Config\ConfigFactoryInterface Class:Drupal\Core\Config\ConfigFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:Drupal\Core\Logger\LoggerChannelFactory Class:Drupal\Core\Logger\LoggerChannelFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:Drupal\mymod\Greeter Class:Drupal\mymod\Greeter FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:aliased.long Class:Drupal\Core\Config\ConfigFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:config.factory Class:Drupal\Core\Config\ConfigFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:double.quoted Class:Drupal\Core\Config\ConfigFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:entity_type.manager Class:Drupal\Core\Entity\EntityTypeManager FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:flow.service Class:Drupal\Core\Config\ConfigFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:logger.channel.cron Class: FactoryClass: FactoryService:logger.factory FactoryMethod:get}
+drupal.Service {ID:logger.channel.default Class:Drupal\Core\Logger\LoggerChannel FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:logger.channel.listed Class: FactoryClass: FactoryService:logger.factory FactoryMethod:get}
+drupal.Service {ID:logger.channel.php Class: FactoryClass: FactoryService:logger.factory FactoryMethod:get}
+drupal.Service {ID:logger.channel.static Class: FactoryClass:Drupal\Core\Logger\LoggerChannelFactory FactoryService: FactoryMethod:create}
+drupal.Service {ID:logger.channel_base Class:Drupal\Core\Logger\LoggerChannel FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:logger.factory Class:Drupal\Core\Logger\LoggerChannelFactory FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:missing.class Class:Drupal\Core\Missing FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:mymod.child Class:Drupal\mymod\Greeter FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:mymod.greeter Class:Drupal\mymod\Greeter FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:mymod.greeter_alias Class:Drupal\mymod\Greeter FactoryClass: FactoryService: FactoryMethod:}
+drupal.Service {ID:node.grant_storage Class:Drupal\node\NodeGrantDatabaseStorage FactoryClass: FactoryService: FactoryMethod:}
+drupal.EntityType {ID:date_format Class:Drupal\Core\Datetime\Entity\DateFormat Config:true Storage:Drupal\Core\Config\Entity\ConfigEntityStorage Access:Drupal\Core\Entity\EntityAccessControlHandler ViewBuilder: ListBuilder:}
+drupal.EntityType {ID:mymod_setting Class:Drupal\mymod\Entity\Setting Config:true Storage:Drupal\mymod\SettingStorage Access:Drupal\Core\Entity\EntityAccessControlHandler ViewBuilder: ListBuilder:}
+drupal.EntityType {ID:node Class:Drupal\node\Entity\Node Config:false Storage:Drupal\node\NodeStorage Access:Drupal\node\NodeAccessControlHandler ViewBuilder: ListBuilder:Drupal\node\NodeListBuilder}
+drupal.EntityType {ID:user Class:Drupal\user\Entity\User Config:false Storage:Drupal\Core\Entity\Sql\SqlContentEntityStorage Access:Drupal\user\UserAccessControlHandler ViewBuilder: ListBuilder:}
+string cron
+string entity_insert
+string form_alter
+string install
+string node_access
+drupal.HookMethod {Class:Drupal\node\Hook\NodeCron Method:run}
+drupal.HookMethod {Class:Drupal\node\Hook\NodeHooks Method:access}
+drupal.HookMethod {Class:Drupal\node\Hook\NodeQueue Method:process}

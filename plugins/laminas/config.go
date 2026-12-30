@@ -235,7 +235,7 @@ func (r *reader) serviceConfig(s section, sc *scope, a ast.Array) {
 	}
 }
 
-func (r *reader) entries(s section, kind entryKind, sc *scope, a ast.Array) {
+func (r *reader) entries(s section, kind EntryKind, sc *scope, a ast.Array) {
 	for _, item := range a.Items().All() {
 		value, isText := sc.f.Text(item.Value())
 		name, named := sc.f.Text(item.Key())

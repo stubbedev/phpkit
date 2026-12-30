@@ -1,0 +1,15 @@
+yii.Component {ID:broken Classes:[]}
+yii.Component {ID:db Classes:[yii\db\Connection]}
+yii.Component {ID:mailer Classes:[app\components\Mailer]}
+yii.Component {ID:payments Classes:[app\components\ConsolePayments app\components\Payments]}
+yii.Component {ID:profiler Classes:[app\components\Profiler]}
+yii.Component {ID:queue Classes:[app\components\Queue]}
+yii.Component {ID:request Classes:[]}
+yii.Component {ID:user Classes:[]}
+yii.Definition {ID:paymentGateway Class:app\components\Payments}
+yii.Definition {ID:yii\mail\MailerInterface Class:app\components\Mailer}
+string app\models\User
+yii.Behaviors {Class:app\models\User Classes:[yii\behaviors\TimestampBehavior app\behaviors\SoftDeleteBehavior]}
+yii.Relation {Class:app\models\Order Getter:getUser Model:app\models\User Many:false}
+yii.Relation {Class:app\models\User Getter:getOrders Model:app\models\Order Many:true}
+yii.Relation {Class:app\models\User Getter:getProfile Model:app\models\Profile Many:false}

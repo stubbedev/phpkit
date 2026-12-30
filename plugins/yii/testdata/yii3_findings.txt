@@ -1,0 +1,8 @@
+yii.Definition {ID:App\Mail\MailerInterface Class:App\Mail\SmtpMailer}
+yii.Definition {ID:Yiisoft\Cache\CacheInterface Class:Yiisoft\Cache\Cache}
+yii.Definition {ID:cache.default Class:Yiisoft\Cache\Cache}
+yii.Definition {ID:clock Class:App\Clock\SystemClock}
+yii.Definition {ID:clock.frozen Class:App\Clock\SystemClock}
+yii.Definition {ID:clock.lazy Class:App\Clock\SystemClock}
+yii.Definition {ID:mailer.backup Class:App\Mail\SmtpMailer}
+yii.Definition {ID:mailer.smtp Class:App\Mail\MailerInterface}
