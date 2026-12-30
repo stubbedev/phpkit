@@ -100,6 +100,8 @@ type Code struct {
 	// Jumps are those that can be reached, by their unit, their line and the order of the
 	// instructions. PHP compiles some twice, in arguments of a function that it may call either way.
 	Jumps []Jump
+	// order has the units but the file in the order in which they are compiled, some twice.
+	order []uint32
 }
 
 // Read tells what PHP makes of a file.
@@ -107,7 +109,7 @@ func Read(source Source, known Declarations) Code {
 	c := newCompiler(source, known)
 	c.file()
 	slices.SortStableFunc(c.jumps, inOrder)
-	return Code{Lines: c.executable(), Jumps: c.jumps}
+	return Code{Lines: c.executable(), Jumps: c.jumps, order: c.order}
 }
 
 func (c *compiler) executable() []uint32 {

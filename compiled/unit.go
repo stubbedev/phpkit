@@ -30,6 +30,8 @@ type compiler struct {
 	live  bool
 	lines []uint64
 	jumps []Jump
+	// order has the units as PHP compiles them, some twice.
+	order []uint32
 	index branches.Index
 	// folded are the constant expressions that PHP replaced before it compiled them, which then
 	// have the line that it was at.
@@ -89,6 +91,7 @@ func newCompiler(source Source, known Declarations) *compiler {
 	c := &compiler{Source: source, known: known, at: ast.NewLines(source.Text), live: true, line: 1, evaluator: consteval.New(source.Text, source.Names, consteval.Options{})}
 	c.lines = make([]uint64, len(c.at)/wordBits+2)
 	c.jumps = make([]Jump, 0, len(source.Branches.Branches))
+	c.order = make([]uint32, 0, len(source.Branches.Units))
 	c.index = branches.NewIndex(&source.Branches)
 	return c
 }
@@ -162,6 +165,7 @@ func (c *compiler) function(of unitScope, node ast.Node, params ast.Nodes[ast.Pa
 	c.live, c.folding, c.writing = true, 0, false
 	c.unit = of
 	c.unit.index = uint32(c.unitOf(node))
+	c.order = append(c.order, c.unit.index)
 	for _, p := range params.All() {
 		c.line = c.typedLine(p.Type(), p.Var().Span())
 	}

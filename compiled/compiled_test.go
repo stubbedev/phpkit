@@ -2,6 +2,7 @@ package compiled_test
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -30,6 +31,15 @@ const (
 	pcovFields     = 2
 	opcodeFields   = 3
 	locatedFields  = 11
+	closureCases   = "closures.cases"
+	closureFields  = 5
+	memberCases    = "members.cases"
+	memberFields   = 6
+	loopCases      = "looped.cases"
+	loopFields     = 6
+	rankFormat     = "%d-%d#%d"
+	errCalled      = "%s: %s is at %s, want %s"
+	errMember      = "want %v among %v"
 	nowhere        = "-"
 	spanFormat     = "%d:%d-%d:%d"
 	errLines       = "%s: got lines\n%v, want\n%v"
@@ -248,4 +258,79 @@ func TestReadAllocatesNothingPerNode(t *testing.T) {
 	if got := testing.AllocsPerRun(measured, func() { compiled.Read(of, known) }); got > allocations {
 		t.Errorf(errAllocated, statements, of.Tree.NumNodes(), got)
 	}
+}
+
+func lined(l compiled.Lines) string { return fmt.Sprintf(rankFormat, l.First, l.Last, l.Rank) }
+
+func TestClosuresAreRankedAsPHPCompilesThem(t *testing.T) {
+	known := declarations()
+	for _, fields := range casefile.Fixed(t, closureCases, closureFields) {
+		s := read(t, known, fields[0])
+		want := compiled.Lines{First: uint32(casefile.Int(t, fields[1])), Last: uint32(casefile.Int(t, fields[2])), Rank: uint32(casefile.Int(t, fields[3]))}
+		called := s.code.Called(s.Source)
+		at := slices.IndexFunc(s.Branches.Units, func(u branches.Unit) bool {
+			return closure(u.Kind) && strings.HasPrefix(s.Text[u.Span.Start:], fields[4]) && s.line(u.Span.Start) == want.First
+		})
+		if at < 0 {
+			t.Errorf(errUnit, fields[0], fields[4])
+		} else if called[at].At != want {
+			t.Errorf(errCalled, fields[0], fields[4], lined(called[at].At), lined(want))
+		}
+	}
+}
+
+func or(text string) string {
+	if text == token.TextNone {
+		return nowhere
+	}
+	return text
+}
+
+func TestMembersAreCalledAsPHPNamesThem(t *testing.T) {
+	known := declarations()
+	for _, want := range casefile.Fixed(t, memberCases, memberFields) {
+		s := read(t, known, want[0])
+		var got [][]string
+		for _, one := range s.code.Called(s.Source) {
+			got = append(got, []string{want[0], or(one.Class), lined(one.Made), or(one.Name), or(one.Hook), s.span(one.Declared)})
+		}
+		if !slices.ContainsFunc(got, func(one []string) bool { return slices.Equal(one, want) }) {
+			t.Errorf(errMember, want, got)
+		}
+	}
+}
+
+func TestLoopsAreLedBack(t *testing.T) {
+	known := declarations()
+	cases := casefile.Fixed(t, loopCases, loopFields)
+	shapes := map[string]compiled.Shape{branches.KindForeach.String(): compiled.ShapeForeach, branches.KindDoWhile.String(): compiled.ShapeAfter}
+	for file := range maps.Keys(byFile(cases)) {
+		s := read(t, known, file)
+		of := byFile(cases)[file]
+		seen := make([]compiled.Loop, len(of))
+		for i, c := range of {
+			shape, is := shapes[c[4]]
+			if !is {
+				shape = compiled.ShapeBefore
+			}
+			seen[i] = compiled.Loop{At: uint32(casefile.Int(t, c[2])), Line: uint32(casefile.Int(t, c[3])), Shape: shape}
+		}
+		for i, at := range s.code.LocateLoops(nil, s.Branches, s.unit(t, of[0][1]), seen) {
+			got := nowhere
+			if at != compiled.None {
+				got = s.span(s.Branches.Branches[at].Span)
+			}
+			if got != of[i][5] {
+				t.Errorf(errCalled, file, of[i][3], got, of[i][5])
+			}
+		}
+	}
+}
+
+func byFile(cases [][]string) map[string][][]string {
+	files := map[string][][]string{}
+	for _, c := range cases {
+		files[c[0]] = append(files[c[0]], c)
+	}
+	return files
 }

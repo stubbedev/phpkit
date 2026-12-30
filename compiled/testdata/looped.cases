@@ -1,0 +1,7 @@
+# Loops as an extension lists them, and the span of the branch that each is.
+# file unit at line kind span
+loops.php loops 1 4 For 4:5-6:6
+loops.php loops 2 7 For -
+loops.php loops 3 10 While 10:5-12:6
+loops.php loops 4 15 DoWhile 13:5-15:22
+loops.php loops 5 16 Foreach 16:5-18:6

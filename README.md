@@ -208,9 +208,9 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `names` | Resolve class, function and constant names to fully qualified ones |
 | `symbols` | List what a file declares and includes |
 | `branches` | List every condition, operator, loop, match, switch, catch and finally of a file, and what each may come to |
-| `branches/ruledout` | Tell which of these outcomes cannot come about by the types there, and why |
+| `branches/ruledout` | Tell which of these outcomes cannot come about and which lines cannot run by the types there, and why |
 | `branches/paths` | Count and list the ways through a function, and tell those that contradict themselves |
-| `compiled` | Tell on which lines PHP puts instructions, as PCOV counts them, which of them jump, and lead what an extension saw back to an outcome |
+| `compiled` | Tell on which lines PHP puts instructions, as PCOV counts them, which of them jump, by what names it knows functions and closures, and lead what an extension saw back to an outcome or a loop |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
 | `gherkin` | Read `.feature` files in any language: scenarios, steps, tags, rows of examples |
 | `consteval` | Evaluate constant expressions without running PHP |
