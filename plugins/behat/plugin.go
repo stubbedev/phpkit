@@ -118,9 +118,15 @@ func (f *finder) Find(dst *tests.Table, path string) error {
 	}
 	lines := ast.NewLines(file.Src)
 	shown := relative(f.project, path)
-	file.Find(dst, func(run gherkin.Run) tests.ID {
+	file.Find(dst, func(test *tests.Test, run gherkin.Run) {
 		line, _ := lines.Position(file.Span(run).Start)
-		return tests.ID{Class: shown, Name: strconv.Itoa(line + 1)}
+		test.ID = tests.ID{Class: shown, Name: strconv.Itoa(line + 1)}
+		if run.Row >= 0 {
+			own := file.Rows[run.Row].Tags
+			for _, tag := range file.Tags[own.From:own.To] {
+				test.Groups = append(test.Groups, tag.Name)
+			}
+		}
 	})
 	return nil
 }

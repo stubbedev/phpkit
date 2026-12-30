@@ -1,0 +1,14 @@
+{
+    "name": "shop/shop",
+    "autoload": {
+        "psr-4": {
+            "Shop\\": "src/Shop/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        },
+        "classmap": ["stubs/", "modules/"]
+    }
+}

@@ -49,7 +49,7 @@ type Runner struct {
 func NewRunner(p plugins.Project) Runner { return Runner{project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
-	f := &finder{cb: cb, files: map[string]*codex.File{}, marks: newMarker(cb, files)}
+	f := &finder{Reader: NewReader(cb, files), files: map[string]*codex.File{}}
 	for file := range cb.Files() {
 		f.files[file.Path()] = file
 	}
@@ -57,13 +57,8 @@ func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error
 }
 
 type finder struct {
-	cb      *codex.Codebase
-	files   map[string]*codex.File
-	marks   *marker
-	classes []codex.Class
-	own     []codex.Lookup
-	class   []mark
-	method  []mark
+	*Reader
+	files map[string]*codex.File
 }
 
 func (f *finder) Find(dst *tests.Table, path string) error {
@@ -71,17 +66,58 @@ func (f *finder) Find(dst *tests.Table, path string) error {
 	if !ok {
 		return nil
 	}
-	decl := k.Decl()
-	var err error
-	if f.class, err = f.marks.read(f.class[:0], decl.Attributes(), tests.Place{File: path, Span: decl.Span()}); err != nil {
+	return f.Class(dst, k)
+}
+
+// Reader reads what PHPUnit makes of a class, for what runs PHPUnit's tests beside its own.
+type Reader struct {
+	cb      *codex.Codebase
+	marks   *marker
+	classes []codex.Class
+	own     []codex.Lookup
+	class   []mark
+	method  []mark
+}
+
+func NewReader(cb *codex.Codebase, files tests.Files) *Reader {
+	return &Reader{cb: cb, marks: newMarker(cb, files)}
+}
+
+// Class adds the tests and hooks of a class that extends PHPUnit's TestCase.
+func (f *Reader) Class(dst *tests.Table, k codex.Class) error {
+	at, err := f.readClass(k)
+	if err != nil {
 		return err
 	}
-	f.unread(dst, f.class, tests.Place{File: path, Span: decl.NameSpan()})
-	for look := range f.methods(k) {
+	f.unread(dst, f.class, tests.Place{File: at.File, Span: k.Decl().NameSpan()})
+	for look := range f.Methods(k) {
 		if err := f.member(dst, k, look); err != nil {
 			return err
 		}
 	}
+	return nil
+}
+
+func (f *Reader) readClass(k codex.Class) (at tests.Place, err error) {
+	decl := k.Decl()
+	at = tests.Place{File: decl.File().Path(), Span: decl.Span()}
+	f.class, err = f.marks.read(f.class[:0], decl.Attributes(), at)
+	return at, err
+}
+
+// Cover adds to a test, which may be of any class, what PHPUnit's attributes and tags say that it
+// covers and uses.
+func (f *Reader) Cover(test *tests.Test, k codex.Class, look codex.Lookup) error {
+	if _, err := f.readClass(k); err != nil {
+		return err
+	}
+	var err error
+	if f.method, err = f.marks.read(f.method[:0], look.Member().Attributes(), placeOf(look)); err != nil {
+		return err
+	}
+	var said tests.Test
+	f.describe(&said, k)
+	test.Targets, test.CoversNothing = append(test.Targets, said.Targets...), said.CoversNothing
 	return nil
 }
 
@@ -109,9 +145,9 @@ func endsWithFold(name, end string) bool {
 	return len(name) >= len(end) && strings.EqualFold(name[len(name)-len(end):], end)
 }
 
-// methods gives the methods of a class that its own code or that of its tests declares, those of
+// Methods gives the methods of a class that its own code or that of its tests declares, those of
 // the class furthest up first, as PHPUnit orders tests.
-func (f *finder) methods(k codex.Class) iter.Seq[codex.Lookup] {
+func (f *Reader) Methods(k codex.Class) iter.Seq[codex.Lookup] {
 	f.classes = f.classes[:0]
 	for at, ok := k, true; ok && !strings.EqualFold(at.Name(), ClassTestCase); at, ok = f.cb.Class(at.Decl().Parent()) {
 		f.classes = append(f.classes, at)
@@ -153,7 +189,7 @@ func placeOf(look codex.Lookup) tests.Place {
 	return tests.Place{File: m.File().Path(), Span: m.Span()}
 }
 
-func (f *finder) member(dst *tests.Table, k codex.Class, look codex.Lookup) error {
+func (f *Reader) member(dst *tests.Table, k codex.Class, look codex.Lookup) error {
 	at := placeOf(look)
 	var err error
 	if f.method, err = f.marks.read(f.method[:0], look.Member().Attributes(), at); err != nil {
@@ -175,7 +211,7 @@ func (f *finder) member(dst *tests.Table, k codex.Class, look codex.Lookup) erro
 
 func isTest(m mark) bool { return m.kind == markTest }
 
-func (f *finder) hook(look codex.Lookup) (tests.HookKind, bool) {
+func (f *Reader) hook(look codex.Lookup) (tests.HookKind, bool) {
 	for _, h := range templateHooks {
 		if strings.EqualFold(h.method, look.Name()) {
 			return h.kind, true
@@ -189,7 +225,7 @@ func (f *finder) hook(look codex.Lookup) (tests.HookKind, bool) {
 	return 0, false
 }
 
-func (f *finder) unread(dst *tests.Table, marks []mark, at tests.Place) {
+func (f *Reader) unread(dst *tests.Table, marks []mark, at tests.Place) {
 	for _, m := range marks {
 		if m.unread {
 			dst.Unread = append(dst.Unread, tests.Unread{Place: at, Part: m.part()})
@@ -197,7 +233,7 @@ func (f *finder) unread(dst *tests.Table, marks []mark, at tests.Place) {
 	}
 }
 
-func (f *finder) describe(test *tests.Test, k codex.Class) {
+func (f *Reader) describe(test *tests.Test, k codex.Class) {
 	var defaults [2]string
 	for _, m := range f.class {
 		if m.kind == markDefault {

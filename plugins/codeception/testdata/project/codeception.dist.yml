@@ -1,0 +1,16 @@
+namespace: Tests
+paths:
+  tests: tests
+  output: tests/_output
+  data: tests/_data
+  support: tests/Support
+bootstrap: start.php
+suites:
+  inline:
+    path: api/Member
+coverage:
+  enabled: true
+  include:
+    - src/*
+    - src/Shop/Order*.php
+  exclude: [src/Shop/Kernel.php]

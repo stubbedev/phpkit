@@ -1,0 +1,68 @@
+method Billing\BillTest:testBill at modules/Billing/tests/unit/BillTest.php:7
+  base Codeception\Test\Unit
+call CheckoutCept at tests/acceptance/CheckoutCept.php:1
+  title pay for an order
+  base 
+  groups checkout, slow
+  needs Tests\api\LoginCest::signIn
+method Tests\api\LoginCest:seeHTTPError at tests/api/LoginCest.php:17
+  title see http error
+  base Tests\api\LoginCest
+  groups api, account
+  covers method Shop\Order::total
+method Tests\api\LoginCest:signIn at tests/api/LoginCest.php:29
+  title sign in as a member
+  base Tests\api\LoginCest
+  groups api, account, slow
+  covers method Shop\Order::total
+method Tests\api\LoginCest:signOut at tests/api/LoginCest.php:36
+  title test signing out
+  base Tests\api\LoginCest
+  data list  at tests/api/LoginCest.php:36
+  data list  at tests/api/LoginCest.php:36
+  groups api, account
+  needs Tests\api\LoginCest::signIn
+  needs Tests\api\Member\ProfileCest::show
+  covers method Shop\Order::total
+method Tests\api\LoginCest:stay at tests/api/LoginCest.php:50
+  base Tests\api\LoginCest
+  data list  at tests/api/LoginCest.php:50
+  data list  at tests/api/LoginCest.php:50
+  groups api, account, slow
+  needs Tests\api\LoginCest::signIn
+  covers method Shop\Order::total
+method Tests\api\LoginCest:visit at tests/api/LoginCest.php:52
+  base Tests\api\LoginCest
+  data method Tests\api\LoginCest::members at tests/api/LoginCest.php:58
+  groups api, account, Tests\api\LoginCest
+  covers method Shop\Order::total
+method Tests\api\Member\ProfileCest:show at tests/api/Member/ProfileCest.php:10
+  base Tests\api\Member\ProfileCest
+  data method Tests\api\Shared::rows at tests/api/Shared.php:7
+method Tests\api\Member\ProfileCest:named at tests/api/Member/ProfileCest.php:12
+  base Tests\api\Member\ProfileCest
+method Tests\unit\OrderTest:testTotal at tests/unit/OrderTest.php:16
+  base Codeception\Test\Unit
+  data method Tests\unit\OrderTest::totals at tests/unit/OrderTest.php:20
+  groups totals, fast
+  covers class Shop\Order
+method Tests\unit\OtherTest:testOther at tests/unit/OrderTest.php:28
+  base Codeception\Test\Unit
+scenario orders:Orders: an empty one at tests/acceptance/orders.feature:11
+  base 
+  groups shop, billing, fast
+scenario orders:Totals of <count> | 1, 3 at tests/acceptance/orders.feature:29
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+scenario orders:Totals of <count> | 2, 6 at tests/acceptance/orders.feature:31
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+scenario orders:Totals of <count> | 100, 300 at tests/acceptance/orders.feature:36
+  title Totals of <count>
+  base 
+  groups shop, billing, table, slow
+before each Tests\api\LoginCest::_before at tests/api/LoginCest.php:15
+after each Tests\api\LoginCest::_failed at tests/api/LoginCest.php:27
+before each Tests\unit\OrderTest::setUp at tests/unit/OrderTest.php:14

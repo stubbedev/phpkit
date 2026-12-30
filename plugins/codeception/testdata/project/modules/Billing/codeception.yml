@@ -1,0 +1,2 @@
+namespace: Billing
+paths: { tests: tests, output: tests, data: tests, support: tests }

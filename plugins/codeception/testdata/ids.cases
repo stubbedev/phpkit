@@ -1,0 +1,10 @@
+# written class name data whether it is one
+Tests\LoginCest:signIn Tests\LoginCest signIn "" true
+Tests\LoginCest:signIn:7dc2825 Tests\LoginCest signIn 7dc2825 true
+Tests\LoginCest:signIn:firefox:7dc2825 Tests\LoginCest signIn firefox:7dc2825 true
+CheckoutCept "" CheckoutCept "" true
+Checkout "" Checkout "" false
+"orders:Orders: an empty one" orders "Orders: an empty one" "" true
+"orders:Totals of <count> | 1, 3" orders "Totals of <count> | 1, 3" "" true
+:signIn "" "" "" false
+Tests\LoginCest: "" "" "" false

@@ -22,7 +22,7 @@ func Paths(p plugins.Project) ([]string, error) {
 	var found []string
 	dir, vendor := p.Autoload.Dir(), p.Autoload.VendorDir()
 	err := hostfs.Walk(p.Host.FS, dir, func(abs string, isDir bool) bool {
-		name := hostfs.Name(abs)
+		name := filepath.Base(abs)
 		if isDir {
 			return abs == dir || abs != vendor && name != nodeModules && !strings.HasPrefix(name, hidden)
 		}
@@ -59,19 +59,15 @@ func (f *File) Span(run gherkin.Run) ast.Span {
 	return f.Scenarios[run.Scenario].Span
 }
 
-// Find adds the tests of the file, whose IDs the runner makes.
-func (f *File) Find(dst *tests.Table, id func(gherkin.Run) tests.ID) {
+// Find adds the tests of the file. The runner gives each its ID, and may say more of it.
+func (f *File) Find(dst *tests.Table, complete func(*tests.Test, gherkin.Run)) {
 	for run := range f.Runs() {
 		scenario := f.Scenarios[run.Scenario]
-		test := tests.Test{ID: id(run), File: f.Path, Span: f.Span(run), Title: scenario.Title, Kind: tests.KindScenario}
+		test := tests.Test{File: f.Path, Span: f.Span(run), Title: scenario.Title, Kind: tests.KindScenario}
 		for tag := range f.TagsOf(scenario) {
 			test.Groups = append(test.Groups, tag.Name)
 		}
-		if run.Row >= 0 {
-			for _, tag := range f.Tags[f.Rows[run.Row].Tags.From:f.Rows[run.Row].Tags.To] {
-				test.Groups = append(test.Groups, tag.Name)
-			}
-		}
+		complete(&test, run)
 		dst.Tests = append(dst.Tests, test)
 	}
 }

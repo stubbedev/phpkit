@@ -1,0 +1,32 @@
+settings codeception.yml
+bootstrap tests/start.php
+suite Tests.inline
+  include tests/api/Member "" "Cept.php" 
+  include tests/api/Member "" "Cest.php" 
+  include tests/api/Member "" "Test.php" 
+  include tests/api/Member "" ".feature" 
+suite Tests.acceptance
+  include tests/acceptance "" "Cept.php" 
+  include tests/acceptance "" "Cest.php" 
+  include tests/acceptance "" "Test.php" 
+  include tests/acceptance "" ".feature" 
+suite Tests.api
+  include tests/api "" "Cept.php" 
+  include tests/api "" "Cest.php" 
+  include tests/api "" "Test.php" 
+  include tests/api "" ".feature" 
+suite Tests.unit
+  include tests/unit "" "Cept.php" 
+  include tests/unit "" "Cest.php" 
+  include tests/unit "" "Test.php" 
+  include tests/unit "" ".feature" 
+suite Billing.unit
+  include modules/Billing/tests/unit "" "Cept.php" 
+  include modules/Billing/tests/unit "" "Cest.php" 
+  include modules/Billing/tests/unit "" "Test.php" 
+  include modules/Billing/tests/unit "" ".feature" 
+source
+  include src "" ".php" 
+  include src/Shop "Order" ".php" 
+  include lib "" ".inc" 
+  exclude src/Shop/Kernel.php "" ".php" 

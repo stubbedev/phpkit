@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/plugins/assert"
 	"github.com/stubbedev/phpkit/plugins/behat"
 	"github.com/stubbedev/phpkit/plugins/cakephp"
+	"github.com/stubbedev/phpkit/plugins/codeception"
 	"github.com/stubbedev/phpkit/plugins/codeigniter"
 	"github.com/stubbedev/phpkit/plugins/doctrine"
 	"github.com/stubbedev/phpkit/plugins/drupal"
@@ -30,7 +31,7 @@ import (
 // packages.
 func Plugins() plugins.Set {
 	return plugins.Set{
-		assert.Plugin(), behat.Plugin(), cakephp.Plugin(), codeigniter.Plugin(), doctrine.Plugin(), drupal.Plugin(), laminas.Plugin(), laravel.Plugin(),
+		assert.Plugin(), behat.Plugin(), cakephp.Plugin(), codeception.Plugin(), codeigniter.Plugin(), doctrine.Plugin(), drupal.Plugin(), laminas.Plugin(), laravel.Plugin(),
 		magento.Plugin(), mockery.Plugin(), nette.Plugin(), pest.Plugin(), phpunit.Plugin(), prophecy.Plugin(), scripts.Plugin(), shopware.Plugin(), symfony.Plugin(), wordpress.Plugin(), twig.Plugin(), yii.Plugin(),
 	}
 }

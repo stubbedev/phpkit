@@ -5,6 +5,7 @@
 "beberlei/assert"  ""  ""  "assert scripts"
 "behat/behat"  ""  ""  "behat scripts"
 "cakephp/cakephp"  ""  ""  "cakephp scripts"
+"codeception/codeception"  ""  ""  "codeception scripts"
 "codeigniter4/framework"  ""  ""  "codeigniter scripts"
 "doctrine/orm"  ""  ""  "doctrine scripts"
 "doctrine/mongodb-odm"  ""  ""  "doctrine scripts"

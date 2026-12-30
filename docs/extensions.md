@@ -399,6 +399,7 @@ index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pas
 | `nette` | DI services, components, validators, `Html` magic |
 | `phpunit`, `mockery`, `prophecy` | mocks, stubs, prophecies, assertion narrowing; data provider checks |
 | `pest` | the tests of a file: `it()`, `test()`, `describe()`, datasets, hooks, `tests/Pest.php` |
+| `codeception` | the tests of Cest classes, Cepts, `.feature` files and PHPUnit classes, the suites of `codeception.yml` and `*.suite.yml` |
 | `behat` | the scenarios of `.feature` files, the hooks of contexts, the suites of `behat.php` and `behat.yml` |
 | `assert` | narrowing after webmozart/assert and beberlei/assert |
 | `scripts` | nothing; it tells what Composer runs and adds binaries without an extension to the sources |
