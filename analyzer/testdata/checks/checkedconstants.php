@@ -27,3 +27,15 @@ function inFunction(): void
     takes(CHECKED_GLOBAL);
     takes(\CHECKED_NEVER);
 }
+
+function byEitherName(): int
+{
+    if (PHP_OS_FAMILY === 'Windows') {
+        return \PHP_OS_FAMILY === 'Linux' ? 1 : 2;
+    }
+    if (\PHP_VERSION_ID < 80200) {
+        return 3;
+    }
+
+    return PHP_VERSION_ID < 80100 ? 4 : 5;
+}

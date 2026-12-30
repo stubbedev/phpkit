@@ -252,6 +252,8 @@ castable.php:54:10 uncastable-array-values argument #2 of implode expects an arr
 castable.php:56:5 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
 checkedconstants.php:17:7 possibly-invalid-argument argument $path of CheckedConstants\takes expects string, non-empty-string|false given
 checkedconstants.php:28:11 possibly-invalid-argument argument $path of CheckedConstants\takes expects string, non-empty-string|false given
+checkedconstants.php:34:16 impossible-condition \PHP_OS_FAMILY === 'Linux' is always false
+checkedconstants.php:40:12 impossible-condition PHP_VERSION_ID < 80100 is always false
 classmembers.php:5:1 missing-parameter-type ClassMembers\Case1\f has parameter $x with no type
 classmembers.php:5:1 missing-return-type ClassMembers\Case1\f has no return type
 classmembers.php:9:1 missing-return-type ClassMembers\Case2\f has no return type
