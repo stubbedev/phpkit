@@ -343,6 +343,10 @@ func uses(ctx context.Context, s *session.Session) error {
   `php://builtins/classes/ArrayObject.php` for it, and `Session.Source(path)` its text: the
   class, function or constant as PHP, with the types that phpkit knows of it in docblocks.
   `Location.Builtin` tells such a place from one in a file.
+- `fixes.For(session, path, inspection, issue)` gives the changes that make an issue go away,
+  each with a title and its edits: an import for an unknown class, function or constant, the
+  missing methods of a class, the right case of a name, an attribute, a cast or a `?->` that
+  is not needed. `fixes.Codes` lists the rules that have some.
 - `Session.Rename(ctx, name, symbols...)` gives the edits that write a new name in each
   file, as `ast.TextEdits`, whose `Apply` makes them, and the new path of a file that is
   named after its class. It takes in docblock types, callables like `[$object, 'name']`,

@@ -144,6 +144,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | Package | Use it to |
 | --- | --- |
 | `session` | Open a project, update its files and get issues, types and variables per file |
+| `fixes` | Get the edits that make an issue go away |
 | `plugins/all` | List every plugin, each applied to the projects that install its packages |
 | `token` | Name token kinds and PHP versions (`token.PHP74` to `token.Latest`) |
 | `lexer` | Turn source into tokens that cover every byte |

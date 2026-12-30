@@ -17,6 +17,9 @@ import (
 )
 
 const (
+	maybe           = "?"
+	opensBlock      = "{\n"
+	closesBlock     = "\n}"
 	indentation     = "    "
 	between         = " "
 	listed          = ", "
@@ -113,6 +116,17 @@ func Class(c codex.ClassLike) Text {
 	return w.done()
 }
 
+// Implementation writes the method that a class declares to implement an abstract one, without
+// indentation and with a statement as its body.
+func Implementation(m codex.Member, body string) string {
+	w := &writer{}
+	w.add(m.Visibility().String(), between)
+	w.flags(m.Flags() & symbols.Static)
+	w.signature(m)
+	w.add(token.TextNewline, opensBlock, indentation, body, closesBlock)
+	return string(w.src)
+}
+
 // Function writes a function.
 func Function(fn codex.Member) Text {
 	w := begin(fn.Name())
@@ -189,12 +203,31 @@ func returnsNothing(m codex.Member) bool {
 	return m.Kind() == symbols.Method && (token.EqualFoldASCII(m.Name(), token.TextConstructor) || token.EqualFoldASCII(m.Name(), token.TextDestructor))
 }
 
+// orNull gives the type that a union has besides null, if that is one.
+func orNull(t types.Type) (one types.Type, ok bool) {
+	count, null := 0, false
+	for part := range t.Atoms() {
+		count++
+		if part.Kind() == types.KindNull {
+			null = true
+		} else {
+			one = part
+		}
+	}
+	return one, null && count == 2 && one.Kind() != types.KindIntersection
+}
+
 // native writes a type as a declaration has it, which does not tell what an array holds.
 func (w *writer) native(t types.Type) {
 	switch t.Kind() {
 	case types.KindArray:
 		w.add(token.TextArray)
 	case types.KindUnion:
+		if one, nullable := orNull(t); nullable {
+			w.add(maybe)
+			w.native(one)
+			return
+		}
 		for i, part := range numbered(t.Atoms()) {
 			if i > 0 {
 				w.add(phpdoc.TextUnion)

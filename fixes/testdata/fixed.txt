@@ -1,0 +1,112 @@
+src/Circle.php: method App\Circle::name() overrides an inherited member but is not marked #[Override]
+  Write #[\Override]
+  12: "" becomes "#[\\Override]\n    "
+src/Circle.php: class App\Circle does not implement method area()
+  Implement area, kind, named, parts
+  15: "\n" becomes "\n\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    protected function kind(): Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Circle does not implement method kind()
+  Implement area, kind, named, parts
+  15: "\n" becomes "\n\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    protected function kind(): Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Circle does not implement method named()
+  Implement area, kind, named, parts
+  15: "\n" becomes "\n\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    protected function kind(): Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Circle does not implement method parts()
+  Implement area, kind, named, parts
+  15: "\n" becomes "\n\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    protected function kind(): Kind\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Square does not implement method area()
+  Implement area, named, parts
+  18: "" becomes "\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Square does not implement method named()
+  Implement area, named, parts
+  18: "" becomes "\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Square does not implement method parts()
+  Implement area, named, parts
+  18: "" becomes "\n    public function area(int|float $scale = 1): float\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public static function named(string $name = PHP_EOL): static\n    {\n        throw new \\LogicException('Not implemented');\n    }\n\n    public function &parts(?\\DateTimeInterface $before, Shape ...$others): array\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Circle.php: class App\Suit does not implement method count()
+  Implement count
+  22: "\n" becomes "\n\n    public function count(): int\n    {\n        throw new \\LogicException('Not implemented');\n    }\n"
+src/Expressions.php: App\Shapes\Kind is written as App\Shapes\kind
+  Write App\Shapes\Kind
+  7: "App\\Shapes\\kind" becomes "App\\Shapes\\Kind"
+src/Expressions.php: private method App\Expressions::sealed() cannot be final: no class can override it
+  Remove final
+  11: "final " becomes ""
+src/Expressions.php: method App\Expressions::first() is marked #[Override] but overrides nothing
+  Remove #[\Override]
+  35: "#[\\Override]\n    " becomes ""
+src/Expressions.php: method App\Expressions::last() is marked #[Override] but overrides nothing
+  Remove #[\Override]
+  38: ", \\Override" becomes ""
+src/Expressions.php: parameter $text is implicitly nullable through its default null, which PHP 8.4 deprecates
+  Write ?string
+  14: "string" becomes "?string"
+src/Expressions.php: parameter $number is implicitly nullable through its default null, which PHP 8.4 deprecates
+  Write int|string|null
+  14: "int|string" becomes "int|string|null"
+src/Expressions.php: sealed is written as Sealed
+  Write sealed
+  17: "Sealed" becomes "sealed"
+src/Expressions.php: array_values of list<string>, which is already a list, has no effect
+  Remove array_values
+  18: "array_values(" becomes ""
+  18: ")" becomes ""
+src/Expressions.php: (string) converts a value that is already string
+  Remove (string)
+  20: "(string) " becomes ""
+src/Expressions.php: (int) converts a value that is already -1
+  Remove (int)
+  20: "(int)" becomes ""
+src/Expressions.php: function never uses the $used it captures
+  Remove $used
+  24: "$used, " becomes ""
+src/Expressions.php: function never uses the $used it captures
+  Remove $used
+  25: " use ($used)" becomes ""
+src/Expressions.php: ?? null is unnecessary: $name is always set
+  Remove ?? null
+  27: " ?? null" becomes ""
+src/Expressions.php: label unused is never jumped to
+  Remove unused:
+  29: "        unused:\n" becomes ""
+src/Expressions.php: ?-> on App\Shapes\Kind is unnecessary: use -> instead
+  Write ->
+  43: "?->" becomes "->"
+src/Expressions.php: method App\Marked::count() overrides an inherited member but is not marked #[Override]
+  Write #[\Override]
+  49: "" becomes "#[\\Override]\n    "
+src/Expressions.php: strlen allows discarding its result, so the (void) cast is not needed
+  Remove (void)
+  57: "(void) " becomes ""
+src/Expressions.php: a static closure passed for $f of App\bound cannot be bound to an object
+  Remove static
+  67: "static " becomes ""
+src/Imports.php: class App\Kind does not exist
+  Import App\Shapes\Kind
+  7: "" becomes "use App\\Shapes\\Kind;\n"
+src/Imports.php: class App\DateTimeImmutable does not exist
+  Import DateTimeImmutable
+  8: "" becomes "\nuse DateTimeImmutable;"
+src/Imports.php: function wrapped does not exist
+  Import App\Text\wrapped
+  8: "" becomes "\n\nuse function App\\Text\\wrapped;"
+src/Imports.php: constant WIDTH does not exist
+  Import App\Text\WIDTH
+  8: "" becomes "\n\nuse const App\\Text\\WIDTH;"
+src/Imports.php: class App\DateTimeImmutable does not exist
+  Import DateTimeImmutable
+  8: "" becomes "\nuse DateTimeImmutable;"
+src/Imports.php: class App\DateTimeImmutable does not exist
+  Import DateTimeImmutable
+  8: "" becomes "\nuse DateTimeImmutable;"
+src/braced.php: class One\DateTime does not exist
+  Import DateTime
+  3: "" becomes "\n\n    use DateTime;"
+src/braced.php: class Two\DateTime does not exist
+  Import DateTime
+  8: "" becomes "\n    use DateTime;"
+src/page.php: the file ends with whitespace after ?>, which is sent after the output
+  Remove the white space around the code
+  5: "\n" becomes ""
+src/unimported.php: function wrapped does not exist
+  Import App\Text\wrapped
+  1: "" becomes "\n\nuse function App\\Text\\wrapped;"
