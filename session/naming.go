@@ -44,6 +44,12 @@ type taker struct {
 	parameter int
 }
 
+// fileSource is a file as one of the sources reads it, by its place among them.
+type fileSource struct {
+	source int
+	path   string
+}
+
 type nameFile struct {
 	size  int64
 	at    time.Time
@@ -57,7 +63,7 @@ type frameworkNames struct {
 
 	mu   sync.Mutex
 	code map[string][]Name
-	read map[string]nameFile
+	read map[fileSource]nameFile
 }
 
 func calledSymbol(class, function string) Symbol {
@@ -69,7 +75,7 @@ func calledSymbol(class, function string) Symbol {
 }
 
 func newFrameworkNames(of []naming.Names) *frameworkNames {
-	n := &frameworkNames{takers: map[Symbol][]taker{}, code: map[string][]Name{}, read: map[string]nameFile{}}
+	n := &frameworkNames{takers: map[Symbol][]taker{}, code: map[string][]Name{}, read: map[fileSource]nameFile{}}
 	for _, one := range of {
 		n.Code = append(n.Code, one.Code...)
 		n.Files = append(n.Files, one.Files...)
@@ -108,7 +114,7 @@ func (s *Session) Names(kind naming.Kind) ([]Name, error) {
 			add(n.ofCode(&s.files[id]))
 		}
 	}
-	for _, source := range n.Files {
+	for i, source := range n.Files {
 		if source.Kind != kind {
 			continue
 		}
@@ -117,7 +123,7 @@ func (s *Session) Names(kind naming.Kind) ([]Name, error) {
 			return nil, err
 		}
 		for _, path := range paths {
-			names, err := n.ofFile(s.host, source, path)
+			names, err := n.ofFile(s.host, i, path)
 			if err != nil {
 				return nil, err
 			}
@@ -172,7 +178,8 @@ func (n *frameworkNames) ofCode(f *file) []Name {
 	return names
 }
 
-func (n *frameworkNames) ofFile(fsys fs.FS, source naming.Files, path string) ([]Name, error) {
+func (n *frameworkNames) ofFile(fsys fs.FS, at int, path string) ([]Name, error) {
+	source, key := n.Files[at], fileSource{at, path}
 	info, err := fs.Stat(fsys, hostfs.Name(path))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
@@ -180,7 +187,7 @@ func (n *frameworkNames) ofFile(fsys fs.FS, source naming.Files, path string) ([
 	if err != nil {
 		return nil, err
 	}
-	held, known := n.read[path]
+	held, known := n.read[key]
 	if known && held.size == info.Size() && held.at.Equal(info.ModTime()) {
 		return held.names, nil
 	}
@@ -191,7 +198,7 @@ func (n *frameworkNames) ofFile(fsys fs.FS, source naming.Files, path string) ([
 	if err != nil {
 		return nil, err
 	}
-	n.read[path] = held
+	n.read[key] = held
 	return held.names, nil
 }
 
@@ -206,36 +213,72 @@ func (s *Session) NameAt(path string, offset uint32) (use NameUse, ok bool, err 
 		return NameUse{}, false, err
 	}
 	arg, ok := cursor.CallArgAt(seen.Tree, seen.Src, offset)
+	call := arg.Call.Node()
+	if !ok {
+		arg, ok = cursor.AttributeArgAt(seen.Tree, seen.Src, offset)
+		call = arg.Attribute.Node()
+	}
 	if !ok || arg.Value != cursor.ArgString || arg.InArray {
 		return NameUse{}, false, nil
 	}
 	start := offset - uint32(len(arg.Partial))
 	use = NameUse{Text: arg.Text, Written: arg.Partial, Span: ast.Span{Start: start, End: start + uint32(len(arg.Text))}}
 	s.Read(func(in Declarations) {
-		use.Kind, ok = s.names.taken(seen, in, arg.Call, ast.ArgsOf(arg.Call.Node()).Args().At(arg.Index), arg.Index)
+		use.Kind, ok = s.names.taken(seen, in, call, arg.Index)
 	})
 	return use, ok, nil
 }
 
-// taken tells which kind of name a call takes for an argument.
-func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Expr, arg ast.Arg, index int) (naming.Kind, bool) {
+// argsOf gives the arguments of a call or an attribute.
+func argsOf(n ast.Node) ast.Nodes[ast.Arg] {
+	if attribute, ok := ast.As[ast.Attribute](n); ok {
+		return attribute.Args().Args()
+	}
+	return ast.ArgsOf(n).Args()
+}
+
+// taken tells which kind of name a call or an attribute takes for an argument.
+func (n *frameworkNames) taken(seen Inspection, in Declarations, call ast.Node, index int) (naming.Kind, bool) {
+	if attribute, ok := ast.As[ast.Attribute](call); ok {
+		class, ok := codex.ClassNamed(attribute.Name(), codex.Source{Text: seen.Src, Names: seen.Names})
+		if !ok {
+			return 0, false
+		}
+		var constructor codex.Member
+		if k, ok := in.Class(class.Name); ok {
+			if look, ok := k.Method(token.TextConstructor); ok {
+				constructor = look.Member()
+			}
+		}
+		return n.takenBy(calledSymbol(class.Name, token.TextConstructor), constructor, seen, call, index)
+	}
 	for _, use := range seen.Uses(call.ID()) {
 		of, ok := declared(use, in)
 		if !ok {
 			continue
 		}
-		at := index
-		if !arg.Name().IsNil() {
-			at = slices.IndexFunc(slices.Collect(of.Member.Params()), func(p codex.Param) bool { return p.Name() == arg.Name().Span().Text(seen.Src) })
-		}
 		class := token.TextNone
 		if of.Class != (codex.ClassLike{}) {
 			class = of.Class.Name()
 		}
-		for _, t := range n.takers[calledSymbol(class, of.Member.Name())] {
-			if t.parameter == at {
-				return t.kind, true
-			}
+		if kind, ok := n.takenBy(calledSymbol(class, of.Member.Name()), of.Member, seen, call, index); ok {
+			return kind, true
+		}
+	}
+	return 0, false
+}
+
+func (n *frameworkNames) takenBy(called Symbol, by codex.Member, seen Inspection, call ast.Node, index int) (naming.Kind, bool) {
+	takers := n.takers[called]
+	if len(takers) == 0 {
+		return 0, false
+	}
+	if name := argsOf(call).At(index).Name(); !name.IsNil() && by != (codex.Member{}) {
+		index = slices.IndexFunc(slices.Collect(by.Params()), func(p codex.Param) bool { return p.Name() == name.Span().Text(seen.Src) })
+	}
+	for _, t := range takers {
+		if t.parameter == index {
+			return t.kind, true
 		}
 	}
 	return 0, false
@@ -259,15 +302,11 @@ func (s *Session) NameUses(ctx context.Context, kind naming.Kind, name string) (
 		}
 		s.Read(func(in Declarations) {
 			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
-				call, ok := ast.As[ast.Expr](n)
-				if !ok {
-					return true
-				}
-				for i, arg := range ast.ArgsOf(n).Args().All() {
+				for i, arg := range argsOf(n).All() {
 					if text, ok := ast.StringValue(arg.Value(), seen.Src); !ok || text != name {
 						continue
 					}
-					if of, ok := s.names.taken(seen, in, call, arg, i); ok && of == kind {
+					if of, ok := s.names.taken(seen, in, n, i); ok && of == kind {
 						at := arg.Value().Span()
 						found = append(found, Location{Path: path, Span: ast.Span{Start: at.Start + 1, End: at.End - 1}})
 					}

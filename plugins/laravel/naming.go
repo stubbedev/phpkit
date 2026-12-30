@@ -22,9 +22,6 @@ const (
 	frameworkLang = "src/Illuminate/Translation/lang"
 	envFile       = ".env"
 	envExample    = ".env.example"
-	envExport     = "export "
-	envComment    = "#"
-	envAssign     = "="
 
 	phpExtension   = ".php"
 	jsonExtension  = ".json"
@@ -92,43 +89,24 @@ const (
 
 var viewExtensions = [...]string{bladeExtension, phpExtension, htmlExtension, cssExtension}
 
-// taking are the methods of some classes that take a name of a kind as the parameter at a position.
-type taking struct {
-	kind      naming.Kind
-	parameter int
-	classes   []string
-	methods   []string
-}
-
-var takings = [...]taking{
-	{naming.Config, 0, []string{token.TextNone}, []string{functionConfig}},
-	{naming.Config, 0, []string{classConfig, classConfigContract, classConfigFacade}, []string{methodGet, methodHas, methodSet, methodString, methodInteger, methodFloat, methodBoolean, methodArray, methodCollection, methodPrepend, methodPush}},
-	{naming.Route, 0, []string{token.TextNone}, []string{functionRoute, functionToRoute}},
-	{naming.Route, 0, []string{classURLGenerator, classURLContract, classURLFacade, classRedirector, classRedirectFacade}, []string{methodRoute, methodSignedRoute, methodTemporarySigned}},
-	{naming.Route, 0, []string{classRouter, classRouteFacade}, []string{methodHas, methodCurrentRouteName}},
-	{naming.View, 0, []string{token.TextNone}, []string{functionView}},
-	{naming.View, 0, []string{classViewFactory, classViewContract, classViewFacade}, []string{methodMake, methodExists}},
-	{naming.View, 0, []string{classResponseFactory, classResponseContract, classResponseFacade}, []string{methodView}},
-	{naming.View, 0, []string{classMailable, classMailMessage}, []string{methodView, methodMarkdown, methodText}},
-	{naming.View, 0, []string{classMailContent}, []string{token.TextConstructor}},
-	{naming.View, 2, []string{classMailContent}, []string{token.TextConstructor}},
-	{naming.View, 3, []string{classMailContent}, []string{token.TextConstructor}},
-	{naming.View, 1, []string{classRouter, classRouteFacade}, []string{methodView}},
-	{naming.Translation, 0, []string{token.TextNone}, []string{functionTranslate, functionTrans, functionTransChoice}},
-	{naming.Translation, 0, []string{classTranslator, classTranslatorContr, classTranslatorFacade}, []string{methodGet, methodChoice, methodHas, methodHasForLocale}},
-	{naming.Environment, 0, []string{token.TextNone}, []string{functionEnv}},
-	{naming.Environment, 0, []string{classEnv}, []string{methodGet}},
-}
-
-func takers() (all []naming.Taker) {
-	for _, t := range takings {
-		for _, class := range t.classes {
-			for _, method := range t.methods {
-				all = append(all, naming.Taker{Kind: t.kind, Class: class, Function: method, Parameter: t.parameter})
-			}
-		}
-	}
-	return all
+var takings = [...]naming.Taking{
+	{Kind: naming.Config, Classes: []string{token.TextNone}, Functions: []string{functionConfig}},
+	{Kind: naming.Config, Classes: []string{classConfig, classConfigContract, classConfigFacade}, Functions: []string{methodGet, methodHas, methodSet, methodString, methodInteger, methodFloat, methodBoolean, methodArray, methodCollection, methodPrepend, methodPush}},
+	{Kind: naming.Route, Classes: []string{token.TextNone}, Functions: []string{functionRoute, functionToRoute}},
+	{Kind: naming.Route, Classes: []string{classURLGenerator, classURLContract, classURLFacade, classRedirector, classRedirectFacade}, Functions: []string{methodRoute, methodSignedRoute, methodTemporarySigned}},
+	{Kind: naming.Route, Classes: []string{classRouter, classRouteFacade}, Functions: []string{methodHas, methodCurrentRouteName}},
+	{Kind: naming.View, Classes: []string{token.TextNone}, Functions: []string{functionView}},
+	{Kind: naming.View, Classes: []string{classViewFactory, classViewContract, classViewFacade}, Functions: []string{methodMake, methodExists}},
+	{Kind: naming.View, Classes: []string{classResponseFactory, classResponseContract, classResponseFacade}, Functions: []string{methodView}},
+	{Kind: naming.View, Classes: []string{classMailable, classMailMessage}, Functions: []string{methodView, methodMarkdown, methodText}},
+	{Kind: naming.View, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
+	{Kind: naming.View, Parameter: 2, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
+	{Kind: naming.View, Parameter: 3, Classes: []string{classMailContent}, Functions: []string{token.TextConstructor}},
+	{Kind: naming.View, Parameter: 1, Classes: []string{classRouter, classRouteFacade}, Functions: []string{methodView}},
+	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{functionTranslate, functionTrans, functionTransChoice}},
+	{Kind: naming.Translation, Classes: []string{classTranslator, classTranslatorContr, classTranslatorFacade}, Functions: []string{methodGet, methodChoice, methodHas, methodHasForLocale}},
+	{Kind: naming.Environment, Classes: []string{token.TextNone}, Functions: []string{functionEnv}},
+	{Kind: naming.Environment, Classes: []string{classEnv}, Functions: []string{methodGet}},
 }
 
 // names tells where the application gives the names that its code has in strings.
@@ -138,7 +116,7 @@ func (app *App) names(fsys fs.FS) naming.Names {
 	langs := []string{filepath.Join(root, langDir), filepath.Join(root, resourcesDir, langDir)}
 	shipped := filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkLang))
 	views := filepath.Join(root, resourcesDir, viewsDir)
-	named := naming.Names{Takers: takers()}
+	named := naming.Names{Takers: naming.Takers(takings[:])}
 	named.Code = []naming.Code{
 		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			rest, _ := hostfs.Within(config, f.Name)
@@ -150,25 +128,25 @@ func (app *App) names(fsys fs.FS) naming.Names {
 		named.Code = append(named.Code, naming.Code{Kind: naming.Translation, In: func(path, _ string) bool { return isPHPIn(dir, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			translations(f, dir, add)
 		}})
-		named.Files = append(named.Files, naming.Files{Kind: naming.Translation, List: listing(fsys, dir, jsonExtension), Read: jsonKeys})
+		named.Files = append(named.Files, naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, dir, jsonExtension), Read: jsonKeys})
 	}
 	named.Files = append(named.Files,
-		naming.Files{Kind: naming.Config, List: listing(fsys, filepath.Join(app.installed.Dir, configDir), phpExtension), Read: func(path string, text func() (string, error), add naming.Add) error {
+		naming.Files{Kind: naming.Config, List: naming.Listing(fsys, filepath.Join(app.installed.Dir, configDir), phpExtension), Read: func(path string, text naming.Text, add naming.Add) error {
 			if _, own := fs.Stat(fsys, hostfs.Name(filepath.Join(config, filepath.Base(path)))); own == nil {
 				return nil
 			}
 			return inPHP(path, text, func(f *phpfile.File) { addKeys(f, strings.TrimSuffix(filepath.Base(path), phpExtension), add) })
 		}},
-		naming.Files{Kind: naming.Translation, List: listing(fsys, shipped, phpExtension), Read: func(path string, text func() (string, error), add naming.Add) error {
+		naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, shipped, phpExtension), Read: func(path string, text naming.Text, add naming.Add) error {
 			return inPHP(path, text, func(f *phpfile.File) { translations(f, shipped, add) })
 		}},
-		naming.Files{Kind: naming.View, List: listing(fsys, views, viewExtensions[:]...), Read: func(path string, _ func() (string, error), add naming.Add) error {
+		naming.Files{Kind: naming.View, List: naming.Listing(fsys, views, viewExtensions[:]...), Read: func(path string, _ naming.Text, add naming.Add) error {
 			add(viewName(views, path), ast.Span{})
 			return nil
 		}},
 		naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
 			return []string{filepath.Join(root, envFile), filepath.Join(root, envExample)}, nil
-		}, Read: envKeys},
+		}, Read: naming.Variables},
 	)
 	return named
 }
@@ -182,27 +160,7 @@ func dotted(path string) string {
 	return strings.ReplaceAll(filepath.ToSlash(path), slash, keySeparator)
 }
 
-// listing gives the files with one of some extensions below a directory, of which there are none
-// if it is not there.
-func listing(fsys fs.FS, dir string, extensions ...string) func() ([]string, error) {
-	return func() (found []string, err error) {
-		if !hostfs.IsDir(fsys, dir) {
-			return nil, nil
-		}
-		err = hostfs.Walk(fsys, dir, func(path string, isDir bool) bool {
-			for _, extension := range extensions {
-				if !isDir && strings.HasSuffix(path, extension) {
-					found = append(found, strings.Clone(path))
-					break
-				}
-			}
-			return true
-		})
-		return found, err
-	}
-}
-
-func inPHP(path string, text func() (string, error), use func(*phpfile.File)) error {
+func inPHP(path string, text naming.Text, use func(*phpfile.File)) error {
 	src, err := text()
 	if err != nil {
 		return err
@@ -262,7 +220,7 @@ func viewName(dir, path string) string {
 
 // jsonKeys adds the keys of a file of translations, which are texts themselves. One that is being
 // written has those before the place that is not JSON yet.
-func jsonKeys(_ string, text func() (string, error), add naming.Add) error {
+func jsonKeys(_ string, text naming.Text, add naming.Add) error {
 	src, err := text()
 	if err != nil {
 		return err
@@ -282,25 +240,6 @@ func jsonKeys(_ string, text func() (string, error), add naming.Add) error {
 		if read.SkipValue() != nil {
 			return nil
 		}
-	}
-	return nil
-}
-
-// envKeys adds the variables that a .env file sets.
-func envKeys(_ string, text func() (string, error), add naming.Add) error {
-	src, err := text()
-	if err != nil {
-		return err
-	}
-	at := uint32(0)
-	for line := range strings.Lines(src) {
-		key, _, sets := strings.Cut(line, envAssign)
-		name := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(key), envExport))
-		if sets && name != token.TextNone && !strings.HasPrefix(name, envComment) {
-			start := at + uint32(strings.Index(line, name))
-			add(name, ast.Span{Start: start, End: start + uint32(len(name))})
-		}
-		at += uint32(len(line))
 	}
 	return nil
 }

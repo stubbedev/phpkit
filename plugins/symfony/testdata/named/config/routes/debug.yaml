@@ -1,0 +1,6 @@
+when@dev:
+    _profiler:
+        resource: '@WebProfilerBundle/profiler.xml'
+        prefix: /_profiler
+    debug_mail:
+        path: /_mail

@@ -48,9 +48,12 @@ type Node struct {
 	Items []Item
 }
 
+// Item is an entry of a map or list. At and End tell where the key is written, quotes included,
+// and are both zero for one within braces.
 type Item struct {
-	Key   string
-	Value Node
+	Key     string
+	Value   Node
+	At, End uint32
 }
 
 func (n Node) Get(key string) (Node, bool) {
@@ -65,10 +68,12 @@ func (n Node) Get(key string) (Node, bool) {
 type textLine struct {
 	indent int
 	text   string
+	at     uint32
 }
 
 type parser struct {
 	rest  string
+	size  int
 	line  textLine
 	more  bool
 	items []Item
@@ -93,6 +98,7 @@ func (p *parser) release() {
 func (p *parser) parse(src string) Node {
 	n := strings.Count(src, token.TextNewline) + 1
 	p.items, p.open, p.rest = slices.Grow(p.items[:0], n), slices.Grow(p.open[:0], n), src
+	p.size = len(src)
 	p.advance()
 	if !p.more {
 		return Node{}
@@ -102,7 +108,7 @@ func (p *parser) parse(src string) Node {
 
 func (p *parser) advance() {
 	for p.rest != token.TextNone {
-		raw := p.rest
+		raw, at := p.rest, p.size-len(p.rest)
 		if end := strings.IndexByte(raw, token.CharNewline); end >= 0 {
 			raw, p.rest = raw[:end], raw[end+1:]
 		} else {
@@ -113,7 +119,7 @@ func (p *parser) advance() {
 		if text == token.TextNone || text[0] == comment || text == docStart {
 			continue
 		}
-		p.line, p.more = textLine{len(raw) - len(text), text}, true
+		p.line, p.more = textLine{len(raw) - len(text), text, uint32(at + len(raw) - len(text))}, true
 		return
 	}
 	p.more = false
@@ -149,12 +155,13 @@ func (p *parser) sequence(indent int) Node {
 			p.push(Item{Value: p.child(indent)})
 			continue
 		}
-		if _, _, keyed := splitKey(rest); !keyed && !isSeqItem(rest) {
+		if _, _, _, keyed := splitKey(rest); !keyed && !isSeqItem(rest) {
 			p.advance()
 			p.push(Item{Value: p.inline(stripComment(rest), indent)})
 			continue
 		}
-		p.line = textLine{indent + len(line.text) - len(rest), rest}
+		skipped := len(line.text) - len(rest)
+		p.line = textLine{indent + skipped, rest, line.at + uint32(skipped)}
 		p.push(Item{Value: p.block(p.line.indent)})
 	}
 	return p.close(Seq, from)
@@ -163,22 +170,25 @@ func (p *parser) sequence(indent int) Node {
 func (p *parser) mapping(indent int) Node {
 	from := len(p.open)
 	for p.more && p.line.indent == indent {
-		key, value, ok := splitKey(p.line.text)
+		line := p.line
+		key, value, end, ok := splitKey(line.text)
 		if !ok {
 			p.advance()
 			p.skipDeeper(indent)
 			continue
 		}
 		p.advance()
+		item := Item{Key: key, At: line.at, End: line.at + uint32(end)}
 		switch {
 		case value == token.TextNone:
-			p.push(Item{Key: key, Value: p.child(indent)})
+			item.Value = p.child(indent)
 		case value == literal || value == folded || strings.HasPrefix(value, literal) || strings.HasPrefix(value, folded):
 			p.skipDeeper(indent)
-			p.push(Item{Key: key, Value: Node{Kind: Quoted}})
+			item.Value = Node{Kind: Quoted}
 		default:
-			p.push(Item{Key: key, Value: p.inline(value, indent)})
+			item.Value = p.inline(value, indent)
 		}
+		p.push(item)
 	}
 	return p.close(Map, from)
 }
@@ -298,10 +308,11 @@ func flowScalarEnd(s string) int {
 	return len(s)
 }
 
-func splitKey(text string) (string, string, bool) {
+// splitKey gives the key and value of an entry of a map, and where the written key ends.
+func splitKey(text string) (key, value string, end int, ok bool) {
 	at := 0
 	if text[0] == flowSeqOpen || text[0] == flowMapOpen {
-		return token.TextNone, token.TextNone, false
+		return token.TextNone, token.TextNone, 0, false
 	}
 	if text[0] == singleQuote || text[0] == doubleQuote {
 		at = quotedEnd(text) + 1
@@ -310,9 +321,10 @@ func splitKey(text string) (string, string, bool) {
 		if text[i] != keyEnd || i+1 < len(text) && strings.IndexByte(token.TextBlanks, text[i+1]) < 0 {
 			continue
 		}
-		return unquote(strings.TrimSpace(text[:i])), stripComment(strings.TrimSpace(text[i+1:])), true
+		written := strings.TrimSpace(text[:i])
+		return unquote(written), stripComment(strings.TrimSpace(text[i+1:])), len(written), true
 	}
-	return token.TextNone, token.TextNone, false
+	return token.TextNone, token.TextNone, 0, false
 }
 
 func stripComment(value string) string {

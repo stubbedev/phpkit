@@ -149,8 +149,16 @@ for service := range app.Services() {
 
 A framework names things in strings, as `config('app.name')` does. A plugin
 gives them in `Facts.Names`: which files hold names of a kind, and which
-parameters take one. `laravel` has config keys, routes, views, translations and
-the variables of `.env`.
+parameters of calls and attributes take one.
+
+| | `laravel` | `symfony` |
+| --- | --- | --- |
+| Config keys | `config/` | |
+| Services and parameters | | YAML in `config/`, also below `when@` |
+| Routes | the `Route` facade | `#[Route]`, YAML in `config/` |
+| Views | `resources/views/` | `templates/` |
+| Translations | `lang/`, PHP and JSON | `translations/`, YAML and XLIFF |
+| Environment | `.env`, `.env.example` | `.env*` |
 
 ```go
 use, ok, err := s.NameAt(path, offset)         // the name written there, and its kind
@@ -158,10 +166,14 @@ names, err := s.Names(use.Kind)                // all of that kind, with their p
 places, err := s.NameUses(ctx, use.Kind, name) // the strings that use one
 ```
 
-Names follow the files of the session, and other files as they are on disk. A
-route has the name prefixes of the groups around it in its file, not one of the
-group that includes the file. Views and translations of packages are not among
-them, unless the project publishes them.
+Names follow the files of the session, and other files as they are on disk. Not
+among them are:
+
+- prefixes that come from outside of a file, as of a group that includes a file
+  of routes
+- names that a constant holds
+- what packages and bundles give, unless the project publishes it
+- for Symfony, configuration in PHP or XML
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.

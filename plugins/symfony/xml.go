@@ -37,6 +37,7 @@ type xmlToken struct {
 	attrs string
 	empty bool
 	text  string
+	at    int
 }
 
 type xmlScanner struct {
@@ -83,14 +84,14 @@ func (s *xmlScanner) start(rest, text string) xmlToken {
 	if nameEnd <= 0 {
 		nameEnd = len(rest)
 	}
-	end := tagEnd(rest)
+	end, at := tagEnd(rest), s.at
 	s.at += end + 1
 	attrs := rest[nameEnd:end]
 	empty := strings.HasSuffix(attrs, string(rune(xmlEndMark)))
 	if empty {
 		attrs = attrs[:len(attrs)-1]
 	}
-	return xmlToken{kind: xmlStart, name: rest[1:nameEnd], attrs: attrs, empty: empty, text: text}
+	return xmlToken{kind: xmlStart, name: rest[1:nameEnd], attrs: attrs, empty: empty, text: text, at: at}
 }
 
 func tagEnd(rest string) int {

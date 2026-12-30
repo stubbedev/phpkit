@@ -1,0 +1,20 @@
+parameters:
+    app.locale: 'en'
+    'app.limits': { daily: 100 }
+
+services:
+    _defaults:
+        autowire: true
+    App\:
+        resource: '../src/'
+    app.mailer:
+        class: App\Mailer
+    app.mail: '@app.mailer'
+    App\Mailer: ~
+
+when@test:
+    parameters:
+        app.locale: 'da'
+        app.fake: true
+    services:
+        app.spy: { class: App\Mailer }

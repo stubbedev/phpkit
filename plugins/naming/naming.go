@@ -17,7 +17,10 @@ const (
 	Translation
 	// Environment is of a variable of the environment.
 	Environment
-	kinds
+	// Service is of what a container of services gives by its id.
+	Service
+	Parameter
+	NumKinds
 )
 
 const (
@@ -26,9 +29,11 @@ const (
 	textView        = "view"
 	textTranslation = "translation"
 	textEnvironment = "environment variable"
+	textService     = "service"
+	textParameter   = "parameter"
 )
 
-var kindTexts = [kinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment}
+var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter}
 
 func (k Kind) String() string { return kindTexts[k] }
 
@@ -43,21 +48,43 @@ type Code struct {
 	Read func(f *phpfile.File, add Add)
 }
 
+// Text reads the text of a file.
+type Text func() (string, error)
+
 // Files finds names in files that are no PHP of the project.
 type Files struct {
 	Kind Kind
 	// List gives the files that there are at the time.
 	List func() ([]string, error)
 	// Read asks for the text of a file only if the names are not those of its path.
-	Read func(path string, text func() (string, error), add Add) error
+	Read func(path string, text Text, add Add) error
 }
 
 // Taker is a parameter that takes a name, by its position. Class is the one that declares the
-// method, or a facade, and none for a function.
+// method, a facade or an attribute, and none for a function.
 type Taker struct {
 	Kind            Kind
 	Class, Function string
 	Parameter       int
+}
+
+// Taking is a parameter of some functions, each of some classes, that takes a name.
+type Taking struct {
+	Kind               Kind
+	Parameter          int
+	Classes, Functions []string
+}
+
+// Takers gives the parameters one by one.
+func Takers(takings []Taking) (all []Taker) {
+	for _, t := range takings {
+		for _, class := range t.Classes {
+			for _, function := range t.Functions {
+				all = append(all, Taker{Kind: t.Kind, Class: class, Function: function, Parameter: t.Parameter})
+			}
+		}
+	}
+	return all
 }
 
 // Names is what a plugin knows of names.

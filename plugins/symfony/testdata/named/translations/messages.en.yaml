@@ -1,0 +1,6 @@
+cart:
+    empty: Nothing here
+    items:
+        one: One item
+        none: ~
+'Log in': Log in

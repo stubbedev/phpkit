@@ -1,0 +1,1 @@
+{"autoload": {"psr-4": {"App\\": "src/", "Symfony\\": "vendor/symfony/", "Psr\\Container\\": "vendor/psr/", "Twig\\": "vendor/twig/"}, "files": ["vendor/symfony/Component/Translation/functions.php"]}}

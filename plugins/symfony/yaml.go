@@ -42,8 +42,13 @@ func (app *App) servicesYAML(path string, doc yaml.Node, aliases map[string]stri
 	return nil
 }
 
+// isServiceID tells an id from the defaults of a file and the namespaces that it registers.
+func isServiceID(key string) bool {
+	return !strings.HasPrefix(key, extension.PrivateServicePrefix) && !strings.HasSuffix(key, token.TextNamespaceSeparator)
+}
+
 func (app *App) yamlService(id string, def yaml.Node, aliases map[string]string) {
-	if strings.HasPrefix(id, extension.PrivateServicePrefix) || strings.HasSuffix(id, token.TextNamespaceSeparator) {
+	if !isServiceID(id) {
 		return
 	}
 	switch def.Kind {

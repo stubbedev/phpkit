@@ -30,13 +30,15 @@ const (
 
 // CallArg is the argument of a call that the cursor is in.
 type CallArg struct {
-	Call     ast.Expr
-	Function string
-	Method   string
-	Class    string
-	Receiver ast.Expr
-	Kind     CallKind
-	Index    int
+	Call ast.Expr
+	// Attribute is the one that the argument is of, if it is not of a call.
+	Attribute ast.Attribute
+	Function  string
+	Method    string
+	Class     string
+	Receiver  ast.Expr
+	Kind      CallKind
+	Index     int
 	// Name is the argument's name when it is passed by name.
 	Name    string
 	InArray bool
@@ -94,6 +96,7 @@ func AttributeArgAt(tree *ast.File, src string, off uint32) (CallArg, bool) {
 		return CallArg{}, false
 	}
 	out.Kind, out.Class = CallAttribute, attr.Name().Span().Text(src)
+	out.Attribute = attr
 	return out, true
 }
 

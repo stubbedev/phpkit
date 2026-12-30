@@ -1,0 +1,8 @@
+controllers:
+    resource: { path: ../src/Controller/, namespace: App\Controller }
+    type: attribute
+imprint:
+    path: /imprint
+    controller: App\Controller\Imprint
+legal:
+    alias: imprint
