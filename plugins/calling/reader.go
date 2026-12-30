@@ -405,8 +405,8 @@ func isOpen(t types.Type) bool {
 	return false
 }
 
-// heldClasses gives with the classes of a type those in its arguments, as Post for Builder<Post>.
-func heldClasses(t types.Type) []string {
+// HeldClasses gives with the classes of a type those in its arguments, as Post for Builder<Post>.
+func HeldClasses(t types.Type) []string {
 	classes := classesOf(t)
 	for atom := range t.Atoms() {
 		if atom.Kind() == types.KindNamed {
@@ -567,7 +567,7 @@ func (in Reading) receiver(c *Called) {
 	switch c.Kind() {
 	case ast.KindMethodCall:
 		t := in.TypeOf(ast.Narrow[ast.MethodCall](c.Node).Object().ID())
-		c.Classes, c.Held, c.Open = classesOf(t), heldClasses(t), isOpen(t)
+		c.Classes, c.Held, c.Open = classesOf(t), HeldClasses(t), isOpen(t)
 	case ast.KindStaticCall:
 		class := ast.Narrow[ast.StaticCall](c.Node).Class()
 		if ref, ok := codex.ClassOf(class, codex.Source{Text: in.Src, Names: in.Names}); ok && ref.Name != token.TextNone {
@@ -878,6 +878,10 @@ func (f *fileReader) registered(h Handler, subjects []Subject, rule *Registering
 		name := h.Target.Function
 		if rule.Named != nil {
 			name = rule.Named(name)
+			if of := f.Named(name, h.At); of.Form == IsClass {
+				f.registered(of, subjects, rule, certainty)
+				return
+			}
 		}
 		t := Trigger{Kind: rule.Kind, On: Subject{Name: name}, At: h.At, Certainty: certainty}
 		f.found.Trigger(t)

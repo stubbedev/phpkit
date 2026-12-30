@@ -81,7 +81,7 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 			fmt.Fprintf(&out, lineMissing, name(call.Runs), place(t, call.Location, slashed), call.Kind, call.On)
 		}
 	}
-	golden.Check(t, goldenFile, out.String())
+	golden.Check(t, goldenFile, strings.ReplaceAll(out.String(), dir+string(filepath.Separator), token.TextNone))
 }
 
 // place gives a file with the line in it.

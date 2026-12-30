@@ -1,0 +1,49 @@
+App\Implicit\Handlers\Show::__invoke
+	app/Implicit/Uses/Registers.php:19 route App\Implicit\Handlers\Show::__invoke certain
+	app/Implicit/Uses/Registers.php:19 route certain
+	app/Implicit/Uses/Registers.php:20 route App\Implicit\Handlers\Show::__invoke certain
+	app/Implicit/Uses/Registers.php:20 route certain
+App\Implicit\Handlers\Binder::bind
+	app/Implicit/Uses/Registers.php:21 route certain
+App\Implicit\Handlers\Task::__invoke
+	app/Implicit/Uses/Registers.php:22 service certain
+	app/Implicit/Uses/Registers.php:23 service certain
+	app/Implicit/Uses/Registers.php:25 command certain
+App\Implicit\Handlers\Task::perform
+	app/Implicit/Uses/Registers.php:24 service certain
+App\Implicit\Handlers\Step::handle
+	app/Implicit/Uses/Registers.php:30 middleware certain
+	app/Implicit/Uses/Registers.php:31 middleware certain
+	app/Implicit/Uses/Registers.php:32 middleware certain
+App\Implicit\Handlers\Step::process
+	app/Implicit/Uses/Registers.php:31 middleware certain
+App\Implicit\Handlers\Stage::__invoke
+	app/Implicit/Uses/Registers.php:30 middleware certain
+App\Implicit\Handlers\Handler::handle
+	app/Implicit/Uses/Registers.php:33 job App\Implicit\Handlers\Show certain
+App\Implicit\Handlers\User::toArray
+	app/Implicit/Handlers.php:96 hook possible
+	app/Implicit/Uses/Responds.php:16 response possible
+	app/Implicit/Uses/Responds.php:19 response possible
+	app/Implicit/Uses/Responds.php:23 model certain
+	app/Implicit/Uses/Responds.php:24 response possible
+	app/Implicit/Uses/Responds.php:25 response possible
+App\Implicit\Handlers\Report::toArray
+	app/Implicit/Handlers.php:104 hook possible
+	app/Implicit/Uses/Responds.php:18 response possible
+App\Implicit\Handlers\Page::render
+	app/Implicit/Handlers.php:112 hook possible
+	app/Implicit/Uses/Responds.php:20 response possible
+App\Implicit\Handlers\Wallet::jsonSerialize
+	app/Implicit/Uses/Responds.php:18 response possible
+App\Implicit\Handlers\Money::__toString
+	app/Implicit/Uses/Responds.php:21 response possible
+entry App\Implicit\Handlers\Binder::bind
+entry App\Implicit\Handlers\Page::render
+entry App\Implicit\Handlers\Report::toArray
+entry App\Implicit\Handlers\Show::__invoke
+entry App\Implicit\Handlers\Stage::__invoke
+entry App\Implicit\Handlers\Step::handle
+entry App\Implicit\Handlers\Step::process
+entry App\Implicit\Handlers\Task::__invoke
+entry App\Implicit\Handlers\User::toArray

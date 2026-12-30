@@ -29,11 +29,30 @@ var impliedCalls = func() map[string][]impliedCall {
 	add(requestDefines, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) { requests(in, c, found) })
 	add(fills, (*App).attributesFilled)
 	add(serializes+space+serializers, (*App).serialized)
-	add(serializers+space+responses, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+	add(serializers+space+responses+space+responder, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
 		if x, ok := in.Argument(c, 0); ok {
 			answers(in, x, found)
 		}
 	})
+	add(routeVerbs, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		if x, ok := in.Argument(c, 1); ok {
+			if short, ok := ast.As[ast.ArrowFunction](x); ok {
+				answers(in, short.Body(), found)
+			}
+		}
+	})
+	add(dataStarts, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		dataRuns(in, c, c.Held, dataMakes, found)
+	})
+	add(dataGives, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		dataRuns(in, c, c.Held, dataShows, found)
+	})
+	add(serializers+space+responses, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		if x, ok := in.Argument(c, 0); ok {
+			dataRuns(in, c, calling.HeldClasses(in.TypeOf(x.ID())), dataShows, found)
+		}
+	})
+	add(pipelineVia, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) { pipedVia(in, c, found) })
 	add(factoryStarts, (*App).definitionFilled)
 	add(aborts, func(_ *App, _ calling.Reading, c calling.Called, found *calling.Found) {
 		found.Trigger(calling.Trigger{Kind: calling.Error, On: calling.Subject{Class: throwable}, At: c.At})
@@ -68,6 +87,14 @@ func (app *App) implied(in calling.Reading, found *calling.Found) {
 			if of {
 				factoryRelates(in, c, related, found)
 			}
+		case ast.KindNew:
+			if name, ok := ast.As[ast.Name](ast.Narrow[ast.New](n).Class()); ok && strings.HasSuffix(name.Span().Text(in.Src), jsonResponseName) {
+				if c, ok := in.Call(n); ok && c.Name != token.TextNone {
+					if x, ok := in.Argument(c, 0); ok {
+						answers(in, x, found)
+					}
+				}
+			}
 		case ast.KindReturn:
 			if class, _ := in.Scan.Around(n.Span().Start); class != (codex.ClassLike{}) && strings.Contains(class.Name(), controllersPart) {
 				answers(in, ast.Narrow[ast.Return](n).Value(), found)
@@ -86,16 +113,58 @@ func answers(in calling.Reading, x ast.Expr, found *calling.Found) {
 	if x.IsNil() {
 		return
 	}
-	for atom := range in.TypeOf(x.ID()).Atoms() {
-		if atom.Kind() != types.KindNamed {
+	answersOf(in, in.TypeOf(x.ID()), x.Span(), found)
+}
+
+// answersOf goes on into what a value holds, as the wallet of ['wallet' => $wallet] and the users of
+// a Collection<int, User>.
+func answersOf(in calling.Reading, t types.Type, at ast.Span, found *calling.Found) {
+	for atom := range t.Atoms() {
+		switch atom.Kind() {
+		case types.KindShape:
+			for item := range atom.Elems() {
+				answersOf(in, item.Value(), at, found)
+			}
+		case types.KindArray, types.KindList, types.KindIterable:
+			answersOf(in, atom.Value(), at, found)
+		case types.KindNamed:
+			for arg := range atom.Elems() {
+				answersOf(in, arg, at, found)
+			}
+			k, ok := in.Class(atom.Class())
+			if !ok {
+				continue
+			}
+			for _, method := range first(answersWith).Of(k) {
+				found.Run(calling.Call{Kind: calling.Response, Runs: calling.Target{Class: k.Name(), Method: method}, At: at, Certainty: calling.Possible})
+			}
+		}
+	}
+}
+
+// pipedVia runs the method that via() names on what the same chain sends its object through.
+func pipedVia(in calling.Reading, via calling.Called, found *calling.Found) {
+	name, ok := in.Argument(via, 0)
+	if !ok {
+		return
+	}
+	method, ok := in.File.Text(name)
+	if !ok {
+		return
+	}
+	for call, ok := ast.As[ast.MethodCall](via.Node); ok; call, ok = ast.As[ast.MethodCall](call.Object()) {
+		c, ok := in.Call(call.Node())
+		if !ok || !slices.Contains(list(pipelineTakes), c.Name) {
 			continue
 		}
-		k, ok := in.Class(atom.Class())
+		x, ok := in.Argument(c, 0)
 		if !ok {
 			continue
 		}
-		for _, method := range first(answersWith).Of(k) {
-			found.Run(calling.Call{Kind: calling.Response, Runs: calling.Target{Class: k.Name(), Method: method}, At: x.Span(), Certainty: calling.Possible})
+		for _, h := range in.Handlers(x) {
+			if h.Form == calling.IsClass {
+				found.Run(calling.Call{Kind: calling.Middleware, Runs: calling.Target{Class: h.Target.Class, Method: method, IfAny: true}, At: c.At, Certainty: h.Certainty})
+			}
 		}
 	}
 }
@@ -385,4 +454,63 @@ func relationPath(in calling.Reading, models []string, path string, at ast.Span,
 		}
 		models = next
 	}
+}
+
+// dataMethods are what laravel-data calls of a data class: all of some, one of others by what it is
+// given, and those of the casts and transformers of its properties.
+type dataMethods struct{ all, one, around string }
+
+var (
+	dataMakes = dataMethods{all: dataHooks, one: dataPicks, around: dataCasts}
+	dataShows = dataMethods{all: dataGiven, around: dataTransforms}
+)
+
+// dataRuns runs the methods that laravel-data calls of the data classes of a call, and of those that
+// their properties hold, which are only made and given where there is a value for them.
+func dataRuns(in calling.Reading, c calling.Called, classes []string, runs dataMethods, found *calling.Found) {
+	seen := map[string]struct{}{}
+	beside := func(k codex.Class) {
+		for _, method := range each(runs.around).Of(k) {
+			found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: c.At, Certainty: calling.Possible})
+		}
+	}
+	var run func(classes []string, certainty calling.Certainty)
+	run = func(classes []string, certainty calling.Certainty) {
+		for _, class := range classes {
+			k, ok := in.Class(class)
+			if !ok {
+				continue
+			}
+			if !k.Extends(dataClass) {
+				beside(k)
+				continue
+			}
+			if _, again := seen[k.Name()]; again {
+				continue
+			}
+			seen[k.Name()] = struct{}{}
+			for _, method := range each(runs.all).Of(k) {
+				found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: c.At, Certainty: certainty})
+			}
+			for _, method := range each(runs.one).Of(k) {
+				found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: c.At, Certainty: calling.Possible})
+			}
+			for look := range k.Members() {
+				m := look.Member()
+				if m.Kind() != symbols.Property {
+					continue
+				}
+				run(calling.HeldClasses(m.Type()), calling.Possible)
+				for a := range m.Attributes() {
+					for arg := range a.Args().Elems() {
+						class, _ := arg.Value().StringValue()
+						if by, ok := in.Class(class); ok {
+							beside(by)
+						}
+					}
+				}
+			}
+		}
+	}
+	run(classes, calling.Certain)
 }

@@ -339,8 +339,6 @@ missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19
 missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route PUT /photos/{id}
 missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
 missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
-missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
-missing App\Http\Controllers\Modern\PhotoController::update at routes/web.php:19 route photos.update
 missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route App\Http\Controllers\Modern\ProfileController::show
 missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route GET /profile/{id}
 missing App\Http\Controllers\Modern\ProfileController::show at routes/web.php:20 route GET /profile/{id}
@@ -361,6 +359,5 @@ missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:2
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PATCH /tags/{id}
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PUT /tags/{id}
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PUT /tags/{id}
-missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update

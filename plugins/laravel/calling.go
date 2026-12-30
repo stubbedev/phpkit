@@ -58,7 +58,7 @@ const (
 	jobMiddleware = "through"
 	memberMiddle  = "middleware"
 	pendingJobs   = `Illuminate\Foundation\Bus\PendingDispatch Illuminate\Foundation\Bus\PendingChain Illuminate\Bus\Queueable`
-	buses         = `Illuminate\Support\Facades\Bus Illuminate\Contracts\Bus\Dispatcher Illuminate\Contracts\Queue\Queue Illuminate\Contracts\Queue\Factory Illuminate\Support\Facades\Queue Illuminate\Foundation\Bus\DispatchesJobs`
+	buses         = `Illuminate\Support\Facades\Bus Illuminate\Contracts\Bus\Dispatcher Illuminate\Bus\Dispatcher Illuminate\Contracts\Queue\Queue Illuminate\Contracts\Queue\Factory Illuminate\Support\Facades\Queue Illuminate\Foundation\Bus\DispatchesJobs`
 
 	schedules     = `Illuminate\Support\Facades\Schedule Illuminate\Console\Scheduling\Schedule`
 	scheduleCalls = "call"
@@ -214,35 +214,56 @@ const (
 	controllersPart = `\Controllers\`
 	filledMethods   = "handle __invoke boot rules authorize mount render run register"
 
-	macroTakes      = `Illuminate\Support\Traits\Macroable Illuminate\Support\Facades\Facade Illuminate\Database\Eloquent\Builder Carbon\CarbonInterface`
-	macroCall       = "macro"
-	mixinCall       = "mixin"
-	gateResource    = "resource"
-	authorizeAll    = "authorizeResource"
-	resourceAbility = "viewAny view create update delete"
-	callsQuery      = "count exists doesntExist sum avg average min max pluck value insert insertGetId upsert"
-	eventQueried    = "queried"
-	livewire        = `Livewire\Component`
-	livewireHooks   = "mount hydrate* dehydrate* boot* render updat* rendering rendered exception rules messages validationAttributes"
-	factoryGives    = "configure"
-	noRelations     = "without"
-	serializers     = "json_encode"
-	responses       = "json jsonp"
-	factoryHas      = "has"
-	factoryFor      = "for"
-	aborts          = "abort abort_if abort_unless"
-	ruleTakers      = "validate validateWithBag make validator sometimes"
-	rulesMethod     = "rules"
-	ruleWordMark    = "_"
-	ruleMark        = "|"
-	answersWith     = "toResponse render toArray jsonSerialize __toString"
-	serializeCasts  = "get serialize castUsing"
-	prunablePart    = "Prunable"
-	pruneCommand    = "model:prune"
-	relationCalls   = "with without load loadMissing loadCount loadExists loadSum loadMax loadMin loadAvg withCount withExists withSum withMax withMin withAvg withWhereHas has orHas doesntHave whereHas orWhereHas whereDoesntHave whereRelation orWhereRelation loadMorph setRelation relationLoaded getRelation"
-	canMiddleware   = "can:"
-	space           = " "
-	illuminate      = `Illuminate\`
+	macroTakes       = `Illuminate\Support\Traits\Macroable Illuminate\Support\Facades\Facade Illuminate\Database\Eloquent\Builder Carbon\CarbonInterface`
+	macroCall        = "macro"
+	mixinCall        = "mixin"
+	gateResource     = "resource"
+	authorizeAll     = "authorizeResource"
+	resourceAbility  = "viewAny view create update delete"
+	callsQuery       = "count exists doesntExist sum avg average min max pluck value insert insertGetId upsert"
+	eventQueried     = "queried"
+	factoryGives     = "configure"
+	noRelations      = "without"
+	serializers      = "json_encode"
+	responses        = "json jsonp make"
+	responder        = "response"
+	jsonResponseName = "JsonResponse"
+	pipelines        = `Illuminate\Pipeline\Pipeline Illuminate\Contracts\Pipeline\Pipeline Illuminate\Support\Facades\Pipeline Illuminate\Contracts\Bus\Dispatcher Illuminate\Bus\Dispatcher Illuminate\Support\Facades\Bus`
+	pipelineTakes    = "through pipe pipeThrough"
+	pipeRuns         = "handle __invoke"
+	pipelineVia      = "via"
+	busMap           = "map"
+	mcpFacade        = `Laravel\Mcp\Facades\Mcp Laravel\Mcp\Server\Registrar`
+	mcpDefines       = "web local"
+	mcpServer        = `Laravel\Mcp\Server`
+	mcpServerHooks   = "boot"
+	mcpHeld          = "tools resources prompts"
+	mcpPrimitive     = `Laravel\Mcp\Server\Primitive`
+	mcpHooks         = "handle schema outputSchema arguments shouldRegister uriTemplate"
+	dataClass        = `Spatie\LaravelData\Contracts\BaseData`
+	dataStarts       = "from collect optional validate validateAndCreate factory"
+	dataGives        = "toArray toJson toResponse jsonSerialize transform all include exclude only except additional"
+	dataGiven        = "with include* allowedRequest* exclude* only* except*"
+	dataCasts        = "cast dataCastUsing"
+	dataTransforms   = "transform"
+	dataPicks        = "from* collect*"
+	dataRequested    = "fromRequest"
+	dataHooks        = "__construct prepareForPipeline rules authorize messages attributes withValidator stopOnFirstFailure redirect redirectRoute errorBag pipeline with"
+	factoryHas       = "has"
+	factoryFor       = "for"
+	aborts           = "abort abort_if abort_unless"
+	ruleTakers       = "validate validateWithBag make validator sometimes"
+	rulesMethod      = "rules"
+	ruleWordMark     = "_"
+	ruleMark         = "|"
+	answersWith      = "toResponse render toArray jsonSerialize __toString"
+	serializeCasts   = "get serialize castUsing"
+	prunablePart     = "Prunable"
+	pruneCommand     = "model:prune"
+	relationCalls    = "with without load loadMissing loadCount loadExists loadSum loadMax loadMin loadAvg withCount withExists withSum withMax withMin withAvg withWhereHas has orHas doesntHave whereHas orWhereHas whereDoesntHave whereRelation orWhereRelation loadMorph setRelation relationLoaded getRelation"
+	canMiddleware    = "can:"
+	space            = " "
+	illuminate       = `Illuminate\`
 )
 
 func list(names string) []string { return strings.Fields(names) }
@@ -286,6 +307,7 @@ func (app *App) calls() calling.Rules {
 		Triggering:  triggering(),
 		Conventions: conventions(filepath.Join(app.installed.Autoload.Dir(), appDir, listenersDir)),
 		Holding:     held(),
+		Marking:     []calling.Marking{{Kind: calling.Event, Attribute: livewireOn, On: calling.Parameter{Name: eventArgument}}},
 		Hidden:      []calling.Hidden{app.hidden()},
 		Own:         []string{illuminate},
 		Code: []calling.Code{
@@ -295,6 +317,7 @@ func (app *App) calls() calling.Rules {
 			{In: func(_, src string) bool { return strings.Contains(src, policyEnd) }, Read: guessedPolicies},
 			{In: func(_, src string) bool { return strings.Contains(src, canMiddleware) }, Read: middlewareAbilities},
 			{In: func(string, string) bool { return true }, Read: app.implied},
+			{In: mayWire, Read: readWired},
 			{In: mayRoute, Read: readRoutes},
 		},
 		Container: calling.Container{
@@ -364,6 +387,9 @@ func registering() []calling.Registering {
 		{Kind: calling.Job, Classes: list(buses), Functions: list(jobTakers), On: none, Methods: firstWithEach(listHandle, jobHooks)},
 		{Kind: calling.Job, Classes: list(buses), Functions: list(jobTakers), On: none, Handler: 1, Methods: firstWithEach(listHandle, jobHooks)},
 		{Kind: calling.Job, Functions: list(jobFunctions), On: none, Methods: firstWithEach(listHandle, jobHooks)},
+		{Kind: calling.Job, Classes: list(buses), Functions: list(busMap), On: none, Keys: calling.IsSubject, Methods: first(listHandle)},
+		{Kind: calling.Middleware, Classes: list(pipelines), Functions: list(pipelineTakes), On: none, Methods: first(pipeRuns), Named: beforeColon},
+		{Kind: calling.Route, Classes: list(mcpFacade), Functions: list(mcpDefines), On: none, Handler: 1, Methods: each(mcpServerHooks)},
 		{Kind: calling.Job, Classes: list(pendingJobs), Functions: list(jobMiddleware), On: none, Methods: first(listHandle)},
 
 		{Kind: calling.Policy, Classes: list(gates), Functions: list(gateDefines), Handler: 1, Methods: firstWithEach(listInvoke, beforeMethod), Named: ability},
@@ -419,6 +445,8 @@ func triggering() []calling.Triggering {
 		{Kind: calling.Policy, Classes: list(authorizes), Functions: list(authorizeAll), Of: none, Names: list(resourceAbility)},
 		{Kind: calling.Event, Classes: list(dispatchers), Functions: list(eventDispatches), Of: none},
 		{Kind: calling.Event, Functions: list(eventFunctions), Of: none},
+		{Kind: calling.Event, Classes: []string{livewire}, Functions: list(livewireEvents), Of: none},
+		{Kind: calling.Event, Classes: []string{livewire}, Functions: list(livewireEventsTo), On: 1, Of: none},
 		{Kind: calling.Error, Functions: list(throwsIf), On: 1, Of: none},
 		{Kind: calling.Error, Functions: list(throwing), Of: none},
 		{Kind: calling.Event, Classes: list(eventTrait), Functions: list(eventStatics), On: none, Of: none, By: calling.OfReceiver},
@@ -450,6 +478,9 @@ func conventions(listeners string) (all []calling.Convention) {
 	add(calling.Model, classFactory, calling.ByStarter, each(factoryHooks), factoryStarts)
 	add(calling.Model, classFactory, calling.ByGiving, each(factoryGives), token.TextNone)
 	add(calling.Route, livewire, calling.ByItself, each(livewireHooks), token.TextNone)
+	add(calling.Route, mcpServer, calling.ByItself, each(mcpServerHooks), token.TextNone)
+	add(calling.Route, mcpPrimitive, calling.ByItself, each(mcpHooks), token.TextNone)
+	add(calling.Validation, dataClass, calling.ByContainer, each(dataHooks+space+dataRequested), token.TextNone)
 	add(calling.Response, resourceClass, calling.ByMaking, each(resourceHooks), resourceStarts)
 	add(calling.Response, responds, calling.ByMaking, each(responseHook), token.TextNone, resourceClass)
 	add(calling.Error, handlerClass, calling.ByItself, each(handlerHooks), token.TextNone)
@@ -472,6 +503,8 @@ func held() []calling.Holding {
 		{Kind: calling.Policy, Base: providerClass, Members: list(propertyPolicies), On: calling.IsClassOfHandler, Methods: each(calling.Any), Named: ability},
 		{Kind: calling.Middleware, Base: kernelClass, Members: list(kernelGlobal), Methods: each(middlewareRuns), Named: beforeColon},
 		{Kind: calling.Middleware, Base: kernelClass, Members: list(kernelGroups), On: calling.IsSubject, Methods: each(middlewareRuns), Named: beforeColon},
+		{Kind: calling.Event, Base: livewire, Members: list(livewireListeners), On: calling.IsSubject, Own: true},
+		{Kind: calling.Route, Base: mcpServer, Members: list(mcpHeld), Methods: each(mcpHooks)},
 		{Kind: calling.Job, Members: list(memberMiddle), Methods: first(listHandle), Named: beforeColon},
 	}
 }

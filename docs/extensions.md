@@ -387,7 +387,7 @@ What each of the frameworks runs, the graph of a session has as well:
 
 | Package | Runs |
 | --- | --- |
-| `laravel` | routes with their middleware and form requests, commands, schedules, events, jobs, mails, notifications, policies, validation, broadcasts, model hooks, accessors, scopes, casts and relations, views and components, what the container builds and fills |
+| `laravel` | routes with their middleware and form requests, commands, schedules, events, jobs, mails, notifications, policies, validation, broadcasts, model hooks, accessors, scopes, casts and relations, views and components, what the container builds and fills, pipelines, what a response is made of; Livewire components with the actions in their views, MCP servers and the data classes of laravel-data |
 | `symfony` | routes, commands, listeners, message handlers, schedules, voters, validators, forms, normalizers, services with their factories and calls, Twig extensions |
 | `doctrine` | lifecycle callbacks by attribute, annotation and XML, entity listeners, subscribers, migrations, fixtures |
 | `wordpress` | actions, filters, shortcodes, REST routes, widgets, activation, templates |

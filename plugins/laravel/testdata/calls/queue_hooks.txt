@@ -84,7 +84,7 @@ App\Queue\Single::handle
 	app/Uses/Dispatches.php:36 job certain
 App\Queue\Held::handle
 	app/Uses/HeldThrough.php:12 job certain
-	app/Uses/HeldThrough.php:13 job by name
+	app/Uses/HeldThrough.php:13 middleware by name
 App\Queue\Limit::handle
 	app/Jobs/Report.php:28 job certain
 App\Queue\Overlap::handle
@@ -95,3 +95,4 @@ App\Queue\Throttle::handle
 entry App\Events\Pinged::broadcastOn
 entry App\Events\Ponged::broadcastOn
 entry App\Jobs\Prepared::prepareForDispatch
+entry App\Queue\Held::handle

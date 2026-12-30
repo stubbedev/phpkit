@@ -1,0 +1,278 @@
+App\Data\AddressData::__construct
+	app/Queries/FileQueryBuilder.php:28 validation certain
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\AddressData::rules
+	app/Queries/FileQueryBuilder.php:28 validation certain
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\AddressData::authorize
+	app/Queries/FileQueryBuilder.php:28 validation certain
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\AddressData::with
+	app/Queries/FileQueryBuilder.php:28 validation certain
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:51 validation possible
+	app/Uses/Data.php:56 validation possible
+	app/Uses/Data.php:61 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\Casts\Upper::cast
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\OrderData::__construct
+	app/Uses/Orders.php:12 validation certain
+	app/Uses/Orders.php:15 validation certain
+App\Data\Transformers\Shout::transform
+	app/Uses/Data.php:51 validation possible
+	app/Uses/Data.php:56 validation possible
+	app/Uses/Data.php:61 validation possible
+App\Data\UserData::__construct
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation certain
+	app/Uses/Data.php:18 validation certain
+	app/Uses/Data.php:23 validation certain
+	app/Uses/Data.php:28 validation certain
+	app/Uses/Data.php:33 validation certain
+	app/Uses/Data.php:38 validation certain
+	app/Uses/Data.php:46 validation certain
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:66 validation certain
+	app/Uses/Data.php:71 validation certain
+	app/Uses/Orders.php:22 validation certain
+App\Data\UserData::fromModel
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\UserData::fromRequest
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\UserData::fromName
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\UserData::collectUsers
+	app/Uses/Data.php:13 validation possible
+	app/Uses/Data.php:18 validation possible
+	app/Uses/Data.php:23 validation possible
+	app/Uses/Data.php:28 validation possible
+	app/Uses/Data.php:33 validation possible
+	app/Uses/Data.php:38 validation possible
+	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:66 validation possible
+	app/Uses/Data.php:71 validation possible
+	app/Uses/Orders.php:22 validation possible
+App\Data\UserData::prepareForPipeline
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation certain
+	app/Uses/Data.php:18 validation certain
+	app/Uses/Data.php:23 validation certain
+	app/Uses/Data.php:28 validation certain
+	app/Uses/Data.php:33 validation certain
+	app/Uses/Data.php:38 validation certain
+	app/Uses/Data.php:46 validation certain
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:66 validation certain
+	app/Uses/Data.php:71 validation certain
+	app/Uses/Orders.php:22 validation certain
+App\Data\UserData::authorize
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation certain
+	app/Uses/Data.php:18 validation certain
+	app/Uses/Data.php:23 validation certain
+	app/Uses/Data.php:28 validation certain
+	app/Uses/Data.php:33 validation certain
+	app/Uses/Data.php:38 validation certain
+	app/Uses/Data.php:46 validation certain
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:66 validation certain
+	app/Uses/Data.php:71 validation certain
+	app/Uses/Orders.php:22 validation certain
+App\Data\UserData::rules
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation certain
+	app/Uses/Data.php:18 validation certain
+	app/Uses/Data.php:23 validation certain
+	app/Uses/Data.php:28 validation certain
+	app/Uses/Data.php:33 validation certain
+	app/Uses/Data.php:38 validation certain
+	app/Uses/Data.php:46 validation certain
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:66 validation certain
+	app/Uses/Data.php:71 validation certain
+	app/Uses/Orders.php:22 validation certain
+App\Data\UserData::withValidator
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation certain
+	app/Uses/Data.php:18 validation certain
+	app/Uses/Data.php:23 validation certain
+	app/Uses/Data.php:28 validation certain
+	app/Uses/Data.php:33 validation certain
+	app/Uses/Data.php:38 validation certain
+	app/Uses/Data.php:46 validation certain
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:66 validation certain
+	app/Uses/Data.php:71 validation certain
+	app/Uses/Orders.php:22 validation certain
+App\Data\UserData::with
+	app/Http/Controllers/UserController.php:10 validation certain
+	app/Uses/Data.php:13 validation certain
+	app/Uses/Data.php:18 validation certain
+	app/Uses/Data.php:23 validation certain
+	app/Uses/Data.php:28 validation certain
+	app/Uses/Data.php:33 validation certain
+	app/Uses/Data.php:38 validation certain
+	app/Uses/Data.php:46 validation certain
+	app/Uses/Data.php:49 validation certain
+	app/Uses/Data.php:51 validation certain
+	app/Uses/Data.php:54 validation certain
+	app/Uses/Data.php:56 validation certain
+	app/Uses/Data.php:59 validation certain
+	app/Uses/Data.php:61 validation certain
+	app/Uses/Data.php:66 validation certain
+	app/Uses/Data.php:71 validation certain
+	app/Uses/Orders.php:22 validation certain
+App\Data\UserData::includeProperties
+	app/Uses/Data.php:51 validation certain
+	app/Uses/Data.php:56 validation certain
+	app/Uses/Data.php:61 validation certain
+App\Data\UserData::allowedRequestIncludes
+	app/Uses/Data.php:51 validation certain
+	app/Uses/Data.php:56 validation certain
+	app/Uses/Data.php:61 validation certain
+App\Http\Controllers\UserController::store
+	routes/web.php:6 route App\Http\Controllers\UserController::store certain
+	routes/web.php:6 route certain
+App\Mcp\Prompts\Describe::handle
+	app/Mcp/Prompts/Describe.php:9 route certain
+	app/Mcp/Servers/WeatherServer.php:21 route certain
+App\Mcp\Prompts\Describe::arguments
+	app/Mcp/Prompts/Describe.php:9 route certain
+	app/Mcp/Servers/WeatherServer.php:21 route certain
+App\Mcp\Resources\Guide::handle
+	app/Mcp/Resources/Guide.php:9 route certain
+	app/Mcp/Servers/WeatherServer.php:17 route certain
+App\Mcp\Resources\Map::handle
+	app/Mcp/Resources/Map.php:9 route certain
+	app/Mcp/Servers/DynamicServer.php:15 route certain
+App\Mcp\Servers\DynamicServer::boot
+	app/Mcp/Servers/DynamicServer.php:10 route certain
+	routes/ai.php:10 route certain
+App\Mcp\Servers\IdleServer::boot
+	app/Mcp/Servers/IdleServer.php:8 route certain
+App\Mcp\Servers\WeatherServer::boot
+	app/Mcp/Servers/WeatherServer.php:10 route certain
+	routes/ai.php:6 route certain
+	routes/ai.php:8 route certain
+App\Mcp\Tools\CurrentWeather::handle
+	app/Mcp/Servers/WeatherServer.php:13 route certain
+	app/Mcp/Tools/CurrentWeather.php:9 route certain
+App\Mcp\Tools\CurrentWeather::schema
+	app/Mcp/Servers/WeatherServer.php:13 route certain
+	app/Mcp/Tools/CurrentWeather.php:9 route certain
+App\Mcp\Tools\CurrentWeather::shouldRegister
+	app/Mcp/Servers/WeatherServer.php:13 route certain
+	app/Mcp/Tools/CurrentWeather.php:9 route certain
+App\Mcp\Tools\Forecast::handle
+	app/Mcp/Servers/IdleServer.php:11 route certain
+	app/Mcp/Tools/Forecast.php:9 route certain
+App\Mcp\Tools\Radar::handle
+	app/Mcp/Servers/DynamicServer.php:14 route certain
+	app/Mcp/Tools/Radar.php:9 route certain
+App\Mcp\Tools\Sonar::handle
+	app/Mcp/Servers/DynamicServer.php:16 route certain
+	app/Mcp/Tools/Sonar.php:9 route certain
+App\Values\Amount::__construct
+	app/Data/OrderData.php:10 service certain
+entry App\Http\Controllers\UserController::store
+entry App\Mcp\Prompts\Describe::arguments
+entry App\Mcp\Prompts\Describe::handle
+entry App\Mcp\Resources\Guide::handle
+entry App\Mcp\Resources\Map::handle
+entry App\Mcp\Servers\DynamicServer::boot
+entry App\Mcp\Servers\IdleServer::boot
+entry App\Mcp\Servers\WeatherServer::boot
+entry App\Mcp\Tools\CurrentWeather::handle
+entry App\Mcp\Tools\CurrentWeather::schema
+entry App\Mcp\Tools\CurrentWeather::shouldRegister
+entry App\Mcp\Tools\Forecast::handle
+entry App\Mcp\Tools\Radar::handle
+entry App\Mcp\Tools\Sonar::handle
+entry file routes/ai.php
+entry file routes/web.php
