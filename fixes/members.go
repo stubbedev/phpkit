@@ -9,9 +9,11 @@ import (
 	"github.com/stubbedev/phpkit/internal/phpedit"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/stub"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -113,7 +115,7 @@ func (f *fixer) missingMethods() {
 	var text strings.Builder
 	var called []string
 	for _, look := range missing(k) {
-		method, ok := f.shortened(stub.Implementation(look.Member(), phpedit.NotDone), f.issue.Span.Start)
+		method, ok := shortened(f.in, f.seen, stub.Implementation(look.Member(), phpedit.NotDone), f.issue.Span.Start)
 		if !ok {
 			return
 		}
@@ -132,9 +134,62 @@ func (f *fixer) missingMethods() {
 	f.offer(fmt.Sprintf(titleImplement, strings.Join(called, phpedit.And)), ast.TextEdit{Span: at, Text: token.TextNewline + text.String() + outer})
 }
 
-func (f *fixer) declaresConstant(name string) bool {
-	_, ok := f.in.Constant(name)
-	return ok
+// Overriding writes the method that a class would declare around a place in its body to override
+// one that it inherits, without indentation. An abstract one is left to be written, and any other
+// is called with what it is given. It is false when the class cannot override such a method, or
+// declares it itself.
+func Overriding(s *session.Session, seen session.Inspection, at uint32, name string) (text string, ok bool) {
+	s.Read(func(in session.Declarations) { text, ok = overriding(in, seen, at, name) })
+	return text, ok
+}
+
+func overriding(in session.Declarations, seen session.Inspection, at uint32, name string) (string, bool) {
+	class, _ := seen.Scan.Around(at)
+	k, ok := in.Class(class.Name())
+	if !ok {
+		return token.TextNone, false
+	}
+	look, ok := k.Method(name)
+	if !ok || look.Declaring() == k.Decl() || look.Final() || look.Member().Origin() != codex.Declared || look.Visibility() == symbols.Private {
+		return token.TextNone, false
+	}
+	body := phpedit.NotDone
+	if !look.Abstract() {
+		parent, extends := in.Class(k.Decl().Parent())
+		if !extends {
+			return token.TextNone, false
+		}
+		if above, has := parent.Method(name); !has || above.Declaring() != look.Declaring() {
+			return token.TextNone, false
+		}
+		body = parentCall(look.Member())
+	}
+	return shortened(in, seen, stub.Implementation(look.Member(), body), at)
+}
+
+// parentCall is the statement that does what the overridden method does.
+func parentCall(m codex.Member) string {
+	args := make([]string, 0, m.NumParams())
+	for p := range m.Params() {
+		arg := token.TextVariablePrefix + p.Name()
+		if p.Flags()&symbols.Variadic != 0 {
+			arg = token.TextEllipsis + arg
+		}
+		args = append(args, arg)
+	}
+	call := token.TextParent + token.TextDoubleColon + m.Name() + token.TextLeftParen + strings.Join(args, phpedit.And) + token.TextRightParen + importEnds
+	if givesNothing(m) {
+		return call
+	}
+	return token.TextReturn + phpedit.Space + call
+}
+
+func givesNothing(m codex.Member) bool {
+	if name := m.Name(); strings.EqualFold(name, token.TextConstructor) || strings.EqualFold(name, token.TextDestructor) || strings.EqualFold(name, token.TextCloneMethod) {
+		return true
+	}
+	native := m.Native()
+	return !native.IsNil() && (native.Kind() == types.KindVoid || native.Kind() == types.KindNever)
 }
 
 // bodyEnd gives where the closing brace is of the class that has the issue.
@@ -151,10 +206,10 @@ func (f *fixer) bodyEnd() (at uint32, ok bool) {
 }
 
 // shortened writes the names of classes in a method as the file has them at an offset.
-func (f *fixer) shortened(method string, at uint32) (string, bool) {
+func shortened(in session.Declarations, seen session.Inspection, method string, at uint32) (string, bool) {
 	src := fmt.Sprintf(inClass, method)
 	var edits ast.TextEdits
-	err := parser.Inspect(src, f.seen.Tree.Version, func(tree *ast.File) {
+	err := parser.Inspect(src, seen.Tree.Version, func(tree *ast.File) {
 		table := names.Resolve(tree, src)
 		ast.Walk(tree.Program(), func(n ast.Node) bool {
 			r, ok := table.Lookup(n.ID())
@@ -162,7 +217,7 @@ func (f *fixer) shortened(method string, at uint32) (string, bool) {
 				return true
 			}
 			short := r.Global()
-			if r.Symbol == names.Class && strings.EqualFold(f.seen.Names.Class(short, at), r.Name) || r.Symbol == names.Constant && !f.declaresConstant(r.Name) {
+			if r.Symbol == names.Class && strings.EqualFold(seen.Names.Class(short, at), r.Name) || r.Symbol == names.Constant && !Declared(in, names.Constant, r.Name) {
 				edits = append(edits, ast.TextEdit{Span: n.Span(), Text: short})
 			}
 			return true

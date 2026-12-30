@@ -1,0 +1,36 @@
+__construct: true
+public function __construct(?\DateTimeInterface $at = null, int ...$sizes)
+{
+    parent::__construct($at, ...$sizes);
+}
+add: true
+public function add(int &$by, string $text = 'a', \DateTimeInterface ...$others): static
+{
+    return parent::add($by, $text, ...$others);
+}
+hidden: false
+
+kindOf: true
+protected function kindOf(Kind $kind): ?Kind
+{
+    throw new \LogicException('Not implemented');
+}
+own: false
+
+sealed: false
+
+shared: true
+public static function shared(): void
+{
+    parent::shared();
+}
+shown: true
+public function shown(): int
+{
+    return parent::shown();
+}
+stops: true
+protected function stops(): never
+{
+    parent::stops();
+}
