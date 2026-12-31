@@ -247,7 +247,7 @@ func TestIncrementalInvalidation(t *testing.T) {
 		toldLater := later.cb.Changed(path, before, later.cb.FileVersion(path))
 		for _, a := range given {
 			now := questions[a.question](incremental.cb, a.name)
-			if now != a.gives && (!told.Concerns(a.asks) || !toldLater.Concerns(codex.KeptAsks(a.asks.Sorted()))) {
+			if now != a.gives && (!told.Concerns(a.asks) || !toldLater.Concerns(codex.KeptAsks(a.asks.Own(), a.asks.Shared()...))) {
 				t.Errorf(errUnconcerned, op, step[1], a.question, a.name, now, a.gives)
 			}
 		}

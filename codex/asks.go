@@ -63,38 +63,52 @@ const (
 	recentClasses   = 1 << recentClassBits
 	recentClassBits = 8
 	askBits         = 32
+
+	// leastShared is how many asks are referred to where fewer are copied.
+	leastShared = 32
 )
 
 // Asks are what the code of a file asked a codebase for, also where that found nothing. They
 // are an open-addressed table, in which none is zero, and those kept from before, sorted. Several goroutines may add to
-// them.
+// them. Shared are what answers rest on that many files were given: those are settled, and none has others that are not
+// here too.
 type Asks struct {
-	lock  sync.Mutex
-	id    uint32
-	count int
-	table []ask
-	kept  []uint32
+	lock   sync.Mutex
+	id     uint32
+	count  int
+	table  []ask
+	kept   []uint32
+	shared []*Asks
 }
 
 var lastAsks atomic.Uint32
 
 func NewAsks() *Asks { return KeptAsks(nil) }
 
-// KeptAsks gives the asks that Asks.Sorted gave, and refers to these.
-func KeptAsks(sorted []uint32) *Asks { return &Asks{id: lastAsks.Add(1), kept: sorted} }
+// KeptAsks gives the asks that Asks.Own and Asks.Shared gave, and refers to these.
+func KeptAsks(own []uint32, shared ...*Asks) *Asks {
+	return &Asks{id: lastAsks.Add(1), kept: own, shared: shared}
+}
 
-// Sorted gives the asks as numbers, which mean the same in each process of one build.
-func (a *Asks) Sorted() []uint32 {
+// Own gives the asks that are not among the Shared, sorted, as numbers which mean the same in each process of one build.
+func (a *Asks) Own() []uint32 {
 	a.lock.Lock()
 	defer a.lock.Unlock()
 	return a.sorted()
+}
+
+// Shared gives the asks that others have too, which are not to be changed.
+func (a *Asks) Shared() []*Asks {
+	a.lock.Lock()
+	defer a.lock.Unlock()
+	return a.shared
 }
 
 // Settle has the asks take the least room, for when few are to come.
 func (a *Asks) Settle() {
 	a.lock.Lock()
 	defer a.lock.Unlock()
-	a.kept, a.table, a.count = a.sorted(), nil, 0
+	a.kept, a.table, a.count, a.shared = a.sorted(), nil, 0, slices.Clip(a.shared)
 }
 
 func (a *Asks) sorted() []uint32 {
@@ -148,13 +162,28 @@ func (a *Asks) add(k ask) {
 
 // Add adds what others were asked for.
 func (a *Asks) Add(others *Asks) {
-	for _, k := range others.Sorted() {
+	for _, k := range others.Own() {
 		a.add(ask(k))
+	}
+	a.share(others.Shared()...)
+}
+
+func (a *Asks) share(asks ...*Asks) {
+	a.lock.Lock()
+	defer a.lock.Unlock()
+	for _, one := range asks {
+		if !slices.Contains(a.shared, one) {
+			a.shared = append(a.shared, one)
+		}
 	}
 }
 
 func (a *Asks) has(k ask) bool {
 	k = max(k, 1)
+	return a.ownHas(k) || slices.ContainsFunc(a.shared, func(shared *Asks) bool { return shared.ownHas(k) })
+}
+
+func (a *Asks) ownHas(k ask) bool {
 	return len(a.table) > 0 && a.table[placeOf(a.table, k)] != 0 || a.keptHas(k)
 }
 
@@ -162,7 +191,7 @@ func (a *Asks) has(k ask) bool {
 func (a *Asks) Forget() {
 	a.lock.Lock()
 	defer a.lock.Unlock()
-	a.id, a.count, a.table, a.kept = lastAsks.Add(1), 0, nil, nil
+	a.id, a.count, a.table, a.kept, a.shared = lastAsks.Add(1), 0, nil, nil, nil
 }
 
 // asker notes what a view is asked for. Noted holds what it noted of late, by keys that are
@@ -201,7 +230,7 @@ func (a *asker) noteName(q question, name string) {
 	}
 }
 
-// noteAll notes what was asked before for what is given now.
+// noteAll notes what was asked before for what is given now, and settled since.
 func (a *asker) noteAll(asks *Asks) {
 	if a.keeps == nil {
 		return
@@ -211,13 +240,13 @@ func (a *asker) noteAll(asks *Asks) {
 	if held.Load() == both {
 		return
 	}
-	for _, k := range asks.table {
-		if k != 0 {
-			a.keep(k)
+	a.keeps.share(asks.shared...)
+	if len(asks.kept) >= leastShared {
+		a.keeps.share(asks)
+	} else {
+		for _, k := range asks.kept {
+			a.keep(ask(k))
 		}
-	}
-	for _, k := range asks.kept {
-		a.keep(ask(k))
 	}
 	held.Store(both)
 }

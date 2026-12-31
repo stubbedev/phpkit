@@ -163,14 +163,14 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	for i, of := range files.all {
 		declared[of.path] = i
 	}
-	bodies, asks, texts := restore[storedBody](r.more), restore[uint32](r.more), r.more.bytes()
+	bodies, asks, texts := restore[storedBody](r.more), restoreAsks(r.more), r.more.bytes()
 	held, paths := make([]body, len(bodies)), make([]string, len(bodies))
 	for i, of := range bodies {
 		path := r.names[of.path]
 		paths[i] = path
 		is := declared[of.path]
 		held[i].packed, held[i].broken, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, files.broken[is], of.is.has(isTemplate), s.templates
-		s.hold(file{path: path, scan: files.versions[is].Scan, asks: codex.KeptAsks(cut(&asks, of.asks)), body: &held[i]})
+		s.hold(file{path: path, scan: files.versions[is].Scan, asks: asks.next(of.shared, of.asks), body: &held[i]})
 		key := hostfs.Key(path)
 		s.names.take(key, of.is)
 		if of.is.has(rendersRead) {
@@ -178,7 +178,8 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		}
 	}
 	s.listed.Store(s.listingOf(paths))
-	s.extended = codex.KeptAsks(restore[uint32](r.more))
+	extended := restoreAsks(r.more)
+	s.extended = extended.next(uint32(len(extended.of)), uint32(len(extended.own)))
 	for _, ring := range s.asked.all() {
 		for _, k := range restore[storedAsk](r.more) {
 			ring.add(ask(k))

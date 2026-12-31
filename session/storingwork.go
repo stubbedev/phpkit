@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/plugins/calling"
@@ -17,9 +18,10 @@ import (
 type (
 	storedBody struct {
 		path uint32
-		// asks are how many it asked, and packed how many bytes its text of the length is packed in.
-		asks, packed, length uint32
-		is                   bodyFacts
+		// asks are how many it asked itself, shared how many asks it has with others, and packed how many bytes its text of
+		// the length is packed in.
+		asks, shared, packed, length uint32
+		is                           bodyFacts
 	}
 
 	// storedAsk tells which file asked another one.
@@ -89,8 +91,8 @@ func (f bodyFacts) has(one bodyFacts) bool { return f&one != 0 }
 type work struct {
 	bodies   []storedBody
 	texts    []packedText
-	asks     [][]uint32
-	extended []uint32
+	asks     sharingAsks
+	extended sharingAsks
 	rings    [][]storedAsk
 	answers  [2][]storedAnswer
 	read     []uint32
@@ -116,7 +118,7 @@ type graphWork struct {
 
 func (w *work) store(s *storing) {
 	store(s, w.bodies)
-	store(s, w.asks...)
+	w.asks.store(s)
 	size := 0
 	for _, text := range w.texts {
 		size += len(text.data)
@@ -129,7 +131,7 @@ func (w *work) store(s *storing) {
 		}
 		return nil
 	})
-	store(s, w.extended)
+	w.extended.store(s)
 	for _, ring := range w.rings {
 		store(s, ring)
 	}
@@ -154,6 +156,81 @@ func (w *work) store(s *storing) {
 	store(s, g.missing)
 }
 
+// sharingAsks are the asks of several, where those that some share are there once. Of has the numbers of these for each.
+type sharingAsks struct {
+	sizes  []uint32
+	shared [][]uint32
+	of     [][]uint32
+	own    [][]uint32
+}
+
+func sharingOf(all ...*codex.Asks) sharingAsks {
+	numbers := map[*codex.Asks]uint32{}
+	w := sharingAsks{of: make([][]uint32, len(all)), own: make([][]uint32, len(all))}
+	for _, asks := range all {
+		for _, shared := range asks.Shared() {
+			if _, known := numbers[shared]; !known {
+				numbers[shared] = 0
+				w.shared = append(w.shared, shared.Own())
+			}
+		}
+	}
+	slices.SortFunc(w.shared, slices.Compare)
+	w.shared = slices.CompactFunc(w.shared, slices.Equal)
+	w.sizes = make([]uint32, len(w.shared))
+	for i, shared := range w.shared {
+		w.sizes[i] = uint32(len(shared))
+	}
+	for shared := range numbers {
+		at, _ := slices.BinarySearchFunc(w.shared, shared.Own(), slices.Compare)
+		numbers[shared] = uint32(at)
+	}
+	for i, asks := range all {
+		w.own[i] = asks.Own()
+		for _, shared := range asks.Shared() {
+			w.of[i] = append(w.of[i], numbers[shared])
+		}
+		slices.Sort(w.of[i])
+		w.of[i] = slices.Compact(w.of[i])
+	}
+	return w
+}
+
+func (w *sharingAsks) store(s *storing) {
+	store(s, w.sizes)
+	store(s, w.shared...)
+	store(s, w.of...)
+	store(s, w.own...)
+}
+
+// restoredAsks are the sharingAsks of a state, taken in the order in which they were stored.
+type restoredAsks struct {
+	shared  []*codex.Asks
+	of, own []uint32
+}
+
+func restoreAsks(r *restoring) *restoredAsks {
+	sizes, all := restore[uint32](r), restore[uint32](r)
+	a := &restoredAsks{shared: make([]*codex.Asks, len(sizes))}
+	for i, size := range sizes {
+		a.shared[i] = codex.KeptAsks(cut(&all, size))
+	}
+	a.of, a.own = restore[uint32](r), restore[uint32](r)
+	return a
+}
+
+func (a *restoredAsks) next(shared, own uint32) *codex.Asks {
+	of := cut(&a.of, shared)
+	if len(of) == 0 {
+		return codex.KeptAsks(cut(&a.own, own))
+	}
+	with := make([]*codex.Asks, len(of))
+	for i, number := range of {
+		with[i] = a.shared[number]
+	}
+	return codex.KeptAsks(cut(&a.own, own), with...)
+}
+
 // all gives the asks of each kind, in an order that stands.
 func (a *askedFor) all() []*asked {
 	var all []*asked
@@ -174,14 +251,16 @@ func (g *Graph) work() *work {
 	defer s.renders.mu.Unlock()
 	paths := s.sorted()
 	places := make([]uint32, len(s.files))
-	w.bodies, w.texts, w.asks = make([]storedBody, len(paths)), make([]packedText, len(paths)), make([][]uint32, len(paths))
+	w.bodies, w.texts = make([]storedBody, len(paths)), make([]packedText, len(paths))
+	asked := make([]*codex.Asks, len(paths))
 	parallel.For(len(paths), decodingGrain, func(int) func(int) {
 		return func(i int) {
 			f := &s.files[s.at[hostfs.Key(paths[i])]]
-			w.asks[i] = f.asks.Sorted()
-			w.texts[i] = f.body.packed
+			f.asks.Settle()
+			asked[i], w.texts[i] = f.asks, f.body.packed
 		}
 	})
+	w.asks = sharingOf(asked...)
 	needing := map[string]struct{}{}
 	for _, path := range s.needing() {
 		needing[path] = struct{}{}
@@ -190,7 +269,7 @@ func (g *Graph) work() *work {
 		key := hostfs.Key(path)
 		id := s.at[key]
 		places[id] = uint32(i)
-		one := storedBody{path: names.number(path), asks: uint32(len(w.asks[i])), packed: uint32(len(w.texts[i].data)), length: w.texts[i].length}
+		one := storedBody{path: names.number(path), asks: uint32(len(w.asks.own[i])), shared: uint32(len(w.asks.of[i])), packed: uint32(len(w.texts[i].data)), length: w.texts[i].length}
 		if s.files[id].body.template {
 			one.is |= isTemplate
 		}
@@ -206,7 +285,7 @@ func (g *Graph) work() *work {
 		}
 		w.bodies[i] = one
 	}
-	w.extended = s.extended.Sorted()
+	w.extended = sharingOf(s.extended)
 	for _, ring := range s.asked.all() {
 		var asks []storedAsk
 		for k := range ring.before {
