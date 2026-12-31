@@ -173,7 +173,7 @@ func (f *fileEdges) pairs(in calling.Reading) {
 			}
 			for _, to := range targets(f.in, h.Target, Code{}) {
 				known := func(e packedEdge) bool {
-					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && f.found.unpack(&e).leadsTo(to)
+					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && f.leadsTo(&e, to)
 				}
 				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found.from(of).edges, known) {
 					f.found.add(of, graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
@@ -331,7 +331,7 @@ func lacks(in Declarations, t calling.Target) bool {
 func (f *fileEdges) prefer(of Symbol, e graphEdge) {
 	same := func(other packedEdge) bool { return other.at == e.at && f.found.unpack(&other).to == e.to }
 	list := f.found.from(of)
-	if i := slices.IndexFunc(list.edges, func(other packedEdge) bool { return other.at == e.at && f.found.unpack(&other).leadsTo(e.to) }); i >= 0 {
+	if i := slices.IndexFunc(list.edges, func(other packedEdge) bool { return other.at == e.at && f.leadsTo(&other, e.to) }); i >= 0 {
 		e = e.inPlaceOf(f.found.unpack(&list.edges[i]))
 		list.edges = slices.DeleteFunc(list.edges, same)
 	}
@@ -425,7 +425,7 @@ func (g *Graph) join() {
 		return
 	}
 	g.joined = true
-	j := joining{answers: map[calling.Trigger]*fan{}}
+	j := joining{codes: &g.codes, answers: map[calling.Trigger]*fan{}}
 	for _, r := range g.registered {
 		j.byKind[r.Kind] = append(j.byKind[r.Kind], r)
 	}
@@ -449,6 +449,7 @@ func (g *Graph) join() {
 
 // joining finds what triggers run, each kind and subject once.
 type joining struct {
+	codes   *codeTable
 	byKind  [calling.NumKinds][]*registeredCall
 	below   func(class, of string) bool
 	answers map[calling.Trigger]*fan
@@ -463,13 +464,13 @@ func (j *joining) answersOf(t calling.Trigger) *fan {
 	// What leads back to itself has no more answers than it had.
 	found = &fan{all: true}
 	j.answers[t] = found
-	at := map[Code]int{}
+	at := map[uint32]int{}
 	add := func(a member) {
-		if i, twice := at[a.Code]; twice {
+		if i, twice := at[a.code]; twice {
 			found.members[i].certainty = min(found.members[i].certainty, a.certainty)
 			return
 		}
-		at[a.Code] = len(found.members)
+		at[a.code] = len(found.members)
 		found.members = append(found.members, a)
 	}
 	for _, r := range j.byKind[t.Kind] {
@@ -479,7 +480,7 @@ func (j *joining) answersOf(t calling.Trigger) *fan {
 		}
 		certainty := max(match, r.Certainty, t.Certainty)
 		if r.Leads == nil {
-			add(member{r.to, r.Kind, certainty})
+			add(member{j.codes.number(r.to), r.Kind, certainty})
 			continue
 		}
 		for _, further := range j.answersOf(*r.Leads).members {
@@ -524,7 +525,7 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 	}
 	for i, e := range g.edges.all() {
 		if e.by == Framework && e.on == 0 && e.end == endCode {
-			add(g.codes.all[e.from].Path, g.edge(i))
+			add(g.codes.path(e.from), g.edge(i))
 		}
 	}
 	slices.SortFunc(calls, func(x, y Call) int {
@@ -613,7 +614,7 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 	}
 	for _, own := range g.own {
 		for _, one := range own {
-			entries = append(entries, g.codes.all[one.to])
+			entries = append(entries, g.codes.at(one.to))
 		}
 	}
 	for i, e := range g.edges.all() {
@@ -626,7 +627,7 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 		case in.fan != nil:
 			for _, to := range in.fan.members {
 				if configures || to.kind.Outside() {
-					entries = append(entries, to.Code)
+					entries = append(entries, g.codes.at(to.code))
 				}
 			}
 		case !in.isOpen() && (configures || in.kind.Outside()):

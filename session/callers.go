@@ -168,13 +168,13 @@ func (w *toward) follow(i int) {
 		for _, id := range w.g.directly(w.g.into, code) {
 			w.use(id, step.Depth, step.Certainty)
 		}
-		for _, of := range w.g.into.fanned[code] {
+		for _, of := range w.g.among(w.g.into, code) {
 			certainty := max(step.Certainty, w.g.fans.all[of.fan].members[of.at].certainty)
 			if before, followed := w.fans[of.fan]; followed && before <= certainty {
 				continue
 			}
 			w.fans[of.fan] = certainty
-			for _, id := range w.g.into.fans[of.fan] {
+			for _, id := range w.g.into.fans.of(of.fan) {
 				w.use(id, step.Depth, certainty)
 			}
 		}
@@ -183,7 +183,7 @@ func (w *toward) follow(i int) {
 
 func (w *toward) use(id edgeID, depth int, certainty Certainty) {
 	e := w.g.edges.at(id)
-	w.reach(w.g.codes.all[e.from], depth+1, max(certainty, e.certainty))
+	w.reach(w.g.codes.at(e.from), depth+1, max(certainty, e.certainty))
 }
 
 // usedAs gives code and, for a member of an anonymous class, the class.
@@ -320,7 +320,7 @@ func (n *nearest) from(code Code, most int) {
 		case endFan:
 			fanned = append(fanned, id)
 		case endCode:
-			for step := range n.stepsOf(n.g.codes.all[e.to]) {
+			for step := range n.stepsOf(n.g.codes.at(e.to)) {
 				at := nearUse{e.place(), step}
 				if before, twice := n.found[at]; !twice || e.certainty < n.uses[before].certainty {
 					n.found[at] = len(n.uses)
@@ -410,7 +410,7 @@ func (n *nearest) targets(number uint32) []target {
 	}
 	members := n.g.fans.all[number].members
 	for i := range members {
-		for step := range n.stepsOf(members[i].Code) {
+		for step := range n.stepsOf(n.g.codes.at(members[i].code)) {
 			targets = append(targets, target{step, &members[i]})
 		}
 	}

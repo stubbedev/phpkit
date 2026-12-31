@@ -1,0 +1,142 @@
+package session
+
+import (
+	"hash/maphash"
+	"sync"
+)
+
+const (
+	firstSlots    = 16
+	mostFilled    = 3
+	mostFilledOf  = 4
+	noNumber      = 0
+	numbersBefore = 1
+)
+
+// numbered gives each of some values a number, in the order of their first use.
+type numbered[T comparable] struct {
+	all  []T
+	seed maphash.Seed
+	// slots find a value by its hash. They have one more than its number, so that an empty one has none.
+	slots []uint32
+}
+
+// slot gives the slot that has a value, or else the one to put it in.
+func (n *numbered[T]) slot(value T) *uint32 {
+	mask := uint64(len(n.slots) - 1)
+	for i := maphash.Comparable(n.seed, value) & mask; ; i = (i + 1) & mask {
+		if held := n.slots[i]; held == noNumber || n.all[held-numbersBefore] == value {
+			return &n.slots[i]
+		}
+	}
+}
+
+func (n *numbered[T]) grow() {
+	if n.slots == nil {
+		n.seed = maphash.MakeSeed()
+	}
+	n.slots = make([]uint32, max(firstSlots, 2*len(n.slots)))
+	for i, value := range n.all {
+		*n.slot(value) = uint32(i) + numbersBefore
+	}
+}
+
+func (n *numbered[T]) number(value T) uint32 {
+	if (len(n.all)+1)*mostFilledOf > len(n.slots)*mostFilled {
+		n.grow()
+	}
+	slot := n.slot(value)
+	if *slot == noNumber {
+		n.all = append(n.all, value)
+		*slot = uint32(len(n.all)-1) + numbersBefore
+	}
+	return *slot - numbersBefore
+}
+
+func (n *numbered[T]) find(value T) (id uint32, known bool) {
+	if len(n.all) == 0 {
+		return 0, false
+	}
+	held := *n.slot(value)
+	return held - numbersBefore, held != noNumber
+}
+
+func (n *numbered[T]) reset() {
+	clear(n.slots)
+	clear(n.all)
+	n.all = n.all[:0]
+}
+
+// codeTable numbers code, with its names numbered in turn. Files that are read side by side may number code at once,
+// but nothing is looked up meanwhile. The code is none within a Scope, which only a variable has.
+type codeTable struct {
+	numbering sync.Mutex
+	names     numbered[string]
+	codes     numbered[packedCode]
+}
+
+type packedCode struct {
+	path, class, name uint32
+	kind              SymbolKind
+}
+
+func (t *codeTable) number(code Code) uint32 {
+	t.numbering.Lock()
+	defer t.numbering.Unlock()
+	return t.codes.number(packedCode{t.names.number(code.Path), t.names.number(code.Symbol.Class), t.names.number(code.Symbol.Name), code.Symbol.Kind})
+}
+
+func (t *codeTable) find(code Code) (id uint32, known bool) {
+	path, known := t.names.find(code.Path)
+	if !known {
+		return 0, false
+	}
+	class, known := t.names.find(code.Symbol.Class)
+	if !known {
+		return 0, false
+	}
+	name, known := t.names.find(code.Symbol.Name)
+	if !known {
+		return 0, false
+	}
+	return t.codes.find(packedCode{path, class, name, code.Symbol.Kind})
+}
+
+func (t *codeTable) at(id uint32) Code {
+	of := t.codes.all[id]
+	return Code{Path: t.names.all[of.path], Symbol: Symbol{Kind: of.kind, Class: t.names.all[of.class], Name: t.names.all[of.name]}}
+}
+
+func (t *codeTable) path(id uint32) string { return t.names.all[t.codes.all[id].path] }
+
+func (t *codeTable) len() int { return len(t.codes.all) }
+
+// grouped holds values by the number that each is of, one group after the other. Count each value first, then
+// arrange, and put them in the order that they are to have, and only then read them.
+type grouped[T any] struct {
+	first []uint32
+	all   []T
+}
+
+func groups[T any](count int) grouped[T] { return grouped[T]{first: make([]uint32, count+2)} }
+
+func (g *grouped[T]) count(of uint32) { g.first[of+2]++ }
+
+func (g *grouped[T]) arrange() {
+	total := uint32(0)
+	for i, count := range g.first {
+		total += count
+		g.first[i] = total
+	}
+	g.all = make([]T, total)
+}
+
+func (g *grouped[T]) put(of uint32, value T) {
+	g.all[g.first[of+1]] = value
+	g.first[of+1]++
+}
+
+func (g *grouped[T]) of(number uint32) []T { return g.all[g.first[number]:g.first[number+1]] }
+
+// len gives how many groups there are.
+func (g *grouped[T]) len() int { return len(g.first) - 2 }

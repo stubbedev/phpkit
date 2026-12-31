@@ -103,31 +103,33 @@ func (d *dependents) take(path string, by int) {
 func (l *fileUses) read(ctx context.Context) error {
 	g := l.g
 	for code := range g.into.itself {
-		l.outside[g.codes.all[code].Path] = struct{}{}
+		l.outside[g.codes.path(code)] = struct{}{}
 	}
 	for i, e := range g.edges.all() {
 		if e.end != endCode {
 			continue
 		}
-		to := g.codes.all[e.to].Path
+		to := g.codes.path(e.to)
 		if e.by == Framework && e.kind.Outside() {
 			l.outside[to] = struct{}{}
 		}
-		if g.codes.all[e.from].Path != to {
+		if g.codes.path(e.from) != to {
 			l.into[to] = append(l.into[to], i)
 		}
 	}
-	for number, uses := range g.into.fans {
+	for of := range uint32(g.into.fans.len()) {
+		uses := g.into.fans.of(of)
 		if len(uses) == 0 {
 			continue
 		}
-		of, framework := uint32(number), g.edges.at(uses[0]).by == Framework
+		framework := g.edges.at(uses[0]).by == Framework
 		for _, to := range g.fans.all[of].members {
+			path := g.codes.path(to.code)
 			if framework && to.kind.Outside() {
-				l.outside[to.Path] = struct{}{}
+				l.outside[path] = struct{}{}
 			}
-			if fanned := l.fanned[to.Path]; len(fanned) == 0 || fanned[len(fanned)-1] != of {
-				l.fanned[to.Path] = append(fanned, of)
+			if fanned := l.fanned[path]; len(fanned) == 0 || fanned[len(fanned)-1] != of {
+				l.fanned[path] = append(fanned, of)
 			}
 		}
 	}
@@ -240,7 +242,7 @@ func (d *dependents) leading(path string) []inward {
 	for _, of := range d.fanned[path] {
 		from, followed := d.left[of]
 		if !followed {
-			from = d.g.into.fans[of]
+			from = d.g.into.fans.of(of)
 		}
 		var left []edgeID
 		for _, id := range from {

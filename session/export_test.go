@@ -36,10 +36,11 @@ func (s *Session) Waits() bool {
 }
 
 const (
-	graphEdgeText  = "%v %v %v %d %v %v %v %v %v"
-	graphFanText   = "%v all=%t"
-	graphNamesText = "%v names %v at %v"
-	graphRestText  = "%v"
+	graphEdgeText   = "%v %v %v %d %v %v %v %v %v"
+	graphFanText    = "%v all=%t"
+	graphNamesText  = "%v names %v at %v"
+	graphMemberText = "{%v %v %v}"
+	graphRestText   = "%v"
 )
 
 // GraphText gives all that a graph knows, one thing a line, sorted.
@@ -55,7 +56,7 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 		}
 		members := make([]string, len(of.members))
 		for i, m := range of.members {
-			members[i] = fmt.Sprintf(graphRestText, m)
+			members[i] = fmt.Sprintf(graphMemberText, g.codes.at(m.code), m.kind, m.certainty)
 		}
 		slices.Sort(members)
 		return fmt.Sprintf(graphFanText, members, of.all)

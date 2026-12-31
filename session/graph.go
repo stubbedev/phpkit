@@ -70,7 +70,9 @@ type Graph struct {
 }
 
 func (s *Session) Graph() *Graph {
-	return &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]frameworkFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
+	g := &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]frameworkFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
+	g.known.codes = &g.codes
+	return g
 }
 
 // Step is code that was reached, By another step from its Node. An entry has itself as By.
@@ -229,7 +231,7 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 				case !done:
 					fanned[e.fan] = struct{}{}
 					for _, to := range e.fan.members {
-						w.reach(to.Code, from, e.node)
+						w.reach(g.codes.at(to.code), from, e.node)
 					}
 				}
 			}
@@ -598,6 +600,16 @@ func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 		f.opens(use, at)
 	}
 	f.mayAny(named, at, ByName, causeOf(use.Kind))
+}
+
+func (f *fileEdges) leadsTo(e *packedEdge, to Code) bool {
+	switch e.end {
+	case endCode:
+		return f.found.codes.all[e.to] == to
+	case endFan:
+		return f.found.fans.all[e.to].has(f.fans.codes.number(to))
+	}
+	return false
 }
 
 // fan gives what is noted to have been asked for by its key, as what it is made of is much.

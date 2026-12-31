@@ -21,13 +21,13 @@ type fan struct {
 
 // member is what a fan leads to, how surely, and what a framework takes it for, if one leads there.
 type member struct {
-	Code
+	code      uint32
 	kind      calling.Kind
 	certainty Certainty
 }
 
-func (f *fan) has(code Code) bool {
-	return slices.ContainsFunc(f.members, func(m member) bool { return m.Code == code })
+func (f *fan) has(code uint32) bool {
+	return slices.ContainsFunc(f.members, func(m member) bool { return m.code == code })
 }
 
 // fanKey tells what a fan is of: the members that override that of a Class, or without one the
@@ -39,13 +39,16 @@ type fanKey struct {
 }
 
 // fans finds each fan of a project once. Files are read side by side.
-type fans struct{ known sync.Map }
+type fans struct {
+	codes *codeTable
+	known sync.Map
+}
 
 func (f *fans) of(key fanKey, in Declarations) *fan {
 	if known, ok := f.known.Load(key); ok {
 		return known.(*fan)
 	}
-	made := key.fan(in)
+	made := key.fan(in, f.codes)
 	known, _ := f.known.LoadOrStore(key, &made)
 	return known.(*fan)
 }
@@ -54,7 +57,7 @@ func (f *fans) of(key fanKey, in Declarations) *fan {
 func (f *fans) renew(in Declarations) map[fanKey]struct{} {
 	others := map[fanKey]struct{}{}
 	for key, held := range f.known.Range {
-		if made := key.(fanKey).fan(in); !made.same(held.(*fan)) {
+		if made := key.(fanKey).fan(in, f.codes); !made.same(held.(*fan)) {
 			f.known.Store(key, &made)
 			others[key.(fanKey)] = struct{}{}
 		}
@@ -66,13 +69,13 @@ func (f *fan) same(other *fan) bool {
 	return f.all == other.all && slices.Equal(f.members, other.members)
 }
 
-func (k fanKey) fan(in Declarations) (made fan) {
-	seen := map[Code]struct{}{}
+func (k fanKey) fan(in Declarations, codes *codeTable) (made fan) {
+	seen := map[uint32]struct{}{}
 	add := func(look codex.Lookup) {
-		code := codeOfMember(look.Declaring(), look.Member())
+		code := codes.number(codeOfMember(look.Declaring(), look.Member()))
 		if _, twice := seen[code]; !twice {
 			seen[code] = struct{}{}
-			made.members = append(made.members, member{Code: code})
+			made.members = append(made.members, member{code: code})
 		}
 	}
 	if k.class != token.TextNone {
