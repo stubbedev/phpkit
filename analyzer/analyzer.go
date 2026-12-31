@@ -754,6 +754,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 	a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
 	a.signatureDeclared(fd.Params(), fd.ReturnType())
 	a.paramInitializers(fd.Params(), fn.Name())
+	a.callableDefaults(fd.Params(), fn)
 	a.templateTags(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
 	a.variantTemplates(fn, subject{name: fn.Name()}, memberHead(fn))
 	a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))

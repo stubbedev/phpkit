@@ -324,3 +324,30 @@ function sleeps(Sleeper $sleeper): string
 {
     return serialize($sleeper);
 }
+
+/**
+ * @param callable(int): int $by
+ * @param string $label
+ */
+function scaled(int $of, $by = 'Uses\double', $label = 'Uses\half'): int
+{
+    return $by($of);
+}
+
+final class Scale
+{
+    /** @param callable $by */
+    public function of(int $value, $by = 'Uses\Magic::real', ?callable $then = null): mixed
+    {
+        return $by($value);
+    }
+}
+
+final class Repeated
+{
+    /** @param callable $by */
+    public function of($by = 'Uses\double'): void {}
+
+    /** @param callable $last */
+    public function of($by, $of = 1, $last = 'Uses\half'): void {}
+}

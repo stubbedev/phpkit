@@ -72,6 +72,7 @@ App\main
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 App\read
 	App\read
 	App\read > App\Meter
@@ -142,6 +143,7 @@ App\read
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\made
 	App\made
@@ -213,6 +215,7 @@ App\made
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\open
 	App\open
@@ -285,6 +288,7 @@ App\open
 	not reached: App\names, but maybe by App\open
 	not reached: App\dispatches, but maybe by App\open
 	not reached: App\plans, but maybe by App\open
+	not reached: App\given, but maybe by App\open
 	not reached: App\LIMIT
 App\later
 	App\later
@@ -356,6 +360,7 @@ App\later
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\Letter::unused
 	App\Letter::unused
@@ -427,6 +432,7 @@ App\Letter::unused
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\unit
 	App\unit
@@ -498,6 +504,7 @@ App\unit
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\untyped
 	App\untyped
@@ -570,6 +577,7 @@ App\untyped
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\undeclared
 	App\undeclared
@@ -644,6 +652,7 @@ App\undeclared
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\shows
 	App\shows
@@ -716,6 +725,7 @@ App\shows
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\overwrites
 	App\overwrites
@@ -787,6 +797,7 @@ App\overwrites
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\builds
 	App\builds
@@ -859,6 +870,7 @@ App\builds
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\picks
 	App\picks
@@ -931,6 +943,7 @@ App\picks
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\lacks
 	App\lacks
@@ -1003,6 +1016,7 @@ App\lacks
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\evaluates
 	App\evaluates
@@ -1075,6 +1089,7 @@ App\evaluates
 	not reached: App\names, but maybe by App\evaluates
 	not reached: App\dispatches, but maybe by App\evaluates
 	not reached: App\plans, but maybe by App\evaluates
+	not reached: App\given, but maybe by App\evaluates
 	not reached: App\LIMIT, but maybe by App\evaluates
 App\keeps
 	App\keeps
@@ -1147,6 +1162,7 @@ App\keeps
 	not reached: App\names, but maybe by App\keeps
 	not reached: App\dispatches, but maybe by App\keeps
 	not reached: App\plans, but maybe by App\keeps
+	not reached: App\given, but maybe by App\keeps
 	not reached: App\LIMIT
 App\invokes
 	App\invokes
@@ -1219,6 +1235,7 @@ App\invokes
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\reads
 	App\reads
@@ -1291,6 +1308,7 @@ App\reads
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\fetches
 	App\fetches
@@ -1364,6 +1382,7 @@ App\fetches
 	not reached: App\names
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\names
 	App\names
@@ -1436,6 +1455,7 @@ App\names
 	not reached: App\fetches
 	not reached: App\dispatches
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\dispatches
 	App\dispatches
@@ -1508,6 +1528,7 @@ App\dispatches
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\plans
+	not reached: App\given
 	not reached: App\LIMIT
 App\plans
 	App\plans
@@ -1580,4 +1601,78 @@ App\plans
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\given
+	not reached: App\LIMIT
+App\given
+	App\given
+	App\given > App\measure
+	App\given > /src/app.php
+	App\given > /src/app.php > App\DEFAULT_LIMIT
+	App\given > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\given > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	open in App\given: calls : callable from elsewhere 
+	not reached: App\Sender
+	not reached: App\Sender::send, but maybe by App\given
+	not reached: App\Base
+	not reached: App\Base::__construct, but maybe by App\given
+	not reached: App\Base::log, but maybe by App\given
+	not reached: App\Mail
+	not reached: App\Mail::send, but maybe by App\given
+	not reached: App\Letter
+	not reached: App\Letter::send, but maybe by App\given
+	not reached: App\Letter::unused, but maybe by App\given
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\given
+	not reached: App\Label
+	not reached: App\Label::__construct, but maybe by App\given
+	not reached: App\Label::sender
+	not reached: App\Label::__toString, but maybe by App\given
+	not reached: App\Job
+	not reached: App\Job::run, but maybe by App\given
+	not reached: App\Job::make, but maybe by App\given
+	not reached: App\LateJob
+	not reached: App\LateJob::late, but maybe by App\given
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes, but maybe by App\given
+	not reached: App\Plan::counts, but maybe by App\given
+	not reached: App\Plan::keys, but maybe by App\given
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
+	not reached: App\main, but maybe by App\given
+	not reached: App\read, but maybe by App\given
+	not reached: App\made, but maybe by App\given
+	not reached: App\unit, but maybe by App\given
+	not reached: App\open, but maybe by App\given
+	not reached: App\later, but maybe by App\given
+	not reached: App\twice, but maybe by App\given
+	not reached: App\fold, but maybe by App\given
+	not reached: App\prepare, but maybe by App\given
+	not reached: App\neverCalled, but maybe by App\given
+	not reached: App\untyped, but maybe by App\given
+	not reached: App\undeclared, but maybe by App\given
+	not reached: App\shows, but maybe by App\given
+	not reached: App\overwrites, but maybe by App\given
+	not reached: App\builds, but maybe by App\given
+	not reached: App\picks, but maybe by App\given
+	not reached: App\lacks, but maybe by App\given
+	not reached: App\evaluates, but maybe by App\given
+	not reached: App\keeps, but maybe by App\given
+	not reached: App\invokes, but maybe by App\given
+	not reached: App\reads, but maybe by App\given
+	not reached: App\fetches, but maybe by App\given
+	not reached: App\names, but maybe by App\given
+	not reached: App\dispatches, but maybe by App\given
+	not reached: App\plans, but maybe by App\given
 	not reached: App\LIMIT

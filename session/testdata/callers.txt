@@ -35,6 +35,7 @@ App\Sender::send
 	2 App\Plan::keys uses App\Label::__toString, implied, by name
 	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Base
@@ -58,6 +59,7 @@ App\Base::__construct
 	1 App\made uses App\Base::__construct, written, certain
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Base::log
@@ -70,6 +72,7 @@ App\Base::log
 	3 App\Plan::keys uses App\Label::__toString, implied, by name
 	4 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Mail
@@ -94,6 +97,7 @@ App\Mail::send
 	2 App\Plan::keys uses App\Label::__toString, implied, by name
 	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Letter
@@ -108,10 +112,12 @@ App\Letter::send
 	2 App\Plan::keys uses App\Label::__toString, implied, by name
 	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Letter::unused
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Meter
@@ -178,6 +184,7 @@ class@anonymous/src/app.php:1133
 class@anonymous/src/app.php:1133::run
 	1 App\later uses class@anonymous/src/app.php:1133::run, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Label
@@ -195,6 +202,7 @@ App\Label
 App\Label::__construct
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Label::sender
@@ -210,6 +218,7 @@ App\Label::__toString
 	1 App\Plan::keys uses App\Label::__toString, implied, by name
 	2 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Job
@@ -220,11 +229,13 @@ App\Job
 App\Job::run
 	open in App\dispatches: computed name
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Job::make
 	open in App\dispatches: computed name
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\LateJob
@@ -233,6 +244,7 @@ App\LateJob
 App\LateJob::late
 	open in App\dispatches: computed name
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Plan
@@ -287,16 +299,19 @@ App\Plan::own
 App\Plan::sizes
 	1 App\plans uses App\Plan::sizes, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Plan::counts
 	1 App\plans uses App\Plan::counts, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\Plan::keys
 	1 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\BigPlan
@@ -319,31 +334,38 @@ App\BigPlan::own
 	open in App\evaluates: code made at run time
 App\main
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\read
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\made
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\unit
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\open
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\later
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\twice
 	1 App\main uses App\twice, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\fold
@@ -358,85 +380,110 @@ App\fold
 	3 App\Plan::keys uses App\Label::__toString, implied, by name
 	4 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\measure
 	1 App\Meter::value uses App\measure, written, certain
+	1 App\given uses App\measure, written, certain
 	2 App\read uses App\Meter::value, written, certain
 	2 App\read uses App\Meter::value, implied, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\prepare
 	1 App\Base::__construct uses App\prepare, written, certain
 	2 App\made uses App\Base::__construct, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\neverCalled
 	1 App\Letter::unused uses App\neverCalled, written, certain
 	0 App\neverCalled uses App\neverCalled, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\untyped
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\undeclared
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\shows
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\overwrites
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\builds
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\picks
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\lacks
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\evaluates
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\keeps
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\invokes
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\reads
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\fetches
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\names
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\dispatches
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\plans
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\given
+	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\LIMIT
@@ -455,6 +502,7 @@ Graph\RemoteDisk
 Graph\RemoteDisk::upload
 	1 Graph\uploads uses Graph\RemoteDisk::upload, written, possible
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 Graph\Woken
@@ -462,15 +510,18 @@ Graph\Woken
 	open in App\evaluates: code made at run time
 Graph\Woken::__wakeup
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 	open in Graph\wakes: computed name
 Graph\uploads
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 Graph\wakes
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 /src/other.php
@@ -478,12 +529,14 @@ Graph\wakes
 App\loaded
 	1 /src/other.php uses App\loaded, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\shown
 	1 /src/page.php uses App\shown, written, certain
 	2 App\main uses /src/page.php, written, certain
 	open in App\evaluates: code made at run time
+	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\DEFAULT_LIMIT

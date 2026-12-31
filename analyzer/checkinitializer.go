@@ -45,6 +45,27 @@ func (a *Analyzer) paramInitializers(params ast.Nodes[ast.Param], function strin
 	}
 }
 
+// callableDefaults notes the functions and methods that defaults name where a parameter takes a callable.
+func (a *Analyzer) callableDefaults(params ast.Nodes[ast.Param], of codex.Member) {
+	if !a.traces() {
+		return
+	}
+	for i, p := range params.All() {
+		if declared := of.Param(i); !p.Default().IsNil() && a.takesCallable(declared) {
+			a.callableDefault(p.Default(), declared)
+		}
+	}
+}
+
+func (a *Analyzer) callableDefault(e ast.Expr, p codex.Param) {
+	defer a.leavesUse(a.entersUse(e.ID()))
+	for atom := range a.arena.Import(p.Default()).Atoms() {
+		if d, ok := a.calleeOf(atom); ok {
+			a.noteUse(UseCallable, className(d.class), d.member.Name())
+		}
+	}
+}
+
 func (a *Analyzer) memberInitializers(m ast.Member) {
 	switch m.Kind() {
 	case ast.KindClassConst:
@@ -59,6 +80,10 @@ func (a *Analyzer) memberInitializers(m ast.Member) {
 		}
 	case ast.KindMethod:
 		method := ast.Narrow[ast.Method](m)
-		a.paramInitializers(method.Params(), method.Name().Span().Text(a.src.Text))
+		name := method.Name().Span().Text(a.src.Text)
+		a.paramInitializers(method.Params(), name)
+		if look, ok := a.walking.class.Method(name); ok && look.Member().File() == a.file && look.Member().Span() == method.Span() {
+			a.callableDefaults(method.Params(), look.Member())
+		}
 	}
 }

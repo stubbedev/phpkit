@@ -94,3 +94,6 @@ class Plan { public int $size = 1; protected static int $made = 0; public const 
     public static function keys(): string { return static::KEY . self::KEY; } }
 final class BigPlan extends Plan { public int $size = 2; protected static int $made = 5; public const KEY = 'big'; private int $own = 2; }
 function plans(Plan $plan): string { return $plan->sizes() . $plan->size . Plan::counts() . Plan::keys(); }
+
+/** @param callable(string): string $by */
+function given(string $text, $by = 'App\\measure'): string { return $by($text); }

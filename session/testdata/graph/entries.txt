@@ -20,3 +20,4 @@ App\fetches
 App\names
 App\dispatches
 App\plans
+App\given

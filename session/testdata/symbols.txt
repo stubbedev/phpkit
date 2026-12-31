@@ -75,6 +75,7 @@ function { App\fetches} in app.php: function fetches(string $class): string { re
 function { App\names} in app.php: function names(string $constant): mixed { return Meter::{$constant}; }
 function { App\dispatches} in app.php: function dispatches(Job $job, string $name): void { $job->$name(); }
 function { App\plans} in app.php: function plans(Plan $plan): string { return $plan->sizes() . $plan->size . Plan::counts() . Plan::keys(); }
+function { App\given} in app.php: function given(string $text, $by = 'App\\measure'): string { return $by($text); }
 constant { App\LIMIT} in app.php: LIMIT
 class { Graph\Disk} in below.php: interface Disk
   implemented by class { Graph\RemoteDisk}
