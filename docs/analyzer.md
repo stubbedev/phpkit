@@ -85,7 +85,7 @@ A session gives the analyzers what they need for this. Without one:
 | --- | --- |
 | `Load` | bodies in other files. What it returns must be the scan that the codebase holds; an empty `Input` says that only the declarations count |
 | `Inferences` | keeping what was found over changes, until `Forget` is told which files are analyzed again |
-| `Asked` | being told which files the analysis of a file rests on |
+| `Asked` | being told which files what is found in a file, or inferred from it, rests on, and for what |
 | `Input.Asks` | what the code of a file asked the codebase for; `Codebase.Changed` tells whether any of it is another now |
 
 The first run over code without types takes about twice the work.

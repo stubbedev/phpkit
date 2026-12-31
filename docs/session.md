@@ -80,7 +80,7 @@ index, err := project.Root{Host: composer.OSHost(), Dir: root, Version: token.PH
 ## Keeping a project on disk
 
 `Graph.Store` writes what a session and its graph know, and `OpenStored` answers from that without
-reading the project again: on 30,000 files in 0.2 seconds instead of 18.
+reading the project again: on 30,000 files in 0.2 seconds instead of 18. After an edit `Reopen` takes 2.5.
 
 ```go
 recording := composer.Record(host)
@@ -89,15 +89,21 @@ host = recording.Host()
 record, err := recording.Encode()
 err = s.Graph().Store(ctx, file, options+string(record))
 
-if composer.Unchanged(host, record) {
+if changed, known := composer.Changes(host, record); known && len(changed) == 0 {
     stored, err := session.OpenStored(data, options+string(record), host.FS, autoload, version)
     callers, err := stored.To(ctx, session.Limit{Depth: 1}, code)
+} else if known {
+    s, graph, err := session.Reopen(data, options+string(record), changed, root, config, plugins...)
 }
 ```
 
 - A recording has all that was asked of the file system and the environment, also where there was nothing,
-  and `Unchanged` tells whether all of it is as it was. It looks at the size, the times and the number of
+  and `Changes` tells what of it is not as it was. It looks at the size, the times and the number of
   each file, and reads none. Of the environment it keeps a hash of the values.
+- `Reopen` takes in edits of the code: it analyses only what rests on them, and gives a session and a graph
+  that answer as if the project was opened anew. After more than that, as a change of what a plugin read
+  or of the dependencies, it gives `ErrOutdated`. To store what it gives, begin a recording with
+  `GoOn(record)`, so that it has what the first one was asked too.
 - The identity is what the answers rest on: the options, the plugins and the record. A state of another
   identity, of another build of phpkit, or a damaged one gives `ErrNotStored`.
 - The answers refer to the data, which may be a file that is mapped read-only.

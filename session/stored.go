@@ -146,7 +146,7 @@ func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Aut
 	s := &Stored{host: host, version: version, declared: map[string]string{}}
 	s.below = map[string]map[Symbol]bool{}
 	s.declaring = func(use func(Declarations)) { use(s.codebase) }
-	s.usage.restore(r)
+	s.restore(r)
 	if err := errors.Join(s.restoreFiles(r, autoload), r.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
@@ -187,9 +187,9 @@ func (s *usage) restore(r *restoring) {
 		s.fans.all[i] = &fan{members: cut(&members, of.members), all: of.all != 0}
 	}
 	ofFiles, ranges := restore[storedRanges](r), restore[edgeRange](r)
-	s.graphEdges.files = make(map[string][]edgeRange, len(ofFiles))
+	s.files = make(map[string][]edgeRange, len(ofFiles))
 	for _, of := range ofFiles {
-		s.graphEdges.files[names[of.path]] = cut(&ranges, of.count)
+		s.files[names[of.path]] = cut(&ranges, of.count)
 	}
 	in := &inwardEdges{direct: restoreGroups[edgeID](r), fanned: restoreGroups[fanMember](r), fans: restoreGroups[edgeID](r), itself: map[uint32][]packedEdge{}, named: map[string][]uint32{}}
 	for itself := restore[packedEdge](r); len(itself) > 0; {

@@ -2,7 +2,6 @@ package session_test
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -111,7 +110,7 @@ func TestReopenedProjectsTakeInChanges(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			name := fmt.Sprint(fromRoot(path, root, s))
+			name := fromRoot(path, root, s)
 			write := func(src string) {
 				if err := os.WriteFile(path, []byte(src), 0o600); err != nil {
 					t.Fatal(err)

@@ -65,7 +65,7 @@ func (s *Session) reopen(g *Graph, of *state, opened *opening, changed []string)
 	if err != nil {
 		return nil, err
 	}
-	g.usage.restore(known)
+	g.restore(known)
 	names := g.codes.names.all
 	files, err := restoreFiles(known, names, s.version)
 	if err != nil {
@@ -78,6 +78,7 @@ func (s *Session) reopen(g *Graph, of *state, opened *opening, changed []string)
 		return nil, err
 	}
 	files.give(s.index, s.codebase)
+	s.codebase.GoOn(r.told)
 	for _, src := range opened.added.declared {
 		s.declared[src.Path] = src.Src
 	}
@@ -92,6 +93,8 @@ func (s *Session) reopen(g *Graph, of *state, opened *opening, changed []string)
 type reopening struct {
 	names []string
 	more  *restoring
+	// told is what the codebase is to compare changes with, once it has all files.
+	told codex.Answers
 }
 
 func (r *reopening) texts(of []uint32) []string {
@@ -126,15 +129,13 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 			ring.add(ask(k))
 		}
 	}
-	var told codex.Answers
 	for _, of := range restore[storedAnswer](r.more) {
-		told.Extended = append(told.Extended, codex.ExtendedAnswer{Class: r.names[of.class], Is: of.is != 0})
+		r.told.Extended = append(r.told.Extended, codex.ExtendedAnswer{Class: r.names[of.class], Is: of.is != 0})
 	}
 	for _, of := range restore[storedAnswer](r.more) {
-		told.Unset = append(told.Unset, codex.UnsetAnswer{Class: r.names[of.class], Property: r.names[of.property], Is: of.is != 0})
+		r.told.Unset = append(r.told.Unset, codex.UnsetAnswer{Class: r.names[of.class], Property: r.names[of.property], Is: of.is != 0})
 	}
-	told.BodiesRead = r.texts(restore[uint32](r.more))
-	s.codebase.GoOn(told)
+	r.told.BodiesRead = r.texts(restore[uint32](r.more))
 	for _, of := range restore[storedRendered](r.more) {
 		key := hostfs.Key(r.names[bodies[of.by].path])
 		s.renders.named[key] = append(s.renders.named[key], templateName{of.kind, r.names[of.text]})
