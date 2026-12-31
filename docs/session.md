@@ -132,6 +132,9 @@ route, a listener by the class of the event, a mail by the job that sends it.
 - `Certain` is what the types show, `Possible` one among several that may run there, as a method that
   only a class below the one of the object has, `ByName` a use that only the name tells of. `Open`
   lists what is not resolved and may be of the code, with the reason: nothing is left out in silence.
+- `Arrivals` goes over the steps, and gives a call that may be of a hundred methods a hundred times. `Nearest`
+  goes over the uses: each is given for the nearest steps that it may be of, with the number of the
+  others. Both read the graph as they go, so the answer is good until its next `Update`.
 - `Limit{}` follows every use to its end. `Depth` stops after so many uses, and `Beyond` marks the
   steps that a limit left. A use that is `ByName` is given, and followed with `Limit.ByName`.
 - A step has the certainty of the surest way there, by the least sure use of it.

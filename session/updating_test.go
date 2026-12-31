@@ -98,8 +98,9 @@ func renamed(s *session.Session, path, src string) (versions []string) {
 	return versions
 }
 
-// TestGraphsTakeInChanges compares a graph that takes in each edit of a project with a new one.
-func TestGraphsTakeInChanges(t *testing.T) {
+// inEachProject opens the test projects of the session and of all plugins.
+func inEachProject(t *testing.T, test func(t *testing.T, root project.Root, s *session.Session)) {
+	t.Helper()
 	dirs := []string{graphProject, dependentsProject, includedProject, relatedProject, declaredProject}
 	for _, pattern := range [...]string{updatedProjects, updatedNested} {
 		manifests, err := filepath.Glob(pattern)
@@ -113,17 +114,21 @@ func TestGraphsTakeInChanges(t *testing.T) {
 	for _, dir := range dirs {
 		t.Run(strings.ReplaceAll(filepath.ToSlash(dir), projectSeparator, projectNameSeparator), func(t *testing.T) {
 			t.Parallel()
-			updates(t, locatedAt(t, dir))
+			root := locatedAt(t, dir)
+			s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+			if err != nil {
+				t.Skip(err)
+			}
+			test(t, root, s)
 		})
 	}
 }
 
-func updates(t *testing.T, root project.Root) {
+// TestGraphsTakeInChanges compares a graph that takes in each edit of a project with a new one.
+func TestGraphsTakeInChanges(t *testing.T) { inEachProject(t, updates) }
+
+func updates(t *testing.T, root project.Root, s *session.Session) {
 	t.Helper()
-	s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
-	if err != nil {
-		t.Skip(err)
-	}
 	u := updating{T: t, s: s, g: s.Graph()}
 	if _, err := session.GraphText(t.Context(), u.g); err != nil {
 		t.Fatal(err)

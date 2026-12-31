@@ -211,16 +211,212 @@ func (c Callers) Arrivals() iter.Seq[Arrival] {
 				found.add(code)
 			}
 			for one := range found.sorted() {
-				use := Arrival{Path: one.path, Span: one.at, From: Outside, To: to, Node: one.node, Certainty: one.certainty, By: one.by, Kind: one.kind, On: one.on}
-				if one.from != (Code{}) {
-					use.From = c.at[one.from]
-				}
-				if !yield(use) {
+				if !yield(c.arrival(one, to)) {
 					return
 				}
 			}
 		}
 	}
+}
+
+func (c Callers) arrival(one inward, to int) Arrival {
+	use := Arrival{Path: one.path, Span: one.at, From: Outside, To: to, Node: one.node, Certainty: one.certainty, By: one.by, Kind: one.kind, On: one.on}
+	if one.from != (Code{}) {
+		use.From = c.at[one.from]
+	}
+	return use
+}
+
+// target is a step that a use may be of, and the member of a fan that has it so.
+type target struct {
+	step int
+	of   *member
+}
+
+// nearest finds what each use of the steps leads to.
+type nearest struct {
+	Callers
+	// makes are the steps in anonymous classes, by the class, whose uses are theirs as well.
+	makes map[Code][]int
+	fans  map[uint32][]target
+	found map[nearUse]int
+	uses  []nearArrival
+}
+
+type nearUse struct {
+	usePlace
+	step int
+}
+
+type nearArrival struct {
+	arrived
+	step, more int
+}
+
+// Nearest gives each use of the steps as Arrivals does, but goes over the uses, by the step that they are in. One that
+// may be of many steps is given for the nearest of them, up to so many, and the last of these with the number of the
+// others.
+func (c Callers) Nearest(most int) iter.Seq2[Arrival, int] {
+	return func(yield func(Arrival, int) bool) {
+		n := nearest{Callers: c, makes: map[Code][]int{}, fans: map[uint32][]target{}, found: map[nearUse]int{}}
+		for i, step := range c.Steps {
+			if step.Beyond {
+				continue
+			}
+			for _, code := range usedAs(step.Code) {
+				if code != step.Code {
+					n.makes[code] = append(n.makes[code], i)
+				}
+				itself := c.g.itself(c.g.into, code)
+				for at := range itself {
+					one := &itself[at]
+					n.uses = append(n.uses, nearArrival{itself: one, node: one.node, certainty: one.certainty, kind: one.kind, step: i})
+				}
+			}
+		}
+		if !n.give(yield) {
+			return
+		}
+		for _, step := range c.Steps {
+			n.from(step.Code, most)
+			if !n.give(yield) {
+				return
+			}
+		}
+	}
+}
+
+// stepsOf gives the steps that a use of some code is of.
+func (n *nearest) stepsOf(code Code) iter.Seq[int] {
+	return func(yield func(int) bool) {
+		if step, reached := n.at[code]; reached && !n.Steps[step].Beyond && !yield(step) {
+			return
+		}
+		for _, step := range n.makes[code] {
+			if !yield(step) {
+				return
+			}
+		}
+	}
+}
+
+func (n *nearest) give(yield func(Arrival, int) bool) bool {
+	for i := range n.uses {
+		use := &n.uses[i]
+		if !yield(n.arrival(n.g.edgeOf(&use.arrived), use.step), use.more) {
+			return false
+		}
+	}
+	n.uses = n.uses[:0]
+	return true
+}
+
+// from finds the uses in some code. Those of a fan come last, as they join with others from the same place.
+func (n *nearest) from(code Code, most int) {
+	clear(n.found)
+	var fanned []edgeID
+	for id := range n.g.from(code) {
+		switch e := n.g.edges.at(id); e.end {
+		case endFan:
+			fanned = append(fanned, id)
+		case endCode:
+			for step := range n.stepsOf(n.g.codes.all[e.to]) {
+				at := nearUse{e.place(), step}
+				if before, twice := n.found[at]; !twice || e.certainty < n.uses[before].certainty {
+					n.found[at] = len(n.uses)
+				}
+				n.uses = append(n.uses, nearArrival{edge: id, node: e.node, certainty: e.certainty, kind: e.kind, step: step})
+			}
+		}
+	}
+	slices.SortStableFunc(fanned, func(x, y edgeID) int { return n.g.edges.at(x).place().compare(n.g.edges.at(y).place()) })
+	for len(fanned) > 0 {
+		at := n.g.edges.at(fanned[0]).place()
+		same := 1
+		for same < len(fanned) && n.g.edges.at(fanned[same]).place() == at {
+			same++
+		}
+		named, others := n.among(fanned[:same], most)
+		fanned = fanned[same:]
+		if len(named) == 0 {
+			continue
+		}
+		named[len(named)-1].more = n.countOthers(at, others)
+		for _, use := range named {
+			before, twice := n.found[nearUse{at, use.step}]
+			if !twice {
+				n.uses = append(n.uses, use)
+				continue
+			}
+			n.uses[before].arrived = n.g.merged(n.uses[before].arrived, use.arrived)
+			n.uses[before].more = use.more
+		}
+	}
+}
+
+// among gives the arrivals at the nearest steps that some edges of fans from one place may lead to, and the others.
+func (n *nearest) among(edges []edgeID, most int) (named []nearArrival, others []target) {
+	if len(edges) == 1 {
+		targets := n.targets(n.g.edges.at(edges[0]).to)
+		first := min(most, len(targets))
+		for _, to := range targets[:first] {
+			named = append(named, nearArrival{arrived: n.g.ofFan(edges[0], to.of), step: to.step})
+		}
+		return named, targets[first:]
+	}
+	at := map[int]int{}
+	for _, id := range edges {
+		for _, to := range n.targets(n.g.edges.at(id).to) {
+			use := n.g.ofFan(id, to.of)
+			if before, twice := at[to.step]; twice {
+				named[before].arrived = n.g.merged(named[before].arrived, use)
+				continue
+			}
+			at[to.step] = len(named)
+			named = append(named, nearArrival{arrived: use, step: to.step})
+		}
+	}
+	slices.SortFunc(named, func(x, y nearArrival) int { return cmp.Compare(x.step, y.step) })
+	first := min(most, len(named))
+	for _, use := range named[first:] {
+		others = append(others, target{step: use.step})
+	}
+	return named[:first], others
+}
+
+// countOthers counts the targets that no use of the code at hand is given for at the same place.
+func (n *nearest) countOthers(at usePlace, targets []target) int {
+	count := len(targets)
+	if count == 0 {
+		return 0
+	}
+	for i := range n.uses {
+		use := &n.uses[i]
+		if n.g.edges.at(use.edge).place() != at {
+			continue
+		}
+		if _, among := slices.BinarySearchFunc(targets, use.step, func(t target, step int) int { return cmp.Compare(t.step, step) }); among {
+			count--
+		}
+	}
+	return count
+}
+
+// targets gives the steps that are among the members of a fan, the nearest first.
+func (n *nearest) targets(number uint32) []target {
+	targets, known := n.fans[number]
+	if known {
+		return targets
+	}
+	members := n.g.fans.all[number].members
+	for i := range members {
+		for step := range n.stepsOf(members[i].Code) {
+			targets = append(targets, target{step, &members[i]})
+		}
+	}
+	slices.SortFunc(targets, func(x, y target) int { return cmp.Compare(x.step, y.step) })
+	n.fans[number] = targets
+	return targets
 }
 
 // Open gives the places that may use the steps, in the order of these.

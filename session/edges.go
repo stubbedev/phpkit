@@ -509,6 +509,10 @@ type usePlace struct {
 	at   ast.Span
 }
 
+func (p usePlace) compare(other usePlace) int {
+	return cmp.Or(cmp.Compare(p.at.Start, other.at.Start), cmp.Compare(p.at.End, other.at.End), cmp.Compare(p.from, other.from))
+}
+
 func (p *packedEdge) place() usePlace { return usePlace{p.from, p.at} }
 
 // add finds the uses of some code. Of several from one place to it, of which one is of a fan, the one
@@ -540,24 +544,51 @@ func (a *arrivals) add(code Code) {
 	}
 	a.fans = a.g.inOrder(a.in, fanned, a.fans[:0])
 	for _, one := range a.fans {
-		e := a.g.edges.at(one.id)
-		use := arrived{edge: one.id, node: e.node, certainty: max(e.certainty, one.certainty), kind: e.kind}
-		if e.by == Framework {
-			use.kind = one.kind
-		}
-		at := e.place()
+		use, at := a.g.ofFan(one.id, one.member), a.g.edges.at(one.id).place()
 		before, twice := a.known[at]
 		switch {
 		case !twice:
 			a.known[at] = uint32(len(a.uses))
 			a.uses = append(a.uses, use)
-		case e.by != Framework:
-			a.uses[before].certainty = min(a.uses[before].certainty, use.certainty)
-		case !a.g.edges.at(a.uses[before].edge).says(a.uses[before].certainty).stands(e.says(use.certainty)):
-			use.node, use.certainty = a.uses[before].node, min(use.certainty, a.uses[before].certainty)
-			a.uses[before] = use
+		default:
+			a.uses[before] = a.g.merged(a.uses[before], use)
 		}
 	}
+}
+
+// merged gives what stands of two arrivals from one place at the same code, the later one of a fan.
+func (g *graphEdges) merged(before, use arrived) arrived {
+	e := g.edges.at(use.edge)
+	switch {
+	case e.by != Framework:
+		before.certainty = min(before.certainty, use.certainty)
+	case !g.edges.at(before.edge).says(before.certainty).stands(e.says(use.certainty)):
+		use.node, use.certainty = before.node, min(use.certainty, before.certainty)
+		return use
+	}
+	return before
+}
+
+// ofFan gives the arrival at a member of a fan.
+func (g *graphEdges) ofFan(id edgeID, to *member) arrived {
+	e := g.edges.at(id)
+	use := arrived{edge: id, node: e.node, certainty: max(e.certainty, to.certainty), kind: e.kind}
+	if e.by == Framework {
+		use.kind = to.kind
+	}
+	return use
+}
+
+// edgeOf gives an arrival as the edge that it is.
+func (g *graphEdges) edgeOf(use *arrived) inward {
+	var one inward
+	if use.itself != nil {
+		one = inward{path: g.codes.all[use.itself.from].Path, graphEdge: g.unpack(use.itself)}
+	} else {
+		one = g.inward(use.edge)
+	}
+	one.node, one.certainty, one.kind = use.node, use.certainty, use.kind
+	return one
 }
 
 // at tells where an arrival is.
@@ -578,15 +609,7 @@ func (a *arrivals) sorted() iter.Seq[inward] {
 	})
 	return func(yield func(inward) bool) {
 		for i := range a.uses {
-			use := &a.uses[i]
-			var one inward
-			if use.itself != nil {
-				one = inward{path: a.g.codes.all[use.itself.from].Path, graphEdge: a.g.unpack(use.itself)}
-			} else {
-				one = a.g.inward(use.edge)
-			}
-			one.node, one.certainty, one.kind = use.node, use.certainty, use.kind
-			if !yield(one) {
+			if !yield(a.g.edgeOf(&a.uses[i])) {
 				return
 			}
 		}
