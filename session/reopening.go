@@ -205,6 +205,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	for _, of := range restore[storedAnswer](r.more) {
 		r.told.Unset = append(r.told.Unset, codex.UnsetAnswer{Class: r.names[of.class], Property: r.names[of.property], Is: of.is != 0})
 	}
+	r.told.SumsUp = r.sums()
 	r.told.BodiesRead = r.texts(restore[uint32](r.more))
 	for _, of := range restore[storedRendered](r.more) {
 		key := hostfs.Key(r.names[bodies[of.by].path])

@@ -29,6 +29,8 @@ type (
 
 	storedAnswer struct{ class, property, is uint32 }
 
+	storedPair struct{ of, with uint32 }
+
 	storedRendered struct {
 		by, text uint32
 		kind     naming.Kind
@@ -95,6 +97,7 @@ type work struct {
 	extended sharingAsks
 	rings    [][]storedAsk
 	answers  [2][]storedAnswer
+	sums     storedSums
 	read     []uint32
 	rendered []storedRendered
 	checked  []storedChecked
@@ -138,6 +141,7 @@ func (w *work) store(s *storing) {
 	for _, answers := range w.answers {
 		store(s, answers)
 	}
+	w.sums.store(s)
 	store(s, w.read)
 	store(s, w.rendered)
 	store(s, w.checked)
@@ -231,6 +235,45 @@ func (a *restoredAsks) next(shared, own uint32) *codex.Asks {
 	return codex.KeptAsks(cut(&a.own, own), with...)
 }
 
+// storedSums are the codex.Sums.
+type storedSums struct {
+	pairs [2][]storedPair
+	names [3][]uint32
+}
+
+func storedSumsOf(sums *codex.Sums, names *numbered[string]) (w storedSums) {
+	for i, pairs := range [...][]codex.NamePair{sums.Moved, sums.Renamed} {
+		for _, pair := range pairs {
+			w.pairs[i] = append(w.pairs[i], storedPair{names.number(pair.Of), names.number(pair.With)})
+		}
+	}
+	for i, of := range [...][]string{sums.ByReference, sums.Unset, sums.Accessing} {
+		w.names[i] = names.numbers(of)
+	}
+	return w
+}
+
+func (w *storedSums) store(s *storing) {
+	for _, pairs := range w.pairs {
+		store(s, pairs)
+	}
+	for _, names := range w.names {
+		store(s, names)
+	}
+}
+
+func (r *reopening) sums() (sums codex.Sums) {
+	for _, pairs := range [...]*[]codex.NamePair{&sums.Moved, &sums.Renamed} {
+		for _, pair := range restore[storedPair](r.more) {
+			*pairs = append(*pairs, codex.NamePair{Of: r.names[pair.of], With: r.names[pair.with]})
+		}
+	}
+	for _, names := range [...]*[]string{&sums.ByReference, &sums.Unset, &sums.Accessing} {
+		*names = r.texts(restore[uint32](r.more))
+	}
+	return sums
+}
+
 // all gives the asks of each kind, in an order that stands.
 func (a *askedFor) all() []*asked {
 	var all []*asked
@@ -303,6 +346,7 @@ func (g *Graph) work() *work {
 	for _, of := range told.Unset {
 		w.answers[1] = append(w.answers[1], storedAnswer{names.number(of.Class), names.number(of.Property), word(of.Is)})
 	}
+	w.sums = storedSumsOf(&told.SumsUp, names)
 	w.read, w.seen = names.numbers(told.BodiesRead), names.numbers(s.seen.sorted())
 	for _, kind := range slices.Sorted(maps.Keys(s.names.checked)) {
 		for _, path := range slices.Sorted(maps.Keys(s.names.checked[kind])) {

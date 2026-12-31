@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -37,6 +38,7 @@ const (
 	lineAnswer        = "%d %t"
 	errUnconcerned    = "after %s %s, question %d about %s is answered with %q, not %q, and that is not told"
 	errAnswerDiffers  = "after %s %s, question %d about %s is answered with %q, and by a fresh codebase with %q"
+	errSumsDiffer     = "%s %s: the declarations add up to %v, want %v"
 	errStateDiffers   = "after %s %s, %s differs from a fresh codebase:\n%s"
 )
 
@@ -256,6 +258,9 @@ func TestIncrementalInvalidation(t *testing.T) {
 		fresh := newWorkspace()
 		for _, p := range slices.Sorted(maps.Keys(sources)) {
 			fresh.set(t, p, sources[p], declared)
+		}
+		if got, want := later.cb.Answers().SumsUp, fresh.cb.Answers().SumsUp; !reflect.DeepEqual(got, want) {
+			t.Errorf(errSumsDiffer, op, step[1], got, want)
 		}
 		for _, name := range append(slices.Sorted(maps.Keys(declared)), builtins...) {
 			if got, want := incremental.describe(name), fresh.describe(name); !slices.Equal(got, want) {
