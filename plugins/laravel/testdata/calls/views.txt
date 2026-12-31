@@ -79,6 +79,7 @@ App\View\Composers\CartComposer::compose
 	resources/views/feed.blade.php:1 template @each possible
 	resources/views/feed.blade.php:1 template partials.item possible
 	resources/views/layouts/app.blade.php:3 template @yield possible
+	resources/views/layouts/app.blade.php:4 template livewire:search possible
 	resources/views/profile.blade.php:1 template @extends possible
 	resources/views/profile.blade.php:1 template layouts.app possible
 	resources/views/profile.blade.php:11 template @include possible
@@ -90,6 +91,7 @@ App\View\Composers\CartComposer::compose
 	resources/views/profile.blade.php:7 template @money possible
 	resources/views/profile.blade.php:8 template @include possible
 	resources/views/profile.blade.php:8 template partials.footer possible
+	resources/views/profile.blade.php:9 template livewire:counter possible
 	resources/views/stamped.blade.php:1 template @stamp possible
 	resources/views/stamped.blade.php:2 template banner possible
 App\View\Composers\NavigationComposer::compose

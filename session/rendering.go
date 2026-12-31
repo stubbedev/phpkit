@@ -139,7 +139,7 @@ func (r *renders) written(in analyzer.Input) []templateName {
 		return true
 	})
 	for tag := range r.names.tagsOf(in.Tree, in.Src) {
-		found = append(found, templateName{naming.Component, tag.At.Text(in.Src)})
+		found = append(found, templateName{naming.Component, componentOf(tag, in.Src)})
 	}
 	slices.SortFunc(found, templateName.compare)
 	return slices.Compact(found)
@@ -606,7 +606,7 @@ func (r *passingReader) tags() {
 		if slices.ContainsFunc(tag.Classes, r.declares) {
 			continue
 		}
-		call := renderingCall{template: templateName{naming.Component, tag.At.Text(r.seen.Src)}, open: tag.Open}
+		call := renderingCall{template: templateName{naming.Component, componentOf(tag, r.seen.Src)}, open: tag.Open}
 		for _, v := range tag.Passed {
 			if v.Type != nil {
 				r.add(&call, v.Name, v.Type(r.arena))

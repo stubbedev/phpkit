@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -121,11 +122,27 @@ func (k nameCheck) CheckCall(c analyzer.Call) {
 			continue
 		}
 		k.names(arg, func(name string) {
-			if !c.Guarded(k.guard(name)) && k.s.lacks(k.check, name, c.File().Scan.Path()) {
+			if !c.Guarded(k.guard(name)) && k.s.lacks(k.check, name, c.File().Scan.Path()) && (!k.check.Nullable || !beforeCoalesce(c)) {
 				c.Report(k.check.Code, i, name)
 			}
 		})
 	}
+}
+
+// beforeCoalesce tells whether ?? or ?: stands behind a call.
+func beforeCoalesce(c analyzer.Call) (found bool) {
+	ast.Walk(c.File().Tree.Program().Node(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindBinary:
+			b := ast.Narrow[ast.Binary](n)
+			found = found || b.Op() == token.Coalesce && b.Left().Span() == c.Span()
+		case ast.KindTernary:
+			t := ast.Narrow[ast.Ternary](n)
+			found = found || t.Then().IsNil() && t.Cond().Span() == c.Span()
+		}
+		return !found
+	})
+	return found
 }
 
 // askedName tells what holds where a function has said that there is a name.

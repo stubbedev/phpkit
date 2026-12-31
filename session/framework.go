@@ -673,12 +673,12 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 			of := f.codeAt(tag.At)
 			for _, method := range append([]string{token.TextConstructor}, tag.Methods...) {
 				for _, to := range targets(f.in, calling.Target{Class: tag.Classes[class], Method: method}, Code{}) {
-					f.prefer(of, graphEdge{to: to, at: tag.At, by: Framework, kind: calling.Template, on: calling.Subject{Name: tag.At.Text(f.seen.Src)}})
+					f.prefer(of, graphEdge{to: to, at: tag.At, by: Framework, kind: calling.Template, on: calling.Subject{Name: componentOf(tag, f.seen.Src)}})
 				}
 			}
 			continue
 		}
-		name := tag.At.Text(f.seen.Src)
+		name := componentOf(tag, f.seen.Src)
 		add(naming.Component, name, tag.At)
 		if tag.Base != token.TextNone && len(g.templates[templateName{naming.Component, name}]) == 0 {
 			f.gap(calling.Gap{Kind: calling.Template, At: tag.At, Why: analyzer.UnknownName, Class: tag.Base})

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -128,6 +130,17 @@ func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error)
 	}
 	app.views = views{fsys: fsys, roots: app.templating.views, unsure: app.templating.unsure}
 	return app, nil
+}
+
+// namespace gives that of the classes in app/, as composer.json has it.
+func (app *App) namespace() string {
+	dir := filepath.Join(app.installed.Autoload.Dir(), appDir)
+	for _, rule := range app.installed.Autoload.Root().Autoload.PSR4 {
+		if slices.ContainsFunc(rule.Dirs, func(ruled string) bool { return hostfs.Same(ruled, dir) }) {
+			return rule.Prefix
+		}
+	}
+	return defaultNamespace
 }
 
 func (app *App) guardOf(name string) (guard, bool) {

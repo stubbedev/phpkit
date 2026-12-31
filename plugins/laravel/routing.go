@@ -75,6 +75,9 @@ func mayRoute(path, src string) bool {
 
 func readRoutes(in calling.Reading, found *calling.Found) {
 	r := routeCalls{in: in, found: found, File: in.File, isRouter: func(x ast.Node) bool {
+		if k := x.Kind(); k != ast.KindVariable && k != ast.KindPropertyFetch {
+			return false
+		}
 		for atom := range in.TypeOf(x.ID()).Atoms() {
 			if name := atom.Class(); name != token.TextNone && slices.ContainsFunc(list(routers), func(base string) bool { return in.Below(name, base) }) {
 				return true

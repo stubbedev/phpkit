@@ -28,14 +28,19 @@ const (
 	viewMarks = "-_./"
 
 	// wireTag is of <livewire:counter /> and @livewire('counter'), or @livewire($name).
-	wireTag        = `<livewire:([\w.:-]+)|@livewire\(\s*(?:["']([^"']+)["']|([^"'\s]))`
-	wireOwn        = `\$this->([A-Za-z_]\w*)`
-	wireTagMark    = "livewire"
-	livewireRender = "render"
-	livewireShown  = "mount boot* render rendering rendered dehydrate*"
-	livewireActs   = "boot* hydrate* dehydrate* render rendering rendered"
-	wireMark       = "wire:"
-	thisArrow      = token.TextThis + token.TextObjectOperator
+	wireTag     = `<livewire:([\w.:-]+)|@livewire\(\s*(?:["']([^"']+)["']|([^"'\s]))`
+	wireOwn     = `\$this->([A-Za-z_]\w*)`
+	wireTagMark = "livewire"
+	// livewireBefore stands before the name of a component of Livewire, as a component of Blade may have
+	// the same one.
+	livewireBefore     = wireTagMark + ":"
+	livewireClasses    = `Livewire\`
+	livewireOldClasses = `Http\Livewire\`
+	livewireRender     = "render"
+	livewireShown      = "mount boot* render rendering rendered dehydrate*"
+	livewireActs       = "boot* hydrate* dehydrate* render rendering rendered"
+	wireMark           = "wire:"
+	thisArrow          = token.TextThis + token.TextObjectOperator
 	// wirePattern is of <button wire:click.prevent="save(1)">: what it is for and the method or property.
 	wirePattern    = `wire:([a-z]+)[\w.:-]*\s*=\s*["']\s*([A-Za-z_]\w*)`
 	wireObject     = `\$wire\.([A-Za-z_]\w*)\s*\(`
@@ -151,14 +156,22 @@ func isComponent(class, name string) bool {
 	return ok && strings.EqualFold(strings.ReplaceAll(below, token.TextNamespaceSeparator, token.TextNone), name)
 }
 
+// wiredName gives where a match of wiredTags has the name of a component, if that is not computed.
+func wiredName(at []int) (ast.Span, bool) {
+	for i := 2; i <= 4; i += 2 {
+		if at[i] >= 0 {
+			return ast.Span{Start: uint32(at[i]), End: uint32(at[i+1])}, true
+		}
+	}
+	return ast.Span{}, false
+}
+
 // tagged runs what shows a component. Of a name that is computed any may be shown.
 func tagged(in calling.Reading, at []int, found *calling.Found) {
 	span := ast.Span{Start: uint32(at[0]), End: uint32(at[1])}
 	name := token.TextNone
-	for i := 2; i <= 4; i += 2 {
-		if at[i] >= 0 {
-			name = in.Src[at[i]:at[i+1]]
-		}
+	if written, ok := wiredName(at); ok {
+		name = written.Text(in.Src)
 	}
 	known := false
 	if name != token.TextNone {

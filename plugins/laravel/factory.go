@@ -16,7 +16,7 @@ const (
 	factoryModel       = "model"
 	factoryProperty    = "factory"
 	useFactoryParam    = "factoryClass"
-	appNamespace       = `App\`
+	defaultNamespace   = `App\`
 	modelsNamespace    = `App\Models\`
 	factoriesNamespace = `Database\Factories\`
 	factorySuffix      = "Factory"
@@ -74,11 +74,11 @@ func (r *resolver) declaredFactory(k codex.Class) string {
 			return f
 		}
 	}
-	f, _ := conventionalFactory(r.cb, k)
+	f, _ := conventionalFactory(r.cb, k, r.app.namespace())
 	return f
 }
 
-func conventionalFactory(cb *codex.Codebase, k codex.Class) (string, bool) {
+func conventionalFactory(cb *codex.Codebase, k codex.Class, appNamespace string) (string, bool) {
 	relative, ok := strings.CutPrefix(k.Name(), modelsNamespace)
 	if !ok {
 		relative = strings.TrimPrefix(k.Name(), appNamespace)
@@ -90,7 +90,8 @@ func conventionalFactory(cb *codex.Codebase, k codex.Class) (string, bool) {
 	return strings.Clone(f.Name()), true
 }
 
-func FactoryOf(cb *codex.Codebase, model string) (string, bool) {
+// FactoryOf gives the factory of a model.
+func (app *App) FactoryOf(cb *codex.Codebase, model string) (string, bool) {
 	k, ok := cb.Class(model)
 	if !ok || !k.Extends(classModel) {
 		return token.TextNone, false
@@ -104,7 +105,7 @@ func FactoryOf(cb *codex.Codebase, model string) (string, bool) {
 	if f, ok := attributeArg(k.Decl(), classUseFactory, useFactoryParam); ok {
 		return subclassNamed(cb, f, classFactory)
 	}
-	return conventionalFactory(cb, k)
+	return conventionalFactory(cb, k, app.namespace())
 }
 
 func (r *resolver) countFactory(c analyzer.Call) (types.Type, bool) {

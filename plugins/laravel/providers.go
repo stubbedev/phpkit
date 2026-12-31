@@ -49,7 +49,7 @@ func mentionsProviders(src []byte) bool {
 
 // provider finds a class that an application can have for a provider.
 func (found *Findings) provider(f *phpfile.File, class string, decl symbols.ClassDecl) {
-	if decl.Kind != symbols.Class || decl.Parent.IsNil() || !strings.Contains(f.Src, providerExtends) && !strings.Contains(f.Src, loadsViews) || abstract(f, decl) {
+	if decl.Kind != symbols.Class || decl.Parent.IsNil() || !strings.Contains(f.Src, providerExtends) && !strings.Contains(f.Src, loadsViews) || modified(f, decl.Modifiers, token.TextAbstract) {
 		return
 	}
 	if parent, ok := f.Names.Lookup(decl.Parent.ID()); ok {

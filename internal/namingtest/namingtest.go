@@ -93,8 +93,9 @@ func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 				}
 				fmt.Fprintf(&out, lineNameUse, slashed(use.Path), 1+strings.Count(read[:use.Span.Start], token.TextNewline), use.Span.Text(read))
 				at, text := use.Span.Start+1, use.Span.Text(read)
-				want := session.NameUse{NameKey: name.NameKey, Written: text[:1], Span: use.Span}
-				if found, ok, err := s.NameAt(use.Path, at); err != nil || !ok || found != want {
+				found, ok, err := s.NameAt(use.Path, at)
+				want := session.NameUse{NameKey: name.NameKey, Above: found.Above, Written: text[:1], Span: use.Span}
+				if err != nil || !ok || found != want || !strings.HasPrefix(name.Text, found.Above) {
 					t.Errorf(errNoNameAt, kind, name.Text, at, use.Path, found, ok)
 				}
 			}

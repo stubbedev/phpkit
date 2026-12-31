@@ -108,6 +108,8 @@ type Files struct {
 	// Packaged tells that these are what packages have. For a Check they are read only if nothing else
 	// has a name.
 	Packaged bool
+	// Fallback tells that a name of these is one only where nothing else gives it.
+	Fallback bool
 }
 
 // Segment is a name in a text that has more than that, or that stands below another one: web in
@@ -126,6 +128,8 @@ type Check struct {
 	// Asking are the functions that tell whether there is a name, and Lacking the others that take one
 	// that there need not be.
 	Asking, Lacking []string
+	// Nullable tells that a name which is not there gives null, so that ?? may stand behind the call.
+	Nullable bool
 	// Optional tells whether a call goes on without the name that it is given at a place.
 	Optional func(c analyzer.Call, at int) bool
 	// Sayable tells whether a name that is not known is an error, by the names that are.

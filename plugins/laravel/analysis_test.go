@@ -208,9 +208,9 @@ func TestCaster(t *testing.T) {
 }
 
 func TestFactoryOf(t *testing.T) {
-	cb, _, _ := discover(t, fixture)
+	cb, _, app := discover(t, fixture)
 	for _, c := range casefile.Fixed(t, factoryCases, 2) {
-		got, ok := laravel.FactoryOf(cb, c[0])
+		got, ok := app.FactoryOf(cb, c[0])
 		if !ok {
 			got = textUnknown
 		}

@@ -1,0 +1,56 @@
+app/Disk.php
+app/Http/Middleware/Audit.php
+app/Known.php
+app/Livewire/OrderList.php
+app/Names.php
+app/Policies/OrderPolicy.php
+app/Providers/StoreProvider.php
+	10: property Store\Providers\StoreProvider::$singletons has no type "$singletons"
+	12: Store\Providers\StoreProvider::register has no return type "public function register"
+	20: Store\Providers\StoreProvider::boot has no return type "public function boot"
+	14: property Store\Providers\StoreProvider::$app does not exist "$this->app"
+	15: property Store\Providers\StoreProvider::$app does not exist "$this->app"
+	16: property Store\Providers\StoreProvider::$app does not exist "$this->app"
+app/RouteName.php
+app/Unknown.php
+	14: no route has the name "hme" "'hme'"
+	15: no route has the name "index" "'index'"
+	16: no route has the name "one" "'one'"
+	17: no route has the name "plain" "'plain'"
+	18: no route has the name "first.second.third" "'first.second.third'"
+	19: no route has the name "order.gone" "Names::GONE"
+	20: no route has the name "photos.comments.show" "'photos.comments.show'"
+	21: no route has the name "users.index" "'users.index'"
+	22: no route has the name "avatar.edit" "'avatar.edit'"
+	23: no route has the name "books.index" "'books.index'"
+	24: no route has the name "kinds.a" "'kinds.a'"
+	25: no route has the name "paid" "'paid'"
+	30: configuration key "store.tax.rates" does not exist "'store.tax.rates'"
+	31: configuration key "store.name.first" does not exist "'store.name.first'"
+	32: configuration key "store.gone" does not exist "'store.gone'"
+	33: configuration key "auth.guards.api" does not exist "'api'"
+	34: configuration key "filesystems.disks.bill" does not exist "'bill'"
+	35: configuration key "filesystems.disks.lost" does not exist "Disk::Lost"
+	36: configuration key "auth.guards.admin" does not exist "['auth:admin', 'audit']"
+	36: middleware "audit" does not exist "['auth:admin', 'audit']"
+	37: nothing is bound as "store.tills" in the container "'store.tills'"
+	38: translation "cart.ful" does not exist "'cart.ful'"
+app/View/Components/UserCard.php
+bootstrap/app.php
+	7: method Illuminate\Foundation\Application::configure() does not exist "Application::configure(basePath: dirname(__DIR__))"
+	16: method Illuminate\Foundation\Configuration\Middleware::alias() does not exist "$middleware->alias(['audited' => \\Store\\Http\\Middleware\\Audit::class])"
+	17: method Illuminate\Foundation\Configuration\Middleware::group() does not exist "$middleware->group('shop', ['web'])"
+	18: method Illuminate\Foundation\Configuration\Middleware::appendToGroup() does not exist "$middleware->appendToGroup('shop', 'audited')"
+config/filesystems.php
+config/store.php
+lang/en/cart.php
+resources/views/orders.blade.php
+	5: no route has the name "nowhere" "'nowhere'"
+routes/admin.php
+	3: variable $router is not defined "$router"
+	4: variable $router is not defined "$router"
+routes/api.php
+routes/areas/inner.php
+routes/areas/plain.php
+routes/hooks.php
+routes/web.php

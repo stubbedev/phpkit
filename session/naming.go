@@ -58,6 +58,8 @@ type sourceNames struct {
 	path   string
 	names  []Name
 	extent naming.Extent
+	// fallback is that of the naming.Files that has them.
+	fallback bool
 }
 
 // fileNames is what the sources find in a file of the session.
@@ -186,9 +188,21 @@ func (s *Session) namesOf(kind naming.Kind) ([]Name, error) {
 	if err != nil {
 		return nil, err
 	}
-	var found []Name
+	var found, others []Name
+	given := map[string]struct{}{}
 	for _, of := range all {
-		found = append(found, all.named(of)...)
+		if of.fallback {
+			others = append(others, all.named(of)...)
+			continue
+		}
+		for _, name := range all.named(of) {
+			found, given[name.Text] = append(found, name), struct{}{}
+		}
+	}
+	for _, name := range others {
+		if _, is := given[name.Text]; !is {
+			found = append(found, name)
+		}
 	}
 	slices.SortFunc(found, compareNames)
 	return found, nil
@@ -334,13 +348,13 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 }
 
 func (of *sourceNames) add(name string, at ast.Span) {
-	of.names = append(of.names, Name{NameKey: NameKey{Kind: of.kind, Text: name}, Path: of.path, Span: at})
+	of.names = append(of.names, Name{Kind: of.kind, Text: name, Path: of.path, Span: at})
 }
 
 func (n *frameworkNames) ofFile(fsys fs.FS, at int, path string) (sourceNames, error) {
 	source := n.Files[at]
 	return upToDate(n.read, fileSource{at, path}, fsys, path, func() (of sourceNames, err error) {
-		of = sourceNames{kind: source.Kind, path: path}
+		of = sourceNames{kind: source.Kind, path: path, fallback: source.Fallback}
 		text := sync.OnceValues(func() (string, error) { return hostfs.ReadString(fsys, path) })
 		if err = source.Read(path, text, of.add); err == nil && source.Extent != nil {
 			of.extent, err = source.Extent(path, text)
@@ -402,7 +416,7 @@ func useAt(t naming.Taker, text, src string, at ast.Span, offset uint32) (NameUs
 	for _, part := range t.Named(text) {
 		span := ast.Span{Start: at.Start + part.At.Start, End: at.Start + part.At.End}
 		if reaches(span, offset) {
-			return NameUse{NameKey: NameKey{Kind: part.Kind, Text: part.Above + part.At.Text(text)}, Written: src[span.Start:offset], Span: span, Above: part.Above}, true
+			return NameUse{Kind: part.Kind, Text: part.Above + part.At.Text(text), Written: src[span.Start:offset], Span: span, Above: part.Above}, true
 		}
 	}
 	return NameUse{}, false
@@ -516,7 +530,7 @@ func (n *frameworkNames) takenBy(called Symbol, by given, index int) (naming.Tak
 func (n *frameworkNames) tagAt(seen Inspection, offset uint32) (NameUse, bool) {
 	for tag := range n.tagsOf(seen.Tree, seen.Src) {
 		if tag.At.Start <= offset && offset <= tag.At.End {
-			return NameUse{NameKey: NameKey{Kind: naming.Component, Text: componentOf(tag, seen.Src)}, Written: seen.Src[tag.At.Start:offset], Span: tag.At}, true
+			return NameUse{Kind: naming.Component, Text: componentOf(tag, seen.Src), Written: seen.Src[tag.At.Start:offset], Span: tag.At}, true
 		}
 	}
 	return NameUse{}, false

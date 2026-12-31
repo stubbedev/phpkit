@@ -1,0 +1,1 @@
+{"packages": [{"name": "laravel/framework", "install-path": "../laravel/framework"}, {"name": "shop/shop", "install-path": "../shop/shop", "autoload": {"psr-4": {"Shop\\": "src/"}}, "extra": {"laravel": {"providers": ["Shop\\ShopServiceProvider"]}}}]}

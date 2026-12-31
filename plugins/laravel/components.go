@@ -55,7 +55,8 @@ type templateNames struct {
 // templateNames gives what the application and its packages register, and what Laravel does.
 func (app *App) templateNames(fsys fs.FS) (templateNames, error) {
 	root := filepath.Join(app.installed.Autoload.Dir(), resourcesDir, viewsDir)
-	n := templateNames{classes: []classRoot{{namespace: appNamespace + componentClasses}}, unsure: map[string]bool{}}
+	namespace := app.namespace()
+	n := templateNames{classes: []classRoot{{namespace: namespace + componentClasses}, {namespace + livewireClasses, livewireBefore}, {namespace + livewireOldClasses, livewireBefore}}, unsure: map[string]bool{}}
 	dirs, whole, err := app.viewPaths(fsys)
 	if err != nil {
 		return templateNames{}, err
@@ -221,16 +222,16 @@ func (n templateNames) inClasses(f *phpfile.File, add naming.Add) {
 		if !ok {
 			return true
 		}
-		if class, named := f.Declared(decl); named && decl.Kind == symbols.Class && !abstract(f, decl) {
+		if class, named := f.Declared(decl); named && decl.Kind == symbols.Class && !modified(f, decl.Modifiers, token.TextAbstract) {
 			n.ofClass(class, func(name string) { add(name, decl.Name.Span()) })
 		}
 		return false
 	})
 }
 
-func abstract(f *phpfile.File, decl symbols.ClassDecl) bool {
-	for _, m := range decl.Modifiers.All() {
-		if strings.EqualFold(m.Span().Text(f.Src), token.TextAbstract) {
+func modified(f *phpfile.File, modifiers ast.Nodes[ast.Modifier], word string) bool {
+	for _, m := range modifiers.All() {
+		if strings.EqualFold(m.Span().Text(f.Src), word) {
 			return true
 		}
 	}
@@ -321,15 +322,59 @@ func (n templateNames) classesOf(name string) (classes []string) {
 }
 
 // tags gives the components of a template.
-func (n templateNames) tags(directives blade.Custom) func(src string) []naming.Tag {
+func (n templateNames) tags(fsys fs.FS, directives blade.Custom) func(src string) []naming.Tag {
 	return func(src string) (found []naming.Tag) {
 		for _, c := range directives.Components(src) {
 			if c.Name != token.TextNone {
-				found = append(found, n.tagOf(c))
+				tag := n.tagOf(c)
+				if n.respelt(c.Name) && !n.hasTemplate(fsys, c.Name) {
+					tag.Name = lowered(c.Name)
+				}
+				found = append(found, tag)
+			}
+		}
+		for _, at := range wiredTags.FindAllStringSubmatchIndex(src, -1) {
+			if name, ok := wiredName(at); ok {
+				found = append(found, naming.Tag{At: name, Name: livewireBefore + name.Text(src)})
 			}
 		}
 		return found
 	}
+}
+
+// lowered gives the name of a class of a component in the way in which its other tags have it:
+// user-card for userCard, of which Laravel makes the same class.
+func lowered(name string) string {
+	prefix, below, ok := strings.Cut(name, namespaceSeparator)
+	if ok {
+		prefix += namespaceSeparator
+	} else {
+		prefix, below = token.TextNone, name
+	}
+	pieces := strings.Split(below, keySeparator)
+	for i, piece := range pieces {
+		pieces[i] = componentName(recased(camel(piece), token.UpperASCII), keySeparator)
+	}
+	return prefix + strings.Join(pieces, keySeparator)
+}
+
+func (n templateNames) respelt(name string) bool {
+	return lowered(name) != name && !slices.ContainsFunc(n.aliases, func(a componentAlias) bool { return a.name == name })
+}
+
+// hasTemplate tells whether there is a component without a class by exactly this name.
+func (n templateNames) hasTemplate(fsys fs.FS, name string) bool {
+	for _, root := range n.components {
+		for _, prefix := range root.prefixes {
+			rest, ok := strings.CutPrefix(name, prefix)
+			for _, extension := range viewExtensions {
+				if _, err := fs.Stat(fsys, hostfs.Name(filepath.Join(root.dir, strings.ReplaceAll(rest, keySeparator, slash)+extension))); ok && err == nil {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 func (n templateNames) tagOf(c blade.Component) naming.Tag {

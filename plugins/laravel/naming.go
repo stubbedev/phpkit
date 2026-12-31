@@ -2,7 +2,6 @@ package laravel
 
 import (
 	"encoding/json/jsontext"
-	"io/fs"
 	"path/filepath"
 	"strings"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/nameread"
 	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -17,13 +17,16 @@ import (
 )
 
 const (
-	configDir     = "config"
-	langDir       = "lang"
-	resourcesDir  = "resources"
-	viewsDir      = "views"
-	langVendorDir = "vendor"
-	frameworkLang = "src/Illuminate/Translation/lang"
-	envExample    = ".env.example"
+	configDir       = "config"
+	langDir         = "lang"
+	resourcesDir    = "resources"
+	viewsDir        = "views"
+	langVendorDir   = "vendor"
+	frameworkLang   = "src/Illuminate/Translation/lang"
+	addLinesMethod  = "addLines"
+	frameworkSource = "src/Illuminate"
+	providerFile    = "ServiceProvider" + token.TextSourceExtension
+	envExample      = ".env.example"
 
 	jsonExtension = ".json"
 	htmlExtension = ".html"
@@ -87,6 +90,35 @@ const (
 	methodHasForLocale     = "hasForLocale"
 	methodCurrentRouteName = "currentRouteNamed"
 
+	methodUser             = "user"
+	methodAuthorizeForUser = "authorizeForUser"
+
+	namesGuards          = "guard shouldUse"
+	namesDisks           = "disk drive"
+	namesStores          = "store"
+	namesConnections     = "connection"
+	namesMailers         = "mailer"
+	namesChannels        = "channel stack"
+	containerNames       = containerMakes + " bound has"
+	classesOfDisks       = `Illuminate\Support\Facades\Storage Illuminate\Contracts\Filesystem\Factory`
+	classesOfStores      = `Illuminate\Support\Facades\Cache Illuminate\Contracts\Cache\Factory`
+	classesOfQueues      = `Illuminate\Support\Facades\Queue Illuminate\Contracts\Queue\Factory`
+	classesOfDatabases   = `Illuminate\Support\Facades\DB Illuminate\Support\Facades\Schema Illuminate\Database\ConnectionResolverInterface`
+	classesOfMailers     = `Illuminate\Support\Facades\Mail Illuminate\Contracts\Mail\Factory`
+	classesOfLogs        = `Illuminate\Support\Facades\Log Illuminate\Log\LogManager`
+	attributesOfInjected = `Illuminate\Container\Attributes\`
+	attributeAuth        = attributesOfInjected + "Auth"
+	attributeStorage     = attributesOfInjected + "Storage"
+	attributeCache       = attributesOfInjected + "Cache"
+	attributeDatabase    = attributesOfInjected + "Database"
+	attributeDB          = attributesOfInjected + "DB"
+	attributeLog         = attributesOfInjected + "Log"
+	attributeConfig      = attributesOfInjected + "Config"
+
+	middlewareOnRoutes      = `Illuminate\Support\Facades\Route Illuminate\Routing\Router Illuminate\Routing\RouteRegistrar Illuminate\Routing\Route Illuminate\Routing\PendingResourceRegistration Illuminate\Routing\PendingSingletonResourceRegistration Illuminate\Routing\Controller`
+	middlewareAttributes    = `Illuminate\Routing\Controllers\Middleware Illuminate\Routing\Attributes\Controllers\Middleware Illuminate\Routing\Attributes\Controllers\WithoutMiddleware`
+	classAuthorizeAttribute = `Illuminate\Routing\Attributes\Controllers\Authorize`
+
 	directiveInclude         = "@include"
 	directiveIncludeIf       = "@includeIf"
 	directiveIncludeIsolated = "@includeIsolated"
@@ -124,58 +156,110 @@ var takings = [...]naming.Taking{
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{directiveLang, directiveChoice}},
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{functionTranslate, functionTrans, functionTransChoice}},
 	{Kind: naming.Translation, Classes: []string{classTranslator, classTranslatorContr, classTranslatorFacade}, Functions: []string{methodGet, methodChoice, methodHas, methodHasForLocale}},
+	{Kind: naming.Middleware, Classes: list(middlewareOnRoutes), Functions: list(middlewareCalls), Spread: naming.SpreadRest, Segments: inMiddleware},
+	{Kind: naming.Middleware, Classes: list(middlewareAttributes), Functions: list(listConstructor), Spread: naming.SpreadArray, Segments: inMiddleware},
+	{Kind: naming.Ability, Classes: append(list(gates), list(authorizes)...), Functions: list(gateAsks), Spread: naming.SpreadArray},
+	{Kind: naming.Ability, Classes: append(list(authorizables), routeClass), Functions: list(userAsks), Spread: naming.SpreadArray},
+	{Kind: naming.Ability, Classes: list(authorizes), Functions: []string{methodAuthorizeForUser}, Parameter: 1},
+	{Kind: naming.Ability, Classes: []string{token.TextNone}, Functions: list(bladeAsks), Spread: naming.SpreadArray},
+	{Kind: naming.Ability, Classes: []string{classAuthorizeAttribute}, Functions: list(listConstructor)},
+	{Kind: naming.Service, Classes: append(list(containers), classContainer), Functions: list(containerNames)},
+	{Kind: naming.Service, Classes: []string{token.TextNone}, Functions: list(containerAsks)},
+	configured(aboveGuards, namesGuards, naming.SpreadNone, classAuthFacade, classAuthFactory),
+	configured(aboveGuards, functionsOfGuards, naming.SpreadNone, token.TextNone),
+	configured(aboveGuards, methodUser, naming.SpreadNone, classRequest),
+	configured(aboveDisks, namesDisks, naming.SpreadNone, list(classesOfDisks)...),
+	configured(aboveStores, namesStores, naming.SpreadNone, list(classesOfStores)...),
+	configured(aboveQueues, namesConnections, naming.SpreadNone, list(classesOfQueues)...),
+	configured(aboveConnections, namesConnections, naming.SpreadNone, list(classesOfDatabases)...),
+	configured(aboveMailers, namesMailers, naming.SpreadNone, list(classesOfMailers)...),
+	configured(aboveChannels, namesChannels, naming.SpreadArray, list(classesOfLogs)...),
+	configured(aboveGuards, listConstructor, naming.SpreadNone, attributeAuth),
+	configured(aboveDisks, listConstructor, naming.SpreadNone, attributeStorage),
+	configured(aboveStores, listConstructor, naming.SpreadNone, attributeCache),
+	configured(aboveConnections, listConstructor, naming.SpreadNone, attributeDatabase, attributeDB),
+	configured(aboveChannels, listConstructor, naming.SpreadNone, attributeLog),
+	{Kind: naming.Config, Classes: []string{attributeConfig}, Functions: list(listConstructor)},
 	{Kind: naming.Environment, Classes: []string{token.TextNone}, Functions: []string{functionEnv}},
 	{Kind: naming.Environment, Classes: []string{classEnv}, Functions: []string{methodGet}},
 }
 
 // names tells where the application gives the names that its code has in strings.
-func (app *App) names(fsys fs.FS, templates templateNames) naming.Names {
+func (app *App) names(p plugins.Project, templates templateNames) naming.Names {
+	fsys, packages, routes := p.Host.FS, nameread.PackagesOf(p, app.installed.Dir), routeNames(EnvironmentOf(p), p.Autoload.Vendored)
 	root := app.installed.Autoload.Dir()
 	config := filepath.Join(root, configDir)
 	langs := langDirs(root, app.installed)
 	shipped := langs[len(langs)-1]
-	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: templates.tags(app.directives), Defaults: []string{directiveProps}, Setting: []string{directiveAware, directiveInject}, Owners: owners[:]}
+	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: templates.tags(fsys, app.directives), Defaults: []string{directiveProps}, Setting: []string{directiveAware, directiveInject}, Owners: owners[:]}
+	inFramework := func(path string) func() ([]string, error) {
+		return listed(filepath.Join(app.installed.Dir, filepath.FromSlash(path)))
+	}
+	keys := configKeys(func(path string) string {
+		rest, _ := hostfs.Within(config, path)
+		return dotted(strings.TrimSuffix(rest, token.TextSourceExtension))
+	})
+	shippedKeys := configKeys(func(path string) string { return strings.TrimSuffix(filepath.Base(path), token.TextSourceExtension) }).
+		shared().Files(naming.Config, false, naming.Listing(fsys, filepath.Join(app.installed.Dir, configDir), token.TextSourceExtension))
+	shippedKeys.Fallback = true
+	named.Checks = checks()
 	named.Code = []naming.Code{
-		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
-			rest, _ := hostfs.Within(config, f.Name)
-			addKeys(f, dotted(strings.TrimSuffix(rest, token.TextSourceExtension)), add)
-		}},
+		keys.shared().Code(naming.Config, func(path, _ string) bool { return isPHPIn(config, path) }),
+		reading(configSet).shared().Code(naming.Config, setsConfig),
 		{Kind: naming.Component, In: func(_, src string) bool { return templates.mayDeclare(src) }, Read: templates.inClasses},
-		{Kind: naming.Route, In: func(_, src string) bool { return strings.Contains(src, routeCall) }, Read: routeNames},
+		routes.shared().Code(naming.Route, namesRoutes),
+		reading(middlewareNames).shared().Code(naming.Middleware, namesMiddleware),
+		reading(abilityNames).shared().Code(naming.Ability, namesAbilities),
+		reading(serviceNames).shared().Code(naming.Service, namesServices),
+		reading(addedLines).shared().Code(naming.Translation, addsLines),
+	}
+	named.Files = []naming.Files{
+		routes.shared().Files(naming.Route, true, inFramework(frameworkStorage)),
+		reading(configSet).shared().Files(naming.Config, true, inFramework(frameworkHandlers)),
+		reading(defaultMiddleware).shared().Files(naming.Middleware, true, inFramework(frameworkMiddleware)),
+		reading(coreServices).shared().Files(naming.Service, true, inFramework(frameworkApplication)),
+		reading(serviceNames).shared().Files(naming.Service, true, naming.Listing(fsys, filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkSource)), providerFile)),
+		packages.Files(naming.Route, routes.shared(), packagesRoutes),
+		packages.Files(naming.Config, reading(configSet).shared(), setsConfig),
+		packages.Files(naming.Middleware, reading(middlewareNames).shared(), namesMiddleware),
+		packages.Files(naming.Ability, reading(abilityNames).shared(), namesAbilities),
+		packages.Files(naming.Service, reading(serviceNames).shared(), namesServices),
+		packages.Files(naming.Translation, reading(addedLines).shared(), addsLines),
 	}
 	for _, dir := range langs[:len(langs)-1] {
-		named.Code = append(named.Code, naming.Code{Kind: naming.Translation, In: func(path, _ string) bool { return isPHPIn(dir, path) }, Read: func(f *phpfile.File, add naming.Add) {
-			translations(f, dir, add)
-		}})
+		named.Code = append(named.Code, translations(dir).shared().Code(naming.Translation, func(path, _ string) bool { return isPHPIn(dir, path) }))
 		named.Files = append(named.Files, naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, dir, jsonExtension), Read: jsonKeys})
 	}
 	named.Files = append(named.Files,
-		naming.Files{Kind: naming.Config, List: naming.Listing(fsys, filepath.Join(app.installed.Dir, configDir), token.TextSourceExtension), Read: func(path string, text naming.Text, add naming.Add) error {
-			if _, own := fs.Stat(fsys, hostfs.Name(filepath.Join(config, filepath.Base(path)))); own == nil {
-				return nil
-			}
-			return inPHP(path, text, func(f *phpfile.File) {
-				addKeys(f, strings.TrimSuffix(filepath.Base(path), token.TextSourceExtension), add)
-			})
-		}},
-		naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, shipped, token.TextSourceExtension), Read: func(path string, text naming.Text, add naming.Add) error {
-			return inPHP(path, text, func(f *phpfile.File) { translations(f, shipped, add) })
-		}},
-		naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
-			return []string{filepath.Join(root, plugins.EnvironmentFile), filepath.Join(root, envExample)}, nil
-		}, Read: naming.Variables},
+		shippedKeys,
+		translations(shipped).shared().Files(naming.Translation, false, naming.Listing(fsys, shipped, token.TextSourceExtension)),
+		naming.Files{Kind: naming.Environment, List: listed(filepath.Join(root, plugins.EnvironmentFile), filepath.Join(root, envExample)), Read: naming.Variables},
 		naming.Files{Kind: naming.Component, List: func() ([]string, error) { return templates.packaged(fsys, app.installed.Autoload) }, Read: func(path string, text naming.Text, add naming.Add) error {
-			return inPHP(path, text, func(f *phpfile.File) { templates.inClasses(f, add) })
+			return nameread.InPHP(path, text, func(f *phpfile.File) { templates.inClasses(f, add) })
 		}},
 	)
 	named.Files = append(named.Files, templates.files(fsys)...)
 	return named
 }
 
+// saying is what a file says of names, with what is read of them in the ways of Laravel.
+type saying struct{ *nameread.Said }
+
+// reading finds the names of a kind in a file of PHP.
+type reading func(f *phpfile.File, to saying)
+
+func (r reading) shared() nameread.Reading {
+	return func(f *phpfile.File, to *nameread.Said) { r(f, saying{to}) }
+}
+
 // langDirs are the directories with translations: those of the application, and last that of the
 // framework.
 func langDirs(root string, installed discovery.Installation) []string {
 	return []string{filepath.Join(root, langDir), filepath.Join(root, resourcesDir, langDir), filepath.Join(installed.Dir, filepath.FromSlash(frameworkLang))}
+}
+
+func listed(paths ...string) func() ([]string, error) {
+	return func() ([]string, error) { return paths, nil }
 }
 
 func isPHPIn(dir, path string) bool {
@@ -187,52 +271,41 @@ func dotted(path string) string {
 	return strings.ReplaceAll(filepath.ToSlash(path), slash, keySeparator)
 }
 
-func inPHP(path string, text naming.Text, use func(*phpfile.File)) error {
-	src, err := text()
-	if err != nil {
-		return err
-	}
-	return phpfile.Inspect(path, src, use)
-}
-
-// addKeys adds the keys of the array that a file returns, below the name of the file. One that
-// returns anything else has only that name.
-func addKeys(f *phpfile.File, name string, add naming.Add) {
-	add(name, ast.Span{})
-	if array, err := f.Returned(); err == nil {
-		addItems(f, name, array, add)
-	}
-}
-
-func addItems(f *phpfile.File, above string, array ast.Array, add naming.Add) {
-	for _, item := range array.Items().All() {
-		if item.Key().IsNil() {
-			continue
+// translations finds the keys of a file like en/cart.php, or vendor/shop/en/cart.php of a package.
+func translations(dir string) reading {
+	return func(f *phpfile.File, to saying) {
+		rest, _ := hostfs.Within(dir, f.Name)
+		parts := strings.Split(strings.TrimSuffix(filepath.ToSlash(rest), token.TextSourceExtension), slash)
+		namespace := token.TextNone
+		if len(parts) > 3 && parts[0] == langVendorDir {
+			namespace, parts = parts[1]+namespaceSeparator, parts[2:]
 		}
-		key, ok := f.Text(item.Key())
-		if !ok {
-			continue
+		if len(parts) < 2 {
+			return
 		}
-		name := above + keySeparator + key
-		add(name, item.Key().Span())
-		if below, ok := ast.As[ast.Array](item.Value()); ok {
-			addItems(f, name, below, add)
-		}
+		to.keys(f, namespace+strings.Join(parts[1:], slash))
 	}
 }
 
-// translations adds the keys of a file like en/cart.php, or vendor/shop/en/cart.php of a package.
-func translations(f *phpfile.File, dir string, add naming.Add) {
-	rest, _ := hostfs.Within(dir, f.Name)
-	parts := strings.Split(strings.TrimSuffix(filepath.ToSlash(rest), token.TextSourceExtension), slash)
-	namespace := token.TextNone
-	if len(parts) > 3 && parts[0] == langVendorDir {
-		namespace, parts = parts[1]+namespaceSeparator, parts[2:]
-	}
-	if len(parts) < 2 {
-		return
-	}
-	addKeys(f, namespace+strings.Join(parts[1:], slash), add)
+func addsLines(_, src string) bool { return strings.Contains(src, addLinesMethod) }
+
+// addedLines tells that code may add any translation.
+func addedLines(f *phpfile.File, to saying) {
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		var method ast.Expr
+		switch n.Kind() {
+		case ast.KindMethodCall:
+			method = ast.Narrow[ast.MethodCall](n).Name()
+		case ast.KindStaticCall:
+			method = ast.Narrow[ast.StaticCall](n).Name()
+		default:
+			return true
+		}
+		if f.Is(method, addLinesMethod) {
+			to.Open(naming.Pattern{})
+		}
+		return true
+	})
 }
 
 // jsonKeys adds the keys of a file of translations, which are texts themselves. One that is being
