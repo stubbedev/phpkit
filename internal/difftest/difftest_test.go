@@ -195,7 +195,6 @@ func TestReports(t *testing.T) {
 			cfg := configureRun(t, run, files)
 			if infers {
 				cfg.Features |= analyzer.FeatureInferUndeclared
-				cfg.Load = codextest.SessionLoader(files)
 			}
 			issues := difftest.Analyze(cb, cfg, files)
 			for i := range issues {
@@ -309,7 +308,7 @@ func configure(t *testing.T, level analyzer.Level, files []codextest.File) analy
 	cfg := analyzer.Configure(level)
 	cfg.Features &^= analyzer.FeatureInferUndeclared
 	cfg.Analysed = analysed(t, files)
-	cfg.Load = codextest.Loader(t, files)
+	cfg.Load = codextest.SessionLoader(files)
 	return cfg
 }
 
