@@ -54,7 +54,7 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	})
 	known := of.known.restoring()
 	if before, unknown = restoreKept(known, root.Version); unknown == nil {
-		before.passed = passedOf(known, changed)
+		before.sources, before.passed = listsOf(known, changed)
 	}
 	close(restored)
 	var r *reopening
@@ -87,19 +87,33 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	return &Reopened{Session: s, Graph: g, Change: change}, nil
 }
 
-// passedOf gives the files that nobody has to look into again, as nothing in them was of interest and they did not change.
-func passedOf(known *restoring, changed []string) map[string]struct{} {
-	sections := known.sections[len(known.sections)-codeSections-1:]
-	paths, texts, text := memory.BorrowSlice[uint32](sections[0]), memory.BorrowSlice[storedString](sections[2]), memory.BorrowString(sections[3])
-	passed := make(map[string]struct{}, len(paths))
-	for _, path := range paths {
-		of := texts[path]
-		passed[text[of.at:][:of.length]] = struct{}{}
+// listsOf gives the files of the project, unless a change of something else may have brought others, and those that nobody
+// has to look into again, as nothing in them was of interest and they did not change.
+func listsOf(known *restoring, changed []string) (sources []string, passed map[string]struct{}) {
+	sections := known.sections[len(known.sections)-codeSections-listSections:]
+	listed, passedOver := memory.BorrowSlice[uint32](sections[0]), memory.BorrowSlice[uint32](sections[1])
+	texts, text := memory.BorrowSlice[storedString](sections[listSections+1]), memory.BorrowString(sections[listSections+2])
+	pathOf := func(number uint32) string {
+		of := texts[number]
+		return text[of.at:][:of.length]
+	}
+	sources, passed = make([]string, len(listed)), make(map[string]struct{}, len(passedOver))
+	for i, number := range listed {
+		sources[i] = pathOf(number)
+	}
+	for _, number := range passedOver {
+		passed[pathOf(number)] = struct{}{}
 	}
 	for _, path := range changed {
 		delete(passed, path)
+		if _, has := slices.BinarySearch(sources, path); !has {
+			sources = nil
+		}
 	}
-	return passed
+	if len(sources) == 0 {
+		return nil, passed
+	}
+	return sources, passed
 }
 
 // reopening restores what needs no session.

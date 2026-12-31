@@ -12,10 +12,12 @@ import (
 	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -31,6 +33,11 @@ const (
 	msgReopened        = "%d changes were taken in and %d were not"
 	errIssuesLeft      = "%s: %s has other issues, and is not among the files that changed:\n%s\nbefore\n%s"
 	errReopening       = "%s: %v"
+	listedProject      = "testdata/quiet"
+	listedDir          = "src"
+	listedFile         = "uses.php"
+	listedNew          = "more.php"
+	errListed          = "changed %v: the directory was listed: %t"
 )
 
 // reopening keeps a project on the disk while files of it change.
@@ -261,4 +268,32 @@ func TestReopenedProjectsTakeInChanges(t *testing.T) {
 		}
 		t.Logf(msgReopened, r.reopened, r.outdated)
 	})
+}
+
+// TestReopenedProjectsKnowTheirFiles looks whether the code is listed again, which only another file calls for.
+func TestReopenedProjectsKnowTheirFiles(t *testing.T) {
+	r, _ := reopeningCopy(t, listedProject)
+	data, err := os.ReadFile(r.state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(r.root.Dir, listedDir)
+	edited, added := filepath.Join(dir, listedFile), filepath.Join(dir, listedNew)
+	if err := os.WriteFile(added, []byte(token.TextOpenTag), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		changed []string
+		lists   bool
+	}{{nil, false}, {[]string{edited}, false}, {[]string{dir, edited}, true}} {
+		root, listed := r.root, false
+		root.Host.FS = hostfs.Trace(root.Host.FS, func(path string, by hostfs.Access) { listed = listed || path == dir && by == hostfs.List })
+		made, err := session.Reopen(data, storedIdentity, c.changed, root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if listed != c.lists || slices.Contains(made.Session.Files(), added) != c.lists {
+			t.Errorf(errListed, c.changed, listed)
+		}
+	}
 }

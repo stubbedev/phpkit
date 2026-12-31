@@ -35,11 +35,17 @@ func (r Root) Sources() (*composer.Autoload, []string, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	sources, err := r.SourcesOf(autoload)
+	return autoload, sources, err
+}
+
+// SourcesOf lists the PHP files of the project and its packages.
+func (r Root) SourcesOf(autoload *composer.Autoload) ([]string, error) {
 	sources, err := Workspace{FS: r.Host.FS, Dir: r.Dir, Autoload: autoload}.Sources()
 	if err != nil {
-		return nil, nil, fmt.Errorf(errSources, r.Dir, err)
+		return nil, fmt.Errorf(errSources, r.Dir, err)
 	}
-	return autoload, sources, nil
+	return sources, nil
 }
 
 // Index maps every declaration of the project to its file.

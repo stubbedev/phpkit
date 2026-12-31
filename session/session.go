@@ -70,7 +70,9 @@ type Session struct {
 	calls     *calling.Reader
 	templates *templates
 	renders   *renders
-	runners   []tests.Runner
+	// sources are the files of the project as project.Root lists them, or nil once some came or went.
+	sources []string
+	runners []tests.Runner
 	// environment are the patterns of plugins.Facts.
 	environment []string
 }
@@ -166,28 +168,40 @@ type opening struct {
 	fsys fs.FS
 }
 
-// kept is what a project is opened with that may be known from before: what PHP itself declares, and the files that plugins
-// passed over.
+// kept is what a project is opened with that may be known from before: what PHP itself declares, which files there are, and
+// those that plugins passed over.
 type kept struct {
 	builtins *codex.File
 	index    func(*composer.Autoload) *project.Index
 	passed   map[string]struct{}
+	// sources are the files of the project, or nil where they have to be listed.
+	sources []string
 }
 
 func keptOf(version token.Version) kept {
 	return kept{builtins: codex.Builtins(version), index: func(autoload *composer.Autoload) *project.Index { return project.New(autoload, version) }}
 }
 
-// begin asks for what is kept once it has listed the files.
+// begin asks for what is kept once it knows how the project loads its classes.
 func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping func() (kept, error)) (*opening, error) {
 	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil || cfg.Inferences != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
-	read, err := plugins.Read(root)
+	autoload, err := root.Autoload()
 	if err != nil {
 		return nil, err
 	}
 	known, err := keeping()
+	if err != nil {
+		return nil, err
+	}
+	listed := known.sources
+	if listed == nil {
+		if listed, err = root.SourcesOf(autoload); err != nil {
+			return nil, err
+		}
+	}
+	read, err := plugins.Listed(root, autoload, listed)
 	if err != nil {
 		return nil, err
 	}
@@ -202,13 +216,13 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 	if err != nil {
 		return nil, fmt.Errorf(errDiscover, root.Dir, err)
 	}
-	added, autoload := combine(read.Sources, found), read.Autoload
+	added := combine(read.Sources, found)
 	analysed := cfg.Analysed
 	if analysed == nil {
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := known.index(autoload)
-	s := &Session{version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
+	s := &Session{sources: listed, version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {
@@ -462,6 +476,7 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 	}
 	all := newUpdates()
 	s.locked(func() {
+		s.lists(gone, paths)
 		for _, path := range gone {
 			if _, held := s.index.Table(path); held {
 				all.add(s.renewed(path, scanned{}, learning, func() []string { return s.unset(path) }))
@@ -474,6 +489,17 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 		slices.Sort(all.Files)
 	})
 	return all.Change, nil
+}
+
+// lists forgets which files the project has where some came or went.
+func (s *Session) lists(gone, set []string) {
+	has := func(path string) bool {
+		_, has := slices.BinarySearch(s.sources, path)
+		return has
+	}
+	if slices.ContainsFunc(gone, has) || slices.ContainsFunc(set, func(path string) bool { return !has(path) }) {
+		s.sources = nil
+	}
 }
 
 // updates are those of many files, one after the other.

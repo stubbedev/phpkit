@@ -68,6 +68,11 @@ func Read(root project.Root) (Project, error) {
 	if err != nil {
 		return Project{}, err
 	}
+	return Listed(root, autoload, sources)
+}
+
+// Listed is Read for a project whose sources are known, as project.Root.Sources gives them.
+func Listed(root project.Root, autoload *composer.Autoload, sources []string) (Project, error) {
 	packages, err := composer.Installed(root.Host.FS, autoload.VendorDir())
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return Project{}, fmt.Errorf(errPackages, root.Dir, err)
