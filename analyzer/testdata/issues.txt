@@ -1209,7 +1209,7 @@ offsetproperties.php:18:9 invalid-property-assignment-value property $counts of 
 offsetproperties.php:19:9 possibly-invalid-property-assignment-value property $seen of App\OffsetProperties\Registry expects WeakMap<object, bool>|null, non-empty-array<mixed, true>|WeakMap<object, bool> given
 opaquecallables.php:6:24 unread-property private property OpaqueCallables\Stack::$h is never read
 opaquecallables.php:19:12 invalid-argument argument $m of OpaqueCallables\Stack::push expects callable(callable): callable, 1 given
-opaquecallables.php:20:13 invalid-argument argument $m of OpaqueCallables\Stack::count expects callable&Countable, ArrayObject<never, never> given
+opaquecallables.php:20:13 invalid-argument argument $m of OpaqueCallables\Stack::count expects callable&Countable, ArrayObject<array-key, mixed> given
 opaquecallables.php:21:13 invalid-argument argument $m of OpaqueCallables\Stack::count expects callable&Countable, stdClass given
 opaquecallables.php:26:1 missing-type-arguments OpaqueCallables\run2 has parameter $x with generic OpaqueCallables\Stack but no type arguments
 opaquecallables.php:33:3 missing-type-arguments OpaqueCallables\Stack2::make return type with generic OpaqueCallables\Stack2 but no type arguments

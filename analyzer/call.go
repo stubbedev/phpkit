@@ -1829,7 +1829,7 @@ func (a *Analyzer) occursOnly(t, template types.Type, position, want types.Varia
 }
 
 func (a *Analyzer) inferredArgument(template, raw types.Type) types.Type {
-	if a.templates != nil || a.covariantTemplate(template) {
+	if a.solvesFilled() || a.covariantTemplate(template) {
 		return raw
 	}
 	return a.arena.GeneralizeInferred(template, raw)

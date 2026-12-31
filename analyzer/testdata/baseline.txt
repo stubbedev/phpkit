@@ -943,7 +943,7 @@
 1 invalid-property-assignment-value "offsetproperties.php" "property $counts of App\\OffsetProperties\\Registry expects array<string, int>, non-empty-array<string, 'x'|int> given"
 1 invalid-property-assignment-value "offsetproperties.php" "property $list of App\\OffsetProperties\\Registry expects list<int>|null, non-empty-array<int<0, max>, int> given"
 1 possibly-invalid-property-assignment-value "offsetproperties.php" "property $seen of App\\OffsetProperties\\Registry expects WeakMap<object, bool>|null, non-empty-array<mixed, true>|WeakMap<object, bool> given"
-1 invalid-argument "opaquecallables.php" "argument $m of OpaqueCallables\\Stack::count expects callable&Countable, ArrayObject<never, never> given"
+1 invalid-argument "opaquecallables.php" "argument $m of OpaqueCallables\\Stack::count expects callable&Countable, ArrayObject<array-key, mixed> given"
 1 invalid-argument "opaquecallables.php" "argument $m of OpaqueCallables\\Stack::count expects callable&Countable, stdClass given"
 1 invalid-argument "opaquecallables.php" "argument $m of OpaqueCallables\\Stack::push expects callable(callable): callable, 1 given"
 1 missing-type-arguments "opaquecallables.php" "OpaqueCallables\\Stack2::make return type with generic OpaqueCallables\\Stack2 but no type arguments"

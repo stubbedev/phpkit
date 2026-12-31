@@ -46,12 +46,18 @@ type unreadBody struct {
 // templatesOf gives the template arguments that the uses of new objects in a body tell.
 // The body is only read for them once an object lacks some.
 func (a *Analyzer) templatesOf(body ast.Block, s *scope) *templateFrame {
-	if a.features&FeatureUnresolvedTemplateArguments == 0 || a.quiet > 0 || body.IsNil() || !instantiates(body.Node()) {
+	if a.quiet > 0 || body.IsNil() || !instantiates(body.Node()) {
 		return nil
 	}
 	frame := a.spareFrame()
 	frame.unread = unreadBody{start: a.clone(s), fn: a.fn, in: a.src.In, around: a.surroundings.apart()}
 	return frame
+}
+
+// solvesFilled tells whether the uses of a new object also tell what it holds where what it was made with does. Without the
+// feature only what an object holds that was made empty is found by its uses.
+func (a *Analyzer) solvesFilled() bool {
+	return a.templates != nil && a.features&FeatureUnresolvedTemplateArguments != 0
 }
 
 func (a *Analyzer) spareFrame() *templateFrame {
@@ -212,10 +218,11 @@ func (a *Analyzer) unwrappedBy(t types.Type, read func(marker types.Type) types.
 
 func (a *Analyzer) templateArgument(at ast.Span, template, def, inferred, fallback types.Type, covariant bool) types.Type {
 	frame := a.templates
+	empty := !inferred.IsNil() && inferred.Kind() == types.KindNever
 	switch {
-	case frame == nil || isMarker(inferred):
+	case frame == nil || isMarker(inferred) || !empty && !a.solvesFilled():
 		return fallback
-	case covariant && !inferred.IsNil() && inferred.Kind() != types.KindNever:
+	case covariant && !inferred.IsNil() && !empty:
 		return inferred
 	case !frame.observing:
 		a.readTemplates(frame)
@@ -242,15 +249,17 @@ func (a *Analyzer) markReturn(c callee, returns types.Type, binds []bound, at as
 		return binds
 	}
 	inferred := len(binds)
-	returns.Walk(func(atom types.Type) bool {
-		if !isTemplate(atom) {
-			return true
-		}
-		if !isStandIn(atom) && c.owns(atom) && !a.receiverBinds(c, atom) && indexBound(binds, atom) < 0 {
-			binds = append(binds, bound{template: atom, raw: a.bind(atom, binds[:inferred], c)})
-		}
-		return false
-	})
+	if a.solvesFilled() {
+		returns.Walk(func(atom types.Type) bool {
+			if !isTemplate(atom) {
+				return true
+			}
+			if !isStandIn(atom) && c.owns(atom) && !a.receiverBinds(c, atom) && indexBound(binds, atom) < 0 {
+				binds = append(binds, bound{template: atom, raw: a.bind(atom, binds[:inferred], c)})
+			}
+			return false
+		})
+	}
 	for i := range binds {
 		b := &binds[i]
 		raw := b.raw

@@ -480,9 +480,7 @@ unresolvedtemplates.php:143:22 invalid-argument argument $right of UnresolvedTem
 unresolvedtemplates.php:146:15 invalid-argument argument $left of UnresolvedTemplateArguments\both expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
 unresolvedtemplates.php:146:23 invalid-argument argument $right of UnresolvedTemplateArguments\both expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<string> given
 unresolvedtemplates.php:147:10 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int> given
-unresolvedtemplates.php:156:5 invalid-offset-value ArrayObject<never, never> does not accept 1
-unresolvedtemplates.php:157:5 invalid-offset-write offset 'x' cannot be written to ArrayObject<never, never>
-unresolvedtemplates.php:157:5 invalid-offset-value ArrayObject<never, never> does not accept 2
+unresolvedtemplates.php:150:15 invalid-argument argument $item of UnresolvedTemplateArguments\Bag::add expects int, 'x' given
 unresolvedtemplates.php:174:14 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
 unresolvedtemplates.php:175:14 invalid-argument argument $box of UnresolvedTemplateArguments\text expects UnresolvedTemplateArguments\Box<string>, UnresolvedTemplateArguments\Box<int> given
 unresolvedtemplates.php:176:14 invalid-argument argument $box of UnresolvedTemplateArguments\wide expects UnresolvedTemplateArguments\Box<int|string>, UnresolvedTemplateArguments\Box<int> given
