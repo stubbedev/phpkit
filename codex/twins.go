@@ -31,10 +31,19 @@ func (t twins) classes(x, y classRecord) bool {
 }
 
 func (t twins) members(x, y ClassLike, by Reader, calls func(x, y Member) bool) bool {
-	mine, theirs := slices.Collect(x.Members(by)), slices.Collect(y.Members(by))
-	return slices.EqualFunc(mine, theirs, func(x, y Member) bool {
-		return t.member(*x.r(), *y.r()) && t.signature(x.signature(), y.signature()) && t.body(x, y, by, calls)
-	})
+	mine, theirs := x.r().members, y.r().members
+	by.ReadsMembers(x, int(mine.count))
+	by.ReadsMembers(y, int(theirs.count))
+	if mine.count != theirs.count {
+		return false
+	}
+	for i := range mine.count {
+		x, y := Member{x.f, mine.first + i, classMembers}, Member{y.f, theirs.first + i, classMembers}
+		if !t.member(*x.r(), *y.r()) || !t.signature(x.signature(), y.signature()) || !t.body(x, y, by, calls) {
+			return false
+		}
+	}
+	return true
 }
 
 func (t twins) member(x, y memberRecord) bool {

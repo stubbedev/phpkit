@@ -394,7 +394,8 @@ func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 	}
 	defer a.notingIn(nil)()
 	var let releasedClasses
-	walk := heldClasses{a: a, seen: []codex.Class{k}}
+	walk := &a.rec.walk
+	walk.begin(a, k)
 	for at := 0; at < len(walk.seen) && let.unknown == token.TextNone; at++ {
 		held := walk.seen[at]
 		exactly := at == 0 && of.exactly

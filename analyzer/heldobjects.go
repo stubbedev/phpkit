@@ -93,10 +93,18 @@ type heldClasses struct {
 	seen []codex.Class
 	// known has the names of those seen, once they are many.
 	known map[string]struct{}
+	many  bool
 }
 
 // fewClasses are so few that looking at each is less work than a map of them.
 const fewClasses = 16
+
+// begin has it start from one class, and serve again.
+func (h *heldClasses) begin(a *Analyzer, k codex.Class) {
+	h.a, h.seen = a, append(h.seen[:0], k)
+	clear(h.known)
+	h.many = false
+}
 
 func (h *heldClasses) takes(held heldNames) (unnamed bool) {
 	for _, name := range held.classes {
@@ -108,12 +116,14 @@ func (h *heldClasses) takes(held heldNames) (unnamed bool) {
 }
 
 func (h *heldClasses) add(k codex.Class) {
-	if h.known == nil {
+	if !h.many {
 		if slices.ContainsFunc(h.seen, func(seen codex.Class) bool { return seen.Name() == k.Name() }) {
 			return
 		}
 		if h.seen = append(h.seen, k); len(h.seen) > fewClasses {
-			h.known = make(map[string]struct{}, 2*len(h.seen))
+			if h.many = true; h.known == nil {
+				h.known = make(map[string]struct{}, 2*len(h.seen))
+			}
 			for _, seen := range h.seen {
 				h.known[seen.Name()] = struct{}{}
 			}

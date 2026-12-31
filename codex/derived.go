@@ -539,7 +539,6 @@ func (c *Codebase) Having(method string) (classes []Class, all bool) {
 }
 
 func (c *Codebase) having(method string) []*class {
-	h := c.hierarchy()
 	var classes []*class
 	seen := map[string]struct{}{}
 	add := func(k Class) {
@@ -551,7 +550,8 @@ func (c *Codebase) having(method string) []*class {
 	below := func(class string) {
 		if k, ok := c.Class(class); ok {
 			add(k)
-			for _, sub := range h.subtypes(c, k) {
+			subtypes, _ := c.Subtypes(k.Name())
+			for _, sub := range subtypes {
 				add(sub)
 			}
 		}

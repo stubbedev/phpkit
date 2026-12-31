@@ -14,10 +14,67 @@ import (
 // holds what declares those that were asked for, by their lower-case names. Aliases are the names
 // that class_alias() gives to each class, until a file declares something else than before.
 type declared struct {
-	lock    sync.Mutex
-	heirs   heirs
-	methods map[string][]ClassLike
-	aliases map[string][]string
+	lock  sync.Mutex
+	heirs heirs
+	// methods holds the classes that were asked for by a method, and byMethod all of them, once
+	// so many were asked for that going through all files for each costs more.
+	methods  map[string][]ClassLike
+	byMethod methodIndex
+	aliases  map[string][]string
+}
+
+// fewMethods are so few that no index of all is worth it.
+const fewMethods = 4
+
+// methodIndex has the classes of some files by the hashes of the methods that they declare.
+type methodIndex struct {
+	files []*File
+	at    []methodPlace
+}
+
+type methodPlace struct{ hash, file, class uint32 }
+
+func indexMethods(files map[string]source) methodIndex {
+	index := methodIndex{files: make([]*File, 0, len(files))}
+	for _, s := range files {
+		if s.file == nil {
+			continue
+		}
+		at := uint32(len(index.files))
+		index.files = append(index.files, s.file)
+		for class := range s.file.Classes() {
+			for m := range class.members() {
+				if m.Kind() == symbols.Method {
+					index.at = append(index.at, methodPlace{hashMember(symbols.Method, m.Name()), at, class.i})
+				}
+			}
+		}
+	}
+	slices.SortFunc(index.at, func(x, y methodPlace) int { return cmp.Compare(x.hash, y.hash) })
+	return index
+}
+
+func (x methodIndex) declaring(method string) (found []ClassLike) {
+	hash := hashMember(symbols.Method, method)
+	first, _ := slices.BinarySearchFunc(x.at, hash, func(p methodPlace, hash uint32) int { return cmp.Compare(p.hash, hash) })
+	for _, p := range x.at[first:] {
+		if p.hash != hash {
+			break
+		}
+		if class := (ClassLike{x.files[p.file], p.class}); class.declares(method) {
+			found = append(found, class)
+		}
+	}
+	return found
+}
+
+func (c ClassLike) declares(method string) bool {
+	for m := range c.members() {
+		if m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), method) {
+			return true
+		}
+	}
+	return false
 }
 
 func (d *declared) heirsOf(files map[string]source) heirs {
@@ -42,11 +99,18 @@ func (d *declared) declaring(method string, files map[string]source) []ClassLike
 	if asked {
 		return found
 	}
-	for _, s := range files {
-		found = s.file.appendDeclaring(found, method)
-	}
 	if d.methods == nil {
 		d.methods = map[string][]ClassLike{}
+	}
+	if len(d.methods) < fewMethods {
+		for _, s := range files {
+			found = s.file.appendDeclaring(found, method)
+		}
+	} else {
+		if d.byMethod.files == nil {
+			d.byMethod = indexMethods(files)
+		}
+		found = d.byMethod.declaring(method)
 	}
 	d.methods[method] = found
 	return found
@@ -57,10 +121,8 @@ func (f *File) appendDeclaring(found []ClassLike, method string) []ClassLike {
 		return found
 	}
 	for class := range f.Classes() {
-		for m := range class.members() {
-			if m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), method) {
-				found = append(found, class)
-			}
+		if class.declares(method) {
+			found = append(found, class)
 		}
 	}
 	return found
@@ -101,6 +163,7 @@ func (d *declared) replace(was, is *File) {
 			}
 		}
 	}
+	d.byMethod = methodIndex{}
 	for method, found := range d.methods {
 		found = slices.DeleteFunc(found, func(class ClassLike) bool { return class.File() == was })
 		d.methods[method] = is.appendDeclaring(found, method)

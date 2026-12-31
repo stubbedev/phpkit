@@ -176,6 +176,7 @@ type recorder struct {
 	// unstated is the code of the project that runs without telling what it throws.
 	unstated   []resolution
 	destructed destructedClasses
+	walk       heldClasses
 	released   []types.ID
 	bodies     []scopeRange
 	reach      Reach
