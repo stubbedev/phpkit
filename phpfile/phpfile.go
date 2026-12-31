@@ -1,6 +1,7 @@
 package phpfile
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -75,6 +76,10 @@ func open(fsys fs.FS, name, class string) (*File, error) {
 	if err != nil {
 		return nil, hostfs.ReadError(name, err)
 	}
+	return parse(name, src, class)
+}
+
+func parse(name, src, class string) (*File, error) {
 	tree, err := parser.Parse(src, token.Latest)
 	if err != nil {
 		return nil, parser.FileError(name, err)
@@ -90,15 +95,10 @@ func Inspect(name, src string, use func(*File)) error {
 	return nil
 }
 
-type scanned struct {
-	src string
-	err error
-}
-
-// Scan reads files in parallel and calls use, in the order of paths, for those whose source
+// Scan reads files in parallel and calls use, one at a time and in the order of paths, for those whose source
 // is interesting. The file is gone once use returns.
 func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File)) error {
-	out := make([]scanned, len(paths))
+	sources, errs := make([]string, len(paths)), make([]error, len(paths))
 	parallel.For(len(paths), scanGrain, func(w int) func(int) {
 		r := files
 		if w > 0 {
@@ -107,24 +107,40 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 		return func(i int) {
 			data, err := r.Pick(paths[i], interesting)
 			if err != nil {
-				out[i].err = hostfs.ReadError(paths[i], err)
+				errs[i] = hostfs.ReadError(paths[i], err)
 				return
 			}
-			out[i].src = string(data)
+			sources[i] = string(data)
 		}
 	})
-	for i, s := range out {
-		if s.err != nil {
-			return s.err
-		}
-		if s.src == token.TextNone {
-			continue
-		}
-		if err := Inspect(paths[i], s.src, use); err != nil {
-			return err
+	if err := cmp.Or(errs...); err != nil {
+		return err
+	}
+	var picked []int
+	for i, src := range sources {
+		if src != token.TextNone {
+			picked = append(picked, i)
 		}
 	}
-	return nil
+	type parsed struct {
+		file *File
+		err  error
+	}
+	var failed error
+	parallel.Ordered(len(picked), func(i int) parsed {
+		f, err := parse(paths[picked[i]], sources[picked[i]], token.TextNone)
+		return parsed{f, err}
+	}, func(_ int, made parsed) {
+		if made.err != nil {
+			failed = cmp.Or(failed, made.err)
+			return
+		}
+		if failed == nil {
+			use(made.file)
+		}
+		failed = cmp.Or(failed, made.file.Close())
+	})
+	return failed
 }
 
 // New reads a file the caller has already parsed and resolved. The caller keeps
