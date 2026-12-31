@@ -138,6 +138,8 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 		return c.classConst(dst, atom)
 	case types.KindOperator:
 		return c.operator(dst, atom, e)
+	case types.KindConditional:
+		return c.decided(dst, atom, e)
 	case types.KindNamed:
 		if original, ok := c.Aliased(atom.Class()); ok {
 			return dst.WithClass(atom, original), true
@@ -448,6 +450,27 @@ func (k Class) matching(pattern string) iter.Seq[Lookup] {
 			}
 		}
 	}
+}
+
+// decided gives the branch of a condition on a type that is known, as on what an alias was applied to.
+func (c *Codebase) decided(dst *types.Arena, t types.Type, e expansion) (types.Type, bool) {
+	if subject := t.Subject(); subject.Kind() == types.KindParamRef || subject.Kind() == types.KindMixed || types.HasTemplate(subject) || types.HasTemplate(t.Target()) {
+		return types.Type{}, false
+	}
+	met, unmet := t.Then(), t.Else()
+	if t.Negated() {
+		met, unmet = unmet, met
+	}
+	subject, target := c.expand(dst, t.Subject(), e.deeper()), c.expand(dst, t.Target(), e.deeper())
+	check := c.checkers.Get().(*types.Checker)
+	defer c.checkers.Put(check)
+	switch {
+	case check.Contains(target, subject):
+		return met, true
+	case check.Disjoint(target, subject):
+		return unmet, true
+	}
+	return types.Type{}, false
 }
 
 func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types.Type, bool) {

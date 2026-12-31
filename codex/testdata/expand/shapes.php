@@ -115,3 +115,31 @@ enum Suit: string
     case Hearts = 'H';
     case Spades = 'S';
 }
+
+/**
+ * @phpstan-type Keyed<K, V = null> (V is null ? list<K> : array<K, V>)
+ * @phpstan-type Other<K> (K is not int ? string : float)
+ */
+class Decided
+{
+    /** @return Keyed<int> */
+    public function one() {}
+
+    /** @return Keyed<string, int> */
+    public function two() {}
+
+    /** @return Keyed<string, int|null> */
+    public function either() {}
+
+    /** @return Other<int> */
+    public function met() {}
+
+    /** @return Other<string> */
+    public function unmet() {}
+
+    /**
+     * @template T
+     * @return Other<T>
+     */
+    public function open() {}
+}
