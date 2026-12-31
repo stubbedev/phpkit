@@ -36,10 +36,14 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 	if err := g.readAll(ctx); err != nil {
 		return nil, err
 	}
-	d := dependents{g: g, into: map[string][]inward{}, outside: map[string]struct{}{}, names: map[string][]inward{}, seen: map[Code]struct{}{}, whole: map[string]struct{}{}, files: map[string]*codex.File{}}
-	if err := d.read(ctx); err != nil {
-		return nil, err
+	if g.fileUses == nil {
+		l := fileUses{g: g, into: map[string][]inward{}, outside: map[string]struct{}{}, names: map[string][]inward{}, files: map[string]*codex.File{}}
+		if err := l.read(ctx); err != nil {
+			return nil, err
+		}
+		g.fileUses = &l
 	}
+	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.fileUses.unknown), seen: map[Code]struct{}{}, whole: map[string]struct{}{}}
 	for _, path := range paths {
 		d.take(path, len(d.found))
 	}
@@ -62,19 +66,26 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 	}
 }
 
-type dependents struct {
+// fileUses is what leads to each file. A Graph reads it once.
+type fileUses struct {
 	g *Graph
 	// into has the uses by the file that they lead to.
 	into    map[string][]inward
 	outside map[string]struct{}
+	files   map[string]*codex.File
 	// unknown are the uses that may be of anything of a kind, and names those of a member of that
 	// name in lower case. Each is one of several that say the same.
 	unknown []unresolvedUses
 	names   map[string][]inward
-	found   []Dependent
-	seen    map[Code]struct{}
-	whole   map[string]struct{}
-	files   map[string]*codex.File
+}
+
+type dependents struct {
+	*fileUses
+	// open are the unknown uses that lead nowhere yet.
+	open  []unresolvedUses
+	found []Dependent
+	seen  map[Code]struct{}
+	whole map[string]struct{}
 }
 
 type unresolvedUses struct {
@@ -92,46 +103,46 @@ func (d *dependents) take(path string, by int) {
 	d.found = append(d.found, Dependent{Code: code, By: by, Outside: outside})
 }
 
-func (d *dependents) read(ctx context.Context) error {
-	g := d.g
+func (l *fileUses) read(ctx context.Context) error {
+	g := l.g
 	for _, uses := range g.into {
 		for _, use := range uses {
 			if use.from == (Code{}) || use.by == Framework && use.kind.Outside() {
-				d.outside[use.to.Path] = struct{}{}
+				l.outside[use.to.Path] = struct{}{}
 			}
 			if use.from != (Code{}) && use.from.Path != use.to.Path {
-				d.into[use.to.Path] = append(d.into[use.to.Path], use)
+				l.into[use.to.Path] = append(l.into[use.to.Path], use)
 			}
 		}
 	}
 	for _, waits := range g.registered {
-		d.outside[waits.to.Path] = struct{}{}
+		l.outside[waits.to.Path] = struct{}{}
 	}
 	at := map[analyzer.Use]int{}
 	for _, open := range g.open {
 		use := open.open
 		if ofOneName(use) {
 			key := token.ToLowerASCII(use.Method)
-			d.names[key] = append(d.names[key], open)
+			l.names[key] = append(l.names[key], open)
 			continue
 		}
 		use.Closure, use.Leading = 0, 0
 		i, known := at[use]
 		if !known {
-			i, at[use] = len(d.unknown), len(d.unknown)
-			d.unknown = append(d.unknown, unresolvedUses{use: use})
+			i, at[use] = len(l.unknown), len(l.unknown)
+			l.unknown = append(l.unknown, unresolvedUses{use: use})
 		}
-		d.unknown[i].in = append(d.unknown[i].in, open)
+		l.unknown[i].in = append(l.unknown[i].in, open)
 	}
 	g.s.Read(func(in Declarations) {
 		for f := range in.Files() {
-			d.files[f.Path()] = f
+			l.files[f.Path()] = f
 		}
 	})
-	if err := d.readStrings(ctx); err != nil {
+	if err := l.readStrings(ctx); err != nil {
 		return err
 	}
-	for _, uses := range d.into {
+	for _, uses := range l.into {
 		slices.SortStableFunc(uses, compareInward)
 	}
 	return nil
@@ -155,9 +166,9 @@ func ofOneName(use analyzer.Use) bool {
 
 // readStrings finds the classes that strings name, which something outside of the project may make, and
 // the templates that a call may render whose types do not tell what it is of.
-func (d *dependents) readStrings(ctx context.Context) error {
-	d.g.nameTemplates()
-	paths := d.g.s.Files()
+func (l *fileUses) readStrings(ctx context.Context) error {
+	l.g.nameTemplates()
+	paths := l.g.s.Files()
 	type named struct {
 		uses []inward
 		err  error
@@ -167,22 +178,22 @@ func (d *dependents) readStrings(ctx context.Context) error {
 		if ctx.Err() != nil {
 			return named{err: ctx.Err()}
 		}
-		seen, err := d.g.s.InspectUses(paths[i])
+		seen, err := l.g.s.InspectUses(paths[i])
 		if err != nil {
 			return named{err: err}
 		}
-		d.g.s.Read(func(in Declarations) { found.uses = d.named(seen, in, paths[i]) })
+		l.g.s.Read(func(in Declarations) { found.uses = l.named(seen, in, paths[i]) })
 		return found
 	}, func(_ int, found named) {
 		failed = cmp.Or(failed, found.err)
 		for _, use := range found.uses {
-			d.into[use.to.Path] = append(d.into[use.to.Path], use)
+			l.into[use.to.Path] = append(l.into[use.to.Path], use)
 		}
 	})
 	return failed
 }
 
-func (d *dependents) named(seen Inspection, in Declarations, path string) (found []inward) {
+func (l *fileUses) named(seen Inspection, in Declarations, path string) (found []inward) {
 	add := func(n ast.Node, to Code) {
 		if to.Path != path {
 			found = append(found, inward{from: CodeAt(seen.Scan, n.Span().Start), path: path, to: to, node: n.ID(), at: n.Span(), certainty: ByName})
@@ -200,13 +211,13 @@ func (d *dependents) named(seen Inspection, in Declarations, path string) (found
 			}
 			return true
 		}
-		for _, kind := range d.g.s.renders.mayRender(n, seen.Src) {
+		for _, kind := range l.g.s.renders.mayRender(n, seen.Src) {
 			for _, arg := range argsOf(n).All() {
 				text, ok := ast.StringValue(arg.Value(), seen.Src)
 				if !ok {
 					continue
 				}
-				for _, template := range d.g.templates[templateName{kind, text}] {
+				for _, template := range l.g.templates[templateName{kind, text}] {
 					add(arg.Value().Node(), Code{Path: template})
 				}
 			}
@@ -221,7 +232,7 @@ func (d *dependents) follow(path string, by int) {
 		d.add(use, by, 0)
 	}
 	for _, code := range codeIn(path, d.files[path]) {
-		d.unknown = slices.DeleteFunc(d.unknown, func(uses unresolvedUses) bool {
+		d.open = slices.DeleteFunc(d.open, func(uses unresolvedUses) bool {
 			leads := mayLeadTo(uses.use, code.Symbol) && d.g.mayHold(uses.use, code.Symbol)
 			if leads {
 				for _, use := range uses.in {

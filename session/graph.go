@@ -52,8 +52,9 @@ type Graph struct {
 	below map[string]map[Symbol]bool
 	framework
 	// into are the edges of all files by what they lead to, once somebody asked for that.
-	into map[Code][]inward
-	open []inward
+	into     map[Code][]inward
+	open     []inward
+	fileUses *fileUses
 }
 
 func (s *Session) Graph() *Graph {
