@@ -27,6 +27,8 @@ type body struct {
 	src string
 	// packed is the text of a file that was not read since its project was reopened. It has src once somebody asks.
 	packed packedText
+	// broken are the lines of the packed text.
+	broken packedLines
 	// template tells that the file is in another language than PHP.
 	template bool
 	in       *templates
@@ -52,6 +54,22 @@ func (b *body) unpacked() string {
 		b.src = b.packed.text()
 	}
 	return b.src
+}
+
+// lines gives where those of the text begin, and leaves that packed.
+func (b *body) lines() ast.Lines {
+	if len(b.packed.data) == 0 {
+		return ast.NewLines(b.src)
+	}
+	return b.broken.lines()
+}
+
+// packedLines are the lines for who stores them.
+func (b *body) packedLines() packedLines {
+	if len(b.packed.data) == 0 {
+		return packLines(b.src)
+	}
+	return b.broken
 }
 
 // read gives the tree and the names, which are the same as those before.

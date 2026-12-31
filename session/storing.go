@@ -42,10 +42,11 @@ type (
 
 	storedString struct{ at, length uint32 }
 
-	// storedFile is a file with what it declares, whose encodings have so many bytes.
+	// storedFile is a file with what it declares, whose encodings have so many bytes, and its packedLines if it is one of
+	// the session.
 	storedFile struct {
-		path, src   uint32
-		table, scan uint32
+		path, src          uint32
+		table, scan, lines uint32
 		// analysed tells that it is one of the files of the session.
 		analysed uint32
 	}
@@ -304,13 +305,18 @@ func encode(w io.Writer, of encoded, size uint32) error {
 
 func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 	var files []storedFile
+	var broken [][]byte
 	total := 0
 	for path := range s.index.Files() {
 		of := s.codebase.FileVersion(path)
-		_, held := s.at[hostfs.Key(path)]
+		at, held := s.at[hostfs.Key(path)]
 		one := storedFile{path: names.number(path), src: names.number(s.declared[path]), table: uint32(of.Table.EncodedSize()), analysed: word(held)}
 		if of.Scan != nil {
 			one.scan = uint32(of.Scan.EncodedSize())
+		}
+		if held {
+			lines := s.files[at].body.packedLines()
+			one.lines, broken = uint32(len(lines)), append(broken, lines)
 		}
 		files = append(files, one)
 		total += int(aligned(uint64(one.table)) + aligned(uint64(one.scan)))
@@ -332,6 +338,7 @@ func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 		}
 		return nil
 	})
+	store(to, broken...)
 	var supplied []storedSupply
 	for _, class := range s.index.SuppliedClasses() {
 		supplied = append(supplied, storedSupply{names.number(class.Name), names.number(class.Path), names.number(class.Src)})

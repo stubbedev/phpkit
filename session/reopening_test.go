@@ -146,6 +146,9 @@ func (r *reopening) changed(what string, paths ...string) {
 			r.Fatal(what, err)
 		}
 	}
+	for _, path := range made.Session.Files() {
+		checkLines(r.T, made.Session, path)
+	}
 	got, err := session.GraphText(r.Context(), made.Graph)
 	if err != nil {
 		r.Fatal(what, err)

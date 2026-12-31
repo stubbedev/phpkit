@@ -10,6 +10,7 @@ import (
 	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
@@ -43,6 +44,7 @@ type Stored struct {
 	codebase *codex.Codebase
 	version  token.Version
 	files    []string
+	broken   map[string]packedLines
 	declared map[string]string
 }
 
@@ -160,7 +162,7 @@ func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Aut
 	if err != nil {
 		return nil, err
 	}
-	s := &Stored{host: host, version: version, declared: map[string]string{}}
+	s := &Stored{host: host, version: version, broken: map[string]packedLines{}, declared: map[string]string{}}
 	s.index = known.index(autoload)
 	s.codebase = codex.NewWithBuiltins(s.index, known.builtins)
 	s.below = map[string]map[Symbol]bool{}
@@ -260,13 +262,13 @@ func (s *Stored) restoreFiles(r *restoring) error {
 		s.codebase.SupplyClasses(files.supply)
 	}
 	files.give(s.index, s.codebase)
-	for _, of := range files.all {
+	for i, of := range files.all {
 		path := names[of.path]
 		if src := names[of.src]; src != token.TextNone {
 			s.declared[path] = src
 		}
 		if of.analysed != 0 {
-			s.files = append(s.files, path)
+			s.files, s.broken[path] = append(s.files, path), files.broken[i]
 		}
 	}
 	slices.Sort(s.files)
@@ -278,6 +280,7 @@ type restoredFiles struct {
 	names    []string
 	all      []storedFile
 	versions []codex.FileVersion
+	broken   []packedLines
 	supplied map[string]storedSupply
 	order    []uint32
 }
@@ -297,11 +300,15 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 	if err := errors.Join(errs...); err != nil {
 		return nil, err
 	}
+	lines, broken := r.bytes(), make([]packedLines, len(files))
+	for i, of := range files {
+		broken[i] = cut(&lines, of.lines)
+	}
 	supplied := map[string]storedSupply{}
 	for _, of := range restore[storedSupply](r) {
 		supplied[token.ToLowerASCII(names[of.class])] = of
 	}
-	return &restoredFiles{names, files, versions, supplied, restore[uint32](r)}, nil
+	return &restoredFiles{names, files, versions, broken, supplied, restore[uint32](r)}, nil
 }
 
 func (f *restoredFiles) supply(name string) (path, src string, ok bool) {
@@ -352,6 +359,18 @@ func (s *Stored) Source(path string) (string, error) {
 		return token.TextNone, hostfs.ReadError(path, err)
 	}
 	return src, nil
+}
+
+// Lines gives where the lines of a text begin that Source gives, of a file of the project as it was stored.
+func (s *Stored) Lines(path string) (ast.Lines, error) {
+	if broken, ok := s.broken[path]; ok {
+		return broken.lines(), nil
+	}
+	src, err := s.Source(path)
+	if err != nil {
+		return nil, err
+	}
+	return ast.NewLines(src), nil
 }
 
 // CodeAt is Session.CodeAt.

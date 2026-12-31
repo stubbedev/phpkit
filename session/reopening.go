@@ -165,17 +165,18 @@ func (r *reopening) texts(of []uint32) []string {
 
 // bodies takes what the session knows of the files that it analyses.
 func (r *reopening) bodies(s *Session, files *restoredFiles) {
-	scans := make(map[string]*codex.File, len(files.all))
+	declared := make(map[uint32]int, len(files.all))
 	for i, of := range files.all {
-		scans[r.names[of.path]] = files.versions[i].Scan
+		declared[of.path] = i
 	}
 	bodies, asks, texts := restore[storedBody](r.more), restore[uint32](r.more), r.more.bytes()
 	held, paths := make([]body, len(bodies)), make([]string, len(bodies))
 	for i, of := range bodies {
 		path := r.names[of.path]
 		paths[i] = path
-		held[i].packed, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, of.is.has(isTemplate), s.templates
-		s.hold(file{path: path, scan: scans[path], asks: codex.KeptAsks(cut(&asks, of.asks)), body: &held[i]})
+		is := declared[of.path]
+		held[i].packed, held[i].broken, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, files.broken[is], of.is.has(isTemplate), s.templates
+		s.hold(file{path: path, scan: files.versions[is].Scan, asks: codex.KeptAsks(cut(&asks, of.asks)), body: &held[i]})
 		key := hostfs.Key(path)
 		s.names.take(key, of.is)
 		if of.is.has(rendersRead) {

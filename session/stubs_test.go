@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
@@ -72,6 +73,22 @@ func TestWhatPHPDeclaresHasAPlace(t *testing.T) {
 	}
 }
 
+// texted is what tells the texts of files.
+type texted interface {
+	Source(path string) (string, error)
+	Lines(path string) (ast.Lines, error)
+}
+
+// checkLines tells where the lines of a text are not those that it is told to have.
+func checkLines(t *testing.T, of texted, path string) {
+	t.Helper()
+	lines, failed := of.Lines(path)
+	src, err := of.Source(path)
+	if want := ast.NewLines(src); failed != nil || err != nil || !slices.Equal(lines, want) {
+		t.Errorf(errContext, lines, want)
+	}
+}
+
 func TestSource(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	path := s.Files()[0]
@@ -82,12 +99,14 @@ func TestSource(t *testing.T) {
 	if src, err := s.Source(path); src != seen.Src || err != nil {
 		t.Errorf(errContext, src, seen.Src)
 	}
+	checkLines(t, s, path)
 	if src, tree, err := s.Tree(path); src != seen.Src || tree != seen.Tree || err != nil {
 		t.Errorf(errContext, src, seen.Src)
 	}
 	_, _, err = s.Tree(noDeclaration)
 	_, errSource := s.Source(noDeclaration)
-	if !errors.Is(err, session.ErrNotAnalysed) || !errors.Is(errSource, session.ErrNotAnalysed) {
-		t.Errorf(errNotAnalysed, noDeclaration, errors.Join(err, errSource))
+	_, errLines := s.Lines(noDeclaration)
+	if !errors.Is(err, session.ErrNotAnalysed) || !errors.Is(errSource, session.ErrNotAnalysed) || !errors.Is(errLines, session.ErrNotAnalysed) {
+		t.Errorf(errNotAnalysed, noDeclaration, errors.Join(err, errSource, errLines))
 	}
 }

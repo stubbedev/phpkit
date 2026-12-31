@@ -75,6 +75,7 @@ func TestStoredProjectsAnswerAlike(t *testing.T) {
 			t.Errorf(errStoredDiffers, root.Dir, only(stored.Files(), files), only(files, stored.Files()))
 		}
 		for _, path := range files {
+			checkLines(t, stored, path)
 			if live, held := usesTexts(t, g, path), usesTexts(t, stored, path); !slices.Equal(live, held) {
 				t.Errorf(errStoredDiffers, path, only(held, live), only(live, held))
 			}

@@ -108,6 +108,20 @@ func (s *Session) Source(path string) (src string, err error) {
 	return f.body.text(), nil
 }
 
+// Lines gives where the lines of the text begin that Source gives, for who does not need that.
+func (s *Session) Lines(path string) (ast.Lines, error) {
+	if src, ok := s.written(path); ok {
+		return ast.NewLines(src), nil
+	}
+	s.gate.read()
+	defer s.gate.leave()
+	f, err := s.file(path)
+	if err != nil {
+		return nil, fmt.Errorf(errSource, path, err)
+	}
+	return f.body.lines(), nil
+}
+
 // Tree gives the source and the tree of an analysed file as the session has them, without
 // analysing it. The tree tells what PHP does not parse, and is shared: do not close it.
 func (s *Session) Tree(path string) (src string, tree *ast.File, err error) {
