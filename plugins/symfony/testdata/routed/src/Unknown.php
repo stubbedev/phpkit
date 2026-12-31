@@ -14,6 +14,7 @@ class Unknown extends AbstractController
         $this->generateUrl('users');
         $this->generateUrl('admin_logs');
         $this->generateUrl('product');
+        $this->generateUrl('admin_greeting.fr');
         $this->generateUrl('blog_edit');
         $this->redirectToRoute(self::GONE);
     }

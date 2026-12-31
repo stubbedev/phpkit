@@ -23,6 +23,8 @@ class Known extends AbstractController
         $this->generateUrl('admin_users');
         $this->generateUrl('admin_deep_logs');
         $this->generateUrl('array_logs');
+        $this->generateUrl('admin_listed_two');
+        $this->generateUrl('admin_greeting.da');
         $this->generateUrl('_debug');
         $this->generateUrl('shop_product');
         $this->generateUrl('made_anything');

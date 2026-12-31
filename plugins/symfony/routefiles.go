@@ -48,14 +48,17 @@ const (
 	methodImport        = "import"
 	methodCollection    = "collection"
 	methodNamePrefix    = "namePrefix"
-	namePrefixAt        = 0
 	importTypeAt        = 1
+	pathAt              = 1
+	keyPrefix           = "prefix"
+	attrLocale          = "locale"
 )
 
 var (
 	routerClasses = strings.Fields(routers)
 	routerWords   = strings.Fields(routerMentions)
 	loadedTypes   = strings.Fields(readTypes)
+	localizedKeys = [...]string{keyPath, keyPrefix}
 )
 
 // routeFiles reads the files that configure routes.
@@ -153,6 +156,12 @@ func (r routeFiles) yaml(path string, doc yaml.Node, to *nameread.Said) {
 		for _, it := range n.Items {
 			_, routed := it.Value.Get(keyPath)
 			_, alias := it.Value.Get(extension.ServiceAliasKey)
+			for _, key := range localizedKeys {
+				paths, _ := it.Value.Get(key)
+				for _, one := range paths.Items {
+					inLocale(strings.Clone(one.Key), to)
+				}
+			}
 			if routed || alias {
 				to.Add(strings.Clone(it.Key), servicecalls.KeySpan(it))
 			}
@@ -176,6 +185,9 @@ func (r routeFiles) xml(path, src string, to *nameread.Said) {
 		if t.kind != xmlStart {
 			continue
 		}
+		if locale, ok := attr(t.attrs, attrLocale); ok {
+			inLocale(strings.Clone(locale), to)
+		}
 		switch t.name {
 		case elemRoute:
 			if id, ok := attr(t.attrs, attrID); ok {
@@ -186,6 +198,24 @@ func (r routeFiles) xml(path, src string, to *nameread.Said) {
 			kind, _ := attr(t.attrs, attrType)
 			prefix, _ := attr(t.attrs, attrNamePrefix)
 			r.imported(importedRoutes{by: path, resource: nameread.Whole(resource), kind: kind, prefix: nameread.Whole(prefix)}, to)
+		}
+	}
+}
+
+// inLocale tells of the routes for one locale, which have it behind their name.
+func inLocale(locale string, to *nameread.Said) {
+	to.Open(naming.Pattern{Ends: keySeparator + locale})
+}
+
+// localized tells of the locales of a path or a prefix that is an array of one for each.
+func localized(f *phpfile.File, x ast.Expr, to *nameread.Said) {
+	array, ok := ast.As[ast.Array](x)
+	if !ok {
+		return
+	}
+	for _, item := range array.Items().All() {
+		if !item.IsNil() && !item.Key().IsNil() {
+			to.Open(nameread.Written{Computed: true}.Then(nameread.Whole(keySeparator)).Then(nameread.In(f, item.Key())).Pattern)
 		}
 	}
 }
@@ -241,10 +271,23 @@ func (r routeFiles) imported(of importedRoutes, to *nameread.Said) {
 		}
 	default:
 		to.Include(resource, of.prefix)
+		if r.unread(resource, of.kind) {
+			to.Open(any)
+		}
 		if code := strings.HasSuffix(of.by, token.TextSourceExtension) && !r.configures(of.by); code && (r.autoload.Vendored(resource) || !strings.HasSuffix(resource, token.TextSourceExtension)) && !r.autoload.Vendored(of.by) {
 			to.Open(any)
 		}
 	}
+}
+
+// unread tells whether a file of the project has routes in a way that is not known from its text: an array
+// that is not in the configuration.
+func (r routeFiles) unread(path, kind string) bool {
+	if kind == typeAttribute || !strings.HasSuffix(path, token.TextSourceExtension) || r.isPHPConfig(path) {
+		return false
+	}
+	src, err := hostfs.ReadString(r.fsys, path)
+	return err != nil || !strings.Contains(src, configuratorWord)
 }
 
 // reads tells whether the files of a directory with routes are read: those of the configuration, and
@@ -293,7 +336,7 @@ func (r routeFiles) bundle(name, file string) (string, bool) {
 
 // mayConfigure tells whether code may give names of routes in another way than by attributes.
 func (r routeFiles) mayConfigure(path, src string) bool {
-	return strings.Contains(src, configuratorWord) || r.configures(path) || mentionsRouter(path, src)
+	return strings.Contains(src, configuratorWord) || r.isPHPConfig(path) || mentionsRouter(path, src)
 }
 
 // php finds the routes that code configures: with the object that a closure or a method is given for that,
@@ -322,7 +365,8 @@ func (r routeFiles) php(f *phpfile.File, to *nameread.Said) {
 // isPHPConfig tells whether a file is one that is loaded for its routes, and not any that returns an
 // array.
 func (r routeFiles) isPHPConfig(path string) bool {
-	return r.configures(path) || r.autoload.Vendored(path)
+	_, in := hostfs.Within(r.config, path)
+	return in || r.autoload.Vendored(path)
 }
 
 func mentionsRouter(_, src string) bool { return nameread.Mentions(src, routerWords) }
@@ -362,7 +406,9 @@ func (r routeFiles) array(f *phpfile.File, array ast.Array, to *nameread.Said) {
 		}
 		value, ok := ast.As[ast.Array](item.Value())
 		if item.Key().IsNil() || !ok {
-			to.Open(naming.Pattern{})
+			if r.configures(f.Name) {
+				to.Open(naming.Pattern{})
+			}
 			continue
 		}
 		name := nameread.In(f, item.Key())
@@ -370,9 +416,17 @@ func (r routeFiles) array(f *phpfile.File, array ast.Array, to *nameread.Said) {
 			r.array(f, value, to)
 			continue
 		}
+		for _, key := range localizedKeys {
+			if paths, ok := f.Item(value, key); ok {
+				localized(f, paths, to)
+			}
+		}
 		resource, imports := f.Item(value, keyResource)
 		if !imports {
-			to.Name(name, item.Key().Span())
+			_, routed := f.Item(value, keyPath)
+			if _, alias := f.Item(value, extension.ServiceAliasKey); routed || alias {
+				to.Name(name, item.Key().Span())
+			}
 			continue
 		}
 		if of, ok := ast.As[ast.Array](resource); ok {
@@ -466,6 +520,12 @@ func (r configuredRoutes) node(n ast.Node) bool {
 			continue
 		}
 		first := call.args.At(0).Value()
+		if call.args.Len() > pathAt {
+			localized(r.File, call.args.At(pathAt).Value(), r.to)
+		}
+		if strings.EqualFold(call.method, keyPrefix) {
+			localized(r.File, first, r.to)
+		}
 		switch {
 		case strings.EqualFold(call.method, methodCollection):
 			prefix = nameread.In(r.File, first)

@@ -110,7 +110,7 @@ func names(p plugins.Project) naming.Names {
 		Adding: []string{methodContext},
 		Checks: []naming.Check{{Kind: naming.Route, Code: unknownRoute}},
 		Code: []naming.Code{
-			nameread.Reading(attributeRoutes).Code(naming.Route, attributesRoutes),
+			nameread.Reading(routes.attributes).Code(naming.Route, attributesRoutes),
 			nameread.Reading(routes.php).Code(naming.Route, routes.mayConfigure),
 			configuredNames(naming.Service).Code(naming.Service, configuresServices),
 			configuredNames(naming.Parameter).Code(naming.Parameter, configuresServices),

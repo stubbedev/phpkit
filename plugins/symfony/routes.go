@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/calling"
-	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/plugins/internal/nameread"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/symbols"
@@ -51,18 +50,24 @@ type attributeRoute struct {
 	at, nameAt    ast.Span
 }
 
-// attributeRoutes finds the names of the routes that the attributes of a file make, those without one as
+// attributes finds the names of the routes that the attributes of a file make, those without one as
 // the framework names them. A class has the routes of the methods that it inherits too, below its own
 // prefix, so that those of an abstract class and of what a class extends leave names open.
-func attributeRoutes(f *phpfile.File, to *nameread.Said) {
-	eachRoute(f, func(r attributeRoute) {
-		if r.name != token.TextNone {
-			to.Add(r.name, r.nameAt)
+func (r routeFiles) attributes(f *phpfile.File, to *nameread.Said) {
+	eachRoute(f, func(route attributeRoute) {
+		if route.name != token.TextNone {
+			to.Add(route.name, route.nameAt)
 		} else {
-			to.Open(naming.Pattern{Begins: r.known})
+			to.Open(naming.Pattern{Begins: route.known})
 		}
 	})
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		if attribute, ok := ast.As[ast.Attribute](n); ok {
+			of, _ := f.Names.Lookup(attribute.Name().ID())
+			if path, given := attribute.Args().Find(0, paramPath, f.Src); given && isRoute(of.Name) {
+				localized(f, path, to)
+			}
+		}
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
@@ -85,29 +90,42 @@ func attributeRoutes(f *phpfile.File, to *nameread.Said) {
 			}
 			return true
 		}
-		if inherits(f, decl) {
+		own, packaged := r.inherits(f, decl)
+		prefix := prefixOf(f, routesOf(f, decl.Attrs))
+		if own || packaged {
 			to.Open(naming.Pattern{Begins: defaultRouteName(class, token.TextNone, 0)})
-			if prefix := prefixOf(f, routesOf(f, decl.Attrs)); prefix.unnamed || prefix.name != token.TextNone {
-				to.Open(naming.Pattern{Begins: prefix.name})
-			}
+		}
+		if packaged || own && (prefix.unnamed || prefix.name != token.TextNone) {
+			to.Open(naming.Pattern{Begins: prefix.name})
 		}
 		return true
 	})
 }
 
-// inherits tells whether a class may have methods of another one of the project.
-func inherits(f *phpfile.File, decl symbols.ClassDecl) bool {
-	if !decl.Parent.IsNil() {
-		if r, ok := f.Names.Lookup(decl.Parent.ID()); !ok || !strings.EqualFold(r.Name, extension.ClassAbstractController) {
-			return true
+// inherits tells whether a class may have methods of another one of the project or of a package. The
+// classes of Symfony itself have no routes to inherit.
+func (r routeFiles) inherits(f *phpfile.File, decl symbols.ClassDecl) (own, packaged bool) {
+	from := func(name ast.Name) {
+		of, ok := f.Names.Lookup(name.ID())
+		if !ok || token.HasPrefixFold(of.Name, namespaceSymfony) {
+			return
 		}
+		own = true
+		for path := range r.autoload.Candidates(of.Name) {
+			packaged = packaged || r.autoload.Vendored(path)
+		}
+	}
+	if !decl.Parent.IsNil() {
+		from(decl.Parent)
 	}
 	for _, member := range decl.Members.All() {
-		if member.Kind() == ast.KindTraitUse {
-			return true
+		if use, ok := ast.As[ast.TraitUse](member); ok {
+			for _, name := range use.Traits().All() {
+				from(name)
+			}
 		}
 	}
-	return false
+	return own, packaged
 }
 
 func eachRoute(f *phpfile.File, use func(attributeRoute)) {
