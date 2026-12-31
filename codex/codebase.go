@@ -100,6 +100,15 @@ func (c *declarations) view() *Codebase {
 	return view
 }
 
+// Reserve makes room for so many files, before they are set for the first time.
+func (c *Codebase) Reserve(files int) {
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	if len(c.d.files) == 0 {
+		c.d.files = make(map[string]source, files)
+	}
+}
+
 // Set puts the declarations of a file in place of those it had and gives the classes that may
 // have changed, in lower case but for the paths in the names of anonymous ones.
 func (c *Codebase) Set(path string, f *File) []string {

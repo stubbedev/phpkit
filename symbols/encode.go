@@ -187,18 +187,34 @@ func Decode(r io.Reader, src lexer.Stamp, version token.Version, mode lexer.Mode
 // refer to data, which has to start at a multiple of 4 bytes and may be read-only.
 // It must not change or be unmapped while any of that is in use.
 func DecodeBorrowed(data []byte, src lexer.Stamp, version token.Version, mode lexer.Mode) (*Table, error) {
-	var h header
-	if copy(h.bytes(), data) < headerSize {
-		return nil, fmt.Errorf(errDecodingHeader, ErrCorrupt)
-	}
-	if err := h.Check(tableFormat, cache.Source{Stamp: src, Version: version, Mode: mode}, h.intact); err != nil {
+	h, body, err := lent(data, src, version, mode)
+	if err != nil {
 		return nil, err
 	}
-	body, err := cache.Lent(data[headerSize:], h.size())
-	if err != nil {
-		return nil, fmt.Errorf(errDecodingBody, h.size(), err)
-	}
 	return h.decoded(body)
+}
+
+// DecodeTrusted decodes like DecodeBorrowed what Table.Encode wrote for no source, and leaves it to the caller to know
+// that the data is as it was written: only its beginning is looked at.
+func DecodeTrusted(data []byte, version token.Version, mode lexer.Mode) (*Table, error) {
+	h, body, err := lent(data, lexer.Stamp{}, version, mode)
+	if err != nil {
+		return nil, err
+	}
+	return h.table(body, h.Version(), h.Mode()), nil
+}
+
+func lent(data []byte, src lexer.Stamp, version token.Version, mode lexer.Mode) (h header, body []byte, err error) {
+	if copy(h.bytes(), data) < headerSize {
+		return h, nil, fmt.Errorf(errDecodingHeader, ErrCorrupt)
+	}
+	if err := h.Check(tableFormat, cache.Source{Stamp: src, Version: version, Mode: mode}, h.intact); err != nil {
+		return h, nil, err
+	}
+	if body, err = cache.Lent(data[headerSize:], h.size()); err != nil {
+		return h, nil, fmt.Errorf(errDecodingBody, h.size(), err)
+	}
+	return h, body, nil
 }
 
 func (h *header) decoded(body []byte) (*Table, error) {

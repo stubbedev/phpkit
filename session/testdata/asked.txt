@@ -48,6 +48,7 @@ Codebase.Property class member
 Codebase.ReadsBodies - "notes a file for good"
 Codebase.ReadsMembers - "notes what a class declares"
 Codebase.Remove - "changes the codebase"
+Codebase.Reserve - "makes room, and changes nothing"
 Codebase.RivalConstants file constant-value
 Codebase.Set - "changes the codebase"
 Codebase.SubclassAccesses class

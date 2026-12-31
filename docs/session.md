@@ -107,7 +107,10 @@ if changed, known := composer.Changes(host, record); known && len(changed) == 0 
 - Who keeps what was found in each file, as a command that reports issues does, writes the state with `Session.Store`,
   which needs no graph, and analyses only `now.Change.Files` again.
 - The identity is what the answers rest on: the options, the plugins and the record. A state of another
-  identity, of another build of phpkit, or a damaged one gives `ErrNotStored`.
+  identity or of another build of phpkit gives `ErrNotStored`.
+- `OpenStored` and `Reopen` read no more of the data than they need, and take it to be as it was written.
+  `CheckStored` reads all of it to tell. A file that was written before the system last started may be
+  damaged, as when the power failed, so that is when to ask.
 - The answers refer to the data, which may be a file that is mapped read-only.
 
 ## What a tool can ask

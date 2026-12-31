@@ -32,7 +32,8 @@ const (
 	decodingGrain = 64
 )
 
-// ErrNotStored is given for what is no state of this build of phpkit and the identity asked for, or a damaged one.
+// ErrNotStored is given for what is no state of this build of phpkit and the identity asked for, and by CheckStored for
+// a damaged one.
 var ErrNotStored = errors.New(msgNotStored)
 
 // Stored is a project as a Graph stored it. It answers what uses what without reading the project again, and knows
@@ -77,15 +78,26 @@ func cut[T any](from *[]T, n uint32) []T {
 	return taken
 }
 
-// stateOf checks that a state is of an identity and gives its sections.
+// stateOf gives the sections of a state of this build and an identity.
 func stateOf(data []byte, identity string) (*state, error) {
+	of, err := sectionsOf(data)
+	if err != nil {
+		return nil, err
+	}
+	if made := lexer.StampOf(identity); of.identity != made {
+		return nil, ErrNotStored
+	}
+	return of, nil
+}
+
+// sectionsOf checks what a state begins with, and gives its sections.
+func sectionsOf(data []byte) (*state, error) {
 	var head storedHeader
 	begins := len(memory.BorrowValueBytes(&head))
 	if copy(memory.BorrowValueBytes(&head), data) < begins {
 		return nil, ErrNotStored
 	}
-	made := lexer.StampOf(identity)
-	if head.schema != storedSchema() || head.identity != made.Hash || head.length != made.Len {
+	if head.schema != storedSchema() {
 		return nil, ErrNotStored
 	}
 	const sizeBytes, sumBytes = 8, 4
@@ -117,35 +129,46 @@ func stateOf(data []byte, identity string) (*state, error) {
 		return nil, ErrNotStored
 	}
 	known := int(head.known)
-	return &state{graphed: head.graphed != 0, known: part{parts[1:][:known], sums[1:][:known]}, work: part{parts[1:][known:], sums[1:][known:]}}, nil
+	return &state{identity: lexer.Stamp{Hash: head.identity, Len: head.length}, graphed: head.graphed != 0, known: part{parts[1:][:known], sums[1:][:known]}, work: part{parts[1:][known:], sums[1:][known:]}}, nil
 }
 
 // state is what Graph.Store wrote: what is known of a project, and what is needed to go on with it.
 type state struct {
+	identity    lexer.Stamp
 	graphed     bool
 	known, work part
 }
 
-// part are sections with their checksums, which are looked at once somebody restores them.
+// part are sections with their checksums.
 type part struct {
 	sections [][]byte
 	sums     []uint32
 }
 
-func (p part) restoring() (*restoring, error) {
+func (p part) restoring() *restoring { return &restoring{sections: p.sections} }
+
+func (p part) isWhole() bool {
 	whole := make([]bool, len(p.sections))
 	parallel.For(len(p.sections), 1, func(int) func(int) {
 		return func(i int) { whole[i] = cache.Checksum(p.sections[i]) == p.sums[i] }
 	})
-	if slices.Contains(whole, false) {
-		return nil, ErrNotStored
+	return !slices.Contains(whole, false)
+}
+
+// CheckStored reads all of a state to tell whether it still is as it was written, or else gives ErrNotStored. A file can
+// lose a part of what was written to it when the system goes down soon after.
+func CheckStored(data []byte) error {
+	of, err := sectionsOf(data)
+	if err == nil && !(of.known.isWhole() && of.work.isWhole()) {
+		err = ErrNotStored
 	}
-	return &restoring{sections: p.sections}, nil
+	return err
 }
 
 // OpenStored gives the project that Graph.Store wrote. All that it gives refers to data, which has to
 // begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The error is ErrNotStored for a state that
-// is damaged, or that another build of phpkit or one with another identity wrote.
+// another build of phpkit or one with another identity wrote. Only what a question needs is read of data, so that it has
+// to be as it was written, which CheckStored tells.
 func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Autoload, version token.Version) (*Stored, error) {
 	of, err := stateOf(data, identity)
 	if err != nil {
@@ -154,10 +177,7 @@ func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Aut
 	if !of.graphed {
 		return nil, ErrNotStored
 	}
-	r, err := of.known.restoring()
-	if err != nil {
-		return nil, err
-	}
+	r := of.known.restoring()
 	known, err := restoreKept(r, version)
 	if err != nil {
 		return nil, err
@@ -317,6 +337,8 @@ func (f *restoredFiles) supply(name string) (path, src string, ok bool) {
 }
 
 func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
+	index.Reserve(len(f.all))
+	codebase.Reserve(len(f.all))
 	for i, of := range f.all {
 		path := f.names[of.path]
 		index.Set(path, f.versions[i].Table)
@@ -325,11 +347,11 @@ func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
 }
 
 func decode(path string, encoded [2][]byte, version token.Version) (of codex.FileVersion, err error) {
-	if of.Table, err = symbols.DecodeBorrowed(encoded[0], lexer.Stamp{}, version, 0); err != nil {
+	if of.Table, err = symbols.DecodeTrusted(encoded[0], version, 0); err != nil {
 		return of, err
 	}
 	if len(encoded[1]) > 0 {
-		of.Scan, err = codex.DecodeBorrowed(encoded[1], path, lexer.Stamp{}, version, 0)
+		of.Scan, err = codex.DecodeTrusted(encoded[1], path, version, 0)
 	}
 	return of, err
 }

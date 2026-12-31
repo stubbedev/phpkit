@@ -96,6 +96,15 @@ type indexed struct {
 	table *symbols.Table
 }
 
+// Reserve makes room for so many files, before they are set for the first time.
+func (x *Index) Reserve(files int) {
+	if len(x.ids) > 0 {
+		return
+	}
+	x.ids, x.files = make(map[string]fileID, files), slices.Grow(x.files, files)
+	x.decls.classes.reserve(files)
+}
+
 // Set puts the symbols of a file in place of those it had.
 func (x *Index) Set(path string, t *symbols.Table) {
 	x.Remove(path)

@@ -34,13 +34,12 @@ type Reopened struct {
 // composer.Changes gives them. Only what rests on that is read again. The project and its graph answer as those that Open
 // gives, and refer to data, which has to begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The
 // identity is that of the state, and the plugins and the configuration have to be those that it was made with. The error is
-// ErrNotStored for a state as that of OpenStored is, and ErrOutdated for a project that has to be opened anew.
+// ErrNotStored for a state as that of OpenStored is, which has to be as it was written for this too, and ErrOutdated for a project that has to be opened anew.
 func Reopen(data []byte, identity string, changed []string, root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Reopened, error) {
 	of, err := stateOf(data, identity)
 	if err != nil {
 		return nil, err
 	}
-	var known *restoring
 	var before kept
 	var unknown error
 	restored := make(chan struct{})
@@ -53,10 +52,9 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 			return before, unknown
 		})
 	})
-	if known, unknown = of.known.restoring(); unknown == nil {
-		if before, unknown = restoreKept(known, root.Version); unknown == nil {
-			before.passed = passedOf(known, changed)
-		}
+	known := of.known.restoring()
+	if before, unknown = restoreKept(known, root.Version); unknown == nil {
+		before.passed = passedOf(known, changed)
 	}
 	close(restored)
 	var r *reopening
@@ -106,10 +104,6 @@ func passedOf(known *restoring, changed []string) map[string]struct{} {
 
 // reopening restores what needs no session.
 func (s *state) reopening(known *restoring, version token.Version) (*reopening, error) {
-	more, err := s.work.restoring()
-	if err != nil {
-		return nil, err
-	}
 	g := newGraph()
 	g.restore(known)
 	g.joinsAnew = !s.graphed
@@ -117,7 +111,7 @@ func (s *state) reopening(known *restoring, version token.Version) (*reopening, 
 	if err := errors.Join(err, known.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
-	return &reopening{of: g, names: g.codes.names.all, files: files, more: more}, nil
+	return &reopening{of: g, names: g.codes.names.all, files: files, more: s.work.restoring()}, nil
 }
 
 // reopen has the session and the graph know what the state does, and tells what of that is no more as it was.

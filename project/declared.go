@@ -2,6 +2,7 @@ package project
 
 import (
 	"hash/maphash"
+	"slices"
 
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/names"
@@ -47,6 +48,12 @@ type declared[S named] struct {
 
 func newDeclared[S named](sym names.Symbol, seed maphash.Seed, count func(*symbols.Table) uint32, symbol func(*symbols.Table, uint32) S) declared[S] {
 	return declared[S]{sym: sym, seed: seed, count: count, symbol: symbol, heads: map[uint64]entryRef{}}
+}
+
+func (d *declared[S]) reserve(symbols int) {
+	if len(d.heads) == 0 {
+		d.heads, d.entries = make(map[uint64]entryRef, symbols), slices.Grow(d.entries, symbols)
+	}
 }
 
 func (d *declared[S]) addAll(files []indexed, file fileID) {

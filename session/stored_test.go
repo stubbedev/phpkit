@@ -97,19 +97,15 @@ func TestStoredStatesAreRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	whole := state.Bytes()
-	path := s.Files()[0]
-	want := usesTexts(t, s.Graph(), path)
+	if err := session.CheckStored(whole); err != nil {
+		t.Fatal(err)
+	}
 	refused := func(state []byte, identity, what string) {
 		t.Helper()
 		if _, err := session.Reopen(state, identity, nil, root, analyzer.Configure(analyzer.DefaultLevel)); !errors.Is(err, session.ErrNotStored) {
 			t.Errorf(errStoredTaken, what, err)
 		}
-		stored, err := opened(root, state, identity)
-		// What only Reopen needs may be damaged.
-		if err == nil && what == stateDamaged && slices.Equal(usesTexts(t, stored, path), want) {
-			return
-		}
-		if !errors.Is(err, session.ErrNotStored) {
+		if _, err := opened(root, state, identity); !errors.Is(err, session.ErrNotStored) {
 			t.Errorf(errStoredTaken, what, err)
 		}
 	}
@@ -126,6 +122,8 @@ func TestStoredStatesAreRefused(t *testing.T) {
 		refused(whole[:at/8*8], storedIdentity, stateCut)
 		damaged := bytes.Clone(whole)
 		damaged[at] ^= 1
-		refused(damaged, storedIdentity, stateDamaged)
+		if err := session.CheckStored(damaged); !errors.Is(err, session.ErrNotStored) {
+			t.Errorf(errStoredTaken, stateDamaged, err)
+		}
 	}
 }
