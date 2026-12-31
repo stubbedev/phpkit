@@ -40,33 +40,61 @@ type fanKey struct {
 	called      bool
 }
 
-// fans finds each fan of a project once. Files are read side by side.
+// packedFanKey is a fanKey with its texts by their numbers among the names of the code.
+type packedFanKey struct {
+	class, name uint32
+	kind        symbols.MemberKind
+	called      bool
+	_           [2]byte
+}
+
+// fans finds each fan of a project once, and numbers what they are of. Files are read side by side.
 type fans struct {
 	codes *codeTable
-	known sync.Map
+	lock  sync.RWMutex
+	keys  numbered[packedFanKey]
+	// known are the fans by the number of their keys.
+	known []*fan
 }
 
-func (f *fans) of(key fanKey, in Declarations) *fan {
-	if known, ok := f.known.Load(key); ok {
-		return known.(*fan)
+func (f *fans) of(key fanKey, in Declarations) (number uint32, held *fan) {
+	packed := f.codes.packKey(key)
+	f.lock.RLock()
+	number, known := f.keys.find(packed)
+	if known {
+		held = f.known[number]
+	}
+	f.lock.RUnlock()
+	if known {
+		return number, held
 	}
 	made := key.fan(in, f.codes)
-	known, _ := f.known.LoadOrStore(key, &made)
-	return known.(*fan)
+	f.lock.Lock()
+	defer f.lock.Unlock()
+	if number = f.keys.number(packed); int(number) == len(f.known) {
+		f.known = append(f.known, &made)
+	}
+	return number, f.known[number]
 }
 
-// renew finds the fans again, and gives those of which another one was made.
-func (f *fans) renew(in Declarations) map[fanKey]struct{} {
-	var keys []fanKey
-	var known []*fan
-	for key, held := range f.known.Range {
-		keys, known = append(keys, key.(fanKey)), append(known, held.(*fan))
-	}
-	others := map[fanKey]struct{}{}
-	parallel.Ordered(len(keys), func(i int) fan { return keys[i].fan(in, f.codes) }, func(i int, made fan) {
-		if !made.same(known[i]) {
-			f.known.Store(keys[i], &made)
-			others[keys[i]] = struct{}{}
+func (t *codeTable) packKey(key fanKey) packedFanKey {
+	t.numbering.Lock()
+	defer t.numbering.Unlock()
+	return packedFanKey{class: t.names.number(key.class), name: t.names.number(key.name), kind: key.kind, called: key.called}
+}
+
+func (t *codeTable) unpackKey(key packedFanKey) fanKey {
+	t.numbering.Lock()
+	defer t.numbering.Unlock()
+	return fanKey{class: t.names.all[key.class], name: t.names.all[key.name], kind: key.kind, called: key.called}
+}
+
+// renew finds the fans again, and tells by their numbers of which another one was made.
+func (f *fans) renew(in Declarations) (others []bool) {
+	others = make([]bool, len(f.known))
+	parallel.Ordered(len(f.known), func(i int) fan { return f.codes.unpackKey(f.keys.all[i]).fan(in, f.codes) }, func(i int, made fan) {
+		if !made.same(f.known[i]) {
+			f.known[i], others[i] = &made, true
 		}
 	})
 	return others

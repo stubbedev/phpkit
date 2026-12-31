@@ -54,8 +54,8 @@ type Graph struct {
 	spare sync.Pool
 	views sync.Pool
 	known fans
-	// asked are the fans that each file asked for, also those without members.
-	asked    map[string][]fanKey
+	// asked are the fans that each file asked for, also those without members, by the numbers of their keys.
+	asked    map[string][]uint32
 	fileUses *fileUses
 	// texts are what the strings of each file name, once somebody asked for that.
 	texts map[string][]inward
@@ -67,7 +67,7 @@ type Graph struct {
 }
 
 func (s *Session) Graph() *Graph {
-	g := &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
+	g := &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]uint32{}}
 	g.known.codes, g.declaring = &g.codes, s.Read
 	return g
 }
@@ -346,10 +346,10 @@ func (g *Graph) Update(c Change) {
 		g.templates = named
 	}
 	if c.Declares {
-		var others map[fanKey]struct{}
+		var others []bool
 		g.s.Read(func(in Declarations) { others = g.known.renew(in) })
 		for path, asked := range g.asked {
-			if slices.ContainsFunc(asked, func(key fanKey) bool { _, other := others[key]; return other }) {
+			if slices.ContainsFunc(asked, func(key uint32) bool { return others[key] }) {
 				g.forget(path)
 			}
 		}
@@ -380,7 +380,7 @@ func (g *Graph) hold(path string, found *foundEdges) {
 	}
 	g.take(path, found)
 	if len(found.asked) > 0 {
-		g.asked[path] = slices.AppendSeq(make([]fanKey, 0, len(found.asked)), maps.Keys(found.asked))
+		g.asked[path] = slices.AppendSeq(make([]uint32, 0, len(found.asked)), maps.Keys(found.asked))
 	}
 	found.reset()
 	g.spare.Put(found)
@@ -585,11 +585,9 @@ func (f *fileEdges) leadsTo(e *packedEdge, to Code) bool {
 
 // fan gives what is noted to have been asked for by its key, as what it is made of is much.
 func (f *fileEdges) fan(key fanKey) *fan {
-	if f.found.asked == nil {
-		f.found.asked = map[fanKey]struct{}{}
-	}
-	f.found.asked[key] = struct{}{}
-	return f.fans.of(key, f.declared)
+	number, fan := f.fans.of(key, f.declared)
+	f.found.asked[number] = struct{}{}
+	return fan
 }
 
 func codeOfMember(class codex.ClassLike, m codex.Member) Code {

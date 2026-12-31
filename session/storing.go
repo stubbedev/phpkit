@@ -80,7 +80,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](),
 			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember](),
 			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAsk](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](),
-			reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
+			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
 	})
 })
 

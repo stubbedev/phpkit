@@ -98,6 +98,11 @@ func stateOf(data []byte, identity string) (*state, error) {
 			return nil, ErrNotStored
 		}
 		parts = append(parts, data[at:at+size:at+size])
+		for _, filling := range data[at+size : at+aligned(size)] {
+			if filling != 0 {
+				return nil, ErrNotStored
+			}
+		}
 		at += aligned(size)
 	}
 	if at != left {

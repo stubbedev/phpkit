@@ -10,7 +10,6 @@ import (
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/plugins/naming"
-	"github.com/stubbedev/phpkit/symbols"
 )
 
 // These records of a stored state are what Reopen needs next to those of OpenStored. An analysed file is told by its place
@@ -41,12 +40,7 @@ type (
 	}
 
 	// storedKnown is a fan that was asked for. Its number is one more than that among the fans, or none where it is not there.
-	storedKnown struct {
-		class, name, number, all uint32
-		kind                     symbols.MemberKind
-		_                        [3]byte
-		called                   uint32
-	}
+	storedKnown struct{ number, all uint32 }
 
 	storedTold struct{ path, registered, asked, missing, acts uint32 }
 
@@ -106,9 +100,10 @@ type work struct {
 }
 
 type graphWork struct {
+	keys       []packedFanKey
 	known      []storedKnown
 	asked      []storedRanges
-	askedFor   []uint32
+	askedFor   [][]uint32
 	own        []storedRanges
 	ownEdges   [][]packedEdge
 	others     []uint32
@@ -146,9 +141,10 @@ func (w *work) store(s *storing) {
 	store(s, w.checked)
 	store(s, w.seen)
 	g := &w.graph
+	store(s, g.keys)
 	store(s, g.known)
 	store(s, g.asked)
-	store(s, g.askedFor)
+	store(s, g.askedFor...)
 	store(s, g.own)
 	store(s, g.ownEdges...)
 	store(s, g.others)
@@ -265,23 +261,19 @@ func (n *frameworkNames) facts(key string) (is bodyFacts) {
 
 func (g *Graph) graphWork(numbers func([]string) []uint32) (w graphWork) {
 	names := &g.codes.names
-	keys := map[fanKey]uint32{}
-	for key, of := range g.known.known.Range {
-		key, of := key.(fanKey), of.(*fan)
-		one := storedKnown{class: names.number(key.class), name: names.number(key.name), all: word(of.all), kind: key.kind, called: word(key.called)}
+	w.keys, w.known = g.known.keys.all, make([]storedKnown, len(g.known.known))
+	for i, of := range g.known.known {
+		one := storedKnown{all: word(of.all)}
 		if number, known := g.fans.find(of); known {
 			one.number = number + 1
 		} else if len(of.members) > 0 {
 			one.number = g.fans.number(of) + 1
 		}
-		keys[key] = uint32(len(w.known))
-		w.known = append(w.known, one)
+		w.known[i] = one
 	}
 	for _, path := range slices.Sorted(maps.Keys(g.asked)) {
 		w.asked = append(w.asked, storedRanges{names.number(path), uint32(len(g.asked[path]))})
-		for _, key := range g.asked[path] {
-			w.askedFor = append(w.askedFor, keys[key])
-		}
+		w.askedFor = append(w.askedFor, g.asked[path])
 	}
 	for _, path := range slices.Sorted(maps.Keys(g.own)) {
 		w.own, w.ownEdges = append(w.own, storedRanges{names.number(path), uint32(len(g.own[path]))}), append(w.ownEdges, g.own[path])

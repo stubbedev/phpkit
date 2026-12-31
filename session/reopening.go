@@ -192,23 +192,23 @@ func (r *reopening) graph(g *Graph) {
 	for path, ranges := range g.files {
 		g.files[path] = slices.Clone(ranges)
 	}
+	g.known.keys.restore(restore[packedFanKey](r.more))
 	known := restore[storedKnown](r.more)
-	keys := make([]fanKey, len(known))
+	g.known.known = make([]*fan, len(known))
+	none, all := &fan{}, &fan{all: true}
 	for i, of := range known {
-		keys[i] = fanKey{class: r.names[of.class], name: r.names[of.name], kind: of.kind, called: of.called != 0}
-		held := &fan{all: of.all != 0}
-		if of.number != 0 {
-			held = g.fans.all[of.number-1]
+		switch {
+		case of.number != 0:
+			g.known.known[i] = g.fans.all[of.number-1]
+		case of.all != 0:
+			g.known.known[i] = all
+		default:
+			g.known.known[i] = none
 		}
-		g.known.known.Store(keys[i], held)
 	}
 	asked, askedFor := restore[storedRanges](r.more), restore[uint32](r.more)
 	for _, of := range asked {
-		all := make([]fanKey, of.count)
-		for i, key := range cut(&askedFor, of.count) {
-			all[i] = keys[key]
-		}
-		g.asked[r.names[of.path]] = all
+		g.asked[r.names[of.path]] = cut(&askedFor, of.count)
 	}
 	own, edges := restore[storedRanges](r.more), restore[packedEdge](r.more)
 	for _, of := range own {

@@ -57,7 +57,8 @@ type foundEdges struct {
 	codes numbered[Code]
 	at    map[Symbol]int
 	lists []symbolEdges
-	asked map[fanKey]struct{}
+	// asked are the fans that the file asked for, by the numbers of their keys.
+	asked map[uint32]struct{}
 	// itself are those that a framework makes without any code.
 	itself []packedEdge
 }
@@ -67,7 +68,9 @@ type symbolEdges struct {
 	edges []packedEdge
 }
 
-func newFoundEdges() *foundEdges { return &foundEdges{at: map[Symbol]int{}} }
+func newFoundEdges() *foundEdges {
+	return &foundEdges{at: map[Symbol]int{}, asked: map[uint32]struct{}{}}
+}
 
 // reset has it serve for another file.
 func (f *foundEdges) reset() {
