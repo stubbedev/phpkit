@@ -346,7 +346,7 @@ func (f *Flow) loadAll(ctx context.Context) {
 	}
 	stopped := false
 	paths := slices.DeleteFunc(f.s.Files(), func(path string) bool { return f.read[path] })
-	parallel.Ordered(len(paths), func(i int) *fileFlows {
+	parallel.OrderedByCost(f.s.costs(paths), func(i int) *fileFlows {
 		if ctx.Err() != nil {
 			return nil
 		}

@@ -166,7 +166,7 @@ func (l *fileUses) readStrings(ctx context.Context) error {
 		err  error
 	}
 	var failed error
-	parallel.Ordered(len(paths), func(i int) (found named) {
+	parallel.OrderedByCost(l.g.s.costs(paths), func(i int) (found named) {
 		if ctx.Err() != nil {
 			return named{err: ctx.Err()}
 		}

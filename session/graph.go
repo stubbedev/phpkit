@@ -289,7 +289,7 @@ func (g *Graph) readFiles(ctx context.Context, paths []string) error {
 		return known
 	})
 	g.nameTemplates()
-	parallel.Ordered(len(paths), func(i int) read {
+	parallel.OrderedByCost(g.s.costs(paths), func(i int) read {
 		if ctx.Err() != nil {
 			return read{}
 		}
