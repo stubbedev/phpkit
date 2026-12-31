@@ -120,6 +120,13 @@ linked.php:25:13 $sibling->parent => reads Uses\Linked\Node::parent
 returned.php:20:5 return new Text(); => implicitly calls Uses\Returned\Text::__toString
 returned.php:25:5 return $text; => implicitly calls Uses\Returned\Text::__toString
 returned.php:35:12 fn(): string => $text => implicitly calls Uses\Returned\Text::__toString
+sparednothing.php:20:5 { => releases Uses\Released\Handle::__destruct
+sparednothing.php:21:16 $this->other => reads Uses\Released\Holder::other
+sparednothing.php:22:9 $this->first = $next => implicitly calls Uses\Released\Handle::__destruct
+sparednothing.php:22:9 $this->first => writes Uses\Released\Holder::first
+sparedtarget.php:20:5 { => releases Uses\Spared\Handle::__destruct
+sparedtarget.php:21:16 $this->first => reads Uses\Spared\Holder::first
+sparedtarget.php:22:9 $this->first => writes Uses\Spared\Holder::first
 unnamedclasses.php:21:5 $class::$level => writes computed name
 unnamedclasses.php:22:5 $class::$level => reads computed name, writes computed name
 unnamedclasses.php:24:18 $class::$level => tests computed name

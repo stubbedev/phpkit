@@ -20,37 +20,15 @@ type evaluation struct {
 
 type yielded struct{ key, value types.Type }
 
-type flow struct {
-	doubts     bool
-	evaluated  []evaluation
-	sought     int
-	replaced   []replacedValue
-	optional   int
+// flowMarks are nodes and places of the file that is analysed: in another one they are others.
+type flowMarks struct {
 	last       ast.NodeID
 	introduced ast.NodeID
 	statement  ast.NodeID
 	stmt       ast.Span
 	voided     ast.NodeID
-	unreached  bool
-	unused     []ast.NodeID
-	unusedAt   int
-	catches    []catching
-	clauses    []clauseStates
-	atMost     thrownAtMost
-	base       covering
-	covers     []types.Type
-	dead       []bool
-	coverFrom  int
-	thrown     []throwSite
-	points     []throwPoint
-	anything   bool
-	// open tells that anything may be thrown here by more than the code that rec.unstated has.
-	open     bool
-	threw    bool
-	natively bool
-	noted    []ast.NodeID
-	throwing ast.NodeID
-	escaped  ast.NodeID
+	throwing   ast.NodeID
+	escaped    ast.NodeID
 	// first is what is evaluated before it comes to its place in the statement.
 	first ast.NodeID
 	// iterating is what a foreach gives the next item of an array, which it still holds with
@@ -68,14 +46,41 @@ type flow struct {
 	// kept is an expression whose object a variable takes at once.
 	kept         ast.NodeID
 	returnedTest ast.NodeID
-	asserted     []assertedArg
-	uses         []variableUse
-	aliases      uint32
-	returned     []types.Type
-	yielded      []yielded
-	overflown    overflow
-	doubtful     bool
-	missable     bool
+}
+
+type flow struct {
+	flowMarks
+	doubts    bool
+	evaluated []evaluation
+	sought    int
+	replaced  []replacedValue
+	optional  int
+	unreached bool
+	unused    []ast.NodeID
+	unusedAt  int
+	catches   []catching
+	clauses   []clauseStates
+	atMost    thrownAtMost
+	base      covering
+	covers    []types.Type
+	dead      []bool
+	coverFrom int
+	thrown    []throwSite
+	points    []throwPoint
+	anything  bool
+	// open tells that anything may be thrown here by more than the code that rec.unstated has.
+	open      bool
+	threw     bool
+	natively  bool
+	noted     []ast.NodeID
+	asserted  []assertedArg
+	uses      []variableUse
+	aliases   uint32
+	returned  []types.Type
+	yielded   []yielded
+	overflown overflow
+	doubtful  bool
+	missable  bool
 	// unfilled tells that something is returned that PHP does not make sure is an array with items.
 	unfilled    bool
 	mixed       mixedAssignments

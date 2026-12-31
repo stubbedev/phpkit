@@ -979,6 +979,29 @@ func TestWhatIsUsedIsTheSameWheneverItIsAsked(t *testing.T) {
 	}
 }
 
+func TestAFileIsReadTheSameAfterAnyOther(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, usesProject))
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	read := func(a *analyzer.Analyzer, f codextest.File) (told []string) {
+		r := a.InspectUses(f.Input(), types.NewArena())
+		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+			told = append(told, answers(r, n))
+			return true
+		})
+		return told
+	}
+	for _, f := range files {
+		want := read(analyzer.New(cb, cfg), f)
+		for _, before := range files {
+			a := analyzer.New(cb, cfg)
+			a.InspectUses(before.Input(), types.NewArena())
+			if got := read(a, f); !slices.Equal(got, want) {
+				t.Errorf(errMismatch, before.Path+f.Path, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
+			}
+		}
+	}
+}
+
 func TestReached(t *testing.T) {
 	checkNodes(t, reachedProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
 		return codextest.UnreachedReport(a, files, codextest.Base)
