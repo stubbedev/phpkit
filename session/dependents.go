@@ -105,7 +105,7 @@ func (l *fileUses) read(ctx context.Context) error {
 	for code := range g.into.itself {
 		l.outside[code.Path] = struct{}{}
 	}
-	for i, e := range g.edges {
+	for i, e := range g.edges.all() {
 		if e.end != endCode {
 			continue
 		}
@@ -114,14 +114,14 @@ func (l *fileUses) read(ctx context.Context) error {
 			l.outside[to] = struct{}{}
 		}
 		if g.codes.all[e.from].Path != to {
-			l.into[to] = append(l.into[to], edgeID(i))
+			l.into[to] = append(l.into[to], i)
 		}
 	}
 	for number, uses := range g.into.fans {
 		if len(uses) == 0 {
 			continue
 		}
-		of, framework := uint32(number), g.edges[uses[0]].by == Framework
+		of, framework := uint32(number), g.edges.at(uses[0]).by == Framework
 		for _, to := range g.fans.all[of].members {
 			if framework && to.kind.Outside() {
 				l.outside[to.Path] = struct{}{}

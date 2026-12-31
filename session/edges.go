@@ -54,8 +54,10 @@ func (e graphEdge) inPlaceOf(before graphEdge) graphEdge {
 	return e
 }
 
-// foundEdges are the edges of one file while it is read, by the code that they lead from.
+// foundEdges are the edges of one file while it is read, by the code that they lead from. They number what they name
+// for themselves, until graphEdges takes them.
 type foundEdges struct {
+	numbering
 	at    map[Symbol]int
 	lists []symbolEdges
 	asked map[fanKey]struct{}
@@ -63,7 +65,7 @@ type foundEdges struct {
 
 type symbolEdges struct {
 	of    Symbol
-	edges []graphEdge
+	edges []packedEdge
 }
 
 func newFoundEdges() *foundEdges { return &foundEdges{at: map[Symbol]int{}} }
@@ -72,8 +74,8 @@ func newFoundEdges() *foundEdges { return &foundEdges{at: map[Symbol]int{}} }
 func (f *foundEdges) reset() {
 	clear(f.at)
 	clear(f.asked)
+	f.numbering.reset()
 	for i := range f.lists {
-		clear(f.lists[i].edges)
 		f.lists[i].edges = f.lists[i].edges[:0]
 	}
 	f.lists = f.lists[:0]
@@ -92,7 +94,7 @@ func (f *foundEdges) from(of Symbol) *symbolEdges {
 
 func (f *foundEdges) add(of Symbol, e graphEdge) {
 	list := f.from(of)
-	list.edges = append(list.edges, e)
+	list.edges = append(list.edges, f.pack(e))
 }
 
 // numbered gives each of some values a number, in the order of their first use.
@@ -112,6 +114,88 @@ func (n *numbered[T]) number(value T) uint32 {
 		n.all = append(n.all, value)
 	}
 	return id
+}
+
+func (n *numbered[T]) reset() {
+	clear(n.at)
+	clear(n.all)
+	n.all = n.all[:0]
+}
+
+// numbering has what edges name.
+type numbering struct {
+	codes    numbered[Code]
+	uses     numbered[analyzer.Use]
+	subjects numbered[calling.Subject]
+	fans     numbered[*fan]
+}
+
+func (n *numbering) reset() {
+	n.codes.reset()
+	n.uses.reset()
+	n.subjects.reset()
+	n.fans.reset()
+}
+
+// pack gives an edge without what it is from.
+func (n *numbering) pack(e graphEdge) packedEdge {
+	p := packedEdge{node: e.node, at: e.at, certainty: e.certainty, by: e.by, kind: e.kind}
+	switch {
+	case e.fan != nil:
+		p.end, p.to = endFan, n.fans.number(e.fan)
+	case e.isOpen():
+		p.end, p.to = endOpen, n.uses.number(e.open)
+	default:
+		p.to = n.codes.number(e.to)
+	}
+	if e.on != (calling.Subject{}) {
+		p.on = n.subjects.number(e.on) + 1
+	}
+	return p
+}
+
+func (n *numbering) unpack(p *packedEdge) graphEdge {
+	e := graphEdge{node: p.node, at: p.at, certainty: p.certainty, by: p.by, kind: p.kind}
+	switch p.end {
+	case endCode:
+		e.to = n.codes.all[p.to]
+	case endFan:
+		e.fan = n.fans.all[p.to]
+	case endOpen:
+		e.open = n.uses.all[p.to]
+	}
+	if p.on != 0 {
+		e.on = n.subjects.all[p.on-1]
+	}
+	return e
+}
+
+// renumbering takes what one numbering has into another, each once and only what is asked for.
+type renumbering struct{ codes, uses, subjects, fans []uint32 }
+
+func renumbered[T comparable](to, from *numbered[T], known *[]uint32, id uint32) uint32 {
+	if *known == nil {
+		*known = make([]uint32, len(from.all))
+	}
+	if (*known)[id] == 0 {
+		(*known)[id] = to.number(from.all[id]) + 1
+	}
+	return (*known)[id] - 1
+}
+
+func (n *numbering) take(p packedEdge, from *numbering, known *renumbering) packedEdge {
+	switch p.end {
+	case endCode:
+		p.to = renumbered(&n.codes, &from.codes, &known.codes, p.to)
+	case endFan:
+		p.to = renumbered(&n.fans, &from.fans, &known.fans, p.to)
+	case endOpen:
+		p.to = renumbered(&n.uses, &from.uses, &known.uses, p.to)
+	}
+	if p.on != 0 {
+		p.on = renumbered(&n.subjects, &from.subjects, &known.subjects, p.on-1) + 1
+	}
+	return p
 }
 
 // edgeEnd is of what the end of a packedEdge is the number.
@@ -145,45 +229,77 @@ type edgeRange struct {
 	first, end edgeID
 }
 
-// graphEdges are all edges that a Graph read.
-type graphEdges struct {
-	codes    numbered[Code]
-	uses     numbered[analyzer.Use]
-	subjects numbered[calling.Subject]
-	fans     numbered[*fan]
-	edges    []packedEdge
-	files    map[string][]edgeRange
+// edgeList holds edges by their number in blocks, so that it grows without being copied.
+type edgeList struct {
+	blocks [][]packedEdge
+	count  edgeID
 }
 
-func (g *graphEdges) pack(from uint32, e graphEdge) {
-	p := packedEdge{from: from, node: e.node, at: e.at, certainty: e.certainty, by: e.by, kind: e.kind}
-	switch {
-	case e.fan != nil:
-		p.end, p.to = endFan, g.fans.number(e.fan)
-	case e.isOpen():
-		p.end, p.to = endOpen, g.uses.number(e.open)
-	default:
-		p.to = g.codes.number(e.to)
+const edgesPerBlock = 1 << 14
+
+func (l *edgeList) at(id edgeID) *packedEdge { return &l.blocks[id/edgesPerBlock][id%edgesPerBlock] }
+
+func (l *edgeList) add(e packedEdge) {
+	in := int(l.count / edgesPerBlock)
+	if in == len(l.blocks) {
+		var block []packedEdge
+		if in > 0 {
+			block = make([]packedEdge, 0, edgesPerBlock)
+		}
+		l.blocks = append(l.blocks, block)
 	}
-	if e.on != (calling.Subject{}) {
-		p.on = g.subjects.number(e.on) + 1
+	l.blocks[in] = append(l.blocks[in], e)
+	l.count++
+}
+
+// cut leaves the edges up to one.
+func (l *edgeList) cut(from edgeID) {
+	whole, rest := int(from/edgesPerBlock), from%edgesPerBlock
+	if rest > 0 {
+		l.blocks[whole] = l.blocks[whole][:rest]
+		whole++
 	}
-	g.edges = append(g.edges, p)
+	clear(l.blocks[whole:])
+	l.blocks, l.count = l.blocks[:whole], from
+}
+
+func (l *edgeList) all() iter.Seq2[edgeID, *packedEdge] {
+	return func(yield func(edgeID, *packedEdge) bool) {
+		id := edgeID(0)
+		for _, block := range l.blocks {
+			for i := range block {
+				if !yield(id, &block[i]) {
+					return
+				}
+				id++
+			}
+		}
+	}
+}
+
+// graphEdges are all edges that a Graph read.
+type graphEdges struct {
+	numbering
+	edges edgeList
+	files map[string][]edgeRange
 }
 
 // take adds the edges of a file, sorted by the code that they are from.
 func (g *graphEdges) take(path string, found *foundEdges) {
 	slices.SortFunc(found.lists, func(x, y symbolEdges) int { return compareSymbols(x.of, y.of) })
 	ranges := g.files[path]
+	var known renumbering
 	for _, list := range found.lists {
 		if len(list.edges) == 0 {
 			continue
 		}
-		in := edgeRange{from: g.codes.number(Code{Symbol: list.of, Path: path}), first: edgeID(len(g.edges))}
+		in := edgeRange{from: g.codes.number(Code{Symbol: list.of, Path: path}), first: g.edges.count}
 		for _, e := range list.edges {
-			g.pack(in.from, e)
+			e = g.numbering.take(e, &found.numbering, &known)
+			e.from = in.from
+			g.edges.add(e)
 		}
-		in.end = edgeID(len(g.edges))
+		in.end = g.edges.count
 		ranges = append(ranges, in)
 	}
 	g.files[path] = ranges
@@ -191,7 +307,7 @@ func (g *graphEdges) take(path string, found *foundEdges) {
 
 // cut takes away the edges from one on, which are the last ones of their files.
 func (g *graphEdges) cut(from edgeID) {
-	g.edges = g.edges[:from]
+	g.edges.cut(from)
 	for path, ranges := range g.files {
 		g.files[path] = slices.DeleteFunc(ranges, func(r edgeRange) bool { return r.first >= from })
 	}
@@ -199,37 +315,24 @@ func (g *graphEdges) cut(from edgeID) {
 
 // arrange puts the edges in the order of the files, without those of a file that is gone.
 func (g *graphEdges) arrange(paths []string) {
-	arranged := make([]packedEdge, 0, len(g.edges))
+	var arranged edgeList
 	for _, path := range paths {
 		ranges := g.files[path]
 		for i, r := range ranges {
-			ranges[i].first = edgeID(len(arranged))
-			arranged = append(arranged, g.edges[r.first:r.end]...)
-			ranges[i].end = edgeID(len(arranged))
+			ranges[i].first = arranged.count
+			for id := r.first; id < r.end; id++ {
+				arranged.add(*g.edges.at(id))
+			}
+			ranges[i].end = arranged.count
 		}
 	}
 	g.edges = arranged
 }
 
-func (g *graphEdges) edge(id edgeID) graphEdge {
-	p := &g.edges[id]
-	e := graphEdge{node: p.node, at: p.at, certainty: p.certainty, by: p.by, kind: p.kind}
-	switch p.end {
-	case endCode:
-		e.to = g.codes.all[p.to]
-	case endFan:
-		e.fan = g.fans.all[p.to]
-	case endOpen:
-		e.open = g.uses.all[p.to]
-	}
-	if p.on != 0 {
-		e.on = g.subjects.all[p.on-1]
-	}
-	return e
-}
+func (g *graphEdges) edge(id edgeID) graphEdge { return g.unpack(g.edges.at(id)) }
 
 func (g *graphEdges) inward(id edgeID) inward {
-	from := g.codes.all[g.edges[id].from]
+	from := g.codes.all[g.edges.at(id).from]
 	return inward{from: from, path: from.Path, graphEdge: g.edge(id)}
 }
 
@@ -288,7 +391,7 @@ func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
 		}
 	}
 	direct := uint32(0)
-	for _, e := range g.edges {
+	for _, e := range g.edges.all() {
 		if e.end == endCode {
 			in.first[e.to]++
 			direct++
@@ -304,7 +407,7 @@ func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
 	for _, path := range paths {
 		for _, of := range g.files[path] {
 			for id := of.first; id < of.end; id++ {
-				switch e := &g.edges[id]; e.end {
+				switch e := g.edges.at(id); e.end {
 				case endCode:
 					in.direct[place[e.to]] = id
 					place[e.to]++
@@ -394,7 +497,7 @@ func (a *arrivals) add(code Code) {
 	}
 	first := len(a.uses)
 	for _, id := range a.g.directly(a.in, code) {
-		e := &a.g.edges[id]
+		e := a.g.edges.at(id)
 		a.uses = append(a.uses, arrived{edge: id, node: e.node, certainty: e.certainty, kind: e.kind})
 	}
 	fanned := a.in.fanned[code]
@@ -406,14 +509,14 @@ func (a *arrivals) add(code Code) {
 	}
 	clear(a.known)
 	for i, use := range a.uses[first:] {
-		at := a.g.edges[use.edge].place()
+		at := a.g.edges.at(use.edge).place()
 		if before, twice := a.known[at]; !twice || use.certainty < a.uses[before].certainty {
 			a.known[at] = uint32(first + i)
 		}
 	}
 	a.fans = a.g.inOrder(a.in, fanned, a.fans[:0])
 	for _, one := range a.fans {
-		e := &a.g.edges[one.id]
+		e := a.g.edges.at(one.id)
 		use := arrived{edge: one.id, node: e.node, certainty: max(e.certainty, one.certainty), kind: e.kind}
 		if e.by == Framework {
 			use.kind = one.kind
@@ -426,7 +529,7 @@ func (a *arrivals) add(code Code) {
 			a.uses = append(a.uses, use)
 		case e.by != Framework:
 			a.uses[before].certainty = min(a.uses[before].certainty, use.certainty)
-		case !a.g.edges[a.uses[before].edge].says(a.uses[before].certainty).stands(e.says(use.certainty)):
+		case !a.g.edges.at(a.uses[before].edge).says(a.uses[before].certainty).stands(e.says(use.certainty)):
 			use.node, use.certainty = a.uses[before].node, min(use.certainty, a.uses[before].certainty)
 			a.uses[before] = use
 		}
@@ -438,7 +541,7 @@ func (a *arrivals) at(use *arrived) (path string, start uint32) {
 	if use.itself != nil {
 		return use.itself.path, use.itself.at.Start
 	}
-	e := &a.g.edges[use.edge]
+	e := a.g.edges.at(use.edge)
 	return a.g.codes.all[e.from].Path, e.at.Start
 }
 

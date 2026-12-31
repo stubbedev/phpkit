@@ -182,7 +182,7 @@ func (w *toward) follow(i int) {
 }
 
 func (w *toward) use(id edgeID, depth int, certainty Certainty) {
-	e := &w.g.edges[id]
+	e := w.g.edges.at(id)
 	w.reach(w.g.codes.all[e.from], depth+1, max(certainty, e.certainty))
 }
 
@@ -256,7 +256,7 @@ func (g *Graph) mayUse(of Symbol) (open []uint32) {
 
 func (g *Graph) namedUses(name string, of Symbol) (open []uint32) {
 	for _, at := range g.into.named[name] {
-		if g.mayBe(g.uses.all[g.edges[g.into.open[at]].to], of) {
+		if g.mayBe(g.uses.all[g.edges.at(g.into.open[at]).to], of) {
 			open = append(open, at)
 		}
 	}
@@ -311,7 +311,7 @@ func (g *Graph) readAll(ctx context.Context) error {
 	if g.updated {
 		g.arrange(paths)
 	}
-	g.read = edgeID(len(g.edges))
+	g.read = g.edges.count
 	others, err := g.readOthers()
 	if err != nil {
 		return err

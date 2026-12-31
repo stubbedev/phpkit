@@ -175,8 +175,8 @@ func (f *fileEdges) pairs(in calling.Reading) {
 				continue
 			}
 			for _, to := range targets(f.in, h.Target, Code{}) {
-				known := func(e graphEdge) bool {
-					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && e.leadsTo(to)
+				known := func(e packedEdge) bool {
+					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && f.found.unpack(&e).leadsTo(to)
 				}
 				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found.from(of).edges, known) {
 					f.found.add(of, graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
@@ -332,13 +332,13 @@ func lacks(in Declarations, t calling.Target) bool {
 
 // prefer adds an edge in place of those that say less of the same at that place.
 func (f *fileEdges) prefer(of Symbol, e graphEdge) {
-	same := func(other graphEdge) bool { return other.to == e.to && other.at == e.at }
+	same := func(other packedEdge) bool { return other.at == e.at && f.found.unpack(&other).to == e.to }
 	list := f.found.from(of)
-	if i := slices.IndexFunc(list.edges, func(other graphEdge) bool { return other.at == e.at && other.leadsTo(e.to) }); i >= 0 {
-		e = e.inPlaceOf(list.edges[i])
+	if i := slices.IndexFunc(list.edges, func(other packedEdge) bool { return other.at == e.at && f.found.unpack(&other).leadsTo(e.to) }); i >= 0 {
+		e = e.inPlaceOf(f.found.unpack(&list.edges[i]))
 		list.edges = slices.DeleteFunc(list.edges, same)
 	}
-	list.edges = append(list.edges, e)
+	list.edges = append(list.edges, f.found.pack(e))
 }
 
 // targets gives the code that a framework runs, with the class that has it. A closure is part of the
@@ -521,9 +521,9 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 	for _, one := range g.itself {
 		add(one.path, one.graphEdge)
 	}
-	for i, e := range g.edges {
+	for i, e := range g.edges.all() {
 		if e.by == Framework && e.on == 0 && e.end == endCode {
-			add(g.codes.all[e.from].Path, g.edge(edgeID(i)))
+			add(g.codes.all[e.from].Path, g.edge(i))
 		}
 	}
 	slices.SortFunc(calls, func(x, y Call) int {
@@ -613,11 +613,11 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 	for _, one := range g.itself {
 		entries = append(entries, one.to)
 	}
-	for i := range g.edges {
-		if g.edges[i].by != Framework {
+	for i, e := range g.edges.all() {
+		if e.by != Framework {
 			continue
 		}
-		in := g.inward(edgeID(i))
+		in := g.inward(i)
 		_, configures := g.others[in.path]
 		switch {
 		case in.fan != nil:

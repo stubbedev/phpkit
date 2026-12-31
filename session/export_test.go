@@ -60,8 +60,8 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 		slices.Sort(members)
 		return fmt.Sprintf(graphFanText, members, of.all)
 	}
-	for id := range g.edges {
-		use := g.inward(edgeID(id))
+	for id := range g.edges.all() {
+		use := g.inward(id)
 		add(graphEdgeText, use.from, use.to, fanText(use.fan), use.node, use.open, use.at, use.certainty, use.by, [...]any{use.kind, use.on})
 	}
 	for _, texts := range g.fileUses.texts {
