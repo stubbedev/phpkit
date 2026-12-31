@@ -19,6 +19,7 @@ import (
 	"github.com/stubbedev/phpkit/cursor"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -157,6 +158,45 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 		}
 	}
 	return n
+}
+
+// addUnanalysed has the names that code of the project gives in files which are not analysed. They are
+// read as those of packages are: once a name is given nowhere else.
+func (n *frameworkNames) addUnanalysed(s *Session, of plugins.Project, analysed func(path string) bool) {
+	var paths []string
+	for _, path := range of.Sources {
+		if !analysed(path) && !of.Autoload.Vendored(path) {
+			paths = append(paths, path)
+		}
+	}
+	if len(paths) == 0 {
+		return
+	}
+	list := func() ([]string, error) {
+		return slices.DeleteFunc(slices.Clone(paths), func(path string) bool {
+			id, held := s.at[hostfs.Key(path)]
+			return held && s.files[id].input.Tree != nil
+		}), nil
+	}
+	for _, code := range n.Code {
+		inspect := func(path string, text naming.Text, use func(*phpfile.File)) error {
+			src, err := text()
+			if err != nil || !code.In(path, src) {
+				return err
+			}
+			return phpfile.Inspect(path, src, use)
+		}
+		files := naming.Files{Kind: code.Kind, Packaged: true, List: list, Read: func(path string, text naming.Text, add naming.Add) error {
+			return inspect(path, text, func(f *phpfile.File) { code.Read(f, add) })
+		}}
+		if code.Extent != nil {
+			files.Extent = func(path string, text naming.Text) (extent naming.Extent, err error) {
+				err = inspect(path, text, func(f *phpfile.File) { extent = code.Extent(f) })
+				return extent, err
+			}
+		}
+		n.Files = append(n.Files, files)
+	}
 }
 
 func (n *frameworkNames) drop(path string) {

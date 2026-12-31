@@ -34,11 +34,17 @@ const (
 // Open opens a project with some plugins.
 func Open(t *testing.T, app string, with ...plugins.Plugin) (dir string, s *session.Session) {
 	t.Helper()
+	return OpenAs(t, app, analyzer.Configure(analyzer.DefaultLevel), with...)
+}
+
+// OpenAs opens a project with a configuration of the analyzer.
+func OpenAs(t *testing.T, app string, cfg analyzer.Config, with ...plugins.Plugin) (dir string, s *session.Session) {
+	t.Helper()
 	dir, err := filepath.Abs(app)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err = session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}, analyzer.Configure(analyzer.DefaultLevel), with...)
+	s, err = session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}, cfg, with...)
 	if err != nil {
 		t.Fatal(err)
 	}

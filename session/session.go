@@ -154,6 +154,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	if len(s.names.Checks) > 0 {
 		s.extend = append(s.extend, s.checkNames)
 	}
+	s.names.addUnanalysed(s, read, analysed)
 	s.renders = newRenders(s.names)
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lending(s.ruling), s.asks, analyzer.NewInferences(), codex.NewAsks()

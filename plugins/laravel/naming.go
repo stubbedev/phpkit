@@ -2,6 +2,7 @@ package laravel
 
 import (
 	"encoding/json/jsontext"
+	"io/fs"
 	"path/filepath"
 	"strings"
 
@@ -202,7 +203,9 @@ func (app *App) names(p plugins.Project, templates templateNames) naming.Names {
 	shippedKeys := configKeys(func(path string) string { return strings.TrimSuffix(filepath.Base(path), token.TextSourceExtension) }).
 		shared().Files(naming.Config, false, naming.Listing(fsys, filepath.Join(app.installed.Dir, configDir), token.TextSourceExtension))
 	shippedKeys.Fallback = true
-	named.Checks = checks()
+	if _, err := fs.Stat(fsys, hostfs.Name(filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkApplication)))); err == nil {
+		named.Checks = checks()
+	}
 	named.Code = []naming.Code{
 		keys.shared().Code(naming.Config, func(path, _ string) bool { return isPHPIn(config, path) }),
 		reading(configSet).shared().Code(naming.Config, setsConfig),

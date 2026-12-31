@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/internal/namingtest"
 	"github.com/stubbedev/phpkit/plugins/laravel"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -24,6 +25,8 @@ const (
 	composedApp    = "testdata/routed"
 	composedNames  = "testdata/routed.txt"
 	composedIssues = "testdata/routed_findings.txt"
+	knownFile      = "app/Known.php"
+	errNotSame     = "%d issues where the other files are not analysed, %d where they are"
 	errNoName      = "no route %s in %+v"
 )
 
@@ -62,4 +65,21 @@ func TestComposedNames(t *testing.T) {
 
 func TestUnknownNames(t *testing.T) {
 	namingtest.CheckIssues(t, composedApp, token.TextSourceExtension, composedIssues, laravel.Plugin())
+}
+
+// TestNamesOfOtherFiles has a file analysed alone, whose names are given in files that are not.
+func TestNamesOfOtherFiles(t *testing.T) {
+	issues := func(cfg analyzer.Config) int {
+		dir, s := namingtest.OpenAs(t, composedApp, cfg, laravel.Plugin())
+		seen, err := s.Inspect(filepath.Join(dir, filepath.FromSlash(knownFile)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(seen.Issues())
+	}
+	alone := analyzer.Configure(analyzer.DefaultLevel)
+	alone.Analysed = func(path string) bool { return strings.HasSuffix(filepath.ToSlash(path), knownFile) }
+	if got, want := issues(alone), issues(analyzer.Configure(analyzer.DefaultLevel)); got != want {
+		t.Errorf(errNotSame, got, want)
+	}
 }
