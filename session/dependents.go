@@ -33,7 +33,7 @@ type Dependent struct {
 // that may lead to a file is taken to do so, so code that is not there does not need the files unless
 // something outside of the project has it do so. The error is that of ctx.
 func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths ...string) ([]Dependent, error) {
-	if err := g.readAll(ctx); err != nil {
+	if err := g.ReadAll(ctx); err != nil {
 		return nil, err
 	}
 	if g.fileUses == nil {

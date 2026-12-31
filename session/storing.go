@@ -168,7 +168,7 @@ func storeGroups[T any](s *storing, of *grouped[T]) {
 // project is asked for this. The identity is all that a state rests on: how the project was looked at, and a
 // composer.Recording of what it was read from. The error is that of w or ctx.
 func (g *Graph) Store(ctx context.Context, w io.Writer, identity string) error {
-	if err := g.readAll(ctx); err != nil {
+	if err := g.ReadAll(ctx); err != nil {
 		return err
 	}
 	g.s.gate.read()

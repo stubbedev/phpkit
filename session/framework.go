@@ -440,7 +440,7 @@ func (g *Graph) answer(ctx context.Context, steps []Step) error {
 	if g.joined || !slices.ContainsFunc(steps, asks) {
 		return nil
 	}
-	return g.readAll(ctx)
+	return g.ReadAll(ctx)
 }
 
 // join leads each trigger to what is registered for it.
@@ -529,7 +529,7 @@ type Call struct {
 // actions, the commands, the listeners. What Runs has no Path where the project has no such code, as
 // where a route names a method that is gone.
 func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
-	if err := g.readAll(ctx); err != nil {
+	if err := g.ReadAll(ctx); err != nil {
 		return nil, err
 	}
 	calls := slices.Clone(g.missing)
@@ -628,7 +628,7 @@ func (g *Graph) readOthers() (paths []string, err error) {
 // asks for it, as a request does: where a walk From can begin. A file that does something and that
 // nothing is seen to load is taken as a script that is run by itself.
 func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
-	if err := g.readAll(ctx); err != nil {
+	if err := g.ReadAll(ctx); err != nil {
 		return nil, err
 	}
 	var entries []Code

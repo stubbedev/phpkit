@@ -98,7 +98,7 @@ func (g *Graph) Reaching(ctx context.Context, limit Limit, of ...Code) ([]Caller
 // To gives with what Reaching does each place that uses it. Code that no longer is there can be asked
 // for as well, as the calls that are left of it are Open.
 func (g *Graph) To(ctx context.Context, limit Limit, of ...Code) (Callers, error) {
-	if err := g.readAll(ctx); err != nil {
+	if err := g.ReadAll(ctx); err != nil {
 		return Callers{}, err
 	}
 	return g.callers(ctx, limit, of)
@@ -414,8 +414,8 @@ func (c Callers) Open() iter.Seq[Unresolved] {
 	}
 }
 
-// readAll turns the edges of all files around.
-func (g *Graph) readAll(ctx context.Context) error {
+// ReadAll reads the uses in all files, as the first question that needs them all does.
+func (g *Graph) ReadAll(ctx context.Context) error {
 	if g.into != nil {
 		return ctx.Err()
 	}
