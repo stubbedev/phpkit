@@ -42,7 +42,9 @@ jobs:
           - name: fixes and refactorings
             run: go test -race -timeout 600s -p 1 ./fixes ./refactor
           - name: session
-            run: go test -race -timeout 600s -skip "$FLOWS" ./session
+            run: go test -race -timeout 600s -skip "$FLOWS|$CHANGES" ./session
+          - name: session, changes
+            run: go test -race -timeout 600s -run "$CHANGES" ./session
           - name: session, data flow
             run: go test -race -timeout 600s -run "$FLOWS" ./session
           - name: analyzer
@@ -77,6 +79,7 @@ jobs:
           NESTED: ^TestReadsOfNestedCode
           STRAIGHT: ^TestStraight
           FLOWS: ^Test(Origins|Reaches)$
+          CHANGES: ^TestGraphsTakeInChanges$
         run: ${{ matrix.part.run }}
 
   image:
