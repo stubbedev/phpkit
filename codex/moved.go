@@ -56,7 +56,7 @@ func (s *scanner) callableArray(array ast.Array) {
 		return
 	}
 	if name, ok := ast.StringValue(items.At(1).Value(), s.src); ok {
-		s.callableNamed(name, array.Span().Start)
+		s.moves(name, array.Span().Start)
 	}
 }
 
@@ -66,12 +66,8 @@ func (s *scanner) callableString(literal ast.Literal) {
 	}
 	if callable, ok := ast.StringValue(literal.Expr(), s.src); ok {
 		_, name, _ := strings.CutLast(callable, token.TextDoubleColon)
-		s.callableNamed(name, literal.Span().Start)
+		s.moves(name, literal.Span().Start)
 	}
-}
-
-func (s *scanner) callableNamed(method string, at uint32) {
-	s.moving.named = append(s.moving.named, namedMember{name: s.intern(method), class: s.moving.classAt(at)})
 }
 
 func (s *scanner) movedNames() uint32 {

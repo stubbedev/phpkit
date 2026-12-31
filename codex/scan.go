@@ -1271,17 +1271,22 @@ func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) 
 	return s.since(first, len(s.f.params))
 }
 
+// varDoc gives the type that the comment of a property or of constants states, and what else it says.
+func (s *scanner) varDoc(comment ast.Span) (docType types.ID, docs DocFlags) {
+	doc, ok := s.statementDoc(&s.doc, comment)
+	if !ok {
+		return 0, 0
+	}
+	if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
+		docType = s.docType(t.Type)
+	}
+	return docType, docFlags(doc)
+}
+
 func (s *scanner) property(p ast.Property) {
 	vis, set, flags := symbols.PropertyModifiers(p.Modifiers(), s.scope.flags)
 	native := s.native(p.Type())
-	var docType types.ID
-	var docs DocFlags
-	if doc, ok := s.statementDoc(&s.doc, p.Doc()); ok {
-		docs = docFlags(doc)
-		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
-			docType = s.docType(t.Type)
-		}
-	}
+	docType, docs := s.varDoc(p.Doc())
 	hooks, attributes := s.hooks(p.Hooks()), s.attributes(p.Attrs())
 	setParam, throws := s.setHookParam(p.Hooks()), s.hookThrows(p.Hooks())
 	for _, item := range p.Items().All() {
@@ -1397,14 +1402,8 @@ func (s *scanner) hookFlags(h ast.PropertyHook, get bool) StatedFlags {
 func (s *scanner) classConst(c ast.ClassConst) {
 	vis, set, flags := symbols.Modifiers(c.Modifiers())
 	native := s.native(c.Type())
-	var docType types.ID
-	docs := s.attributeFlags(c.Attrs())
-	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
-		docs |= docFlags(doc)
-		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
-			docType = s.docType(t.Type)
-		}
-	}
+	docType, docs := s.varDoc(c.Doc())
+	docs |= s.attributeFlags(c.Attrs())
 	attributes := s.attributes(c.Attrs())
 	for _, item := range c.Items().All() {
 		s.f.members = append(s.f.members, memberRecord{
@@ -1416,14 +1415,8 @@ func (s *scanner) classConst(c ast.ClassConst) {
 }
 
 func (s *scanner) constants(c ast.Const) {
-	var docType types.ID
-	docs := s.attributeFlags(c.Attrs())
-	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
-		docs |= docFlags(doc)
-		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
-			docType = s.docType(t.Type)
-		}
-	}
+	docType, docs := s.varDoc(c.Doc())
+	docs |= s.attributeFlags(c.Attrs())
 	for _, item := range c.Items().All() {
 		if item.IsNil() || item.Name().IsNil() {
 			continue
