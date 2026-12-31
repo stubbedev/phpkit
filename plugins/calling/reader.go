@@ -592,21 +592,24 @@ func (in Reading) receiver(c *Called) {
 		}
 		c.Held = c.Classes
 	}
+	// Held is the same list, so what is added has to go into another one.
+	c.Classes = slices.Clip(c.Classes)
 	for _, use := range in.Uses(c.ID()) {
 		if of, ok := use.Declared(in.Declared); ok && of.Member.Kind() == symbols.Method && (use.Kind == analyzer.UseCall || use.Kind == analyzer.UseCallable) {
 			c.Callee = of.Member
 			if c.Kind() != ast.KindCall && use.Class != token.TextNone && !slices.Contains(c.Classes, use.Class) {
-				c.Classes = append(slices.Clip(c.Classes), use.Class)
+				c.Classes = append(c.Classes, use.Class)
 			}
 		} else if ok && c.Kind() == ast.KindCall {
 			c.Callee = of.Member
 		}
 	}
-	for _, class := range slices.Clone(c.Classes) {
+	c.Held = slices.Clip(c.Held)
+	for _, class := range c.Classes {
 		if k, ok := in.Class(class); ok {
 			for _, behind := range in.behind {
-				c.Classes = append(slices.Clip(c.Classes), behind(k)...)
-				c.Held = append(slices.Clip(c.Held), behind(k)...)
+				others := behind(k)
+				c.Classes, c.Held = append(c.Classes, others...), append(c.Held, others...)
 			}
 		}
 	}
