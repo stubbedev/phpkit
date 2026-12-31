@@ -15,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/compiled"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/internal/treetest"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -254,6 +255,7 @@ func TestLocate(t *testing.T) {
 }
 
 func TestReadAllocatesNothingPerNode(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
 	known, of := declarations(), parsed(t, statements)
 	if got := testing.AllocsPerRun(measured, func() { compiled.Read(of, known) }); got > allocations {
 		t.Errorf(errAllocated, statements, of.Tree.NumNodes(), got)
