@@ -12,3 +12,4 @@ release 12: 20 lines, 0 with comments
   uncoverable
   ignored
   deprecated
+function g from 17 to 17, public, complexity 1: g()

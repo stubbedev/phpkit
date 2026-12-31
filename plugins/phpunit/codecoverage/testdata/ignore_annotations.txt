@@ -12,3 +12,15 @@ release 12: 92 lines, 30 with comments
   uncoverable 11 19 67 77
   ignored 11 12 13 14 15 16 17 24 25 26 27 46 47 48 49 50 51 52 53 54 55 56 57 84 85 86
   deprecated 32 33 34 35 39 40 41 42 67 68 69 72 73 74 89 90 91
+class Ann\WholeClass in "Ann" from 11
+  method a from 13 to 16, public, complexity 1: a()
+class Ann\Methods in "Ann" from 19
+  method ignored from 24 to 27, public, complexity 1: ignored()
+  method deprecated from 32 to 35, public, complexity 1: deprecated()
+  method deprecatedWithLineComment from 39 to 42, public, complexity 1: deprecatedWithLineComment()
+  method lines from 44 to 59, public, complexity 1: lines()
+  method docAfterModifier from 61 to 63, public, complexity 1: docAfterModifier()
+class Ann\DeprecatedEnum in "Ann" from 72
+trait Ann\DeprecatedTrait in "Ann" from 67
+function Ann\f from 84 to 86, public, complexity 1: f()
+function Ann\g from 89 to 91, public, complexity 1: g()

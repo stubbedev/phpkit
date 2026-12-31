@@ -12,3 +12,7 @@ release 12: 14 lines, 0 with comments
   uncoverable 4 6 7
   ignored
   deprecated
+class N\E in "N" from 5
+class N\P in "N" from 7
+  method __construct from 7 to 7, public, complexity 1: __construct($y)
+function h from 12 to 12, public, complexity 1: &h(): ?N\Z

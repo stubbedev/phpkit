@@ -12,3 +12,4 @@ release 12: 2 lines, 1 with comments
   uncoverable
   ignored
   deprecated
+function noTrailingNewline from 2 to 2, public, complexity 1: noTrailingNewline()

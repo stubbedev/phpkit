@@ -12,3 +12,11 @@ release 12: 41 lines, 0 with comments
   uncoverable 8 13
   ignored
   deprecated
+class App\Model\Base in "App\\Model" from 13
+  method make from 15 to 15, protected, complexity 0: make(?Alias $a, Foo|Baz|null $b, Foo&Baz $c, (Foo&Baz)|null $d): static
+  method refs from 17 to 20, public, complexity 1: &refs(int $a, string $rest): ?self
+  method special from 22 to 25, private, complexity 2: special(self $a, parent $b, ?parent $c, SELF|int $d, Fully\Qualified $e, Rel $f, Sub\Qual $g, ?Fully\Q $h, ?Sub\Q $i, ?R $j): mixed
+  method iter from 27 to 30, public, complexity 1: iter(iterable $i, callable $c, array $a, object $o, false|null $f, ?object $x): array
+function App\Model\topLevel from 33 to 36, public, complexity 1: topLevel(?Other\Thing $a, \Other\Foo|\Other\Bar\Baz|null $b, \Other\Foo&\Other\Bar\Baz $c, (\Other\Foo&\Other\Bar\Baz)|null $d, X\Y $x, App\Model\R $r, \App\Model\Sub\Q|int $q): ?Other\Foo
+function App\Model\byRef from 38 to 38, public, complexity 1: &byRef(): \Other\Foo|\App\Model\Bar\Baz|\Fq|\App\Model\Rel
+function App\Model\noTypes from 40 to 40, public, complexity 1: noTypes($a, $b, $c)

@@ -12,3 +12,16 @@ release 12: 47 lines, 16 with comments
   uncoverable 12 14 19 20 21 22 27 32 34 39
   ignored 12 13 14 24 27 28 34 35 36 37 39 40 41
   deprecated
+class T\Dup in "T" from 21
+  method second from 21 to 21, public, complexity 1: second()
+class T\Other1 in "T" from 20
+  method m from 20 to 20, public, complexity 1: m()
+class T\Nested in "T" from 20
+  method n from 20 to 20, public, complexity 1: n()
+class T\En in "T" from 26
+class T\Hk in "T" from 32
+  method p from 39 to 41, public, complexity 1: p($a)
+function T\dnf from 11 to 11, public, complexity 1: dnf((\T\A&\A\B)|null $x): ?int
+function T\attributeWithComment from 13 to 13, public, complexity 1: attributeWithComment()
+function T\docInAttribute from 15 to 15, public, complexity 1: docInAttribute()
+function T\nf from 20 to 20, public, complexity 1: nf()

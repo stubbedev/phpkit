@@ -12,3 +12,12 @@ release 12: 32 lines, 0 with comments
   uncoverable 9 11 16 25
   ignored
   deprecated
+class N1\Dup in "N1" from 11
+  method b from 11 to 11, public, complexity 1: b()
+class N1\InFunction in "N1" from 16
+class N2\Dup in "N2" from 25
+function N1\cond from 31 to 31, public, complexity 1: cond()
+function N1\outer from 14 to 21, public, complexity 1: outer()
+function N1\inner from 15 to 17, public, complexity 1: inner()
+function N1\inClosure from 19 to 19, public, complexity 1: inClosure()
+function N2\outer from 27 to 27, public, complexity 1: outer()

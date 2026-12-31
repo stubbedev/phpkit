@@ -12,3 +12,5 @@ release 12: 38 lines, 7 with comments
   uncoverable 34
   ignored
   deprecated
+class EmptyClass in "" from 34
+function empty_body from 29 to 32, public, complexity 1: empty_body()

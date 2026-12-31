@@ -12,3 +12,6 @@ release 12: 32 lines, 9 with comments
   uncoverable 9
   ignored
   deprecated
+class C in "" from 9
+function a from 2 to 4, public, complexity 1: a()
+function b from 5 to 8, public, complexity 1: b()

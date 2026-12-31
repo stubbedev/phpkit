@@ -12,3 +12,4 @@ release 12: 3 lines, 1 with comments
   uncoverable 2
   ignored
   deprecated
+class A in "" from 2

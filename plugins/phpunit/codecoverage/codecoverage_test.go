@@ -28,8 +28,16 @@ const (
 	ignored      = "  ignored"
 	deprecated   = "  deprecated"
 	oneLine      = " %d"
+	tokenSource  = "testdata/tokens/lines.php"
+	tokenGolden  = "testdata/tokens/lines.txt"
+	tokenLine    = "%d %s %q\n"
+	unitLine     = "%s %s in %q from %d\n"
+	methodLine   = "  method %s from %d to %d, %s, complexity %d: %s\n"
+	functionLine = "function %s from %d to %d, %s, complexity %d: %s\n"
 	errNoSources = "no sources match %s"
 )
+
+var unitKinds = map[codecoverage.UnitKind]string{codecoverage.ClassUnit: token.TextClass, codecoverage.TraitUnit: token.TextTrait}
 
 var releases = map[codecoverage.Release]string{codecoverage.Release12: releaseOld, codecoverage.Release14: releaseNew}
 
@@ -52,6 +60,21 @@ func rendered(b *strings.Builder, release codecoverage.Release, is codecoverage.
 	}
 }
 
+func declared(b *strings.Builder, units codecoverage.Units) {
+	callable := func(format string, c *codecoverage.Callable) {
+		fmt.Fprintf(b, format, c.Name, c.Start, c.End, c.Visibility, c.Complexity, c.Signature)
+	}
+	for _, u := range units.Classes {
+		fmt.Fprintf(b, unitLine, unitKinds[u.Kind], u.Name, u.Namespace, u.Start)
+		for i := range u.Methods {
+			callable(methodLine, &u.Methods[i])
+		}
+	}
+	for i := range units.Functions {
+		callable(functionLine, &units.Functions[i])
+	}
+}
+
 func TestReadSaysWhatPHPCodeCoverageSays(t *testing.T) {
 	paths, err := filepath.Glob(sources)
 	if err != nil || len(paths) == 0 {
@@ -69,7 +92,20 @@ func TestReadSaysWhatPHPCodeCoverageSays(t *testing.T) {
 			for _, release := range []codecoverage.Release{codecoverage.Release14, codecoverage.Release12} {
 				rendered(&b, release, codecoverage.Read(tree, string(src), release))
 			}
+			declared(&b, codecoverage.Declared(tree, string(src)))
 			golden.Check(t, strings.TrimSuffix(path, filepath.Ext(path))+goldenSuffix, b.String())
 		})
 	}
+}
+
+func TestSourceTokens(t *testing.T) {
+	src, err := os.ReadFile(tokenSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	for is := range codecoverage.Source(string(src), token.PHP85) {
+		fmt.Fprintf(&b, tokenLine, is.Line, is.Name, is.Text)
+	}
+	golden.Check(t, tokenGolden, b.String())
 }

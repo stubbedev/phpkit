@@ -12,3 +12,11 @@ release 12: 77 lines, 0 with comments
   uncoverable
   ignored
   deprecated
+function a from 2 to 6, public, complexity 1: a()
+function b from 7 to 30, public, complexity 8: b($x)
+function c from 31 to 39, public, complexity 3: c($x)
+function d from 40 to 45, public, complexity 2: d()
+function e from 46 to 51, public, complexity 1: e()
+function f from 52 to 59, public, complexity 2: f($x)
+function g from 60 to 66, public, complexity 3: g($x)
+function h from 67 to 74, public, complexity 2: h()

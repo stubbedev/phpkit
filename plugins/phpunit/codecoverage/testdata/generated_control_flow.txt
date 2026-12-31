@@ -12,3 +12,6 @@ release 12: 84 lines, 2 with comments
   uncoverable 2
   ignored
   deprecated
+class C0 in "" from 2
+  method m0 from 3 to 10, public, complexity 2: m0($x, $y)
+  method m1 from 11 to 82, public, complexity 25: m1($x, $y)

@@ -12,3 +12,15 @@ release 12: 18 lines, 0 with comments
   uncoverable 2 3 4
   ignored
   deprecated
+class Abs in "" from 2
+  method a from 2 to 2, public, complexity 0: a(): void
+  method b from 2 to 2, public, complexity 1: b(): void
+class Impl in "" from 4
+  method a from 5 to 5, public, complexity 1: a(): void
+  method m from 6 to 6, public, complexity 3: m(int $a): string
+  method n from 7 to 7, public, complexity 1: n()
+  method __get from 9 to 9, public, complexity 1: __get($n)
+  method noVisibility from 10 to 10, public, complexity 1: noVisibility()
+  method staticNoVisibility from 11 to 11, public, complexity 1: staticNoVisibility()
+  method fps from 12 to 12, protected, complexity 1: fps()
+function g from 14 to 14, public, complexity 2: g()

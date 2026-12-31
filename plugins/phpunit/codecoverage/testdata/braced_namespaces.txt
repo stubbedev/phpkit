@@ -12,3 +12,6 @@ release 12: 13 lines, 3 with comments
   uncoverable 4 8
   ignored
   deprecated
+class A\X in "A" from 4
+class Y in "" from 8
+function g from 9 to 9, public, complexity 1: g(A\X $x, X $y): A\X

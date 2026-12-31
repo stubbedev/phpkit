@@ -12,3 +12,5 @@ release 12: 28 lines, 2 with comments
   uncoverable 2 7
   ignored
   deprecated
+class Hooks in "" from 2
+  method __construct from 4 to 9, public, complexity 1: __construct(int $a, ?string $b, string $c)

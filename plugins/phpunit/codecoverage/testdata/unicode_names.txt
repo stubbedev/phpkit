@@ -12,3 +12,6 @@ release 12: 6 lines, 1 with comments
   uncoverable 4
   ignored 4
   deprecated
+class Ünï\Cödé\Ñame in "Ünï\\Cödé" from 4
+  method möthod from 4 to 4, public, complexity 1: möthod(Ñame $ä, Ünï\X $ö): Ñame
+function Ünï\Cödé\fünc from 5 to 5, public, complexity 1: fünc(Ünï\Cödé\Ñame $x): ?Ünï\Cödé\Ñame

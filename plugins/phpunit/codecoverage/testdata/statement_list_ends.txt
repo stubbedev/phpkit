@@ -12,3 +12,7 @@ release 12: 59 lines, 29 with comments
   uncoverable 41 53 55
   ignored
   deprecated
+class C in "" from 41
+  method m from 43 to 44, public, complexity 1: m()
+class E in "" from 51
+trait T in "" from 55

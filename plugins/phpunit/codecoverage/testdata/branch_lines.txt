@@ -12,3 +12,10 @@ release 12: 89 lines, 3 with comments
   uncoverable 2 62
   ignored
   deprecated
+class A in "" from 2
+  method __construct from 14 to 17, public, complexity 1: __construct(int $a, int $b)
+  method m from 18 to 55, public, complexity 8: m(int $x): int
+  method n from 56 to 56, public, complexity 0: n()
+  method empty from 57 to 59, public, complexity 1: empty(): void
+  method oneLine from 60 to 60, public, complexity 1: oneLine(): void
+function z from 66 to 69, public, complexity 1: z()

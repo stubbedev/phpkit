@@ -12,3 +12,8 @@ release 12: 13 lines, 6 with comments
   uncoverable
   ignored 2 6 7 8 9 10
   deprecated
+function a from 3 to 3, public, complexity 1: a()
+function b from 5 to 5, public, complexity 1: b()
+function c from 7 to 7, public, complexity 1: c()
+function d from 9 to 9, public, complexity 1: d()
+function e from 11 to 11, public, complexity 1: e()

@@ -12,3 +12,6 @@ release 12: 69 lines, 22 with comments
   uncoverable 45
   ignored
   deprecated
+class C\K in "C" from 45
+  method m from 50 to 54, public, complexity 1: m()
+function C\f from 41 to 44, public, complexity 1: f($a): int

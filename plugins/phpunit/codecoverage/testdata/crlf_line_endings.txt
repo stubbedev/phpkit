@@ -12,3 +12,5 @@ release 12: 15 lines, 6 with comments
   uncoverable 5
   ignored
   deprecated
+class Crlf in "" from 5
+  method a from 8 to 13, public, complexity 1: a()

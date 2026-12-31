@@ -12,3 +12,15 @@ release 12: 55 lines, 0 with comments
   uncoverable 25 34 36
   ignored
   deprecated
+class E\Suit in "E" from 4
+  method color from 13 to 20, public, complexity 4: color(): string
+  method jsonSerialize from 22 to 22, public, complexity 1: jsonSerialize(): mixed
+class E\UsesTraits in "E" from 36
+  method f from 40 to 53, public, complexity 10: f($x)
+trait E\Helper in "E" from 25
+  method a from 27 to 27, public, complexity 5: a()
+  method b from 28 to 28, protected, complexity 4: b()
+  method c from 29 to 29, private, complexity 3: c()
+  method d from 30 to 30, public, complexity 0: d()
+  method e from 31 to 31, public, complexity 3: e()
+trait E\Second in "E" from 34

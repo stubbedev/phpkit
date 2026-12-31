@@ -12,3 +12,4 @@ release 12: 26 lines, 7 with comments
   uncoverable
   ignored
   deprecated
+function inTemplate from 19 to 23, public, complexity 1: inTemplate()

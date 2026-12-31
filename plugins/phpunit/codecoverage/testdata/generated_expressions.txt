@@ -12,3 +12,5 @@ release 12: 107 lines, 7 with comments
   uncoverable 105
   ignored
   deprecated
+class C2 in "" from 105
+function f1 from 94 to 104, public, complexity 4: f1($x, $y)
