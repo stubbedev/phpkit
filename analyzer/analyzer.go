@@ -180,7 +180,7 @@ type Analyzer struct {
 	lambdaHeld       []types.Type
 	laterWrites      []implicitWrite
 	outwritten       map[ast.NodeID]bool
-	onlyReads        map[readVariable]bool
+	holderUses       map[readVariable]holderUses
 	handedItems      holderCall
 	passes           passedFilled
 	receiversHeld    []ast.NodeID
@@ -490,7 +490,7 @@ func (a *Analyzer) begin(in Input) {
 	clear(a.leaked)
 	clear(a.ranHooks)
 	clear(a.outwritten)
-	clear(a.onlyReads)
+	clear(a.holderUses)
 	a.handedItems, a.passes = holderCall{}, passedFilled{}
 	a.ranImplicitly, a.implicitWrites, a.laterWrites, a.within = false, a.implicitWrites[:0], a.laterWrites[:0], nil
 	a.passedUses.reset()

@@ -34,6 +34,12 @@ ofQuery -
 pastForeignCode Proven
 ofOwnMap Proven
 pastReassigning -
+beforeLending Proven
+pastLending -
+pastLendingAnother -
+lentRoundBefore -
+pastLendingAtOnce -
+lentBeforeGoto -
 besideArguments -
 ofUnguardedParts -
 inAPart Proven

@@ -193,6 +193,67 @@ final class Digest
         }
     }
 
+    public function lent(int $times): void
+    {
+        $posts = Post::query()->get();
+        if ($posts->isEmpty()) {
+            return;
+        }
+        $this->touch();
+        foreach ($posts as $beforeLending) {
+        }
+        $this->kept = $posts;
+        $this->touch();
+        foreach ($posts as $pastLending) {
+        }
+        $posts = Post::query()->get();
+        if ($posts->isEmpty()) {
+            return;
+        }
+        $this->touch();
+        foreach ($posts as $pastLendingAnother) {
+        }
+    }
+
+    public function lentInLoop(int $times): void
+    {
+        $posts = Post::query()->get();
+        if ($posts->isEmpty()) {
+            return;
+        }
+        for ($i = 0; $i < $times; $i++) {
+            $this->touch();
+            foreach ($posts as $lentRoundBefore) {
+            }
+            $this->kept = $posts;
+        }
+    }
+
+    public function lentAtOnce(): void
+    {
+        $posts = Post::query()->get();
+        if ($posts->isEmpty()) {
+            return;
+        }
+        $titles = $posts->map(fn (Post $post) => $this->drain($posts));
+        foreach ($posts as $pastLendingAtOnce) {
+        }
+    }
+
+    public function lentByGoto(): void
+    {
+        $posts = Post::query()->get();
+        if ($posts->isEmpty()) {
+            return;
+        }
+        again:
+        $this->touch();
+        foreach ($posts as $lentBeforeGoto) {
+        }
+        $this->kept = $posts;
+        goto again;
+    }
+
     public function held(): void
     {
         $posts = Post::query()->get();

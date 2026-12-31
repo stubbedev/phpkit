@@ -534,62 +534,95 @@ type readVariable struct {
 	name string
 }
 
-// onlyRead tells whether the body at hand uses a variable for nothing but to call methods on it
-// that a HolderExtension names, to go over it and to give it another value.
-func (a *Analyzer) onlyRead(name string) bool {
-	if a.fn.body.IsNil() {
-		return false
-	}
-	at := readVariable{a.fn.body.ID(), name}
-	reads, known := a.onlyReads[at]
-	if !known {
-		reads = a.readsOnly(a.fn.body.Node(), name)
-		if a.onlyReads == nil {
-			a.onlyReads = map[readVariable]bool{}
-		}
-		a.onlyReads[at] = reads
-	}
-	return reads
+// holderUse is a place where a body names a variable, and the outermost loop around it if any.
+type holderUse struct {
+	at, loop ast.Span
+	// lends tells that the use may give the object of the variable to other code.
+	lends bool
 }
 
-func (a *Analyzer) readsOnly(body ast.Node, name string) bool {
-	others, hidden := 0, false
+func (u holderUse) repeatsWith(at ast.Span) bool {
+	return u.loop.Start <= at.Start && at.End <= u.loop.End
+}
+
+// holderUses are the uses of a variable in a body, or untold where it may be used unnamed.
+type holderUses struct {
+	uses   []holderUse
+	untold bool
+}
+
+// onlyRead tells whether the body at hand has used a variable, once the statement at hand is over,
+// for nothing but to call methods on it that a HolderExtension names, to go over it and to give it
+// another value. The body of an arrow function has no statement, so there every use counts.
+func (a *Analyzer) onlyRead(name string) bool {
+	found, at := a.usesOf(name), a.flow.stmt
+	return !found.untold && !slices.ContainsFunc(found.uses, func(u holderUse) bool {
+		return u.lends && (at == ast.Span{} || u.at.Start < at.End || u.repeatsWith(at))
+	})
+}
+
+func (a *Analyzer) usesOf(name string) holderUses {
+	if a.fn.body.IsNil() {
+		return holderUses{untold: true}
+	}
+	at := readVariable{a.fn.body.ID(), name}
+	found, known := a.holderUses[at]
+	if !known {
+		found = a.findUses(a.fn.body.Node(), name)
+		if a.holderUses == nil {
+			a.holderUses = map[readVariable]holderUses{}
+		}
+		a.holderUses[at] = found
+	}
+	return found
+}
+
+func (a *Analyzer) findUses(body ast.Node, name string) (found holderUses) {
+	var loop ast.Span
+	var reads []ast.NodeID
 	is := func(e ast.Expr) bool {
 		v, ok := ast.As[ast.Variable](e)
 		return ok && ast.VariableName(a.src.Text, v) == name
 	}
 	ast.Walk(body, func(n ast.Node) bool {
 		switch n.Kind() {
-		case ast.KindVariable:
-			if ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == name {
-				others++
+		case ast.KindFor, ast.KindForeach, ast.KindWhile, ast.KindDoWhile:
+			if n.Span().Start >= loop.End {
+				loop = n.Span()
 			}
-		case ast.KindVariableVariable, ast.KindInclude, ast.KindEval:
-			hidden = true
+		}
+		switch n.Kind() {
+		case ast.KindVariable:
+			if v := ast.Narrow[ast.Variable](n); ast.VariableName(a.src.Text, v) == name {
+				use := holderUse{at: n.Span(), lends: !slices.Contains(reads, n.ID())}
+				if n.Span().Start < loop.End {
+					use.loop = loop
+				}
+				found.uses = append(found.uses, use)
+			}
+		case ast.KindVariableVariable, ast.KindInclude, ast.KindEval, ast.KindGoto:
+			found.untold = true
 		case ast.KindCall:
 			c := ast.Narrow[ast.Call](n)
-			hidden = hidden || slices.ContainsFunc(scopeBoundFunctions[:], func(function string) bool { return a.callsNamed(c, function) })
+			found.untold = found.untold || slices.ContainsFunc(scopeBoundFunctions[:], func(function string) bool { return a.callsNamed(c, function) })
 		case ast.KindMethodCall:
 			m := ast.Narrow[ast.MethodCall](n)
 			if method, ok := codex.MemberName(m.Name(), a.src.Text); ok && is(m.Object()) && !m.Args().RestPlaceholder() && a.hooks.holders.methods[token.ToLowerASCII(method)] != nil {
-				others--
+				reads = append(reads, m.Object().ID())
 			}
 		case ast.KindForeach:
 			f := ast.Narrow[ast.Foreach](n)
-			if !f.ByRef() && is(f.Subject()) {
-				others--
-			}
-			if !f.ByRef() && is(f.Value()) {
-				others--
+			if !f.ByRef() {
+				reads = append(reads, f.Subject().ID(), f.Value().ID())
 			}
 		case ast.KindAssign:
-			if as := ast.Narrow[ast.Assign](n); as.Op() == token.Equals && !as.ByRef() && is(as.Target()) {
-				others--
+			if as := ast.Narrow[ast.Assign](n); as.Op() == token.Equals && !as.ByRef() {
+				reads = append(reads, as.Target().ID())
 			}
 		}
-		return !hidden
+		return !found.untold
 	})
-	return !hidden && others == 0
+	return found
 }
 
 // forgetCaptured forgets in a lambda what is known of the items of what it captures: it may run

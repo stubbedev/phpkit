@@ -29,6 +29,7 @@ type flow struct {
 	last       ast.NodeID
 	introduced ast.NodeID
 	statement  ast.NodeID
+	stmt       ast.Span
 	voided     ast.NodeID
 	unreached  bool
 	unused     []ast.NodeID

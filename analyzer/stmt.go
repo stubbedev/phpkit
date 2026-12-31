@@ -42,7 +42,10 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 		a.flow.spared = token.TextNone
 		a.takesSpared(st, spared, s)
 	}
+	outerStmt := a.flow.stmt
+	a.flow.stmt = st.Span()
 	a.dispatch(st, s)
+	a.flow.stmt = outerStmt
 	if st.Kind() != ast.KindIf {
 		a.flow.spared = a.sparedBySaving(st, s)
 	}
