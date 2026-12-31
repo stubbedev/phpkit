@@ -176,8 +176,8 @@ func (n *frameworkNames) addUnanalysed(s *Session, of plugins.Project, analysed 
 	}
 	list := func() ([]string, error) {
 		return slices.DeleteFunc(slices.Clone(paths), func(path string) bool {
-			id, held := s.at[hostfs.Key(path)]
-			return held && s.files[id].input.Tree != nil
+			_, held := s.at[hostfs.Key(path)]
+			return held
 		}), nil
 	}
 	for _, code := range n.Code {
@@ -366,14 +366,14 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 	}
 	var opened *phpfile.File
 	for _, source := range n.Code {
-		if !source.In(f.path, f.input.Src) {
+		if !source.In(f.path, f.body.src) {
 			continue
 		}
 		if opened == nil {
-			opened = phpfile.New(f.path, f.input.Src, f.input.Tree, f.input.Names).Holding(func(class, name string) (string, bool) {
+			opened = f.opened().Holding(func(class, name string) (string, bool) {
 				found.borrows = true
 				if token.IsClassFetchWord(class) {
-					class = onlyClass(f.input.Scan)
+					class = onlyClass(f.scan)
 				}
 				return n.constant(class, name)
 			}).Beside(func(class string) (*phpfile.File, bool) {
@@ -382,7 +382,7 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 				if !ok {
 					return nil, false
 				}
-				return phpfile.New(other.path, other.input.Src, other.input.Tree, other.input.Names), true
+				return other.opened(), true
 			})
 		}
 		of := sourceNames{kind: source.Kind, path: f.path}

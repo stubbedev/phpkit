@@ -6,7 +6,6 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
-	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins/naming"
 )
@@ -125,14 +124,10 @@ func (s *Session) asks(by, of string, what analyzer.Ask) {
 	}
 }
 
-func (r scanned) version() codex.FileVersion {
-	return codex.FileVersion{Table: r.table, Scan: r.input.Scan}
-}
-
 // renewed applies a change and names the files to analyse again: the one that changed, those
 // that asked for what is another now, and those that rest on the bodies of any of these.
-func (s *Session) renewed(path string, read scanned, apply func() update) update {
-	was, is := s.codebase.FileVersion(path), read.version()
+func (s *Session) renewed(path string, read scanned, apply func() []string) (done Change) {
+	was, is := s.codebase.FileVersion(path), read.FileVersion
 	place, held := s.at[hostfs.Key(path)]
 	doElse := was.Scan == nil || is.Scan == nil || !was.Scan.DeclaresAs(is.Scan) || !was.Scan.BodiesDoAs(is.Scan)
 	unknown := !held && was.Table != nil || doElse && s.codebase.BodiesRead(path)
@@ -146,7 +141,7 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 		including = s.includers(path)
 	}
 	said := s.names.saidBefore(path)
-	done := apply()
+	done.Classes = apply()
 	named := s.checkedAnew(said)
 	if was.Table == nil {
 		including = s.includers(path)
@@ -170,7 +165,7 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 		}
 	}
 	for _, id := range s.at {
-		if s.files[id].path == path || changed.Concerns(s.files[id].input.Asks) {
+		if s.files[id].path == path || changed.Concerns(s.files[id].asks) {
 			reached.add(id)
 		}
 	}
@@ -184,8 +179,8 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 func (s *Session) asksAnew(files []uint32) []string {
 	paths := make([]string, 0, len(files))
 	for _, id := range files {
-		if f := &s.files[id]; f.input.Asks != nil {
-			f.input.Asks.Forget()
+		if f := &s.files[id]; f.asks != nil {
+			f.asks.Forget()
 			s.renders.renew(f.path)
 			paths = append(paths, f.path)
 		}

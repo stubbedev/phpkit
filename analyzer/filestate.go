@@ -8,6 +8,7 @@ func (a *Analyzer) leaveFile() {
 	a.tree, a.file, a.language, a.src, a.fn = nil, nil, nil, codex.Source{}, function{}
 	clear(a.shapes)
 	clear(a.bodiless)
+	clear(a.loaded)
 	wipe(&a.anonymous)
 	wipe(&a.argBuf)
 	wipe(&a.pairs)

@@ -197,7 +197,8 @@ func (f *Flow) first(path string, of ast.NodeID) cellID {
 	at := cellKey{kind: cellValue, path: path, at: uint32(of)}
 	f.s.Read(func(Declarations) {
 		if held, err := f.s.file(path); err == nil {
-			if n := held.input.Tree.Node(of); n.Kind() == ast.KindParam {
+			tree, _ := held.read()
+			if n := tree.Node(of); n.Kind() == ast.KindParam {
 				at = cellKey{kind: cellParam, path: path, at: n.Span().Start}
 			}
 		}

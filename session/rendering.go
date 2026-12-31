@@ -211,7 +211,7 @@ func (s *Session) readRendered() {
 	}
 	found := make([][]templateName, len(unread))
 	parallel.For(len(unread), renderingGrain, func(int) func(int) {
-		return func(i int) { found[i] = s.renders.written(unread[i].input) }
+		return func(i int) { found[i] = s.renders.written(unread[i].input()) }
 	})
 	for i, f := range unread {
 		s.renders.named[hostfs.Key(f.path)] = found[i]
@@ -225,13 +225,13 @@ func (s *Session) renderedBy(path string) (templates []string) {
 	if !held || len(s.renders.named) == 0 {
 		return nil
 	}
-	names := s.renders.written(s.files[id].input)
+	names := s.renders.written(s.files[id].input())
 	if len(names) == 0 {
 		return nil
 	}
 	for _, id := range s.at {
 		f := &s.files[id]
-		if f.input.Tree.Template != nil && slices.ContainsFunc(s.names.ofTemplate(f.path), func(name templateName) bool { return slices.Contains(names, name) }) {
+		if f.body.template && slices.ContainsFunc(s.names.ofTemplate(f.path), func(name templateName) bool { return slices.Contains(names, name) }) {
 			templates = append(templates, f.path)
 		}
 	}
@@ -378,7 +378,7 @@ func (s *Session) renderedFrom(template, file string) bool {
 			continue
 		}
 		seen[at] = struct{}{}
-		if f, err := s.file(at); err != nil || f.input.Tree.Template == nil {
+		if f, err := s.file(at); err != nil || !f.body.template {
 			continue
 		}
 		for _, name := range s.names.ofTemplate(at) {
@@ -397,7 +397,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 		if err != nil {
 			return
 		}
-		in := f.input
+		in := f.input()
 		if !bare {
 			in = s.withPassed(in)
 		}

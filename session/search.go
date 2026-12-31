@@ -109,9 +109,9 @@ func (s *Session) naming(in Search, search *referenceSearch, asked []Symbol) []s
 				return
 			}
 			if language := analyzer.TemplateLanguageOf(languages, paths[i]); language != nil {
-				wanted[i] = written.inTemplate(f.input.Src, language)
+				wanted[i] = written.inTemplate(f.body.src, language)
 			} else {
-				wanted[i] = written.in(f.input.Src)
+				wanted[i] = written.in(f.body.src)
 			}
 		}
 	})

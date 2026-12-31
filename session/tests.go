@@ -70,15 +70,16 @@ type testFiles struct{ session *Session }
 
 func (f testFiles) File(path string) (tests.File, error) {
 	if held, err := f.session.file(path); err == nil {
-		return tests.File{Path: held.path, Src: held.input.Src, Tree: held.input.Tree, Names: held.input.Names}, nil
+		tree, resolved := held.read()
+		return tests.File{Path: held.path, Src: held.body.src, Tree: tree, Names: resolved}, nil
 	}
 	src, err := hostfs.ReadString(f.session.host, path)
 	if err != nil {
 		return tests.File{}, hostfs.ReadError(path, err)
 	}
-	read, err := f.session.templates.read(path, src, f.session.version)
+	read, err := f.session.templates.read(path, src)
 	if err != nil {
 		return tests.File{}, err
 	}
-	return tests.File{Path: path, Src: src, Tree: read.input.Tree, Names: read.input.Names}, nil
+	return tests.File{Path: path, Src: src, Tree: read.Tree, Names: read.Names}, nil
 }

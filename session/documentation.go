@@ -152,7 +152,8 @@ func (d documenting) at(l Location) (out comment, err error) {
 		return comment{}, nil
 	}
 	if f, err := d.s.file(l.Path); err == nil {
-		return documented(f.input.Tree, f.input.Src, l.Span), nil
+		tree, _ := f.read()
+		return documented(tree, f.body.src, l.Span), nil
 	}
 	src, declared := d.s.declared[l.Path]
 	if !declared {

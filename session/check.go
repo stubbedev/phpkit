@@ -52,12 +52,12 @@ func (s *Session) costs(paths []string) []int {
 			continue
 		}
 		users := 1
-		for k := range f.input.Scan.Classes() {
+		for k := range f.scan.Classes() {
 			if k.Kind() == symbols.Trait {
 				users = max(users, len(s.codebase.TraitUsersWithin(k.Name(), s.analysed)))
 			}
 		}
-		costs[i] = users * len(f.input.Src)
+		costs[i] = users * len(f.body.src)
 	}
 	return costs
 }

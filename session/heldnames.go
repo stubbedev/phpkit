@@ -169,7 +169,7 @@ func (s *Session) writtenAs(of NameKey) []string {
 	s.gate.read()
 	defer s.gate.leave()
 	for _, id := range s.at {
-		scan := s.files[id].input.Scan
+		scan := s.files[id].scan
 		for constant := range scan.Constants() {
 			if holds(constant.Value()) {
 				needles = append(needles, constant.Name())
@@ -193,7 +193,7 @@ func (s *Session) declaring(class string) (*file, bool) {
 		return nil, false
 	}
 	id, held := s.at[hostfs.Key(k.Decl().File().Path())]
-	if !held || s.files[id].input.Tree == nil {
+	if !held {
 		return nil, false
 	}
 	return &s.files[id], true

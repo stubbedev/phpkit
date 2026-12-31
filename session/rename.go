@@ -191,21 +191,22 @@ func (s *Session) meansElse(renamed, was Symbol, out Renaming) error {
 			return err
 		}
 		edits := out.Edits[path]
-		for id, r := range f.input.Names.All() {
+		tree, resolved := f.read()
+		for id, r := range resolved.All() {
 			if namedSymbols[r.Symbol] != renamed.Kind || r.Role != names.Reference {
 				continue
 			}
 			if r.Fallback && renamed.sameName(r.Name) {
 				return takenAt(path)
 			}
-			written := f.input.Tree.Node(id).Span().Text(f.input.Src)
+			written := tree.Node(id).Span().Text(f.body.src)
 			first, _, _ := strings.Cut(written, token.TextNamespaceSeparator)
 			if len(edits) > 0 && !was.sameName(r.Name) && (Symbol{Kind: renamed.Kind, Name: short}).sameName(first) {
 				return takenAt(path)
 			}
 		}
 		for _, edit := range edits {
-			if target, ok := f.input.Names.Imported(resolvedSymbols[renamed.Kind], short, edit.Span.Start); ok && !was.sameName(target) {
+			if target, ok := resolved.Imported(resolvedSymbols[renamed.Kind], short, edit.Span.Start); ok && !was.sameName(target) {
 				return takenAt(path)
 			}
 		}

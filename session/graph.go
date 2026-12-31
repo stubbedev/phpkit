@@ -347,7 +347,7 @@ func (g *Graph) reading(path string, use func(in *codex.Codebase)) {
 		if !held {
 			view = g.s.codebase.View(nil)
 		}
-		view.Keep(f.input.Asks)
+		view.Keep(f.asks)
 		use(view)
 		view.Keep(nil)
 		g.views.Put(view)

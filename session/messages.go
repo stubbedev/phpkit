@@ -9,7 +9,7 @@ const (
 	errOpen        = "opening %s: %w"
 	errSet         = "setting %s: %w"
 	errRemove      = "removing %s: %w"
-	errRelease     = "releasing what %s held: %w"
+	errReadAgain   = "reading the tree of %s again: %w"
 	errIssues      = "analysing %s: %w"
 	errInspect     = "inspecting %s: %w"
 	errDocs        = "reading the docblock of %s: %w"

@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
-	"sync/atomic"
 
 	memory "github.com/stubbedev/memory-go"
 
@@ -36,8 +35,9 @@ import (
 // ones and hold back the next. What a lookup returns is a snapshot, which
 // later updates leave as it is.
 //
-// A session keeps the source, tree and names of the analysed files only. Of
-// every other file it keeps the declarations.
+// A session keeps the source of the analysed files only, and reads their trees
+// and names again when they are needed. Of every other file it keeps the
+// declarations.
 type Session struct {
 	version token.Version
 	config  analyzer.Config
@@ -61,17 +61,11 @@ type Session struct {
 	offered   func() []Completion
 	names     *frameworkNames
 	calls     *calling.Reader
-	templates templates
+	templates *templates
 	renders   *renders
 	runners   []tests.Runner
 	// environment are the patterns of plugins.Facts.
 	environment []string
-}
-
-type file struct {
-	path  string
-	input analyzer.Input
-	lent  uint32
 }
 
 type analyzers struct {
@@ -149,7 +143,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: added.templates, runners: added.runners, environment: added.environment}
+	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {
@@ -170,7 +164,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		s.codebase.SupplyClasses(added.classSource(index))
 	}
 	for _, src := range added.declared {
-		declared, err := added.templates.declare(src.Path, src.Src, root.Version)
+		declared, err := s.templates.declare(src.Path, src.Src)
 		if err != nil {
 			return nil, fmt.Errorf(errDeclare, root.Dir, err)
 		}
@@ -200,24 +194,25 @@ func aliasesOf(in *codex.Codebase, classes []string) codex.GlobalAliases {
 	return aliases
 }
 
+// scanned is what a file declares, with its body if it is analysed.
 type scanned struct {
-	table *symbols.Table
-	input analyzer.Input
+	codex.FileVersion
+	template bool
+	body     *body
 }
 
 // templates are the languages other than PHP that files of the project are in.
 type templates struct {
 	plugins.Templates
+	version token.Version
 	aliases codex.GlobalAliases
 }
 
-func (t templates) declare(path, src string, version token.Version) (scanned, error) {
+func (t *templates) declare(path, src string) (scanned, error) {
 	var out scanned
-	err := t.Inspect(path, src, version, func(tree *ast.File) {
-		names.Inspect(tree, src, func(resolved *names.Table) {
-			out.table = symbols.Build(tree, src, resolved)
-			out.input.Scan = t.aliases.Scan(path, tree, src, resolved, out.table)
-		})
+	err := t.Inspect(path, src, t.version, func(tree *ast.File) {
+		out.template = tree.Template != nil
+		names.Inspect(tree, src, func(resolved *names.Table) { out.FileVersion = t.scan(path, src, tree, resolved) })
 	})
 	if err != nil {
 		return scanned{}, parser.FileError(path, err)
@@ -225,14 +220,26 @@ func (t templates) declare(path, src string, version token.Version) (scanned, er
 	return out, nil
 }
 
-func (t templates) read(path, src string, version token.Version) (scanned, error) {
-	tree, err := t.Parse(path, src, version)
+func (t *templates) scan(path, src string, tree *ast.File, resolved *names.Table) codex.FileVersion {
+	table := symbols.Build(tree, src, resolved)
+	return codex.FileVersion{Table: table, Scan: t.aliases.Scan(path, tree, src, resolved, table)}
+}
+
+// analyse is declare for a file whose body is kept.
+func (t *templates) analyse(path, src string) (scanned, error) {
+	out, err := t.declare(path, src)
+	out.body = &body{src: src, template: out.template, in: t}
+	return out, err
+}
+
+// read gives a file that the session does not have.
+func (t *templates) read(path, src string) (analyzer.Input, error) {
+	tree, err := t.Parse(path, src, t.version)
 	if err != nil {
-		return scanned{}, parser.FileError(path, err)
+		return analyzer.Input{}, parser.FileError(path, err)
 	}
 	resolved := names.Resolve(tree, src)
-	table := symbols.Build(tree, src, resolved)
-	return scanned{table: table, input: analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: t.aliases.Scan(path, tree, src, resolved, table)}}, nil
+	return analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: t.scan(path, src, tree, resolved).Scan}, nil
 }
 
 func (s *Session) scan(sources []string, analysed func(path string) bool) error {
@@ -240,7 +247,7 @@ func (s *Session) scan(sources []string, analysed func(path string) bool) error 
 	errs := make([]error, len(sources))
 	parallel.For(len(sources), 1, func(int) func(int) {
 		r := hostfs.NewReader(s.host)
-		return func(i int) { out[i], errs[i] = s.templates.readFile(r, sources[i], s.version, analysed(sources[i])) }
+		return func(i int) { out[i], errs[i] = s.templates.readFile(r, sources[i], analysed(sources[i])) }
 	})
 	if err := errors.Join(errs...); err != nil {
 		return err
@@ -251,15 +258,15 @@ func (s *Session) scan(sources []string, analysed func(path string) bool) error 
 	return nil
 }
 
-func (t templates) readFile(r *hostfs.Reader, path string, version token.Version, analysed bool) (scanned, error) {
+func (t *templates) readFile(r *hostfs.Reader, path string, analysed bool) (scanned, error) {
 	data, err := r.Read(path)
 	if err != nil {
 		return scanned{}, hostfs.ReadError(path, err)
 	}
 	if analysed {
-		return t.read(path, string(data), version)
+		return t.analyse(path, string(data))
 	}
-	return t.declare(path, memory.BorrowString(data), version)
+	return t.declare(path, memory.BorrowString(data))
 }
 
 // Change is what an update touches.
@@ -276,28 +283,24 @@ type Change struct {
 	Files []string
 }
 
-type update struct {
-	Change
-	replaced *ast.File
-}
-
-func (s *Session) set(path string, read scanned) update {
-	s.index.Set(path, read.table)
-	out := update{Classes: s.codebase.Set(path, read.input.Scan), replaced: s.drop(path)}
-	if read.input.Tree != nil {
-		s.hold(path, read.input)
+func (s *Session) set(path string, read scanned) (classes []string) {
+	s.index.Set(path, read.Table)
+	classes = s.codebase.Set(path, read.Scan)
+	s.drop(path)
+	if read.body != nil {
+		s.hold(file{path: path, scan: read.Scan, asks: codex.NewAsks(), body: read.body})
 	}
-	return out
+	return classes
 }
 
-func (s *Session) unset(path string) update {
+func (s *Session) unset(path string) (classes []string) {
 	s.index.Remove(path)
-	return update{Classes: s.codebase.Remove(path), replaced: s.drop(path)}
+	classes = s.codebase.Remove(path)
+	s.drop(path)
+	return classes
 }
 
-func (s *Session) hold(path string, in analyzer.Input) {
-	in.Asks = codex.NewAsks()
-	held := file{path: path, input: in}
+func (s *Session) hold(held file) {
 	id := uint32(len(s.files))
 	if n := len(s.free); n > 0 {
 		id, s.free = s.free[n-1], s.free[:n-1]
@@ -305,25 +308,20 @@ func (s *Session) hold(path string, in analyzer.Input) {
 	} else {
 		s.files = append(s.files, held)
 	}
-	s.at[hostfs.Key(path)] = id
+	s.at[hostfs.Key(held.path)] = id
 }
 
-func (s *Session) drop(path string) *ast.File {
+func (s *Session) drop(path string) {
 	s.names.drop(path)
 	s.renders.drop(path)
 	key := hostfs.Key(path)
 	id, ok := s.at[key]
 	if !ok {
-		return nil
+		return
 	}
-	old := s.files[id]
 	delete(s.at, key)
 	s.files[id] = file{}
 	s.free = append(s.free, id)
-	if old.lent != 0 {
-		return nil
-	}
-	return old.input.Tree
 }
 
 func (s *Session) analysed(path string) bool {
@@ -338,7 +336,7 @@ func (s *Session) load(path string) analyzer.Input {
 	if err != nil {
 		return analyzer.Input{}
 	}
-	return f.input
+	return f.input()
 }
 
 // renewAnalyzers lets go of the analyzers that keep what the extensions read or
@@ -380,7 +378,7 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 	parallel.For(len(set), 1, func(int) func(int) {
 		return func(i int) {
 			if paths[i], errs[i] = s.physical(set[i].Path); errs[i] == nil {
-				read[i], errs[i] = s.templates.read(paths[i], set[i].Src, s.version)
+				read[i], errs[i] = s.templates.analyse(paths[i], set[i].Src)
 			}
 			if errs[i] != nil {
 				errs[i] = fmt.Errorf(errSet, set[i].Path, errs[i])
@@ -394,40 +392,31 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 	s.locked(func() {
 		for _, path := range gone {
 			if _, held := s.index.Table(path); held {
-				all.add(path, s.renewed(path, scanned{}, func() update { return s.unset(path) }))
+				all.add(s.renewed(path, scanned{}, func() []string { return s.unset(path) }))
 			}
 		}
 		for i, path := range paths {
-			all.add(path, s.renewed(path, read[i], func() update { return s.set(path, read[i]) }))
+			all.add(s.renewed(path, read[i], func() []string { return s.set(path, read[i]) }))
 		}
 		all.Files = slices.DeleteFunc(all.Files, func(path string) bool { return !s.analysed(path) })
 		slices.Sort(all.Files)
 	})
-	return all.Change, all.release()
+	return all.Change, nil
 }
 
 // updates are those of many files, one after the other.
 type updates struct {
 	Change
 	classes, files map[string]struct{}
-	replaced       []replaced
-}
-
-type replaced struct {
-	path string
-	tree *ast.File
 }
 
 func newUpdates() *updates {
 	return &updates{classes: map[string]struct{}{}, files: map[string]struct{}{}}
 }
 
-func (u *updates) add(path string, one update) {
+func (u *updates) add(one Change) {
 	u.Classes = appendNew(u.Classes, u.classes, one.Classes)
 	u.Files = appendNew(u.Files, u.files, one.Files)
-	if one.replaced != nil {
-		u.replaced = append(u.replaced, replaced{path, one.replaced})
-	}
 }
 
 // appendNew adds the names that were not seen yet.
@@ -439,16 +428,6 @@ func appendNew(names []string, seen map[string]struct{}, more []string) []string
 		}
 	}
 	return names
-}
-
-func (u *updates) release() error {
-	var errs []error
-	for _, r := range u.replaced {
-		if err := r.tree.Close(); err != nil {
-			errs = append(errs, fmt.Errorf(errRelease, r.path, err))
-		}
-	}
-	return errors.Join(errs...)
 }
 
 func (s *Session) physical(path string) (string, error) {
@@ -521,12 +500,12 @@ func (s *Session) analyse(path string) (analysis, error) {
 	if err != nil {
 		return analysis{}, err
 	}
-	in, err := s.withLacking(s.withPassed(f.input))
+	in, err := s.withLacking(s.withPassed(f.input()))
 	if err != nil {
 		return analysis{}, err
 	}
 	a := s.pool.take()
-	return analysis{src: f.input.Src, result: a.File(in), by: a, pool: s.pool}, nil
+	return analysis{src: f.body.src, result: a.File(in), by: a, pool: s.pool}, nil
 }
 
 // Inspection is what the analyzer found in one version of a file: the issues,
@@ -569,15 +548,15 @@ func (s *Session) InspectUses(path string) (Inspection, error) {
 
 func (s *Session) inspect(path string, with func() *analyzers, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
 	if src, ok := s.written(path); ok {
-		read, err := s.templates.read(path, src, s.version)
+		read, err := s.templates.read(path, src)
 		if err != nil {
 			return Inspection{}, fmt.Errorf(errInspect, path, err)
 		}
-		read.input.Asks = codex.NewAsks()
+		read.Asks = codex.NewAsks()
 		s.gate.read()
 		defer s.gate.leave()
 		// No analyzer is lent for the file later, so what it uses is traced at once.
-		return with().inspected(read.input, (*analyzer.Analyzer).InspectUses), nil
+		return with().inspected(read, (*analyzer.Analyzer).InspectUses), nil
 	}
 	s.gate.read()
 	defer s.gate.leave()
@@ -585,8 +564,7 @@ func (s *Session) inspect(path string, with func() *analyzers, by func(*analyzer
 	if err != nil {
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
-	atomic.StoreUint32(&f.lent, 1)
-	in, err := s.withLacking(s.withPassed(f.input))
+	in, err := s.withLacking(s.withPassed(f.input()))
 	if err != nil {
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
@@ -611,7 +589,7 @@ func (s *Session) lending(from func() *analyzers) func(analyzer.Input, func(*ana
 func (s *Session) lend(from func() *analyzers, in analyzer.Input, use func(*analyzer.Analyzer)) bool {
 	s.gate.join()
 	defer s.gate.leave()
-	if f, err := s.file(in.Scan.Path()); err != nil || f.input.Tree != in.Tree {
+	if f, err := s.file(in.Scan.Path()); err != nil || f.scan != in.Scan {
 		return false
 	}
 	pool := from()

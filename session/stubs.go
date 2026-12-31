@@ -105,7 +105,7 @@ func (s *Session) Source(path string) (src string, err error) {
 	if err != nil {
 		return token.TextNone, fmt.Errorf(errSource, path, err)
 	}
-	return f.input.Src, nil
+	return f.body.src, nil
 }
 
 // Tree gives the source and the tree of an analysed file as the session has them, without
@@ -124,5 +124,6 @@ func (s *Session) Tree(path string) (src string, tree *ast.File, err error) {
 	if err != nil {
 		return token.TextNone, nil, fmt.Errorf(errSource, path, err)
 	}
-	return f.input.Src, f.input.Tree, nil
+	tree, _ = f.read()
+	return f.body.src, tree, nil
 }

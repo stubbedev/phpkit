@@ -99,8 +99,8 @@ func (s *Session) partsOf(path string) ([]naming.Part, error) {
 		key := hostfs.Key(f.path)
 		parts, known := n.within[key]
 		if !known {
-			if f.input.Tree.Template != nil {
-				parts = read(f.input.Src)
+			if f.body.template {
+				parts = read(f.body.src)
 			}
 			n.within[key] = parts
 		}
@@ -292,7 +292,7 @@ func (l *lookup) givenBy(path string) (found []Name, err error) {
 
 // givenWithin gives the names that a file gives of the kinds that are known only within templates.
 func (s *Session) givenWithin(f *file) ([]Name, error) {
-	if len(s.names.parts) == 0 || f.input.Tree.Template == nil {
+	if len(s.names.parts) == 0 || !f.body.template {
 		return nil, nil
 	}
 	l, err := s.lookup()
@@ -359,7 +359,7 @@ func (s *Session) usedWithinAt(path string, offset uint32) (use NameUse, ok bool
 	if err != nil {
 		return NameUse{}, false, err
 	}
-	return NameUse{NameKey: NameKey{used.Kind, used.Text, origins[0]}, Written: f.input.Src[used.At.Start:offset], Span: used.At}, true, nil
+	return NameUse{NameKey: NameKey{used.Kind, used.Text, origins[0]}, Written: f.body.src[used.At.Start:offset], Span: used.At}, true, nil
 }
 
 // NamesFor gives the names that may stand where a file has one at an offset, as NameAt gives it, sorted.
@@ -454,7 +454,7 @@ func (l *lookup) uses(ctx context.Context, of NameKey) (found []Location, shared
 		if err != nil {
 			return nil, false, err
 		}
-		if f.input.Tree.Template == nil || !strings.Contains(f.input.Src, of.Text) {
+		if !f.body.template || !strings.Contains(f.body.src, of.Text) {
 			continue
 		}
 		parts, err := l.partsOf(path)
@@ -508,7 +508,7 @@ func (s *Session) renameWithinAt(ctx context.Context, path string, offset uint32
 	}
 	if !lexer.IsLabel(name) {
 		err = ErrNoName
-	} else if written := use.Span.Text(f.input.Src); ok && written != of.Text {
+	} else if written := use.Span.Text(f.body.src); ok && written != of.Text {
 		out, err = s.renameHere(f, use, written, name)
 	} else {
 		out, err = s.renameWithin(ctx, of, name)
@@ -531,7 +531,7 @@ func (s *Session) renameHere(f *file, use NameUse, was, name string) (Renaming, 
 	}
 	var edits ast.TextEdits
 	for _, one := range parts[used.at.index].Used {
-		if written := one.At.Text(f.input.Src); one.Kind != used.Kind {
+		if written := one.At.Text(f.body.src); one.Kind != used.Kind {
 			continue
 		} else if written == name {
 			return Renaming{}, takenAt(f.path)
@@ -596,7 +596,7 @@ func (s *Session) renameWithin(ctx context.Context, of NameKey, name string) (Re
 			return Renaming{}, err
 		case shared:
 			return Renaming{}, takenAt(use.Path)
-		case use.Span.Text(f.input.Src) == of.Text:
+		case use.Span.Text(f.body.src) == of.Text:
 			out.Edits[use.Path] = append(out.Edits[use.Path], ast.TextEdit{Span: use.Span, Text: name})
 		}
 	}

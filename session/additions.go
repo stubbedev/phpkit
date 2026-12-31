@@ -20,7 +20,7 @@ type additions struct {
 	classes   []func(*project.Index) project.ClassSource
 	extend    []plugins.Extend
 	names     []naming.Names
-	templates templates
+	templates plugins.Templates
 	calls     []calling.Rules
 	runners   []tests.Runner
 	// environment are the patterns of plugins.Facts.
@@ -39,7 +39,7 @@ func combine(sources []string, found []plugins.Facts) additions {
 		out.names = append(out.names, facts.Names)
 		out.environment = append(out.environment, facts.Environment...)
 		out.calls = append(out.calls, facts.Calls)
-		out.templates.Templates = append(out.templates.Templates, facts.Templates...)
+		out.templates = append(out.templates, facts.Templates...)
 		for _, t := range facts.Templates {
 			further = append(further, t.Files...)
 		}
