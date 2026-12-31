@@ -120,6 +120,23 @@ final class Digest
         }
     }
 
+    public function arrays(Posts $posts, array $ids, Post $post): void
+    {
+        if ($posts->isEmpty()) {
+            return;
+        }
+        $ids[] = 1;
+        foreach ($posts as $pastAppending) {
+        }
+        $names = ['a' => 1, 'b' => 2];
+        unset($names[$post->title]);
+        foreach ($posts as $pastUnsettingNumber) {
+        }
+        unset($ids[1]);
+        foreach ($posts as $pastUnsettingWhatMayRunCode) {
+        }
+    }
+
     public function later(Posts $fifth): void
     {
         if ($fifth->isEmpty()) {

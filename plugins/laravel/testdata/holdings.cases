@@ -25,6 +25,9 @@ ofWhatMayBeTheSame -
 ofDrainingMap Proven
 pastDrainingMap -
 pastUnset -
+pastAppending Proven
+pastUnsettingNumber Proven
+pastUnsettingWhatMayRunCode -
 beforeLater Proven
 pastLater -
 drainedLater -
