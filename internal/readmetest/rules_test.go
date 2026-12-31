@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/phpref"
+	_ "github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/token"
 )
 
