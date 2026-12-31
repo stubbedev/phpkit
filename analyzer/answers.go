@@ -147,11 +147,15 @@ func (a *Analyzer) answerNullsafe(object ast.Expr) {
 	}
 }
 
-func (a *Analyzer) answerForeach(f ast.Foreach, subject valued) {
+func (a *Analyzer) answerForeach(f ast.Foreach, subject valued, held heldItems) {
 	if a.answers() {
-		a.noteAnswer(AskEntered, f.ID(), a.valueDecision(subject, func(t types.Type) types.Truth {
-			return ordered(a.allOf(t, nonEmptyArray), a.allOf(t, types.IsEmptyShape))
-		}))
+		entered := certainly(types.AlwaysTruthy)
+		if held&hasItems == 0 {
+			entered = a.valueDecision(subject, func(t types.Type) types.Truth {
+				return ordered(a.allOf(t, nonEmptyArray), a.allOf(t, types.IsEmptyShape))
+			})
+		}
+		a.noteAnswer(AskEntered, f.ID(), entered)
 		a.noteAnswer(AskIterable, f.ID(), a.valueDecision(subject, func(t types.Type) types.Truth { return ordered(a.allOf(t, isArray), false) }))
 	}
 }

@@ -22,6 +22,9 @@ const (
 var fiberSwitches = [...]string{methodStart, methodResume, methodThrow, methodSuspend}
 
 func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
+	if a.holderReads(d, args) {
+		return
+	}
 	if a.asksForeign(s) && (a.fn.lentForGood && !a.keepsState(d, args) || a.runsForeign(d, args)) {
 		a.foreignRan(s)
 	}
@@ -209,7 +212,7 @@ func (a *Analyzer) staysPut(root, rest string, own ownUse, s *scope) bool {
 	for strings.HasPrefix(rest, pathSeparator) {
 		name, tail, _ := splitMember(rest)
 		if strings.HasPrefix(tail, token.TextLeftParen) {
-			return false
+			return a.staysHeld(root, rest, s)
 		}
 		if !a.readonlyProperty(object, name) && (root != token.TextThis || own.unknown || own.writes(name) || !a.preservable(name, true)) {
 			return false
@@ -291,7 +294,7 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	written.anywhere = true
 	property, _ := codex.MemberName(p.Name(), a.src.Text)
 	a.forgetMembers(s, []string{property}, func(root, rest string) bool {
-		return strings.Contains(rest, token.TextLeftParen) || a.readsWritten(&written, root+rest, len(root), s)
+		return strings.Contains(rest, token.TextLeftParen) && !a.staysHeld(root, rest, s) || a.readsWritten(&written, root+rest, len(root), s)
 	})
 	s.popAliasClass(written.known)
 }

@@ -443,6 +443,9 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 }
 
 func (a *Analyzer) nativeOf(e ast.Expr, t types.Type, sources nativeSources, mark int, s *scope) types.Type {
+	if a.handedItems.by == e.ID() && !a.handedItems.native.IsNil() && (e.Kind() == ast.KindMethodCall || e.Kind() == ast.KindStaticCall) {
+		return a.handedItems.native
+	}
 	switch e.Kind() {
 	case ast.KindLiteral, ast.KindMagicConst, ast.KindNew, ast.KindClosure, ast.KindArrowFunction, ast.KindInstanceOf, ast.KindPrint, ast.KindExit, ast.KindThrow, ast.KindConstFetch, ast.KindStringPart:
 		return t

@@ -313,6 +313,9 @@ type Extensions struct {
 	Checks         []CallCheckExtension
 	Guards         []GuardingExtension
 	Declarations   []DeclarationExtension
+	Holders        []HolderExtension
+	Passings       []PassingExtension
+	Givings        []GivingExtension
 }
 
 func join(sets ...Extensions) Extensions {
@@ -338,6 +341,9 @@ func join(sets ...Extensions) Extensions {
 		out.Checks = append(out.Checks, s.Checks...)
 		out.Guards = append(out.Guards, s.Guards...)
 		out.Declarations = append(out.Declarations, s.Declarations...)
+		out.Holders = append(out.Holders, s.Holders...)
+		out.Passings = append(out.Passings, s.Passings...)
+		out.Givings = append(out.Givings, s.Givings...)
 	}
 	return out
 }
@@ -429,6 +435,13 @@ type hooks struct {
 	templates      []TemplateExtension
 	contracts      []ContractExtension
 	declarations   []DeclarationExtension
+	holders        targets[HolderExtension]
+	passers        targets[PassingExtension]
+	givers         targets[GivingExtension]
+	holderClasses  []Holder
+	held           []HolderExtension
+	passing        []PassingExtension
+	giving         []GivingExtension
 	lower          []byte
 	matched        []ReturnTypeExtension
 	writing        []ParameterOutExtension
@@ -450,7 +463,14 @@ func newHooks(e Extensions) hooks {
 	for i, c := range e.Checks {
 		checks[i] = numbered{c, i}
 	}
+	var holders []Holder
+	for _, h := range e.Holders {
+		if !slices.Contains(holders, h.Holder()) {
+			holders = append(holders, h.Holder())
+		}
+	}
 	return hooks{
+		holders: prepare(e.Holders), passers: prepare(e.Passings), givers: prepare(e.Givings), holderClasses: holders,
 		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), parameterTypes: prepare(e.ParameterTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		closureParams: prepare(e.ClosureParams),
 		selfOuts:      prepare(e.SelfOuts), checks: prepare(checks),

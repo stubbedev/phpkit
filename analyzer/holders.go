@@ -1,0 +1,619 @@
+package analyzer
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+// ownKey and partsKey follow the name of a variable as what a method gives does, so that they are
+// forgotten as that is. No method can have a name that begins with a digit.
+const (
+	ownKey   = pathSeparator + "0own" + calledSuffix
+	partsKey = pathSeparator + "0parts" + calledSuffix
+)
+
+// Holder is a class whose objects hold the items that a foreach over them goes over.
+type Holder struct {
+	Class string
+	// Empty is the method that tells whether an object holds nothing, and Filled the one that
+	// tells the opposite.
+	Empty, Filled string
+}
+
+// Holding tells what a method of a Holder gives by the items of the object.
+type Holding uint8
+
+const (
+	// HoldingUntold is of a method that gives anything else than the others, or of which nothing
+	// is known for how it is called.
+	HoldingUntold Holding = iota
+	// HoldsSome gives an array or a new object, whose items may be left out or none.
+	HoldsSome
+	// HoldsSame gives an array or a new object with the same items.
+	HoldsSame
+	// HoldsAsMany gives an array or a new object that has items where this one has any.
+	HoldsAsMany
+	// HoldsParts gives a new object of new ones that each have items, and that has such parts
+	// where this one has items.
+	HoldsParts
+	// HoldsPartsOrNone is HoldsParts for a size that may be one for which it has no parts.
+	HoldsPartsOrNone
+)
+
+// HolderExtension tells of the methods of a Holder which items what they give holds. The methods
+// it names only read the object, hand it to nobody and give what their docblocks say. All that is
+// said is of the methods as the named classes have them: nothing of it is used for an object of
+// which a class of the project may have replaced one.
+type HolderExtension interface {
+	Targeted
+	Holder() Holder
+	// RunsItems tells whether the methods may run code of the items, as an accessor of one.
+	RunsItems() bool
+	// Holds is asked with the arguments as PHP makes sure of them.
+	Holds(c Call) Holding
+}
+
+// PassingExtension tells which parameter of a lambda that a method is passed always is a Holder
+// that has items and that nothing else refers to which runs meanwhile, by its place. The lambda is
+// named by the parameter that takes it.
+type PassingExtension interface {
+	Targeted
+	PassesItems(c Call, lambda string) (param int, ok bool)
+}
+
+// GivingExtension names the methods that give what their docblocks say, though PHP is not told.
+type GivingExtension interface {
+	Targeted
+	// GivesNew tells whether nothing else refers to the object that they give.
+	GivesNew() bool
+}
+
+// heldItems is what is known of the items of a value.
+type heldItems uint8
+
+const (
+	// hasItems tells that there is an item.
+	hasItems heldItems = 1 << iota
+	// itemsHaveItems tells that each item is an object that has items itself.
+	itemsHaveItems
+	// isOwn tells that nothing else refers to the object.
+	isOwn
+	// partsAreOwn tells the same of its items.
+	partsAreOwn
+)
+
+// holderCall is what the last call that an extension vouches for gave: what it surely is, and
+// what is known of its items.
+type holderCall struct {
+	by     ast.NodeID
+	native types.Type
+	held   heldItems
+}
+
+func (a *Analyzer) followsHolders() bool {
+	return a.features&FeatureFollowFilled != 0 && len(a.hooks.holderClasses) > 0
+}
+
+// asNamed tells whether the method that runs surely is one that an extension names.
+func (a *Analyzer) asNamed(e Targeted, d declared) bool {
+	if !d.ok || !d.sure || d.kind == FunctionCall {
+		return false
+	}
+	named := slices.ContainsFunc(e.Callees(), func(c Callee) bool {
+		if c.Name != token.TextNone && !strings.EqualFold(c.Name, d.member.Name()) || !d.class.Extends(c.Class) {
+			return false
+		}
+		k, ok := a.classNamed(c.Class)
+		if !ok {
+			return false
+		}
+		look, ok := k.Method(d.member.Name())
+		return ok && look.Member() == d.member
+	})
+	return named && (d.exact || !a.replacedBelow(d.class.Name(), d.member.Name()))
+}
+
+func (a *Analyzer) replacedBelow(class, method string) bool {
+	overrides, all := a.cb.Overrides(class, symbols.Method, method)
+	return !all || len(overrides) > 0
+}
+
+// holderNatively gives the Holder that all a value may be is of, if its method surely tells whether
+// it holds anything.
+func (a *Analyzer) holderNatively(native types.Type) (Holder, bool) {
+	if native.IsNil() || native.NumAtoms() != 1 || native.Atom(0).Kind() != types.KindNamed {
+		return Holder{}, false
+	}
+	k, ok := a.classNamed(native.Atom(0).Class())
+	if !ok {
+		return Holder{}, false
+	}
+	at := slices.IndexFunc(a.hooks.holderClasses, func(h Holder) bool { return k.Extends(h.Class) })
+	if at < 0 {
+		return Holder{}, false
+	}
+	h := a.hooks.holderClasses[at]
+	base, ok := a.classNamed(h.Class)
+	if !ok {
+		return Holder{}, false
+	}
+	return h, a.asInHolder(k, base, h.Empty)
+}
+
+// asInHolder tells whether the objects of a class surely have a method as the Holder has it.
+func (a *Analyzer) asInHolder(k, holder codex.Class, method string) bool {
+	look, found := k.Method(method)
+	own, held := holder.Method(method)
+	return found && held && look.Member() == own.Member() && !a.replacedBelow(k.Name(), method)
+}
+
+func (h Holder) emptyKey(path string) string {
+	return path + pathSeparator + h.Empty + calledSuffix
+}
+
+func (h Holder) filledKey(path string) string {
+	return path + pathSeparator + h.Filled + calledSuffix
+}
+
+// iteratesItems tells whether a foreach over a value surely goes over the items of a Holder, which
+// runs no other code.
+func (a *Analyzer) iteratesItems(native types.Type) bool {
+	if !a.followsHolders() {
+		return false
+	}
+	h, ok := a.holderNatively(native)
+	if !ok {
+		return false
+	}
+	k, _ := a.classNamed(native.Atom(0).Class())
+	base, _ := a.classNamed(h.Class)
+	return a.asInHolder(k, base, methodGetIterator)
+}
+
+// holderReads tells whether a call is of a method that a HolderExtension names and that runs
+// nothing that may change an object.
+func (a *Analyzer) holderReads(d declared, args []argument) bool {
+	if !d.sure || !a.followsHolders() {
+		return false
+	}
+	e, ok := a.holderExtension(d)
+	return ok && !e.RunsItems() && !slices.ContainsFunc(args, func(g argument) bool { return a.mayBeRun(g.typ) || a.mayBeRun(g.native) })
+}
+
+// mayBeRun tells whether a value may be a callable that is not pure.
+func (a *Analyzer) mayBeRun(t types.Type) bool {
+	return t.IsNil() || !a.allOf(t, func(atom types.Type) bool {
+		return isScalar(atom) && !isString(atom) || isNull(atom) || pureCallable(atom)
+	})
+}
+
+// itemsKnown gives what is known of the items of a value that was just evaluated.
+func (a *Analyzer) itemsKnown(e ast.Expr, v valued, s *scope) heldItems {
+	if !a.followsHolders() || e.IsNil() || v.doubted || v.missable {
+		return 0
+	}
+	if t, ok := ast.As[ast.Ternary](e); ok && !t.Then().IsNil() {
+		return a.itemsKnown(t.Then(), v, s) & a.itemsKnown(t.Else(), v, s)
+	}
+	h, ok := a.holderNatively(v.native)
+	if !ok {
+		return 0
+	}
+	if a.handedItems.by == e.ID() && e.Kind() == ast.KindMethodCall {
+		return a.handedItems.held
+	}
+	if e.Kind() != ast.KindVariable {
+		return 0
+	}
+	return a.itemsOfVariable(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)), h, s)
+}
+
+func (a *Analyzer) itemsOfVariable(name string, h Holder, s *scope) (held heldItems) {
+	tells := func(key string, kind types.Kind) bool {
+		v, ok := s.get(key)
+		return ok && !v.maybe && !v.doubted && !v.missable && v.typ.Kind() == kind
+	}
+	if tells(h.emptyKey(name), types.KindFalse) || tells(h.filledKey(name), types.KindTrue) {
+		held |= hasItems
+	}
+	if tells(name+partsKey, types.KindTrue) {
+		held |= itemsHaveItems
+	}
+	if tells(name+ownKey, types.KindTrue) {
+		held |= isOwn
+	}
+	return held
+}
+
+// keepItems notes what is known of the items of what a variable was just given.
+func (a *Analyzer) keepItems(name string, h Holder, held heldItems, s *scope) {
+	if s.find(name) < 0 || s.reachedElsewhere(name) {
+		return
+	}
+	note := func(key string, t types.Type) { s.narrowPath(strings.Clone(key), certain(t)) }
+	if held&hasItems != 0 {
+		note(h.emptyKey(name), a.arena.False())
+	}
+	if held&itemsHaveItems != 0 {
+		note(name+partsKey, a.arena.True())
+	}
+	if held&isOwn != 0 {
+		note(name+ownKey, a.arena.True())
+	}
+}
+
+// itemsHandedOn is what a variable is known to hold once a value is assigned to it. Of a value
+// that another variable holds it is not the only name.
+func (a *Analyzer) itemsHandedOn(as ast.Assign, v valued, s *scope) heldItems {
+	if as.ByRef() || as.Target().Kind() != ast.KindVariable {
+		return 0
+	}
+	held := a.itemsKnown(as.Value(), v, s) &^ partsAreOwn
+	if as.Value().Kind() != ast.KindMethodCall {
+		held &^= isOwn
+	}
+	return held
+}
+
+// itemsAssigned notes what is known of the items of a value once a variable holds it.
+func (a *Analyzer) itemsAssigned(target ast.Expr, v valued, held heldItems, s *scope) {
+	if held == 0 || target.Kind() != ast.KindVariable {
+		return
+	}
+	if h, ok := a.holderNatively(v.native); ok {
+		a.keepItems(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target)), h, held, s)
+	}
+}
+
+// itemPassed notes for the walk over the body of a foreach that the item at hand has items.
+func (a *Analyzer) itemPassed(f ast.Foreach, e *exit, body *scope) {
+	if e.parts == 0 || f.ByRef() || f.Value().Kind() != ast.KindVariable {
+		return
+	}
+	held := hasItems
+	if e.parts&partsAreOwn == 0 {
+		h, ok := a.holderNatively(e.iteratedNatively)
+		if !ok || f.Subject().Kind() != ast.KindVariable || a.itemsOfVariable(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Subject())), h, body)&itemsHaveItems == 0 {
+			return
+		}
+	} else {
+		held |= isOwn
+	}
+	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Value()))
+	class, ok := a.holderNatively(a.plainly(e.value.typ, false))
+	if !ok {
+		return
+	}
+	item, _ := body.get(name)
+	if item.native.IsNil() || isUnknown(item.native) {
+		body.renew(name, normalized(item.typ, a.plainly(e.value.typ, false)))
+	}
+	a.keepItems(name, class, held, body)
+}
+
+// lambdaPassed notes what is known of the items of a parameter of a lambda. What the docblock of
+// the caller says that it is passed is what PHP makes sure of where the parameter has no type.
+func (a *Analyzer) lambdaPassed(params ast.Nodes[ast.Param], place int, s *scope) {
+	if place >= params.Len() || params.At(place).ByRef() || params.At(place).Variadic() {
+		return
+	}
+	name := ast.VariableName(a.src.Text, params.At(place).Var())
+	held, ok := s.get(name)
+	if !ok {
+		return
+	}
+	if passed := a.plainly(held.typ, false); held.native.IsNil() || isUnknown(held.native) || a.check.Contains(held.native, passed) {
+		held.native = passed
+		s.renew(name, held.valued)
+	}
+	if h, ok := a.holderNatively(held.native); ok {
+		a.keepItems(name, h, hasItems|isOwn, s)
+	}
+}
+
+// plainly gives of a type what is left without what docblocks say of the items.
+func (a *Analyzer) plainly(t types.Type, filled bool) types.Type {
+	if t.IsNil() {
+		return t
+	}
+	size := types.MaybeEmpty
+	if filled {
+		size = types.NonEmptySize
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case atom.Kind() == types.KindNamed:
+			return a.arena.Named(atom.Class(), types.Exact), true
+		case isArray(atom):
+			return a.arena.MixedArray(size), true
+		}
+		return atom, true
+	})
+}
+
+// holdingOf gives what a HolderExtension tells of a call.
+func (a *Analyzer) holdingOf(d declared, args []argument) (Holding, bool) {
+	e, ok := a.holderExtension(d)
+	if !ok {
+		return HoldingUntold, false
+	}
+	sure := make([]argument, len(args))
+	for i, arg := range args {
+		arg.typ = a.orMixed(arg.native)
+		sure[i] = arg
+	}
+	c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: d.receiver}, sure, d.at)
+	defer a.dropCall(c)
+	return e.Holds(c), true
+}
+
+// holderExtension gives the one that names the method that surely runs.
+func (a *Analyzer) holderExtension(d declared) (HolderExtension, bool) {
+	if !a.followsHolders() || !a.hooks.holders.hooked(d.kind) || d.class == (codex.Class{}) {
+		return nil, false
+	}
+	mark := len(a.hooks.held)
+	defer func() { a.hooks.held = a.hooks.held[:mark] }()
+	a.hooks.held = a.hooks.holders.appendCalled(a.hooks.held, d.kind, d.class, a.hooks.lowered(d.name))
+	for _, e := range a.hooks.held[mark:] {
+		if a.asNamed(e, d) {
+			return e, true
+		}
+	}
+	return nil, false
+}
+
+// vouchedFor is what an extension vouches for that gives what the docblock of a method says.
+func (a *Analyzer) vouchedFor(d declared) calledHolder {
+	if !a.followsHolders() || !a.hooks.givers.hooked(d.kind) || d.class == (codex.Class{}) {
+		return calledHolder{}
+	}
+	mark := len(a.hooks.giving)
+	defer func() { a.hooks.giving = a.hooks.giving[:mark] }()
+	a.hooks.giving = a.hooks.givers.appendCalled(a.hooks.giving, d.kind, d.class, a.hooks.lowered(d.name))
+	for _, e := range a.hooks.giving[mark:] {
+		if !a.asNamed(e, d) {
+			continue
+		}
+		if e.GivesNew() {
+			return calledHolder{known: true, typed: true, gives: isOwn}
+		}
+		return calledHolder{known: true, typed: true}
+	}
+	return calledHolder{}
+}
+
+// passedItems gives the parameter of a lambda, counted from one, that always has items, or 0.
+func (a *Analyzer) passedItems(d declared, i int, args []argument) int {
+	if !a.followsHolders() || !d.ok {
+		return 0
+	}
+	takes, ok := memberParam(d.member, i, args[i].name)
+	if !ok {
+		return 0
+	}
+	param, ok := extendedClosure(a, &a.hooks.passers, &a.hooks.passing, d, args[:i], func(e PassingExtension, c Call) (int, bool) {
+		if !a.asNamed(e, d) {
+			return 0, false
+		}
+		return e.PassesItems(c, takes.Name())
+	})
+	if !ok {
+		return 0
+	}
+	return param + 1
+}
+
+// receivedOn is the object of a method call, and what is known of its items if a call gave it.
+type receivedOn struct {
+	valued
+	held heldItems
+}
+
+func (a *Analyzer) receivedOn(object ast.Expr, t types.Type, s *scope) receivedOn {
+	if !a.followsHolders() {
+		return receivedOn{typ: t}
+	}
+	v := a.after(object, t)
+	v.typ = t
+	on := receivedOn{valued: v}
+	if object.Kind() == ast.KindMethodCall {
+		on.held = a.itemsKnown(object, v, s)
+	}
+	return on
+}
+
+// passedFilled is the parameter of a lambda, counted from one, that always has items.
+type passedFilled struct {
+	to    ast.NodeID
+	param int
+}
+
+func (a *Analyzer) takePassed(lambda ast.Expr) (param int) {
+	passes := a.passes
+	a.passes = passedFilled{}
+	if passes.to != lambda.ID() {
+		return 0
+	}
+	return passes.param
+}
+
+// calledHolder is what is known as a method of a Holder is called: of the object, with the
+// variable that has it if any, and of what the method gives.
+type calledHolder struct {
+	variable string
+	holder   Holder
+	before   heldItems
+	gives    heldItems
+	known    bool
+	// typed tells that the call surely gives the classes and the arrays that the docblock says.
+	typed bool
+}
+
+// callsHolder asks what a method gives, with its arguments evaluated and before it runs.
+func (a *Analyzer) callsHolder(m ast.MethodCall, on receivedOn, d declared, args []argument, s *scope) calledHolder {
+	if m.Nullsafe() {
+		return calledHolder{}
+	}
+	holding, known := a.holdingOf(d, args)
+	if !known {
+		return a.vouchedFor(d)
+	}
+	h, ok := a.holderNatively(on.native)
+	if !ok {
+		return calledHolder{}
+	}
+	c := calledHolder{holder: h, known: true}
+	if on.held&isOwn != 0 {
+		c.before = on.held
+	}
+	if m.Object().Kind() == ast.KindVariable {
+		c.variable = ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](m.Object()))
+		c.before = a.itemsOfVariable(c.variable, h, s)
+	}
+	if holding != HoldingUntold {
+		c.gives, c.typed = isOwn, true
+	}
+	switch holding {
+	case HoldingUntold, HoldsSome:
+	case HoldsSame:
+		c.gives |= c.before & (hasItems | itemsHaveItems)
+	case HoldsAsMany:
+		c.gives |= c.before & hasItems
+	case HoldsParts:
+		c.gives |= c.before&hasItems | itemsHaveItems | partsAreOwn
+	case HoldsPartsOrNone:
+		c.gives |= itemsHaveItems | partsAreOwn
+	}
+	return c
+}
+
+// calledOnHolder notes what the call gave, and what is still known of the object: a method that
+// only reads leaves it as it was where nothing else refers to it.
+func (a *Analyzer) calledOnHolder(call ast.Expr, c calledHolder, t types.Type, s *scope) types.Type {
+	if !c.known {
+		return t
+	}
+	if c.gives&hasItems != 0 {
+		t = a.filledArrays(t)
+	}
+	if c.typed {
+		a.handedItems = holderCall{by: call.ID(), native: a.plainly(t, c.gives&hasItems != 0), held: c.gives}
+	}
+	if c.variable != token.TextNone && c.before&isOwn != 0 && a.onlyRead(c.variable) {
+		a.keepItems(c.variable, c.holder, c.before&^itemsHaveItems, s)
+	}
+	return t
+}
+
+// staysHeld tells whether a path is of what is known of an object to which only a variable of the
+// body refers that does nothing but read it.
+func (a *Analyzer) staysHeld(root, rest string, s *scope) bool {
+	if !a.followsHolders() || strings.HasPrefix(rest, partsKey) {
+		return false
+	}
+	held, ok := s.get(root)
+	if !ok {
+		return false
+	}
+	h, ok := a.holderNatively(held.native)
+	if !ok || root+rest != h.emptyKey(root) && root+rest != h.filledKey(root) && rest != ownKey {
+		return false
+	}
+	return a.itemsOfVariable(root, h, s)&isOwn != 0 && a.onlyRead(root)
+}
+
+type readVariable struct {
+	body ast.NodeID
+	name string
+}
+
+// onlyRead tells whether the body at hand uses a variable for nothing but to call methods on it
+// that a HolderExtension names, to go over it and to give it another value.
+func (a *Analyzer) onlyRead(name string) bool {
+	if a.fn.body.IsNil() {
+		return false
+	}
+	at := readVariable{a.fn.body.ID(), name}
+	reads, known := a.onlyReads[at]
+	if !known {
+		reads = a.readsOnly(a.fn.body.Node(), name)
+		if a.onlyReads == nil {
+			a.onlyReads = map[readVariable]bool{}
+		}
+		a.onlyReads[at] = reads
+	}
+	return reads
+}
+
+func (a *Analyzer) readsOnly(body ast.Node, name string) bool {
+	others, hidden := 0, false
+	is := func(e ast.Expr) bool {
+		v, ok := ast.As[ast.Variable](e)
+		return ok && ast.VariableName(a.src.Text, v) == name
+	}
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindVariable:
+			if ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == name {
+				others++
+			}
+		case ast.KindVariableVariable, ast.KindInclude, ast.KindEval:
+			hidden = true
+		case ast.KindCall:
+			c := ast.Narrow[ast.Call](n)
+			hidden = hidden || slices.ContainsFunc(scopeBoundFunctions[:], func(function string) bool { return a.callsNamed(c, function) })
+		case ast.KindMethodCall:
+			m := ast.Narrow[ast.MethodCall](n)
+			if method, ok := codex.MemberName(m.Name(), a.src.Text); ok && is(m.Object()) && !m.Args().RestPlaceholder() && a.hooks.holders.methods[token.ToLowerASCII(method)] != nil {
+				others--
+			}
+		case ast.KindForeach:
+			f := ast.Narrow[ast.Foreach](n)
+			if !f.ByRef() && is(f.Subject()) {
+				others--
+			}
+			if !f.ByRef() && is(f.Value()) {
+				others--
+			}
+		case ast.KindAssign:
+			if as := ast.Narrow[ast.Assign](n); as.Op() == token.Equals && !as.ByRef() && is(as.Target()) {
+				others--
+			}
+		}
+		return !hidden
+	})
+	return !hidden && others == 0
+}
+
+// forgetCaptured forgets in a lambda what is known of the items of what it captures: it may run
+// once they are gone.
+func (a *Analyzer) forgetCaptured(s *scope) {
+	if !a.followsHolders() {
+		return
+	}
+	var held []string
+	for _, v := range s.vars.all() {
+		if v.path && strings.HasSuffix(v.name, calledSuffix) {
+			held = append(held, v.name)
+		}
+	}
+	for _, name := range held {
+		s.dropPath(name)
+	}
+}
+
+// surelyOn tells whether PHP makes sure that the object a method is called on is of the class
+// whose method was found.
+func (a *Analyzer) surelyOn(native types.Type, d declared) bool {
+	if !a.followsHolders() || !d.ok || d.among || native.IsNil() || native.NumAtoms() != 1 || native.Atom(0).Kind() != types.KindNamed {
+		return false
+	}
+	return a.cb.Extends(native.Atom(0).Class(), d.class.Name())
+}

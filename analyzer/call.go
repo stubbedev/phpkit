@@ -166,6 +166,9 @@ type declared struct {
 	kind     CallKind
 	lambda   ast.Expr
 	exact    bool
+	// sure tells that PHP makes sure of the class of the receiver. It is only found out where a
+	// HolderExtension matters.
+	sure bool
 	// among tells that the receiver may be of another type, or null.
 	among bool
 	// construct tells that the language itself takes the arguments, which it does by value.
@@ -447,6 +450,7 @@ func (a *Analyzer) argumentsAfter(lead []argument, list ast.ArgList, s *scope, d
 		a.closureParams, a.closurePlace = params, a.argumentPlace(d, i, args)
 		a.runsAtOnce = d.ok && a.neverKeeps(d, i, args[i].name)
 		a.pricedFor = arg.Value().ID()
+		a.passes = passedFilled{to: arg.Value().ID(), param: a.passedItems(d, i, args)}
 		a.argument(&args[i], arg, i, s, d)
 		if arg.Value().Kind() == ast.KindClosure {
 			args[i].priced = a.withoutStandIns(a.closurePriced)
@@ -3589,13 +3593,14 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	link := a.enterLink()
 	a.frameCalled(m, s)
 	object := a.receiver(m.Object(), s)
+	on := a.receivedOn(m.Object(), object, s)
 	if a.observesClosures() {
 		a.releaseClosures(object)
 	}
 	lost := a.flow.mixed.lost
 	a.flow.mixed.lost = lost || a.leavesUnread(m.Expr(), s)
 	skipped := a.beforeSkipped(m.Expr(), m.Args().Node(), s)
-	returned := a.methodCallOn(m, object, link.linked, s)
+	returned := a.methodCallOn(m, on, link.linked, s)
 	a.joinSkipped(skipped, s)
 	a.flow.mixed.lost = lost
 	if object.Kind() == types.KindNever {
@@ -3687,7 +3692,8 @@ func (a *Analyzer) closureHeld(object types.Type) (types.Type, bool) {
 	return closure, a.allOf(closure, func(atom types.Type) bool { return isClosure(atom) || plainClosure(atom) })
 }
 
-func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool, s *scope) types.Type {
+func (a *Analyzer) methodCallOn(m ast.MethodCall, on receivedOn, linked bool, s *scope) types.Type {
+	object := on.typ
 	inner := a.fluent
 	a.fluent = fluentCall{}
 	name, ok := codex.MemberName(m.Name(), a.src.Text)
@@ -3715,6 +3721,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		d = a.valueDeclared(closure, m.Span())
 	}
 	d.among = object.NumAtoms() > 1
+	d.sure = a.surelyOn(on.native, d)
 	a.inferredReceiver(m, name, object, s)
 	a.calledOnObject(m, s)
 	a.staticCalledOn(m, d)
@@ -3722,6 +3729,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	args := a.arguments(m.Args(), s, d)
 	a.csvWithoutEscape(m, name, object, args)
 	guarded := a.methodGuarded(m.Object(), name, s)
+	holding := a.callsHolder(m, on, d, args, s)
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
 	if !m.Args().RestPlaceholder() {
@@ -3794,7 +3802,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)
-	if runs.ok {
+	if runs.ok && !a.holderReads(d, args) {
 		a.receiverWritten(m.Object(), runs, s)
 		if inner.certain && inner.call == m.Object() {
 			a.fluentWritten(inner.object, runs, s)
@@ -3819,7 +3827,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.fluent = a.fluentReturned(m.Expr(), on, called, t)
 	}
 	t = a.plainlyHeld(m.Object(), d, t, s)
-	return a.recalled(m.Expr(), d, t, s)
+	return a.calledOnHolder(m.Expr(), holding, a.recalled(m.Expr(), d, t, s), s)
 }
 
 func (a *Analyzer) keepsResult(d declared) bool {
@@ -4776,6 +4784,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	ref, ok := codex.ClassOf(c.Class(), a.src)
 	d.exact = found && ok && (ref.Late == types.Exact || runsExactly(d))
+	d.sure = found && ok
 	a.constructorCalledStatically(c, name, target)
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
@@ -4843,7 +4852,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	t = a.recalled(c.Expr(), d, t, s)
 	a.staticStateWritten(k, look, s)
-	return t
+	return a.calledOnHolder(c.Expr(), a.vouchedFor(d), t, s)
 }
 
 func (a *Analyzer) staticCallNamed(c ast.StaticCall, target classTarget, named types.Type, s *scope) types.Type {

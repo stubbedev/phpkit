@@ -598,6 +598,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.flow.kept = as.Value().ID()
 		}
 		value := a.after(as.Value(), a.assignedValue(as, s))
+		held := a.itemsHandedOn(as, value, s)
 		a.flow.kept = kept
 		if as.ByRef() {
 			a.onlyAssigned(as.Value(), s)
@@ -650,6 +651,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		} else {
 			a.defined(ast.Narrow[ast.Variable](as.Target()), value)
 		}
+		a.itemsAssigned(as.Target(), value, held, s)
 		a.refer(slots, s)
 		if name, refers := a.referenceTarget(as); refers {
 			a.handedReferred(name, as.Value(), s)
@@ -3773,6 +3775,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
+	filled := a.takePassed(c.Expr())
 	made, atOnce := a.takeMade(), a.takeAtOnce() || a.calledNow == c.Span()
 	defer func() { a.made = made }()
 	refs := a.capturedReferences(c, s)
@@ -3789,7 +3792,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	}
 	pass := func() (valued, []valued) {
 		a.closureParams, a.closureBeside, a.closureSite, a.closurePlace = expected, beside, site, place
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made, thrown: thrown})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made, thrown: thrown, filled: filled})
 	}
 	held, settled := valued{}, false
 	var priced types.Type
@@ -3931,6 +3934,8 @@ type closing struct {
 	sent   types.Type
 	made   []madeCapture
 	thrown *thrownCaptures
+	// filled is the parameter, counted from one, that always has items.
+	filled int
 }
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
@@ -3997,6 +4002,10 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	native := a.native(c.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, cl.sent, head)
 	a.reachableWrittenBefore(inner, names)
+	a.forgetCaptured(inner)
+	if cl.filled > 0 {
+		a.lambdaPassed(c.Params(), cl.filled-1, inner)
+	}
 	outer := a.enterLambda(closureLambda)
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), shared: shared, returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
@@ -4155,6 +4164,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	native := a.native(f.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, sent, head)
 	a.reachableWrittenBefore(inner, names)
+	a.forgetCaptured(inner)
 	outer := a.enterLambda(arrowLambda)
 	defer a.returning(returns)()
 	throws := a.openThrows()

@@ -37,17 +37,19 @@ type exit struct {
 	iterated types.Type
 	// iteratedNatively is what PHP makes sure of what the loop goes over.
 	iteratedNatively types.Type
-	added            []aliasedObject
-	some             handling
-	whole            handling
-	bound            handling
-	again            handling
-	judged           bool
-	counters         ast.Nodes[ast.Expr]
-	held             handling
-	dim              string
-	element          string
-	item             string
+	// parts is what is known of the items of each of its items.
+	parts    heldItems
+	added    []aliasedObject
+	some     handling
+	whole    handling
+	bound    handling
+	again    handling
+	judged   bool
+	counters ast.Nodes[ast.Expr]
+	held     handling
+	dim      string
+	element  string
+	item     string
 	// swept is what a foreach goes over, where it comes to items that were written on the
 	// way otherwise than through its variable.
 	swept ast.Expr
@@ -93,9 +95,18 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		iterated, e.iterated = t, t
 		subject := a.after(f.Subject(), t)
 		e.iteratedNatively = subject.native
-		a.answerForeach(f, subject)
+		held, overItems := a.itemsKnown(f.Subject(), subject, s), a.iteratesItems(subject.native)
+		if !overItems {
+			held = 0
+		}
+		e.parts = held & (itemsHaveItems | partsAreOwn)
+		a.answerForeach(f, subject, held)
 		a.iterated(t, f.Subject().Span(), s)
+		ran, foreign := a.ranImplicitly, a.foreign.implicitly
 		a.iterationThrows(f, t)
+		if overItems {
+			a.ranImplicitly, a.foreign.implicitly = ran, foreign
+		}
 		a.needsArray(t)
 		a.implicitlyRan(s, f.Subject().Node())
 		a.rewound(f.Subject(), t, s)
@@ -123,7 +134,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		e.dim, e.element = a.iterationDim(f, t), a.iterationElement(f)
 		iterates = a.allOf(t, nonEmptyArray)
 		skippable = iterates && a.maySkip(subject.native)
-		if e.runs = !a.allOf(t, isArray); e.runs {
+		if e.runs = !a.allOf(t, isArray) && !overItems; e.runs {
 			a.iterationRan(f, t, s)
 		}
 	}
@@ -757,6 +768,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 			a.iterationVarTags(f, held, body)
 		}
 		a.bindIteration(f, held, body)
+		a.itemPassed(f, e, body)
 		a.mixedAssigned(f.Value(), e.value.typ, body)
 		if !f.Key().IsNil() {
 			a.mixedAssigned(f.Key(), e.key.typ, body)
