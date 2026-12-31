@@ -1,4 +1,6 @@
 Thrower.php:9:9 missing-throws-docblock ReadBefore\Thrower::make can throw ValueError, which it does not declare
 Thrower.php:14:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+throwing.php:8:31 unproven-cast float is converted to a string, which warns for NAN
+unusedafterthrowing.php:3:1 unused-pure-result calling sqrt on its own has no effect: it is pure and its result is not used
 uses.php:16:5 possibly-invalid-return-statement ReadBefore\held returns int|null, declared int
 uses.php:10:42 invalid-return-declaration ReadBefore\held declares the return type int but returns int|null

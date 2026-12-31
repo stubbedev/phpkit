@@ -473,15 +473,14 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 func (a *Analyzer) begin(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.language = TemplateLanguageOf(a.hooks.templates, in.Scan.Path())
-	a.declaring = codex.Class{}
+	a.surroundings = a.surroundings.anew()
 	a.asks.own = in.Asks
 	if !a.infers() {
 		a.asks.by, a.asks.asker = in.Scan, Analysis
 	}
 	a.noteIn(in.Asks)
 	a.anonymous = a.anonymous[:0]
-	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false
-	a.versions, a.elsewhere = versionChecks{}, elsewhere{}
+	a.holdsConstants, a.checksResources = false, false
 	a.links.entries = a.links.entries[:0]
 	a.aliases.reset()
 	a.forgetTypes()
@@ -495,7 +494,7 @@ func (a *Analyzer) begin(in Input) {
 	clear(a.outwritten)
 	clear(a.holderUses)
 	a.handedItems, a.passes = holderCall{}, passedFilled{}
-	a.ranImplicitly, a.implicitWrites, a.laterWrites, a.within = false, a.implicitWrites[:0], a.laterWrites[:0], nil
+	a.laterWrites = a.laterWrites[:0]
 	a.passedUses.reset()
 	a.propertyNames.reset()
 	a.calledPaths = a.calledPaths[:0]

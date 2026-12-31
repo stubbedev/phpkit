@@ -80,6 +80,14 @@ type surroundings struct {
 	forLambda
 }
 
+// anew gives the surroundings of a file, with the room that those of the last one took.
+func (s surroundings) anew() surroundings {
+	return surroundings{
+		madeCaptures: s.madeCaptures[:0], sends: s.sends[:0], strays: s.strays[:0], inferring: s.inferring[:0], constants: s.constants[:0],
+		implicitWrites: s.implicitWrites[:0], followedCalls: s.followedCalls[:0], undeclared: s.undeclared[:0],
+	}
+}
+
 // apart gives surroundings that can be added to without writing over what is added to s.
 func (s surroundings) apart() surroundings {
 	s.madeCaptures, s.sends, s.strays, s.constants = slices.Clip(s.madeCaptures), slices.Clip(s.sends), slices.Clip(s.strays), slices.Clip(s.constants)

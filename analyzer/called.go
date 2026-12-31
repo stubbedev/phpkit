@@ -149,12 +149,14 @@ func (a *Analyzer) turnTo(f *codex.File) func() {
 		return func() {}
 	}
 	in := a.inferredInput(f)
-	tree, src, file, language, asserted, anonymous, names, outer := a.tree, a.src, a.file, a.language, a.asserting, a.anonymous, a.memberNames, a.flow
+	tree, src, file, language, asserted, anonymous, names, outer, throwing, tested, priced := a.tree, a.src, a.file, a.language, a.asserting, a.anonymous, a.memberNames, a.flow, a.throwingCall, a.testedWhole, a.pricedFor
 	a.tree, a.src.Text, a.src.Names, a.file = in.Tree, in.Src, in.Names, in.Scan
 	a.language = TemplateLanguageOf(a.hooks.templates, f.Path())
 	a.asserting, a.anonymous, a.memberNames, a.flow = newAssertingCalls(), nil, nil, a.innerFlow()
+	a.throwingCall, a.testedWhole, a.pricedFor = 0, 0, 0
 	return func() {
 		a.tree, a.src, a.file, a.language, a.asserting, a.anonymous, a.memberNames, a.flow = tree, src, file, language, asserted, anonymous, names, outer
+		a.throwingCall, a.testedWhole, a.pricedFor = throwing, tested, priced
 	}
 }
 
