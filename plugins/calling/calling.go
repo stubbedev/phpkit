@@ -227,8 +227,10 @@ func fits(pattern, name string) bool {
 // or a file. The zero Target is the code at the place of the call itself, as a closure is.
 type Target struct {
 	Class, Method string
-	Function      string
-	Path          string
+	// Property is one of the Class that is read, in place of a Method.
+	Property string
+	Function string
+	Path     string
 	// IfAny tells that the class need not have the method. A constructor never has to be there.
 	IfAny bool
 }
@@ -262,6 +264,8 @@ type Gap struct {
 	Kind Kind
 	At   ast.Span
 	Why  analyzer.Unknown
+	// Class tells that it is a method of an object of that class, if it is any. Why is UnknownName then.
+	Class string
 }
 
 // Found is what a file says.

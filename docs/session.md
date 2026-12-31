@@ -513,6 +513,8 @@ func uses(ctx context.Context, s *session.Session) error {
   uses, through closures, overriding methods, hooks, included files and the code of the
   files that are loaded, and gives each step with the one that led to it (`Way`) and the
   places where something unknown is used (`Open`), with the reason in `Use.Why`.
+  Where only the name is unknown (`UnknownName`) and `Use.Class` is set, it can only be a method of
+  that class or of one below it, and `MayReach` and `Graph.To` count it for these alone.
 - A method called on a value without a type leads to every method of that name.
 - The project is taken as installed: without its dependencies each call on an object of
   theirs is open, as `UnknownClass`.

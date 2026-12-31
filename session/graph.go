@@ -162,7 +162,7 @@ func mayLeadTo(use analyzer.Use, of Symbol) bool {
 	case analyzer.UnknownValue, analyzer.UnknownHeld:
 		return fits && use.Method != token.TextNone && mayName(use, of)
 	case analyzer.UnknownName:
-		makes := kind == SymbolClass && of.Name != token.TextNone && use.Method == token.TextConstructor
+		makes := use.Method == token.TextConstructor && (kind == SymbolClass && of.Name != token.TextNone || of.sameName(token.TextDestructor))
 		return makes || fits && (use.Method == token.TextNone || mayName(use, of))
 	}
 	return false

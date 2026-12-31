@@ -209,7 +209,8 @@ calling.Rules{
   it run. The two meet in a `Subject`: the class of an event, the name of a command.
 - `Marking` are attributes on what runs, as `#[AsEventListener]`.
 - `Own` are the namespaces of the framework: a method that a class has in place of one of theirs may
-  run at any time, and is given as a `Hook` where no other rule tells more.
+  run at any time, and is given as a `Hook` where no other rule tells more. So is a property in place
+  of one of theirs, which they read. Whatever reaches the class reaches these too.
 - `Conventions` are classes whose methods run by what the class is: by itself, as an object of it is
   made, or as a container gives one.
 - `Holding` are the properties and methods that list what to run, as `$listen` or
@@ -217,7 +218,9 @@ calling.Rules{
   plugins of Magento do, and `Hidden` has the methods behind properties and other calls.
 - `Code` reads what no rule can say, and `Files` what is not PHP, as services in YAML.
 - A kind is one of a closed set; `calling.Kind` has them all. What a rule cannot resolve becomes a
-  `Gap` with the reason.
+  `Gap` with the reason. `Gap.Class` tells that it can only be a method of that class or of one below
+  it, as `$unknown->toJson()` may be of any model: the place is open for these, and for nothing else.
+- `naming.Tag.Base` does the same for the tag of a component that nothing is known to stand for.
 
 `Graph.To`, `Graph.Calls` and `Graph.Entries` of a session [give the
 answers](session.md#what-a-tool-can-ask).

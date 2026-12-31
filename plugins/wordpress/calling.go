@@ -38,7 +38,6 @@ const (
 	pluginHeader    = "Plugin Name:"
 	themesPart      = "/themes/"
 	mustUsePart     = "/mu-plugins/"
-	phpExtension    = ".php"
 	pathSlash       = "/"
 	pageCallbackAt  = 4
 	subCallbackAt   = 5
@@ -98,7 +97,7 @@ func loadedFile(in calling.Reading, found *calling.Found) {
 	call := calling.Call{Kind: calling.File, Runs: calling.Target{Path: in.Name}, Itself: true}
 	if !strings.Contains(in.Src, pluginHeader) {
 		call.Certainty = calling.Possible
-		found.Run(calling.Call{Kind: calling.File, Runs: call.Runs, On: calling.Subject{Name: strings.TrimSuffix(filepath.ToSlash(in.Name), phpExtension)}, Itself: true})
+		found.Run(calling.Call{Kind: calling.File, Runs: call.Runs, On: calling.Subject{Name: strings.TrimSuffix(filepath.ToSlash(in.Name), token.TextSourceExtension)}, Itself: true})
 	}
 	found.Run(call)
 }
@@ -124,7 +123,7 @@ func templates(in calling.Reading, found *calling.Found) {
 				template(found, c.At, start+calling.Any)
 			case given:
 				for _, on := range in.Subjects(x) {
-					template(found, c.At, strings.TrimSuffix(strings.TrimPrefix(on.Name, pathSlash), phpExtension)+calling.Any)
+					template(found, c.At, strings.TrimSuffix(strings.TrimPrefix(on.Name, pathSlash), token.TextSourceExtension)+calling.Any)
 				}
 			}
 		}

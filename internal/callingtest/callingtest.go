@@ -3,11 +3,13 @@ package callingtest
 
 import (
 	"fmt"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/namingtest"
@@ -26,14 +28,16 @@ const (
 	filePlace   = "%s:%d"
 	lineMissing = "missing %s at %s %s %s\n"
 	lineEntry   = "entry %s\n"
+	lineOpen    = "open %s to %s\n"
 	subject     = " %s"
 )
 
 // Check compares what frameworks run of the code of a project, by the place that has it run, with
-// a golden file. The entries follow, which run without the code of the project.
-func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
+// a golden file. The entries follow, which run without the code of the project, and the places that
+// may run any method of a class.
+func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 	t.Helper()
-	dir, s := namingtest.Open(t, app, plugin)
+	dir, s := namingtest.Open(t, app, with...)
 	slashed := func(path string) string {
 		return filepath.ToSlash(strings.TrimPrefix(path, dir+string(filepath.Separator)))
 	}
@@ -49,6 +53,7 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 	}
 	g := s.Graph()
 	var out strings.Builder
+	open := map[string]struct{}{}
 	for _, path := range slices.SortedFunc(slices.Values(s.Files()), func(a, b string) int { return strings.Compare(slashed(a), slashed(b)) }) {
 		if strings.HasPrefix(slashed(path), vendorDir) {
 			continue
@@ -57,7 +62,7 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 			if code.Symbol.Kind == session.SymbolClass && code.Symbol != (session.Symbol{}) {
 				continue
 			}
-			uses := usesOf(t, g, code, slashed)
+			uses := usesOf(t, g, code, open, slashed)
 			if uses != token.TextNone {
 				fmt.Fprintf(&out, lineCode, name(code))
 				out.WriteString(uses)
@@ -83,6 +88,7 @@ func Check(t *testing.T, app, goldenFile string, plugin plugins.Plugin) {
 			lines = append(lines, fmt.Sprintf(lineMissing, name(call.Runs), place(t, call.Location, slashed), call.Kind, call.On))
 		}
 	}
+	lines = slices.AppendSeq(lines, maps.Keys(open))
 	slices.Sort(lines)
 	out.WriteString(strings.Join(lines, token.TextNone))
 	golden.Check(t, goldenFile, strings.ReplaceAll(out.String(), dir+string(filepath.Separator), token.TextNone))
@@ -98,7 +104,8 @@ func place(t *testing.T, at session.Location, slashed func(string) string) strin
 	return fmt.Sprintf(filePlace, slashed(at.Path), 1+strings.Count(src[:at.Span.Start], token.TextNewline))
 }
 
-func usesOf(t *testing.T, g *session.Graph, code session.Code, slashed func(string) string) string {
+// usesOf gives what a framework has use some code, and adds the places that may.
+func usesOf(t *testing.T, g *session.Graph, code session.Code, open map[string]struct{}, slashed func(string) string) string {
 	t.Helper()
 	var lines []string
 	callers, err := g.To(t.Context(), session.Limit{Depth: 1}, code)
@@ -115,6 +122,11 @@ func usesOf(t *testing.T, g *session.Graph, code session.Code, slashed func(stri
 		}
 		lines = append(lines, fmt.Sprintf(lineUse, place(t, a.Location, slashed), a.Kind, on, a.Certainty))
 	}
+	for _, o := range callers.Open {
+		if o.Use.Kind == analyzer.UseCallable && o.Use.Why == analyzer.UnknownName && o.Use.Class != token.TextNone && !strings.HasPrefix(slashed(o.Path), vendorDir) {
+			open[fmt.Sprintf(lineOpen, place(t, o.Location, slashed), o.Use.Class)] = struct{}{}
+		}
+	}
 	slices.Sort(lines)
-	return strings.Join(lines, token.TextNone)
+	return strings.Join(slices.Compact(lines), token.TextNone)
 }

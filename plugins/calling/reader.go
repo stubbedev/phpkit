@@ -321,13 +321,18 @@ func (f *fileReader) makesObject(at ast.Span, classes []string, start Start) {
 
 // parameter finds what runs as a container gives something to a parameter.
 func (f *fileReader) parameter(p ast.Param) {
-	class, ok := f.TypeName(p.Type())
+	t := p.Type()
+	if nullable, ok := ast.As[ast.NullableType](t); ok {
+		t = nullable.Inner()
+	}
+	class, ok := f.TypeName(t)
 	if !ok {
 		return
 	}
 	made := f.made(class)
 	f.makesObject(p.Span(), []string{made}, ByContainer)
 	if f.fills(p.Span()) {
+		f.found.Trigger(Trigger{Kind: Service, On: Subject{Class: class}, At: p.Span()})
 		if k, ok := f.Class(made); ok && isMade(k) {
 			f.constructs(made, Service, p.Span())
 		}
@@ -572,6 +577,13 @@ func (in Reading) receiver(c *Called) {
 		class := ast.Narrow[ast.StaticCall](c.Node).Class()
 		if ref, ok := codex.ClassOf(class, codex.Source{Text: in.Src, Names: in.Names}); ok && ref.Name != token.TextNone {
 			c.Classes = []string{ref.Name}
+		} else if t := in.TypeOf(class.ID()); !t.IsNil() {
+			c.Classes, c.Held, c.Open = classesOf(t), HeldClasses(t), isOpen(t)
+			for atom := range t.Atoms() {
+				if of, ok := atom.StringValue(); ok {
+					c.Classes = append(c.Classes, of)
+				}
+			}
 		} else if around, _ := in.Scan.Around(class.Span().Start); around != (codex.ClassLike{}) {
 			c.Classes = []string{around.Name()}
 			if token.EqualFoldASCII(class.Span().Text(in.Src), token.TextParent) {
@@ -613,7 +625,8 @@ func (in Reading) IsOf(c Called, classes []string) (Certainty, bool) {
 	return ByName, c.Open
 }
 
-// Argument gives what a call passes for a parameter.
+// Argument gives what a call passes for a parameter. Where nothing is known of what is called, one
+// passed by its name is taken as if it stood in the order of the parameters.
 func (in Reading) Argument(c Called, position int) (ast.Expr, bool) {
 	if position == None {
 		return ast.Expr{}, false
@@ -622,7 +635,12 @@ func (in Reading) Argument(c Called, position int) (ast.Expr, bool) {
 	if c.Callee != (codex.Member{}) && position < c.Callee.NumParams() {
 		name = c.Callee.Param(position).Name()
 	}
-	return c.Args.Find(position, name, in.Src)
+	x, ok := c.Args.Find(position, name, in.Src)
+	if !ok && c.Callee == (codex.Member{}) && position < c.Args.Args().Len() {
+		x = c.Args.Args().At(position).Value()
+		ok = !x.IsNil()
+	}
+	return x, ok
 }
 
 func (f *fileReader) call(n ast.Node) {
@@ -662,13 +680,23 @@ func (f *fileReader) call(n ast.Node) {
 		}
 		for _, class := range c.Held {
 			if k, ok := f.Class(class); ok && k.Extends(h.Base) {
-				f.behind(k, h, c.Name, h.Calls(c.Name), c.At, Certain)
+				methods := h.Calls(c.Name)
+				if f.has(c) {
+					methods = slices.DeleteFunc(methods, func(method string) bool { return !token.EqualFoldASCII(method, c.Name) })
+				}
+				f.behind(k, h, c.Name, methods, c.At, Certain)
 			}
 		}
 		if c.Open {
 			f.behindAny(h, c.Name, h.Calls(c.Name), c.At)
 		}
 	}
+}
+
+// has tells whether what is called is there, so that nothing stands for it.
+func (f *fileReader) has(c Called) bool {
+	return !c.Open && c.Callee != (codex.Member{}) && c.Callee.Origin() == codex.Declared && c.Callee.Visibility() == symbols.Public &&
+		token.EqualFoldASCII(c.Callee.Name(), c.Name) && len(f.Uses(c.ID())) == 1
 }
 
 // lacks finds a call of a method that a class does not have itself, or that others may run around.

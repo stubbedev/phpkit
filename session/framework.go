@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -127,14 +128,25 @@ func (g *Graph) frameworkOf(f *fileEdges) (found frameworkFile) {
 // take adds what runs where it is written, and gives the rest.
 func (f *fileEdges) take(rules *calling.Reader, read calling.Found) (found frameworkFile) {
 	for _, gap := range read.Gaps {
-		of := f.codeAt(gap.At)
-		f.found[of] = append(f.found[of], graphEdge{at: gap.At, by: Framework, kind: gap.Kind, open: analyzer.Use{Kind: analyzer.UseCallable, Why: gap.Why}})
+		f.gap(gap)
 	}
 	for _, t := range read.Triggers {
 		found.asked = append(found.asked, asking{f.codeAt(t.At), t})
 	}
 	f.calls(rules, read.Calls, &found)
 	return found
+}
+
+// gap opens a place that has a framework run something that is not known. Where the project does not
+// have the class that it is of, there is nothing to run.
+func (f *fileEdges) gap(gap calling.Gap) {
+	if gap.Class != token.TextNone {
+		if _, ok := f.in.Class(gap.Class); !ok {
+			return
+		}
+	}
+	of := f.codeAt(gap.At)
+	f.found[of] = append(f.found[of], graphEdge{at: gap.At, by: Framework, kind: gap.Kind, open: analyzer.Use{Kind: analyzer.UseCallable, Why: gap.Why, Class: gap.Class}})
 }
 
 // acts tells whether a file does something as it is loaded, other than to declare or return something.
@@ -173,28 +185,99 @@ func (f *fileEdges) pairs(in calling.Reading) {
 }
 
 // lacking leads from each call of a method that the class of the object does not have to those below
-// it that do, as the object may be of one of these.
+// it that do, as the object may be of one of these. Code in a closure may run on an object of any class.
 func (f *fileEdges) lacking(in calling.Reading) {
+	var closures []ast.Span
+	binds := strings.Contains(f.seen.Src, bindsClosures)
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction:
+			closures = append(closures, n.Span())
+		case ast.KindPropertyFetch:
+			if bound(n, closures) {
+				f.boundProperty(ast.Narrow[ast.PropertyFetch](n), binds)
+			}
+		}
 		if _, ok := in.Written(n); !ok {
 			return true
 		}
 		c, ok := in.Call(n)
-		if !ok || c.Name == token.TextNone || runsNamed(n, f.seen.Src) {
+		if !ok || c.Name == token.TextNone {
 			return true
 		}
-		of := f.codeAt(c.At)
+		within := bound(n, closures)
+		if binds && within && isRelative(n, f.seen.Src) {
+			f.runsAny(n, c, f.having(c.Name), ByName)
+		}
+		if runsNamed(n, f.seen.Src) {
+			return true
+		}
 		for _, class := range in.Lacking(c) {
 			overrides, _ := f.in.Overrides(class, c.Name)
-			for _, look := range overrides {
-				e := graphEdge{to: codeOfMember(look.Declaring(), look.Member()), node: n.ID(), at: c.At, certainty: Possible}
-				if !slices.ContainsFunc(f.found[of], func(other graphEdge) bool { return other.to == e.to && other.at == e.at }) {
-					f.found[of] = append(f.found[of], e)
-				}
+			if len(overrides) == 0 && within {
+				f.runsAny(n, c, f.having(c.Name), ByName)
+				continue
 			}
+			f.runsAny(n, c, overrides, Possible)
 		}
 		return true
 	})
+}
+
+// runsAny leads from a call to each of some methods that it does not lead to yet.
+func (f *fileEdges) runsAny(n ast.Node, c calling.Called, methods []codex.Lookup, certainty Certainty) {
+	of := f.codeAt(c.At)
+	for _, look := range methods {
+		e := graphEdge{to: codeOfMember(look.Declaring(), look.Member()), node: n.ID(), at: c.At, certainty: certainty}
+		if !slices.ContainsFunc(f.found[of], func(other graphEdge) bool { return other.to == e.to && other.at == e.at }) {
+			f.found[of] = append(f.found[of], e)
+		}
+	}
+}
+
+func (f *fileEdges) having(method string) (methods []codex.Lookup) {
+	classes, _ := f.in.Having(method)
+	for _, k := range classes {
+		if look, ok := k.Method(method); ok {
+			methods = append(methods, look)
+		}
+	}
+	return methods
+}
+
+// boundProperty opens a property of $this in a closure that the class around it lacks, or that may be of
+// another class as the file binds closures.
+func (f *fileEdges) boundProperty(fetch ast.PropertyFetch, binds bool) {
+	name, ok := codex.PropertyName(fetch, f.seen.Src)
+	if !ok || !codex.IsThis(fetch.Object(), f.seen.Src) {
+		return
+	}
+	of := f.codeAt(fetch.Span())
+	if !binds {
+		k, ok := f.in.Class(of.Class)
+		if !ok {
+			return
+		}
+		if _, has := k.Property(name); has {
+			return
+		}
+	}
+	f.found[of] = append(f.found[of], graphEdge{node: fetch.ID(), at: fetch.Name().Span(), open: analyzer.Use{Kind: analyzer.UseRead, Why: analyzer.UnknownValue, Method: name}})
+}
+
+// bindsClosures is in the name of each call that gives a closure another object: bind() and bindTo().
+const bindsClosures = "bind"
+
+// isRelative tells whether a call is on self, static or parent.
+func isRelative(n ast.Node, src string) bool {
+	call, ok := ast.As[ast.StaticCall](n)
+	return ok && token.IsClassFetchWord(call.Class().Span().Text(src))
+}
+
+// bound tells whether code is in a closure, which may be bound to an object of another class.
+func bound(n ast.Node, closures []ast.Span) bool {
+	at := n.Span().Start
+	return slices.ContainsFunc(closures, func(c ast.Span) bool { return c.Start <= at && at < c.End })
 }
 
 func (f *fileEdges) calls(rules *calling.Reader, calls []calling.Call, found *frameworkFile) {
@@ -278,6 +361,11 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 			return nil
 		}
 		class := Code{Symbol: Symbol{Kind: SymbolClass, Name: k.Name()}, Path: k.Decl().File().Path()}
+		if t.Property != token.TextNone {
+			if look, ok := k.Property(t.Property); ok {
+				return []Code{codeOfMember(look.Declaring(), look.Member()), class}
+			}
+		}
 		if t.Method == token.TextNone {
 			return []Code{class}
 		}
@@ -589,7 +677,11 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 			}
 			continue
 		}
-		add(naming.Component, tag.At.Text(f.seen.Src), tag.At)
+		name := tag.At.Text(f.seen.Src)
+		add(naming.Component, name, tag.At)
+		if tag.Base != token.TextNone && len(g.templates[templateName{naming.Component, name}]) == 0 {
+			f.gap(calling.Gap{Kind: calling.Template, At: tag.At, Why: analyzer.UnknownName, Class: tag.Base})
+		}
 	}
 	return asked
 }

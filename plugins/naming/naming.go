@@ -136,6 +136,9 @@ type Tag struct {
 	// At is where the name of the component is written.
 	At      ast.Span
 	Classes []string
+	// Base is the class that all of these extend. One of its heirs may be what a tag stands for that has
+	// neither a class nor a template by its name.
+	Base string
 	// Methods are those that run of the class, next to its constructor.
 	Methods []string
 	Passed  []TagVariable

@@ -20,8 +20,6 @@ file templates/components/Card/index.html.twig
 	templates/shop/components.html.twig:9 template Card certain
 file templates/components/Plain.html.twig
 	templates/shop/components.html.twig:13 template Plain certain
-	templates/shop/components.html.twig:13 template Plain certain
-	templates/shop/components.html.twig:13 template Plain certain
 file templates/named/forms.html.twig
 	templates/named/more.html.twig:1 template named/forms.html.twig certain
 file templates/named/layout.html.twig

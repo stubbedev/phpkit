@@ -35,12 +35,11 @@ const (
 	keyExtra       = "extra"
 	keyClass       = "class"
 
-	quote        = '"'
-	referTo      = "@"
-	wordQuotes   = `"'`
-	optionStart  = "-"
-	pathOfPHP    = "php"
-	phpExtension = ".php"
+	quote       = '"'
+	referTo     = "@"
+	wordQuotes  = `"'`
+	optionStart = "-"
+	pathOfPHP   = "php"
 )
 
 // Plugin applies to every project.
@@ -82,7 +81,7 @@ func (m manifest) sources() (paths []string, err error) {
 	}
 	for _, call := range found.Calls {
 		path := call.Runs.Path
-		if path == token.TextNone || filepath.Ext(path) == phpExtension || slices.Contains(paths, path) || !m.isFile(path) {
+		if path == token.TextNone || filepath.Ext(path) == token.TextSourceExtension || slices.Contains(paths, path) || !m.isFile(path) {
 			continue
 		}
 		if _, below := hostfs.Within(m.project.Autoload.VendorDir(), path); below {

@@ -120,7 +120,8 @@ func (in Reading) passed(a ast.Attribute, p Parameter) (ast.Expr, bool) {
 	return a.Args().Find(p.At, p.Name, in.Src)
 }
 
-// hooks finds the methods that a class has in place of one of a framework, which may call it.
+// hooks finds the methods and properties that a class has in place of one of a framework, which may
+// call or read it.
 func (f *fileReader) hooks(class codex.ClassLike, k codex.Class) {
 	if len(f.namespaces) == 0 || f.isOwn(k.Name()) {
 		return
@@ -130,20 +131,43 @@ func (f *fileReader) hooks(class codex.ClassLike, k codex.Class) {
 		known[call.Runs] = struct{}{}
 	}
 	for look := range k.Members() {
-		if look.Member().Kind() != symbols.Method || look.Abstract() || look.Visibility() == symbols.Private || f.isOwn(look.Declaring().Name()) || token.EqualFoldASCII(look.Name(), token.TextConstructor) {
+		if kind := look.Member().Kind(); kind != symbols.Method && kind != symbols.Property || look.Abstract() || look.Visibility() == symbols.Private || f.isOwn(look.Declaring().Name()) || token.EqualFoldASCII(look.Name(), token.TextConstructor) {
 			continue
 		}
 		target := Target{Class: k.Name(), Method: look.Name()}
+		if look.Member().Kind() == symbols.Property {
+			target = Target{Class: k.Name(), Property: look.Name()}
+		}
 		if _, told := known[target]; told {
 			continue
 		}
-		for over := range look.Overridden() {
-			if f.isOwn(over.Declaring().Name()) {
-				f.found.Run(Call{Kind: Hook, Runs: target, At: class.NameSpan(), Itself: true, Certainty: Possible})
-				break
-			}
+		if f.overrides(k, look) {
+			hook := Call{Kind: Hook, Runs: target, At: class.NameSpan(), Certainty: Possible}
+			f.found.Run(hook)
+			hook.Itself = true
+			f.found.Run(hook)
 		}
 	}
+}
+
+// overrides tells whether a member stands in place of one of the framework.
+func (f *fileReader) overrides(k codex.Class, look codex.Lookup) bool {
+	if look.Member().Kind() == symbols.Property {
+		for above := range k.Ancestors() {
+			if of, ok := f.Class(above.Name()); ok && f.isOwn(above.Name()) {
+				if _, has := of.Property(look.Name()); has {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	for over := range look.Overridden() {
+		if f.isOwn(over.Declaring().Name()) {
+			return true
+		}
+	}
+	return false
 }
 
 // MayTrigger tells whether the framework itself may trigger what is registered for a subject: a name,

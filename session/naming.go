@@ -385,17 +385,21 @@ func (n *frameworkNames) taking(seen Inspection, in Declarations, call ast.Node,
 		return t, to, ok
 	}
 	for _, use := range seen.Uses(call.ID()) {
-		of, ok := declared(use, in)
-		if !ok {
-			continue
+		if of, ok := declared(use, in); ok {
+			class := token.TextNone
+			if of.Class != (codex.ClassLike{}) {
+				class = of.Class.Name()
+			}
+			by := to
+			by.by, by.leading = of.Member, use.Leading
+			if t, ok := n.takenBy(calledSymbol(class, of.Member.Name()), by, index); ok {
+				return t, by, true
+			}
 		}
-		class := token.TextNone
-		if of.Class != (codex.ClassLike{}) {
-			class = of.Class.Name()
-		}
-		to.by, to.leading = of.Member, use.Leading
-		if t, ok := n.takenBy(calledSymbol(class, of.Member.Name()), to, index); ok {
-			return t, to, true
+		if use.Method != token.TextNone {
+			if t, ok := n.takenBy(calledSymbol(use.Class, use.Method), to, index); ok {
+				return t, to, true
+			}
 		}
 	}
 	return taker{}, given{}, false

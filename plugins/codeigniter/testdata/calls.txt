@@ -5,6 +5,8 @@ App\Controllers\Orders::show
 App\Controllers\Photos::index
 	app/Config/Routes.php:8 route * /photos/* possible
 	app/Controllers/Photos.php:7 route possible
+App\Models\OrderModel::beforeInsert
+	app/Models/OrderModel.php:7 hook possible
 App\Models\OrderModel::number
 	app/Models/OrderModel.php:9 model certain
 App\Models\OrderModel::onPaid
@@ -12,4 +14,5 @@ App\Models\OrderModel::onPaid
 	app/Controllers/Orders.php:12 event paid certain
 entry App\Controllers\Orders::show
 entry App\Controllers\Photos::index
+entry App\Models\OrderModel::beforeInsert
 entry file app/Config/Routes.php
