@@ -1,0 +1,293 @@
+package session
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"slices"
+
+	memory "github.com/stubbedev/memory-go"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/cache"
+	"github.com/stubbedev/phpkit/internal/parallel"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/plugins/calling"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	// codeSections are the sections of the names and the code that a state ends with.
+	codeSections = 3
+	// decodingGrain is how many files are decoded at a time.
+	decodingGrain = 64
+)
+
+// ErrNotStored is given for what is no state of this build of phpkit and the identity asked for, or a damaged one.
+var ErrNotStored = errors.New(msgNotStored)
+
+// Stored is a project as a Graph stored it. It answers what uses what without reading the project again, and knows
+// nothing of what changed since. It serves one goroutine.
+type Stored struct {
+	usage
+	host     fs.FS
+	index    *project.Index
+	codebase *codex.Codebase
+	version  token.Version
+	files    []string
+	declared map[string]string
+}
+
+// restoring reads the sections of a state one after the other.
+type restoring struct {
+	sections [][]byte
+	err      error
+}
+
+func (r *restoring) bytes() []byte {
+	if len(r.sections) == 0 {
+		r.err = ErrNotStored
+		return nil
+	}
+	next := r.sections[0]
+	r.sections = r.sections[1:]
+	return next
+}
+
+func restore[T any](r *restoring) []T { return memory.BorrowSlice[T](r.bytes()) }
+
+func restoreGroups[T any](r *restoring) grouped[T] {
+	return grouped[T]{first: restore[uint32](r), all: restore[T](r)}
+}
+
+// cut takes so many of some records off their front.
+func cut[T any](from *[]T, n uint32) []T {
+	taken := (*from)[:n:n]
+	*from = (*from)[n:]
+	return taken
+}
+
+// sectionsOf checks a state and gives its sections.
+func sectionsOf(data []byte, identity string) (*restoring, error) {
+	var head storedHeader
+	begins := len(memory.BorrowValueBytes(&head))
+	if copy(memory.BorrowValueBytes(&head), data) < begins {
+		return nil, ErrNotStored
+	}
+	made := lexer.StampOf(identity)
+	if head.schema != storedSchema() || head.identity != made.Hash || head.length != made.Len {
+		return nil, ErrNotStored
+	}
+	const sizeBytes, sumBytes = 8, 4
+	at := uint64(begins) + uint64(head.sections)*sizeBytes
+	ends := (uint64(head.sections) + 1) * sumBytes
+	if at+ends > uint64(len(data)) {
+		return nil, ErrNotStored
+	}
+	sizes := memory.BorrowSlice[uint64](data[begins:at])
+	parts := [][]byte{data[:at]}
+	left := uint64(len(data)) - ends
+	for _, size := range sizes {
+		if size > left || aligned(size) > left-at {
+			return nil, ErrNotStored
+		}
+		parts = append(parts, data[at:at+size:at+size])
+		at += aligned(size)
+	}
+	if at != left {
+		return nil, ErrNotStored
+	}
+	sums := memory.BorrowSlice[uint32](data[at:])
+	whole := make([]bool, len(parts))
+	parallel.For(len(parts), 1, func(int) func(int) {
+		return func(i int) { whole[i] = cache.Checksum(parts[i]) == sums[i] }
+	})
+	if slices.Contains(whole, false) {
+		return nil, ErrNotStored
+	}
+	return &restoring{sections: parts[1:]}, nil
+}
+
+// OpenStored gives the project that Graph.Store wrote, with the notes. All that it gives refers to data, which has to
+// begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The error is ErrNotStored for a state that
+// is damaged, or that another build of phpkit or one with another identity wrote.
+func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Autoload, version token.Version) (*Stored, []byte, error) {
+	r, err := sectionsOf(data, identity)
+	if err != nil {
+		return nil, nil, err
+	}
+	notes := r.bytes()
+	s := &Stored{host: host, version: version, declared: map[string]string{}}
+	s.below = map[string]map[Symbol]bool{}
+	s.declaring = func(use func(Declarations)) { use(s.codebase) }
+	if len(r.sections) < codeSections {
+		return nil, nil, ErrNotStored
+	}
+	last := len(r.sections) - codeSections
+	s.codes.restore(&restoring{sections: r.sections[last:]})
+	s.restoreEdges(r)
+	if err := errors.Join(s.restoreFiles(r, autoload), r.err); err != nil {
+		return nil, nil, fmt.Errorf(errStored, err)
+	}
+	return s, notes, nil
+}
+
+func (t *codeTable) restore(r *restoring) {
+	codes, texts, text := restore[packedCode](r), restore[storedString](r), memory.BorrowString(r.bytes())
+	names := make([]string, len(texts))
+	for i, of := range texts {
+		names[i] = text[of.at:][:of.length]
+	}
+	t.names.restore(names)
+	t.codes.restore(codes)
+}
+
+func (s *Stored) restoreEdges(r *restoring) {
+	names := s.codes.names.all
+	for edges := restore[packedEdge](r); len(edges) > 0; {
+		block := cut(&edges, uint32(min(len(edges), edgesPerBlock)))
+		s.edges.blocks, s.edges.count = append(s.edges.blocks, block), s.edges.count+edgeID(len(block))
+	}
+	use := func(of storedUse) analyzer.Use {
+		return analyzer.Use{Kind: of.kind, Class: names[of.class], Name: names[of.name], Method: names[of.method], Closure: of.closure, Leading: int(of.leading), Why: of.why}
+	}
+	for _, of := range restore[storedUse](r) {
+		s.uses.all = append(s.uses.all, use(of))
+	}
+	for _, of := range restore[storedSubject](r) {
+		s.subjects.all = append(s.subjects.all, calling.Subject{Class: names[of.class], Name: names[of.name], Like: names[of.like], Open: of.open != 0})
+	}
+	fans, members := restore[storedFan](r), restore[member](r)
+	s.fans.all = make([]*fan, len(fans))
+	for i, of := range fans {
+		s.fans.all[i] = &fan{members: cut(&members, of.members), all: of.all != 0}
+	}
+	ofFiles, ranges := restore[storedRanges](r), restore[edgeRange](r)
+	s.graphEdges.files = make(map[string][]edgeRange, len(ofFiles))
+	for _, of := range ofFiles {
+		s.graphEdges.files[names[of.path]] = cut(&ranges, of.count)
+	}
+	in := &inwardEdges{direct: restoreGroups[edgeID](r), fanned: restoreGroups[fanMember](r), fans: restoreGroups[edgeID](r), itself: map[uint32][]packedEdge{}, named: map[string][]uint32{}}
+	for itself := restore[packedEdge](r); len(itself) > 0; {
+		to := itself[0].to
+		end := slices.IndexFunc(itself, func(e packedEdge) bool { return e.to != to })
+		if end < 0 {
+			end = len(itself)
+		}
+		in.itself[to] = cut(&itself, uint32(end))
+	}
+	in.open = restore[edgeID](r)
+	named, places := restore[storedNamed](r), restore[uint32](r)
+	for _, of := range named {
+		in.named[names[of.name]] = cut(&places, of.count)
+	}
+	unnamed, counts, uncertain := restore[storedUse](r), restore[uint32](r), restore[uint32](r)
+	for i, of := range unnamed {
+		in.unnamed = append(in.unnamed, openUses{use: use(of), in: cut(&uncertain, counts[i])})
+	}
+	s.into = in
+}
+
+func (s *Stored) restoreFiles(r *restoring, autoload *composer.Autoload) error {
+	names, files, data := s.codes.names.all, restore[storedFile](r), r.bytes()
+	encoded := make([][2][]byte, len(files))
+	for i, of := range files {
+		for part, size := range [...]uint32{of.table, of.scan} {
+			encoded[i][part] = cut(&data, uint32(aligned(uint64(size))))[:size]
+		}
+	}
+	versions, errs := make([]codex.FileVersion, len(files)), make([]error, len(files))
+	parallel.For(len(files), decodingGrain, func(int) func(int) {
+		return func(i int) { versions[i], errs[i] = s.decode(names[files[i].path], encoded[i]) }
+	})
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	s.index = project.New(autoload, s.version)
+	s.codebase = codex.New(s.index, s.version)
+	supplied := map[string]storedSupply{}
+	for _, of := range restore[storedSupply](r) {
+		supplied[token.ToLowerASCII(names[of.class])] = of
+	}
+	if order := restore[uint32](r); len(order) > 0 {
+		first := make([]string, len(order))
+		for i, path := range order {
+			first[i] = names[path]
+		}
+		s.index.SetLoadOrder(first)
+	}
+	if len(supplied) > 0 {
+		s.codebase.SupplyClasses(func(name string) (path, src string, ok bool) {
+			of, ok := supplied[token.ToLowerASCII(name)]
+			return names[of.path], names[of.src], ok
+		})
+	}
+	for i, of := range files {
+		path := names[of.path]
+		s.index.Set(path, versions[i].Table)
+		s.codebase.Set(path, versions[i].Scan)
+		if src := names[of.src]; src != token.TextNone {
+			s.declared[path] = src
+		}
+		if of.analysed != 0 {
+			s.files = append(s.files, path)
+		}
+	}
+	slices.Sort(s.files)
+	return nil
+}
+
+func (s *Stored) decode(path string, encoded [2][]byte) (of codex.FileVersion, err error) {
+	if of.Table, err = symbols.DecodeBorrowed(encoded[0], lexer.Stamp{}, s.version, 0); err != nil {
+		return of, err
+	}
+	if len(encoded[1]) > 0 {
+		of.Scan, err = codex.DecodeBorrowed(encoded[1], path, lexer.Stamp{}, s.version, 0)
+	}
+	return of, err
+}
+
+// To is Graph.To.
+func (s *Stored) To(ctx context.Context, limit Limit, of ...Code) (Callers, error) {
+	return s.callers(ctx, limit, of)
+}
+
+// Files is Session.Files.
+func (s *Stored) Files() []string { return slices.Clone(s.files) }
+
+// Read is Session.Read.
+func (s *Stored) Read(use func(Declarations)) { s.declaring(use) }
+
+// Source gives the text of a file as it is on the disk now, or of what a plugin or PHP declares.
+func (s *Stored) Source(path string) (string, error) {
+	if of, ok := stubOf(path); ok {
+		text, _, _ := writeStub(of, s.codebase)
+		return text.Src, nil
+	}
+	if src, ok := s.declared[path]; ok {
+		return src, nil
+	}
+	src, err := hostfs.ReadString(s.host, path)
+	if err != nil {
+		return token.TextNone, hostfs.ReadError(path, err)
+	}
+	return src, nil
+}
+
+// CodeAt is Session.CodeAt.
+func (s *Stored) CodeAt(path string, offset uint32) (Code, error) {
+	of := s.codebase.FileVersion(path)
+	if of.Scan == nil {
+		return Code{}, fmt.Errorf(errSource, path, ErrNotAnalysed)
+	}
+	return CodeAt(of.Scan, offset), nil
+}
+
+// Declaration is Session.Declaration, but for a variable, which nothing is known of.
+func (s *Stored) Declaration(of Symbol) (at Location, ok bool) { return declarationOf(of, s.codebase) }

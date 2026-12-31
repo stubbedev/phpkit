@@ -117,3 +117,17 @@ func (u *usage) toward(ctx context.Context, limit Limit, of []Code) (toward, err
 	}
 	return w, nil
 }
+
+// In gives all code that a file declares, the code of the file first.
+func (u *usage) In(path string) (code []Code) {
+	u.declaring(func(in Declarations) {
+		var file *codex.File
+		for f := range in.Files() {
+			if f.Path() == path {
+				file = f
+			}
+		}
+		code = codeIn(path, file)
+	})
+	return code
+}

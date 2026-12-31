@@ -36,6 +36,10 @@ func (n *numbered[T]) grow() {
 		n.seed = maphash.MakeSeed()
 	}
 	n.slots = make([]uint32, max(firstSlots, 2*len(n.slots)))
+	n.place()
+}
+
+func (n *numbered[T]) place() {
 	for i, value := range n.all {
 		*n.slot(value) = uint32(i) + numbersBefore
 	}
@@ -61,6 +65,17 @@ func (n *numbered[T]) find(value T) (id uint32, known bool) {
 	return held - numbersBefore, held != noNumber
 }
 
+// restore takes values that have their places as numbers.
+func (n *numbered[T]) restore(all []T) {
+	n.all, n.seed = all, maphash.MakeSeed()
+	size := firstSlots
+	for len(all)*mostFilledOf > size*mostFilled {
+		size *= 2
+	}
+	n.slots = make([]uint32, size)
+	n.place()
+}
+
 func (n *numbered[T]) reset() {
 	clear(n.slots)
 	clear(n.all)
@@ -78,12 +93,13 @@ type codeTable struct {
 type packedCode struct {
 	path, class, name uint32
 	kind              SymbolKind
+	_                 [3]byte
 }
 
 func (t *codeTable) number(code Code) uint32 {
 	t.numbering.Lock()
 	defer t.numbering.Unlock()
-	return t.codes.number(packedCode{t.names.number(code.Path), t.names.number(code.Symbol.Class), t.names.number(code.Symbol.Name), code.Symbol.Kind})
+	return t.codes.number(packedCode{path: t.names.number(code.Path), class: t.names.number(code.Symbol.Class), name: t.names.number(code.Symbol.Name), kind: code.Symbol.Kind})
 }
 
 func (t *codeTable) find(code Code) (id uint32, known bool) {
@@ -99,7 +115,7 @@ func (t *codeTable) find(code Code) (id uint32, known bool) {
 	if !known {
 		return 0, false
 	}
-	return t.codes.find(packedCode{path, class, name, code.Symbol.Kind})
+	return t.codes.find(packedCode{path: path, class: class, name: name, kind: code.Symbol.Kind})
 }
 
 func (t *codeTable) at(id uint32) Code {

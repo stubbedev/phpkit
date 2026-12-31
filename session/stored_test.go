@@ -1,0 +1,117 @@
+package session_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"testing"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/session"
+)
+
+const (
+	storedIdentity   = "made for a test"
+	otherIdentity    = "made for another"
+	storedNotes      = "notes"
+	unresolvedText   = "%v %d %s %v %d %v"
+	errStoredDiffers = "%s: a stored project has\n%s\nand the project\n%s"
+	errStoredNotes   = "the notes are %q and not %q"
+	errStoredTaken   = "a state that is %s was opened: %v"
+	stateDamaged     = "damaged"
+	stateCut         = "cut off"
+	stateLonger      = "longer"
+	stateForeign     = "of another identity"
+	damagedPlaces    = 40
+)
+
+// answering is what a project that is read and one that is stored have in common.
+type answering interface {
+	In(path string) []session.Code
+	To(ctx context.Context, limit session.Limit, of ...session.Code) (session.Callers, error)
+}
+
+func usesTexts(t *testing.T, of answering, path string) []string {
+	t.Helper()
+	found, err := of.To(t.Context(), session.Limit{ByName: true}, of.In(path)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := arrivalTexts(found.Arrivals())
+	for _, step := range found.Steps {
+		lines = append(lines, fmt.Sprint(step))
+	}
+	for open := range found.Open() {
+		lines = append(lines, fmt.Sprintf(unresolvedText, open.From, open.To, open.Path, open.Span, open.Node, open.Use))
+	}
+	slices.Sort(lines)
+	return lines
+}
+
+func opened(root project.Root, state []byte, identity string) (*session.Stored, []byte, error) {
+	autoload, err := root.Autoload()
+	if err != nil {
+		return nil, nil, err
+	}
+	return session.OpenStored(state, identity, root.Host.FS, autoload, root.Version)
+}
+
+// TestStoredProjectsAnswerAlike compares what a stored project tells of all code with what the project itself does.
+func TestStoredProjectsAnswerAlike(t *testing.T) {
+	inEachProject(t, func(t *testing.T, root project.Root, s *session.Session) {
+		var state bytes.Buffer
+		g := s.Graph()
+		if err := g.Store(t.Context(), &state, storedIdentity, []byte(storedNotes)); err != nil {
+			t.Fatal(err)
+		}
+		stored, notes, err := opened(root, state.Bytes(), storedIdentity)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(notes) != storedNotes {
+			t.Errorf(errStoredNotes, notes, storedNotes)
+		}
+		files := s.Files()
+		if !slices.Equal(files, stored.Files()) {
+			t.Errorf(errStoredDiffers, root.Dir, only(stored.Files(), files), only(files, stored.Files()))
+		}
+		for _, path := range files {
+			if live, held := usesTexts(t, g, path), usesTexts(t, stored, path); !slices.Equal(live, held) {
+				t.Errorf(errStoredDiffers, path, only(held, live), only(live, held))
+			}
+			for _, code := range g.In(path) {
+				live, isLive := s.Declaration(code.Symbol)
+				held, isHeld := stored.Declaration(code.Symbol)
+				if live != held || isLive != isHeld {
+					t.Errorf(errStoredDiffers, path, fmt.Sprint(held), fmt.Sprint(live))
+				}
+			}
+		}
+	})
+}
+
+func TestStoredStatesAreRefused(t *testing.T) {
+	root, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
+	var state bytes.Buffer
+	if err := s.Graph().Store(t.Context(), &state, storedIdentity, nil); err != nil {
+		t.Fatal(err)
+	}
+	whole := state.Bytes()
+	refused := func(state []byte, identity, what string) {
+		t.Helper()
+		if _, _, err := opened(root, state, identity); !errors.Is(err, session.ErrNotStored) {
+			t.Errorf(errStoredTaken, what, err)
+		}
+	}
+	refused(whole, otherIdentity, stateForeign)
+	refused(append(bytes.Clone(whole), whole[:8]...), storedIdentity, stateLonger)
+	for at := 0; at < len(whole); at += len(whole)/damagedPlaces + 1 {
+		refused(whole[:at/8*8], storedIdentity, stateCut)
+		damaged := bytes.Clone(whole)
+		damaged[at] ^= 1
+		refused(damaged, storedIdentity, stateDamaged)
+	}
+}

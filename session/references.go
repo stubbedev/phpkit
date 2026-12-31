@@ -229,11 +229,15 @@ func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
 	if of.Kind == SymbolVariable {
 		return s.variableDeclared(of)
 	}
-	s.Read(func(in Declarations) {
-		if at, ok = declaredIn(of, in); ok && at.Path == builtins.Path {
-			at = stubbed(of, in)
-		}
-	})
+	s.Read(func(in Declarations) { at, ok = declarationOf(of, in) })
+	return at, ok
+}
+
+// declarationOf gives where anything but a variable is declared, of PHP itself in its stub.
+func declarationOf(of Symbol, in Declarations) (at Location, ok bool) {
+	if at, ok = declaredIn(of, in); ok && at.Path == builtins.Path {
+		at = stubbed(of, in)
+	}
 	return at, ok
 }
 

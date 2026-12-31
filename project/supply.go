@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -68,6 +69,23 @@ func (x *Index) forgetSupplied() {
 	x.supply.mu.Lock()
 	defer x.supply.mu.Unlock()
 	x.supply.forget()
+}
+
+// SuppliedClass is a class that SupplyClasses made for somebody who asked for it.
+type SuppliedClass struct{ Name, Path, Src string }
+
+// SuppliedClasses gives the classes that were made so far, sorted by name.
+func (x *Index) SuppliedClasses() []SuppliedClass {
+	x.supply.mu.Lock()
+	defer x.supply.mu.Unlock()
+	var made []SuppliedClass
+	for _, one := range x.supply.byName {
+		if one.reading != nil {
+			made = append(made, SuppliedClass{one.decl.Symbol.Name(), one.decl.Path, one.src})
+		}
+	}
+	slices.SortFunc(made, func(a, b SuppliedClass) int { return strings.Compare(a.Name, b.Name) })
+	return made
 }
 
 // Supplied gives the source of a class file that SupplyClasses made.

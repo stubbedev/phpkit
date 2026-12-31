@@ -236,20 +236,6 @@ func (w *Walk) reach(c Code, by int, node ast.NodeID) {
 	}
 }
 
-// In gives all code that a file declares, the code of the file first.
-func (g *Graph) In(path string) (code []Code) {
-	g.s.Read(func(in Declarations) {
-		var file *codex.File
-		for f := range in.Files() {
-			if f.Path() == path {
-				file = f
-			}
-		}
-		code = codeIn(path, file)
-	})
-	return code
-}
-
 // codeIn gives the code of a file, whose declarations are nil where it has none.
 func codeIn(path string, f *codex.File) []Code {
 	code := []Code{{Path: path}}

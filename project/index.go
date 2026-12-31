@@ -159,6 +159,20 @@ func (x *Index) Remove(path string) {
 	x.forgetSupplied()
 }
 
+// Files gives the files that were set, with their symbols.
+func (x *Index) Files() iter.Seq2[string, *symbols.Table] {
+	return func(yield func(string, *symbols.Table) bool) {
+		for id, f := range x.files {
+			if fileID(id) != builtinsFile && f.table != nil && !yield(f.path, f.table) {
+				return
+			}
+		}
+	}
+}
+
+// LoadOrder gives the files that SetLoadOrder named.
+func (x *Index) LoadOrder() []string { return slices.Clone(x.loadFirst) }
+
 // SetLoadOrder names the files that run before all others, which decides between two
 // declarations of a name.
 func (x *Index) SetLoadOrder(files []string) {

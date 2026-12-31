@@ -77,6 +77,24 @@ A tool that only looks up where things are declared needs no session:
 index, err := project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}.Index()
 ```
 
+## Keeping a project on disk
+
+`Graph.Store` writes what a session and its graph know, and `OpenStored` answers from that without
+reading the project again: on 30,000 files in 0.2 seconds instead of 18.
+
+```go
+err := s.Graph().Store(ctx, file, identity, notes)
+
+stored, notes, err := session.OpenStored(data, identity, host, autoload, version)
+callers, err := stored.To(ctx, session.Limit{Depth: 1}, code)
+```
+
+- The identity is all that the answers rest on beside the code: the configuration, the options and the
+  plugins. A state of another identity, of another build of phpkit, or a damaged one gives `ErrNotStored`.
+- A `Stored` does not know what changed since. Keep in the notes how the files were when they were read,
+  and open the project itself where one differs.
+- The answers refer to the data, which may be a file that is mapped read-only.
+
 ## What a tool can ask
 
 A linter gets by with `Check`. These answer what is otherwise known only once the

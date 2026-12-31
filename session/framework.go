@@ -505,7 +505,7 @@ func (j *joining) answersOf(t calling.Trigger) *fan {
 		}
 		certainty := max(match, r.Certainty, t.Certainty)
 		if r.Leads == nil {
-			add(member{j.codes.number(r.to), r.Kind, certainty})
+			add(member{code: j.codes.number(r.to), kind: r.Kind, certainty: certainty})
 			continue
 		}
 		for _, further := range j.answersOf(*r.Leads).members {

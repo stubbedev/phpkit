@@ -24,6 +24,7 @@ type member struct {
 	code      uint32
 	kind      calling.Kind
 	certainty Certainty
+	_         [2]byte
 }
 
 func (f *fan) has(code uint32) bool {

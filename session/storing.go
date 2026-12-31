@@ -1,0 +1,333 @@
+package session
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"reflect"
+	"slices"
+	"sync"
+
+	memory "github.com/stubbedev/memory-go"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/cache"
+	"github.com/stubbedev/phpkit/lexer"
+)
+
+const (
+	// storedAlign is what everything in a state begins at a multiple of.
+	storedAlign = 8
+)
+
+// The records of a stored state have its strings by their number among the names of the code.
+type (
+	// storedHeader begins a state. After it come the lengths of the sections, these, each filled up to
+	// storedAlign, and the checksums of what is before them and of each section.
+	storedHeader struct {
+		schema uint64
+		// identity and length are the lexer.Stamp of what the state was made with, as its owner tells.
+		identity uint64
+		length   uint32
+		sections uint32
+	}
+
+	storedString struct{ at, length uint32 }
+
+	// storedFile is a file with what it declares, whose encodings have so many bytes.
+	storedFile struct {
+		path, src   uint32
+		table, scan uint32
+		// analysed tells that it is one of the files of the session.
+		analysed uint32
+	}
+
+	storedSupply struct{ class, path, src uint32 }
+
+	storedUse struct {
+		class, name, method uint32
+		closure             ast.NodeID
+		leading             int32
+		kind                analyzer.UseKind
+		why                 analyzer.Unknown
+		_                   [2]byte
+	}
+
+	storedSubject struct {
+		class, name, like uint32
+		open              uint32
+	}
+
+	// storedFan has so many of the members, which follow each other.
+	storedFan struct{ members, all uint32 }
+
+	// storedRanges are so many of the ranges of edges, those of a file.
+	storedRanges struct{ path, count uint32 }
+
+	storedNamed struct{ name, count uint32 }
+)
+
+var storedSchema = sync.OnceValue(func() uint64 {
+	return cache.Schema(func(w io.Writer) {
+		cache.Layout(w, reflect.TypeFor[storedHeader](), reflect.TypeFor[storedString](), reflect.TypeFor[storedFile](), reflect.TypeFor[storedSupply](),
+			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](),
+			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember]())
+	})
+})
+
+// storing collects the sections of a state. They are written from where they are, as together they are large.
+type storing struct {
+	sizes []uint64
+	write []func(w io.Writer) error
+	err   error
+}
+
+func (s *storing) section(size int, write func(w io.Writer) error) {
+	s.sizes, s.write = append(s.sizes, uint64(size)), append(s.write, write)
+}
+
+type summing struct {
+	to   io.Writer
+	size uint64
+	sum  uint32
+}
+
+func (s *summing) Write(p []byte) (int, error) {
+	n, err := s.to.Write(p)
+	s.sum, s.size = cache.Update(s.sum, p[:n]), s.size+uint64(n)
+	return n, err
+}
+
+// writeTo writes the state that the sections make.
+func (s *storing) writeTo(w io.Writer, identity string) error {
+	if s.err != nil {
+		return s.err
+	}
+	made := lexer.StampOf(identity)
+	head := storedHeader{schema: storedSchema(), identity: made.Hash, length: made.Len, sections: uint32(len(s.sizes))}
+	front := summing{to: w}
+	if _, err := front.Write(memory.BorrowValueBytes(&head)); err != nil {
+		return err
+	}
+	if _, err := front.Write(memory.BorrowBytes(s.sizes)); err != nil {
+		return err
+	}
+	sums := []uint32{front.sum}
+	for i, write := range s.write {
+		to := summing{to: w}
+		if err := write(&to); err != nil {
+			return err
+		}
+		if to.size != s.sizes[i] {
+			return fmt.Errorf(errSectionSize, i, to.size, s.sizes[i])
+		}
+		if err := fill(w, to.size); err != nil {
+			return err
+		}
+		sums = append(sums, to.sum)
+	}
+	_, err := w.Write(memory.BorrowBytes(sums))
+	return err
+}
+
+// aligned gives how many bytes something takes with what the next one is to begin after.
+func aligned(size uint64) uint64 { return (size + storedAlign - 1) / storedAlign * storedAlign }
+
+func fill(w io.Writer, size uint64) error {
+	var none [storedAlign]byte
+	_, err := w.Write(none[:aligned(size)-size])
+	return err
+}
+
+// store adds a section of records that are in several slices.
+func store[T any](s *storing, parts ...[]T) {
+	size := 0
+	for _, part := range parts {
+		size += len(memory.BorrowBytes(part))
+	}
+	s.section(size, func(w io.Writer) error {
+		for _, part := range parts {
+			if _, err := w.Write(memory.BorrowBytes(part)); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func storeGroups[T any](s *storing, of *grouped[T]) {
+	store(s, of.first)
+	store(s, of.all)
+}
+
+// Store writes what the graph and its session know, for OpenStored. The first question that needs the whole
+// project is asked for this. The identity is all that a state rests on beside the code of the project, and notes
+// are given back by OpenStored: a caller keeps there how the files were as they were read, to tell whether the
+// state is still that of the project. The error is that of w or ctx.
+func (g *Graph) Store(ctx context.Context, w io.Writer, identity string, notes []byte) error {
+	if err := g.readAll(ctx); err != nil {
+		return err
+	}
+	g.s.gate.read()
+	defer g.s.gate.leave()
+	var s storing
+	store(&s, notes)
+	g.storeEdges(&s)
+	g.s.storeFiles(&s, &g.codes.names)
+	g.codes.store(&s)
+	return s.writeTo(w, identity)
+}
+
+func (t *codeTable) store(s *storing) {
+	store(s, t.codes.all)
+	texts := make([]storedString, len(t.names.all))
+	at := uint32(0)
+	for i, name := range t.names.all {
+		texts[i] = storedString{at, uint32(len(name))}
+		at += uint32(len(name))
+	}
+	store(s, texts)
+	s.section(int(at), func(w io.Writer) error {
+		for _, name := range t.names.all {
+			if _, err := io.WriteString(w, name); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func (g *Graph) storeEdges(s *storing) {
+	names, in := &g.codes.names, g.into
+	use := func(of analyzer.Use) storedUse {
+		return storedUse{class: names.number(of.Class), name: names.number(of.Name), method: names.number(of.Method), closure: of.Closure, leading: int32(of.Leading), kind: of.Kind, why: of.Why}
+	}
+	store(s, g.edges.blocks...)
+	uses := make([]storedUse, len(g.uses.all))
+	for i, of := range g.uses.all {
+		uses[i] = use(of)
+	}
+	store(s, uses)
+	subjects := make([]storedSubject, len(g.subjects.all))
+	for i, of := range g.subjects.all {
+		subjects[i] = storedSubject{class: names.number(of.Class), name: names.number(of.Name), like: names.number(of.Like), open: word(of.Open)}
+	}
+	store(s, subjects)
+	fans, members := make([]storedFan, len(g.fans.all)), make([][]member, len(g.fans.all))
+	for i, of := range g.fans.all {
+		fans[i], members[i] = storedFan{uint32(len(of.members)), word(of.all)}, of.members
+	}
+	store(s, fans)
+	store(s, members...)
+	var files []storedRanges
+	var ranges [][]edgeRange
+	for _, path := range slices.Sorted(maps.Keys(g.files)) {
+		if of := g.files[path]; len(of) > 0 {
+			files, ranges = append(files, storedRanges{names.number(path), uint32(len(of))}), append(ranges, of)
+		}
+	}
+	store(s, files)
+	store(s, ranges...)
+	storeGroups(s, &in.direct)
+	storeGroups(s, &in.fanned)
+	storeGroups(s, &in.fans)
+	var itself [][]packedEdge
+	for _, of := range slices.Sorted(maps.Keys(in.itself)) {
+		itself = append(itself, in.itself[of])
+	}
+	store(s, itself...)
+	store(s, in.open)
+	var named []storedNamed
+	var places [][]uint32
+	for _, name := range slices.Sorted(maps.Keys(in.named)) {
+		named, places = append(named, storedNamed{names.number(name), uint32(len(in.named[name]))}), append(places, in.named[name])
+	}
+	store(s, named)
+	store(s, places...)
+	unnamed, counts, uncertain := make([]storedUse, len(in.unnamed)), make([]uint32, len(in.unnamed)), make([][]uint32, len(in.unnamed))
+	for i, of := range in.unnamed {
+		unnamed[i], counts[i], uncertain[i] = use(of.use), uint32(len(of.in)), of.in
+	}
+	store(s, unnamed)
+	store(s, counts)
+	store(s, uncertain...)
+}
+
+type counting int
+
+func (c *counting) Write(p []byte) (int, error) {
+	*c += counting(len(p))
+	return len(p), nil
+}
+
+type encoded interface {
+	Encode(w io.Writer, src lexer.Stamp) error
+}
+
+func (s *storing) size(of encoded) uint32 {
+	var size counting
+	s.err = errors.Join(s.err, of.Encode(&size, lexer.Stamp{}))
+	return uint32(size)
+}
+
+// encode writes an encoding, and what is left to the next one.
+func encode(w io.Writer, of encoded, size uint32) error {
+	if err := of.Encode(w, lexer.Stamp{}); err != nil {
+		return err
+	}
+	return fill(w, uint64(size))
+}
+
+func (s *Session) storeFiles(to *storing, names *numbered[string]) {
+	var files []storedFile
+	total := 0
+	for path := range s.index.Files() {
+		of := s.codebase.FileVersion(path)
+		_, held := s.at[hostfs.Key(path)]
+		one := storedFile{path: names.number(path), src: names.number(s.declared[path]), table: to.size(of.Table), analysed: word(held)}
+		if of.Scan != nil {
+			one.scan = to.size(of.Scan)
+		}
+		files = append(files, one)
+		total += int(aligned(uint64(one.table)) + aligned(uint64(one.scan)))
+	}
+	store(to, files)
+	to.section(total, func(w io.Writer) error {
+		i := 0
+		for path := range s.index.Files() {
+			of := s.codebase.FileVersion(path)
+			if err := encode(w, of.Table, files[i].table); err != nil {
+				return err
+			}
+			if of.Scan != nil {
+				if err := encode(w, of.Scan, files[i].scan); err != nil {
+					return err
+				}
+			}
+			i++
+		}
+		return nil
+	})
+	var supplied []storedSupply
+	for _, class := range s.index.SuppliedClasses() {
+		supplied = append(supplied, storedSupply{names.number(class.Name), names.number(class.Path), names.number(class.Src)})
+	}
+	store(to, supplied)
+	order := s.index.LoadOrder()
+	first := make([]uint32, len(order))
+	for i, path := range order {
+		first[i] = names.number(path)
+	}
+	store(to, first)
+}
+
+func word(is bool) uint32 {
+	if is {
+		return 1
+	}
+	return 0
+}
