@@ -1,0 +1,3 @@
+{% block here %}{{ sw_source('part.html.twig') }}{% endblock %}
+{{ sw_include('given.html.twig', {title: 'a'}) }} {{ sw_include('given.html.twig', {title: 'b'}, false) }}
+{{ sw_block('here') }} {{ sw_block('there', 'other.html.twig') }} {{ sw_block('nowhere') }} {{ sw_block('perhaps') ?? 'a' }}

@@ -3,6 +3,11 @@ templates/alone.html.twig
 templates/base.html.twig
 	1: property App\Item::$lable does not exist "item.lable"
 templates/child.html.twig
+templates/functions.html.twig
+	3: block "nowhere" does not exist "nowhere"
+templates/given.html.twig
+	1: property $x accessed on string "title.x"
+templates/other.html.twig
 templates/page.html.twig
 	2: property App\Item::$labl does not exist "item.labl"
 	8: foreach over string, which is not iterable "item.label"

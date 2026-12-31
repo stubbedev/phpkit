@@ -1,1 +1,1 @@
-{"autoload": {"psr-4": {"App\\": "src/", "Twig\\": "vendor/twig/", "Shopware\\Storefront\\": "vendor/shopware/storefront/"}}}
+{"autoload": {"psr-4": {"App\\": "src/", "Twig\\": "vendor/twig/", "Shopware\\Core\\": "vendor/shopware/core/", "Shopware\\Storefront\\": "vendor/shopware/storefront/"}}}
