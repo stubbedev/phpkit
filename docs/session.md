@@ -104,6 +104,8 @@ if changed, known := composer.Changes(host, record); known && len(changed) == 0 
   that answer as if the project was opened anew, and the files in which something else may be found now. After more than that, as a change of what a plugin read
   or of the dependencies, it gives `ErrOutdated`. To store what it gives, begin a recording with
   `GoOn(record)`, so that it has what the first one was asked too.
+- Who keeps what was found in each file, as a command that reports issues does, writes the state with `Session.Store`,
+  which needs no graph, and analyses only `now.Change.Files` again.
 - The identity is what the answers rest on: the options, the plugins and the record. A state of another
   identity, of another build of phpkit, or a damaged one gives `ErrNotStored`.
 - The answers refer to the data, which may be a file that is mapped read-only.

@@ -113,11 +113,14 @@ func stateOf(data []byte, identity string) (*state, error) {
 		return nil, ErrNotStored
 	}
 	known := int(head.known)
-	return &state{known: part{parts[1:][:known], sums[1:][:known]}, work: part{parts[1:][known:], sums[1:][known:]}}, nil
+	return &state{graphed: head.graphed != 0, known: part{parts[1:][:known], sums[1:][:known]}, work: part{parts[1:][known:], sums[1:][known:]}}, nil
 }
 
 // state is what Graph.Store wrote: what is known of a project, and what is needed to go on with it.
-type state struct{ known, work part }
+type state struct {
+	graphed     bool
+	known, work part
+}
 
 // part are sections with their checksums, which are looked at once somebody restores them.
 type part struct {
@@ -143,6 +146,9 @@ func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Aut
 	of, err := stateOf(data, identity)
 	if err != nil {
 		return nil, err
+	}
+	if !of.graphed {
+		return nil, ErrNotStored
 	}
 	r, err := of.known.restoring()
 	if err != nil {

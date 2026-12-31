@@ -23,6 +23,7 @@ const (
 	stateCut         = "cut off"
 	stateLonger      = "longer"
 	stateForeign     = "of another identity"
+	stateBare        = "that has no graph"
 	damagedPlaces    = 40
 )
 
@@ -112,6 +113,13 @@ func TestStoredStatesAreRefused(t *testing.T) {
 		}
 	}
 	refused(whole, otherIdentity, stateForeign)
+	var bare bytes.Buffer
+	if err := s.Store(&bare, storedIdentity); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := opened(root, bare.Bytes(), storedIdentity); !errors.Is(err, session.ErrNotStored) {
+		t.Errorf(errStoredTaken, stateBare, err)
+	}
 	refused(append(bytes.Clone(whole), whole[:8]...), storedIdentity, stateLonger)
 	for at := 0; at < len(whole); at += len(whole)/damagedPlaces + 1 {
 		refused(whole[:at/8*8], storedIdentity, stateCut)

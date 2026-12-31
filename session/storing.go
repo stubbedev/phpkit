@@ -36,7 +36,8 @@ type (
 		sections uint32
 		// known is how many sections come first that OpenStored needs.
 		known uint32
-		_     uint32
+		// graphed is 1 where the graph has all files, which OpenStored needs too.
+		graphed uint32
 	}
 
 	storedString struct{ at, length uint32 }
@@ -89,7 +90,9 @@ type storing struct {
 	sizes []uint64
 	write []func(w io.Writer) error
 	known uint32
-	err   error
+	// graphed tells that the graph has all files.
+	graphed bool
+	err     error
 }
 
 func (s *storing) section(size int, write func(w io.Writer) error) {
@@ -114,7 +117,7 @@ func (s *storing) writeTo(w io.Writer, identity string) error {
 		return s.err
 	}
 	made := lexer.StampOf(identity)
-	head := storedHeader{schema: storedSchema(), identity: made.Hash, length: made.Len, sections: uint32(len(s.sizes)), known: s.known}
+	head := storedHeader{schema: storedSchema(), identity: made.Hash, length: made.Len, sections: uint32(len(s.sizes)), known: s.known, graphed: word(s.graphed)}
 	front := summing{to: w}
 	if _, err := front.Write(memory.BorrowValueBytes(&head)); err != nil {
 		return err
@@ -179,7 +182,21 @@ func (g *Graph) Store(ctx context.Context, w io.Writer, identity string) error {
 	}
 	g.s.gate.read()
 	defer g.s.gate.leave()
-	var s storing
+	return g.store(w, identity, storing{graphed: true})
+}
+
+// Store writes what the session knows, for Reopen, which gives it a graph that has read nothing yet. It is for who keeps
+// what was found in each file: the change that Reopen gives names the files with others where all were analysed before. The
+// identity is as that of Graph.Store, and the error that of w.
+func (s *Session) Store(w io.Writer, identity string) error {
+	s.gate.read()
+	defer s.gate.leave()
+	g := s.Graph()
+	g.into = g.turn(nil)
+	return g.store(w, identity, storing{})
+}
+
+func (g *Graph) store(w io.Writer, identity string, s storing) error {
 	work := g.work()
 	g.storeEdges(&s)
 	g.s.storeFiles(&s, &g.codes.names)

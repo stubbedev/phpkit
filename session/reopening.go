@@ -26,7 +26,7 @@ type Reopened struct {
 	Change  Change
 }
 
-// Reopen opens a project that Graph.Store wrote, and has it take in that something is another now at the paths, as
+// Reopen opens a project that Graph.Store or Session.Store wrote, and has it take in that something is another now at the paths, as
 // composer.Changes gives them. Only what rests on that is read again. The project and its graph answer as those that Open
 // gives, and refer to data, which has to begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The
 // identity is that of the state, and the plugins and the configuration have to be those that it was made with. The error is

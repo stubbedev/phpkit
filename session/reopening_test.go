@@ -18,7 +18,7 @@ import (
 
 const (
 	stateFile          = "state"
-	mostReopenedFiles  = 3
+	mostReopenedFiles  = 4
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
 	msgReopened        = "%d changes were taken in and %d were not"
 	errIssuesLeft      = "%s: %s has other issues, and is not among the files that changed:\n%s\nbefore\n%s"
@@ -32,6 +32,8 @@ type reopening struct {
 	state string
 	// issues are those of each file when the state was made.
 	issues map[string][]string
+	// bare tells that the state has no graph.
+	bare bool
 	// reopened and outdated count the changes that a state could take in and those that it could not.
 	reopened, outdated int
 }
@@ -52,14 +54,21 @@ func (r *reopening) found(s *session.Session) map[string][]string {
 	return found
 }
 
-func (r *reopening) store(g *session.Graph) {
+// store keeps the project, and each other time only its session.
+func (r *reopening) store(s *session.Session, g *session.Graph) {
 	r.Helper()
+	r.bare = !r.bare
 	next := r.state + stateFile
 	f, err := os.Create(next)
 	if err != nil {
 		r.Fatal(err)
 	}
-	if err := errors.Join(g.Store(r.Context(), f, storedIdentity), f.Close(), os.Rename(next, r.state)); err != nil {
+	if r.bare {
+		err = s.Store(f, storedIdentity)
+	} else {
+		err = g.Store(r.Context(), f, storedIdentity)
+	}
+	if err := errors.Join(err, f.Close(), os.Rename(next, r.state)); err != nil {
 		r.Fatal(err)
 	}
 }
@@ -91,7 +100,7 @@ func (r *reopening) changed(what string, paths ...string) {
 	made, err := session.Reopen(data.Bytes(), storedIdentity, paths, r.root, cfg, all.Plugins()...)
 	if errors.Is(err, session.ErrOutdated) {
 		r.outdated++
-		r.store(graph)
+		r.store(fresh, graph)
 		return
 	}
 	r.reopened++
@@ -115,7 +124,7 @@ func (r *reopening) changed(what string, paths ...string) {
 	if !slices.Equal(got, want) {
 		r.Errorf(errReopenedDiffers, what, only(got, want), only(want, got))
 	}
-	r.store(made.Graph)
+	r.store(made.Session, made.Graph)
 }
 
 // TestReopenedProjectsTakeInChanges edits, removes and adds files of a project that is on the disk between two runs.
@@ -132,7 +141,7 @@ func TestReopenedProjectsTakeInChanges(t *testing.T) {
 		}
 		r := reopening{T: t, root: root, state: filepath.Join(t.TempDir(), stateFile)}
 		r.issues = r.found(s)
-		r.store(s.Graph())
+		r.store(s, s.Graph())
 		files := s.Files()
 		for at := 0; at < len(files); at += max(1, len(files)/mostReopenedFiles) {
 			path := files[at]
