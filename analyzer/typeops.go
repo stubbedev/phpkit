@@ -293,12 +293,17 @@ func (a *Analyzer) aggregated(k codex.Class, named, key, value types.Type) (type
 	return ownKey, ownValue
 }
 
-func (a *Analyzer) isIterator(atom types.Type) bool {
+// isObjectOf tells whether an object is known to be of a class or one below it.
+func (a *Analyzer) isObjectOf(atom types.Type, class string) bool {
 	if atom.Kind() != types.KindNamed {
 		return false
 	}
 	k, ok := a.classNamed(atom.Class())
-	return ok && k.Extends(token.TextIterator)
+	return ok && k.Extends(class)
+}
+
+func (a *Analyzer) isIterator(atom types.Type) bool {
+	return a.isObjectOf(atom, token.TextIterator)
 }
 
 // statesIterated tells whether the project states type arguments for a parent that is iterated.

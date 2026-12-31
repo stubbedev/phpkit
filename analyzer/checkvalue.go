@@ -985,13 +985,7 @@ func (a *Analyzer) numberObjectOperation(op token.Kind, l, r types.Type) (number
 }
 
 func (a *Analyzer) allNumberObjects(number numberObject, t types.Type) bool {
-	return a.allOf(t, func(atom types.Type) bool {
-		if atom.Kind() != types.KindNamed {
-			return false
-		}
-		k, ok := a.classNamed(atom.Class())
-		return ok && k.Extends(number.class)
-	})
+	return a.allOf(t, func(atom types.Type) bool { return a.isObjectOf(atom, number.class) })
 }
 
 func (a *Analyzer) numberObjectAccepts(number numberObject, other types.Type) bool {

@@ -6029,11 +6029,19 @@ func (a *Analyzer) declaresConstant(atom types.Type, name string) bool {
 	return constant || enumCase
 }
 
+func (a *Analyzer) fetchedCase(k codex.Class, name string, at ast.Span) (types.Type, bool) {
+	look, isCase := k.Case(name)
+	if !isCase {
+		return types.Type{}, false
+	}
+	a.noteUse(UseConstant, k.Name(), look.Name())
+	a.memberUsed(k, look, at)
+	return a.arena.EnumCase(k.Name(), name), true
+}
+
 func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name string, at ast.Span) (types.Type, bool) {
-	if look, isCase := k.Case(name); isCase {
-		a.noteUse(UseConstant, k.Name(), look.Name())
-		a.memberUsed(k, look, at)
-		return a.arena.EnumCase(k.Name(), name), true
+	if fetched, isCase := a.fetchedCase(k, name, at); isCase {
+		return fetched, true
 	}
 	look, found := k.Constant(name)
 	if !found {

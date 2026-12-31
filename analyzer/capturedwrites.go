@@ -133,7 +133,7 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 			return false
 		case ast.KindArrowFunction:
 			f := ast.Narrow[ast.ArrowFunction](n)
-			a.fn.captured = a.writesWithin(f.Body().Node(), func(variable string) bool { return !takes(f.Params(), variable, a.src.Text) }, a.fn.captured)
+			a.fn.captured = a.writesWithin(f.Body().Node(), func(variable string) bool { return !hasParam(f.Params(), variable, a.src.Text) }, a.fn.captured)
 			return false
 		}
 		return true
@@ -144,15 +144,6 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 func captures(c ast.Closure, variable, src string) bool {
 	for _, use := range c.Uses().All() {
 		if ast.VariableName(src, use.Var()) == variable {
-			return true
-		}
-	}
-	return false
-}
-
-func takes(params ast.Nodes[ast.Param], variable, src string) bool {
-	for _, p := range params.All() {
-		if ast.VariableName(src, p.Var()) == variable {
 			return true
 		}
 	}

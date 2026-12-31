@@ -143,7 +143,7 @@ func hides(lambda ast.Node, variable, src string) bool {
 	if c, ok := ast.As[ast.Closure](lambda); ok {
 		return !captures(c, variable, src)
 	}
-	return takes(ast.Narrow[ast.ArrowFunction](lambda).Params(), variable, src)
+	return hasParam(ast.Narrow[ast.ArrowFunction](lambda).Params(), variable, src)
 }
 
 func (a *Analyzer) receiverUses(site bodySite, variable string) (objectUses, bool) {

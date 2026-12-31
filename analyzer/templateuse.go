@@ -498,10 +498,8 @@ func (a *Analyzer) propertyReadBy(k codex.Class, object types.Type, name string,
 }
 
 func (a *Analyzer) constantReadBy(k codex.Class, name string, at ast.Span) (types.Type, bool) {
-	if look, ok := k.Case(name); ok {
-		a.noteUse(UseConstant, k.Name(), look.Name())
-		a.memberUsed(k, look, at)
-		return a.arena.EnumCase(k.Name(), name), true
+	if fetched, ok := a.fetchedCase(k, name, at); ok {
+		return fetched, true
 	}
 	look, ok := k.Constant(name)
 	if !ok || look.Visibility() != symbols.Public {

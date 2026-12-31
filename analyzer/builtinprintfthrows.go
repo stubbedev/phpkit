@@ -169,7 +169,8 @@ func (s *printfScan) number() int64 {
 	return n
 }
 
-func printfThrows(formatAt int) builtinThrow {
+// printfThrows gives what a function throws that takes a format, by what it does with the values behind that.
+func printfThrows(formatAt int, valuesThrow func(c thrownCall, from, required int, uses []printfUse) types.Type) builtinThrow {
 	return func(c thrownCall) types.Type {
 		if !c.since(token.PHP80) {
 			return types.Type{}
@@ -178,20 +179,7 @@ func printfThrows(formatAt int) builtinThrow {
 		if !ok {
 			return c.declared
 		}
-		return c.valuesThrow(formatAt+1, required, uses)
-	}
-}
-
-func vprintfThrows(formatAt int) builtinThrow {
-	return func(c thrownCall) types.Type {
-		if !c.since(token.PHP80) {
-			return types.Type{}
-		}
-		uses, required, ok := c.printfFormat(formatAt, c.from.printfUses[:0])
-		if !ok {
-			return c.declared
-		}
-		return c.arrayValuesThrow(formatAt+1, required, uses)
+		return valuesThrow(c, formatAt+1, required, uses)
 	}
 }
 

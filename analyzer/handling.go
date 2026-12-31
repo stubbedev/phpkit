@@ -940,7 +940,7 @@ func (a *Analyzer) arrowHandled(f ast.ArrowFunction, inner, s *scope) {
 			continue
 		}
 		root, _ := splitLabel(key)
-		if takes(f.Params(), root, a.src.Text) || s.find(root) < 0 {
+		if hasParam(f.Params(), root, a.src.Text) || s.find(root) < 0 {
 			continue
 		}
 		s.enterState(state.key, key)

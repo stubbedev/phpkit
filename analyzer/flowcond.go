@@ -101,11 +101,7 @@ func (a *Analyzer) truthOf(t types.Type) types.Truth {
 }
 
 func (a *Analyzer) holdsXML(atom types.Type) bool {
-	if atom.Kind() != types.KindNamed {
-		return false
-	}
-	k, ok := a.classNamed(atom.Class())
-	return ok && k.Extends(token.TextSimpleXMLElement)
+	return a.isObjectOf(atom, token.TextSimpleXMLElement)
 }
 
 func unknownClassString(t types.Type) bool { return t.Kind() == types.KindClassString }

@@ -51,7 +51,7 @@ func (a *Analyzer) arrowParametersGiven(f ast.ArrowFunction, inner *scope) (leav
 			return
 		}
 		for _, v := range given.all {
-			if !takes(f.Params(), v.name, a.src.Text) {
+			if !hasParam(f.Params(), v.name, a.src.Text) {
 				outer.note(v.name, v.all())
 			}
 		}

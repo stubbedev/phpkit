@@ -178,11 +178,7 @@ func (a *Analyzer) expressionThrowsAtMost(e ast.Expr, mark int) thrownAtMost {
 }
 
 func (a *Analyzer) knownThrowable(atom types.Type) bool {
-	if atom.Kind() != types.KindNamed {
-		return false
-	}
-	k, ok := a.classNamed(atom.Class())
-	return ok && k.Extends(token.TextThrowable)
+	return a.isObjectOf(atom, token.TextThrowable)
 }
 
 func (a *Analyzer) runsOnlyPHP(d declared, args []argument, exact bool) bool {
