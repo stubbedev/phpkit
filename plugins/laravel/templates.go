@@ -58,11 +58,13 @@ func (r *resolver) Variables(dst *types.Arena, path, src string) iter.Seq2[strin
 // injected gives the services that @inject takes from the container.
 func (r *resolver) injected(dst *types.Arena, src string, yield func(string, types.Type) bool) bool {
 	for _, one := range blade.Injections(src) {
-		class := one.Service
-		if concrete, settled, ok := r.app.resolve(one.Service); ok && settled {
-			class = concrete
+		k, ok := r.make(one.Service)
+		exact := types.Exact
+		if !ok {
+			k, ok = r.cb.Class(one.Service)
+			exact = 0
 		}
-		if k, ok := r.cb.Class(class); ok && !yield(one.Variable, dst.Named(k.Name(), types.Exact)) {
+		if ok && !yield(one.Variable, dst.Named(k.Name(), exact)) {
 			return false
 		}
 	}

@@ -27,5 +27,19 @@ class AppServiceProvider extends ServiceProvider
         $this->app->extend('scoped', fn ($clock) => $clock);
         $this->app->when([Mailer::class, SmtpMailer::class])->needs('clock')->give(Clock::class);
         $this->app->when(\App\Services\Ledger::class)->needs('$rate')->give(fn () => 1);
+        $this->app->bind(\App\Services\Steady::class, \App\Services\Sharp::class);
+        if ($this->app->environment('local')) {
+            $this->app->bind(\App\Services\Watch::class, \App\Services\Sharp::class);
+            $this->app->bind(\App\Services\Timed::class, \App\Services\Sharp::class);
+            $this->app->singleton('filesystem.disk', fn () => new \App\Services\Sharp());
+        }
+    }
+
+    public function boot(): void
+    {
+        if ($this->app->runningInConsole()) {
+            return;
+        }
+        $this->app->bind(\App\Services\Bell::class, \App\Services\Sharp::class);
     }
 }

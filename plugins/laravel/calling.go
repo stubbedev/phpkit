@@ -332,10 +332,7 @@ func (app *App) calls() calling.Rules {
 			{In: mayNameModelEvents, Read: modelEventsNamed},
 		},
 		Container: calling.Container{
-			Makes: func(abstract string) (string, bool) {
-				class, _, ok := app.resolve(abstract)
-				return class, ok
-			},
+			Makes: app.Concrete,
 			Fills: isFilled,
 		},
 		Behind: func(of codex.Class) []string {

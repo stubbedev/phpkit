@@ -45,6 +45,8 @@ type bound struct {
 	named    bool
 	settled  bool
 	shared   bool
+	// sometimes is of a binding that a condition may keep from being made.
+	sometimes bool
 }
 
 type Binding struct {
@@ -93,7 +95,7 @@ func mentionsFacades(src []byte) bool {
 	return slices.ContainsFunc(facadeNeedles[:], func(needle string) bool { return bytes.Contains(src, []byte(needle)) })
 }
 
-func (found *Findings) binding(f *phpfile.File, call ast.MethodCall) {
+func (found *Findings) binding(f *phpfile.File, call ast.MethodCall, always bool) {
 	args := call.Args().Args()
 	if args.Len() == 0 || !onContainer(f, call.Object()) || !slices.ContainsFunc(bindingMethods[:], func(m string) bool { return f.Is(call.Name(), m) }) {
 		return
@@ -108,10 +110,10 @@ func (found *Findings) binding(f *phpfile.File, call ast.MethodCall) {
 		replaces := args.Len() > concreteAt && !returnsGiven(f, args.At(concreteAt).Value())
 		found.bindings = append(found.bindings, foundBinding{abstract: strings.Clone(abstract), extends: true, replaces: replaces})
 	case args.Len() <= concreteAt:
-		found.bind(abstract, bound{concrete: abstract, settled: true, shared: shared})
+		found.bind(abstract, bound{concrete: abstract, settled: true, shared: shared, sometimes: !always})
 	default:
 		b := concreteOf(f, call.Name(), args.At(concreteAt).Value())
-		b.shared = shared
+		b.shared, b.sometimes = shared, !always
 		found.bind(abstract, b)
 	}
 }
@@ -185,7 +187,7 @@ func (app *App) ContextualBindings() []ContextualBinding { return app.contextual
 func (app *App) bind(abstract string, b bound) {
 	if previous, again := app.bound[abstract]; again {
 		b.settled = b.settled && previous.settled && strings.EqualFold(b.concrete, previous.concrete)
-		b.shared = b.shared && previous.shared
+		b.shared, b.sometimes = b.shared && previous.shared, b.sometimes && previous.sometimes
 		if b.concrete == token.TextNone {
 			b.concrete, b.named = previous.concrete, previous.named
 		}
@@ -361,20 +363,35 @@ func (app *App) resolveFacades(fsys fs.FS, autoload *composer.Autoload) error {
 }
 
 func (app *App) Concrete(abstract string) (string, bool) {
-	class, _, ok := app.resolve(abstract)
-	return class, ok
+	made := app.resolve(abstract)
+	return made.class, made.known
 }
 
-func (app *App) resolve(abstract string) (class string, settled, ok bool) {
-	settled = true
+// making is what the container makes of a name.
+type making struct {
+	class string
+	// settled is of a class that nothing else can take the place of, but for the unbound.
+	settled, known bool
+	// unbound are the names on the way that may not be bound, each of which is then made itself.
+	unbound []string
+}
+
+func (app *App) resolve(abstract string) making {
+	made := making{settled: true}
 	for range len(app.bound) + 1 {
 		b, isBound := app.bound[abstract]
-		settled = settled && (!isBound || b.settled)
+		made.settled = made.settled && (!isBound || b.settled)
+		if b.sometimes && !strings.EqualFold(b.concrete, abstract) {
+			made.unbound = append(made.unbound, abstract)
+			_, framework := app.keys[abstract]
+			made.settled = made.settled && !framework && len(app.bindings[abstract]) == 0
+		}
 		if b.concrete != token.TextNone {
 			if !b.named || strings.EqualFold(b.concrete, abstract) {
-				return b.concrete, settled, true
+				made.class, made.known = b.concrete, true
+				return made
 			}
-			abstract, ok = b.concrete, true
+			abstract, made.known = b.concrete, true
 			continue
 		}
 		if key, aliased := app.keys[abstract]; aliased && !isBound {
@@ -382,11 +399,13 @@ func (app *App) resolve(abstract string) (class string, settled, ok bool) {
 			continue
 		}
 		if aliased := app.bindings[abstract]; len(aliased) > 0 {
-			return aliased[0], settled, true
+			made.class, made.known = aliased[0], true
+			return made
 		}
-		return abstract, settled, ok || strings.Contains(abstract, token.TextNamespaceSeparator)
+		made.class, made.known = abstract, made.known || strings.Contains(abstract, token.TextNamespaceSeparator)
+		return made
 	}
-	return token.TextNone, false, false
+	return making{}
 }
 
 func facadeAccessorOf(fsys fs.FS, autoload *composer.Autoload, class string) (accessor string, ok bool, err error) {

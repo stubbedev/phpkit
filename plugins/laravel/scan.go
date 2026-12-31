@@ -23,9 +23,43 @@ const (
 	builderArg      = 1
 )
 
+// place is the class and the method that a node is in, with the classes of the variables there.
 type place struct {
 	class  string
 	params map[string]string
+	body   ast.Block
+}
+
+// always tells whether a method that runs to its end makes a call, as a statement of its own.
+func (p place) always(call ast.Node) bool {
+	if p.body.IsNil() {
+		return false
+	}
+	for _, stmt := range p.body.Stmts().All() {
+		if stmt.Span().Covers(call.Span()) {
+			return stmt.Kind() == ast.KindExprStmt && stmt.Span().Start == call.Span().Start
+		}
+		if mayLeave(stmt.Node()) {
+			return false
+		}
+	}
+	return false
+}
+
+func mayLeave(in ast.Node) (leaves bool) {
+	ast.Walk(in, func(n ast.Node) bool {
+		if _, declares := symbols.ClassDeclOf(n); declares {
+			return false
+		}
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction:
+			return false
+		case ast.KindReturn, ast.KindGoto:
+			leaves = true
+		}
+		return !leaves
+	})
+	return leaves
 }
 
 // within gives the place in a function that has further parameters.
@@ -81,7 +115,7 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 				passed = builderArg
 			}
 			found.methodsAdded(f, in, to, call.Name(), call.Args(), passed)
-			found.binding(f, call)
+			found.binding(f, call, in.always(n))
 			found.contextual(f, call)
 		case ast.KindAssign:
 			found.macrosWritten(f, in, ast.Narrow[ast.Assign](n).Target())
@@ -89,7 +123,7 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {
 				found.packaged(f, m)
-				found.walk(f, n, place{class: in.class, params: paramClasses(f, m.Params())})
+				found.walk(f, n, place{class: in.class, params: paramClasses(f, m.Params()), body: m.Body()})
 				return false
 			}
 		case ast.KindClosure:

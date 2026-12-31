@@ -370,7 +370,7 @@ func (app *App) boundElsewhere(in calling.Reading, c calling.Called, found *call
 		if abstract == token.TextNone {
 			abstract = on.Name
 		}
-		if _, settled, ok := app.resolve(abstract); ok && !settled {
+		if made := app.resolve(abstract); made.known && (!made.settled || len(made.unbound) > 0) {
 			havingNamed(in, c, found)
 			return
 		}

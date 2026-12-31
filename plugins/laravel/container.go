@@ -47,12 +47,8 @@ func (r *resolver) made(c analyzer.Call) (types.Type, bool) {
 		if !ok {
 			return types.Type{}, false
 		}
-		concrete, settled, ok := r.app.resolve(name)
-		if !ok || !settled {
-			return types.Type{}, false
-		}
-		k, ok := r.cb.Class(concrete)
-		if !ok || !instantiable(k) {
+		k, ok := r.make(name)
+		if !ok {
 			return types.Type{}, false
 		}
 		class := c.Arena.Named(k.Name(), types.Exact)
@@ -63,4 +59,17 @@ func (r *resolver) made(c analyzer.Call) (types.Type, bool) {
 		made = c.Arena.Union(made, class)
 	}
 	return made, true
+}
+
+// make gives the very class of what the container makes of a name.
+func (r *resolver) make(name string) (codex.Class, bool) {
+	made := r.app.resolve(name)
+	if !made.known || !made.settled {
+		return codex.Class{}, false
+	}
+	k, ok := r.cb.Class(made.class)
+	return k, ok && instantiable(k) && !slices.ContainsFunc(made.unbound, func(name string) bool {
+		itself, ok := r.cb.Class(name)
+		return ok && instantiable(itself)
+	})
 }

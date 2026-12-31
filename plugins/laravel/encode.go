@@ -112,7 +112,7 @@ func (found *Findings) code(c *codec.Codec) {
 	codec.List(c, &found.bindings, func(c *codec.Codec, b *foundBinding) {
 		c.Text(&b.abstract)
 		c.Text(&b.bound.concrete)
-		for _, flag := range [...]*bool{&b.bound.named, &b.bound.settled, &b.bound.shared, &b.extends, &b.replaces} {
+		for _, flag := range [...]*bool{&b.bound.named, &b.bound.settled, &b.bound.shared, &b.bound.sometimes, &b.extends, &b.replaces} {
 			c.Flag(flag)
 		}
 	})

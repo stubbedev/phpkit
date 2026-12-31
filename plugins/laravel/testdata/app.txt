@@ -189,6 +189,11 @@ keys.php:39 $offsetUnknown = $app['nothing'] => mixed
 keys.php:40 $aliased = app(\Disputed::class) => App\Services\Clock
 keys.php:41 $listed = app('listed') => mixed
 keys.php:42 $listedAsDeclared = app('Listed') => App\Services\Clock
+keys.php:43 $steady = app(\App\Services\Steady::class) => App\Services\Sharp
+keys.php:44 $boundInABranch = app(\App\Services\Watch::class) => App\Services\Watch
+keys.php:45 $boundInABranchOnly = app(\App\Services\Timed::class) => App\Services\Sharp
+keys.php:46 $boundUnlessLeft = app(\App\Services\Bell::class) => App\Services\Bell
+keys.php:47 $boundOverTheCore = app('filesystem.disk') => mixed
 macros.php:10 $response = $this => Illuminate\Testing\TestResponse
 macros.php:14 $manager = $this => Illuminate\Auth\AuthManager
 packages.php:9 $plan = $subscription->plan => string

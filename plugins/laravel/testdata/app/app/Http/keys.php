@@ -40,4 +40,9 @@ function keys(Application $app, Container $container, string $key): void
     $aliased = app(\Disputed::class);
     $listed = app('listed');
     $listedAsDeclared = app('Listed');
+    $steady = app(\App\Services\Steady::class);
+    $boundInABranch = app(\App\Services\Watch::class);
+    $boundInABranchOnly = app(\App\Services\Timed::class);
+    $boundUnlessLeft = app(\App\Services\Bell::class);
+    $boundOverTheCore = app('filesystem.disk');
 }
