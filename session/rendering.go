@@ -240,12 +240,16 @@ func (s *Session) renderedBy(path string) (templates []string) {
 
 // ofTemplate gives the names that a template is rendered by.
 func (n *frameworkNames) ofTemplate(path string) (names []templateName) {
-	for _, source := range n.Files {
+	var kind naming.Kind
+	add := func(name string, _ ast.Span) { names = append(names, templateName{kind, name}) }
+	for i := range n.Files {
+		source := &n.Files[i]
 		if !source.Templates {
 			continue
 		}
+		kind = source.Kind
 		// A template has the name of its path, so nothing is read that could fail.
-		_ = source.Read(path, nil, func(name string, _ ast.Span) { names = append(names, templateName{source.Kind, name}) })
+		_ = source.Read(path, nil, add)
 	}
 	return names
 }
