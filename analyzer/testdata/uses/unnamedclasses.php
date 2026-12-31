@@ -59,3 +59,18 @@ function name(object $object): string
 {
     return $object::class . Settings::class;
 }
+
+enum Format: string
+{
+    case Pdf = 'pdf';
+
+    public function mime(): string
+    {
+        return 'application/' . $this->value;
+    }
+}
+
+function ofCase(): string
+{
+    return Format::Pdf->value . Format::Pdf->name . Format::Pdf->mime();
+}

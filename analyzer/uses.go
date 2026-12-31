@@ -481,7 +481,7 @@ func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type, member string) (
 
 // doubtOf tells why it is not known of which class an object is.
 func (a *Analyzer) doubtOf(object types.Type, method string) doubt {
-	if object.Kind() == types.KindNamed {
+	if object.Kind() == types.KindNamed || object.Kind() == types.KindEnumCase {
 		return doubt{why: UnknownClass, class: object.Class(), method: method}
 	}
 	return doubt{why: UnknownValue, method: method}

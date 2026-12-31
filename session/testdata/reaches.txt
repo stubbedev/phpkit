@@ -499,12 +499,10 @@ calls.php:103 string $text
 	closures.php:56 $queue->run('given to the job') (is, result, result, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 calls.php:108 string $name
-	objects.php:87 Suit::Hearts->value (is, computes, result)
 	calls.php:117 (new Magic())->nothing (is, computes, result)
 	more.php:89 unserialize(serialize($anonymous->of)) (is, computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 calls.php:110 'got'
-	objects.php:87 Suit::Hearts->value (computes, result)
 	calls.php:117 (new Magic())->nothing (computes, result)
 	more.php:89 unserialize(serialize($anonymous->of)) (computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
@@ -1137,7 +1135,6 @@ more.php:82 'anonymous'
 	objects.php:85 $box->list['k'] (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, property, item)
 	objects.php:128 $each (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, is)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, computes)
 	more.php:298 $each (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, is)
 	more.php:298 $each (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, is)
 	closures.php:108 $each (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, is)
@@ -1154,6 +1151,7 @@ more.php:82 'anonymous'
 	more.php:120 $loose->set (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, item, result)
 	more.php:117 $loose->set (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, item, result)
 	more.php:308 constant($class . $constant) (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, property, computes, computes, computes)
+	objects.php:88 Suit::from('spades')->label() (argument, property, property, computes, argument, is, is, property, property, property, is, item, property, computes, computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): computed name
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: closures.php:47 $job($with): callable from elsewhere
@@ -1220,7 +1218,6 @@ more.php:83 public string $of
 	objects.php:85 $box->list['k'] (property, property, computes, argument, is, is, property, property, property, is, item, property, property, item)
 	objects.php:128 $each (property, property, computes, argument, is, is, property, property, property, is, item, property, is)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (property, property, computes, argument, is, is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (property, property, computes, argument, is, is, property, property, property, is, item, property, computes)
 	more.php:298 $each (property, property, computes, argument, is, is, property, property, property, is, item, property, is)
 	more.php:298 $each (property, property, computes, argument, is, is, property, property, property, is, item, property, is)
 	closures.php:108 $each (property, property, computes, argument, is, is, property, property, property, is, item, property, is)
@@ -1237,6 +1234,7 @@ more.php:83 public string $of
 	more.php:120 $loose->set (property, property, computes, argument, is, is, property, property, property, is, item, property, item, result)
 	more.php:117 $loose->set (property, property, computes, argument, is, is, property, property, property, is, item, property, item, result)
 	more.php:308 constant($class . $constant) (property, property, computes, argument, is, is, property, property, property, is, item, property, property, computes, computes, computes)
+	objects.php:88 Suit::from('spades')->label() (property, property, computes, argument, is, is, property, property, property, is, item, property, computes, computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): computed name
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 	open: closures.php:47 $job($with): callable from elsewhere
@@ -1279,7 +1277,6 @@ more.php:97 mixed $value
 	more.php:294 (new \ReflectionClass(Counted::class))->getStaticProperties() (is, property, property)
 	more.php:293 get_class_vars(Counted::class) (is, property, property)
 	more.php:89 unserialize(serialize($anonymous->of)) (is, property, property, item, result)
-	objects.php:87 Suit::Hearts->value (is, property, property, item, result)
 	more.php:120 $loose->set (is, property, property, item, result)
 	more.php:117 $loose->set (is, property, property, item, result)
 	open: arrays.php:70 &$other: reference in an array
@@ -1296,7 +1293,6 @@ more.php:116 'by __set'
 	more.php:294 (new \ReflectionClass(Counted::class))->getStaticProperties() (argument, is, property, property)
 	more.php:293 get_class_vars(Counted::class) (argument, is, property, property)
 	more.php:89 unserialize(serialize($anonymous->of)) (argument, is, property, property, item, result)
-	objects.php:87 Suit::Hearts->value (argument, is, property, property, item, result)
 	more.php:120 $loose->set (argument, is, property, property, item, result)
 	more.php:117 $loose->set (argument, is, property, property, item, result)
 	open: arrays.php:70 &$other: reference in an array
@@ -1312,7 +1308,6 @@ more.php:119 'by a reference that was returned'
 	more.php:294 (new \ReflectionClass(Counted::class))->getStaticProperties() (property, property)
 	more.php:293 get_class_vars(Counted::class) (property, property)
 	more.php:89 unserialize(serialize($anonymous->of)) (item, result)
-	objects.php:87 Suit::Hearts->value (property, property, item, result)
 	more.php:120 $loose->set (property, property, item, result)
 	more.php:117 $loose->set (property, property, item, result)
 	open: arrays.php:70 &$other: reference in an array
@@ -1697,7 +1692,6 @@ more.php:254 'first kept'
 	objects.php:116 $each (item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (item, property, item)
-	objects.php:88 Suit::from('spades')->label() (item, property, computes)
 	more.php:298 $each (item, property, is)
 	more.php:298 $each (item, property, is)
 	more.php:271 $each (item, property, is)
@@ -1736,6 +1730,7 @@ more.php:254 'first kept'
 	more.php:79 $any->friend?->speak('to a friend') (item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (item, property, property, is, is, result)
 	more.php:77 $any->speak() (item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (item, property, property, result, computes, result)
 	objects.php:78 $box->get() (item, property, property, result, computes, result)
 	open: objects.php:194 public function __toString(): string: caller from elsewhere
@@ -1780,7 +1775,6 @@ more.php:254 'second kept'
 	objects.php:116 $each (item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (item, property, item)
-	objects.php:88 Suit::from('spades')->label() (item, property, computes)
 	more.php:298 $each (item, property, is)
 	more.php:298 $each (item, property, is)
 	more.php:271 $each (item, property, is)
@@ -1819,6 +1813,7 @@ more.php:254 'second kept'
 	more.php:79 $any->friend?->speak('to a friend') (item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (item, property, property, is, is, result)
 	more.php:77 $any->speak() (item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (item, property, property, result, computes, result)
 	objects.php:78 $box->get() (item, property, property, result, computes, result)
 	open: objects.php:194 public function __toString(): string: caller from elsewhere
@@ -1865,7 +1860,6 @@ more.php:263 'changed in the generator'
 	objects.php:116 $each (property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (property, item)
-	objects.php:88 Suit::from('spades')->label() (property, computes)
 	more.php:298 $each (property, is)
 	more.php:298 $each (property, is)
 	closures.php:108 $each (property, is)
@@ -1902,6 +1896,7 @@ more.php:263 'changed in the generator'
 	more.php:79 $any->friend?->speak('to a friend') (property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (property, property, is, is, result)
 	more.php:77 $any->speak() (property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (property, property, result, computes, result)
 	objects.php:78 $box->get() (property, property, result, computes, result)
 	open: objects.php:194 public function __toString(): string: caller from elsewhere
@@ -1952,7 +1947,6 @@ more.php:269 'through iterators'
 	objects.php:116 $each (item, computes, computes, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (item, computes, computes, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (item, computes, computes, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (item, computes, computes, is, item, property, computes)
 	more.php:298 $each (item, computes, computes, is, item, property, is)
 	more.php:298 $each (item, computes, computes, is, item, property, is)
 	closures.php:108 $each (item, computes, computes, is, item, property, is)
@@ -1985,6 +1979,7 @@ more.php:269 'through iterators'
 	more.php:79 $any->friend?->speak('to a friend') (item, computes, computes, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (item, computes, computes, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (item, computes, computes, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (item, computes, computes, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (item, computes, computes, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (item, computes, computes, is, item, property, property, result, computes, result)
 	open: objects.php:194 public function __toString(): string: caller from elsewhere
@@ -2252,7 +2247,7 @@ objects.php:61 'hearts'
 	more.php:295 (new \ReflectionClass(Counted::class))->getConstants() (constant, property)
 	more.php:294 (new \ReflectionClass(Counted::class))->getStaticProperties() (constant, property)
 	more.php:293 get_class_vars(Counted::class) (constant, property)
-	objects.php:88 Suit::from('spades')->label() (constant, property, computes)
+	objects.php:88 Suit::from('spades')->label() (constant, property, computes, computes, result)
 	more.php:89 unserialize(serialize($anonymous->of)) (constant, property, computes, computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 objects.php:62 'spades'
@@ -2261,7 +2256,7 @@ objects.php:62 'spades'
 	more.php:295 (new \ReflectionClass(Counted::class))->getConstants() (constant, property)
 	more.php:294 (new \ReflectionClass(Counted::class))->getStaticProperties() (constant, property)
 	more.php:293 get_class_vars(Counted::class) (constant, property)
-	objects.php:88 Suit::from('spades')->label() (constant, property, computes)
+	objects.php:88 Suit::from('spades')->label() (constant, property, computes, computes, result)
 	more.php:89 unserialize(serialize($anonymous->of)) (constant, property, computes, computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 objects.php:64 'best'
@@ -2353,13 +2348,13 @@ objects.php:85 'k'
 objects.php:86 'App\Objects\LOOSE'
 	objects.php:86 LOOSE . \App\Objects\DEFINED . constant('App\Objects\LOOSE') (computes, computes)
 objects.php:88 'spades'
-	objects.php:88 Suit::from('spades')->label() (computes, computes)
 	objects.php:108 $cast->from (property)
 	objects.php:87 Suit::Hearts->value (property)
 	more.php:296 (new \ReflectionClass(Counted::class))->getProperties()[1]->getValue(new Counted()) (property)
 	more.php:295 (new \ReflectionClass(Counted::class))->getConstants() (property)
 	more.php:294 (new \ReflectionClass(Counted::class))->getStaticProperties() (property)
 	more.php:293 get_class_vars(Counted::class) (property)
+	objects.php:88 Suit::from('spades')->label() (computes, argument, item, computes, computes, result)
 	more.php:89 unserialize(serialize($anonymous->of)) (computes, argument, item, computes, computes, result)
 	open: more.php:89 unserialize(serialize($anonymous->of)): object held by
 objects.php:94 'by the hook'
@@ -2555,7 +2550,6 @@ objects.php:139 'start'
 	objects.php:116 $each (item, default, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (item, default, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (item, default, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (item, default, property, property, is, item, property, computes)
 	more.php:298 $each (item, default, property, property, is, item, property, is)
 	more.php:298 $each (item, default, property, property, is, item, property, is)
 	closures.php:108 $each (item, default, property, property, is, item, property, is)
@@ -2587,6 +2581,7 @@ objects.php:139 'start'
 	more.php:79 $any->friend?->speak('to a friend') (item, default, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (item, default, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (item, default, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (item, default, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (item, default, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (item, default, property, property, is, item, property, property, result, computes, result)
 	open: objects.php:161 public function getIterator(): \Iterator: caller from elsewhere
@@ -2639,7 +2634,6 @@ objects.php:139 'from the start'
 	objects.php:116 $each (item, default, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (item, default, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (item, default, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (item, default, property, property, is, item, property, computes)
 	more.php:298 $each (item, default, property, property, is, item, property, is)
 	more.php:298 $each (item, default, property, property, is, item, property, is)
 	closures.php:108 $each (item, default, property, property, is, item, property, is)
@@ -2670,6 +2664,7 @@ objects.php:139 'from the start'
 	more.php:79 $any->friend?->speak('to a friend') (item, default, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (item, default, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (item, default, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (item, default, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (item, default, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (item, default, property, property, is, item, property, property, result, computes, result)
 	open: objects.php:161 public function getIterator(): \Iterator: caller from elsewhere
@@ -2723,7 +2718,6 @@ objects.php:151 mixed $offset
 	objects.php:116 $each (is, is, property, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (is, is, property, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (is, is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (is, is, property, property, property, is, item, property, computes)
 	more.php:298 $each (is, is, property, property, property, is, item, property, is)
 	more.php:298 $each (is, is, property, property, property, is, item, property, is)
 	closures.php:108 $each (is, is, property, property, property, is, item, property, is)
@@ -2755,6 +2749,7 @@ objects.php:151 mixed $offset
 	more.php:79 $any->friend?->speak('to a friend') (is, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (is, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (is, is, property, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (is, is, property, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (is, is, property, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (is, is, property, property, property, is, item, property, property, result, computes, result)
 	open: objects.php:161 public function getIterator(): \Iterator: caller from elsewhere
@@ -2807,7 +2802,6 @@ objects.php:151 mixed $value
 	objects.php:116 $each (is, property, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (is, property, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (is, property, property, property, is, item, property, computes)
 	more.php:298 $each (is, property, property, property, is, item, property, is)
 	more.php:298 $each (is, property, property, property, is, item, property, is)
 	closures.php:108 $each (is, property, property, property, is, item, property, is)
@@ -2838,6 +2832,7 @@ objects.php:151 mixed $value
 	more.php:79 $any->friend?->speak('to a friend') (is, property, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (is, property, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (is, property, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (is, property, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (is, property, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (is, property, property, property, is, item, property, property, result, computes, result)
 	open: arrays.php:70 &$other: reference in an array
@@ -2889,7 +2884,6 @@ objects.php:153 'none'
 	objects.php:116 $each (is, property, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (is, property, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (is, property, property, property, is, item, property, computes)
 	more.php:298 $each (is, property, property, property, is, item, property, is)
 	more.php:298 $each (is, property, property, property, is, item, property, is)
 	closures.php:108 $each (is, property, property, property, is, item, property, is)
@@ -2921,6 +2915,7 @@ objects.php:153 'none'
 	more.php:79 $any->friend?->speak('to a friend') (is, property, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (is, property, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (is, property, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (is, property, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (is, property, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (is, property, property, property, is, item, property, property, result, computes, result)
 	open: objects.php:161 public function getIterator(): \Iterator: caller from elsewhere
@@ -2973,7 +2968,6 @@ objects.php:170 'a'
 	objects.php:116 $each (argument, is, is, property, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (argument, is, is, property, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (argument, is, is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (argument, is, is, property, property, property, is, item, property, computes)
 	more.php:298 $each (argument, is, is, property, property, property, is, item, property, is)
 	more.php:298 $each (argument, is, is, property, property, property, is, item, property, is)
 	closures.php:108 $each (argument, is, is, property, property, property, is, item, property, is)
@@ -3005,6 +2999,7 @@ objects.php:170 'a'
 	more.php:79 $any->friend?->speak('to a friend') (argument, is, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (argument, is, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (argument, is, is, property, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (argument, is, is, property, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (argument, is, is, property, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (argument, is, is, property, property, property, is, item, property, property, result, computes, result)
 	open: objects.php:161 public function getIterator(): \Iterator: caller from elsewhere
@@ -3057,7 +3052,6 @@ objects.php:170 'in a slot'
 	objects.php:116 $each (argument, is, property, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (argument, is, property, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (argument, is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (argument, is, property, property, property, is, item, property, computes)
 	more.php:298 $each (argument, is, property, property, property, is, item, property, is)
 	more.php:298 $each (argument, is, property, property, property, is, item, property, is)
 	closures.php:108 $each (argument, is, property, property, property, is, item, property, is)
@@ -3088,6 +3082,7 @@ objects.php:170 'in a slot'
 	more.php:79 $any->friend?->speak('to a friend') (argument, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (argument, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (argument, is, property, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (argument, is, property, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (argument, is, property, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (argument, is, property, property, property, is, item, property, property, result, computes, result)
 	open: arrays.php:70 &$other: reference in an array
@@ -3140,7 +3135,6 @@ objects.php:171 'in the last'
 	objects.php:116 $each (argument, is, property, property, property, is, item, property, is)
 	objects.php:111 get_object_vars(new Box('listed'))['plain'] (argument, is, property, property, property, is, item, property, item)
 	objects.php:109 ((array) new Box('cast back'))['plain'] (argument, is, property, property, property, is, item, property, item)
-	objects.php:88 Suit::from('spades')->label() (argument, is, property, property, property, is, item, property, computes)
 	more.php:298 $each (argument, is, property, property, property, is, item, property, is)
 	more.php:298 $each (argument, is, property, property, property, is, item, property, is)
 	closures.php:108 $each (argument, is, property, property, property, is, item, property, is)
@@ -3171,6 +3165,7 @@ objects.php:171 'in the last'
 	more.php:79 $any->friend?->speak('to a friend') (argument, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:78 $any->speak('quietly') (argument, is, property, property, property, is, item, property, property, is, is, result)
 	more.php:77 $any->speak() (argument, is, property, property, property, is, item, property, property, is, is, result)
+	objects.php:88 Suit::from('spades')->label() (argument, is, property, property, property, is, item, property, computes, computes, result)
 	objects.php:79 $box->with('replaced')->get() (argument, is, property, property, property, is, item, property, property, result, computes, result)
 	objects.php:78 $box->get() (argument, is, property, property, property, is, item, property, property, result, computes, result)
 	open: arrays.php:70 &$other: reference in an array

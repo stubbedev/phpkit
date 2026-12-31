@@ -308,7 +308,7 @@ func (a *Analyzer) unnamedObject(atom types.Type) bool {
 	if atom.Kind() == types.KindIntersection {
 		return !anyPart(atom, func(part types.Type) bool { return !a.unnamedObject(part) })
 	}
-	if atom.Kind() != types.KindNamed {
+	if atom.Kind() != types.KindNamed && atom.Kind() != types.KindEnumCase {
 		return true
 	}
 	_, known := a.classNamed(atom.Class())

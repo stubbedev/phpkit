@@ -639,6 +639,10 @@ src/Models/Admin.php: extract: Extract a variable at new Labels()
   Admin.php:29: "" becomes "$labels = new Labels();\n        "
   Admin.php:29: "new Labels()" becomes "$labels"
 
+src/Models/Admin.php: move: Move to App\Models\User at shown(): string
+  Admin.php:32: "    private function shown(): string\n    {\n        return ' ' . $this->name . Level::Low->text();\n    }\n\n" becomes ""
+  User.php:37: "\n" becomes "\n\n    protected function shown(): string\n    {\n        return ' ' . $this->name . Level::Low->text();\n    }\n"
+
 src/Models/Admin.php: extract: Extract a method at return ' ' . $this->name . Level::Low->text();
   Admin.php:34: "return ' ' . $this->name . Level::Low->text();" becomes "return $this->extracted();"
   Admin.php:35: "" becomes "\n\n    private function extracted(): string\n    {\n        return ' ' . $this->name . Level::Low->text();\n    }"
