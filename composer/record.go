@@ -88,7 +88,7 @@ func (e recordedEnvironment) HasPrefix(prefix string) bool {
 	return e.r.host.Environ.HasPrefix(prefix)
 }
 
-// Encode gives what was asked for so far and what the host answers now, for Changes. The error is
+// Encode gives what was asked for so far and what the host answers now, for Compare. The error is
 // hostfs.ErrChanging where a file changed since the recording began.
 func (r *Recording) Encode() ([]byte, error) {
 	files, err := r.files.Encode()
@@ -113,11 +113,16 @@ func (r *Recording) Encode() ([]byte, error) {
 // recordLength is what the length of the record of the files takes, which comes first.
 const recordLength = 8
 
-// Changes gives what a record is of and is not as it was then, as hostfs.Changes does. The record has to begin at a multiple
-// of 8 bytes. What changed is not known if that is the environment or the home of the user, or of a damaged record or one of
-// another build of phpkit.
-func Changes(host Host, record []byte) (paths []string, known bool) {
-	files, all, known := parted(record)
+// Since is what a record is of, compared with what there is. It refers to the record.
+type Since struct {
+	*hostfs.Since
+	asked []asked
+}
+
+// Compare looks at all that a record is of, as hostfs.Compare does. What changed is not known if that is the environment or
+// the home of the user, or of a damaged record or one of another build of phpkit.
+func Compare(host Host, record []byte) (since *Since, known bool) {
+	record, all, known := parted(record)
 	if !known {
 		return nil, false
 	}
@@ -126,20 +131,18 @@ func Changes(host Host, record []byte) (paths []string, known bool) {
 			return nil, false
 		}
 	}
-	return hostfs.Changes(host.FS, files)
+	files, known := hostfs.Compare(host.FS, record)
+	return &Since{files, all}, known
 }
 
-// GoOn has the recording note all that a record is of, for what goes on from what was made of that. It tells whether that is
-// known, as Changes does.
-func (r *Recording) GoOn(record []byte) (known bool) {
-	files, all, known := parted(record)
-	if !known {
-		return false
+// GoOn has the recording go on from all that was compared, for what goes on from what was made of that.
+func (r *Recording) GoOn(from *Since) {
+	r.lock.Lock()
+	defer r.lock.Unlock()
+	for _, one := range from.asked {
+		r.asked[one.question] = one.answer
 	}
-	for _, one := range all {
-		r.note(one.question)
-	}
-	return r.files.GoOn(files)
+	r.files.GoOn(from.Since)
 }
 
 // parted gives the record of the files and what was asked else.

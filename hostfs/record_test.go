@@ -19,6 +19,7 @@ const (
 	settle      = 60 * time.Millisecond
 	errChanges  = "%s: %q changed, want %q"
 	errGoesOn   = "a recording that goes on from a record is of something else"
+	errUnknown  = "a whole record is not known"
 	errKnown    = "what changed since a damaged record is known"
 	asRecorded  = "as recorded"
 	stranger    = "a file nobody asked for beside one that was missing"
@@ -120,28 +121,59 @@ func TestRecordings(t *testing.T) {
 			}
 			// One that goes on from a record is of the same.
 			later := hostfs.Record(hostfs.OS())
-			if !later.GoOn(record) {
-				t.Error(errGoesOn)
-			}
+			later.GoOn(compared(t, record))
 			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
 				t.Error(errGoesOn, err)
 			}
+			// What changes after that was compared is not taken for what was read.
 			c.do(t, at)
+			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
+				t.Error(errGoesOn, err)
+			}
 			var want []string
 			for _, names := range c.changed {
 				want = append(want, at(names...))
 			}
-			if changed, known := hostfs.Changes(hostfs.OS(), record); !known || !slices.Equal(changed, want) {
+			since := compared(t, record)
+			if changed := since.Changed(); !slices.Equal(changed, want) {
 				t.Errorf(errChanges, c.name, changed, want)
+			}
+			time.Sleep(settle)
+			after := hostfs.Record(hostfs.OS())
+			after.GoOn(since)
+			if _, err := fs.Stat(after.FS(), hostfs.Name(at(otherFile))); err != nil && !errors.Is(err, fs.ErrNotExist) {
+				t.Fatal(err)
+			}
+			next, err := after.Encode()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if changed := compared(t, next).Changed(); len(changed) > 0 {
+				t.Errorf(errChanges, c.name, changed, []string{})
+			}
+			if os.Remove(at(otherFile)) != nil {
+				write(t, at(otherFile), otherLine)
+			}
+			if changed := compared(t, next).Changed(); !slices.Contains(changed, at(otherFile)) {
+				t.Errorf(errChanges, c.name, changed, []string{at(otherFile)})
 			}
 			record[len(record)-1]++
 			for _, damaged := range [][]byte{record, record[:1]} {
-				if _, known := hostfs.Changes(hostfs.OS(), damaged); known {
+				if _, known := hostfs.Compare(hostfs.OS(), damaged); known {
 					t.Error(errKnown)
 				}
 			}
 		})
 	}
+}
+
+func compared(t *testing.T, record []byte) *hostfs.Since {
+	t.Helper()
+	since, known := hostfs.Compare(hostfs.OS(), record)
+	if !known {
+		t.Fatal(errUnknown)
+	}
+	return since
 }
 
 // TestRecordingWhileItChanges has a file change after the recording began, with an older time.

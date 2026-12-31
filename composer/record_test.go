@@ -60,7 +60,7 @@ func TestRecordings(t *testing.T) {
 		{recordedAbsent, host(secret, variable(unsetName, recordedValue)), false},
 		{recordedElse, host(secret, variable(unaskedName, recordedValue)), true},
 	} {
-		if _, same := composer.Changes(c.now, record); same != c.same {
+		if _, same := composer.Compare(c.now, record); same != c.same {
 			t.Errorf(errRecordedSame, c.name, same, c.same)
 		}
 	}

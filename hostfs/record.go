@@ -33,10 +33,11 @@ const (
 // ErrChanging is given for what changed since its recording began, of which nobody can tell which version was read.
 var ErrChanging = errors.New(msgChanging)
 
-// Recording has what was asked of a file system since it began.
+// Recording has what was asked of a file system since it began, and what it goes on from.
 type Recording struct {
 	fsys  fs.FS
 	began time.Time
+	since *Since
 	lock  sync.Mutex
 	asked map[string]accesses
 }
@@ -73,7 +74,7 @@ var recordSchema = sync.OnceValue(func() uint64 {
 
 // Record begins to note what is asked of a file system.
 func Record(fsys fs.FS) *Recording {
-	return &Recording{fsys: fsys, began: time.Now(), asked: map[string]accesses{}}
+	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}, asked: map[string]accesses{}}
 }
 
 // FS is the file system, which notes what it is asked for.
@@ -87,60 +88,85 @@ func (r *Recording) note(path string, by Access) {
 	}
 }
 
-// Encode gives what was asked for so far and how it is now, for Changes. The error is ErrChanging where something
-// changed since the recording began.
+// Encode gives what was asked for so far and how it is now, for Compare. The error is ErrChanging where something
+// changed since the recording began. What was as recorded when what it goes on from was compared is not looked at again: the
+// next Compare finds what changed since.
 func (r *Recording) Encode() ([]byte, error) {
 	r.lock.Lock()
 	asked := maps.Clone(r.asked)
 	r.lock.Unlock()
-	paths := slices.Sorted(maps.Keys(asked))
-	records, latest := make([]recorded, len(paths)), make([]time.Time, len(paths))
-	parallel.For(len(paths), recordGrain, func(int) func(int) {
+	entries := r.since.with(asked)
+	latest := make([]time.Time, len(entries))
+	parallel.For(len(entries), recordGrain, func(int) func(int) {
 		return func(i int) {
-			how := asked[paths[i]]
-			now := look(r.fsys, paths[i], how)
-			if !now.there {
-				how |= missing
-			}
-			records[i], latest[i] = recorded{stamp: now.stamp, length: uint32(len(paths[i])), asked: how}, now.latest
-			if how.has(List) {
-				records[i].names = namesIn(r.fsys, paths[i], how)
+			if e := &entries[i]; !e.stands {
+				latest[i] = e.look(r.fsys)
 			}
 		}
 	})
 	var dirs []string
-	var holding []recorded
+	var records []recorded
 	places := map[string]uint64{}
-	for i, path := range paths {
-		if records[i].asked&missing == 0 {
+	for i := range entries {
+		e := &entries[i]
+		if e.is.asked&missing == 0 {
 			continue
 		}
-		dir := filepath.Dir(path)
+		dir := filepath.Dir(e.path)
 		at, seen := places[dir]
 		if !seen {
-			held, now := r.holding(dir)
+			held, is := r.holding(dir, e, &latest)
 			if at, seen = places[held]; !seen {
 				at = uint64(len(dirs))
-				dirs, holding, latest = append(dirs, held), append(holding, recorded{stamp: now.stamp, length: uint32(len(held)), asked: 1 << List}), append(latest, now.latest)
+				dirs, records = append(dirs, held), append(records, is)
 				places[held] = at
 			}
 			places[dir] = at
 		}
-		records[i].stamp = at
+		e.is.stamp = at
 	}
-	paths, records = append(dirs, paths...), append(holding, records...)
 	if slices.ContainsFunc(latest, r.changing) {
 		return nil, ErrChanging
+	}
+	paths := slices.Grow(dirs, len(entries))
+	records = slices.Grow(records, len(entries))
+	for _, e := range entries {
+		paths, records = append(paths, e.path), append(records, e.is)
 	}
 	return encodeRecords(paths, records, len(dirs)), nil
 }
 
-// holding gives the closest directory that there is of one in which something is missing.
-func (r *Recording) holding(dir string) (string, found) {
+// entry is a path with its record, which stands where that is as it was.
+type entry struct {
+	path   string
+	is     recorded
+	stands bool
+}
+
+// look records what is at the path now, and gives when that changed the last time.
+func (e *entry) look(fsys fs.FS) time.Time {
+	how := e.is.asked &^ missing
+	now := look(fsys, e.path, how)
+	if !now.there {
+		how |= missing
+	}
+	e.is = recorded{stamp: now.stamp, length: uint32(len(e.path)), asked: how}
+	if how.has(List) {
+		e.is.names = namesIn(fsys, e.path, how)
+	}
+	return now.latest
+}
+
+// holding gives the closest directory that there is of the one in which the entry is missing.
+func (r *Recording) holding(dir string, e *entry, latest *[]time.Time) (string, recorded) {
+	if e.stands {
+		return r.since.paths[e.is.stamp], r.since.records[e.is.stamp]
+	}
 	for {
 		now, above := look(r.fsys, dir, 1<<List), filepath.Dir(dir)
 		if now.there || above == dir {
-			return dir, now
+			*latest = append(*latest, now.latest)
+			return dir, recorded{stamp: now.stamp, length: uint32(len(dir)), asked: 1 << List}
 		}
 		dir = above
 	}
@@ -171,43 +197,77 @@ func encodeRecords(paths []string, records []recorded, directories int) []byte {
 	return out
 }
 
-// Changes gives what a record is of and is not as it was then, sorted: files with another content, directories with other
-// names in them, and what is there now or is gone. The record has to begin at a multiple of 8 bytes. What a damaged one is
-// of is not known, or one of another build of phpkit.
-func Changes(fsys fs.FS, record []byte) (paths []string, known bool) {
-	records, all, directories, known := recordsOf(record)
+// Since is what a record is of, compared with what there is. It refers to the record.
+type Since struct {
+	paths       []string
+	records     []recorded
+	directories int
+	// is tells of each path that is no such directory how it is.
+	is []standing
+}
+
+// standing tells how something is that was recorded.
+type standing uint8
+
+const (
+	changed standing = iota
+	// unchanged is of what has another stamp but tells the same to who asked.
+	unchanged
+	untouched
+)
+
+// Compare looks at all that a record is of. The record has to begin at a multiple of 8 bytes. What a damaged one is of is
+// not known, or one of another build of phpkit.
+func Compare(fsys fs.FS, record []byte) (since *Since, known bool) {
+	records, paths, directories, known := recordsOf(record)
 	if !known {
 		return nil, false
 	}
 	same := make([]bool, directories)
 	for i := range same {
-		now := look(fsys, all[i], records[i].asked)
+		now := look(fsys, paths[i], records[i].asked)
 		same[i] = now.there && now.stamp == records[i].stamp
 	}
-	records, all = records[len(same):], all[len(same):]
-	changed := make([]bool, len(records))
-	parallel.For(len(records), recordGrain, func(int) func(int) {
-		return func(i int) { changed[i] = !records[i].isStill(fsys, all[i], same) }
+	since = &Since{paths, records, directories, make([]standing, len(records)-directories)}
+	parallel.For(len(since.is), recordGrain, func(int) func(int) {
+		return func(i int) { since.is[i] = records[directories+i].standing(fsys, paths[directories+i], same) }
 	})
-	for i, path := range all {
-		if changed[i] {
-			paths = append(paths, strings.Clone(path))
-		}
-	}
-	return paths, true
+	return since, true
 }
 
-// GoOn has the recording note all that a record is of, for what goes on from what was made of that. It tells whether that is
-// known, as Changes does.
-func (r *Recording) GoOn(record []byte) (known bool) {
-	records, paths, directories, known := recordsOf(record)
-	r.lock.Lock()
-	defer r.lock.Unlock()
-	for i := directories; i < len(records); i++ {
-		r.asked[strings.Clone(paths[i])] |= records[i].asked &^ missing
+// Changed gives what is not as it was recorded, sorted: files with another content, directories with other names in them,
+// and what is there now or is gone.
+func (s *Since) Changed() (paths []string) {
+	for i, is := range s.is {
+		if is == changed {
+			paths = append(paths, strings.Clone(s.paths[s.directories+i]))
+		}
 	}
-	return known
+	return paths
 }
+
+// with gives an entry for all that was recorded or asked for since, sorted.
+func (s *Since) with(asked map[string]accesses) []entry {
+	entries := make([]entry, 0, len(s.is)+len(asked))
+	for i, is := range s.is {
+		at := s.directories + i
+		e := entry{s.paths[at], s.records[at], is == untouched}
+		if how, again := asked[e.path]; again {
+			delete(asked, e.path)
+			e.stands = e.stands && how&^e.is.asked == 0
+			e.is.asked |= how
+		}
+		entries = append(entries, e)
+	}
+	for path, how := range asked {
+		entries = append(entries, entry{path: path, is: recorded{asked: how}})
+	}
+	slices.SortFunc(entries, func(a, b entry) int { return strings.Compare(a.path, b.path) })
+	return entries
+}
+
+// GoOn has the recording go on from all that was compared, for what goes on from what was made of that.
+func (r *Recording) GoOn(from *Since) { r.since = from }
 
 // recordsOf gives the records of a record that is whole, with their paths, of which so many are directories in which
 // something was missing.
@@ -227,18 +287,25 @@ func recordsOf(record []byte) (records []recorded, paths []string, directories i
 	return records, paths, int(head.directories), true
 }
 
-// isStill tells whether what is at the path is as it was. Same tells which of the directories are that things were
+// standing compares what is at the path with what was. Same tells which of the directories are as they were that things were
 // missing in.
-func (r recorded) isStill(fsys fs.FS, path string, same []bool) bool {
+func (r recorded) standing(fsys fs.FS, path string, same []bool) standing {
 	gone := r.asked&missing != 0
 	if gone && same[r.stamp] {
-		return true
+		return untouched
 	}
 	now := look(fsys, path, r.asked)
-	if gone || !now.there {
-		return gone && !now.there
+	switch {
+	case gone != !now.there:
+		return changed
+	case gone:
+		return unchanged
+	case now.stamp == r.stamp:
+		return untouched
+	case r.asked.has(List) && !r.asked.has(Read) && namesIn(fsys, path, r.asked) == r.names:
+		return unchanged
 	}
-	return now.stamp == r.stamp || r.asked.has(List) && !r.asked.has(Read) && namesIn(fsys, path, r.asked) == r.names
+	return changed
 }
 
 // namesIn tells a directory with some names in it, and what these are, from all others.

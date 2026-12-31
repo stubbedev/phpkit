@@ -89,21 +89,21 @@ host = recording.Host()
 record, err := recording.Encode()
 err = s.Graph().Store(ctx, file, options+string(record))
 
-if changed, known := composer.Changes(host, record); known && len(changed) == 0 {
+if since, known := composer.Compare(host, record); known && len(since.Changed()) == 0 {
     stored, err := session.OpenStored(data, options+string(record), host.FS, autoload, version)
     callers, err := stored.To(ctx, session.Limit{Depth: 1}, code)
 } else if known {
-    now, err := session.Reopen(data, options+string(record), changed, root, config, plugins...)
+    now, err := session.Reopen(data, options+string(record), since.Changed(), root, config, plugins...)
 }
 ```
 
 - A recording has all that was asked of the file system and the environment, also where there was nothing,
-  and `Changes` tells what of it is not as it was. It looks at the size, the times and the number of
+  and `Compare` tells what of it is not as it was. It looks at the size, the times and the number of
   each file, and reads none. Of the environment it keeps a hash of the values.
 - `Reopen` takes in edits of the code: it analyses only what rests on them, and gives a session and a graph
   that answer as if the project was opened anew, and the files in which something else may be found now. After more than that, as a change of what a plugin read
   or of the dependencies, it gives `ErrOutdated`. To store what it gives, begin a recording with
-  `GoOn(record)`, so that it has what the first one was asked too.
+  `GoOn(since)`, so that it has what the first one was asked too, and does not look at that again.
 - Who keeps what was found in each file, as a command that reports issues does, writes the state with `Session.Store`,
   which needs no graph, and analyses only `now.Change.Files` again.
 - The identity is what the answers rest on: the options, the plugins and the record. A state of another
