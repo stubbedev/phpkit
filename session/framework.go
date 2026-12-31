@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"maps"
 	"slices"
 	"strings"
 
@@ -441,79 +440,6 @@ func (g *Graph) answer(ctx context.Context, steps []Step) error {
 		return nil
 	}
 	return g.ReadAll(ctx)
-}
-
-// join leads each trigger to what is registered for it.
-func (g *Graph) join() {
-	if g.joined {
-		return
-	}
-	g.joined = true
-	j := joining{codes: &g.codes, answers: map[calling.Trigger]*fan{}}
-	for _, r := range g.registered {
-		j.byKind[r.Kind] = append(j.byKind[r.Kind], r)
-	}
-	g.s.Read(func(in Declarations) {
-		j.below = func(class, of string) bool {
-			k, ok := in.Class(class)
-			return token.EqualFoldASCII(class, of) || ok && k.Extends(of)
-		}
-		found := newFoundEdges()
-		for _, path := range slices.Sorted(maps.Keys(g.told)) {
-			for _, a := range g.told[path].asked {
-				on := g.subjects.all[a.on]
-				if answers := j.answersOf(calling.Trigger{Kind: a.kind, On: on, Certainty: a.certainty}); len(answers.members) > 0 {
-					found.add(g.codes.at(a.of).Symbol, graphEdge{fan: answers, at: a.at, by: Framework, on: on})
-				}
-			}
-			g.take(path, found)
-			found.reset()
-		}
-	})
-}
-
-// joining finds what triggers run, each kind and subject once.
-type joining struct {
-	codes   *codeTable
-	byKind  [calling.NumKinds][]*registeredCall
-	below   func(class, of string) bool
-	answers map[calling.Trigger]*fan
-}
-
-func (j *joining) answersOf(t calling.Trigger) *fan {
-	t.At = ast.Span{}
-	found, known := j.answers[t]
-	if known {
-		return found
-	}
-	// What leads back to itself has no more answers than it had.
-	found = &fan{all: true}
-	j.answers[t] = found
-	at := map[uint32]int{}
-	add := func(a member) {
-		if i, twice := at[a.code]; twice {
-			found.members[i].certainty = min(found.members[i].certainty, a.certainty)
-			return
-		}
-		at[a.code] = len(found.members)
-		found.members = append(found.members, a)
-	}
-	for _, r := range j.byKind[t.Kind] {
-		match, ok := r.On.MatchedBy(t.On, j.below)
-		if !ok {
-			continue
-		}
-		certainty := max(match, r.Certainty, t.Certainty)
-		if r.Leads == nil {
-			add(member{code: j.codes.number(r.to), kind: r.Kind, certainty: certainty})
-			continue
-		}
-		for _, further := range j.answersOf(*r.Leads).members {
-			further.certainty = max(further.certainty, certainty)
-			add(further)
-		}
-	}
-	return found
 }
 
 // Call is what a framework runs, by the code or the file that says so.
