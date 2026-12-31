@@ -456,7 +456,7 @@ func (a *Analyzer) staticPropertyRead(k codex.Class, look codex.Lookup) {
 
 func (a *Analyzer) noteUse(kind UseKind, class, name string) {
 	if a.traces() {
-		a.rec.sites = append(a.rec.sites, resolution{site: a.useSite, callee: Callee{Class: class, Name: name}, kind: kind})
+		a.rec.sites = append(a.rec.sites, a.rec.resolved(a.useSite, kind, Callee{Class: class, Name: name}))
 	}
 }
 
@@ -497,7 +497,7 @@ func (a *Analyzer) doubtOfClass(class ast.Expr, method string) doubt {
 
 func (a *Analyzer) noteUnknown(kind UseKind, why doubt) {
 	if a.traces() {
-		a.rec.sites = append(a.rec.sites, resolution{site: a.useSite, kind: kind, doubt: why})
+		a.rec.sites = append(a.rec.sites, a.rec.doubted(a.useSite, kind, why))
 	}
 }
 
@@ -515,7 +515,7 @@ func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type, from ast.E
 		} else if !isNull(atom) {
 			site := resolution{site: a.useSite, kind: kind}
 			if from.IsNil() {
-				site.doubt.why = UnknownCallable
+				site.why = UnknownCallable
 			} else {
 				site.from = from.ID()
 			}

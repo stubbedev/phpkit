@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -165,6 +166,7 @@ type recorder struct {
 	imports types.Importer
 	nameIDs map[string]uint32
 	sites   []resolution
+	told    noteNames
 	places  []int32
 	passes  uint32
 	user    uint32
@@ -254,14 +256,13 @@ func (in *recorder) finishNodes() {
 }
 
 func (in *recorder) release() {
-	clear(in.sites)
-	clear(in.unstated)
+	in.told.reset()
 	clear(in.nameIDs)
 	in.imports.Reset(nil, nil)
 	in.staged.Reset()
 	in.nodes, in.texts = packed.Emptied(in.nodes), in.texts[:0]
 	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0], ruled: in.ruled[:0], answers: in.answers[:0]}
-	in.sites, in.passes, in.leaving, in.unstated, in.destructed, in.bodies = in.sites[:0], 0, in.leaving[:0], in.unstated[:0], destructedClasses{}, in.bodies[:0]
+	in.sites, in.passes, in.leaving, in.unstated, in.destructed, in.bodies = packed.Emptied(in.sites), 0, in.leaving[:0], packed.Emptied(in.unstated), destructedClasses{}, in.bodies[:0]
 }
 
 func (in *recorder) keepIssue(i *Issue) {
@@ -296,12 +297,71 @@ type calleeFrame struct {
 	sources nativeSources
 }
 
+// resolution is what one evaluation of a node uses. Class and name are places among the noted names, of the doubt where
+// why says that it is not known.
 type resolution struct {
-	site   calleeSite
-	callee Callee
-	kind   UseKind
-	from   ast.NodeID
-	doubt  doubt
+	site        calleeSite
+	class, name uint32
+	from        ast.NodeID
+	kind        UseKind
+	why         Unknown
+}
+
+func (r resolution) unnamed() bool { return r.why != 0 || r.class == noName && r.name == noName }
+
+// noteNames numbers the names that resolutions have. The first is that of nothing.
+type noteNames struct {
+	all []string
+	at  map[string]uint32
+}
+
+const noName = 0
+
+func (n *noteNames) number(name string) uint32 {
+	if name == token.TextNone {
+		return noName
+	}
+	id, known := n.at[name]
+	if !known {
+		if n.at == nil {
+			n.at, n.all = map[string]uint32{}, append(n.all, token.TextNone)
+		}
+		id = uint32(len(n.all))
+		n.at[name], n.all = id, append(n.all, name)
+	}
+	return id
+}
+
+func (n *noteNames) text(id uint32) string {
+	if id == noName {
+		return token.TextNone
+	}
+	return n.all[id]
+}
+
+func (n *noteNames) reset() {
+	if len(n.all) == 0 {
+		return
+	}
+	clear(n.at)
+	clear(n.all)
+	n.all = n.all[:1]
+}
+
+func (in *recorder) resolved(site calleeSite, kind UseKind, callee Callee) resolution {
+	return resolution{site: site, kind: kind, class: in.told.number(callee.Class), name: in.told.number(callee.Name)}
+}
+
+func (in *recorder) doubted(site calleeSite, kind UseKind, by doubt) resolution {
+	return resolution{site: site, kind: kind, why: by.why, class: in.told.number(by.class), name: in.told.number(by.method)}
+}
+
+// calleeOf gives what a resolution names, which is nothing where it is not known.
+func (in *recorder) calleeOf(r resolution) Callee {
+	if r.unnamed() {
+		return Callee{}
+	}
+	return Callee{Class: in.told.text(r.class), Name: in.told.text(r.name)}
 }
 
 type callRange struct {
@@ -332,7 +392,7 @@ func (a *Analyzer) leaveCallee(outer calleeFrame) {
 func (a *Analyzer) noteCallee(c Callee) {
 	a.sources.resolved++
 	if a.traces() {
-		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite, callee: c})
+		a.rec.sites = append(a.rec.sites, a.rec.resolved(a.calleeSite, 0, c))
 	}
 }
 
@@ -354,7 +414,7 @@ func (in *recorder) finishCalls() {
 			}
 		}
 		if unresolved && !slices.ContainsFunc(in.callees[first:], func(c calleeRef) bool { return c.kind == UseCall && c.why != 0 }) {
-			in.addCallee(resolution{kind: UseCall, doubt: doubt{why: UnknownValue}}, first)
+			in.addCallee(resolution{kind: UseCall, why: UnknownValue}, first)
 		}
 		if last := uint32(len(in.callees)); last > first {
 			in.calls = append(in.calls, callRange{node: node, first: first, last: last})
@@ -370,7 +430,7 @@ func (in *recorder) addCallees(start, end int, first uint32) (unresolved bool) {
 	unresolved = sites[0].site.direct && in.writesCall(sites[0].site.node) && !in.callsValue(start)
 	for _, r := range sites {
 		if r.site.direct {
-			if r.callee == (Callee{}) {
+			if r.unnamed() {
 				continue
 			}
 			r.kind, unresolved = in.directUse(r.site.node), false
@@ -398,11 +458,7 @@ func (in *recorder) callsValue(at int) bool {
 }
 
 func (in *recorder) addCallee(r resolution, first uint32) {
-	named := r.callee
-	if r.doubt.why != 0 {
-		named = Callee{Class: r.doubt.class, Name: r.doubt.method}
-	}
-	in.addRef(calleeRef{class: in.name(named.Class), name: in.name(named.Name), from: r.from, kind: r.kind, direct: r.site.direct, why: r.doubt.why, leading: r.site.leading}, first)
+	in.addRef(calleeRef{class: in.name(in.told.text(r.class)), name: in.name(in.told.text(r.name)), from: r.from, kind: r.kind, direct: r.site.direct, why: r.why, leading: r.site.leading}, first)
 }
 
 // addRef adds what a node uses to those from the first on, once.

@@ -192,7 +192,9 @@ func (a *Analyzer) noteUnstated(callee Callee) {
 	if a.quiet > 0 || a.flow.unreached {
 		return
 	}
-	a.rec.unstated = append(a.rec.unstated, resolution{callee: callee, kind: bodyThrowsFrom, from: a.useSite.node})
+	thrown := a.rec.resolved(calleeSite{}, bodyThrowsFrom, callee)
+	thrown.from = a.useSite.node
+	a.rec.unstated = append(a.rec.unstated, thrown)
 }
 
 // noteHanded notes that a builtin runs the closures it is given here.
@@ -270,13 +272,13 @@ func (a *Analyzer) opensByProperty(e ast.Expr) {
 		if r.site.node != e.ID() && r.site.node != property.ID() {
 			break
 		}
-		if r.callee == (Callee{}) {
+		if r.unnamed() {
 			known = false
 			break
 		}
 		if r.kind == UseRead || r.kind == UseWrite {
 			known = true
-			a.hookBelow(r.callee, r.kind)
+			a.hookBelow(a.rec.calleeOf(r), r.kind)
 		}
 	}
 	a.flow.open = a.flow.open || !known

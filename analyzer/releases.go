@@ -232,7 +232,9 @@ func (r *releasedValues) recordedVariable(e scopeEntry) {
 
 func (r *releasedValues) closuresIn(variable string) {
 	r.unproven = true
-	r.a.rec.sites = append(r.a.rec.sites, resolution{site: r.a.useSite, callee: Callee{Name: variable}, kind: releasedClosures, from: r.body})
+	held := r.a.rec.resolved(r.a.useSite, releasedClosures, Callee{Name: variable})
+	held.from = r.body
+	r.a.rec.sites = append(r.a.rec.sites, held)
 }
 
 // result takes what a node gives. A closure that it assigns is made by another node.

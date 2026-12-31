@@ -458,9 +458,9 @@ func sameEntries(entries []scopeEntry, x, y entryRange, forth, back *renamer) bo
 func (a *Analyzer) sameCallees(x, y *twinGave, forth, back *renamer) bool {
 	in := a.rec
 	return slices.EqualFunc(in.sites[x.from.sites:x.to.sites], in.sites[y.from.sites:y.to.sites], func(s, t resolution) bool {
-		there, ok := forth.callee(s.callee)
-		_, known := back.callee(t.callee)
-		return ok && known && s.kind == t.kind && s.site.node == t.site.node && s.site.direct == t.site.direct && s.site.pass-x.passes == t.site.pass-y.passes && there == t.callee
+		there, ok := forth.callee(in.calleeOf(s))
+		_, known := back.callee(in.calleeOf(t))
+		return ok && known && s.kind == t.kind && s.site.node == t.site.node && s.site.direct == t.site.direct && s.site.pass-x.passes == t.site.pass-y.passes && there == in.calleeOf(t)
 	})
 }
 
@@ -497,7 +497,10 @@ func (a *Analyzer) takeOver(t *twin, i int) {
 	in.takeScopes(in.scopes[gave.from.scopes:gave.to.scopes], &t.kept)
 	base := in.passes
 	for _, r := range in.sites[gave.from.sites:gave.to.sites] {
-		r.callee, _ = t.kept.callee(r.callee)
+		if !r.unnamed() {
+			callee, _ := t.kept.callee(in.calleeOf(r))
+			r.class, r.name = in.told.number(callee.Class), in.told.number(callee.Name)
+		}
 		r.site.pass, r.site.user = base+r.site.pass-gave.passes, in.user
 		in.passes = max(in.passes, r.site.pass)
 		in.sites = append(in.sites, r)
