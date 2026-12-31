@@ -15,6 +15,7 @@ const (
 	classComponent         = `Illuminate\View\Component`
 	classComponentVariable = `Illuminate\View\InvokableComponentVariable`
 	classLivewireComponent = `Livewire\Component`
+	livewireViewsIn        = wireTagMark + keySeparator
 	methodRender           = "render"
 	methodBuild            = "build"
 	methodContent          = "content"
@@ -32,10 +33,23 @@ const (
 )
 
 // owners are the classes with templates of their own.
-var owners = [...]naming.Owner{
-	{Class: classComponent, Methods: []string{methodRender}, Passes: ofComponent},
-	{Class: classMailable, Methods: []string{methodBuild, methodContent}, Passes: addedTo(classMailable)},
-	{Class: classLivewireComponent, Methods: []string{methodRender}, Passes: addedTo(classLivewireComponent)},
+func (n templateNames) owners() []naming.Owner {
+	return []naming.Owner{
+		{Class: classComponent, Methods: []string{methodRender}, Passes: ofComponent},
+		{Class: classMailable, Methods: []string{methodBuild, methodContent}, Passes: addedTo(classMailable)},
+		{Class: classLivewireComponent, Methods: []string{methodRender}, Passes: addedTo(classLivewireComponent), Views: n.livewireViews},
+	}
+}
+
+// livewireViews gives the names of the view that Livewire takes for a component without render(). It is in
+// resources/views/livewire unless the configuration says another place.
+func (n templateNames) livewireViews(class string) (views []string) {
+	n.ofClass(class, func(name string) {
+		if component, ok := strings.CutPrefix(name, livewireBefore); ok {
+			views = append(views, livewireViewsIn+component)
+		}
+	})
+	return views
 }
 
 // notPassed are the names that Component::ignoredMethods() gives.

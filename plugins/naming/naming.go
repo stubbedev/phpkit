@@ -306,6 +306,9 @@ type Owner struct {
 	Methods []string
 	// Passes gives what the template has of a member of a class that extends this one, if any.
 	Passes func(dst *types.Arena, of codex.Class, member codex.Lookup) (types.Type, bool)
+	// Views gives the names of the view that a class without any of the methods renders, if there is one
+	// for it.
+	Views func(class string) []string
 }
 
 // Names is what a plugin knows of names.

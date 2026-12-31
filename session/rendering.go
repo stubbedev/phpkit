@@ -141,6 +141,16 @@ func (r *renders) written(in analyzer.Input) []templateName {
 	for tag := range r.names.tagsOf(in.Tree, in.Src) {
 		found = append(found, templateName{naming.Component, componentOf(tag, in.Src)})
 	}
+	for _, owner := range r.names.Owners {
+		if owner.Views == nil || in.Scan == nil {
+			continue
+		}
+		for class := range in.Scan.Classes() {
+			for _, view := range owner.Views(class.Name()) {
+				found = append(found, templateName{naming.View, view})
+			}
+		}
+	}
 	slices.SortFunc(found, templateName.compare)
 	return slices.Compact(found)
 }
@@ -394,6 +404,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 			return true
 		})
 		reader.tags()
+		reader.shown()
 		reader.arena.Freeze()
 		p.calls, p.defaults, p.set, p.required = reader.calls, reader.defaults, reader.set, reader.required
 	})
@@ -551,12 +562,39 @@ func (r *passingReader) addOwn(to *renderingCall, by ast.Node) {
 		return
 	}
 	for _, owner := range r.names.Owners {
-		if !class.Extends(owner.Class) || !slices.Contains(owner.Methods, token.ToLowerASCII(method.Name())) {
+		if class.Extends(owner.Class) && slices.Contains(owner.Methods, token.ToLowerASCII(method.Name())) {
+			r.addMembers(to, owner, class)
+		}
+	}
+}
+
+func (r *passingReader) addMembers(to *renderingCall, owner naming.Owner, class codex.Class) {
+	for member := range class.Members() {
+		if t, ok := owner.Passes(r.arena, class, member); ok {
+			r.add(to, member.Name(), t)
+		}
+	}
+}
+
+// shown adds the views of classes that have no method to give what is rendered.
+func (r *passingReader) shown() {
+	for _, owner := range r.names.Owners {
+		if owner.Views == nil {
 			continue
 		}
-		for member := range class.Members() {
-			if t, ok := owner.Passes(r.arena, class, member); ok {
-				r.add(to, member.Name(), t)
+		for decl := range r.seen.Scan.Classes() {
+			views := owner.Views(decl.Name())
+			if len(views) == 0 {
+				continue
+			}
+			class, ok := r.in.Class(decl.Name())
+			if !ok || !class.Extends(owner.Class) || slices.ContainsFunc(owner.Methods, func(method string) bool { _, has := class.Method(method); return has }) {
+				continue
+			}
+			for _, view := range views {
+				call := renderingCall{template: templateName{naming.View, view}}
+				r.addMembers(&call, owner, class)
+				r.calls = append(r.calls, call)
 			}
 		}
 	}

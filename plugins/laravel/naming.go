@@ -191,7 +191,7 @@ func (app *App) names(p plugins.Project, templates templateNames) naming.Names {
 	config := filepath.Join(root, configDir)
 	langs := langDirs(root, app.installed)
 	shipped := langs[len(langs)-1]
-	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: templates.tags(fsys, app.directives), Defaults: []string{directiveProps}, Setting: []string{directiveAware, directiveInject}, Owners: owners[:]}
+	named := naming.Names{Takers: naming.Takers(takings[:]), Adding: []string{withMethod}, Shared: []string{variableErrors, variableView, variableApp, variableLoop}, Tags: templates.tags(fsys, app.directives), Defaults: []string{directiveProps}, Setting: []string{directiveAware, directiveInject}, Owners: templates.owners()}
 	inFramework := func(path string) func() ([]string, error) {
 		return listed(filepath.Join(app.installed.Dir, filepath.FromSlash(path)))
 	}

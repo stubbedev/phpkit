@@ -51,25 +51,28 @@ const (
 	awareGolden     = "testdata/aware.txt"
 	counterFile     = "resources/views/livewire/counter.blade.php"
 	counterGolden   = "testdata/counter.txt"
-	rendererFile    = "app/Pages.php"
-	passedGolden    = "testdata/passed.txt"
-	traitFile       = "app/View/Components/Framed.php"
-	ownedGolden     = "testdata/owned.txt"
-	ownedBefore     = "?Product $framed = null"
-	ownedAfter      = "int $framed = 1"
-	passedBefore    = "'many'"
-	passedAfter     = "2.5"
-	renderedBefore  = "View::make('shop.page'"
-	renderedAfter   = "View::make('shop.part'"
-	lineChanged     = "%s to %s, named %t:\n%s"
-	memberTyped     = "->ti"
-	memberOther     = "->title }} {{ $other"
-	memberName      = "title"
-	memberRenamed   = "heading"
-	lineIssue       = "%d: %s %q\n"
-	lineCompletion  = "completes %s: %s\n"
-	lineTemplate    = "renamed %s\n"
-	errChanges      = "%s offers %d changes in a template"
+
+	unrenderedFile   = "resources/views/livewire/order-badge.blade.php"
+	unrenderedGolden = "testdata/unrendered.txt"
+	rendererFile     = "app/Pages.php"
+	passedGolden     = "testdata/passed.txt"
+	traitFile        = "app/View/Components/Framed.php"
+	ownedGolden      = "testdata/owned.txt"
+	ownedBefore      = "?Product $framed = null"
+	ownedAfter       = "int $framed = 1"
+	passedBefore     = "'many'"
+	passedAfter      = "2.5"
+	renderedBefore   = "View::make('shop.page'"
+	renderedAfter    = "View::make('shop.part'"
+	lineChanged      = "%s to %s, named %t:\n%s"
+	memberTyped      = "->ti"
+	memberOther      = "->title }} {{ $other"
+	memberName       = "title"
+	memberRenamed    = "heading"
+	lineIssue        = "%d: %s %q\n"
+	lineCompletion   = "completes %s: %s\n"
+	lineTemplate     = "renamed %s\n"
+	errChanges       = "%s offers %d changes in a template"
 )
 
 func TestTemplates(t *testing.T) {
@@ -135,6 +138,7 @@ func TestVariables(t *testing.T) {
 		{shippedFile, shippedGolden},
 		{previewFile, previewGolden},
 		{counterFile, counterGolden},
+		{unrenderedFile, unrenderedGolden},
 		{stockFile, stockGolden},
 		{awareFile, awareGolden},
 		{boxFile, boxGolden},
