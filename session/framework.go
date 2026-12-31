@@ -56,7 +56,7 @@ func causeOf(kind analyzer.UseKind) Cause {
 // framework is what a Graph knows of what frameworks run.
 type framework struct {
 	// told is what each file that was read tells. The rest is that of all files, once all are read.
-	told map[string]frameworkFile
+	told map[string]toldFile
 	// registered are the calls that wait for a trigger.
 	registered []*registeredCall
 	joined     bool
@@ -88,6 +88,22 @@ type frameworkFile struct {
 	asked      []asking
 	acts       bool
 	missing    []Call
+}
+
+// toldFile is a frameworkFile as the graph keeps it.
+type toldFile struct {
+	registered []registeredCall
+	asked      []packedAsking
+	acts       bool
+	missing    []Call
+}
+
+// packedAsking is an asking that numbers its code and its subject.
+type packedAsking struct {
+	of, on    uint32
+	at        ast.Span
+	kind      calling.Kind
+	certainty Certainty
 }
 
 // piece is the code of a function, a member or a class at its place.
@@ -374,10 +390,17 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 
 // registers takes what a file tells of a framework.
 func (g *Graph) registers(path string, found frameworkFile) {
-	if found.tells() {
-		found.registered = slices.Clone(found.registered)
-		g.told[path] = found
+	if !found.tells() {
+		return
 	}
+	told := toldFile{registered: slices.Clone(found.registered), acts: found.acts, missing: found.missing}
+	if len(found.asked) > 0 {
+		told.asked = make([]packedAsking, len(found.asked))
+	}
+	for i, a := range found.asked {
+		told.asked[i] = packedAsking{of: g.codes.number(Code{Symbol: a.of, Path: path}), on: g.subjects.number(a.On), at: a.At, kind: a.Kind, certainty: a.Certainty}
+	}
+	g.told[path] = told
 }
 
 func (f *frameworkFile) tells() bool {
@@ -385,8 +408,8 @@ func (f *frameworkFile) tells() bool {
 }
 
 // rendersNamed tells whether the file names a template to render.
-func (f *frameworkFile) rendersNamed() bool {
-	return slices.ContainsFunc(f.asked, func(a asking) bool { return a.Kind == calling.Template })
+func (f *toldFile) rendersNamed() bool {
+	return slices.ContainsFunc(f.asked, func(a packedAsking) bool { return a.kind == calling.Template })
 }
 
 // gather brings together what the files tell.
@@ -411,7 +434,8 @@ func (g *Graph) gather(paths []string) {
 // such step has the whole project read.
 func (g *Graph) answer(ctx context.Context, steps []Step) error {
 	asks := func(step Step) bool {
-		return slices.ContainsFunc(g.told[step.Path].asked, func(a asking) bool { return a.of == step.Symbol })
+		of, known := g.codes.find(step.Code)
+		return known && slices.ContainsFunc(g.told[step.Path].asked, func(a packedAsking) bool { return a.of == of })
 	}
 	if g.joined || !slices.ContainsFunc(steps, asks) {
 		return nil
@@ -437,8 +461,9 @@ func (g *Graph) join() {
 		found := newFoundEdges()
 		for _, path := range slices.Sorted(maps.Keys(g.told)) {
 			for _, a := range g.told[path].asked {
-				if answers := j.answersOf(a.Trigger); len(answers.members) > 0 {
-					found.add(a.of, graphEdge{fan: answers, at: a.At, by: Framework, on: a.On})
+				on := g.subjects.all[a.on]
+				if answers := j.answersOf(calling.Trigger{Kind: a.kind, On: on, Certainty: a.certainty}); len(answers.members) > 0 {
+					found.add(g.codes.at(a.of).Symbol, graphEdge{fan: answers, at: a.at, by: Framework, on: on})
 				}
 			}
 			g.take(path, found)
