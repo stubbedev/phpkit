@@ -718,12 +718,15 @@ func (b *builder) present(x ast.Expr, yes, no uint32) uint32 {
 	return b.chain(x, b.sets(x.Node(), decided), no)
 }
 
+// isset draws the variables of an isset as PHP asks for them, like a && b && c: where one is absent,
+// each && that is left goes on without its right side.
 func (b *builder) isset(n ast.Isset, yes, no uint32) uint32 {
 	vars := n.Vars()
 	next := b.present(vars.At(vars.Len()-1), yes, no)
 	for i := vars.Len() - 2; i >= 0; i-- {
 		branch := b.branch(vars.At(i).ID(), branches.KindIsset)
-		next = b.present(vars.At(i), b.takes(branch, branches.Evaluate, next), b.takes(branch, branches.ShortCircuit, no))
+		no = b.takes(branch, branches.ShortCircuit, no)
+		next = b.present(vars.At(i), b.takes(branch, branches.Evaluate, next), no)
 	}
 	return next
 }

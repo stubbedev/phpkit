@@ -216,3 +216,8 @@ function overflows(int $page): int
     }
     return is_int($page) ? 2 : 3;
 }
+
+function present(array $of): bool
+{
+    return isset($of['a'], $of['b'], $of['c']);
+}

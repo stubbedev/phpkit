@@ -145,3 +145,9 @@ function overflows(int $page): int
   possible: 2 returned, 0 left
   Returned IfTrue
   Returned IfFalse IfTrue
+function present(array $of): bool
+  all: 3 returned, 0 left
+  possible: 3 returned, 0 left
+  Returned Evaluate Evaluate
+  Returned Evaluate ShortCircuit
+  Returned ShortCircuit ShortCircuit
