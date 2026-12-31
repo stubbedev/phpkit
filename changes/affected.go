@@ -145,7 +145,7 @@ func (a *affected) reads(ctx context.Context, of session.Symbol) error {
 		if len(constants) == 0 {
 			break
 		}
-		uses, err := a.s.References(ctx, constants...)
+		uses, err := a.s.References(ctx, session.SearchEvery, constants...)
 		if err != nil {
 			return err
 		}

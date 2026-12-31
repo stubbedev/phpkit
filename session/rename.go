@@ -58,15 +58,16 @@ func (k SymbolKind) allows(name string, version token.Version) bool {
 func magic(method string) bool { return strings.HasPrefix(method, token.TextMagicPrefix) }
 
 // Rename finds what to change for symbols to have another name, which is without $ and
-// namespace. It changes nothing by itself. The error is ErrNoName, ErrNameTaken,
+// namespace. It changes nothing by itself. Search tells where it looks: all Edits are found by
+// SearchNaming, and Unsure is of the files looked into. The error is ErrNoName, ErrNameTaken,
 // ErrNotOurs or that of ctx.
-func (s *Session) Rename(ctx context.Context, name string, of ...Symbol) (Renaming, error) {
+func (s *Session) Rename(ctx context.Context, in Search, name string, of ...Symbol) (Renaming, error) {
 	for _, sym := range of {
 		if !sym.Kind.allows(name, s.version) || sym.Kind == SymbolMethod && (magic(sym.Name) || magic(name)) {
 			return Renaming{}, fmt.Errorf(errRename, sym.Name, name, ErrNoName)
 		}
 	}
-	search, err := s.search(ctx, of)
+	search, err := s.search(ctx, in, of)
 	if err != nil {
 		return Renaming{}, err
 	}
@@ -91,7 +92,7 @@ func (s *Session) Rename(ctx context.Context, name string, of ...Symbol) (Renami
 // there instead: where a template writes title for getTitle(), "heading" makes that getHeading(). A name
 // of a kind that is known only within templates gets another one in all of them, and where one has
 // another name for it, that gets the new one.
-func (s *Session) RenameAt(ctx context.Context, path string, offset uint32, name string) (Renaming, error) {
+func (s *Session) RenameAt(ctx context.Context, in Search, path string, offset uint32, name string) (Renaming, error) {
 	if within, ok, err := s.renameWithinAt(ctx, path, offset, name); ok || err != nil {
 		return within, err
 	}
@@ -114,7 +115,7 @@ func (s *Session) RenameAt(ctx context.Context, path string, offset uint32, name
 			return true
 		})
 	}
-	return s.Rename(ctx, name, of...)
+	return s.Rename(ctx, in, name, of...)
 }
 
 func (s *Session) renames(of Symbol, name string, search *referenceSearch, out Renaming) (err error) {

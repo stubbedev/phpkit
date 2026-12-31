@@ -148,21 +148,22 @@ const (
 	chainedFiles      = 1000
 	looksPerFile      = 5
 
-	errVariables    = "variables at %s: %v"
-	errDiffers      = "%s differs:\n%s"
-	errIssues       = "%s reports %v"
-	errReferencesIn = "%v: by file %v, together %v"
-	errNotAnalysed  = "%s: got %v, want ErrNotAnalysed"
-	errCount        = "%s has %d issues"
-	errLooks        = "a chain of %d files reaches %d by looking at %d asks"
-	errUnnamed      = "%v names every file or not %s"
-	errTreeHeld     = "the replaced tree of %s is still held"
-	errPosition     = "%s at %s is %s, want %s"
-	errPluginRuns   = "the plugin was built %d times, want %d"
-	errAlias        = "%s is declared before %t, during %t, after %t"
-	errFound        = "%s found: %t"
-	errContext      = "got %v, want %v"
-	errUnreached    = "%s changes %s, which is not named:\n%s\nis now\n%s"
+	errVariables        = "variables at %s: %v"
+	errDiffers          = "%s differs:\n%s"
+	errIssues           = "%s reports %v"
+	errReferencesNaming = "%v: a search by its name misses %v"
+	errReferencesIn     = "%v: by file %v, together %v"
+	errNotAnalysed      = "%s: got %v, want ErrNotAnalysed"
+	errCount            = "%s has %d issues"
+	errLooks            = "a chain of %d files reaches %d by looking at %d asks"
+	errUnnamed          = "%v names every file or not %s"
+	errTreeHeld         = "the replaced tree of %s is still held"
+	errPosition         = "%s at %s is %s, want %s"
+	errPluginRuns       = "the plugin was built %d times, want %d"
+	errAlias            = "%s is declared before %t, during %t, after %t"
+	errFound            = "%s found: %t"
+	errContext          = "got %v, want %v"
+	errUnreached        = "%s changes %s, which is not named:\n%s\nis now\n%s"
 )
 
 func at(tb testing.TB, name string) string {
@@ -1220,7 +1221,7 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 	for _, of := range asked {
 		name := analyzer.Callee{Class: of.Class, Name: of.Name}
 		lines = append(lines, fmt.Sprintf(symbolLine, of.Kind, name))
-		found, err := s.References(t.Context(), of)
+		found, err := s.References(t.Context(), session.SearchEvery, of)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1419,7 +1420,7 @@ func fromRoot(text string, root project.Root, s *session.Session) string {
 func TestReferencedCall(t *testing.T) {
 	_, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
 	called := 0
-	found, err := s.References(t.Context(), session.Symbol{Kind: session.SymbolFunction, Name: graphCalled})
+	found, err := s.References(t.Context(), session.SearchEvery, session.Symbol{Kind: session.SymbolFunction, Name: graphCalled})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1545,7 +1546,7 @@ func TestReferences(t *testing.T) {
 	}
 	golden.Check(t, referencesGolden, strings.Join(referenceLines(t, s, asked), token.TextNewline))
 	for _, of := range asked {
-		whole, err := s.References(t.Context(), of)
+		whole, err := s.References(t.Context(), session.SearchEvery, of)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1560,7 +1561,26 @@ func TestReferences(t *testing.T) {
 		if !slices.Equal(whole, parts) {
 			t.Errorf(errReferencesIn, of, parts, whole)
 		}
+		named, err := s.References(t.Context(), session.SearchNaming, of)
+		if err != nil {
+			t.Fatal(err)
+		}
+		left := slices.DeleteFunc(whole, func(r session.Reference) bool { return slices.Contains(named, r) })
+		if len(left)+len(named) != len(parts) || slices.ContainsFunc(left, func(r session.Reference) bool { return namesSymbol(t, s, r, of) }) {
+			t.Errorf(errReferencesNaming, of, left)
+		}
 	}
+}
+
+// namesSymbol tells of a reference that a search by the name of the symbol has to find.
+func namesSymbol(t *testing.T, s *session.Session, r session.Reference, of session.Symbol) bool {
+	t.Helper()
+	src, err := s.Source(r.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r.Kind == session.ReferenceDeclares || r.Kind == session.ReferenceNames || of.Kind == session.SymbolClass || of.Kind == session.SymbolConstant ||
+		token.ContainsFold(src, lexer.LastSegment(of.Name))
 }
 
 func TestUseMayUpdate(t *testing.T) {

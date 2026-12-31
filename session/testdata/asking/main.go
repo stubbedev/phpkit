@@ -154,7 +154,7 @@ func effects(ctx context.Context, s *session.Session, class, method string) erro
 // What has to be written anew to rename what stands at an offset?
 func rename(ctx context.Context, s *session.Session, path string, offset uint32, name string) error {
 	symbols, _ := s.SymbolsAt(path, offset)
-	found, err := s.References(ctx, symbols...)
+	found, err := s.References(ctx, session.SearchEvery, symbols...)
 	for _, at := range found {
 		if at.Kind == session.ReferenceDeclares || at.Kind == session.ReferenceNames {
 			fmt.Println("write", name, "at", at.Span)

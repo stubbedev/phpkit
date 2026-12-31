@@ -267,9 +267,9 @@ func declaredIn(of Symbol, in Declarations) (Location, bool) {
 // those that ReferenceImplies keep working or have to be looked at, and those that
 // ReferenceMayName are not known. A member comes with those it overrides, implements or
 // that do so to it, as they have to keep the same name, and a promoted property with the
-// parameter that it is. The error is that of ctx, which ends the search.
-func (s *Session) References(ctx context.Context, of ...Symbol) ([]Reference, error) {
-	search, err := s.search(ctx, of)
+// parameter that it is. Search tells where it looks. The error is that of ctx, which ends the search.
+func (s *Session) References(ctx context.Context, in Search, of ...Symbol) ([]Reference, error) {
+	search, err := s.search(ctx, in, of)
 	if err != nil {
 		return nil, err
 	}
@@ -294,7 +294,7 @@ func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
 	return search.found, nil
 }
 
-func (s *Session) search(ctx context.Context, of []Symbol) (*referenceSearch, error) {
+func (s *Session) search(ctx context.Context, in Search, of []Symbol) (*referenceSearch, error) {
 	search := s.widened(of)
 	if path, ok := search.onlyIn(); ok {
 		if seen, err := s.InspectUses(path); err == nil {
@@ -302,7 +302,7 @@ func (s *Session) search(ctx context.Context, of []Symbol) (*referenceSearch, er
 		}
 		return search, ctx.Err()
 	}
-	return search, s.InspectAllUses(ctx, func(path string, seen Inspection) { s.findIn(search, path, seen) })
+	return search, s.inspectAll(ctx, s.naming(in, search, of), s.InspectUses, func(path string, seen Inspection) { s.findIn(search, path, seen) })
 }
 
 func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) {
@@ -336,6 +336,8 @@ type referenceSearch struct {
 	globals map[Symbol]bool
 	// families are the classes that have one of the members.
 	families map[string]struct{}
+	// implicit tells of a method that PHP calls by itself, where nothing of its name is written.
+	implicit bool
 	found    []Reference
 }
 
@@ -379,6 +381,7 @@ func (r *referenceSearch) widen(of Symbol, in Declarations) {
 		}
 		r.members[memberAt(look.Member())] = true
 		r.families[k.Name()] = struct{}{}
+		r.implicit = r.implicit || of.Kind == SymbolMethod && runsUnasked(look, in)
 		if of.Kind == SymbolProperty && look.Member().Flags()&symbols.Promoted != 0 {
 			if constructor, ok := k.Method(token.TextConstructor); ok {
 				r.include(Symbol{Kind: SymbolVariable, Name: of.Name, Scope: codeAtMember(constructor.Member())})
@@ -399,6 +402,14 @@ func (r *referenceSearch) widen(of Symbol, in Declarations) {
 			pending = append(pending, ancestor.Name())
 		}
 	}
+}
+
+// runsUnasked tells of a method that PHP calls by itself, as those of its interfaces. A constructor
+// is not one, as what makes an object names the class.
+func runsUnasked(method codex.Lookup, in Declarations) bool {
+	name := method.Member().Name()
+	return magic(name) && !token.EqualFoldASCII(name, token.TextConstructor) ||
+		method.Declaring().Kind() == symbols.Interface && in.Builtin(method.Member().File())
 }
 
 type fileReferences struct {

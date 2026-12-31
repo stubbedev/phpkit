@@ -565,16 +565,15 @@ func (s *Session) lend(in analyzer.Input, use func(*analyzer.Analyzer)) bool {
 // time in the order of Files. Those that use keeps stay valid. A file removed meanwhile is
 // left out. The error is that of ctx, after which no more files are inspected.
 func (s *Session) InspectAll(ctx context.Context, use func(path string, seen Inspection)) error {
-	return s.inspectAll(ctx, s.Inspect, use)
+	return s.inspectAll(ctx, s.Files(), s.Inspect, use)
 }
 
 // InspectAllUses is InspectAll for a caller that is going to ask what the code uses.
 func (s *Session) InspectAllUses(ctx context.Context, use func(path string, seen Inspection)) error {
-	return s.inspectAll(ctx, s.InspectUses, use)
+	return s.inspectAll(ctx, s.Files(), s.InspectUses, use)
 }
 
-func (s *Session) inspectAll(ctx context.Context, inspect func(path string) (Inspection, error), use func(path string, seen Inspection)) error {
-	paths := s.Files()
+func (s *Session) inspectAll(ctx context.Context, paths []string, inspect func(path string) (Inspection, error), use func(path string, seen Inspection)) error {
 	parallel.Ordered(len(paths), func(i int) *Inspection {
 		if ctx.Err() != nil {
 			return nil
@@ -597,6 +596,7 @@ func (s *Session) inspectAll(ctx context.Context, inspect func(path string) (Ins
 type Declarations interface {
 	types.Hierarchy
 	Files() iter.Seq[*codex.File]
+	Builtin(file *codex.File) bool
 	Class(name string) (codex.Class, bool)
 	Function(name string) (codex.Member, bool)
 	Constant(name string) (codex.Constant, bool)

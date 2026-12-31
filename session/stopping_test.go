@@ -171,7 +171,7 @@ func searches(t *testing.T, s *session.Session) map[string]func() search {
 		searchInspectAll:     same(inspected(s.InspectAll)),
 		searchInspectAllUses: same(inspected(s.InspectAllUses)),
 		searchReferences: same(func(ctx context.Context) (string, error) {
-			found, err := s.References(ctx, session.Symbol{Kind: session.SymbolFunction, Name: flowSink})
+			found, err := s.References(ctx, session.SearchEvery, session.Symbol{Kind: session.SymbolFunction, Name: flowSink})
 			return fmt.Sprint(found), err
 		}),
 		searchFrom: func() search {

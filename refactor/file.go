@@ -63,7 +63,7 @@ func Move(ctx context.Context, s *session.Session, files []Moving) (session.Rena
 		return session.Renaming{}, err
 	}
 	if len(v.of) > 0 {
-		found, err := s.References(ctx, v.of...)
+		found, err := s.References(ctx, session.SearchNaming, v.of...)
 		if err != nil {
 			return session.Renaming{}, err
 		}

@@ -77,9 +77,9 @@ type Calls struct {
 }
 
 // Callers gives the calls of a function or method, by the code that they are in and in the order of
-// References. A static call that runs the method of another class, as parent::run() does, is none.
-func Callers(ctx context.Context, s *session.Session, of session.Symbol) ([]Calls, error) {
-	found, err := s.References(ctx, of)
+// References, which looks where Search tells. A static call that runs the method of another class, as parent::run() does, is none.
+func Callers(ctx context.Context, s *session.Session, in session.Search, of session.Symbol) ([]Calls, error) {
+	found, err := s.References(ctx, in, of)
 	if err != nil {
 		return nil, err
 	}

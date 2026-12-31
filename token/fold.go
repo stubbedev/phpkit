@@ -69,6 +69,41 @@ func HasSuffixFold(s, suffix string) bool {
 	return len(s) >= len(suffix) && EqualFoldASCII(s[len(s)-len(suffix):], suffix)
 }
 
+// ContainsFold tells whether s has sub in it, in any case of ASCII letters.
+func ContainsFold(s, sub string) bool {
+	if sub == TextNone {
+		return true
+	}
+	lower, upper := LowerASCII(sub[0]), UpperASCII(sub[0])
+	nextLower, nextUpper := strings.IndexByte(s, lower), strings.IndexByte(s, upper)
+	for nextLower >= 0 || nextUpper >= 0 {
+		at := nextLower
+		if at < 0 || nextUpper >= 0 && nextUpper < at {
+			at = nextUpper
+		}
+		if len(s)-at < len(sub) {
+			return false
+		}
+		if EqualFoldASCII(s[at:at+len(sub)], sub) {
+			return true
+		}
+		nextLower, nextUpper = nextAfter(s, lower, nextLower, at), nextAfter(s, upper, nextUpper, at)
+	}
+	return false
+}
+
+// nextAfter gives where a byte that is at next comes after a place, which is there again if it did not
+// come to that yet.
+func nextAfter(s string, b byte, next, after int) int {
+	if next != after {
+		return next
+	}
+	if next = strings.IndexByte(s[after+1:], b); next < 0 {
+		return next
+	}
+	return after + 1 + next
+}
+
 func EqualFoldASCII[A, B ~string | ~[]byte](a A, b B) bool {
 	if len(a) != len(b) {
 		return false

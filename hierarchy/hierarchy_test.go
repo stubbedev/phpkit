@@ -86,7 +86,7 @@ func TestCalls(t *testing.T) {
 	}
 	for _, of := range functions(t, s) {
 		fmt.Fprintf(&out, lineOf, analyzer.Callee{Class: of.Class, Name: of.Name})
-		callers, err := hierarchy.Callers(t.Context(), s, of)
+		callers, err := hierarchy.Callers(t.Context(), s, session.SearchEvery, of)
 		if err != nil {
 			t.Fatal(err)
 		}

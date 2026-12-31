@@ -80,7 +80,7 @@ func Missed(ctx context.Context, s *session.Session, gone func(path string) bool
 		}
 	})
 	for _, of := range declared {
-		found, err := s.References(ctx, of.Symbol)
+		found, err := s.References(ctx, session.SearchEvery, of.Symbol)
 		if err != nil {
 			return nil, err
 		}

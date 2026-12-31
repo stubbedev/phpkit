@@ -1,6 +1,7 @@
 package token
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -8,8 +9,10 @@ import (
 
 const (
 	foldCases   = "fold.txt"
+	withinCases = "within.txt"
 	affixCases  = "affixes.txt"
 	errAffix    = "%q begins and ends with %q: want %v and %v"
+	errContains = "ContainsFold(%q, %q) = %v"
 	errCompare  = "CompareFoldASCII(%q, %q) = %d, want %d"
 	errEqual    = "EqualFoldASCII(%q, %q) = %v, want %v"
 	errLower    = "AppendLowerASCII(%q) = %q, want %q"
@@ -67,6 +70,21 @@ func TestAffixFold(t *testing.T) {
 		text, part, prefix, suffix := c[0], c[1], casefile.Bool(t, c[2]), casefile.Bool(t, c[3])
 		if HasPrefixFold(text, part) != prefix || HasSuffixFold(text, part) != suffix {
 			t.Errorf(errAffix, text, part, prefix, suffix)
+		}
+	}
+}
+
+func TestContainsFold(t *testing.T) {
+	for _, c := range casefile.Fixed(t, withinCases, 2) {
+		text, folded := c[0], ToLowerASCII(c[0])
+		for from := range len(text) + 1 {
+			for to := from; to <= len(text); to++ {
+				for _, sub := range [...]string{text[from:to], folded[from:to], ToUpperASCII(text[from:to]), text[from:to] + c[1]} {
+					if got := ContainsFold(text, sub); got != strings.Contains(folded, ToLowerASCII(sub)) {
+						t.Errorf(errContains, text, sub, got)
+					}
+				}
+			}
 		}
 	}
 }

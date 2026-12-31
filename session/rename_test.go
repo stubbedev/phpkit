@@ -145,7 +145,7 @@ func TestRenamedThereAndBack(t *testing.T) {
 			_, s := openAt(t, project, analyzer.Configure(analyzer.DefaultLevel))
 			texts, found := textsOf(t, s), rulesFound(t, s)
 			for _, of := range append(declaredSymbols(t, s), variableSymbols(t, s)...) {
-				there, err := s.Rename(t.Context(), renamedTo, of)
+				there, err := s.Rename(t.Context(), session.SearchEvery, renamedTo, of)
 				if errors.Is(err, session.ErrNotOurs) || errors.Is(err, session.ErrNoName) && strings.HasPrefix(of.Name, token.TextMagicPrefix) {
 					continue
 				}
@@ -165,7 +165,7 @@ func TestRenamedThereAndBack(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				back, err := s.Rename(t.Context(), lexer.LastSegment(of.Name), again...)
+				back, err := s.Rename(t.Context(), session.SearchEvery, lexer.LastSegment(of.Name), again...)
 				if len(there.Unsure) > 0 && errors.Is(err, session.ErrNameTaken) {
 					withTexts(t, s, texts, texts)
 					continue
@@ -210,7 +210,7 @@ func TestRename(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		done, err := s.Rename(t.Context(), to, of...)
+		done, err := s.Rename(t.Context(), session.SearchEvery, to, of...)
 		lines = append(lines, fmt.Sprintf(lineRenamed, text, to, err))
 		for _, path := range slices.Sorted(maps.Keys(done.Edits)) {
 			for _, edit := range done.Edits[path] {

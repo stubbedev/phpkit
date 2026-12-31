@@ -1,0 +1,7 @@
+# A text, and what is put after each part of it to look for.
+"" "a"
+"a" "A"
+"aAabBa" "b"
+"getTitle() + getGet()" "g"
+"ÆtherÆ" "\xc3"
+"0a0A0b" "0"

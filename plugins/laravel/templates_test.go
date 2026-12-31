@@ -105,7 +105,7 @@ func TestTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	renaming, err := s.Rename(context.Background(), memberRenamed, of...)
+	renaming, err := s.Rename(context.Background(), session.SearchEvery, memberRenamed, of...)
 	if err != nil {
 		t.Fatal(err)
 	}
