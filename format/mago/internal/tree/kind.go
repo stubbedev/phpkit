@@ -284,7 +284,6 @@ type group uint16
 
 const (
 	groupStatement group = 1 << iota
-	groupExpression
 	groupIdentifier
 	groupVariable
 	groupLiteral
@@ -294,7 +293,6 @@ const (
 	groupPartialApplication
 	groupConstruct
 	groupYield
-	groupHint
 )
 
 var groups = func() (of [numKinds]group) {
@@ -306,35 +304,25 @@ var groups = func() (of [numKinds]group) {
 	join(groupStatement, Inline, InlineShebang, OpeningTag, ClosingTag, Namespace, Use, Class, Interface, Trait,
 		Enum, Block, Constant, Function, Declare, Goto, Label, Try, Foreach, For, While, DoWhile, Continue, Break,
 		Switch, If, Return, ExpressionStatement, EchoTag, Echo, Global, Static, HaltCompiler, Unset, Noop)
-	join(groupIdentifier|groupExpression|groupHint, LocalIdentifier, QualifiedIdentifier, FullyQualifiedIdentifier)
-	join(groupVariable|groupExpression, DirectVariable, IndirectVariable, NestedVariable)
-	join(groupLiteral|groupExpression, LiteralString, LiteralInteger, LiteralFloat, LiteralTrue, LiteralFalse,
+	join(groupIdentifier, LocalIdentifier, QualifiedIdentifier, FullyQualifiedIdentifier)
+	join(groupVariable, DirectVariable, IndirectVariable, NestedVariable)
+	join(groupLiteral, LiteralString, LiteralInteger, LiteralFloat, LiteralTrue, LiteralFalse,
 		LiteralNull)
-	join(groupCompositeString|groupExpression, InterpolatedString, DocumentString, ShellExecuteString)
-	join(groupAccess|groupExpression, PropertyAccess, NullSafePropertyAccess, StaticPropertyAccess,
+	join(groupCompositeString, InterpolatedString, DocumentString, ShellExecuteString)
+	join(groupAccess, PropertyAccess, NullSafePropertyAccess, StaticPropertyAccess,
 		ClassConstantAccess)
-	join(groupCall|groupExpression, FunctionCall, MethodCall, NullSafeMethodCall, StaticMethodCall)
-	join(groupPartialApplication|groupExpression, FunctionPartialApplication, MethodPartialApplication,
+	join(groupCall, FunctionCall, MethodCall, NullSafeMethodCall, StaticMethodCall)
+	join(groupPartialApplication, FunctionPartialApplication, MethodPartialApplication,
 		StaticMethodPartialApplication)
-	join(groupConstruct|groupExpression, IssetConstruct, EmptyConstruct, EvalConstruct, IncludeConstruct,
+	join(groupConstruct, IssetConstruct, EmptyConstruct, EvalConstruct, IncludeConstruct,
 		IncludeOnceConstruct, RequireConstruct, RequireOnceConstruct, PrintConstruct, ExitConstruct, DieConstruct)
-	join(groupYield|groupExpression, YieldValue, YieldPair, YieldFrom)
-	join(groupExpression, StaticExpression, SelfExpression, ParentExpression, ConstantAccess, Parenthesized,
-		MagicConstant, Binary, UnaryPrefix, UnaryPostfix, Assignment, Conditional, Pipe, Clone, Instantiation,
-		Throw, Array, LegacyArray, List, ArrayAccess, ArrayAppend, Match, Closure, ArrowFunction, AnonymousClass)
-	for k := NullableHint; k <= HintIterable; k++ {
-		join(groupHint, k)
-	}
+	join(groupYield, YieldValue, YieldPair, YieldFrom)
 	return of
 }()
 
 func (k Kind) in(g group) bool { return groups[k]&g != 0 }
 
 func IsStatement(k Kind) bool { return k.in(groupStatement) }
-
-// IsExpression holds for identifiers too, as they are one where they name what is called or whose
-// member is read. In other places their role tells that they are a name.
-func IsExpression(k Kind) bool { return k.in(groupExpression) }
 
 func IsIdentifier(k Kind) bool { return k.in(groupIdentifier) }
 
@@ -353,9 +341,6 @@ func IsPartialApplication(k Kind) bool { return k.in(groupPartialApplication) }
 func IsConstruct(k Kind) bool { return k.in(groupConstruct) }
 
 func IsYield(k Kind) bool { return k.in(groupYield) }
-
-// IsHint holds for identifiers too: a class is one where a type is written.
-func IsHint(k Kind) bool { return k.in(groupHint) }
 
 // Role is what a node is to the one that it is in: the field of mago's struct that has it.
 type Role uint8

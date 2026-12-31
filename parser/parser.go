@@ -89,11 +89,6 @@ func Inspect(src string, version token.Version, use func(*ast.File)) error {
 	return inspect(input{src: src, version: version, mode: lexer.ModeFile}, use)
 }
 
-// InspectCode is Inspect for code without an open tag, as ParseCode reads it.
-func InspectCode(src string, version token.Version, use func(*ast.File)) error {
-	return inspect(input{src: src, version: version, mode: lexer.ModeCode}, use)
-}
-
 // ParseWith is Parse for a language that holds PHP, such as that of templates, which lex reads.
 func ParseWith(lex lexer.Func, src string, version token.Version) (*ast.File, error) {
 	return run(input{src: src, version: version, template: lex})

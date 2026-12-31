@@ -3,7 +3,6 @@ package docs
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -308,10 +307,3 @@ const (
 	TagPsalmType     = "psalm-type"
 	tagPsalmVar      = "psalm-var"
 )
-
-// Together tells whether two tags are of one of the groups.
-func Together(first, second string, groups [][]string) bool {
-	return first == second || slices.ContainsFunc(groups, func(g []string) bool {
-		return slices.Contains(g, first) && slices.Contains(g, second)
-	})
-}
