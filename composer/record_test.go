@@ -19,7 +19,7 @@ const (
 	recordedAsk     = "asked for"
 	recordedAbsent  = "asked for and not set"
 	recordedElse    = "never asked for"
-	errRecordedSame = "%s: unchanged is %t, want %t"
+	errRecordedSame = "%s: known is %t, want %t"
 	msgSecretKept   = "the value of a variable is in the record"
 )
 
@@ -60,7 +60,7 @@ func TestRecordings(t *testing.T) {
 		{recordedAbsent, host(secret, variable(unsetName, recordedValue)), false},
 		{recordedElse, host(secret, variable(unaskedName, recordedValue)), true},
 	} {
-		if same := composer.Unchanged(c.now, record); same != c.same {
+		if _, same := composer.Changes(c.now, record); same != c.same {
 			t.Errorf(errRecordedSame, c.name, same, c.same)
 		}
 	}

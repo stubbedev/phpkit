@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -12,19 +13,20 @@ import (
 )
 
 const (
-	otherFile     = "other.php"
-	otherLine     = "<?php echo 2;"
-	settle        = 60 * time.Millisecond
-	errUnchanged  = "%s: unchanged is %t, want %t"
-	asRecorded    = "as recorded"
-	stranger      = "a file nobody asked for beside one that was missing"
-	nowThere      = "a file that was missing"
-	rewritten     = "a file rewritten with its old time and size"
-	replaced      = "a file replaced by another"
-	listedMore    = "a file more in a listed directory"
-	removedFile   = "a file less"
-	linkedElse    = "a link to something else"
-	damagedRecord = "a damaged record"
+	otherFile   = "other.php"
+	otherLine   = "<?php echo 2;"
+	settle      = 60 * time.Millisecond
+	errChanges  = "%s: %q changed, want %q"
+	errKnown    = "what changed since a damaged record is known"
+	asRecorded  = "as recorded"
+	stranger    = "a file nobody asked for beside one that was missing"
+	nowThere    = "a file that was missing"
+	rewritten   = "a file rewritten with its old time and size"
+	replaced    = "a file replaced by another"
+	listedMore  = "a file more in a listed directory"
+	removedFile = "a file less"
+	linkedElse  = "a link to something else"
+	savedAnew   = "a file replaced by its next version"
 )
 
 // TestRecordings makes one change at a time after a project was recorded, and looks whether it is seen.
@@ -37,11 +39,12 @@ func TestRecordings(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		do   func(t *testing.T, at func(names ...string) string)
-		same bool
+		// changed are the paths that are others then.
+		changed [][]string
 	}{
-		{asRecorded, func(*testing.T, func(...string) string) {}, true},
-		{stranger, func(t *testing.T, at func(...string) string) { write(t, at(otherFile), echoLine) }, true},
-		{nowThere, func(t *testing.T, at func(...string) string) { write(t, at(missingFile), echoLine) }, false},
+		{asRecorded, func(*testing.T, func(...string) string) {}, nil},
+		{stranger, func(t *testing.T, at func(...string) string) { write(t, at(otherFile), echoLine) }, nil},
+		{nowThere, func(t *testing.T, at func(...string) string) { write(t, at(missingFile), echoLine) }, [][]string{{missingFile}}},
 		{rewritten, func(t *testing.T, at func(...string) string) {
 			was, err := os.Stat(at(subDir, phpFile))
 			if err != nil {
@@ -51,19 +54,25 @@ func TestRecordings(t *testing.T) {
 			if err := os.Chtimes(at(subDir, phpFile), was.ModTime(), was.ModTime()); err != nil {
 				t.Fatal(err)
 			}
-		}, false},
+		}, [][]string{{subDir, phpFile}}},
 		{replaced, func(t *testing.T, at func(...string) string) {
 			write(t, at(otherFile), echoLine)
 			if err := os.Rename(at(otherFile), at(subDir, phpFile)); err != nil {
 				t.Fatal(err)
 			}
-		}, false},
-		{listedMore, func(t *testing.T, at func(...string) string) { write(t, at(subDir, otherFile), echoLine) }, false},
+		}, [][]string{{subDir, phpFile}}},
+		{savedAnew, func(t *testing.T, at func(...string) string) {
+			write(t, at(subDir, otherFile), otherLine)
+			if err := os.Rename(at(subDir, otherFile), at(subDir, phpFile)); err != nil {
+				t.Fatal(err)
+			}
+		}, [][]string{{subDir, phpFile}}},
+		{listedMore, func(t *testing.T, at func(...string) string) { write(t, at(subDir, otherFile), echoLine) }, [][]string{{subDir}}},
 		{removedFile, func(t *testing.T, at func(...string) string) {
 			if err := os.Remove(at(subDir, phpFile)); err != nil {
 				t.Fatal(err)
 			}
-		}, false},
+		}, [][]string{{subDir}, {subDir, phpFile}}},
 		{linkedElse, func(t *testing.T, at func(...string) string) {
 			if err := os.Remove(at(linkName)); err != nil {
 				t.Fatal(err)
@@ -71,7 +80,7 @@ func TestRecordings(t *testing.T) {
 			if err := os.Symlink(at(skippedDir), at(linkName)); err != nil {
 				t.Skip(err)
 			}
-		}, false},
+		}, [][]string{{linkName}}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -108,12 +117,18 @@ func TestRecordings(t *testing.T) {
 				t.Fatal(err)
 			}
 			c.do(t, at)
-			if same := hostfs.Unchanged(hostfs.OS(), record); same != c.same {
-				t.Errorf(errUnchanged, c.name, same, c.same)
+			var want []string
+			for _, names := range c.changed {
+				want = append(want, at(names...))
+			}
+			if changed, known := hostfs.Changes(hostfs.OS(), record); !known || !slices.Equal(changed, want) {
+				t.Errorf(errChanges, c.name, changed, want)
 			}
 			record[len(record)-1]++
-			if hostfs.Unchanged(hostfs.OS(), record) || hostfs.Unchanged(hostfs.OS(), record[:1]) {
-				t.Errorf(errUnchanged, damagedRecord, true, false)
+			for _, damaged := range [][]byte{record, record[:1]} {
+				if _, known := hostfs.Changes(hostfs.OS(), damaged); known {
+					t.Error(errKnown)
+				}
 			}
 		})
 	}

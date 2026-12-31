@@ -105,14 +105,12 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 			r = files.Clone()
 		}
 		return func(i int) {
-			data, err := r.Read(paths[i])
+			data, err := r.Pick(paths[i], interesting)
 			if err != nil {
 				out[i].err = hostfs.ReadError(paths[i], err)
 				return
 			}
-			if interesting(data) {
-				out[i].src = string(data)
-			}
+			out[i].src = string(data)
 		}
 	})
 	for i, s := range out {

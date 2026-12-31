@@ -8,6 +8,8 @@ type Access uint8
 const (
 	// Read is for what is in a file.
 	Read Access = iota
+	// Skim is for what is in a file that turned out to have nothing of interest to who read it.
+	Skim
 	// Look is for whether something is there and what it is.
 	Look
 	// List is for the names in a directory.

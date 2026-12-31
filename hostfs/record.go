@@ -1,6 +1,7 @@
 package hostfs
 
 import (
+	"encoding/binary"
 	"errors"
 	"io"
 	"io/fs"
@@ -10,7 +11,6 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	memory "github.com/stubbedev/memory-go"
@@ -51,9 +51,11 @@ const missing accesses = 1 << 31
 
 // recorded is a path that so many bytes of the texts are, how it was asked for, and what was there. What was missing has
 // in place of that the number of the record of the directory that it was missing in. These directories come first and
-// were not asked for: that one of them changed only tells to look for what was missing.
+// were not asked for: that one of them changed only tells to look for what was missing. A directory that was listed has
+// the names in it too, as it has another stamp whenever something in it is written anew.
 type recorded struct {
 	stamp  uint64
+	names  uint64
 	length uint32
 	asked  accesses
 }
@@ -85,7 +87,7 @@ func (r *Recording) note(path string, by Access) {
 	}
 }
 
-// Encode gives what was asked for so far and how it is now, for Unchanged. The error is ErrChanging where something
+// Encode gives what was asked for so far and how it is now, for Changes. The error is ErrChanging where something
 // changed since the recording began.
 func (r *Recording) Encode() ([]byte, error) {
 	r.lock.Lock()
@@ -100,7 +102,10 @@ func (r *Recording) Encode() ([]byte, error) {
 			if !now.there {
 				how |= missing
 			}
-			records[i], latest[i] = recorded{now.stamp, uint32(len(paths[i])), how}, now.latest
+			records[i], latest[i] = recorded{stamp: now.stamp, length: uint32(len(paths[i])), asked: how}, now.latest
+			if how.has(List) {
+				records[i].names = namesIn(r.fsys, paths[i], how)
+			}
 		}
 	})
 	var dirs []string
@@ -116,7 +121,7 @@ func (r *Recording) Encode() ([]byte, error) {
 			held, now := r.holding(dir)
 			if at, seen = places[held]; !seen {
 				at = uint64(len(dirs))
-				dirs, holding, latest = append(dirs, held), append(holding, recorded{now.stamp, uint32(len(held)), 1 << List}), append(latest, now.latest)
+				dirs, holding, latest = append(dirs, held), append(holding, recorded{stamp: now.stamp, length: uint32(len(held)), asked: 1 << List}), append(latest, now.latest)
 				places[held] = at
 			}
 			places[dir] = at
@@ -166,39 +171,64 @@ func encodeRecords(paths []string, records []recorded, directories int) []byte {
 	return out
 }
 
-// Unchanged tells whether all that a record is of is as it was then. The record has to begin at a multiple of 8 bytes. A
-// damaged one, or one of another build of phpkit, is of nothing that is as it was.
-func Unchanged(fsys fs.FS, record []byte) bool {
+// Changes gives what a record is of and is not as it was then, sorted: files with another content, directories with other
+// names in them, and what is there now or is gone. The record has to begin at a multiple of 8 bytes. What a damaged one is
+// of is not known, or one of another build of phpkit.
+func Changes(fsys fs.FS, record []byte) (paths []string, known bool) {
 	var head recordHeader
 	begins := len(memory.BorrowValueBytes(&head))
 	if copy(memory.BorrowValueBytes(&head), record) < begins || head.schema != recordSchema() || head.sum != cache.Checksum(record[begins:]) {
-		return false
+		return nil, false
 	}
 	texts := begins + int(head.count)*len(memory.BorrowValueBytes(&recorded{}))
 	records := memory.BorrowSlice[recorded](record[begins:texts])
-	paths, text := make([]string, len(records)), memory.BorrowString(record[texts:])
+	all, text := make([]string, len(records)), memory.BorrowString(record[texts:])
 	for i, of := range records {
-		paths[i], text = text[:of.length], text[of.length:]
+		all[i], text = text[:of.length], text[of.length:]
 	}
 	same := make([]bool, head.directories)
 	for i := range same {
-		now := look(fsys, paths[i], records[i].asked)
+		now := look(fsys, all[i], records[i].asked)
 		same[i] = now.there && now.stamp == records[i].stamp
 	}
-	var changed atomic.Bool
-	parallel.For(len(records)-len(same), recordGrain, func(int) func(int) {
-		return func(i int) {
-			of, path := records[len(same)+i], paths[len(same)+i]
-			if changed.Load() || of.asked&missing != 0 && same[of.stamp] {
-				return
-			}
-			now := look(fsys, path, of.asked)
-			if gone := of.asked&missing != 0; now.there == gone || !gone && now.stamp != of.stamp {
-				changed.Store(true)
-			}
-		}
+	records, all = records[len(same):], all[len(same):]
+	changed := make([]bool, len(records))
+	parallel.For(len(records), recordGrain, func(int) func(int) {
+		return func(i int) { changed[i] = !records[i].isStill(fsys, all[i], same) }
 	})
-	return !changed.Load()
+	for i, path := range all {
+		if changed[i] {
+			paths = append(paths, strings.Clone(path))
+		}
+	}
+	return paths, true
+}
+
+// isStill tells whether what is at the path is as it was. Same tells which of the directories are that things were
+// missing in.
+func (r recorded) isStill(fsys fs.FS, path string, same []bool) bool {
+	gone := r.asked&missing != 0
+	if gone && same[r.stamp] {
+		return true
+	}
+	now := look(fsys, path, r.asked)
+	if gone || !now.there {
+		return gone && !now.there
+	}
+	return now.stamp == r.stamp || r.asked.has(List) && !r.asked.has(Read) && namesIn(fsys, path, r.asked) == r.names
+}
+
+// namesIn tells a directory with some names in it, and what these are, from all others.
+func namesIn(fsys fs.FS, dir string, asked accesses) uint64 {
+	entries, err := fs.ReadDir(fsys, Name(dir))
+	if err != nil {
+		return 0
+	}
+	names := binary.LittleEndian.AppendUint64(nil, look(fsys, dir, asked&^(1<<List)).stamp)
+	for _, entry := range entries {
+		names = binary.LittleEndian.AppendUint32(append(names, entry.Name()...), uint32(entry.Type()))
+	}
+	return lexer.StampOf(memory.BorrowString(names)).Hash
 }
 
 // found is what is at a path, and when that changed the last time, as far as it matters.
@@ -222,7 +252,7 @@ func look(fsys fs.FS, path string, asked accesses) (now found) {
 	if err == nil {
 		now.there = true
 		is.kind = uint64(info.Mode().Type())
-		if asked.has(Read) || asked.has(List) {
+		if asked.has(Read) || asked.has(Skim) || asked.has(List) {
 			is, now.latest = versionOf(info)
 		}
 	}

@@ -88,7 +88,7 @@ func (e recordedEnvironment) HasPrefix(prefix string) bool {
 	return e.r.host.Environ.HasPrefix(prefix)
 }
 
-// Encode gives what was asked for so far and what the host answers now, for Unchanged. The error is
+// Encode gives what was asked for so far and what the host answers now, for Changes. The error is
 // hostfs.ErrChanging where a file changed since the recording began.
 func (r *Recording) Encode() ([]byte, error) {
 	files, err := r.files.Encode()
@@ -113,24 +113,25 @@ func (r *Recording) Encode() ([]byte, error) {
 // recordLength is what the length of the record of the files takes, which comes first.
 const recordLength = 8
 
-// Unchanged tells whether a host answers all that a record is of as it did then. The record has to begin at a multiple
-// of 8 bytes. A damaged one, or one of another build of phpkit, is of nothing that is as it was.
-func Unchanged(host Host, record []byte) bool {
+// Changes gives what a record is of and is not as it was then, as hostfs.Changes does. The record has to begin at a multiple
+// of 8 bytes. What changed is not known if that is the environment or the home of the user, or of a damaged record or one of
+// another build of phpkit.
+func Changes(host Host, record []byte) (paths []string, known bool) {
 	if len(record) < recordLength {
-		return false
+		return nil, false
 	}
 	files, length := record[recordLength:], binary.LittleEndian.Uint64(record)
 	if length > uint64(len(files)) {
-		return false
+		return nil, false
 	}
 	var all []asked
 	if err := json.Unmarshal(files[length:], &all); err != nil {
-		return false
+		return nil, false
 	}
 	for _, one := range all {
 		if one.of(host) != one.answer {
-			return false
+			return nil, false
 		}
 	}
-	return hostfs.Unchanged(host.FS, files[:length])
+	return hostfs.Changes(host.FS, files[:length])
 }

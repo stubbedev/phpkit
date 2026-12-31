@@ -12,17 +12,21 @@ const minReadBuffer = 64 << 10
 // Reader reads files into a buffer that it uses again.
 type Reader struct {
 	fsys  fs.FS
-	asked Asked
+	asked []Asked
 	buf   []byte
 }
 
 // NewReader makes a Reader that reads every file into the same buffer. It is for one
 // goroutine: Clone makes another.
 func NewReader(fsys fs.FS) *Reader {
-	if t, ok := fsys.(traced); ok {
-		return &Reader{fsys: t.FS, asked: t.asked}
+	r := &Reader{fsys: fsys}
+	for {
+		t, ok := r.fsys.(traced)
+		if !ok {
+			return r
+		}
+		r.fsys, r.asked = t.FS, append(r.asked, t.asked)
 	}
-	return &Reader{fsys: fsys}
 }
 
 // Clone gives a Reader of the same file system with a buffer of its own.
@@ -30,9 +34,28 @@ func (r *Reader) Clone() *Reader { return &Reader{fsys: r.fsys, asked: r.asked} 
 
 // Read gives the content of a file, which the next Read overwrites.
 func (r *Reader) Read(abs string) ([]byte, error) {
-	if r.asked != nil {
-		r.asked(abs, Read)
+	r.tell(abs, Read)
+	return r.read(abs)
+}
+
+// Pick is Read for a file that is only wanted if its content is interesting, and gives nil otherwise.
+func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, error) {
+	data, err := r.read(abs)
+	if err == nil && !interesting(data) {
+		r.tell(abs, Skim)
+		return nil, nil
 	}
+	r.tell(abs, Read)
+	return data, err
+}
+
+func (r *Reader) tell(abs string, by Access) {
+	for _, asked := range r.asked {
+		asked(abs, by)
+	}
+}
+
+func (r *Reader) read(abs string) ([]byte, error) {
 	if _, ok := r.fsys.(host); ok {
 		return r.readHost(abs)
 	}
