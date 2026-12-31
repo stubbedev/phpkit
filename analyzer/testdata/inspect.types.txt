@@ -31826,79 +31826,79 @@ unknowncallees.php:212:33 undefined-variable variable $other is not defined
 60:4 new Coll() => UnresolvedTemplates\Coll<never>
 60:3 (new Coll())->first() => never
 60:3 scope 
-64:3 $a => ArrayObject<'x', 1|2|3>
-64:8 new \ArrayObject() => ArrayObject<'x', 1|2|3>
-64:3 $a = new \ArrayObject() => ArrayObject<'x', 1|2|3>
+64:3 $a => ArrayObject<'x'|int, 1|2|3>
+64:8 new \ArrayObject() => ArrayObject<'x'|int, 1|2|3>
+64:3 $a = new \ArrayObject() => ArrayObject<'x'|int, 1|2|3>
 64:3 scope 
-65:3 $a => ArrayObject<'x', 1|2|3>
+65:3 $a => ArrayObject<'x'|int, 1|2|3>
 65:10 1 => 1
 65:3 $a[] = 1 => 1
-65:3 scope $a: ArrayObject<'x', 1|2|3>
-66:3 $a => ArrayObject<'x', 1|2|3>
+65:3 scope $a: ArrayObject<'x'|int, 1|2|3>
+66:3 $a => ArrayObject<'x'|int, 1|2|3>
 66:6 'x' => 'x'
 66:13 2 => 2
 66:3 $a['x'] = 2 => 2
-66:3 scope $a: ArrayObject<'x', 1|2|3>
-67:3 $a => ArrayObject<'x', 1|2|3>
+66:3 scope $a: ArrayObject<'x'|int, 1|2|3>
+67:3 $a => ArrayObject<'x'|int, 1|2|3>
 67:14 3 => 3
 67:3 $a->append(3) => void
 67:3 enforced $a->append(3)
-67:3 scope $a: ArrayObject<'x', 1|2|3>
+67:3 scope $a: ArrayObject<'x'|int, 1|2|3>
 67:3 paths $a['x']: 2
-68:12 $a => ArrayObject<'x', 1|2|3>
-68:18 $k => 'x'
+68:12 $a => ArrayObject<'x'|int, 1|2|3>
+68:18 $k => 'x'|int
 68:24 $v => 1|2|3
-68:30 $k => 'x'
-68:30 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
+68:30 $k => 'x'|int
+68:30 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int, $v: 1|2|3
 68:34 $v => 1|2|3
-68:34 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
-68:28 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x', $v: 1|2|3
-68:3 scope $a: ArrayObject<'x', 1|2|3>
-69:3 $a => ArrayObject<'x', 1|2|3>
+68:34 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int, $v: 1|2|3
+68:28 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int, $v: 1|2|3
+68:3 scope $a: ArrayObject<'x'|int, 1|2|3>
+69:3 $a => ArrayObject<'x'|int, 1|2|3>
 69:6 'x' => 'x'
 69:3 $a['x'] => 1|2|3|null
-69:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?
+69:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?
 70:3 $s => SplObjectStorage<stdClass, 1>
 70:8 new \SplObjectStorage() => SplObjectStorage<stdClass, 1>
 70:3 $s = new \SplObjectStorage() => SplObjectStorage<stdClass, 1>
-70:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?
+70:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?
 71:3 $s => SplObjectStorage<stdClass, 1>
-71:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
+71:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
 72:3 $s => SplObjectStorage<stdClass, 1>
 72:6 new \stdClass => stdClass
 72:23 1 => 1
 72:3 $s[new \stdClass] = 1 => 1
-72:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
+72:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
 73:3 $q => SplStack<1>
 73:8 new \SplStack() => SplStack<1>
 73:3 $q = new \SplStack() => SplStack<1>
-73:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
+73:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>
 74:3 $q => SplStack<1>
 74:12 1 => 1
 74:3 $q->push(1) => void
 74:3 enforced $q->push(1)
-74:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+74:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
 75:3 $q => SplStack<1>
-75:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+75:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
 76:3 $q => SplStack<1>
 76:3 $q->pop() => 1
-76:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+76:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
 77:3 $it => ArrayIterator<never, never>
 77:28 [] => array{}
 77:9 new \ArrayIterator([]) => ArrayIterator<never, never>
 77:3 $it = new \ArrayIterator([]) => ArrayIterator<never, never>
-77:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
+77:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
 78:3 $it => ArrayIterator<never, never>
 78:3 $it->current() => null
-78:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+78:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
 79:12 $it => ArrayIterator<never, never>
 79:19 $v => never
 79:25 $v => never
-79:25 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: never, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
-79:23 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: never, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
-79:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+79:25 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: never, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+79:23 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: never, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+79:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
 80:10 1 => 1
-80:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+80:3 scope $a: ArrayObject<'x'|int, 1|2|3>, $k: 'x'|int?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
 89:33 $items => iterable<T>
 89:57 $items => iterable<T>
 89:67 $i => T

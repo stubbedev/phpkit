@@ -305,6 +305,7 @@ func (a *Analyzer) observeCall(c callee, matched []pairing, at ast.Span) {
 			a.unsettle(m.arg.typ)
 		}
 	}
+	a.observeAppended(c)
 	if told := len(a.templates.facts) > known; changes && !told && containsMarker(c.receiver) && !a.leavesReceiver(c) {
 		a.unsettle(c.receiver)
 	}
@@ -353,6 +354,14 @@ func (a *Analyzer) unsettle(t types.Type) {
 	})
 }
 
+// observeAppended notes that a method of PHP that appends an item gives it a number for its key.
+func (a *Analyzer) observeAppended(c callee) {
+	if c.member != (codex.Member{}) && c.member.Name() == methodAppend && a.cb.Builtin(c.member.File()) {
+		a.observeOffsetWrite(c.receiver, types.Type{}, types.Type{})
+	}
+}
+
+// observeOffsetWrite notes what is written into an object with [], where PHP's own classes number an item without a key.
 func (a *Analyzer) observeOffsetWrite(container, key, value types.Type) {
 	if !a.observingTemplates() || !containsMarker(container) && !containsMarker(value) {
 		return
@@ -371,6 +380,9 @@ func (a *Analyzer) observeOffsetWrite(container, key, value types.Type) {
 		}
 		c := callee{receiver: atom, class: k}
 		written, i := [...]types.Type{key, value}, 0
+		if key.IsNil() && a.cb.Builtin(look.Member().File()) {
+			written[0] = a.arena.Int()
+		}
 		for p := range look.Member().Params() {
 			if i < len(written) && !written[i].IsNil() {
 				a.observeArgument(a.bind(p.Type(), nil, c), written[i], ast.Span{})

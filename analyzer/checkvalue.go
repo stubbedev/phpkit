@@ -15,6 +15,7 @@ import (
 
 const (
 	methodOffsetGet         = "offsetGet"
+	methodAppend            = "append"
 	methodOffsetSet         = "offsetSet"
 	conversionInterpolation = "interpolation"
 	conversionCast          = "(string)"
