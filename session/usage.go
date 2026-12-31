@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -15,7 +16,8 @@ import (
 type usage struct {
 	graphEdges
 	// into are the edges the other way around.
-	into  *inwardEdges
+	into *inwardEdges
+	// below are the members of the classes that were asked for with all below them.
 	below map[string]map[Symbol]bool
 	// declaring lends the declarations of the project.
 	declaring func(use func(Declarations))
@@ -36,12 +38,57 @@ func (u *usage) mayHold(use analyzer.Use, of Symbol) bool {
 	if use.Why != analyzer.UnknownName || use.Class == token.TextNone {
 		return true
 	}
-	members, read := u.below[use.Class]
-	if !read {
-		u.declaring(func(in Declarations) { members = membersBelow(in, use.Class) })
-		u.below[use.Class] = members
+	if of.Class == token.TextNone {
+		return !u.declares(use.Class)
 	}
-	return members == nil || members[of]
+	if members, read := u.below[use.Class]; read {
+		return members == nil || members[of]
+	}
+	var has, known bool
+	u.declaring(func(in Declarations) {
+		if has, known = mayHave(in, use.Class, of); known {
+			return
+		}
+		members := membersBelow(in, use.Class)
+		u.below[use.Class], has = members, members == nil || members[of]
+	})
+	return has
+}
+
+func (u *usage) declares(class string) (is bool) {
+	u.declaring(func(in Declarations) { _, is = in.Class(class) })
+	return is
+}
+
+// fewHeirs are so few classes below the one that declares a member that each is looked at.
+const fewHeirs = 64
+
+// mayHave tells whether a class or one below it has a member as it is declared, or that finding that out takes to go
+// through all that is below the class.
+func mayHave(in Declarations, class string, of Symbol) (may, known bool) {
+	has := func(k codex.Class) bool {
+		look, ok := declares(k, of)
+		return ok && SymbolOf(look.Declaring(), look.Member()) == of
+	}
+	k, ok := in.Class(class)
+	if !ok || has(k) {
+		return true, true
+	}
+	declaring, ok := in.Class(of.Class)
+	if !ok || !has(declaring) {
+		return false, true
+	}
+	if declaring.Extends(k.Name()) {
+		return true, true
+	}
+	if declaring.Decl().Kind() == symbols.Trait {
+		return false, false
+	}
+	heirs, _ := in.Subtypes(of.Class)
+	if len(heirs) > fewHeirs {
+		return false, false
+	}
+	return slices.ContainsFunc(heirs, func(heir codex.Class) bool { return heir.Extends(k.Name()) && has(heir) }), true
 }
 
 // mayUse gives the uses of what is not all known that may be of a symbol, by file and in the order of its code.
