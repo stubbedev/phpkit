@@ -92,6 +92,7 @@ func (a *Analyzer) followShared(key followedKey, d declared) (*givenValues, bool
 	if chain.broken {
 		return &givenValues{}, true
 	}
+	a.ask(d.member.File(), AskInferred)
 	body, known := a.followedAs(key)
 	if !known {
 		body = a.followWith(chain, key, d)
@@ -104,12 +105,13 @@ func (a *Analyzer) followShared(key followedKey, d declared) (*givenValues, bool
 }
 
 func (a *Analyzer) followWith(chain *bodyChain, key followedKey, d declared) followedBody {
-	in := a.fileInput(d.member.File())
+	in := a.inferredInput(d.member.File())
 	reader := a.borrowFollower()
 	defer a.giveFollowerBack(reader)
 	defer a.notingIn(in.Asks)()
 	chain.open = append(chain.open, key)
 	reader.following = chain
+	defer reader.infersFrom(d.member.File())()
 	reader.arena.Reset()
 	reader.begin(in)
 	body := followedBody{given: reader.followGiven(d).apart(), from: d.member.File()}

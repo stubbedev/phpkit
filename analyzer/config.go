@@ -171,12 +171,11 @@ type Config struct {
 	// inspected before, and gives false if the file changed since. Without it a new one is
 	// made each time, and nothing may change the codebase meanwhile.
 	Lend func(in Input, use func(*Analyzer)) bool
-	// Asked is told of each file that code of another file asks something, also when
-	// the bodies asked for are not at hand. What is found in a file rests on what its
-	// asks give. Bodies rest on what their file asks in turn, and what they do does not.
-	// Analyzers on several goroutines may call it at once, and more than once for the
-	// same files.
-	Asked func(by, of string, ask Ask)
+	// Asked is told of each file that another file rests on, also when the bodies asked for
+	// are not at hand. What is inferred from a file rests on what its inferences ask for in
+	// turn, and what its bodies hold and do does not. Analyzers on several goroutines may
+	// call it at once, and more than once for the same files.
+	Asked func(Asked)
 	// Inferences are kept for all analyzers that are given them, also over changes of the
 	// codebase, after which Inferences.Forget is to be told of the files that rest on
 	// those. Without them what is inferred lives until a declaration changes.

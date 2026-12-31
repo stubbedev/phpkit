@@ -294,7 +294,7 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 					joinPassed(arena, passed, given)
 				}
 			}
-			s.asks(path, by, analyzer.AskBodies)
+			s.keepAsk(&s.asked.passed, path, by)
 		}
 	}
 	// A template that renders itself passes on what it does not set.

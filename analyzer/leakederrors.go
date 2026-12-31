@@ -103,6 +103,7 @@ func (s *leakSearch) visit(c codex.Code) []string {
 	if !s.a.readable(c.File()) {
 		return nil
 	}
+	s.a.ask(c.File(), AskInferred)
 	if known, ok := s.a.leakedOf(c); ok {
 		if at := slices.Index(s.open, c); at >= 0 {
 			s.restsOn = min(s.restsOn, at)
@@ -150,6 +151,7 @@ func (s *leakSearch) settle(together []codex.Code) {
 // leaving reads the body of some code. What that asks for is noted for the file that it is in,
 // on whose bodies those rest that ask what it leaks.
 func (s *leakSearch) leaving(c codex.Code) []string {
+	defer s.a.infersFrom(c.File())()
 	defer s.a.enterFile(c.File())()
 	w := leakWalk{leakSearch: s, of: c, typesRestOn: restsOnNone}
 	in := s.a.fileInput(c.File())

@@ -32,6 +32,7 @@ func (r *classReader) scan(inputs []Input) {
 
 func (r *classReader) scanCode(in Input, decl codex.ClassLike) {
 	a := r.a
+	a.ask(in.Scan, AskBodies)
 	a.begin(in)
 	a.src.In, a.declaring = r.class.Decl().Enclosing(), r.class
 	for _, m := range classDeclAt(a.tree, decl.Span()).Members.All() {

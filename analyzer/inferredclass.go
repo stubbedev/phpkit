@@ -160,6 +160,7 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 		size += trait.Decl().Span().End - trait.Decl().Span().Start
 	}
 	for f := range a.classFiles(k) {
+		a.ask(f, AskInferred)
 		if !a.readable(f) {
 			return false
 		}
@@ -186,7 +187,7 @@ func (a *Analyzer) classFiles(k codex.Class) iter.Seq[*codex.File] {
 func (a *Analyzer) classInputs(k codex.Class) []Input {
 	var inputs []Input
 	for f := range a.classFiles(k) {
-		inputs = append(inputs, a.fileInput(f))
+		inputs = append(inputs, a.inferredInput(f))
 	}
 	return inputs
 }
@@ -410,8 +411,9 @@ func (r *classReader) follow(i int) {
 	r.nested++
 	r.a = outer.inferred.shared.borrow(outer)
 	r.a.inferred = outer.inferred.within(r)
-	resume := outer.notingIn(r.bodies[i].in.Asks)
+	resume, done := outer.notingIn(r.bodies[i].in.Asks), r.a.infersFrom(outer.asks.by)
 	r.evaluate(i)
+	done()
 	resume()
 	outer.inferred.shared.giveBack(r.a)
 	r.nested--

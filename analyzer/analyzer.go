@@ -475,6 +475,9 @@ func (a *Analyzer) begin(in Input) {
 	a.language = TemplateLanguageOf(a.hooks.templates, in.Scan.Path())
 	a.declaring = codex.Class{}
 	a.asks.own = in.Asks
+	if !a.infers() {
+		a.asks.by, a.asks.asker = in.Scan, Analysis
+	}
 	a.noteIn(in.Asks)
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false

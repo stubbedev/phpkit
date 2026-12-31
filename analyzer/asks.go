@@ -2,40 +2,74 @@ package analyzer
 
 import "github.com/stubbedev/phpkit/codex"
 
-// Ask is what code of a file asks another file for.
+// Ask is what one file is asked for another one.
 type Ask uint8
 
 const (
 	// AskWhatBodiesDo asks for what codex.Member.Body gives.
 	AskWhatBodiesDo Ask = iota
-	// AskBodies asks for the bodies themselves, or for what is inferred from them.
+	// AskBodies asks for the bodies themselves.
 	AskBodies
+	// AskInferred asks for what is inferred from the bodies.
+	AskInferred
 )
+
+// Asker is what of a file rests on what it asks for.
+type Asker uint8
+
+const (
+	// Analysis is what is found in the file, whichever bodies that follows.
+	Analysis Asker = iota
+	// Inference is what is inferred from the bodies of the file, for whoever asks for that.
+	Inference
+)
+
+// Asked tells that a part of the file By rests on what another file is asked for.
+type Asked struct {
+	By, Of string
+	Asker  Asker
+	Ask    Ask
+}
 
 type fileAsk struct {
 	by, of *codex.File
+	asker  Asker
 	ask    Ask
 }
 
 // asks tells Config.Asked what each file asks another one for, once for each file that
-// is analysed. Own are where to keep what that file asks the codebase for.
+// is analysed. Own are where to keep what that file asks the codebase for, and by is what
+// asks, also while it reads the bodies of others.
 type asks struct {
-	own  *codex.Asks
-	tell func(by, of string, ask Ask)
-	told map[fileAsk]struct{}
+	own   *codex.Asks
+	tell  func(Asked)
+	told  map[fileAsk]struct{}
+	by    *codex.File
+	asker Asker
 }
 
 func (a *Analyzer) ask(of *codex.File, ask Ask) {
-	if a.asks.tell == nil || of == a.file {
+	if a.asks.tell == nil || of == a.asks.by {
 		return
 	}
-	asked := fileAsk{by: a.file, of: of, ask: ask}
+	asked := fileAsk{by: a.asks.by, of: of, asker: a.asks.asker, ask: ask}
 	if _, told := a.asks.told[asked]; told {
 		return
 	}
 	a.asks.told[asked] = struct{}{}
-	a.asks.tell(a.file.Path(), of.Path(), ask)
+	a.asks.tell(Asked{By: a.asks.by.Path(), Of: of.Path(), Asker: a.asks.asker, Ask: ask})
 }
+
+// infersFrom has what the analyzer asks for from now on be what an inference from the bodies of
+// a file rests on, until the function that it gives is called.
+func (a *Analyzer) infersFrom(of *codex.File) func() {
+	by, asker := a.asks.by, a.asks.asker
+	a.asks.by, a.asks.asker = of, Inference
+	return func() { a.asks.by, a.asks.asker = by, asker }
+}
+
+// infers tells whether what the analyzer reads is for an inference that others share.
+func (a *Analyzer) infers() bool { return a.inferred.reading != nil || a.following != nil }
 
 // ReadsBodies and ReadsMembers make the analyzer a codex.Reader.
 func (a *Analyzer) ReadsBodies(of *codex.File) { a.ask(of, AskWhatBodiesDo) }

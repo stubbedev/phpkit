@@ -316,7 +316,7 @@ func TestBodiesAtHand(t *testing.T) {
 
 // TestLoadIsAskedOnceForAFile gives the bodies of a trait only once the class that
 // uses it was analysed without them. Its constructor, which is in a third file,
-// asks for the trait too.
+// leads to the trait too, but it is the analysis of the class that rests on that.
 func TestLoadIsAskedOnceForAFile(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, bodilessProject))
 	f, trait := files[1], files[2].Scan.Path()
@@ -336,7 +336,7 @@ func TestLoadIsAskedOnceForAFile(t *testing.T) {
 		return load(path)
 	}
 	told := map[string]bool{}
-	cfg.Asked = func(by, of string, _ analyzer.Ask) { told[by] = told[by] || of == trait }
+	cfg.Asked = func(asked analyzer.Asked) { told[asked.By] = told[asked.By] || asked.Of == trait }
 	a := analyzer.New(cb, cfg)
 	for range 2 {
 		loads = 0
@@ -345,10 +345,8 @@ func TestLoadIsAskedOnceForAFile(t *testing.T) {
 		if loads != 1 {
 			t.Errorf(errAskedAgain, loads, trait)
 		}
-		for _, by := range files[:2] {
-			if !told[by.Scan.Path()] {
-				t.Errorf(errUntold, by.Path, trait)
-			}
+		if by := []string{f.Scan.Path()}; !slices.Equal(slices.Sorted(maps.Keys(told)), by) || !told[by[0]] {
+			t.Errorf(errUntold, f.Path, trait)
 		}
 	}
 	given = true

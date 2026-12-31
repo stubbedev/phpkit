@@ -151,9 +151,20 @@ func (a *Analyzer) innerFlow() flow {
 }
 
 // readable tells whether the bodies of a file are at hand. Config.Load gives an
-// empty input for a file of which only the declarations are kept.
+// empty input for a file of which only the declarations are kept, and who asks rests on
+// that. Of bodies at hand it asks nothing.
 func (a *Analyzer) readable(f *codex.File) bool {
-	return f == a.file || a.load != nil && !a.cb.Builtin(f) && a.loadedInput(f).Tree != nil
+	if f == a.file {
+		return true
+	}
+	if a.load == nil || a.cb.Builtin(f) {
+		return false
+	}
+	if a.loadedInput(f).Tree == nil {
+		a.ask(f, AskBodies)
+		return false
+	}
+	return true
 }
 
 // followable tells whether calls into a file are followed to learn what they do to
@@ -163,6 +174,15 @@ func (a *Analyzer) followable(f *codex.File) bool {
 }
 
 func (a *Analyzer) fileInput(f *codex.File) Input {
+	if f != a.file {
+		a.ask(f, AskBodies)
+	}
+	return a.inferredInput(f)
+}
+
+// inferredInput is fileInput for who makes an inference from the file, or asks for one that
+// rests on it.
+func (a *Analyzer) inferredInput(f *codex.File) Input {
 	a.readsTwin(f)
 	if f == a.file {
 		return a.input()
@@ -171,7 +191,6 @@ func (a *Analyzer) fileInput(f *codex.File) Input {
 }
 
 func (a *Analyzer) loadedInput(f *codex.File) Input {
-	a.ask(f, AskBodies)
 	path := f.Path()
 	if in, ok := a.loaded[path]; ok && in.Scan == f {
 		return in

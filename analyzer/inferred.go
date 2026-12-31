@@ -250,6 +250,7 @@ func (a *Analyzer) asReceived(d declared) (declared, bool) {
 // readsShort asks for the file before it looks at the size, which changes with the
 // body.
 func (a *Analyzer) readsShort(m codex.Member) bool {
+	a.ask(m.File(), AskInferred)
 	return a.readable(m.File()) && m.Span().End-m.Span().Start <= inferredBytes
 }
 

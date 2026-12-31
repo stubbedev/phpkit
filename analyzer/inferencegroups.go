@@ -242,6 +242,7 @@ func (a *Analyzer) inferenceFor(needed neededInference) *inference {
 	if a.inferred.stopped() {
 		return nil
 	}
+	a.ask(needed.file(), AskInferred)
 	shared, r, key := a.inferences(), a.inferred.reading, needed.key()
 	if a.inferred.chain == nil {
 		a.inferred.chain = &inferenceChain{}
@@ -335,8 +336,9 @@ func (a *Analyzer) makeInference(needed neededInference, r *groupReading, before
 	reader := all.borrow(a)
 	defer all.giveBack(reader)
 	reader.inferred = inferring{shared: all, chain: a.inferred.chain, reading: r, given: needed.body.given}
+	defer reader.infersFrom(needed.file())()
 	if needed.body.ok {
-		in := a.fileInput(needed.body.file())
+		in := a.inferredInput(needed.body.file())
 		defer a.notingIn(in.Asks)()
 		return reader.inferBody(needed.body, in, before, change)
 	}

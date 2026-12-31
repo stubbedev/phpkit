@@ -19,7 +19,11 @@ type includedFile struct {
 // readIncluded reads the code of a known file for what an include of it gives. That is
 // doubted, for such a file often is configuration, which is another one elsewhere.
 func (a *Analyzer) readIncluded(file *codex.File) includedFile {
-	if !a.infersUndeclared() || !a.readable(file) || len(a.fileInput(file).Src) > inferredBytes {
+	if !a.infersUndeclared() || !a.readable(file) {
+		return includedFile{}
+	}
+	a.ask(file, AskInferred)
+	if len(a.inferredInput(file).Src) > inferredBytes {
 		return includedFile{}
 	}
 	found := a.inferenceFor(neededInference{body: declared{included: file, ok: true}})

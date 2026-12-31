@@ -1026,7 +1026,7 @@ func TestMisuse(t *testing.T) {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Load = func(string) analyzer.Input { return analyzer.Input{} }
 	_, load := session.Open(located(t), cfg)
-	cfg.Load, cfg.Asked = nil, func(string, string, analyzer.Ask) {}
+	cfg.Load, cfg.Asked = nil, func(analyzer.Asked) {}
 	_, asked := session.Open(located(t), cfg)
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	_, relativeSet := s.Set(entityFile, token.TextNone)
