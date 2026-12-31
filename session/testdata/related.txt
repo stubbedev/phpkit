@@ -19,8 +19,12 @@ $s->scale(): App\Square::scale expects at least 1 arguments, 0 given
 $s->secret(): method App\Square::secret() is not visible here
 	declares.php: secret
 $s->missing(): method App\Square::missing() does not exist
+count_all('x'): calling App\count_all on its own has no effect: it is pure and its result is not used
+	declares.php: count_all
 'x': argument $all of App\count_all expects int, 'x' given
 	declares.php: int ...$all
+count(1): calling App\count on its own has no effect: it is pure and its result is not used
+	declares.php: count
 1: argument $text of App\count expects string, 1 given
 	declares.php: string $text
 strlen(1, 2, 3): calling strlen on its own has no effect: it is pure and its result is not used

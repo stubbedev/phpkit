@@ -381,7 +381,7 @@ func (a *Analyzer) mayBeIdle(m codex.Member, class codex.Class, body ast.Block) 
 	return m.Type().Kind() == types.KindVoid && (!method || m.Visibility() == symbols.Private && !constructor(m)) && !takesReference(m) && !conditional(m) && hasStatements(body)
 }
 
-func (a *Analyzer) idleEffects(m codex.Member, body ast.Block) *effects {
+func (a *Analyzer) effectsOf(m codex.Member, body ast.Block) *effects {
 	if constructing(m) {
 		return a.bodyEffects(body, a.constructorTarget)
 	}
@@ -413,17 +413,13 @@ func (a *Analyzer) idle(f function) {
 	a.breach(VoidWithoutEffects, memberHead(f.member), msgVoidWithoutEffects, who)
 }
 
-func (a *Analyzer) watched(f function, body ast.Block, s *scope) *effects {
-	declared, idle := f.effects, a.mayBeIdle(f.member, f.class, body)
-	if idle && declared == nil {
-		f.effects = a.idleEffects(f.member, body)
+func (a *Analyzer) watched(f function, body ast.Block, s *scope) {
+	if !a.mayBeIdle(f.member, f.class, body) {
+		a.body(f, body, s)
+		return
 	}
+	f.effects = a.effectsOf(f.member, body)
 	a.body(f, body, s)
-	if idle {
-		a.idle(f)
-		if f.effects != declared {
-			a.dropEffects(f.effects)
-		}
-	}
-	return declared
+	a.idle(f)
+	a.dropEffects(f.effects)
 }

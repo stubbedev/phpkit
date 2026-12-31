@@ -165,16 +165,22 @@ aliases.php:188:5 missing-parameter-type Undeclared\Aliases\Callbacks::joined ha
 aliases.php:188:5 missing-return-type Undeclared\Aliases\Callbacks::joined has no return type
 aliases.php:193:5 missing-parameter-type Undeclared\Aliases\Callbacks::made has parameter $value with no type
 aliases.php:193:5 missing-return-type Undeclared\Aliases\Callbacks::made has no return type
+aliases.php:165:9 unused-pure-result calling handle on its own has no effect: it is pure and its result is not used
+aliases.php:166:9 unused-pure-result calling mapped on its own has no effect: it is pure and its result is not used
+aliases.php:167:9 unused-pure-result calling joined on its own has no effect: it is pure and its result is not used
+aliases.php:168:9 unused-pure-result calling made on its own has no effect: it is pure and its result is not used
 aliases.php:175:9 possibly-invalid-function-call invoking array{$this(Undeclared\Aliases\Callbacks), string}, which might not be callable
 aliases.php:201:5 missing-parameter-type Undeclared\Aliases\FromOutside::run has parameter $callback with no type
 aliases.php:201:5 missing-return-type Undeclared\Aliases\FromOutside::run has no return type
 aliases.php:207:5 missing-parameter-type Undeclared\Aliases\FromOutside::secret has parameter $value with no type
 aliases.php:207:5 missing-return-type Undeclared\Aliases\FromOutside::secret has no return type
+aliases.php:203:9 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
 aliases.php:204:9 possibly-invalid-function-call invoking mixed, which might not be callable
 aliases.php:215:5 missing-parameter-type Undeclared\Aliases\FromOutsideString::run has parameter $callback with no type
 aliases.php:215:5 missing-return-type Undeclared\Aliases\FromOutsideString::run has no return type
 aliases.php:221:5 missing-parameter-type Undeclared\Aliases\FromOutsideString::secret has parameter $value with no type
 aliases.php:221:5 missing-return-type Undeclared\Aliases\FromOutsideString::secret has no return type
+aliases.php:217:9 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
 aliases.php:218:24 invalid-argument argument $callback of call_user_func expects callable, mixed given
 aliases.php:229:5 missing-return-type Undeclared\Aliases\Lends::lend has no return type
 aliases.php:237:13 missing-property-type property Undeclared\Aliases\Lends::$borrowed has no type
@@ -190,19 +196,13 @@ aliases.php:257:1 missing-return-type Undeclared\Aliases\givesAddsUp has no retu
 aliases.php:263:1 missing-return-type Undeclared\Aliases\counts has no return type
 aliases.php:274:1 missing-return-type Undeclared\Aliases\givesCounts has no return type
 aliases.php:281:1 missing-return-type Undeclared\Aliases\usesReferred has no return type
+aliases.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 aliases.php:288:1 missing-return-type Undeclared\Aliases\usesHanded has no return type
+aliases.php:292:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 aliases.php:295:1 missing-return-type Undeclared\Aliases\usesSwept has no return type
 aliases.php:308:1 missing-return-type Undeclared\Aliases\usesCallbacks has no return type
 aliases.php:313:1 missing-return-type Undeclared\Aliases\usesFromOutside has no return type
 aliases.php:321:1 missing-return-type Undeclared\Aliases\usesBorrower has no return type
-aliases.php:165:9 unused-pure-result calling handle on its own has no effect: it is pure and its result is not used
-aliases.php:166:9 unused-pure-result calling mapped on its own has no effect: it is pure and its result is not used
-aliases.php:167:9 unused-pure-result calling joined on its own has no effect: it is pure and its result is not used
-aliases.php:168:9 unused-pure-result calling made on its own has no effect: it is pure and its result is not used
-aliases.php:203:9 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
-aliases.php:217:9 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
-aliases.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-aliases.php:292:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 appendedtogeneral.php:7 $items = [] => array{}
 appendedtogeneral.php:9 $items[5] = 1 => 1
 appendedtogeneral.php:11 $items['s' . $text] = 2 => 2
@@ -279,6 +279,7 @@ borrower.php:9:5 missing-return-type Undeclared\Shared\Borrower::run has no retu
 borrower.php:16:5 missing-parameter-type Undeclared\Shared\Borrower::taken has parameter $value with no type
 borrower.php:16:5 missing-return-type Undeclared\Shared\Borrower::taken has no return type
 borrower.php:11:9 mixed-method-call method call() called on mixed
+borrower.php:12:9 unused-pure-result calling taken on its own has no effect: it is pure and its result is not used
 borrower.php:22:1 missing-return-type Undeclared\Shared\usesBorrower has no return type
 borrower.php:29:13 missing-property-type property Undeclared\Shared\Renter::$owned has no type
 borrower.php:30:13 missing-property-type property Undeclared\Shared\Renter::$kept has no type
@@ -291,9 +292,8 @@ borrower.php:47:5 missing-parameter-type Undeclared\Shared\Renter::rent has para
 borrower.php:47:5 missing-return-type Undeclared\Shared\Renter::rent has no return type
 borrower.php:34:9 mixed-method-call method call() called on mixed
 borrower.php:35:9 possibly-invalid-function-call invoking mixed, which might not be callable
-borrower.php:53:1 missing-return-type Undeclared\Shared\usesRenter has no return type
-borrower.php:12:9 unused-pure-result calling taken on its own has no effect: it is pure and its result is not used
 borrower.php:37:9 unused-pure-result calling keep on its own has no effect: it is pure and its result is not used
+borrower.php:53:1 missing-return-type Undeclared\Shared\usesRenter has no return type
 bound.php:32 $a = $this->a => mixed
 bound.php:33 $b = $this->b => mixed
 bound.php:34 $c = $this->c => mixed
@@ -601,6 +601,7 @@ certainkinds.php:162:1 missing-return-type Undeclared\CertainKinds\caught has no
 certainkinds.php:165:9 mixed-method-call method getName() called on mixed
 certainkinds.php:173:1 missing-parameter-type Undeclared\CertainKinds\rows has parameter $x with no type
 certainkinds.php:173:1 missing-return-type Undeclared\CertainKinds\rows has no return type
+certainkinds.php:175:5 unused-pure-result calling Undeclared\CertainKinds\takesArray on its own has no effect: it is pure and its result is not used
 certainkinds.php:175:16 invalid-argument argument $rows of Undeclared\CertainKinds\takesArray expects array, mixed given
 certainkinds.php:177:17 impossible-condition is_object($x) is always false
 certainkinds.php:178:16 redundant-condition is_array($x) is always true
@@ -613,28 +614,27 @@ certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters
 certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $nullable with no type
 certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $either with no type
 certainkinds.php:189:1 missing-return-type Undeclared\CertainKinds\parameters has no return type
+certainkinds.php:191:5 unused-pure-result calling Undeclared\CertainKinds\takesIterable on its own has no effect: it is pure and its result is not used
 certainkinds.php:191:19 invalid-argument argument $rows of Undeclared\CertainKinds\takesIterable expects iterable, mixed given
 certainkinds.php:193:21 impossible-condition $iterable === null is always false
+certainkinds.php:194:5 unused-pure-result calling Undeclared\CertainKinds\takesCallable on its own has no effect: it is pure and its result is not used
 certainkinds.php:194:19 invalid-argument argument $call of Undeclared\CertainKinds\takesCallable expects callable, mixed given
+certainkinds.php:197:5 unused-pure-result calling Undeclared\CertainKinds\takesCountable on its own has no effect: it is pure and its result is not used
 certainkinds.php:197:20 invalid-argument argument $counted of Undeclared\CertainKinds\takesCountable expects Countable, mixed given
 certainkinds.php:199:23 impossible-condition is_array($countable) is always false
+certainkinds.php:200:5 unused-pure-result calling Undeclared\CertainKinds\takesNullable on its own has no effect: it is pure and its result is not used
 certainkinds.php:200:19 invalid-argument argument $counted of Undeclared\CertainKinds\takesNullable expects Countable|null, mixed given
 certainkinds.php:202:22 impossible-condition is_array($nullable) is always false
+certainkinds.php:203:5 unused-pure-result calling Undeclared\CertainKinds\takesEither on its own has no effect: it is pure and its result is not used
 certainkinds.php:203:17 invalid-argument argument $counted of Undeclared\CertainKinds\takesEither expects array|Countable, mixed given
 certainkinds.php:205:19 impossible-condition is_string($either) is always false
 certainkinds.php:208:1 missing-parameter-type Undeclared\CertainKinds\leftOver has parameter $x with no type
 certainkinds.php:208:1 missing-return-type Undeclared\CertainKinds\leftOver has no return type
-certainkinds.php:245:8 possibly-invalid-argument argument $stream of fclose expects resource, resource|false given
-certainkinds.php:175:5 unused-pure-result calling Undeclared\CertainKinds\takesArray on its own has no effect: it is pure and its result is not used
-certainkinds.php:191:5 unused-pure-result calling Undeclared\CertainKinds\takesIterable on its own has no effect: it is pure and its result is not used
-certainkinds.php:194:5 unused-pure-result calling Undeclared\CertainKinds\takesCallable on its own has no effect: it is pure and its result is not used
-certainkinds.php:197:5 unused-pure-result calling Undeclared\CertainKinds\takesCountable on its own has no effect: it is pure and its result is not used
-certainkinds.php:200:5 unused-pure-result calling Undeclared\CertainKinds\takesNullable on its own has no effect: it is pure and its result is not used
-certainkinds.php:203:5 unused-pure-result calling Undeclared\CertainKinds\takesEither on its own has no effect: it is pure and its result is not used
 certainkinds.php:240:1 unused-pure-result calling Undeclared\CertainKinds\parameters on its own has no effect: it is pure and its result is not used
 certainkinds.php:241:1 unused-pure-result calling Undeclared\CertainKinds\parameters on its own has no effect: it is pure and its result is not used
 certainkinds.php:242:1 unused-pure-result calling Undeclared\CertainKinds\parameters on its own has no effect: it is pure and its result is not used
 certainkinds.php:243:1 unused-pure-result calling Undeclared\CertainKinds\leftOver on its own has no effect: it is pure and its result is not used
+certainkinds.php:245:8 possibly-invalid-argument argument $stream of fclose expects resource, resource|false given
 certainkinds.php:246:1 unused-pure-result calling Undeclared\CertainKinds\leftOver on its own has no effect: it is pure and its result is not used
 classofvalue.php:8 $class = $value::class => class-string
 classofvalue.php:9 $known = is_string($class) => true
@@ -1220,7 +1220,9 @@ failingdocumented.php:25:1 missing-return-type Undeclared\FailingDocumented\half
 failingdocumented.php:28:1 missing-return-type Undeclared\FailingDocumented\takesGo has no return type
 failingdocumented.php:28:31 impossible-condition is_int($n) is always false
 failingdocumented.php:30:1 missing-return-type Undeclared\FailingDocumented\said has no return type
+failingdocumented.php:30:19 unused-pure-result calling Undeclared\FailingDocumented\takesGo on its own has no effect: it is pure and its result is not used
 failingdocumented.php:30:27 invalid-argument argument $n of Undeclared\FailingDocumented\takesGo expects Undeclared\FailingDocumented\Go, 1 given
+failingdocumented.php:30:59 unused-pure-result calling Undeclared\FailingDocumented\half on its own has no effect: it is pure and its result is not used
 failingdocumented.php:30:64 invalid-argument argument $n of Undeclared\FailingDocumented\half expects int<1, max>, 0 given
 failingdocumented.php:33:1 missing-iterable-value-type Undeclared\FailingDocumented\missing has parameter $kept with no value type in iterable type array
 failingdocumented.php:33:1 missing-return-type Undeclared\FailingDocumented\missing has no return type
@@ -1236,8 +1238,6 @@ failingdocumented.php:46:1 missing-return-type Undeclared\FailingDocumented\over
 failingdocumented.php:47:1 missing-parameter-type Undeclared\FailingDocumented\floats has parameter $f with no type
 failingdocumented.php:47:1 missing-return-type Undeclared\FailingDocumented\floats has no return type
 failingdocumented.php:47:30 invalid-operand % on mixed and 2
-failingdocumented.php:30:19 unused-pure-result calling Undeclared\FailingDocumented\takesGo on its own has no effect: it is pure and its result is not used
-failingdocumented.php:30:59 unused-pure-result calling Undeclared\FailingDocumented\half on its own has no effect: it is pure and its result is not used
 failingunknown.php:7:1 non-existent-class class Undeclared\Elsewhere\Response does not exist
 failingunknown.php:13:9 non-existent-class class Undeclared\Elsewhere\Codes does not exist
 failingunknown.php:16:1 non-existent-class class Undeclared\Elsewhere\Promises does not exist
@@ -1341,6 +1341,7 @@ failingways.php:15:5 missing-parameter-type Undeclared\FailingWays\Go::make has 
 failingways.php:15:5 missing-return-type Undeclared\FailingWays\Go::make has no return type
 failingways.php:12:58 mixed-method-call method go() called on mixed
 failingways.php:13:56 mixed-method-call method go() called on mixed
+failingways.php:15:39 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used
 failingways.php:15:62 mixed-method-call method go() called on mixed
 failingways.php:21:1 missing-parameter-type Undeclared\FailingWays\twoWays has parameter $o with no type
 failingways.php:21:1 missing-return-type Undeclared\FailingWays\twoWays has no return type
@@ -1440,6 +1441,7 @@ failingways.php:49:1 missing-return-type Undeclared\FailingWays\finallyAsks has 
 failingways.php:49:54 mixed-method-call method go() called on mixed
 failingways.php:52:1 missing-parameter-type Undeclared\FailingWays\afterPlain has parameter $o with no type
 failingways.php:52:1 missing-return-type Undeclared\FailingWays\afterPlain has no return type
+failingways.php:52:27 unused-pure-result calling Undeclared\FailingWays\plain on its own has no effect: it is pure and its result is not used
 failingways.php:52:44 mixed-method-call method go() called on mixed
 failingways.php:54:1 missing-parameter-type Undeclared\FailingWays\afterThrowing has parameter $o with no type
 failingways.php:54:1 missing-return-type Undeclared\FailingWays\afterThrowing has no return type
@@ -1453,6 +1455,7 @@ failingways.php:58:1 missing-return-type Undeclared\FailingWays\afterWrites has 
 failingways.php:61:1 missing-parameter-type Undeclared\FailingWays\afterText has parameter $o with no type
 failingways.php:61:1 missing-parameter-type Undeclared\FailingWays\afterText has parameter $t with no type
 failingways.php:61:1 missing-return-type Undeclared\FailingWays\afterText has no return type
+failingways.php:61:30 unused-pure-result calling Undeclared\FailingWays\takesText on its own has no effect: it is pure and its result is not used
 failingways.php:61:40 invalid-argument argument $s of Undeclared\FailingWays\takesText expects string, mixed given
 failingways.php:61:52 mixed-method-call method go() called on mixed
 failingways.php:62:1 missing-parameter-type Undeclared\FailingWays\givesText has parameter $t with no type
@@ -1460,6 +1463,7 @@ failingways.php:62:34 invalid-return-statement Undeclared\FailingWays\givesText 
 failingways.php:63:1 missing-parameter-type Undeclared\FailingWays\afterGiven has parameter $o with no type
 failingways.php:63:1 missing-parameter-type Undeclared\FailingWays\afterGiven has parameter $t with no type
 failingways.php:63:1 missing-return-type Undeclared\FailingWays\afterGiven has no return type
+failingways.php:63:31 unused-pure-result calling Undeclared\FailingWays\givesText on its own has no effect: it is pure and its result is not used
 failingways.php:63:53 mixed-method-call method go() called on mixed
 failingways.php:64:1 missing-return-type Undeclared\FailingWays\yields has no return type
 failingways.php:65:1 missing-parameter-type Undeclared\FailingWays\afterYields has parameter $o with no type
@@ -1506,10 +1510,6 @@ failingways.php:95:33 failing-argument argument $o of Undeclared\FailingWays\Go:
 failingways.php:96:30 failing-argument argument $o of Undeclared\FailingWays\Go::make is 1, for which every call fails: go() is called on it in Undeclared\FailingWays\Go::make
 failingways.php:97:27 failing-argument argument $f of Undeclared\FailingWays\calls is static-pure-Closure(): 1, for which every call fails: go() is called on it in Undeclared\FailingWays\calls
 failingways.php:98:26 failing-argument argument $f of Undeclared\FailingWays\adds is static-pure-Closure(): 1, for which every call fails: + takes numbers in Undeclared\FailingWays\adds
-failingways.php:15:39 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used
-failingways.php:52:27 unused-pure-result calling Undeclared\FailingWays\plain on its own has no effect: it is pure and its result is not used
-failingways.php:61:30 unused-pure-result calling Undeclared\FailingWays\takesText on its own has no effect: it is pure and its result is not used
-failingways.php:63:31 unused-pure-result calling Undeclared\FailingWays\givesText on its own has no effect: it is pure and its result is not used
 failingwhole.php:9 $failing = [static fn () => given([1])] => array{static-Closure(): string}
 failingwhole.php:10 $right = [static fn () => takesText('a')] => array{static-Closure(): string}
 failingwhole.php:6:1 missing-iterable-value-type Undeclared\FailingWhole\named has parameter $names with no value type in iterable type array
@@ -2535,6 +2535,7 @@ madearrays.php:18:5 mixed-array-access offset 'b' accessed on mixed
 madearrays.php:18:5 mixed-array-access offset [] accessed on mixed
 madearrays.php:23:1 missing-parameter-type Undeclared\MadeArrays\assignedOnNullable has parameter $x with no type
 madearrays.php:23:1 missing-return-type Undeclared\MadeArrays\assignedOnNullable has no return type
+madearrays.php:25:5 unused-pure-result calling Undeclared\MadeArrays\takesNullable on its own has no effect: it is pure and its result is not used
 madearrays.php:25:19 invalid-argument argument $counted of Undeclared\MadeArrays\takesNullable expects Countable|null, mixed given
 madearrays.php:26:5 mixed-array-access offset 'a' accessed on mixed
 madearrays.php:31:1 missing-parameter-type Undeclared\MadeArrays\coalesced has parameter $x with no type
@@ -2560,7 +2561,6 @@ madearrays.php:55:11 mixed-array-access offset 'a' accessed on mixed
 madearrays.php:59:1 missing-parameter-type Undeclared\MadeArrays\found has parameter $x with no type
 madearrays.php:59:1 missing-return-type Undeclared\MadeArrays\found has no return type
 madearrays.php:64:43 invalid-argument argument $haystack of array_search expects array, mixed given
-madearrays.php:25:5 unused-pure-result calling Undeclared\MadeArrays\takesNullable on its own has no effect: it is pure and its result is not used
 madearrays.php:70:1 unused-pure-result calling Undeclared\MadeArrays\assigned on its own has no effect: it is pure and its result is not used
 madearrays.php:71:1 unused-pure-result calling Undeclared\MadeArrays\appended on its own has no effect: it is pure and its result is not used
 madearrays.php:72:1 unused-pure-result calling Undeclared\MadeArrays\assignedOnNullable on its own has no effect: it is pure and its result is not used
@@ -2732,9 +2732,12 @@ members.php:244:13 missing-property-type property Undeclared\Members\Held::$held
 members.php:246:5 missing-return-type Undeclared\Members\Held::run has no return type
 members.php:257:9 unused-expression the result of this expression is not used
 members.php:262:1 missing-return-type Undeclared\Members\usesMagic has no return type
+members.php:265:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:270:1 missing-return-type Undeclared\Members\usesSettles has no return type
 members.php:277:1 missing-return-type Undeclared\Members\usesLate has no return type
 members.php:284:1 missing-return-type Undeclared\Members\usesAdapted has no return type
+members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:291:1 missing-return-type Undeclared\Members\usesParser has no return type
 members.php:300:1 missing-return-type Undeclared\Members\usesGenerates has no return type
 members.php:305:1 missing-return-type Undeclared\Members\usesCopies has no return type
@@ -2748,9 +2751,6 @@ members.php:344:5 missing-parameter-type Undeclared\Members\Trail::last has para
 members.php:344:5 missing-parameter-type Undeclared\Members\Trail::last has parameter $fallback with no type
 members.php:344:5 missing-return-type Undeclared\Members\Trail::last has no return type
 members.php:356:1 missing-return-type Undeclared\Members\usesTrail has no return type
-members.php:265:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:361:5 unused-pure-result calling path on its own has no effect: it is pure and its result is not used
 mergedlengths.php:11 $merged = array_merge($given, $given, ['a']) => non-empty-list<'a'|int>
 mergedlengths.php:12 $result = [$merged, count($merged)] => array{non-empty-list<'a'|int>, int<1, max>}
@@ -2970,34 +2970,6 @@ parameters.php:129:5 missing-return-type Undeclared\Parameters\Called::calledByU
 parameters.php:134:5 missing-parameter-type Undeclared\Parameters\Called::thrown has parameter $value with no type
 parameters.php:134:5 missing-return-type Undeclared\Parameters\Called::thrown has no return type
 parameters.php:123:5 unused-method private method Undeclared\Parameters\Called::uncalled() is never called
-parameters.php:143:5 missing-parameter-type Undeclared\Parameters\Others::on has parameter $unknown with no type
-parameters.php:143:5 missing-return-type Undeclared\Parameters\Others::on has no return type
-parameters.php:152:5 missing-parameter-type Undeclared\Parameters\Others::given has parameter $value with no type
-parameters.php:152:5 missing-return-type Undeclared\Parameters\Others::given has no return type
-parameters.php:157:5 missing-parameter-type Undeclared\Parameters\Others::maybe has parameter $value with no type
-parameters.php:157:5 missing-return-type Undeclared\Parameters\Others::maybe has no return type
-parameters.php:162:5 missing-parameter-type Undeclared\Parameters\Others::elsewhere has parameter $value with no type
-parameters.php:162:5 missing-return-type Undeclared\Parameters\Others::elsewhere has no return type
-parameters.php:146:9 mixed-method-call method maybe() called on mixed
-parameters.php:147:9 non-existent-method method Undeclared\Parameters\Called::elsewhere() does not exist
-parameters.php:170:5 missing-return-type Undeclared\Parameters\Dynamic::run has no return type
-parameters.php:176:5 missing-parameter-type Undeclared\Parameters\Dynamic::known has parameter $value with no type
-parameters.php:176:5 missing-return-type Undeclared\Parameters\Dynamic::known has no return type
-parameters.php:184:5 missing-return-type Undeclared\Parameters\Sharing::share has no return type
-parameters.php:189:5 missing-parameter-type Undeclared\Parameters\Sharing::shared has parameter $value with no type
-parameters.php:189:5 missing-return-type Undeclared\Parameters\Sharing::shared has no return type
-parameters.php:200:5 missing-return-type Undeclared\Parameters\Sharing::more has no return type
-parameters.php:208:13 missing-property-type property Undeclared\Parameters\Tree::$left has no type
-parameters.php:209:13 missing-property-type property Undeclared\Parameters\Tree::$value has no type
-parameters.php:211:5 missing-return-type Undeclared\Parameters\Tree::insert has no return type
-parameters.php:216:5 missing-parameter-type Undeclared\Parameters\Tree::grow has parameter $node with no type
-parameters.php:216:5 missing-parameter-type Undeclared\Parameters\Tree::grow has parameter $value with no type
-parameters.php:216:5 missing-return-type Undeclared\Parameters\Tree::grow has no return type
-parameters.php:227:5 missing-return-type Undeclared\Parameters\Tree::read has no return type
-parameters.php:234:1 missing-return-type Undeclared\Parameters\usesCalled has no return type
-parameters.php:239:1 missing-return-type Undeclared\Parameters\usesOthers has no return type
-parameters.php:245:1 missing-return-type Undeclared\Parameters\usesSharing has no return type
-parameters.php:252:1 missing-return-type Undeclared\Parameters\usesTree has no return type
 parameters.php:9:9 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used
 parameters.php:10:9 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used
 parameters.php:11:9 unused-pure-result calling optional on its own has no effect: it is pure and its result is not used
@@ -3012,13 +2984,41 @@ parameters.php:24:9 unused-pure-result calling compare on its own has no effect:
 parameters.php:26:9 unused-pure-result calling first on its own has no effect: it is pure and its result is not used
 parameters.php:28:9 unused-pure-result calling onlyNull on its own has no effect: it is pure and its result is not used
 parameters.php:126:9 unused-pure-result calling calledByUncalled on its own has no effect: it is pure and its result is not used
+parameters.php:143:5 missing-parameter-type Undeclared\Parameters\Others::on has parameter $unknown with no type
+parameters.php:143:5 missing-return-type Undeclared\Parameters\Others::on has no return type
+parameters.php:152:5 missing-parameter-type Undeclared\Parameters\Others::given has parameter $value with no type
+parameters.php:152:5 missing-return-type Undeclared\Parameters\Others::given has no return type
+parameters.php:157:5 missing-parameter-type Undeclared\Parameters\Others::maybe has parameter $value with no type
+parameters.php:157:5 missing-return-type Undeclared\Parameters\Others::maybe has no return type
+parameters.php:162:5 missing-parameter-type Undeclared\Parameters\Others::elsewhere has parameter $value with no type
+parameters.php:162:5 missing-return-type Undeclared\Parameters\Others::elsewhere has no return type
 parameters.php:145:9 unused-pure-result calling given on its own has no effect: it is pure and its result is not used
+parameters.php:146:9 mixed-method-call method maybe() called on mixed
+parameters.php:147:9 non-existent-method method Undeclared\Parameters\Called::elsewhere() does not exist
 parameters.php:148:9 unused-pure-result calling maybe on its own has no effect: it is pure and its result is not used
 parameters.php:149:9 unused-pure-result calling elsewhere on its own has no effect: it is pure and its result is not used
+parameters.php:170:5 missing-return-type Undeclared\Parameters\Dynamic::run has no return type
+parameters.php:176:5 missing-parameter-type Undeclared\Parameters\Dynamic::known has parameter $value with no type
+parameters.php:176:5 missing-return-type Undeclared\Parameters\Dynamic::known has no return type
 parameters.php:173:9 unused-pure-result calling known on its own has no effect: it is pure and its result is not used
+parameters.php:184:5 missing-return-type Undeclared\Parameters\Sharing::share has no return type
+parameters.php:189:5 missing-parameter-type Undeclared\Parameters\Sharing::shared has parameter $value with no type
+parameters.php:189:5 missing-return-type Undeclared\Parameters\Sharing::shared has no return type
 parameters.php:186:9 unused-pure-result calling shared on its own has no effect: it is pure and its result is not used
+parameters.php:200:5 missing-return-type Undeclared\Parameters\Sharing::more has no return type
+parameters.php:208:13 missing-property-type property Undeclared\Parameters\Tree::$left has no type
+parameters.php:209:13 missing-property-type property Undeclared\Parameters\Tree::$value has no type
+parameters.php:211:5 missing-return-type Undeclared\Parameters\Tree::insert has no return type
+parameters.php:216:5 missing-parameter-type Undeclared\Parameters\Tree::grow has parameter $node with no type
+parameters.php:216:5 missing-parameter-type Undeclared\Parameters\Tree::grow has parameter $value with no type
+parameters.php:216:5 missing-return-type Undeclared\Parameters\Tree::grow has no return type
+parameters.php:227:5 missing-return-type Undeclared\Parameters\Tree::read has no return type
+parameters.php:234:1 missing-return-type Undeclared\Parameters\usesCalled has no return type
+parameters.php:239:1 missing-return-type Undeclared\Parameters\usesOthers has no return type
+parameters.php:245:1 missing-return-type Undeclared\Parameters\usesSharing has no return type
 parameters.php:248:5 unused-pure-result calling share on its own has no effect: it is pure and its result is not used
 parameters.php:249:5 unused-pure-result calling more on its own has no effect: it is pure and its result is not used
+parameters.php:252:1 missing-return-type Undeclared\Parameters\usesTree has no return type
 parameters.php:257:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 partialoperations.php:9 $sum = $any + $by => __benevolent<float|int>
 partialoperations.php:10 $difference = $any - $by => __benevolent<float|int>
@@ -3467,7 +3467,23 @@ patterns.php:272:5 missing-return-type Undeclared\Patterns\Calls::recursive has 
 patterns.php:282:5 missing-parameter-type Undeclared\Patterns\Calls::thrown has parameter $e with no type
 patterns.php:282:5 missing-return-type Undeclared\Patterns\Calls::thrown has no return type
 patterns.php:290:5 missing-return-type Undeclared\Patterns\Calls::log has no return type
+patterns.php:154:9 unused-pure-result calling named on its own has no effect: it is pure and its result is not used
+patterns.php:155:9 unused-pure-result calling rest on its own has no effect: it is pure and its result is not used
+patterns.php:156:9 unused-pure-result calling rest on its own has no effect: it is pure and its result is not used
+patterns.php:157:9 unused-pure-result calling spelled on its own has no effect: it is pure and its result is not used
+patterns.php:159:9 unused-pure-result calling dynamic on its own has no effect: it is pure and its result is not used
+patterns.php:160:9 unused-pure-result calling dynamic on its own has no effect: it is pure and its result is not used
+patterns.php:163:9 unused-pure-result calling bound on its own has no effect: it is pure and its result is not used
+patterns.php:164:9 unused-pure-result calling cloned on its own has no effect: it is pure and its result is not used
+patterns.php:165:9 unused-pure-result calling cloned on its own has no effect: it is pure and its result is not used
+patterns.php:168:9 unused-pure-result calling statically on its own has no effect: it is pure and its result is not used
+patterns.php:169:9 unused-pure-result calling created on its own has no effect: it is pure and its result is not used
+patterns.php:170:9 unused-pure-result calling created on its own has no effect: it is pure and its result is not used
+patterns.php:171:9 unused-pure-result calling nullsafe on its own has no effect: it is pure and its result is not used
 patterns.php:171:9 unnecessary-nullsafe ?-> on $this(Undeclared\Patterns\Calls) is unnecessary: use -> instead
+patterns.php:172:9 unused-pure-result calling nullsafe on its own has no effect: it is pure and its result is not used
+patterns.php:178:13 unused-pure-result calling consumed on its own has no effect: it is pure and its result is not used
+patterns.php:188:13 unused-pure-result calling statically on its own has no effect: it is pure and its result is not used
 patterns.php:286:19 invalid-throw throwing mixed, which is not Throwable
 patterns.php:296:1 missing-parameter-type Undeclared\Patterns\mapsItself has parameter $value with no type
 patterns.php:296:1 missing-return-type Undeclared\Patterns\mapsItself has no return type
@@ -3511,28 +3527,11 @@ patterns.php:388:1 missing-return-type Undeclared\Patterns\unsets has no return 
 patterns.php:392:13 undefined-variable variable $made is not defined
 patterns.php:395:1 missing-return-type Undeclared\Patterns\listed has no return type
 patterns.php:402:1 missing-return-type Undeclared\Patterns\uses has no return type
-patterns.php:424:1 missing-return-type Undeclared\Patterns\usesFunctions has no return type
-patterns.php:154:9 unused-pure-result calling named on its own has no effect: it is pure and its result is not used
-patterns.php:155:9 unused-pure-result calling rest on its own has no effect: it is pure and its result is not used
-patterns.php:156:9 unused-pure-result calling rest on its own has no effect: it is pure and its result is not used
-patterns.php:157:9 unused-pure-result calling spelled on its own has no effect: it is pure and its result is not used
-patterns.php:159:9 unused-pure-result calling dynamic on its own has no effect: it is pure and its result is not used
-patterns.php:160:9 unused-pure-result calling dynamic on its own has no effect: it is pure and its result is not used
-patterns.php:163:9 unused-pure-result calling bound on its own has no effect: it is pure and its result is not used
-patterns.php:164:9 unused-pure-result calling cloned on its own has no effect: it is pure and its result is not used
-patterns.php:165:9 unused-pure-result calling cloned on its own has no effect: it is pure and its result is not used
-patterns.php:168:9 unused-pure-result calling statically on its own has no effect: it is pure and its result is not used
-patterns.php:169:9 unused-pure-result calling created on its own has no effect: it is pure and its result is not used
-patterns.php:170:9 unused-pure-result calling created on its own has no effect: it is pure and its result is not used
-patterns.php:171:9 unused-pure-result calling nullsafe on its own has no effect: it is pure and its result is not used
-patterns.php:172:9 unused-pure-result calling nullsafe on its own has no effect: it is pure and its result is not used
-patterns.php:178:13 unused-pure-result calling consumed on its own has no effect: it is pure and its result is not used
-patterns.php:188:13 unused-pure-result calling statically on its own has no effect: it is pure and its result is not used
 patterns.php:410:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 patterns.php:412:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-patterns.php:413:5 unused-pure-result calling copy on its own has no effect: it is pure and its result is not used
 patterns.php:415:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 patterns.php:421:5 unused-pure-result calling log on its own has no effect: it is pure and its result is not used
+patterns.php:424:1 missing-return-type Undeclared\Patterns\usesFunctions has no return type
 placesofkeys.php:7 $items = [] => array{}
 placesofkeys.php:9 $items[0] = 1 => 1
 placesofkeys.php:12 $items['name'] = 2 => 2
@@ -3760,10 +3759,19 @@ properties.php:256:5 missing-return-type Undeclared\Properties\Lazy::get has no 
 properties.php:265:5 missing-return-type Undeclared\Properties\Lazy::make has no return type
 properties.php:271:1 missing-return-type Undeclared\Properties\usesNode has no return type
 properties.php:278:1 missing-return-type Undeclared\Properties\usesNested has no return type
+properties.php:281:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:283:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:288:1 missing-return-type Undeclared\Properties\usesWritten has no return type
+properties.php:291:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:294:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:297:1 missing-return-type Undeclared\Properties\usesNamed has no return type
+properties.php:301:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:304:1 missing-return-type Undeclared\Properties\usesMoved has no return type
+properties.php:308:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:311:1 missing-return-type Undeclared\Properties\usesCounts has no return type
+properties.php:314:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 properties.php:322:1 missing-return-type Undeclared\Properties\usesParented has no return type
 properties.php:330:1 missing-return-type Undeclared\Properties\usesOverflowing has no return type
 properties.php:336:1 missing-return-type Undeclared\Properties\usesGrowing has no return type
@@ -3772,15 +3780,6 @@ properties.php:353:20 missing-property-type property Undeclared\Properties\Defau
 properties.php:354:13 missing-property-type property Undeclared\Properties\Defaults::$counts has no type
 properties.php:358:5 missing-return-type Undeclared\Properties\Defaults::count has no return type
 properties.php:361:21 possibly-invalid-function-call invoking mixed, which might not be callable
-properties.php:281:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:283:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:291:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:294:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:301:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:308:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
-properties.php:314:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
-properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 readlast.php:3 $k = $s => string
 readlast.php:3 $x = $k . ($k = $s) => string
 readlast.php:4 $n = 1 => 1
@@ -3923,6 +3922,7 @@ receivers.php:70:5 missing-return-type Undeclared\Receivers\Shape::mark has no r
 receivers.php:75:5 missing-return-type Undeclared\Receivers\Shape::name has no return type
 receivers.php:31:40 invalid-operand - on mixed and 1
 receivers.php:41:45 invalid-operand - on mixed and 1
+receivers.php:54:9 unused-pure-result calling mark on its own has no effect: it is pure and its result is not used
 receivers.php:80:5 missing-return-type Undeclared\Receivers\Circle::name has no return type
 receivers.php:85:5 missing-return-type Undeclared\Receivers\Circle::own has no return type
 receivers.php:93:5 missing-return-type Undeclared\Receivers\Square::name has no return type
@@ -3958,7 +3958,6 @@ receivers.php:188:37 missing-return-type Undeclared\Receivers\Fan16::name has no
 receivers.php:189:37 missing-return-type Undeclared\Receivers\Fan17::name has no return type
 receivers.php:191:1 missing-return-type Undeclared\Receivers\usesReceivers has no return type
 receivers.php:218:1 missing-return-type Undeclared\Receivers\takesReceivers has no return type
-receivers.php:54:9 unused-pure-result calling mark on its own has no effect: it is pure and its result is not used
 recountedkeys.php:7 $items = [1, 2] => array{1, 2}
 recountedkeys.php:8 $items['s' . $name] = 3 => 3
 recountedkeys.php:9 $spread = [...$items, null] => non-empty-array<int<0, max>|non-falsy-string, 1|2|3|null>
@@ -4433,7 +4432,9 @@ shared.php:127:5 missing-return-type Undeclared\Shared\Base::two has no return t
 shared.php:132:5 missing-parameter-type Undeclared\Shared\Base::both has parameter $name with no type
 shared.php:132:5 missing-return-type Undeclared\Shared\Base::both has no return type
 shared.php:142:5 missing-return-type Undeclared\Shared\Base::pass has no return type
+shared.php:118:9 unused-pure-result calling one on its own has no effect: it is pure and its result is not used
 shared.php:119:19 invalid-argument argument $callback of array_map expects (callable('x'): mixed)|null, mixed given
+shared.php:134:9 unused-pure-result calling two on its own has no effect: it is pure and its result is not used
 shared.php:138:24 possibly-invalid-argument argument $callback of call_user_func expects callable, array{$this(Undeclared\Shared\Base), mixed} given
 shared.php:152:1 missing-return-type Undeclared\Shared\pair has no return type
 shared.php:158:1 missing-parameter-type Undeclared\Shared\last has parameter $rows with no type
@@ -4448,14 +4449,12 @@ shared.php:185:5 possibly-invalid-function-call invoking mixed, which might not 
 shared.php:186:14 mixed-array-access offset 0 accessed on mixed
 shared.php:189:1 missing-return-type Undeclared\Shared\usesLoops has no return type
 shared.php:196:5 mixed-array-access offset 1 accessed on mixed
-shared.php:211:1 missing-return-type Undeclared\Shared\usesBase has no return type
-shared.php:118:9 unused-pure-result calling one on its own has no effect: it is pure and its result is not used
-shared.php:134:9 unused-pure-result calling two on its own has no effect: it is pure and its result is not used
 shared.php:197:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:200:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:203:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:206:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+shared.php:211:1 missing-return-type Undeclared\Shared\usesBase has no return type
 shareditems.php:7 $to = $value => mixed
 shareditems.php:12 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
 shareditems.php:13 $last = &$items[1] => mixed
@@ -4815,6 +4814,7 @@ takenarguments.php:46:1 missing-parameter-type Undeclared\TakenArguments\replace
 takenarguments.php:46:1 missing-return-type Undeclared\TakenArguments\replaces has no return type
 takenarguments.php:53:1 missing-parameter-type Undeclared\TakenArguments\shown has parameter $value with no type
 takenarguments.php:53:1 missing-return-type Undeclared\TakenArguments\shown has no return type
+takenarguments.php:55:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
 takenarguments.php:55:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
 takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $text with no type
 takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $flag with no type
@@ -4823,10 +4823,15 @@ takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds h
 takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $taker with no type
 takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $builtin with no type
 takenarguments.php:61:1 missing-return-type Undeclared\TakenArguments\kinds has no return type
+takenarguments.php:63:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
 takenarguments.php:63:17 invalid-argument argument $text of Undeclared\TakenArguments\Taker::text expects string, mixed given
+takenarguments.php:65:5 unused-pure-result calling Undeclared\TakenArguments\takesBool on its own has no effect: it is pure and its result is not used
 takenarguments.php:65:15 invalid-argument argument $flag of Undeclared\TakenArguments\takesBool expects bool, mixed given
+takenarguments.php:67:5 unused-pure-result calling Undeclared\TakenArguments\takesRows on its own has no effect: it is pure and its result is not used
 takenarguments.php:67:15 invalid-argument argument $rows of Undeclared\TakenArguments\takesRows expects array, mixed given
+takenarguments.php:69:5 unused-pure-result calling Undeclared\TakenArguments\takesDefault on its own has no effect: it is pure and its result is not used
 takenarguments.php:69:18 invalid-argument argument $whole of Undeclared\TakenArguments\takesDefault expects int|null, mixed given
+takenarguments.php:71:5 unused-pure-result calling Undeclared\TakenArguments\takesTaker on its own has no effect: it is pure and its result is not used
 takenarguments.php:71:16 invalid-argument argument $taker of Undeclared\TakenArguments\takesTaker expects Undeclared\TakenArguments\Taker, mixed given
 takenarguments.php:73:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
 takenarguments.php:73:10 invalid-argument argument $string of trim expects string, mixed given
@@ -4835,8 +4840,11 @@ takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnk
 takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnknown has parameter $documented with no type
 takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnknown has parameter $overridable with no type
 takenarguments.php:77:1 missing-return-type Undeclared\TakenArguments\leftUnknown has no return type
+takenarguments.php:79:5 unused-pure-result calling Undeclared\TakenArguments\takesObject on its own has no effect: it is pure and its result is not used
 takenarguments.php:79:17 invalid-argument argument $object of Undeclared\TakenArguments\takesObject expects object, mixed given
+takenarguments.php:81:5 unused-pure-result calling Undeclared\TakenArguments\takesOpen on its own has no effect: it is pure and its result is not used
 takenarguments.php:81:15 invalid-argument argument $taker of Undeclared\TakenArguments\takesOpen expects Undeclared\TakenArguments\OpenTaker, mixed given
+takenarguments.php:83:5 unused-pure-result calling Undeclared\TakenArguments\takesDocumented on its own has no effect: it is pure and its result is not used
 takenarguments.php:83:21 invalid-argument argument $whole of Undeclared\TakenArguments\takesDocumented expects int, mixed given
 takenarguments.php:85:30 invalid-argument argument $whole of Undeclared\TakenArguments\OpenTaker::whole expects int, mixed given
 takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $one with no type
@@ -4844,39 +4852,52 @@ takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods
 takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $three with no type
 takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $four with no type
 takenarguments.php:89:1 missing-return-type Undeclared\TakenArguments\methods has no return type
+takenarguments.php:91:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
 takenarguments.php:91:19 invalid-argument argument $whole of Undeclared\TakenArguments\Taker::whole expects int, mixed given
 takenarguments.php:93:18 invalid-argument argument $whole of Undeclared\TakenArguments\OpenTaker::whole expects int, mixed given
+takenarguments.php:95:5 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
 takenarguments.php:95:19 invalid-argument argument $whole of Undeclared\TakenArguments\OpenTaker::closed expects int, mixed given
+takenarguments.php:97:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
 takenarguments.php:97:20 invalid-argument argument $any of Undeclared\TakenArguments\AnyTaker::whole expects int, mixed given
 takenarguments.php:101:1 missing-parameter-type Undeclared\TakenArguments\skipped has parameter $value with no type
 takenarguments.php:101:1 missing-return-type Undeclared\TakenArguments\skipped has no return type
+takenarguments.php:103:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
 takenarguments.php:103:20 invalid-argument argument $whole of Undeclared\TakenArguments\Taker::whole expects int, mixed given
 takenarguments.php:108:1 missing-parameter-type Undeclared\TakenArguments\byPosition has parameter $first with no type
 takenarguments.php:108:1 missing-parameter-type Undeclared\TakenArguments\byPosition has parameter $second with no type
 takenarguments.php:108:1 missing-parameter-type Undeclared\TakenArguments\byPosition has parameter $rest with no type
 takenarguments.php:108:1 missing-return-type Undeclared\TakenArguments\byPosition has no return type
+takenarguments.php:110:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
 takenarguments.php:110:31 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:113:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
 takenarguments.php:117:1 missing-parameter-type Undeclared\TakenArguments\writtenLater has parameter $assigned with no type
 takenarguments.php:117:1 missing-parameter-type Undeclared\TakenArguments\writtenLater has parameter $stepped with no type
 takenarguments.php:117:1 missing-parameter-type Undeclared\TakenArguments\writtenLater has parameter $referred with no type
 takenarguments.php:117:1 missing-return-type Undeclared\TakenArguments\writtenLater has no return type
+takenarguments.php:119:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
 takenarguments.php:119:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
 takenarguments.php:121:26 invalid-operand . on mixed and 'text'
+takenarguments.php:121:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
 takenarguments.php:121:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:123:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
 takenarguments.php:123:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
 takenarguments.php:127:1 missing-parameter-type Undeclared\TakenArguments\caught has parameter $value with no type
 takenarguments.php:127:1 missing-return-type Undeclared\TakenArguments\caught has no return type
+takenarguments.php:130:9 unused-pure-result calling Undeclared\TakenArguments\takesRows on its own has no effect: it is pure and its result is not used
 takenarguments.php:130:19 invalid-argument argument $rows of Undeclared\TakenArguments\takesRows expects array, mixed given
 takenarguments.php:139:1 missing-parameter-type Undeclared\TakenArguments\keptNonNull has parameter $value with no type
 takenarguments.php:139:1 missing-return-type Undeclared\TakenArguments\keptNonNull has no return type
 takenarguments.php:144:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
 takenarguments.php:144:10 invalid-argument argument $string of trim expects string, mixed given
 takenarguments.php:149:1 missing-return-type Undeclared\TakenArguments\known has no return type
+takenarguments.php:151:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
 takenarguments.php:151:16 possibly-invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, array<string>|int|null given
 takenarguments.php:159:1 missing-iterable-value-type Undeclared\TakenArguments\knownText has parameter $value with no value type in iterable type array
 takenarguments.php:159:1 missing-iterable-value-type Undeclared\TakenArguments\knownText has parameter $either with no value type in iterable type array
 takenarguments.php:159:1 missing-return-type Undeclared\TakenArguments\knownText has no return type
+takenarguments.php:161:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
 takenarguments.php:161:17 possibly-invalid-argument argument $text of Undeclared\TakenArguments\Taker::text expects string, array|string|null given
+takenarguments.php:163:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
 takenarguments.php:163:17 possibly-invalid-argument argument $text of Undeclared\TakenArguments\Taker::text expects string, array|string|Undeclared\TakenArguments\Taker given
 takenarguments.php:167:1 missing-return-type Undeclared\TakenArguments\calledOn has no return type
 takenarguments.php:169:5 possibly-invalid-method-call method answer() called on string|Undeclared\TakenArguments\Taker|null, which might not be an object
@@ -4916,28 +4937,6 @@ takenarguments.php:238:1 missing-parameter-type Undeclared\TakenArguments\inLoop
 takenarguments.php:238:1 missing-return-type Undeclared\TakenArguments\inLoop has no return type
 takenarguments.php:241:9 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
 takenarguments.php:241:14 invalid-argument argument $string of trim expects string, mixed given
-takenarguments.php:55:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
-takenarguments.php:63:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
-takenarguments.php:65:5 unused-pure-result calling Undeclared\TakenArguments\takesBool on its own has no effect: it is pure and its result is not used
-takenarguments.php:67:5 unused-pure-result calling Undeclared\TakenArguments\takesRows on its own has no effect: it is pure and its result is not used
-takenarguments.php:69:5 unused-pure-result calling Undeclared\TakenArguments\takesDefault on its own has no effect: it is pure and its result is not used
-takenarguments.php:71:5 unused-pure-result calling Undeclared\TakenArguments\takesTaker on its own has no effect: it is pure and its result is not used
-takenarguments.php:79:5 unused-pure-result calling Undeclared\TakenArguments\takesObject on its own has no effect: it is pure and its result is not used
-takenarguments.php:81:5 unused-pure-result calling Undeclared\TakenArguments\takesOpen on its own has no effect: it is pure and its result is not used
-takenarguments.php:83:5 unused-pure-result calling Undeclared\TakenArguments\takesDocumented on its own has no effect: it is pure and its result is not used
-takenarguments.php:91:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
-takenarguments.php:95:5 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
-takenarguments.php:97:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
-takenarguments.php:103:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
-takenarguments.php:110:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
-takenarguments.php:113:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
-takenarguments.php:119:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
-takenarguments.php:121:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
-takenarguments.php:123:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
-takenarguments.php:130:9 unused-pure-result calling Undeclared\TakenArguments\takesRows on its own has no effect: it is pure and its result is not used
-takenarguments.php:151:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
-takenarguments.php:161:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
-takenarguments.php:163:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
 takenarguments.php:248:1 unused-pure-result calling Undeclared\TakenArguments\shown on its own has no effect: it is pure and its result is not used
 takenarguments.php:249:1 unused-pure-result calling Undeclared\TakenArguments\shown on its own has no effect: it is pure and its result is not used
 takenarguments.php:250:1 unused-pure-result calling Undeclared\TakenArguments\kinds on its own has no effect: it is pure and its result is not used
@@ -4963,12 +4962,12 @@ takenargumentsstrict.php:11:1 missing-parameter-type Undeclared\TakenArguments\S
 takenargumentsstrict.php:11:1 missing-parameter-type Undeclared\TakenArguments\Strict\kinds has parameter $fraction with no type
 takenargumentsstrict.php:11:1 missing-parameter-type Undeclared\TakenArguments\Strict\kinds has parameter $text with no type
 takenargumentsstrict.php:11:1 missing-return-type Undeclared\TakenArguments\Strict\kinds has no return type
+takenargumentsstrict.php:13:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesWhole on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:13:16 invalid-argument argument $whole of Undeclared\TakenArguments\Strict\takesWhole expects int, mixed given
+takenargumentsstrict.php:15:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesFraction on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:15:19 invalid-argument argument $fraction of Undeclared\TakenArguments\Strict\takesFraction expects float, mixed given
 takenargumentsstrict.php:17:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:17:10 invalid-argument argument $string of trim expects string, mixed given
-takenargumentsstrict.php:13:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesWhole on its own has no effect: it is pure and its result is not used
-takenargumentsstrict.php:15:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesFraction on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:21:1 unused-pure-result calling Undeclared\TakenArguments\Strict\kinds on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:22:1 unused-pure-result calling Undeclared\TakenArguments\Strict\kinds on its own has no effect: it is pure and its result is not used
 thrownincaptures.php:24 $value = 'in callee' => 'in callee'
@@ -5391,6 +5390,13 @@ writes.php:224:5 missing-parameter-type Undeclared\Writes\Defaults::skipped has 
 writes.php:224:5 missing-return-type Undeclared\Writes\Defaults::skipped has no return type
 writes.php:231:5 missing-parameter-type Undeclared\Writes\Defaults::nullable has parameter $value with no type
 writes.php:231:5 missing-return-type Undeclared\Writes\Defaults::nullable has no return type
+writes.php:204:9 unused-pure-result calling defaulted on its own has no effect: it is pure and its result is not used
+writes.php:205:9 unused-pure-result calling constant on its own has no effect: it is pure and its result is not used
+writes.php:206:9 unused-pure-result calling constant on its own has no effect: it is pure and its result is not used
+writes.php:207:9 unused-pure-result calling skipped on its own has no effect: it is pure and its result is not used
+writes.php:208:9 unused-pure-result calling skipped on its own has no effect: it is pure and its result is not used
+writes.php:209:9 unused-pure-result calling nullable on its own has no effect: it is pure and its result is not used
+writes.php:210:9 unused-pure-result calling nullable on its own has no effect: it is pure and its result is not used
 writes.php:241:1 missing-parameter-type Undeclared\Writes\finds has parameter $items with no type
 writes.php:241:1 missing-parameter-type Undeclared\Writes\finds has parameter $wanted with no type
 writes.php:241:1 missing-return-type Undeclared\Writes\finds has no return type
@@ -5424,21 +5430,14 @@ writes.php:381:1 missing-return-type Undeclared\Writes\givesNullsafe has no retu
 writes.php:387:1 missing-return-type Undeclared\Writes\givesMatches has no return type
 writes.php:394:1 missing-return-type Undeclared\Writes\usesFluent has no return type
 writes.php:401:1 missing-return-type Undeclared\Writes\usesCompound has no return type
-writes.php:411:1 missing-return-type Undeclared\Writes\usesBuiltinWrites has no return type
-writes.php:419:1 missing-return-type Undeclared\Writes\usesFamily has no return type
-writes.php:428:1 missing-return-type Undeclared\Writes\usesDefaults has no return type
-writes.php:204:9 unused-pure-result calling defaulted on its own has no effect: it is pure and its result is not used
-writes.php:205:9 unused-pure-result calling constant on its own has no effect: it is pure and its result is not used
-writes.php:206:9 unused-pure-result calling constant on its own has no effect: it is pure and its result is not used
-writes.php:207:9 unused-pure-result calling skipped on its own has no effect: it is pure and its result is not used
-writes.php:208:9 unused-pure-result calling skipped on its own has no effect: it is pure and its result is not used
-writes.php:209:9 unused-pure-result calling nullable on its own has no effect: it is pure and its result is not used
-writes.php:210:9 unused-pure-result calling nullable on its own has no effect: it is pure and its result is not used
 writes.php:404:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:406:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:408:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+writes.php:411:1 missing-return-type Undeclared\Writes\usesBuiltinWrites has no return type
 writes.php:414:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 writes.php:416:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+writes.php:419:1 missing-return-type Undeclared\Writes\usesFamily has no return type
+writes.php:428:1 missing-return-type Undeclared\Writes\usesDefaults has no return type
 writes.php:430:5 unused-pure-result calling run on its own has no effect: it is pure and its result is not used
 writtenaliases.php:7 $text = 'abc' => 'abc'
 writtenaliases.php:8 $found = [] => array{}

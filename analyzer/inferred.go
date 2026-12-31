@@ -294,8 +294,9 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	a.begin(in)
 	a.inferred.late = false
 	a.inferred.shared.visited.Add(1)
+	a.inferred.quiet = nil
 	returned, ok := a.returnedFrom(d)
-	gives = &inference{late: before.late || a.inferred.late}
+	gives = &inference{late: before.late || a.inferred.late, quiet: a.inferred.quiet}
 	if !ok || a.inferred.stopped() {
 		return gives, false
 	}
@@ -316,7 +317,7 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	}
 	gives.filled = a.features&FeatureFollowFilled != 0 && a.flow.resultFilled
 	gives.typ, gives.overflows, gives.doubted, gives.missable = t, before.overflows|returned.overflows, before.doubted || returned.doubted, before.missable || returned.missable
-	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.filled == before.filled && gives.late == before.late && slices.Equal(gives.follows, before.follows) {
+	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.filled == before.filled && gives.late == before.late && gives.quiet.sameAs(before.quiet) && slices.Equal(gives.follows, before.follows) {
 		return before, false
 	}
 	gives.typ = keptApart(t)
@@ -394,7 +395,12 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 		}
 		a.bindStandIns(d, body.Node(), s)
 	}
+	if d.given == nil && !d.received && mayBeQuiet(d.member) {
+		f.effects = a.effectsOf(d.member, body)
+	}
 	a.body(f, body, s)
+	a.inferred.quiet = f.effects.quiet()
+	a.dropEffects(f.effects)
 	returned := a.flow.result
 	if isVoid(returned.typ) {
 		returned = certain(a.arena.Null())

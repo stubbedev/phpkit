@@ -5649,8 +5649,11 @@ classaliases.php:76:13 impossible-condition 'ClassAliases\Original' is always fa
 classaliases.php:88:36 redundant-condition $object instanceof Original is always true
 classaliases.php:90:13 redundant-condition $renamed instanceof Original is always true
 classaliases.php:90:43 redundant-condition $original instanceof Renamed is always true
+classaliases.php:93:1 unused-pure-result calling ClassAliases\given on its own has no effect: it is pure and its result is not used
+classaliases.php:94:1 unused-pure-result calling ClassAliases\given on its own has no effect: it is pure and its result is not used
 classaliases.php:130:57 redundant-condition $crate instanceof Box is always true
 classaliases.php:130:80 redundant-condition $box instanceof Crate is always true
+classaliases.php:133:1 unused-pure-result calling ClassAliases\boxed on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)
 13:9 scope 
@@ -8331,6 +8334,7 @@ constantcalls.php:27:5 unread-variable variable $unknown is never read
 59:1 flags() => int
 59:1 enforced flags()
 59:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+constantchain.php:59:1 unused-pure-result calling ConstantChain\flags on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:14 5 => 5
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -10574,6 +10578,7 @@ edgewrites.php:25:5 unread-variable variable $filled is never read
 edgewrites.php:31:13 possibly-invalid-array-offset array key array_key_first($groups) might have the invalid type string|null
 edgewrites.php:32:5 unread-variable variable $filled is never read
 edgewrites.php:42:5 unread-variable variable $filled is never read
+edgewrites.php:45:1 unused-pure-result calling EdgeWrites\grouped on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:5 $low => mixed
 7:12 min() => mixed
@@ -17579,6 +17584,14 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 54:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 lateclasses.php:39:16 redundant-condition $square instanceof static is always true
 lateclasses.php:37:5 too-wide-bool App\Lateclasses\Square::own is never false, so its type can be changed to true
+lateclasses.php:47:1 unused-pure-result calling given on its own has no effect: it is pure and its result is not used
+lateclasses.php:48:1 unused-pure-result calling given on its own has no effect: it is pure and its result is not used
+lateclasses.php:49:1 unused-pure-result calling takes on its own has no effect: it is pure and its result is not used
+lateclasses.php:50:1 unused-pure-result calling takes on its own has no effect: it is pure and its result is not used
+lateclasses.php:51:1 unused-pure-result calling takes on its own has no effect: it is pure and its result is not used
+lateclasses.php:52:1 unused-pure-result calling make on its own has no effect: it is pure and its result is not used
+lateclasses.php:53:1 unused-pure-result calling make on its own has no effect: it is pure and its result is not used
+lateclasses.php:54:1 unused-pure-result calling own on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:24 $a => array
 5:17 enforced array &$a
@@ -18102,7 +18115,9 @@ lentproperties.php:49:39 possibly-invalid-property-assignment-value property $a 
 lentproperties.php:54:30 invalid-property-assignment-value property $a of LentProperties\Stack expects list<int>, array given
 lentproperties.php:66:27 invalid-argument argument $array of array_push expects array, int given
 lentproperties.php:101:9 unused-expression the result of this expression is not used
+lentproperties.php:102:9 unused-pure-result calling look on its own has no effect: it is pure and its result is not used
 lentproperties.php:103:9 unused-expression the result of this expression is not used
+lentproperties.php:104:9 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 lentproperties.php:105:9 unused-expression the result of this expression is not used
 lentproperties.php:107:9 unused-expression the result of this expression is not used
 lentproperties.php:108:9 unused-expression the result of this expression is not used
@@ -18111,6 +18126,7 @@ lentproperties.php:119:13 unused-expression the result of this expression is not
 lentproperties.php:123:13 unused-expression the result of this expression is not used
 lentproperties.php:127:13 unused-expression the result of this expression is not used
 lentproperties.php:131:13 unused-expression the result of this expression is not used
+lentproperties.php:134:13 unused-pure-result calling looped on its own has no effect: it is pure and its result is not used
 lentproperties.php:135:13 unused-expression the result of this expression is not used
 lentproperties.php:139:13 unused-expression the result of this expression is not used
 lentproperties.php:25:21 too-wide-property-type property LentProperties\Stack::$s is never assigned string, so it can be removed from the property type
@@ -18535,8 +18551,11 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 lentthroughcalls.php:101:5 too-wide-bool LentThroughCalls\More::named is never false, so its type can be changed to true
 lentthroughcalls.php:116:5 too-wide-bool LentThroughCalls\More::sorted is never false, so its type can be changed to true
 lentthroughcalls.php:121:5 too-wide-bool LentThroughCalls\More::other is never false, so its type can be changed to true
+lentthroughcalls.php:131:9 unused-pure-result calling viaPropertyByValue on its own has no effect: it is pure and its result is not used
 lentthroughcalls.php:132:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:133:9 unused-pure-result calling viaVariableByValue on its own has no effect: it is pure and its result is not used
 lentthroughcalls.php:134:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:135:9 unused-pure-result calling namedByValue on its own has no effect: it is pure and its result is not used
 lentthroughcalls.php:136:9 unused-expression the result of this expression is not used
 lentthroughcalls.php:138:9 unused-expression the result of this expression is not used
 lentthroughcalls.php:140:9 unused-expression the result of this expression is not used
@@ -18545,6 +18564,7 @@ lentthroughcalls.php:151:13 unused-expression the result of this expression is n
 lentthroughcalls.php:155:13 unused-expression the result of this expression is not used
 lentthroughcalls.php:159:13 unused-expression the result of this expression is not used
 lentthroughcalls.php:163:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:166:13 unused-pure-result calling closureKept on its own has no effect: it is pure and its result is not used
 lentthroughcalls.php:167:13 unused-expression the result of this expression is not used
 lentthroughcalls.php:171:13 unused-expression the result of this expression is not used
 lentthroughcalls.php:175:13 unused-expression the result of this expression is not used
@@ -19506,12 +19526,17 @@ lentthroughcalls.php:240:9 unused-expression the result of this expression is no
 249:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 literalcalls.php:27:23 invalid-argument argument $keys of array_combine expects array<int|string>, array{1.5, 1.0, null, false, '7'} given
 literalcalls.php:22:36 unused-local-parameter LiteralCalls\arrays never uses its parameter $filled
+literalcalls.php:91:1 unused-pure-result calling LiteralCalls\zipped on its own has no effect: it is pure and its result is not used
+literalcalls.php:92:1 unused-pure-result calling LiteralCalls\zipped on its own has no effect: it is pure and its result is not used
 literalcalls.php:105:9 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is 'b'
 literalcalls.php:112:9 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is 'b'
 literalcalls.php:114:9 impossible-haystack-value '1' in the haystack of array_search never equals the needle, which is 1
 literalcalls.php:116:9 impossible-haystack-value 1 in the haystack of array_search never equals the needle, which is '1e1'
 literalcalls.php:117:9 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is null
 literalcalls.php:121:9 impossible-haystack-value 'q' in the haystack of array_search never equals the needle, which is int
+literalcalls.php:125:1 unused-pure-result calling LiteralCalls\searched on its own has no effect: it is pure and its result is not used
+literalcalls.php:126:1 unused-pure-result calling LiteralCalls\searched on its own has no effect: it is pure and its result is not used
+literalcalls.php:194:1 unused-pure-result calling LiteralCalls\repeated on its own has no effect: it is pure and its result is not used
 literalcalls.php:241:35 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
 literalcalls.php:242:28 invalid-argument argument $count of array_fill expects int<0, max>, -1 given
 literalcalls.php:243:31 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
@@ -25720,6 +25745,7 @@ setters.php:28:23 unread-property private property Setters\Base::$hidden is neve
 setters.php:103:9 unused-expression the result of this expression is not used
 setters.php:105:9 unused-expression the result of this expression is not used
 setters.php:129:5 unused-expression the result of this expression is not used
+setters.php:130:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 setters.php:131:5 unused-expression the result of this expression is not used
 setters.php:133:5 unused-expression the result of this expression is not used
 setters.php:139:5 unused-expression the result of this expression is not used
@@ -27234,6 +27260,9 @@ settersmissed.php:86:5 unused-expression the result of this expression is not us
 settersmissed.php:91:5 too-wide-reference-type SettersMissed\Sorter::shrink never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
 settersmissed.php:101:5 too-wide-reference-type SettersMissed\Sorter::shrinkStatic never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
 settersmissed.php:109:5 too-wide-reference-type SettersMissed\Taker::__construct never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
+settersmissed.php:175:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+settersmissed.php:176:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+settersmissed.php:177:9 unused-pure-result calling counted on its own has no effect: it is pure and its result is not used
 settersmissed.php:182:5 too-wide-reference-type SettersMissed\Lent::drop never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
 settersmissed.php:196:5 unused-expression the result of this expression is not used
 settersmissed.php:198:5 unused-expression the result of this expression is not used
@@ -27247,10 +27276,13 @@ settersmissed.php:256:5 unused-expression the result of this expression is not u
 settersmissed.php:293:5 unused-expression the result of this expression is not used
 settersmissed.php:299:5 unused-expression the result of this expression is not used
 settersmissed.php:304:5 too-wide-reference-type SettersMissed\Shrinker::count never assigns SettersMissed\Handler to &$items, so it can be removed from the parameter type
+settersmissed.php:328:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 settersmissed.php:337:5 unused-expression the result of this expression is not used
 settersmissed.php:339:5 unused-expression the result of this expression is not used
 settersmissed.php:395:5 unused-expression the result of this expression is not used
 settersmissed.php:397:5 unused-expression the result of this expression is not used
+settersmissed.php:412:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+settersmissed.php:421:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 settersmissed.php:451:5 unused-expression the result of this expression is not used
 settersmissed.php:453:5 unused-expression the result of this expression is not used
 settersmissed.php:455:5 unused-expression the result of this expression is not used
@@ -27867,6 +27899,9 @@ siblingoffsets.php:45:9 unread-variable variable $overwritten is never read
 68:10 1.5 => 1.5
 68:1 compared(1.5) => array<mixed>
 68:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+signedzeros.php:66:1 unused-pure-result calling Inspect\SignedZeros\compared on its own has no effect: it is pure and its result is not used
+signedzeros.php:67:1 unused-pure-result calling Inspect\SignedZeros\compared on its own has no effect: it is pure and its result is not used
+signedzeros.php:68:1 unused-pure-result calling Inspect\SignedZeros\compared on its own has no effect: it is pure and its result is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:23 $filled => non-empty-list<int>
 18:38 $list => list<int>
@@ -30236,17 +30271,51 @@ templateinference.php:114:15 unused-local-parameter TemplateInference\pipe never
 templateinference.php:114:19 unused-local-parameter TemplateInference\pipe never uses its parameter $f
 templateinference.php:116:1 missing-type-arguments TemplateInference\t1 has parameter $ao with generic ArrayObject but no type arguments
 templateinference.php:116:1 missing-parameter-type TemplateInference\t1 has parameter $im with no type
+templateinference.php:117:5 unused-pure-result calling TemplateInference\either on its own has no effect: it is pure and its result is not used
+templateinference.php:118:5 unused-pure-result calling TemplateInference\either on its own has no effect: it is pure and its result is not used
+templateinference.php:119:5 unused-pure-result calling TemplateInference\either on its own has no effect: it is pure and its result is not used
+templateinference.php:120:5 unused-pure-result calling TemplateInference\either on its own has no effect: it is pure and its result is not used
+templateinference.php:121:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:122:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:123:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:124:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:125:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:126:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:127:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:128:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:129:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:130:5 unused-pure-result calling TemplateInference\box on its own has no effect: it is pure and its result is not used
+templateinference.php:131:5 unused-pure-result calling TemplateInference\Box on its own has no effect: it is pure and its result is not used
+templateinference.php:132:5 unused-pure-result calling TemplateInference\Box on its own has no effect: it is pure and its result is not used
+templateinference.php:133:5 unused-pure-result calling TemplateInference\Box on its own has no effect: it is pure and its result is not used
+templateinference.php:134:5 unused-pure-result calling TemplateInference\put on its own has no effect: it is pure and its result is not used
+templateinference.php:135:5 unused-pure-result calling TemplateInference\both on its own has no effect: it is pure and its result is not used
+templateinference.php:136:5 unused-pure-result calling TemplateInference\both on its own has no effect: it is pure and its result is not used
 templateinference.php:139:13 invalid-argument argument $f of TemplateInference\contra2 expects callable('a'): void, Closure(int): void given
+templateinference.php:140:5 unused-pure-result calling TemplateInference\contra3 on its own has no effect: it is pure and its result is not used
 templateinference.php:141:12 invalid-argument argument $f of TemplateInference\contra expects callable(mixed): void, Closure(mixed): 1 given
+templateinference.php:149:5 unused-pure-result calling TemplateInference\cnt on its own has no effect: it is pure and its result is not used
+templateinference.php:150:5 unused-pure-result calling TemplateInference\cnt on its own has no effect: it is pure and its result is not used
 templateinference.php:150:5 unresolvable-template-type TemplateInference\cnt cannot infer its template type T from the arguments
 templateinference.php:150:9 invalid-argument argument $t of TemplateInference\cnt expects Countable, object given
+templateinference.php:151:5 unused-pure-result calling TemplateInference\cnt on its own has no effect: it is pure and its result is not used
 templateinference.php:151:5 unresolvable-template-type TemplateInference\cnt cannot infer its template type T from the arguments
 templateinference.php:152:5 unresolvable-template-type TemplateInference\make cannot infer its template type T from the arguments
 templateinference.php:152:10 invalid-argument argument $t of TemplateInference\make expects class-string<object>, string given
 templateinference.php:153:10 invalid-argument argument $t of TemplateInference\make expects class-string<Foo>, 'Foo' given
+templateinference.php:165:5 unused-pure-result calling TemplateInference\Co on its own has no effect: it is pure and its result is not used
 templateinference.php:166:5 unused-pure-result calling TemplateInference\Contra on its own has no effect: it is pure and its result is not used
+templateinference.php:167:5 unused-pure-result calling TemplateInference\Coll on its own has no effect: it is pure and its result is not used
+templateinference.php:168:5 unused-pure-result calling TemplateInference\Coll on its own has no effect: it is pure and its result is not used
+templateinference.php:169:5 unused-pure-result calling TemplateInference\Coll on its own has no effect: it is pure and its result is not used
+templateinference.php:170:5 unused-pure-result calling TemplateInference\Coll on its own has no effect: it is pure and its result is not used
+templateinference.php:171:5 unused-pure-result calling TemplateInference\Coll on its own has no effect: it is pure and its result is not used
+templateinference.php:172:5 unused-pure-result calling TemplateInference\Coll on its own has no effect: it is pure and its result is not used
 templateinference.php:175:5 unresolvable-template-type TemplateInference\Coll::concat cannot infer its template type TK from the arguments
 templateinference.php:175:5 unresolvable-template-type TemplateInference\Coll::concat cannot infer its template type TV from the arguments
+templateinference.php:176:5 unused-pure-result calling TemplateInference\Def on its own has no effect: it is pure and its result is not used
+templateinference.php:177:5 unused-pure-result calling TemplateInference\Def on its own has no effect: it is pure and its result is not used
+templateinference.php:178:5 unused-pure-result calling TemplateInference\Def on its own has no effect: it is pure and its result is not used
 templateinference.php:185:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 templateinference.php:186:5 unused-pure-result calling WeakMap on its own has no effect: it is pure and its result is not used
 templateinference.php:187:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
@@ -31832,10 +31901,12 @@ unknowncallees.php:212:33 undefined-variable variable $other is not defined
 80:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
 unresolvedtemplates.php:39:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:45:3 unreachable-code code after $c->first() is unreachable
+unresolvedtemplates.php:50:28 unused-pure-result calling UnresolvedTemplates\id on its own has no effect: it is pure and its result is not used
 unresolvedtemplates.php:50:36 unreachable-code code after id is unreachable
 unresolvedtemplates.php:54:7 impossible-condition $c->maybe() is always false
 unresolvedtemplates.php:55:7 redundant-condition $c->maybe() === null is always true
 unresolvedtemplates.php:56:12 empty-iterator foreach over array{}, which is always empty
+unresolvedtemplates.php:56:24 unused-pure-result calling UnresolvedTemplates\id on its own has no effect: it is pure and its result is not used
 unresolvedtemplates.php:56:32 unreachable-code code after id is unreachable
 unresolvedtemplates.php:61:3 unreachable-code code after (new Coll())->first() is unreachable
 unresolvedtemplates.php:68:30 unused-expression the result of this expression is not used
@@ -34323,6 +34394,8 @@ writtenreceivers.php:58:9 unused-pure-result calling getTimestamp on its own has
 writtenreceivers.php:59:9 unused-pure-result calling format on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:61:9 unused-pure-result calling format on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:70:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:98:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:106:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:107:5 unused-expression the result of this expression is not used
 writtenreceivers.php:109:5 unused-expression the result of this expression is not used
 writtenreceivers.php:110:5 unused-expression the result of this expression is not used

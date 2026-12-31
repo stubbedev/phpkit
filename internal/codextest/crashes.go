@@ -62,9 +62,6 @@ func CrashNothing(t *testing.T, cb *codex.Codebase, files []File, configure func
 					unsettled = append(unsettled, f.Path)
 				}
 			}
-			for _, f := range files {
-				comesBack(t, f, func() { a.Collected(f.Scan) })
-			}
 		})
 	}
 	return unsettled

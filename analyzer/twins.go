@@ -52,7 +52,7 @@ type twinPass struct {
 	issues []Issue
 }
 
-type marks struct{ scopes, sites, issues, declarations int }
+type marks struct{ scopes, sites, issues int }
 
 type twinGave struct {
 	from, to marks
@@ -281,7 +281,7 @@ func (t *twin) method(m ast.Method) int {
 }
 
 func (a *Analyzer) marks() marks {
-	return marks{scopes: len(a.rec.scopes), sites: len(a.rec.sites), issues: len(a.issues), declarations: len(a.declarationBuf)}
+	return marks{scopes: len(a.rec.scopes), sites: len(a.rec.sites), issues: len(a.issues)}
 }
 
 func (a *Analyzer) twinMethod(k, trait codex.Class, m ast.Method) {
@@ -380,7 +380,7 @@ func (a *Analyzer) settleTwins(t *twin) {
 	for i := range g.methods {
 		m, x, y := &g.methods[i], &first.gave[i], &second.gave[i]
 		m.shared = m.shared && g.shared && !x.refused && !y.refused && a.sameNodes(m, first, second, &kept, &t.kept) &&
-			a.sameScopes(x, y, &kept, &t.kept) && a.sameCallees(x, y, &kept, &t.kept) && a.sameIssues(x, y, &forth, &t.in) && a.sameDeclarations(x, y, g)
+			a.sameScopes(x, y, &kept, &t.kept) && a.sameCallees(x, y, &kept, &t.kept) && a.sameIssues(x, y, &forth, &t.in)
 	}
 	first.nodes, second.nodes, second.issues = nil, nil, nil
 	first.issues = nil
@@ -389,7 +389,7 @@ func (a *Analyzer) settleTwins(t *twin) {
 
 func (a *Analyzer) reserveTakeovers(g *twinGroup) {
 	var each marks
-	var vars, paths, dependencies uint32
+	var vars, paths uint32
 	for i, m := range g.methods {
 		if !m.shared {
 			continue
@@ -398,20 +398,14 @@ func (a *Analyzer) reserveTakeovers(g *twinGroup) {
 		each.scopes += to.scopes - from.scopes
 		each.sites += to.sites - from.sites
 		each.issues += to.issues - from.issues
-		each.declarations += to.declarations - from.declarations
 		if v, p, ok := entriesOf(a.rec.scopes[from.scopes:to.scopes]); ok {
 			vars, paths = vars+v.last-v.first, paths+p.last-p.first
-		}
-		for _, d := range a.declarationBuf[from.declarations:to.declarations] {
-			dependencies += d.to - d.from
 		}
 	}
 	in, twins := a.rec, len(g.classes)-analysedTwins
 	in.scopes, in.sites = slices.Grow(in.scopes, twins*each.scopes), slices.Grow(in.sites, twins*each.sites)
 	in.vars, in.paths = slices.Grow(in.vars, twins*int(vars)), slices.Grow(in.paths, twins*int(paths))
 	a.issues = slices.Grow(a.issues, twins*each.issues)
-	a.declarationBuf = slices.Grow(a.declarationBuf, twins*each.declarations)
-	a.dependencyBuf = slices.Grow(a.dependencyBuf, twins*int(dependencies))
 }
 
 func entriesOf(scopes []statementScope) (vars, paths entryRange, ok bool) {
@@ -472,21 +466,6 @@ func (a *Analyzer) sameIssues(x, y *twinGave, forth, back *renamer) bool {
 	})
 }
 
-func (a *Analyzer) sameDeclarations(x, y *twinGave, g *twinGroup) bool {
-	from, to := a.lowered(g.classes[0].Name()), a.lowered(g.classes[1].Name())
-	return slices.EqualFunc(a.declarationBuf[x.from.declarations:x.to.declarations], a.declarationBuf[y.from.declarations:y.to.declarations], func(d, e declaration) bool {
-		return d.key.of(from, to) == e.key && d.possiblyPure == e.possiblyPure &&
-			slices.EqualFunc(a.dependencyBuf[d.from:d.to], a.dependencyBuf[e.from:e.to], func(k, l callableKey) bool { return k.of(from, to) == l })
-	})
-}
-
-func (k callableKey) of(from, to loweredName) callableKey {
-	if k.class == from {
-		k.class = to
-	}
-	return k
-}
-
 // takeOver gives a class what a shared method gave its analysed twin.
 func (a *Analyzer) takeOver(t *twin, i int) {
 	in, g := a.rec, t.group
@@ -508,16 +487,6 @@ func (a *Analyzer) takeOver(t *twin, i int) {
 	for _, issue := range a.issues[gave.from.issues:gave.to.issues] {
 		issue, _ = t.in.issue(issue)
 		a.issues = append(a.issues, issue)
-	}
-	from, to := a.lowered(g.classes[analysedTwins-1].Name()), a.lowered(t.class().Name())
-	for _, d := range a.declarationBuf[gave.from.declarations:gave.to.declarations] {
-		dependencies := a.dependencyBuf[d.from:d.to]
-		d.key, d.from = d.key.of(from, to), uint32(len(a.dependencyBuf))
-		for _, k := range dependencies {
-			a.dependencyBuf = append(a.dependencyBuf, k.of(from, to))
-		}
-		d.to = uint32(len(a.dependencyBuf))
-		a.declarationBuf = append(a.declarationBuf, d)
 	}
 }
 

@@ -789,6 +789,8 @@ foreigncalls.php:42:1 missing-iterable-value-type ForeignCallsProven\replace has
 foreigncalls.php:52:1 missing-iterable-value-type ForeignCallsProven\choose has parameter $all with no value type in iterable type array
 foreigncalls.php:54:14 uncaught-error Error can be thrown here, and nothing catches or declares it
 foreigncalls.php:64:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+foreigncalls.php:71:5 unused-pure-result calling ForeignCallsProven\twice on its own has no effect: it is pure and its result is not used
+foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it is pure and its result is not used
 foreigncalls.php:77:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
 foreigncalls.php:85:5 invalid-return-statement ForeignCallsProven\foreign returns mixed, declared int
 foreigncalls.php:92:5 invalid-return-statement ForeignCallsProven\recursive returns mixed, declared int
@@ -1693,6 +1695,7 @@ leftbyerrors.php:104:9 missing-throws-docblock LeftByErrors\Chain::third can thr
 leftbyerrors.php:110:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 leftbyerrors.php:119:9 missing-throws-docblock LeftByErrors\rethrowsAll can throw Throwable, which it does not declare
 leftbyerrors.php:125:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used
 loneparameters.php:15:9 unproven-call nothing shows that Closure accepts these arguments
 loneparameters.php:43:16 redundant-condition is_array($options) is always true
 loneparameters.php:53:16 redundant-condition is_array($options) is always true
@@ -2024,7 +2027,9 @@ otherresult.php:121:9 unproven-assertion nothing shows that $this is not Proof\O
 outsidewrites.php:8:5 unproven-call nothing shows that Closure accepts these arguments
 outsidewrites.php:9:5 invalid-return-statement OutsideWritesProven\kept returns mixed, declared int
 outsidewrites.php:14:5 unproven-call nothing shows that Closure accepts these arguments
+overridablewrites.php:53:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
 overridablewrites.php:55:16 impossible-condition $this->open ? 'open' : 'closed' is always false
+overridablewrites.php:172:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
 overridablewrites.php:174:16 impossible-condition $door->open ? 'open' : 'closed' is always false
 ownitems.php:22:52 redundant-function-call array_filter() keeps every value of array<int, Generator<int, int, mixed, mixed>>, which holds no falsy values
 ownitems.php:24:112 missing-throws-docblock OwnItems\selfMergedTwice can throw Exception, which it does not declare
@@ -2881,7 +2886,9 @@ taggednevers.php:256:5 missing-return-statement TaggedNevers\gaveUp can end with
 taggednevers.php:267:19 possible-integer-overflow int - 1 can leave the integer range and become a float
 taggednevers.php:266:5 missing-return-statement TaggedNevers\gaveUpInside can end without returning never
 taggednevers.php:277:5 missing-return-statement TaggedNevers\waitsFor can end without returning never
+taggednevers.php:305:9 unused-pure-result calling TaggedNevers\gaveUp on its own has no effect: it is pure and its result is not used
 taggednevers.php:307:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
+taggednevers.php:313:9 unused-pure-result calling TaggedNevers\gaveUpInside on its own has no effect: it is pure and its result is not used
 taggednevers.php:315:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
 taggednevers.php:323:12 possibly-null-method-call method count() called on TaggedNevers\Items|null, which might be null
 textoffsets.php:8:11 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -3148,10 +3155,3 @@ wrappedtwice.php:7:27 uncaught-error ValueError can be thrown here, and nothing 
 wrappedtwice.php:7:132 missing-throws-docblock WrappedTwice\c can throw Exception, which it does not declare
 wrappedtwice.php:8:121 missing-throws-docblock WrappedTwice\d can throw Exception, which it does not declare
 wrappedtwice.php:9:97 missing-throws-docblock WrappedTwice\e can throw Exception, which it does not declare
-foreigncalls.php:71:5 unused-pure-result calling ForeignCallsProven\twice on its own has no effect: it is pure and its result is not used
-foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it is pure and its result is not used
-leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used
-overridablewrites.php:53:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
-overridablewrites.php:172:9 unused-pure-result calling peekFinal on its own has no effect: it is pure and its result is not used
-taggednevers.php:305:9 unused-pure-result calling TaggedNevers\gaveUp on its own has no effect: it is pure and its result is not used
-taggednevers.php:313:9 unused-pure-result calling TaggedNevers\gaveUpInside on its own has no effect: it is pure and its result is not used

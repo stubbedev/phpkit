@@ -2011,7 +2011,9 @@ stringlengths.php:83:9 invalid-return-statement Agreed\StringLengths\Text::one r
 stubbedfunctions.php:3:38 unused-constructor-parameter Agreed\Stubbedfunctions\E::__construct never uses its parameter $errors
 stubbedfunctions.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
 stubbedfunctions.php:7:11 invalid-argument argument $errors of Agreed\Stubbedfunctions\E::__construct expects bool, array|null given
+stubbedfunctions.php:7:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 stubbedfunctions.php:8:11 invalid-argument argument $errors of Agreed\Stubbedfunctions\E::__construct expects bool, array|null given
+stubbedfunctions.php:8:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 stubbedfunctions.php:9:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
 stubbedfunctions.php:11:1 missing-parameter-type Agreed\Stubbedfunctions\lengths has parameter $bz with no type
 stubbedfunctions.php:12:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
@@ -2121,6 +2123,12 @@ templatearguments.php:40:18 possibly-invalid-return-statement Agreed\Templatearg
 templatearguments.php:57:19 possibly-invalid-return-statement Agreed\Templatearguments\kk returns T|null, declared T
 templatearguments.php:59:1 missing-parameter-type Agreed\Templatearguments\t has parameter $i with no type
 templatearguments.php:59:1 missing-iterable-value-type Agreed\Templatearguments\t has parameter $a with no value type in iterable type array
+templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
+templatearguments.php:60:18 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
+templatearguments.php:61:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
+templatearguments.php:62:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
+templatearguments.php:63:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
+templatearguments.php:64:3 unused-pure-result calling wrap2 on its own has no effect: it is pure and its result is not used
 templatearguments.php:65:8 unresolvable-template-type Agreed\Templatearguments\f cannot infer its template type T from the arguments
 templatearguments.php:65:10 invalid-argument argument $x of Agreed\Templatearguments\f expects array|int, mixed given
 templatearguments.php:66:8 unresolvable-template-type Agreed\Templatearguments\f cannot infer its template type T from the arguments
@@ -2195,7 +2203,9 @@ textconversions.php:35:3 missing-iterable-value-type Agreed\Textconversions\Tr::
 textconversions.php:35:3 unused-method private method Agreed\Textconversions\Tr::ft() is never called
 textconversions.php:37:197 invalid-argument argument $callback of array_map expects (callable(int, string): string)|null, Closure(string, string): string given
 textconversions.php:39:60 invalid-argument argument $m of Agreed\Textconversions\Id3::__construct expects string, string given
+textconversions.php:39:48 unused-pure-result calling Agreed\Textconversions\Id3 on its own has no effect: it is pure and its result is not used
 textconversions.php:39:79 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string} given
+textconversions.php:41:109 unused-pure-result calling Agreed\Textconversions\Id3 on its own has no effect: it is pure and its result is not used
 textconversions.php:42:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
 textconversions.php:56:1 undetermined-template @template T of Agreed\Textconversions\lon is not used by any parameter
 textconversions.php:56:1 invalid-docblock-tag @param of $c has the type class-string<T>, which no value can have
@@ -2274,10 +2284,14 @@ typedpromotions.php:21:23 invalid-argument argument $type of Agreed\shown expect
 typedpromotions.php:22:29 invalid-argument argument $class of Agreed\Typedpromotions\Maker::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
 typedpromotions.php:31:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string<Agreed\Typedpromotions\Node> given
 typedpromotions.php:46:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string<Agreed\Typedpromotions\Node> given
+typedpromotions.php:55:5 unused-pure-result calling Agreed\Typedpromotions\Maker on its own has no effect: it is pure and its result is not used
+typedpromotions.php:59:5 unused-pure-result calling Agreed\Typedpromotions\Inheriting on its own has no effect: it is pure and its result is not used
 typedpromotions.php:64:15 invalid-argument argument $class of Agreed\Typedpromotions\Maker::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
+typedpromotions.php:64:5 unused-pure-result calling Agreed\Typedpromotions\Maker on its own has no effect: it is pure and its result is not used
 typedpromotions.php:66:14 invalid-argument argument $class of Agreed\Typedpromotions\Said::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
 typedpromotions.php:67:19 invalid-argument argument $class of Agreed\Typedpromotions\Following::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
 typedpromotions.php:68:20 invalid-argument argument $class of Agreed\Typedpromotions\Inheriting::__construct expects class-string<Agreed\Typedpromotions\Node>, string given
+typedpromotions.php:68:5 unused-pure-result calling Agreed\Typedpromotions\Inheriting on its own has no effect: it is pure and its result is not used
 typelessparams.php:15:30 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:16:20 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:17:28 invalid-docblock phpdoc: expected a variable, found "Pre-generated"
@@ -2497,17 +2511,3 @@ writtenlists.php:8:84 invalid-argument argument $type of Agreed\shown expects Ag
 writtenlists.php:8:111 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
 writtenlists.php:10:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
 writtenlists.php:10:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
-stubbedfunctions.php:7:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
-stubbedfunctions.php:8:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
-templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
-templatearguments.php:60:18 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
-templatearguments.php:61:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
-templatearguments.php:62:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
-templatearguments.php:63:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
-templatearguments.php:64:3 unused-pure-result calling wrap2 on its own has no effect: it is pure and its result is not used
-textconversions.php:39:48 unused-pure-result calling Agreed\Textconversions\Id3 on its own has no effect: it is pure and its result is not used
-textconversions.php:41:109 unused-pure-result calling Agreed\Textconversions\Id3 on its own has no effect: it is pure and its result is not used
-typedpromotions.php:55:5 unused-pure-result calling Agreed\Typedpromotions\Maker on its own has no effect: it is pure and its result is not used
-typedpromotions.php:59:5 unused-pure-result calling Agreed\Typedpromotions\Inheriting on its own has no effect: it is pure and its result is not used
-typedpromotions.php:64:5 unused-pure-result calling Agreed\Typedpromotions\Maker on its own has no effect: it is pure and its result is not used
-typedpromotions.php:68:5 unused-pure-result calling Agreed\Typedpromotions\Inheriting on its own has no effect: it is pure and its result is not used

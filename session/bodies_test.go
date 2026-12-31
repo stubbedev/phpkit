@@ -28,6 +28,12 @@ const (
 	mostBodiesOfFile = 4
 	answeringSteps   = "answeringsteps.txt"
 	answeringFound   = "testdata/answering.txt"
+	quietRoot        = "testdata/quiet"
+	quietBody        = "src/Price.php"
+	quietUser        = "src/uses.php"
+	quietMark        = "times"
+	quietSteps       = "quietsteps.txt"
+	quietFound       = "testdata/quiet.txt"
 	markText         = "/* %s */"
 	lineAnalysed     = "%s: %s"
 	msgBodiesChanged = "%d bodies were changed, and %d of %d analyses made again"
@@ -206,4 +212,30 @@ func TestCallersThatLearnTheSame(t *testing.T) {
 		lines = append(lines, fmt.Sprintf(lineAnalysed, name, strings.Join(files, separator)))
 	}
 	golden.Check(t, answeringFound, strings.Join(lines, token.TextNewline))
+}
+
+// TestUnusedResultsRestOnBodies changes a body that a function comes to call in another file, for nothing where it is quiet.
+func TestUnusedResultsRestOnBodies(t *testing.T) {
+	root := locatedAt(t, quietRoot)
+	s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path, user, found := filepath.Join(root.Dir, quietBody), filepath.Join(root.Dir, quietUser), map[string][]string{}
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	issuesOf(t, s, s.Files(), found)
+	lines := []string{fmt.Sprintf(lineAnalysed, quietBody, strings.Join(found[user], separator))}
+	mark := fmt.Sprintf(markText, quietMark)
+	for _, step := range casefile.Fixed(t, quietSteps, 1) {
+		change, err := s.Update([]plugins.Source{{Path: path, Src: strings.Replace(string(src), mark, mark+step[0], 1)}}, nil)
+		if err != nil {
+			t.Fatal(step[0], err)
+		}
+		issuesOf(t, s, change.Files, found)
+		lines = append(lines, fmt.Sprintf(lineAnalysed, step[0], strings.Join(found[user], separator)))
+	}
+	golden.Check(t, quietFound, strings.Join(lines, token.TextNewline))
 }

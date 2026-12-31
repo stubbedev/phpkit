@@ -19,6 +19,8 @@ const leastHeirs = 3
 // inheritedUses shares between classes what the methods do that they inherit: the same in
 // all that have methods of their own for the same ones of those that inherited code calls.
 type inheritedUses struct {
+	names map[string]loweredName
+	folds loweredName
 	bases map[string]*inheritedCalls
 	heirs map[heirKey]*heir
 	known map[viewKey]heirView
@@ -28,15 +30,38 @@ type inheritedUses struct {
 }
 
 func newMethodUses() methodUses {
-	return methodUses{places: map[methodUseKey]int{}, lambdas: map[string]propertySet{}, inherited: inheritedUses{bases: map[string]*inheritedCalls{}, heirs: map[heirKey]*heir{}, known: map[viewKey]heirView{}}}
+	return methodUses{places: map[methodUseKey]int{}, lambdas: map[string]propertySet{}, inherited: inheritedUses{names: map[string]loweredName{}, bases: map[string]*inheritedCalls{}, heirs: map[heirKey]*heir{}, known: map[viewKey]heirView{}}}
 }
 
 func (u *inheritedUses) reset() {
+	clear(u.names)
+	u.folds = 0
 	clear(u.bases)
 	clear(u.heirs)
 	clear(u.known)
 	clear(u.views)
 	u.views, u.last, u.asked = u.views[:0], token.TextNone, 0
+}
+
+// loweredName numbers the names that only differ in case.
+type loweredName uint32
+
+func (a *Analyzer) lowered(name string) loweredName {
+	u := &a.methodUses.inherited
+	id, ok := u.names[name]
+	if ok {
+		return id
+	}
+	var buf [foldBuffer]byte
+	lower := token.AppendLowerASCII(buf[:0], name)
+	id, ok = u.names[string(lower)]
+	if !ok {
+		u.folds++
+		id = u.folds
+		u.names[string(lower)] = id
+	}
+	u.names[name] = id
+	return id
 }
 
 // from tells whether enough classes asked, of which this is one.

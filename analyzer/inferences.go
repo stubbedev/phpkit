@@ -32,6 +32,8 @@ type inference struct {
 	overflows overflow
 	doubted   bool
 	missable  bool
+	// quiet tells what a body without effects of its own calls.
+	quiet *quietBody
 	// filled tells that a body only returns arrays that have items, whatever docblocks say.
 	filled bool
 	late   bool
@@ -206,6 +208,8 @@ type inferencesKey struct {
 	features  Feature
 	extenders int
 	first     *Extender
+	// within is the only file whose bodies are read, where there is one.
+	within *codex.File
 }
 
 func (a *Analyzer) inferences() *Inferences {
@@ -216,11 +220,10 @@ func (a *Analyzer) inferences() *Inferences {
 		a.inferred.shared = a.shared
 		return a.inferred.shared
 	}
-	if a.load == nil {
-		a.inferred.shared = NewInferences()
-		return a.inferred.shared
-	}
 	key := inferencesKey{strict: a.inferredStrictly(), features: a.features, extenders: len(a.extenders)}
+	if a.load == nil {
+		key.within = a.file
+	}
 	if key.extenders > 0 {
 		key.first = &a.extenders[0]
 	}
@@ -258,6 +261,7 @@ type inferring struct {
 	declared []types.Type
 	// strict tells that the body returns one of them.
 	strict bool
+	quiet  *quietBody
 	left   *leftReading
 	// given is what the body is read with, if anything.
 	given *givenParams

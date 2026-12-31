@@ -21,9 +21,6 @@ func Analyze(cb *codex.Codebase, cfg analyzer.Config, files []codextest.File) []
 			markIgnored(issues[from:], appendIssues(nil, f, silenced.File(f.Input()).Issues()))
 		}
 	}
-	for _, f := range files {
-		issues = appendIssues(issues, f, a.Collected(f.Scan))
-	}
 	return issues
 }
 

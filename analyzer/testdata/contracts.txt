@@ -233,6 +233,7 @@ prefixedclasses.php:21:7 prefixed-class class _PHPStan_abc\Foo belongs to a tool
 prefixedclasses.php:22:7 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:23:38 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:24:37 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:24:7 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:24:37 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:25:3 not-an-attribute _PHPStan_abc\Foo is used as an attribute but is not an attribute class
 prefixedclasses.php:28:13 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
@@ -247,15 +248,19 @@ prefixedclasses.php:41:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool
 prefixedclasses.php:44:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:44:1 unread-variable variable $x is never read
 prefixedclasses.php:46:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:48:24 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:50:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:50:32 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:51:7 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:52:13 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:52:22 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:52:42 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:52:18 unused-local-parameter PrefixedUses\nn never uses its parameter $a
 prefixedclasses.php:52:30 unused-local-parameter PrefixedUses\nn never uses its parameter $b
 prefixedclasses.php:53:11 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:55:23 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:57:14 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:57:32 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:57:20 unused-local-parameter PrefixedUses\d12 never uses its parameter $a
 prefixedclasses.php:58:12 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:58:29 invalid-constant-value constant PrefixedUses\PC::A has the type _PHPStan_abc\Foo, which does not accept its value 1
@@ -263,8 +268,10 @@ prefixedclasses.php:60:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool
 prefixedclasses.php:62:1 undefined-type-alias _PHPStan_abc\Foo declares no type alias X to import
 prefixedclasses.php:65:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:67:14 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:67:33 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:67:21 unused-local-parameter PrefixedUses\d16 never uses its parameter $a
 prefixedclasses.php:68:8 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
+prefixedclasses.php:69:1 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:73:1 prefixed-class class RectorPrefix2024\Gone belongs to a tool that bundles it under the prefix RectorPrefix
 prefixedclasses.php:73:1 non-existent-class class RectorPrefix2024\Gone does not exist
 prefixedclasses.php:73:52 non-existent-class class PHPUnitPHAR\Gone does not exist
@@ -274,6 +281,7 @@ prefixedclasses.php:75:18 non-existent-class class _PhpScoper1\Gone does not exi
 prefixedclasses.php:75:40 prefixed-class class _HumbugBox2\Gone belongs to a tool that bundles it under the prefix _HumbugBox
 prefixedclasses.php:75:40 non-existent-class class _HumbugBox2\Gone does not exist
 prefixedclasses.php:75:62 non-existent-class class _phpstan_lower\Gone does not exist
+prefixedclasses.php:75:95 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
 prefixedclasses.php:78:1 non-existent-class class RectorPrefix2024\Gone does not exist
 prefixedclasses.php:54:23 prefixed-class class _PHPStan_abc\T belongs to a tool that bundles it under the prefix _PHPStan_
 purity.php:54:13 impure-output pure Purity\Hooked::taggedHook writes output
@@ -547,6 +555,8 @@ unusedparameters.php:115:13 unused-constructor-parameter UnusedParams\Constructe
 unusedparameters.php:118:9 unread-variable variable $x is never read
 unusedparameters.php:126:33 unused-local-parameter UnusedParams\Constructed::closed never uses its parameter $a
 unusedparameters.php:131:46 unused-local-parameter UnusedParams\Constructed::closedStatic never uses its parameter $a
+unusedparameters.php:138:9 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
+unusedparameters.php:139:9 unused-pure-result calling closedStatic on its own has no effect: it is pure and its result is not used
 unusedparameters.php:144:31 unused-local-parameter-flow parameter $a of UnusedParams\Constructed::flow only flows into values that are never used
 unusedparameters.php:144:39 unused-local-parameter UnusedParams\Constructed::flow never uses its parameter $b
 unusedparameters.php:147:13 unused-step-flow value of $a after the step only flows into values that are never used
@@ -577,13 +587,3 @@ unusedparameters.php:347:5 unused-assignment value assigned to $a is never read
 unusedparameters.php:353:9 impossible-condition false is always false
 unusedparameters.php:363:40 unused-local-parameter UnusedParams\Suits::hidden never uses its parameter $a
 unusedparameters.php:375:37 unused-constructor-parameter class@anonymoustestdata/contracts/unusedparameters.php:4992::__construct never uses its parameter $a
-prefixedclasses.php:24:7 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:48:24 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:50:32 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:52:42 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:57:32 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:67:33 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:69:1 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-prefixedclasses.php:75:95 unused-pure-result calling PrefixedUses\any on its own has no effect: it is pure and its result is not used
-unusedparameters.php:138:9 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
-unusedparameters.php:139:9 unused-pure-result calling closedStatic on its own has no effect: it is pure and its result is not used

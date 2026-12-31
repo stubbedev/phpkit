@@ -1,0 +1,5 @@
+src/Price.php: {91 108} 3 unused-pure-resultcalling doubled on its own has no effect: it is pure and its result is not used
+echo $by;: 
+$by = $by + 1;: {91 108} 3 unused-pure-resultcalling doubled on its own has no effect: it is pure and its result is not used
+error_log('times');: 
+: {91 108} 3 unused-pure-resultcalling doubled on its own has no effect: it is pure and its result is not used

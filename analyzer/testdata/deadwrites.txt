@@ -13,6 +13,8 @@ flow.php:93:13 overwritten-assignment value assigned to $step is overwritten bef
 flow.php:103:17 overwritten-assignment value assigned to $x is overwritten before it is read
 flow.php:112:17 overwritten-assignment value assigned to $y is overwritten before it is read
 flow.php:116:9 overwritten-assignment value assigned to $z is overwritten before it is read
+flow.php:129:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
+flow.php:131:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
 flow.php:139:13 unused-assignment value assigned to $y is never read
 flow.php:145:14 overwritten-assignment value assigned to $b is overwritten before it is read
 flow.php:147:10 unused-assignment value assigned to $a is never read
@@ -277,5 +279,3 @@ valueflow.php:206:18 unused-array-item offset 1 of the assigned array is never r
 valueflow.php:210:15 overwritten-array-item offset 'x' of the assigned array is overwritten before it is read
 valueflow.php:212:9 unused-step value of $c['x'] after the step is never read
 valueflow.php:213:9 overwritten-assignment value assigned to $d['z'] is overwritten before it is read
-flow.php:129:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used
-flow.php:131:13 unused-pure-result calling value on its own has no effect: it is pure and its result is not used

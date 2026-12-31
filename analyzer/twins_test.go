@@ -4,13 +4,11 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/codextest"
-	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -77,20 +75,8 @@ func TestTwinsShareWhatEachIsGiven(t *testing.T) {
 				t.Errorf(errTwinsDiffer, twinsTrait, got[i], want[i])
 			}
 		}
-		if g, w := collectedLines(t, sharing, files), collectedLines(t, each, files); g != w {
-			t.Errorf(errTwinsDiffer, twinsTrait, g, w)
-		}
 		if sharing.TypesMade() >= each.TypesMade() {
 			t.Errorf(errNoneShared, sharing.TypesMade(), each.TypesMade())
 		}
 	}
-}
-
-func collectedLines(tb testing.TB, a *analyzer.Analyzer, files []codextest.File) string {
-	tb.Helper()
-	var lines []string
-	for _, f := range files {
-		lines = appendIssues(tb, lines, f, a.Collected(f.Scan))
-	}
-	return strings.Join(lines, token.TextNewline)
 }

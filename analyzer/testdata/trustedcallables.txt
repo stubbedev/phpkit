@@ -9,7 +9,7 @@ filledinonebranch.php:32:21 mixed-array-offset the key used on $results has an u
 filledinonebranch.php:32:21 mixed-assignment $results[$key] takes a value whose type is unknown
 filledinonebranch.php:31:32 missing-closure-return-type closure has no return type, and returns void
 filledinonebranch.php:37:39 invalid-argument argument $config of FilledInOneBranch\Pool::__construct expects array{rejected?: callable(mixed, array-key): mixed, concurrency?: (callable(int): int)|int}, array{fulfilled: Closure(mixed, mixed): void} given
+filledinonebranch.php:37:13 unused-pure-result calling FilledInOneBranch\Pool on its own has no effect: it is pure and its result is not used
 filledinonebranch.php:40:48 invalid-argument argument #2 of Closure($this(FilledInOneBranch\Batch), array<int|string, FilledInOneBranch\Reply>): void expects array<int|string, FilledInOneBranch\Reply>, array given
 filledinonebranch.php:43:9 invalid-return-statement FilledInOneBranch\Batch::send returns array, declared array<int|string, FilledInOneBranch\Reply>
 filledinonebranch.php:25:9 mixed-return-coercion FilledInOneBranch\Batch::send returns array, and nothing shows that it is the declared array<int|string, FilledInOneBranch\Reply>
-filledinonebranch.php:37:13 unused-pure-result calling FilledInOneBranch\Pool on its own has no effect: it is pure and its result is not used

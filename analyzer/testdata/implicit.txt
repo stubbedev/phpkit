@@ -300,6 +300,7 @@ capturedarrays.php:17:53 invalid-argument argument $type of Capturedarrays\show 
 capturedarrays.php:17:63 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, int<0, max> given
 capturedarrays.php:20:5 non-existent-method method Capturedarrays\EP::foo() does not exist
 capturedarrays.php:21:31 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, int given
+capturedarrays.php:22:5 unused-pure-result calling Capturedarrays\EP on its own has no effect: it is pure and its result is not used
 capturedarrays.php:23:31 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, int given
 casepaths.php:7:13 mixed-array-access offset 0 accessed on mixed
 casepaths.php:12:54 mixed-array-access offset 1 accessed on mixed
@@ -425,25 +426,32 @@ closurearrays.php:20:43 invalid-argument argument $type of Closurearrays\show ex
 closurearrays.php:20:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, array-key given
 closurearrays.php:20:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:20:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, array-key given
+closurearrays.php:23:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:26:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
+closurearrays.php:27:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:30:99 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
+closurearrays.php:30:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:33:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
 closurearrays.php:33:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:33:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
+closurearrays.php:35:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:38:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:38:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
 closurearrays.php:38:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:38:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
+closurearrays.php:39:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:44:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 closurearrays.php:44:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
 closurearrays.php:44:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:44:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
+closurearrays.php:45:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:46:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
 closurearrays.php:46:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, mixed given
 closurearrays.php:46:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
 closurearrays.php:47:12 invalid-argument argument $it of Closurearrays\EP::__construct expects iterable<int, Closurearrays\PI<int|string>|int|string>, iterable<int, Closurearrays\PI<int>|string> given
+closurearrays.php:47:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:50:12 missing-type-arguments Closurearrays\LP::b return type with generic Closurearrays\PI but no type arguments
 closurereturns.php:5:60 invalid-argument argument $string of Transliterator::transliterate expects string, mixed given
 closurereturns.php:5:42 possibly-invalid-return-statement fn returns string|false, declared string
@@ -859,6 +867,7 @@ excludedcalls.php:14:29 unreachable-code code after return is unreachable
 excludedcalls.php:15:7 impossible-condition is_int($s) is always false
 excludedcalls.php:15:28 unreachable-code code after nev is unreachable
 excludedcalls.php:16:7 impossible-condition is_int($s) is always false
+excludedcalls.php:16:21 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 excludedcalls.php:16:24 unresolvable-argument-type argument $a of Excludedcalls\id expects never, which no value can satisfy, never given
 excludedcalls.php:17:7 impossible-condition is_int($s) is always false
 excludedcalls.php:17:43 unreachable-code code after throw is unreachable
@@ -866,18 +875,22 @@ excludedcalls.php:18:7 impossible-condition is_int($s) is always false
 excludedcalls.php:18:28 redundant-condition true is always true
 excludedcalls.php:18:37 unreachable-code code after while is unreachable
 excludedcalls.php:19:7 impossible-condition is_int($s) is always false
+excludedcalls.php:19:21 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 excludedcalls.php:19:32 unreachable-code code after id is unreachable
 excludedcalls.php:20:8 redundant-condition is_int($d) is always true
+excludedcalls.php:20:22 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 excludedcalls.php:20:25 unresolvable-argument-type argument $a of Excludedcalls\id expects never, which no value can satisfy, never given
 excludedcalls.php:21:7 impossible-condition is_int($s) is always false
 excludedcalls.php:21:29 unresolvable-argument-type argument $a of Excludedcalls\id expects never, which no value can satisfy, never given
 excludedcalls.php:22:7 impossible-condition is_int($s) is always false
 excludedcalls.php:22:27 unreachable-code code after exit is unreachable
 excludedcalls.php:23:12 empty-iterator foreach over array{}, which is always empty
+excludedcalls.php:23:24 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 excludedcalls.php:23:32 unreachable-code code after id is unreachable
 excludedcalls.php:12:27 unused-local-parameter Excludedcalls\a never uses its parameter $i
 excludedcalls.php:21:21 unread-variable variable $q is never read
 excludedcalls.php:25:35 impossible-condition is_int($s) is always false
+excludedcalls.php:25:49 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 excludedcalls.php:25:52 unresolvable-argument-type argument $a of Excludedcalls\id expects never, which no value can satisfy, never given
 excludedoffsets.php:14:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 excludedoffsets.php:14:10 possibly-undefined-array-index offset mixed might not exist on non-empty-array<Excludedoffsets\Cmd>|null
@@ -1294,6 +1307,7 @@ issetoffsets.php:49:69 unused-foreach-key foreach key $k is never read
 keycallbacks.php:11:3 missing-iterable-value-type Keycallbacks\D::mx has parameter $cs with no value type in iterable type array
 keycallbacks.php:12:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
 keycallbacks.php:13:37 invalid-argument argument $type of Keycallbacks\show expects Keycallbacks\Nothing, list<array-key> given
+keycallbacks.php:22:27 unused-pure-result calling len on its own has no effect: it is pure and its result is not used
 keycallbacks.php:12:55 unread-variable variable $c is never read
 keycallbacks.php:38:14 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, Closure(string): 1 given
 keycallbacks.php:38:50 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, callable(string): int given
@@ -1326,20 +1340,25 @@ lackingarguments.php:156:46 unused-constructor-parameter class@anonymoustestdata
 lateargument.php:13:33 unread-property private property LateArgument\Bag::$items is never read
 lateargument.php:27:19 unused-local-parameter LateArgument\text never uses its parameter $bag
 lateargument.php:53:15 invalid-argument argument $item of LateArgument\Bag::add expects string, int given
+lateargument.php:54:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:55:9 impossible-condition $name === null is always false
 lateargument.php:55:27 impossible-condition $count === 3 is always false
 lateargument.php:55:9 impossible-condition $name === null || $count === 3 is always false
 lateargument.php:67:28 invalid-argument argument $item of LateArgument\Bag::add expects string, int<0, max> given
 lateargument.php:71:13 redundant-condition $kept !== null is always true
+lateargument.php:72:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:85:19 invalid-argument argument $item of LateArgument\Bag::add expects string, int given
 lateargument.php:89:25 impossible-condition $seen === 1 is always false
 lateargument.php:89:9 impossible-condition $each === [] && $seen === 1 is always false
+lateargument.php:112:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:113:13 impossible-condition $state === 'after' is always false
 lateargument.php:118:20 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:119:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:104:5 overwritten-assignment value assigned to $state is overwritten before it is read
 lateargument.php:108:9 unused-assignment value assigned to $state is never read
 lateargument.php:130:13 redundant-condition $this->filled === 2 is always true
 lateargument.php:132:23 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:133:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:135:13 impossible-condition $this->filled === 3 is always false
 lateargument.php:153:64 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
 lateargument.php:153:33 redundant-condition $bag = new Bag() is always true
@@ -1351,17 +1370,24 @@ lateargument.php:172:9 redundant-condition ($bag = new Bag()) instanceof Bag is 
 lateargument.php:172:56 invalid-argument argument $item of LateArgument\Bag::add expects string, 3 given
 lateargument.php:173:20 redundant-condition $limit === 3 is always true
 lateargument.php:181:15 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:182:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:191:15 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
 lateargument.php:198:17 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:207:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:218:26 invalid-argument argument $item of LateArgument\Bag::add expects string, int given
 lateargument.php:230:29 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
 lateargument.php:233:29 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:237:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:254:21 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
 lateargument.php:256:21 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:258:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:263:39 redundant-condition $bag = new Bag() is always true
 lateargument.php:263:70 invalid-argument argument $item of LateArgument\Bag::add expects string, int<3, max> given
+lateargument.php:264:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:273:45 invalid-argument argument $item of LateArgument\Bag::add expects string, int|null given
+lateargument.php:274:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 lateargument.php:203:25 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:204:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 loopednests.php:7:1 missing-iterable-value-type Loopednests\a has parameter $x with no value type in iterable type array
 loopednests.php:12:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array{c: string}>> given
 loopednests.php:7:32 unused-local-parameter Loopednests\a never uses its parameter $x
@@ -2490,10 +2516,12 @@ nullablereceivers.php:28:43 invalid-argument argument $type of Nullablereceivers
 nullablereceivers.php:28:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 'a' given
 nullablereceivers.php:28:93 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, mixed given
 nullablereceivers.php:28:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 'a' given
+nullablereceivers.php:30:5 unused-pure-result calling Nullablereceivers\EP on its own has no effect: it is pure and its result is not used
 nullablereceivers.php:31:43 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, mixed given
 nullablereceivers.php:31:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 0 given
 nullablereceivers.php:31:93 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, mixed given
 nullablereceivers.php:31:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 0 given
+nullablereceivers.php:32:5 unused-pure-result calling Nullablereceivers\EP on its own has no effect: it is pure and its result is not used
 nullablereceivers.php:33:10 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, mixed given
 nullablereceivers.php:34:10 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, mixed given
 nullablereceivers.php:35:10 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, mixed given
@@ -3218,32 +3246,3 @@ vivifiedshapes.php:38:25 mixed-array-access offset 'b' accessed on mixed
 vivifiedshapes.php:38:70 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{a: array{b?: 1, c: 1}} given
 vivifiedshapes.php:9:47 unused-local-parameter Vivifiedshapes\w never uses its parameter $gen
 vivifiedshapes.php:9:79 unused-local-parameter Vivifiedshapes\w never uses its parameter $na
-capturedarrays.php:22:5 unused-pure-result calling Capturedarrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:23:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:27:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:30:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:35:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:39:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:45:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-closurearrays.php:47:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
-excludedcalls.php:16:21 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
-excludedcalls.php:19:21 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
-excludedcalls.php:20:22 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
-excludedcalls.php:23:24 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
-excludedcalls.php:25:49 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
-keycallbacks.php:22:27 unused-pure-result calling len on its own has no effect: it is pure and its result is not used
-lateargument.php:54:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:72:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:112:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:119:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:133:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:133:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:182:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:207:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:237:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:258:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:264:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:274:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-lateargument.php:204:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
-nullablereceivers.php:30:5 unused-pure-result calling Nullablereceivers\EP on its own has no effect: it is pure and its result is not used
-nullablereceivers.php:32:5 unused-pure-result calling Nullablereceivers\EP on its own has no effect: it is pure and its result is not used

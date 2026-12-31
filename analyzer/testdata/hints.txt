@@ -57,5 +57,5 @@ swappedarguments.php:131:1 missing-iterable-value-type SwappedArguments\pair ret
 swappedarguments.php:156:1 missing-iterable-value-type SwappedArguments\closures return type with no value type in iterable type array
 swappedarguments.php:168:12 swapped-arguments SwappedArguments\Box::resizing takes $width and $height here in the place of each other
 swappedarguments.php:182:12 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other
-swappedarguments.php:192:1 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other
 swappedarguments.php:192:1 unused-pure-result calling SwappedArguments\fits on its own has no effect: it is pure and its result is not used
+swappedarguments.php:192:1 swapped-arguments SwappedArguments\fits takes $width and $height here in the place of each other

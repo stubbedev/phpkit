@@ -461,6 +461,8 @@ unpacking.php:98:12 invalid-argument-unpacking the arguments of App\Loose\Unpack
 unpacking.php:101:12 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack null, which is not iterable
 unpacking.php:102:15 invalid-argument-unpacking the arguments of App\Loose\Unpacking\spread unpack int, which is not iterable
 unpacking.php:105:16 invalid-argument-unpacking the arguments of App\Loose\Unpacking\Target::__construct unpack int, which is not iterable
+unpacking.php:105:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used
+unpacking.php:106:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used
 unpacking.php:107:27 invalid-argument-unpacking the arguments of App\Loose\Unpacking\Target::many unpack int, which is not iterable
 unpacking.php:109:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 unpacking.php:109:12 invalid-argument-unpacking the arguments of strlen unpack int, which is not iterable
@@ -531,5 +533,3 @@ voidresults.php:31:83 void-expression-used the result of match(true) { default =
 voidresults.php:36:36 void-result-used the result of vdoc is used, but it returns void
 voidresults.php:40:10 void-result-used the result of vd is used, but it returns void
 voidresults.php:40:10 invalid-method-call method foo() called on void
-unpacking.php:105:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used
-unpacking.php:106:5 unused-pure-result calling App\Loose\Unpacking\Target on its own has no effect: it is pure and its result is not used

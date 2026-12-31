@@ -1,8 +1,10 @@
 child.php, base.php loaded:
 child.php:7:17 uninitialized-property property Bodiless\SetSometimes::$size has no default value and the constructor does not always set it
 child.php:91:16 possibly-numeric-key the key literal-string&lowercase-string&non-falsy-string may be a decimal integer, which PHP stores as an int
+child.php:106:5 unused-pure-result calling Bodiless\kept on its own has no effect: it is pure and its result is not used
 child.php:107:10 redundant-condition $go === true is always true
 child.php:103:1 too-wide-bool $go is never false, so its type can be changed to true
+child.php:120:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 child.php:121:10 redundant-condition $go === true is always true
 child.php:117:1 too-wide-bool $go is never false, so its type can be changed to true
 child.php, base.php loaded, not analysed:
@@ -10,8 +12,10 @@ child.php:7:17 uninitialized-property property Bodiless\SetSometimes::$size has 
 child.php:23:17 uninitialized-property property Bodiless\SetEitherWay::$size has no default value and the constructor does not always set it
 child.php:67:17 uninitialized-property property Bodiless\SetByParentCall::$size has no default value and the constructor does not always set it
 child.php:91:16 possibly-numeric-key the key literal-string&lowercase-string&non-falsy-string may be a decimal integer, which PHP stores as an int
+child.php:106:5 unused-pure-result calling Bodiless\kept on its own has no effect: it is pure and its result is not used
 child.php:107:10 redundant-condition $go === true is always true
 child.php:103:1 too-wide-bool $go is never false, so its type can be changed to true
+child.php:120:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 child.php:121:10 redundant-condition $go === true is always true
 child.php:117:1 too-wide-bool $go is never false, so its type can be changed to true
 child.php, base.php not loaded:

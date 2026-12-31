@@ -6,7 +6,12 @@ src/User.php
 src/Views.php
 	46: @param of $other in other is App\unknown-string, which the native string does not allow "public function other"
 	46: class App\unknown-string does not exist "string $other"
+	26: calling show on its own has no effect: it is pure and its result is not used "$this->show('home')"
+	27: calling show on its own has no effect: it is pure and its result is not used "$this->show($column)"
+	28: calling show on its own has no effect: it is pure and its result is not used "$this->show($all[$column] ?? 'none')"
+	29: calling show on its own has no effect: it is pure and its result is not used "$this->show(5)"
 	29: argument $view of App\Views::show expects view-string, 5 given "5"
 	30: method App\User::missing() does not exist "$query->sole()->missing()"
 	32: method App\User::missing() does not exist "$user->missing()"
+	35: calling show on its own has no effect: it is pure and its result is not used "$this->show($key)"
 	36: method App\User::missing() does not exist "$user->missing()"

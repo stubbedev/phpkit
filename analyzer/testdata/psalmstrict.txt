@@ -104,6 +104,7 @@ classrelations.php:31:5 possibly-invalid-return-statement ClassRelations\unloade
 classrelations.php:27:4 invalid-return-declaration ClassRelations\unloaded declares the return type array<string, string> but returns array<class-string, class-string>|false
 classrelations.php:37:5 possibly-invalid-return-statement ClassRelations\anyText returns array<class-string, class-string>|false, declared array<string, string>
 classrelations.php:34:5 invalid-return-declaration ClassRelations\anyText declares the return type array<string, string> but returns array<class-string, class-string>|false
+classrelations.php:42:5 unused-pure-result calling ClassRelations\anyText on its own has no effect: it is pure and its result is not used
 closedresources.php:9:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 closedresources.php:18:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
 closedresources.php:29:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
@@ -171,7 +172,10 @@ coercedarguments.php:100:78 mixed-return-coercion fn returns Promised<mixed, mix
 coercedarguments.php:100:66 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
 coercedarguments.php:123:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:121:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+coercedarguments.php:154:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
 coercedarguments.php:154:26 mixed-argument-coercion argument $path of written expects array<mixed>|string, and nothing shows that TKey is one
+coercedarguments.php:155:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
+coercedarguments.php:156:9 unused-pure-result calling writtenAnyKey on its own has no effect: it is pure and its result is not used
 coercedarguments.php:165:9 forbidden-function var_dump() is a debugging or shell function
 coercedarguments.php:178:9 forbidden-function var_dump() is a debugging or shell function
 coercedarguments.php:184:22 mixed-argument-coercion argument $validator of AskedQuestion::check expects (callable(mixed): mixed)|null, and nothing shows that Closure is one
@@ -351,9 +355,13 @@ failedarrays.php:58:12 invalid-array-access offset 1 accessed on list<string>|fa
 failedarrays.php:63:12 invalid-array-access offset 'name' accessed on false
 failedarrays.php:68:12 invalid-array-access offset 'total' accessed on int|null
 failedarrays.php:68:12 undefined-array-index offset 'total' does not exist on null
+failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:12:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
+failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
+failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
+failures.php:15:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:15:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:20:12 possibly-invalid-function-call invoking (Closure(): 1)|null, which might not be callable
 filetests.php:7:26 invalid-argument argument $filename of is_executable expects string, mixed given
@@ -548,28 +556,35 @@ heldoffsets.php:17:49 unread-variable variable $q is never read
 heldoffsets.php:22:71 mixed-array-access offset int accessed on mixed
 heldoffsets.php:22:71 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:22:120 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:22:161 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:23:72 mixed-array-access offset int accessed on mixed
 heldoffsets.php:23:72 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:23:115 mixed-array-access offset int accessed on mixed
+heldoffsets.php:23:113 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:24:72 mixed-array-access offset int accessed on mixed
 heldoffsets.php:24:72 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:24:119 possibly-invalid-argument argument $haystack of str_contains expects string, ArrayIterator|class-string<ArrayIterator> given
 heldoffsets.php:24:138 mixed-array-access offset int accessed on mixed
+heldoffsets.php:24:136 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:24:39 unused-local-parameter TestedOffsets\c never uses its parameter $x
 heldoffsets.php:25:77 mixed-array-access offset int accessed on mixed
 heldoffsets.php:25:77 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:25:113 mixed-array-access offset int accessed on mixed
+heldoffsets.php:25:111 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:26:78 mixed-array-access offset int accessed on mixed
 heldoffsets.php:26:78 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:26:112 redundant-condition $x is always true
 heldoffsets.php:26:121 mixed-array-access offset int accessed on mixed
+heldoffsets.php:26:119 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:27:71 mixed-array-access offset int accessed on mixed
 heldoffsets.php:27:71 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:27:119 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:27:153 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:27:39 unused-local-parameter TestedOffsets\g never uses its parameter $x
 heldoffsets.php:28:67 mixed-array-access offset int accessed on mixed
 heldoffsets.php:28:67 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:28:101 mixed-array-access offset int accessed on mixed
+heldoffsets.php:28:99 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:29:51 mixed-array-access offset int accessed on mixed
 heldoffsets.php:31:30 missing-iterable-value-type TestedOffsets\Nested::$table type with no value type in iterable type array
 heldoffsets.php:35:9 missing-iterable-value-type TestedOffsets\Nested::beneath has parameter $r with no value type in iterable type array
@@ -1551,6 +1566,7 @@ refusednulls.php:56:9 possibly-invalid-return-statement Typed::late returns Node
 refusednulls.php:51:46 invalid-return-declaration Typed::late declares the return type Node but returns Node|null
 refusednulls.php:73:20 implicitly-nullable-parameter parameter $node is implicitly nullable through its default null, which PHP 8.4 deprecates
 refusednulls.php:86:15 possibly-invalid-argument argument $node of Typed::__construct expects Node, Node|null given
+refusednulls.php:86:5 unused-pure-result calling Typed on its own has no effect: it is pure and its result is not used
 refusednulls.php:94:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
 refusednulls.php:102:20 possibly-invalid-argument argument $node of takes expects Node, Node|null given
 refusednulls.php:110:16 possibly-invalid-argument argument $node of Node::make expects Node, Node|null given
@@ -1559,6 +1575,7 @@ refusednulls.php:126:17 possibly-invalid-argument argument $node of Node::open e
 refusednulls.php:128:5 possibly-invalid-return-statement calledOverridable returns Node|null, declared Node
 refusednulls.php:123:41 invalid-return-declaration calledOverridable declares the return type Node but returns Node|null
 refusednulls.php:134:20 possibly-invalid-argument argument $node of Documented::__construct expects Node, Node|null given
+refusednulls.php:134:5 unused-pure-result calling Documented on its own has no effect: it is pure and its result is not used
 refusednulls.php:136:5 possibly-invalid-return-statement documented returns Node|null, declared Node
 refusednulls.php:131:34 invalid-return-declaration documented declares the return type Node but returns Node|null
 refusednulls.php:144:5 possibly-invalid-return-statement acceptedNull returns Node|null, declared Node
@@ -1823,7 +1840,9 @@ templatearguments.php:45:21 possibly-invalid-argument argument $value of App\Tem
 templatearguments.php:46:22 invalid-argument argument $value of App\TemplateArguments\Items::maybe expects TValue|null, mixed given
 templatearguments.php:47:21 invalid-argument argument $values of App\TemplateArguments\Items::fill expects array<TKey, TValue>, array{mixed} given
 templatearguments.php:48:23 invalid-argument argument $key of App\TemplateArguments\Items::forget expects TKey, mixed given
+templatearguments.php:49:9 unused-pure-result calling same on its own has no effect: it is pure and its result is not used
 templatearguments.php:66:18 invalid-argument argument $value of App\TemplateArguments\Items::push expects string, mixed given
+templatearguments.php:84:5 unused-pure-result calling App\TemplateArguments\identity on its own has no effect: it is pure and its result is not used
 templatedefaults.php:12:15 invalid-property-default the default of property $async of PsalmStrict\TemplateDefaults\Request is false, which TAsync does not accept
 templatekeys.php:67:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $others of PsalmStrict\TemplateKeys\Items::with
 templatekeys.php:51:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::sameKeys returns Traversable<array-key, TValue>, declared Traversable<TKey, TValue>
@@ -1887,6 +1906,7 @@ testednesteditems.php:459:48 mixed-array-access offset 'b' accessed on mixed
 testednesteditems.php:465:41 mixed-array-access offset 'b' accessed on mixed
 testednesteditems.php:466:20 mixed-array-access offset 'b' accessed on mixed
 testednesteditems.php:473:36 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:474:13 unused-pure-result calling TestedNestedItems\f on its own has no effect: it is pure and its result is not used
 testednesteditems.php:481:17 disallowed-construct empty() is not allowed
 testednesteditems.php:487:25 mixed-array-access offset 'a' accessed on mixed
 testednesteditems.php:493:14 mixed-array-access offset 'a' accessed on mixed
@@ -2398,23 +2418,3 @@ yieldedrules.php:30:9 invalid-yield YieldedKeys\Rules::generator yields 1, decla
 yieldedrules.php:86:14 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
 yieldedrules.php:87:14 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
 yieldedrules.php:96:14 missing-closure-return-type closure has no return type, and returns Generator<stdClass, string, mixed, void>
-classrelations.php:42:5 unused-pure-result calling ClassRelations\anyText on its own has no effect: it is pure and its result is not used
-coercedarguments.php:154:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
-coercedarguments.php:155:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
-coercedarguments.php:156:9 unused-pure-result calling writtenAnyKey on its own has no effect: it is pure and its result is not used
-failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
-failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
-failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
-failures.php:15:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
-heldoffsets.php:22:161 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-heldoffsets.php:23:113 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-heldoffsets.php:24:136 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-heldoffsets.php:25:111 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-heldoffsets.php:26:119 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-heldoffsets.php:27:153 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-heldoffsets.php:28:99 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
-refusednulls.php:86:5 unused-pure-result calling Typed on its own has no effect: it is pure and its result is not used
-refusednulls.php:134:5 unused-pure-result calling Documented on its own has no effect: it is pure and its result is not used
-templatearguments.php:49:9 unused-pure-result calling same on its own has no effect: it is pure and its result is not used
-templatearguments.php:84:5 unused-pure-result calling App\TemplateArguments\identity on its own has no effect: it is pure and its result is not used
-testednesteditems.php:474:13 unused-pure-result calling TestedNestedItems\f on its own has no effect: it is pure and its result is not used

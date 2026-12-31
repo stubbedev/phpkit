@@ -457,6 +457,9 @@ references.php:147:1 too-wide-reference-type Rules\References\wide never assigns
 references.php:147:1 too-wide-reference-type Rules\References\wide never assigns null to &$n, so it can be removed from the parameter type
 references.php:160:1 too-wide-reference-type Rules\References\wideOut never assigns string to &$v, so it can be removed from the parameter type
 references.php:219:5 too-wide-return-type Rules\References\Wide::mixed never returns bool, so it can be removed from the return type
+references.php:231:9 unused-pure-result calling flagged on its own has no effect: it is pure and its result is not used
+references.php:232:9 unused-pure-result calling flag on its own has no effect: it is pure and its result is not used
+references.php:233:9 unused-pure-result calling mixed on its own has no effect: it is pure and its result is not used
 references.php:229:5 too-wide-reference-type Rules\References\Wide::refs never assigns null to &$x, so it can be removed from the parameter type
 references.php:178:18 too-wide-property-type property Rules\References\Wide::$never is never assigned null, so it can be removed from the property type
 references.php:181:24 too-wide-property-type property Rules\References\Wide::$union is never assigned string, so it can be removed from the property type
@@ -745,6 +748,3 @@ words.php:12:11 impossible-condition null is always false
 words.php:13:22 impossible-condition $i < 0 is always false
 words.php:13:11 impossible-condition $i > 1 and $i < 0 is always false
 words.php:5:1 void-without-effects Words\words returns nothing and has no effects
-references.php:231:9 unused-pure-result calling flagged on its own has no effect: it is pure and its result is not used
-references.php:232:9 unused-pure-result calling flag on its own has no effect: it is pure and its result is not used
-references.php:233:9 unused-pure-result calling mixed on its own has no effect: it is pure and its result is not used

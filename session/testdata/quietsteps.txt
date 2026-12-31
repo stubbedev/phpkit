@@ -1,0 +1,5 @@
+# What is put behind the mark in Price::times(), on which it rests whether uses() calls something for nothing.
+`echo $by;`
+`$by = $by + 1;`
+`error_log('times');`
+``

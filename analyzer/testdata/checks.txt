@@ -16,12 +16,15 @@ access.php:61:9 inaccessible-property property Checks\Access\Safe::$count is not
 access.php:72:5 missing-iterable-value-type Checks\Access\Magic::__call has parameter $args with no value type in iterable type array
 access.php:67:5 unused-method private method Checks\Access\Magic::secret() is never called
 access.php:80:5 inaccessible-method method Checks\Access\Vault::guarded() is not visible here
+access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
 access.php:81:5 inaccessible-method method Checks\Access\Vault::hidden() is not visible here
 access.php:82:10 inaccessible-property property Checks\Access\Vault::$code is not visible here
 access.php:83:10 inaccessible-class-constant constant Checks\Access\Vault::SEALED is not visible here
 access.php:85:5 inaccessible-property property Checks\Access\Vault::$count is not visible here
 access.php:86:5 inaccessible-property property Checks\Access\Vault::$owner is not visible here
+access.php:87:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used
 access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open() is not static
+access.php:89:5 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
 access.php:90:5 unused-pure-result calling $vault->open(...) on its own has no effect: it is pure and its result is not used
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
@@ -1936,6 +1939,8 @@ usage.php:47:10 deprecated-usage Checks\Usage\Old is deprecated
 usage.php:47:10 deprecated-usage Checks\Usage\Old::LEGACY is deprecated
 usage.php:48:5 deprecated-usage Checks\Usage\retired is deprecated
 usage.php:57:1 invalid-purity-tag Checks\Usage\emit is pure unless $sink is passed, but $sink is not taken by reference
+usage.php:67:5 unused-pure-result calling Checks\Usage\each on its own has no effect: it is pure and its result is not used
+usage.php:68:5 unused-pure-result calling Checks\Usage\each on its own has no effect: it is pure and its result is not used
 usage.php:68:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:97:5 unused-pure-result calling array_flip on its own has no effect: it is pure and its result is not used
@@ -2205,8 +2210,3 @@ vartagvariables.php:75:9 unknown-var-tag-variable @var names $no, which this sta
 vartagvariables.php:77:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:81:9 unknown-var-tag-variable @var names $this, which this statement neither assigns nor can read
 vartagvariables.php:85:1 missing-iterable-value-type Checks\VarTags\ex has parameter $a with no value type in iterable type array
-access.php:81:5 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
-access.php:87:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used
-access.php:89:5 unused-pure-result calling secret on its own has no effect: it is pure and its result is not used
-usage.php:67:5 unused-pure-result calling Checks\Usage\each on its own has no effect: it is pure and its result is not used
-usage.php:68:5 unused-pure-result calling Checks\Usage\each on its own has no effect: it is pure and its result is not used

@@ -159,9 +159,6 @@ func issueLines(tb testing.TB, a *analyzer.Analyzer, files []codextest.File) []s
 	for _, f := range files {
 		lines = appendIssues(tb, lines, f, a.File(f.Input()).Issues())
 	}
-	for _, f := range files {
-		lines = appendIssues(tb, lines, f, a.Collected(f.Scan))
-	}
 	return lines
 }
 
@@ -423,7 +420,7 @@ func featureLines(t *testing.T, name string, version token.Version) []featureLin
 			dumped := call.Args().Args().At(0).Value()
 			at(dumped.Span(), fmt.Sprintf(lineDump, dumped.Span().Text(f.Src), result.TypeOf(dumped.ID())))
 		}
-		for _, issue := range append(result.Issues(), a.Collected(f.Scan)...) {
+		for _, issue := range result.Issues() {
 			at(issue.Span, fmt.Sprintf(lineCode, issue.Code, issue.Message()))
 		}
 	}

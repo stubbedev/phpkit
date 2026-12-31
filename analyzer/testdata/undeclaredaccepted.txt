@@ -1,64 +1,64 @@
 level 7
 accepted.php:8:13 missing-iterable-value-type Undeclared\Accepted\Signals::$signals type with no value type in iterable type array
 accepted.php:10:5 missing-parameter-type Undeclared\Accepted\Signals::add has parameter $signal with no type
+accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:44:1 missing-iterable-value-type Undeclared\Accepted\listed has parameter $items with no value type in iterable type array
 accepted.php:49:1 missing-parameter-type Undeclared\Accepted\takenTwice has parameter $signal with no type
+accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:55:1 missing-parameter-type Undeclared\Accepted\taken has parameter $signal with no type
 accepted.php:55:1 missing-return-type Undeclared\Accepted\taken has no return type
+accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:67:1 missing-parameter-type Undeclared\Accepted\neverTaken has parameter $signal with no type
+accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:70:12 invalid-argument argument $items of Undeclared\Accepted\listed expects array, (bool|float|int|numeric-string) given
 strict.php:7:1 missing-parameter-type Undeclared\Accepted\takenStrictly has parameter $label with no type
-accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 level 8
 accepted.php:8:13 missing-iterable-value-type Undeclared\Accepted\Signals::$signals type with no value type in iterable type array
 accepted.php:10:5 missing-parameter-type Undeclared\Accepted\Signals::add has parameter $signal with no type
+accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:44:1 missing-iterable-value-type Undeclared\Accepted\listed has parameter $items with no value type in iterable type array
 accepted.php:49:1 missing-parameter-type Undeclared\Accepted\takenTwice has parameter $signal with no type
+accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:55:1 missing-parameter-type Undeclared\Accepted\taken has parameter $signal with no type
 accepted.php:55:1 missing-return-type Undeclared\Accepted\taken has no return type
+accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:67:1 missing-parameter-type Undeclared\Accepted\neverTaken has parameter $signal with no type
+accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:70:12 invalid-argument argument $items of Undeclared\Accepted\listed expects array, (bool|float|int|numeric-string) given
 strict.php:7:1 missing-parameter-type Undeclared\Accepted\takenStrictly has parameter $label with no type
-accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 level 9
 accepted.php:8:13 missing-iterable-value-type Undeclared\Accepted\Signals::$signals type with no value type in iterable type array
 accepted.php:10:5 missing-parameter-type Undeclared\Accepted\Signals::add has parameter $signal with no type
+accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:44:1 missing-iterable-value-type Undeclared\Accepted\listed has parameter $items with no value type in iterable type array
 accepted.php:49:1 missing-parameter-type Undeclared\Accepted\takenTwice has parameter $signal with no type
+accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:55:1 missing-parameter-type Undeclared\Accepted\taken has parameter $signal with no type
 accepted.php:55:1 missing-return-type Undeclared\Accepted\taken has no return type
+accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:67:1 missing-parameter-type Undeclared\Accepted\neverTaken has parameter $signal with no type
+accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:70:12 invalid-argument argument $items of Undeclared\Accepted\listed expects array, (bool|float|int|numeric-string) given
 strict.php:7:1 missing-parameter-type Undeclared\Accepted\takenStrictly has parameter $label with no type
-accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 level 10
 accepted.php:8:13 missing-iterable-value-type Undeclared\Accepted\Signals::$signals type with no value type in iterable type array
 accepted.php:10:5 missing-parameter-type Undeclared\Accepted\Signals::add has parameter $signal with no type
+accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:18:21 invalid-argument argument $signal of Undeclared\Accepted\handler expects int, mixed given
 accepted.php:19:24 possibly-invalid-argument argument $signal of Undeclared\Accepted\registered expects int, bool|float|int|numeric-string given
 accepted.php:44:1 missing-iterable-value-type Undeclared\Accepted\listed has parameter $items with no value type in iterable type array
 accepted.php:49:1 missing-parameter-type Undeclared\Accepted\takenTwice has parameter $signal with no type
+accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:51:13 invalid-argument argument $signal of Undeclared\Accepted\handler expects int, mixed given
 accepted.php:52:16 possibly-invalid-argument argument $signal of Undeclared\Accepted\registered expects int, bool|float|int|numeric-string given
 accepted.php:55:1 missing-parameter-type Undeclared\Accepted\taken has parameter $signal with no type
 accepted.php:55:1 missing-return-type Undeclared\Accepted\taken has no return type
+accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:57:13 invalid-argument argument $signal of Undeclared\Accepted\handler expects int, mixed given
 accepted.php:67:1 missing-parameter-type Undeclared\Accepted\neverTaken has parameter $signal with no type
+accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
 accepted.php:69:13 invalid-argument argument $signal of Undeclared\Accepted\handler expects int, mixed given
 accepted.php:70:12 invalid-argument argument $items of Undeclared\Accepted\listed expects array, bool|float|int|numeric-string given
 strict.php:7:1 missing-parameter-type Undeclared\Accepted\takenStrictly has parameter $label with no type
 strict.php:9:14 invalid-argument argument $label of Undeclared\Accepted\labelled expects int|string|null, mixed given
 strict.php:10:11 possibly-invalid-argument argument $name of Undeclared\Accepted\named expects string, int|string|null given
-accepted.php:18:13 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:51:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:57:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used
-accepted.php:69:5 unused-pure-result calling Undeclared\Accepted\handler on its own has no effect: it is pure and its result is not used

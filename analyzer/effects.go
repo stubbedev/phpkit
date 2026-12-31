@@ -6,86 +6,32 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-type loweredName uint32
+// calledBody names a function, or a method with the class that has it.
+type calledBody struct{ class, name string }
 
-type callableKey struct {
-	class, name loweredName
+// quietBody is a body that does nothing but return, unless something does that it calls.
+type quietBody struct {
+	calls       []calledBody
+	writesItems bool
 }
 
-func (a *Analyzer) functionCallable(name string) callableKey {
-	return callableKey{name: a.lowered(lexer.TrimLeadingSeparator(name))}
+func (q *quietBody) sameAs(other *quietBody) bool {
+	return q == other || q != nil && other != nil && q.writesItems == other.writesItems && slices.Equal(q.calls, other.calls)
 }
 
-func (a *Analyzer) methodCallable(class, name string) callableKey {
-	return callableKey{class: a.lowered(lexer.TrimLeadingSeparator(class)), name: a.lowered(name)}
-}
-
-func (a *Analyzer) lowered(name string) loweredName {
-	id, ok := a.lowerNames[name]
-	if ok {
-		return id
-	}
-	var buf [foldBuffer]byte
-	lower := token.AppendLowerASCII(buf[:0], name)
-	id, ok = a.lowerNames[string(lower)]
-	if !ok {
-		a.numLowerNames++
-		id = a.numLowerNames
-		a.lowerNames[string(lower)] = id
-	}
-	if name != string(lower) {
-		a.lowerNames[strings.Clone(name)] = id
-	}
-	return id
-}
-
-type declaration struct {
-	key          callableKey
-	from, to     uint32
-	possiblyPure bool
-	writesItems  bool
-}
-
-type unusedCall struct {
-	at          ast.Span
-	name        string
-	lends       bool
-	user        codex.Class
-	first, last uint32
-}
-
-type collectedFile struct {
-	declarations []declaration
-	dependencies []callableKey
-	calls        []unusedCall
-	callees      []callableKey
-}
-
-func (f *collectedFile) empty() {
-	f.declarations, f.dependencies, f.calls, f.callees = f.declarations[:0], f.dependencies[:0], f.calls[:0], f.callees[:0]
-}
-
-func (f *collectedFile) calleesOf(c unusedCall) []callableKey { return f.callees[c.first:c.last] }
-
-func (f *collectedFile) dependsOnly(d declaration, on map[callableKey]bool) bool {
-	return !slices.ContainsFunc(f.dependencies[d.from:d.to], func(k callableKey) bool { return !on[k] })
-}
-
-func (f *collectedFile) dependsOnAny(d declaration, of map[callableKey]bool) bool {
-	return slices.ContainsFunc(f.dependencies[d.from:d.to], func(k callableKey) bool { return of[k] })
-}
+// quietness tells of a body with all that it calls whether it does nothing but return, and whether it writes items.
+type quietness struct{ quiet, writesItems bool }
 
 type effects struct {
 	calls        int
 	accepted     []ast.NodeID
-	dependencies []callableKey
+	calledBodies []calledBody
 	impure       bool
 	threw        bool
 	writesItems  bool
@@ -97,108 +43,73 @@ func (e *effects) accept(call ast.NodeID) {
 	}
 }
 
-func (e *effects) depend(call ast.NodeID, dependencies []callableKey) {
+func (e *effects) depend(call ast.NodeID, on []calledBody) {
 	e.accept(call)
-	for _, k := range dependencies {
-		if !slices.Contains(e.dependencies, k) {
-			e.dependencies = append(e.dependencies, k)
+	e.leadTo(on...)
+}
+
+func (e *effects) leadTo(on ...calledBody) {
+	for _, body := range on {
+		if !slices.Contains(e.calledBodies, body) {
+			e.calledBodies = append(e.calledBodies, body)
 		}
 	}
 }
 
-// Collected gives the issues of a file that only the whole project shows, such as an unused
-// public member. Ask once all files have been analysed.
-func (a *Analyzer) Collected(file *codex.File) []Issue {
-	f := a.collected[file.Path()]
-	if f == nil {
+// quiet tells whether the body has no effects, once it was read with these.
+func (e *effects) quiet() *quietBody {
+	if e == nil || e.impure || len(e.accepted) != e.calls {
 		return nil
 	}
-	pure := a.pureCallables()
-	var issues []Issue
-	for _, c := range f.calls {
-		if !slices.ContainsFunc(f.calleesOf(c), func(k callableKey) bool { return !pure[k] || c.lends && a.itemWriters()[k] }) {
-			issue := named(UnusedPureResult, c.at, c.name)
-			issue.Severity = a.severities[UnusedPureResult]
-			issues = append(issues, issue)
+	return &quietBody{slices.Clone(e.calledBodies), e.writesItems}
+}
+
+// quietnessOf follows a body into what it calls. One that leads back to itself is not known to be quiet.
+func (a *Analyzer) quietnessOf(of calledBody) quietness {
+	if known, ok := a.quietnesses[of]; ok {
+		return known
+	}
+	a.quietnesses[of] = quietness{}
+	d, ok := a.bodyNamed(of)
+	if !ok {
+		return quietness{}
+	}
+	made := a.inferenceOf(d)
+	if made == nil || made.quiet == nil {
+		return quietness{}
+	}
+	is := quietness{true, made.quiet.writesItems}
+	for _, called := range made.quiet.calls {
+		within := a.quietnessOf(called)
+		if !within.quiet {
+			return quietness{}
 		}
+		is.writesItems = is.writesItems || within.writesItems
 	}
-	return issues
+	a.quietnesses[of] = is
+	return is
 }
 
-func (a *Analyzer) pureCallables() map[callableKey]bool {
-	if a.pure != nil {
-		return a.pure
+// bodyNamed finds a body that may be quiet and can be read.
+func (a *Analyzer) bodyNamed(of calledBody) (declared, bool) {
+	if of.class == token.TextNone {
+		fn, ok := a.functionSeen(of.name)
+		return declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, ok && mayBeQuiet(fn) && a.cb.OnlyFunction(of.name) && a.readsShort(fn)
 	}
-	declared := map[callableKey]int{}
-	for _, f := range a.collected {
-		for _, d := range f.declarations {
-			declared[d.key]++
-		}
+	k, ok := a.cb.Class(of.class)
+	if !ok {
+		return declared{}, false
 	}
-	a.pure = map[callableKey]bool{}
-	for changed := true; changed; {
-		changed = false
-		for _, f := range a.collected {
-			for _, d := range f.declarations {
-				if a.pure[d.key] || !d.possiblyPure || declared[d.key] > 1 {
-					continue
-				}
-				if f.dependsOnly(d, a.pure) {
-					a.pure[d.key] = true
-					changed = true
-				}
-			}
-		}
+	look, ok := k.Method(of.name)
+	if !ok || k.Decl().Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !mayBeQuiet(look.Member()) || inheritsPurity(k, of.name) {
+		return declared{}, false
 	}
-	return a.pure
+	d := declaredOf(k, look)
+	return d, a.inheritsCertainly(d) && a.readsShort(d.member)
 }
 
-func (a *Analyzer) itemWriters() map[callableKey]bool {
-	if a.writers != nil {
-		return a.writers
-	}
-	a.writers = map[callableKey]bool{}
-	for changed := true; changed; {
-		changed = false
-		for _, f := range a.collected {
-			for _, d := range f.declarations {
-				if !a.writers[d.key] && (d.writesItems || f.dependsOnAny(d, a.writers)) {
-					a.writers[d.key] = true
-					changed = true
-				}
-			}
-		}
-	}
-	return a.writers
-}
-
-func (a *Analyzer) collectedFile() *collectedFile {
-	path := a.file.Path()
-	f := a.collected[path]
-	if f == nil {
-		f = &collectedFile{}
-		a.collected[path] = f
-	}
-	return f
-}
-
-func (a *Analyzer) declare(key callableKey, e *effects) {
-	d := declaration{key: key}
-	if e != nil && !e.impure && len(e.accepted) == e.calls {
-		d.from = uint32(len(a.dependencyBuf))
-		a.dependencyBuf = append(a.dependencyBuf, e.dependencies...)
-		d.to, d.possiblyPure, d.writesItems = uint32(len(a.dependencyBuf)), true, e.writesItems
-	}
-	a.dropEffects(e)
-	a.declarationBuf = append(a.declarationBuf, d)
-}
-
-func (a *Analyzer) keepDeclarations() {
-	if len(a.declarationBuf) == 0 {
-		return
-	}
-	f := a.collectedFile()
-	f.declarations, f.dependencies = append(f.declarations, a.declarationBuf...), append(f.dependencies, a.dependencyBuf...)
+func mayBeQuiet(m codex.Member) bool {
+	return m.Origin() == codex.Declared && m.Flags()&symbols.Abstract == 0 && possiblyPure(m) && (constructing(m) || mayHaveSideEffects(m))
 }
 
 func (a *Analyzer) freshEffects() *effects {
@@ -208,7 +119,7 @@ func (a *Analyzer) freshEffects() *effects {
 	}
 	e := a.spareEffects[n-1]
 	a.spareEffects = a.spareEffects[:n-1]
-	*e = effects{accepted: e.accepted[:0], dependencies: e.dependencies[:0]}
+	*e = effects{accepted: e.accepted[:0], calledBodies: e.calledBodies[:0]}
 	return e
 }
 
@@ -216,26 +127,6 @@ func (a *Analyzer) dropEffects(e *effects) {
 	if e != nil {
 		a.spareEffects = append(a.spareEffects, e)
 	}
-}
-
-func (a *Analyzer) functionEffects(fn codex.Member, body ast.Block) *effects {
-	if !possiblyPure(fn) || !mayHaveSideEffects(fn) {
-		return nil
-	}
-	return a.bodyEffects(body, a.localTarget)
-}
-
-func (a *Analyzer) methodEffects(k codex.Class, m codex.Member, body ast.Block) *effects {
-	if k.Decl().Doc()&(codex.AllMethodsPure|codex.AllMethodsImpure) != 0 || !possiblyPure(m) || inheritsPurity(k, m.Name()) {
-		return nil
-	}
-	if !constructor(m) {
-		if !mayHaveSideEffects(m) {
-			return nil
-		}
-		return a.bodyEffects(body, a.localTarget)
-	}
-	return a.bodyEffects(body, a.constructorTarget)
 }
 
 func constructor(m codex.Member) bool { return strings.EqualFold(m.Name(), token.TextConstructor) }
@@ -630,22 +521,36 @@ func (a *Analyzer) dependOn(e ast.Expr, targets []declared, args []argument) {
 	eff.depend(e.ID(), keys)
 }
 
+// dependOnImplicit is dependOn for a method that PHP calls unasked.
+func (a *Analyzer) dependOnImplicit(d declared) {
+	eff := a.fn.effects
+	if eff == nil || eff.impure || a.cb.Builtin(d.member.File()) {
+		return
+	}
+	in, ok := a.classRunning(d)
+	if !ok || !exactlyRuns(d, in) {
+		eff.impure = true
+		return
+	}
+	eff.leadTo(calledBody{in.Name(), d.member.Name()})
+}
+
 func undeclared(d declared) bool { return !d.ok }
 
 func (a *Analyzer) opaque(d declared, args []argument) bool {
 	return undeclared(d) || d.kind != FunctionCall && a.cb.Builtin(d.member.File()) || passesReference(d.member, args)
 }
 
-func (a *Analyzer) callTargets(e ast.Expr, targets []declared) ([]callableKey, bool) {
-	a.targetKeys = a.targetKeys[:0]
+func (a *Analyzer) callTargets(e ast.Expr, targets []declared) ([]calledBody, bool) {
+	a.targetBodies = a.targetBodies[:0]
 	for _, d := range targets {
 		key, ok := a.callTarget(e, d)
 		if !ok {
 			return nil, false
 		}
-		a.targetKeys = append(a.targetKeys, key)
+		a.targetBodies = append(a.targetBodies, key)
 	}
-	return a.targetKeys, true
+	return a.targetBodies, true
 }
 
 func (a *Analyzer) invokedPure(c ast.Call) {
@@ -687,29 +592,39 @@ func (a *Analyzer) noImpurePoint(d declared, args []argument) bool {
 	return m.Doc()&codex.Pure != 0
 }
 
-func (a *Analyzer) callTarget(e ast.Expr, d declared) (callableKey, bool) {
+func (a *Analyzer) callTarget(e ast.Expr, d declared) (calledBody, bool) {
 	if a.cb.Builtin(d.member.File()) {
-		return callableKey{}, false
+		return calledBody{}, false
 	}
 	if d.kind == FunctionCall {
-		return a.functionCallable(d.member.Name()), true
+		return calledBody{name: d.member.Name()}, true
 	}
-	declaring := d.look.Declaring()
-	if declaring.Kind() == symbols.Trait {
-		user, ok := traitUser(d.class, a.analysedUsers(declaring.Name()))
-		if !ok {
-			return callableKey{}, false
-		}
-		declaring = user
+	in, ok := a.classRunning(d)
+	if !ok {
+		return calledBody{}, false
 	}
-	key := a.methodCallable(declaring.Name(), d.member.Name())
+	body := calledBody{in.Name(), d.member.Name()}
 	switch e.Kind() {
 	case ast.KindMethodCall:
-		return key, exactTarget(d.member, declaring) || final(d.class.Decl())
+		return body, exactlyRuns(d, in)
 	case ast.KindNew:
-		return key, constructor(d.member)
+		return body, constructor(d.member)
 	}
-	return key, true
+	return body, true
+}
+
+// classRunning gives the class that declares a method, or that has it of a trait.
+func (a *Analyzer) classRunning(d declared) (codex.ClassLike, bool) {
+	declaring := d.look.Declaring()
+	if declaring.Kind() != symbols.Trait {
+		return declaring, true
+	}
+	return traitUser(d.class, a.analysedUsers(declaring.Name()))
+}
+
+// exactlyRuns tells whether no class below the one of the receiver can have another method than that of the class.
+func exactlyRuns(d declared, in codex.ClassLike) bool {
+	return exactTarget(d.member, in) || final(d.class.Decl())
 }
 
 func (a *Analyzer) analysedUsers(trait string) []codex.TraitUser {
@@ -755,7 +670,7 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared, s *scope) {
 	if c, ok := ast.As[ast.StaticCall](e); ok && (!a.namedClass(c.Class()) || a.lateOverridable(c, d)) {
 		return
 	}
-	keys, ok := a.callTargets(e, targets)
+	bodies, ok := a.callTargets(e, targets)
 	if !ok {
 		return
 	}
@@ -763,15 +678,13 @@ func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared, s *scope) {
 	if n, ok := ast.As[ast.New](e); ok {
 		args = n.Args()
 	}
-	f := a.collectedFile()
-	if slices.ContainsFunc(f.calls, func(c unusedCall) bool {
-		return c.at == e.Span() && c.user == a.declaring && slices.Equal(f.calleesOf(c), keys)
-	}) {
-		return
+	lends := a.lendsReferences(args, s)
+	for _, body := range bodies {
+		if is := a.quietnessOf(body); !is.quiet || lends && is.writesItems {
+			return
+		}
 	}
-	first := uint32(len(f.callees))
-	f.callees = append(f.callees, keys...)
-	f.calls = append(f.calls, unusedCall{at: e.Span(), name: d.name, lends: a.lendsReferences(args, s), user: a.declaring, first: first, last: uint32(len(f.callees))})
+	a.report(named(UnusedPureResult, e.Span(), d.name))
 }
 
 func (a *Analyzer) lateOverridable(c ast.StaticCall, d declared) bool {

@@ -233,20 +233,14 @@ type Analyzer struct {
 	asks             asks
 	shared           *Inferences
 	following        *bodyChain
-	collected        map[string]*collectedFile
-	pure             map[callableKey]bool
-	writers          map[callableKey]bool
-	lowerNames       map[string]loweredName
+	quietnesses      map[calledBody]quietness
 	handedDown       map[inheritedCheck][]codex.Lookup
-	numLowerNames    loweredName
 	usersOf          map[string][]codex.TraitUser
 	twin             *twin
 	leastTwins       int
 	refusedTwin      bool
 	targetBuf        []declared
-	targetKeys       []callableKey
-	declarationBuf   []declaration
-	dependencyBuf    []callableKey
+	targetBodies     []calledBody
 	spareEffects     []*effects
 	distinct         []Issue
 	distinctTexts    []string
@@ -364,7 +358,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, ruledOutBy: map[typePair]bool{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, postponedIn: map[postponedValue]struct{}{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
 		calleeWrites: map[calleeKey]calleeWrites{}, losses: map[string]*propertyLosses{}, lone: map[string]loneParameters{}, demands: map[demandsKey][]demanded{}, surelyReturns: map[demandsKey]bool{}, privateFollows: map[followsKey][]string{}, askingObject: map[codex.Member]bool{}, askedByPHP: map[codex.Member][]demanded{}, failsOnly: map[codex.Member]bool{}, staticUses: staticUses{places: map[staticKey]int32{}}, bodyUses: bodyUses{bodies: map[readBody]usesOfBody{}, names: newNumbering()}, resultsKept: resultsKept{calls: map[ast.NodeID]resultClasses{}}, classesWritten: map[string]string{}, kindsApart: map[taking]kindsApart{}, declaredNames: newNumbering(), useNames: newNumbering(), leading: newNumbering(), propertyNames: propertyNames{numbering: newNumbering()}, calledNames: newNumbering(), methodUses: newMethodUses(), passedUses: passedUses{places: map[codex.Param]int{}}, leaked: map[codex.Code][]string{}, ranHooks: map[codex.Code]ranHook{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, foreign: foreignCode{known: map[followedKey]foreignRun{}, reaches: map[string]bool{}, destructible: map[string]spread{}}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
-		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, handedDown: map[inheritedCheck][]codex.Lookup{}, usersOf: map[string][]codex.TraitUser{},
+		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, quietnesses: map[calledBody]quietness{}, handedDown: map[inheritedCheck][]codex.Lookup{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, shared: cfg.Inferences, asks: asks{tell: cfg.Asked, told: map[fileAsk]struct{}{}}, loaded: map[string]Input{}, bodiless: map[*codex.File]struct{}{}, leastTwins: leastTwins, extenders: cfg.Extenders,
 	}
 	a.normalize(a.arena)
@@ -508,12 +502,8 @@ func (a *Analyzer) begin(in Input) {
 	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:0], a.flow.replaced[:0]
 	a.flow.mixed.reset()
 	a.flow.doubts, a.flow.flowMarks = false, flowMarks{}
-	if f := a.collected[in.Scan.Path()]; f != nil {
-		f.empty()
-	}
-	a.declarationBuf, a.dependencyBuf = a.declarationBuf[:0], a.dependencyBuf[:0]
+	clear(a.quietnesses)
 	clear(a.usersOf)
-	a.pure, a.writers = nil, nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
 	clear(a.asks.told)
@@ -552,7 +542,6 @@ func (a *Analyzer) run(in Input) {
 		decl, _ := symbols.ClassDeclOf(c)
 		a.classDecl(c, decl)
 	}
-	a.keepDeclarations()
 	if a.enabled.has(UnusedPragma) {
 		for _, p := range a.pragmas.unused() {
 			a.issues = append(a.issues, Issue{Code: UnusedPragma, Severity: a.severities[UnusedPragma], Span: p.span, name: p.span.Text(in.Src)})
@@ -797,8 +786,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 	f, s := a.functionEntry(fn, fd)
 	f.promises = a.promises(fn, f.subject, a.arena.Import)
 	a.purityTags(fn, codex.Class{})
-	f.effects = a.functionEffects(fn, fd.Body())
-	a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
+	a.watched(f, fd.Body(), s)
 	a.leaveBody(s)
 }
 
@@ -1148,9 +1136,6 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 		a.purityTags(f.member, k)
 	}
 	own := k.Decl().Kind() != symbols.Trait && !m.Body().IsNil()
-	if own {
-		f.effects = a.methodEffects(k, f.member, m.Body())
-	}
 	defer a.leaveBody(s)
 	if look, ok := k.Method(f.subject.name); ok && !m.Body().IsNil() {
 		f.promises = a.methodPromises(look, f.subject)
@@ -1161,7 +1146,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	}
 	a.awaitWrites(f, s)
 	if own {
-		a.declare(a.methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
+		a.watched(f, m.Body(), s)
 	} else {
 		a.body(f, m.Body(), s)
 	}

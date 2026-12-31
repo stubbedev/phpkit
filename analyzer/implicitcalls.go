@@ -137,6 +137,7 @@ func (a *Analyzer) implicitlyWrites(d declared) {
 
 // noteCalled notes the use of a method that PHP calls unasked.
 func (a *Analyzer) noteCalled(d declared) {
+	a.dependOnImplicit(d)
 	a.noteUse(UseImplicitCall, d.class.Name(), d.look.Name())
 	a.noteLeavingFrom(a.inheritedThrows(d.look), d.callee())
 }
