@@ -472,10 +472,10 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 	}
 	f.class(use.Class, at)
 	f.class(of.Class.Name(), at)
-	if of.Member.Kind() != symbols.Method || runsNamed(at, f.seen.Src) {
+	if runsNamed(at, f.seen.Src) {
 		return
 	}
-	overrides, all := f.in.Overrides(use.Class, use.Name)
+	overrides, all := f.in.Overrides(use.Class, of.Member.Kind(), of.Member.Name())
 	certainty := Possible
 	if len(overrides) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
 		certainty = Certain

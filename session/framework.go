@@ -16,6 +16,7 @@ import (
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/plugins/naming"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -213,7 +214,7 @@ func (f *fileEdges) lacking(in calling.Reading) {
 			return true
 		}
 		for _, class := range in.Lacking(c) {
-			overrides, _ := f.in.Overrides(class, c.Name)
+			overrides, _ := f.in.Overrides(class, symbols.Method, c.Name)
 			if len(overrides) == 0 && within {
 				f.runsAny(n, c, f.having(c.Name), ByName)
 				continue

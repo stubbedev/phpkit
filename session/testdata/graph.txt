@@ -36,6 +36,19 @@ App\main
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\read
 	not reached: App\made
 	not reached: App\unit
@@ -58,6 +71,7 @@ App\main
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 App\read
 	App\read
 	App\read > App\Meter
@@ -91,6 +105,19 @@ App\read
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\made
 	not reached: App\unit
@@ -114,6 +141,7 @@ App\read
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\made
 	App\made
@@ -148,6 +176,19 @@ App\made
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\unit
@@ -171,6 +212,7 @@ App\made
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\open
 	App\open
@@ -205,6 +247,19 @@ App\open
 	not reached: App\Job::make, but maybe by App\open
 	not reached: App\LateJob
 	not reached: App\LateJob::late, but maybe by App\open
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes, but maybe by App\open
+	not reached: App\Plan::counts, but maybe by App\open
+	not reached: App\Plan::keys, but maybe by App\open
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main, but maybe by App\open
 	not reached: App\read, but maybe by App\open
 	not reached: App\made, but maybe by App\open
@@ -229,6 +284,7 @@ App\open
 	not reached: App\fetches, but maybe by App\open
 	not reached: App\names, but maybe by App\open
 	not reached: App\dispatches, but maybe by App\open
+	not reached: App\plans, but maybe by App\open
 	not reached: App\LIMIT
 App\later
 	App\later
@@ -262,6 +318,19 @@ App\later
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -286,6 +355,7 @@ App\later
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\Letter::unused
 	App\Letter::unused
@@ -319,6 +389,19 @@ App\Letter::unused
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -343,6 +426,7 @@ App\Letter::unused
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\unit
 	App\unit
@@ -376,6 +460,19 @@ App\unit
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -400,6 +497,7 @@ App\unit
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\untyped
 	App\untyped
@@ -435,6 +533,19 @@ App\untyped
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -458,6 +569,7 @@ App\untyped
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\undeclared
 	App\undeclared
@@ -494,6 +606,19 @@ App\undeclared
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -518,6 +643,7 @@ App\undeclared
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\shows
 	App\shows
@@ -553,6 +679,19 @@ App\shows
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -576,6 +715,7 @@ App\shows
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\overwrites
 	App\overwrites
@@ -609,6 +749,19 @@ App\overwrites
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -633,6 +786,7 @@ App\overwrites
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\builds
 	App\builds
@@ -667,6 +821,19 @@ App\builds
 	not reached: App\Job::make
 	not reached: App\LateJob, but maybe by App\builds
 	not reached: App\LateJob::late
+	not reached: App\Plan, but maybe by App\builds
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan, but maybe by App\builds
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -691,6 +858,7 @@ App\builds
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\picks
 	App\picks
@@ -725,6 +893,19 @@ App\picks
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -749,6 +930,7 @@ App\picks
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\lacks
 	App\lacks
@@ -783,6 +965,19 @@ App\lacks
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -807,6 +1002,7 @@ App\lacks
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\evaluates
 	App\evaluates
@@ -841,6 +1037,19 @@ App\evaluates
 	not reached: App\Job::make, but maybe by App\evaluates
 	not reached: App\LateJob, but maybe by App\evaluates
 	not reached: App\LateJob::late, but maybe by App\evaluates
+	not reached: App\Plan, but maybe by App\evaluates
+	not reached: App\Plan::size, but maybe by App\evaluates
+	not reached: App\Plan::made, but maybe by App\evaluates
+	not reached: App\Plan::KEY, but maybe by App\evaluates
+	not reached: App\Plan::own, but maybe by App\evaluates
+	not reached: App\Plan::sizes, but maybe by App\evaluates
+	not reached: App\Plan::counts, but maybe by App\evaluates
+	not reached: App\Plan::keys, but maybe by App\evaluates
+	not reached: App\BigPlan, but maybe by App\evaluates
+	not reached: App\BigPlan::size, but maybe by App\evaluates
+	not reached: App\BigPlan::made, but maybe by App\evaluates
+	not reached: App\BigPlan::KEY, but maybe by App\evaluates
+	not reached: App\BigPlan::own, but maybe by App\evaluates
 	not reached: App\main, but maybe by App\evaluates
 	not reached: App\read, but maybe by App\evaluates
 	not reached: App\made, but maybe by App\evaluates
@@ -865,6 +1074,7 @@ App\evaluates
 	not reached: App\fetches, but maybe by App\evaluates
 	not reached: App\names, but maybe by App\evaluates
 	not reached: App\dispatches, but maybe by App\evaluates
+	not reached: App\plans, but maybe by App\evaluates
 	not reached: App\LIMIT, but maybe by App\evaluates
 App\keeps
 	App\keeps
@@ -899,6 +1109,19 @@ App\keeps
 	not reached: App\Job::make, but maybe by App\keeps
 	not reached: App\LateJob
 	not reached: App\LateJob::late, but maybe by App\keeps
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes, but maybe by App\keeps
+	not reached: App\Plan::counts, but maybe by App\keeps
+	not reached: App\Plan::keys, but maybe by App\keeps
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main, but maybe by App\keeps
 	not reached: App\read, but maybe by App\keeps
 	not reached: App\made, but maybe by App\keeps
@@ -923,6 +1146,7 @@ App\keeps
 	not reached: App\fetches, but maybe by App\keeps
 	not reached: App\names, but maybe by App\keeps
 	not reached: App\dispatches, but maybe by App\keeps
+	not reached: App\plans, but maybe by App\keeps
 	not reached: App\LIMIT
 App\invokes
 	App\invokes
@@ -957,6 +1181,19 @@ App\invokes
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -981,6 +1218,7 @@ App\invokes
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\reads
 	App\reads
@@ -1015,6 +1253,19 @@ App\reads
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -1039,6 +1290,7 @@ App\reads
 	not reached: App\fetches
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\fetches
 	App\fetches
@@ -1075,6 +1327,19 @@ App\fetches
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -1098,6 +1363,7 @@ App\fetches
 	not reached: App\reads
 	not reached: App\names
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\names
 	App\names
@@ -1132,6 +1398,19 @@ App\names
 	not reached: App\Job::make
 	not reached: App\LateJob
 	not reached: App\LateJob::late
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -1156,6 +1435,7 @@ App\names
 	not reached: App\reads
 	not reached: App\fetches
 	not reached: App\dispatches
+	not reached: App\plans
 	not reached: App\LIMIT
 App\dispatches
 	App\dispatches
@@ -1190,6 +1470,19 @@ App\dispatches
 	not reached: App\Job::make, but maybe by App\dispatches
 	not reached: App\LateJob
 	not reached: App\LateJob::late, but maybe by App\dispatches
+	not reached: App\Plan
+	not reached: App\Plan::size
+	not reached: App\Plan::made
+	not reached: App\Plan::KEY
+	not reached: App\Plan::own
+	not reached: App\Plan::sizes
+	not reached: App\Plan::counts
+	not reached: App\Plan::keys
+	not reached: App\BigPlan
+	not reached: App\BigPlan::size
+	not reached: App\BigPlan::made
+	not reached: App\BigPlan::KEY
+	not reached: App\BigPlan::own
 	not reached: App\main
 	not reached: App\read
 	not reached: App\made
@@ -1214,4 +1507,77 @@ App\dispatches
 	not reached: App\reads
 	not reached: App\fetches
 	not reached: App\names
+	not reached: App\plans
+	not reached: App\LIMIT
+App\plans
+	App\plans
+	App\plans > App\Plan
+	App\plans > App\Plan::sizes
+	App\plans > App\Plan::size
+	App\plans > App\BigPlan::size
+	App\plans > App\Plan::counts
+	App\plans > App\Plan::keys
+	App\plans > /src/app.php
+	App\plans > App\Plan::sizes > App\Plan::own
+	App\plans > App\BigPlan::size > App\BigPlan
+	App\plans > App\Plan::counts > App\Plan::made
+	App\plans > App\Plan::counts > App\BigPlan::made
+	App\plans > App\Plan::keys > App\Label::__toString
+	App\plans > App\Plan::keys > App\Plan::KEY
+	App\plans > App\Plan::keys > App\BigPlan::KEY
+	App\plans > /src/app.php > App\DEFAULT_LIMIT
+	App\plans > App\Plan::keys > App\Label::__toString > App\Sender::send
+	App\plans > App\Plan::keys > App\Label::__toString > App\Sender
+	App\plans > App\Plan::keys > App\Label::__toString > App\Letter::send
+	App\plans > App\Plan::keys > App\Label::__toString > App\Mail::send
+	App\plans > App\Plan::keys > App\Label::__toString > App\Label::sender
+	App\plans > App\Plan::keys > App\Label::__toString > App\Label
+	App\plans > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
+	App\plans > App\Plan::keys > App\Label::__toString > App\Letter::send > App\fold
+	App\plans > App\Plan::keys > App\Label::__toString > App\Letter::send > App\Letter
+	App\plans > App\Plan::keys > App\Label::__toString > App\Mail::send > App\Base::log
+	App\plans > App\Plan::keys > App\Label::__toString > App\Mail::send > App\Mail
+	App\plans > App\Plan::keys > App\Label::__toString > App\Mail::send > App\Base
+	App\plans > /src/app.php > App\DEFAULT_LIMIT > /src/other.php > App\loaded
+	App\plans > App\Plan::keys > App\Label::__toString > App\Letter::send > App\fold > strrev
+	not reached: App\Base::__construct
+	not reached: App\Letter::unused
+	not reached: App\Meter
+	not reached: App\Meter::value
+	not reached: App\Meter::count
+	not reached: App\Meter::UNIT
+	not reached: App\Meter::WATT
+	not reached: class@anonymous/src/app.php:1133
+	not reached: class@anonymous/src/app.php:1133::run
+	not reached: App\Label::__construct
+	not reached: App\Job
+	not reached: App\Job::run
+	not reached: App\Job::make
+	not reached: App\LateJob
+	not reached: App\LateJob::late
+	not reached: App\BigPlan::own
+	not reached: App\main
+	not reached: App\read
+	not reached: App\made
+	not reached: App\unit
+	not reached: App\open
+	not reached: App\later
+	not reached: App\twice
+	not reached: App\measure
+	not reached: App\prepare
+	not reached: App\neverCalled
+	not reached: App\untyped
+	not reached: App\undeclared
+	not reached: App\shows
+	not reached: App\overwrites
+	not reached: App\builds
+	not reached: App\picks
+	not reached: App\lacks
+	not reached: App\evaluates
+	not reached: App\keeps
+	not reached: App\invokes
+	not reached: App\reads
+	not reached: App\fetches
+	not reached: App\names
+	not reached: App\dispatches
 	not reached: App\LIMIT

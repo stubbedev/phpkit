@@ -4,6 +4,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -85,7 +86,7 @@ func (s Symbol) Implementations(in Declarations) (by []Symbol) {
 			by = append(by, Symbol{Kind: SymbolClass, Name: k.Name()})
 		}
 	case SymbolMethod:
-		overrides, _ := in.Overrides(s.Class, s.Name)
+		overrides, _ := in.Overrides(s.Class, symbols.Method, s.Name)
 		for _, look := range overrides {
 			if !look.Abstract() {
 				by = append(by, SymbolOf(look.Declaring(), look.Member()))

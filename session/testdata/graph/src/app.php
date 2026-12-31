@@ -87,3 +87,10 @@ function names(string $constant): mixed { return Meter::{$constant}; }
 class Job { public function run(): void {} public static function make(): void {} }
 final class LateJob extends Job { public function late(): void {} }
 function dispatches(Job $job, string $name): void { $job->$name(); }
+
+class Plan { public int $size = 1; protected static int $made = 0; public const KEY = 'plan'; private int $own = 1;
+    public function sizes(): int { return $this->size + $this->own; }
+    public static function counts(): int { return static::$made + self::$made; }
+    public static function keys(): string { return static::KEY . self::KEY; } }
+final class BigPlan extends Plan { public int $size = 2; protected static int $made = 5; public const KEY = 'big'; private int $own = 2; }
+function plans(Plan $plan): string { return $plan->sizes() . $plan->size . Plan::counts() . Plan::keys(); }

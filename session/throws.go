@@ -131,7 +131,7 @@ func codeRunBy(use analyzer.Use, at thrownWithin, in Declarations) (runs runCode
 	if use.Class == token.TextNone || runsNamed(at.node, at.seen.Src) {
 		return runs
 	}
-	overrides, all := in.Overrides(use.Class, use.Name)
+	overrides, all := in.Overrides(use.Class, symbols.Method, use.Name)
 	runs.open = !all || bodiless && len(overrides) == 0
 	for _, look := range overrides {
 		if m := look.Member(); m.Flags()&symbols.Abstract == 0 {

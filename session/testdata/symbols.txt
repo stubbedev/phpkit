@@ -35,6 +35,20 @@ method {App\Job run} in app.php: public function run(): void {}
 method {App\Job make} in app.php: public static function make(): void {}
 class { App\LateJob} in app.php: final class LateJob extends Job { public function late(): void {} }
 method {App\LateJob late} in app.php: public function late(): void {}
+class { App\Plan} in app.php: class Plan { public int $size = 1; protected static int $made = 0; public const KEY = 'plan'; private int $own = 1;
+  implemented by class { App\BigPlan}
+property {App\Plan size} in app.php: public int $size = 1;
+property {App\Plan made} in app.php: protected static int $made = 0;
+class constant {App\Plan KEY} in app.php: public const KEY = 'plan';
+property {App\Plan own} in app.php: private int $own = 1;
+method {App\Plan sizes} in app.php: public function sizes(): int { return $this->size + $this->own; }
+method {App\Plan counts} in app.php: public static function counts(): int { return static::$made + self::$made; }
+method {App\Plan keys} in app.php: public static function keys(): string { return static::KEY . self::KEY; }
+class { App\BigPlan} in app.php: final class BigPlan extends Plan { public int $size = 2; protected static int $made = 5; public const KEY = 'big'; private int $own = 2; }
+property {App\BigPlan size} in app.php: public int $size = 2;
+property {App\BigPlan made} in app.php: protected static int $made = 5;
+class constant {App\BigPlan KEY} in app.php: public const KEY = 'big';
+property {App\BigPlan own} in app.php: private int $own = 2;
 function { App\main} in app.php: function main(Sender $sender): void
 function { App\read} in app.php: function read(Meter $meter): int { return $meter->value; }
 function { App\made} in app.php: function made(): Sender { return new Mail(); }
@@ -60,6 +74,7 @@ function { App\reads} in app.php: function reads(object $meter): int { return $m
 function { App\fetches} in app.php: function fetches(string $class): string { return $class::UNIT; }
 function { App\names} in app.php: function names(string $constant): mixed { return Meter::{$constant}; }
 function { App\dispatches} in app.php: function dispatches(Job $job, string $name): void { $job->$name(); }
+function { App\plans} in app.php: function plans(Plan $plan): string { return $plan->sizes() . $plan->size . Plan::counts() . Plan::keys(); }
 constant { App\LIMIT} in app.php: LIMIT
 class { Graph\Disk} in below.php: interface Disk
   implemented by class { Graph\RemoteDisk}
@@ -93,7 +108,6 @@ method {App\Box area} in Box.php: public function area(): int
 method {App\Box __toString} in Box.php: public function __toString(): string
   promised by {Stringable __toString}
 method {App\Box secret} in Box.php: private function secret(): int
-  implemented by method {App\Crate secret}
 method {App\Box told} in Box.php: public function told(): int
 class { App\Crate} in Box.php: final class Crate extends Box
 method {App\Crate area} in Box.php: public function area(): int

@@ -16,12 +16,14 @@ App\Sender
 	1 App\made uses App\Base, written, certain
 	2 App\shows uses App\Label::__toString, implied, certain
 	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Plan::keys uses App\Label::__toString, implied, by name
 	2 App\Mail::send uses App\Mail, written, certain
 	1 App\made uses App\Mail, written, certain
 	1 App\made uses App\Mail, written, certain
 	1 App\main uses App\Mail::send, written, possible
 	1 App\Label::__toString uses App\Mail::send, written, possible
 	3 App\untyped uses App\Mail::send, written, by name
+	3 App\plans uses App\Plan::keys, written, certain
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
 App\Sender::send
@@ -30,6 +32,8 @@ App\Sender::send
 	1 App\untyped uses App\Sender::send, written, by name
 	2 App\shows uses App\Label::__toString, implied, certain
 	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Plan::keys uses App\Label::__toString, implied, by name
+	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
@@ -46,6 +50,8 @@ App\Base
 	2 App\untyped uses App\Mail::send, written, by name
 	3 App\shows uses App\Label::__toString, implied, certain
 	3 App\fetches uses App\Label::__toString, implied, by name
+	3 App\Plan::keys uses App\Label::__toString, implied, by name
+	4 App\plans uses App\Plan::keys, written, certain
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
 App\Base::__construct
@@ -61,6 +67,8 @@ App\Base::log
 	2 App\untyped uses App\Mail::send, written, by name
 	3 App\shows uses App\Label::__toString, implied, certain
 	3 App\fetches uses App\Label::__toString, implied, by name
+	3 App\Plan::keys uses App\Label::__toString, implied, by name
+	4 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
@@ -73,6 +81,8 @@ App\Mail
 	2 App\untyped uses App\Mail::send, written, by name
 	3 App\shows uses App\Label::__toString, implied, certain
 	3 App\fetches uses App\Label::__toString, implied, by name
+	3 App\Plan::keys uses App\Label::__toString, implied, by name
+	4 App\plans uses App\Plan::keys, written, certain
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
 App\Mail::send
@@ -81,6 +91,8 @@ App\Mail::send
 	1 App\untyped uses App\Mail::send, written, by name
 	2 App\shows uses App\Label::__toString, implied, certain
 	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Plan::keys uses App\Label::__toString, implied, by name
+	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
@@ -93,6 +105,8 @@ App\Letter::send
 	1 App\untyped uses App\Letter::send, written, by name
 	2 App\shows uses App\Label::__toString, implied, certain
 	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Plan::keys uses App\Label::__toString, implied, by name
+	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
@@ -174,6 +188,8 @@ App\Label
 	1 App\shows uses App\Label, written, certain
 	1 App\shows uses App\Label::__toString, implied, certain
 	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Plan::keys uses App\Label::__toString, implied, by name
+	3 App\plans uses App\Plan::keys, written, certain
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
 App\Label::__construct
@@ -185,10 +201,14 @@ App\Label::sender
 	1 App\Label::__toString uses App\Label::sender, written, certain
 	2 App\shows uses App\Label::__toString, implied, certain
 	2 App\fetches uses App\Label::__toString, implied, by name
+	2 App\Plan::keys uses App\Label::__toString, implied, by name
+	3 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 App\Label::__toString
 	1 App\shows uses App\Label::__toString, implied, certain
 	1 App\fetches uses App\Label::__toString, implied, by name
+	1 App\Plan::keys uses App\Label::__toString, implied, by name
+	2 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
@@ -215,6 +235,88 @@ App\LateJob::late
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
+App\Plan
+	1 App\Plan::sizes uses App\Plan, written, certain
+	1 App\Plan::sizes uses App\Plan, written, certain
+	1 App\Plan::sizes uses App\Plan, written, certain
+	1 App\Plan::sizes uses App\Plan, written, certain
+	1 App\Plan::counts uses App\Plan, written, certain
+	1 App\Plan::counts uses App\Plan, written, certain
+	1 App\Plan::counts uses App\Plan, written, certain
+	1 App\Plan::counts uses App\Plan, written, certain
+	1 App\Plan::keys uses App\Plan, written, certain
+	1 App\Plan::keys uses App\Plan, written, certain
+	1 App\Plan::keys uses App\Plan, written, certain
+	1 App\Plan::keys uses App\Plan, written, certain
+	1 App\BigPlan uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan, written, certain
+	1 App\plans uses App\Plan::counts, written, certain
+	1 App\plans uses App\Plan::keys, written, certain
+	1 App\plans uses App\Plan::sizes, written, certain
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\Plan::size
+	1 App\Plan::sizes uses App\Plan::size, written, certain
+	1 App\plans uses App\Plan::size, written, certain
+	1 App\plans uses App\Plan::sizes, written, certain
+	open in App\evaluates: code made at run time
+App\Plan::made
+	1 App\Plan::counts uses App\Plan::made, written, certain
+	1 App\Plan::counts uses App\Plan::made, written, certain
+	2 App\plans uses App\Plan::counts, written, certain
+	open in App\evaluates: code made at run time
+App\Plan::KEY
+	1 App\Plan::keys uses App\Plan::KEY, written, certain
+	1 App\Plan::keys uses App\Plan::KEY, written, certain
+	2 App\plans uses App\Plan::keys, written, certain
+	open in App\evaluates: code made at run time
+App\Plan::own
+	1 App\Plan::sizes uses App\Plan::own, written, certain
+	2 App\plans uses App\Plan::sizes, written, certain
+	open in App\evaluates: code made at run time
+App\Plan::sizes
+	1 App\plans uses App\Plan::sizes, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Plan::counts
+	1 App\plans uses App\Plan::counts, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\Plan::keys
+	1 App\plans uses App\Plan::keys, written, certain
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\BigPlan
+	open in App\builds: computed name
+	open in App\evaluates: code made at run time
+App\BigPlan::size
+	1 App\Plan::sizes uses App\BigPlan::size, written, possible
+	1 App\plans uses App\BigPlan::size, written, possible
+	1 App\plans uses App\Plan::sizes, written, certain
+	open in App\evaluates: code made at run time
+App\BigPlan::made
+	1 App\Plan::counts uses App\BigPlan::made, written, possible
+	2 App\plans uses App\Plan::counts, written, certain
+	open in App\evaluates: code made at run time
+App\BigPlan::KEY
+	1 App\Plan::keys uses App\BigPlan::KEY, written, possible
+	2 App\plans uses App\Plan::keys, written, certain
+	open in App\evaluates: code made at run time
+App\BigPlan::own
+	open in App\evaluates: code made at run time
 App\main
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
@@ -253,6 +355,8 @@ App\fold
 	2 App\later uses class@anonymous/src/app.php:1133::run, written, certain
 	3 App\shows uses App\Label::__toString, implied, certain
 	3 App\fetches uses App\Label::__toString, implied, by name
+	3 App\Plan::keys uses App\Label::__toString, implied, by name
+	4 App\plans uses App\Plan::keys, written, certain
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
@@ -328,6 +432,10 @@ App\names
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere
 App\dispatches
+	open in App\evaluates: code made at run time
+	open in App\keeps: callable from elsewhere
+	open in App\open: callable from elsewhere
+App\plans
 	open in App\evaluates: code made at run time
 	open in App\keeps: callable from elsewhere
 	open in App\open: callable from elsewhere

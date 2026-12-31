@@ -290,7 +290,7 @@ func (f *flowReader) called(n ast.Node, use analyzer.Use) {
 	if use.Class == token.TextNone || runsNamed(n, f.seen.Src) {
 		return
 	}
-	overrides, _ := f.in.Overrides(use.Class, use.Name)
+	overrides, _ := f.in.Overrides(use.Class, symbols.Method, use.Name)
 	for _, look := range overrides {
 		if m := look.Member(); m.Flags()&symbols.Abstract == 0 && m.File().Path() != builtins.Path {
 			f.runsMember(n, use, m)

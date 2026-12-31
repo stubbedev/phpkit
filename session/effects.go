@@ -306,7 +306,7 @@ func (e effectSite) method(use analyzer.Use, of analyzer.Declared) {
 	if runsNamed(e.node, e.seen.Src) {
 		return
 	}
-	overrides, all := e.in.Overrides(use.Class, use.Name)
+	overrides, all := e.in.Overrides(use.Class, symbols.Method, use.Name)
 	for _, look := range overrides {
 		if m := look.Member(); m.Flags()&symbols.Abstract == 0 {
 			e.run(codeOf(m, false))
@@ -317,7 +317,7 @@ func (e effectSite) method(use analyzer.Use, of analyzer.Declared) {
 	}
 }
 
-// runsNamed tells whether a node calls a method of the very class it names, not of a
+// runsNamed tells whether a node uses a member of the very class it names, not of a
 // subclass.
 func runsNamed(node ast.Node, src string) bool {
 	var class ast.Expr
@@ -329,6 +329,10 @@ func runsNamed(node ast.Node, src string) bool {
 		}
 	case ast.KindStaticCall:
 		class = ast.Narrow[ast.StaticCall](node).Class()
+	case ast.KindStaticPropertyFetch:
+		class = ast.Narrow[ast.StaticPropertyFetch](node).Class()
+	case ast.KindClassConstFetch:
+		class = ast.Narrow[ast.ClassConstFetch](node).Class()
 	default:
 		return false
 	}

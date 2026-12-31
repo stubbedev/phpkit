@@ -39,13 +39,13 @@ classes using a trait, directly or through other traits, and
 
 `Subtypes` lists the classes, interfaces and enums that extend or implement
 one, through others and through names given by `class_alias` too, and
-`Overrides` the methods that may run in place of one when the object is of a
-subtype. `Having` lists the classes whose objects have a method. All tell whether that is
+`Overrides` the methods, properties or constants that take the place of one when the object is
+of a subtype. `Having` lists the classes whose objects have a method. All tell whether that is
 all of them: it is not while classes are read on demand. `Below` gives the users of a
 trait too, and each declaration of a name that is declared more than once.
 
 ```go
-overrides, all := cb.Overrides(`App\Shape`, "area")
+overrides, all := cb.Overrides(`App\Shape`, symbols.Method, "area")
 for _, look := range overrides {
 	fmt.Println(look.Declaring().Name(), look.Member().File().Path())
 }

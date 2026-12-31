@@ -15,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -235,7 +236,7 @@ func TestSubtypesAndOverrides(t *testing.T) {
 			t.Errorf(errSubtypes, c[0], got, all, c[2])
 		}
 		var by []string
-		overrides, all := cb.Overrides(c[0], c[1])
+		overrides, all := cb.Overrides(c[0], symbols.Method, c[1])
 		for _, look := range overrides {
 			by = append(by, listedName(look.Declaring().Name()))
 		}

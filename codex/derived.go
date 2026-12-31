@@ -478,19 +478,23 @@ func (c *Codebase) aliasesOf() map[string][]string {
 	return of
 }
 
-// Overrides gives the methods with a body that run in place of the one that Class.Method
-// finds, when the object is of a subtype: those of the subtypes or of the traits they use.
-// It tells whether these are all of the project, as Subtypes does.
-func (c *Codebase) Overrides(class, method string) (overrides []Lookup, all bool) {
+// Overrides gives the members that take the place of the one that Class.Member finds, when the
+// object is of a subtype: those of the subtypes or of the traits they use. An abstract one takes
+// no place, and nothing takes that of a private one. It tells whether these are all of the
+// project, as Subtypes does.
+func (c *Codebase) Overrides(class string, kind symbols.MemberKind, name string) (overrides []Lookup, all bool) {
 	subtypes, all := c.Subtypes(class)
 	seen := map[Member]struct{}{}
 	if k, ok := c.Class(class); ok {
-		if own, ok := k.Method(method); ok {
+		if own, ok := k.Member(kind, name); ok {
+			if own.Visibility() == symbols.Private && !own.Abstract() && k.Decl().Kind() != symbols.Trait {
+				return nil, all
+			}
 			seen[own.Member()] = struct{}{}
 		}
 	}
 	for _, sub := range subtypes {
-		look, ok := sub.Method(method)
+		look, ok := sub.Member(kind, name)
 		if !ok || look.Member().Flags()&symbols.Abstract != 0 || look.Declaring().Kind() == symbols.Interface {
 			continue
 		}

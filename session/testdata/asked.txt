@@ -39,7 +39,7 @@ Codebase.NamesCallable callable
 Codebase.NamesClass class
 Codebase.OnlyClass class
 Codebase.OnlyFunction function
-Codebase.Overrides class member
+Codebase.Overrides class member-kind member
 Codebase.Property class member
 Codebase.ReadsBodies - "notes a file for good"
 Codebase.ReadsMembers - "notes what a class declares"
