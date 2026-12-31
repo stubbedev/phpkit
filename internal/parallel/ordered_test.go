@@ -1,8 +1,10 @@
 package parallel_test
 
 import (
+	"errors"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,8 +15,14 @@ const (
 	errOrder   = "got %d with value %d, want %d"
 	errCount   = "used %d of %d values"
 	errCostly  = "began with %v, want the costliest %v"
+	errPanic   = "panicked with %v, want %v with the stack of %s"
 	costliest  = 32
 	costlyStep = 97
+	panicsAt   = 4000
+	panicItems = 10000
+	// panicWorkers is fixed for a machine with one core to have several goroutines as well.
+	panicWorkers = 4
+	panicFrame   = "parallel_test.breaks"
 )
 
 func slowSquare(i int) int {
@@ -65,4 +73,41 @@ func TestOrderedByCostBeginsWithTheCostliest(t *testing.T) {
 	if !slices.Equal(begun[:costliest], want) {
 		t.Errorf(errCostly, begun[:costliest], want)
 	}
+}
+
+// breaks panics for one value with that value.
+func breaks(i int) {
+	if i == panicsAt {
+		panic(i)
+	}
+}
+
+// TestPanicsReachTheCaller has something panic in a worker while others wait for room.
+func TestPanicsReachTheCaller(t *testing.T) {
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(panicWorkers))
+	makes := func(i int) int { breaks(i); return i }
+	uses := func(i, _ int) { breaks(i) }
+	for _, run := range []func(){
+		func() { parallel.For(panicItems, 1, func(int) func(int) { return breaks }) },
+		func() { parallel.Ordered(panicItems, makes, func(int, int) {}) },
+		func() { parallel.Ordered(panicItems, slowSquare, uses) },
+		func() { parallel.OrderedByCost(costsOf(panicItems), makes, func(int, int) {}) },
+		func() {
+			parallel.For(costlyStep, 1, func(int) func(int) {
+				return func(int) { parallel.For(panicItems, 1, func(int) func(int) { return breaks }) }
+			})
+		},
+	} {
+		err := panicOf(run)
+		var p *parallel.Panic
+		if !errors.As(err, &p) || p.Value != panicsAt || !strings.Contains(p.Error(), panicFrame) {
+			t.Errorf(errPanic, err, panicsAt, panicFrame)
+		}
+	}
+}
+
+func panicOf(run func()) (err error) {
+	defer func() { err, _ = recover().(error) }()
+	run()
+	return nil
 }

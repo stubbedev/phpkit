@@ -43,11 +43,17 @@ func ordered[T any](n int, first []int, produce func(i int) T, use func(i int, m
 	}
 	For(n, 1, func(int) func(int) {
 		return func(at int) {
+			finished := false
+			defer func() {
+				if !finished {
+					o.abandon()
+				}
+			}()
 			i := order[at]
-			if at >= len(first) {
-				o.await(i)
+			if at < len(first) || o.await(i) {
+				o.deliver(i, produce(i), use)
 			}
-			o.deliver(i, produce(i), use)
+			finished = true
 		}
 	})
 }
@@ -64,6 +70,8 @@ type delivery[T any] struct {
 	first      map[int]*slot[T]
 	next       int
 	delivering bool
+	// abandoned is set when a value will never come, as what makes or uses one panicked.
+	abandoned bool
 }
 
 func newDelivery[T any](ahead int, first []int) *delivery[T] {
@@ -83,12 +91,28 @@ func (o *delivery[T]) place(i int) *slot[T] {
 	return &o.ahead[i%len(o.ahead)]
 }
 
-func (o *delivery[T]) await(i int) {
+// await waits until there is room for a value, and tells whether there is still any use for it.
+func (o *delivery[T]) await(i int) bool {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	for i >= o.next+len(o.ahead) {
+	for i >= o.next+len(o.ahead) && !o.abandoned {
 		o.moved.Wait()
 	}
+	return !o.abandoned
+}
+
+func (o *delivery[T]) abandon() {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	o.abandoned = true
+	o.moved.Broadcast()
+}
+
+// hand lends the lock that is held while the next value is used, which may panic.
+func (o *delivery[T]) hand(use func(i int, made T), due T) {
+	o.mu.Unlock()
+	defer o.mu.Lock()
+	use(o.next, due)
 }
 
 func (o *delivery[T]) deliver(i int, made T, use func(i int, made T)) {
@@ -99,16 +123,14 @@ func (o *delivery[T]) deliver(i int, made T, use func(i int, made T)) {
 		return
 	}
 	o.delivering = true
-	for {
+	for !o.abandoned {
 		held := o.place(o.next)
 		if !held.ready {
 			break
 		}
 		due := held.made
 		*held = slot[T]{}
-		o.mu.Unlock()
-		use(o.next, due)
-		o.mu.Lock()
+		o.hand(use, due)
 		o.next++
 		o.moved.Broadcast()
 	}
