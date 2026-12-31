@@ -35,6 +35,7 @@ class Unknown
         Storage::disk(Disk::Lost);
         Route::middleware(['auth:admin', 'audit']);
         app('store.tills');
+        app('ledgers');
         __('cart.ful');
     }
 }

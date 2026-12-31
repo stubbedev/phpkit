@@ -82,6 +82,7 @@ class Known
         app('path.base');
         app('env');
         app('filesystem');
+        app('ledger');
         app(Names::class);
         App::make('config');
         Auth::guard('web');

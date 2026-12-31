@@ -116,13 +116,21 @@ func (k nameCheck) guard(name string) analyzer.Guard {
 	return analyzer.Guard{Topic: k.check.Kind.String(), Subject: name}
 }
 
+func (k nameCheck) isClass(name string) bool {
+	if !k.check.Classes {
+		return false
+	}
+	_, is := k.in.Class(name)
+	return is
+}
+
 func (k nameCheck) CheckCall(c analyzer.Call) {
 	for i, arg := range c.Args {
 		if !k.taker.Takes(i) || c.Names[i] != token.TextNone || k.check.Optional != nil && k.check.Optional(c, i) {
 			continue
 		}
 		k.names(arg, func(name string) {
-			if !c.Guarded(k.guard(name)) && k.s.lacks(k.check, name, c.File().Scan.Path()) && (!k.check.Nullable || !beforeCoalesce(c)) {
+			if !c.Guarded(k.guard(name)) && !k.isClass(name) && k.s.lacks(k.check, name, c.File().Scan.Path()) && (!k.check.Nullable || !beforeCoalesce(c)) {
 				c.Report(k.check.Code, i, name)
 			}
 		})
@@ -168,7 +176,7 @@ func (s *Session) checkNames(cb *codex.Codebase) analyzer.Extender {
 					case !one.concerns():
 					case slices.Contains(check.Asking, t.Function):
 						out.Guards = append(out.Guards, askedName{one})
-					case !slices.Contains(check.Lacking, t.Function):
+					case !slices.Contains(check.Allowing, t.Function):
 						out.Checks = append(out.Checks, one)
 					}
 				}

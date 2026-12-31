@@ -34,8 +34,10 @@ app/Unknown.php
 	36: configuration key "auth.guards.admin" does not exist "['auth:admin', 'audit']"
 	36: middleware "audit" does not exist "['auth:admin', 'audit']"
 	37: nothing is bound as "store.tills" in the container "'store.tills'"
-	38: translation "cart.ful" does not exist "'cart.ful'"
+	38: nothing is bound as "ledgers" in the container "'ledgers'"
+	39: translation "cart.ful" does not exist "'cart.ful'"
 app/View/Components/UserCard.php
+app/aliases.php
 bootstrap/app.php
 	7: method Illuminate\Foundation\Application::configure() does not exist "Application::configure(basePath: dirname(__DIR__))"
 	16: method Illuminate\Foundation\Configuration\Middleware::alias() does not exist "$middleware->alias(['audited' => \\Store\\Http\\Middleware\\Audit::class])"

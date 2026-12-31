@@ -30,6 +30,8 @@ A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](ana
 | `symfony-undefined-option` | `symfonyConsole.optionNotFound` |  |
 | `symfony-unknown-route` |  |  |
 | `symfony-unknown-service` | `symfonyContainer.serviceNotFound` |  |
+| `twig-unknown-block` |  |  |
+| `twig-unknown-macro` |  |  |
 | `twig-unknown-template` |  |  |
 | `wordpress-action-return` | `return.void` |  |
 | `wordpress-filter-return` | `return.missing` |  |
@@ -54,12 +56,6 @@ A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](ana
 | `disallowed-named-argument` | `argument.named` | `NamedArgumentNotAllowed` |
 | `disallowed-subtype` | `class.disallowedSubtype`, `enum.disallowedSubtype`, `interface.disallowedSubtype` | `InheritorViolation` |
 | `discarded-result` | `callable.resultDiscarded`, `function.resultDiscarded`, `method.resultDiscarded`, `staticMethod.resultDiscarded` |  |
-| `doctrine-count-argument` | `doctrine.countArgument` |  |
-| `doctrine-dql` | `doctrine.dql` |  |
-| `doctrine-find-by-argument` | `doctrine.findByArgument` |  |
-| `doctrine-find-one-by-argument` | `doctrine.findOneByArgument` |  |
-| `doctrine-magic-finder` | `method.notFound` |  |
-| `drupal-dependency-injection` | `globalDrupalDependencyInjection.useDependencyInjection` |  |
 | `duplicate-argument` | `argument.duplicate` | `InvalidNamedArgument` |
 | `duplicate-array-key` | `array.duplicateKey` | `DuplicateArrayKey` |
 | `duplicate-declaration` | `class.nameInUse`, `closure.useDuplicate`, `enum.nameInUse`, `interface.nameInUse`, `parameter.duplicate`, `trait.nameInUse`, `use.nameInUse` | `DuplicateClass`, `DuplicateConstant`, `DuplicateEnumCase`, `DuplicateParam`, `DuplicateProperty` |
@@ -119,7 +115,6 @@ A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](ana
 | `invalid-type-alias` | `typeAlias.duplicate`, `typeAlias.importedTemplateType`, `typeAlias.invalidName`, `typeAlias.invalidType`, `typeAlias.shadowTemplate`, `typeAlias.unresolvableType` |  |
 | `invalid-unset` | `unset.hookedProperty`, `unset.possiblyHookedProperty`, `unset.readOnlyPropertyByPhpDoc`, `unset.readOnlyProperty` | `InaccessibleProperty` |
 | `invalid-variable-name` | `assign.this`, `closure.useSuperGlobal`, `closure.useThis`, `global.this`, `parameter.superglobal`, `parameter.this`, `static.this` | `InvalidScope` |
-| `laravel-unknown-view` |  |  |
 | `less-visible-override` | `method.visibility` | `OverriddenMethodAccess` |
 | `mismatched-placeholders` | `argument.fscanf`, `argument.printf`, `argument.sprintf`, `argument.sscanf`, `argument.vprintf`, `argument.vsprintf` | `TooFewArguments`, `TooManyArguments` |
 | `missing-argument` | `argument.missing` | `TooFewArguments` |
@@ -137,11 +132,6 @@ A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](ana
 | `not-an-attribute` | `attribute.enum`, `attribute.interface`, `attribute.notAttribute`, `attribute.trait` | `InvalidAttribute` |
 | `outside-class-scope` | `class.noParent`, `outOfClass.parent`, `outOfClass.self`, `outOfClass.static`, `parameter.noParent`, `return.noParent` | `InvalidParent`, `NonStaticSelfCall`, `ParentNotFound` |
 | `override-final-method` | `method.parentMethodFinalByPhpDoc`, `method.parentMethodFinal` | `MethodSignatureMismatch` |
-| `phpunit-data-provider-class` | `phpunit.dataProviderClass` |  |
-| `phpunit-data-provider-method` | `phpunit.dataProviderMethod` |  |
-| `phpunit-data-provider-public` | `phpunit.dataProviderPublic` |  |
-| `phpunit-data-provider-return` |  |  |
-| `phpunit-data-provider-static` | `phpunit.dataProviderStatic` |  |
 | `piped-reference` | `pipe.byRef` | `InvalidPassByReference` |
 | `prefixed-class` | `class.prefixed` |  |
 | `readonly-mismatch` | `class.nonReadOnly`, `class.readOnly` | `InvalidExtendClass` |
@@ -149,16 +139,9 @@ A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](ana
 | `required-after-optional` | `parameter.requiredAfterOptional` | `DeprecatedSyntax` |
 | `skipped-argument` | `argument.unknownDefaultValue` | `TooFewArguments` |
 | `static-call-to-instance-method` | `method.staticCall`, `staticMethod.nonStatic` | `InvalidStaticInvocation`, `NonStaticSelfCall` |
-| `symfony-private-service` | `symfonyContainer.privateService` |  |
-| `symfony-undefined-argument` | `symfonyConsole.argumentNotFound` |  |
-| `symfony-undefined-option` | `symfonyConsole.optionNotFound` |  |
-| `symfony-unknown-service` | `symfonyContainer.serviceNotFound` |  |
 | `too-few-arguments` | `arguments.count` | `TooFewArguments` |
 | `too-many-arguments` | `arguments.count`, `attribute.noConstructor`, `new.noConstructor` | `TooManyArguments` |
 | `trait-constant-access` | `classConstant.onTrait` | `ConstantDeclarationInTrait` |
-| `twig-unknown-block` |  |  |
-| `twig-unknown-macro` |  |  |
-| `twig-unknown-template` |  |  |
 | `undefined-type-alias` | `typeAlias.notFound` | `InvalidTypeImport` |
 | `undefined-variable` | `unset.variable`, `variable.undefined` | `InvalidScope`, `PossiblyUndefinedGlobalVariable`, `PossiblyUndefinedVariable`, `UndefinedGlobalVariable`, `UndefinedVariable` |
 | `undetermined-template` | `method.templateTypeNotInParameter` |  |
@@ -173,10 +156,6 @@ A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](ana
 | `useless-void-cast` | `callable.inVoidCast`, `function.inVoidCast`, `method.inVoidCast`, `staticMethod.inVoidCast` |  |
 | `void-result-used` | `callable.void`, `function.void`, `method.void`, `staticMethod.void` | `AssignmentToVoid`, `InvalidReturnStatement` |
 | `weaker-assert-tag` | `method.childAssertType` |  |
-| `wordpress-action-return` | `return.void` |  |
-| `wordpress-filter-return` | `return.missing` |  |
-| `wordpress-hook-arguments` | `arguments.count` |  |
-| `wordpress-hook-param-count` | `paramTag.count` |  |
 
 ## Level 1
 

@@ -125,9 +125,11 @@ type Segment struct {
 type Check struct {
 	Kind Kind
 	Code analyzer.Code
-	// Asking are the functions that tell whether there is a name, and Lacking the others that take one
+	// Asking are the functions that tell whether there is a name, and Allowing the others that take one
 	// that there need not be.
-	Asking, Lacking []string
+	Asking, Allowing []string
+	// Classes tells that the name of a class may be given as well.
+	Classes bool
 	// Nullable tells that a name which is not there gives null, so that ?? may stand behind the call.
 	Nullable bool
 	// Optional tells whether a call goes on without the name that it is given at a place.

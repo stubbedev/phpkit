@@ -39,11 +39,11 @@ var (
 func checks() []naming.Check {
 	has := []string{methodHas}
 	return []naming.Check{
-		{Kind: naming.Route, Code: unknownRoute, Asking: has, Lacking: []string{methodCurrentRouteName}},
-		{Kind: naming.Config, Code: unknownConfig, Asking: has, Lacking: list(configChanges), Nullable: true, Optional: hasDefault, Sayable: inKnownGroup},
+		{Kind: naming.Route, Code: unknownRoute, Asking: has, Allowing: []string{methodCurrentRouteName}},
+		{Kind: naming.Config, Code: unknownConfig, Asking: has, Allowing: list(configChanges), Nullable: true, Optional: hasDefault, Sayable: inKnownGroup},
 		{Kind: naming.Translation, Code: unknownTranslation, Asking: []string{methodHas, methodHasForLocale}, Sayable: inKnownGroup},
-		{Kind: naming.Middleware, Code: unknownMiddleware, Sayable: noClass},
-		{Kind: naming.Service, Code: unknownBinding, Asking: []string{methodBound, methodHas}, Sayable: noClass},
+		{Kind: naming.Middleware, Code: unknownMiddleware, Classes: true, Sayable: noClass},
+		{Kind: naming.Service, Code: unknownBinding, Asking: []string{methodBound, methodHas}, Classes: true, Sayable: noClass},
 	}
 }
 
@@ -56,7 +56,7 @@ func inKnownGroup(name string, known func(string) bool) bool {
 	return ok && key != token.TextNone && !strings.Contains(name, keyWildcard) && known(group)
 }
 
-// noClass tells whether a name cannot be that of a class, which may be used without a name of its own.
+// noClass tells whether a name does not look like that of a class, of which others tell when it is not there.
 func noClass(name string, _ func(string) bool) bool {
 	return name != token.TextNone && !strings.Contains(name, token.TextNamespaceSeparator) && token.ToLowerASCII(name[:1]) == name[:1]
 }
