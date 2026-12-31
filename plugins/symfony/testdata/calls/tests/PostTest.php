@@ -12,5 +12,7 @@ final class PostTest extends WebTestCase
         $client->request('GET', '/posts/' . $id);
         $client->request('GET', '/status/json?full=1');
         $client->request('POST', '/posts/7/pay');
+        $client->request('GET', '/archive/1999');
+        $client->request('POST', '/archive/old');
     }
 }

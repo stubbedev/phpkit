@@ -1,1 +1,1 @@
-{"packages": [{"name": "symfony/framework-bundle", "install-path": "../symfony/framework-bundle"}]}
+{"packages": [{"name": "symfony/framework-bundle", "install-path": "../symfony/framework-bundle"}, {"name": "twig/twig", "install-path": "../twig/twig"}, {"name": "symfony/twig-bundle", "install-path": "../symfony/twig-bundle", "require": {"twig/twig": "^3"}}]}

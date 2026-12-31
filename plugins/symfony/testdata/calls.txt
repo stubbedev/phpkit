@@ -6,6 +6,12 @@ App\Command\ImportCommand::execute
 	src/Command/Nightly.php:13 command app:import certain
 App\Command\Nightly::clean
 	src/Command/Nightly.php:8 schedule certain
+App\Controller\ArchiveController::year
+	src/Controller/ArchiveController.php:13 route App\Controller\ArchiveController::year certain
+	tests/PostTest.php:15 route GET /archive/1999 certain
+App\Controller\ArchiveController::old
+	src/Controller/ArchiveController.php:20 route App\Controller\ArchiveController::old certain
+	tests/PostTest.php:16 route POST /archive/old certain
 App\Controller\PostController::__construct
 	src/Controller/PostController.php:22 route App\Controller\PostController::show certain
 	src/Controller/PostController.php:30 route App\Controller\PostController::pay certain
@@ -20,6 +26,7 @@ App\Controller\PostController::pay
 App\Controller\Status::index
 	config/routes.yaml:1 route App\Controller\Status::index certain
 	src/Controller/PostController.php:37 route certain
+	templates/archive.html.twig:1 route certain
 	tests/PostTest.php:13 route GET /status/json certain
 App\Controller\Status::__invoke
 	config/routes.yaml:6 route App\Controller\Status::__invoke certain
@@ -84,6 +91,8 @@ App\Validator\EvenValidator::validate
 entry App\Command\ImportCommand::configure
 entry App\Command\ImportCommand::execute
 entry App\Command\Nightly::clean
+entry App\Controller\ArchiveController::old
+entry App\Controller\ArchiveController::year
 entry App\Controller\PostController::__construct
 entry App\Controller\PostController::pay
 entry App\Controller\PostController::show

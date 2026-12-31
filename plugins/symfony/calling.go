@@ -167,6 +167,8 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 		},
 		Code: []calling.Code{
 			{In: attributesRoutes, Read: runsRoutes},
+			{In: annotatesRoutes, Read: annotatedRoutes},
+			{In: embedsControllers, Read: app.embeddedControllers},
 			{In: func(_, src string) bool {
 				return strings.Contains(src, methodRequest) || strings.Contains(src, methodXHR)
 			}, Read: requests},

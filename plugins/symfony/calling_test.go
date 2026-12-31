@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/internal/callingtest"
 	"github.com/stubbedev/phpkit/plugins/symfony"
+	"github.com/stubbedev/phpkit/plugins/twig"
 )
 
 const (
@@ -12,4 +13,6 @@ const (
 	callsGolden = "testdata/calls.txt"
 )
 
-func TestCalls(t *testing.T) { callingtest.Check(t, callsApp, callsGolden, symfony.Plugin()) }
+func TestCalls(t *testing.T) {
+	callingtest.Check(t, callsApp, callsGolden, symfony.Plugin(), twig.Plugin())
+}
