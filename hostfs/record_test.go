@@ -1,6 +1,7 @@
 package hostfs_test
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"os"
@@ -17,6 +18,7 @@ const (
 	otherLine   = "<?php echo 2;"
 	settle      = 60 * time.Millisecond
 	errChanges  = "%s: %q changed, want %q"
+	errGoesOn   = "a recording that goes on from a record is of something else"
 	errKnown    = "what changed since a damaged record is known"
 	asRecorded  = "as recorded"
 	stranger    = "a file nobody asked for beside one that was missing"
@@ -115,6 +117,14 @@ func TestRecordings(t *testing.T) {
 			record, err := recording.Encode()
 			if err != nil {
 				t.Fatal(err)
+			}
+			// One that goes on from a record is of the same.
+			later := hostfs.Record(hostfs.OS())
+			if !later.GoOn(record) {
+				t.Error(errGoesOn)
+			}
+			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
+				t.Error(errGoesOn, err)
 			}
 			c.do(t, at)
 			var want []string

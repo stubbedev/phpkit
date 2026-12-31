@@ -175,18 +175,11 @@ func encodeRecords(paths []string, records []recorded, directories int) []byte {
 // names in them, and what is there now or is gone. The record has to begin at a multiple of 8 bytes. What a damaged one is
 // of is not known, or one of another build of phpkit.
 func Changes(fsys fs.FS, record []byte) (paths []string, known bool) {
-	var head recordHeader
-	begins := len(memory.BorrowValueBytes(&head))
-	if copy(memory.BorrowValueBytes(&head), record) < begins || head.schema != recordSchema() || head.sum != cache.Checksum(record[begins:]) {
+	records, all, directories, known := recordsOf(record)
+	if !known {
 		return nil, false
 	}
-	texts := begins + int(head.count)*len(memory.BorrowValueBytes(&recorded{}))
-	records := memory.BorrowSlice[recorded](record[begins:texts])
-	all, text := make([]string, len(records)), memory.BorrowString(record[texts:])
-	for i, of := range records {
-		all[i], text = text[:of.length], text[of.length:]
-	}
-	same := make([]bool, head.directories)
+	same := make([]bool, directories)
 	for i := range same {
 		now := look(fsys, all[i], records[i].asked)
 		same[i] = now.there && now.stamp == records[i].stamp
@@ -202,6 +195,36 @@ func Changes(fsys fs.FS, record []byte) (paths []string, known bool) {
 		}
 	}
 	return paths, true
+}
+
+// GoOn has the recording note all that a record is of, for what goes on from what was made of that. It tells whether that is
+// known, as Changes does.
+func (r *Recording) GoOn(record []byte) (known bool) {
+	records, paths, directories, known := recordsOf(record)
+	r.lock.Lock()
+	defer r.lock.Unlock()
+	for i := directories; i < len(records); i++ {
+		r.asked[strings.Clone(paths[i])] |= records[i].asked &^ missing
+	}
+	return known
+}
+
+// recordsOf gives the records of a record that is whole, with their paths, of which so many are directories in which
+// something was missing.
+func recordsOf(record []byte) (records []recorded, paths []string, directories int, whole bool) {
+	var head recordHeader
+	begins := len(memory.BorrowValueBytes(&head))
+	if copy(memory.BorrowValueBytes(&head), record) < begins || head.schema != recordSchema() || head.sum != cache.Checksum(record[begins:]) {
+		return nil, nil, 0, false
+	}
+	texts := begins + int(head.count)*len(memory.BorrowValueBytes(&recorded{}))
+	records = memory.BorrowSlice[recorded](record[begins:texts])
+	paths = make([]string, len(records))
+	text := memory.BorrowString(record[texts:])
+	for i, of := range records {
+		paths[i], text = text[:of.length], text[of.length:]
+	}
+	return records, paths, int(head.directories), true
 }
 
 // isStill tells whether what is at the path is as it was. Same tells which of the directories are that things were

@@ -117,15 +117,8 @@ const recordLength = 8
 // of 8 bytes. What changed is not known if that is the environment or the home of the user, or of a damaged record or one of
 // another build of phpkit.
 func Changes(host Host, record []byte) (paths []string, known bool) {
-	if len(record) < recordLength {
-		return nil, false
-	}
-	files, length := record[recordLength:], binary.LittleEndian.Uint64(record)
-	if length > uint64(len(files)) {
-		return nil, false
-	}
-	var all []asked
-	if err := json.Unmarshal(files[length:], &all); err != nil {
+	files, all, known := parted(record)
+	if !known {
 		return nil, false
 	}
 	for _, one := range all {
@@ -133,5 +126,33 @@ func Changes(host Host, record []byte) (paths []string, known bool) {
 			return nil, false
 		}
 	}
-	return hostfs.Changes(host.FS, files[:length])
+	return hostfs.Changes(host.FS, files)
+}
+
+// GoOn has the recording note all that a record is of, for what goes on from what was made of that. It tells whether that is
+// known, as Changes does.
+func (r *Recording) GoOn(record []byte) (known bool) {
+	files, all, known := parted(record)
+	if !known {
+		return false
+	}
+	for _, one := range all {
+		r.note(one.question)
+	}
+	return r.files.GoOn(files)
+}
+
+// parted gives the record of the files and what was asked else.
+func parted(record []byte) (files []byte, all []asked, whole bool) {
+	if len(record) < recordLength {
+		return nil, nil, false
+	}
+	files, length := record[recordLength:], binary.LittleEndian.Uint64(record)
+	if length > uint64(len(files)) {
+		return nil, nil, false
+	}
+	if err := json.Unmarshal(files[length:], &all); err != nil {
+		return nil, nil, false
+	}
+	return files[:length], all, true
 }
