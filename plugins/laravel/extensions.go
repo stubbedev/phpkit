@@ -33,6 +33,7 @@ type resolver struct {
 	builders  extension.Memo[types.Type]
 	factories extension.Memo[string]
 	scopes    extension.Memo[modelScopes]
+	passed    extension.Members[passedOn]
 }
 
 const extraArguments = "arguments"
@@ -52,7 +53,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 		r := &resolver{
 			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: app.options, concrete: concrete,
 			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
-			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{},
+			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{}, passed: extension.Members[passedOn]{},
 		}
 		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.columnReturns(), r.collectionReturns(), r.supportReturns(), r.factoryReturns())
 		r.retyped = r.eloquentParameterTypes()
@@ -66,7 +67,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			Methods:        []analyzer.MethodsExtension{r}, Refusals: refusals, Properties: []analyzer.PropertiesExtension{r},
 			ClosureThis:   []analyzer.ClosureThisExtension{macroThis{r}},
 			ClosureParams: extension.ClosureParamTypes(modelEventClosures()),
-			Holders:       collectionHoldings(), Passings: chunkPassings(), Givings: queryGivings(),
+			Holders:       collectionHoldings(), Passings: chunkPassings(), Givings: queryGivings(), Forwardings: r.queryForwardings(),
 			Checks:        extension.Checks(r.viewChecks()),
 			ArrayAccesses: []analyzer.ArrayAccessExtension{r}, Generics: []analyzer.GenericsExtension{r}, Variables: []analyzer.VariablesExtension{r},
 		}
@@ -186,8 +187,16 @@ func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
 	if self.IsNil() {
 		self = r.arena.Named(k.Name(), types.Static)
 	}
-	m, _ := r.mixin(k, name, self)
-	return m
+	m, ok := r.mixin(k, name, self)
+	if ok || !k.Extends(classEloquentBuilder) && !k.Extends(classQueryBuilder) {
+		return m
+	}
+	if m = r.dynamicWhere(name, self); !m.Callable.IsNil() {
+		if look, ok := k.Method(token.TextCall); ok {
+			return extension.Forwarded(k, look, m.Callable)
+		}
+	}
+	return analyzer.ResolvedMethod{}
 }
 
 type forwarding struct {

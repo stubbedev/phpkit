@@ -1,0 +1,13 @@
+{
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Illuminate\\Database\\": "framework/Database/",
+            "Illuminate\\Foundation\\": "../holdings/vendor/laravel/framework/src/Illuminate/Foundation/",
+            "Illuminate\\Support\\": [
+                "framework/Support/",
+                "../holdings/vendor/laravel/framework/src/Illuminate/Support/"
+            ]
+        }
+    }
+}

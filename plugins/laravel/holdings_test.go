@@ -16,6 +16,8 @@ import (
 const (
 	holdingsApp    = "testdata/holdings"
 	replacedApp    = "testdata/holdings_replaced"
+	forwardedApp   = "testdata/forwarded"
+	unforwardedApp = "testdata/forwarded_replaced"
 	holdingsFile   = "app/Digest.php"
 	casesSuffix    = ".cases"
 	foreachValue   = " as $%s)"
@@ -26,7 +28,7 @@ const (
 )
 
 func TestALoopOverACollectionWithItemsRuns(t *testing.T) {
-	for _, app := range []string{holdingsApp, replacedApp} {
+	for _, app := range []string{holdingsApp, replacedApp, forwardedApp, unforwardedApp} {
 		t.Run(filepath.Base(app), func(t *testing.T) { checkEntered(t, app) })
 	}
 }

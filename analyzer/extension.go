@@ -316,6 +316,7 @@ type Extensions struct {
 	Holders        []HolderExtension
 	Passings       []PassingExtension
 	Givings        []GivingExtension
+	Forwardings    []ForwardingExtension
 }
 
 func join(sets ...Extensions) Extensions {
@@ -344,6 +345,7 @@ func join(sets ...Extensions) Extensions {
 		out.Holders = append(out.Holders, s.Holders...)
 		out.Passings = append(out.Passings, s.Passings...)
 		out.Givings = append(out.Givings, s.Givings...)
+		out.Forwardings = append(out.Forwardings, s.Forwardings...)
 	}
 	return out
 }
@@ -438,10 +440,12 @@ type hooks struct {
 	holders        targets[HolderExtension]
 	passers        targets[PassingExtension]
 	givers         targets[GivingExtension]
+	forwarders     targets[ForwardingExtension]
 	holderClasses  []Holder
 	held           []HolderExtension
 	passing        []PassingExtension
 	giving         []GivingExtension
+	forwarding     []ForwardingExtension
 	lower          []byte
 	matched        []ReturnTypeExtension
 	writing        []ParameterOutExtension
@@ -470,7 +474,7 @@ func newHooks(e Extensions) hooks {
 		}
 	}
 	return hooks{
-		holders: prepare(e.Holders), passers: prepare(e.Passings), givers: prepare(e.Givings), holderClasses: holders,
+		holders: prepare(e.Holders), passers: prepare(e.Passings), givers: prepare(e.Givings), forwarders: prepare(e.Forwardings), holderClasses: holders,
 		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), parameterTypes: prepare(e.ParameterTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		closureParams: prepare(e.ClosureParams),
 		selfOuts:      prepare(e.SelfOuts), checks: prepare(checks),

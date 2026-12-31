@@ -169,6 +169,8 @@ type declared struct {
 	// sure tells that PHP makes sure of the class of the receiver. It is only found out where a
 	// HolderExtension matters.
 	sure bool
+	// forwarded is where the magic method passes the call on that runs for want of this one.
+	forwarded *forwardedCall
 	// among tells that the receiver may be of another type, or null.
 	among bool
 	// construct tells that the language itself takes the arguments, which it does by value.
@@ -3722,6 +3724,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, on receivedOn, linked bool, s 
 	}
 	d.among = object.NumAtoms() > 1
 	d.sure = a.surelyOn(on.native, d)
+	d.forwarded = a.forwardedBy(d, on.native)
 	a.inferredReceiver(m, name, object, s)
 	a.calledOnObject(m, s)
 	a.staticCalledOn(m, d)
@@ -4785,6 +4788,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	ref, ok := codex.ClassOf(c.Class(), a.src)
 	d.exact = found && ok && (ref.Late == types.Exact || runsExactly(d))
 	d.sure = found && ok
+	if ok {
+		d.forwarded = a.forwardedBy(d, a.arena.Named(k.Name(), types.Exact))
+	}
 	a.constructorCalledStatically(c, name, target)
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
@@ -4815,7 +4821,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			return a.foundMethod(StaticCall, x, args, c.Span())
 		}
 		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
-		return t
+		return a.calledOnHolder(c.Expr(), a.vouchedFor(d), t, s)
 	}
 	if !a.methodGuarded(c.Class(), name, s) {
 		a.provenMethod(StaticCall, k, receiver, look.Name(), c.Span())

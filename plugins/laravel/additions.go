@@ -22,7 +22,7 @@ const (
 )
 
 var (
-	additionNeedles = [...][]byte{[]byte(macroMethod), []byte(mixinMethod), []byte(hasMacroMethod), []byte(hasGlobalMacroMethod), []byte(localMacrosProperty)}
+	additionNeedles = [...][]byte{[]byte(macroMethod), []byte(mixinMethod), []byte(hasMacroMethod), []byte(hasGlobalMacroMethod), []byte(localMacrosProperty), []byte(resolveRelationUsing)}
 	queryBuilders   = [...]string{classQueryBuilder, classJoinClause, classJoinLateral}
 	queryNeedles    = [...][]byte{[]byte(queryNamespace), []byte(token.TextExtends)}
 )

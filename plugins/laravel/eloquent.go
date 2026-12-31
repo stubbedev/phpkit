@@ -364,10 +364,15 @@ func (r *resolver) modelMethod(k codex.Class, name string) analyzer.ResolvedMeth
 			return m
 		}
 	}
-	if extension.HasPrefixFold(name, wherePrefix) {
-		return analyzer.ResolvedMethod{Callable: extension.Variadic(r.arena, dynamicWhereParam, b)}
+	return r.dynamicWhere(name, b)
+}
+
+// dynamicWhere is the method that a query makes up for a name such as whereTitle.
+func (r *resolver) dynamicWhere(name string, query types.Type) analyzer.ResolvedMethod {
+	if !extension.HasPrefixFold(name, wherePrefix) {
+		return analyzer.ResolvedMethod{}
 	}
-	return analyzer.ResolvedMethod{}
+	return analyzer.ResolvedMethod{Callable: extension.Variadic(r.arena, dynamicWhereParam, query)}
 }
 
 func declaresPublic(k codex.Class, method string) bool {

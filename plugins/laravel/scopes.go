@@ -68,8 +68,12 @@ func (s modelScopes) named(name string) (*scope, bool) {
 	return &s[i], true
 }
 
+func (r *resolver) scopesIn(k codex.Class) modelScopes {
+	return r.scopes.Get(k.Name(), func() modelScopes { return scopesOf(k) })
+}
+
 func (r *resolver) scope(k codex.Class, name string) (analyzer.ResolvedMethod, bool) {
-	s, ok := r.scopes.Get(k.Name(), func() modelScopes { return scopesOf(k) }).named(name)
+	s, ok := r.scopesIn(k).named(name)
 	if !ok {
 		return analyzer.ResolvedMethod{}, false
 	}

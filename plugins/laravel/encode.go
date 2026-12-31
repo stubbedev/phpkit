@@ -19,7 +19,7 @@ import (
 
 const (
 	encodingMagic      = "phplrv\x00\x01"
-	encodingFormat     = 5
+	encodingFormat     = 6
 	encodingName       = "file of Laravel findings"
 	headerSize         = int(unsafe.Sizeof(header{}))
 	headerSummed       = int(unsafe.Offsetof(header{}.sum))

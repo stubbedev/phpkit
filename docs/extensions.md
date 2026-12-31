@@ -31,6 +31,7 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | `Holders` | `Holds(Call) Holding` | which items a collection has that a method of another gives |
 | `Passings` | `PassesItems(Call, lambda) (param, bool)` | the parameter of a lambda that always is a collection with items |
 | `Givings` | `GivesNew() bool` | methods that give what their docblocks say, though PHP is not told |
+| `Forwardings` | `Forwards(Call) (Forwarded, bool)` | where `__call` or `__callStatic` passes a call on, and what that gives |
 
 Call hooks also implement `Callees()`, naming functions or class methods
 (matched without case). A container whose `get()` returns the service

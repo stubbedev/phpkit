@@ -117,31 +117,36 @@ func (r *resolver) wholeAncestry(k codex.Class) bool {
 }
 
 func (r *resolver) maybeAdded(name string) bool {
+	return r.maybeAddedTo(name, classEloquentBuilder, classQueryBuilder)
+}
+
+// maybeAddedTo tells whether the application may add a method to one of the classes.
+func (r *resolver) maybeAddedTo(name string, classes ...string) bool {
 	return slices.ContainsFunc(r.app.macros, func(m macro) bool {
-		return strings.EqualFold(m.name, name) && r.addsToBuilders(m.class)
+		return strings.EqualFold(m.name, name) && r.addsTo(m.class, classes)
 	}) || slices.ContainsFunc(r.app.additions, func(a addition) bool {
 		if a.name != token.TextNone && !strings.EqualFold(a.name, name) {
 			return false
 		}
 		if a.maker != token.TextNone {
-			return r.makesBuilder(a.class, a.maker)
+			return r.makes(a.class, a.maker, classes)
 		}
-		return r.addsToBuilders(a.class)
+		return r.addsTo(a.class, classes)
 	})
 }
 
-func (r *resolver) addsToBuilders(class string) bool {
+func (r *resolver) addsTo(class string, classes []string) bool {
 	k, ok := r.cb.Class(class)
 	if !ok {
 		return true
 	}
 	if k.Decl().Kind() == symbols.Trait {
-		return slices.ContainsFunc(r.cb.TraitUsers(k.Name()), func(user codex.TraitUser) bool { return r.builds(r.cb.Declared(user.Class)) })
+		return slices.ContainsFunc(r.cb.TraitUsers(k.Name()), func(user codex.TraitUser) bool { return r.akin(r.cb.Declared(user.Class), classes) })
 	}
-	return r.builds(k)
+	return r.akin(k, classes)
 }
 
-func (r *resolver) makesBuilder(class, maker string) bool {
+func (r *resolver) makes(class, maker string, classes []string) bool {
 	k, ok := r.cb.Class(class)
 	if !ok {
 		return true
@@ -155,15 +160,15 @@ func (r *resolver) makesBuilder(class, maker string) bool {
 		return true
 	}
 	for atom := range made.Atoms() {
-		if atom.Kind() != types.KindNamed || r.addsToBuilders(atom.Class()) {
+		if atom.Kind() != types.KindNamed || r.addsTo(atom.Class(), classes) {
 			return true
 		}
 	}
 	return false
 }
 
-func (r *resolver) builds(k codex.Class) bool {
-	return slices.ContainsFunc([]string{classEloquentBuilder, classQueryBuilder}, func(builder string) bool {
-		return k.Extends(builder) || r.cb.Extends(builder, k.Name())
+func (r *resolver) akin(k codex.Class, classes []string) bool {
+	return slices.ContainsFunc(classes, func(class string) bool {
+		return k.Extends(class) || r.cb.Extends(class, k.Name())
 	})
 }

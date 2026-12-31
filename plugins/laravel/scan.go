@@ -191,6 +191,9 @@ func (found *Findings) methodsAdded(f *phpfile.File, in place, to receiver, meth
 	switch {
 	case f.Is(method, mixinMethod):
 		found.addition(in, to, token.TextNone)
+	case f.Is(method, resolveRelationUsing):
+		name, _ := macroName(f, args)
+		found.addition(in, to, name)
 	case f.Is(method, hasMacroMethod), f.Is(method, hasGlobalMacroMethod):
 		if name, ok := macroName(f, args); ok {
 			found.addition(in, to, name)

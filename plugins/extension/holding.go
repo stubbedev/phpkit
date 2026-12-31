@@ -41,3 +41,13 @@ type Giving struct {
 func (g Giving) Callees() []analyzer.Callee { return g.On }
 
 func (g Giving) GivesNew() bool { return g.New }
+
+// Forwarding tells where magic methods pass calls on.
+type Forwarding struct {
+	On []analyzer.Callee
+	Of func(c analyzer.Call) (analyzer.Forwarded, bool)
+}
+
+func (f Forwarding) Callees() []analyzer.Callee { return f.On }
+
+func (f Forwarding) Forwards(c analyzer.Call) (analyzer.Forwarded, bool) { return f.Of(c) }

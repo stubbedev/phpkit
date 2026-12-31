@@ -75,6 +75,28 @@ type GivingExtension interface {
 	GivesNew() bool
 }
 
+// ForwardingExtension names the __call and __callStatic of classes that pass a call on, and tells
+// where to.
+type ForwardingExtension interface {
+	Targeted
+	// Forwards is asked for a call of a method that the class does not have.
+	Forwards(c Call) (Forwarded, bool)
+}
+
+// Forwarded is what a call leads to that a magic method passes on.
+type Forwarded struct {
+	// To is the method that runs in its place, with the same arguments, unless it has no name.
+	To Callee
+	// Gives is what the call surely gives, or nil where that is what To gives.
+	Gives types.Type
+}
+
+// forwardedCall is what a ForwardingExtension told of a call.
+type forwardedCall struct {
+	to    declared
+	gives types.Type
+}
+
 // heldItems is what is known of the items of a value.
 type heldItems uint8
 
@@ -99,6 +121,42 @@ type holderCall struct {
 
 func (a *Analyzer) followsHolders() bool {
 	return a.features&FeatureFollowFilled != 0 && len(a.hooks.holderClasses) > 0
+}
+
+// forwardedBy gives where the magic method passes a call on that runs for want of the called one.
+// A method that a class only has by a @method tag is none.
+func (a *Analyzer) forwardedBy(d declared, native types.Type) *forwardedCall {
+	if !a.followsHolders() || !a.hooks.forwarders.hooked(d.kind) || d.class == (codex.Class{}) || d.ok && d.member.Origin() != codex.PseudoMethod {
+		return nil
+	}
+	magic := a.declaredMethod(d.kind, d.class, d.receiver, magicCalls[d.kind], d.at)
+	magic.among = d.among
+	magic.sure = a.surelyOn(native, magic)
+	mark := len(a.hooks.forwarding)
+	defer func() { a.hooks.forwarding = a.hooks.forwarding[:mark] }()
+	a.hooks.forwarding = a.hooks.forwarders.appendCalled(a.hooks.forwarding, d.kind, d.class, a.hooks.lowered(magic.name))
+	for _, e := range a.hooks.forwarding[mark:] {
+		if !a.asNamed(e, magic) {
+			continue
+		}
+		c := a.hookCall(Call{Kind: d.kind, Callee: Callee{Class: d.class.Name(), Name: d.name}, Receiver: d.receiver}, nil, d.at)
+		told, ok := e.Forwards(c)
+		a.dropCall(c)
+		if ok {
+			return &forwardedCall{to: a.surelyRuns(told.To, d.at), gives: told.Gives}
+		}
+	}
+	return nil
+}
+
+func (a *Analyzer) surelyRuns(m Callee, at ast.Span) declared {
+	k, ok := a.classNamed(m.Class)
+	if !ok || m.Name == token.TextNone {
+		return declared{}
+	}
+	d := a.declaredMethod(MethodCall, k, a.arena.Named(k.Name(), types.Exact), m.Name, at)
+	d.sure = d.ok
+	return d
 }
 
 // asNamed tells whether the method that runs surely is one that an extension names.
@@ -395,6 +453,12 @@ func (a *Analyzer) holderExtension(d declared) (HolderExtension, bool) {
 
 // vouchedFor is what an extension vouches for that gives what the docblock of a method says.
 func (a *Analyzer) vouchedFor(d declared) calledHolder {
+	if d.forwarded != nil {
+		if gives := d.forwarded.gives; !gives.IsNil() {
+			return calledHolder{known: true, typed: true, native: gives}
+		}
+		d = d.forwarded.to
+	}
 	if !a.followsHolders() || !a.hooks.givers.hooked(d.kind) || d.class == (codex.Class{}) {
 		return calledHolder{}
 	}
@@ -415,6 +479,9 @@ func (a *Analyzer) vouchedFor(d declared) calledHolder {
 
 // passedItems gives the parameter of a lambda, counted from one, that always has items, or 0.
 func (a *Analyzer) passedItems(d declared, i int, args []argument) int {
+	if d.forwarded != nil {
+		d = d.forwarded.to
+	}
 	if !a.followsHolders() || !d.ok {
 		return 0
 	}
@@ -478,6 +545,8 @@ type calledHolder struct {
 	known    bool
 	// typed tells that the call surely gives the classes and the arrays that the docblock says.
 	typed bool
+	// native is what the call surely gives where an extension tells that itself.
+	native types.Type
 }
 
 // callsHolder asks what a method gives, with its arguments evaluated and before it runs.
@@ -528,7 +597,11 @@ func (a *Analyzer) calledOnHolder(call ast.Expr, c calledHolder, t types.Type, s
 		t = a.filledArrays(t)
 	}
 	if c.typed {
-		a.handedItems = holderCall{by: call.ID(), native: a.plainly(t, c.gives&hasItems != 0), held: c.gives}
+		native := c.native
+		if native.IsNil() {
+			native = a.plainly(t, c.gives&hasItems != 0)
+		}
+		a.handedItems = holderCall{by: call.ID(), native: native, held: c.gives}
 	}
 	if c.variable == token.TextNone {
 		return t
