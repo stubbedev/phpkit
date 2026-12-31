@@ -24,9 +24,6 @@ type (
 		is                           bodyFacts
 	}
 
-	// storedAsk tells which file asked another one.
-	storedAsk struct{ of, by uint32 }
-
 	storedAnswer struct{ class, property, is uint32 }
 
 	storedPair struct{ of, with uint32 }
@@ -95,7 +92,8 @@ type work struct {
 	texts    []packedText
 	asks     sharingAsks
 	extended sharingAsks
-	rings    [][]storedAsk
+	// rings are who asked each file.
+	rings    []grouped[uint32]
 	answers  [2][]storedAnswer
 	sums     storedSums
 	read     []uint32
@@ -136,7 +134,7 @@ func (w *work) store(s *storing) {
 	})
 	w.extended.store(s)
 	for _, ring := range w.rings {
-		store(s, ring)
+		storeGroups(s, &ring)
 	}
 	for _, answers := range w.answers {
 		store(s, answers)
@@ -330,13 +328,17 @@ func (g *Graph) work() *work {
 	}
 	w.extended = sharingOf(s.extended)
 	for _, ring := range s.asked.all() {
-		var asks []storedAsk
-		for k := range ring.before {
-			if k.of != k.by {
-				asks = append(asks, storedAsk{places[k.of], places[k.by]})
-			}
+		asks := groups[uint32](len(paths))
+		for k := range ring.all() {
+			asks.count(places[k.of])
 		}
-		slices.SortFunc(asks, storedAsk.compare)
+		asks.arrange()
+		for k := range ring.all() {
+			asks.put(places[k.of], places[k.by])
+		}
+		for i := range paths {
+			slices.Sort(asks.group(uint32(i)))
+		}
 		w.rings = append(w.rings, asks)
 	}
 	told := s.codebase.Answers()
@@ -423,11 +425,4 @@ func (g *Graph) storedRegistered(call registeredCall) storedRegistered {
 		one.leads = g.storedTrigger(*call.Leads)
 	}
 	return one
-}
-
-func (a storedAsk) compare(b storedAsk) int {
-	if a.of != b.of {
-		return int(a.of) - int(b.of)
-	}
-	return int(a.by) - int(b.by)
 }

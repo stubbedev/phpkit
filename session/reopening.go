@@ -195,9 +195,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	extended := restoreAsks(r.more)
 	s.extended = extended.next(uint32(len(extended.of)), uint32(len(extended.own)))
 	for _, ring := range s.asked.all() {
-		for _, k := range restore[storedAsk](r.more) {
-			ring.add(ask(k))
-		}
+		ring.kept = restoreGroups[uint32](r.more)
 	}
 	for _, of := range restore[storedAnswer](r.more) {
 		r.told.Extended = append(r.told.Extended, codex.ExtendedAnswer{Class: r.names[of.class], Is: of.is != 0})

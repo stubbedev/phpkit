@@ -1,6 +1,8 @@
 package session
 
 import (
+	"iter"
+	"maps"
 	"slices"
 	"sync"
 
@@ -16,19 +18,50 @@ type ask struct{ of, by uint32 }
 
 // asked are the asks since each of the files was last to be analysed again. Those of
 // one file are a ring: each gives the file that asked before it, and the file itself,
-// asking for its own bodies, stands for its start and its end.
+// asking for its own bodies, stands for its start and its end. Kept are those of a state, sorted for each file that was
+// asked, but for what the files anew asked then.
 type asked struct {
 	mu     sync.Mutex
 	before map[ask]uint32
+	kept   grouped[uint32]
+	anew   map[uint32]struct{}
 	looked int
 }
 
-func (a *asked) reset() { a.before = map[ask]uint32{} }
+func (a *asked) reset() {
+	a.before, a.kept, a.anew = map[ask]uint32{}, grouped[uint32]{}, map[uint32]struct{}{}
+}
+
+func (a *asked) keeps(k ask) bool {
+	if _, anew := a.anew[k.by]; anew {
+		return false
+	}
+	_, kept := slices.BinarySearch(a.kept.group(k.of), k.by)
+	return kept
+}
+
+// all gives the asks in no order.
+func (a *asked) all() iter.Seq[ask] {
+	return func(yield func(ask) bool) {
+		for of := range max(a.kept.len(), 0) {
+			for _, by := range a.kept.group(uint32(of)) {
+				if _, anew := a.anew[by]; !anew && !yield(ask{uint32(of), by}) {
+					return
+				}
+			}
+		}
+		for k := range a.before {
+			if k.of != k.by && !yield(k) {
+				return
+			}
+		}
+	}
+}
 
 func (a *asked) add(k ask) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if _, ok := a.before[k]; ok || k.of == k.by {
+	if _, ok := a.before[k]; ok || k.of == k.by || a.keeps(k) {
 		return
 	}
 	start := ask{of: k.of, by: k.of}
@@ -205,6 +238,12 @@ func (a *asked) addAsking(r *reach, of uint32) { a.addConcerned(r, of, everyAske
 
 // addConcerned adds those of the files that asked the file something which a change of it concerns.
 func (a *asked) addConcerned(r *reach, of uint32, concerned func(by uint32) bool) {
+	for _, by := range a.kept.group(of) {
+		a.looked++
+		if _, anew := a.anew[by]; !anew && concerned(by) {
+			r.add(by)
+		}
+	}
 	for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
 		if concerned(by) {
 			r.add(by)
@@ -214,6 +253,9 @@ func (a *asked) addConcerned(r *reach, of uint32, concerned func(by uint32) bool
 
 // forget lets go of what the files asked.
 func (a *asked) forget(files map[uint32]struct{}) {
+	if len(a.kept.all) > 0 {
+		maps.Copy(a.anew, files)
+	}
 	for start := range a.before {
 		if start.of != start.by {
 			continue

@@ -185,16 +185,21 @@ func (g *grouped[T]) put(of uint32, value T) {
 // of gives the group of a number, which has nothing where the number came after them.
 func (g *grouped[T]) of(number uint32) iter.Seq[T] {
 	return func(yield func(T) bool) {
-		if int(number) >= g.len() {
-			return
-		}
-		for _, value := range g.all[g.first[number]:g.first[number+1]] {
+		for _, value := range g.group(number) {
 			if !yield(value) {
 				break
 			}
 		}
 		runtime.KeepAlive(g)
 	}
+}
+
+// group is of for who holds on to the groups while it uses this.
+func (g *grouped[T]) group(number uint32) []T {
+	if int(number) >= g.len() {
+		return nil
+	}
+	return g.all[g.first[number]:g.first[number+1]]
 }
 
 // len gives how many groups there are.
