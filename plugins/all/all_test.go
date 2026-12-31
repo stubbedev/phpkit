@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -200,10 +201,14 @@ func installed(names string) []composer.Package {
 	return out
 }
 
+// recorded notes the names of the plugins that are discovered, which happens side by side.
 func recorded(into *[]string, set plugins.Set) plugins.Set {
+	var lock sync.Mutex
 	out := slices.Clone(set)
 	for i, p := range out {
 		out[i].Discover = func(plugins.Project) (plugins.Facts, error) {
+			lock.Lock()
+			defer lock.Unlock()
 			*into = append(*into, p.Name)
 			return plugins.Facts{}, nil
 		}
