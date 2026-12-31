@@ -66,6 +66,9 @@ type App struct {
 	components components
 	roots      []root
 	bundles    bundles
+	// above are the classes that those of the project extend and that were looked up, by what they
+	// extend in turn, or by nothing.
+	above map[string]extending
 	fsys       fs.FS
 	// unsure are the namespaces that may have templates in other places than the roots, and elsewhere
 	// tells that every one may.
@@ -76,7 +79,7 @@ type App struct {
 // Discover reads the extensions of the packages that ask for Twig and those of the project, which come
 // before the ones of Twig itself and of each other in this order.
 func Discover(p plugins.Project) (*App, error) {
-	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), bundles: bundles{}}
+	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), bundles: bundles{}, above: map[string]extending{}}
 	var packaged, own []string
 	extending := extendingPackages(p)
 	for _, path := range p.Sources {

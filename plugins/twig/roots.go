@@ -229,26 +229,40 @@ func (app *App) bundleDir(fsys fs.FS, class string) (string, bool, error) {
 	return token.TextNone, false, nil
 }
 
-func (app *App) extends(fsys fs.FS, class string) (one extending, ok bool, err error) {
-	if one, ok := app.bundles[class]; ok {
-		return one, true, nil
+func (app *App) extends(fsys fs.FS, class string) (extending, bool, error) {
+	one, known := app.bundles[class]
+	if !known {
+		one, known = app.above[class]
 	}
+	if !known {
+		var err error
+		if one, err = app.read(fsys, class); err != nil {
+			return extending{}, false, err
+		}
+		app.above[class] = one
+	}
+	return one, one != extending{}, nil
+}
+
+// read finds the class in the file that it is to be in.
+func (app *App) read(fsys fs.FS, class string) (one extending, err error) {
 	f, err := phpfile.OpenClass(fsys, app.autoload, class)
 	if isAbsent(err) {
-		return extending{}, false, nil
+		return extending{}, nil
 	}
 	if err != nil {
-		return extending{}, false, err
+		return extending{}, err
 	}
+	found := false
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if decl, is := symbols.ClassDeclOf(n); is {
 			if declared, named := f.Declared(decl); named && strings.EqualFold(declared, class) {
-				one, ok = extendingOf(f, decl)
+				one, found = extendingOf(f, decl)
 			}
 		}
-		return !ok
+		return !found
 	})
-	return one, ok, f.Close()
+	return one, f.Close()
 }
 
 func isAbsent(err error) bool { return errors.Is(err, fs.ErrNotExist) }
