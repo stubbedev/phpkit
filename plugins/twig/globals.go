@@ -115,7 +115,7 @@ func (r surroundings) valueOf(x ast.Expr) types.Type {
 		if r.function.IsNil() || r.assigned(r.function, x) {
 			return types.Type{}
 		}
-		for _, p := range paramsOf(r.function).All() {
+		for _, p := range ast.ParamsOf(r.function).All() {
 			if r.same(p.Var().Expr(), x) {
 				return r.ofParam(p)
 			}
@@ -142,17 +142,6 @@ func (r surroundings) assigned(in ast.Node, x ast.Expr) (found bool) {
 		return !found
 	})
 	return found
-}
-
-func paramsOf(function ast.Node) ast.Nodes[ast.Param] {
-	switch function.Kind() {
-	case ast.KindMethod:
-		return ast.Narrow[ast.Method](function).Params()
-	case ast.KindFunctionDecl:
-		return ast.Narrow[ast.FunctionDecl](function).Params()
-	default:
-		return ast.Narrow[ast.Closure](function).Params()
-	}
 }
 
 func (r surroundings) ofParam(p ast.Param) types.Type {

@@ -151,7 +151,8 @@ func (r surroundings) heldBy(x ast.Expr) (value ast.Expr, more []ast.Assign, kno
 	if r.function.IsNil() {
 		return ast.Expr{}, nil, false
 	}
-	for _, stmt := range bodyOf(r.function).Stmts().All() {
+	body, _ := ast.As[ast.Block](ast.BodyOf(r.function))
+	for _, stmt := range body.Stmts().All() {
 		line, ok := ast.As[ast.ExprStmt](stmt)
 		if !ok {
 			continue
@@ -201,17 +202,6 @@ func (r surroundings) heldBy(x ast.Expr) (value ast.Expr, more []ast.Assign, kno
 		return true
 	})
 	return value, more, sets == 1 && places == harmless
-}
-
-func bodyOf(function ast.Node) ast.Block {
-	switch function.Kind() {
-	case ast.KindMethod:
-		return ast.Narrow[ast.Method](function).Body()
-	case ast.KindFunctionDecl:
-		return ast.Narrow[ast.FunctionDecl](function).Body()
-	default:
-		return ast.Narrow[ast.Closure](function).Body()
-	}
 }
 
 // shapeOf gives the type of an array that is written in code, where every key is a text. It may have more:

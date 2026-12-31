@@ -57,10 +57,11 @@ func (w *throwWalk) leaving(code ranCode) leaves {
 	if !ok {
 		return leaves{}
 	}
-	body := bodyOf(codeAt(seen, code))
-	if body.IsNil() {
+	at := codeAt(seen, code)
+	if at.IsNil() || ast.BodyOf(at).IsNil() {
 		return leaves{}
 	}
+	body := ast.BodyOf(at)
 	classes, extent, unstated := seen.ThrowsBesides(body.ID())
 	left := leaves{classes: classes, extent: extent}
 	for _, ran := range unstated {
@@ -205,24 +206,4 @@ func (t thrownWithin) caught() (classes []string) {
 
 func (t thrownWithin) within(n ast.Node) bool {
 	return n.Span().Start <= t.node.Span().Start && t.node.Span().End <= n.Span().End
-}
-
-// bodyOf gives what analyzer.Result.Throws knows a function, method, closure or hook by.
-func bodyOf(code ast.Node) ast.Node {
-	if code.IsNil() {
-		return code
-	}
-	switch code.Kind() {
-	case ast.KindFunctionDecl:
-		return ast.Narrow[ast.FunctionDecl](code).Body().Node()
-	case ast.KindMethod:
-		return ast.Narrow[ast.Method](code).Body().Node()
-	case ast.KindPropertyHook:
-		return ast.Narrow[ast.PropertyHook](code).Body()
-	case ast.KindClosure:
-		return ast.Narrow[ast.Closure](code).Body().Node()
-	case ast.KindArrowFunction:
-		return ast.Narrow[ast.ArrowFunction](code).Body().Node()
-	}
-	return ast.Node{}
 }

@@ -57,6 +57,23 @@ func ParamsOf(n Node) Nodes[Param] {
 	return Nodes[Param]{}
 }
 
+// BodyOf gives the body of code that takes parameters, and none for any other node.
+func BodyOf(n Node) Node {
+	switch n.Kind() {
+	case KindFunctionDecl:
+		return Narrow[FunctionDecl](n).Body().Node()
+	case KindMethod:
+		return Narrow[Method](n).Body().Node()
+	case KindPropertyHook:
+		return Narrow[PropertyHook](n).Body()
+	case KindClosure:
+		return Narrow[Closure](n).Body().Node()
+	case KindArrowFunction:
+		return Narrow[ArrowFunction](n).Body().Node()
+	}
+	return Node{}
+}
+
 // ReturnsReference tells of code that is declared with a & before its name or parameters.
 func ReturnsReference(n Node) bool {
 	switch n.Kind() {

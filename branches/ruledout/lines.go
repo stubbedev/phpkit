@@ -31,24 +31,11 @@ func FindLines(found branches.Table, tree *ast.File, src string, result analyzer
 		if f.inTrait(i) {
 			continue
 		}
-		var body ast.Node
-		n := tree.Node(unit.Node)
-		switch unit.Kind {
-		case branches.UnitFile:
+		if unit.Kind == branches.UnitFile {
 			r.statements(tree.Program().Stmts(), 0)
 			continue
-		case branches.UnitFunction:
-			body = ast.Narrow[ast.FunctionDecl](n).Body().Node()
-		case branches.UnitMethod:
-			body = ast.Narrow[ast.Method](n).Body().Node()
-		case branches.UnitClosure:
-			body = ast.Narrow[ast.Closure](n).Body().Node()
-		case branches.UnitHook:
-			body = ast.Narrow[ast.PropertyHook](n).Body()
-		case branches.UnitArrowFunction:
-			continue
 		}
-		if block, is := ast.As[ast.Block](body); is {
+		if block, is := ast.As[ast.Block](ast.BodyOf(tree.Node(unit.Node))); is {
 			r.body(block, unit.Span)
 		}
 	}

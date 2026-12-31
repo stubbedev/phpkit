@@ -575,7 +575,7 @@ func (r reader) writes(v ast.Variable) (found []write) {
 				}
 			}
 		}
-		for at, param := range paramsOf(scope).All() {
+		for at, param := range ast.ParamsOf(scope).All() {
 			if r.Variable(param.Var()) != name {
 				continue
 			}
@@ -1036,7 +1036,7 @@ func Sources(f *phpfile.File, v ast.Variable) (set []ast.Expr, types []ast.Type,
 	r := reader{File: f, steps: &steps}
 	name, scopes := f.Variable(v), r.scopes(v.Span().Start)
 	for _, scope := range scopes {
-		for _, param := range paramsOf(scope).All() {
+		for _, param := range ast.ParamsOf(scope).All() {
 			if f.Variable(param.Var()) == name {
 				types = append(types, param.Type())
 			}
@@ -1054,18 +1054,4 @@ func Sources(f *phpfile.File, v ast.Variable) (set []ast.Expr, types []ast.Type,
 		}
 	}
 	return set, nil, more || len(set) == 0
-}
-
-func paramsOf(function ast.Node) ast.Nodes[ast.Param] {
-	switch function.Kind() {
-	case ast.KindArrowFunction:
-		return ast.Narrow[ast.ArrowFunction](function).Params()
-	case ast.KindClosure:
-		return ast.Narrow[ast.Closure](function).Params()
-	case ast.KindFunctionDecl:
-		return ast.Narrow[ast.FunctionDecl](function).Params()
-	case ast.KindMethod:
-		return ast.Narrow[ast.Method](function).Params()
-	}
-	return ast.Nodes[ast.Param]{}
 }

@@ -201,20 +201,8 @@ func UnreachedReport(a *analyzer.Analyzer, files []File, label func(File) string
 // ThrowReport lists what Throws gives of each body.
 func ThrowReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
 	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) []string {
-		var body ast.Node
-		switch n.Kind() {
-		case ast.KindFunctionDecl:
-			body = ast.Narrow[ast.FunctionDecl](n).Body().Node()
-		case ast.KindMethod:
-			body = ast.Narrow[ast.Method](n).Body().Node()
-		case ast.KindClosure:
-			body = ast.Narrow[ast.Closure](n).Body().Node()
-		case ast.KindArrowFunction:
-			body = ast.Narrow[ast.ArrowFunction](n).Body().Node()
-		default:
-			return nil
-		}
-		if body.IsNil() {
+		body := ast.BodyOf(n)
+		if n.Kind() == ast.KindPropertyHook || body.IsNil() {
 			return nil
 		}
 		classes, extent := result.Throws(body.ID())
