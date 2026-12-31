@@ -11,6 +11,23 @@ app/Providers/StoreProvider.php
 	14: property Store\Providers\StoreProvider::$app does not exist "$this->app"
 	15: property Store\Providers\StoreProvider::$app does not exist "$this->app"
 	16: property Store\Providers\StoreProvider::$app does not exist "$this->app"
+app/Providers/WingProvider.php
+	18: class Store\Purifier does not exist "$config"
+	16: property Store\Providers\WingProvider::$bells has no type "$bells"
+	20: Store\Providers\WingProvider::register has no return type "public function register"
+	39: Store\Providers\WingProvider::attributes return type with no value type in iterable type array "private function attributes"
+	44: Store\Providers\WingProvider::settings has parameter $rules with no value type in iterable type array "public function settings"
+	18: private property Store\Providers\WingProvider::$config is never written "$config"
+	12: class Store\Providers\Lamp does not exist "Lamp"
+	12: class Store\Providers\Heater does not exist "Heater"
+	24: property Store\Providers\WingProvider::$app does not exist "$this->app"
+	24: method Store\Providers\WingProvider::unread() does not exist "$this->unread()"
+	26: property Store\Providers\WingProvider::$app does not exist "$this->app"
+	29: property Store\Providers\WingProvider::$app does not exist "$this->app"
+	31: property Store\Providers\WingProvider::$app does not exist "$this->app"
+	31: class Store\Providers\Lamp does not exist "Lamp"
+	46: class Store\Purifier does not exist "Purifier"
+	49: class Store\Purifier does not exist "$this->config->set($rule, $value)"
 app/RouteName.php
 app/Unknown.php
 	14: no route has the name "hme" "'hme'"
@@ -25,18 +42,24 @@ app/Unknown.php
 	23: no route has the name "books.index" "'books.index'"
 	24: no route has the name "kinds.a" "'kinds.a'"
 	25: no route has the name "paid" "'paid'"
-	30: configuration key "store.tax.rates" does not exist "'store.tax.rates'"
-	31: configuration key "store.name.first" does not exist "'store.name.first'"
-	32: configuration key "store.gone" does not exist "'store.gone'"
-	33: configuration key "auth.guards.api" does not exist "'api'"
-	34: configuration key "filesystems.disks.bill" does not exist "'bill'"
-	35: configuration key "filesystems.disks.lost" does not exist "Disk::Lost"
-	36: configuration key "auth.guards.admin" does not exist "['auth:admin', 'audit']"
-	36: middleware "audit" does not exist "['auth:admin', 'audit']"
-	37: nothing is bound as "store.tills" in the container "'store.tills'"
-	38: nothing is bound as "ledgers" in the container "'ledgers'"
-	39: translation "cart.ful" does not exist "'cart.ful'"
+	26: no route has the name "floors.roof" "'floors.roof'"
+	27: no route has the name "sign.sunrise" "'sign.sunrise'"
+	28: no route has the name "wing.west" "'wing.west'"
+	29: nothing is bound as "bell.top" in the container "'bell.top'"
+	30: configuration key "store.lamp" does not exist "'store.lamp'"
+	35: configuration key "store.tax.rates" does not exist "'store.tax.rates'"
+	36: configuration key "store.name.first" does not exist "'store.name.first'"
+	37: configuration key "store.gone" does not exist "'store.gone'"
+	38: configuration key "auth.guards.api" does not exist "'api'"
+	39: configuration key "filesystems.disks.bill" does not exist "'bill'"
+	40: configuration key "filesystems.disks.lost" does not exist "Disk::Lost"
+	41: configuration key "auth.guards.admin" does not exist "['auth:admin', 'audit']"
+	41: middleware "audit" does not exist "['auth:admin', 'audit']"
+	42: nothing is bound as "store.tills" in the container "'store.tills'"
+	43: nothing is bound as "ledgers" in the container "'ledgers'"
+	44: translation "cart.ful" does not exist "'cart.ful'"
 app/View/Components/UserCard.php
+app/Wing.php
 app/aliases.php
 bootstrap/app.php
 	7: method Illuminate\Foundation\Application::configure() does not exist "Application::configure(basePath: dirname(__DIR__))"
@@ -56,3 +79,7 @@ routes/areas/inner.php
 routes/areas/plain.php
 routes/hooks.php
 routes/web.php
+routes/wings.php
+	21: variable $loud is not defined "$loud"
+	24: variable $unknown is not defined "$unknown"
+	33: variable $unknown is not defined "$unknown"

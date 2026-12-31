@@ -23,6 +23,11 @@ class Unknown
         route('books.index');
         route('kinds.a');
         route('paid');
+        route('floors.roof');
+        route('sign.sunrise');
+        route('wing.west');
+        app('bell.top');
+        config('store.lamp');
     }
 
     public function others(): void

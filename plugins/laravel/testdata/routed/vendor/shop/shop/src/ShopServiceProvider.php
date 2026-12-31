@@ -2,14 +2,12 @@
 
 namespace Shop;
 
-use Illuminate\Support\ServiceProvider;
-
-class ShopServiceProvider extends ServiceProvider
+class ShopServiceProvider extends Provider
 {
     public function register()
     {
         $this->mergeConfigFrom(__DIR__.'/../config/shop.php', 'shop');
-        $this->app->singleton('shop.basket', fn () => null);
+        $this->app->singleton(static::$basket, fn () => null);
         $this->app['router']->aliasMiddleware('basket', Basket::class);
     }
 

@@ -61,7 +61,7 @@ const (
 	asksRouter = "getroutes has is uses current currentrouteaction currentroutename currentroutenamed currentrouteuses getcurrentroute getcurrentrequest " +
 		"dispatch dispatchtoroute gathermiddleware gatherroutemiddleware getbindingcallback getgroupstack getlastgroupprefix getmiddleware getmiddlewaregroups getpatterns " +
 		"hasgroupstack hasmiddlewaregroup input prepareresponse resolvemiddleware respondwithroute substitutebindings substituteimplicitbindings toresponse uniquemiddleware matched " +
-		"setcontainer tap prepareforserialization mergewithlastgroup"
+		"setcontainer tap prepareforserialization mergewithlastgroup setroutes"
 
 	routerWord         = "router"
 	withRouting        = "withRouting"
@@ -173,11 +173,13 @@ func (r routeReader) other(n ast.Node, prefix nameread.Written) {
 		case r.Is(call.Name(), missingRoutes):
 			r.to.Open(naming.Pattern{})
 		case r.Is(call.Name(), routeName) && args.Len() == 1 && !args.At(0).Placeholder():
-			name := nameread.In(r.File, args.At(0).Value())
-			if of, ok := ast.As[ast.StaticCall](call.Object()); ok && r.Is(of.Name(), methodRoute) {
-				r.to.Name(prefix.Then(name), args.At(0).Value().Span())
+			of, ok := ast.As[ast.StaticCall](call.Object())
+			for _, name := range nameread.All(r.File, args.At(0).Value()) {
+				if ok && r.Is(of.Name(), methodRoute) {
+					r.to.Name(prefix.Then(name), args.At(0).Value().Span())
+				}
+				r.to.Open(nameread.Written{Computed: true}.Then(name).Pattern)
 			}
-			r.to.Open(nameread.Written{Computed: true}.Then(name).Pattern)
 		}
 	}
 }
@@ -253,27 +255,33 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 	if slices.Contains(list(asksRouter), links[0].method) {
 		return
 	}
-	name, at, named, made := nameread.Whole(token.TextNone), ast.Span{}, false, false
+	names, at, named, made := []nameread.Written{nameread.Whole(token.TextNone)}, ast.Span{}, false, false
 	sets := func(x ast.Expr) {
 		if x.IsNil() {
 			return
 		}
-		if next := nameread.In(r.File, x); made {
-			name = name.Then(next)
-		} else {
-			name = next
+		next := nameread.All(r.File, x)
+		if made {
+			next = nameread.Joined(names, next)
 		}
-		at, named = x.Span(), true
+		names, at, named = next, x.Span(), true
+	}
+	each := func(use func(name nameread.Written)) {
+		for _, name := range names {
+			use(name)
+		}
 	}
 	for i, l := range links {
 		many, isMany := manyResources[l.method]
 		_, isResource := resourceActions[l.method]
 		switch {
 		case l.method == routeGroup:
-			r.group(l, i == 0, prefix, name)
+			each(func(name nameread.Written) { r.group(l, i == 0, prefix, name) })
 			return
 		case isResource:
-			r.resource(l.method, l.arg(0), l.arg(optionsAt), links[i+1:], prefix, name)
+			each(func(name nameread.Written) {
+				r.resource(l.method, l.arg(0), l.arg(optionsAt), links[i+1:], prefix, name)
+			})
 			return
 		case isMany:
 			all, ok := ast.As[ast.Array](l.arg(0))
@@ -282,7 +290,9 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 				return
 			}
 			for _, item := range all.Items().All() {
-				r.resource(many, item.Key(), l.arg(optionsOfManyAt), links[i+1:], prefix, name)
+				each(func(name nameread.Written) {
+					r.resource(many, item.Key(), l.arg(optionsOfManyAt), links[i+1:], prefix, name)
+				})
 			}
 			return
 		case l.method == routeName, l.method == routeAs:
@@ -304,7 +314,7 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 		}
 	}
 	if named {
-		r.to.Name(prefix.Then(name), at)
+		each(func(name nameread.Written) { r.to.Name(prefix.Then(name), at) })
 	}
 }
 
@@ -319,17 +329,19 @@ func (r routeReader) arguments(l link, prefix nameread.Written) {
 
 // group reads the routes of one, which a router takes with its attributes and a registrar without.
 func (r routeReader) group(l link, onRouter bool, prefix, name nameread.Written) {
-	args := l.args.Args().All()
 	if onRouter {
-		attributes, written := ast.As[ast.Array](l.arg(0))
-		if as, ok := r.Item(attributes, routeAs); written && ok {
-			name = nameread.In(r.File, as)
-		} else if !written && !l.arg(0).IsNil() && l.args.Args().Len() > 1 {
-			name = nameread.Written{Computed: true}
+		if l.args.Args().Len() > 1 {
+			for _, as := range nameread.Below(r.File, l.arg(0), routeAs) {
+				r.grouped(l, onRouter, prefix.Then(as))
+			}
+			return
 		}
 	}
-	prefix = prefix.Then(name)
-	for i, arg := range args {
+	r.grouped(l, onRouter, prefix.Then(name))
+}
+
+func (r routeReader) grouped(l link, onRouter bool, prefix nameread.Written) {
+	for i, arg := range l.args.Args().All() {
 		if onRouter && i == 0 && l.args.Args().Len() > 1 || arg.Value().IsNil() {
 			continue
 		}

@@ -200,8 +200,15 @@ be read, in the project or in a package, ends that for the names it may add. A
 question such as `Route::has()` is no error, nor is a config key with a default. An
 analyzer without a session does not report these.
 
+A computed name is read as far as the code tells: by what its variables are set to, the
+arrays that loops go through, constants, properties, the cases of an enum and what
+methods return. What is known of it at the beginning is all that it opens. A class that is
+bound in the container opens nothing.
+
 Not known are:
 
+- names that a class gives by a property, constant or method which another class overrides,
+  unless the class is abstract: those of the declaration are taken
 - abilities that nothing gives, as policies are found in too many ways, and texts without a
   translation in Symfony, where a text is its own translation
 - services that an extension of the container of Symfony adds while it is built; the compiled

@@ -19,6 +19,8 @@ const (
 	middlewareGroupers   = "group appendToGroup prependToGroup"
 	middlewareMentions   = withMiddlewareMethod + " " + aliasesOfMiddleware + " " + middlewareNamers
 	aliasMethod          = "alias"
+	octaneFactory        = `Laravel\Octane\ApplicationFactory`
+	octaneServices       = "octane."
 
 	frameworkMiddleware  = "src/Illuminate/Foundation/Configuration/Middleware.php"
 	frameworkApplication = "src/Illuminate/Foundation/Application.php"
@@ -87,7 +89,7 @@ func (s saying) first(f *phpfile.File, method ast.Expr, args ast.ArgList, method
 		return
 	}
 	if x := given.At(0).Value(); !x.IsNil() {
-		s.Name(nameread.In(f, x), x.Span())
+		s.Names(nameread.All(f, x), x.Span())
 	}
 }
 
@@ -95,7 +97,13 @@ func (s saying) first(f *phpfile.File, method ast.Expr, args ast.ArgList, method
 func (s saying) named(f *phpfile.File, x ast.Expr) {
 	array, ok := ast.As[ast.Array](x)
 	if !ok {
-		s.Open(naming.Pattern{})
+		items, known := nameread.Items(f, x)
+		if !known {
+			s.Open(naming.Pattern{})
+		}
+		for _, item := range items {
+			s.Name(item.Key, x.Span())
+		}
 		return
 	}
 	for _, item := range array.Items().All() {
@@ -103,7 +111,7 @@ func (s saying) named(f *phpfile.File, x ast.Expr) {
 			s.Open(naming.Pattern{})
 			continue
 		}
-		s.Name(nameread.In(f, item.Key()), item.Key().Span())
+		s.Names(nameread.All(f, item.Key()), item.Key().Span())
 	}
 }
 
@@ -260,13 +268,21 @@ func (s saying) gate(f *phpfile.File, method ast.Expr, args ast.ArgList) {
 
 func namesServices(_, src string) bool { return nameread.Mentions(src, list(serviceMentions)) }
 
-// serviceNames finds what is bound in the container by a name that is no class.
+// serviceNames finds what is bound in the container by a name that is no class. What is bound to nothing
+// else is made itself, so that it is one. Octane binds what its server hands to the application: classes,
+// and names of its own.
 func serviceNames(f *phpfile.File, to saying) {
+	if slices.Contains(f.Classes(), octaneFactory) {
+		to.Open(naming.Pattern{Begins: octaneServices})
+		return
+	}
 	bind := func(method ast.Expr, args ast.ArgList) {
 		given, at := args.Args(), 0
 		switch {
 		case f.Is(method, aliasMethod) && given.Len() > 1:
 			at = 1
+		case given.Len() == 1 && !given.At(0).Unpack():
+			return
 		case !slices.ContainsFunc(bindingMethods[:], func(m string) bool { return m != extendMethod && f.Is(method, m) }) || given.Len() == 0:
 			return
 		}
@@ -303,8 +319,10 @@ func (s saying) service(f *phpfile.File, x ast.Expr) {
 	if x.IsNil() {
 		return
 	}
-	if name := nameread.In(f, x); name.Computed || !strings.Contains(name.Begins, token.TextNamespaceSeparator) {
-		s.Name(name, x.Span())
+	for _, name := range nameread.All(f, x) {
+		if name.Computed || !strings.Contains(name.Begins, token.TextNamespaceSeparator) {
+			s.Name(name, x.Span())
+		}
 	}
 }
 

@@ -42,6 +42,19 @@ class Known
         route('status');
         route('shop.basket');
         route('storage.local');
+        route('floors.attic');
+        route('sign.sunset.open');
+        route('wing.east');
+        route('quiet');
+        route('steps.3');
+        route('pages.back');
+        route('later.any');
+        route('wings.inside');
+        app('bell.back');
+        app('octane.table');
+        app('bell.side');
+        config('store.speed');
+        config('store.lamps.any');
         route($any);
         if (Route::has('maybe')) {
             route('maybe');
