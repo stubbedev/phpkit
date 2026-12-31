@@ -121,6 +121,7 @@ func (e *Evaluator) assignment(s ast.Stmt) (string, ast.Expr, bool) {
 func (e *Evaluator) Eval(x ast.Expr) Value {
 	c := scratchCode.Get().(*code)
 	v := e.eval(c, compiler{e.src, e.names, e.opts.Self, c}.compile(x))
+	e.settle()
 	c.reset()
 	scratchCode.Put(c)
 	return v

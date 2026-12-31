@@ -21,6 +21,8 @@ const (
 	opLayout
 	opDim
 	opAssign
+	opAssignItem
+	opAlias
 	opTaint
 	opBinary
 	opLogic

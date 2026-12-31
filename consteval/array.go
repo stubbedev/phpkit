@@ -168,6 +168,20 @@ func (b *ArrayBuilder) slot(key Value) int {
 	return b.place(key)
 }
 
+// held gives the item at a key, null where there is none.
+func (b *ArrayBuilder) held(key Value) Value {
+	if key = arrayKey(key); key.kind != Int && key.kind != String {
+		return UnknownValue()
+	}
+	if i, ok := b.find(key); ok {
+		return b.items[i].Value
+	}
+	if b.certain() {
+		return Value{}
+	}
+	return UnknownValue()
+}
+
 // Push adds an item without a key, as $array[] does.
 func (b *ArrayBuilder) Push(value Value) { b.items[b.nextSlot()].Value = value }
 

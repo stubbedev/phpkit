@@ -3,8 +3,12 @@ package consteval
 import "strings"
 
 type machine struct {
-	opts      Options
-	vars      map[string]Value
+	opts Options
+	vars map[string]Value
+	// built has the variables that get items one after the other, in place of vars until they are read.
+	built map[string]*built
+	// aliased has the variables that others may write as well, of which nothing is known any more.
+	aliased   map[string]bool
 	opaque    bool
 	undecided bool
 	argStack  []Value
@@ -17,15 +21,36 @@ func (m *machine) set(name string, v Value) {
 	if m.vars == nil {
 		m.vars = map[string]Value{}
 	}
+	if m.aliased[name] {
+		v = UnknownValue()
+	}
 	m.vars[name] = v
+	delete(m.built, name)
+}
+
+// built is an array that is not copied for each item that it gets.
+type built struct {
+	ArrayBuilder
+	weight int
+}
+
+// settle has vars know all variables.
+func (m *machine) settle() {
+	for name := range m.built {
+		m.variable(name)
+	}
 }
 
 func (m *machine) taint() {
 	clear(m.vars)
+	clear(m.built)
 	m.opaque = true
 }
 
 func (m *machine) variable(name string) Value {
+	if b, ok := m.built[name]; ok {
+		m.set(name, b.Value())
+	}
 	if v, ok := m.vars[name]; ok {
 		return v
 	}
@@ -70,6 +95,16 @@ func (m *machine) eval(c *code, i int32) Value {
 		}
 		m.set(c.variables[o.b], value)
 		return value
+	case opAssignItem:
+		return m.assignItem(c, c.variables[o.b], c.kids[o.c:o.c+o.d], o.a)
+	case opAlias:
+		if m.aliased == nil {
+			m.aliased = map[string]bool{}
+		}
+		for _, name := range [...]string{c.variables[o.a], c.variables[o.b]} {
+			m.aliased[name] = true
+			m.set(name, UnknownValue())
+		}
 	case opTaint:
 		m.taint()
 	case opBinary:
@@ -101,6 +136,66 @@ func (m *machine) eval(c *code, i int32) Value {
 		}
 	}
 	return UnknownValue()
+}
+
+func (m *machine) assignItem(c *code, name string, path []int32, value int32) Value {
+	keys, certain := make([]Value, len(path)), true
+	for i, key := range path {
+		if key != noOp {
+			keys[i] = m.eval(c, key)
+			certain = certain && keys[i].kind != Unknown
+		}
+	}
+	v := m.eval(c, value)
+	if !certain {
+		// Any item may be another now.
+		m.set(name, UnknownValue())
+		return v
+	}
+	b, ok := m.built[name]
+	if !ok {
+		held := m.variable(name)
+		if held.kind != Null && held.kind != Array {
+			m.set(name, UnknownValue())
+			return v
+		}
+		b = &built{NewArrayBuilderFrom(held, m.opts.IndexRule), held.entryWeight()}
+	}
+	m.item(&b.ArrayBuilder, path, keys, v)
+	m.undecided = m.undecided || b.undecided
+	if b.weight += v.entryWeight() + len(path); b.weight > m.limit {
+		m.set(name, UnknownValue())
+		return v
+	}
+	if m.built == nil {
+		m.built = map[string]*built{}
+	}
+	m.built[name] = b
+	return v
+}
+
+// item gives an item a value, that of a list of keys being in an array within the array.
+func (m *machine) item(b *ArrayBuilder, path []int32, keys []Value, v Value) {
+	if len(path) > 1 {
+		held := Value{}
+		if path[0] != noOp {
+			held = b.held(keys[0])
+		}
+		switch held.kind {
+		case Null, Array:
+			inner := NewArrayBuilderFrom(held, m.opts.IndexRule)
+			m.item(&inner, path[1:], keys[1:], v)
+			m.undecided = m.undecided || inner.undecided
+			v = inner.Value()
+		default:
+			v = UnknownValue()
+		}
+	}
+	if path[0] == noOp {
+		b.Push(v)
+		return
+	}
+	b.Set(keys[0], v)
 }
 
 func (m *machine) interpolated(c *code, parts []int32) Value {

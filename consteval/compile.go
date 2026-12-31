@@ -232,6 +232,10 @@ func (c compiler) array(a ast.Array) int32 {
 			continue
 		}
 		if item.ByRef() {
+			if of, ok := assignedName(c.src, item.Value()); ok {
+				at := c.variable(of)
+				c.code.pending = append(c.code.pending, pendingEntry{key: noOp, value: c.emit(op{kind: opAlias, a: at, b: at}), slot: noSlot})
+			}
 			return c.discardPending(base)
 		}
 		e := pendingEntry{key: noOp, value: c.compile(item.Value()), slot: noSlot, unpack: item.Unpack()}
@@ -324,11 +328,40 @@ func (c compiler) assign(a ast.Assign) int32 {
 	if !ok {
 		return c.emit(op{kind: opTaint})
 	}
+	if a.ByRef() {
+		if of, ok := assignedName(c.src, a.Value()); ok {
+			return c.emit(op{kind: opAlias, a: c.variable(name), b: c.variable(of)})
+		}
+	}
 	value := noOp
-	if a.Op() == token.Equals && !a.ByRef() && a.Target().Kind() == ast.KindVariable {
+	if a.Op() == token.Equals && !a.ByRef() {
+		if a.Target().Kind() == ast.KindArrayDimFetch {
+			return c.assignItem(name, a)
+		}
 		value = c.compile(a.Value())
 	}
 	return c.emit(op{kind: opAssign, a: value, b: c.variable(name)})
+}
+
+// assignItem has the keys to the item from the outermost on, each noOp where there is none.
+func (c compiler) assignItem(name string, a ast.Assign) int32 {
+	base := len(c.code.stack)
+	c.keys(a.Target())
+	from, n := c.pop(base)
+	return c.emit(op{kind: opAssignItem, a: c.compile(a.Value()), b: c.variable(name), c: from, d: n})
+}
+
+func (c compiler) keys(target ast.Expr) {
+	fetch, ok := ast.As[ast.ArrayDimFetch](target)
+	if !ok {
+		return
+	}
+	c.keys(fetch.Array())
+	if fetch.Dim().IsNil() {
+		c.push(noOp)
+		return
+	}
+	c.push(c.compile(fetch.Dim()))
 }
 
 func assignedName(src string, target ast.Expr) (string, bool) {
