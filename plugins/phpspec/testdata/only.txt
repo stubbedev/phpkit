@@ -21,3 +21,6 @@ scripts and scenarios
     "spec/Shop/Order.spec.php@0123456789ab,spec/Shop/Order.spec.php@ba9876543210,features/orders.feature:7"
 a comma
   choosing class "", name "" and data "" in spec/a,b.spec.php: the runner cannot be told to run just this test
+every test
+  phpspec
+    "run"

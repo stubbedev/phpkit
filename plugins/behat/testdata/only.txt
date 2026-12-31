@@ -11,3 +11,5 @@ one at a time
 all of a file
   behat
     "features/orders.feature"
+every test
+  behat

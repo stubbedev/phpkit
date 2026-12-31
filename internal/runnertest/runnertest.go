@@ -50,6 +50,8 @@ const (
 	lineChoice     = "%s\n"
 	lineCommand    = "  %s\n"
 	lineArg        = "    %q\n"
+	lineAll        = "every test\n"
+	lineBesides    = "    and those of %s\n"
 	onlyFields     = 7
 	versionMark    = "="
 	errID          = "%s does not read as the ID of a test"
@@ -115,7 +117,7 @@ func (p Project) CheckFiles(t *testing.T) {
 type Making func(plugins.Project) tests.Runner
 
 // CheckOnly compares the commands for the choices in a file of testdata with those in the file of
-// the wanted ones. Each line has the name of the choice that it is a part of, the project, the
+// the wanted ones, with the one for every test at the end. Each line has the name of the choice that it is a part of, the project, the
 // packages installed as name=version, and the file, class, name and data of a test.
 func CheckOnly(t *testing.T, cases, wanted string, makes Making) {
 	t.Helper()
@@ -142,13 +144,26 @@ func CheckOnly(t *testing.T, cases, wanted string, makes Making) {
 			fmt.Fprintf(&b, lineCommand, err)
 		}
 		for _, command := range commands {
-			fmt.Fprintf(&b, lineCommand, command.Binary)
-			for _, arg := range command.Args {
-				fmt.Fprintf(&b, lineArg, arg)
-			}
+			writeCommand(&b, command)
+		}
+		if len(chosen) > 0 {
+			continue
+		}
+		all, besides := read.All()
+		b.WriteString(lineAll)
+		writeCommand(&b, all)
+		for _, other := range besides {
+			fmt.Fprintf(&b, lineBesides, other)
 		}
 	}
 	golden.Check(t, wanted, b.String())
+}
+
+func writeCommand(b *strings.Builder, command tests.Command) {
+	fmt.Fprintf(b, lineCommand, command.Binary)
+	for _, arg := range command.Args {
+		fmt.Fprintf(b, lineArg, arg)
+	}
 }
 
 // Installed reads a project as if it had the packages, each as name=version.

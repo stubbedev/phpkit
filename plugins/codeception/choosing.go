@@ -27,3 +27,7 @@ func (r Runner) Only(chosen []tests.Choice) ([]tests.Command, error) {
 		return choosing.Quote(r.Write(id)) + phpunit.DataPattern(token.TextNone), true
 	})
 }
+
+func (r Runner) All() (run tests.Command, besides []string) {
+	return tests.Command{Binary: binary, Args: []string{commandRun}}, nil
+}

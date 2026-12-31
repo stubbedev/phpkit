@@ -20,3 +20,7 @@ func (r Runner) Only(chosen []tests.Choice) ([]tests.Command, error) {
 	}
 	return choosing.Each(name, nil, places), nil
 }
+
+func (r Runner) All() (run tests.Command, besides []string) {
+	return tests.Command{Binary: name}, nil
+}

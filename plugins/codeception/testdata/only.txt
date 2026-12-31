@@ -33,3 +33,6 @@ several files
     "tests/api/LoginCest.php"
 an example
   choosing class "Tests\\Api\\LoginCest", name "signIn" and data "1a2b3c4" in tests/api/LoginCest.php: the runner cannot be told to run just this test
+every test
+  codecept
+    "run"

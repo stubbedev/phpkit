@@ -54,6 +54,10 @@ func (r Runner) Only(chosen []tests.Choice) ([]tests.Command, error) {
 	return choosing.Joined(name, []string{commandRun}, places, placeJoin), nil
 }
 
+func (r Runner) All() (run tests.Command, besides []string) {
+	return tests.Command{Binary: name, Args: []string{commandRun}}, nil
+}
+
 // lines puts a line in place of the name of each method that is chosen of a file.
 func (r Runner) lines(file *choosing.File) error {
 	var found []example

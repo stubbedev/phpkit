@@ -260,6 +260,10 @@ A test that needs another is skipped by PHPUnit unless both are chosen.
 commands, err := runner.Only([]tests.Choice{test.Choice()})
 ```
 
+`Runner.All` gives the command that runs every test, and names the other runners whose
+tests it runs as well: Pest runs those of PHPUnit. `Layout.BinDir` of `composer` is the
+directory that has the programs.
+
 ### Templates
 
 A template is a file of the session like any other: a plugin gives the

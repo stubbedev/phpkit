@@ -42,6 +42,12 @@ func (r Runner) Only(chosen []tests.Choice) ([]tests.Command, error) {
 	})
 }
 
+// All runs the test classes of PHPUnit as well.
+func (r Runner) All() (run tests.Command, besides []string) {
+	own, _ := r.Runner.All()
+	return tests.Command{Binary: name}, []string{own.Binary}
+}
+
 // description matches the descriptions that Pest gives a method of this name. They are one in any
 // file, as PHP allows no two methods of a name.
 func description(method string) string {

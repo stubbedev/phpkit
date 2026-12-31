@@ -34,6 +34,10 @@ func (r Runner) Only(chosen []tests.Choice) ([]tests.Command, error) {
 	})
 }
 
+func (r Runner) All() (run tests.Command, besides []string) {
+	return tests.Command{Binary: name}, nil
+}
+
 // TakesPaths tells whether the PHPUnit of a project can be given more than one path.
 func TakesPaths(p plugins.Project) bool {
 	return choosing.Since(p, packagePHPUnit, pathsMajor, pathsMinor)

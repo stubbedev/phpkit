@@ -33,3 +33,6 @@ a class of PHPUnit
     "--filter"
     "{^(?:Tests\\\\Unit\\\\OldTest::testOld(?: with data set .*)?)$}sD"
     "tests/Unit/OldTest.php"
+every test
+  pest
+    and those of phpunit

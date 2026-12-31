@@ -54,3 +54,5 @@ a file and a test of another
 a name like an option
   phpunit
     "./--version"
+every test
+  phpunit

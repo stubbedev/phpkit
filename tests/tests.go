@@ -295,6 +295,9 @@ type Runner interface {
 	// runner cannot take it all at once. It fails with ErrInexact when a choice cannot be run alone.
 	// A group that the settings of the project exclude stays excluded.
 	Only(chosen []Choice) ([]Command, error)
+	// All gives the command that runs every test that the settings of the project have. Besides are
+	// the binaries of other runners whose tests it runs as well.
+	All() (run Command, besides []string)
 }
 
 // Member writes the class and method of a test, as PHP code names them.
