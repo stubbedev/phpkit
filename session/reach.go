@@ -145,7 +145,9 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	if held && is.Table == nil {
 		including = s.includers(path)
 	}
+	said := s.names.saidBefore(path)
 	done := apply()
+	named := s.checkedAnew(said)
 	if was.Table == nil {
 		including = s.includers(path)
 	}
@@ -162,7 +164,7 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	if held && doElse {
 		s.asked[analyzer.AskWhatBodiesDo].addAsking(&reached, place)
 	}
-	for _, by := range append(including, rendered...) {
+	for _, by := range slices.Concat(including, rendered, named) {
 		if id, analysed := s.at[hostfs.Key(by)]; analysed {
 			reached.add(id)
 		}

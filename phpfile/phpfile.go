@@ -41,6 +41,8 @@ type File struct {
 	Tree  *ast.File
 	Names *names.Table
 	eval  consteval.Evaluator
+	// held gives the string that a constant or the case of an enum holds, if anybody can tell.
+	held func(class, name string) (string, bool)
 }
 
 // MissingClass is the error of a class that no file has, which is an fs.ErrNotExist.
@@ -131,6 +133,20 @@ func New(name, src string, tree *ast.File, table *names.Table) *File {
 	return newFile(name, src, token.TextNone, tree, table)
 }
 
+// Holding has the file ask for the strings that the constants of classes hold, and the cases of enums,
+// which stand for their values. A class may be self, static or parent.
+func (f *File) Holding(held func(class, name string) (string, bool)) *File {
+	opts := consteval.Symbolic(consteval.IndexRuleUnknown)
+	opts.Member = func(m consteval.Member) (consteval.Value, bool) {
+		if m.Kind != consteval.MemberConstant {
+			return consteval.Value{}, false
+		}
+		text, ok := held(m.Class, m.Name)
+		return consteval.StringValue(text), ok
+	}
+	return &File{Name: f.Name, Src: f.Src, Tree: f.Tree, Names: f.Names, eval: consteval.New(f.Src, f.Names, opts), held: held}
+}
+
 func newFile(name, src, class string, tree *ast.File, table *names.Table) *File {
 	opts := consteval.Symbolic(consteval.IndexRuleUnknown)
 	opts.Self = class
@@ -215,8 +231,12 @@ func (f *File) Literal(x ast.Expr) (string, bool) {
 	return v.Text()
 }
 
-// Text is Literal, and for a call env(name, default) the default.
+// Text is Literal, and for a call env(name, default) the default. A file that is Holding constants
+// knows the value of a case too, as in Name::Home->value.
 func (f *File) Text(x ast.Expr) (string, bool) {
+	if fetch, ok := ast.As[ast.PropertyFetch](x); ok && f.held != nil && f.Is(fetch.Name(), token.TextEnumValue) && fetch.Object().Kind() == ast.KindClassConstFetch {
+		return f.Text(fetch.Object())
+	}
 	if v, ok := f.Eval(x); ok {
 		return v.Text()
 	}

@@ -150,6 +150,10 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	}
 	index := project.New(autoload, root.Version)
 	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: added.templates, runners: added.runners, environment: added.environment}
+	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
+	if len(s.names.Checks) > 0 {
+		s.extend = append(s.extend, s.checkNames)
+	}
 	s.renders = newRenders(s.names)
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lending(s.ruling), s.asks, analyzer.NewInferences(), codex.NewAsks()

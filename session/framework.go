@@ -650,14 +650,14 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 				continue
 			}
 			t, _, ok := s.names.taking(f.seen, f.in, n, i)
-			if !ok || !t.rendering.Renders {
+			if !ok || !t.Rendering.Renders {
 				continue
 			}
 			known := false
 			for atom := range f.seen.TypeOf(arg.Value().ID()).Atoms() {
 				if text, ok := atom.StringValue(); ok {
 					known = true
-					add(t.kind, text, arg.Value().Span())
+					add(t.Kind, text, arg.Value().Span())
 				}
 			}
 			if !known {

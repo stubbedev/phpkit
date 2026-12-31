@@ -4,6 +4,8 @@
 package naming
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -29,6 +31,10 @@ const (
 	Macro
 	// Block is of a part of a template that those which extend it may replace.
 	Block
+	// Middleware is of what stands for a class, or for a group of them, that runs around a request.
+	Middleware
+	// Ability is of what a user may be allowed to do.
+	Ability
 	NumKinds
 )
 
@@ -43,9 +49,11 @@ const (
 	textComponent   = "component"
 	textMacro       = "macro"
 	textBlock       = "block"
+	textMiddleware  = "middleware"
+	textAbility     = "ability"
 )
 
-var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter, Component: textComponent, Macro: textMacro, Block: textBlock}
+var kindTexts = [NumKinds]string{Config: textConfig, Route: textRoute, View: textView, Translation: textTranslation, Environment: textEnvironment, Service: textService, Parameter: textParameter, Component: textComponent, Macro: textMacro, Block: textBlock, Middleware: textMiddleware, Ability: textAbility}
 
 func (k Kind) String() string { return kindTexts[k] }
 
@@ -62,6 +70,25 @@ type Code struct {
 	// In tells whether a file may give names, by its path and text.
 	In   func(path, src string) bool
 	Read func(f *phpfile.File, add Add)
+	// Extent tells what else the file says of the names, if any does.
+	Extent func(f *phpfile.File) Extent
+}
+
+// Extent is what a file says of the names of a kind next to those that it gives.
+type Extent struct {
+	Includes []Inclusion
+	// Open are names that there may be besides, as one that is computed.
+	Open []Pattern
+}
+
+// Inclusion tells that a file, or each one in a directory, gives its names below a prefix.
+type Inclusion struct{ Path, Prefix string }
+
+// Pattern is of all names that begin and end with some texts.
+type Pattern struct{ Begins, Ends string }
+
+func (p Pattern) Has(name string) bool {
+	return len(name) >= len(p.Begins)+len(p.Ends) && strings.HasPrefix(name, p.Begins) && strings.HasSuffix(name, p.Ends)
 }
 
 // Text reads the text of a file.
@@ -76,6 +103,33 @@ type Files struct {
 	List func() ([]string, error)
 	// Read asks for the text of a file only if the names are not those of its path.
 	Read func(path string, text Text, add Add) error
+	// Extent is that of Code.
+	Extent func(path string, text Text) (Extent, error)
+	// Packaged tells that these are what packages have. For a Check they are read only if nothing else
+	// has a name.
+	Packaged bool
+}
+
+// Segment is a name in a text that has more than that, or that stands below another one: web in
+// Auth::guard('web') is what the configuration has as auth.guards.web.
+type Segment struct {
+	Kind Kind
+	At   ast.Span
+	// Above is what the name begins with that is not written.
+	Above string
+}
+
+// Check reports names that nothing gives, of a kind of which the files say all that there are.
+type Check struct {
+	Kind Kind
+	Code analyzer.Code
+	// Asking are the functions that tell whether there is a name, and Lacking the others that take one
+	// that there need not be.
+	Asking, Lacking []string
+	// Optional tells whether a call goes on without the name that it is given at a place.
+	Optional func(c analyzer.Call, at int) bool
+	// Sayable tells whether a name that is not known is an error, by the names that are.
+	Sayable func(name string, known func(string) bool) bool
 }
 
 // Taker is a parameter that takes a name, by its position. Class is the one that declares the
@@ -85,6 +139,34 @@ type Taker struct {
 	Class, Function string
 	Parameter       int
 	Rendering       Rendering
+	Spread          Spread
+	// Segments finds the names in a text that is more than one of the Kind.
+	Segments func(text string) []Segment
+}
+
+// Spread tells which arguments give names besides a string for the parameter itself.
+type Spread uint8
+
+const (
+	// SpreadNone is of a parameter that takes one name.
+	SpreadNone Spread = iota
+	// SpreadArray is of one that takes an array of names too.
+	SpreadArray
+	// SpreadRest is of one that does, and those behind it.
+	SpreadRest
+)
+
+// Takes tells whether the parameter at a place takes a name.
+func (t Taker) Takes(parameter int) bool {
+	return parameter == t.Parameter || t.Spread == SpreadRest && parameter > t.Parameter
+}
+
+// Named gives the names in a text that the parameter is given.
+func (t Taker) Named(text string) []Segment {
+	if t.Segments != nil {
+		return t.Segments(text)
+	}
+	return []Segment{{Kind: t.Kind, At: ast.Span{End: uint32(len(text))}}}
 }
 
 // Rendering tells whether what takes the name of a template renders it, and with which variables.
@@ -117,6 +199,8 @@ type Taking struct {
 	Parameter          int
 	Classes, Functions []string
 	Rendering          Rendering
+	Spread             Spread
+	Segments           func(text string) []Segment
 }
 
 // Takers gives the parameters one by one.
@@ -124,7 +208,7 @@ func Takers(takings []Taking) (all []Taker) {
 	for _, t := range takings {
 		for _, class := range t.Classes {
 			for _, function := range t.Functions {
-				all = append(all, Taker{Kind: t.Kind, Class: class, Function: function, Parameter: t.Parameter, Rendering: t.Rendering})
+				all = append(all, Taker{Kind: t.Kind, Class: class, Function: function, Parameter: t.Parameter, Rendering: t.Rendering, Spread: t.Spread, Segments: t.Segments})
 			}
 		}
 	}
@@ -134,8 +218,10 @@ func Takers(takings []Taking) (all []Taker) {
 // Tag is markup that a component stands for, as <x-card title="a"> is. It renders the template of
 // that name, unless one of the Classes is declared, which renders what it likes.
 type Tag struct {
-	// At is where the name of the component is written.
+	// At is where the name of the component is written, and Name what it is if that is written in
+	// another way.
 	At      ast.Span
+	Name    string
 	Classes []string
 	// Base is the class that all of these extend. One of its heirs may be what a tag stands for that has
 	// neither a class nor a template by its name.
@@ -223,6 +309,7 @@ type Names struct {
 	Code   []Code
 	Files  []Files
 	Takers []Taker
+	Checks []Check
 	// Adding are the methods of what a rendering call gives that pass more variables: one by its
 	// name and value, or an array of them.
 	Adding []string

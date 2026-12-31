@@ -6,6 +6,7 @@ route "blog_app_blog_show": src/Controller/BlogController.php "Route('/unnamed')
 route "blog_app_blog_show_1": src/Controller/BlogController.php "Route('/unnamed/again')"
 route "blog_app_blog_show_2": src/Controller/BlogController.php "Route('/unnamed/more')"
 route "blog_between": src/Controller/BlogController.php "'between'"
+route "blog_constant": src/Controller/BlogController.php "self::NAME"
 route "blog_hello": src/Controller/BlogController.php "'hello'"
 route "blog_index": src/Controller/BlogController.php "'index'"
 	used src/Controller/BlogController.php:34 "blog_index"

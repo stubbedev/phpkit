@@ -71,11 +71,11 @@ func (s *Session) lookup() (*lookup, error) {
 			return nil, err
 		}
 		for _, path := range paths {
-			names, err := s.names.ofFile(s.host, i, path)
+			of, err := s.names.ofFile(s.host, i, path)
 			if err != nil {
 				return nil, err
 			}
-			for _, name := range names {
+			for _, name := range of.names {
 				l.views[name.Text] = append(l.views[name.Text], path)
 			}
 		}
@@ -359,19 +359,27 @@ func (s *Session) usedWithinAt(path string, offset uint32) (use NameUse, ok bool
 	if err != nil {
 		return NameUse{}, false, err
 	}
-	return NameUse{NameKey{used.Kind, used.Text, origins[0]}, f.input.Src[used.At.Start:offset], used.At}, true, nil
+	return NameUse{NameKey: NameKey{used.Kind, used.Text, origins[0]}, Written: f.input.Src[used.At.Start:offset], Span: used.At}, true, nil
 }
 
 // NamesFor gives the names that may stand where a file has one at an offset, as NameAt gives it, sorted.
 // Of a kind that is known only within templates, these are the ones that the place can mean: where a
-// template has a name in place of that of another, the first of them. All others are those of Names.
+// template has a name in place of that of another, the first of them. All others are those of Names, or
+// of these the ones right below what a name begins with that is not written there.
 func (s *Session) NamesFor(path string, use NameUse) ([]Name, error) {
 	s.gate.read()
 	defer s.gate.leave()
 	s.names.mu.Lock()
 	defer s.names.mu.Unlock()
 	if !use.Kind.Within() {
-		return s.namesOf(use.Kind)
+		all, err := s.namesOf(use.Kind)
+		if err != nil || use.Above == token.TextNone {
+			return all, err
+		}
+		return slices.DeleteFunc(all, func(name Name) bool {
+			rest, below := strings.CutPrefix(name.Text, use.Above)
+			return !below || strings.Contains(rest, nameJoint)
+		}), nil
 	}
 	found, err := s.namesForWithin(path, use)
 	if err != nil {

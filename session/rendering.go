@@ -77,8 +77,8 @@ func newRenders(names *frameworkNames) *renders {
 	r := &renders{names: names, functions: map[string][]naming.Kind{}, adding: map[string]struct{}{}, named: map[string][]templateName{}, passed: map[passingOf]*passing{}}
 	for of, takers := range names.takers {
 		for _, t := range takers {
-			if name := lexer.LastSegment(of.Name); t.rendering.Renders && !slices.Contains(r.functions[name], t.kind) {
-				r.functions[name] = append(r.functions[name], t.kind)
+			if name := lexer.LastSegment(of.Name); t.Rendering.Renders && !slices.Contains(r.functions[name], t.Kind) {
+				r.functions[name] = append(r.functions[name], t.Kind)
 			}
 		}
 	}
@@ -458,14 +458,14 @@ func (r *passingReader) call(n ast.Node) {
 			continue
 		}
 		t, by, ok := r.names.taking(r.seen, r.in, n, i)
-		if !ok || !t.rendering.Renders {
+		if !ok || !t.Rendering.Renders {
 			continue
 		}
-		call := renderingCall{template: templateName{t.kind, name}, scoped: t.rendering.Scope != naming.ScopeNone}
-		if call.scoped = call.scoped && !r.closes(t.rendering, by); call.scoped {
-			r.addScope(&call, t.rendering.Scope)
+		call := renderingCall{template: templateName{t.Kind, name}, scoped: t.Rendering.Scope != naming.ScopeNone}
+		if call.scoped = call.scoped && !r.closes(t.Rendering, by); call.scoped {
+			r.addScope(&call, t.Rendering.Scope)
 		}
-		if at := t.rendering.Variables; at > 0 {
+		if at := t.Rendering.Variables; at > 0 {
 			for j := range args.All() {
 				if by.parameter(j) == at {
 					r.addItems(&call, r.seen.TypeOf(args.At(j).Value().ID()))
@@ -476,7 +476,7 @@ func (r *passingReader) call(n ast.Node) {
 			r.addMore(&call, more)
 		}
 		r.addOwn(&call, n)
-		if t.rendering.Returned {
+		if t.Rendering.Returned {
 			r.returned(call, n)
 			continue
 		}
