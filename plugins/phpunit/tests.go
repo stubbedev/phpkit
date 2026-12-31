@@ -195,7 +195,8 @@ func (f *Reader) member(dst *tests.Table, k codex.Class, look codex.Lookup) erro
 	if look.Visibility() != symbols.Public || !strings.HasPrefix(look.Name(), testPrefix) && !slices.ContainsFunc(f.method, isTest) {
 		return nil
 	}
-	test := tests.Test{Class: k.Name(), Name: look.Name(), Place: at, Title: look.Name(), Base: k.Decl().Parent(), Kind: tests.KindMethod}
+	id := tests.ID{Class: k.Name(), Name: look.Name()}
+	test := tests.Test{ID: id, Filter: id, Place: at, Title: look.Name(), Base: k.Decl().Parent(), Kind: tests.KindMethod}
 	f.describe(&test, k)
 	dst.Tests = append(dst.Tests, test)
 	f.unread(dst, f.method, at)

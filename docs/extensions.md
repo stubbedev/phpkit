@@ -232,8 +232,9 @@ It says what the project tells the library (`Settings`: suites, bootstrap,
 source), finds the tests of a file (`Open`, `Find`), and writes and reads the
 ID that a test has in reports. `Session.Tests` lends the tests in all analysed
 files, with their data, groups, dependencies, hooks and what they say they
-cover, and `Session.TestsIn` those in one file. What only running the tests tells
-is listed in `Table.Unread`.
+cover, and `Session.TestsIn` those in one file. `Test.Filter` is what `--filter`
+matches a test by: for Pest that is its description and not its method. What only
+running the tests tells is listed in `Table.Unread`.
 
 ```go
 err := s.Tests(func(runner tests.Runner, found tests.Table) {

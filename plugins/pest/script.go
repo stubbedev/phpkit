@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
@@ -190,7 +191,7 @@ func (s *script) test(at tests.Place, prefix string, first link, rest []link, ev
 		return
 	}
 	title := described(s.blocks, prefix+description)
-	test := tests.Test{Name: MethodName(title), Place: at, Title: title, Kind: tests.KindCall}
+	test := tests.Test{Name: MethodName(title), Place: at, Title: title, Filter: tests.ID{Name: strings.TrimRightFunc(title, unicode.IsSpace)}, Kind: tests.KindCall}
 	if slices.ContainsFunc(s.tests, func(had tests.Test) bool { return had.Name == test.Name }) {
 		return
 	}

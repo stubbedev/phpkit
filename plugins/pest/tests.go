@@ -61,7 +61,7 @@ func (f *finder) Find(dst *tests.Table, path string) error {
 		dst.Hooks = append(dst.Hooks, hook)
 	}
 	for _, test := range found.tests {
-		test.Class, test.Base, test.Targets = class, base, found.targets
+		test.Class, test.Filter.Class, test.Base, test.Targets = class, strings.TrimPrefix(class, classPrefix), base, found.targets
 		for i := range test.Needs {
 			test.Needs[i].Class = class
 		}

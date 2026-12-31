@@ -59,6 +59,9 @@ type Test struct {
 	// In is the file that the runner is given to run the test: that of the class, where Place may
 	// be in one that it inherits from.
 	In string
+	// Filter is what the option --filter of the runner matches a test by, and empty where it has no
+	// such option. What follows it is the set of data.
+	Filter ID
 	// Base is the class that gives the test its $this, or that it is a method of.
 	Base string
 	Kind Kind

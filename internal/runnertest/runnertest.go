@@ -24,6 +24,7 @@ import (
 const (
 	lineTest       = "%s %s at %s\n"
 	lineTitle      = "  title %s\n"
+	lineFilter     = "  filter %s\n"
 	lineBase       = "  base %s\n"
 	lineData       = "  data %s %s at %s\n"
 	lineGroups     = "  groups %s\n"
@@ -177,6 +178,9 @@ func (p Project) Written(tb testing.TB, runner tests.Runner, table tests.Table) 
 		fmt.Fprintf(&b, lineTest, t.Kind, runner.Write(t.ID), p.place(tb, t.Place))
 		if t.Title != t.Name {
 			fmt.Fprintf(&b, lineTitle, t.Title)
+		}
+		if t.Filter != t.ID && t.Filter != (tests.ID{}) {
+			fmt.Fprintf(&b, lineFilter, t.Filter.Member())
 		}
 		fmt.Fprintf(&b, lineBase, t.Base)
 		for _, d := range t.Data {
