@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -37,6 +38,7 @@ const (
 	operatorApart    = "<>"
 	wordDiffers      = "ne"
 	textNot          = "false"
+	fileCache        = ".phpunit.result.cache"
 	errVersion       = "%q is no version of PHP: %w"
 	versionParts     = 3
 	errOperator      = "%q is no operator for a version"
@@ -74,7 +76,10 @@ type xmlSource struct {
 }
 
 type xmlSettings struct {
-	Bootstrap string     `xml:"bootstrap,attr"`
+	Bootstrap string `xml:"bootstrap,attr"`
+	Cache     string `xml:"cacheDirectory,attr"`
+	// CacheFile is there up to PHPUnit 11.
+	CacheFile string     `xml:"cacheResultFile,attr"`
 	Suites    []xmlSuite `xml:"testsuites>testsuite"`
 	Suite     []xmlSuite `xml:"testsuite"`
 	Source    xmlSource  `xml:"source"`
@@ -113,6 +118,11 @@ func ParseSettings(path string, data []byte, version token.Version) (tests.Setti
 	}
 	if bootstrap := strings.TrimSpace(written.Bootstrap); bootstrap != token.TextNone {
 		out.Bootstrap = at.absolute(bootstrap)
+	}
+	for _, cache := range [...]string{cmp.Or(written.Cache, written.CacheFile, fileCache), written.CacheFile} {
+		if cache = at.absolute(cache); cache != at.dir && !slices.Contains(out.Cache, cache) {
+			out.Cache = append(out.Cache, cache)
+		}
 	}
 	for _, suite := range append(written.Suites, written.Suite...) {
 		read, err := at.suite(suite)

@@ -40,6 +40,7 @@ const (
 	lineSettings   = "settings %s\nbootstrap %s\n"
 	lineSuite      = "suite %s\n"
 	lineSource     = "source\n"
+	lineCache      = "cache %s\n"
 	linePattern    = "  %s %s %q %q %s\n"
 	wordIn, wordNo = "include", "exclude"
 	errRunners     = "%s has %d runners of tests"
@@ -266,6 +267,9 @@ func (p Project) Settings(tb testing.TB, runner tests.Runner) string {
 	}
 	b.WriteString(lineSource)
 	p.selection(&b, read.Source)
+	for _, path := range read.Cache {
+		fmt.Fprintf(&b, lineCache, p.relative(path))
+	}
 	return b.String()
 }
 

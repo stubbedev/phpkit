@@ -26,6 +26,9 @@ type Settings struct {
 	Suites    []Suite
 	// Source is the code of the project itself, which its coverage is about.
 	Source Selection
+	// Cache are the files and directories in which the runner keeps what came of the last run. No test
+	// depends on them.
+	Cache []string
 }
 
 // Suite is a part of the tests that has a name.
