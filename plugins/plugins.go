@@ -14,6 +14,7 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/plugins/calling"
@@ -291,18 +292,20 @@ func (s Set) Languages() (all Languages) {
 	return all
 }
 
-// Discover asks the plugins that apply to the project, in order.
+// Discover asks the plugins that apply to the project side by side, and gives what they found in
+// the order of the set.
 func (s Set) Discover(p Project) ([]Facts, error) {
-	var out []Facts
-	for _, plugin := range s {
-		if !plugin.applies(p) {
-			continue
+	applying := slices.DeleteFunc(slices.Clone(s), func(plugin Plugin) bool { return !plugin.applies(p) })
+	out, errs := make([]Facts, len(applying)), make([]error, len(applying))
+	parallel.For(len(applying), 1, func(int) func(int) {
+		return func(i int) {
+			if out[i], errs[i] = applying[i].Discover(p); errs[i] != nil {
+				errs[i] = fmt.Errorf(errPlugin, applying[i].Name, errs[i])
+			}
 		}
-		facts, err := plugin.Discover(p)
-		if err != nil {
-			return nil, fmt.Errorf(errPlugin, plugin.Name, err)
-		}
-		out = append(out, facts)
+	})
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
