@@ -4,6 +4,7 @@
 `"a\"b\\c\nd\$e"` "a\"b\\c\nd$e" true
 `"path/$name.php"` "" false
 `"\x41"` "A" true
+`"\X41\X4a"` "AJ" true
 `"\u{41}"` "A" true
 `"\101"` "A" true
 `"\101\x41\x4\u{1F600}\q\u"` "AA\x04😀\\q\\u" true

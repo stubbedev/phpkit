@@ -152,6 +152,18 @@ func appendSingleQuoted(dst []byte, body string) []byte {
 	return dst
 }
 
+// EscapesNumbers tells whether code may write a character of a string by its number, as "\x41".
+func EscapesNumbers(src string) bool {
+	for at := strings.IndexByte(src, token.CharBackslash); at >= 0 && at+1 < len(src); at = strings.IndexByte(src, token.CharBackslash) {
+		src = src[at+1:]
+		if _, width, _ := escapedNumber(src); width > 0 {
+			return true
+		}
+		src = src[1:]
+	}
+	return false
+}
+
 func escapedNumber(s string) (string, int, bool) {
 	switch {
 	case isOctalDigit(s[0]):
@@ -162,7 +174,7 @@ func escapedNumber(s string) (string, int, bool) {
 			end++
 		}
 		return string([]byte{v}), end, true
-	case s[0] == escapeHex && len(s) > 1 && isHexDigit(s[1]):
+	case token.LowerASCII(s[0]) == escapeHex && len(s) > 1 && isHexDigit(s[1]):
 		end := 2
 		if end < len(s) && isHexDigit(s[end]) {
 			end++
