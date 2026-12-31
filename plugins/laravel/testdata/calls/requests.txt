@@ -68,6 +68,7 @@ App\Http\Controllers\UserController::__construct
 	routes/web.php:24 route certain
 App\Http\Requests\BaseRequest::authorize
 	app/Console/Sync.php:10 validation certain
+	app/Http/Controllers/UserController.php:17 validation certain
 	app/Http/Controllers/UserController.php:27 validation certain
 	app/Routing/Routes.php:27 validation certain
 App\Http\Requests\StoreUser::authorize
@@ -199,17 +200,29 @@ App\Http\Requests\StoreUser::withValidator
 	app/Services/Plain.php:10 validation certain
 App\Http\Requests\UpdateUser::rules
 	app/Console/Sync.php:10 validation certain
+	app/Http/Controllers/UserController.php:17 validation certain
 	app/Http/Controllers/UserController.php:27 validation certain
 	app/Routing/Routes.php:27 validation certain
 App\Http\Resources\DownloadResource::collection
 	app/Http/Resources/DownloadResource.php:7 hook possible
 App\Http\Resources\DownloadResource::toArray
+	app/Http/Resources/DownloadResource.php:11 response certain
 	app/Http/Resources/DownloadResource.php:7 hook possible
+App\Http\Resources\ProfileResource::__construct
+	app/Http/Controllers/Tables/TableController.php:100 response certain
+	app/Http/Controllers/Tables/TableController.php:105 response certain
+	app/Http/Controllers/Tables/TableController.php:68 response certain
+	app/Http/Controllers/Tables/TableController.php:91 response certain
+	app/Uses/Resources.php:24 response certain
 App\Http\Resources\ProfileResource::toArray
 	app/Http/Controllers/Tables/TableController.php:100 response certain
 	app/Http/Controllers/Tables/TableController.php:105 response certain
+	app/Http/Controllers/Tables/TableController.php:68 response certain
 	app/Http/Controllers/Tables/TableController.php:91 response certain
 	app/Http/Resources/ProfileResource.php:7 hook possible
+	app/Uses/Resources.php:24 response certain
+App\Http\Resources\TagList::collects
+	app/Http/Resources/TagList.php:7 hook possible
 App\Http\Resources\TagResource::toArray
 	app/Http/Resources/TagResource.php:7 hook possible
 App\Http\Resources\UserResource::toArray
@@ -218,22 +231,36 @@ App\Http\Resources\UserResource::toArray
 	app/Http/Controllers/Tables/TableController.php:32 response certain
 	app/Http/Controllers/Tables/TableController.php:37 response certain
 	app/Http/Controllers/Tables/TableController.php:42 response certain
+	app/Http/Controllers/Tables/TableController.php:52 response certain
+	app/Http/Controllers/Tables/TableController.php:60 response certain
+	app/Http/Controllers/Tables/TableController.php:73 response certain
+	app/Http/Controllers/Tables/TableController.php:78 response certain
 	app/Http/Controllers/Tables/TableController.php:89 response certain
 	app/Http/Resources/UserResource.php:7 hook possible
 	app/Uses/Resources.php:20 response certain
 	app/Uses/Resources.php:21 response certain
 	app/Uses/Resources.php:22 response certain
+	app/Uses/Resources.php:23 response certain
+	app/Uses/Resources.php:25 response certain
+	app/Uses/Resources.php:29 response certain
 App\Http\Resources\UserResource::with
 	app/Http/Controllers/Tables/TableController.php:100 response certain
 	app/Http/Controllers/Tables/TableController.php:17 response certain
 	app/Http/Controllers/Tables/TableController.php:32 response certain
 	app/Http/Controllers/Tables/TableController.php:37 response certain
 	app/Http/Controllers/Tables/TableController.php:42 response certain
+	app/Http/Controllers/Tables/TableController.php:52 response certain
+	app/Http/Controllers/Tables/TableController.php:60 response certain
+	app/Http/Controllers/Tables/TableController.php:73 response certain
+	app/Http/Controllers/Tables/TableController.php:78 response certain
 	app/Http/Controllers/Tables/TableController.php:89 response certain
 	app/Http/Resources/UserResource.php:7 hook possible
 	app/Uses/Resources.php:20 response certain
 	app/Uses/Resources.php:21 response certain
 	app/Uses/Resources.php:22 response certain
+	app/Uses/Resources.php:23 response certain
+	app/Uses/Resources.php:25 response certain
+	app/Uses/Resources.php:29 response certain
 App\Http\Responses\Download::toResponse
 	app/Http/Controllers/UserController.php:19 response certain
 	app/Http/Controllers/UserController.php:24 response certain
@@ -271,7 +298,7 @@ App\Validation\NameRule::check
 	app/Providers/ValidationProvider.php:14 validation uppercasename certain
 	app/Uses/Validates.php:13 validation uppercasename certain
 	app/Uses/Validates.php:16 validation uppercasename certain
-App\Validation\NameRule::validate
+App\Validation\NameRule::replace
 	app/Http/Requests/StoreUser.php:18 validation uppercasename certain
 	app/Providers/ValidationProvider.php:16 validation uppercasename certain
 	app/Uses/Validates.php:13 validation uppercasename certain
@@ -301,6 +328,7 @@ entry App\Http\Requests\StoreUser::prepareForValidation
 entry App\Http\Resources\DownloadResource::collection
 entry App\Http\Resources\DownloadResource::toArray
 entry App\Http\Resources\ProfileResource::toArray
+entry App\Http\Resources\TagList::collects
 entry App\Http\Resources\TagResource::toArray
 entry App\Http\Resources\UserResource::toArray
 entry App\Http\Resources\UserResource::with
@@ -361,3 +389,5 @@ missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:2
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route PUT /tags/{id}
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update
 missing App\Http\Controllers\Modern\TaggedController::update at routes/web.php:21 route tags.update
+open app/Providers/TableResponseProvider.php:17 to Illuminate\Http\Resources\Json\JsonResource
+open app/Uses/Errors.php:25 to Throwable

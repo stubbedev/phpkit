@@ -4,14 +4,12 @@ App\Models\BuilderMixin::mixed
 App\Models\Comment::scopeVisible
 	app/Uses/Scopes.php:17 model certain
 	app/Uses/Scopes.php:18 model certain
-App\Models\Comment::scopeGet
-	app/Uses/Shadowed.php:25 model certain
-	app/Uses/Shadowed.php:26 model certain
-	app/Uses/Shadowed.php:27 model certain
 App\Models\Comment::scopePinned
 	app/Uses/Registered.php:15 model certain
 	app/Uses/Registered.php:16 model certain
 	app/Uses/Registered.php:17 model certain
+App\Models\Post::builder
+	app/Models/Post.php:10 hook possible
 App\Models\Post::scopePublished
 	app/Uses/Scopes.php:13 model certain
 	app/Uses/Scopes.php:16 model certain
@@ -20,18 +18,9 @@ App\Models\Post::popular
 	app/Uses/Scopes.php:21 model certain
 App\Models\Post::scopeHidden
 	app/Uses/Scopes.php:22 model certain
-App\Models\Post::scopeWhere
-	app/Uses/Scopes.php:15 model certain
-	app/Uses/Shadowed.php:12 model certain
-App\Models\Post::scopeFeatured
-	app/Uses/Shadowed.php:14 model certain
-	app/Uses/Shadowed.php:15 model certain
 App\Models\Post::scopeArchived
 	app/Uses/Shadowed.php:17 model certain
 	app/Uses/Shadowed.php:18 model certain
-App\Models\Post::scopeTrending
-	app/Uses/Shadowed.php:19 model certain
-	app/Uses/Shadowed.php:20 model certain
 App\Models\Post::scopeThroughComments
 	app/Uses/Shadowed.php:22 model certain
 App\Models\Post::scopeIncrement
@@ -63,6 +52,7 @@ App\Policies\LedgerPolicy::update
 	app/Uses/Abilities.php:14 policy App\Models\Ledger::update certain
 	app/Uses/Abilities.php:15 policy App\Models\Ledger::update by name
 	app/Uses/Abilities.php:16 policy App\Models\Ledger::update certain
+	app/Uses/Abilities.php:17 policy App\Models\Ledger::update by name
 App\Providers\Macros::boot
 	app/Uses/Registered.php:13 extension Illuminate\Database\Query\Builder::recent certain
 	app/Uses/Registered.php:14 extension Illuminate\Database\Eloquent\Builder::recent certain
@@ -70,3 +60,4 @@ App\Providers\Macros::boot
 	app/Uses/Registered.php:16 extension Illuminate\Database\Query\Builder::pinned certain
 	app/Uses/Registered.php:17 extension Illuminate\Database\Query\Builder::pinned certain
 	app/Uses/Registered.php:22 extension Illuminate\Database\Eloquent\Builder::drafted certain
+entry App\Models\Post::builder

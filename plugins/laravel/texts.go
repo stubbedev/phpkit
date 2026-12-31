@@ -88,7 +88,7 @@ func (t *texts) read(name string) translated {
 			if language.Type().IsRegular() {
 				continue
 			}
-			path := filepath.Join(dir, language.Name(), filepath.FromSlash(name)+phpExtension)
+			path := filepath.Join(dir, language.Name(), filepath.FromSlash(name)+token.TextSourceExtension)
 			src, err := hostfs.ReadString(t.fsys, path)
 			if errors.Is(err, fs.ErrNotExist) {
 				continue

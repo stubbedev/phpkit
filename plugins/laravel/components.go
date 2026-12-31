@@ -276,7 +276,7 @@ func (n templateNames) packaged(fsys fs.FS, autoload *composer.Autoload) ([]stri
 			if !autoload.Vendored(file) {
 				continue
 			}
-			files, err := naming.Listing(fsys, dir, phpExtension)()
+			files, err := naming.Listing(fsys, dir, token.TextSourceExtension)()
 			if err != nil {
 				return nil, err
 			}
@@ -333,7 +333,7 @@ func (n templateNames) tags(directives blade.Custom) func(src string) []naming.T
 }
 
 func (n templateNames) tagOf(c blade.Component) naming.Tag {
-	tag := naming.Tag{At: c.At, Classes: n.classesOf(c.Name), Methods: list(componentHooks), Open: c.Open}
+	tag := naming.Tag{At: c.At, Classes: n.classesOf(c.Name), Base: classComponent, Methods: list(componentHooks), Open: c.Open}
 	for _, a := range c.Attributes {
 		v := naming.TagVariable{Name: camel(a.Name), At: a.At}
 		switch a.Kind {

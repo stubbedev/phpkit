@@ -1,8 +1,12 @@
 App\Events\Pinged::broadcastOn
 	app/Events/Pinged.php:8 hook possible
 	app/Uses/Dispatches.php:39 broadcast certain
+App\Events\Pinged::uniqueId
+	app/Uses/Dispatches.php:39 broadcast certain
 App\Events\Ponged::broadcastOn
 	app/Events/Pinged.php:21 hook possible
+	app/Uses/Dispatches.php:40 broadcast certain
+App\Events\Ponged::uniqueId
 	app/Uses/Dispatches.php:40 broadcast certain
 App\Jobs\Invoked::__invoke
 	app/Uses/Dispatches.php:30 job certain
@@ -75,6 +79,8 @@ App\Listeners\LogOrder::handle
 App\Listeners\LogOrder::viaQueue
 	app/Providers/EventProvider.php:13 event App\Events\OrderPlaced certain
 	app/Uses/Dispatches.php:33 event App\Events\OrderPlaced certain
+App\Providers\EventProvider::listen
+	app/Providers/EventProvider.php:10 hook possible
 App\Queue\Gated::handle
 	app/Jobs/Report.php:28 job certain
 App\Queue\Built::handle
@@ -85,6 +91,7 @@ App\Queue\Single::handle
 App\Queue\Held::handle
 	app/Uses/HeldThrough.php:12 job certain
 	app/Uses/HeldThrough.php:13 middleware by name
+	app/Uses/HeldThrough.php:14 middleware by name
 App\Queue\Limit::handle
 	app/Jobs/Report.php:28 job certain
 App\Queue\Overlap::handle
@@ -95,4 +102,5 @@ App\Queue\Throttle::handle
 entry App\Events\Pinged::broadcastOn
 entry App\Events\Ponged::broadcastOn
 entry App\Jobs\Prepared::prepareForDispatch
+entry App\Providers\EventProvider::listen
 entry App\Queue\Held::handle

@@ -30,25 +30,26 @@ const (
 	bladeAsks     = "@can @cannot @canany @elsecan @elsecannot @elsecanany"
 	abilitiesOf   = "authorize authorizeForUser"
 
-	dispatchers      = `Illuminate\Support\Facades\Event Illuminate\Contracts\Events\Dispatcher`
-	eventListens     = "listen"
-	eventSubscribes  = "subscribe"
-	eventDispatches  = "dispatch dispatchIf dispatchUnless until fire push flush"
-	eventFunctions   = "event broadcast broadcast_if broadcast_unless"
-	eventTrait       = `Illuminate\Foundation\Events\Dispatchable`
-	eventStatics     = "dispatch dispatchIf dispatchUnless broadcast"
-	eventProvider    = `Illuminate\Foundation\Support\Providers\EventServiceProvider`
-	propertyListen   = "listen"
-	propertySubs     = "subscribe"
-	propertyObserver = "observers"
-	propertyPolicies = "policies"
-	appDir           = "app"
-	handleStart      = "handle" + calling.Any
-	listenersDir     = "Listeners"
-	policiesPart     = `\Policies\`
-	policyEnd        = "Policy"
-	modelsPart       = `\Models\`
-	beforeMethod     = "before"
+	dispatchers       = `Illuminate\Support\Facades\Event Illuminate\Contracts\Events\Dispatcher`
+	eventListens      = "listen"
+	eventSubscribes   = "subscribe"
+	eventDispatches   = "dispatch dispatchIf dispatchUnless until fire push flush"
+	eventFunctions    = "event broadcast broadcast_if broadcast_unless"
+	eventTrait        = `Illuminate\Foundation\Events\Dispatchable`
+	eventStatics      = "dispatch dispatchIf dispatchUnless broadcast"
+	eventProviderName = "EventServiceProvider"
+	eventProvider     = `Illuminate\Foundation\Support\Providers\EventServiceProvider`
+	propertyListen    = "listen"
+	propertySubs      = "subscribe"
+	propertyObserver  = "observers"
+	propertyPolicies  = "policies"
+	appDir            = "app"
+	handleStart       = "handle" + calling.Any
+	listenersDir      = "Listeners"
+	policiesPart      = `\Policies\`
+	policyEnd         = "Policy"
+	modelsPart        = `\Models\`
+	beforeMethod      = "before"
 
 	jobBases      = `Illuminate\Contracts\Queue\ShouldQueue Illuminate\Foundation\Bus\Dispatchable`
 	jobDispatches = "dispatch dispatchIf dispatchUnless dispatchSync dispatchAfterResponse dispatchNow withChain"
@@ -85,7 +86,7 @@ const (
 	mailsTo           = "to cc bcc"
 
 	shouldBroadcast = `Illuminate\Contracts\Broadcasting\ShouldBroadcast`
-	broadcastHooks  = "broadcastOn broadcastAs broadcastWith broadcastWhen broadcastQueue broadcastConnection broadcastVia dontBroadcastToCurrentUser"
+	broadcastHooks  = "broadcastOn broadcastAs broadcastWith broadcastWhen broadcastQueue broadcastConnection broadcastVia dontBroadcastToCurrentUser uniqueId uniqueFor uniqueVia tags middleware failed tries backoff timeout retryUntil"
 	broadcastAny    = "broadcast*"
 	broadcastTrait  = `Illuminate\Database\Eloquent\BroadcastsEvents`
 	broadcasters    = `Illuminate\Support\Facades\Broadcast Illuminate\Contracts\Broadcasting\Factory Illuminate\Contracts\Broadcasting\Broadcaster`
@@ -124,7 +125,9 @@ const (
 	ruleBases       = `Illuminate\Contracts\Validation\ValidationRule Illuminate\Contracts\Validation\Rule Illuminate\Contracts\Validation\InvokableRule`
 	ruleHooks       = "validate passes message __invoke setData setValidator"
 	validators      = `Illuminate\Support\Facades\Validator Illuminate\Contracts\Validation\Factory`
-	validatorAdds   = "extend extendImplicit extendDependent replacer"
+	validatorAdds   = "extend extendImplicit extendDependent"
+	validatorSays   = "replacer"
+	validatorText   = "replace"
 	validatorMethod = "validate"
 	validatorAfter  = "after sometimes"
 	validatorClass  = `Illuminate\Validation\Validator Illuminate\Contracts\Validation\Validator`
@@ -246,9 +249,10 @@ const (
 	dataGiven        = "with include* allowedRequest* exclude* only* except*"
 	dataCasts        = "cast dataCastUsing"
 	dataTransforms   = "transform"
-	dataPicks        = "from* collect*"
+	dataPicks        = "from*"
+	dataCollects     = "collect"
 	dataRequested    = "fromRequest"
-	dataHooks        = "__construct prepareForPipeline rules authorize messages attributes withValidator stopOnFirstFailure redirect redirectRoute errorBag pipeline with"
+	dataHooks        = "__construct prepareForPipeline rules authorize messages attributes withValidator stopOnFirstFailure redirect redirectRoute errorBag pipeline"
 	factoryHas       = "has"
 	factoryFor       = "for"
 	aborts           = "abort abort_if abort_unless"
@@ -296,6 +300,9 @@ func ability(name string) string {
 	return camel(name)
 }
 
+// directiveName gives the name of a directive as a template writes it, as @money.
+func directiveName(name string) string { return directiveMark + name }
+
 func onModel(names string, runs string) calling.Triggering {
 	return calling.Triggering{Kind: calling.Model, Classes: []string{classModel, classEloquentBuilder, classRelation, classFactory}, Functions: list(names), On: calling.None, Of: calling.None, By: calling.OfReceiver, Names: list(runs)}
 }
@@ -305,7 +312,7 @@ func (app *App) calls() calling.Rules {
 	return calling.Rules{
 		Registering: registering(),
 		Triggering:  triggering(),
-		Conventions: conventions(filepath.Join(app.installed.Autoload.Dir(), appDir, listenersDir)),
+		Conventions: conventions(append([]string{filepath.Join(app.installed.Autoload.Dir(), appDir, listenersDir)}, app.listeners()...)),
 		Holding:     held(),
 		Marking:     []calling.Marking{{Kind: calling.Event, Attribute: livewireOn, On: calling.Parameter{Name: eventArgument}}},
 		Hidden:      []calling.Hidden{app.hidden()},
@@ -317,8 +324,12 @@ func (app *App) calls() calling.Rules {
 			{In: func(_, src string) bool { return strings.Contains(src, policyEnd) }, Read: guessedPolicies},
 			{In: func(_, src string) bool { return strings.Contains(src, canMiddleware) }, Read: middlewareAbilities},
 			{In: func(string, string) bool { return true }, Read: app.implied},
+			{In: assignsEvents, Read: listensAssigned},
+			{In: mayWait, Read: providersAwaiting},
+			{In: isEventCache, Read: cachedListeners},
 			{In: mayWire, Read: readWired},
 			{In: mayRoute, Read: readRoutes},
+			{In: mayNameModelEvents, Read: modelEventsNamed},
 		},
 		Container: calling.Container{
 			Makes: func(abstract string) (string, bool) {
@@ -345,7 +356,7 @@ func (app *App) calls() calling.Rules {
 // isFilled tells whether the container calls a method.
 func isFilled(k codex.Class, method string) bool {
 	if token.EqualFoldASCII(method, token.TextConstructor) {
-		return !k.Extends(classModel)
+		return !k.Extends(classModel) && !k.Extends(dataClass)
 	}
 	look, ok := k.Method(method)
 	if !ok || look.Visibility() != symbols.Public {
@@ -416,6 +427,7 @@ func registering() []calling.Registering {
 		{Kind: calling.Policy, Classes: list(usePolicy), Functions: list(listConstructor), On: none, By: calling.OfHandler, Methods: each(calling.Any), Named: ability},
 
 		{Kind: calling.Validation, Classes: list(validators), Functions: list(validatorAdds), Handler: 1, Methods: first(validatorMethod), Named: ruleName},
+		{Kind: calling.Validation, Classes: list(validators), Functions: list(validatorSays), Handler: 1, Methods: first(validatorText), Named: ruleName},
 		{Kind: calling.Validation, Classes: list(validatorClass), Functions: list(validatorAfter), On: none, Methods: first(listInvoke)},
 
 		{Kind: calling.Service, Classes: list(containers), Functions: list(containerBinds), Handler: 1},
@@ -426,7 +438,7 @@ func registering() []calling.Registering {
 		{Kind: calling.Setup, Classes: append(list(containers), providerClass), Functions: list(providerCalls), On: none, Methods: each(providerHooks)},
 
 		{Kind: calling.Template, Classes: list(viewers), Functions: list(viewComposers), Handler: 1, Methods: first(composerMethods)},
-		{Kind: calling.Template, Classes: []string{classBladeFacade, classBladeCompiler}, Functions: list(bladeDirectives), On: none, Handler: 1, Methods: first(listInvoke)},
+		{Kind: calling.Template, Classes: []string{classBladeFacade, classBladeCompiler}, Functions: list(bladeDirectives), Handler: 1, Methods: first(listInvoke), Named: directiveName},
 
 		{Kind: calling.Error, Classes: list(exceptionSets), Functions: list(exceptionCalls), On: none, By: calling.OfParameter, Methods: first(listInvoke)},
 		{Kind: calling.Error, Functions: list(throwsIf), On: none, Handler: 1, Methods: each(exceptionHooks)},
@@ -445,6 +457,8 @@ func triggering() []calling.Triggering {
 		{Kind: calling.Policy, Classes: list(authorizes), Functions: list(authorizeAll), Of: none, Names: list(resourceAbility)},
 		{Kind: calling.Event, Classes: list(dispatchers), Functions: list(eventDispatches), Of: none},
 		{Kind: calling.Event, Functions: list(eventFunctions), Of: none},
+		{Kind: calling.Service, Classes: list(containers), Functions: list(containerMakes), Of: none},
+		{Kind: calling.Service, Functions: list(containerAsks), Of: none},
 		{Kind: calling.Event, Classes: []string{livewire}, Functions: list(livewireEvents), Of: none},
 		{Kind: calling.Event, Classes: []string{livewire}, Functions: list(livewireEventsTo), On: 1, Of: none},
 		{Kind: calling.Error, Functions: list(throwsIf), On: 1, Of: none},
@@ -456,7 +470,7 @@ func triggering() []calling.Triggering {
 	}
 }
 
-func conventions(listeners string) (all []calling.Convention) {
+func conventions(listeners []string) (all []calling.Convention) {
 	add := func(kind calling.Kind, bases string, start calling.Start, methods calling.Methods, starters string, except ...string) {
 		for _, base := range list(bases) {
 			all = append(all, calling.Convention{Kind: kind, Base: base, Start: start, Methods: methods, Starters: list(starters), Except: except})
@@ -490,7 +504,9 @@ func conventions(listeners string) (all []calling.Convention) {
 	add(calling.Error, throwable, calling.ByMaking, each(exceptionHooks), token.TextNone)
 	add(calling.Migration, migrationClass, calling.ByItself, each(migrationHooks), token.TextNone)
 	add(calling.Migration, seederClass, calling.ByItself, first(seederRuns), token.TextNone)
-	all = append(all, calling.Convention{Kind: calling.Event, Within: listeners, Start: calling.ByParameter, Methods: calling.Methods{Each: []string{handleStart, listInvoke}}})
+	for _, dir := range listeners {
+		all = append(all, calling.Convention{Kind: calling.Event, Within: dir, Start: calling.ByParameter, Methods: calling.Methods{Each: []string{handleStart, listInvoke}}})
+	}
 	return all
 }
 

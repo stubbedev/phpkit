@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
@@ -70,6 +71,9 @@ type App struct {
 	installed     discovery.Installation
 	options       Option
 	texts         *texts
+	config        func(key string) consteval.Value
+	// listeners gives the directories that are searched for listeners beside app/Listeners.
+	listeners func() []string
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
@@ -89,6 +93,8 @@ func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error)
 		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{}, extended: map[string]bool{},
 		models: map[string]discovery.Model{}, attributes: map[extension.Member]accessor{}, version: p.Version, installed: installed, texts: newTexts(fsys, langDirs(autoload.Dir(), installed)), loading: migrationsOf(p),
 	}
+	app.config = app.configOf(fsys)
+	app.listeners = func() []string { return app.listenerDirs(fsys) }
 	for _, option := range options {
 		app.options |= option
 	}

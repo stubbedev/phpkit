@@ -4,47 +4,111 @@ App\Exceptions\Handler::register
 App\Jobs\SendInvoice::handle
 	app/Uses/Calls.php:90 job certain
 	app/Uses/Calls.php:91 job certain
+App\Jobs\ShipOrder::connection
+	app/Jobs/ShipOrder.php:9 hook possible
 App\Jobs\ShipOrder::handle
 	app/Uses/Calls.php:89 job certain
+App\Logging\CreateLogger::__invoke
+	app/Uses/Calls.php:32 service certain
+	app/Uses/Calls.php:33 service possible
+App\Logging\Tapper::__invoke
+	app/Uses/Calls.php:33 service possible
 App\Providers\AnalyticsProvider::boot
 	app/Providers/AnalyticsProvider.php:8 setup certain
+	app/Uses/Calls.php:81 service Illuminate\Support\Facades\DB::analytics certain
+	app/Uses/Calls.php:83 service Illuminate\Support\Facades\DB possible
 App\Providers\AppServiceProvider::register
 	app/Providers/AppServiceProvider.php:18 setup certain
 	app/Providers/AppServiceProvider.php:73 setup certain
+	app/Uses/Calls.php:30 service Illuminate\Support\Facades\Storage possible
+	app/Uses/Calls.php:33 service Illuminate\Support\Facades\Log possible
+	app/Uses/Calls.php:35 service Illuminate\Support\Facades\Auth possible
+	app/Uses/Calls.php:68 service App\Support\ReportManager possible
+	app/Uses/Calls.php:69 service App\Support\ReportManager possible
+	app/Uses/Calls.php:74 service Illuminate\Support\Facades\Cache possible
+	app/Uses/Calls.php:83 service Illuminate\Support\Facades\DB possible
+	app/Uses/Calls.php:84 service Illuminate\Support\Facades\Redis possible
+	app/Uses/Calls.php:85 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:86 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:87 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:89 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:90 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:91 service Illuminate\Support\Facades\Queue possible
 App\Providers\AppServiceProvider::boot
 	app/Providers/AppServiceProvider.php:18 setup certain
 	app/Providers/AppServiceProvider.php:73 setup certain
 	app/Uses/Calls.php:19 extension Illuminate\Support\Str::handleize certain
 	app/Uses/Calls.php:20 extension Illuminate\Support\Collection::evens certain
+	app/Uses/Calls.php:28 service Illuminate\Support\Facades\Storage::dropbox certain
+	app/Uses/Calls.php:30 service Illuminate\Support\Facades\Storage possible
+	app/Uses/Calls.php:31 service Illuminate\Support\Facades\Log::graylog certain
+	app/Uses/Calls.php:33 service Illuminate\Support\Facades\Log possible
+	app/Uses/Calls.php:34 service Illuminate\Support\Facades\Auth::ldap certain
+	app/Uses/Calls.php:35 service Illuminate\Support\Facades\Auth possible
 	app/Uses/Calls.php:55 extension Illuminate\Http\Request::tenant certain
 	app/Uses/Calls.php:56 extension Illuminate\Http\Request::tenant certain
 	app/Uses/Calls.php:58 extension Illuminate\Database\Query\Builder::whereActive certain
 	app/Uses/Calls.php:59 extension Illuminate\Database\Eloquent\Builder::whereActive certain
 	app/Uses/Calls.php:60 extension Illuminate\Database\Query\Builder::explainPlan certain
+	app/Uses/Calls.php:74 service Illuminate\Support\Facades\Cache::mongo certain
+	app/Uses/Calls.php:88 service Illuminate\Support\Facades\Storage::dropbox certain
 	app/Uses/Forwards.php:11 extension Illuminate\Support\Str::handleize certain
 	app/Uses/Forwards.php:12 extension Illuminate\Support\Str::handleize certain
 App\Providers\AppServiceProvider::warm
 	app/Providers/AppServiceProvider.php:73 setup certain
 App\Providers\DataProvider::register
 	app/Providers/DataProvider.php:10 setup certain
+	app/Uses/Calls.php:30 service Illuminate\Support\Facades\Storage possible
+	app/Uses/Calls.php:33 service Illuminate\Support\Facades\Log possible
+	app/Uses/Calls.php:35 service Illuminate\Support\Facades\Auth possible
+	app/Uses/Calls.php:68 service App\Support\ReportManager possible
+	app/Uses/Calls.php:69 service App\Support\ReportManager possible
+	app/Uses/Calls.php:74 service Illuminate\Support\Facades\Cache possible
+	app/Uses/Calls.php:83 service Illuminate\Support\Facades\DB possible
+	app/Uses/Calls.php:84 service Illuminate\Support\Facades\Redis possible
+	app/Uses/Calls.php:85 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:86 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:87 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:89 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:90 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:91 service Illuminate\Support\Facades\Queue possible
 App\Providers\LazyProvider::register
 	app/Providers/LazyProvider.php:10 setup certain
+	app/Uses/Calls.php:40 service App\Services\Lazy certain
+	app/Uses/Calls.php:92 event App\Events\CachesWarmed possible
 App\Providers\LazyProvider::provides
 	app/Providers/LazyProvider.php:10 setup certain
 App\Providers\LazyProvider::when
 	app/Providers/LazyProvider.php:10 setup certain
 App\Providers\PoolProvider::boot
+	app/Providers/PoolProvider.php:12 service App\Support\ChannelPool possible
 	app/Providers/PoolProvider.php:8 setup certain
+	app/Uses/Calls.php:85 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:86 service App\Support\ChannelPool possible
+	app/Uses/Calls.php:87 service App\Support\ChannelPool possible
 App\Providers\QueueProvider::boot
 	app/Providers/QueueProvider.php:8 setup certain
+	app/Uses/Calls.php:89 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:90 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:91 service Illuminate\Support\Facades\Queue possible
+	app/Uses/Calls.php:91 service Illuminate\Support\Facades\Queue::sqs-fifo certain
+	app/Uses/Calls.php:97 service Illuminate\Support\Facades\Queue::sqs-fifo certain
+	app/Uses/Calls.php:98 service Illuminate\Support\Facades\Queue::sqs-fifo certain
 App\Providers\RedisProvider::boot
 	app/Providers/RedisProvider.php:8 setup certain
+	app/Uses/Calls.php:84 service Illuminate\Support\Facades\Redis possible
 App\Providers\ReportProvider::boot
+	app/Providers/ReportProvider.php:12 service App\Support\ReportManager possible
 	app/Providers/ReportProvider.php:8 setup certain
+	app/Uses/Calls.php:66 service App\Support\ReportManager::pdf certain
+	app/Uses/Calls.php:68 service App\Support\ReportManager possible
+	app/Uses/Calls.php:69 service App\Support\ReportManager possible
 App\Providers\UnlistedProvider::boot
 	app/Providers/UnlistedProvider.php:7 setup certain
 App\Providers\WarehouseProvider::boot
 	app/Providers/WarehouseProvider.php:8 setup certain
+	app/Uses/Calls.php:80 service Illuminate\Support\Facades\DB::clickhouse certain
+	app/Uses/Calls.php:83 service Illuminate\Support\Facades\DB possible
 App\Support\ChannelPool::getDefaultInstance
 	app/Support/ChannelPool.php:7 hook possible
 App\Support\ChannelPool::getInstanceConfig
@@ -57,6 +121,7 @@ App\Support\StrMixin::slugish
 file bootstrap/app.php
 	app/Uses/Calls.php:50 error App\Exceptions\QuotaExceeded certain
 entry App\Exceptions\Handler::register
+entry App\Jobs\ShipOrder::connection
 entry App\Providers\AnalyticsProvider::boot
 entry App\Providers\AppServiceProvider::boot
 entry App\Providers\AppServiceProvider::register

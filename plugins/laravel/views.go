@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	viewConfig            = functionView + phpExtension
+	viewConfig            = functionView + token.TextSourceExtension
 	viewPathsKey          = "paths"
 	methodAddLocation     = "addLocation"
 	methodPrependLocation = "prependLocation"

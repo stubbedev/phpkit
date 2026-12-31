@@ -57,6 +57,8 @@ type routing struct {
 	prefix, name string
 	controller   string
 	middleware   []calling.Handler
+	// included is the middleware of the files that may include this one.
+	included []calling.Handler
 }
 
 // routeCalls finds the routes of a file: their actions and middleware by their method and path,
@@ -82,10 +84,12 @@ func readRoutes(in calling.Reading, found *calling.Found) {
 	}}
 	around := routing{middleware: []calling.Handler{named(allRoutes)}}
 	switch filepath.Base(in.Name) {
-	case webRoutes + phpExtension:
+	case webRoutes + token.TextSourceExtension:
 		around.middleware = append(around.middleware, named(webRoutes))
-	case apiRoutes + phpExtension:
+	case apiRoutes + token.TextSourceExtension:
 		around.prefix, around.middleware = apiRoutes, append(around.middleware, named(apiRoutes))
+	default:
+		around.included = []calling.Handler{named(webRoutes), named(apiRoutes)}
 	}
 	r.within(in.Tree.Program().Node(), around)
 }
@@ -291,6 +295,7 @@ func (r routeCalls) runs(verb, uri string, around routing, action []calling.Hand
 	}
 	for _, on := range subjects {
 		r.runsFor(on, around.middleware, calling.Middleware, at, calling.Certain)
+		r.runsFor(on, around.included, calling.Middleware, at, calling.Possible)
 		r.runsFor(on, action, calling.Route, at, calling.Certain)
 		if on.Class != token.TextNone {
 			continue

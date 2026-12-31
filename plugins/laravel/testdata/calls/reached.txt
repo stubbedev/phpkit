@@ -1,0 +1,68 @@
+App\Events\OrderSaved::__construct
+	app/Uses/Orders.php:18 model App\Models\Order::saved certain
+	bootstrap/app.php:7 model saved by name
+	domain/Shipping/Listeners/RecordOrder.php:9 service certain
+App\Http\Resources\OrderCollection::collects
+	app/Http/Resources/OrderCollection.php:7 hook possible
+App\Http\Resources\OrderResource::toArray
+	app/Http/Resources/OrderResource.php:7 hook possible
+	app/Uses/Orders.php:28 response certain
+	app/Uses/Orders.php:28 response possible
+	app/Uses/Orders.php:29 response certain
+	app/Uses/Orders.php:31 response certain
+App\Listeners\Charge::handle
+	app/Providers/EventServiceProvider.php:23 event App\Events\OrderPaid certain
+	app/Providers/EventServiceProvider.php:24 event App\Events\OrderLost certain
+	app/Uses/Orders.php:22 event App\Events\OrderPaid certain
+	app/Uses/Orders.php:22 event App\Events\OrderPaid possible
+	app/Uses/Orders.php:23 event App\Events\OrderLost certain
+	app/Uses/Orders.php:23 event App\Events\OrderLost possible
+App\Listeners\Mourn::handle
+	app/Providers/EventServiceProvider.php:18 model App\Models\Order::deleted certain
+	app/Uses/Orders.php:19 model App\Models\Order::deleted certain
+App\Listeners\Pack::packed
+	app/Uses/Orders.php:21 event App\Events\OrderPacked certain
+	app/Uses/Orders.php:21 event App\Events\OrderPacked possible
+App\Models\Customer::prepare
+	app/Models/Order.php:18 model certain
+App\Models\Order::touches
+	app/Models/Order.php:9 hook possible
+App\Models\Order::customer
+	app/Uses/Orders.php:18 model App\Models\Order::saved certain
+	app/Uses/Orders.php:19 model App\Models\Order::deleted certain
+	app/Uses/Orders.php:44 model certain
+	bootstrap/app.php:7 model saved by name
+App\Observers\CustomerObserver::updated
+	app/Providers/EventServiceProvider.php:30 model Illuminate\Database\Query\Builder::updated certain
+	app/Uses/Orders.php:18 model Illuminate\Database\Query\Builder::updated certain
+	app/Uses/Orders.php:19 model App\Models\Order::deleted certain
+	bootstrap/app.php:7 model saved by name
+App\Observers\OrderObserver::shipped
+	app/Models/Order.php:23 model by name
+App\Providers\EventServiceProvider::register
+	app/Providers/EventServiceProvider.php:15 setup certain
+App\Providers\EventServiceProvider::boot
+	app/Providers/EventServiceProvider.php:15 setup certain
+App\Providers\LateProvider::register
+	app/Providers/LateProvider.php:8 setup certain
+	app/Uses/Orders.php:22 event App\Events\OrderPaid certain
+	app/Uses/Orders.php:22 event App\Events\OrderPaid possible
+App\Providers\LateProvider::when
+	app/Providers/LateProvider.php:8 setup certain
+App\Services\Report::run
+	app/Uses/Orders.php:42 service certain
+App\Services\Report::__debugInfo
+	app/Uses/Orders.php:43 hook certain
+Domain\Shipping\Listeners\RecordOrder::handle
+	app/Uses/Orders.php:18 event App\Models\Order::saved certain
+	bootstrap/app.php:7 event saved by name
+entry App\Http\Resources\OrderCollection::collects
+entry App\Http\Resources\OrderResource::toArray
+entry App\Models\Order::touches
+entry App\Providers\EventServiceProvider::boot
+entry App\Providers\EventServiceProvider::register
+entry App\Providers\LateProvider::register
+entry App\Providers\LateProvider::when
+open app/Uses/Orders.php:30 to Illuminate\Http\Resources\Json\JsonResource
+open app/Uses/Orders.php:36 to Illuminate\Database\Eloquent\Model
+open app/Uses/Orders.php:36 to Illuminate\Http\Resources\Json\JsonResource

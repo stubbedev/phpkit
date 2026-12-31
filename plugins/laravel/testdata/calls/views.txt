@@ -3,8 +3,12 @@ App\Http\Controllers\ProfileController::show
 	routes/web.php:6 route certain
 App\Livewire\Counter::mount
 	app/Livewire/Counter.php:10 route certain
+	resources/views/profile.blade.php:9 template certain
 App\Livewire\Counter::hydrate
 	app/Livewire/Counter.php:10 route certain
+	resources/views/livewire/counter.blade.php:2 route certain
+	resources/views/livewire/counter.blade.php:3 route certain
+	resources/views/livewire/counter.blade.php:4 route certain
 App\Livewire\Counter::updatingCount
 	app/Livewire/Counter.php:10 route certain
 	resources/views/livewire/counter.blade.php:4 route certain
@@ -14,8 +18,14 @@ App\Livewire\Counter::refresh
 	app/Livewire/Counter.php:34 event saved possible
 	app/Livewire/Search.php:13 event saved certain
 	resources/views/livewire/counter.blade.php:5 event saved certain
+App\Livewire\Counter::total
+	resources/views/livewire/counter.blade.php:3 route certain
 App\Livewire\Counter::render
 	app/Livewire/Counter.php:10 route certain
+	resources/views/livewire/counter.blade.php:2 route certain
+	resources/views/livewire/counter.blade.php:3 route certain
+	resources/views/livewire/counter.blade.php:4 route certain
+	resources/views/profile.blade.php:9 template certain
 App\Livewire\Inbox::reload
 	app/Livewire/Inbox.php:11 event archived certain
 	app/Livewire/Inbox.php:11 event saved certain
@@ -38,33 +48,63 @@ App\Livewire\Ticker::ping
 	resources/views/livewire/⚡tally/tally.php:6 event class@anonymousresources/views/livewire/⚡tally/tally.php:57 possible
 App\Providers\AppServiceProvider::boot
 	app/Providers/AppServiceProvider.php:14 setup certain
+	resources/views/profile.blade.php:7 template @money certain
+	resources/views/stamped.blade.php:1 template @stamp certain
+App\Support\Money::format
+	app/Providers/AppServiceProvider.php:19 template certain
+App\Support\Money::stamp
+	app/Providers/AppServiceProvider.php:26 template certain
 App\View\Components\Alert::__construct
 	resources/views/profile.blade.php:5 template alert certain
 App\View\Components\Alert::render
 	app/View/Components/Alert.php:8 hook possible
 	resources/views/profile.blade.php:5 template alert certain
 App\View\Composers\CartComposer::compose
+	app/Http/Controllers/FeedController.php:14 template feed possible
+	app/Http/Controllers/LegacyController.php:18 template legacy::page possible
+	app/Http/Controllers/ProfileController.php:11 template profile possible
+	app/Http/Controllers/ProfileController.php:16 template preview possible
+	app/Http/Controllers/ProfileController.php:21 template shop::cart possible
+	app/Livewire/Counter.php:47 template livewire.counter possible
 	app/Mail/Digest.php:16 template emails.digest possible
 	app/Mail/Welcome.php:17 template emails.welcome possible
 	app/Notifications/Published.php:16 template emails.published possible
 	app/Providers/AppServiceProvider.php:24 template ? possible
+	app/View/Components/Alert.php:21 template components.alert possible
+	resources/views/about.blade.php:1 template @extends possible
 	resources/views/about.blade.php:1 template layouts.app possible
 	resources/views/badged.blade.php:1 template kit::badge possible
+	resources/views/components/button.blade.php:1 template @props possible
+	resources/views/components/byline.blade.php:1 template @props possible
+	resources/views/feed.blade.php:1 template @each possible
 	resources/views/feed.blade.php:1 template partials.item possible
+	resources/views/layouts/app.blade.php:3 template @yield possible
+	resources/views/profile.blade.php:1 template @extends possible
 	resources/views/profile.blade.php:1 template layouts.app possible
+	resources/views/profile.blade.php:11 template @include possible
 	resources/views/profile.blade.php:11 template partials.post possible
 	resources/views/profile.blade.php:12 template byline possible
+	resources/views/profile.blade.php:13 template @endsection possible
+	resources/views/profile.blade.php:3 template @section possible
 	resources/views/profile.blade.php:6 template button possible
+	resources/views/profile.blade.php:7 template @money possible
+	resources/views/profile.blade.php:8 template @include possible
 	resources/views/profile.blade.php:8 template partials.footer possible
+	resources/views/stamped.blade.php:1 template @stamp possible
 	resources/views/stamped.blade.php:2 template banner possible
 App\View\Composers\NavigationComposer::compose
 	app/Providers/AppServiceProvider.php:23 template layouts.* certain
 	resources/views/about.blade.php:1 template layouts.app certain
 	resources/views/profile.blade.php:1 template layouts.app certain
 App\View\Composers\ProfileComposer::compose
+	app/Http/Controllers/ProfileController.php:11 template profile certain
 	app/Providers/AppServiceProvider.php:22 template profile certain
 file kit/components/badge.blade.php
 	resources/views/badged.blade.php:1 template kit::badge certain
+file modules/shop/views/cart.blade.php
+	app/Http/Controllers/ProfileController.php:21 template shop::cart certain
+file resources/views/components/alert.blade.php
+	app/View/Components/Alert.php:21 template components.alert certain
 file resources/views/components/button.blade.php
 	resources/views/profile.blade.php:6 template button certain
 file resources/views/components/byline.blade.php
@@ -73,28 +113,36 @@ class@anonymousresources/views/components/⚡poll.blade.php:57::post
 	resources/views/components/⚡poll.blade.php:17 route certain
 class@anonymousresources/views/components/⚡poll.blade.php:57::vote
 	resources/views/components/⚡poll.blade.php:17 route certain
-	resources/views/components/⚡poll.blade.php:17 route certain
 file resources/views/emails/digest.blade.php
 	app/Mail/Digest.php:16 template emails.digest certain
 file resources/views/emails/published.blade.php
 	app/Notifications/Published.php:16 template emails.published certain
 file resources/views/emails/welcome.blade.php
 	app/Mail/Welcome.php:17 template emails.welcome certain
+file resources/views/feed.blade.php
+	app/Http/Controllers/FeedController.php:14 template feed certain
 file resources/views/layouts/app.blade.php
 	resources/views/about.blade.php:1 template layouts.app certain
 	resources/views/profile.blade.php:1 template layouts.app certain
+file resources/views/livewire/counter.blade.php
+	app/Livewire/Counter.php:47 template livewire.counter certain
 file resources/views/partials/footer.blade.php
 	resources/views/profile.blade.php:8 template partials.footer certain
 file resources/views/partials/item.blade.php
 	resources/views/feed.blade.php:1 template partials.item certain
 file resources/views/partials/post.blade.php
 	resources/views/profile.blade.php:11 template partials.post certain
+file resources/views/preview.blade.php
+	app/Http/Controllers/ProfileController.php:16 template preview certain
+file resources/views/profile.blade.php
+	app/Http/Controllers/ProfileController.php:11 template profile certain
 entry App\Http\Controllers\ProfileController::show
 entry App\Livewire\Counter::hydrate
 entry App\Livewire\Counter::increment
 entry App\Livewire\Counter::mount
 entry App\Livewire\Counter::refresh
 entry App\Livewire\Counter::render
+entry App\Livewire\Counter::total
 entry App\Livewire\Counter::updatingCount
 entry App\Livewire\Search::updatedQuery
 entry App\Providers\AppServiceProvider::boot
@@ -102,3 +150,6 @@ entry App\View\Components\Alert::render
 entry class@anonymousresources/views/components/⚡poll.blade.php:57::vote
 entry file resources/views/livewire/⚡tally/tally.php
 entry file routes/web.php
+open resources/views/layouts/app.blade.php:4 to Livewire\Component
+open resources/views/profile.blade.php:10 to Livewire\Component
+open resources/views/stamped.blade.php:2 to Illuminate\View\Component

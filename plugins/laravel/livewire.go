@@ -5,7 +5,9 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/token"
@@ -25,7 +27,15 @@ const (
 	// viewMarks are between the words of the path of a view.
 	viewMarks = "-_./"
 
-	wireMark = "wire:"
+	// wireTag is of <livewire:counter /> and @livewire('counter'), or @livewire($name).
+	wireTag        = `<livewire:([\w.:-]+)|@livewire\(\s*(?:["']([^"']+)["']|([^"'\s]))`
+	wireOwn        = `\$this->([A-Za-z_]\w*)`
+	wireTagMark    = "livewire"
+	livewireRender = "render"
+	livewireShown  = "mount boot* render rendering rendered dehydrate*"
+	livewireActs   = "boot* hydrate* dehydrate* render rendering rendered"
+	wireMark       = "wire:"
+	thisArrow      = token.TextThis + token.TextObjectOperator
 	// wirePattern is of <button wire:click.prevent="save(1)">: what it is for and the method or property.
 	wirePattern    = `wire:([a-z]+)[\w.:-]*\s*=\s*["']\s*([A-Za-z_]\w*)`
 	wireObject     = `\$wire\.([A-Za-z_]\w*)\s*\(`
@@ -39,10 +49,12 @@ var (
 	wired           = regexp.MustCompile(wirePattern)
 	wiredObject     = regexp.MustCompile(wireObject)
 	wiredDispatches = regexp.MustCompile(wireDispatch)
+	wiredTags       = regexp.MustCompile(wireTag)
+	wiredOwn        = regexp.MustCompile(wireOwn)
 )
 
 func mayWire(path, src string) bool {
-	return strings.HasSuffix(path, blade.Extension) && (strings.Contains(src, wireMark) || strings.Contains(src, wireObjectAt) || strings.Contains(src, wireDispatchAt))
+	return strings.HasSuffix(path, blade.Extension) && (strings.Contains(src, wireMark) || strings.Contains(src, wireTagMark) || strings.Contains(src, thisArrow) || strings.Contains(src, wireObjectAt) || strings.Contains(src, wireDispatchAt))
 }
 
 // readWired finds what the attributes of Livewire in a view run of the component that it is of.
@@ -60,6 +72,13 @@ func readWired(in calling.Reading, found *calling.Found) {
 		for _, method := range methods {
 			wiredTo(in, method, name, found)
 		}
+	}
+	for _, at := range wiredTags.FindAllStringSubmatchIndex(in.Src, -1) {
+		tagged(in, at, found)
+	}
+	for _, at := range wiredOwn.FindAllStringSubmatchIndex(in.Src, -1) {
+		name := ast.Span{Start: uint32(at[2]), End: uint32(at[3])}
+		wiredTo(in, name.Text(in.Src), name, found)
 	}
 	for _, at := range wiredObject.FindAllStringSubmatchIndex(in.Src, -1) {
 		name := ast.Span{Start: uint32(at[2]), End: uint32(at[3])}
@@ -89,14 +108,20 @@ func wiredTo(in calling.Reading, method string, at ast.Span, found *calling.Foun
 	}
 	classes, _ := in.Declared.Having(method)
 	view := componentOfView(in.Scan.Path())
+	hooks := func(k codex.Class) {
+		for _, hook := range each(livewireActs).Of(k) {
+			run(calling.Target{Class: k.Name(), Method: hook}, calling.Certain)
+		}
+	}
 	for _, k := range classes {
 		if !k.Extends(livewire) {
 			continue
 		}
 		look, _ := k.Method(method)
 		target := calling.Target{Class: k.Name(), Method: look.Name()}
-		if _, name, ok := strings.Cut(k.Name(), livewirePart); ok && strings.EqualFold(strings.ReplaceAll(name, token.TextNamespaceSeparator, token.TextNone), view) {
+		if isComponent(k.Name(), view) {
 			run(target, calling.Certain)
+			hooks(k)
 			sure = true
 			continue
 		}
@@ -117,7 +142,44 @@ func componentOfView(path string) string {
 	if !ok {
 		return token.TextNone
 	}
-	name = strings.TrimSuffix(name, blade.Extension)
+	return unmarked(strings.TrimSuffix(name, blade.Extension))
+}
+
+// isComponent tells whether a class of the project is the component of a name without its marks.
+func isComponent(class, name string) bool {
+	_, below, ok := strings.Cut(class, livewirePart)
+	return ok && strings.EqualFold(strings.ReplaceAll(below, token.TextNamespaceSeparator, token.TextNone), name)
+}
+
+// tagged runs what shows a component. Of a name that is computed any may be shown.
+func tagged(in calling.Reading, at []int, found *calling.Found) {
+	span := ast.Span{Start: uint32(at[0]), End: uint32(at[1])}
+	name := token.TextNone
+	for i := 2; i <= 4; i += 2 {
+		if at[i] >= 0 {
+			name = in.Src[at[i]:at[i+1]]
+		}
+	}
+	known := false
+	if name != token.TextNone {
+		classes, _ := in.Declared.Having(livewireRender)
+		for _, k := range classes {
+			if !k.Extends(livewire) || !isComponent(k.Name(), unmarked(name)) {
+				continue
+			}
+			known = true
+			for _, method := range each(livewireShown).Of(k) {
+				found.Run(calling.Call{Kind: calling.Template, Runs: calling.Target{Class: k.Name(), Method: method}, At: span})
+			}
+		}
+	}
+	if !known {
+		found.Miss(calling.Gap{Kind: calling.Template, At: span, Why: analyzer.UnknownName, Class: livewire})
+	}
+}
+
+// unmarked gives a name without the marks between its words.
+func unmarked(name string) string {
 	return strings.Map(func(r rune) rune {
 		if strings.ContainsRune(viewMarks, r) {
 			return -1

@@ -5,7 +5,7 @@ App\Auth\Audit::inspect
 	app/Http/Controllers/PostController.php:15 policy App\Models\Post certain
 	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
 	app/Http/Controllers/PostController.php:25 policy App\Models\Post certain
-	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::publishDraft certain
 	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post certain
 	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
 	app/Providers/AuthServiceProvider.php:28 policy * certain
@@ -40,7 +40,7 @@ App\Auth\Audit::record
 	app/Http/Controllers/PostController.php:15 policy App\Models\Post certain
 	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
 	app/Http/Controllers/PostController.php:25 policy App\Models\Post certain
-	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::publishDraft certain
 	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post certain
 	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
 	app/Providers/AuthServiceProvider.php:29 policy * certain
@@ -91,7 +91,7 @@ App\Policies\PostPolicy::before
 	app/Http/Controllers/PostController.php:15 policy App\Models\Post certain
 	app/Http/Controllers/PostController.php:20 policy App\Models\Post::create certain
 	app/Http/Controllers/PostController.php:25 policy App\Models\Post certain
-	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::delete certain
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::publishDraft certain
 	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post certain
 	app/Http/Controllers/ResourceController.php:15 policy App\Models\Post::delete certain
 	app/Uses/Checks.php:20 policy App\Models\Post::update certain
@@ -173,6 +173,7 @@ App\Policies\PostPolicy::delete
 App\Policies\PostPolicy::publishDraft
 	app/Http/Controllers/PostController.php:15 policy App\Models\Post possible
 	app/Http/Controllers/PostController.php:25 policy App\Models\Post possible
+	app/Http/Controllers/RenamedController.php:15 policy App\Models\Post::publishDraft certain
 	app/Http/Controllers/RenamedController.php:20 policy App\Models\Post possible
 	app/Uses/Checks.php:21 policy App\Models\Post::publishDraft certain
 	app/Uses/Checks.php:29 policy App\Models\Post possible
@@ -248,10 +249,13 @@ App\Policies\VideoRules::update
 	app/Uses/Noise.php:11 policy ? by name
 	app/Uses/Noise.php:12 policy ? by name
 	app/Uses/Routes.php:12 policy update possible
+App\Providers\AuthServiceProvider::policies
+	app/Providers/AuthServiceProvider.php:15 hook possible
 App\Providers\AuthServiceProvider::boot
 	app/Providers/AuthServiceProvider.php:15 setup certain
 entry App\Http\Controllers\ArticleController::middleware
 entry App\Providers\AuthServiceProvider::boot
+entry App\Providers\AuthServiceProvider::policies
 missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route 
 missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route App\Http\Controllers\PostController::create
 missing App\Http\Controllers\PostController::create at app/Uses/Routes.php:13 route GET /posts/create

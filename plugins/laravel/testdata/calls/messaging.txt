@@ -10,6 +10,8 @@ App\Events\OrderUpdated::broadcastWith
 	app/Uses/Sends.php:29 broadcast certain
 App\Events\OrderUpdated::broadcastWhen
 	app/Uses/Sends.php:29 broadcast certain
+App\Events\OrderUpdated::uniqueId
+	app/Uses/Sends.php:29 broadcast certain
 App\Events\SeatTaken::broadcastOn
 	app/Events/SeatTaken.php:8 hook possible
 App\Events\ShipmentMoved::broadcastOn
@@ -27,6 +29,8 @@ App\Events\ShipmentMoved::broadcastVia
 	app/Uses/Pending.php:14 broadcast certain
 App\Events\StockReserved::broadcastOn
 	app/Events/StockReserved.php:8 hook possible
+	app/Uses/Sends.php:30 broadcast certain
+App\Events\StockReserved::uniqueId
 	app/Uses/Sends.php:30 broadcast certain
 App\Mail\OrderShipped::build
 	app/Uses/Sends.php:24 mail certain
@@ -53,6 +57,7 @@ App\Models\Subscriber::preferredLocale
 	app/Uses/Calls.php:13 mail certain
 	app/Uses/Calls.php:14 mail certain
 	app/Uses/Calls.php:15 mail by name
+	app/Uses/Calls.php:16 mail by name
 	app/Uses/Calls.php:17 mail certain
 App\Models\Track::broadcastAs
 	app/Uses/Sends.php:33 broadcast certain
@@ -125,3 +130,5 @@ entry App\Models\Customer::preferredLocale
 entry App\Models\Subscriber::preferredLocale
 entry App\Models\User::preferredLocale
 entry file routes/channels.php
+open app/Uses/Pending.php:15 to Illuminate\Contracts\Broadcasting\ShouldBroadcast
+open app/Uses/Pending.php:16 to Illuminate\Contracts\Broadcasting\ShouldBroadcast

@@ -25,7 +25,6 @@ const (
 	envFile       = ".env"
 	envExample    = ".env.example"
 
-	phpExtension  = ".php"
 	jsonExtension = ".json"
 	htmlExtension = ".html"
 	cssExtension  = ".css"
@@ -100,7 +99,7 @@ const (
 	directiveChoice          = "@choice"
 )
 
-var viewExtensions = [...]string{blade.Extension, phpExtension, htmlExtension, cssExtension}
+var viewExtensions = [...]string{blade.Extension, token.TextSourceExtension, htmlExtension, cssExtension}
 
 var takings = [...]naming.Taking{
 	{Kind: naming.Config, Classes: []string{token.TextNone}, Functions: []string{functionConfig}},
@@ -139,7 +138,7 @@ func (app *App) names(fsys fs.FS, templates templateNames) naming.Names {
 	named.Code = []naming.Code{
 		{Kind: naming.Config, In: func(path, _ string) bool { return isPHPIn(config, path) }, Read: func(f *phpfile.File, add naming.Add) {
 			rest, _ := hostfs.Within(config, f.Name)
-			addKeys(f, dotted(strings.TrimSuffix(rest, phpExtension)), add)
+			addKeys(f, dotted(strings.TrimSuffix(rest, token.TextSourceExtension)), add)
 		}},
 		{Kind: naming.Component, In: func(_, src string) bool { return templates.mayDeclare(src) }, Read: templates.inClasses},
 		{Kind: naming.Route, In: func(_, src string) bool { return strings.Contains(src, routeCall) }, Read: routeNames},
@@ -151,13 +150,15 @@ func (app *App) names(fsys fs.FS, templates templateNames) naming.Names {
 		named.Files = append(named.Files, naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, dir, jsonExtension), Read: jsonKeys})
 	}
 	named.Files = append(named.Files,
-		naming.Files{Kind: naming.Config, List: naming.Listing(fsys, filepath.Join(app.installed.Dir, configDir), phpExtension), Read: func(path string, text naming.Text, add naming.Add) error {
+		naming.Files{Kind: naming.Config, List: naming.Listing(fsys, filepath.Join(app.installed.Dir, configDir), token.TextSourceExtension), Read: func(path string, text naming.Text, add naming.Add) error {
 			if _, own := fs.Stat(fsys, hostfs.Name(filepath.Join(config, filepath.Base(path)))); own == nil {
 				return nil
 			}
-			return inPHP(path, text, func(f *phpfile.File) { addKeys(f, strings.TrimSuffix(filepath.Base(path), phpExtension), add) })
+			return inPHP(path, text, func(f *phpfile.File) {
+				addKeys(f, strings.TrimSuffix(filepath.Base(path), token.TextSourceExtension), add)
+			})
 		}},
-		naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, shipped, phpExtension), Read: func(path string, text naming.Text, add naming.Add) error {
+		naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, shipped, token.TextSourceExtension), Read: func(path string, text naming.Text, add naming.Add) error {
 			return inPHP(path, text, func(f *phpfile.File) { translations(f, shipped, add) })
 		}},
 		naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
@@ -179,7 +180,7 @@ func langDirs(root string, installed discovery.Installation) []string {
 
 func isPHPIn(dir, path string) bool {
 	_, in := hostfs.Within(dir, path)
-	return in && strings.HasSuffix(path, phpExtension)
+	return in && strings.HasSuffix(path, token.TextSourceExtension)
 }
 
 func dotted(path string) string {
@@ -223,7 +224,7 @@ func addItems(f *phpfile.File, above string, array ast.Array, add naming.Add) {
 // translations adds the keys of a file like en/cart.php, or vendor/shop/en/cart.php of a package.
 func translations(f *phpfile.File, dir string, add naming.Add) {
 	rest, _ := hostfs.Within(dir, f.Name)
-	parts := strings.Split(strings.TrimSuffix(filepath.ToSlash(rest), phpExtension), slash)
+	parts := strings.Split(strings.TrimSuffix(filepath.ToSlash(rest), token.TextSourceExtension), slash)
 	namespace := token.TextNone
 	if len(parts) > 3 && parts[0] == langVendorDir {
 		namespace, parts = parts[1]+namespaceSeparator, parts[2:]

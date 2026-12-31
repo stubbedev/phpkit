@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/calling"
@@ -29,27 +30,35 @@ var impliedCalls = func() map[string][]impliedCall {
 	add(requestDefines, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) { requests(in, c, found) })
 	add(fills, (*App).attributesFilled)
 	add(serializes+space+serializers, (*App).serialized)
-	add(serializers+space+responses+space+responder, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+	add(serializers+space+responses+space+responder, func(app *App, in calling.Reading, c calling.Called, found *calling.Found) {
 		if x, ok := in.Argument(c, 0); ok {
-			answers(in, x, found)
+			app.answers(in, x, found)
 		}
 	})
-	add(routeVerbs, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+	add(routeVerbs, func(app *App, in calling.Reading, c calling.Called, found *calling.Found) {
 		if x, ok := in.Argument(c, 1); ok {
 			if short, ok := ast.As[ast.ArrowFunction](x); ok {
-				answers(in, short.Body(), found)
+				app.answers(in, short.Body(), found)
 			}
 		}
 	})
-	add(dataStarts, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
-		dataRuns(in, c, c.Held, dataMakes, found)
+	add(dataStarts, func(app *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		app.dataMade(in, c, found)
 	})
-	add(dataGives, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
-		dataRuns(in, c, c.Held, dataShows, found)
+	add(dataGives, func(app *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		app.dataRuns(in, c.At, c.Held, dataShows, found)
+		openData(c, found)
 	})
-	add(serializers+space+responses, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) {
+	add(serializers+space+responses, func(app *App, in calling.Reading, c calling.Called, found *calling.Found) {
 		if x, ok := in.Argument(c, 0); ok {
-			dataRuns(in, c, calling.HeldClasses(in.TypeOf(x.ID())), dataShows, found)
+			app.dataRuns(in, c.At, classesWithin(in.TypeOf(x.ID()), nil), dataShows, found)
+		}
+	})
+	add(containerAsks+space+containerMakes, func(app *App, in calling.Reading, c calling.Called, found *calling.Found) {
+		if x, ok := in.Argument(c, 0); ok {
+			for _, on := range in.Subjects(x) {
+				app.dataOf(in, on.Class, c.At, found)
+			}
 		}
 	})
 	add(pipelineVia, func(_ *App, in calling.Reading, c calling.Called, found *calling.Found) { pipedVia(in, c, found) })
@@ -74,6 +83,10 @@ func (app *App) implied(in calling.Reading, found *calling.Found) {
 			if !ok {
 				return true
 			}
+			if called, ok := in.Call(n); ok {
+				app.driversRun(in, called, found)
+				app.given(in, called, found)
+			}
 			name := token.ToLowerASCII(c.Name)
 			finders := impliedCalls[name]
 			related, of := factoryRelation(c.Name)
@@ -87,17 +100,26 @@ func (app *App) implied(in calling.Reading, found *calling.Found) {
 			if of {
 				factoryRelates(in, c, related, found)
 			}
+		case ast.KindPropertyFetch:
+			related(in, ast.Narrow[ast.PropertyFetch](n), found)
+			app.castsUnknown(in, ast.Narrow[ast.PropertyFetch](n), found)
+		case ast.KindParam:
+			app.dataGiven(in, ast.Narrow[ast.Param](n), found)
+		case ast.KindThrow:
+			if x := ast.Narrow[ast.Throw](n).Operand(); mayBeAny(in.TypeOf(x.ID())) {
+				found.Miss(calling.Gap{Kind: calling.Error, At: n.Span(), Why: analyzer.UnknownName, Class: throwable})
+			}
 		case ast.KindNew:
 			if name, ok := ast.As[ast.Name](ast.Narrow[ast.New](n).Class()); ok && strings.HasSuffix(name.Span().Text(in.Src), jsonResponseName) {
 				if c, ok := in.Call(n); ok && c.Name != token.TextNone {
 					if x, ok := in.Argument(c, 0); ok {
-						answers(in, x, found)
+						app.answers(in, x, found)
 					}
 				}
 			}
 		case ast.KindReturn:
 			if class, _ := in.Scan.Around(n.Span().Start); class != (codex.ClassLike{}) && strings.Contains(class.Name(), controllersPart) {
-				answers(in, ast.Narrow[ast.Return](n).Value(), found)
+				app.answers(in, ast.Narrow[ast.Return](n).Value(), found)
 			}
 		case ast.KindMethod:
 			if m := ast.Narrow[ast.Method](n); token.EqualFoldASCII(m.Name().Span().Text(in.Src), rulesMethod) {
@@ -109,11 +131,12 @@ func (app *App) implied(in calling.Reading, found *calling.Found) {
 }
 
 // answers runs what makes a response of a value.
-func answers(in calling.Reading, x ast.Expr, found *calling.Found) {
+func (app *App) answers(in calling.Reading, x ast.Expr, found *calling.Found) {
 	if x.IsNil() {
 		return
 	}
 	answersOf(in, in.TypeOf(x.ID()), x.Span(), found)
+	app.dataRuns(in, x.Span(), classesWithin(in.TypeOf(x.ID()), nil), dataShows, found)
 }
 
 // answersOf goes on into what a value holds, as the wallet of ['wallet' => $wallet] and the users of
@@ -212,11 +235,12 @@ func (app *App) serialized(in calling.Reading, c calling.Called, found *calling.
 	if c.Kind() == ast.KindCall {
 		classes = nil
 		if x, ok := in.Argument(c, 0); ok {
-			for _, h := range in.Handlers(x) {
-				if h.Form == calling.IsClass {
-					classes = append(classes, h.Target.Class)
-				}
-			}
+			classes = classesWithin(in.TypeOf(x.ID()), nil)
+		}
+	}
+	if c.Kind() != ast.KindCall && c.Open {
+		for _, class := range [...]string{classModel, resourceClass} {
+			found.Miss(calling.Gap{Kind: calling.Response, At: c.At, Why: analyzer.UnknownName, Class: class})
 		}
 	}
 	for _, k := range modelsOf(in, classes) {
@@ -246,6 +270,13 @@ func (app *App) allAttributes(in calling.Reading, k codex.Class, casts calling.M
 			for _, method := range casts.Of(by) {
 				run(by.Name(), method)
 			}
+			for _, class := range usedBy(by, castUsingMethod) {
+				if by, ok := in.Class(class); ok {
+					for _, method := range casts.Of(by) {
+						run(by.Name(), method)
+					}
+				}
+			}
 		}
 	}
 }
@@ -256,6 +287,20 @@ func (app *App) castsOf(k codex.Class) (all []string) {
 		m := app.models[strings.ToLower(name)]
 		for _, casts := range [...]map[string]string{m.MethodCasts.Casts, m.FirstReturnedCasts.Casts, m.Casts} {
 			for _, cast := range casts {
+				all = append(all, cast)
+			}
+		}
+	}
+	if look, ok := k.Property(castsMethod); ok {
+		for item := range look.Member().Value().Elems() {
+			value := item.Value()
+			if value.Kind() == types.KindShape {
+				for first := range value.Elems() {
+					value = first.Value()
+					break
+				}
+			}
+			if cast, ok := value.StringValue(); ok {
 				all = append(all, cast)
 			}
 		}
@@ -358,12 +403,12 @@ func factoryRelates(in calling.Reading, c calling.Called, relation string, found
 		return
 	}
 	if relation != token.TextNone {
-		relationPath(in, c.Held, relation, c.At, found)
+		relationPath(in, c.Held, relation, eventQueried, c.At, found)
 		return
 	}
 	if x, ok := in.Argument(c, c.Args.Args().Len()-1); ok {
 		if text, ok := in.File.Text(x); ok {
-			relationPath(in, c.Held, text, c.At, found)
+			relationPath(in, c.Held, text, eventQueried, c.At, found)
 			return
 		}
 	}
@@ -381,19 +426,26 @@ func anyRelation(in calling.Reading, classes []string, at ast.Span, found *calli
 	}
 }
 
+// relationLoads are the calls that read the models of the relations that they name.
+const relationLoads = "with withOnly withWhereHas load loadMissing loadMorph fresh"
+
 // relationsNamed finds the relations of a model that a query names in strings, as 'author.posts'.
 func relationsNamed(in calling.Reading, c calling.Called, found *calling.Found) {
 	if _, ok := in.IsOf(c, relationOwners); !ok {
 		return
 	}
+	events := eventQueried
+	if slices.Contains(list(relationLoads), c.Name) {
+		events += space + eventsOnRead
+	}
 	for _, arg := range c.Args.Args().All() {
-		relationPaths(in, c.Held, arg.Value(), found)
+		relationPaths(in, c.Held, arg.Value(), events, found)
 	}
 }
 
 var relationOwners = []string{classModel, classEloquentBuilder, classRelation, classEloquentCollect}
 
-func relationPaths(in calling.Reading, models []string, x ast.Expr, found *calling.Found) {
+func relationPaths(in calling.Reading, models []string, x ast.Expr, events string, found *calling.Found) {
 	if array, ok := ast.As[ast.Array](x); ok {
 		for _, item := range array.Items().All() {
 			if item.IsNil() {
@@ -404,18 +456,18 @@ func relationPaths(in calling.Reading, models []string, x ast.Expr, found *calli
 				if on := in.Subjects(item.Key()); len(on) == 1 && on[0].Class != token.TextNone {
 					of = []string{on[0].Class}
 				} else {
-					relationPaths(in, models, item.Key(), found)
+					relationPaths(in, models, item.Key(), events, found)
 				}
 			}
 			if !item.Value().IsNil() {
-				relationPaths(in, of, item.Value(), found)
+				relationPaths(in, of, item.Value(), events, found)
 			}
 		}
 		return
 	}
 	for atom := range in.TypeOf(x.ID()).Atoms() {
 		if path, ok := atom.StringValue(); ok {
-			relationPath(in, models, path, x.Span(), found)
+			relationPath(in, models, path, events, x.Span(), found)
 		} else if atom.Kind() == types.KindString || atom.Kind() == types.KindMixed {
 			anyRelation(in, models, x.Span(), found)
 		}
@@ -423,7 +475,7 @@ func relationPaths(in calling.Reading, models []string, x ast.Expr, found *calli
 }
 
 // relationPath runs each relation that a path goes through, from some models on.
-func relationPath(in calling.Reading, models []string, path string, at ast.Span, found *calling.Found) {
+func relationPath(in calling.Reading, models []string, path, events string, at ast.Span, found *calling.Found) {
 	for part := range strings.SplitSeq(path, keySeparator) {
 		part = commandWord(beforeColon(part))
 		certainty, next := calling.Certain, []string(nil)
@@ -433,13 +485,7 @@ func relationPath(in calling.Reading, models []string, path string, at ast.Span,
 				return
 			}
 			found.Run(calling.Call{Kind: calling.Model, Runs: calling.Target{Class: k.Name(), Method: look.Name()}, At: at, Certainty: certainty})
-			for atom := range look.Member().Type().Atoms() {
-				for related := range atom.Elems() {
-					if related.Kind() == types.KindNamed {
-						next = append(next, related.Class())
-					}
-				}
-			}
+			next = append(next, relatedBy(look)...)
 		}
 		known := modelsOf(in, models)
 		for _, k := range known {
@@ -452,65 +498,8 @@ func relationPath(in calling.Reading, models []string, path string, at ast.Span,
 				run(k)
 			}
 		}
+		modelsMade(in, next, at, found)
+		modelsRun(in, next, events, at, found)
 		models = next
 	}
-}
-
-// dataMethods are what laravel-data calls of a data class: all of some, one of others by what it is
-// given, and those of the casts and transformers of its properties.
-type dataMethods struct{ all, one, around string }
-
-var (
-	dataMakes = dataMethods{all: dataHooks, one: dataPicks, around: dataCasts}
-	dataShows = dataMethods{all: dataGiven, around: dataTransforms}
-)
-
-// dataRuns runs the methods that laravel-data calls of the data classes of a call, and of those that
-// their properties hold, which are only made and given where there is a value for them.
-func dataRuns(in calling.Reading, c calling.Called, classes []string, runs dataMethods, found *calling.Found) {
-	seen := map[string]struct{}{}
-	beside := func(k codex.Class) {
-		for _, method := range each(runs.around).Of(k) {
-			found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: c.At, Certainty: calling.Possible})
-		}
-	}
-	var run func(classes []string, certainty calling.Certainty)
-	run = func(classes []string, certainty calling.Certainty) {
-		for _, class := range classes {
-			k, ok := in.Class(class)
-			if !ok {
-				continue
-			}
-			if !k.Extends(dataClass) {
-				beside(k)
-				continue
-			}
-			if _, again := seen[k.Name()]; again {
-				continue
-			}
-			seen[k.Name()] = struct{}{}
-			for _, method := range each(runs.all).Of(k) {
-				found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: c.At, Certainty: certainty})
-			}
-			for _, method := range each(runs.one).Of(k) {
-				found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: c.At, Certainty: calling.Possible})
-			}
-			for look := range k.Members() {
-				m := look.Member()
-				if m.Kind() != symbols.Property {
-					continue
-				}
-				run(calling.HeldClasses(m.Type()), calling.Possible)
-				for a := range m.Attributes() {
-					for arg := range a.Args().Elems() {
-						class, _ := arg.Value().StringValue()
-						if by, ok := in.Class(class); ok {
-							beside(by)
-						}
-					}
-				}
-			}
-		}
-	}
-	run(classes, calling.Certain)
 }

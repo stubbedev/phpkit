@@ -1,4 +1,6 @@
 App\Data\AddressData::__construct
+	app/Data/UserData.php:25 validation certain
+	app/Http/Controllers/UserController.php:10 validation possible
 	app/Queries/FileQueryBuilder.php:28 validation certain
 	app/Uses/Data.php:13 validation possible
 	app/Uses/Data.php:18 validation possible
@@ -7,10 +9,15 @@ App\Data\AddressData::__construct
 	app/Uses/Data.php:33 validation possible
 	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation possible
+	app/Uses/Data.php:54 validation possible
+	app/Uses/Data.php:59 validation possible
 	app/Uses/Data.php:66 validation possible
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
 App\Data\AddressData::rules
+	app/Data/UserData.php:25 validation certain
+	app/Http/Controllers/UserController.php:10 validation possible
 	app/Queries/FileQueryBuilder.php:28 validation certain
 	app/Uses/Data.php:13 validation possible
 	app/Uses/Data.php:18 validation possible
@@ -19,10 +26,15 @@ App\Data\AddressData::rules
 	app/Uses/Data.php:33 validation possible
 	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation possible
+	app/Uses/Data.php:54 validation possible
+	app/Uses/Data.php:59 validation possible
 	app/Uses/Data.php:66 validation possible
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
 App\Data\AddressData::authorize
+	app/Data/UserData.php:25 validation certain
+	app/Http/Controllers/UserController.php:10 validation possible
 	app/Queries/FileQueryBuilder.php:28 validation certain
 	app/Uses/Data.php:13 validation possible
 	app/Uses/Data.php:18 validation possible
@@ -31,25 +43,22 @@ App\Data\AddressData::authorize
 	app/Uses/Data.php:33 validation possible
 	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation possible
+	app/Uses/Data.php:54 validation possible
+	app/Uses/Data.php:59 validation possible
 	app/Uses/Data.php:66 validation possible
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
 App\Data\AddressData::with
-	app/Queries/FileQueryBuilder.php:28 validation certain
-	app/Uses/Data.php:13 validation possible
-	app/Uses/Data.php:18 validation possible
-	app/Uses/Data.php:23 validation possible
-	app/Uses/Data.php:28 validation possible
-	app/Uses/Data.php:33 validation possible
-	app/Uses/Data.php:38 validation possible
-	app/Uses/Data.php:46 validation possible
+	app/Http/Controllers/UserController.php:12 validation possible
 	app/Uses/Data.php:51 validation possible
 	app/Uses/Data.php:56 validation possible
 	app/Uses/Data.php:61 validation possible
-	app/Uses/Data.php:66 validation possible
-	app/Uses/Data.php:71 validation possible
-	app/Uses/Orders.php:22 validation possible
+App\Data\Casts\AmountCast::cast
+	app/Uses/Orders.php:12 validation possible
+	app/Uses/Orders.php:15 validation possible
 App\Data\Casts\Upper::cast
+	app/Http/Controllers/UserController.php:10 validation possible
 	app/Uses/Data.php:13 validation possible
 	app/Uses/Data.php:18 validation possible
 	app/Uses/Data.php:23 validation possible
@@ -57,13 +66,19 @@ App\Data\Casts\Upper::cast
 	app/Uses/Data.php:33 validation possible
 	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation possible
+	app/Uses/Data.php:54 validation possible
+	app/Uses/Data.php:59 validation possible
 	app/Uses/Data.php:66 validation possible
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
 App\Data\OrderData::__construct
 	app/Uses/Orders.php:12 validation certain
 	app/Uses/Orders.php:15 validation certain
+App\Data\Transformers\AmountText::transform
+	app/Uses/Orders.php:17 validation possible
 App\Data\Transformers\Shout::transform
+	app/Http/Controllers/UserController.php:12 validation possible
 	app/Uses/Data.php:51 validation possible
 	app/Uses/Data.php:56 validation possible
 	app/Uses/Data.php:61 validation possible
@@ -83,6 +98,7 @@ App\Data\UserData::__construct
 	app/Uses/Data.php:71 validation certain
 	app/Uses/Orders.php:22 validation certain
 App\Data\UserData::fromModel
+	app/Http/Controllers/UserController.php:10 validation possible
 	app/Uses/Data.php:13 validation possible
 	app/Uses/Data.php:18 validation possible
 	app/Uses/Data.php:23 validation possible
@@ -90,6 +106,9 @@ App\Data\UserData::fromModel
 	app/Uses/Data.php:33 validation possible
 	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation possible
+	app/Uses/Data.php:54 validation possible
+	app/Uses/Data.php:59 validation possible
 	app/Uses/Data.php:66 validation possible
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
@@ -109,6 +128,7 @@ App\Data\UserData::fromRequest
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
 App\Data\UserData::fromName
+	app/Http/Controllers/UserController.php:10 validation possible
 	app/Uses/Data.php:13 validation possible
 	app/Uses/Data.php:18 validation possible
 	app/Uses/Data.php:23 validation possible
@@ -116,20 +136,14 @@ App\Data\UserData::fromName
 	app/Uses/Data.php:33 validation possible
 	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
+	app/Uses/Data.php:49 validation possible
+	app/Uses/Data.php:54 validation possible
+	app/Uses/Data.php:59 validation possible
 	app/Uses/Data.php:66 validation possible
 	app/Uses/Data.php:71 validation possible
 	app/Uses/Orders.php:22 validation possible
 App\Data\UserData::collectUsers
-	app/Uses/Data.php:13 validation possible
-	app/Uses/Data.php:18 validation possible
-	app/Uses/Data.php:23 validation possible
-	app/Uses/Data.php:28 validation possible
-	app/Uses/Data.php:33 validation possible
-	app/Uses/Data.php:38 validation possible
 	app/Uses/Data.php:46 validation possible
-	app/Uses/Data.php:66 validation possible
-	app/Uses/Data.php:71 validation possible
-	app/Uses/Orders.php:22 validation possible
 App\Data\UserData::prepareForPipeline
 	app/Http/Controllers/UserController.php:10 validation certain
 	app/Uses/Data.php:13 validation certain
@@ -191,28 +205,17 @@ App\Data\UserData::withValidator
 	app/Uses/Data.php:71 validation certain
 	app/Uses/Orders.php:22 validation certain
 App\Data\UserData::with
-	app/Http/Controllers/UserController.php:10 validation certain
-	app/Uses/Data.php:13 validation certain
-	app/Uses/Data.php:18 validation certain
-	app/Uses/Data.php:23 validation certain
-	app/Uses/Data.php:28 validation certain
-	app/Uses/Data.php:33 validation certain
-	app/Uses/Data.php:38 validation certain
-	app/Uses/Data.php:46 validation certain
-	app/Uses/Data.php:49 validation certain
+	app/Http/Controllers/UserController.php:12 validation certain
 	app/Uses/Data.php:51 validation certain
-	app/Uses/Data.php:54 validation certain
 	app/Uses/Data.php:56 validation certain
-	app/Uses/Data.php:59 validation certain
 	app/Uses/Data.php:61 validation certain
-	app/Uses/Data.php:66 validation certain
-	app/Uses/Data.php:71 validation certain
-	app/Uses/Orders.php:22 validation certain
 App\Data\UserData::includeProperties
+	app/Http/Controllers/UserController.php:12 validation certain
 	app/Uses/Data.php:51 validation certain
 	app/Uses/Data.php:56 validation certain
 	app/Uses/Data.php:61 validation certain
 App\Data\UserData::allowedRequestIncludes
+	app/Http/Controllers/UserController.php:12 validation certain
 	app/Uses/Data.php:51 validation certain
 	app/Uses/Data.php:56 validation certain
 	app/Uses/Data.php:61 validation certain
@@ -258,8 +261,6 @@ App\Mcp\Tools\Radar::handle
 App\Mcp\Tools\Sonar::handle
 	app/Mcp/Servers/DynamicServer.php:16 route certain
 	app/Mcp/Tools/Sonar.php:9 route certain
-App\Values\Amount::__construct
-	app/Data/OrderData.php:10 service certain
 entry App\Http\Controllers\UserController::store
 entry App\Mcp\Prompts\Describe::arguments
 entry App\Mcp\Prompts\Describe::handle
