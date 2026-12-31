@@ -4,10 +4,8 @@ App\Sender
 	1 App\Base uses App\Sender, written, certain
 	1 App\main uses App\Sender, written, certain
 	1 App\main uses App\Sender, written, certain
-	1 App\main uses App\Sender, written, certain
 	1 App\made uses App\Sender, written, certain
 	1 App\Label::__construct uses App\Sender, written, certain
-	1 App\Label::__toString uses App\Sender, written, certain
 	1 App\Label::__toString uses App\Sender, written, certain
 	1 App\overwrites uses App\Sender, written, certain
 	2 App\Mail uses App\Base, written, certain
@@ -122,16 +120,8 @@ App\Letter::unused
 	open in App\open: callable from elsewhere
 App\Meter
 	0 App\Meter uses App\Meter, written, certain
-	0 App\Meter uses App\Meter, written, certain
 	1 App\read uses App\Meter, written, certain
 	1 App\read uses App\Meter, written, certain
-	1 App\read uses App\Meter, written, certain
-	1 App\read uses App\Meter, written, certain
-	1 App\read uses App\Meter, written, certain
-	1 App\unit uses App\Meter, written, certain
-	1 App\unit uses App\Meter, written, certain
-	1 App\unit uses App\Meter, written, certain
-	1 App\unit uses App\Meter, written, certain
 	1 App\unit uses App\Meter, written, certain
 	1 App\unit uses App\Meter, written, certain
 	1 App\unit uses App\Meter, written, certain
@@ -148,7 +138,6 @@ App\Meter::value
 	open in App\reads: any value
 App\Meter::count
 	1 App\unit uses App\Meter::count, written, certain
-	1 App\unit uses App\Meter::count, written, certain
 	open in App\evaluates: code made at run time
 App\Meter::UNIT
 	1 App\unit uses App\Meter::UNIT, written, certain
@@ -158,16 +147,8 @@ App\Meter::UNIT
 App\Meter::WATT
 	1 App\Meter uses App\Meter::WATT, written, certain
 	1 App\Meter uses App\Meter, written, certain
-	1 App\Meter uses App\Meter, written, certain
 	2 App\read uses App\Meter, written, certain
 	2 App\read uses App\Meter, written, certain
-	2 App\read uses App\Meter, written, certain
-	2 App\read uses App\Meter, written, certain
-	2 App\read uses App\Meter, written, certain
-	2 App\unit uses App\Meter, written, certain
-	2 App\unit uses App\Meter, written, certain
-	2 App\unit uses App\Meter, written, certain
-	2 App\unit uses App\Meter, written, certain
 	2 App\unit uses App\Meter, written, certain
 	2 App\unit uses App\Meter, written, certain
 	2 App\unit uses App\Meter, written, certain
@@ -189,8 +170,6 @@ class@anonymous/src/app.php:1133::run
 	open in App\open: callable from elsewhere
 App\Label
 	1 App\Label::__toString uses App\Label, written, certain
-	1 App\Label::__toString uses App\Label, written, certain
-	1 App\shows uses App\Label, written, certain
 	1 App\shows uses App\Label, written, certain
 	1 App\shows uses App\Label, written, certain
 	1 App\shows uses App\Label::__toString, implied, certain
@@ -250,21 +229,11 @@ App\LateJob::late
 App\Plan
 	1 App\Plan::sizes uses App\Plan, written, certain
 	1 App\Plan::sizes uses App\Plan, written, certain
-	1 App\Plan::sizes uses App\Plan, written, certain
-	1 App\Plan::sizes uses App\Plan, written, certain
 	1 App\Plan::counts uses App\Plan, written, certain
 	1 App\Plan::counts uses App\Plan, written, certain
-	1 App\Plan::counts uses App\Plan, written, certain
-	1 App\Plan::counts uses App\Plan, written, certain
-	1 App\Plan::keys uses App\Plan, written, certain
-	1 App\Plan::keys uses App\Plan, written, certain
 	1 App\Plan::keys uses App\Plan, written, certain
 	1 App\Plan::keys uses App\Plan, written, certain
 	1 App\BigPlan uses App\Plan, written, certain
-	1 App\plans uses App\Plan, written, certain
-	1 App\plans uses App\Plan, written, certain
-	1 App\plans uses App\Plan, written, certain
-	1 App\plans uses App\Plan, written, certain
 	1 App\plans uses App\Plan, written, certain
 	1 App\plans uses App\Plan, written, certain
 	1 App\plans uses App\Plan, written, certain

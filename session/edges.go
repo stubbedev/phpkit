@@ -95,9 +95,16 @@ func (f *foundEdges) from(of Symbol) *symbolEdges {
 	return &f.lists[i]
 }
 
+// add leaves out what the same node leads to already, as two things it uses may have one class. Of edges without a node a
+// later one stands before the others.
 func (f *foundEdges) add(of Symbol, e graphEdge) {
-	list := f.from(of)
-	list.edges = append(list.edges, f.pack(e))
+	list, p := f.from(of), f.pack(e)
+	for i := len(list.edges) - 1; p.node != 0 && i >= 0 && list.edges[i].node == p.node; i-- {
+		if list.edges[i] == p {
+			return
+		}
+	}
+	list.edges = append(list.edges, p)
 }
 
 // numbering has what edges name next to code.
