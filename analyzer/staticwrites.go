@@ -95,6 +95,7 @@ func (u *staticUses) reset() {
 	clear(u.bodies)
 	clear(u.writes)
 	clear(u.touched)
+	wipe(&u.targets)
 	u.bodies, u.writes, u.touched, u.touches, u.calls, u.round = u.bodies[:0], u.writes[:0], u.touched[:0], u.touches[:0], u.calls[:0], 0
 	u.met = 0
 }

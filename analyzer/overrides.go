@@ -415,6 +415,7 @@ func (a *Analyzer) scanTrait(c *classScan, name string, at int) {
 		replaced := c.index(scanned.name) >= 0
 		a.addScanned(c, scanned, src)
 		if replaced {
+			c.methods[len(c.methods)-1].empty()
 			c.methods = c.methods[:len(c.methods)-1]
 		}
 	}

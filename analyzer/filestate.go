@@ -34,7 +34,11 @@ func (a *Analyzer) leaveFile() {
 	a.leading.reset()
 	a.calledNames.reset()
 	a.methodUses.reset()
+	a.staticUses.reset()
+	a.bodyUses.reset()
+	a.surroundings = a.anew()
 	clear(a.handedDown)
+	clear(a.losses)
 }
 
 func wipe[T any](buffer *[]T) {
