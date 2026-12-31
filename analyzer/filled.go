@@ -87,10 +87,14 @@ var filledFrom = map[string]struct{ from, to, most int }{
 	functionArrayChunk:  {firstArg, 1, math.MaxInt},
 }
 
-// fillsFrom tells whether a builtin surely gives an array with items by what it is passed.
+// fillsFrom tells whether a builtin surely gives an array with items by what it is passed. What
+// range() cannot fill it throws for, since PHP 8.
 func (a *Analyzer) fillsFrom(c callee, args []argument) bool {
 	if a.features&FeatureFollowFilled == 0 || c.class != (codex.Class{}) || !a.builtin(c) {
 		return false
+	}
+	if c.subject.name == functionRange {
+		return a.cb.Version() >= token.PHP80
 	}
 	kept, known := filledFrom[c.subject.name]
 	if !known || len(args) <= kept.from || len(args) > kept.most {

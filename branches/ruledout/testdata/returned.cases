@@ -35,6 +35,9 @@ ofPopped -
 ofValues Proven
 ofChunks Proven
 ofUnknownChunks -
+ofRange Proven
+ofMappedRange Proven
+ofMappedSplit -
 assignedInWhatIsSkipped -
 assignedInSkippedIndex -
 assignedInSkippedName -

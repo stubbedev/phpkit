@@ -96,7 +96,7 @@ foreach offsetByLookup Assumed
 foreach lengthByLookup Assumed
 foreach offsetByName Assumed
 foreach filledByLookup Assumed
-foreach rangedByLookup Assumed
+foreach rangedByLookup Proven
 foreach splitLookup Assumed
 foreach splitCharacters Assumed
 foreach explodedLookup Assumed
@@ -113,7 +113,7 @@ foreach splitByLookup Assumed
 foreach filledFromLookup Assumed
 foreach paddedBefore Assumed
 foreach paddedDoubt Assumed
-foreach steppedByLookup Assumed
+foreach steppedByLookup Proven
 foreach piece Assumed
 foreach explodedByLookup Assumed
 foreach explodedToLookup Assumed

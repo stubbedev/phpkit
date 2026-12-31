@@ -363,6 +363,12 @@ final class Returned
         }
         foreach (array_chunk($rows, 5) as $ofUnknownChunks) {
         }
+        foreach (range($kind, 3) as $ofRange) {
+        }
+        foreach (array_map(static fn (int $at): int => $at, range($kind, $kind + 2)) as $ofMappedRange) {
+        }
+        foreach (array_map(static fn (string $at): string => $at, str_split(implode($rows))) as $ofMappedSplit) {
+        }
     }
 
     /** @param list<int> $rows */
