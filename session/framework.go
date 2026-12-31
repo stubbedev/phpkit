@@ -658,11 +658,7 @@ func (g *Graph) nameTemplates() {
 }
 
 func (s *Session) templatesNamed() map[templateName][]string {
-	named := map[templateName][]string{}
-	for _, path := range s.Files() {
-		for _, name := range s.names.ofTemplate(path) {
-			named[name] = append(named[name], path)
-		}
-	}
-	return named
+	s.gate.read()
+	defer s.gate.leave()
+	return s.listing().templates()
 }

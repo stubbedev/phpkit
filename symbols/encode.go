@@ -135,6 +135,15 @@ func (l layout) table(body []byte, version token.Version, mode lexer.Mode) *Tabl
 // Version is the version of PHP the table holds the declarations for.
 func (t *Table) Version() token.Version { return t.version }
 
+// EncodedSize is how many bytes Encode writes.
+func (t *Table) EncodedSize() int {
+	records, size := t.records(), headerSize+len(t.text)
+	for _, part := range records.sections() {
+		size += len(part)
+	}
+	return size
+}
+
 // Encode writes the table for Decode, with the stamp of the source that it is of.
 func (t *Table) Encode(w io.Writer, src lexer.Stamp) error {
 	h := header{Header: tableFormat.Header(cache.Source{Stamp: src, Version: t.version, Mode: t.mode}), layout: t.layout}

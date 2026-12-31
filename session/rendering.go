@@ -238,6 +238,17 @@ func (s *Session) renderedBy(path string) (templates []string) {
 	return templates
 }
 
+// ofTemplates gives the templates among some files by the names that they are rendered by.
+func (n *frameworkNames) ofTemplates(paths []string) map[templateName][]string {
+	named := map[templateName][]string{}
+	for _, path := range paths {
+		for _, name := range n.ofTemplate(path) {
+			named[name] = append(named[name], path)
+		}
+	}
+	return named
+}
+
 // ofTemplate gives the names that a template is rendered by.
 func (n *frameworkNames) ofTemplate(path string) (names []templateName) {
 	var kind naming.Kind

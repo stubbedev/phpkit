@@ -68,10 +68,18 @@ type Graph struct {
 }
 
 func (s *Session) Graph() *Graph {
-	g := &Graph{s: s, files: map[string][]edgeRange{}, triggered: map[string][]edgeRange{}, unjoined: map[string][]registeredCall{}, joinsAnew: true, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]uint32{}}
-	g.known.codes, g.declaring = &g.codes, s.Read
+	g := newGraph()
+	g.ofSession(s)
 	return g
 }
+
+func newGraph() *Graph {
+	g := &Graph{files: map[string][]edgeRange{}, triggered: map[string][]edgeRange{}, unjoined: map[string][]registeredCall{}, joinsAnew: true, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]uint32{}}
+	g.known.codes = &g.codes
+	return g
+}
+
+func (g *Graph) ofSession(s *Session) { g.s, g.declaring = s, s.Read }
 
 // Step is code that was reached, By another step from its Node. An entry has itself as By.
 type Step struct {
@@ -353,7 +361,9 @@ func (g *Graph) Update(c Change) {
 			}
 		}
 	}
-	files := g.s.Files()
+	g.s.gate.read()
+	files := g.s.sorted()
+	g.s.gate.leave()
 	for path := range g.files {
 		if _, there := slices.BinarySearch(files, path); !there {
 			g.forget(path)

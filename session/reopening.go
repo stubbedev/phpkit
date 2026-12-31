@@ -1,10 +1,12 @@
 package session
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
 	"slices"
+	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
@@ -36,16 +38,29 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	if err != nil {
 		return nil, err
 	}
-	opened, err := begin(root, cfg, use)
+	known, err := of.known.restoring()
 	if err != nil {
+		return nil, err
+	}
+	builtins, err := restoreBuiltins(known, root.Version)
+	if err != nil {
+		return nil, err
+	}
+	var opened *opening
+	var failed error
+	var beginning sync.WaitGroup
+	beginning.Go(func() { opened, failed = begin(root, cfg, use, builtins) })
+	r, err := of.reopening(known, root.Version)
+	beginning.Wait()
+	if err := cmp.Or(failed, err); err != nil {
 		return nil, err
 	}
 	if len(opened.added.classes) > 0 {
 		return nil, ErrOutdated
 	}
-	s := opened.session
-	g := s.Graph()
-	stale, err := s.reopen(g, of, opened, changed)
+	s, g := opened.session, r.of
+	g.ofSession(s)
+	stale, err := r.reopen(opened, changed)
 	if err != nil {
 		return nil, err
 	}
@@ -62,44 +77,47 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	return &Reopened{Session: s, Graph: g, Change: change}, nil
 }
 
-// reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
-func (s *Session) reopen(g *Graph, of *state, opened *opening, changed []string) (*stale, error) {
-	known, err := of.known.restoring()
+// reopening restores what needs no session.
+func (s *state) reopening(known *restoring, version token.Version) (*reopening, error) {
+	more, err := s.work.restoring()
 	if err != nil {
 		return nil, err
 	}
-	more, err := of.work.restoring()
-	if err != nil {
-		return nil, err
-	}
+	g := newGraph()
 	g.restore(known)
-	names := g.codes.names.all
-	files, err := restoreFiles(known, names, s.version)
-	if err != nil {
+	g.joinsAnew = !s.graphed
+	files, err := restoreFiles(known, g.codes.names.all, version)
+	if err := errors.Join(err, known.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
-	r := reopening{names: names, more: more}
-	r.bodies(s, files)
-	stale, err := opened.stale(s, files, changed)
+	return &reopening{of: g, names: g.codes.names.all, files: files, more: more}, nil
+}
+
+// reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
+func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
+	s := opened.session
+	r.bodies(s, r.files)
+	stale, err := opened.stale(s, r.files, changed)
 	if err != nil {
 		return nil, err
 	}
-	files.give(s.index, s.codebase)
+	r.files.give(s.index, s.codebase)
 	s.codebase.GoOn(r.told)
 	for _, src := range opened.added.declared {
 		s.declared[src.Path] = src.Src
 	}
 	s.templates.aliases = aliasesOf(s.codebase, opened.added.aliases)
 	s.renewAnalyzers()
-	r.graph(g)
-	g.joinsAnew = !of.graphed
-	g.nameTemplates()
-	return stale, errors.Join(known.err, more.err)
+	r.graph(r.of)
+	r.of.nameTemplates()
+	return stale, r.more.err
 }
 
 // reopening takes the work of a state.
 type reopening struct {
+	of    *Graph
 	names []string
+	files *restoredFiles
 	more  *restoring
 	// told is what the codebase is to compare changes with, once it has all files.
 	told codex.Answers

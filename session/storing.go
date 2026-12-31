@@ -2,7 +2,6 @@ package session
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -93,7 +92,6 @@ type storing struct {
 	known uint32
 	// graphed tells that the graph has all files.
 	graphed bool
-	err     error
 }
 
 func (s *storing) section(size int, write func(w io.Writer) error) {
@@ -114,9 +112,6 @@ func (s *summing) Write(p []byte) (int, error) {
 
 // writeTo writes the state that the sections make.
 func (s *storing) writeTo(w io.Writer, identity string) error {
-	if s.err != nil {
-		return s.err
-	}
 	made := lexer.StampOf(identity)
 	head := storedHeader{schema: storedSchema(), identity: made.Hash, length: made.Len, sections: uint32(len(s.sizes)), known: s.known, graphed: word(s.graphed)}
 	front := summing{to: w}
@@ -198,7 +193,8 @@ func (s *Session) Store(w io.Writer, identity string) error {
 }
 
 func (g *Graph) store(w io.Writer, identity string, s storing) error {
-	work := g.work()
+	work, builtins := g.work(), g.s.codebase.Builtins()
+	s.section(builtins.EncodedSize(), func(w io.Writer) error { return builtins.Encode(w, lexer.Stamp{}) })
 	g.storeEdges(&s)
 	g.s.storeFiles(&s, &g.codes.names)
 	g.codes.store(&s)
@@ -290,21 +286,9 @@ func (g *Graph) storeEdges(s *storing) {
 	store(s, uncertain...)
 }
 
-type counting int
-
-func (c *counting) Write(p []byte) (int, error) {
-	*c += counting(len(p))
-	return len(p), nil
-}
-
 type encoded interface {
 	Encode(w io.Writer, src lexer.Stamp) error
-}
-
-func (s *storing) size(of encoded) uint32 {
-	var size counting
-	s.err = errors.Join(s.err, of.Encode(&size, lexer.Stamp{}))
-	return uint32(size)
+	EncodedSize() int
 }
 
 // encode writes an encoding, and what is left to the next one.
@@ -321,9 +305,9 @@ func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 	for path := range s.index.Files() {
 		of := s.codebase.FileVersion(path)
 		_, held := s.at[hostfs.Key(path)]
-		one := storedFile{path: names.number(path), src: names.number(s.declared[path]), table: to.size(of.Table), analysed: word(held)}
+		one := storedFile{path: names.number(path), src: names.number(s.declared[path]), table: uint32(of.Table.EncodedSize()), analysed: word(held)}
 		if of.Scan != nil {
-			one.scan = to.size(of.Scan)
+			one.scan = uint32(of.Scan.EncodedSize())
 		}
 		files = append(files, one)
 		total += int(aligned(uint64(one.table)) + aligned(uint64(one.scan)))

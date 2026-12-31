@@ -184,6 +184,9 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 	return f
 }
 
+// EncodedSize is how many bytes Encode writes.
+func (f *File) EncodedSize() int { return headerSize + len(f.body) }
+
 // Encode writes the file for Decode, stamped with the source it was made from.
 func (f *File) Encode(w io.Writer, src lexer.Stamp) error {
 	records := f.records()

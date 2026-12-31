@@ -154,11 +154,17 @@ func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Aut
 	if err != nil {
 		return nil, err
 	}
+	builtins, err := restoreBuiltins(r, version)
+	if err != nil {
+		return nil, err
+	}
 	s := &Stored{host: host, version: version, declared: map[string]string{}}
+	s.index = project.New(autoload, version)
+	s.codebase = codex.NewWithBuiltins(s.index, builtins)
 	s.below = map[string]map[Symbol]bool{}
 	s.declaring = func(use func(Declarations)) { use(s.codebase) }
 	s.restore(r)
-	if err := errors.Join(s.restoreFiles(r, autoload), r.err); err != nil {
+	if err := errors.Join(s.restoreFiles(r), r.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
 	return s, nil
@@ -225,9 +231,15 @@ func restoreRanges(r *restoring, names []string) map[string][]edgeRange {
 	return of
 }
 
-func (s *Stored) restoreFiles(r *restoring, autoload *composer.Autoload) error {
-	s.index = project.New(autoload, s.version)
-	s.codebase = codex.New(s.index, s.version)
+func restoreBuiltins(r *restoring, version token.Version) (*codex.File, error) {
+	builtins, err := codex.DecodeBuiltins(r.bytes(), version)
+	if err != nil {
+		return nil, fmt.Errorf(errStored, errors.Join(ErrNotStored, err))
+	}
+	return builtins, nil
+}
+
+func (s *Stored) restoreFiles(r *restoring) error {
 	files, err := restoreFiles(r, s.codes.names.all, s.version)
 	if err != nil {
 		return err

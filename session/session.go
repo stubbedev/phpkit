@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
+	"sync/atomic"
 
 	memory "github.com/stubbedev/memory-go"
 
@@ -51,6 +52,8 @@ type Session struct {
 	index    *project.Index
 	codebase *codex.Codebase
 	at       map[string]uint32
+	// listed are the files that at has, until it has others.
+	listed   atomic.Pointer[listing]
 	files    []file
 	free     []uint32
 	asked    askedFor
@@ -127,7 +130,7 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
-	o, err := begin(root, cfg, use)
+	o, err := begin(root, cfg, use, codex.Builtins(root.Version))
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +163,7 @@ type opening struct {
 	fsys fs.FS
 }
 
-func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin) (*opening, error) {
+func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtins *codex.File) (*opening, error) {
 	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil || cfg.Inferences != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
@@ -180,7 +183,7 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin) (*openi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
+	s := &Session{version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {
@@ -309,10 +312,12 @@ type Change struct {
 func (s *Session) set(path string, read scanned) (classes []string) {
 	s.index.Set(path, read.Table)
 	classes = s.codebase.Set(path, read.Scan)
-	s.drop(path)
-	if read.body != nil {
-		s.hold(file{path: path, scan: read.Scan, asks: codex.NewAsks(), body: read.body})
+	if read.body == nil {
+		s.drop(path)
+		return classes
 	}
+	s.forget(path)
+	s.hold(file{path: path, scan: read.Scan, asks: codex.NewAsks(), body: read.body})
 	return classes
 }
 
@@ -324,24 +329,38 @@ func (s *Session) unset(path string) (classes []string) {
 }
 
 func (s *Session) hold(held file) {
-	id := uint32(len(s.files))
+	key, id := hostfs.Key(held.path), uint32(len(s.files))
+	if before, ok := s.at[key]; ok {
+		if s.files[before].path != held.path {
+			s.listed.Store(nil)
+		}
+		s.files[before] = held
+		return
+	}
+	s.listed.Store(nil)
 	if n := len(s.free); n > 0 {
 		id, s.free = s.free[n-1], s.free[:n-1]
 		s.files[id] = held
 	} else {
 		s.files = append(s.files, held)
 	}
-	s.at[hostfs.Key(held.path)] = id
+	s.at[key] = id
+}
+
+// forget lets go of what was read from a file.
+func (s *Session) forget(path string) {
+	s.names.drop(path)
+	s.renders.drop(path)
 }
 
 func (s *Session) drop(path string) {
-	s.names.drop(path)
-	s.renders.drop(path)
+	s.forget(path)
 	key := hostfs.Key(path)
 	id, ok := s.at[key]
 	if !ok {
 		return
 	}
+	s.listed.Store(nil)
 	delete(s.at, key)
 	s.files[id] = file{}
 	s.free = append(s.free, id)
@@ -472,17 +491,30 @@ func (s *Session) locked(apply func()) {
 func (s *Session) Files() []string {
 	s.gate.read()
 	defer s.gate.leave()
-	return s.sorted()
+	return slices.Clone(s.sorted())
 }
 
-func (s *Session) sorted() []string {
+// listing are the analysed files, sorted, and which of the templates among them a name renders.
+type listing struct {
+	paths     []string
+	templates func() map[templateName][]string
+}
+
+func (s *Session) listing() *listing {
+	if listed := s.listed.Load(); listed != nil {
+		return listed
+	}
 	paths := make([]string, 0, len(s.at))
 	for _, id := range s.at {
 		paths = append(paths, s.files[id].path)
 	}
 	slices.Sort(paths)
-	return paths
+	listed := &listing{paths, sync.OnceValue(func() map[templateName][]string { return s.names.ofTemplates(paths) })}
+	s.listed.Store(listed)
+	return listed
 }
+
+func (s *Session) sorted() []string { return s.listing().paths }
 
 func (s *Session) file(path string) (*file, error) {
 	id, ok := s.at[hostfs.Key(path)]
