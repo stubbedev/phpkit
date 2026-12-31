@@ -54,6 +54,9 @@ const (
 	recentBits = 9
 	keyBits    = 64
 
+	recentMerged     = 1 << recentMergedBits
+	recentMergedBits = 6
+
 	recentClasses   = 1 << recentClassBits
 	recentClassBits = 8
 	askBits         = 32
@@ -111,10 +114,11 @@ func (a *Asks) Forget() {
 }
 
 // asker notes what a view is asked for. Noted holds what it noted of late, by keys that are
-// those of one file. Classes are those it gave of late, for a view that one goroutine asks.
+// those of one file, and merged what noteAll did, by the numbers of both. Classes are those it gave of late, for a view that one goroutine asks.
 type asker struct {
 	keeps   *Asks
 	noted   *[recentAsks]atomic.Uint64
+	merged  *[recentMerged]atomic.Uint64
 	classes *classesByPlace
 }
 
@@ -150,11 +154,17 @@ func (a *asker) noteAll(asks *Asks) {
 	if a.keeps == nil {
 		return
 	}
+	both := uint64(a.keeps.id)<<askBits | uint64(asks.id)
+	held := &a.merged[both*nameHashFactor>>(keyBits-recentMergedBits)]
+	if held.Load() == both {
+		return
+	}
 	for _, k := range asks.table {
 		if k != 0 {
 			a.keep(k)
 		}
 	}
+	held.Store(both)
 }
 
 // noteMember notes a member of a class by what hashMember gives.
@@ -174,7 +184,7 @@ func (a *asker) keep(k ask) {
 
 func (a *asker) keepIn(asks *Asks) {
 	if a.keeps = asks; asks != nil && a.noted == nil {
-		a.noted = new([recentAsks]atomic.Uint64)
+		a.noted, a.merged = new([recentAsks]atomic.Uint64), new([recentMerged]atomic.Uint64)
 	}
 }
 

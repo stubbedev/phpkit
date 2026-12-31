@@ -91,6 +91,30 @@ func (a *Analyzer) mayBeExtended(k codex.Class) bool {
 type heldClasses struct {
 	a    *Analyzer
 	seen []codex.Class
+	// known has the names of those seen, once they are many.
+	known map[string]struct{}
+}
+
+// fewClasses are so few that looking at each is less work than a map of them.
+const fewClasses = 16
+
+func (h *heldClasses) add(k codex.Class) {
+	if h.known == nil {
+		if slices.ContainsFunc(h.seen, func(seen codex.Class) bool { return seen.Name() == k.Name() }) {
+			return
+		}
+		if h.seen = append(h.seen, k); len(h.seen) > fewClasses {
+			h.known = make(map[string]struct{}, 2*len(h.seen))
+			for _, seen := range h.seen {
+				h.known[seen.Name()] = struct{}{}
+			}
+		}
+		return
+	}
+	if _, twice := h.known[k.Name()]; !twice {
+		h.known[k.Name()] = struct{}{}
+		h.seen = append(h.seen, k)
+	}
 }
 
 func (h *heldClasses) holdsUnnamed(k codex.Class) bool {
@@ -172,8 +196,6 @@ func (h *heldClasses) addNamed(class string) bool {
 	if !ok || h.a.strict&StrictAliases != 0 && h.a.mayBeExtended(k) && k.Decl().Kind() != symbols.Interface {
 		return true
 	}
-	if !slices.ContainsFunc(h.seen, func(seen codex.Class) bool { return seen.Name() == k.Name() }) {
-		h.seen = append(h.seen, k)
-	}
+	h.add(k)
 	return false
 }

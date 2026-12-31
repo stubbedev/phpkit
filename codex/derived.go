@@ -404,12 +404,34 @@ func (h *hierarchy) count(class string) int {
 // Subtypes gives the classes, interfaces and enums that extend or implement a class or an
 // interface, directly or not, by name, and whether these are all of the project: classes
 // that are supplied on demand may not be read yet.
-func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
-	asked, ok := c.Class(class)
+func (c *Codebase) Subtypes(of string) (subtypes []Class, all bool) {
+	asked, ok := c.Class(of)
 	if !ok {
 		return nil, false
 	}
-	return c.hierarchy().subtypes(c, asked), !c.d.supplying
+	held := c.Derived(subtypesKey{asked.Name()}, func(view *Codebase) any {
+		return heldClasses(view.hierarchy().subtypes(view, Class{asked.c, view}))
+	}).([]*class)
+	return c.viewed(held), !c.d.supplying
+}
+
+type subtypesKey struct{ class string }
+
+// heldClasses and viewed take classes out of a view, to last longer than that, and into another.
+func heldClasses(of []Class) []*class {
+	held := make([]*class, len(of))
+	for i, k := range of {
+		held[i] = k.c
+	}
+	return held
+}
+
+func (c *Codebase) viewed(held []*class) []Class {
+	classes := make([]Class, len(held))
+	for i, k := range held {
+		classes[i] = Class{k, c}
+	}
+	return classes
 }
 
 // subtypes goes through traits too below a class of PHP's own, as that may be what a trait has
@@ -513,11 +535,7 @@ type havingKey struct{ method string }
 func (c *Codebase) Having(method string) (classes []Class, all bool) {
 	key := token.ToLowerASCII(method)
 	held := c.Derived(havingKey{key}, func(view *Codebase) any { return view.having(key) }).([]*class)
-	classes = make([]Class, len(held))
-	for i, k := range held {
-		classes[i] = Class{k, c}
-	}
-	return classes, !c.d.supplying
+	return c.viewed(held), !c.d.supplying
 }
 
 func (c *Codebase) having(method string) []*class {
