@@ -257,10 +257,12 @@ func (c *completing) attributes(s *Session) error {
 }
 
 // taken adds what a component with a class takes: the parameters of its method that mounts it, and the
-// properties that can be written.
+// other properties that can be written.
 func (c *completing) taken(k codex.Class, passes func(string) bool) {
+	mounted := map[string]bool{}
 	if mounts, ok := k.Method(methodMount); ok {
 		for p := range parametersOfMember(mounts.Member()) {
+			mounted[p.Name] = true
 			if c.begins(p.Name) && !passes(p.Name) {
 				c.parameter(p)
 			}
@@ -268,7 +270,7 @@ func (c *completing) taken(k codex.Class, passes func(string) bool) {
 	}
 	for look := range k.Members() {
 		m := look.Member()
-		if m.Kind() != symbols.Property || m.Flags()&symbols.Static != 0 || look.Visibility() != symbols.Public || !c.begins(look.Name()) || passes(look.Name()) {
+		if m.Kind() != symbols.Property || m.Flags()&symbols.Static != 0 || look.Visibility() != symbols.Public || mounted[look.Name()] || !c.begins(look.Name()) || passes(look.Name()) {
 			continue
 		}
 		of := SymbolOf(look.Declaring(), m)

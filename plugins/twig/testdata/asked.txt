@@ -35,3 +35,5 @@
 <twig:Alert order="1" <|>></twig:Alert>
 <b <|>></b>
 {{ names }} <|>
+<twig:Widget:Clock <|> />
+<twig:Widget:Clock city="a" <|>

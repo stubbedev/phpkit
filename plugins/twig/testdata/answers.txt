@@ -180,3 +180,8 @@
 	property App\Components\Alert::type, written "", called false: string
 <b <|>></b>
 {{ names }} <|>
+<twig:Widget:Clock <|> />
+	variable city, written "", called false: string
+	variable zone, written "", called false: int
+<twig:Widget:Clock city="a" <|>
+	variable zone, written "", called false: int
