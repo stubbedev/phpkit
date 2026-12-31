@@ -153,12 +153,23 @@ func choosing(tb testing.TB, p plugins.Plugin) plugins.Plugin {
 	return p
 }
 
+// withoutNameChecks leaves out the reports of unknown names, which only a session makes.
+func withoutNameChecks(p plugins.Plugin) plugins.Plugin {
+	discover := p.Discover
+	p.Discover = func(of plugins.Project) (plugins.Facts, error) {
+		facts, err := discover(of)
+		facts.Names.Checks = nil
+		return facts, err
+	}
+	return p
+}
+
 func TestSessionReportsWhatTheHandWiredPluginDoes(t *testing.T) {
 	for _, f := range fixtures(t) {
 		t.Run(f.golden, func(t *testing.T) {
 			root := f.root(t)
 			p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
-			s, err := session.Open(p, f.config(root), choosing(t, f.plugin).Always())
+			s, err := session.Open(p, f.config(root), withoutNameChecks(choosing(t, f.plugin)).Always())
 			if err != nil {
 				t.Fatal(err)
 			}
