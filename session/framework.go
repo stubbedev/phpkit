@@ -103,6 +103,7 @@ type packedAsking struct {
 	at        ast.Span
 	kind      calling.Kind
 	certainty Certainty
+	_         [2]byte
 }
 
 // piece is the code of a function, a member or a class at its place.

@@ -69,7 +69,7 @@ type App struct {
 	// above are the classes that those of the project extend and that were looked up, by what they
 	// extend in turn, or by nothing.
 	above map[string]extending
-	fsys       fs.FS
+	fsys  fs.FS
 	// unsure are the namespaces that may have templates in other places than the roots, and elsewhere
 	// tells that every one may.
 	unsure    map[string]bool

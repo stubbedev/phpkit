@@ -236,7 +236,7 @@ func (l *edgeList) add(e packedEdge) {
 func (l *edgeList) cut(from edgeID) {
 	whole, rest := int(from/edgesPerBlock), from%edgesPerBlock
 	if rest > 0 {
-		l.blocks[whole] = l.blocks[whole][:rest]
+		l.blocks[whole] = l.blocks[whole][:rest:rest]
 		whole++
 	}
 	clear(l.blocks[whole:])

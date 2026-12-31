@@ -189,7 +189,7 @@ func (s *Session) functionsNamed(path string, offset uint32) (found [][]paramete
 // functionWritten gives the parameters of the function that a template writes under the name at a place,
 // which stands right before it.
 func functionWritten(f *file, name ast.Span) (found []parameterAt, ok bool) {
-	src := f.body.src
+	src := f.body.text()
 	tree, _ := f.read()
 	ast.Walk(tree.Program(), func(n ast.Node) bool {
 		tag, is := ast.As[ast.TemplateUse](n)

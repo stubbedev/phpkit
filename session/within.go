@@ -100,7 +100,7 @@ func (s *Session) partsOf(path string) ([]naming.Part, error) {
 		parts, known := n.within[key]
 		if !known {
 			if f.body.template {
-				parts = read(f.body.src)
+				parts = read(f.body.text())
 			}
 			n.within[key] = parts
 		}
@@ -359,7 +359,7 @@ func (s *Session) usedWithinAt(path string, offset uint32) (use NameUse, ok bool
 	if err != nil {
 		return NameUse{}, false, err
 	}
-	return NameUse{NameKey: NameKey{used.Kind, used.Text, origins[0]}, Written: f.body.src[used.At.Start:offset], Span: used.At}, true, nil
+	return NameUse{NameKey: NameKey{used.Kind, used.Text, origins[0]}, Written: f.body.text()[used.At.Start:offset], Span: used.At}, true, nil
 }
 
 // NamesFor gives the names that may stand where a file has one at an offset, as NameAt gives it, sorted.
@@ -454,7 +454,7 @@ func (l *lookup) uses(ctx context.Context, of NameKey) (found []Location, shared
 		if err != nil {
 			return nil, false, err
 		}
-		if !f.body.template || !strings.Contains(f.body.src, of.Text) {
+		if !f.body.template || !strings.Contains(f.body.text(), of.Text) {
 			continue
 		}
 		parts, err := l.partsOf(path)
@@ -508,7 +508,7 @@ func (s *Session) renameWithinAt(ctx context.Context, path string, offset uint32
 	}
 	if !lexer.IsLabel(name) {
 		err = ErrNoName
-	} else if written := use.Span.Text(f.body.src); ok && written != of.Text {
+	} else if written := use.Span.Text(f.body.text()); ok && written != of.Text {
 		out, err = s.renameHere(f, use, written, name)
 	} else {
 		out, err = s.renameWithin(ctx, of, name)
@@ -531,7 +531,7 @@ func (s *Session) renameHere(f *file, use NameUse, was, name string) (Renaming, 
 	}
 	var edits ast.TextEdits
 	for _, one := range parts[used.at.index].Used {
-		if written := one.At.Text(f.body.src); one.Kind != used.Kind {
+		if written := one.At.Text(f.body.text()); one.Kind != used.Kind {
 			continue
 		} else if written == name {
 			return Renaming{}, takenAt(f.path)
@@ -596,7 +596,7 @@ func (s *Session) renameWithin(ctx context.Context, of NameKey, name string) (Re
 			return Renaming{}, err
 		case shared:
 			return Renaming{}, takenAt(use.Path)
-		case use.Span.Text(f.body.src) == of.Text:
+		case use.Span.Text(f.body.text()) == of.Text:
 			out.Edits[use.Path] = append(out.Edits[use.Path], ast.TextEdit{Span: use.Span, Text: name})
 		}
 	}

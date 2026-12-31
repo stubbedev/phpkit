@@ -199,7 +199,7 @@ func (s *Session) meansElse(renamed, was Symbol, out Renaming) error {
 			if r.Fallback && renamed.sameName(r.Name) {
 				return takenAt(path)
 			}
-			written := tree.Node(id).Span().Text(f.body.src)
+			written := tree.Node(id).Span().Text(f.body.text())
 			first, _, _ := strings.Cut(written, token.TextNamespaceSeparator)
 			if len(edits) > 0 && !was.sameName(r.Name) && (Symbol{Kind: renamed.Kind, Name: short}).sameName(first) {
 				return takenAt(path)

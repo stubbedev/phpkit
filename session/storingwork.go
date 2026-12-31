@@ -1,0 +1,327 @@
+package session
+
+import (
+	"io"
+	"maps"
+	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/parallel"
+	"github.com/stubbedev/phpkit/plugins/calling"
+	"github.com/stubbedev/phpkit/plugins/naming"
+	"github.com/stubbedev/phpkit/symbols"
+)
+
+// These records of a stored state are what Reopen needs next to those of OpenStored. An analysed file is told by its place
+// among them.
+type (
+	storedBody struct {
+		path uint32
+		// asks are how many it asked, and packed how many bytes its text of the length is packed in.
+		asks, packed, length uint32
+		is                   bodyFacts
+	}
+
+	// storedAsk tells which file asked another one.
+	storedAsk struct{ of, by uint32 }
+
+	storedAnswer struct{ class, property, is uint32 }
+
+	storedRendered struct {
+		by, text uint32
+		kind     naming.Kind
+		_        [3]byte
+	}
+
+	storedChecked struct {
+		path uint32
+		kind naming.Kind
+		_    [3]byte
+	}
+
+	// storedKnown is a fan that was asked for. Its number is one more than that among the fans, or none where it is not there.
+	storedKnown struct {
+		class, name, number, all uint32
+		kind                     symbols.MemberKind
+		_                        [3]byte
+		called                   uint32
+	}
+
+	storedTold struct{ path, registered, asked, missing, acts uint32 }
+
+	storedTrigger struct {
+		on        uint32
+		at        ast.Span
+		kind      calling.Kind
+		certainty Certainty
+		is        uint16
+	}
+
+	storedRegistered struct {
+		call                                    storedTrigger
+		class, method, property, function, path uint32
+		itself, ifAny                           uint32
+		leads                                   storedTrigger
+		from, to                                uint32
+	}
+
+	storedMissing struct {
+		call     storedTrigger
+		path, to uint32
+	}
+)
+
+// bodyFacts tell what is known of an analysed file.
+type bodyFacts uint32
+
+const (
+	isTemplate bodyFacts = 1 << iota
+	// namesRead tells that the names were read that its code gives, namesNone that there are none, and namesBorrowed that they
+	// rest on other files.
+	namesRead
+	namesNone
+	namesBorrowed
+	// rendersRead tells that it is known what the file renders.
+	rendersRead
+	// needsNames is of a template that needs names of others.
+	needsNames
+)
+
+func (f bodyFacts) has(one bodyFacts) bool { return f&one != 0 }
+
+// work is what a session and its graph need beside what they know to take in a change.
+type work struct {
+	bodies   []storedBody
+	texts    []packedText
+	asks     [][]uint32
+	extended []uint32
+	rings    [][]storedAsk
+	answers  [2][]storedAnswer
+	read     []uint32
+	rendered []storedRendered
+	checked  []storedChecked
+	seen     []uint32
+	graph    graphWork
+}
+
+type graphWork struct {
+	known      []storedKnown
+	asked      []storedRanges
+	askedFor   []uint32
+	own        []storedRanges
+	ownEdges   [][]packedEdge
+	others     []uint32
+	told       []storedTold
+	registered []storedRegistered
+	triggers   [][]packedAsking
+	missing    []storedMissing
+	first      []edgeID
+}
+
+func (w *work) store(s *storing) {
+	store(s, w.bodies)
+	store(s, w.asks...)
+	size := 0
+	for _, text := range w.texts {
+		size += len(text.data)
+	}
+	s.section(size, func(to io.Writer) error {
+		for _, text := range w.texts {
+			if _, err := to.Write(text.data); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	store(s, w.extended)
+	for _, ring := range w.rings {
+		store(s, ring)
+	}
+	for _, answers := range w.answers {
+		store(s, answers)
+	}
+	store(s, w.read)
+	store(s, w.rendered)
+	store(s, w.checked)
+	store(s, w.seen)
+	g := &w.graph
+	store(s, g.known)
+	store(s, g.asked)
+	store(s, g.askedFor)
+	store(s, g.own)
+	store(s, g.ownEdges...)
+	store(s, g.others)
+	store(s, g.told)
+	store(s, g.registered)
+	store(s, g.triggers...)
+	store(s, g.missing)
+	store(s, g.first)
+}
+
+// all gives the asks of each kind, in an order that stands.
+func (a *askedFor) all() []*asked {
+	var all []*asked
+	for asker := range a.by {
+		for i := range a.by[asker] {
+			all = append(all, &a.by[asker][i])
+		}
+	}
+	return append(all, &a.passed)
+}
+
+// work gives what is to be stored for Reopen, with its strings numbered.
+func (g *Graph) work() *work {
+	s, w, names := g.s, &work{}, &g.codes.names
+	s.names.mu.Lock()
+	defer s.names.mu.Unlock()
+	s.renders.mu.Lock()
+	defer s.renders.mu.Unlock()
+	numbers := func(texts []string) []uint32 {
+		all := make([]uint32, len(texts))
+		for i, text := range texts {
+			all[i] = names.number(text)
+		}
+		return all
+	}
+	paths := s.sorted()
+	places := make([]uint32, len(s.files))
+	w.bodies, w.texts, w.asks = make([]storedBody, len(paths)), make([]packedText, len(paths)), make([][]uint32, len(paths))
+	parallel.For(len(paths), decodingGrain, func(int) func(int) {
+		return func(i int) {
+			f := &s.files[s.at[hostfs.Key(paths[i])]]
+			w.asks[i] = f.asks.Sorted()
+			if w.texts[i] = f.body.packed; len(w.texts[i].data) == 0 {
+				w.texts[i] = pack(f.body.src)
+			}
+		}
+	})
+	needing := map[string]struct{}{}
+	for _, path := range s.needing() {
+		needing[path] = struct{}{}
+	}
+	for i, path := range paths {
+		key := hostfs.Key(path)
+		id := s.at[key]
+		places[id] = uint32(i)
+		one := storedBody{path: names.number(path), asks: uint32(len(w.asks[i])), packed: uint32(len(w.texts[i].data)), length: w.texts[i].length}
+		if s.files[id].body.template {
+			one.is |= isTemplate
+		}
+		if _, needs := needing[path]; needs {
+			one.is |= needsNames
+		}
+		one.is |= s.names.facts(key)
+		if rendered, known := s.renders.named[key]; known {
+			one.is |= rendersRead
+			for _, name := range rendered {
+				w.rendered = append(w.rendered, storedRendered{by: uint32(i), text: names.number(name.text), kind: name.kind})
+			}
+		}
+		w.bodies[i] = one
+	}
+	w.extended = s.extended.Sorted()
+	for _, ring := range s.asked.all() {
+		var asks []storedAsk
+		for k := range ring.before {
+			if k.of != k.by {
+				asks = append(asks, storedAsk{places[k.of], places[k.by]})
+			}
+		}
+		slices.SortFunc(asks, storedAsk.compare)
+		w.rings = append(w.rings, asks)
+	}
+	told := s.codebase.Answers()
+	for _, of := range told.Extended {
+		w.answers[0] = append(w.answers[0], storedAnswer{class: names.number(of.Class), is: word(of.Is)})
+	}
+	for _, of := range told.Unset {
+		w.answers[1] = append(w.answers[1], storedAnswer{names.number(of.Class), names.number(of.Property), word(of.Is)})
+	}
+	w.read, w.seen = numbers(told.BodiesRead), numbers(s.seen.sorted())
+	for _, kind := range slices.Sorted(maps.Keys(s.names.checked)) {
+		for _, path := range slices.Sorted(maps.Keys(s.names.checked[kind])) {
+			w.checked = append(w.checked, storedChecked{path: names.number(path), kind: kind})
+		}
+	}
+	w.graph = g.graphWork(numbers)
+	return w
+}
+
+// facts tells what is known of the names that the code of a file gives.
+func (n *frameworkNames) facts(key string) (is bodyFacts) {
+	of, known := n.code[key]
+	if !known {
+		return 0
+	}
+	is = namesRead
+	if of.borrows {
+		is |= namesBorrowed
+	} else if len(of.sources) == 0 {
+		is |= namesNone
+	}
+	return is
+}
+
+func (g *Graph) graphWork(numbers func([]string) []uint32) (w graphWork) {
+	names := &g.codes.names
+	keys := map[fanKey]uint32{}
+	for key, of := range g.known.known.Range {
+		key, of := key.(fanKey), of.(*fan)
+		one := storedKnown{class: names.number(key.class), name: names.number(key.name), all: word(of.all), kind: key.kind, called: word(key.called)}
+		if number, known := g.fans.find(of); known {
+			one.number = number + 1
+		} else if len(of.members) > 0 {
+			one.number = g.fans.number(of) + 1
+		}
+		keys[key] = uint32(len(w.known))
+		w.known = append(w.known, one)
+	}
+	for _, path := range slices.Sorted(maps.Keys(g.asked)) {
+		w.asked = append(w.asked, storedRanges{names.number(path), uint32(len(g.asked[path]))})
+		for _, key := range g.asked[path] {
+			w.askedFor = append(w.askedFor, keys[key])
+		}
+	}
+	for _, path := range slices.Sorted(maps.Keys(g.own)) {
+		w.own, w.ownEdges = append(w.own, storedRanges{names.number(path), uint32(len(g.own[path]))}), append(w.ownEdges, g.own[path])
+	}
+	w.others = numbers(slices.Sorted(maps.Keys(g.others)))
+	for _, path := range slices.Sorted(maps.Keys(g.told)) {
+		of := g.told[path]
+		w.told = append(w.told, storedTold{names.number(path), uint32(len(of.registered)), uint32(len(of.asked)), uint32(len(of.missing)), word(of.acts)})
+		w.triggers = append(w.triggers, of.asked)
+		for _, call := range of.registered {
+			w.registered = append(w.registered, g.storedRegistered(call))
+		}
+		for _, call := range of.missing {
+			w.missing = append(w.missing, storedMissing{g.storedTrigger(calling.Trigger{Kind: call.Kind, On: call.On, At: call.Span, Certainty: call.Certainty}), names.number(call.Path), g.codes.number(call.Runs)})
+		}
+	}
+	w.first = []edgeID{g.read}
+	return w
+}
+
+func (g *Graph) storedTrigger(t calling.Trigger) storedTrigger {
+	return storedTrigger{on: g.subjects.number(t.On), at: t.At, kind: t.Kind, certainty: t.Certainty, is: 1}
+}
+
+func (g *Graph) storedRegistered(call registeredCall) storedRegistered {
+	names, runs := &g.codes.names, call.Runs
+	one := storedRegistered{
+		call:  g.storedTrigger(calling.Trigger{Kind: call.Kind, On: call.On, At: call.At, Certainty: call.Certainty}),
+		class: names.number(runs.Class), method: names.number(runs.Method), property: names.number(runs.Property), function: names.number(runs.Function), path: names.number(runs.Path),
+		itself: word(call.Itself), ifAny: word(runs.IfAny), from: names.number(call.path), to: g.codes.number(call.to),
+	}
+	if call.Leads != nil {
+		one.leads = g.storedTrigger(*call.Leads)
+	}
+	return one
+}
+
+func (a storedAsk) compare(b storedAsk) int {
+	if a.of != b.of {
+		return int(a.of) - int(b.of)
+	}
+	return int(a.by) - int(b.by)
+}

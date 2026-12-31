@@ -24,7 +24,7 @@ const (
 	storedAlign = 8
 )
 
-// The records of a stored state have its strings by their number among the names of the code.
+// These records of a stored state have its strings by their number among the names of the code.
 type (
 	// storedHeader begins a state. After it come the lengths of the sections, these, each filled up to
 	// storedAlign, and the checksums of what is before them and of each section.
@@ -34,6 +34,9 @@ type (
 		identity uint64
 		length   uint32
 		sections uint32
+		// known is how many sections come first that OpenStored needs.
+		known uint32
+		_     uint32
 	}
 
 	storedString struct{ at, length uint32 }
@@ -75,7 +78,9 @@ var storedSchema = sync.OnceValue(func() uint64 {
 	return cache.Schema(func(w io.Writer) {
 		cache.Layout(w, reflect.TypeFor[storedHeader](), reflect.TypeFor[storedString](), reflect.TypeFor[storedFile](), reflect.TypeFor[storedSupply](),
 			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](),
-			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember]())
+			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember](),
+			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAsk](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](),
+			reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
 	})
 })
 
@@ -83,6 +88,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 type storing struct {
 	sizes []uint64
 	write []func(w io.Writer) error
+	known uint32
 	err   error
 }
 
@@ -108,7 +114,7 @@ func (s *storing) writeTo(w io.Writer, identity string) error {
 		return s.err
 	}
 	made := lexer.StampOf(identity)
-	head := storedHeader{schema: storedSchema(), identity: made.Hash, length: made.Len, sections: uint32(len(s.sizes))}
+	head := storedHeader{schema: storedSchema(), identity: made.Hash, length: made.Len, sections: uint32(len(s.sizes)), known: s.known}
 	front := summing{to: w}
 	if _, err := front.Write(memory.BorrowValueBytes(&head)); err != nil {
 		return err
@@ -164,7 +170,7 @@ func storeGroups[T any](s *storing, of *grouped[T]) {
 	store(s, of.all)
 }
 
-// Store writes what the graph and its session know, for OpenStored. The first question that needs the whole
+// Store writes what the graph and its session know, for OpenStored and Reopen. The first question that needs the whole
 // project is asked for this. The identity is all that a state rests on: how the project was looked at, and a
 // composer.Recording of what it was read from. The error is that of w or ctx.
 func (g *Graph) Store(ctx context.Context, w io.Writer, identity string) error {
@@ -174,9 +180,12 @@ func (g *Graph) Store(ctx context.Context, w io.Writer, identity string) error {
 	g.s.gate.read()
 	defer g.s.gate.leave()
 	var s storing
+	work := g.work()
 	g.storeEdges(&s)
 	g.s.storeFiles(&s, &g.codes.names)
 	g.codes.store(&s)
+	s.known = uint32(len(s.sizes))
+	work.store(&s)
 	return s.writeTo(w, identity)
 }
 

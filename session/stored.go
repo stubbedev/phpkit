@@ -73,8 +73,8 @@ func cut[T any](from *[]T, n uint32) []T {
 	return taken
 }
 
-// sectionsOf checks a state and gives its sections.
-func sectionsOf(data []byte, identity string) (*restoring, error) {
+// stateOf checks that a state is of an identity and gives its sections.
+func stateOf(data []byte, identity string) (*state, error) {
 	var head storedHeader
 	begins := len(memory.BorrowValueBytes(&head))
 	if copy(memory.BorrowValueBytes(&head), data) < begins {
@@ -104,33 +104,49 @@ func sectionsOf(data []byte, identity string) (*restoring, error) {
 		return nil, ErrNotStored
 	}
 	sums := memory.BorrowSlice[uint32](data[at:])
-	whole := make([]bool, len(parts))
-	parallel.For(len(parts), 1, func(int) func(int) {
-		return func(i int) { whole[i] = cache.Checksum(parts[i]) == sums[i] }
+	if cache.Checksum(parts[0]) != sums[0] || head.known < codeSections || head.known > head.sections {
+		return nil, ErrNotStored
+	}
+	known := int(head.known)
+	return &state{known: part{parts[1:][:known], sums[1:][:known]}, work: part{parts[1:][known:], sums[1:][known:]}}, nil
+}
+
+// state is what Graph.Store wrote: what is known of a project, and what is needed to go on with it.
+type state struct{ known, work part }
+
+// part are sections with their checksums, which are looked at once somebody restores them.
+type part struct {
+	sections [][]byte
+	sums     []uint32
+}
+
+func (p part) restoring() (*restoring, error) {
+	whole := make([]bool, len(p.sections))
+	parallel.For(len(p.sections), 1, func(int) func(int) {
+		return func(i int) { whole[i] = cache.Checksum(p.sections[i]) == p.sums[i] }
 	})
 	if slices.Contains(whole, false) {
 		return nil, ErrNotStored
 	}
-	return &restoring{sections: parts[1:]}, nil
+	return &restoring{sections: p.sections}, nil
 }
 
 // OpenStored gives the project that Graph.Store wrote. All that it gives refers to data, which has to
 // begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The error is ErrNotStored for a state that
 // is damaged, or that another build of phpkit or one with another identity wrote.
 func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Autoload, version token.Version) (*Stored, error) {
-	r, err := sectionsOf(data, identity)
+	of, err := stateOf(data, identity)
+	if err != nil {
+		return nil, err
+	}
+	r, err := of.known.restoring()
 	if err != nil {
 		return nil, err
 	}
 	s := &Stored{host: host, version: version, declared: map[string]string{}}
 	s.below = map[string]map[Symbol]bool{}
 	s.declaring = func(use func(Declarations)) { use(s.codebase) }
-	if len(r.sections) < codeSections {
-		return nil, ErrNotStored
-	}
-	last := len(r.sections) - codeSections
-	s.codes.restore(&restoring{sections: r.sections[last:]})
-	s.restoreEdges(r)
+	s.usage.restore(r)
 	if err := errors.Join(s.restoreFiles(r, autoload), r.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
@@ -147,7 +163,10 @@ func (t *codeTable) restore(r *restoring) {
 	t.codes.restore(codes)
 }
 
-func (s *Stored) restoreEdges(r *restoring) {
+// restore takes what the state knows of what uses what.
+func (s *usage) restore(r *restoring) {
+	last := len(r.sections) - codeSections
+	s.codes.restore(&restoring{sections: r.sections[last:]})
 	names := s.codes.names.all
 	for edges := restore[packedEdge](r); len(edges) > 0; {
 		block := cut(&edges, uint32(min(len(edges), edgesPerBlock)))
@@ -194,43 +213,26 @@ func (s *Stored) restoreEdges(r *restoring) {
 }
 
 func (s *Stored) restoreFiles(r *restoring, autoload *composer.Autoload) error {
-	names, files, data := s.codes.names.all, restore[storedFile](r), r.bytes()
-	encoded := make([][2][]byte, len(files))
-	for i, of := range files {
-		for part, size := range [...]uint32{of.table, of.scan} {
-			encoded[i][part] = cut(&data, uint32(aligned(uint64(size))))[:size]
-		}
-	}
-	versions, errs := make([]codex.FileVersion, len(files)), make([]error, len(files))
-	parallel.For(len(files), decodingGrain, func(int) func(int) {
-		return func(i int) { versions[i], errs[i] = s.decode(names[files[i].path], encoded[i]) }
-	})
-	if err := errors.Join(errs...); err != nil {
-		return err
-	}
 	s.index = project.New(autoload, s.version)
 	s.codebase = codex.New(s.index, s.version)
-	supplied := map[string]storedSupply{}
-	for _, of := range restore[storedSupply](r) {
-		supplied[token.ToLowerASCII(names[of.class])] = of
+	files, err := restoreFiles(r, s.codes.names.all, s.version)
+	if err != nil {
+		return err
 	}
-	if order := restore[uint32](r); len(order) > 0 {
-		first := make([]string, len(order))
-		for i, path := range order {
+	names := files.names
+	if len(files.order) > 0 {
+		first := make([]string, len(files.order))
+		for i, path := range files.order {
 			first[i] = names[path]
 		}
 		s.index.SetLoadOrder(first)
 	}
-	if len(supplied) > 0 {
-		s.codebase.SupplyClasses(func(name string) (path, src string, ok bool) {
-			of, ok := supplied[token.ToLowerASCII(name)]
-			return names[of.path], names[of.src], ok
-		})
+	if len(files.supplied) > 0 {
+		s.codebase.SupplyClasses(files.supply)
 	}
-	for i, of := range files {
+	files.give(s.index, s.codebase)
+	for _, of := range files.all {
 		path := names[of.path]
-		s.index.Set(path, versions[i].Table)
-		s.codebase.Set(path, versions[i].Scan)
 		if src := names[of.src]; src != token.TextNone {
 			s.declared[path] = src
 		}
@@ -242,12 +244,56 @@ func (s *Stored) restoreFiles(r *restoring, autoload *composer.Autoload) error {
 	return nil
 }
 
-func (s *Stored) decode(path string, encoded [2][]byte) (of codex.FileVersion, err error) {
-	if of.Table, err = symbols.DecodeBorrowed(encoded[0], lexer.Stamp{}, s.version, 0); err != nil {
+// restoredFiles are the files of a state, with what they declare.
+type restoredFiles struct {
+	names    []string
+	all      []storedFile
+	versions []codex.FileVersion
+	supplied map[string]storedSupply
+	order    []uint32
+}
+
+func restoreFiles(r *restoring, names []string, version token.Version) (*restoredFiles, error) {
+	files, data := restore[storedFile](r), r.bytes()
+	encoded := make([][2][]byte, len(files))
+	for i, of := range files {
+		for part, size := range [...]uint32{of.table, of.scan} {
+			encoded[i][part] = cut(&data, uint32(aligned(uint64(size))))[:size]
+		}
+	}
+	versions, errs := make([]codex.FileVersion, len(files)), make([]error, len(files))
+	parallel.For(len(files), decodingGrain, func(int) func(int) {
+		return func(i int) { versions[i], errs[i] = decode(names[files[i].path], encoded[i], version) }
+	})
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	supplied := map[string]storedSupply{}
+	for _, of := range restore[storedSupply](r) {
+		supplied[token.ToLowerASCII(names[of.class])] = of
+	}
+	return &restoredFiles{names, files, versions, supplied, restore[uint32](r)}, nil
+}
+
+func (f *restoredFiles) supply(name string) (path, src string, ok bool) {
+	of, ok := f.supplied[token.ToLowerASCII(name)]
+	return f.names[of.path], f.names[of.src], ok
+}
+
+func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
+	for i, of := range f.all {
+		path := f.names[of.path]
+		index.Set(path, f.versions[i].Table)
+		codebase.Set(path, f.versions[i].Scan)
+	}
+}
+
+func decode(path string, encoded [2][]byte, version token.Version) (of codex.FileVersion, err error) {
+	if of.Table, err = symbols.DecodeBorrowed(encoded[0], lexer.Stamp{}, version, 0); err != nil {
 		return of, err
 	}
 	if len(encoded[1]) > 0 {
-		of.Scan, err = codex.DecodeBorrowed(encoded[1], path, lexer.Stamp{}, s.version, 0)
+		of.Scan, err = codex.DecodeBorrowed(encoded[1], path, lexer.Stamp{}, version, 0)
 	}
 	return of, err
 }

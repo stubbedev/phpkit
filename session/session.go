@@ -43,6 +43,7 @@ type Session struct {
 	config  analyzer.Config
 	extend  []plugins.Extend
 	host    fs.FS
+	seen    *seen
 	// declared are the texts of what plugins declare, by a path that is no file.
 	declared map[string]string
 
@@ -126,6 +127,40 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
+	o, err := begin(root, cfg, use)
+	if err != nil {
+		return nil, err
+	}
+	s := o.session
+	if len(o.added.classes) > 0 {
+		s.codebase.SupplyClasses(o.added.classSource(s.index))
+	}
+	for _, src := range o.added.declared {
+		declared, err := s.templates.declare(src.Path, src.Src)
+		if err != nil {
+			return nil, fmt.Errorf(errDeclare, root.Dir, err)
+		}
+		s.set(src.Path, declared)
+		s.declared[src.Path] = src.Src
+	}
+	s.templates.aliases = aliasesOf(s.codebase, o.added.aliases)
+	if err := s.scan(o.fsys, o.added.sources, o.analysed); err != nil {
+		return nil, fmt.Errorf(errScan, root.Dir, err)
+	}
+	s.renewAnalyzers()
+	return s, nil
+}
+
+// opening is a session that knows the project but none of its files yet, with what the plugins found.
+type opening struct {
+	session  *Session
+	added    additions
+	analysed func(path string) bool
+	// fsys is that of the project, of which nobody is told what the session itself reads.
+	fsys fs.FS
+}
+
+func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin) (*opening, error) {
 	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil || cfg.Inferences != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
@@ -133,6 +168,8 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	if err != nil {
 		return nil, err
 	}
+	seen := &seen{}
+	read.Host.FS = hostfs.Trace(root.Host.FS, seen.note)
 	found, err := plugins.Set(use).Discover(read)
 	if err != nil {
 		return nil, fmt.Errorf(errDiscover, root.Dir, err)
@@ -143,7 +180,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
+	s := &Session{version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {
@@ -160,23 +197,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	if len(added.loadOrder) > 0 {
 		index.SetLoadOrder(added.loadOrder)
 	}
-	if len(added.classes) > 0 {
-		s.codebase.SupplyClasses(added.classSource(index))
-	}
-	for _, src := range added.declared {
-		declared, err := s.templates.declare(src.Path, src.Src)
-		if err != nil {
-			return nil, fmt.Errorf(errDeclare, root.Dir, err)
-		}
-		s.set(src.Path, declared)
-		s.declared[src.Path] = src.Src
-	}
-	s.templates.aliases = aliasesOf(s.codebase, added.aliases)
-	if err := s.scan(added.sources, analysed); err != nil {
-		return nil, fmt.Errorf(errScan, root.Dir, err)
-	}
-	s.renewAnalyzers()
-	return s, nil
+	return &opening{s, added, analysed, root.Host.FS}, nil
 }
 
 func aliasesOf(in *codex.Codebase, classes []string) codex.GlobalAliases {
@@ -242,11 +263,11 @@ func (t *templates) read(path, src string) (analyzer.Input, error) {
 	return analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: t.scan(path, src, tree, resolved).Scan}, nil
 }
 
-func (s *Session) scan(sources []string, analysed func(path string) bool) error {
+func (s *Session) scan(fsys fs.FS, sources []string, analysed func(path string) bool) error {
 	out := make([]scanned, len(sources))
 	errs := make([]error, len(sources))
 	parallel.For(len(sources), 1, func(int) func(int) {
-		r := hostfs.NewReader(s.host)
+		r := hostfs.NewReader(fsys)
 		return func(i int) { out[i], errs[i] = s.templates.readFile(r, sources[i], analysed(sources[i])) }
 	})
 	if err := errors.Join(errs...); err != nil {
@@ -508,7 +529,7 @@ func (s *Session) analyse(path string) (analysis, error) {
 		return analysis{}, err
 	}
 	a := s.pool.take()
-	return analysis{src: f.body.src, result: a.File(in), by: a, pool: s.pool}, nil
+	return analysis{src: f.body.text(), result: a.File(in), by: a, pool: s.pool}, nil
 }
 
 // Inspection is what the analyzer found in one version of a file: the issues,

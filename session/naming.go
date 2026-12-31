@@ -126,6 +126,8 @@ type frameworkNames struct {
 	readParts map[string]readFile[[]naming.Part]
 	// sought finds the names that templates need, until a file of the session changes.
 	sought *lookup
+	// again is what a reopened session has to read again before it changes.
+	again remembered
 }
 
 func calledSymbol(class, function string) Symbol {
@@ -366,7 +368,7 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 	}
 	var opened *phpfile.File
 	for _, source := range n.Code {
-		if !source.In(f.path, f.body.src) {
+		if !source.In(f.path, f.body.text()) {
 			continue
 		}
 		if opened == nil {

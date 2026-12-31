@@ -1,0 +1,319 @@
+package session
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"slices"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/calling"
+	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/token"
+)
+
+// ErrOutdated is given for a state of a project in which more changed than its code: what the plugins read, which files are
+// analysed, or what Composer installed.
+var ErrOutdated = errors.New(msgOutdated)
+
+// Reopen opens a project that Graph.Store wrote, and has it take in that something is another now at the paths, as
+// composer.Changes gives them. Only what rests on that is read again. The project and its graph answer as those that Open
+// gives, and refer to data, which has to begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The
+// identity is that of the state, and the plugins and the configuration have to be those that it was made with. The error is
+// ErrNotStored for a state as that of OpenStored is, and ErrOutdated for a project that has to be opened anew.
+func Reopen(data []byte, identity string, changed []string, root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, *Graph, error) {
+	of, err := stateOf(data, identity)
+	if err != nil {
+		return nil, nil, err
+	}
+	opened, err := begin(root, cfg, use)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(opened.added.classes) > 0 {
+		return nil, nil, ErrOutdated
+	}
+	s := opened.session
+	g := s.Graph()
+	stale, err := s.reopen(g, of, opened, changed)
+	if err != nil {
+		return nil, nil, err
+	}
+	set, err := stale.read(opened.fsys)
+	if err != nil {
+		return nil, nil, fmt.Errorf(errScan, root.Dir, err)
+	}
+	s.names.remember(s)
+	change, err := s.Update(set, stale.gone)
+	if err != nil {
+		return nil, nil, err
+	}
+	g.Update(change)
+	return s, g, nil
+}
+
+// reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
+func (s *Session) reopen(g *Graph, of *state, opened *opening, changed []string) (*stale, error) {
+	known, err := of.known.restoring()
+	if err != nil {
+		return nil, err
+	}
+	more, err := of.work.restoring()
+	if err != nil {
+		return nil, err
+	}
+	g.usage.restore(known)
+	names := g.codes.names.all
+	files, err := restoreFiles(known, names, s.version)
+	if err != nil {
+		return nil, fmt.Errorf(errStored, err)
+	}
+	r := reopening{names: names, more: more}
+	r.bodies(s, files)
+	stale, err := opened.stale(s, files, changed)
+	if err != nil {
+		return nil, err
+	}
+	files.give(s.index, s.codebase)
+	for _, src := range opened.added.declared {
+		s.declared[src.Path] = src.Src
+	}
+	s.templates.aliases = aliasesOf(s.codebase, opened.added.aliases)
+	s.renewAnalyzers()
+	r.graph(g)
+	g.nameTemplates()
+	return stale, errors.Join(known.err, more.err)
+}
+
+// reopening takes the work of a state.
+type reopening struct {
+	names []string
+	more  *restoring
+}
+
+func (r *reopening) texts(of []uint32) []string {
+	texts := make([]string, len(of))
+	for i, name := range of {
+		texts[i] = r.names[name]
+	}
+	return texts
+}
+
+// bodies takes what the session knows of the files that it analyses.
+func (r *reopening) bodies(s *Session, files *restoredFiles) {
+	scans := make(map[string]*codex.File, len(files.all))
+	for i, of := range files.all {
+		scans[r.names[of.path]] = files.versions[i].Scan
+	}
+	bodies, asks, texts := restore[storedBody](r.more), restore[uint32](r.more), r.more.bytes()
+	held := make([]body, len(bodies))
+	for i, of := range bodies {
+		path := r.names[of.path]
+		held[i].packed, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, of.is.has(isTemplate), s.templates
+		s.hold(file{path: path, scan: scans[path], asks: codex.KeptAsks(cut(&asks, of.asks)), body: &held[i]})
+		key := hostfs.Key(path)
+		s.names.take(key, of.is)
+		if of.is.has(rendersRead) {
+			s.renders.named[key] = nil
+		}
+	}
+	s.extended = codex.KeptAsks(restore[uint32](r.more))
+	for _, ring := range s.asked.all() {
+		for _, k := range restore[storedAsk](r.more) {
+			ring.add(ask(k))
+		}
+	}
+	var told codex.Answers
+	for _, of := range restore[storedAnswer](r.more) {
+		told.Extended = append(told.Extended, codex.ExtendedAnswer{Class: r.names[of.class], Is: of.is != 0})
+	}
+	for _, of := range restore[storedAnswer](r.more) {
+		told.Unset = append(told.Unset, codex.UnsetAnswer{Class: r.names[of.class], Property: r.names[of.property], Is: of.is != 0})
+	}
+	told.BodiesRead = r.texts(restore[uint32](r.more))
+	s.codebase.GoOn(told)
+	for _, of := range restore[storedRendered](r.more) {
+		key := hostfs.Key(r.names[bodies[of.by].path])
+		s.renders.named[key] = append(s.renders.named[key], templateName{of.kind, r.names[of.text]})
+	}
+	for _, of := range restore[storedChecked](r.more) {
+		if s.names.checked[of.kind] == nil {
+			s.names.checked[of.kind] = map[string]struct{}{}
+		}
+		s.names.checked[of.kind][r.names[of.path]] = struct{}{}
+	}
+	for _, path := range r.texts(restore[uint32](r.more)) {
+		s.seen.note(path, hostfs.Read)
+	}
+}
+
+// take notes what is known of the names of a file, of which those of the ones to remember are read again.
+func (n *frameworkNames) take(key string, is bodyFacts) {
+	if is.has(namesNone) {
+		n.code[key] = fileNames{}
+	}
+	if is.has(namesBorrowed) {
+		n.again.borrowing = append(n.again.borrowing, key)
+	}
+	if is.has(needsNames) {
+		n.again.needing = append(n.again.needing, key)
+	}
+}
+
+// remembered are the files, by their hostfs.Key, whose names a change is compared with: those that rest on other files, and
+// the templates that need names of others.
+type remembered struct{ borrowing, needing []string }
+
+// remember reads the names of the files again that a change is compared with, while the session is as it was stored.
+func (n *frameworkNames) remember(s *Session) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if len(n.checked) > 0 {
+		for _, key := range n.again.borrowing {
+			n.ofCode(&s.files[s.at[key]])
+		}
+	}
+	for _, key := range n.again.needing {
+		// The source of a file of the session is at hand, so nothing is read that could fail.
+		_, _ = s.partsOf(s.files[s.at[key]].path)
+	}
+	n.again = remembered{}
+}
+
+// graph takes what the graph knows of each file.
+func (r *reopening) graph(g *Graph) {
+	g.uses.restore(g.uses.all)
+	g.subjects.restore(g.subjects.all)
+	g.fans.restore(g.fans.all)
+	for path, ranges := range g.files {
+		g.files[path] = slices.Clone(ranges)
+	}
+	known := restore[storedKnown](r.more)
+	keys := make([]fanKey, len(known))
+	for i, of := range known {
+		keys[i] = fanKey{class: r.names[of.class], name: r.names[of.name], kind: of.kind, called: of.called != 0}
+		held := &fan{all: of.all != 0}
+		if of.number != 0 {
+			held = g.fans.all[of.number-1]
+		}
+		g.known.known.Store(keys[i], held)
+	}
+	asked, askedFor := restore[storedRanges](r.more), restore[uint32](r.more)
+	for _, of := range asked {
+		all := make([]fanKey, of.count)
+		for i, key := range cut(&askedFor, of.count) {
+			all[i] = keys[key]
+		}
+		g.asked[r.names[of.path]] = all
+	}
+	own, edges := restore[storedRanges](r.more), restore[packedEdge](r.more)
+	for _, of := range own {
+		g.own[r.names[of.path]] = cut(&edges, of.count)
+	}
+	for _, path := range r.texts(restore[uint32](r.more)) {
+		g.others[path] = struct{}{}
+	}
+	told, registered, asking, missing := restore[storedTold](r.more), restore[storedRegistered](r.more), restore[packedAsking](r.more), restore[storedMissing](r.more)
+	for _, of := range told {
+		one := toldFile{asked: cut(&asking, of.asked), acts: of.acts != 0}
+		for _, call := range cut(&registered, of.registered) {
+			one.registered = append(one.registered, r.registered(g, call))
+		}
+		for _, call := range cut(&missing, of.missing) {
+			t := g.trigger(call.call)
+			one.missing = append(one.missing, Call{Location{r.names[call.path], t.At}, t.Kind, t.On, g.codes.at(call.to), t.Certainty})
+		}
+		g.told[r.names[of.path]] = one
+	}
+	if first := restore[edgeID](r.more); len(first) == 1 {
+		g.read = first[0]
+	} else {
+		r.more.err = ErrNotStored
+	}
+}
+
+func (g *Graph) trigger(t storedTrigger) calling.Trigger {
+	return calling.Trigger{Kind: t.kind, On: g.subjects.all[t.on], At: t.at, Certainty: t.certainty}
+}
+
+func (r *reopening) registered(g *Graph, of storedRegistered) registeredCall {
+	t := g.trigger(of.call)
+	runs := calling.Target{Class: r.names[of.class], Method: r.names[of.method], Property: r.names[of.property], Function: r.names[of.function], Path: r.names[of.path], IfAny: of.ifAny != 0}
+	call := calling.Call{Kind: t.Kind, On: t.On, Runs: runs, At: t.At, Itself: of.itself != 0, Certainty: t.Certainty}
+	if of.leads.is != 0 {
+		leads := g.trigger(of.leads)
+		call.Leads = &leads
+	}
+	return registeredCall{call, r.names[of.from], g.codes.at(of.to)}
+}
+
+// stale are the files of a state that are others now, and those that are gone.
+type stale struct{ changed, gone []string }
+
+func (s *stale) read(fsys fs.FS) ([]plugins.Source, error) {
+	set := make([]plugins.Source, len(s.changed))
+	for i, path := range s.changed {
+		src, err := hostfs.ReadString(fsys, path)
+		if err != nil {
+			return nil, hostfs.ReadError(path, err)
+		}
+		set[i] = plugins.Source{Path: path, Src: src}
+	}
+	return set, nil
+}
+
+// stale tells which files are to be read again. The session has those of the state. What changed has to be one of them, one
+// that came or went, or a directory that only names some, and none that anything but their code was made of.
+func (o *opening) stale(s *Session, files *restoredFiles, changed []string) (*stale, error) {
+	now := make(map[string]struct{}, len(o.added.sources))
+	for _, path := range o.added.sources {
+		now[hostfs.Key(s.index.Physical(path))] = struct{}{}
+	}
+	out := &stale{}
+	was := make(map[string]struct{}, len(files.all))
+	for _, of := range files.all {
+		if files.names[of.src] != token.TextNone {
+			continue
+		}
+		path := files.names[of.path]
+		key := hostfs.Key(path)
+		was[key] = struct{}{}
+		if _, there := now[key]; !there {
+			if of.analysed == 0 {
+				return nil, ErrOutdated
+			}
+			out.gone = append(out.gone, path)
+		}
+	}
+	for _, path := range o.added.sources {
+		if _, there := was[hostfs.Key(s.index.Physical(path))]; !there {
+			if !o.analysed(path) {
+				return nil, ErrOutdated
+			}
+			out.changed = append(out.changed, path)
+		}
+	}
+	for _, path := range changed {
+		if s.seen.has(path) {
+			return nil, ErrOutdated
+		}
+		key := hostfs.Key(s.index.Physical(path))
+		_, before := was[key]
+		_, there := now[key]
+		_, analysed := s.at[key]
+		switch {
+		case before && there && !analysed:
+			return nil, ErrOutdated
+		case before && there:
+			out.changed = append(out.changed, path)
+		case !before && !there && !hostfs.IsDir(o.fsys, path):
+			return nil, ErrOutdated
+		}
+	}
+	slices.Sort(out.changed)
+	out.changed = slices.Compact(out.changed)
+	return out, nil
+}
