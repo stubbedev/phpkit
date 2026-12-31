@@ -66,6 +66,10 @@ func (l Layout) Lock() string {
 	return l.Manifest + lockExtension
 }
 
+// Installed is the path of the file in which Composer lists what is installed, whether it exists
+// or not.
+func (l Layout) Installed() string { return filepath.Join(mapsDir(l.VendorDir), installedFile) }
+
 // Inputs gives the files whose change may change what Load gives, also those that do not
 // exist.
 func (l Layout) Inputs() []string {
