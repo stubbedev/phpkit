@@ -3311,7 +3311,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 	a.readLast(d.Array(), d.Dim(), s)
 	link := a.enterLink()
 	array := a.receiver(d.Array(), s)
+	skipped := a.beforeSkipped(d.Expr(), d.Dim().Node(), s)
 	item := a.dimFetchOn(d, array, s)
+	a.joinSkipped(skipped, s)
 	s.cameToItsPlace(d.Dim())
 	return a.leaveLink(link, item)
 }

@@ -27,3 +27,7 @@ ofPopped -
 ofValues Proven
 ofChunks Proven
 ofUnknownChunks -
+assignedInWhatIsSkipped -
+assignedInSkippedIndex -
+assignedInSkippedName -
+assignedInWhatRuns Proven

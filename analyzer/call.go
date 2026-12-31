@@ -3594,12 +3594,49 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	}
 	lost := a.flow.mixed.lost
 	a.flow.mixed.lost = lost || a.leavesUnread(m.Expr(), s)
+	skipped := a.beforeSkipped(m.Expr(), m.Args().Node(), s)
 	returned := a.methodCallOn(m, object, link.linked, s)
+	a.joinSkipped(skipped, s)
 	a.flow.mixed.lost = lost
 	if object.Kind() == types.KindNever {
 		returned = object
 	}
 	return a.leaveLink(link, returned)
+}
+
+// beforeSkipped gives what is known before a step of a chain whose code PHP leaves out where the
+// chain ends at null, or nothing if that code assigns nothing.
+func (a *Analyzer) beforeSkipped(step ast.Expr, code ast.Node, s *scope) *scope {
+	if !nullsafe(step) && !a.shorted && (a.features&FeatureFollowFilled == 0 || !shortCircuits(step)) || !assignsWithin(code) {
+		return nil
+	}
+	return a.clone(s)
+}
+
+// joinSkipped joins what is known after a step with what was known before it. Where only a docblock
+// tells that the chain never ends at null, that is not enough to prove by.
+func (a *Analyzer) joinSkipped(skipped, s *scope) {
+	if skipped == nil {
+		return
+	}
+	if a.shorted || a.features&FeatureFollowFilled != 0 {
+		a.absorb(s, skipped)
+	}
+	a.release(skipped)
+}
+
+// assignsWithin tells whether code that PHP leaves out where a chain ends at null assigns anything.
+func assignsWithin(n ast.Node) (found bool) {
+	ast.Walk(n, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindAssign:
+			found = true
+		case ast.KindClosure, ast.KindArrowFunction:
+			return false
+		}
+		return !found
+	})
+	return found
 }
 
 type chainLink struct {
@@ -5057,7 +5094,10 @@ func (a *Analyzer) firstClass() types.Type {
 func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
 	link := a.enterLink()
 	object := a.propertyOwner(p, s)
-	return a.leaveLink(link, a.propertyFetchOn(p, object, link.linked, s))
+	skipped := a.beforeSkipped(p.Expr(), p.Name().Node(), s)
+	t := a.propertyFetchOn(p, object, link.linked, s)
+	a.joinSkipped(skipped, s)
+	return a.leaveLink(link, t)
 }
 
 // heldRead tells what there is to tell of reading a property whose value is known from before.

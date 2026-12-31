@@ -207,4 +207,25 @@ final class Returned
         foreach (array_chunk($rows, 5) as $ofUnknownChunks) {
         }
     }
+
+    /** @param list<int> $rows */
+    public function skipped(?Open $maybe, array $rows, array $more, array $named): void
+    {
+        $maybe?->closed($rows = [1]);
+        foreach ($rows as $assignedInWhatIsSkipped) {
+        }
+        $first = $maybe?->closed()[count($more = [0])];
+        foreach ($more as $assignedInSkippedIndex) {
+        }
+        $first = $maybe?->{implode($named = ['name'])};
+        foreach ($named as $assignedInSkippedName) {
+        }
+    }
+
+    public function taken(Open $surely, array $rows): void
+    {
+        $surely->closed($rows = [1]);
+        foreach ($rows as $assignedInWhatRuns) {
+        }
+    }
 }
