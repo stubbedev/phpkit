@@ -232,7 +232,7 @@ func (w *writeFlow) named(name string) (uint32, bool) {
 }
 
 func (w *writeFlow) offset(name uint32, dim ast.Expr) uint32 {
-	key, ok := w.a.literalOffset(dim)
+	key, ok := w.a.notedOffset(dim)
 	if !ok {
 		return slotUnknown
 	}
@@ -1075,7 +1075,7 @@ func (w *writeFlow) itemKey(item ast.ArrayItem, next int64) (types.Type, int64, 
 	if item.Key().IsNil() {
 		return w.a.arena.IntLit(next), next + 1, true
 	}
-	key, ok := w.a.literalOffset(item.Key())
+	key, ok := w.a.notedOffset(item.Key())
 	if !ok {
 		return types.Type{}, next, false
 	}

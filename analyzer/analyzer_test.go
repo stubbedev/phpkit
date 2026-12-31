@@ -264,7 +264,7 @@ func TestInspectionOutlivesTheNextFile(t *testing.T) {
 
 func TestAnalysisRestsOnNoFileReadBefore(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, readBeforeProject))
-	cfg := configured(t, strconv.Itoa(int(analyzer.MaxLevel)), readBeforeRules, noCodes)
+	cfg := configured(t, strconv.Itoa(int(analyzer.MaxLevel)), everyRule, noCodes)
 	var issues []string
 	want := make([][]string, len(files))
 	for i, f := range files {

@@ -283,10 +283,19 @@ func (a *Analyzer) writesReference(target ast.Expr, s *scope) bool {
 
 func takesOffsets(t types.Type) bool { return isArray(t) || isString(t) || isNull(t) }
 
-func (a *Analyzer) literalOffset(dim ast.Expr) (types.Type, bool) {
+// notedOffset gives the one key that an offset had when it was written to last, once that is over.
+func (a *Analyzer) notedOffset(dim ast.Expr) (types.Type, bool) {
+	if dim.Kind() == ast.KindLiteral {
+		return a.writtenOffset(dim)
+	}
+	return a.notedKey(dim)
+}
+
+// writtenOffset gives the key of an offset that is written out.
+func (a *Analyzer) writtenOffset(dim ast.Expr) (types.Type, bool) {
 	lit, ok := ast.As[ast.Literal](dim)
 	if !ok {
-		return a.notedKey(dim)
+		return types.Type{}, false
 	}
 	key := a.arena.CastKey(codex.LiteralType(a.arena, lit, a.src.Text))
 	return key, literalKey(key)

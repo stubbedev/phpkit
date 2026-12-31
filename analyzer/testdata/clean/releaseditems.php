@@ -70,6 +70,18 @@ function nested(bool &$go, \Closure $stop): void
     show($go === true);
 }
 
+function repeated(bool &$go, \Closure $stop, int $turns): void
+{
+    $all = ['a' => 1, 'k' => new Dying($stop)];
+    $key = 'a';
+    for ($i = 0; $i < $turns; $i++) {
+        $go = true;
+        $all[$key] = 2;
+        show($go === true);
+        $key = 'k';
+    }
+}
+
 $go = true;
 $stop = function () use (&$go): void {
     $go = false;
@@ -78,4 +90,5 @@ cast($go, $stop);
 optional($go, $stop, true);
 unsealed($go, ['a' => 1, 'k' => new Dying($stop)]);
 computed($go, $stop, 'k');
+repeated($go, $stop, 2);
 nested($go, $stop);

@@ -494,6 +494,8 @@ func (a *Analyzer) globalsReached(program ast.Node) (reached aliasedNames) {
 
 // fileCode follows the code of a file outside of its functions.
 func (a *Analyzer) fileCode(program ast.Program, s *scope) {
+	notes := a.flow.notes.nest()
+	defer a.flow.notes.leave(notes)
 	a.jumpsBack(program.Node(), program.Stmts(), s)
 	a.block(program.Stmts(), s)
 	a.dropJumps()

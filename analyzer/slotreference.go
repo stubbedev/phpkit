@@ -356,7 +356,7 @@ func (a *Analyzer) assignedSlot(target ast.Expr) (slot, bool) {
 		if d.Dim().IsNil() {
 			return at.within(types.Type{}), ok
 		}
-		key, written := a.literalOffset(d.Dim())
+		key, written := a.writtenOffset(d.Dim())
 		if !written {
 			key = a.arena.ArrayKey()
 		}

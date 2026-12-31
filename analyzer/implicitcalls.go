@@ -915,7 +915,7 @@ func (a *Analyzer) staticReleased(p ast.StaticPropertyFetch, s *scope) types.Typ
 
 // releasedItem gives what an array holds under an offset: null where nothing is there.
 func (a *Analyzer) releasedItem(array types.Type, dim ast.Expr) types.Type {
-	key, literal := a.literalOffset(dim)
+	key, literal := a.writtenOffset(dim)
 	if !literal {
 		return a.itemTypes(array)
 	}
