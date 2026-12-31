@@ -116,7 +116,8 @@ const (
 	attributeLog         = attributesOfInjected + "Log"
 	attributeConfig      = attributesOfInjected + "Config"
 
-	middlewareOnRoutes      = `Illuminate\Support\Facades\Route Illuminate\Routing\Router Illuminate\Routing\RouteRegistrar Illuminate\Routing\Route Illuminate\Routing\PendingResourceRegistration Illuminate\Routing\PendingSingletonResourceRegistration Illuminate\Routing\Controller`
+	middlewareOnRoutes      = `Illuminate\Support\Facades\Route Illuminate\Routing\Router Illuminate\Routing\RouteRegistrar Illuminate\Routing\Route Illuminate\Routing\PendingResourceRegistration Illuminate\Routing\PendingSingletonResourceRegistration`
+	middlewareOnControllers = `Illuminate\Routing\Controller`
 	middlewareAttributes    = `Illuminate\Routing\Controllers\Middleware Illuminate\Routing\Attributes\Controllers\Middleware Illuminate\Routing\Attributes\Controllers\WithoutMiddleware`
 	classAuthorizeAttribute = `Illuminate\Routing\Attributes\Controllers\Authorize`
 
@@ -158,6 +159,7 @@ var takings = [...]naming.Taking{
 	{Kind: naming.Translation, Classes: []string{token.TextNone}, Functions: []string{functionTranslate, functionTrans, functionTransChoice}},
 	{Kind: naming.Translation, Classes: []string{classTranslator, classTranslatorContr, classTranslatorFacade}, Functions: []string{methodGet, methodChoice, methodHas, methodHasForLocale}},
 	{Kind: naming.Middleware, Classes: list(middlewareOnRoutes), Functions: list(middlewareCalls), Spread: naming.SpreadRest, Segments: inMiddleware},
+	{Kind: naming.Middleware, Classes: list(middlewareOnControllers), Functions: list(middlewareCalls), Spread: naming.SpreadArray, Segments: inMiddleware},
 	{Kind: naming.Middleware, Classes: list(middlewareAttributes), Functions: list(listConstructor), Spread: naming.SpreadArray, Segments: inMiddleware},
 	{Kind: naming.Ability, Classes: append(list(gates), list(authorizes)...), Functions: list(gateAsks), Spread: naming.SpreadArray},
 	{Kind: naming.Ability, Classes: append(list(authorizables), routeClass), Functions: list(userAsks), Spread: naming.SpreadArray},

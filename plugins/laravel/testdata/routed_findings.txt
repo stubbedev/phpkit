@@ -1,4 +1,6 @@
 app/Disk.php
+app/Http/LampController.php
+	12: middleware "dimmed" does not exist "['shop', 'dimmed']"
 app/Http/Middleware/Audit.php
 app/Known.php
 app/Livewire/OrderList.php
