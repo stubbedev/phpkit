@@ -495,6 +495,9 @@ func uses(ctx context.Context, s *session.Session) error {
 - In a template of a language without PHP, as Twig, these are its filters, tests and
   functions, the variables and the members. `Text` is what is written there if that is not
   the name of the symbol, as `title` for `getTitle()`.
+- `Word` is set where nothing declares what is offered: a key that an array is known to have,
+  between the brackets behind it or after the dot of a template, the name of a tag of the
+  template language, and what the tag of a component without a class takes.
 - A third argument narrows them to the names that begin with it, whatever their case, with
   or without their namespace; pass what is typed so far.
 

@@ -92,6 +92,8 @@ type TemplateExtension interface {
 	Callable(dst *types.Arena, use token.Kind, name string) (TemplateCallable, bool)
 	// Names gives the names for which Callable knows a use, except those that only have a pattern.
 	Names(use token.Kind) iter.Seq[string]
+	// OpensTag tells whether the name of a tag follows a mark that begins code.
+	OpensTag(mark string) bool
 	// Declared gives the variables of a template whose types it declares itself, whatever is passed.
 	Declared(dst *types.Arena, src string) iter.Seq2[string, types.Type]
 	// WithinFunctions gives the variables that a function written in a template finds set beside its

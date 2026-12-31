@@ -14,3 +14,24 @@
 {{ 5|price(cur<|>) }}
 {% set total = order.to<|> %}
 {{ include(<|>) }}
+{{ names.<|> }}
+{{ names['<|>'] }}
+{{ names['b<|>
+{% if names %}{% set held = {one: order, two: 1} %}{{ held.o<|> }}{{ held["t"] }}{% endif %}
+{% set held = names ? {one: 1} : {one: 'a', two: 1} %}{{ held.<|> }}
+{% <|> %}
+{%- ex<|>
+{% price<|> %}
+{% en<|>
+{% set <|> %}
+{% import 'named/forms.html.twig' as forms %}{{ forms.input(<|>) }}
+{% import 'named/forms.html.twig' as forms %}{{ forms.input('a', <|>) }}
+{% from 'named/forms.html.twig' import input as field %}{{ field(value: 1, <|>) }}
+{{ latest_order(<|>) }}
+<twig:Button <|> />
+<twig:Button label="Ok" :or<|>="order" />
+<twig:Button label="<|>" />
+<twig:Alert ty<|>
+<twig:Alert order="1" <|>></twig:Alert>
+<b <|>></b>
+{{ names }} <|>

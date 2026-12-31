@@ -1,6 +1,7 @@
 package syntax
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -38,6 +39,18 @@ const (
 	tagWith        = "with"
 	endPrefix      = "end"
 
+	tagAutoescape    = "autoescape"
+	tagDeprecated    = "deprecated"
+	tagFlush         = "flush"
+	tagGuard         = "guard"
+	tagSandbox       = "sandbox"
+	tagEndApply      = "endapply"
+	tagEndAutoescape = "endautoescape"
+	tagEndGuard      = "endguard"
+	tagEndSandbox    = "endsandbox"
+	tagEndSet        = "endset"
+	tagEndWith       = "endwith"
+
 	wordWith   = "with"
 	wordFrom   = "from"
 	wordInto   = "into"
@@ -50,6 +63,28 @@ const (
 	upperNull  = "NULL"
 	upperNone  = "NONE"
 )
+
+// tagNames are the tags that Twig has, and componentTags those that components add.
+var (
+	tagNames = [...]string{
+		tagApply, tagAutoescape, tagBlock, tagDeprecated, tagDo, tagElse, tagElseIf, tagEmbed, tagEndApply, tagEndAutoescape,
+		tagEndBlock, tagEndEmbed, tagEndFor, tagEndGuard, tagEndIf, tagEndMacro, tagEndSandbox, tagEndSet, tagEndVerbatim,
+		tagEndWith, tagExtends, tagFlush, tagFor, tagFrom, tagGuard, tagIf, tagImport, tagInclude, tagMacro, tagSandbox, tagSet,
+		tagTypes, tagUse, tagVerbatim, tagWith,
+	}
+	componentTags = [...]string{tagComponent, tagEndComponent, tagProps}
+)
+
+// Tags gives the names of the tags that Twig has, with those of components for an application with some.
+func Tags(own Additions) []string {
+	if own.Components == nil {
+		return tagNames[:]
+	}
+	return slices.Concat(tagNames[:], componentTags[:])
+}
+
+// OpensTag tells whether the name of a tag follows a mark.
+func OpensTag(mark string) bool { return strings.HasPrefix(mark, tagOpen) }
 
 // fork is an open tag that may have an else.
 type fork uint8

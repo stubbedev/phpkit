@@ -325,7 +325,9 @@ with `symfony` of `$this->render()`, `#[Template]` and `TemplatedEmail`. To them
 `loop`, `_self`, `_context`, `_charset`, the globals and `app`. A type that
 `{% types %}` or `{# @var order \App\Order #}` declares wins over what is passed, if
 it is written as in PHPDoc.
-`shopware` adds the tags that Shopware has for these, such as `{% sw_include %}`.
+`shopware` adds the tags and functions that Shopware has for these, such as
+`{% sw_include %}` and `sw_source()`. A function of an extension whose parser makes the
+node of `block()`, as that of `sw_block()` does, gives a block as `block()` does.
 
 The call of a macro is a function without a name, which gives a text. In a macro
 only its parameters, `varargs`, the globals and what Twig sets are defined. What
@@ -333,9 +335,16 @@ only its parameters, `varargs`, the globals and what Twig sets are defined. What
 known of a tag of the application too, by what its class tells the parser of Twig.
 A template whose name is computed has unknown macros and blocks.
 
+`twig-unknown-template`, `twig-unknown-macro` and `twig-unknown-block` report what
+Twig throws for: a name that no template has which could give it. Nothing is reported
+where one of those is computed or found by a loader of the application, nor of a
+name that the template asks for with `is defined` or `??`.
+
 A global that code adds with `addGlobal()` counts if the `Environment` is one that
 the code is given, as a parameter or a property with that type. Its type is that of
-the value: one that is written there, a new object, or a typed parameter or property.
+the value: one that is written there, a new object, or a typed parameter or property. So do those
+that `getGlobals()` of an extension returns; one that not every array of it has may be
+null. What a template is rendered with takes the place of a global.
 
 With `symfony/ux-twig-component` the templates have components:
 
@@ -351,14 +360,14 @@ With `symfony/ux-twig-component` the templates have components:
 they are named is read from `config/packages/twig_component.yaml`. What a tag
 encloses extends the template of the component, so its blocks are those of that. A
 template with a class has its public properties, what `#[ExposeInTemplate]` exposes,
-`this`, `computed` and `attributes`; one without has what is passed, with what
-`{% props %}` has for the others.
+`this`, `computed`, `outerScope` and `attributes`; one without has what is passed, with
+what `{% props %}` has for the others. `ExposeInTemplate(destruct: true)` gives the items
+that the type of its array names, and `FromMethod` the templates that the method
+returns if each is written there. What stands in the tag outside of any block is the
+block `content`, which has no name in the template that could be renamed.
 
-What is not known yet: a macro that a template does not have is not reported. A
-template that `FromMethod` computes, what `ExposeInTemplate(destruct: true)` spreads
-and `outerScope` have no types. The text between the tags of a component is not
-shown as its block `content`, and what is set around the tag is not known to be
-passed to the template.
+What is not known yet: a template that `FromMethod` computes, the types of what
+`outerScope` has, and that what is set around the tag is passed to the template.
 
 A tool that reads a Laravel app and needs no analyzer uses
 `plugins/laravel/discovery` alone, which does not link it.
@@ -408,7 +417,7 @@ index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pas
 | --- | --- |
 | `laravel` | unknown views; auth users, Eloquent builders, scopes, relations (also untyped ones, from the model their body names), `Attribute` accessors, model events, model columns from the migrations (with those `loadMigrationsFrom()` registers; `app.Migrations()` gives them) with their casts (`$casts`, `casts()`, or with the option `ParseModelCastsMethod` only the first array it returns), the same on a class with the model as `@mixin`, factories, macros, facades bound in providers and what `app('key')`, `make('key')` and `$app['key']` return, as Larastan; the option `ReportUnknownBuilderMethods` reports a method an Eloquent builder with a known model does not know, unless the sources may add one to a builder at run time (a macro of that name, a `mixin()`, a macro whose name or call the code computes) or declare a query builder of their own; it is off by default because Laravel also runs files that are not among the sources; `app.Facades()` lists the facades it resolved and `app.FacadeRootNamed(class)` the root of one, `app.Concrete(abstract)` names the class the container builds, `laravel.CastType(arena, cb, cast, column)` types a cast, with a zero `Column` when none is known |
 | `symfony` | container services, parameters, console input, forms, messenger; unknown options and private services |
-| `twig` | what `.` finds, filters, functions and tests, variables of templates; unknown templates |
+| `twig` | what `.` finds, filters, functions and tests, variables of templates; unknown templates, macros and blocks |
 | `doctrine` | repositories, magic finders, query results; unknown fields and DQL classes |
 | `wordpress` | core functions by argument, filters, globals; hook callback arity, action and filter returns |
 | `drupal` | services, entity storages, queries, fields; `\Drupal` calls where injection is possible |

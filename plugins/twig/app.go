@@ -56,10 +56,12 @@ func Reads(src []byte) bool {
 
 // App is what an application adds to Twig.
 type App struct {
-	autoload   *composer.Autoload
-	arena      *types.Arena
-	callables  []registered
-	additions  syntax.Additions
+	autoload  *composer.Autoload
+	arena     *types.Arena
+	callables []registered
+	additions syntax.Additions
+	// tags are the names of those that extensions add.
+	tags       []string
 	globals    []global
 	components components
 	roots      []root

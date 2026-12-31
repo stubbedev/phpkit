@@ -137,9 +137,15 @@ func (r *reader) attribute(tag *naming.Tag) (text ast.Span, named bool) {
 		r.pos++
 	}
 	name := r.componentName()
+	if r.pos == len(r.src) {
+		tag.Awaited = name
+	}
 	if name.Start == name.End {
 		if !computed {
-			r.pos++
+			blank := strings.IndexByte(spaces, r.src[r.pos]) >= 0
+			if r.pos++; blank && r.pos == len(r.src) {
+				tag.Awaited = ast.Span{Start: uint32(r.pos), End: uint32(r.pos)}
+			}
 		}
 		return ast.Span{}, false
 	}

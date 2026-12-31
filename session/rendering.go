@@ -60,6 +60,8 @@ type passing struct {
 	defaults []analyzer.Variable
 	// set are the variables that a template sets itself, whatever is passed.
 	set []string
+	// required are the variables that a template names as what it takes, with no default.
+	required []string
 }
 
 type renderingCall struct {
@@ -393,7 +395,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 		})
 		reader.tags()
 		reader.arena.Freeze()
-		p.calls, p.defaults, p.set = reader.calls, reader.defaults, reader.set
+		p.calls, p.defaults, p.set, p.required = reader.calls, reader.defaults, reader.set, reader.required
 	})
 	return p
 }
@@ -413,6 +415,7 @@ type passingReader struct {
 	calls    []renderingCall
 	defaults []analyzer.Variable
 	set      []string
+	required []string
 }
 
 func (r *passingReader) call(n ast.Node) {
@@ -444,6 +447,7 @@ func (r *passingReader) call(n ast.Node) {
 			var defaults renderingCall
 			r.addItems(&defaults, of)
 			r.defaults = append(r.defaults, defaults.passed...)
+			r.required = append(r.required, listedTexts(of)...)
 		case slices.Contains(r.names.Setting, name):
 			r.set = append(r.set, namedVariables(of)...)
 		}
@@ -478,6 +482,19 @@ func (r *passingReader) call(n ast.Node) {
 		}
 		r.calls = append(r.calls, call)
 	}
+}
+
+// listedTexts gives the texts that an array has without a key.
+func listedTexts(array types.Type) (texts []string) {
+	if array.Kind() != types.KindShape {
+		return nil
+	}
+	for item := range array.Elems() {
+		if text, ok := item.Value().StringValue(); ok && item.Key().Kind() == types.KindIntLit {
+			texts = append(texts, text)
+		}
+	}
+	return texts
 }
 
 // returned adds a call for each return of the method that has an attribute.

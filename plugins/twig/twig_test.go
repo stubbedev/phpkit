@@ -51,6 +51,7 @@ const (
 	renamesSplit  = " -> "
 	spaced        = " "
 	lineRefused   = "\t%v\n"
+	lineWord      = "\t%s %s, possibly %v: %s\n"
 	editsInput    = "testdata/edits.txt"
 	editsGolden   = "testdata/edited.txt"
 	unknownCodes  = "twig-unknown-"
@@ -95,6 +96,10 @@ func TestCompletions(t *testing.T) {
 			class := c.Symbol.Class
 			if class != token.TextNone {
 				class += token.TextDoubleColon
+			}
+			if c.Word != session.NoWord {
+				fmt.Fprintf(&out, lineWord, c.Word, c.Text, c.Possibly, c.Type)
+				continue
 			}
 			fmt.Fprintf(&out, lineOffered, c.Symbol.Kind, class, c.Symbol.Name, c.Text, c.Call, c.Type)
 		}

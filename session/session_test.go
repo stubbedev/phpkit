@@ -53,6 +53,7 @@ const (
 	completionGolden   = "testdata/completion.txt"
 	completionMark     = "|>"
 	completionHead     = "<?php namespace Shop; "
+	completionWord     = "\t%s %s: %v possibly %v fits %v"
 	completionLine     = "\t%s %v: %v argument %v possibly %v fits %v"
 	completionBuiltins = "\tbuiltins %v"
 	builtinsListed     = 1
@@ -1243,12 +1244,20 @@ func referenceLines(t *testing.T, s *session.Session, asked []session.Symbol) []
 }
 
 // begun gives the completions that a prefix leaves.
+// nameOf gives what is written for a completion of code.
+func nameOf(c session.Completion) string {
+	if c.Word != session.NoWord {
+		return c.Text
+	}
+	return c.Symbol.Name
+}
+
 func begun(all []session.Completion, prefix string) (left []string) {
 	prefix = strings.ToLower(prefix)
 	for _, c := range all {
-		name := strings.ToLower(c.Symbol.Name)
+		name := strings.ToLower(nameOf(c))
 		if strings.HasPrefix(name, prefix) || strings.HasPrefix(name[strings.LastIndex(name, token.TextNamespaceSeparator)+1:], prefix) {
-			left = append(left, fmt.Sprint(c.Symbol, c.Type, c.Argument, c.Possibly))
+			left = append(left, fmt.Sprint(c.Symbol, c.Text, c.Type, c.Argument, c.Possibly))
 		}
 	}
 	return left
@@ -1259,7 +1268,7 @@ func checkPrefixes(t *testing.T, s *session.Session, path string, offset uint32,
 	t.Helper()
 	tried := map[string]bool{}
 	for i := 0; i < len(all); i += 1 + len(all)/prefixesTried {
-		name := all[i].Symbol.Name
+		name := nameOf(all[i])
 		for _, prefix := range [...]string{strings.ToUpper(name[:(len(name)+1)/2]), lexer.LastSegment(name)[:1]} {
 			if tried[prefix] {
 				continue
@@ -1298,6 +1307,10 @@ func TestCompletions(t *testing.T) {
 		checkPrefixes(t, s, path, at, found)
 		builtin := map[session.SymbolKind]int{}
 		for _, c := range found {
+			if c.Word != session.NoWord {
+				lines = append(lines, fmt.Sprintf(completionWord, c.Word, c.Text, c.Type, c.Possibly, c.Fits))
+				continue
+			}
 			if at, _ := s.Declaration(c.Symbol); at.Builtin() {
 				builtin[c.Symbol.Kind]++
 				continue

@@ -73,3 +73,6 @@ function f(?Item $maybe, Item $item, int $n) { buy($item, $|>); }
 /** @var Book $|> */ $x = 1;
 /** @return int  the Bo|> */ function g() {}
 /* @var |> */ $x = 1;
+function f(Cart $cart) { $x = ['ab' => $cart, 'cd' => 1, 3]; $x['|>']; }
+function f(bool $b) { $x = $b ? ['ab' => 1] : ['ab' => 2, 'cd' => 1]; $x["a|>
+function f(array $x) { $x['|>']; }

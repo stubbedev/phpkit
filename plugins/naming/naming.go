@@ -147,6 +147,8 @@ type Tag struct {
 	More []ast.Span
 	// Open tells that more may be passed than is written.
 	Open bool
+	// Awaited is where the name of a further variable goes that is being written where the source ends.
+	Awaited ast.Span
 }
 
 // TagVariable is one that a tag passes: the value of the expression at a place, or else a type.

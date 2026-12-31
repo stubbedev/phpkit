@@ -59,3 +59,124 @@
 	method App\Twig\ShopExtension::locale, written "locale", called true: string
 	method App\Twig\ShopExtension::scripts, written "scripts", called true: list<string>
 	variable _context, written "", called false: array<string, mixed>
+{{ names.<|> }}
+	item a, possibly false: string
+	item b, possibly false: string
+{{ names['<|>'] }}
+	item a, possibly false: string
+	item b, possibly false: string
+{{ names['b<|>
+	item b, possibly false: string
+{% if names %}{% set held = {one: order, two: 1} %}{{ held.o<|> }}{{ held["t"] }}{% endif %}
+	item one, possibly false: App\Order
+{% set held = names ? {one: 1} : {one: 'a', two: 1} %}{{ held.<|> }}
+	item one, possibly false: 1|'a'
+	item two, possibly true: 1
+{% <|> %}
+	tag apply, possibly false: 
+	tag autoescape, possibly false: 
+	tag block, possibly false: 
+	tag component, possibly false: 
+	tag deprecated, possibly false: 
+	tag do, possibly false: 
+	tag else, possibly false: 
+	tag elseif, possibly false: 
+	tag embed, possibly false: 
+	tag end_shop_embed, possibly false: 
+	tag endapply, possibly false: 
+	tag endautoescape, possibly false: 
+{%- ex<|>
+	tag extends, possibly false: 
+{% price<|> %}
+{% en<|>
+	tag end_shop_embed, possibly false: 
+	tag endapply, possibly false: 
+	tag endautoescape, possibly false: 
+	tag endblock, possibly false: 
+	tag endcomponent, possibly false: 
+	tag endembed, possibly false: 
+	tag endfor, possibly false: 
+	tag endguard, possibly false: 
+	tag endif, possibly false: 
+	tag endmacro, possibly false: 
+	tag endsandbox, possibly false: 
+	tag endset, possibly false: 
+{% set <|> %}
+	variable _self, written "", called false: non-empty-string
+	variable _context, written "", called false: array<string, mixed>
+	variable _charset, written "", called false: non-empty-string
+	variable loop, written "", called false: array{parent: array<string, mixed>, index: int<1, max>, index0: int<0, max>, first: bool, revindex: int<1, max>, revindex0: int<0, max>, length: int<1, max>, last: bool}
+	variable basket, written "", called false: App\Order|null
+	variable latest, written "", called false: App\Order
+	variable featured, written "", called false: App\Line
+	variable version, written "", called false: int|string
+	variable debug, written "", called false: bool
+	variable site, written "", called false: int|string
+	variable listed, written "", called false: array{order: App\Order, ...}
+	variable staging, written "", called false: bool
+{% import 'named/forms.html.twig' as forms %}{{ forms.input(<|>) }}
+	variable name, written "", called false: 
+	variable value, written "", called false: 
+	variable _self, written "", called false: non-empty-string
+	variable _context, written "", called false: array<string, mixed>
+	variable _charset, written "", called false: non-empty-string
+	variable loop, written "", called false: array{parent: array<string, mixed>, index: int<1, max>, index0: int<0, max>, first: bool, revindex: int<1, max>, revindex0: int<0, max>, length: int<1, max>, last: bool}
+	variable basket, written "", called false: App\Order|null
+	variable latest, written "", called false: App\Order
+	variable featured, written "", called false: App\Line
+	variable version, written "", called false: int|string
+	variable debug, written "", called false: bool
+	variable site, written "", called false: int|string
+{% import 'named/forms.html.twig' as forms %}{{ forms.input('a', <|>) }}
+	variable value, written "", called false: 
+	variable _self, written "", called false: non-empty-string
+	variable _context, written "", called false: array<string, mixed>
+	variable _charset, written "", called false: non-empty-string
+	variable loop, written "", called false: array{parent: array<string, mixed>, index: int<1, max>, index0: int<0, max>, first: bool, revindex: int<1, max>, revindex0: int<0, max>, length: int<1, max>, last: bool}
+	variable basket, written "", called false: App\Order|null
+	variable latest, written "", called false: App\Order
+	variable featured, written "", called false: App\Line
+	variable version, written "", called false: int|string
+	variable debug, written "", called false: bool
+	variable site, written "", called false: int|string
+	variable listed, written "", called false: array{order: App\Order, ...}
+{% from 'named/forms.html.twig' import input as field %}{{ field(value: 1, <|>) }}
+	variable name, written "", called false: 
+	variable _self, written "", called false: non-empty-string
+	variable _context, written "", called false: array<string, mixed>
+	variable _charset, written "", called false: non-empty-string
+	variable loop, written "", called false: array{parent: array<string, mixed>, index: int<1, max>, index0: int<0, max>, first: bool, revindex: int<1, max>, revindex0: int<0, max>, length: int<1, max>, last: bool}
+	variable basket, written "", called false: App\Order|null
+	variable latest, written "", called false: App\Order
+	variable featured, written "", called false: App\Line
+	variable version, written "", called false: int|string
+	variable debug, written "", called false: bool
+	variable site, written "", called false: int|string
+	variable listed, written "", called false: array{order: App\Order, ...}
+{{ latest_order(<|>) }}
+	variable userId, written "", called false: int
+	variable version, written "", called false: int|string
+	variable site, written "", called false: int|string
+	variable mixed_up, written "", called false: int|string
+	variable _self, written "", called false: non-empty-string
+	variable _context, written "", called false: array<string, mixed>
+	variable _charset, written "", called false: non-empty-string
+	variable loop, written "", called false: array{parent: array<string, mixed>, index: int<1, max>, index0: int<0, max>, first: bool, revindex: int<1, max>, revindex0: int<0, max>, length: int<1, max>, last: bool}
+	variable basket, written "", called false: App\Order|null
+	variable latest, written "", called false: App\Order
+	variable featured, written "", called false: App\Line
+	variable debug, written "", called false: bool
+<twig:Button <|> />
+	attribute kind, possibly false: string
+	attribute order, possibly false: null
+	attribute size, possibly false: int
+	attribute label, possibly false: mixed
+<twig:Button label="Ok" :or<|>="order" />
+	attribute order, possibly false: null
+<twig:Button label="<|>" />
+<twig:Alert ty<|>
+	property App\Components\Alert::type, written "", called false: string
+<twig:Alert order="1" <|>></twig:Alert>
+	property App\Components\Alert::type, written "", called false: string
+<b <|>></b>
+{{ names }} <|>

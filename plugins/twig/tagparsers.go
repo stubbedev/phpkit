@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -38,6 +39,7 @@ func (r scanner) tag(decl symbols.ClassDecl) {
 	if !found {
 		return
 	}
+	r.app.tags = append(r.app.tags, strings.Clone(name))
 	one, like, extends := syntax.Tag{Name: strings.Clone(name)}, false, false
 	for _, member := range decl.Members.All() {
 		ast.Walk(member.Node(), func(n ast.Node) bool {
@@ -74,6 +76,9 @@ func (r scanner) tag(decl symbols.ClassDecl) {
 	}
 	if !like && extends {
 		one.Like, like = syntax.LikeExtends, true
+	}
+	if one.End != token.TextNone {
+		r.app.tags = append(r.app.tags, one.End)
 	}
 	if like {
 		r.app.additions.Tags = append(r.app.additions.Tags, one)

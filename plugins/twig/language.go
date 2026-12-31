@@ -107,6 +107,8 @@ func (s *speaker) Declared(dst *types.Arena, src string) iter.Seq2[string, types
 
 func (s *speaker) SkipsLoops() bool { return true }
 
+func (s *speaker) OpensTag(mark string) bool { return syntax.OpensTag(mark) }
+
 func (s *speaker) Readings() []analyzer.Reading { return readings[:] }
 
 func (s *speaker) Callable(dst *types.Arena, use token.Kind, name string) (analyzer.TemplateCallable, bool) {
@@ -202,6 +204,10 @@ func (s *speaker) Names(use token.Kind) iter.Seq[string] {
 				return
 			}
 		}
+		if use == token.TemplateTag {
+			_ = each(syntax.Tags(s.app.additions), yield) && each(s.app.tags, yield)
+			return
+		}
 		if use == token.TemplateFunction && (!yield(functionMax) || !yield(functionMin) || !yield(functionRange)) {
 			return
 		}
@@ -220,6 +226,10 @@ func (s *speaker) Names(use token.Kind) iter.Seq[string] {
 			}
 		}
 	}
+}
+
+func each(names []string, yield func(string) bool) bool {
+	return !slices.ContainsFunc(names, func(name string) bool { return !yield(name) })
 }
 
 // own gives what Twig has itself. A name of more words has any blanks between them.

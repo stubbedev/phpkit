@@ -22,7 +22,9 @@ import (
 // function and a method, as the object sees it that the member is of, and none for a class.
 type Completion struct {
 	Symbol Symbol
-	Type   types.Type
+	// Word tells what Text is, if there is no symbol for it.
+	Word WordKind
+	Type types.Type
 	// Text is what is written for the symbol, if that is not its name: in a template of a language that
 	// has its own, as a filter for the method that it runs and "title" for getTitle().
 	Text string
@@ -64,23 +66,30 @@ func (f Fit) String() string { return fitTexts[f] }
 // else the variables, functions, classes and constants, first of all the parameters that an
 // argument can name. They are those whose name begins with prefix, whatever its case, with or
 // without the namespace, and all of them if it is empty: what is typed at the offset is not
-// looked at. A docblock takes classes in its types. There is none in a string or another
-// comment, where a name is declared, and for an object that is not known. Those that have the type
+// looked at. A docblock takes classes in its types, and the string between the brackets behind an
+// array the keys that it has. There is none in another string or comment, where a name is declared, and for an object that is not known. Those that have the type
 // which the place asks for come first, the variables and members before what the project declares. Keywords and builtin types are no symbols.
 func (s *Session) CompletionsAt(path string, offset uint32, prefix string) (found []Completion, err error) {
 	seen, err := s.InspectUses(path)
 	if err != nil {
 		return nil, err
 	}
-	at := slotAt(seen, offset)
+	at, language := slotAt(seen, offset), s.languageOf(path)
+	if language != nil {
+		if tag, ok := tagSlot(seen, language, offset); ok {
+			at = tag
+		}
+	}
 	s.Read(func(in Declarations) {
-		c := completing{path: path, seen: seen, in: in, at: at, language: s.languageOf(path), prefix: lexer.TrimLeadingSeparator(prefix), builtin: s.offered(), arena: types.NewArena()}
+		c := completing{path: path, seen: seen, in: in, at: at, offset: offset, language: language, prefix: lexer.TrimLeadingSeparator(prefix), builtin: s.offered(), arena: types.NewArena()}
 		c.around, _ = seen.Scan.Around(at.start)
-		c.find()
+		if err = c.find(s); err != nil {
+			return
+		}
 		c.ranked()
 		found = c.found
 	})
-	return found, nil
+	return found, err
 }
 
 // slot is what the tokens before a position leave room for.
@@ -120,6 +129,8 @@ const (
 	slotStaticProperty
 	// slotTemplateUse is of the name of a filter or test in a template.
 	slotTemplateUse
+	// slotTag is of the name of a tag in a template.
+	slotTag
 )
 
 // implied tells of a last token that a template only implies where its text ends, which is any but
@@ -338,6 +349,7 @@ type completing struct {
 	seen   Inspection
 	in     Declarations
 	at     slot
+	offset uint32
 	prefix string
 	// builtin is what offers gives for PHP's own symbols.
 	builtin []Completion
@@ -352,10 +364,13 @@ func (c *completing) begins(name string) bool {
 	return c.prefix == token.TextNone || token.HasPrefixFold(name, c.prefix) || token.HasPrefixFold(lexer.LastSegment(name), c.prefix)
 }
 
-func (c *completing) find() {
+func (c *completing) find(s *Session) error {
+	if array, ok := arrayKeyedAt(c.seen, c.offset); ok {
+		c.items(c.objectType(array))
+		return nil
+	}
 	if c.language != nil {
-		c.inTemplate()
-		return
+		return c.inTemplate(s)
 	}
 	switch c.at.kind {
 	case slotMember, slotStaticMember, slotStaticProperty:
@@ -372,20 +387,27 @@ func (c *completing) find() {
 		c.variables()
 		c.declared(true)
 	}
+	return nil
 }
 
 // inTemplate adds what a language has that knows no classes, functions and constants of PHP.
-func (c *completing) inTemplate() {
+func (c *completing) inTemplate(s *Session) error {
 	switch c.at.kind {
 	case slotMember:
 		c.members()
-		return
+		return nil
+	case slotTag:
+		c.tags()
+		return nil
 	case slotTemplateUse:
 	case slotExpression, slotVariable:
+		if err := c.ofTemplates(s); err != nil {
+			return err
+		}
 		c.arguments()
 		c.variables()
 	default:
-		return
+		return c.attributes(s)
 	}
 	first, use := len(c.found), c.at.uses()
 	for name := range c.language.Names(use) {
@@ -405,6 +427,7 @@ func (c *completing) inTemplate() {
 	added := c.found[first:]
 	slices.SortStableFunc(added, func(x, y Completion) int { return cmp.Compare(x.Text, y.Text) })
 	c.found = append(c.found[:first], slices.CompactFunc(added, func(x, y Completion) bool { return x.Text == y.Text })...)
+	return nil
 }
 
 // readAs gives the shortest name by which a template reads a member, and whether it can.
@@ -514,6 +537,9 @@ func (c *completing) members() {
 		return
 	}
 	object, _, _ := ast.MemberAccess(access.Node())
+	if c.language != nil {
+		c.items(c.objectType(object))
+	}
 	receivers := c.receivers(object)
 	var scope codex.Class
 	if c.around != (codex.ClassLike{}) {
@@ -638,13 +664,46 @@ func (c *completing) variableAt(offset uint32, name string) types.Type {
 	return types.Type{}
 }
 
+// callAround gives the call whose argument the position is in, if that may still be named.
+func (c *completing) callAround() (call cursor.CallArg, ok bool) {
+	call, ok = cursor.CallArgAt(c.seen.Tree, c.seen.Src, c.at.start)
+	return call, ok && !call.InArray && call.Name == token.TextNone && !call.Call.IsNil()
+}
+
 // arguments adds the parameters that a call around the position may still name.
 func (c *completing) arguments() {
-	arg, ok := cursor.CallArgAt(c.seen.Tree, c.seen.Src, c.at.start)
-	if !ok || arg.InArray || arg.Name != token.TextNone || arg.Call.IsNil() {
+	arg, ok := c.callAround()
+	if !ok {
 		return
 	}
-	given, named := 0, map[string]bool{}
+	for _, use := range c.seen.Uses(arg.Call.ID()) {
+		if of, ok := declared(use, c.in); ok {
+			c.nameable(arg, parametersOfMember(of.Member), use.Leading)
+		}
+	}
+}
+
+// ofTemplates is arguments for a function that is written in a template, which is found across files.
+func (c *completing) ofTemplates(s *Session) error {
+	arg, ok := c.callAround()
+	if !ok {
+		return nil
+	}
+	call, ok := ast.As[ast.TemplateUse](arg.Call)
+	if !ok || call.Use() != token.TemplateFunction {
+		return nil
+	}
+	functions, err := s.functionsNamed(c.path, call.Name().Span().Start)
+	for _, of := range functions {
+		c.nameable(arg, slices.Values(of), 0)
+	}
+	return err
+}
+
+// nameable adds the parameters of a function that an argument may name, but for those that the call
+// gives already, of which some lead before the written ones.
+func (c *completing) nameable(arg cursor.CallArg, of iter.Seq[parameterAt], leading int) {
+	given, named := leading, map[string]bool{}
 	for i, other := range ast.ArgsOf(arg.Call.Node()).Args().All() {
 		switch {
 		case !other.Name().IsNil():
@@ -653,19 +712,12 @@ func (c *completing) arguments() {
 			given++
 		}
 	}
-	for _, use := range c.seen.Uses(arg.Call.ID()) {
-		of, ok := declared(use, c.in)
-		if !ok {
-			continue
+	i := 0
+	for p := range of {
+		if i >= given && c.begins(p.Name) && !named[p.Name] && !p.variadic {
+			c.parameter(p)
 		}
-		i := 0
-		for p := range of.Member.Params() {
-			sym := Symbol{Kind: SymbolVariable, Name: p.Name(), Scope: codeAtMember(of.Member)}
-			if i >= given+use.Leading && c.begins(p.Name()) && !named[p.Name()] && p.Flags()&symbols.Variadic == 0 && !slices.ContainsFunc(c.found, func(had Completion) bool { return had.Symbol == sym }) {
-				c.found = append(c.found, Completion{Symbol: sym, Type: c.arena.Import(p.Type()), Argument: true})
-			}
-			i++
-		}
+		i++
 	}
 }
 

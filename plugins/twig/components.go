@@ -389,7 +389,7 @@ func (s *speaker) exposed(dst *types.Arena, class codex.Class, of component, yie
 				name = given
 			}
 			if destructs, ok := attribute.Arg(destructAt, paramDestruct); ok && destructs.Kind() != types.KindFalse {
-				if !destructed(dst, value.Type(dst), yield) {
+				if !destructed(value.Type(dst), yield) {
 					return false
 				}
 				continue
@@ -403,7 +403,7 @@ func (s *speaker) exposed(dst *types.Arena, class codex.Class, of component, yie
 }
 
 // destructed gives the items of an array as variables, but no more than those that it always has.
-func destructed(dst *types.Arena, array types.Type, yield func(string, types.Type) bool) bool {
+func destructed(array types.Type, yield func(string, types.Type) bool) bool {
 	if array.Kind() != types.KindShape {
 		return true
 	}
