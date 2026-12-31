@@ -179,10 +179,7 @@ func (s *usage) restore(r *restoring) {
 	last := len(r.sections) - codeSections
 	s.codes.restore(&restoring{sections: r.sections[last:]})
 	names := s.codes.names.all
-	for edges := restore[packedEdge](r); len(edges) > 0; {
-		block := cut(&edges, uint32(min(len(edges), edgesPerBlock)))
-		s.edges.blocks, s.edges.count = append(s.edges.blocks, block), s.edges.count+edgeID(len(block))
-	}
+	s.edges.share(edgeRun{edges: restore[packedEdge](r)})
 	use := func(of storedUse) analyzer.Use {
 		return analyzer.Use{Kind: of.kind, Class: names[of.class], Name: names[of.name], Method: names[of.method], Closure: of.closure, Leading: int(of.leading), Why: of.why}
 	}
@@ -197,11 +194,7 @@ func (s *usage) restore(r *restoring) {
 	for i, of := range fans {
 		s.fans.all[i] = &fan{members: cut(&members, of.members), all: of.all != 0}
 	}
-	ofFiles, ranges := restore[storedRanges](r), restore[edgeRange](r)
-	s.files = make(map[string][]edgeRange, len(ofFiles))
-	for _, of := range ofFiles {
-		s.files[names[of.path]] = cut(&ranges, of.count)
-	}
+	s.files, s.triggered = restoreRanges(r, names), restoreRanges(r, names)
 	in := &inwardEdges{direct: restoreGroups[edgeID](r), fanned: restoreGroups[fanMember](r), fans: restoreGroups[edgeID](r), itself: map[uint32][]packedEdge{}, named: map[string][]uint32{}}
 	for itself := restore[packedEdge](r); len(itself) > 0; {
 		to := itself[0].to
@@ -221,6 +214,15 @@ func (s *usage) restore(r *restoring) {
 		in.unnamed = append(in.unnamed, openUses{use: use(of), in: cut(&uncertain, counts[i])})
 	}
 	s.into = in
+}
+
+func restoreRanges(r *restoring, names []string) map[string][]edgeRange {
+	files, ranges := restore[storedRanges](r), restore[edgeRange](r)
+	of := make(map[string][]edgeRange, len(files))
+	for _, one := range files {
+		of[names[one.path]] = cut(&ranges, one.count)
+	}
+	return of
 }
 
 func (s *Stored) restoreFiles(r *restoring, autoload *composer.Autoload) error {

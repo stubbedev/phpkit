@@ -423,10 +423,6 @@ func (g *Graph) ReadAll(ctx context.Context) error {
 	if err := g.readFiles(ctx, slices.Clone(paths)); err != nil {
 		return err
 	}
-	if g.updated {
-		g.arrange(paths)
-	}
-	g.read = g.edges.count
 	others, err := g.readOthers()
 	if err != nil {
 		return err
@@ -437,6 +433,13 @@ func (g *Graph) ReadAll(ctx context.Context) error {
 		}
 	}
 	g.gather(paths)
+	g.joinsAnew = g.joinsAnew || g.registersOther()
+	if g.joinsAnew {
+		clear(g.triggered)
+	}
+	if g.updated {
+		g.arrange(paths)
+	}
 	g.join()
 	g.into = g.turn(paths)
 	return nil

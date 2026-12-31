@@ -81,7 +81,7 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 	}
 	for path, own := range g.own {
 		for i := range own {
-			add(graphRestText, inward{path: path, graphEdge: g.unpack(&own[i])})
+			add(graphRestText, inward{path: path, graphEdge: g.unpack(own[i])})
 		}
 	}
 	add(graphRestText, g.missing)
@@ -89,4 +89,46 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 	add(graphRestText, slices.Sorted(maps.Keys(g.others)))
 	slices.Sort(lines)
 	return lines, nil
+}
+
+// EdgeRange are edges by their numbers.
+type EdgeRange struct{ First, End uint32 }
+
+// Edges is an edgeList of which each edge tells by what it is from which one it was when it was added.
+type Edges struct {
+	l     edgeList
+	added uint32
+}
+
+func (e *Edges) Add(count int) {
+	for range count {
+		e.l.add(packedEdge{from: e.added})
+		e.added++
+	}
+}
+
+func (e *Edges) Len() uint32 { return uint32(e.l.count) }
+
+// Arrange leaves the edges of some ranges, one after the other, and tells which numbers they have then.
+func (e *Edges) Arrange(ranges []EdgeRange) (arranged []EdgeRange) {
+	a := newArranging(&e.l)
+	for _, r := range ranges {
+		now := a.take(edgeRange{first: edgeID(r.First), end: edgeID(r.End)})
+		arranged = append(arranged, EdgeRange{uint32(now.first), uint32(now.end)})
+	}
+	e.l = a.done()
+	return arranged
+}
+
+// Kept gives what each edge is from, as it is found by its number and as all are.
+func (e *Edges) Kept() (byNumber, all []uint32) {
+	for id := range e.l.count {
+		byNumber = append(byNumber, e.l.at(id).from)
+	}
+	for id, one := range e.l.all() {
+		if int(id) == len(all) {
+			all = append(all, one.from)
+		}
+	}
+	return byNumber, all
 }

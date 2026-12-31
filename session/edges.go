@@ -131,7 +131,7 @@ func (f *foundEdges) pack(e graphEdge) packedEdge {
 }
 
 // unpack gives an edge back, of which code tells what its number is of.
-func (n *numbering) unpack(p *packedEdge, code func(uint32) Code) graphEdge {
+func (n *numbering) unpack(p packedEdge, code func(uint32) Code) graphEdge {
 	e := graphEdge{node: p.node, at: p.at, certainty: p.certainty, by: p.by, kind: p.kind}
 	switch p.end {
 	case endCode:
@@ -147,11 +147,11 @@ func (n *numbering) unpack(p *packedEdge, code func(uint32) Code) graphEdge {
 	return e
 }
 
-func (f *foundEdges) unpack(p *packedEdge) graphEdge {
+func (f *foundEdges) unpack(p packedEdge) graphEdge {
 	return f.numbering.unpack(p, func(id uint32) Code { return f.codes.all[id] })
 }
 
-func (g *graphEdges) unpack(p *packedEdge) graphEdge { return g.numbering.unpack(p, g.codes.at) }
+func (g *graphEdges) unpack(p packedEdge) graphEdge { return g.numbering.unpack(p, g.codes.at) }
 
 // renumbering takes what one numbering has into another, each once and only what is asked for.
 type renumbering struct{ codes, uses, subjects, fans []uint32 }
@@ -204,60 +204,12 @@ type packedEdge struct {
 	kind         calling.Kind
 }
 
-func (p *packedEdge) says(certainty Certainty) telling { return telling{certainty, p.by, p.on != 0} }
+func (p packedEdge) says(certainty Certainty) telling { return telling{certainty, p.by, p.on != 0} }
 
 // edgeRange are the edges from some code, one after the other.
 type edgeRange struct {
 	from       uint32
 	first, end edgeID
-}
-
-// edgeList holds edges by their number in blocks, so that it grows without being copied.
-type edgeList struct {
-	blocks [][]packedEdge
-	count  edgeID
-}
-
-const edgesPerBlock = 1 << 14
-
-func (l *edgeList) at(id edgeID) *packedEdge { return &l.blocks[id/edgesPerBlock][id%edgesPerBlock] }
-
-func (l *edgeList) add(e packedEdge) {
-	in := int(l.count / edgesPerBlock)
-	if in == len(l.blocks) {
-		var block []packedEdge
-		if in > 0 {
-			block = make([]packedEdge, 0, edgesPerBlock)
-		}
-		l.blocks = append(l.blocks, block)
-	}
-	l.blocks[in] = append(l.blocks[in], e)
-	l.count++
-}
-
-// cut leaves the edges up to one.
-func (l *edgeList) cut(from edgeID) {
-	whole, rest := int(from/edgesPerBlock), from%edgesPerBlock
-	if rest > 0 {
-		l.blocks[whole] = l.blocks[whole][:rest:rest]
-		whole++
-	}
-	clear(l.blocks[whole:])
-	l.blocks, l.count = l.blocks[:whole], from
-}
-
-func (l *edgeList) all() iter.Seq2[edgeID, *packedEdge] {
-	return func(yield func(edgeID, *packedEdge) bool) {
-		id := edgeID(0)
-		for _, block := range l.blocks {
-			for i := range block {
-				if !yield(id, &block[i]) {
-					return
-				}
-				id++
-			}
-		}
-	}
 }
 
 // graphEdges are all edges that a Graph read.
@@ -266,14 +218,16 @@ type graphEdges struct {
 	codes codeTable
 	edges edgeList
 	files map[string][]edgeRange
+	// triggered are the edges to what frameworks run where the code of each file has them do so.
+	triggered map[string][]edgeRange
 	// own are those that a framework makes without any code, by the file that says so, which they are from.
 	own map[string][]packedEdge
 }
 
-// take adds the edges of a file, sorted by the code that they are from.
-func (g *graphEdges) take(path string, found *foundEdges) {
+// take adds the edges of a file to those of files or triggered, sorted by the code that they are from.
+func (g *graphEdges) take(to map[string][]edgeRange, path string, found *foundEdges) {
 	slices.SortFunc(found.lists, func(x, y symbolEdges) int { return compareSymbols(x.of, y.of) })
-	ranges := g.files[path]
+	var ranges []edgeRange
 	var known renumbering
 	for _, list := range found.lists {
 		if len(list.edges) == 0 {
@@ -288,7 +242,7 @@ func (g *graphEdges) take(path string, found *foundEdges) {
 		in.end = g.edges.count
 		ranges = append(ranges, in)
 	}
-	g.files[path] = ranges
+	to[path] = ranges
 	if len(found.itself) == 0 {
 		return
 	}
@@ -300,28 +254,27 @@ func (g *graphEdges) take(path string, found *foundEdges) {
 	g.own[path] = own
 }
 
-// cut takes away the edges from one on, which are the last ones of their files.
-func (g *graphEdges) cut(from edgeID) {
-	g.edges.cut(from)
-	for path, ranges := range g.files {
-		g.files[path] = slices.DeleteFunc(ranges, func(r edgeRange) bool { return r.first >= from })
-	}
-}
-
 // arrange puts the edges in the order of the files, without those of a file that is gone.
 func (g *graphEdges) arrange(paths []string) {
-	var arranged edgeList
-	for _, path := range paths {
-		ranges := g.files[path]
-		for i, r := range ranges {
-			ranges[i].first = arranged.count
-			for id := r.first; id < r.end; id++ {
-				arranged.add(*g.edges.at(id))
-			}
-			ranges[i].end = arranged.count
+	count := 0
+	for _, of := range [...]map[string][]edgeRange{g.files, g.triggered} {
+		for _, ranges := range of {
+			count += len(ranges)
 		}
 	}
-	g.edges = arranged
+	arranged, all := newArranging(&g.edges), make([]edgeRange, 0, count)
+	for _, of := range [...]map[string][]edgeRange{g.files, g.triggered} {
+		for _, path := range paths {
+			from := len(all)
+			for _, r := range of[path] {
+				all = append(all, arranged.take(r))
+			}
+			if len(all) > from {
+				of[path] = all[from:len(all):len(all)]
+			}
+		}
+	}
+	g.edges = arranged.done()
 }
 
 func (g *graphEdges) edge(id edgeID) graphEdge { return g.unpack(g.edges.at(id)) }
@@ -331,6 +284,19 @@ func (g *graphEdges) inward(id edgeID) inward {
 	return inward{from: from, path: from.Path, graphEdge: g.edge(id)}
 }
 
+// ranges gives all edges of a file.
+func (g *graphEdges) ranges(path string) iter.Seq[edgeRange] {
+	return func(yield func(edgeRange) bool) {
+		for _, ranges := range [...][]edgeRange{g.files[path], g.triggered[path]} {
+			for _, r := range ranges {
+				if !yield(r) {
+					return
+				}
+			}
+		}
+	}
+}
+
 // from gives the edges from some code.
 func (g *graphEdges) from(code Code) func(yield func(edgeID) bool) {
 	return func(yield func(edgeID) bool) {
@@ -338,7 +304,7 @@ func (g *graphEdges) from(code Code) func(yield func(edgeID) bool) {
 		if !known {
 			return
 		}
-		for _, in := range g.files[code.Path] {
+		for in := range g.ranges(code.Path) {
 			for id := in.first; in.from == of && id < in.end; id++ {
 				if !yield(id) {
 					return
@@ -403,7 +369,7 @@ func (g *graphEdges) turn(paths []string) *inwardEdges {
 	in.fanned.arrange()
 	unnamed := map[analyzer.Use]int{}
 	for _, path := range paths {
-		for _, of := range g.files[path] {
+		for of := range g.ranges(path) {
 			for id := of.first; id < of.end; id++ {
 				switch e := g.edges.at(id); e.end {
 				case endCode:
@@ -502,7 +468,7 @@ func (p usePlace) compare(other usePlace) int {
 	return cmp.Or(cmp.Compare(p.at.Start, other.at.Start), cmp.Compare(p.at.End, other.at.End), cmp.Compare(p.from, other.from))
 }
 
-func (p *packedEdge) place() usePlace { return usePlace{p.from, p.at} }
+func (p packedEdge) place() usePlace { return usePlace{p.from, p.at} }
 
 // add finds the uses of some code. Of several from one place to it, of which one is of a fan, the one
 // stands that says the most.
@@ -572,7 +538,7 @@ func (g *graphEdges) ofFan(id edgeID, to *member) arrived {
 func (g *graphEdges) edgeOf(use *arrived) inward {
 	var one inward
 	if use.itself != nil {
-		one = inward{path: g.codes.path(use.itself.from), graphEdge: g.unpack(use.itself)}
+		one = inward{path: g.codes.path(use.itself.from), graphEdge: g.unpack(*use.itself)}
 	} else {
 		one = g.inward(use.edge)
 	}
@@ -582,10 +548,10 @@ func (g *graphEdges) edgeOf(use *arrived) inward {
 
 // at tells where an arrival is.
 func (a *arrivals) at(use *arrived) (path string, start uint32) {
-	e := use.itself
-	if e == nil {
-		e = a.g.edges.at(use.edge)
+	if e := use.itself; e != nil {
+		return a.g.codes.path(e.from), e.at.Start
 	}
+	e := a.g.edges.at(use.edge)
 	return a.g.codes.path(e.from), e.at.Start
 }
 

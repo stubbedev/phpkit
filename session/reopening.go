@@ -92,6 +92,7 @@ func (s *Session) reopen(g *Graph, of *state, opened *opening, changed []string)
 	s.templates.aliases = aliasesOf(s.codebase, opened.added.aliases)
 	s.renewAnalyzers()
 	r.graph(g)
+	g.joinsAnew = !of.graphed
 	g.nameTemplates()
 	return stale, errors.Join(known.err, more.err)
 }
@@ -202,9 +203,6 @@ func (r *reopening) graph(g *Graph) {
 	g.uses.restore(g.uses.all)
 	g.subjects.restore(g.subjects.all)
 	g.fans.restore(g.fans.all)
-	for path, ranges := range g.files {
-		g.files[path] = slices.Clone(ranges)
-	}
 	g.known.keys.restore(restore[packedFanKey](r.more))
 	known := restore[storedKnown](r.more)
 	g.known.known = make([]*fan, len(known))
@@ -241,11 +239,6 @@ func (r *reopening) graph(g *Graph) {
 			one.missing = append(one.missing, Call{Location{r.names[call.path], t.At}, t.Kind, t.On, g.codes.at(call.to), t.Certainty})
 		}
 		g.told[r.names[of.path]] = one
-	}
-	if first := restore[edgeID](r.more); len(first) == 1 {
-		g.read = first[0]
-	} else {
-		r.more.err = ErrNotStored
 	}
 }
 

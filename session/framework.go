@@ -189,7 +189,7 @@ func (f *fileEdges) pairs(in calling.Reading) {
 			}
 			for _, to := range targets(f.in, h.Target, Code{}) {
 				known := func(e packedEdge) bool {
-					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && f.leadsTo(&e, to)
+					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && f.leadsTo(e, to)
 				}
 				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found.from(of).edges, known) {
 					f.found.add(of, graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
@@ -345,10 +345,10 @@ func lacks(in Declarations, t calling.Target) bool {
 
 // prefer adds an edge in place of those that say less of the same at that place.
 func (f *fileEdges) prefer(of Symbol, e graphEdge) {
-	same := func(other packedEdge) bool { return other.at == e.at && f.found.unpack(&other).to == e.to }
+	same := func(other packedEdge) bool { return other.at == e.at && f.found.unpack(other).to == e.to }
 	list := f.found.from(of)
-	if i := slices.IndexFunc(list.edges, func(other packedEdge) bool { return other.at == e.at && f.leadsTo(&other, e.to) }); i >= 0 {
-		e = e.inPlaceOf(f.found.unpack(&list.edges[i]))
+	if i := slices.IndexFunc(list.edges, func(other packedEdge) bool { return other.at == e.at && f.leadsTo(other, e.to) }); i >= 0 {
+		e = e.inPlaceOf(f.found.unpack(list.edges[i]))
 		list.edges = slices.DeleteFunc(list.edges, same)
 	}
 	list.edges = append(list.edges, f.found.pack(e))
@@ -472,7 +472,7 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 	}
 	for path, own := range g.own {
 		for i := range own {
-			add(path, g.unpack(&own[i]))
+			add(path, g.unpack(own[i]))
 		}
 	}
 	for i, e := range g.edges.all() {

@@ -111,7 +111,6 @@ type graphWork struct {
 	registered []storedRegistered
 	triggers   [][]packedAsking
 	missing    []storedMissing
-	first      []edgeID
 }
 
 func (w *work) store(s *storing) {
@@ -152,7 +151,6 @@ func (w *work) store(s *storing) {
 	store(s, g.registered)
 	store(s, g.triggers...)
 	store(s, g.missing)
-	store(s, g.first)
 }
 
 // all gives the asks of each kind, in an order that stands.
@@ -290,7 +288,6 @@ func (g *Graph) graphWork(numbers func([]string) []uint32) (w graphWork) {
 			w.missing = append(w.missing, storedMissing{g.storedTrigger(calling.Trigger{Kind: call.Kind, On: call.On, At: call.Span, Certainty: call.Certainty}), names.number(call.Path), g.codes.number(call.Runs)})
 		}
 	}
-	w.first = []edgeID{g.read}
 	return w
 }
 

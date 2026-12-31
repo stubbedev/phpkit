@@ -14,21 +14,52 @@ func (g *Graph) join() {
 	if g.joined {
 		return
 	}
-	g.joined = true
+	paths := slices.Sorted(maps.Keys(g.unjoined))
+	if g.joinsAnew {
+		paths = slices.Sorted(maps.Keys(g.told))
+	}
+	clear(g.unjoined)
+	g.joined, g.joinsAnew = true, false
+	if !slices.ContainsFunc(paths, func(path string) bool { return len(g.told[path].asked) > 0 }) {
+		return
+	}
 	g.s.Read(func(in Declarations) {
 		j := newJoining(&g.codes, in, g.registered)
 		found := newFoundEdges()
-		for _, path := range slices.Sorted(maps.Keys(g.told)) {
+		for _, path := range paths {
 			for _, a := range g.told[path].asked {
 				on := g.subjects.all[a.on]
 				if answers := j.answersOf(calling.Trigger{Kind: a.kind, On: on, Certainty: a.certainty}); len(answers.members) > 0 {
 					found.add(g.codes.at(a.of).Symbol, graphEdge{fan: answers, at: a.at, by: Framework, on: on})
 				}
 			}
-			g.take(path, found)
+			g.take(g.triggered, path, found)
 			found.reset()
 		}
 	})
+}
+
+// registersOther tells whether one of the files that are not joined registers something else than it did.
+func (g *Graph) registersOther() bool {
+	for path, before := range g.unjoined {
+		if !slices.EqualFunc(before, g.told[path].registered, registeredCall.runsAs) {
+			return true
+		}
+	}
+	return false
+}
+
+// runsAs tells whether the same triggers have two calls run the same.
+func (c registeredCall) runsAs(other registeredCall) bool {
+	leads := func(c registeredCall) calling.Trigger {
+		if c.Leads == nil {
+			return calling.Trigger{}
+		}
+		t := *c.Leads
+		t.At = ast.Span{}
+		return t
+	}
+	return c.Kind == other.Kind && c.On == other.On && c.Certainty == other.Certainty && c.to == other.to && (c.Leads == nil) == (other.Leads == nil) && leads(c) == leads(other)
 }
 
 // joining finds what triggers run, each kind and subject once.

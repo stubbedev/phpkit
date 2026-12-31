@@ -7,6 +7,7 @@ import (
 	"io"
 	"maps"
 	"reflect"
+	"runtime"
 	"slices"
 	"sync"
 
@@ -203,6 +204,7 @@ func (g *Graph) store(w io.Writer, identity string, s storing) error {
 	g.codes.store(&s)
 	s.known = uint32(len(s.sizes))
 	work.store(&s)
+	defer runtime.KeepAlive(g)
 	return s.writeTo(w, identity)
 }
 
@@ -225,12 +227,26 @@ func (t *codeTable) store(s *storing) {
 	})
 }
 
+// storeRanges adds the edges of each file, also of one that has none, as that was read as well.
+func storeRanges(s *storing, names *numbered[string], of map[string][]edgeRange) {
+	files, ranges := make([]storedRanges, 0, len(of)), make([][]edgeRange, 0, len(of))
+	for _, path := range slices.Sorted(maps.Keys(of)) {
+		files, ranges = append(files, storedRanges{names.number(path), uint32(len(of[path]))}), append(ranges, of[path])
+	}
+	store(s, files)
+	store(s, ranges...)
+}
+
 func (g *Graph) storeEdges(s *storing) {
 	names, in := &g.codes.names, g.into
 	use := func(of analyzer.Use) storedUse {
 		return storedUse{class: names.number(of.Class), name: names.number(of.Name), method: names.number(of.Method), closure: of.Closure, leading: int32(of.Leading), kind: of.Kind, why: of.Why}
 	}
-	store(s, g.edges.blocks...)
+	edges := make([][]packedEdge, len(g.edges.runs))
+	for i, run := range g.edges.runs {
+		edges[i] = run.edges
+	}
+	store(s, edges...)
 	uses := make([]storedUse, len(g.uses.all))
 	for i, of := range g.uses.all {
 		uses[i] = use(of)
@@ -247,15 +263,8 @@ func (g *Graph) storeEdges(s *storing) {
 	}
 	store(s, fans)
 	store(s, members...)
-	var files []storedRanges
-	var ranges [][]edgeRange
-	for _, path := range slices.Sorted(maps.Keys(g.files)) {
-		if of := g.files[path]; len(of) > 0 {
-			files, ranges = append(files, storedRanges{names.number(path), uint32(len(of))}), append(ranges, of)
-		}
-	}
-	store(s, files)
-	store(s, ranges...)
+	storeRanges(s, names, g.files)
+	storeRanges(s, names, g.triggered)
 	storeGroups(s, &in.direct)
 	storeGroups(s, &in.fanned)
 	storeGroups(s, &in.fans)

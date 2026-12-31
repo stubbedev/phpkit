@@ -59,15 +59,16 @@ type Graph struct {
 	fileUses *fileUses
 	// texts are what the strings of each file name, once somebody asked for that.
 	texts map[string][]inward
-	// read is the first edge that no file has by itself: what triggers lead to, and what files
-	// that are no PHP say.
-	read edgeID
+	// unjoined are the files whose triggers are to be joined with what is registered, with what they registered when all
+	// were, unless all are to be joined anew.
+	unjoined  map[string][]registeredCall
+	joinsAnew bool
 	// updated tells that the edges may be in another order than the files.
 	updated bool
 }
 
 func (s *Session) Graph() *Graph {
-	g := &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]uint32{}}
+	g := &Graph{s: s, files: map[string][]edgeRange{}, triggered: map[string][]edgeRange{}, unjoined: map[string][]registeredCall{}, joinsAnew: true, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]uint32{}}
 	g.known.codes, g.declaring = &g.codes, s.Read
 	return g
 }
@@ -326,9 +327,6 @@ func (g *Graph) reading(path string, use func(in *codex.Codebase)) {
 // Update takes in a change of the session, of which it gave the Change. Only the files that this
 // names are read again.
 func (g *Graph) Update(c Change) {
-	if g.into != nil {
-		g.cut(g.read)
-	}
 	for path := range g.others {
 		g.forget(path)
 	}
@@ -346,6 +344,7 @@ func (g *Graph) Update(c Change) {
 		g.templates = named
 	}
 	if c.Declares {
+		g.joinsAnew = true
 		var others []bool
 		g.s.Read(func(in Declarations) { others = g.known.renew(in) })
 		for path, asked := range g.asked {
@@ -365,7 +364,11 @@ func (g *Graph) Update(c Change) {
 }
 
 func (g *Graph) forget(path string) {
+	if _, before := g.unjoined[path]; !before {
+		g.unjoined[path] = g.told[path].registered
+	}
 	delete(g.files, path)
+	delete(g.triggered, path)
 	delete(g.told, path)
 	delete(g.own, path)
 	delete(g.texts, path)
@@ -378,7 +381,7 @@ func (g *Graph) hold(path string, found *foundEdges) {
 		g.files[path] = nil
 		return
 	}
-	g.take(path, found)
+	g.take(g.files, path, found)
 	if len(found.asked) > 0 {
 		g.asked[path] = slices.AppendSeq(make([]uint32, 0, len(found.asked)), maps.Keys(found.asked))
 	}
@@ -573,7 +576,7 @@ func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 	f.mayAny(named, at, ByName, causeOf(use.Kind))
 }
 
-func (f *fileEdges) leadsTo(e *packedEdge, to Code) bool {
+func (f *fileEdges) leadsTo(e packedEdge, to Code) bool {
 	switch e.end {
 	case endCode:
 		return f.found.codes.all[e.to] == to
