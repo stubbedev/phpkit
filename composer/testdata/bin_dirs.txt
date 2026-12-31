@@ -1,0 +1,7 @@
+# Name, manifest and the BinDir that Locate reports, then environment variables and values.
+default {} vendor/bin
+"below the vendor dir" `{"config": {"vendor-dir": "deps"}}` deps/bin
+"of its own" `{"config": {"bin-dir": "tools"}}` tools
+"both" `{"config": {"vendor-dir": "deps", "bin-dir": "{$vendor-dir}/run"}}` deps/run
+"out of the project" `{"config": {"bin-dir": "/opt/bin"}}` /opt/bin
+"env" `{"config": {"bin-dir": "tools"}}` run COMPOSER_BIN_DIR run

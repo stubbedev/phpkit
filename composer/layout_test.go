@@ -47,6 +47,8 @@ const (
 	entryLink           = "link"
 	errUnknownEntry     = "%s: unknown entry kind %q"
 	errSymlinkLayout    = "%s: dir %s, manifest %s, lock %s, vendor %s"
+	binDirCases         = "bin_dirs.txt"
+	errBinDir           = "%s: %s, %v"
 	errSymlinkLocate    = "%s: %v"
 )
 
@@ -277,6 +279,19 @@ func TestSymlinkLayouts(t *testing.T) {
 		if layout.Dir != abs(c.fields[3]) || layout.Manifest != abs(c.fields[4]) || layout.Lock() != abs(c.fields[5]) || layout.VendorDir != abs(c.fields[6]) {
 			t.Errorf(errSymlinkLayout, name, layout.Dir, layout.Manifest, layout.Lock(), layout.VendorDir)
 		}
+	}
+}
+
+func TestBinDirs(t *testing.T) {
+	for _, c := range envCases(t, binDirCases, 3) {
+		layout, err := composer.Locate(host(fstest.MapFS{composer.ManifestFile: file(c.fields[1])}, c.env), projectDir)
+		if err != nil || layout.BinDir != abs(c.fields[2]) {
+			t.Errorf(errBinDir, c.fields[0], layout.BinDir, err)
+		}
+	}
+	bare, err := composer.Bare(host(fstest.MapFS{}, nil), projectDir)
+	if err != nil || bare.Layout().BinDir != abs(composer.BinDir) {
+		t.Errorf(errBinDir, binDirCases, bare.Layout().BinDir, err)
 	}
 }
 

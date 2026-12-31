@@ -24,6 +24,7 @@ const (
 	manifestExtension   = ".json"
 	lockExtension       = ".lock"
 	defaultVendorDir    = "vendor"
+	defaultBinDir       = "bin"
 	cacheSubdir         = "cache"
 	userHomePrefix      = "~" + slash
 	slash               = token.TextPathSeparator
@@ -35,8 +36,10 @@ var envReference = lazyRegexp(envReferencePattern)
 
 // Layout is where Composer keeps the files of a project.
 type Layout struct {
-	Dir             string
-	VendorDir       string
+	Dir       string
+	VendorDir string
+	// BinDir has the programs of the packages.
+	BinDir          string
 	Manifest        string
 	GlobalConfig    string
 	globalAuth      string
@@ -144,7 +147,7 @@ func locate(host Host, dir string) (Layout, manifest, *physicalPaths, error) {
 	if err := l.mergeProject(filepath.Join(filepath.Dir(realManifest), authFile)); err != nil {
 		return Layout{}, m, nil, err
 	}
-	vendorDir, err := l.vendorDir()
+	vendorDir, err := l.directory(keyVendorDir)
 	if err != nil {
 		return Layout{}, m, nil, err
 	}
@@ -157,11 +160,15 @@ func locate(host Host, dir string) (Layout, manifest, *physicalPaths, error) {
 	if err := l.createInstallers(); err != nil {
 		return Layout{}, m, nil, err
 	}
+	binDir, err := l.directory(keyBinDir)
+	if err != nil {
+		return Layout{}, m, nil, err
+	}
 	if err := l.checkGlobalComposer(created, filepath.Dir(name)); err != nil {
 		return Layout{}, m, nil, err
 	}
 	layout := Layout{
-		Dir: l.dir, VendorDir: vendorDir, Manifest: name, GlobalConfig: l.global,
+		Dir: l.dir, VendorDir: vendorDir, BinDir: binDir, Manifest: name, GlobalConfig: l.global,
 		globalAuth: l.globalAuth, localAuth: l.localAuth, cafile: l.cafile, capath: l.capath, globalManifest: l.globalManifest,
 		globalLocalAuth: l.globalLocalAuth, globalCafile: l.globalCafile, globalCapath: l.globalCapath,
 	}
@@ -206,8 +213,8 @@ func (l *locator) manifestName() (string, bool, error) {
 	return filepath.Join(dir, v[at+1:]), true, err
 }
 
-func (l *locator) vendorDir() (string, error) {
-	dir, err := l.setting(keyVendorDir)
+func (l *locator) directory(key string) (string, error) {
+	dir, err := l.setting(key)
 	if err != nil || configURL().MatchString(dir) {
 		return dir, err
 	}

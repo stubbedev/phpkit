@@ -64,7 +64,7 @@ func (l *locator) reachGlobalRootPackage(global *locator) (bool, error) {
 	if err := global.mergeAuthEnv(); err != nil {
 		return false, err
 	}
-	if _, err := global.vendorDir(); err != nil {
+	if _, err := global.directory(keyVendorDir); err != nil {
 		return false, fmt.Errorf(errInFile, l.globalManifest, err)
 	}
 	disabled, err := global.get(keyDisableTLS)

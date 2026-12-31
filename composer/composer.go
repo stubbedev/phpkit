@@ -135,7 +135,8 @@ func Bare(host Host, dir string) (*Autoload, error) {
 	if err != nil {
 		return nil, err
 	}
-	layout := Layout{Dir: dir, VendorDir: filepath.Join(dir, defaultVendorDir), Manifest: filepath.Join(dir, ManifestName)}
+	vendorDir := filepath.Join(dir, defaultVendorDir)
+	layout := Layout{Dir: dir, VendorDir: vendorDir, BinDir: filepath.Join(vendorDir, defaultBinDir), Manifest: filepath.Join(dir, ManifestName)}
 	a := &Autoload{source: Manifest, layout: layout, psr4At: map[string]int{}, classMap: map[string]string{}}
 	return a, a.followLinks(paths)
 }

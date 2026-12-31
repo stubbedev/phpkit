@@ -3,6 +3,7 @@ package composer
 const (
 	ManifestFile     = ManifestName
 	VendorDir        = defaultVendorDir
+	BinDir           = defaultVendorDir + slash + defaultBinDir
 	GeneratedDir     = generatedDir
 	PSR4File         = psr4File
 	PSR0File         = psr0File
