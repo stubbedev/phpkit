@@ -65,6 +65,8 @@ type Graph struct {
 	joinsAnew bool
 	// updated tells that the edges may be in another order than the files.
 	updated bool
+	// paths are the files that were read, in the order that their edges are to have.
+	paths []string
 }
 
 func (s *Session) Graph() *Graph {
@@ -377,10 +379,10 @@ func (g *Graph) forget(path string) {
 	if _, before := g.unjoined[path]; !before {
 		g.unjoined[path] = g.told[path].registered
 	}
-	delete(g.files, path)
-	delete(g.triggered, path)
+	g.drop(g.files, path)
+	g.drop(g.triggered, path)
 	delete(g.told, path)
-	delete(g.own, path)
+	g.disown(path)
 	delete(g.texts, path)
 	delete(g.asked, path)
 }

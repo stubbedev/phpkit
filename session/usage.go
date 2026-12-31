@@ -1,7 +1,9 @@
 package session
 
 import (
+	"cmp"
 	"context"
+	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -42,27 +44,26 @@ func (u *usage) mayHold(use analyzer.Use, of Symbol) bool {
 	return members == nil || members[of]
 }
 
-// mayUse gives the places among the uses of what is not all known of those that may be of a symbol.
-func (u *usage) mayUse(of Symbol) (open []uint32) {
-	for _, uses := range u.into.unnamed {
-		if u.mayBe(uses.use, of) {
-			open = append(open, uses.in...)
-		}
-	}
+// mayUse gives the uses of what is not all known that may be of a symbol, by file and in the order of its code.
+func (u *usage) mayUse(of Symbol) []edgeID {
+	open := slices.Collect(u.into.openTo(func(use analyzer.Use) bool { return u.mayBe(use, of) }))
 	for _, name := range namesFor(of) {
-		open = append(open, u.namedUses(name, of)...)
+		open = slices.AppendSeq(open, u.namedUses(name, of))
 	}
-	slices.Sort(open)
+	slices.SortFunc(open, func(x, y edgeID) int {
+		return cmp.Or(cmp.Compare(u.codes.path(u.edges.at(x).from), u.codes.path(u.edges.at(y).from)), cmp.Compare(x, y))
+	})
 	return open
 }
 
-func (u *usage) namedUses(name string, of Symbol) (open []uint32) {
-	for _, at := range u.into.named[name] {
-		if u.mayBe(u.uses.all[u.edges.at(u.into.open[at]).to], of) {
-			open = append(open, at)
+func (u *usage) namedUses(name string, of Symbol) iter.Seq[edgeID] {
+	return func(yield func(edgeID) bool) {
+		for id := range u.into.openOf(name) {
+			if u.mayBe(u.uses.all[u.edges.at(id).to], of) && !yield(id) {
+				return
+			}
 		}
 	}
-	return open
 }
 
 func (u *usage) mayBe(use analyzer.Use, of Symbol) bool {

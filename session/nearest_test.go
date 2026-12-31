@@ -9,6 +9,7 @@ import (
 
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -19,8 +20,9 @@ const (
 	fewTargets         = 2
 	stepText           = "%d %v %s %v"
 	moreText           = "%s, %d more"
-	addedLine          = "\n"
-	errOrderDiffers    = "%s: after files were read again the order is\n%s\nand in a new graph\n%s"
+	openText           = "%s %v %d %v"
+	mostEmptied        = 12
+	errTurnedDiffers   = "%s with %d bytes: the graph that was there gives\n%s\nand a new one\n%s"
 )
 
 func arrivalTexts(arrivals iter.Seq[session.Arrival]) (lines []string) {
@@ -66,11 +68,11 @@ func TestNearestUsesAreThoseOfTheSteps(t *testing.T) {
 	})
 }
 
-// nearestText gives the steps to the code of some files, and their uses with how many each leaves out, as they come.
-func nearestText(t *testing.T, g *session.Graph, paths []string) (lines []string) {
+// nearestText gives the steps to some code, their uses with how many each leaves out, and what may use them.
+func nearestText(t *testing.T, g *session.Graph, asked [][]session.Code) (lines []string) {
 	t.Helper()
-	for _, path := range paths {
-		found, err := g.To(t.Context(), session.Limit{ByName: true}, g.In(path)...)
+	for _, of := range asked {
+		found, err := g.To(t.Context(), session.Limit{ByName: true}, of...)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -82,33 +84,48 @@ func nearestText(t *testing.T, g *session.Graph, paths []string) (lines []string
 			uses = append(uses, fmt.Sprintf(moreText, fmt.Sprintf(arrivalText, a.From, a.To, a.Path, a.Span, a.Node, a.Certainty, a.By, a.Kind, a.On), more))
 		}
 		slices.Sort(uses)
-		lines = append(lines, uses...)
+		lines = append(append(lines, uses...), arrivalTexts(found.Arrivals())...)
+		for open := range found.Open() {
+			lines = append(lines, fmt.Sprintf(openText, open.Path, open.Span, open.To, open.Use))
+		}
 	}
 	return lines
 }
 
-// TestTheOrderOfStepsStandsWhenFilesAreReadAgain reads each file again, from the last to the first, which numbers all anew.
-func TestTheOrderOfStepsStandsWhenFilesAreReadAgain(t *testing.T) {
+// firstOther gives the first of some lines that is another one than that in its place.
+func firstOther(lines, than []string) string {
+	for i, line := range lines {
+		if i >= len(than) || line != than[i] {
+			return line
+		}
+	}
+	return token.TextNone
+}
+
+// TestAGraphIsAsANewOneWhenFilesAreReadAgain takes the code of one file after the other away and puts it back.
+func TestAGraphIsAsANewOneWhenFilesAreReadAgain(t *testing.T) {
 	inEachProject(t, func(t *testing.T, _ project.Root, s *session.Session) {
 		g, files := s.Graph(), s.Files()
-		asked := files[:min(mostAskedFiles, len(files))]
-		want := nearestText(t, g, asked)
-		for _, path := range slices.Backward(files) {
+		var asked [][]session.Code
+		for _, path := range files[:min(mostAskedFiles, len(files))] {
+			asked = append(asked, g.In(path))
+		}
+		nearestText(t, g, asked)
+		for _, path := range files[max(0, len(files)-mostEmptied):] {
 			src, err := s.Source(path)
 			if err != nil {
 				t.Fatal(err)
 			}
-			change, err := s.Set(path, src+addedLine)
-			if err != nil {
-				t.Fatal(err)
+			for _, now := range [...]string{token.TextNone, src} {
+				change, err := s.Set(path, now)
+				if err != nil {
+					t.Fatal(err)
+				}
+				g.Update(change)
+				if got, want := nearestText(t, g, asked), nearestText(t, s.Graph(), asked); !slices.Equal(got, want) {
+					t.Errorf(errTurnedDiffers, path, len(now), firstOther(got, want), firstOther(want, got))
+				}
 			}
-			g.Update(change)
-			if err := g.ReadAll(t.Context()); err != nil {
-				t.Fatal(err)
-			}
-		}
-		if got := nearestText(t, g, asked); !slices.Equal(got, want) {
-			t.Errorf(errOrderDiffers, asked, only(got, want), only(want, got))
 		}
 	})
 }

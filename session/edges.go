@@ -221,7 +221,8 @@ type graphEdges struct {
 	// triggered are the edges to what frameworks run where the code of each file has them do so.
 	triggered map[string][]edgeRange
 	// own are those that a framework makes without any code, by the file that says so, which they are from.
-	own map[string][]packedEdge
+	own    map[string][]packedEdge
+	turned turned
 }
 
 // take adds the edges of a file to those of files or triggered, sorted by the code that they are from.
@@ -243,6 +244,9 @@ func (g *graphEdges) take(to map[string][]edgeRange, path string, found *foundEd
 		ranges = append(ranges, in)
 	}
 	to[path] = ranges
+	if g.turned.edges != nil {
+		g.turned.read[path] = struct{}{}
+	}
 	if len(found.itself) == 0 {
 		return
 	}
@@ -251,7 +255,7 @@ func (g *graphEdges) take(to map[string][]edgeRange, path string, found *foundEd
 		own[i] = g.renumber(e, found, &known)
 		own[i].from = from
 	}
-	g.own[path] = own
+	g.own[path], g.turned.itself = own, true
 }
 
 // arrange puts the edges in the order of the files, without those of a file that is gone.
@@ -314,131 +318,6 @@ func (g *graphEdges) from(code Code) func(yield func(edgeID) bool) {
 	}
 }
 
-// inwardEdges are the edges of all files by what they lead to, and what a framework runs by itself.
-type inwardEdges struct {
-	itself map[uint32][]packedEdge
-	// direct are the edges to each code, and fanned what it is of the fans that are used.
-	direct grouped[edgeID]
-	fanned grouped[fanMember]
-	// fans are the uses of each fan.
-	fans grouped[edgeID]
-	// open are the uses of what is not all known. Those that may be of a member of one name are
-	// in named, by the name in lower case, and the others in unnamed, by their places in open.
-	open    []edgeID
-	named   map[string][]uint32
-	unnamed []openUses
-}
-
-// fanMember is a place among the members of the fan of a number.
-type fanMember struct{ fan, at uint32 }
-
-// openUses are the uses that say the same.
-type openUses struct {
-	use analyzer.Use
-	in  []uint32
-}
-
-// turn finds the edges by what they lead to, in the order of the files that are given.
-func (g *graphEdges) turn(paths []string) *inwardEdges {
-	in := &inwardEdges{itself: map[uint32][]packedEdge{}, direct: groups[edgeID](g.codes.len()), fanned: groups[fanMember](g.codes.len()), named: map[string][]uint32{}, fans: groups[edgeID](len(g.fans.all))}
-	for _, path := range paths {
-		for _, one := range g.own[path] {
-			if !slices.Contains(in.itself[one.to], one) {
-				in.itself[one.to] = append(in.itself[one.to], one)
-			}
-		}
-	}
-	waiting := make([]bool, len(g.fans.all))
-	for _, e := range g.edges.all() {
-		switch e.end {
-		case endCode:
-			in.direct.count(e.to)
-		case endFan:
-			in.fans.count(e.to)
-			if waiting[e.to] {
-				continue
-			}
-			waiting[e.to] = true
-			for _, to := range g.fans.all[e.to].members {
-				in.fanned.count(to.code)
-			}
-		}
-	}
-	in.direct.arrange()
-	in.fans.arrange()
-	in.fanned.arrange()
-	unnamed := map[analyzer.Use]int{}
-	for _, path := range paths {
-		for of := range g.ranges(path) {
-			for id := of.first; id < of.end; id++ {
-				switch e := g.edges.at(id); e.end {
-				case endCode:
-					in.direct.put(e.to, id)
-				case endFan:
-					in.fans.put(e.to, id)
-					if !waiting[e.to] {
-						continue
-					}
-					waiting[e.to] = false
-					for i, to := range g.fans.all[e.to].members {
-						in.fanned.put(to.code, fanMember{e.to, uint32(i)})
-					}
-				case endOpen:
-					in.opened(g.uses.all[e.to], id, unnamed)
-				}
-			}
-		}
-	}
-	return in
-}
-
-func (in *inwardEdges) opened(use analyzer.Use, id edgeID, unnamed map[analyzer.Use]int) {
-	at := uint32(len(in.open))
-	in.open = append(in.open, id)
-	if name, ok := oneName(use); ok {
-		in.named[name] = append(in.named[name], at)
-		return
-	}
-	use.Closure, use.Leading = 0, 0
-	i, known := unnamed[use]
-	if !known {
-		i, unnamed[use] = len(in.unnamed), len(in.unnamed)
-		in.unnamed = append(in.unnamed, openUses{use: use})
-	}
-	in.unnamed[i].in = append(in.unnamed[i].in, at)
-}
-
-func (g *graphEdges) directly(in *inwardEdges, code Code) []edgeID {
-	of, known := g.codes.find(code)
-	if !known || int(of) >= in.direct.len() {
-		return nil
-	}
-	return in.direct.of(of)
-}
-
-// among gives where some code is among the members of the fans that are used.
-func (g *graphEdges) among(in *inwardEdges, code Code) []fanMember {
-	of, known := g.codes.find(code)
-	if !known || int(of) >= in.fanned.len() {
-		return nil
-	}
-	return in.fanned.of(of)
-}
-
-// used tells whether anything uses some code. A fan is only among those of its members when something uses it.
-func (in *inwardEdges) used(g *graphEdges, code Code) bool {
-	return len(g.itself(in, code))+len(g.directly(in, code))+len(g.among(in, code)) > 0
-}
-
-// itself gives the uses of some code that no code of the project has a part in.
-func (g *graphEdges) itself(in *inwardEdges, code Code) []packedEdge {
-	of, known := g.codes.find(code)
-	if !known {
-		return nil
-	}
-	return in.itself[of]
-}
-
 // arrived is an edge as one of what it may lead to has it: a member of a fan has a certainty and a kind of its own, and
 // the node may be that of another edge from the same place. Itself is set in place of the edge where no code of the
 // project has a part in it.
@@ -473,18 +352,22 @@ func (p packedEdge) place() usePlace { return usePlace{p.from, p.at} }
 // add finds the uses of some code. Of several from one place to it, of which one is of a fan, the one
 // stands that says the most.
 func (a *arrivals) add(code Code) {
-	itself := a.g.itself(a.in, code)
+	of, known := a.g.codes.find(code)
+	if !known {
+		return
+	}
+	itself := a.in.itself[of]
 	for i := range itself {
 		one := &itself[i]
 		a.uses = append(a.uses, arrived{itself: one, node: one.node, certainty: one.certainty, kind: one.kind})
 	}
 	first := len(a.uses)
-	for _, id := range a.g.directly(a.in, code) {
+	for id := range a.in.directly(of) {
 		e := a.g.edges.at(id)
 		a.uses = append(a.uses, arrived{edge: id, node: e.node, certainty: e.certainty, kind: e.kind})
 	}
-	fanned := a.g.among(a.in, code)
-	if len(fanned) == 0 {
+	a.fans = a.g.inOrder(a.in, of, a.fans[:0])
+	if len(a.fans) == 0 {
 		return
 	}
 	if a.known == nil {
@@ -497,7 +380,6 @@ func (a *arrivals) add(code Code) {
 			a.known[at] = uint32(first + i)
 		}
 	}
-	a.fans = a.g.inOrder(a.in, fanned, a.fans[:0])
 	for _, one := range a.fans {
 		use, at := a.g.ofFan(one.id, one.member), a.g.edges.at(one.id).place()
 		before, twice := a.known[at]
@@ -577,10 +459,10 @@ type fanUse struct {
 }
 
 // inOrder gives the uses of the fans in the order in which they were read.
-func (g *graphEdges) inOrder(in *inwardEdges, fanned []fanMember, uses []fanUse) []fanUse {
-	for _, of := range fanned {
+func (g *graphEdges) inOrder(in *inwardEdges, code uint32, uses []fanUse) []fanUse {
+	for of := range in.among(code) {
 		member := &g.fans.all[of.fan].members[of.at]
-		for _, id := range in.fans.of(of.fan) {
+		for id := range in.fan(of.fan) {
 			uses = append(uses, fanUse{id, member})
 		}
 	}

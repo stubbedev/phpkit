@@ -3,6 +3,7 @@ package session
 import (
 	"cmp"
 	"context"
+	"iter"
 	"slices"
 	"strings"
 
@@ -33,7 +34,7 @@ type Dependent struct {
 // that may lead to a file is taken to do so, so code that is not there does not need the files unless
 // something outside of the project has it do so. The error is that of ctx.
 func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths ...string) ([]Dependent, error) {
-	if err := g.ReadAll(ctx); err != nil {
+	if err := g.readWhole(ctx); err != nil {
 		return nil, err
 	}
 	if g.fileUses == nil {
@@ -151,15 +152,6 @@ func compareInward(x, y inward) int {
 	return int(x.at.Start) - int(y.at.Start)
 }
 
-// oneName gives the name, in lower case, of the member that an unresolved use is of where that is known.
-func oneName(use analyzer.Use) (string, bool) {
-	switch use.Why {
-	case analyzer.UnknownValue, analyzer.UnknownHeld, analyzer.UnknownName:
-		return token.ToLowerASCII(use.Method), use.Method != token.TextNone
-	}
-	return token.TextNone, false
-}
-
 // readStrings finds the classes that strings name, which something outside of the project may make, and
 // the templates that a call may render whose types do not tell what it is of.
 func (l *fileUses) readStrings(ctx context.Context) error {
@@ -266,7 +258,7 @@ func (d *dependents) follow(path string, by int) {
 		d.open = slices.DeleteFunc(d.open, func(uses openUses) bool {
 			leads := d.g.mayBe(uses.use, code.Symbol)
 			if leads {
-				d.adds(uses.in, by)
+				d.adds(d.g.into.at(uses.in), by)
 			}
 			return leads
 		})
@@ -276,10 +268,10 @@ func (d *dependents) follow(path string, by int) {
 	}
 }
 
-// adds adds uses by their places among those of what is not all known.
-func (d *dependents) adds(open []uint32, by int) {
-	for _, at := range open {
-		use := d.g.inward(d.g.into.open[at])
+// adds adds uses of what is not all known.
+func (d *dependents) adds(open iter.Seq[edgeID], by int) {
+	for id := range open {
+		use := d.g.inward(id)
 		d.add(use, by, use.open.Why)
 	}
 }

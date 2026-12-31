@@ -158,16 +158,20 @@ func (w *toward) follow(i int) {
 	}
 	w.steps[i].Beyond = false
 	for _, code := range usedAs(step.Code) {
-		for _, id := range w.u.directly(w.u.into, code) {
+		number, known := w.u.codes.find(code)
+		if !known {
+			continue
+		}
+		for id := range w.u.into.directly(number) {
 			w.use(id, step.Depth, step.Certainty)
 		}
-		for _, of := range w.u.among(w.u.into, code) {
+		for of := range w.u.into.among(number) {
 			certainty := max(step.Certainty, w.u.fans.all[of.fan].members[of.at].certainty)
 			if before, followed := w.fans[of.fan]; followed && before <= certainty {
 				continue
 			}
 			w.fans[of.fan] = certainty
-			for _, id := range w.u.into.fans.of(of.fan) {
+			for id := range w.u.into.fan(of.fan) {
 				w.use(id, step.Depth, certainty)
 			}
 		}
@@ -260,7 +264,11 @@ func (c Callers) Nearest(most int) iter.Seq2[Arrival, int] {
 				if code != step.Code {
 					n.makes[code] = append(n.makes[code], i)
 				}
-				itself := c.u.itself(c.u.into, code)
+				number, known := c.u.codes.find(code)
+				if !known {
+					continue
+				}
+				itself := c.u.into.itself[number]
 				for at := range itself {
 					one := &itself[at]
 					n.uses = append(n.uses, nearArrival{itself: one, node: one.node, certainty: one.certainty, kind: one.kind, step: i})
@@ -419,8 +427,8 @@ func (c Callers) Open() iter.Seq[Unresolved] {
 			if step.Beyond {
 				continue
 			}
-			for _, at := range c.u.mayUse(step.Symbol) {
-				use := c.u.inward(c.u.into.open[at])
+			for _, id := range c.u.mayUse(step.Symbol) {
+				use := c.u.inward(id)
 				if !yield(Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open}) {
 					return
 				}
@@ -450,13 +458,37 @@ func (g *Graph) ReadAll(ctx context.Context) error {
 	g.gather(paths)
 	g.joinsAnew = g.joinsAnew || g.registersOther()
 	if g.joinsAnew {
-		clear(g.triggered)
-	}
-	if g.updated {
-		g.arrange(paths)
+		for path := range g.triggered {
+			g.drop(g.triggered, path)
+		}
 	}
 	g.join()
-	g.into = g.turn(paths)
+	g.paths = paths
+	if g.turned.few(g.edges.count) {
+		g.into = g.turnSince(paths)
+		return nil
+	}
+	g.turnAll()
+	return nil
+}
+
+// turnAll puts the edges in the order of the files, and finds all of them by what they lead to.
+func (g *Graph) turnAll() {
+	if g.updated {
+		g.arrange(g.paths)
+		g.updated = false
+	}
+	g.into = g.turn(g.paths)
+}
+
+// readWhole is ReadAll for who goes over all edges, which are only those that stand once they are arranged.
+func (g *Graph) readWhole(ctx context.Context) error {
+	if err := g.ReadAll(ctx); err != nil {
+		return err
+	}
+	if g.into.since != nil {
+		g.turnAll()
+	}
 	return nil
 }
 

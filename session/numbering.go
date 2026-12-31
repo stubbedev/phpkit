@@ -152,7 +152,13 @@ func (g *grouped[T]) put(of uint32, value T) {
 	g.first[of+1]++
 }
 
-func (g *grouped[T]) of(number uint32) []T { return g.all[g.first[number]:g.first[number+1]] }
+// of gives the group of a number, which has nothing where the number came after them.
+func (g *grouped[T]) of(number uint32) []T {
+	if int(number) >= g.len() {
+		return nil
+	}
+	return g.all[g.first[number]:g.first[number+1]]
+}
 
 // len gives how many groups there are.
 func (g *grouped[T]) len() int { return len(g.first) - 2 }

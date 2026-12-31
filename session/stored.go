@@ -219,7 +219,7 @@ func (s *usage) restore(r *restoring) {
 	for i, of := range unnamed {
 		in.unnamed = append(in.unnamed, openUses{use: use(of), in: cut(&uncertain, counts[i])})
 	}
-	s.into = in
+	s.into, s.turned = in, turned{edges: in, count: s.edges.count, read: map[string]struct{}{}}
 }
 
 func restoreRanges(r *restoring, names []string) map[string][]edgeRange {
