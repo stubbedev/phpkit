@@ -31,6 +31,7 @@ const (
 	lineEntry   = "entry %s\n"
 	lineOpen    = "open %s to %s\n"
 	subject     = " %s"
+	errBroken   = "what is run and not there is %v, and by all that is run %v"
 )
 
 // Check compares what frameworks run of the code of a project, by the place that has it run, with
@@ -84,8 +85,15 @@ func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, call := range calls {
-		if call.Runs.Path == token.TextNone && !strings.HasPrefix(slashed(call.Path), vendorDir) {
+	broken, err := g.Broken(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := slices.DeleteFunc(calls, func(call session.Call) bool { return call.Runs.Path != token.TextNone }); !slices.Equal(broken, want) {
+		t.Errorf(errBroken, broken, want)
+	}
+	for _, call := range broken {
+		if !strings.HasPrefix(slashed(call.Path), vendorDir) {
 			lines = append(lines, fmt.Sprintf(lineMissing, name(call.Runs), place(t, call.Location, slashed), call.Kind, call.On))
 		}
 	}

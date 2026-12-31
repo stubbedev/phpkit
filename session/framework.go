@@ -456,17 +456,31 @@ type Call struct {
 // actions, the commands, the listeners. What Runs has no Path where the project has no such code, as
 // where a route names a method that is gone.
 func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
+	return g.callsOf(ctx, func(Code) bool { return true })
+}
+
+// Broken gives those of the Calls that run what the project does not have.
+func (g *Graph) Broken(ctx context.Context) ([]Call, error) {
+	return g.callsOf(ctx, func(runs Code) bool { return runs.Path == token.TextNone })
+}
+
+func (g *Graph) callsOf(ctx context.Context, wanted func(runs Code) bool) ([]Call, error) {
 	if err := g.readWhole(ctx); err != nil {
 		return nil, err
 	}
-	calls := slices.Clone(g.missing)
+	var calls []Call
+	for _, call := range g.missing {
+		if wanted(call.Runs) {
+			calls = append(calls, call)
+		}
+	}
 	add := func(path string, e graphEdge) {
-		if e.by == Framework && !e.isOpen() && e.to.Symbol.Kind != SymbolClass {
+		if e.by == Framework && !e.isOpen() && e.to.Symbol.Kind != SymbolClass && wanted(e.to) {
 			calls = append(calls, Call{Location{path, e.at}, e.kind, e.on, e.to, e.certainty})
 		}
 	}
 	for _, r := range g.registered {
-		if r.Leads == nil {
+		if r.Leads == nil && wanted(r.to) {
 			calls = append(calls, Call{Location{r.path, r.At}, r.Kind, r.On, r.to, r.Certainty})
 		}
 	}
