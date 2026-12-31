@@ -130,12 +130,12 @@ type toward struct {
 	steps []Caller
 	at    map[Code]int
 	// fans has how sure the way was by which each was followed. Another way only tells more if it is surer.
-	fans map[*fan]Certainty
+	fans map[uint32]Certainty
 	next []int
 }
 
 func (g *Graph) toward(ctx context.Context, limit Limit, of []Code) (toward, error) {
-	w := toward{g: g, limit: limit, at: map[Code]int{}, fans: map[*fan]Certainty{}}
+	w := toward{g: g, limit: limit, at: map[Code]int{}, fans: map[uint32]Certainty{}}
 	if err := g.readAll(ctx); err != nil {
 		return w, err
 	}
@@ -181,12 +181,12 @@ func (w *toward) follow(i int) {
 			w.use(id, step.Depth, step.Certainty)
 		}
 		for _, of := range w.g.into.fanned[code] {
-			certainty := max(step.Certainty, of.members[of.at].certainty)
+			certainty := max(step.Certainty, w.g.fans.all[of.fan].members[of.at].certainty)
 			if before, followed := w.fans[of.fan]; followed && before <= certainty {
 				continue
 			}
 			w.fans[of.fan] = certainty
-			for _, id := range of.uses {
+			for _, id := range w.g.into.fans[of.fan] {
 				w.use(id, step.Depth, certainty)
 			}
 		}
@@ -292,6 +292,10 @@ func (g *Graph) readAll(ctx context.Context) error {
 	if err := g.readFiles(ctx, slices.Clone(paths)); err != nil {
 		return err
 	}
+	if g.updated {
+		g.arrange(paths)
+	}
+	g.read = edgeID(len(g.edges))
 	others, err := g.readOthers()
 	if err != nil {
 		return err
@@ -301,6 +305,7 @@ func (g *Graph) readAll(ctx context.Context) error {
 			paths = append(paths, path)
 		}
 	}
+	g.gather(paths)
 	g.join()
 	g.into = g.turn(paths, g.itself)
 	return nil

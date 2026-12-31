@@ -55,10 +55,10 @@ func causeOf(kind analyzer.UseKind) Cause {
 
 // framework is what a Graph knows of what frameworks run.
 type framework struct {
-	// registered are the calls that wait for a trigger, and asked the triggers of each file until
-	// they are joined.
+	// told is what each file that was read tells. The rest is that of all files, once all are read.
+	told map[string]frameworkFile
+	// registered are the calls that wait for a trigger.
 	registered []registeredCall
-	asked      map[string][]asking
 	// itself are the calls that need no code.
 	itself []inward
 	joined bool
@@ -114,7 +114,7 @@ func (g *Graph) frameworkOf(f *fileEdges) (found frameworkFile) {
 	s := g.s
 	in := calling.Reading{
 		File:   phpfile.New(f.seen.Scan.Path(), f.seen.Src, f.seen.Tree, f.seen.Names),
-		Result: f.seen.Result, Scan: f.seen.Scan, Declared: s.codebase,
+		Result: f.seen.Result, Scan: f.seen.Scan, Declared: f.in,
 	}
 	f.pairs(in)
 	f.lacking(in)
@@ -215,7 +215,7 @@ func (f *fileEdges) lacking(in calling.Reading) {
 			return true
 		}
 		for _, class := range in.Lacking(c) {
-			overrides := f.fans.of(fanKey{class: class, kind: symbols.Method, name: c.Name}, f.in)
+			overrides := f.fan(fanKey{class: class, kind: symbols.Method, name: c.Name})
 			if len(overrides.members) == 0 && within {
 				f.runsAny(n, c, f.having(c.Name), ByName)
 				continue
@@ -235,7 +235,7 @@ func (f *fileEdges) runsAny(n ast.Node, c calling.Called, methods *fan, certaint
 }
 
 func (f *fileEdges) having(method string) *fan {
-	return f.fans.of(fanKey{name: method, kind: symbols.Method}, f.in)
+	return f.fan(fanKey{name: method, kind: symbols.Method})
 }
 
 // boundProperty opens a property of $this in a closure that the class around it lacks, or that may be of
@@ -377,14 +377,34 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 
 // registers takes what a file tells of a framework.
 func (g *Graph) registers(path string, found frameworkFile) {
-	g.registered = append(g.registered, found.registered...)
-	g.itself = append(g.itself, found.itself...)
-	g.missing = append(g.missing, found.missing...)
-	if found.acts {
-		g.acting = append(g.acting, path)
+	if found.tells() {
+		g.told[path] = found
 	}
-	if len(found.asked) > 0 {
-		g.asked[path] = found.asked
+}
+
+func (f *frameworkFile) tells() bool {
+	return f.acts || len(f.registered)+len(f.asked)+len(f.itself)+len(f.missing) > 0
+}
+
+// rendersNamed tells whether the file names a template to render.
+func (f *frameworkFile) rendersNamed() bool {
+	return slices.ContainsFunc(f.asked, func(a asking) bool { return a.Kind == calling.Template })
+}
+
+// gather brings together what the files tell.
+func (g *Graph) gather(paths []string) {
+	g.registered, g.itself, g.missing, g.acting = nil, nil, nil, nil
+	for _, path := range paths {
+		told, ok := g.told[path]
+		if !ok {
+			continue
+		}
+		g.registered = append(g.registered, told.registered...)
+		g.itself = append(g.itself, told.itself...)
+		g.missing = append(g.missing, told.missing...)
+		if told.acts {
+			g.acting = append(g.acting, path)
+		}
 	}
 }
 
@@ -392,7 +412,7 @@ func (g *Graph) registers(path string, found frameworkFile) {
 // such step has the whole project read.
 func (g *Graph) answer(ctx context.Context, steps []Step) error {
 	asks := func(step Step) bool {
-		return slices.ContainsFunc(g.asked[step.Path], func(a asking) bool { return a.of == step.Symbol })
+		return slices.ContainsFunc(g.told[step.Path].asked, func(a asking) bool { return a.of == step.Symbol })
 	}
 	if g.joined || !slices.ContainsFunc(steps, asks) {
 		return nil
@@ -416,8 +436,8 @@ func (g *Graph) join() {
 			return token.EqualFoldASCII(class, of) || ok && k.Extends(of)
 		}
 		found := newFoundEdges()
-		for _, path := range slices.Sorted(maps.Keys(g.asked)) {
-			for _, a := range g.asked[path] {
+		for _, path := range slices.Sorted(maps.Keys(g.told)) {
+			for _, a := range g.told[path].asked {
 				if answers := j.answersOf(a.Trigger); len(answers.members) > 0 {
 					found.add(a.of, graphEdge{fan: answers, at: a.At, by: Framework, on: a.On})
 				}
@@ -562,10 +582,10 @@ func (g *Graph) readOthers() (paths []string, err error) {
 			if err := rule.Read(path, src, &read); err != nil {
 				return nil, fmt.Errorf(errCallsOf, path, err)
 			}
-			edges := fileEdges{path: path, found: newFoundEdges()}
+			edges := fileEdges{fans: &g.known, declared: g.s.codebase, path: path, found: newFoundEdges()}
 			var found frameworkFile
-			g.s.Read(func(in Declarations) {
-				edges.in = in
+			g.s.Read(func(Declarations) {
+				edges.in = g.s.codebase
 				found = edges.take(g.s.calls, read)
 			})
 			g.hold(path, edges.found)
@@ -678,10 +698,15 @@ func (g *Graph) nameTemplates() {
 	if g.templates != nil {
 		return
 	}
-	g.templates = map[templateName][]string{}
-	for _, path := range g.s.Files() {
-		for _, name := range g.s.names.ofTemplate(path) {
-			g.templates[name] = append(g.templates[name], path)
+	g.templates = g.s.templatesNamed()
+}
+
+func (s *Session) templatesNamed() map[templateName][]string {
+	named := map[templateName][]string{}
+	for _, path := range s.Files() {
+		for _, name := range s.names.ofTemplate(path) {
+			named[name] = append(named[name], path)
 		}
 	}
+	return named
 }

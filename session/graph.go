@@ -2,6 +2,7 @@ package session
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"sync"
 
@@ -45,21 +46,31 @@ func CodeAt(f *codex.File, offset uint32) Code {
 
 // Graph tells what code of the project may run and need, by what analyzer.Result.Uses gives.
 // It reads a file once that is reached and serves one goroutine. It tells of the project as it
-// is meanwhile: make another after a change.
+// is meanwhile: give it each change of the session, or make another.
 type Graph struct {
 	s     *Session
 	below map[string]map[Symbol]bool
 	graphEdges
 	framework
 	// into are the edges of all files the other way around, once somebody asked for that.
-	into     *inwardEdges
-	known    fans
-	spare    sync.Pool
+	into  *inwardEdges
+	spare sync.Pool
+	views sync.Pool
+	known fans
+	// asked are the fans that each file asked for, also those without members.
+	asked    map[string][]fanKey
 	fileUses *fileUses
+	// texts are what the strings of each file name, once somebody asked for that.
+	texts map[string][]inward
+	// read is the first edge that no file has by itself: what triggers lead to, and what files
+	// that are no PHP say.
+	read edgeID
+	// updated tells that the edges may be in another order than the files.
+	updated bool
 }
 
 func (s *Session) Graph() *Graph {
-	return &Graph{s: s, files: map[string][]edgeRange{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, asked: map[string][]asking{}, others: map[string]struct{}{}}
+	return &Graph{s: s, files: map[string][]edgeRange{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]frameworkFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
 }
 
 // Step is code that was reached, By another step from its Node. An entry has itself as By.
@@ -200,7 +211,7 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 	}
 	for from := 0; from < len(w.Steps); {
 		level := len(w.Steps)
-		if err := g.read(ctx, w.Steps[from:level]); err != nil {
+		if err := g.readSteps(ctx, w.Steps[from:level]); err != nil {
 			return Walk{}, err
 		}
 		if err := g.answer(ctx, w.Steps[from:level]); err != nil {
@@ -277,8 +288,8 @@ func codeIn(path string, f *codex.File) []Code {
 	return code
 }
 
-// read takes in the files of steps that are new.
-func (g *Graph) read(ctx context.Context, steps []Step) error {
+// readSteps takes in the files of steps that are new.
+func (g *Graph) readSteps(ctx context.Context, steps []Step) error {
 	var paths []string
 	asked := map[string]struct{}{}
 	for _, step := range steps {
@@ -304,9 +315,9 @@ func (g *Graph) readFiles(ctx context.Context, paths []string) error {
 		if err != nil {
 			return read{}
 		}
-		edges := fileEdges{fans: &g.known, path: paths[i], seen: seen, found: g.spare.Get().(*foundEdges)}
+		edges := fileEdges{fans: &g.known, declared: g.s.codebase, path: paths[i], seen: seen, found: g.spare.Get().(*foundEdges)}
 		var framework frameworkFile
-		g.s.Read(func(in Declarations) {
+		g.reading(paths[i], func(in *codex.Codebase) {
 			edges.in = in
 			edges.find()
 			framework = g.frameworkOf(&edges)
@@ -321,6 +332,72 @@ func (g *Graph) readFiles(ctx context.Context, paths []string) error {
 	return ctx.Err()
 }
 
+// reading lends the declarations of the project to who reads a file, and notes that the file rests on
+// what is asked of them, next to what its analysis asked.
+func (g *Graph) reading(path string, use func(in *codex.Codebase)) {
+	g.s.Read(func(Declarations) {
+		f, err := g.s.file(path)
+		if err != nil {
+			use(g.s.codebase)
+			return
+		}
+		view, held := g.views.Get().(*codex.Codebase)
+		if !held {
+			view = g.s.codebase.View(nil)
+		}
+		view.Keep(f.input.Asks)
+		use(view)
+		view.Keep(nil)
+		g.views.Put(view)
+	})
+}
+
+// Update takes in a change of the session, of which it gave the Change. Only the files that this
+// names are read again.
+func (g *Graph) Update(c Change) {
+	if g.into != nil {
+		g.cut(g.read)
+	}
+	for path := range g.others {
+		g.forget(path)
+	}
+	clear(g.others)
+	for _, path := range c.Files {
+		g.forget(path)
+	}
+	if named := g.s.templatesNamed(); g.templates != nil && !maps.EqualFunc(named, g.templates, slices.Equal[[]string]) {
+		for path := range g.told {
+			if told := g.told[path]; told.rendersNamed() {
+				g.forget(path)
+			}
+		}
+		clear(g.texts)
+		g.templates = named
+	}
+	var others map[fanKey]struct{}
+	g.s.Read(func(in Declarations) { others = g.known.renew(in) })
+	for path, asked := range g.asked {
+		if slices.ContainsFunc(asked, func(key fanKey) bool { _, other := others[key]; return other }) {
+			g.forget(path)
+		}
+	}
+	files := g.s.Files()
+	for path := range g.files {
+		if _, there := slices.BinarySearch(files, path); !there {
+			g.forget(path)
+		}
+	}
+	clear(g.below)
+	g.into, g.fileUses, g.joined, g.updated = nil, nil, false, true
+}
+
+func (g *Graph) forget(path string) {
+	delete(g.files, path)
+	delete(g.told, path)
+	delete(g.texts, path)
+	delete(g.asked, path)
+}
+
 // hold takes the edges of a file, of which there are none where it could not be read.
 func (g *Graph) hold(path string, found *foundEdges) {
 	if found == nil {
@@ -328,6 +405,9 @@ func (g *Graph) hold(path string, found *foundEdges) {
 		return
 	}
 	g.take(path, found)
+	if len(found.asked) > 0 {
+		g.asked[path] = slices.AppendSeq(make([]fanKey, 0, len(found.asked)), maps.Keys(found.asked))
+	}
 	found.reset()
 	g.spare.Put(found)
 }
@@ -340,12 +420,13 @@ type read struct {
 
 // fileEdges collects what each piece of code of a file leads to.
 type fileEdges struct {
-	fans   *fans
-	path   string
-	seen   Inspection
-	in     Declarations
-	around []codeAround
-	pieces []piece
+	fans *fans
+	path string
+	seen Inspection
+	// in notes what is asked of it, and declared does not.
+	in, declared *codex.Codebase
+	around       []codeAround
+	pieces       []piece
 	// arrays are those of two items, which can be callables.
 	arrays []ast.Array
 	found  *foundEdges
@@ -486,7 +567,7 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 	if runsNamed(at, f.seen.Src) {
 		return
 	}
-	overrides := f.fans.of(fanKey{class: use.Class, kind: of.Member.Kind(), name: of.Member.Name()}, f.in)
+	overrides := f.fan(fanKey{class: use.Class, kind: of.Member.Kind(), name: of.Member.Name()})
 	certainty := Possible
 	if len(overrides.members) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
 		certainty = Certain
@@ -503,7 +584,7 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 	named := &fan{}
 	if mayUse[SymbolMethod][written(use.Kind)] && use.Method != token.TextNone && (use.Why == analyzer.UnknownValue || use.Why == analyzer.UnknownHeld) {
-		named = f.fans.of(fanKey{name: use.Method, kind: symbols.Method, called: use.Kind == analyzer.UseCall}, f.in)
+		named = f.fan(fanKey{name: use.Method, kind: symbols.Method, called: use.Kind == analyzer.UseCall})
 	}
 	all := named.all
 	if closure, ok := f.in.Class(token.TextClosure); ok {
@@ -514,6 +595,15 @@ func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 		f.opens(use, at)
 	}
 	f.mayAny(named, at, ByName, causeOf(use.Kind))
+}
+
+// fan gives what is noted to have been asked for by its key, as what it is made of is much.
+func (f *fileEdges) fan(key fanKey) *fan {
+	if f.found.asked == nil {
+		f.found.asked = map[fanKey]struct{}{}
+	}
+	f.found.asked[key] = struct{}{}
+	return f.fans.of(key, f.declared)
 }
 
 func codeOfMember(class codex.ClassLike, m codex.Member) Code {

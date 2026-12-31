@@ -43,6 +43,7 @@ func (e graphEdge) inPlaceOf(before graphEdge) graphEdge {
 type foundEdges struct {
 	at    map[Symbol]int
 	lists []symbolEdges
+	asked map[fanKey]struct{}
 }
 
 type symbolEdges struct {
@@ -55,6 +56,7 @@ func newFoundEdges() *foundEdges { return &foundEdges{at: map[Symbol]int{}} }
 // reset has it serve for another file.
 func (f *foundEdges) reset() {
 	clear(f.at)
+	clear(f.asked)
 	for i := range f.lists {
 		clear(f.lists[i].edges)
 		f.lists[i].edges = f.lists[i].edges[:0]
@@ -170,6 +172,28 @@ func (g *graphEdges) take(path string, found *foundEdges) {
 	g.files[path] = ranges
 }
 
+// cut takes away the edges from one on, which are the last ones of their files.
+func (g *graphEdges) cut(from edgeID) {
+	g.edges = g.edges[:from]
+	for path, ranges := range g.files {
+		g.files[path] = slices.DeleteFunc(ranges, func(r edgeRange) bool { return r.first >= from })
+	}
+}
+
+// arrange puts the edges in the order of the files, without those of a file that is gone.
+func (g *graphEdges) arrange(paths []string) {
+	arranged := make([]packedEdge, 0, len(g.edges))
+	for _, path := range paths {
+		ranges := g.files[path]
+		for i, r := range ranges {
+			ranges[i].first = edgeID(len(arranged))
+			arranged = append(arranged, g.edges[r.first:r.end]...)
+			ranges[i].end = edgeID(len(arranged))
+		}
+	}
+	g.edges = arranged
+}
+
 func (g *graphEdges) edge(id edgeID) graphEdge {
 	p := &g.edges[id]
 	e := graphEdge{node: p.node, at: p.at, certainty: p.certainty, by: p.by, kind: p.kind}
@@ -217,6 +241,8 @@ type inwardEdges struct {
 	direct []edgeID
 	first  []uint32
 	fanned map[Code][]fanMember
+	// fans are the uses of each fan, by its number.
+	fans [][]edgeID
 	// open are the uses of what is not all known. Those that may be of a member of one name are
 	// in named, by the name in lower case, and the others in unnamed, by their places in open.
 	open    []edgeID
@@ -224,10 +250,10 @@ type inwardEdges struct {
 	unnamed []openUses
 }
 
-// fanMember is a place among the members of a fan.
+// fanMember is a place among the members of the fan of a number.
 type fanMember struct {
-	*fan
-	at int
+	fan uint32
+	at  int
 }
 
 // openUses are the uses that say the same.
@@ -238,7 +264,7 @@ type openUses struct {
 
 // turn finds the edges by what they lead to, in the order of the files that are given.
 func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
-	in := &inwardEdges{itself: map[Code][]inward{}, fanned: map[Code][]fanMember{}, named: map[string][]uint32{}, first: make([]uint32, len(g.codes.all)+1)}
+	in := &inwardEdges{itself: map[Code][]inward{}, fanned: map[Code][]fanMember{}, named: map[string][]uint32{}, first: make([]uint32, len(g.codes.all)+1), fans: make([][]edgeID, len(g.fans.all))}
 	for _, one := range itself {
 		if !slices.Contains(in.itself[one.to], one) {
 			in.itself[one.to] = append(in.itself[one.to], one)
@@ -266,7 +292,7 @@ func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
 					in.direct[place[e.to]] = id
 					place[e.to]++
 				case endFan:
-					in.fan(g.fans.all[e.to], id)
+					in.fan(e.to, g.fans.all[e.to], id)
 				case endOpen:
 					in.opened(g.uses.all[e.to], id, unnamed)
 				}
@@ -276,13 +302,13 @@ func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
 	return in
 }
 
-func (in *inwardEdges) fan(of *fan, id edgeID) {
-	if len(of.uses) == 0 {
+func (in *inwardEdges) fan(number uint32, of *fan, id edgeID) {
+	if len(in.fans[number]) == 0 {
 		for i, member := range of.members {
-			in.fanned[member.Code] = append(in.fanned[member.Code], fanMember{of, i})
+			in.fanned[member.Code] = append(in.fanned[member.Code], fanMember{number, i})
 		}
 	}
-	of.uses = append(of.uses, id)
+	in.fans[number] = append(in.fans[number], id)
 }
 
 func (in *inwardEdges) opened(use analyzer.Use, id edgeID, unnamed map[analyzer.Use]int) {
@@ -330,7 +356,7 @@ func (g *graphEdges) usesOf(in *inwardEdges, code Code) []inward {
 			at[place{use.from, use.at}] = i
 		}
 	}
-	for _, one := range inOrder(fanned) {
+	for _, one := range g.inOrder(in, fanned) {
 		use := g.inward(one.id)
 		use.to, use.fan, use.certainty = code, nil, max(use.certainty, one.certainty)
 		if use.by == Framework {
@@ -356,15 +382,16 @@ type fanUse struct {
 }
 
 // inOrder gives the uses of the fans in the order in which they were read.
-func inOrder(fanned []fanMember) []fanUse {
+func (g *graphEdges) inOrder(in *inwardEdges, fanned []fanMember) []fanUse {
 	count := 0
 	for _, of := range fanned {
-		count += len(of.uses)
+		count += len(in.fans[of.fan])
 	}
 	uses := make([]fanUse, 0, count)
 	for _, of := range fanned {
-		for _, id := range of.uses {
-			uses = append(uses, fanUse{id, &of.members[of.at]})
+		member := &g.fans.all[of.fan].members[of.at]
+		for _, id := range in.fans[of.fan] {
+			uses = append(uses, fanUse{id, member})
 		}
 	}
 	slices.SortFunc(uses, func(x, y fanUse) int { return cmp.Compare(x.id, y.id) })

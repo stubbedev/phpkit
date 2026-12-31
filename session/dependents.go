@@ -37,13 +37,13 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 		return nil, err
 	}
 	if g.fileUses == nil {
-		l := fileUses{g: g, into: map[string][]edgeID{}, texts: map[string][]inward{}, outside: map[string]struct{}{}, files: map[string]*codex.File{}, fanned: map[string][]*fan{}}
+		l := fileUses{g: g, into: map[string][]edgeID{}, texts: map[string][]inward{}, outside: map[string]struct{}{}, files: map[string]*codex.File{}, fanned: map[string][]uint32{}}
 		if err := l.read(ctx); err != nil {
 			return nil, err
 		}
 		g.fileUses = &l
 	}
-	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.into.unnamed), seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[*fan][]edgeID{}}
+	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.into.unnamed), seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[uint32][]edgeID{}}
 	for _, path := range paths {
 		d.take(path, len(d.found))
 	}
@@ -76,7 +76,7 @@ type fileUses struct {
 	outside map[string]struct{}
 	files   map[string]*codex.File
 	// fanned has the fans with code of each file.
-	fanned map[string][]*fan
+	fanned map[string][]uint32
 }
 
 type dependents struct {
@@ -87,7 +87,7 @@ type dependents struct {
 	seen  map[Code]struct{}
 	whole map[string]struct{}
 	// left are the uses of each fan that was followed which are in the file that was.
-	left map[*fan][]edgeID
+	left map[uint32][]edgeID
 }
 
 func (d *dependents) take(path string, by int) {
@@ -117,9 +117,12 @@ func (l *fileUses) read(ctx context.Context) error {
 			l.into[to] = append(l.into[to], edgeID(i))
 		}
 	}
-	for _, of := range g.fans.all {
-		framework := g.edges[of.uses[0]].by == Framework
-		for _, to := range of.members {
+	for number, uses := range g.into.fans {
+		if len(uses) == 0 {
+			continue
+		}
+		of, framework := uint32(number), g.edges[uses[0]].by == Framework
+		for _, to := range g.fans.all[of].members {
 			if framework && to.kind.Outside() {
 				l.outside[to.Path] = struct{}{}
 			}
@@ -159,7 +162,11 @@ func oneName(use analyzer.Use) (string, bool) {
 // the templates that a call may render whose types do not tell what it is of.
 func (l *fileUses) readStrings(ctx context.Context) error {
 	l.g.nameTemplates()
-	paths := l.g.s.Files()
+	all := l.g.s.Files()
+	paths := slices.DeleteFunc(slices.Clone(all), func(path string) bool {
+		_, known := l.g.texts[path]
+		return known
+	})
 	type named struct {
 		uses []inward
 		err  error
@@ -173,14 +180,19 @@ func (l *fileUses) readStrings(ctx context.Context) error {
 		if err != nil {
 			return named{err: err}
 		}
-		l.g.s.Read(func(in Declarations) { found.uses = l.named(seen, in, paths[i]) })
+		l.g.reading(paths[i], func(in *codex.Codebase) { found.uses = l.named(seen, in, paths[i]) })
 		return found
-	}, func(_ int, found named) {
+	}, func(i int, found named) {
 		failed = cmp.Or(failed, found.err)
-		for _, use := range found.uses {
-			l.texts[use.to.Path] = append(l.texts[use.to.Path], use)
+		if found.err == nil {
+			l.g.texts[paths[i]] = found.uses
 		}
 	})
+	for _, path := range all {
+		for _, use := range l.g.texts[path] {
+			l.texts[use.to.Path] = append(l.texts[use.to.Path], use)
+		}
+	}
 	return failed
 }
 
@@ -228,7 +240,7 @@ func (d *dependents) leading(path string) []inward {
 	for _, of := range d.fanned[path] {
 		from, followed := d.left[of]
 		if !followed {
-			from = of.uses
+			from = d.g.into.fans[of]
 		}
 		var left []edgeID
 		for _, id := range from {

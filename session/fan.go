@@ -17,8 +17,6 @@ type fan struct {
 	members []member
 	// all tells whether these are all, as codex.Codebase.Subtypes does.
 	all bool
-	// uses are those of the whole project, once Graph.readAll has turned the edges around.
-	uses []edgeID
 }
 
 // member is what a fan leads to, how surely, and what a framework takes it for, if one leads there.
@@ -50,6 +48,22 @@ func (f *fans) of(key fanKey, in Declarations) *fan {
 	made := key.fan(in)
 	known, _ := f.known.LoadOrStore(key, &made)
 	return known.(*fan)
+}
+
+// renew finds the fans again, and gives those of which another one was made.
+func (f *fans) renew(in Declarations) map[fanKey]struct{} {
+	others := map[fanKey]struct{}{}
+	for key, held := range f.known.Range {
+		if made := key.(fanKey).fan(in); !made.same(held.(*fan)) {
+			f.known.Store(key, &made)
+			others[key.(fanKey)] = struct{}{}
+		}
+	}
+	return others
+}
+
+func (f *fan) same(other *fan) bool {
+	return f.all == other.all && slices.Equal(f.members, other.members)
 }
 
 func (k fanKey) fan(in Declarations) (made fan) {

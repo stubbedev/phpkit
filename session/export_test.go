@@ -1,8 +1,14 @@
 package session
 
 import (
+	"context"
+	"fmt"
+	"maps"
+	"slices"
+
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // CodebaseOf gives the codebase that the analyzers of the session ask.
@@ -27,4 +33,56 @@ func (s *Session) Waits() bool {
 	s.gate.mu.Lock()
 	defer s.gate.mu.Unlock()
 	return s.gate.waiting > 0
+}
+
+const (
+	graphEdgeText  = "%v %v %v %d %v %v %v %v %v"
+	graphFanText   = "%v all=%t"
+	graphNamesText = "%v names %v at %v"
+	graphRestText  = "%v"
+)
+
+// GraphText gives all that a graph knows, one thing a line, sorted.
+func GraphText(ctx context.Context, g *Graph) ([]string, error) {
+	if _, err := g.Dependents(ctx, func(Code) bool { return false }); err != nil {
+		return nil, err
+	}
+	var lines []string
+	add := func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
+	fanText := func(of *fan) string {
+		if of == nil {
+			return token.TextNone
+		}
+		members := make([]string, len(of.members))
+		for i, m := range of.members {
+			members[i] = fmt.Sprintf(graphRestText, m)
+		}
+		slices.Sort(members)
+		return fmt.Sprintf(graphFanText, members, of.all)
+	}
+	for id := range g.edges {
+		use := g.inward(edgeID(id))
+		add(graphEdgeText, use.from, use.to, fanText(use.fan), use.node, use.open, use.at, use.certainty, use.by, [...]any{use.kind, use.on})
+	}
+	for _, texts := range g.fileUses.texts {
+		for _, use := range texts {
+			add(graphNamesText, use.from, use.to, use.at)
+		}
+	}
+	for _, r := range g.registered {
+		leads := r.Leads
+		r.Leads = nil
+		add(graphRestText, r)
+		if leads != nil {
+			add(graphRestText, *leads)
+		}
+	}
+	for _, one := range g.itself {
+		add(graphRestText, one)
+	}
+	add(graphRestText, g.missing)
+	add(graphRestText, g.acting)
+	add(graphRestText, slices.Sorted(maps.Keys(g.others)))
+	slices.Sort(lines)
+	return lines, nil
 }
