@@ -330,6 +330,7 @@ func (g *Graph) reading(path string, use func(in *codex.Codebase)) {
 		view.Keep(f.asks)
 		use(view)
 		view.Keep(nil)
+		f.asks.Settle()
 		g.views.Put(view)
 	})
 }

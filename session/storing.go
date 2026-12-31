@@ -315,7 +315,7 @@ func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 			one.scan = uint32(of.Scan.EncodedSize())
 		}
 		if held {
-			lines := s.files[at].body.packedLines()
+			lines := s.files[at].body.broken
 			one.lines, broken = uint32(len(lines)), append(broken, lines)
 		}
 		files = append(files, one)

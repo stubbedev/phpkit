@@ -75,6 +75,7 @@ func (c *Codebase) Derived(key any, create func(view *Codebase) any) any {
 		view.keepIn(asks)
 		made := asked{create(view), asks}
 		view.keepIn(nil)
+		asks.Settle()
 		c.d.views.Put(view)
 		return made
 	}).(asked)

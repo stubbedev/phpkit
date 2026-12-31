@@ -277,7 +277,7 @@ func (t *templates) scan(path, src string, tree *ast.File, resolved *names.Table
 // analyse is declare for a file whose body is kept.
 func (t *templates) analyse(path, src string) (scanned, error) {
 	out, err := t.declare(path, src)
-	out.body = &body{src: src, template: out.template, in: t}
+	out.body = t.body(src, out.template)
 	return out, err
 }
 
@@ -312,10 +312,11 @@ func (t *templates) readFile(r *hostfs.Reader, path string, analysed bool) (scan
 	if err != nil {
 		return scanned{}, hostfs.ReadError(path, err)
 	}
+	read := t.declare
 	if analysed {
-		return t.analyse(path, string(data))
+		read = t.analyse
 	}
-	return t.declare(path, memory.BorrowString(data))
+	return read(path, memory.BorrowString(data))
 }
 
 // Change is what an update touches.
@@ -594,7 +595,9 @@ func (s *Session) analyse(path string) (analysis, error) {
 		return analysis{}, err
 	}
 	a := s.pool.take()
-	return analysis{src: f.body.text(), result: a.File(in), by: a, pool: s.pool}, nil
+	found := analysis{src: in.Src, result: a.File(in), by: a, pool: s.pool}
+	f.asks.Settle()
+	return found, nil
 }
 
 // Inspection is what the analyzer found in one version of a file: the issues,

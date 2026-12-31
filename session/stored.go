@@ -159,7 +159,7 @@ func (p part) isWhole() bool {
 // lose a part of what was written to it when the system goes down soon after.
 func CheckStored(data []byte) error {
 	of, err := sectionsOf(data)
-	if err == nil && !(of.known.isWhole() && of.work.isWhole()) {
+	if err == nil && (!of.known.isWhole() || !of.work.isWhole()) {
 		err = ErrNotStored
 	}
 	return err

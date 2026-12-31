@@ -87,6 +87,17 @@ func KeptAsks(sorted []uint32) *Asks { return &Asks{id: lastAsks.Add(1), kept: s
 func (a *Asks) Sorted() []uint32 {
 	a.lock.Lock()
 	defer a.lock.Unlock()
+	return a.sorted()
+}
+
+// Settle has the asks take the least room, for when few are to come.
+func (a *Asks) Settle() {
+	a.lock.Lock()
+	defer a.lock.Unlock()
+	a.kept, a.table, a.count = a.sorted(), nil, 0
+}
+
+func (a *Asks) sorted() []uint32 {
 	if a.count == 0 {
 		return a.kept
 	}

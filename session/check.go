@@ -57,7 +57,7 @@ func (s *Session) costs(paths []string) []int {
 				users = max(users, len(s.codebase.TraitUsersWithin(k.Name(), s.analysed)))
 			}
 		}
-		costs[i] = users * len(f.body.text())
+		costs[i] = users * int(f.body.packed.length)
 	}
 	return costs
 }

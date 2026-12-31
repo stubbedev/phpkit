@@ -3,6 +3,7 @@ package session
 import (
 	"fmt"
 	"sync"
+	"unsafe"
 	"weak"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -21,28 +22,28 @@ type file struct {
 	body *body
 }
 
-// body is the text of a file. The tree and the names are those that somebody still has, and are read again from the
-// text when nobody does.
+// body is the text of a file, packed. The text itself, the tree and the names are those that somebody still has, and are
+// read again when nobody does.
 type body struct {
-	src string
-	// packed is the text of a file that was not read since its project was reopened. It has src once somebody asks.
 	packed packedText
-	// broken are the lines of the packed text.
+	// broken are the lines of the text.
 	broken packedLines
 	// template tells that the file is in another language than PHP.
 	template bool
 	in       *templates
 
 	reading sync.Mutex
+	src     weak.Pointer[byte]
 	tree    weak.Pointer[ast.File]
 	names   weak.Pointer[names.Table]
 }
 
+func (t *templates) body(src string, template bool) *body {
+	return &body{packed: pack(src), broken: packLines(src), template: template, in: t}
+}
+
 // text gives the source of the file.
 func (b *body) text() string {
-	if len(b.packed.data) == 0 {
-		return b.src
-	}
 	b.reading.Lock()
 	defer b.reading.Unlock()
 	return b.unpacked()
@@ -50,26 +51,15 @@ func (b *body) text() string {
 
 // unpacked is text for who holds reading.
 func (b *body) unpacked() string {
-	if len(b.packed.data) > 0 && b.src == token.TextNone {
-		b.src = b.packed.text()
+	if b.packed.length == 0 {
+		return token.TextNone
 	}
-	return b.src
-}
-
-// lines gives where those of the text begin, and leaves that packed.
-func (b *body) lines() ast.Lines {
-	if len(b.packed.data) == 0 {
-		return ast.NewLines(b.src)
+	if held := b.src.Value(); held != nil {
+		return unsafe.String(held, b.packed.length) //nolint:gosec // it points to a text of that length
 	}
-	return b.broken.lines()
-}
-
-// packedLines are the lines for who stores them.
-func (b *body) packedLines() packedLines {
-	if len(b.packed.data) == 0 {
-		return packLines(b.src)
-	}
-	return b.broken
+	src := b.packed.text()
+	b.src = weak.Make(unsafe.StringData(src)) //nolint:gosec // a text that is not empty has data
+	return src
 }
 
 // read gives the tree and the names, which are the same as those before.

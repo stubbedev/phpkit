@@ -119,7 +119,7 @@ func (s *Session) Lines(path string) (ast.Lines, error) {
 	if err != nil {
 		return nil, fmt.Errorf(errSource, path, err)
 	}
-	return f.body.lines(), nil
+	return f.body.broken.lines(), nil
 }
 
 // Tree gives the source and the tree of an analysed file as the session has them, without

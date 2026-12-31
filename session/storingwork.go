@@ -179,9 +179,7 @@ func (g *Graph) work() *work {
 		return func(i int) {
 			f := &s.files[s.at[hostfs.Key(paths[i])]]
 			w.asks[i] = f.asks.Sorted()
-			if w.texts[i] = f.body.packed; len(w.texts[i].data) == 0 {
-				w.texts[i] = pack(f.body.src)
-			}
+			w.texts[i] = f.body.packed
 		}
 	})
 	needing := map[string]struct{}{}
