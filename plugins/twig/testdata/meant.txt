@@ -126,6 +126,7 @@
 		Form:Input
 		Plain
 		Widget:Clock
+		computed
 		named
 <twig:<|>
 	component "", written ""
@@ -136,6 +137,7 @@
 		Form:Input
 		Plain
 		Widget:Clock
+		computed
 		named
 {% component Al<|> %}{% endcomponent %}
 	component "Al", written "Al"
@@ -146,6 +148,7 @@
 		Form:Input
 		Plain
 		Widget:Clock
+		computed
 		named
 {% component 'Widget:<|>' %}{% endcomponent %}
 	component "Widget:", written "Widget:"
@@ -156,6 +159,7 @@
 		Form:Input
 		Plain
 		Widget:Clock
+		computed
 		named
 {{ component('But<|>ton') }}
 	component "Button", written "But"
@@ -167,6 +171,7 @@
 		Form:Input
 		Plain
 		Widget:Clock
+		computed
 		named
 <twig:Alert><twig:block name="foo<|>ter"></twig:block></twig:Alert>
 	block "footer", written "foo"
@@ -214,12 +219,17 @@
 		named/tags.html.twig
 		parts/Clock.html.twig
 		parts/input.html.twig
+		parts/named.html.twig
+		parts/numbered.html.twig
 		shop/absent.html.twig
 		shop/alone.html.twig
 		shop/components.html.twig
+		shop/content.html.twig
+		shop/given.html.twig
 		shop/globalised.html.twig
 		shop/globals.html.twig
 		shop/line.html.twig
+		shop/shadowed.html.twig
 		shop/show.html.twig
 		shop/typed.html.twig
 {% include '@!<|>' %}
@@ -252,11 +262,16 @@
 		named/tags.html.twig
 		parts/Clock.html.twig
 		parts/input.html.twig
+		parts/named.html.twig
+		parts/numbered.html.twig
 		shop/absent.html.twig
 		shop/alone.html.twig
 		shop/components.html.twig
+		shop/content.html.twig
+		shop/given.html.twig
 		shop/globalised.html.twig
 		shop/globals.html.twig
 		shop/line.html.twig
+		shop/shadowed.html.twig
 		shop/show.html.twig
 		shop/typed.html.twig

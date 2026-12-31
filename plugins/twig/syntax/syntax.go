@@ -99,6 +99,7 @@ func (r *reader) read() {
 		if at < 0 {
 			break
 		}
+		r.implies(at)
 		r.pos += at
 		if r.src[r.pos] == token.CharLessThan {
 			r.markup()

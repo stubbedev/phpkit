@@ -61,3 +61,5 @@ templates/named/page.html.twig: {% use 'named/blocks.html.twig' with sidebar as 
 templates/named/page.html.twig: {{ block('sidebar') }} {{ block('aside') }} {{ block('title') }} {{ block('title', 'base.html.twig') }} {{ block(name: 'links') }} {{ block(forms) }}
 templates/named/layout.html.twig block foot<|>er -> apart
 	renaming footer to apart: the name is taken: templates/named/page.html.twig
+templates/components/Alert.html.twig block con<|>tent -> main
+	renaming content to main: the name is taken: templates/shop/components.html.twig

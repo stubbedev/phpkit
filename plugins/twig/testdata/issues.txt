@@ -15,6 +15,8 @@ templates/components/Alert.html.twig
 	2: property App\Components\Alert::$missing does not exist "this.missing"
 	2: property App\Components\Alert::$secret does not exist "this.secret"
 	2: property App\Order::$missing does not exist "computed.latest.missing"
+	4: property App\Order::$missing does not exist "owner.missing"
+	4: property $x accessed on int "count.x"
 templates/components/Badge.html.twig
 templates/components/Button.html.twig
 	2: property $x accessed on int|string "kind.x"
@@ -72,6 +74,10 @@ templates/parts/Clock.html.twig
 templates/parts/input.html.twig
 	1: property Symfony\UX\TwigComponent\ComponentAttributes::$missing does not exist "given.missing"
 	1: property App\Order::$missing does not exist "this.order.missing"
+templates/parts/named.html.twig
+	1: property App\Order::$missing does not exist "order.missing"
+templates/parts/numbered.html.twig
+	1: property App\Order::$missing does not exist "order.missing"
 templates/shop/absent.html.twig
 	1: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
 	4: template "shop/gone.html.twig" does not exist "'shop/gone.html.twig'"
@@ -88,6 +94,19 @@ templates/shop/components.html.twig
 	3: property App\Order::$missing does not exist "order.missing"
 	3: property App\Order::$missing does not exist "order.missing"
 	4: property App\Order::$missing does not exist "order.missing"
+templates/shop/content.html.twig
+	5: block "content" does not exist "content"
+	5: block "gone" does not exist "gone"
+templates/shop/given.html.twig
+	1: property App\Order::$missing does not exist "always.missing"
+	1: property $x accessed on bool "staging.x"
+	1: property App\Order::$missing does not exist "shop.order.missing"
+	1: property $x accessed on string|null "shop.theme.x"
+	2: property $x accessed on int|string "mixed_up.x"
+	2: property $x accessed on string|null "banner.x"
+	2: echo cannot convert 'a'|App\Order to a string "always ?? 'a'"
+	3: foreach over App\Order, which is not iterable "always"
+	4: property App\Order::$missing does not exist "listed.order.missing"
 templates/shop/globalised.html.twig
 	1: property App\Order::$missing does not exist "featured.missing"
 	1: property App\Order::$missing does not exist "latest.missing"
@@ -102,6 +121,8 @@ templates/shop/globals.html.twig
 templates/shop/line.html.twig
 	1: property App\Line::$titel does not exist "line.titel"
 	1: property App\Order::$numbre does not exist "order.numbre"
+templates/shop/shadowed.html.twig
+	1: property App\Order::$missing does not exist "shop.order.missing"
 templates/shop/show.html.twig
 	4: property App\Order::$missing does not exist "order.missing"
 	4: property App\Order::$secret does not exist "order.secret"

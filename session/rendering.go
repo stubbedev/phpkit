@@ -253,6 +253,7 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 		defaults, set = own.defaults, own.set
 	}
 	var again [][]analyzer.Variable
+	var some []string
 	calls := 0
 	for _, name := range s.names.ofTemplate(path) {
 		for _, by := range s.renderers(name) {
@@ -263,6 +264,9 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 					again = append(again, call.passed)
 				default:
 					given := call.passed
+					for _, v := range given {
+						some = append(some, v.Name)
+					}
 					if !call.open {
 						given = withDefaults(arena, given, defaults)
 					}
@@ -286,6 +290,7 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 	in.Passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool {
 		return v.Type.Kind() == types.KindMixed || slices.Contains(set, v.Name)
 	})
+	in.Unsettled = slices.DeleteFunc(some, func(name string) bool { return passes(in.Passed, name) })
 	return in
 }
 

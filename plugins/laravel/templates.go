@@ -55,6 +55,9 @@ func (r *resolver) Variables(dst *types.Arena, path, src string) iter.Seq2[strin
 	}
 }
 
+// Yields is false, as a template sets what it asks for whatever is passed.
+func (r *resolver) Yields(string) bool { return false }
+
 // injected gives the services that @inject takes from the container.
 func (r *resolver) injected(dst *types.Arena, src string, yield func(string, types.Type) bool) bool {
 	for _, one := range blade.Injections(src) {

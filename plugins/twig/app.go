@@ -42,11 +42,12 @@ const (
 	wordBundle    = "Bundle"
 	wordTag       = "getTag"
 	wordGlobal    = methodAddGlobal
+	wordGlobals   = methodGlobals
 	wordLive      = "AsLiveComponent"
 	wordLoading   = `Twig\Loader`
 )
 
-var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal, wordLive, wordLoading, methodPrependConfig}
+var needles = [...]string{wordAttribute, wordFilter, wordFunction, wordTest, wordOperator, wordLoader, wordBundle, wordTag, wordGlobal, wordGlobals, wordLive, wordLoading, methodPrependConfig}
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {

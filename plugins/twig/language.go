@@ -275,6 +275,11 @@ func (s *speaker) Variables(dst *types.Arena, path, _ string) iter.Seq2[string, 
 	}
 }
 
+// Yields holds for a global.
+func (s *speaker) Yields(name string) bool {
+	return slices.ContainsFunc(s.app.globals, func(g global) bool { return g.name == name })
+}
+
 // WithinFunctions gives those of a macro.
 func (s *speaker) WithinFunctions(dst *types.Arena) iter.Seq2[string, types.Type] {
 	return func(yield func(string, types.Type) bool) {

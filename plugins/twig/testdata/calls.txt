@@ -1,5 +1,9 @@
 file resources/mail/shipped.html.twig
 	src/Controller/ShopController.php:21 template @mail/shipped.html.twig certain
+App\Twig\GlobalsExtension::getGlobals
+	src/Twig/GlobalsExtension.php:9 template certain
+App\Twig\MergingExtension::getGlobals
+	src/Twig/MergingExtension.php:9 template certain
 App\Twig\ShopExtension::getFilters
 	src/Twig/ShopExtension.php:18 template certain
 App\Twig\ShopExtension::getFunctions
@@ -15,6 +19,7 @@ file templates/components/Badge.html.twig
 file templates/components/Button.html.twig
 	templates/shop/components.html.twig:5 template Button certain
 	templates/shop/components.html.twig:8 template Button certain
+	templates/shop/content.html.twig:7 template Button certain
 file templates/components/Card/index.html.twig
 	templates/shop/components.html.twig:7 template Card certain
 	templates/shop/components.html.twig:9 template Card certain
@@ -36,8 +41,12 @@ file templates/shop/globalised.html.twig
 	templates/shop/globals.html.twig:4 template shop/globalised.html.twig certain
 file templates/shop/line.html.twig
 	templates/shop/show.html.twig:10 template shop/line.html.twig certain
+file templates/shop/shadowed.html.twig
+	src/Controller/ShopController.php:32 template shop/shadowed.html.twig certain
 file templates/shop/show.html.twig
 	src/Controller/ShopController.php:16 template shop/show.html.twig certain
+entry App\Twig\GlobalsExtension::getGlobals
+entry App\Twig\MergingExtension::getGlobals
 entry App\Twig\ShopExtension::getFilters
 entry App\Twig\ShopExtension::getFunctions
 entry App\Twig\ShopExtension::getTests

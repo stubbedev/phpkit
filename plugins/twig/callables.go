@@ -134,6 +134,7 @@ func (r scanner) walk(root ast.Node, class string) {
 			inner, _ := r.f.Declared(decl)
 			r.declared(inner, decl)
 			r.loads(decl)
+			r.globals(decl, n)
 			r.walk(n, inner)
 			return false
 		}

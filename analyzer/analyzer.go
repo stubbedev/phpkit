@@ -26,6 +26,9 @@ type Input struct {
 	Asks *codex.Asks
 	// Passed are variables that all known callers of a template pass to it.
 	Passed []Variable
+	// Unsettled are the names of variables that some caller of a template passes to it, and of which
+	// nothing is known: they take the place of a variable that Yields.
+	Unsettled []string
 	// Found is what is known to be wrong with the file from others, to be reported with the rest.
 	Found []Finding
 }
@@ -519,7 +522,7 @@ func (a *Analyzer) run(in Input) {
 	top.watched.unlisted = true
 	if in.Tree.Template != nil {
 		top.extract()
-		a.templateVariables(top, in.Passed)
+		a.templateVariables(top, in)
 	} else {
 		top.set(argv, certain(a.arena.List(a.arena.String(0), types.NonEmptySize)))
 		top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
@@ -547,14 +550,17 @@ func (a *Analyzer) run(in Input) {
 	}
 }
 
-func (a *Analyzer) templateVariables(s *scope, passed []Variable) {
+func (a *Analyzer) templateVariables(s *scope, in Input) {
 	for _, e := range a.hooks.variables {
 		for name, t := range e.Variables(a.arena, a.file.Path(), a.src.Text) {
+			if e.Yields(name) && slices.Contains(in.Unsettled, name) {
+				continue
+			}
 			s.set(name, documented(t))
 			s.possibly(name)
 		}
 	}
-	for _, v := range passed {
+	for _, v := range in.Passed {
 		s.set(v.Name, documented(a.arena.Import(v.Type)).doubting(true))
 		s.possibly(v.Name)
 	}

@@ -258,6 +258,8 @@ type GlobalsExtension interface {
 // does not name nothing is known.
 type VariablesExtension interface {
 	Variables(dst *types.Arena, path, src string) iter.Seq2[string, types.Type]
+	// Yields tells whether a variable that a caller passes takes the place of the one of this name.
+	Yields(name string) bool
 }
 
 // ContractExtension tells of functions whose parameters are given by what calls them, so that one

@@ -1,0 +1,8 @@
+<twig:named>
+    {# none #} <twig:block name="one">a</twig:block>
+    given
+</twig:named>
+<twig:named><twig:block name="both">{{ block('one') }} {{ block('both') }} {{ block('content') }} {{ block('gone') }}</twig:block></twig:named>
+<twig:Alert> {% block footer %}{% endblock %} </twig:Alert>
+<twig:Alert><twig:Button label="Ok"/></twig:Alert>
+<twig:computed><twig:block name="any">{{ block('gone') }}</twig:block></twig:computed>

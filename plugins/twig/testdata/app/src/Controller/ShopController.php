@@ -26,4 +26,9 @@ class ShopController
         $this->twig->display('@Tools/panel.html.twig', ['tool' => 'saw']);
         $this->twig->load('@AcmeBlog/post.html.twig');
     }
+
+    public function given(array $all): string
+    {
+        return $this->twig->render('shop/shadowed.html.twig', ['always' => $all['always']]) . $this->twig->render('shop/shadowed.html.twig', ['staging' => 'text']);
+    }
 }

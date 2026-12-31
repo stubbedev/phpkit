@@ -40,6 +40,7 @@
 	property App\Line::quantity, written "", called false: int
 	property App\Line::title, written "", called false: string
 {% for line in order.lines %}{{ li<|> }}{% endfor %}
+	variable listed, written "", called false: array{order: App\Order, ...}
 	variable line, written "", called false: App\Line
 {{ 5|price(cur<|>) }}
 	variable currency, written "", called false: string

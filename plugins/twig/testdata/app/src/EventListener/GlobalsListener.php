@@ -33,6 +33,8 @@ class GlobalsListener
     public function configure(TwigEnvironment $twig): void
     {
         $twig->addGlobal('site', 5);
+        $listed = ['order' => new \App\Order()];
+        $twig->addGlobal('listed', $listed);
         $local = new TwigEnvironment();
         $local->addGlobal('local', 1);
     }

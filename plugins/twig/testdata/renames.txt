@@ -11,3 +11,4 @@ templates/named/page.html.twig block('apa<|>rt') }}{% endblock %} -> beside
 templates/named/blocks.html.twig block side<|>bar -> aside
 templates/named/page.html.twig base_side<|>bar') -> aside
 templates/named/layout.html.twig block foot<|>er -> apart
+templates/components/Alert.html.twig block con<|>tent -> main

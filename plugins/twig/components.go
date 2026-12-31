@@ -28,6 +28,7 @@ const (
 	classExpose              = `Symfony\UX\TwigComponent\Attribute\ExposeInTemplate`
 	classAnonymousComponent  = `Symfony\UX\TwigComponent\AnonymousComponent`
 	classComponentAttributes = `Symfony\UX\TwigComponent\ComponentAttributes`
+	classFromMethod          = `Symfony\UX\TwigComponent\Attribute\FromMethod`
 	classComponentRuntime    = `Symfony\UX\TwigComponent\Twig\ComponentRuntime`
 
 	wordComponent = "AsTwigComponent"
@@ -47,6 +48,7 @@ const (
 	getterAt           = 1
 	destructAt         = 2
 	paramTemplate      = "template"
+	paramMethod        = "method"
 	paramExposesPublic = "exposePublicProps"
 	paramAttributesVar = "attributesVar"
 	paramGetter        = "getter"
@@ -58,12 +60,15 @@ const (
 
 	variableAttributes = "attributes"
 	variableComputed   = "computed"
+	variableOuterScope = "outerScope"
 	variableThis       = "this"
 )
 
-// component is a class that a tag stands for. Name and template are none unless the attribute gives them.
+// component is a class that a tag stands for. Name and templates are none unless the attribute gives them.
 type component struct {
-	class, name, template string
+	class, name string
+	// templates are more than one if a method decides.
+	templates []string
 	// attributes is the variable that has what is given and is no property.
 	attributes string
 	// hides tells that public properties are no variables, and elsewhere that the template is computed.
@@ -140,7 +145,9 @@ func componentOf(f *phpfile.File, class string, decl symbols.ClassDecl) (compone
 			}
 			for _, known := range componentAttributes {
 				if strings.EqualFold(of.Name, known.class) {
-					return componentBy(f, class, a.Args(), known.exposesAt, known.attributesAt), true
+					one := componentBy(f, class, a.Args(), known.exposesAt, known.attributesAt)
+					one.templates, one.elsewhere = templatesOf(f, decl, a.Args())
+					return one, true
 				}
 			}
 		}
@@ -154,11 +161,6 @@ func componentBy(f *phpfile.File, class string, args ast.ArgList, exposesAt, att
 		name, _ := f.Literal(x)
 		one.name = strings.Clone(name)
 	}
-	if x, given := args.Find(templateAt, paramTemplate, f.Src); given {
-		v, _ := f.Eval(x)
-		text, written := v.Text()
-		one.template, one.elsewhere = strings.Clone(text), !written && v.Kind() != consteval.Null
-	}
 	if x, given := args.Find(exposesAt, paramExposesPublic, f.Src); given {
 		v, _ := f.Eval(x)
 		exposes, known := v.Bool()
@@ -170,6 +172,43 @@ func componentBy(f *phpfile.File, class string, args ast.ArgList, exposesAt, att
 		}
 	}
 	return one
+}
+
+// templatesOf gives the templates that the attribute of a component names, or that the method returns that
+// it names, and whether they are computed.
+func templatesOf(f *phpfile.File, decl symbols.ClassDecl, args ast.ArgList) (templates []string, computed bool) {
+	x, given := args.Find(templateAt, paramTemplate, f.Src)
+	if !given {
+		return nil, false
+	}
+	if v, known := f.Eval(x); known {
+		text, written := v.Text()
+		if !written {
+			return nil, v.Kind() != consteval.Null
+		}
+		return []string{strings.Clone(text)}, false
+	}
+	from, ok := ast.As[ast.New](x)
+	if !ok || !strings.EqualFold(f.ClassName(from.Class()), classFromMethod) {
+		return nil, true
+	}
+	named, _ := from.Args().Find(0, paramMethod, f.Src)
+	method, _ := f.Literal(named)
+	for _, member := range decl.Members.All() {
+		if m, ok := ast.As[ast.Method](member); ok && strings.EqualFold(m.Name().Span().Text(f.Src), method) {
+			ast.Walk(m.Node(), func(n ast.Node) bool {
+				if returned, ok := ast.As[ast.Return](n); ok {
+					text, known := f.Literal(returned.Value())
+					templates, computed = append(templates, strings.Clone(text)), computed || !known
+				}
+				return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction && n.Kind() != ast.KindClassDecl
+			})
+		}
+	}
+	if computed || len(templates) == 0 {
+		return nil, true
+	}
+	return templates, false
 }
 
 // named gives a class the name and the template that follow from it if it says none, as
@@ -190,12 +229,12 @@ func (c *components) named(one component) component {
 			one.name = below.prefix + namePartsBetween + one.name
 		}
 	}
-	if one.template == token.TextNone && !one.elsewhere {
+	if len(one.templates) == 0 && !one.elsewhere {
 		name := one.name
 		if below.prefix != token.TextNone {
 			name = strings.TrimPrefix(name, below.prefix+namePartsBetween)
 		}
-		one.template = below.dir + token.TextPathSeparator + strings.ReplaceAll(name, namePartsBetween, token.TextPathSeparator) + componentSuffix
+		one.templates = []string{below.dir + token.TextPathSeparator + strings.ReplaceAll(name, namePartsBetween, token.TextPathSeparator) + componentSuffix}
 	}
 	return one
 }
@@ -216,10 +255,7 @@ func (c *components) views(name string) []string {
 		return nil
 	}
 	if one, ok := c.classOf(name); ok {
-		if one.elsewhere {
-			return nil
-		}
-		return []string{one.template}
+		return one.templates
 	}
 	path := strings.ReplaceAll(name, namePartsBetween, token.TextPathSeparator)
 	base := c.anonymous + token.TextPathSeparator + path
@@ -308,7 +344,7 @@ func (s *speaker) variablesOf(dst *types.Arena, path string, yield func(string, 
 			continue
 		}
 		for _, one := range c.classes {
-			if one = c.named(one); one.template != view {
+			if one = c.named(one); !slices.Contains(one.templates, view) {
 				continue
 			}
 			if class, ok := s.cb.Class(one.class); ok {
@@ -325,7 +361,7 @@ func (s *speaker) variablesOf(dst *types.Arena, path string, yield func(string, 
 
 // ofComponent gives what each template of a component has. What is computed is read as the component is.
 func ofComponent(dst *types.Arena, class, attributes string, yield func(string, types.Type) bool) bool {
-	return yield(attributes, dst.Named(classComponentAttributes, types.Exact)) && yield(variableThis, dst.Named(class, types.Exact)) && yield(variableComputed, dst.Named(class, types.Exact))
+	return yield(attributes, dst.Named(classComponentAttributes, types.Exact)) && yield(variableOuterScope, contextOf(dst)) && yield(variableThis, dst.Named(class, types.Exact)) && yield(variableComputed, dst.Named(class, types.Exact))
 }
 
 // exposed gives the variables that a class has for its template, as ComponentProperties does.
@@ -353,10 +389,27 @@ func (s *speaker) exposed(dst *types.Arena, class codex.Class, of component, yie
 				name = given
 			}
 			if destructs, ok := attribute.Arg(destructAt, paramDestruct); ok && destructs.Kind() != types.KindFalse {
+				if !destructed(dst, value.Type(dst), yield) {
+					return false
+				}
 				continue
 			}
 		}
 		if !yield(name, value.Type(dst)) {
+			return false
+		}
+	}
+	return true
+}
+
+// destructed gives the items of an array as variables, but no more than those that it always has.
+func destructed(dst *types.Arena, array types.Type, yield func(string, types.Type) bool) bool {
+	if array.Kind() != types.KindShape {
+		return true
+	}
+	for item := range array.Elems() {
+		name, named := item.Key().StringValue()
+		if named && !item.Optional() && !yield(name, item.Value()) {
 			return false
 		}
 	}

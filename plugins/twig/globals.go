@@ -43,6 +43,9 @@ func (r scanner) globalAdded(call ast.MethodCall, class ast.Node) {
 		return
 	}
 	in := surroundings{r, class, functionAround(class, call.Span())}
+	if made, _, held := in.heldBy(call.Object()); held && made.Kind() == ast.KindNew {
+		return
+	}
 	if to := in.valueOf(call.Object()); to.IsNil() || to.Kind() != types.KindNamed || !strings.EqualFold(to.Class(), classEnvironment) {
 		return
 	}
@@ -83,6 +86,9 @@ type surroundings struct {
 // there, a new object, and a parameter or a property with a type that nothing else is assigned to.
 func (r surroundings) valueOf(x ast.Expr) types.Type {
 	arena := r.app.arena
+	if x.Kind() == ast.KindArray {
+		return r.shapeOf(x)
+	}
 	if v, known := r.f.Eval(x); known {
 		switch v.Kind() {
 		case consteval.String:
@@ -102,6 +108,9 @@ func (r surroundings) valueOf(x ast.Expr) types.Type {
 			return arena.Named(strings.Clone(name), types.Exact)
 		}
 	case ast.KindVariable:
+		if held, more, known := r.heldBy(x); known && len(more) == 0 {
+			return r.valueOf(held)
+		}
 		if r.function.IsNil() || r.assigned(r.function, x) {
 			return types.Type{}
 		}

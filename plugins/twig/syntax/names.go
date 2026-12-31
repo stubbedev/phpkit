@@ -87,6 +87,8 @@ type origin struct {
 type scope struct {
 	part, outer, inner, local int
 	nested                    bool
+	// implicit tells that text here is a block of its own, as in the tag of a component.
+	implicit bool
 }
 
 // enter begins a block or a macro.
@@ -95,7 +97,7 @@ func (r *reader) enter() {
 	if !r.scope.nested {
 		r.scope.inner, r.scope.nested = len(r.imports), true
 	}
-	r.scope.local = len(r.imports)
+	r.scope.local, r.scope.implicit = len(r.imports), false
 }
 
 // embed begins a part that sees no import from around it.

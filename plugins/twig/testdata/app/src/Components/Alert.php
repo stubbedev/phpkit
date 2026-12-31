@@ -21,6 +21,10 @@ class Alert
     #[ExposeInTemplate(destruct: true)]
     private array $more = [];
 
+    /** @var array{owner: Order, count: int, maybe?: Order} */
+    #[ExposeInTemplate(destruct: true)]
+    private array $extra = [];
+
     public function firstLine(): Line {}
 
     #[ExposeInTemplate]

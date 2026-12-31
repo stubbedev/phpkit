@@ -1,6 +1,7 @@
 package syntax
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -18,10 +19,17 @@ const (
 	quoteDouble     = `"`
 	quoteSingle     = "'"
 	attributeName   = "name"
+	blockContent    = "content"
+	openBlock       = tagOpen + blank + tagBlock
+	openEmbed       = tagOpen + blank + tagEmbed
+	markupBlock     = componentOpen + tagBlock
 	tagComponent    = "component"
 	tagEndComponent = "endcomponent"
 	tagProps        = "props"
 )
+
+// impliesNothing are the marks that stand in the tag of a component without being content of it.
+var impliesNothing = [...]string{CommentOpen, openBlock, openEmbed, markupBlock, componentClose}
 
 // Components reads a template for the tags that components stand for.
 func Components(src string, own Additions) (found []naming.Tag) {
@@ -45,6 +53,9 @@ func (r *reader) markup() {
 	if strings.HasPrefix(rest, componentClose) {
 		r.pos += len(componentClose)
 		r.componentName()
+		if r.pos < len(r.src) && r.src[r.pos] == token.CharGreaterThan {
+			r.pos++
+		}
 		r.exit()
 		return
 	}
@@ -66,7 +77,24 @@ func (r *reader) markup() {
 	r.found(tag)
 	if !closed {
 		r.componentOf(name)
+		r.scope.implicit = true
 	}
+}
+
+// implies notes the block that a component is given by what stands in its tag outside of any, up to
+// some length from here on.
+func (r *reader) implies(length int) {
+	if !r.scope.implicit || r.parts == nil {
+		return
+	}
+	at := r.pos + length - len(strings.TrimLeft(r.src[r.pos:r.pos+length], spaces))
+	rest := r.src[at:]
+	if at == r.pos+length && slices.ContainsFunc(impliesNothing[:], func(mark string) bool { return strings.HasPrefix(rest, mark) }) {
+		return
+	}
+	part := &r.parts[r.scope.part]
+	part.Given = append(part.Given, naming.GivenWithin{Kind: naming.Block, Text: blockContent, At: ast.Span{Start: uint32(at), End: uint32(at)}})
+	r.scope.implicit = false
 }
 
 func (r *reader) componentName() ast.Span {
