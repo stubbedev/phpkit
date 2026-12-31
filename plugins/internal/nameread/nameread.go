@@ -3,11 +3,13 @@
 package nameread
 
 import (
+	"errors"
 	"io/fs"
 	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -20,6 +22,8 @@ const separator = token.TextCurrentDir
 type Written struct {
 	naming.Pattern
 	Computed bool
+	// Class tells that a computed one is the name of a class.
+	Class bool
 }
 
 // Whole is a name that is known.
@@ -29,6 +33,7 @@ func Whole(text string) Written {
 
 // Then gives the name with another one behind it.
 func (w Written) Then(next Written) Written {
+	w.Class, next.Class = false, false
 	switch {
 	case !w.Computed:
 		next.Begins = w.Begins + next.Begins
@@ -41,30 +46,29 @@ func (w Written) Then(next Written) Written {
 	return w
 }
 
-// In reads what an expression says of a name.
-func In(f *phpfile.File, x ast.Expr) Written {
-	if text, ok := f.Text(x); ok {
-		return Whole(text)
-	}
-	if joined, ok := ast.As[ast.Binary](x); ok && joined.Op() == token.Dot {
-		return In(f, joined.Left()).Then(In(f, joined.Right()))
-	}
-	return Written{Computed: true}
-}
-
 // Said collects the names that a file gives and what else it says of them.
 type Said struct {
 	Add    naming.Add
 	Extent naming.Extent
 }
 
-// Name adds a name, or what is known of one that is computed.
+// Name adds a name, or what is known of one that is computed. The names of classes are of no kind.
 func (s *Said) Name(w Written, at ast.Span) {
+	if w.Class {
+		return
+	}
 	if w.Computed {
 		s.Open(w.Pattern)
 		return
 	}
 	s.Add(w.Begins, at)
+}
+
+// Names adds each name that an expression may be.
+func (s *Said) Names(all []Written, at ast.Span) {
+	for _, w := range all {
+		s.Name(w, at)
+	}
 }
 
 // Open tells of names that there may be besides.
@@ -116,6 +120,35 @@ func (r Reading) Files(kind naming.Kind, packaged bool, list func() ([]string, e
 func (r Reading) Reader() Reader {
 	return func(path string, text naming.Text, to *Said) error {
 		return InPHP(path, text, func(f *phpfile.File) { r(f, to) })
+	}
+}
+
+// Beside has the files know the classes that others declare, as Composer finds them.
+func (r Reading) Beside(fsys fs.FS, autoload *composer.Autoload) Reader {
+	return func(path string, text naming.Text, to *Said) error {
+		opened := map[string]*phpfile.File{}
+		var errs []error
+		err := InPHP(path, text, func(f *phpfile.File) {
+			r(f.Beside(func(class string) (*phpfile.File, bool) {
+				key := token.ToLowerASCII(class)
+				of, known := opened[key]
+				if !known {
+					if other, err := phpfile.OpenClass(fsys, autoload, class); err == nil {
+						of = other
+					} else if !errors.Is(err, fs.ErrNotExist) {
+						errs = append(errs, err)
+					}
+					opened[key] = of
+				}
+				return of, of != nil
+			}), to)
+		})
+		for _, of := range opened {
+			if of != nil {
+				errs = append(errs, of.Close())
+			}
+		}
+		return errors.Join(append(errs, err)...)
 	}
 }
 

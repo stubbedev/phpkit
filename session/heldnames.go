@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -183,4 +184,17 @@ func (s *Session) writtenAs(of NameKey) []string {
 		}
 	}
 	return needles
+}
+
+// declaring gives the file that declares a class, if it is analysed.
+func (s *Session) declaring(class string) (*file, bool) {
+	k, ok := s.codebase.Class(class)
+	if !ok {
+		return nil, false
+	}
+	id, held := s.at[hostfs.Key(k.Decl().File().Path())]
+	if !held || s.files[id].input.Tree == nil {
+		return nil, false
+	}
+	return &s.files[id], true
 }

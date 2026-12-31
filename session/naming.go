@@ -110,8 +110,10 @@ type frameworkNames struct {
 	takers map[Symbol][]naming.Taker
 	// constant gives the string that a constant or the case of an enum holds.
 	constant func(class, name string) (string, bool)
-	tags     []func(src string) []naming.Tag
-	parts    []func(path, src string) []naming.Part
+	// declaring gives the analysed file of a class.
+	declaring func(class string) (*file, bool)
+	tags      []func(src string) []naming.Tag
+	parts     []func(path, src string) []naming.Part
 
 	mu   sync.Mutex
 	code map[string]fileNames
@@ -374,6 +376,13 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 					class = onlyClass(f.input.Scan)
 				}
 				return n.constant(class, name)
+			}).Beside(func(class string) (*phpfile.File, bool) {
+				found.borrows = true
+				other, ok := n.declaring(class)
+				if !ok {
+					return nil, false
+				}
+				return phpfile.New(other.path, other.input.Src, other.input.Tree, other.input.Names), true
 			})
 		}
 		of := sourceNames{kind: source.Kind, path: f.path}

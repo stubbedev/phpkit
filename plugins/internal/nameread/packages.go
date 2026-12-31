@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"sync"
 
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/plugins"
@@ -15,9 +16,10 @@ const packagedGrain = 64
 // Packages finds the files of the packages that may give names, by what they mention. All are read
 // once, when the first of them is asked for: packages do not change meanwhile.
 type Packages struct {
-	fsys fs.FS
-	may  map[naming.Kind]func(path, src string) bool
-	read func() (map[naming.Kind][]string, error)
+	fsys     fs.FS
+	autoload *composer.Autoload
+	may      map[naming.Kind]func(path, src string) bool
+	read     func() (map[naming.Kind][]string, error)
 }
 
 // PackagesOf gives those of a project, without the files in one directory.
@@ -28,7 +30,7 @@ func PackagesOf(p plugins.Project, without string) *Packages {
 			paths = append(paths, path)
 		}
 	}
-	of := &Packages{fsys: p.Host.FS, may: map[naming.Kind]func(path, src string) bool{}}
+	of := &Packages{fsys: p.Host.FS, autoload: p.Autoload, may: map[naming.Kind]func(path, src string) bool{}}
 	of.read = sync.OnceValues(func() (map[naming.Kind][]string, error) { return of.scan(paths) })
 	return of
 }
@@ -64,11 +66,12 @@ func (p *Packages) scan(paths []string) (map[naming.Kind][]string, error) {
 // Files gives those with names of a kind, of the packages that may have some, and what these include.
 func (p *Packages) Files(kind naming.Kind, read Reading, may func(path, src string) bool) naming.Files {
 	p.may[kind] = may
-	return read.Files(kind, true, sync.OnceValues(func() ([]string, error) {
+	reader := read.Beside(p.fsys, p.autoload)
+	return reader.Files(kind, true, sync.OnceValues(func() ([]string, error) {
 		all, err := p.read()
 		if err != nil {
 			return nil, err
 		}
-		return read.Reader().Including(p.fsys, all[kind])
+		return reader.Including(p.fsys, all[kind])
 	}))
 }

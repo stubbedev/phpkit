@@ -188,7 +188,7 @@ func (c compiler) interpolated(s ast.InterpolatedString) int32 {
 			c.push(c.compile(part))
 			continue
 		}
-		text, ok := lexer.Unquote(doubleQuote + part.Span().Text(c.src) + doubleQuote)
+		text, ok := StringPartText(part, c.src)
 		if !ok {
 			c.code.stack = c.code.stack[:base]
 			c.truncate(start)
@@ -460,4 +460,9 @@ func (c compiler) callTo(call op, list ast.ArgList) int32 {
 	}
 	call.a, call.b = c.pop(base)
 	return c.emit(call)
+}
+
+// StringPartText gives the string that a written part of an interpolated one between double quotes is.
+func StringPartText(part ast.Expr, src string) (string, bool) {
+	return lexer.Unquote(doubleQuote + part.Span().Text(src) + doubleQuote)
 }

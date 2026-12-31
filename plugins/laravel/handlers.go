@@ -229,7 +229,7 @@ func (s saying) policy(f *phpfile.File, decl symbols.ClassDecl) {
 			continue
 		}
 		name := m.Name().Span().Text(f.Src)
-		hidden := modified(f, m.Modifiers(), token.TextPrivate) || modified(f, m.Modifiers(), token.TextProtected)
+		hidden := f.Modified(m.Modifiers(), token.TextPrivate) || f.Modified(m.Modifiers(), token.TextProtected)
 		if !hidden && !strings.HasPrefix(name, magicPrefix) && name != beforeMethod {
 			s.Add(name, m.Name().Span())
 		}

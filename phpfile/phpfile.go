@@ -43,6 +43,8 @@ type File struct {
 	eval  consteval.Evaluator
 	// held gives the string that a constant or the case of an enum holds, if anybody can tell.
 	held func(class, name string) (string, bool)
+	// others gives the file that declares a class, if anybody has it.
+	others func(class string) (*File, bool)
 }
 
 // MissingClass is the error of a class that no file has, which is an fs.ErrNotExist.
@@ -144,7 +146,52 @@ func (f *File) Holding(held func(class, name string) (string, bool)) *File {
 		text, ok := held(m.Class, m.Name)
 		return consteval.StringValue(text), ok
 	}
-	return &File{Name: f.Name, Src: f.Src, Tree: f.Tree, Names: f.Names, eval: consteval.New(f.Src, f.Names, opts), held: held}
+	return &File{Name: f.Name, Src: f.Src, Tree: f.Tree, Names: f.Names, eval: consteval.New(f.Src, f.Names, opts), held: held, others: f.others}
+}
+
+// Beside has the file know those that declare other classes.
+func (f *File) Beside(others func(class string) (*File, bool)) *File {
+	with := *f
+	with.others = others
+	return &with
+}
+
+// Declaring gives the file that declares a class, and the declaration: this one or one that it is Beside.
+func (f *File) Declaring(class string) (*File, symbols.ClassDecl, bool) {
+	if decl, ok := f.declaration(class); ok {
+		return f, decl, true
+	}
+	if f.others == nil {
+		return nil, symbols.ClassDecl{}, false
+	}
+	other, ok := f.others(class)
+	if !ok {
+		return nil, symbols.ClassDecl{}, false
+	}
+	decl, ok := other.declaration(class)
+	return other, decl, ok
+}
+
+func (f *File) declaration(class string) (found symbols.ClassDecl, ok bool) {
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		if decl, is := symbols.ClassDeclOf(n); is && !ok {
+			if name, named := f.Declared(decl); named && strings.EqualFold(name, class) {
+				found, ok = decl, true
+			}
+		}
+		return !ok
+	})
+	return found, ok
+}
+
+// Modified tells whether a member has a modifier.
+func (f *File) Modified(by ast.Nodes[ast.Modifier], modifier string) bool {
+	for _, m := range by.All() {
+		if strings.EqualFold(m.Span().Text(f.Src), modifier) {
+			return true
+		}
+	}
+	return false
 }
 
 func newFile(name, src, class string, tree *ast.File, table *names.Table) *File {

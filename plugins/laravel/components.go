@@ -222,20 +222,11 @@ func (n templateNames) inClasses(f *phpfile.File, add naming.Add) {
 		if !ok {
 			return true
 		}
-		if class, named := f.Declared(decl); named && decl.Kind == symbols.Class && !modified(f, decl.Modifiers, token.TextAbstract) {
+		if class, named := f.Declared(decl); named && decl.Kind == symbols.Class && !f.Modified(decl.Modifiers, token.TextAbstract) {
 			n.ofClass(class, func(name string) { add(name, decl.Name.Span()) })
 		}
 		return false
 	})
-}
-
-func modified(f *phpfile.File, modifiers ast.Nodes[ast.Modifier], word string) bool {
-	for _, m := range modifiers.All() {
-		if strings.EqualFold(m.Span().Text(f.Src), word) {
-			return true
-		}
-	}
-	return false
 }
 
 func (n templateNames) ofClass(class string, add func(name string)) {

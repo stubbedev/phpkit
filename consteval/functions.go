@@ -23,6 +23,7 @@ const (
 	gethostnameName = "gethostname"
 	strtolowerName  = "strtolower"
 	strtoupperName  = "strtoupper"
+	strReplaceName  = "str_replace"
 
 	trimChars = " \t\n\r\x00\x0B"
 	trimRange = ".."
@@ -99,6 +100,7 @@ func Builtins(h Host, v token.Version) Functions {
 		implodeName:       Strict(1, 2, implode),
 		joinName:          Strict(1, 2, implode),
 		trimName:          trimFunction(strings.Trim),
+		strReplaceName:    Strict(3, 3, strReplace),
 		ltrimName:         trimFunction(strings.TrimLeft),
 		rtrimName:         trimFunction(strings.TrimRight),
 		arrayFilterName:   Strict(1, 1, arrayFilter),
@@ -258,4 +260,21 @@ func parseURL(v token.Version) func(args []Value) Value {
 		}
 		return parts[index.num]
 	}
+}
+
+// strReplace is that of texts. An array of them is not read.
+func strReplace(args []Value) Value {
+	var texts [3]string
+	for i, arg := range args {
+		text, ok := arg.Text()
+		if !ok {
+			return UnknownValue()
+		}
+		texts[i] = text
+	}
+	search, with, in := texts[0], texts[1], texts[2]
+	if search == token.TextNone {
+		return StringValue(in)
+	}
+	return StringValue(strings.ReplaceAll(in, search, with))
 }
