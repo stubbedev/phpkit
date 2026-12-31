@@ -4,6 +4,38 @@ Every rule, by what turns it on. This page is written by the tests: `go test ./i
 
 A rule of PHPStan's bleeding edge also needs its feature, see [the analyzer](analyzer.md#features).
 
+## Rules of plugins: only with the plugin
+
+| Rule | PHPStan | Psalm |
+| --- | --- | --- |
+| `doctrine-count-argument` | `doctrine.countArgument` |  |
+| `doctrine-dql` | `doctrine.dql` |  |
+| `doctrine-find-by-argument` | `doctrine.findByArgument` |  |
+| `doctrine-find-one-by-argument` | `doctrine.findOneByArgument` |  |
+| `doctrine-magic-finder` | `method.notFound` |  |
+| `drupal-dependency-injection` | `globalDrupalDependencyInjection.useDependencyInjection` |  |
+| `laravel-unknown-binding` |  |  |
+| `laravel-unknown-config` |  |  |
+| `laravel-unknown-middleware` |  |  |
+| `laravel-unknown-route` |  |  |
+| `laravel-unknown-translation` |  |  |
+| `laravel-unknown-view` |  |  |
+| `phpunit-data-provider-class` | `phpunit.dataProviderClass` |  |
+| `phpunit-data-provider-method` | `phpunit.dataProviderMethod` |  |
+| `phpunit-data-provider-public` | `phpunit.dataProviderPublic` |  |
+| `phpunit-data-provider-return` |  |  |
+| `phpunit-data-provider-static` | `phpunit.dataProviderStatic` |  |
+| `symfony-private-service` | `symfonyContainer.privateService` |  |
+| `symfony-undefined-argument` | `symfonyConsole.argumentNotFound` |  |
+| `symfony-undefined-option` | `symfonyConsole.optionNotFound` |  |
+| `symfony-unknown-route` |  |  |
+| `symfony-unknown-service` | `symfonyContainer.serviceNotFound` |  |
+| `twig-unknown-template` |  |  |
+| `wordpress-action-return` | `return.void` |  |
+| `wordpress-filter-return` | `return.missing` |  |
+| `wordpress-hook-arguments` | `arguments.count` |  |
+| `wordpress-hook-param-count` | `paramTag.count` |  |
+
 ## Level 0
 
 | Rule | PHPStan | Psalm |

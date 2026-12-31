@@ -26,6 +26,7 @@ const (
 	nameSep    = ", "
 	levelGroup = "Level %d"
 
+	pluginGroup = "Rules of plugins: only with the plugin"
 	strictGroup = "Strict rules: `EnableStrictRules`"
 	psalmGroup  = "Psalm rules: `EnablePsalmRules`"
 	proofGroup  = "Proof rules: `EnableProofRules`"
@@ -64,7 +65,7 @@ func TestRulesAreListed(t *testing.T) {
 }
 
 func ruleGroups() []ruleGroup {
-	var groups []ruleGroup
+	groups := []ruleGroup{{pluginGroup, analyzer.Code.Registered}}
 	for level := range analyzer.MaxLevel + 1 {
 		groups = append(groups, ruleGroup{fmt.Sprintf(levelGroup, level), turnedOn(analyzer.Configure(level))})
 	}

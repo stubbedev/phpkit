@@ -157,10 +157,15 @@ parameters of calls and attributes take one.
 
 | | `laravel` | `symfony` |
 | --- | --- | --- |
-| Config keys | `config/` | |
-| Services and parameters | | YAML in `config/`, also below `when@` |
-| Routes | the `Route` facade | `#[Route]`, YAML in `config/` |
-| Views | `resources/views/` | `templates/` |
+| Config keys | `config/`, with what the framework ships; what `config([...])` and `Config::set()` add | |
+| Guards, disks, stores, connections, mailers, channels | the config keys below `auth.guards.` and the like, as `s3` is `filesystems.disks.s3` | |
+| Services | `bind()`, `singleton()`, `alias()` and their kin, with the bindings of the framework | YAML, XML and PHP in `config/`, `#[AsAlias]`, a `ContainerBuilder`, the configuration of bundles |
+| Parameters | | as services |
+| Routes | the `Route` facade with groups, resources and files that a group, `withRouting()` or a provider loads | `#[Route]`, YAML, XML and PHP in `config/`, and what these import |
+| Middleware | aliases and groups of `bootstrap/app.php`, the kernel and the router, with those of the framework | |
+| Abilities | `Gate::define()` and the methods of policies | |
+| Views | `resources/views/` | from the plugin `twig`: `templates/` |
+| Components | classes, templates, and those of Livewire as `livewire:counter` | |
 | Translations | `lang/`, PHP and JSON | `translations/`, YAML and XLIFF |
 | Environment | `.env`, `.env.example` | `.env*` |
 
@@ -179,14 +184,32 @@ uses of that one name, and `RenameAt` renames it in all templates, or only what 
 template calls it, as `field` in `{% from 'forms.twig' import input as field %}`. A
 plugin gives such names in `naming.Names.Parts`.
 
-Names follow the files of the session, and other files as they are on disk. Not
-among them are:
+A name that a constant or a case of an enum holds counts as if it was written, where it
+is given and where it is used. `NameUse.Above` is what a call puts before the name:
+`filesystems.disks.` in `Storage::disk('s3')`.
 
-- prefixes that come from outside of a file, as of a group that includes a file
-  of routes
-- names that a constant holds
-- what packages and bundles give, unless the project publishes it
-- for Symfony, configuration in PHP or XML
+Names follow the files of the session, and other files as they are on disk. A file tells
+with `naming.Extent` what it includes below a prefix, and which names there may be
+besides (`Open`), as of `Route::name($prefix)`. Files of packages are `Packaged`: they are
+read once somebody asks for all names, or a name is not found in the project.
+
+A `naming.Check` has a session report a name that nothing gives: `laravel-unknown-route`,
+`laravel-unknown-config`, `laravel-unknown-translation`, `laravel-unknown-middleware`,
+`laravel-unknown-binding` and `symfony-unknown-route`. Whatever may add names and cannot
+be read, in the project or in a package, ends that for the names it may add. A
+question such as `Route::has()` is no error, nor is a config key with a default. An
+analyzer without a session does not report these.
+
+Not known are:
+
+- abilities that nothing gives, as policies are found in too many ways, and texts without a
+  translation in Symfony, where a text is its own translation
+- services that an extension of the container of Symfony adds while it is built; the compiled
+  container tells of these, and `symfony-unknown-service` goes by it
+- routes of a Symfony loader of the project's own, or of a kernel that computes what it
+  imports: no route is reported then
+- the view of a Livewire component without `render()` where `livewire.view_path` is not
+  `resources/views/livewire`
 
 ### What frameworks run
 

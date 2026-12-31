@@ -1892,6 +1892,9 @@ func registeredCodes() iter.Seq[Code] {
 	}
 }
 
+// Registered tells whether RegisterCode gave the code, for the issues of an extension.
+func (c Code) Registered() bool { return c >= numCodes }
+
 // String is the name of the code in reports, baselines and Config, such as undefined-variable.
 func (c Code) String() string { return codeTable[c].name }
 
