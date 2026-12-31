@@ -10,7 +10,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/calling"
-	"github.com/stubbedev/phpkit/token"
 )
 
 // Certainty tells how sure it is that code uses something.
@@ -71,7 +70,7 @@ type Unresolved struct {
 type Callers struct {
 	Steps []Caller
 	at    map[Code]int
-	g     *Graph
+	u     *usage
 }
 
 // Reached gives the step of code that uses, in whatever way, what was asked for.
@@ -92,18 +91,17 @@ type inward struct {
 // too, which may run it, and an anonymous class by the code that makes it. The first question reads
 // the whole project. The error is that of ctx, which ends the search; the graph can be asked again.
 func (g *Graph) Reaching(ctx context.Context, limit Limit, of ...Code) ([]Caller, error) {
-	w, err := g.toward(ctx, limit, of)
-	return w.steps, err
+	found, err := g.To(ctx, limit, of...)
+	return found.Steps, err
 }
 
 // To gives with what Reaching does each place that uses it. Code that no longer is there can be asked
 // for as well, as the calls that are left of it are Open.
 func (g *Graph) To(ctx context.Context, limit Limit, of ...Code) (Callers, error) {
-	w, err := g.toward(ctx, limit, of)
-	if err != nil {
+	if err := g.readAll(ctx); err != nil {
 		return Callers{}, err
 	}
-	return Callers{Steps: w.steps, at: w.at, g: g}, nil
+	return g.callers(ctx, limit, of)
 }
 
 func (l Limit) stops(step Caller, asked bool) bool {
@@ -112,7 +110,7 @@ func (l Limit) stops(step Caller, asked bool) bool {
 
 // toward is a walk over the code that leads to some other.
 type toward struct {
-	g     *Graph
+	u     *usage
 	limit Limit
 	asked int
 	steps []Caller
@@ -120,26 +118,6 @@ type toward struct {
 	// fans has how sure the way was by which each was followed. Another way only tells more if it is surer.
 	fans map[uint32]Certainty
 	next []int
-}
-
-func (g *Graph) toward(ctx context.Context, limit Limit, of []Code) (toward, error) {
-	w := toward{g: g, limit: limit, at: map[Code]int{}, fans: map[uint32]Certainty{}}
-	if err := g.readAll(ctx); err != nil {
-		return w, err
-	}
-	for _, code := range of {
-		w.reach(g.declared(code), 0, Certain)
-	}
-	w.asked = len(w.steps)
-	for len(w.next) > 0 {
-		if ctx.Err() != nil {
-			return w, ctx.Err()
-		}
-		i := w.next[0]
-		w.next = w.next[1:]
-		w.follow(i)
-	}
-	return w, nil
 }
 
 // reach comes to code, and has it followed when no way before was as sure.
@@ -165,16 +143,16 @@ func (w *toward) follow(i int) {
 	}
 	w.steps[i].Beyond = false
 	for _, code := range usedAs(step.Code) {
-		for _, id := range w.g.directly(w.g.into, code) {
+		for _, id := range w.u.directly(w.u.into, code) {
 			w.use(id, step.Depth, step.Certainty)
 		}
-		for _, of := range w.g.among(w.g.into, code) {
-			certainty := max(step.Certainty, w.g.fans.all[of.fan].members[of.at].certainty)
+		for _, of := range w.u.among(w.u.into, code) {
+			certainty := max(step.Certainty, w.u.fans.all[of.fan].members[of.at].certainty)
 			if before, followed := w.fans[of.fan]; followed && before <= certainty {
 				continue
 			}
 			w.fans[of.fan] = certainty
-			for _, id := range w.g.into.fans.of(of.fan) {
+			for _, id := range w.u.into.fans.of(of.fan) {
 				w.use(id, step.Depth, certainty)
 			}
 		}
@@ -182,8 +160,8 @@ func (w *toward) follow(i int) {
 }
 
 func (w *toward) use(id edgeID, depth int, certainty Certainty) {
-	e := w.g.edges.at(id)
-	w.reach(w.g.codes.at(e.from), depth+1, max(certainty, e.certainty))
+	e := w.u.edges.at(id)
+	w.reach(w.u.codes.at(e.from), depth+1, max(certainty, e.certainty))
 }
 
 // usedAs gives code and, for a member of an anonymous class, the class.
@@ -201,7 +179,7 @@ func (c Callers) Arrivals() iter.Seq[Arrival] {
 		if len(c.Steps) == 0 {
 			return
 		}
-		found := arrivals{g: &c.g.graphEdges, in: c.g.into}
+		found := arrivals{g: &c.u.graphEdges, in: c.u.into}
 		for to, step := range c.Steps {
 			if step.Beyond {
 				continue
@@ -267,7 +245,7 @@ func (c Callers) Nearest(most int) iter.Seq2[Arrival, int] {
 				if code != step.Code {
 					n.makes[code] = append(n.makes[code], i)
 				}
-				itself := c.g.itself(c.g.into, code)
+				itself := c.u.itself(c.u.into, code)
 				for at := range itself {
 					one := &itself[at]
 					n.uses = append(n.uses, nearArrival{itself: one, node: one.node, certainty: one.certainty, kind: one.kind, step: i})
@@ -303,7 +281,7 @@ func (n *nearest) stepsOf(code Code) iter.Seq[int] {
 func (n *nearest) give(yield func(Arrival, int) bool) bool {
 	for i := range n.uses {
 		use := &n.uses[i]
-		if !yield(n.arrival(n.g.edgeOf(&use.arrived), use.step), use.more) {
+		if !yield(n.arrival(n.u.edgeOf(&use.arrived), use.step), use.more) {
 			return false
 		}
 	}
@@ -315,12 +293,12 @@ func (n *nearest) give(yield func(Arrival, int) bool) bool {
 func (n *nearest) from(code Code, most int) {
 	clear(n.found)
 	var fanned []edgeID
-	for id := range n.g.from(code) {
-		switch e := n.g.edges.at(id); e.end {
+	for id := range n.u.from(code) {
+		switch e := n.u.edges.at(id); e.end {
 		case endFan:
 			fanned = append(fanned, id)
 		case endCode:
-			for step := range n.stepsOf(n.g.codes.at(e.to)) {
+			for step := range n.stepsOf(n.u.codes.at(e.to)) {
 				at := nearUse{e.place(), step}
 				if before, twice := n.found[at]; !twice || e.certainty < n.uses[before].certainty {
 					n.found[at] = len(n.uses)
@@ -329,11 +307,11 @@ func (n *nearest) from(code Code, most int) {
 			}
 		}
 	}
-	slices.SortStableFunc(fanned, func(x, y edgeID) int { return n.g.edges.at(x).place().compare(n.g.edges.at(y).place()) })
+	slices.SortStableFunc(fanned, func(x, y edgeID) int { return n.u.edges.at(x).place().compare(n.u.edges.at(y).place()) })
 	for len(fanned) > 0 {
-		at := n.g.edges.at(fanned[0]).place()
+		at := n.u.edges.at(fanned[0]).place()
 		same := 1
-		for same < len(fanned) && n.g.edges.at(fanned[same]).place() == at {
+		for same < len(fanned) && n.u.edges.at(fanned[same]).place() == at {
 			same++
 		}
 		named, others := n.among(fanned[:same], most)
@@ -348,7 +326,7 @@ func (n *nearest) from(code Code, most int) {
 				n.uses = append(n.uses, use)
 				continue
 			}
-			n.uses[before].arrived = n.g.merged(n.uses[before].arrived, use.arrived)
+			n.uses[before].arrived = n.u.merged(n.uses[before].arrived, use.arrived)
 			n.uses[before].more = use.more
 		}
 	}
@@ -357,19 +335,19 @@ func (n *nearest) from(code Code, most int) {
 // among gives the arrivals at the nearest steps that some edges of fans from one place may lead to, and the others.
 func (n *nearest) among(edges []edgeID, most int) (named []nearArrival, others []target) {
 	if len(edges) == 1 {
-		targets := n.targets(n.g.edges.at(edges[0]).to)
+		targets := n.targets(n.u.edges.at(edges[0]).to)
 		first := min(most, len(targets))
 		for _, to := range targets[:first] {
-			named = append(named, nearArrival{arrived: n.g.ofFan(edges[0], to.of), step: to.step})
+			named = append(named, nearArrival{arrived: n.u.ofFan(edges[0], to.of), step: to.step})
 		}
 		return named, targets[first:]
 	}
 	at := map[int]int{}
 	for _, id := range edges {
-		for _, to := range n.targets(n.g.edges.at(id).to) {
-			use := n.g.ofFan(id, to.of)
+		for _, to := range n.targets(n.u.edges.at(id).to) {
+			use := n.u.ofFan(id, to.of)
 			if before, twice := at[to.step]; twice {
-				named[before].arrived = n.g.merged(named[before].arrived, use)
+				named[before].arrived = n.u.merged(named[before].arrived, use)
 				continue
 			}
 			at[to.step] = len(named)
@@ -392,7 +370,7 @@ func (n *nearest) countOthers(at usePlace, targets []target) int {
 	}
 	for i := range n.uses {
 		use := &n.uses[i]
-		if n.g.edges.at(use.edge).place() != at {
+		if n.u.edges.at(use.edge).place() != at {
 			continue
 		}
 		if _, among := slices.BinarySearchFunc(targets, use.step, func(t target, step int) int { return cmp.Compare(t.step, step) }); among {
@@ -408,9 +386,9 @@ func (n *nearest) targets(number uint32) []target {
 	if known {
 		return targets
 	}
-	members := n.g.fans.all[number].members
+	members := n.u.fans.all[number].members
 	for i := range members {
-		for step := range n.stepsOf(n.g.codes.at(members[i].code)) {
+		for step := range n.stepsOf(n.u.codes.at(members[i].code)) {
 			targets = append(targets, target{step, &members[i]})
 		}
 	}
@@ -426,73 +404,14 @@ func (c Callers) Open() iter.Seq[Unresolved] {
 			if step.Beyond {
 				continue
 			}
-			for _, at := range c.g.mayUse(step.Symbol) {
-				use := c.g.inward(c.g.into.open[at])
+			for _, at := range c.u.mayUse(step.Symbol) {
+				use := c.u.inward(c.u.into.open[at])
 				if !yield(Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open}) {
 					return
 				}
 			}
 		}
 	}
-}
-
-// mayUse gives the places among the uses of what is not all known of those that may be of a symbol.
-func (g *Graph) mayUse(of Symbol) (open []uint32) {
-	for _, uses := range g.into.unnamed {
-		if g.mayBe(uses.use, of) {
-			open = append(open, uses.in...)
-		}
-	}
-	for _, name := range namesFor(of) {
-		open = append(open, g.namedUses(name, of)...)
-	}
-	slices.Sort(open)
-	return open
-}
-
-func (g *Graph) namedUses(name string, of Symbol) (open []uint32) {
-	for _, at := range g.into.named[name] {
-		if g.mayBe(g.uses.all[g.edges.at(g.into.open[at]).to], of) {
-			open = append(open, at)
-		}
-	}
-	return open
-}
-
-func (g *Graph) mayBe(use analyzer.Use, of Symbol) bool {
-	return mayLeadTo(use, of) && g.mayHold(use, of)
-}
-
-// declared gives code as the project declares it, with its file, or as it is where nothing does.
-func (g *Graph) declared(code Code) Code {
-	if code.Symbol == (Symbol{}) {
-		return code
-	}
-	g.s.Read(func(in Declarations) {
-		if code.Symbol.Class != token.TextNone {
-			if k, ok := in.Class(code.Symbol.Class); ok {
-				if look, ok := declares(k, code.Symbol); ok {
-					code = codeOfMember(look.Declaring(), look.Member())
-				}
-			}
-			return
-		}
-		switch code.Symbol.Kind {
-		case SymbolClass:
-			if k, ok := in.Class(code.Symbol.Name); ok {
-				code = Code{Symbol: Symbol{Kind: SymbolClass, Name: k.Name()}, Path: k.Decl().File().Path()}
-			}
-		case SymbolFunction:
-			if fn, ok := in.Function(code.Symbol.Name); ok {
-				code = codeOfMember(codex.ClassLike{}, fn)
-			}
-		case SymbolConstant:
-			if constant, ok := in.Constant(code.Symbol.Name); ok {
-				code = Code{Symbol: Symbol{Kind: SymbolConstant, Name: constant.Name()}, Path: constant.File().Path()}
-			}
-		}
-	})
-	return code
 }
 
 // readAll turns the edges of all files around.

@@ -48,12 +48,9 @@ func CodeAt(f *codex.File, offset uint32) Code {
 // It reads a file once that is reached and serves one goroutine. It tells of the project as it
 // is meanwhile: give it each change of the session, or make another.
 type Graph struct {
-	s     *Session
-	below map[string]map[Symbol]bool
-	graphEdges
+	s *Session
+	usage
 	framework
-	// into are the edges of all files the other way around, once somebody asked for that.
-	into  *inwardEdges
 	spare sync.Pool
 	views sync.Pool
 	known fans
@@ -71,7 +68,7 @@ type Graph struct {
 
 func (s *Session) Graph() *Graph {
 	g := &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
-	g.known.codes = &g.codes
+	g.known.codes, g.declaring = &g.codes, s.Read
 	return g
 }
 
@@ -111,20 +108,6 @@ func (w Walk) Reached(c Code) (step int, ok bool) {
 func (w Walk) MayReach(c Code) (end int, ok bool) {
 	end = slices.IndexFunc(w.Open, func(o OpenEnd) bool { return mayLeadTo(o.Use, c.Symbol) && w.g.mayHold(o.Use, c.Symbol) })
 	return end, end >= 0
-}
-
-// mayHold tells whether an object of the class that a computed name is of, or of one that extends
-// it, may have a member.
-func (g *Graph) mayHold(use analyzer.Use, of Symbol) bool {
-	if use.Why != analyzer.UnknownName || use.Class == token.TextNone {
-		return true
-	}
-	members, read := g.below[use.Class]
-	if !read {
-		g.s.Read(func(in Declarations) { members = membersBelow(in, use.Class) })
-		g.below[use.Class] = members
-	}
-	return members == nil || members[of]
 }
 
 // membersBelow gives the members of a class and of all that extend it, or none where the class is
