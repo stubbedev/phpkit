@@ -1,27 +1,27 @@
 # loop, the variable of a foreach or the counter of a for, and the grounds on which it always runs
-foreach inherited Assumed
-foreach traited Assumed
-foreach closed Assumed
+foreach inherited Proven
+foreach traited Proven
+foreach closed Proven
 foreach unioned Assumed
-foreach listed Assumed
-foreach helped Assumed
+foreach listed Proven
+foreach helped Proven
 foreach annotation Assumed
-foreach shape Assumed
+foreach shape Proven
 foreach annotationList Assumed
 foreach sliced Assumed
 foreach slicedConstant Assumed
-foreach chunkedGuarded Assumed
+foreach chunkedGuarded Proven
 foreach chunked Assumed
 foreach chunkedKeys Assumed
 foreach chunkedConstant Assumed
 foreach chunkedNamedConstant Assumed
-foreach chunkedGuardedConstant Assumed
-foreach chunkedAssignedConstant Assumed
-foreach mappedValue Assumed
-foreach assignedMappedValue Assumed
+foreach chunkedGuardedConstant Proven
+foreach chunkedAssignedConstant Proven
+foreach mappedValue Proven
+foreach assignedMappedValue Proven
 foreach literalOfLookups Proven
-foreach choice -
-foreach field -
+foreach choice Proven
+foreach field Proven
 foreach maybe -
 foreach optionalShape -
 foreach undocumented -
@@ -60,8 +60,8 @@ foreach unguardedMapping -
 foreach emptiedMapping -
 foreach listedMapping -
 # array_keys of a constant a sealed method returns, from #235; a subclass may redeclare what static:: reads
-foreach undocumentedField -
-foreach ownKind -
+foreach undocumentedField Proven
+foreach ownKind Proven
 foreach lateKind -
 # the return inferred for a sealed method fed into the builtin call around it, from #235
 foreach keptField -
@@ -87,7 +87,7 @@ foreach csvField Proven
 foreach uniqueLookup Assumed
 foreach sharedKey Assumed
 foreach spreadBesides Proven
-foreach chunkedLiterally Assumed
+foreach chunkedLiterally Proven
 foreach leftByLiteral Proven
 foreach pushedLookup Proven
 foreach paddedByLookup Assumed
@@ -100,7 +100,7 @@ foreach rangedByLookup Assumed
 foreach splitLookup Assumed
 foreach splitCharacters Assumed
 foreach explodedLookup Assumed
-foreach chunkedByLookup Assumed
+foreach chunkedByLookup Proven
 foreach columnOfLookup Assumed
 foreach mergedPad Assumed
 foreach spreadPad Assumed
@@ -136,7 +136,7 @@ foreach unguardedName -
 # joining arrays keeps the entries of the one that has some
 foreach mergedName Assumed
 foreach restName -
-foreach joinedKey Assumed
+foreach joinedKey Proven
 foreach openKey -
 # a guard on the size is proof whatever the value came from, a guard on null is none
 foreach guardedNullable Proven
@@ -155,7 +155,7 @@ foreach guardedMatch Assumed
 # comparing count() with a number proves a size, and null is no empty array
 foreach fewFiltered -
 foreach manyFiltered Proven
-foreach guardedChunk Assumed
+foreach guardedChunk Proven
 foreach flippedSize Proven
 foreach openChunk -
 foreach nullIsNoEmptyArray -

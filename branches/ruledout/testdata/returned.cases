@@ -1,0 +1,29 @@
+# the variable of a foreach over what a function gives that only says that it is an array, and the
+# grounds on which it always runs
+overridable -
+finalMethod Proven
+documentedFinal -
+ofNew Proven
+ofEither Proven
+ofSometimes -
+ofDocumented Assumed
+ofGuarded Proven
+ofFiltered -
+ofSearched -
+ofProperty -
+ofReferenced -
+ofFinally -
+ofAgain -
+ofForever -
+ofMaybe -
+ofThrough Proven
+ofGenerated -
+ofMatched Proven
+ofTrait Proven
+ofFunction Proven
+ofOther -
+ofOtherFinal Proven
+ofPopped -
+ofValues Proven
+ofChunks Proven
+ofUnknownChunks -

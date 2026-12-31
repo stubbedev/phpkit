@@ -1020,6 +1020,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	if !a.skipsReturn(s) {
 		a.noteReturned(t)
 		a.flow.returned = append(a.flow.returned, a.returnedApart(r.Value(), t, s))
+		a.flow.unfilled = a.flow.unfilled || a.features&FeatureFollowFilled != 0 && a.valueDecision(held, a.filledArray).natively != types.AlwaysTruthy
 	}
 	a.flow.overflown |= held.gathered()
 	a.flow.doubtful = a.flow.doubtful || held.doubted

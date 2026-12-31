@@ -350,7 +350,8 @@ func (s *Session) renewAnalyzers() {
 	s.provers = sync.OnceValue(func() *analyzers {
 		cfg := s.config
 		cfg.EnableProofRules()
-		cfg.Load, cfg.Asked, cfg.Lend, cfg.Inferences = nil, nil, s.lending(s.proving), analyzer.NewInferences()
+		cfg.Features |= analyzer.FeatureFollowFilled
+		cfg.Load, cfg.Asked, cfg.Lend, cfg.Inferences = s.load, nil, s.lending(s.proving), analyzer.NewInferences()
 		return newAnalyzers(s.codebase, s.codebase.View(s.extended), cfg, s.extend)
 	})
 }

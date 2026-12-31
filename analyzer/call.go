@@ -97,6 +97,8 @@ type callee struct {
 	extra    bool
 	// loose is the body that runs if what it returns follows from the arguments.
 	loose *looseReturn
+	// filled tells that the body that runs only returns arrays that have items.
+	filled bool
 }
 
 func (c callee) defaultOf(template types.Type) types.Type {
@@ -2650,7 +2652,7 @@ func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []ar
 	a.noteCallee(Callee{Name: fn.Name()})
 	d := declared{member: fn, kind: FunctionCall, ok: true}
 	returns, loose := a.returnedBy(d)
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: returns, member: fn, extra: takesExtra(fn), loose: loose}
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: returns, member: fn, extra: takesExtra(fn), loose: loose, filled: a.returnsFilled(d)}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	a.failingArguments(d, c, args, at)
@@ -2658,6 +2660,9 @@ func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []ar
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
 	call.Returns = a.undeclaredReturn(c.returns, call.Returns)
+	if c.filled {
+		call.Returns = a.filledArrays(call.Returns)
+	}
 	if a.comparesCertainVersions(c, args) {
 		a.sourceDeclared(fn.Native(), call.Returns)
 	} else {
@@ -4561,7 +4566,7 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	returns, loose := a.returnedBy(d)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: returns, member: look.Member(),
-		receiver: receiver, class: k, extra: takesExtra(look.Member()), loose: loose,
+		receiver: receiver, class: k, extra: takesExtra(look.Member()), loose: loose, filled: a.returnsFilled(d),
 	}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
@@ -4576,6 +4581,9 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 		call.Returns = a.receiverOut
 	}
 	returned := a.undeclaredReturn(c.returns, a.methodHooks(call, k, args, at))
+	if c.filled {
+		returned = a.filledArrays(returned)
+	}
 	a.returnedNatively(c, args, returned, binds)
 	return returned
 }

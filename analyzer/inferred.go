@@ -313,8 +313,9 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	if !settles(was, t, change) {
 		return gives, false
 	}
+	gives.filled = a.features&FeatureFollowFilled != 0 && a.flow.resultFilled
 	gives.typ, gives.overflows, gives.doubted, gives.missable = t, before.overflows|returned.overflows, before.doubted || returned.doubted, before.missable || returned.missable
-	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.late == before.late && slices.Equal(gives.follows, before.follows) {
+	if types.Equal(was, t) && gives.overflows == before.overflows && gives.doubted == before.doubted && gives.missable == before.missable && gives.filled == before.filled && gives.late == before.late && slices.Equal(gives.follows, before.follows) {
 		return before, false
 	}
 	gives.typ = keptApart(t)

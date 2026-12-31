@@ -32,8 +32,10 @@ type inference struct {
 	overflows overflow
 	doubted   bool
 	missable  bool
-	late      bool
-	unmade    bool
+	// filled tells that a body only returns arrays that have items, whatever docblocks say.
+	filled bool
+	late   bool
+	unmade bool
 	// follows are the parameters of a body that may tell more of what it returns.
 	follows []string
 	slots   map[memberSlot]heldSlot

@@ -42,6 +42,8 @@ const (
 	linesFound     = "%d-%d %s by line %d\n"
 	ruledLine      = "%d %s %s: %s %s\n"
 	forCounter     = "for ($%s = "
+	returnedFile   = "app/Returned.php"
+	returnedCases  = "returned.cases"
 )
 
 func open(tb testing.TB, dir string) *session.Session {
@@ -71,7 +73,7 @@ func inspect(tb testing.TB, s *session.Session, dir, path string) inspected {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	seen, err := s.Inspect(abs)
+	seen, err := s.InspectProving(abs)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -150,16 +152,30 @@ func TestALoopOverWhatIsNeverEmptyRuns(t *testing.T) {
 	for _, c := range casefile.Fixed(t, loopCases, 3) {
 		kind, target, want := c[0], c[1], c[2]
 		t.Run(target, func(t *testing.T) {
-			var from int
+			var got string
 			if kind == token.TextFor {
-				from = after(t, in.Src, 0, fmt.Sprintf(forCounter, target))
+				got = in.among(branches.LoopZero, after(t, in.Src, 0, fmt.Sprintf(forCounter, target)))
 			} else {
-				from = strings.LastIndex(in.Src[:after(t, in.Src, 0, fmt.Sprintf(foreachValue, target))], foreachKeyword)
+				got = in.entered(t, target)
 			}
-			if got := in.among(branches.LoopZero, from); got != want {
+			if got != want {
 				t.Errorf(errDecided, target, got, want)
 			}
 		})
+	}
+}
+
+func (in inspected) entered(tb testing.TB, value string) string {
+	tb.Helper()
+	return in.among(branches.LoopZero, strings.LastIndex(in.Src[:after(tb, in.Src, 0, fmt.Sprintf(foreachValue, value))], foreachKeyword))
+}
+
+func TestALoopOverWhatABodyNeverReturnsEmptyRuns(t *testing.T) {
+	in := inspect(t, open(t, projectDir), projectDir, returnedFile)
+	for _, c := range casefile.Fixed(t, returnedCases, 2) {
+		if got := in.entered(t, c[0]); got != c[1] {
+			t.Errorf(errDecided, c[0], got, c[1])
+		}
 	}
 }
 

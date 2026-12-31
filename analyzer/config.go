@@ -112,6 +112,9 @@ const (
 	// codebase's version, so that a branch for another version never runs. Without it they
 	// may be of any version, as the code may run on later ones too.
 	FeatureFixVersion
+	// FeatureFollowFilled reads the body of a function that is declared to return an array, where
+	// it is certain that this body runs, for whether what it returns ever is empty.
+	FeatureFollowFilled
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |

@@ -75,11 +75,15 @@ type flow struct {
 	overflown    overflow
 	doubtful     bool
 	missable     bool
-	mixed        mixedAssignments
-	mixedResult  bool
-	undeclared   types.Type
-	converted    types.Type
-	result       valued
+	// unfilled tells that something is returned that PHP does not make sure is an array with items.
+	unfilled    bool
+	mixed       mixedAssignments
+	mixedResult bool
+	undeclared  types.Type
+	converted   types.Type
+	result      valued
+	// resultFilled tells that all that the last body returned are arrays with items.
+	resultFilled bool
 	notes        writeNotes
 	finallies    int
 	leaving      []exitPoint
@@ -473,8 +477,8 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned := a.flow.base, len(a.flow.thrown), len(a.flow.returned)
-	undeclared, converted, overflown, doubtful, missable := a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful, a.flow.missable
-	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful, a.flow.missable = a.covering(), types.Type{}, types.Type{}, inRange, false, false
+	undeclared, converted, overflown, doubtful, missable, unfilled := a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful, a.flow.missable, a.flow.unfilled
+	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful, a.flow.missable, a.flow.unfilled = a.covering(), types.Type{}, types.Type{}, inRange, false, false, false
 	defer a.uncovered()()
 	defer a.leavesReach(a.entersBody())
 	outside := a.flow.leftThrown
@@ -508,7 +512,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	}
 	a.flow.ends, a.flow.endsFrom, a.flow.unreturned = a.flow.ends[:a.flow.endsFrom], endsFrom, a.flow.unreturned[:unreturned]
 	a.flow.mixedResult = false
-	a.flow.result = valued{}
+	a.flow.result, a.flow.resultFilled = valued{}, !a.flow.unfilled
 	if a.inClosure() || a.fn.followed {
 		ends := a.flow.returned[returned:]
 		if !s.exited && !a.fn.returns.IsNil() && slices.ContainsFunc(ends, returnsValue) {
@@ -529,7 +533,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		a.generatorDeclaration()
 	}
 	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
-	a.flow.overflown, a.flow.doubtful, a.flow.missable = overflown, doubtful, missable
+	a.flow.overflown, a.flow.doubtful, a.flow.missable, a.flow.unfilled = overflown, doubtful, missable, unfilled
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])

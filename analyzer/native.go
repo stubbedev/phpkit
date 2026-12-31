@@ -243,6 +243,9 @@ func (a *Analyzer) returnedNatively(c callee, args []argument, returned types.Ty
 	if a.builtin(c) && c.class == (codex.Class{}) && independent(c.returns) {
 		native = returned
 	}
+	if c.filled || a.fillsFrom(c, args) {
+		native = a.filledArrays(native)
+	}
 	a.sourceDeclared(declared, native)
 }
 
