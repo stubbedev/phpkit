@@ -12,6 +12,8 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
@@ -43,6 +45,12 @@ const (
 	errUnlisted    = "%s is found, but the runner does not list it"
 	errUnfound     = "the runner lists %s, which is not found"
 	errAlone       = "%s alone has\n%v\nwant\n%v"
+	errChoice      = "%q is no choice"
+	lineChoice     = "%s\n"
+	lineCommand    = "  %s\n"
+	lineArg        = "    %q\n"
+	onlyFields     = 7
+	versionMark    = "="
 	errID          = "%s does not read as the ID of a test"
 )
 
@@ -100,6 +108,65 @@ func (p Project) CheckFiles(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// Making makes a runner for a project.
+type Making func(plugins.Project) tests.Runner
+
+// CheckOnly compares the commands for the choices in a file of testdata with those in the file of
+// the wanted ones. Each line has the name of the choice that it is a part of, the project, the
+// packages installed as name=version, and the file, class, name and data of a test.
+func CheckOnly(t *testing.T, cases, wanted string, makes Making) {
+	t.Helper()
+	var b strings.Builder
+	chosen := casefile.Fixed(t, cases, onlyFields)
+	for len(chosen) > 0 {
+		first := chosen[0]
+		count := 0
+		for count < len(chosen) && chosen[count][0] == first[0] {
+			count++
+		}
+		read := makes(Installed(t, first[1], strings.Fields(first[2])...))
+		choices := make([]tests.Choice, count)
+		for i, c := range chosen[:count] {
+			var ok bool
+			if choices[i], ok = tests.Choose(c[3], tests.ID{Class: c[4], Name: c[5], Data: c[6]}); !ok {
+				t.Fatalf(errChoice, c)
+			}
+		}
+		chosen = chosen[count:]
+		fmt.Fprintf(&b, lineChoice, first[0])
+		commands, err := read.Only(choices)
+		if err != nil {
+			fmt.Fprintf(&b, lineCommand, err)
+		}
+		for _, command := range commands {
+			fmt.Fprintf(&b, lineCommand, command.Binary)
+			for _, arg := range command.Args {
+				fmt.Fprintf(&b, lineArg, arg)
+			}
+		}
+	}
+	golden.Check(t, wanted, b.String())
+}
+
+// Installed reads a project as if it had the packages, each as name=version.
+func Installed(tb testing.TB, dir string, packages ...string) plugins.Project {
+	tb.Helper()
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	p, err := plugins.Read(project.Root{Host: composer.OSHost(), Dir: abs, Version: token.Latest})
+	if err != nil {
+		tb.Fatal(err)
+	}
+	p.Packages = nil
+	for _, field := range packages {
+		name, version, _ := strings.Cut(field, versionMark)
+		p.Packages = append(p.Packages, composer.Package{Name: name, Version: version})
+	}
+	return p
 }
 
 // Written tells all of a table.

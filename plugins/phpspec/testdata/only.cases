@@ -1,0 +1,10 @@
+# choice project packages file class name data
+"methods" testdata/classic phpspec/phpspec=8.3.0 spec/OrderSpec.php `spec\Shop\OrderSpec` it_has_a_total ""
+"methods" testdata/classic phpspec/phpspec=8.3.0 spec/OrderSpec.php `spec\Shop\OrderSpec` its_total_is_a_number ""
+"an inherited method" testdata/classic phpspec/phpspec=8.3.0 spec/OrderSpec.php `spec\Shop\OrderSpec` it_is_inherited ""
+"a class" testdata/classic phpspec/phpspec=8.3.0 spec/OrderSpec.php `spec\Shop\OrderSpec` "" ""
+"no such method" testdata/classic phpspec/phpspec=8.3.0 spec/OrderSpec.php `spec\Shop\OrderSpec` it_is_unknown ""
+"scripts and scenarios" testdata/modern phpspec/phpspec=9.1.1 spec/Shop/Order.spec.php spec/Shop/Order.spec.php 0123456789ab ""
+"scripts and scenarios" testdata/modern phpspec/phpspec=9.1.1 spec/Shop/Order.spec.php spec/Shop/Order.spec.php ba9876543210 ""
+"scripts and scenarios" testdata/modern phpspec/phpspec=9.1.1 features/orders.feature features/orders.feature 7 ""
+"a comma" testdata/modern phpspec/phpspec=9.1.1 spec/a,b.spec.php "" "" ""

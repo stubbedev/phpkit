@@ -1,0 +1,35 @@
+a test
+  pest
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ShippingTest::it[^\\w\\x80-\\xff]costs[^\\w\\x80-\\xff]what[^\\w\\x80-\\xff]it(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)weighs(?: with data set .*)?)$}sD"
+    "tests/Unit/ShippingTest.php"
+in blocks
+  pest
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ShippingTest::[^\\w\\x80-\\xff]rounding(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)→(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)down(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)→[^\\w\\x80-\\xff]it[^\\w\\x80-\\xff]rounds(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)down[^\\w\\x80-\\xff](?: with data set .*)?)$}sD"
+    "tests/Unit/ShippingTest.php"
+many underscores
+  pest
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ShippingTest::a(?:(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)(?:[^\\w\\x80-\\xff](?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_)|_[^\\w\\x80-\\xff])|[^\\w\\x80-\\xff]_(?:[^\\w\\x80-\\xff][^\\w\\x80-\\xff]|_))b(?: with data set .*)?)$}sD"
+    "tests/Unit/ShippingTest.php"
+a file by its class
+  pest
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ShippingTest::.*)$}sD"
+    "tests/Unit/ShippingTest.php"
+a file
+  pest
+    "tests/Unit/ShippingTest.php"
+a set of data
+  pest
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ShippingTest::it[^\\w\\x80-\\xff]takes[^\\w\\x80-\\xff]numbers with data set \"dataset \"a/b\"\"|Tests\\\\Unit\\\\ShippingTest::it[^\\w\\x80-\\xff]takes[^\\w\\x80-\\xff]numbers with data set \"\\(1, 'x'\\)\")$}sD"
+    "tests/Unit/ShippingTest.php"
+a set of data before Pest 4
+  choosing class "P\\Tests\\Unit\\ShippingTest", name "__pest_evaluable_it_takes_numbers" and data "(1)" in tests/Unit/ShippingTest.php: the runner cannot be told to run just this test
+a class of PHPUnit
+  pest
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\OldTest::testOld(?: with data set .*)?)$}sD"
+    "tests/Unit/OldTest.php"

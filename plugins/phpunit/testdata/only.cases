@@ -1,0 +1,24 @@
+# choice project packages file class name data
+"a test" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php `Tests\Unit\OrderTest` testOrder ""
+"a class" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php `Tests\Unit\OrderTest` "" ""
+"a file" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php "" "" ""
+"sets of data" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testPrice 0
+"sets of data" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testPrice -1
+"sets of data" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testPrice 01
+"sets of data" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testPrice `a "b"/c.* {é}`
+"sets of data" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testPrice "bell\x07 nul\x00 line\nend\r\n turned\u202e"
+"several files" testdata/tests/attributes phpunit/phpunit=10.4.0 tests/Unit/OrderTest.php `Tests\Unit\OrderTest` testOrder ""
+"several files" testdata/tests/attributes phpunit/phpunit=10.4.0 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testLabel ""
+"several files" testdata/tests/attributes phpunit/phpunit=10.4.0 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testLabel ""
+"one file at a time" testdata/tests/attributes phpunit/phpunit=9.6.39 tests/Unit/OrderTest.php `Tests\Unit\OrderTest` testOrder ""
+"one file at a time" testdata/tests/attributes phpunit/phpunit=9.6.39 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testLabel ""
+"files at a time" testdata/tests/attributes phpunit/phpunit=10.3.5 tests/Unit/OrderTest.php "" "" ""
+"files at a time" testdata/tests/attributes phpunit/phpunit=10.3.5 tests/Unit/ProductTest.php "" "" ""
+"unknown release" testdata/tests/attributes phpunit/phpunit=dev-main tests/Unit/OrderTest.php "" "" ""
+"unknown release" testdata/tests/attributes phpunit/phpunit=dev-main tests/Unit/ProductTest.php "" "" ""
+"a file and a test in it" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php `Tests\Unit\OrderTest` testOrder ""
+"a file and a test in it" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php "" "" ""
+"a file and a test in it" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php `Tests\Unit\OrderTest` testOther ""
+"a file and a test of another" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/OrderTest.php "" "" ""
+"a file and a test of another" testdata/tests/attributes phpunit/phpunit=13.5.7 tests/Unit/ProductTest.php `Tests\Unit\ProductTest` testLabel ""
+"a name like an option" testdata/tests/attributes phpunit/phpunit=13.5.7 --version "" "" ""

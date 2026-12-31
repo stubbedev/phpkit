@@ -1,0 +1,8 @@
+# choice project packages file class name data
+"scenarios" testdata/project behat/behat=v3.23.0 features/orders.feature features/orders.feature 11 ""
+"scenarios" testdata/project behat/behat=v3.23.0 features/orders.feature features/orders.feature 14 ""
+"scenarios" testdata/project behat/behat=v3.23.0 features/members/danish.feature "" "" ""
+"one at a time" testdata/project behat/behat=v3.22.0 features/orders.feature features/orders.feature 11 ""
+"one at a time" testdata/project behat/behat=v3.22.0 features/orders.feature features/orders.feature 14 ""
+"all of a file" testdata/project behat/behat=v4.1.1 features/orders.feature features/orders.feature 11 ""
+"all of a file" testdata/project behat/behat=v4.1.1 features/orders.feature features/orders.feature "" ""

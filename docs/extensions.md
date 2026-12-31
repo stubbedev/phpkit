@@ -240,6 +240,22 @@ err := s.Tests(func(runner tests.Runner, found tests.Table) {
 })
 ```
 
+`Runner.Only` gives the commands that run what is chosen and no other test: a file,
+a class, a test or one of its sets of data. `Test.Choice` chooses a test that was
+found, and `tests.Choose` makes a choice of a file and an ID. Where the library cannot be
+told to run only that, the error is `tests.ErrInexact`:
+
+- Codeception, for an example or an environment
+- Pest before 4, for a set of data
+- PHPSpec before 9, for a method that shares its lines with one inherited from another
+  file, and in a class with a trait
+
+A test that needs another is skipped by PHPUnit unless both are chosen.
+
+```go
+commands, err := runner.Only([]tests.Choice{test.Choice()})
+```
+
 ### Templates
 
 A template is a file of the session like any other: a plugin gives the

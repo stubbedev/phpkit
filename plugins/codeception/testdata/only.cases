@@ -1,0 +1,9 @@
+# choice project packages file class name data
+"tests of a class" testdata/project codeception/codeception=5.3.2 tests/api/LoginCest.php `Tests\Api\LoginCest` signIn ""
+"tests of a class" testdata/project codeception/codeception=5.3.2 tests/api/LoginCest.php `Tests\Api\LoginCest` signOut ""
+"a class" testdata/project codeception/codeception=5.3.2 tests/api/LoginCest.php `Tests\Api\LoginCest` "" ""
+"a script" testdata/project codeception/codeception=5.3.2 tests/acceptance/CheckoutCept.php "" CheckoutCept ""
+"a row of an outline" testdata/project codeception/codeception=5.3.2 tests/acceptance/orders.feature orders "Paying | card, 1.5" ""
+"several files" testdata/project codeception/codeception=5.3.2 tests/api/LoginCest.php "" "" ""
+"several files" testdata/project codeception/codeception=5.3.2 tests/unit/OrderTest.php `Tests\Unit\OrderTest` testTotal ""
+"an example" testdata/project codeception/codeception=5.3.2 tests/api/LoginCest.php `Tests\Api\LoginCest` signIn 1a2b3c4

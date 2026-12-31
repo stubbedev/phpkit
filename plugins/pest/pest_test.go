@@ -6,10 +6,14 @@ import (
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/runnertest"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/pest"
+	"github.com/stubbedev/phpkit/tests"
 )
 
 const (
+	onlyCases   = "only.cases"
+	onlyFile    = "testdata/only.txt"
 	fixture     = "testdata/project"
 	foundFile   = "testdata/project.txt"
 	listedFile  = "testdata/listed.txt"
@@ -37,4 +41,8 @@ func TestClassName(t *testing.T) {
 			t.Errorf(errClass, c[0], got, ok, want, valid)
 		}
 	}
+}
+
+func TestOnly(t *testing.T) {
+	runnertest.CheckOnly(t, onlyCases, onlyFile, func(p plugins.Project) tests.Runner { return pest.NewRunner(p) })
 }

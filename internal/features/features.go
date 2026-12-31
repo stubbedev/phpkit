@@ -65,7 +65,10 @@ func (f *File) Span(run gherkin.Run) ast.Span {
 // The line of an outline is that of the row it runs with.
 type Lines struct{ Project plugins.Project }
 
-func (l Lines) Write(id tests.ID) string { return id.Class + lineMark + id.Name }
+func (l Lines) Write(id tests.ID) string { return AtLine(id.Class, id.Name) }
+
+// AtLine gives a line of a file as the runners take it.
+func AtLine(path, line string) string { return path + lineMark + line }
 
 // Read takes what Write gives, and the same with a path from the root.
 func (l Lines) Read(written string) (tests.ID, bool) {

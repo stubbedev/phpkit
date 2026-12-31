@@ -1,0 +1,56 @@
+a test
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\OrderTest::testOrder(?: with data set .*)?)$}sD"
+    "tests/Unit/OrderTest.php"
+a class
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\OrderTest::.*)$}sD"
+    "tests/Unit/OrderTest.php"
+a file
+  phpunit
+    "tests/Unit/OrderTest.php"
+sets of data
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ProductTest::testPrice with data set #0|Tests\\\\Unit\\\\ProductTest::testPrice with data set #-1|Tests\\\\Unit\\\\ProductTest::testPrice with data set \"01\"|Tests\\\\Unit\\\\ProductTest::testPrice with data set \"a \"b\"/c\\.\\* \\{é\\}\"|Tests\\\\Unit\\\\ProductTest::testPrice with data set \"bell(?:\a|\\\\u\\{0007\\}) nul(?:\\x00|\\\\u\\{0000\\}) line\nend\r\n turned(?:\u202e|\\\\u\\{202E\\})\")$}sD"
+    "tests/Unit/ProductTest.php"
+several files
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\OrderTest::testOrder(?: with data set .*)?|Tests\\\\Unit\\\\ProductTest::testLabel(?: with data set .*)?)$}sD"
+    "tests/Unit/OrderTest.php"
+    "tests/Unit/ProductTest.php"
+one file at a time
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\OrderTest::testOrder(?: with data set .*)?)$}sD"
+    "tests/Unit/OrderTest.php"
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ProductTest::testLabel(?: with data set .*)?)$}sD"
+    "tests/Unit/ProductTest.php"
+files at a time
+  phpunit
+    "tests/Unit/OrderTest.php"
+  phpunit
+    "tests/Unit/ProductTest.php"
+unknown release
+  phpunit
+    "tests/Unit/OrderTest.php"
+  phpunit
+    "tests/Unit/ProductTest.php"
+a file and a test in it
+  phpunit
+    "tests/Unit/OrderTest.php"
+a file and a test of another
+  phpunit
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\ProductTest::testLabel(?: with data set .*)?)$}sD"
+    "tests/Unit/ProductTest.php"
+  phpunit
+    "tests/Unit/OrderTest.php"
+a name like an option
+  phpunit
+    "./--version"

@@ -7,10 +7,14 @@ import (
 
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/runnertest"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/phpunit"
+	"github.com/stubbedev/phpkit/tests"
 )
 
 const (
+	onlyCases      = "only.cases"
+	onlyFile       = "testdata/only.txt"
 	projects       = "testdata/tests"
 	settingsSuffix = ".settings.txt"
 	foundSuffix    = ".txt"
@@ -46,4 +50,8 @@ func TestTestsAreThoseThatPHPUnitLists(t *testing.T) {
 	eachProject(t, func(t *testing.T, name string, p runnertest.Project) {
 		p.CheckListed(t, filepath.Join(name, listedFile))
 	})
+}
+
+func TestOnly(t *testing.T) {
+	runnertest.CheckOnly(t, onlyCases, onlyFile, func(p plugins.Project) tests.Runner { return phpunit.NewRunner(p) })
 }

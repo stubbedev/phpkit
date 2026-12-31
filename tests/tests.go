@@ -283,6 +283,10 @@ type Runner interface {
 	Open(cb *codex.Codebase, files Files) (Finder, error)
 	Write(id ID) string
 	Read(written string) (ID, bool)
+	// Only gives the commands that run what is chosen and no other test, more than one where the
+	// runner cannot take it all at once. It fails with ErrInexact when a choice cannot be run alone.
+	// A group that the settings of the project exclude stays excluded.
+	Only(chosen []Choice) ([]Command, error)
 }
 
 // Member writes the class and method of a test, as PHP code names them.

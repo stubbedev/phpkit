@@ -1,0 +1,35 @@
+tests of a class
+  codecept
+    "run"
+    "--filter"
+    "{^(?:Tests\\\\Api\\\\LoginCest:signIn(?: with data set .*)?|Tests\\\\Api\\\\LoginCest:signOut(?: with data set .*)?)$}sD"
+    "tests/api/LoginCest.php"
+a class
+  codecept
+    "run"
+    "--filter"
+    "{^(?:Tests\\\\Api\\\\LoginCest:.*)$}sD"
+    "tests/api/LoginCest.php"
+a script
+  codecept
+    "run"
+    "--filter"
+    "{^(?:CheckoutCept(?: with data set .*)?)$}sD"
+    "tests/acceptance/CheckoutCept.php"
+a row of an outline
+  codecept
+    "run"
+    "--filter"
+    "{^(?:orders:Paying \\| card, 1\\.5(?: with data set .*)?)$}sD"
+    "tests/acceptance/orders.feature"
+several files
+  codecept
+    "run"
+    "--filter"
+    "{^(?:Tests\\\\Unit\\\\OrderTest:testTotal(?: with data set .*)?)$}sD"
+    "tests/unit/OrderTest.php"
+  codecept
+    "run"
+    "tests/api/LoginCest.php"
+an example
+  choosing class "Tests\\Api\\LoginCest", name "signIn" and data "1a2b3c4" in tests/api/LoginCest.php: the runner cannot be told to run just this test

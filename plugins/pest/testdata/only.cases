@@ -1,0 +1,10 @@
+# choice project packages file class name data
+"a test" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` __pest_evaluable_it_costs_what_it__weighs ""
+"in blocks" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` "__pest_evaluable__rounding__→__down__→_it_rounds__down_" ""
+"many underscores" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` __pest_evaluable_a_____b ""
+"a file by its class" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` "" ""
+"a file" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php "" "" ""
+"a set of data" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` __pest_evaluable_it_takes_numbers `dataset "a/b"`
+"a set of data" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` __pest_evaluable_it_takes_numbers `(1, 'x')`
+"a set of data before Pest 4" testdata/project "pestphp/pest=v3.8.7 phpunit/phpunit=11.5.56" tests/Unit/ShippingTest.php `P\Tests\Unit\ShippingTest` __pest_evaluable_it_takes_numbers `(1)`
+"a class of PHPUnit" testdata/project "pestphp/pest=v5.5.0 phpunit/phpunit=13.4.7" tests/Unit/OldTest.php `Tests\Unit\OldTest` testOld ""
