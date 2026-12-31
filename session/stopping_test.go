@@ -210,16 +210,24 @@ func askAll[T any](of []T, ask func(context.Context, T) (string, error)) search 
 
 func TestStoppedSearchesCanBeAskedAgain(t *testing.T) {
 	t.Parallel()
-	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
-	for name, anew := range searches(t, s) {
-		want, err := anew()(t.Context())
-		if err != nil {
-			t.Fatal(err)
-		}
-		checkStops(t, name, want, anew, func(look int) context.Context { return stopAt(t.Context(), look) })
-		if keepsWhatItRead[name] {
-			checkStops(t, name, want, anew, func(look int) context.Context { return stopLateAt(t.Context(), look) })
-		}
+	open := func(t *testing.T) map[string]func() search {
+		t.Helper()
+		_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
+		return searches(t, s)
+	}
+	for name := range open(t) {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			anew := open(t)[name]
+			want, err := anew()(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkStops(t, name, want, anew, func(look int) context.Context { return stopAt(t.Context(), look) })
+			if keepsWhatItRead[name] {
+				checkStops(t, name, want, anew, func(look int) context.Context { return stopLateAt(t.Context(), look) })
+			}
+		})
 	}
 }
 

@@ -80,7 +80,7 @@ jobs:
           PHP_TOKENIZERS: ${{ matrix.part.tokenizers }}
           NESTED: ^TestReadsOfNestedCode
           STRAIGHT: ^TestStraight
-          FLOWS: ^Test(Origins|Reaches)$
+          FLOWS: ^Test(Origins|Reaches|StoppedSearchesCanBeAskedAgain)$
           CHANGES: ^TestGraphsTakeInChanges$
           KEPT: ^Test(ChangedBodies|ReopenedProjectsTakeInChanges)$
         run: ${{ matrix.part.run }}
