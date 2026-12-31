@@ -197,6 +197,7 @@ func (g *Graph) store(w io.Writer, identity string, s storing) error {
 	s.section(builtins.EncodedSize(), func(w io.Writer) error { return builtins.Encode(w, lexer.Stamp{}) })
 	g.storeEdges(&s)
 	g.s.storeFiles(&s, &g.codes.names)
+	store(&s, g.codes.names.numbers(g.s.seen.passed()))
 	g.codes.store(&s)
 	s.known = uint32(len(s.sizes))
 	work.store(&s)

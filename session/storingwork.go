@@ -172,13 +172,6 @@ func (g *Graph) work() *work {
 	defer s.names.mu.Unlock()
 	s.renders.mu.Lock()
 	defer s.renders.mu.Unlock()
-	numbers := func(texts []string) []uint32 {
-		all := make([]uint32, len(texts))
-		for i, text := range texts {
-			all[i] = names.number(text)
-		}
-		return all
-	}
 	paths := s.sorted()
 	places := make([]uint32, len(s.files))
 	w.bodies, w.texts, w.asks = make([]storedBody, len(paths)), make([]packedText, len(paths)), make([][]uint32, len(paths))
@@ -233,13 +226,13 @@ func (g *Graph) work() *work {
 	for _, of := range told.Unset {
 		w.answers[1] = append(w.answers[1], storedAnswer{names.number(of.Class), names.number(of.Property), word(of.Is)})
 	}
-	w.read, w.seen = numbers(told.BodiesRead), numbers(s.seen.sorted())
+	w.read, w.seen = names.numbers(told.BodiesRead), names.numbers(s.seen.sorted())
 	for _, kind := range slices.Sorted(maps.Keys(s.names.checked)) {
 		for _, path := range slices.Sorted(maps.Keys(s.names.checked[kind])) {
 			w.checked = append(w.checked, storedChecked{path: names.number(path), kind: kind})
 		}
 	}
-	w.graph = g.graphWork(numbers)
+	w.graph = g.graphWork()
 	return w
 }
 
@@ -260,7 +253,7 @@ func (n *frameworkNames) facts(key string) (is bodyFacts) {
 	return is
 }
 
-func (g *Graph) graphWork(numbers func([]string) []uint32) (w graphWork) {
+func (g *Graph) graphWork() (w graphWork) {
 	names := &g.codes.names
 	w.keys, w.known = g.known.keys.all, make([]storedKnown, len(g.known.known))
 	for i, of := range g.known.known {
@@ -279,7 +272,7 @@ func (g *Graph) graphWork(numbers func([]string) []uint32) (w graphWork) {
 	for _, path := range slices.Sorted(maps.Keys(g.own)) {
 		w.own, w.ownEdges = append(w.own, storedRanges{names.number(path), uint32(len(g.own[path]))}), append(w.ownEdges, g.own[path])
 	}
-	w.others = numbers(slices.Sorted(maps.Keys(g.others)))
+	w.others = names.numbers(slices.Sorted(maps.Keys(g.others)))
 	for _, path := range slices.Sorted(maps.Keys(g.told)) {
 		of := g.told[path]
 		w.told = append(w.told, storedTold{names.number(path), uint32(len(of.registered)), uint32(len(of.asked)), uint32(len(of.missing)), word(of.acts)})

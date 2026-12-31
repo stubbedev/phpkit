@@ -8,6 +8,8 @@ import (
 	"slices"
 	"sync"
 
+	memory "github.com/stubbedev/memory-go"
+
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
@@ -46,10 +48,11 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	if err != nil {
 		return nil, err
 	}
+	passed := passedOf(known, changed)
 	var opened *opening
 	var failed error
 	var beginning sync.WaitGroup
-	beginning.Go(func() { opened, failed = begin(root, cfg, use, builtins) })
+	beginning.Go(func() { opened, failed = begin(root, cfg, use, builtins, passed) })
 	r, err := of.reopening(known, root.Version)
 	beginning.Wait()
 	if err := cmp.Or(failed, err); err != nil {
@@ -75,6 +78,21 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	}
 	g.Update(change)
 	return &Reopened{Session: s, Graph: g, Change: change}, nil
+}
+
+// passedOf gives the files that nobody has to look into again, as nothing in them was of interest and they did not change.
+func passedOf(known *restoring, changed []string) map[string]struct{} {
+	sections := known.sections[len(known.sections)-codeSections-1:]
+	paths, texts, text := memory.BorrowSlice[uint32](sections[0]), memory.BorrowSlice[storedString](sections[2]), memory.BorrowString(sections[3])
+	passed := make(map[string]struct{}, len(paths))
+	for _, path := range paths {
+		of := texts[path]
+		passed[text[of.at:][:of.length]] = struct{}{}
+	}
+	for _, path := range changed {
+		delete(passed, path)
+	}
+	return passed
 }
 
 // reopening restores what needs no session.

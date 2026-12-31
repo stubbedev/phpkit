@@ -23,7 +23,8 @@ import (
 )
 
 const (
-	// codeSections are the sections of the names and the code that a state ends with.
+	// codeSections are the sections of the names and the code that what is known ends with. Before them is the one of the
+	// files that were passed over.
 	codeSections = 3
 	// decodingGrain is how many files are decoded at a time.
 	decodingGrain = 64
@@ -109,7 +110,7 @@ func stateOf(data []byte, identity string) (*state, error) {
 		return nil, ErrNotStored
 	}
 	sums := memory.BorrowSlice[uint32](data[at:])
-	if cache.Checksum(parts[0]) != sums[0] || head.known < codeSections || head.known > head.sections {
+	if cache.Checksum(parts[0]) != sums[0] || head.known <= codeSections || head.known > head.sections {
 		return nil, ErrNotStored
 	}
 	known := int(head.known)

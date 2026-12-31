@@ -39,6 +39,9 @@ func TestTrace(t *testing.T) {
 		_, err := from.Pick(at(subDir, phpFile), func(src []byte) bool { return strings.Contains(string(src), text) })
 		return err
 	}
+	passing := func(path string) *hostfs.Reader {
+		return hostfs.NewReader(hostfs.TracePassing(hostfs.OS(), note, func(abs string) bool { return abs == path })).Clone()
+	}
 	for _, c := range []struct {
 		do   func() error
 		want []access
@@ -50,6 +53,8 @@ func TestTrace(t *testing.T) {
 		{func() error { return pick(reader, echoLine) }, []access{{at(subDir, phpFile), hostfs.Read}}, nil},
 		{func() error { return pick(reader, otherLine) }, []access{{at(subDir, phpFile), hostfs.Skim}}, nil},
 		{func() error { return pick(hostfs.NewReader(hostfs.Trace(fsys, note)), otherLine) }, []access{{at(subDir, phpFile), hostfs.Skim}, {at(subDir, phpFile), hostfs.Skim}}, nil},
+		{func() error { return pick(passing(at(subDir, phpFile)), echoLine) }, []access{{at(subDir, phpFile), hostfs.Skim}}, nil},
+		{func() error { return pick(passing(at(missingFile)), echoLine) }, []access{{at(subDir, phpFile), hostfs.Read}}, nil},
 		{func() error { _, err := fs.Stat(fsys, hostfs.Name(at(missingFile))); return err }, []access{{at(missingFile), hostfs.Look}}, fs.ErrNotExist},
 		{func() error { _, err := fs.Lstat(fsys, hostfs.Name(at(subDir))); return err }, []access{{at(subDir), hostfs.Look}}, nil},
 		{func() error { _, err := fs.ReadLink(fsys, hostfs.Name(at(linkName))); return err }, []access{{at(linkName), hostfs.Look}}, fs.ErrNotExist},

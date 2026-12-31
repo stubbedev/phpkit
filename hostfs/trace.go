@@ -23,12 +23,19 @@ type Asked func(abs string, by Access)
 // traced is a file system that tells what it is asked for.
 type traced struct {
 	fs.FS
-	asked Asked
+	asked  Asked
+	passed func(abs string) bool
 }
 
 // Trace gives fsys as it is, and tells of all that is asked of it. What was made of the answers is as it was as long as
 // they are.
-func Trace(fsys fs.FS, asked Asked) fs.FS { return traced{fsys, asked} }
+func Trace(fsys fs.FS, asked Asked) fs.FS { return traced{FS: fsys, asked: asked} }
+
+// TracePassing is Trace where it is known of some files that nothing in them is of interest to those that Pick them.
+// These are told as Skim without being read. Several goroutines may call passed at the same time.
+func TracePassing(fsys fs.FS, asked Asked, passed func(abs string) bool) fs.FS {
+	return traced{fsys, asked, passed}
+}
 
 func (t traced) Open(name string) (fs.File, error) {
 	t.asked(Abs(name), Read)

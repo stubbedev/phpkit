@@ -57,6 +57,14 @@ func (n *numbered[T]) number(value T) uint32 {
 	return *slot - numbersBefore
 }
 
+func (n *numbered[T]) numbers(values []T) []uint32 {
+	all := make([]uint32, len(values))
+	for i, value := range values {
+		all[i] = n.number(value)
+	}
+	return all
+}
+
 func (n *numbered[T]) find(value T) (id uint32, known bool) {
 	if len(n.all) == 0 {
 		return 0, false

@@ -1,0 +1,2 @@
+# A file of the test project of Symfony in which nothing was of interest to a plugin, and what makes it so.
+src/Controller/Status.php "final class" "#[\\Symfony\\Component\\Messenger\\Attribute\\AsMessageHandler] final class"

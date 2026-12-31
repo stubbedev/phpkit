@@ -15,21 +15,24 @@ import (
 type seen struct {
 	lock  sync.Mutex
 	paths map[string]struct{}
+	// skimmed are those that somebody only looked into, also where another one read them.
+	skimmed map[string]struct{}
 }
 
 func (s *seen) note(path string, by hostfs.Access) {
-	if by == hostfs.Skim {
-		return
-	}
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	if _, known := s.paths[path]; known {
+	to := &s.paths
+	if by == hostfs.Skim {
+		to = &s.skimmed
+	}
+	if _, known := (*to)[path]; known {
 		return
 	}
-	if s.paths == nil {
-		s.paths = map[string]struct{}{}
+	if *to == nil {
+		*to = map[string]struct{}{}
 	}
-	s.paths[strings.Clone(path)] = struct{}{}
+	(*to)[strings.Clone(path)] = struct{}{}
 }
 
 func (s *seen) has(path string) bool {
@@ -37,6 +40,20 @@ func (s *seen) has(path string) bool {
 	defer s.lock.Unlock()
 	_, known := s.paths[path]
 	return known
+}
+
+// passed gives the files in which nothing was of interest to anybody, sorted.
+func (s *seen) passed() []string {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	passed := make([]string, 0, len(s.skimmed))
+	for path := range s.skimmed {
+		if _, read := s.paths[path]; !read {
+			passed = append(passed, path)
+		}
+	}
+	slices.Sort(passed)
+	return passed
 }
 
 func (s *seen) sorted() []string {

@@ -22,6 +22,8 @@ const (
 	stateFile          = "state"
 	routedProject      = "../plugins/laravel/testdata/routed"
 	namingSteps        = "namingsteps.txt"
+	attributedProject  = "../plugins/symfony/testdata/calls"
+	passedSteps        = "passedsteps.txt"
 	errNoStep          = "%s has no %s"
 	mostReopenedFiles  = 4
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
@@ -171,25 +173,42 @@ func reopeningCopy(t *testing.T, of string) (*reopening, *session.Session) {
 	return r, s
 }
 
+// step has a text of a file take the place of another one, and reopens the project.
+func (r *reopening) step(step []string) {
+	r.Helper()
+	path := filepath.Join(r.root.Dir, filepath.FromSlash(step[0]))
+	src, err := os.ReadFile(path)
+	if err != nil {
+		r.Fatal(err)
+	}
+	if !strings.Contains(string(src), step[1]) {
+		r.Fatalf(errNoStep, step[0], step[1])
+	}
+	if err := os.WriteFile(path, []byte(strings.ReplaceAll(string(src), step[1], step[2])), 0o600); err != nil {
+		r.Fatal(err)
+	}
+	r.unasked()
+	r.changed(strings.Join(step, separator), path)
+}
+
 // TestReopenedProjectsTakeInWhatNamesRestOn changes, one after the other, what a constant and the code of another file name.
 func TestReopenedProjectsTakeInWhatNamesRestOn(t *testing.T) {
 	r, _ := reopeningCopy(t, routedProject)
 	for _, step := range casefile.Read(t, namingSteps) {
-		path := filepath.Join(r.root.Dir, filepath.FromSlash(step[0]))
-		src, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !strings.Contains(string(src), step[1]) {
-			t.Fatalf(errNoStep, step[0], step[1])
-		}
-		if err := os.WriteFile(path, []byte(strings.ReplaceAll(string(src), step[1], step[2])), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		r.unasked()
-		r.changed(strings.Join(step, separator), path)
+		r.step(step)
 	}
 	if r.outdated > 0 {
+		t.Errorf(msgReopened, r.reopened, r.outdated)
+	}
+}
+
+// TestReopenedProjectsLookIntoWhatChanged has files be of interest to a plugin that had passed them over.
+func TestReopenedProjectsLookIntoWhatChanged(t *testing.T) {
+	r, _ := reopeningCopy(t, attributedProject)
+	for _, step := range casefile.Read(t, passedSteps) {
+		r.step(step)
+	}
+	if r.reopened > 0 {
 		t.Errorf(msgReopened, r.reopened, r.outdated)
 	}
 }

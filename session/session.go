@@ -130,7 +130,7 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
-	o, err := begin(root, cfg, use, codex.Builtins(root.Version))
+	o, err := begin(root, cfg, use, codex.Builtins(root.Version), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +163,7 @@ type opening struct {
 	fsys fs.FS
 }
 
-func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtins *codex.File) (*opening, error) {
+func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtins *codex.File, passed map[string]struct{}) (*opening, error) {
 	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil || cfg.Inferences != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
@@ -172,8 +172,13 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtin
 		return nil, err
 	}
 	seen := &seen{}
-	read.Host.FS = hostfs.Trace(root.Host.FS, seen.note)
+	var discovered atomic.Bool
+	read.Host.FS = hostfs.TracePassing(root.Host.FS, seen.note, func(path string) bool {
+		_, known := passed[path]
+		return known && !discovered.Load()
+	})
 	found, err := plugins.Set(use).Discover(read)
+	discovered.Store(true)
 	if err != nil {
 		return nil, fmt.Errorf(errDiscover, root.Dir, err)
 	}

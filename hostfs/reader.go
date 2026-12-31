@@ -13,7 +13,9 @@ const minReadBuffer = 64 << 10
 type Reader struct {
 	fsys  fs.FS
 	asked []Asked
-	buf   []byte
+	// passed tell the files that nothing is of interest in.
+	passed []func(abs string) bool
+	buf    []byte
 }
 
 // NewReader makes a Reader that reads every file into the same buffer. It is for one
@@ -26,11 +28,14 @@ func NewReader(fsys fs.FS) *Reader {
 			return r
 		}
 		r.fsys, r.asked = t.FS, append(r.asked, t.asked)
+		if t.passed != nil {
+			r.passed = append(r.passed, t.passed)
+		}
 	}
 }
 
 // Clone gives a Reader of the same file system with a buffer of its own.
-func (r *Reader) Clone() *Reader { return &Reader{fsys: r.fsys, asked: r.asked} }
+func (r *Reader) Clone() *Reader { return &Reader{fsys: r.fsys, asked: r.asked, passed: r.passed} }
 
 // Read gives the content of a file, which the next Read overwrites.
 func (r *Reader) Read(abs string) ([]byte, error) {
@@ -40,6 +45,10 @@ func (r *Reader) Read(abs string) ([]byte, error) {
 
 // Pick is Read for a file that is only wanted if its content is interesting, and gives nil otherwise.
 func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, error) {
+	if slices.ContainsFunc(r.passed, func(passed func(string) bool) bool { return passed(abs) }) {
+		r.tell(abs, Skim)
+		return nil, nil
+	}
 	data, err := r.read(abs)
 	if err == nil && !interesting(data) {
 		r.tell(abs, Skim)
