@@ -203,11 +203,10 @@ func (h *heldClasses) addsSubclasses(k codex.Class) bool {
 		return false
 	}
 	subclasses, all := h.a.cb.Subtypes(k.Name())
-	unknown := !all
 	for _, sub := range subclasses {
-		unknown = h.addNamed(sub.Name()) || unknown
+		h.add(sub)
 	}
-	return unknown
+	return !all
 }
 
 func (h *heldClasses) addNamed(class string) bool {
