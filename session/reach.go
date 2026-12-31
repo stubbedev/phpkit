@@ -105,14 +105,17 @@ func (a *askedFor) restOn(r *renewal) {
 	for _, of := range r.bodies.files {
 		analysis[analyzer.AskBodies].addAsking(&r.analysed, of)
 	}
-	for at := 0; at < len(r.inferred.files); at++ {
+	for at := 0; at < len(r.inferred.files); {
 		of := r.inferred.files[at]
+		at++
 		inference[analyzer.AskBodies].addAsking(&r.inferred, of)
 		inference[analyzer.AskInferred].addAsking(&r.inferred, of)
 		analysis[analyzer.AskInferred].addAsking(&r.analysed, of)
 	}
-	for at := 0; at < len(r.analysed.files); at++ {
-		a.passed.addAsking(&r.analysed, r.analysed.files[at])
+	for at := 0; at < len(r.analysed.files); {
+		of := r.analysed.files[at]
+		at++
+		a.passed.addAsking(&r.analysed, of)
 	}
 	for i := range inference {
 		inference[i].forget(r.inferred.seen)
