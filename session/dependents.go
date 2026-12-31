@@ -1,6 +1,7 @@
 package session
 
 import (
+	"cmp"
 	"context"
 	"slices"
 	"strings"
@@ -17,7 +18,7 @@ import (
 // Dependent is code that may do something else once a file does. By is the step of the code that it
 // leads to, or its own place for the files that were asked for, and At is what leads there. Why
 // has the reason where it is not known that it does, and is 0 where it is. Outside tells that
-// a framework runs code of the file by itself, or for something outside of the project.
+// a framework may run code of the file without the project having it do so.
 type Dependent struct {
 	Code
 	At      ast.Span
@@ -103,6 +104,9 @@ func (d *dependents) read(ctx context.Context) error {
 			}
 		}
 	}
+	for _, waits := range g.registered {
+		d.outside[waits.to.Path] = struct{}{}
+	}
 	at := map[analyzer.Use]int{}
 	for _, open := range g.open {
 		use := open.open
@@ -149,41 +153,67 @@ func ofOneName(use analyzer.Use) bool {
 	return false
 }
 
-// readStrings finds the classes that strings name, which something outside of the project may make.
+// readStrings finds the classes that strings name, which something outside of the project may make, and
+// the templates that a call may render whose types do not tell what it is of.
 func (d *dependents) readStrings(ctx context.Context) error {
+	d.g.nameTemplates()
 	paths := d.g.s.Files()
-	parallel.Ordered(len(paths), func(i int) (found []inward) {
-		seen, err := d.g.s.InspectUses(paths[i])
-		if ctx.Err() != nil || err != nil {
-			return nil
+	type named struct {
+		uses []inward
+		err  error
+	}
+	var failed error
+	parallel.Ordered(len(paths), func(i int) (found named) {
+		if ctx.Err() != nil {
+			return named{err: ctx.Err()}
 		}
-		d.g.s.Read(func(in Declarations) {
-			ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
-				if n.Kind() != ast.KindLiteral {
-					return true
-				}
-				text, _ := lexer.Unquote(n.Span().Text(seen.Src))
-				class, _, _ := strings.Cut(lexer.TrimLeadingSeparator(text), token.TextDoubleColon)
-				if class == token.TextNone || !lexer.IsLabelChar(class[0]) {
-					return true
-				}
-				k, ok := in.Class(class)
-				if to := (Code{}); ok {
-					to = Code{Symbol: Symbol{Kind: SymbolClass, Name: k.Name()}, Path: k.Decl().File().Path()}
-					if to.Path != paths[i] {
-						found = append(found, inward{from: CodeAt(seen.Scan, n.Span().Start), path: paths[i], to: to, node: n.ID(), at: n.Span(), certainty: ByName})
-					}
-				}
-				return true
-			})
-		})
+		seen, err := d.g.s.InspectUses(paths[i])
+		if err != nil {
+			return named{err: err}
+		}
+		d.g.s.Read(func(in Declarations) { found.uses = d.named(seen, in, paths[i]) })
 		return found
-	}, func(_ int, found []inward) {
-		for _, use := range found {
+	}, func(_ int, found named) {
+		failed = cmp.Or(failed, found.err)
+		for _, use := range found.uses {
 			d.into[use.to.Path] = append(d.into[use.to.Path], use)
 		}
 	})
-	return ctx.Err()
+	return failed
+}
+
+func (d *dependents) named(seen Inspection, in Declarations, path string) (found []inward) {
+	add := func(n ast.Node, to Code) {
+		if to.Path != path {
+			found = append(found, inward{from: CodeAt(seen.Scan, n.Span().Start), path: path, to: to, node: n.ID(), at: n.Span(), certainty: ByName})
+		}
+	}
+	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+		if n.Kind() == ast.KindLiteral {
+			text, _ := lexer.Unquote(n.Span().Text(seen.Src))
+			class, _, _ := strings.Cut(lexer.TrimLeadingSeparator(text), token.TextDoubleColon)
+			if class == token.TextNone || !lexer.IsLabelChar(class[0]) {
+				return true
+			}
+			if k, ok := in.Class(class); ok {
+				add(n, Code{Symbol: Symbol{Kind: SymbolClass, Name: k.Name()}, Path: k.Decl().File().Path()})
+			}
+			return true
+		}
+		for _, kind := range d.g.s.renders.mayRender(n, seen.Src) {
+			for _, arg := range argsOf(n).All() {
+				text, ok := ast.StringValue(arg.Value(), seen.Src)
+				if !ok {
+					continue
+				}
+				for _, template := range d.g.templates[templateName{kind, text}] {
+					add(arg.Value().Node(), Code{Path: template})
+				}
+			}
+		}
+		return true
+	})
+	return found
 }
 
 func (d *dependents) follow(path string, by int) {
