@@ -160,6 +160,11 @@ func (k TargetKind) String() string {
 	}[k]
 }
 
+// OnDisk tells whether the name of a target is a path.
+func (k TargetKind) OnDisk() bool {
+	return k == TargetFile || k == TargetDirectory || k == TargetTree
+}
+
 // Target is code that a test says it covers or uses. Method is only there for a TargetMethod.
 type Target struct {
 	Name, Method string

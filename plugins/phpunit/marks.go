@@ -6,9 +6,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/doctags"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/tests"
 	"github.com/stubbedev/phpkit/token"
@@ -44,8 +47,6 @@ const (
 	targetDirectory       = "Directory"
 	targetTree            = "DirectoryRecursively"
 	groupSmall            = "small"
-	groupMedium           = "medium"
-	groupLarge            = "large"
 	parameterClass        = "className"
 	parameterMethod       = "methodName"
 	parameterInterface    = "interfaceName"
@@ -175,9 +176,15 @@ var hookSpecs = [...]hookSpec{
 	{attribute: hookAfterClass, tag: tagAfterClass, kind: tests.AfterAll},
 }
 
+// GroupMedium and GroupLarge are the groups of tests that may take longer.
+const (
+	GroupMedium = "medium"
+	GroupLarge  = "large"
+)
+
 // groupSizes are the sizes of tests, which are groups. The name of the group is that of the tag
 // as well, and of the attribute.
-var groupSizes = [...]string{groupSmall, groupMedium, groupLarge}
+var groupSizes = [...]string{groupSmall, GroupMedium, GroupLarge}
 
 var attributeSpecs = sync.OnceValue(func() map[string]markSpec {
 	specs := map[string]markSpec{}
@@ -227,11 +234,18 @@ func newMarker(cb *codex.Codebase, files tests.Files) *marker {
 }
 
 func (m *marker) read(dst []mark, attrs iter.Seq[codex.Attribute], at tests.Place) ([]mark, error) {
-	first := len(dst)
+	first, nth := len(dst), 0
 	for attr := range attrs {
 		if spec, ok := attributeSpecs()[token.ToLowerASCII(attr.Name())]; ok {
-			dst = append(dst, m.attribute(spec, attr.Args()))
+			found := m.attribute(spec, attr.Args())
+			if found.unread && found.kind == markTarget && found.target.OnDisk() {
+				if err := m.placed(&found, at, nth, spec.textAt); err != nil {
+					return dst, err
+				}
+			}
+			dst = append(dst, found)
 		}
+		nth++
 	}
 	if len(dst) > first || !m.annotated || at.File == token.TextNone {
 		return dst, nil
@@ -274,6 +288,46 @@ func (m *marker) argument(args types.Type, p parameter) (text string, unread boo
 		return strings.Clone(text), !ok
 	}
 	return token.TextNone, false
+}
+
+// placed reads the path of a target from the code of the class at a place, as it mostly is written
+// with __DIR__, which the type of an argument does not tell.
+func (m *marker) placed(target *mark, at tests.Place, attribute int, p parameter) error {
+	file, err := m.files.File(at.File)
+	if err != nil {
+		return err
+	}
+	evaluator := consteval.New(file.Src, file.Names, consteval.Options{
+		File:     consteval.StringValue(file.Path),
+		Constant: func(name names.Resolved) (consteval.Value, bool) { return consteval.Unix.Constant(name.Effective()) },
+	})
+	ast.Covering(file.Tree, at.Span, func(n ast.Node) bool {
+		class, is := ast.As[ast.ClassDecl](n)
+		if !is || n.Span() != at.Span {
+			return true
+		}
+		nth := 0
+		for _, group := range class.Attrs().All() {
+			for _, attr := range group.Attrs().All() {
+				if nth == attribute {
+					target.name, target.unread = argumentOf(&evaluator, file.Src, attr.Args(), p)
+				}
+				nth++
+			}
+		}
+		return true
+	})
+	return nil
+}
+
+func argumentOf(evaluator *consteval.Evaluator, src string, args ast.ArgList, p parameter) (text string, unread bool) {
+	for i, arg := range args.Args().All() {
+		if name := arg.Name(); name.IsNil() && i == int(p.at) || !name.IsNil() && name.Span().Text(src) == p.name {
+			text, known := evaluator.Eval(arg.Value()).Text()
+			return strings.Clone(text), !known
+		}
+	}
+	return token.TextNone, true
 }
 
 func (m *marker) tags(dst []mark, at tests.Place) ([]mark, error) {
