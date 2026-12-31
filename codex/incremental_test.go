@@ -225,19 +225,29 @@ func TestIncrementalInvalidation(t *testing.T) {
 		}
 		var changed []string
 		given, was := incremental.answers(slices.Concat(builtins, slices.Sorted(maps.Keys(declared)))), incremental.cb.FileVersion(path)
+		later := newWorkspace()
+		for _, p := range slices.Sorted(maps.Keys(sources)) {
+			later.set(t, p, sources[p], declared)
+		}
+		later.cb.GoOn(incremental.cb.Answers())
+		before := later.cb.FileVersion(path)
 		switch op {
 		case opSet:
 			sources[path] = read(step[2])
 			changed = incremental.set(t, path, sources[path], declared)
+			later.set(t, path, sources[path], declared)
 		case opRemove:
 			delete(sources, path)
 			changed = incremental.remove(path)
+			later.remove(path)
 		default:
 			t.Fatalf(errStep, step)
 		}
 		told := incremental.cb.Changed(path, was, incremental.cb.FileVersion(path))
+		toldLater := later.cb.Changed(path, before, later.cb.FileVersion(path))
 		for _, a := range given {
-			if now := questions[a.question](incremental.cb, a.name); now != a.gives && !told.Concerns(a.asks) {
+			now := questions[a.question](incremental.cb, a.name)
+			if now != a.gives && !(told.Concerns(a.asks) && toldLater.Concerns(codex.KeptAsks(a.asks.Sorted()))) {
 				t.Errorf(errUnconcerned, op, step[1], a.question, a.name, now, a.gives)
 			}
 		}

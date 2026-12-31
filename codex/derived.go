@@ -125,13 +125,15 @@ type mover struct{ class string }
 
 // ReadsBodies makes the codebase the codex.BodyReader for who cannot tell for which file
 // it reads. BodiesRead then tells it of the file for good.
-func (c *Codebase) ReadsBodies(of *File) {
-	c.d.derived.lock.Lock()
-	defer c.d.derived.lock.Unlock()
-	if c.d.derived.read == nil {
-		c.d.derived.read = map[string]struct{}{}
+func (c *Codebase) ReadsBodies(of *File) { c.d.derived.noteRead(hostfs.Key(of.Path())) }
+
+func (d *derived) noteRead(key string) {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	if d.read == nil {
+		d.read = map[string]struct{}{}
 	}
-	c.d.derived.read[hostfs.Key(of.Path())] = struct{}{}
+	d.read[key] = struct{}{}
 }
 
 func (c *Codebase) BodiesRead(path string) bool {

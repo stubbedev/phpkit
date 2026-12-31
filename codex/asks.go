@@ -2,6 +2,7 @@ package codex
 
 import (
 	"iter"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -65,17 +66,44 @@ const (
 )
 
 // Asks are what the code of a file asked a codebase for, also where that found nothing. They
-// are an open-addressed table, in which none is zero. Several goroutines may add to them.
+// are an open-addressed table, in which none is zero, and those kept from before, sorted. Several goroutines may add to
+// them.
 type Asks struct {
 	lock  sync.Mutex
 	id    uint32
 	count int
 	table []ask
+	kept  []uint32
 }
 
 var lastAsks atomic.Uint32
 
-func NewAsks() *Asks { return &Asks{id: lastAsks.Add(1)} }
+func NewAsks() *Asks { return KeptAsks(nil) }
+
+// KeptAsks gives the asks that Asks.Sorted gave, and refers to these.
+func KeptAsks(sorted []uint32) *Asks { return &Asks{id: lastAsks.Add(1), kept: sorted} }
+
+// Sorted gives the asks as numbers, which mean the same in each process of one build.
+func (a *Asks) Sorted() []uint32 {
+	a.lock.Lock()
+	defer a.lock.Unlock()
+	if a.count == 0 {
+		return a.kept
+	}
+	all := append(make([]uint32, 0, a.count+len(a.kept)), a.kept...)
+	for _, k := range a.table {
+		if k != 0 {
+			all = append(all, uint32(k))
+		}
+	}
+	slices.Sort(all)
+	return all
+}
+
+func (a *Asks) keptHas(k ask) bool {
+	_, has := slices.BinarySearch(a.kept, uint32(k))
+	return has
+}
 
 func placeOf(table []ask, k ask) int {
 	at := int(uint32(k)*askSpread) & (len(table) - 1)
@@ -89,6 +117,9 @@ func (a *Asks) add(k ask) {
 	k = max(k, 1)
 	a.lock.Lock()
 	defer a.lock.Unlock()
+	if a.keptHas(k) {
+		return
+	}
 	if a.count*fullShare >= len(a.table)*(fullShare-1) {
 		grown := make([]ask, max(fewestAsks, 2*len(a.table)))
 		for _, held := range a.table {
@@ -105,14 +136,15 @@ func (a *Asks) add(k ask) {
 }
 
 func (a *Asks) has(k ask) bool {
-	return len(a.table) > 0 && a.table[placeOf(a.table, max(k, 1))] != 0
+	k = max(k, 1)
+	return len(a.table) > 0 && a.table[placeOf(a.table, k)] != 0 || a.keptHas(k)
 }
 
 // Forget empties the asks before the file is analysed again.
 func (a *Asks) Forget() {
 	a.lock.Lock()
 	defer a.lock.Unlock()
-	a.id, a.count, a.table = lastAsks.Add(1), 0, nil
+	a.id, a.count, a.table, a.kept = lastAsks.Add(1), 0, nil, nil
 }
 
 // asker notes what a view is asked for. Noted holds what it noted of late, by keys that are
@@ -165,6 +197,9 @@ func (a *asker) noteAll(asks *Asks) {
 		if k != 0 {
 			a.keep(k)
 		}
+	}
+	for _, k := range asks.kept {
+		a.keep(ask(k))
 	}
 	held.Store(both)
 }
