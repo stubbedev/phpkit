@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 
+	memory "github.com/stubbedev/memory-go"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/internal/intern"
@@ -134,9 +136,10 @@ func classKey(name string) string {
 	return token.ToLowerASCII(name)
 }
 
+// appendClassKey gives the classKey in dst, or as the name itself where that is the key. It is only to be read.
 func appendClassKey(dst []byte, name string) []byte {
 	if strings.HasPrefix(name, anonymousPrefix) {
-		return append(dst, name...)
+		return memory.BorrowStringBytes(name)
 	}
 	return token.AppendLowerASCII(dst, name)
 }

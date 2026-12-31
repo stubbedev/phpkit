@@ -55,7 +55,9 @@ type declarations struct {
 	supplies     []string
 	files        map[string]source
 	// sorted is the keys of files, until one is added or taken out.
-	sorted    atomic.Pointer[[]string]
+	sorted atomic.Pointer[[]string]
+	// views are those that Derived lends to who makes something.
+	views     sync.Pool
 	read      atomic.Pointer[classMap]
 	mu        sync.Mutex
 	dirty     classMap

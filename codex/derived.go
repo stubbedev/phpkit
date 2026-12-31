@@ -67,8 +67,16 @@ func (c *declarations) forget(stands func(key any) bool) {
 // noted to have asked for all of that. What it made may not hold on to the view.
 func (c *Codebase) Derived(key any, create func(view *Codebase) any) any {
 	held := c.d.onceAsked(key, func() any {
+		view, lent := c.d.views.Get().(*Codebase)
+		if !lent {
+			view = c.d.view()
+		}
 		asks := NewAsks()
-		return asked{create(c.View(asks)), asks}
+		view.keepIn(asks)
+		made := asked{create(view), asks}
+		view.keepIn(nil)
+		c.d.views.Put(view)
+		return made
 	}).(asked)
 	c.noteAll(held.asks)
 	return held.gives
