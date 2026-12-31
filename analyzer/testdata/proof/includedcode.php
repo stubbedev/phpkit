@@ -96,3 +96,11 @@ function unknown(string $file, int $given): int
 
     return $given;
 }
+
+function untouchedByMethods(): bool
+{
+    $kept = 1;
+    require_once __DIR__ . '/includeddeclares.php';
+
+    return $kept === 1;
+}

@@ -60,9 +60,7 @@ func (s *scanner) runsInScope(program ast.Program) {
 			s.scopeNames = append(s.scopeNames, scopeName{s.intern(ast.VariableName(s.src, v)), use})
 		}
 	}
-	for st := range program.TopLevel() {
-		ast.WalkOwnCode(st.Node(), func(n ast.Node) bool { return s.runInScope(n, name) })
-	}
+	ast.WalkOwnCode(program.Node(), func(n ast.Node) bool { return s.runInScope(n, name) })
 	s.keepScopeNames()
 }
 
