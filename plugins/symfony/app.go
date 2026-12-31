@@ -44,6 +44,8 @@ type App struct {
 	defaults   definition
 	forms      map[string]Form
 	handlers   []Handler
+	// taken tells that something was made of the file that is scanned.
+	taken bool
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
@@ -68,7 +70,7 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 			own = append(own, path)
 		}
 	}
-	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), own, Reads, app.scan); err != nil {
+	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), own, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	app.arena.Freeze()

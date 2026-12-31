@@ -1,0 +1,3 @@
+# Files of the test project of Symfony that have a word that plugins look for, but nothing that they use.
+src/Controller/Status.php "final class" "// No MessageHandler and no Bundle.\nfinal class"
+src/Controller/Status.php "return 'ok';" "return 'fine';"

@@ -24,6 +24,7 @@ const (
 	namingSteps        = "namingsteps.txt"
 	attributedProject  = "../plugins/symfony/testdata/calls"
 	passedSteps        = "passedsteps.txt"
+	emptySteps         = "emptysteps.txt"
 	errNoStep          = "%s has no %s"
 	mostReopenedFiles  = 4
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
@@ -212,6 +213,17 @@ func TestReopenedProjectsLookIntoWhatChanged(t *testing.T) {
 		r.step(step)
 	}
 	if r.reopened > 0 {
+		t.Errorf(msgReopened, r.reopened, r.outdated)
+	}
+}
+
+// TestReopenedProjectsGoOnWithoutPlugins changes a file that a plugin looks into and makes nothing of.
+func TestReopenedProjectsGoOnWithoutPlugins(t *testing.T) {
+	r, _ := reopeningCopy(t, attributedProject)
+	for _, step := range casefile.Read(t, emptySteps) {
+		r.step(step)
+	}
+	if r.outdated > 0 {
 		t.Errorf(msgReopened, r.reopened, r.outdated)
 	}
 }

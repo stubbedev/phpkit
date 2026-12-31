@@ -74,6 +74,8 @@ type App struct {
 	// tells that every one may.
 	unsure    map[string]bool
 	elsewhere bool
+	// taken tells that something was made of the file that is scanned.
+	taken bool
 }
 
 // Discover reads the extensions of the packages that ask for Twig and those of the project, which come
@@ -90,15 +92,15 @@ func Discover(p plugins.Project) (*App, error) {
 		}
 	}
 	files := hostfs.NewReader(p.Host.FS)
-	if err := phpfile.Scan(files, packaged, Reads, app.scan); err != nil {
+	if err := phpfile.Sift(files, packaged, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	clear(app.bundles)
-	if err := phpfile.Scan(files, own, Reads, app.scan); err != nil {
+	if err := phpfile.Sift(files, own, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	if p.Installs(packageTwigBundle) {
-		if err := app.readBundle(p.Host.FS); err != nil {
+		if err := app.readBundle(p.Host.FS, files); err != nil {
 			return nil, err
 		}
 		app.readBridge(p)
@@ -128,7 +130,7 @@ func extendingPackages(p plugins.Project) (dirs []string) {
 }
 
 // readBundle reads what the bundle of Symfony is told and does by itself.
-func (app *App) readBundle(fsys fs.FS) error {
+func (app *App) readBundle(fsys fs.FS, files *hostfs.Reader) error {
 	app.addGlobal(globalApp, app.arena.Named(classOfVariable, types.Exact))
 	dir := app.autoload.Dir()
 	base := filepath.Join(dir, templatesDir)
@@ -158,7 +160,7 @@ func (app *App) readBundle(fsys fs.FS) error {
 		}
 	})
 	app.root(base, token.TextNone)
-	return app.readBundles(fsys, base)
+	return app.readBundles(fsys, files, base)
 }
 
 func (app *App) configured(path string) string {

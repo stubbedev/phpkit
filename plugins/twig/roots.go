@@ -64,6 +64,7 @@ func (r root) nameOf(path string) (string, bool) {
 func (r root) isOverridden() bool { return strings.HasPrefix(r.namespace, bundleMark) }
 
 func (app *App) root(dir, namespace string) {
+	app.taken = true
 	one := root{strings.Clone(dir), strings.Clone(namespace)}
 	if !slices.Contains(app.roots, one) {
 		app.roots = append(app.roots, one)
@@ -120,10 +121,15 @@ type extending struct {
 	abstract     bool
 }
 
-func (b bundles) add(f *phpfile.File, class string, decl symbols.ClassDecl) {
-	if one, ok := extendingOf(f, decl); ok {
-		b[strings.Clone(class)] = one
+// add tells whether another file declares the class too, which this one then goes before.
+func (b bundles) add(f *phpfile.File, class string, decl symbols.ClassDecl) (again bool) {
+	one, ok := extendingOf(f, decl)
+	if !ok {
+		return false
 	}
+	_, again = b[class]
+	b[strings.Clone(class)] = one
+	return again
 }
 
 func extendingOf(f *phpfile.File, decl symbols.ClassDecl) (extending, bool) {
@@ -140,7 +146,7 @@ func extendingOf(f *phpfile.File, decl symbols.ClassDecl) (extending, bool) {
 
 // readBundles adds the templates of the bundles that the application says it has, and of those that it
 // declares. What it has itself for one is found first.
-func (app *App) readBundles(fsys fs.FS, base string) error {
+func (app *App) readBundles(fsys fs.FS, files *hostfs.Reader, base string) error {
 	named, err := app.namedBundles(fsys)
 	if err != nil {
 		return err
@@ -152,7 +158,7 @@ func (app *App) readBundles(fsys fs.FS, base string) error {
 	}
 	slices.Sort(named)
 	for _, class := range slices.Compact(named) {
-		dir, ok, err := app.bundleDir(fsys, class)
+		dir, ok, err := app.bundleDir(fsys, files, class)
 		if err != nil {
 			return err
 		}
@@ -207,22 +213,24 @@ func (app *App) namedBundles(fsys fs.FS) (named []string, err error) {
 	return named, f.Close()
 }
 
-// bundleDir gives what getPath() of a bundle does, if the class is one.
-func (app *App) bundleDir(fsys fs.FS, class string) (string, bool, error) {
-	first := token.TextNone
+// bundleDir gives what getPath() of a bundle does, if the class is one. That is made of the files of all that it extends.
+func (app *App) bundleDir(fsys fs.FS, files *hostfs.Reader, class string) (string, bool, error) {
+	var line []string
 	for range longestLine {
 		one, ok, err := app.extends(fsys, class)
 		if !ok || err != nil {
 			return token.TextNone, false, err
 		}
-		if first == token.TextNone {
-			first = filepath.Dir(one.file)
-		}
-		switch {
-		case strings.EqualFold(one.parent, classBundle):
-			return first, true, nil
-		case strings.EqualFold(one.parent, classAbstractBundle):
-			return filepath.Dir(first), true, nil
+		line = append(line, one.file)
+		if abstract := strings.EqualFold(one.parent, classAbstractBundle); abstract || strings.EqualFold(one.parent, classBundle) {
+			for _, path := range line {
+				files.Took(path)
+			}
+			dir := filepath.Dir(line[0])
+			if abstract {
+				dir = filepath.Dir(dir)
+			}
+			return dir, true, nil
 		}
 		class = one.parent
 	}

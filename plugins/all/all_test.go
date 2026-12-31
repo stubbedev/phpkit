@@ -15,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
+	"github.com/stubbedev/phpkit/internal/discovertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/all"
@@ -170,11 +171,13 @@ func TestSessionReportsWhatTheHandWiredPluginDoes(t *testing.T) {
 		t.Run(f.golden, func(t *testing.T) {
 			root := f.root(t)
 			p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
-			s, err := session.Open(p, f.config(root), withoutNameChecks(choosing(t, f.plugin)).Always())
-			if err != nil {
-				t.Fatal(err)
+			for _, plugin := range [...]plugins.Plugin{choosing(t, f.plugin), discovertest.Again(f.plugin)} {
+				s, err := session.Open(p, f.config(root), withoutNameChecks(plugin).Always())
+				if err != nil {
+					t.Fatal(err)
+				}
+				golden.Check(t, f.golden, f.report(t, root, s))
 			}
-			golden.Check(t, f.golden, f.report(t, root, s))
 		})
 	}
 }

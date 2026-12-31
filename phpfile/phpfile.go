@@ -98,6 +98,15 @@ func Inspect(name, src string, use func(*File)) error {
 // Scan reads files in parallel and calls use, one at a time and in the order of paths, for those whose source
 // is interesting. The file is gone once use returns.
 func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File)) error {
+	return Sift(files, paths, interesting, func(f *File) bool {
+		use(f)
+		return true
+	})
+}
+
+// Sift is Scan for a use that tells whether it made anything of the file. One of which nothing was made need not be read
+// again until it changes, so what use makes of a file has to follow from that file alone.
+func Sift(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File) bool) error {
 	sources, errs := make([]string, len(paths)), make([]error, len(paths))
 	parallel.For(len(paths), scanGrain, func(w int) func(int) {
 		r := files
@@ -135,8 +144,8 @@ func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 			failed = cmp.Or(failed, made.err)
 			return
 		}
-		if failed == nil {
-			use(made.file)
+		if failed == nil && use(made.file) {
+			files.Took(made.file.Name)
 		}
 		failed = cmp.Or(failed, made.file.Close())
 	})

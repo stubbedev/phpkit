@@ -48,6 +48,7 @@ var lacking = [...]naming.Lacking{
 
 // unread notes that a namespace may have templates in other directories than those that are known.
 func (app *App) unread(namespace string) {
+	app.taken = true
 	if app.unsure == nil {
 		app.unsure = map[string]bool{}
 	}
@@ -55,7 +56,7 @@ func (app *App) unread(namespace string) {
 }
 
 // anywhere notes that something else finds templates too, so that any name may have one.
-func (app *App) anywhere() { app.elsewhere = true }
+func (app *App) anywhere() { app.elsewhere, app.taken = true, true }
 
 // loads notes a class that finds templates in a way of its own.
 func (r scanner) loads(decl symbols.ClassDecl) {

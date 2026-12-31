@@ -13,9 +13,11 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/callingtest"
+	"github.com/stubbedev/phpkit/internal/discovertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/namingtest"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/twig"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/session"
@@ -60,13 +62,26 @@ const (
 	errNotNamed   = "what %s lacks is another after %q, which does not name it"
 )
 
-func TestCalls(t *testing.T) { callingtest.Check(t, app, callsGolden, twig.Plugin()) }
+// asked are the plugin and the same one where it knows in which files it finds nothing.
+var asked = [...]plugins.Plugin{twig.Plugin(), discovertest.Again(twig.Plugin())}
 
-func TestNames(t *testing.T) { namingtest.Check(t, app, namesGolden, twig.Plugin()) }
+func TestCalls(t *testing.T) {
+	for _, plugin := range asked {
+		callingtest.Check(t, app, callsGolden, plugin)
+	}
+}
+
+func TestNames(t *testing.T) {
+	for _, plugin := range asked {
+		namingtest.Check(t, app, namesGolden, plugin)
+	}
+}
 
 // TestIssues has what is reported of each template of an application.
 func TestIssues(t *testing.T) {
-	namingtest.CheckIssues(t, app, syntax.Extension, issuesGolden, twig.Plugin())
+	for _, plugin := range asked {
+		namingtest.CheckIssues(t, app, syntax.Extension, issuesGolden, plugin)
+	}
 }
 
 // TestCompletions has what each line of a file completes where its mark is, and at most the first ones.

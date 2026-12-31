@@ -39,7 +39,7 @@ func (r scanner) tag(decl symbols.ClassDecl) {
 	if !found {
 		return
 	}
-	r.app.tags = append(r.app.tags, strings.Clone(name))
+	r.app.tags, r.app.taken = append(r.app.tags, strings.Clone(name)), true
 	one, like, extends := syntax.Tag{Name: strings.Clone(name)}, false, false
 	for _, member := range decl.Members.All() {
 		ast.Walk(member.Node(), func(n ast.Node) bool {

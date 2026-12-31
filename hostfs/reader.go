@@ -43,20 +43,27 @@ func (r *Reader) Read(abs string) ([]byte, error) {
 	return r.read(abs)
 }
 
-// Pick is Read for a file that is only wanted if its content is interesting, and gives nil otherwise.
+// Pick is Read for a file that is only wanted if its content is interesting, and gives nil otherwise. Who then uses something
+// of it tells so with Took.
 func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, error) {
 	if slices.ContainsFunc(r.passed, func(passed func(string) bool) bool { return passed(abs) }) {
 		r.tell(abs, Skim)
 		return nil, nil
 	}
 	data, err := r.read(abs)
-	if err == nil && !interesting(data) {
-		r.tell(abs, Skim)
+	if err != nil {
+		r.tell(abs, Read)
+		return nil, err
+	}
+	r.tell(abs, Skim)
+	if !interesting(data) {
 		return nil, nil
 	}
-	r.tell(abs, Read)
-	return data, err
+	return data, nil
 }
+
+// Took tells that something was made of what is in a file that Pick gave.
+func (r *Reader) Took(abs string) { r.tell(abs, Read) }
 
 func (r *Reader) tell(abs string, by Access) {
 	for _, asked := range r.asked {

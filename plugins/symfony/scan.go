@@ -117,7 +117,8 @@ func (app *App) readApplication(fsys fs.FS, autoload *composer.Autoload) error {
 	return f.Close()
 }
 
-func (app *App) scan(f *phpfile.File) {
+func (app *App) scan(f *phpfile.File) bool {
+	app.taken = false
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
@@ -128,6 +129,11 @@ func (app *App) scan(f *phpfile.File) {
 		}
 		return true
 	})
+	return app.taken
+}
+
+func (app *App) command(one command) {
+	app.commands, app.taken = append(app.commands, one), true
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, n ast.Node, decl symbols.ClassDecl) {
@@ -147,15 +153,15 @@ func (app *App) classDecl(f *phpfile.File, class string, n ast.Node, decl symbol
 		switch {
 		case strings.EqualFold(name, token.TextInvoke):
 			if d := attributedInputs(f, app.arena, m.Params()); len(d.inputs) > 0 {
-				app.commands = append(app.commands, command{class: class, definition: d, attributed: true})
+				app.command(command{class: class, definition: d, attributed: true})
 			}
 		case strings.EqualFold(name, configureOptionsMethod):
 			if data, ok := dataClass(f, m.Body().Node()); ok {
-				app.forms[token.ToLowerASCII(class)] = Form{Class: class, Data: strings.Clone(data)}
+				app.forms[token.ToLowerASCII(class)], app.taken = Form{Class: class, Data: strings.Clone(data)}, true
 			}
 		default:
 			if d := readInputs(f, app.arena, m.Body().Node()); strings.EqualFold(name, configureMethod) || len(d.inputs) > 0 || !d.complete {
-				app.commands = append(app.commands, command{class: class, definition: d})
+				app.command(command{class: class, definition: d})
 			}
 		}
 	}
@@ -309,7 +315,7 @@ func (app *App) handlerAttrs(f *phpfile.File, class string, groups ast.Nodes[ast
 				name, _ := f.Literal(x)
 				h.Method = strings.Clone(name)
 			}
-			app.handlers = append(app.handlers, h)
+			app.handlers, app.taken = append(app.handlers, h), true
 		}
 	}
 }

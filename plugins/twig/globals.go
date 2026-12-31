@@ -24,6 +24,7 @@ type global struct {
 
 // addGlobal adds a global, which may hold any of the values that it is given at several places.
 func (app *App) addGlobal(name string, of types.Type) {
+	app.taken = true
 	at := slices.IndexFunc(app.globals, func(g global) bool { return g.name == name })
 	if at < 0 {
 		app.globals = append(app.globals, global{strings.Clone(name), of})

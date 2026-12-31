@@ -124,8 +124,14 @@ type scanner struct {
 	f   *phpfile.File
 }
 
-func (app *App) scan(f *phpfile.File) {
+func (app *App) scan(f *phpfile.File) bool {
+	app.taken = false
 	scanner{app, f}.walk(f.Tree.Program().Node(), token.TextNone)
+	return app.taken
+}
+
+func (app *App) callable(one registered) {
+	app.callables, app.taken = append(app.callables, one), true
 }
 
 func (r scanner) walk(root ast.Node, class string) {
@@ -190,7 +196,7 @@ func (r scanner) created(n ast.New, class string, in ast.Node) {
 				}
 			}
 		}
-		r.app.callables = append(r.app.callables, one)
+		r.app.callable(one)
 	}
 }
 
@@ -312,7 +318,7 @@ func (r scanner) operator(args ast.ArgList) {
 		fetch, ok := ast.As[ast.ClassConstFetch](x)
 		one.Right = ok && r.f.Is(fetch.Name(), caseRight)
 	}
-	r.app.additions.Operators = append(r.app.additions.Operators, one)
+	r.app.additions.Operators, r.app.taken = append(r.app.additions.Operators, one), true
 }
 
 // declared reads the attributes of the methods of a class, and whether it is a bundle.
@@ -333,7 +339,7 @@ func (r scanner) declared(class string, decl symbols.ClassDecl) {
 	}
 	r.tag(decl)
 	r.component(class, decl)
-	r.app.bundles.add(r.f, class, decl)
+	r.app.taken = r.app.bundles.add(r.f, class, decl) || r.app.taken
 }
 
 func (r scanner) attribute(class string, m ast.Method, a ast.Attribute) {
@@ -363,5 +369,5 @@ func (r scanner) attribute(class string, m ast.Method, a ast.Attribute) {
 			one.needs[i] = strings.EqualFold(first, classEnvironment)
 		}
 	}
-	r.app.callables = append(r.app.callables, one)
+	r.app.callable(one)
 }
