@@ -159,7 +159,7 @@ func literal(lit ast.Literal, src string) Value {
 		return StringValue(lit.Span().Text(src))
 	case token.NumString:
 		offset := lit.Span().Text(src)
-		if n, ok := canonicalInt(offset); ok {
+		if n, ok := token.IntegerKey(offset); ok {
 			return IntValue(n)
 		}
 		return StringValue(offset)

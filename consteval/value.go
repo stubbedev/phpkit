@@ -193,26 +193,9 @@ func arrayKey(k Value) Value {
 		f, _ := k.Float()
 		return IntValue(int64(f))
 	case String:
-		if n, ok := canonicalInt(k.text); ok {
+		if n, ok := token.IntegerKey(k.text); ok {
 			return IntValue(n)
 		}
 	}
 	return k
-}
-
-func canonicalInt(s string) (int64, bool) {
-	digits := s
-	if digits != token.TextNone && digits[0] == token.CharMinus {
-		digits = digits[1:]
-	}
-	if digits == token.TextNone || (digits[0] == token.CharDigitZero && len(s) > 1) {
-		return 0, false
-	}
-	for i := range len(digits) {
-		if !token.IsDigit(digits[i]) {
-			return 0, false
-		}
-	}
-	n, err := strconv.ParseInt(s, decimal, 64)
-	return n, err == nil
 }

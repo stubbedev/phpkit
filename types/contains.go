@@ -540,7 +540,7 @@ func literalFlags(v string) StringFlags {
 	if lexer.IsNumeric(v) {
 		f |= Numeric
 	}
-	if _, ok := canonicalInt(v); ok {
+	if _, ok := token.IntegerKey(v); ok {
 		f |= DecimalInt
 	} else {
 		f |= NonDecimalInt

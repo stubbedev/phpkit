@@ -2,8 +2,6 @@ package types
 
 import (
 	"math"
-	"strconv"
-	"strings"
 
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
@@ -20,22 +18,10 @@ const PreciseIntLimit = 1 << 53
 
 // ArrayKeyLit gives the key that PHP makes of a string: '1' becomes 1.
 func (a *Arena) ArrayKeyLit(key string) Type {
-	if v, ok := canonicalInt(key); ok {
+	if v, ok := token.IntegerKey(key); ok {
 		return a.IntLit(v)
 	}
 	return a.StringLit(key)
-}
-
-func canonicalInt(key string) (int64, bool) {
-	digits := strings.TrimPrefix(key, string(rune(token.CharMinus)))
-	if len(digits) == 0 || strings.TrimLeft(digits, DecimalDigits) != token.TextNone {
-		return 0, false
-	}
-	if digits[0] == token.CharDigitZero && (len(digits) > 1 || len(digits) != len(key)) {
-		return 0, false
-	}
-	v, err := strconv.ParseInt(key, decimal, intBits)
-	return v, err == nil
 }
 
 // Keyword gives the type of a word that docblocks reserve, written in lower case.
