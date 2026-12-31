@@ -1066,6 +1066,10 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, name str
 		held, ok := k.Property(name)
 		if named && ok && a.visible(k, held, held.Visibility()) {
 			a.noteUse(accessUses[by], k.Name(), held.Name())
+			if held.Member().Origin() != codex.Declared {
+				a.accessorWrites(receiver, k, method)
+				return
+			}
 			a.hookWrites(declaredOn(receiver, k, held), accessHooks[by])
 			a.unsetRuns(receiver, k, name, method)
 		} else if look, ok := k.Method(method); ok {
@@ -1074,14 +1078,20 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, name str
 	})
 }
 
+// accessorWrites notes what the method writes that PHP calls for a property that an object lacks,
+// though it is declared or documented. What it throws is not asked for, as it counts as known.
+func (a *Analyzer) accessorWrites(receiver types.Type, k codex.Class, method string) {
+	if look, ok := k.Method(method); ok {
+		a.implicitlyWrites(declaredOn(receiver, k, look))
+	}
+}
+
 // unsetRuns notes the method that PHP calls for a declared property once it is unset.
 func (a *Analyzer) unsetRuns(receiver types.Type, k codex.Class, name, method string) {
 	if !a.asksForeign(a.within) || !a.cb.MayBeUnset(k.Name(), name) {
 		return
 	}
-	if look, ok := k.Method(method); ok {
-		a.implicitlyWrites(declaredOn(receiver, k, look))
-	}
+	a.accessorWrites(receiver, k, method)
 	a.foreign.implicitly = a.foreign.implicitly || a.accessedBeneath(receiver, k)
 }
 

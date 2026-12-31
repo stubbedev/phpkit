@@ -2493,7 +2493,7 @@ replacedtags.php:22:5 unproven-member ReplacedTags\Strict::greet has the type ca
 replacedtags.php:24:5 unproven-member ReplacedTags\Strict::make has the type callable(int $x, int $y): int, while ReplacedTags\Answering::make stands for it with the type callable(int $x): int
 replacedtags.php:21:19 unproven-member ReplacedTags\Strict::read has the type string, while ReplacedTags\Answering::read stands for it with the type int
 replacedtags.php:20:19 unproven-member ReplacedTags\Strict::size has the type string, while ReplacedTags\Answering::size stands for it with the type int
-replacedtags.php:35:54 possible-integer-overflow 5 + int can leave the integer range and become a float
+replacedtags.php:35:54 possible-integer-overflow int + int can leave the integer range and become a float
 replacedtags.php:35:54 possible-integer-overflow int + int can leave the integer range and become a float
 replacedtags.php:50:5 unproven-member ReplacedTags\Texts::first has the type callable(): string, while ReplacedTags\Listed::first stands for it with the type callable(): int
 replacedtags.php:50:52 unproven-member ReplacedTags\Texts::make is not static, while ReplacedTags\Listed::make declares it as static
