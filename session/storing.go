@@ -165,17 +165,15 @@ func storeGroups[T any](s *storing, of *grouped[T]) {
 }
 
 // Store writes what the graph and its session know, for OpenStored. The first question that needs the whole
-// project is asked for this. The identity is all that a state rests on beside the code of the project, and notes
-// are given back by OpenStored: a caller keeps there how the files were as they were read, to tell whether the
-// state is still that of the project. The error is that of w or ctx.
-func (g *Graph) Store(ctx context.Context, w io.Writer, identity string, notes []byte) error {
+// project is asked for this. The identity is all that a state rests on: how the project was looked at, and a
+// composer.Recording of what it was read from. The error is that of w or ctx.
+func (g *Graph) Store(ctx context.Context, w io.Writer, identity string) error {
 	if err := g.readAll(ctx); err != nil {
 		return err
 	}
 	g.s.gate.read()
 	defer g.s.gate.leave()
 	var s storing
-	store(&s, notes)
 	g.storeEdges(&s)
 	g.s.storeFiles(&s, &g.codes.names)
 	g.codes.store(&s)

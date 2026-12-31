@@ -16,10 +16,8 @@ import (
 const (
 	storedIdentity   = "made for a test"
 	otherIdentity    = "made for another"
-	storedNotes      = "notes"
 	unresolvedText   = "%v %d %s %v %d %v"
 	errStoredDiffers = "%s: a stored project has\n%s\nand the project\n%s"
-	errStoredNotes   = "the notes are %q and not %q"
 	errStoredTaken   = "a state that is %s was opened: %v"
 	stateDamaged     = "damaged"
 	stateCut         = "cut off"
@@ -51,10 +49,10 @@ func usesTexts(t *testing.T, of answering, path string) []string {
 	return lines
 }
 
-func opened(root project.Root, state []byte, identity string) (*session.Stored, []byte, error) {
+func opened(root project.Root, state []byte, identity string) (*session.Stored, error) {
 	autoload, err := root.Autoload()
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	return session.OpenStored(state, identity, root.Host.FS, autoload, root.Version)
 }
@@ -64,15 +62,12 @@ func TestStoredProjectsAnswerAlike(t *testing.T) {
 	inEachProject(t, func(t *testing.T, root project.Root, s *session.Session) {
 		var state bytes.Buffer
 		g := s.Graph()
-		if err := g.Store(t.Context(), &state, storedIdentity, []byte(storedNotes)); err != nil {
+		if err := g.Store(t.Context(), &state, storedIdentity); err != nil {
 			t.Fatal(err)
 		}
-		stored, notes, err := opened(root, state.Bytes(), storedIdentity)
+		stored, err := opened(root, state.Bytes(), storedIdentity)
 		if err != nil {
 			t.Fatal(err)
-		}
-		if string(notes) != storedNotes {
-			t.Errorf(errStoredNotes, notes, storedNotes)
 		}
 		files := s.Files()
 		if !slices.Equal(files, stored.Files()) {
@@ -83,8 +78,8 @@ func TestStoredProjectsAnswerAlike(t *testing.T) {
 				t.Errorf(errStoredDiffers, path, only(held, live), only(live, held))
 			}
 			for _, code := range g.In(path) {
-				live, isLive := s.Declaration(code.Symbol)
-				held, isHeld := stored.Declaration(code.Symbol)
+				live, isLive := s.Whole(code.Symbol)
+				held, isHeld := stored.Whole(code.Symbol)
 				if live != held || isLive != isHeld {
 					t.Errorf(errStoredDiffers, path, fmt.Sprint(held), fmt.Sprint(live))
 				}
@@ -96,13 +91,13 @@ func TestStoredProjectsAnswerAlike(t *testing.T) {
 func TestStoredStatesAreRefused(t *testing.T) {
 	root, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
 	var state bytes.Buffer
-	if err := s.Graph().Store(t.Context(), &state, storedIdentity, nil); err != nil {
+	if err := s.Graph().Store(t.Context(), &state, storedIdentity); err != nil {
 		t.Fatal(err)
 	}
 	whole := state.Bytes()
 	refused := func(state []byte, identity, what string) {
 		t.Helper()
-		if _, _, err := opened(root, state, identity); !errors.Is(err, session.ErrNotStored) {
+		if _, err := opened(root, state, identity); !errors.Is(err, session.ErrNotStored) {
 			t.Errorf(errStoredTaken, what, err)
 		}
 	}

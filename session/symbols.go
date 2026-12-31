@@ -58,22 +58,24 @@ func (s Symbol) Member(in Declarations) (codex.Member, bool) {
 // Whole gives the whole declaration of a symbol, of which Declaration gives the name. For a constant
 // and a variable that is the name.
 func (s *Session) Whole(of Symbol) (at Location, ok bool) {
-	if at, ok = s.Declaration(of); !ok {
-		return at, false
+	if at, ok = s.Declaration(of); ok {
+		s.Read(func(in Declarations) { at = wholeOf(of, at, in) })
 	}
-	s.Read(func(in Declarations) {
-		var whole ast.Span
-		if of.Kind == SymbolClass {
-			k, _ := in.Class(of.Name)
-			whole = k.Decl().Span()
-		} else if m, found := of.Member(in); found {
-			whole = m.Span()
-		}
-		if whole.Covers(at.Span) && !at.Builtin() {
-			at.Span = whole
-		}
-	})
 	return at, ok
+}
+
+func wholeOf(of Symbol, at Location, in Declarations) Location {
+	var whole ast.Span
+	if of.Kind == SymbolClass {
+		k, _ := in.Class(of.Name)
+		whole = k.Decl().Span()
+	} else if m, found := of.Member(in); found {
+		whole = m.Span()
+	}
+	if whole.Covers(at.Span) && !at.Builtin() {
+		at.Span = whole
+	}
+	return at
 }
 
 // Implementations gives the classes below one, or the methods with a body that run in place of one.

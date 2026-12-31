@@ -114,28 +114,27 @@ func sectionsOf(data []byte, identity string) (*restoring, error) {
 	return &restoring{sections: parts[1:]}, nil
 }
 
-// OpenStored gives the project that Graph.Store wrote, with the notes. All that it gives refers to data, which has to
+// OpenStored gives the project that Graph.Store wrote. All that it gives refers to data, which has to
 // begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The error is ErrNotStored for a state that
 // is damaged, or that another build of phpkit or one with another identity wrote.
-func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Autoload, version token.Version) (*Stored, []byte, error) {
+func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Autoload, version token.Version) (*Stored, error) {
 	r, err := sectionsOf(data, identity)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	notes := r.bytes()
 	s := &Stored{host: host, version: version, declared: map[string]string{}}
 	s.below = map[string]map[Symbol]bool{}
 	s.declaring = func(use func(Declarations)) { use(s.codebase) }
 	if len(r.sections) < codeSections {
-		return nil, nil, ErrNotStored
+		return nil, ErrNotStored
 	}
 	last := len(r.sections) - codeSections
 	s.codes.restore(&restoring{sections: r.sections[last:]})
 	s.restoreEdges(r)
 	if err := errors.Join(s.restoreFiles(r, autoload), r.err); err != nil {
-		return nil, nil, fmt.Errorf(errStored, err)
+		return nil, fmt.Errorf(errStored, err)
 	}
-	return s, notes, nil
+	return s, nil
 }
 
 func (t *codeTable) restore(r *restoring) {
@@ -287,6 +286,14 @@ func (s *Stored) CodeAt(path string, offset uint32) (Code, error) {
 		return Code{}, fmt.Errorf(errSource, path, ErrNotAnalysed)
 	}
 	return CodeAt(of.Scan, offset), nil
+}
+
+// Whole is Session.Whole, as Declaration is Session.Declaration.
+func (s *Stored) Whole(of Symbol) (at Location, ok bool) {
+	if at, ok = s.Declaration(of); ok {
+		at = wholeOf(of, at, s.codebase)
+	}
+	return at, ok
 }
 
 // Declaration is Session.Declaration, but for a variable, which nothing is known of.

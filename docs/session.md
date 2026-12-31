@@ -83,16 +83,23 @@ index, err := project.Root{Host: composer.OSHost(), Dir: root, Version: token.PH
 reading the project again: on 30,000 files in 0.2 seconds instead of 18.
 
 ```go
-err := s.Graph().Store(ctx, file, identity, notes)
+recording := composer.Record(host)
+host = recording.Host()
+// open the session on this host, and ask it
+record, err := recording.Encode()
+err = s.Graph().Store(ctx, file, options+string(record))
 
-stored, notes, err := session.OpenStored(data, identity, host, autoload, version)
-callers, err := stored.To(ctx, session.Limit{Depth: 1}, code)
+if composer.Unchanged(host, record) {
+    stored, err := session.OpenStored(data, options+string(record), host.FS, autoload, version)
+    callers, err := stored.To(ctx, session.Limit{Depth: 1}, code)
+}
 ```
 
-- The identity is all that the answers rest on beside the code: the configuration, the options and the
-  plugins. A state of another identity, of another build of phpkit, or a damaged one gives `ErrNotStored`.
-- A `Stored` does not know what changed since. Keep in the notes how the files were when they were read,
-  and open the project itself where one differs.
+- A recording has all that was asked of the file system and the environment, also where there was nothing,
+  and `Unchanged` tells whether all of it is as it was. It looks at the size, the times and the number of
+  each file, and reads none. Of the environment it keeps a hash of the values.
+- The identity is what the answers rest on: the options, the plugins and the record. A state of another
+  identity, of another build of phpkit, or a damaged one gives `ErrNotStored`.
 - The answers refer to the data, which may be a file that is mapped read-only.
 
 ## What a tool can ask
