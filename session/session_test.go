@@ -32,6 +32,10 @@ import (
 )
 
 const (
+	errProves   = "the result proves: %v, want %v"
+	errPanicked = "panicked with %v"
+	panicCores  = 4
+
 	prefixesTried      = 4
 	errPrefix          = "%s completes to:\n%s\nwant:\n%s"
 	pluginName         = "facts"
@@ -1121,6 +1125,49 @@ func TestPluginFacts(t *testing.T) {
 	inspect(t, s, invoiceFile)
 	if built != 2 {
 		t.Errorf(errPluginRuns, built, 2)
+	}
+}
+
+func TestInspectProving(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	for proves, inspect := range map[bool]func(string) (session.Inspection, error){false: s.Inspect, true: s.InspectProving} {
+		seen, err := inspect(at(t, invoiceFile))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if seen.Proves() != proves {
+			t.Errorf(errProves, seen.Proves(), proves)
+		}
+		uses := 0
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			uses += len(seen.Uses(n.ID()))
+			return true
+		})
+		if uses == 0 {
+			t.Errorf(errFound, invoiceFile, false)
+		}
+	}
+}
+
+// TestPanicsLeaveTheSessionUsable has what is done with the files panic while they are analysed on all cores.
+func TestPanicsLeaveTheSessionUsable(t *testing.T) {
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(panicCores))
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	breaks := func() { panic(errDiffers) }
+	for _, all := range []func() error{
+		func() error { return s.InspectAll(t.Context(), func(string, session.Inspection) { breaks() }) },
+		func() error { return s.Check(t.Context(), func(string, string, []analyzer.Issue) { breaks() }) },
+	} {
+		func() {
+			defer func() {
+				if p, carried := recover().(*session.Panic); !carried || p.Value != errDiffers || len(p.Stack) == 0 {
+					t.Errorf(errPanicked, p)
+				}
+			}()
+			t.Error(all())
+		}()
+		set(t, s, entityFile)
+		inspect(t, s, invoiceFile)
 	}
 }
 

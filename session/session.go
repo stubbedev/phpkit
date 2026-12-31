@@ -55,6 +55,8 @@ type Session struct {
 	asked    askedFor
 	extended *codex.Asks
 	pool     *analyzers
+	// provers are the analyzers of InspectProving, made once they are asked for.
+	provers func() *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
 	offered   func() []Completion
 	names     *frameworkNames
@@ -148,7 +150,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	s := &Session{version: root.Version, host: root.Host.FS, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: added.templates, runners: added.runners}
 	s.renders = newRenders(s.names)
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
-	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lend, s.asks, analyzer.NewInferences(), codex.NewAsks()
+	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lending(s.ruling), s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
 		s.config.Load = s.load
@@ -318,6 +320,12 @@ func (s *Session) renewAnalyzers() {
 	if s.pool == nil || s.config.Load != nil || len(s.config.Extenders)+len(s.extend) > 0 {
 		s.pool = newAnalyzers(s.codebase, s.codebase.View(s.extended), s.config, s.extend)
 	}
+	s.provers = sync.OnceValue(func() *analyzers {
+		cfg := s.config
+		cfg.EnableProofRules()
+		cfg.Load, cfg.Asked, cfg.Lend, cfg.Inferences = nil, nil, s.lending(s.proving), analyzer.NewInferences()
+		return newAnalyzers(s.codebase, s.codebase.View(s.extended), cfg, s.extend)
+	})
 }
 
 // Set gives the file at path new contents, or adds it, and analyses it from
@@ -512,15 +520,26 @@ type Inspection struct {
 // A path that Declaration gives for what PHP or a plugin declares can be asked about as well. Its
 // issues mean nothing, as the bodies are not there.
 func (s *Session) Inspect(path string) (Inspection, error) {
-	return s.inspect(path, (*analyzer.Analyzer).Inspect)
+	return s.inspect(path, s.ruling, (*analyzer.Analyzer).Inspect)
 }
+
+// InspectProving is Inspect by the rules that EnableProofRules sets, whatever those of the session are, for a
+// caller that needs a Result that Proves.
+func (s *Session) InspectProving(path string) (Inspection, error) {
+	return s.inspect(path, s.proving, (*analyzer.Analyzer).Inspect)
+}
+
+// ruling and proving give the analyzers to inspect with. They are asked while the session is read.
+func (s *Session) ruling() *analyzers { return s.pool }
+
+func (s *Session) proving() *analyzers { return s.provers() }
 
 // InspectUses is Inspect for a caller that is going to ask what the code uses.
 func (s *Session) InspectUses(path string) (Inspection, error) {
-	return s.inspect(path, (*analyzer.Analyzer).InspectUses)
+	return s.inspect(path, s.ruling, (*analyzer.Analyzer).InspectUses)
 }
 
-func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
+func (s *Session) inspect(path string, with func() *analyzers, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
 	if src, ok := s.written(path); ok {
 		read, err := s.templates.read(path, src, s.version)
 		if err != nil {
@@ -530,7 +549,7 @@ func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Inpu
 		s.gate.read()
 		defer s.gate.leave()
 		// No analyzer is lent for the file later, so what it uses is traced at once.
-		return s.inspected(read.input, (*analyzer.Analyzer).InspectUses), nil
+		return with().inspected(read.input, (*analyzer.Analyzer).InspectUses), nil
 	}
 	s.gate.read()
 	defer s.gate.leave()
@@ -543,27 +562,33 @@ func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Inpu
 	if err != nil {
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
-	return s.inspected(in, by), nil
+	return with().inspected(in, by), nil
 }
 
-func (s *Session) inspected(in analyzer.Input, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) Inspection {
+func (p *analyzers) inspected(in analyzer.Input, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) Inspection {
 	arena := types.NewArena()
-	a := s.pool.take()
+	a := p.take()
 	result := by(a, in, arena)
-	s.pool.put(a)
+	p.put(a)
 	arena.Freeze()
 	return Inspection{Result: result, Src: in.Src, Tree: in.Tree, Names: in.Names, Scan: in.Scan}
 }
 
+// lending is lend as a Config has it.
+func (s *Session) lending(from func() *analyzers) func(analyzer.Input, func(*analyzer.Analyzer)) bool {
+	return func(in analyzer.Input, use func(*analyzer.Analyzer)) bool { return s.lend(from, in, use) }
+}
+
 // lend gives an analyzer for a file that was inspected and is still the same.
-func (s *Session) lend(in analyzer.Input, use func(*analyzer.Analyzer)) bool {
+func (s *Session) lend(from func() *analyzers, in analyzer.Input, use func(*analyzer.Analyzer)) bool {
 	s.gate.join()
 	defer s.gate.leave()
 	if f, err := s.file(in.Scan.Path()); err != nil || f.input.Tree != in.Tree {
 		return false
 	}
-	a := s.pool.take()
-	defer s.pool.put(a)
+	pool := from()
+	a := pool.take()
+	defer pool.put(a)
 	use(a)
 	return true
 }
@@ -597,6 +622,10 @@ func (s *Session) inspectAll(ctx context.Context, paths []string, inspect func(p
 	})
 	return ctx.Err()
 }
+
+// Panic is what a method of a Session panics with when one of the goroutines panicked that worked for it: the value of
+// that with its stack.
+type Panic = parallel.Panic
 
 // Declarations looks up what the project declares. A types.Checker made of it compares types by
 // the classes of the project.

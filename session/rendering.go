@@ -387,7 +387,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 		if !bare {
 			in = s.withPassed(in)
 		}
-		seen := s.inspected(in, (*analyzer.Analyzer).InspectUses)
+		seen := s.pool.inspected(in, (*analyzer.Analyzer).InspectUses)
 		reader := passingReader{names: s.names, adding: s.renders.adding, seen: seen, in: s.codebase, arena: types.NewArena(), added: map[ast.NodeID][]ast.MethodCall{}, at: map[ast.Span]ast.NodeID{}}
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			reader.call(n)
