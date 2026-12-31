@@ -546,8 +546,15 @@ type ClassLike struct {
 
 func (c ClassLike) r() *classRecord { return &c.f.classes[c.i] }
 
+// Name is none where there is no class, as around code that is in none.
+func (c ClassLike) Name() string {
+	if c == (ClassLike{}) {
+		return token.TextNone
+	}
+	return c.f.str(c.r().name)
+}
+
 func (c ClassLike) File() *File                  { return c.f }
-func (c ClassLike) Name() string                 { return c.f.str(c.r().name) }
 func (c ClassLike) Kind() symbols.ClassKind      { return c.r().kind }
 func (c ClassLike) Flags() symbols.Flags         { return c.r().flags }
 func (c ClassLike) Doc() DocFlags                { return c.r().docFlags }

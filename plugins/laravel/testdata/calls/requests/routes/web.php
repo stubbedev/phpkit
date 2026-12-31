@@ -22,3 +22,5 @@ Route::apiResources(['tags' => TaggedController::class], ['only' => ['index']]);
 Route::view('/welcome', 'welcome');
 Route::post('/users', [UserController::class, 'store']);
 Route::put('/users', [UserController::class, 'update']);
+
+Route::get('/people', fn () => \App\Http\Resources\UserResource::collection([]));

@@ -243,6 +243,7 @@ App\Http\Resources\UserResource::toArray
 	app/Uses/Resources.php:23 response certain
 	app/Uses/Resources.php:25 response certain
 	app/Uses/Resources.php:29 response certain
+	routes/web.php:26 response certain
 App\Http\Resources\UserResource::with
 	app/Http/Controllers/Tables/TableController.php:100 response certain
 	app/Http/Controllers/Tables/TableController.php:17 response certain
@@ -261,6 +262,7 @@ App\Http\Resources\UserResource::with
 	app/Uses/Resources.php:23 response certain
 	app/Uses/Resources.php:25 response certain
 	app/Uses/Resources.php:29 response certain
+	routes/web.php:26 response certain
 App\Http\Responses\Download::toResponse
 	app/Http/Controllers/UserController.php:19 response certain
 	app/Http/Controllers/UserController.php:24 response certain
