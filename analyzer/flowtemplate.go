@@ -277,6 +277,7 @@ func (a *Analyzer) observeCall(c callee, matched []pairing, at ast.Span) {
 	if !marked && !containsMarker(c.receiver) {
 		return
 	}
+	known, changes := len(a.templates.facts), a.mayChange(c)
 	for _, m := range matched {
 		param := a.arena.Map(m.param.typ, func(atom types.Type) (types.Type, bool) {
 			if !isTemplate(atom) {
@@ -291,7 +292,56 @@ func (a *Analyzer) observeCall(c callee, matched []pairing, at ast.Span) {
 			return a.marker(a.templates.add(at, atom, c.defaultOf(atom)), types.Type{}), true
 		})
 		a.observeArgument(param, m.arg.typ, at)
+		if changes && !statesArguments(param) {
+			a.unsettle(m.arg.typ)
+		}
 	}
+	if told := len(a.templates.facts) > known; changes && !told && containsMarker(c.receiver) && !a.leavesReceiver(c) {
+		a.unsettle(c.receiver)
+	}
+}
+
+// mayChange tells whether a call runs code of the project that may put something into the objects that it is given.
+func (a *Analyzer) mayChange(c callee) bool {
+	if c.member == (codex.Member{}) || a.cb.Builtin(c.member.File()) {
+		return false
+	}
+	pure, _ := a.purityOf(c.member, c.class)
+	return !pure
+}
+
+// leavesReceiver tells whether a method is seen to write nothing of its object.
+func (a *Analyzer) leavesReceiver(c callee) bool {
+	if constructor(c.member) {
+		return true
+	}
+	look, ok := c.class.Method(c.member.Name())
+	if !ok {
+		return false
+	}
+	own := a.seenWritten(c.class, look)
+	return !own.unknown && !own.escapes && own.properties.empty()
+}
+
+// statesArguments tells whether a type says what the objects hold that are of it.
+func statesArguments(t types.Type) bool {
+	states := false
+	t.Walk(func(atom types.Type) bool {
+		states = states || atom.Kind() == types.KindNamed && atom.Len() > 0
+		return !states && !isTemplate(atom)
+	})
+	return states
+}
+
+// unsettle leaves open what the objects hold that a value may be or have: what they were made of does not tell.
+func (a *Analyzer) unsettle(t types.Type) {
+	t.Walk(func(atom types.Type) bool {
+		if atom.Kind() == types.KindNamed && containsMarker(atom) {
+			a.unconstrain(atom)
+			return false
+		}
+		return !isTemplate(atom)
+	})
 }
 
 func (a *Analyzer) observeOffsetWrite(container, key, value types.Type) {

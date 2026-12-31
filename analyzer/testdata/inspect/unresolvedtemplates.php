@@ -79,3 +79,39 @@ function r5(): int {
   foreach ($it as $v) { $v; }
   return 1;
 }
+/**
+ * @template T of object
+ */
+class Bag {
+  /** @var list<T> */
+  private array $items = [];
+  /** @param iterable<T> $items */
+  function __construct(iterable $items = []) { foreach ($items as $i) { $this->add($i); } }
+  /** @param T $item */
+  function add(object $item): void { $this->items[] = $item; }
+  /** @return T|null */
+  function first(): ?object { return $this->items[0] ?? null; }
+  function fill(): void { $this->items = unserialize('x'); }
+}
+/**
+ * @template B of Bag
+ * @param B $bag
+ * @return B
+ */
+function filled(Bag $bag): Bag { $bag->add(new \ArrayObject()); return $bag; }
+function plain(Bag $bag): void { $bag->add(new \ArrayObject()); }
+function emptied(): void {
+  $added = new Bag();
+  $added->add(new \ArrayObject());
+  $added->first();
+  $given = filled(new Bag());
+  $given->first();
+  $handed = new Bag();
+  plain($handed);
+  $handed->first();
+  $changed = new Bag();
+  $changed->fill();
+  $changed->first();
+  $untouched = new Bag();
+  $untouched->first();
+}

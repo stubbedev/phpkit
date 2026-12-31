@@ -31899,6 +31899,104 @@ unknowncallees.php:212:33 undefined-variable variable $other is not defined
 79:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
 80:10 1 => 1
 80:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+89:33 $items => iterable<T>
+89:57 $items => iterable<T>
+89:67 $i => T
+89:73 $this => $this(UnresolvedTemplates\Bag<T>)
+89:84 $i => T
+89:73 $this->add($i) => void
+89:73 enforced $this->add($i)
+89:73 scope $this: $this(UnresolvedTemplates\Bag<T>), $items: iterable<T>, $i: T
+89:71 scope $this: $this(UnresolvedTemplates\Bag<T>), $items: iterable<T>, $i: T
+89:48 scope $this: $this(UnresolvedTemplates\Bag<T>), $items: iterable<T>
+91:23 $item => T
+91:38 $this => $this(UnresolvedTemplates\Bag<T>)
+91:38 $this->items => list<T>
+91:38 $this->items[] => T
+91:55 $item => T
+91:38 $this->items[] = $item => T
+91:38 scope $this: $this(UnresolvedTemplates\Bag<T>), $item: T
+93:38 $this => $this(UnresolvedTemplates\Bag<T>)
+93:38 $this->items => list<T>
+93:51 0 => 0
+93:38 $this->items[0] => T
+93:57 null => null
+93:38 $this->items[0] ?? null => T|null
+93:31 scope $this: $this(UnresolvedTemplates\Bag<T>)
+94:27 $this => $this(UnresolvedTemplates\Bag<T>)
+94:27 $this->items => list<T>
+94:54 'x' => 'x'
+94:42 unserialize('x') => mixed
+94:42 enforced unserialize('x')
+94:27 $this->items = unserialize('x') => mixed
+94:27 scope $this: $this(UnresolvedTemplates\Bag<T>)
+101:21 $bag => B
+101:34 $bag => B
+101:44 new \ArrayObject() => ArrayObject<array-key, mixed>
+101:34 $bag->add(new \ArrayObject()) => void
+101:34 enforced $bag->add(new \ArrayObject())
+101:34 scope $bag: B
+101:72 $bag => B
+101:65 scope $bag: B
+102:20 $bag => UnresolvedTemplates\Bag
+102:16 enforced Bag $bag
+102:34 $bag => UnresolvedTemplates\Bag
+102:44 new \ArrayObject() => ArrayObject<array-key, mixed>
+102:34 $bag->add(new \ArrayObject()) => void
+102:34 enforced $bag->add(new \ArrayObject())
+102:34 scope $bag: UnresolvedTemplates\Bag
+104:3 $added => UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+104:12 new Bag() => UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+104:3 $added = new Bag() => UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+104:3 scope 
+105:3 $added => UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+105:15 new \ArrayObject() => ArrayObject<array-key, mixed>
+105:3 $added->add(new \ArrayObject()) => void
+105:3 enforced $added->add(new \ArrayObject())
+105:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+106:3 $added => UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+106:3 $added->first() => ArrayObject<array-key, mixed>|null
+106:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+107:3 $given => UnresolvedTemplates\Bag<object>
+107:19 new Bag() => UnresolvedTemplates\Bag<object>
+107:12 filled(new Bag()) => UnresolvedTemplates\Bag<object>
+107:3 $given = filled(new Bag()) => UnresolvedTemplates\Bag<object>
+107:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>
+108:3 $given => UnresolvedTemplates\Bag<object>
+108:3 $given->first() => object|null
+108:3 enforced $given->first()
+108:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>
+109:3 $handed => UnresolvedTemplates\Bag<object>
+109:13 new Bag() => UnresolvedTemplates\Bag<object>
+109:3 $handed = new Bag() => UnresolvedTemplates\Bag<object>
+109:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>
+110:9 $handed => UnresolvedTemplates\Bag<object>
+110:3 plain($handed) => void
+110:3 enforced plain($handed)
+110:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>
+111:3 $handed => UnresolvedTemplates\Bag<object>
+111:3 $handed->first() => object|null
+111:3 enforced $handed->first()
+111:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>
+112:3 $changed => UnresolvedTemplates\Bag<object>
+112:14 new Bag() => UnresolvedTemplates\Bag<object>
+112:3 $changed = new Bag() => UnresolvedTemplates\Bag<object>
+112:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>
+113:3 $changed => UnresolvedTemplates\Bag<object>
+113:3 $changed->fill() => void
+113:3 enforced $changed->fill()
+113:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>, $changed: UnresolvedTemplates\Bag<object>
+114:3 $changed => UnresolvedTemplates\Bag<object>
+114:3 $changed->first() => object|null
+114:3 enforced $changed->first()
+114:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>, $changed: UnresolvedTemplates\Bag<object>
+115:3 $untouched => UnresolvedTemplates\Bag<never>
+115:16 new Bag() => UnresolvedTemplates\Bag<never>
+115:3 $untouched = new Bag() => UnresolvedTemplates\Bag<never>
+115:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>, $changed: UnresolvedTemplates\Bag<object>
+116:3 $untouched => UnresolvedTemplates\Bag<never>
+116:3 $untouched->first() => null
+116:3 scope $added: UnresolvedTemplates\Bag<ArrayObject<array-key, mixed>>, $given: UnresolvedTemplates\Bag<object>, $handed: UnresolvedTemplates\Bag<object>, $changed: UnresolvedTemplates\Bag<object>, $untouched: UnresolvedTemplates\Bag<never>
 unresolvedtemplates.php:39:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:45:3 unreachable-code code after $c->first() is unreachable
 unresolvedtemplates.php:50:28 unused-pure-result calling UnresolvedTemplates\id on its own has no effect: it is pure and its result is not used
@@ -31915,6 +32013,7 @@ unresolvedtemplates.php:69:3 unused-expression the result of this expression is 
 unresolvedtemplates.php:71:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:75:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:79:25 unused-expression the result of this expression is not used
+unresolvedtemplates.php:102:1 missing-type-arguments UnresolvedTemplates\plain has parameter $bag with generic UnresolvedTemplates\Bag but no type arguments
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:32 $steps => int
 6:28 enforced int $steps
