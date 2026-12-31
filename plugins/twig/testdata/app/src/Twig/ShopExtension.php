@@ -7,6 +7,10 @@ use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
+use Twig\Node\Expression\AbstractExpression;
+use Twig\Node\Expression\BlockReferenceExpression;
+use Twig\Node\Node;
+use Twig\Parser;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
@@ -26,7 +30,7 @@ class ShopExtension extends AbstractExtension
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('latest_order', [OrderRuntime::class, 'latest']), new TwigFunction('scripts', $this->scripts(...), ['needs_context' => true])];
+        return [new TwigFunction('latest_order', [OrderRuntime::class, 'latest']), new TwigFunction('scripts', $this->scripts(...), ['needs_context' => true]), new TwigFunction('shop_block', null, ['parser_callable' => $this->parseBlock(...)]), new TwigFunction('shop_other', null, ['parser_callable' => [self::class, 'parseOther']])];
     }
 
     public function getTests(): array
@@ -71,5 +75,15 @@ class ShopExtension extends AbstractExtension
     public function locale(string $charset): string
     {
         return $charset;
+    }
+
+    public function parseBlock(Parser $parser, Node $node, Node $arguments, int $line): AbstractExpression
+    {
+        return new BlockReferenceExpression($arguments, null, $line);
+    }
+
+    public static function parseOther(Parser $parser, Node $node, Node $arguments, int $line): AbstractExpression
+    {
+        return new OtherExpression($arguments, $line);
     }
 }

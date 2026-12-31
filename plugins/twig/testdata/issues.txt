@@ -30,6 +30,29 @@ templates/components/Card/index.html.twig
 templates/components/Plain.html.twig
 	1: property App\Order::$missing does not exist "of.missing"
 	1: property App\Order::$missing does not exist "to.missing"
+templates/lacking/child.html.twig
+templates/lacking/computed.html.twig
+templates/lacking/computing.html.twig
+templates/lacking/parent.html.twig
+	1: block "never" does not exist "never"
+templates/lacking/uses.html.twig
+	4: macro "nowhere" is not defined "nowhere"
+	5: macro "nowhere" is not defined "nowhere"
+	6: macro "nowhere" is not defined "nowhere"
+	7: macro "absent" is not defined "gone"
+	9: macro "nowhere" is not defined "nowhere"
+	10: block "nowhere" does not exist "nowhere"
+	11: block "nowhere" does not exist "nowhere"
+	12: block "Title" does not exist "Title"
+	15: block "links" does not exist "links"
+	16: block "late" does not exist "late"
+	19: block "links" does not exist "links"
+	18: template "nowhere.html.twig" does not exist "'nowhere.html.twig'"
+templates/lacking/using.html.twig
+	1: block "nowhere" does not exist "nowhere"
+templates/named/adapted.html.twig
+	2: block "gone" does not exist "gone"
+	3: property $x accessed on string "shop_block('title').x"
 templates/named/blocks.html.twig
 templates/named/forms.html.twig
 	2: echo converts array<int<0, max>|string, mixed> to a string "more"
@@ -39,6 +62,8 @@ templates/named/forms.html.twig
 templates/named/layout.html.twig
 templates/named/more.html.twig
 templates/named/page.html.twig
+	8: macro "missing" is not defined "missing"
+	8: macro "none" is not defined "none"
 	8: property Twig\Markup::$x does not exist "field('a').x"
 	8: property Twig\Markup::$x does not exist "forms.input.x"
 templates/named/tags.html.twig

@@ -1,0 +1,3 @@
+{% extends 'named/layout.html.twig' %}
+{% block content %}{{ shop_block('title') }} {{ shop_block('title', 'base.html.twig') }} {{ shop_block('gone') }} {{ shop_block('gone', 'base.html.twig') }}
+{{ shop_block('title') ?? 'a' }} {{ shop_block('title').x }} {{ shop_other('title') }} {{ constant('A') ?? 'a' }}{% endblock %}

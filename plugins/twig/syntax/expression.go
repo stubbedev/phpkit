@@ -15,6 +15,7 @@ const (
 	wordIn        = "in"
 	testSame      = "same as"
 	testDivisible = "divisible by"
+	testDefined   = "defined"
 )
 
 // shape tells what may follow an operand in PHP without parentheses around it.
@@ -130,13 +131,13 @@ func (r *reader) named(l lexeme, o operand) operand {
 		}
 		r.use(token.TemplateFunction, l)
 		r.arguments()
-		if r.textOf(l) == functionBlock {
+		if r.own.givesBlock(r.textOf(l)) {
 			r.usesBlock(r.tokens[o.at:])
 		}
 		return o
 	}
 	if macro && next.form == formName && r.textOf(next) == wordIs {
-		r.uses(naming.Macro, one.macro, l.span(), one.from)
+		r.called(naming.Macro, one.macro, l.span(), one.from, uint32(l.from))
 	}
 	r.takeAs(token.Variable, l)
 	o.shape = shapeName
@@ -399,6 +400,9 @@ func (r *reader) binary(l lexeme, op operator, o operand) operand {
 		r.imply(token.RightParen)
 		return operand{at: o.at, shape: shapePlace}
 	}
+	if op.kind == token.Coalesce {
+		r.tests(o)
+	}
 	if !op.chains || o.chain != op.kind {
 		r.close(o)
 	}
@@ -442,6 +446,9 @@ func (r *reader) test(is lexeme, o operand) operand {
 	}
 	begin := at + len(r.src[at:]) - len(strings.TrimLeft(r.src[at:], spaces))
 	name := r.src[begin:]
+	if phrase(name, testDefined) > 0 {
+		r.tests(o)
+	}
 	whole := operand{at: o.at, shape: shapeOperation}
 	identical := token.IsIdentical
 	if not > 0 {

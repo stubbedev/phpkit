@@ -72,7 +72,9 @@ func (r *reader) tag() {
 	if r.own.Components != nil && r.ofComponents(l) {
 		return
 	}
-	switch name := r.own.of(r.textOf(l)); name {
+	name := r.own.of(r.textOf(l))
+	r.adapted = name != r.textOf(l)
+	switch name {
 	case tagIf:
 		r.forks = append(r.forks, forkIf)
 		r.condition(token.If, l)

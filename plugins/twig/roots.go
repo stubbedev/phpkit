@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpfile"
@@ -24,6 +25,13 @@ const (
 	classBundle           = `Symfony\Component\HttpKernel\Bundle\Bundle`
 	classAbstractBundle   = `Symfony\Component\HttpKernel\Bundle\AbstractBundle`
 
+	packageBridge  = "symfony/twig-bridge"
+	packageMailer  = "symfony/mailer"
+	packageForm    = "symfony/form"
+	emailsDir      = "Email"
+	formsDir       = "Form"
+	namespaceEmail = "email"
+
 	bundlesFile    = "config/bundles.php"
 	bundlesDir     = "bundles"
 	resourcesViews = "Resources/views"
@@ -32,7 +40,9 @@ const (
 	paramPath      = "path"
 	paramNamespace = "namespace"
 	namespaceMark  = "@"
-	longestLine    = 16
+	// bundleMark begins the namespaces with what a bundle has itself, whatever the application has in place of it.
+	bundleMark  = "!"
+	longestLine = 16
 )
 
 // root is a directory with templates, whose names begin with its namespace if it has one.
@@ -49,6 +59,9 @@ func (r root) nameOf(path string) (string, bool) {
 	}
 	return namespaceMark + r.namespace + token.TextPathSeparator + rest, true
 }
+
+// isOverridden tells of a namespace in which there are only templates that another has too.
+func (r root) isOverridden() bool { return strings.HasPrefix(r.namespace, bundleMark) }
 
 func (app *App) root(dir, namespace string) {
 	one := root{strings.Clone(dir), strings.Clone(namespace)}
@@ -152,10 +165,28 @@ func (app *App) readBundles(fsys fs.FS, base string) error {
 			namespace = short
 		}
 		app.root(filepath.Join(base, bundlesDir, name), namespace)
-		app.root(filepath.Join(dir, filepath.FromSlash(resourcesViews)), namespace)
-		app.root(filepath.Join(dir, templatesDir), namespace)
+		for _, own := range [...]string{filepath.Join(dir, filepath.FromSlash(resourcesViews)), filepath.Join(dir, templatesDir)} {
+			app.root(own, namespace)
+			app.root(own, bundleMark+namespace)
+		}
 	}
 	return nil
+}
+
+// readBridge adds the templates that the bundle takes from the bridge, as ExtensionPass does.
+func (app *App) readBridge(p plugins.Project) {
+	at := slices.IndexFunc(p.Packages, func(one composer.Package) bool { return one.Name == packageBridge })
+	if at < 0 {
+		return
+	}
+	views := filepath.Join(p.Packages[at].Dir, filepath.FromSlash(resourcesViews))
+	if p.Installs(packageMailer) {
+		app.root(filepath.Join(views, emailsDir), namespaceEmail)
+		app.root(filepath.Join(views, emailsDir), bundleMark+namespaceEmail)
+	}
+	if p.Installs(packageForm) {
+		app.root(filepath.Join(views, formsDir), token.TextNone)
+	}
 }
 
 func (app *App) namedBundles(fsys fs.FS) (named []string, err error) {

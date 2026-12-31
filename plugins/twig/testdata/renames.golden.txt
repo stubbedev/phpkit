@@ -1,4 +1,6 @@
 templates/named/page.html.twig forms.in<|>put('a', 1, 2) -> entry
+templates/lacking/uses.html.twig: {% from 'named/forms.html.twig' import entry, absent as gone, other as tested %}
+templates/lacking/uses.html.twig: {{ forms.entry('a') }} {{ forms.INPUT('a') }} {{ forms.macro_input('a') }} {{ more.entry('a') }} {{ entry('a') }}
 templates/named/forms.html.twig: {% macro entry(name, value = 1, ...more) %}
 templates/named/forms.html.twig: {% endmacro entry %}
 templates/named/forms.html.twig: {{ own.entry() }} {{ within.input() }}
@@ -8,6 +10,8 @@ templates/named/page.html.twig: {{ field('a').x }} {{ label('a', 'b', c: 1) }} {
 templates/named/tags.html.twig: {% shop_from 'named/forms.html.twig' import entry %}
 templates/named/tags.html.twig: {% block footer %}{{ entry() }}{% endblock %}
 templates/named/forms.html.twig macro input<|>(name -> entry
+templates/lacking/uses.html.twig: {% from 'named/forms.html.twig' import entry, absent as gone, other as tested %}
+templates/lacking/uses.html.twig: {{ forms.entry('a') }} {{ forms.INPUT('a') }} {{ forms.macro_input('a') }} {{ more.entry('a') }} {{ entry('a') }}
 templates/named/forms.html.twig: {% macro entry(name, value = 1, ...more) %}
 templates/named/forms.html.twig: {% endmacro entry %}
 templates/named/forms.html.twig: {{ own.entry() }} {{ within.input() }}
@@ -36,10 +40,12 @@ templates/named/page.html.twig: {% block content %}{{ forms.x }}{{ block('bottom
 templates/named/tags.html.twig: {% shop_embed 'named/layout.html.twig' %}{% block bottom %}{% endblock %}{{ input() }}{% end_shop_embed %}
 templates/named/tags.html.twig: {% block bottom %}{{ input() }}{% endblock %}
 templates/named/layout.html.twig block foot<|>er -> content
-	renaming footer to content: the name is taken: templates/named/layout.html.twig
+	renaming footer to content: the name is taken: templates/lacking/uses.html.twig
 templates/named/layout.html.twig block foot<|>er -> not valid
 	renaming footer to not valid: it cannot have this name
 templates/named/page.html.twig block con<|>tent -> main
+templates/lacking/uses.html.twig: {% embed 'named/layout.html.twig' %}{% block main %}{{ block('title') }} {{ block('links') }}{% endblock %}{% endembed %}
+templates/named/adapted.html.twig: {% block main %}{{ shop_block('title') }} {{ shop_block('title', 'base.html.twig') }} {{ shop_block('gone') }} {{ shop_block('gone', 'base.html.twig') }}
 templates/named/layout.html.twig: {% block main %}{% block footer %}{% endblock footer %}{% endblock main %}
 templates/named/page.html.twig: {% block main %}
 templates/named/page.html.twig: {% endblock main %}
@@ -47,6 +53,7 @@ templates/named/page.html.twig: {% block main %}{{ forms.x }}{{ block('footer') 
 templates/named/page.html.twig block('apa<|>rt') }}{% endblock %} -> beside
 templates/named/page.html.twig: {% block beside %}{{ block('beside') }}{% endblock %}
 templates/named/blocks.html.twig block side<|>bar -> aside
+templates/lacking/using.html.twig: {{ block('own') }} {{ block('others') }} {{ block('aside') }}
 templates/named/blocks.html.twig: {% block aside %}{{ block('links') }}{% endblock %}
 templates/named/page.html.twig: {% use 'named/blocks.html.twig' with aside as base_sidebar, links %}
 templates/named/page.html.twig base_side<|>bar') -> aside

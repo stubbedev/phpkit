@@ -198,6 +198,9 @@ func (a *Analyzer) setness(e ast.Expr, check setCheck, found setness, s *scope) 
 			return a.propertySetness(e, check, found, s)
 		}
 	case ast.KindTemplateUse:
+		if a.usesAbsent(ast.Narrow[ast.TemplateUse](e)) {
+			return maybeSet
+		}
 		defer a.leaveUndefinedRead(a.enterExistenceTest())
 	}
 	if found != maybeSet {

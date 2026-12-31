@@ -26,6 +26,15 @@ type Input struct {
 	Asks *codex.Asks
 	// Passed are variables that all known callers of a template pass to it.
 	Passed []Variable
+	// Found is what is known to be wrong with the file from others, to be reported with the rest.
+	Found []Finding
+}
+
+// Finding is an issue that somebody else found. Code is a registered one, whose text takes the Values.
+type Finding struct {
+	Code   Code
+	At     ast.Span
+	Values []any
 }
 
 // Analyzer checks the bodies of files against a codebase. It serves one goroutine at a time.
@@ -502,6 +511,9 @@ func (a *Analyzer) run(in Input) {
 	a.inferred.forget()
 	for i := range in.Scan.Issues() {
 		a.report(named(InvalidDocblock, i.Span(), i.Message()))
+	}
+	for _, found := range in.Found {
+		a.reportFormatted(found.Code, found.At, found.Values)
 	}
 	top := a.enterBody()
 	top.watched.unlisted = true

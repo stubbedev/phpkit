@@ -79,6 +79,12 @@ type reader struct {
 	around []scope
 	// parts are filled if they are asked for.
 	parts []naming.Part
+	// calls are those of macros and blocks, and tested are the names that the template asks for whether
+	// they are there.
+	calls  []calling
+	tested []naming.UsedWithin
+	// adapted tells that the tag is one of an application, which may find templates in its own way.
+	adapted bool
 	// components are those that tags stand for, if they are asked for.
 	components *[]naming.Tag
 }

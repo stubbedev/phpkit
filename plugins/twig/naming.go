@@ -31,7 +31,7 @@ const (
 	wordImport            = "import"
 	wordUse               = "use"
 	functionSource        = "source"
-	functionBlock         = "block"
+	functionBlock         = syntax.Block
 	argumentOnly          = "only"
 	includeWithContext    = 2
 	includeIgnoresAt      = 3
@@ -58,7 +58,7 @@ var takings = [...]naming.Taking{
 }
 
 func (app *App) names(fsys fs.FS) naming.Names {
-	named := naming.Names{Takers: naming.Takers(takings[:]), Shared: []string{variableSelf, variableContext, variableCharset, variableLoop}, Parts: app.parts}
+	named := naming.Names{Takers: naming.Takers(takings[:]), Shared: []string{variableSelf, variableContext, variableCharset, variableLoop}, Parts: app.parts, Lacking: lacking[:]}
 	for _, root := range app.roots {
 		named.Files = append(named.Files, naming.Files{Kind: naming.View, Templates: true, List: naming.Listing(fsys, root.dir, syntax.Extension), Read: func(path string, _ naming.Text, add naming.Add) error {
 			if name, ok := root.nameOf(path); ok {
@@ -71,11 +71,4 @@ func (app *App) names(fsys fs.FS) naming.Names {
 		app.addComponents(fsys, &named)
 	}
 	return named
-}
-
-func (app *App) parts(path, src string) []naming.Part {
-	if !app.isTemplate(path) {
-		return nil
-	}
-	return syntax.Parts(src, app.additions)
 }

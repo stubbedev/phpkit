@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/plugins/naming"
 )
 
 // ask is a file whose analysis asked something of another one, both by their place among
@@ -135,7 +136,11 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	place, held := s.at[hostfs.Key(path)]
 	doElse := was.Scan == nil || is.Scan == nil || !was.Scan.DeclaresAs(is.Scan) || !was.Scan.BodiesDoAs(is.Scan)
 	unknown := !held && was.Table != nil || doElse && s.codebase.BodiesRead(path)
-	rendered := s.renderedBy(path)
+	rendered, needing := s.renderedBy(path), s.needing()
+	var gave []naming.Part
+	if len(needing) > 0 {
+		gave = s.partsHeld(path)
+	}
 	var including []string
 	if held && is.Table == nil {
 		including = s.includers(path)
@@ -145,6 +150,9 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 		including = s.includers(path)
 	}
 	rendered = append(rendered, s.renderedBy(path)...)
+	if len(needing) > 0 && !giveAlike(gave, s.partsHeld(path)) {
+		rendered = append(rendered, needing...)
+	}
 	changed := s.codebase.Changed(path, was, is)
 	if unknown || changed.Any() || changed.Concerns(s.extended) {
 		done.Files = s.reachAll()

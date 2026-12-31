@@ -4,6 +4,7 @@
 package naming
 
 import (
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpfile"
@@ -161,6 +162,8 @@ type Part struct {
 	Given    []GivenWithin
 	Used     []UsedWithin
 	Inherits []Inherited
+	// Open tells that the part may have more names, of templates that are not known.
+	Open bool
 }
 
 // GivenWithin is a name that a part gives, and where.
@@ -177,6 +180,9 @@ type UsedWithin struct {
 	At   ast.Span
 	// Template is the view that has the name, or none for the part itself.
 	Template string
+	// Needed tells that the template fails where nothing has the name, and that each view that the use
+	// itself names is known.
+	Needed bool
 }
 
 // Inherited tells that a part has the names of a kind that a view has, except some and those that it
@@ -185,6 +191,19 @@ type Inherited struct {
 	Kind     Kind
 	Template string
 	Except   []string
+	// Either tells that this is one of some of which there need be only one.
+	Either bool
+}
+
+// Lacking is how a name is reported that is known only Within templates, is needed, and that nothing has.
+type Lacking struct {
+	Kind Kind
+	// Code has a text that takes the name.
+	Code analyzer.Code
+	// Folds tells that the case of its letters does not matter.
+	Folds bool
+	// Lent tells that a template may have the name from any that has it in turn, as from one that extends it.
+	Lent bool
 }
 
 // Owner is a class whose objects pass what they have themselves to the templates that they render,
@@ -213,6 +232,8 @@ type Names struct {
 	// Parts reads a template for the names that are known only within some: the template itself, and
 	// then those that are written in it. It gives none for a file of another language.
 	Parts func(path, src string) []Part
+	// Lacking are the kinds of these names that are reported where there is none.
+	Lacking []Lacking
 	// Defaults are the functions with an array of the variables that a template takes: those
 	// with a key have its value where nothing is passed, or null.
 	Defaults []string

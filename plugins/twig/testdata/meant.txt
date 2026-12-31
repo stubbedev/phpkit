@@ -183,3 +183,80 @@
 	block "", written ""
 		content
 		footer
+{% include '@!Tools/pan<|>el.html.twig' %}
+	view "@!Tools/panel.html.twig", written "@!Tools/pan"
+	is at vendor/acme/twig-tools/templates/panel.html.twig ""
+		@!AcmeBlog/post.html.twig
+		@!Tools/panel.html.twig
+		@AcmeBlog/post.html.twig
+		@Tools/panel.html.twig
+		@Tools/panel.html.twig
+		@mail/shipped.html.twig
+		base.html.twig
+		bundles/ToolsBundle/panel.html.twig
+		components/Alert.html.twig
+		components/Badge.html.twig
+		components/Button.html.twig
+		components/Card/index.html.twig
+		components/Plain.html.twig
+		lacking/child.html.twig
+		lacking/computed.html.twig
+		lacking/computing.html.twig
+		lacking/parent.html.twig
+		lacking/uses.html.twig
+		lacking/using.html.twig
+		named/adapted.html.twig
+		named/blocks.html.twig
+		named/forms.html.twig
+		named/layout.html.twig
+		named/more.html.twig
+		named/page.html.twig
+		named/tags.html.twig
+		parts/Clock.html.twig
+		parts/input.html.twig
+		shop/absent.html.twig
+		shop/alone.html.twig
+		shop/components.html.twig
+		shop/globalised.html.twig
+		shop/globals.html.twig
+		shop/line.html.twig
+		shop/show.html.twig
+		shop/typed.html.twig
+{% include '@!<|>' %}
+	view "@!", written "@!"
+		@!AcmeBlog/post.html.twig
+		@!Tools/panel.html.twig
+		@AcmeBlog/post.html.twig
+		@Tools/panel.html.twig
+		@Tools/panel.html.twig
+		@mail/shipped.html.twig
+		base.html.twig
+		bundles/ToolsBundle/panel.html.twig
+		components/Alert.html.twig
+		components/Badge.html.twig
+		components/Button.html.twig
+		components/Card/index.html.twig
+		components/Plain.html.twig
+		lacking/child.html.twig
+		lacking/computed.html.twig
+		lacking/computing.html.twig
+		lacking/parent.html.twig
+		lacking/uses.html.twig
+		lacking/using.html.twig
+		named/adapted.html.twig
+		named/blocks.html.twig
+		named/forms.html.twig
+		named/layout.html.twig
+		named/more.html.twig
+		named/page.html.twig
+		named/tags.html.twig
+		parts/Clock.html.twig
+		parts/input.html.twig
+		shop/absent.html.twig
+		shop/alone.html.twig
+		shop/components.html.twig
+		shop/globalised.html.twig
+		shop/globals.html.twig
+		shop/line.html.twig
+		shop/show.html.twig
+		shop/typed.html.twig

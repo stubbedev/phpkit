@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/callingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/namingtest"
@@ -49,6 +51,12 @@ const (
 	renamesSplit  = " -> "
 	spaced        = " "
 	lineRefused   = "\t%v\n"
+	editsInput    = "testdata/edits.txt"
+	editsGolden   = "testdata/edited.txt"
+	unknownCodes  = "twig-unknown-"
+	lineLacking   = "\t%s\n%s"
+	lineLacked    = "\t\t%s\n"
+	errNotNamed   = "what %s lacks is another after %q, which does not name it"
 )
 
 func TestCalls(t *testing.T) { callingtest.Check(t, app, callsGolden, twig.Plugin()) }
@@ -124,9 +132,11 @@ func TestNamed(t *testing.T) {
 		}
 		for _, name := range all {
 			if name.Text == use.Text {
-				src, err := s.Source(name.Path)
-				if err != nil {
-					t.Fatal(err)
+				src := token.TextNone
+				if name.Span != (ast.Span{}) {
+					if src, err = s.Source(name.Path); err != nil {
+						t.Fatal(err)
+					}
 				}
 				fmt.Fprintf(&out, lineMeant, below(dir, name.Path), name.Span.Text(src))
 			}
@@ -164,6 +174,60 @@ func TestRenamingNames(t *testing.T) {
 		out.WriteString(renamed(t, dir, s, file, before+after, len(before), to))
 	}
 	golden.Check(t, renamesGolden, out.String())
+}
+
+// TestEdits has what templates lack or no longer do once another one was changed, all of which the change
+// has to name.
+func TestEdits(t *testing.T) {
+	dir, s := namingtest.Open(t, app, twig.Plugin())
+	was := lacking(t, s)
+	asked, err := os.ReadFile(editsInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	for line := range strings.Lines(string(asked)) {
+		where, to, _ := strings.Cut(strings.TrimSpace(line), renamesSplit)
+		file, text, _ := strings.Cut(where, spaced)
+		path := filepath.Join(dir, filepath.FromSlash(file))
+		src, err := s.Source(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		changed, err := s.Set(path, strings.Replace(src, text, to, 1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&out, lineAsked, line)
+		is := lacking(t, s)
+		for _, path := range s.Files() {
+			if was[path] == is[path] {
+				continue
+			}
+			if !slices.Contains(changed.Files, path) {
+				t.Errorf(errNotNamed, path, line)
+			}
+			fmt.Fprintf(&out, lineLacking, below(dir, path), is[path])
+		}
+		was = is
+	}
+	golden.Check(t, editsGolden, out.String())
+}
+
+// lacking gives the macros and blocks that each file lacks.
+func lacking(t *testing.T, s *session.Session) map[string]string {
+	t.Helper()
+	found := map[string]string{}
+	if err := s.Check(t.Context(), func(path, _ string, issues []analyzer.Issue) {
+		for _, issue := range issues {
+			if strings.HasPrefix(issue.Code.String(), unknownCodes) {
+				found[path] += fmt.Sprintf(lineLacked, issue.Message())
+			}
+		}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return found
 }
 
 // renamed gives the lines that change if the name in a text of a file gets another one.

@@ -78,6 +78,8 @@ type TemplateCallable struct {
 	Then []types.Type
 	// MayLack tells that the object need not be there. A test for which this holds tells whether it is.
 	MayLack bool
+	// Absent tells that what the use names may not be there, as a block, so that ?? is not only for null.
+	Absent bool
 }
 
 // TemplateExtension tells what an ast.TemplateUse means in its language.
@@ -153,6 +155,15 @@ func (a *Analyzer) templateCallable(u ast.TemplateUse) (TemplateCallable, bool) 
 		return TemplateCallable{}, false
 	}
 	return a.language.Callable(a.arena, u.Use(), u.Name().Span().Text(a.src.Text))
+}
+
+// usesAbsent tells of a use of what may not be there.
+func (a *Analyzer) usesAbsent(u ast.TemplateUse) bool {
+	if namesMember(u.Use()) {
+		return false
+	}
+	runs, _ := a.templateCallable(u)
+	return runs.Absent
 }
 
 func (a *Analyzer) templateObject(u ast.TemplateUse, mayLack bool, s *scope) types.Type {

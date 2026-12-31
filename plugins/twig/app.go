@@ -95,6 +95,7 @@ func Discover(p plugins.Project) (*App, error) {
 		if err := app.readBundle(p.Host.FS); err != nil {
 			return nil, err
 		}
+		app.readBridge(p)
 	}
 	if p.Installs(packageComponents) {
 		if err := app.readComponents(p.Host.FS); err != nil {

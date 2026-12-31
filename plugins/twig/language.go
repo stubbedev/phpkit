@@ -22,15 +22,17 @@ const (
 	namespaceOperator = `Twig\Operator\`
 	namespaceTag      = `Twig\Tag\`
 
-	filterDefault = "default"
-	filterSlice   = "slice"
-	testDefined   = "defined"
-	textRange     = ".."
-	textFloor     = "//"
-	functionMax   = "max"
-	functionMin   = "min"
-	functionRange = "range"
-	operatorFloor = "floor"
+	filterDefault     = "default"
+	filterSlice       = "slice"
+	testDefined       = "defined"
+	textRange         = ".."
+	textFloor         = "//"
+	functionConstant  = "constant"
+	functionAttribute = "attribute"
+	functionMax       = "max"
+	functionMin       = "min"
+	functionRange     = "range"
+	operatorFloor     = "floor"
 
 	variableSelf    = "_self"
 	variableContext = "_context"
@@ -67,6 +69,9 @@ var readings = [...]analyzer.Reading{
 
 // marked are the operators whose names are no words.
 var marked = map[string]string{textRange: functionRange, textFloor: operatorFloor}
+
+// testable are the functions of which Twig can tell whether what they name is there, as it can of a macro.
+var testable = [...]string{functionBlock, functionConstant, functionAttribute}
 
 // speaker answers for the templates of an application in a codebase.
 type speaker struct {
@@ -114,6 +119,8 @@ func (s *speaker) Callable(dst *types.Arena, use token.Kind, name string) (analy
 		}
 	case token.TemplateFilter:
 		runs.MayLack = name == filterDefault
+	case token.TemplateFunction:
+		runs.Absent = name == token.TextNone || slices.Contains(testable[:], name) || slices.Contains(s.app.additions.Blocks, name)
 	}
 	return runs, known
 }

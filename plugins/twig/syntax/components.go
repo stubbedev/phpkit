@@ -65,7 +65,7 @@ func (r *reader) markup() {
 	}
 	r.found(tag)
 	if !closed {
-		r.partOf(r.own.Components(name)...)
+		r.componentOf(name)
 	}
 }
 
@@ -233,7 +233,7 @@ func (r *reader) component() {
 		tag.More = append(tag.More, r.located())
 	}
 	r.found(tag)
-	r.partOf(r.own.Components(tag.At.Text(r.src))...)
+	r.componentOf(tag.At.Text(r.src))
 	r.skip()
 }
 

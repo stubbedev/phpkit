@@ -101,6 +101,8 @@ type frameworkNames struct {
 	// within are the parts of the templates of the session, and readParts those of others.
 	within    map[string][]naming.Part
 	readParts map[string]readFile[[]naming.Part]
+	// sought finds the names that templates need, until a file of the session changes.
+	sought *lookup
 }
 
 func calledSymbol(class, function string) Symbol {
@@ -121,6 +123,7 @@ func newFrameworkNames(of []naming.Names) *frameworkNames {
 		n.Defaults = append(n.Defaults, one.Defaults...)
 		n.Setting = append(n.Setting, one.Setting...)
 		n.Owners = append(n.Owners, one.Owners...)
+		n.Lacking = append(n.Lacking, one.Lacking...)
 		if one.Tags != nil {
 			n.tags = append(n.tags, one.Tags)
 		}
@@ -140,6 +143,7 @@ func (n *frameworkNames) drop(path string) {
 	defer n.mu.Unlock()
 	delete(n.code, hostfs.Key(path))
 	delete(n.within, hostfs.Key(path))
+	n.sought = nil
 }
 
 // Names gives the names of a kind that the project gives, sorted, one that is given twice for each

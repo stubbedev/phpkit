@@ -485,7 +485,10 @@ func (s *Session) analyse(path string) (analysis, error) {
 	if err != nil {
 		return analysis{}, err
 	}
-	in := s.withPassed(f.input)
+	in, err := s.withLacking(s.withPassed(f.input))
+	if err != nil {
+		return analysis{}, err
+	}
 	a := s.pool.take()
 	return analysis{src: f.input.Src, result: a.File(in), by: a, pool: s.pool}, nil
 }
@@ -536,7 +539,11 @@ func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Inpu
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
 	atomic.StoreUint32(&f.lent, 1)
-	return s.inspected(s.withPassed(f.input), by), nil
+	in, err := s.withLacking(s.withPassed(f.input))
+	if err != nil {
+		return Inspection{}, fmt.Errorf(errInspect, path, err)
+	}
+	return s.inspected(in, by), nil
 }
 
 func (s *Session) inspected(in analyzer.Input, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) Inspection {

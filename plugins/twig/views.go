@@ -23,14 +23,28 @@ const (
 	classArrayLoader    = `Twig\Loader\ArrayLoader`
 	methodPrependConfig = "prependExtensionConfig"
 	paramIgnoreMissing  = "ignore_missing"
-	bundleOnly          = "@!"
 	paramConfig         = "config"
 	bundleConfigs       = "config/packages/twig.php config/packages/twig.xml config/packages/twig.yml"
 	codeUnknownTemplate = "twig-unknown-template"
 	msgUnknownTemplate  = `template "%s" does not exist`
+	codeUnknownMacro    = "twig-unknown-macro"
+	msgUnknownMacro     = `macro "%s" is not defined`
+	codeUnknownBlock    = "twig-unknown-block"
+	msgUnknownBlock     = `block "%s" does not exist`
 )
 
-var unknownTemplate = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUnknownTemplate, Format: msgUnknownTemplate})
+var (
+	unknownTemplate = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUnknownTemplate, Format: msgUnknownTemplate})
+	unknownMacro    = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUnknownMacro, Format: msgUnknownMacro})
+	unknownBlock    = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUnknownBlock, Format: msgUnknownBlock})
+)
+
+// lacking follows MacroNamespace::call(), which knows no case, and Template::yieldBlock(), which gives a
+// template the blocks of those that extend it.
+var lacking = [...]naming.Lacking{
+	{Kind: naming.Macro, Code: unknownMacro, Folds: true},
+	{Kind: naming.Block, Code: unknownBlock, Lent: true},
+}
 
 // unread notes that a namespace may have templates in other directories than those that are known.
 func (app *App) unread(namespace string) {
@@ -100,18 +114,48 @@ func (app *App) configuredElsewhere(fsys fs.FS) bool {
 	})
 }
 
-// missing tells that no file has the name of a template. A namespace that is not known says nothing.
-func (app *App) missing(name string) bool {
-	namespace, rest := token.TextNone, name
-	if spaced, ok := strings.CutPrefix(name, bundleOnly); ok {
-		name = namespaceMark + spaced
-	}
+// located gives the namespace of a template and the rest of its name, if all directories are known that
+// may have it.
+func (app *App) located(name string) (namespace, rest string, known bool) {
+	rest = name
 	if spaced, ok := strings.CutPrefix(name, namespaceMark); ok {
 		if namespace, rest, ok = strings.Cut(spaced, token.TextPathSeparator); !ok {
-			return false
+			return namespace, rest, false
 		}
 	}
-	if rest == token.TextNone || app.elsewhere || app.unsure[namespace] {
+	return namespace, rest, rest != token.TextNone && !app.elsewhere && !app.unsure[strings.TrimPrefix(namespace, bundleMark)]
+}
+
+// parts reads a template for its macros and blocks. It is not known what a template has that may be another
+// one than the file of its name.
+func (app *App) parts(path, src string) []naming.Part {
+	if !app.isTemplate(path) {
+		return nil
+	}
+	parts := syntax.Parts(src, app.additions)
+	known := func(template string) bool {
+		_, _, known := app.located(template)
+		return known
+	}
+	for i := range parts {
+		part := &parts[i]
+		part.Open = part.Open || slices.ContainsFunc(part.Inherits, func(from naming.Inherited) bool { return !known(from.Template) })
+		for j := range part.Used {
+			used := &part.Used[j]
+			if used.Template != token.TextNone {
+				used.Needed = used.Needed && known(used.Template)
+			} else if used.Kind == naming.Block && i == 0 {
+				used.Needed = used.Needed && !app.elsewhere && len(app.unsure) == 0
+			}
+		}
+	}
+	return parts
+}
+
+// missing tells that no file has the name of a template. A namespace that is not known says nothing.
+func (app *App) missing(name string) bool {
+	namespace, rest, located := app.located(name)
+	if !located {
 		return false
 	}
 	known := false

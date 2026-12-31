@@ -270,6 +270,9 @@ func (app *App) addComponents(fsys fs.FS, named *naming.Names) {
 		})
 	}})
 	for _, root := range app.roots {
+		if root.isOverridden() {
+			continue
+		}
 		dir := c.anonymous
 		if root.namespace != token.TextNone {
 			dir = componentsDir

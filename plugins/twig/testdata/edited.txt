@@ -1,0 +1,36 @@
+templates/named/more.html.twig macro label( -> macro mark(
+templates/named/forms.html.twig macro label( -> macro mark(
+	templates/named/forms.html.twig
+		macro "label" is not defined
+		macro "label" is not defined
+	templates/named/page.html.twig
+		macro "label" is not defined
+		macro "label" is not defined
+		macro "missing" is not defined
+		macro "none" is not defined
+		macro "label" is not defined
+templates/named/forms.html.twig macro mark( -> macro label(
+	templates/named/forms.html.twig
+	templates/named/page.html.twig
+		macro "missing" is not defined
+		macro "none" is not defined
+templates/lacking/parent.html.twig block('never') -> block('never')
+templates/base.html.twig block title -> block never
+	templates/lacking/parent.html.twig
+	templates/named/page.html.twig
+		macro "missing" is not defined
+		macro "none" is not defined
+		block "title" does not exist
+templates/lacking/child.html.twig 'lacking/parent.html.twig' -> other
+templates/named/layout.html.twig {% block title %} -> {% extends other %}{% block title %}
+	templates/lacking/uses.html.twig
+		macro "nowhere" is not defined
+		macro "nowhere" is not defined
+		macro "nowhere" is not defined
+		macro "absent" is not defined
+		macro "nowhere" is not defined
+		block "nowhere" does not exist
+		block "nowhere" does not exist
+		block "late" does not exist
+		template "nowhere.html.twig" does not exist
+	templates/named/adapted.html.twig

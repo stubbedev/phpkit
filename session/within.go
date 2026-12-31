@@ -54,10 +54,14 @@ type lookup struct {
 	// paths are the files of all templates, sorted.
 	paths []string
 	seen  map[visibleOf][]givenAt
+	// wholes tells of parts whether all templates are known that they have names from, and given has the
+	// names of a kind that any template gives.
+	wholes map[partAt]bool
+	given  map[naming.Kind]map[string]struct{}
 }
 
 func (s *Session) lookup() (*lookup, error) {
-	l := &lookup{Session: s, views: map[string][]string{}, seen: map[visibleOf][]givenAt{}}
+	l := &lookup{Session: s, views: map[string][]string{}, seen: map[visibleOf][]givenAt{}, wholes: map[partAt]bool{}, given: map[naming.Kind]map[string]struct{}{}}
 	for i, source := range s.names.Files {
 		if !source.Templates || source.Kind != naming.View {
 			continue
@@ -560,7 +564,7 @@ func (s *Session) renameWithin(ctx context.Context, of NameKey, name string) (Re
 					return Renaming{}, err
 				case !slices.Contains(origins, of.Within):
 					continue
-				case len(origins) > 1 || len(named(all, name)) > 0:
+				case one.At.Start == one.At.End || len(origins) > 1 || len(named(all, name)) > 0:
 					return Renaming{}, takenAt(path)
 				case !s.analysed(path):
 					return Renaming{}, ErrNotOurs

@@ -1,0 +1,19 @@
+{% import 'named/forms.html.twig' as forms %}{% import 'named/more.html.twig' as more %}
+{% from 'named/forms.html.twig' import input, absent as gone, other as tested %}
+{{ forms.input('a') }} {{ forms.INPUT('a') }} {{ forms.macro_input('a') }} {{ more.input('a') }} {{ input('a') }}
+{{ forms.nowhere() }}
+{{ forms.nowhere }}
+{{ more.nowhere()|default('a') }}
+{{ gone() }}
+{{ tested is defined ? tested() }} {{ forms.perhaps() ?? 'a' }} {{ (forms.maybe()) ?? 'a' }}
+{{ _self.nowhere() }}
+{{ block('nowhere') }}
+{{ block('nowhere')|default('a') }}
+{{ block('Title', 'named/layout.html.twig') }}
+{{ block('title', 'named/layout.html.twig') }} {{ block('perhaps') ?? 'a' }} {{ block(forms) }}
+{% if block('tested') is defined %}{{ block('tested') }}{% endif %}
+{{ block('links', 'named/layout.html.twig') }}
+{{ block('late', 'lacking/parent.html.twig') }}
+{% if block('found', 'named/layout.html.twig') is not defined %}{{ block('found', 'named/layout.html.twig') }}{% endif %}
+{{ block('title', 'nowhere.html.twig') }}
+{% embed 'named/layout.html.twig' %}{% block content %}{{ block('title') }} {{ block('links') }}{% endblock %}{% endembed %}

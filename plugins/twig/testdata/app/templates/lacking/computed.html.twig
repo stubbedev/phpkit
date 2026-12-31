@@ -1,0 +1,3 @@
+{% extends layout ? 'lacking/parent.html.twig' : other %}
+{% import _self as own %}
+{% block body %}{{ block('unheard') }} {{ own.unheard() }}{% endblock %}

@@ -1,11 +1,11 @@
 file resources/mail/shipped.html.twig
 	src/Controller/ShopController.php:21 template @mail/shipped.html.twig certain
 App\Twig\ShopExtension::getFilters
-	src/Twig/ShopExtension.php:14 template certain
+	src/Twig/ShopExtension.php:18 template certain
 App\Twig\ShopExtension::getFunctions
-	src/Twig/ShopExtension.php:14 template certain
+	src/Twig/ShopExtension.php:18 template certain
 App\Twig\ShopExtension::getTests
-	src/Twig/ShopExtension.php:14 template certain
+	src/Twig/ShopExtension.php:18 template certain
 file templates/base.html.twig
 	templates/shop/show.html.twig:1 template base.html.twig certain
 file templates/bundles/ToolsBundle/panel.html.twig
@@ -20,9 +20,13 @@ file templates/components/Card/index.html.twig
 	templates/shop/components.html.twig:9 template Card certain
 file templates/components/Plain.html.twig
 	templates/shop/components.html.twig:13 template Plain certain
+file templates/lacking/parent.html.twig
+	templates/lacking/child.html.twig:1 template lacking/parent.html.twig certain
 file templates/named/forms.html.twig
 	templates/named/more.html.twig:1 template named/forms.html.twig certain
 file templates/named/layout.html.twig
+	templates/lacking/uses.html.twig:19 template named/layout.html.twig certain
+	templates/named/adapted.html.twig:1 template named/layout.html.twig certain
 	templates/named/page.html.twig:1 template named/layout.html.twig certain
 	templates/named/page.html.twig:14 template named/layout.html.twig certain
 file templates/shop/alone.html.twig

@@ -23,6 +23,7 @@ const (
 	classTestAttribute     = `Twig\Attribute\AsTwigTest`
 	classEnvironment       = `Twig\Environment`
 	classMarkup            = `Twig\Markup`
+	classBlock             = `Twig\Node\Expression\BlockReferenceExpression`
 	classOperator          = `Twig\ExpressionParser\Infix\BinaryOperatorExpressionParser`
 
 	paramName          = "name"
@@ -40,6 +41,7 @@ const (
 	associativityAt = 3
 	callablePair    = 2
 
+	optionParser      = "parser_callable"
 	optionCharset     = "needs_charset"
 	optionEnvironment = "needs_environment"
 	optionContext     = "needs_context"
@@ -136,7 +138,7 @@ func (r scanner) walk(root ast.Node, class string) {
 			return false
 		}
 		if created, ok := ast.As[ast.New](n); ok {
-			r.created(created, class)
+			r.created(created, class, root)
 		}
 		if call, ok := ast.As[ast.MethodCall](n); ok {
 			r.pathAdded(call)
@@ -147,7 +149,7 @@ func (r scanner) walk(root ast.Node, class string) {
 	})
 }
 
-func (r scanner) created(n ast.New, class string) {
+func (r scanner) created(n ast.New, class string, in ast.Node) {
 	of, args := r.f.ClassName(n.Class()), n.Args()
 	switch {
 	case strings.EqualFold(of, classOperator):
@@ -181,10 +183,34 @@ func (r scanner) created(n ast.New, class string) {
 				for i, names := range needNames {
 					one.needs[i], _ = r.f.BoolItem(options, names.option)
 				}
+				if parser, given := r.f.Item(options, optionParser); given && kind.use == token.TemplateFunction && r.parsesBlock(parser, class, in) {
+					one.callee = analyzer.Callee{Name: namespaceFunction + functionBlock}
+					r.app.additions.Blocks = append(r.app.additions.Blocks, one.name)
+				}
 			}
 		}
 		r.app.callables = append(r.app.callables, one)
 	}
+}
+
+// parsesBlock tells whether the method that reads the calls of a function makes the node of Twig that
+// gives a block.
+func (r scanner) parsesBlock(parser ast.Expr, class string, in ast.Node) (does bool) {
+	var by registered
+	r.callable(&by, parser, class)
+	if by.callee.Name == token.TextNone || by.callee.Class != class {
+		return false
+	}
+	ast.Walk(in, func(n ast.Node) bool {
+		if m, ok := ast.As[ast.Method](n); ok {
+			return strings.EqualFold(m.Name().Span().Text(r.f.Src), by.callee.Name)
+		}
+		if made, ok := ast.As[ast.New](n); ok && strings.EqualFold(r.f.ClassName(made.Class()), classBlock) {
+			does = true
+		}
+		return !does
+	})
+	return does
 }
 
 // callable reads which function or method a callable is of.

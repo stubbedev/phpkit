@@ -2,6 +2,7 @@ package syntax
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
@@ -11,7 +12,7 @@ import (
 
 const (
 	variableSelf  = "_self"
-	functionBlock = "block"
+	macroPrefix   = "macro_"
 	paramName     = "name"
 	paramTemplate = "template"
 )
@@ -21,7 +22,47 @@ const (
 func Parts(src string, own Additions) []naming.Part {
 	r := reader{src: src, own: own, parts: make([]naming.Part, 1)}
 	r.read()
+	for _, part := range r.parts {
+		for i := range part.Used {
+			one := &part.Used[i]
+			one.Needed = one.Needed && !slices.ContainsFunc(r.tested, func(t naming.UsedWithin) bool {
+				return t.Kind == one.Kind && t.Text == one.Text && t.Template == one.Template
+			})
+		}
+	}
 	return r.parts
+}
+
+// calling is the use of a name by a call that begins at a place.
+type calling struct {
+	from uint32
+	used naming.UsedWithin
+}
+
+// called notes a use that fails if nothing has the name.
+func (r *reader) called(kind naming.Kind, text string, at ast.Span, of origin, from uint32) {
+	if r.parts == nil || !of.known {
+		return
+	}
+	r.uses(kind, text, at, of)
+	used := r.parts[r.scope.part].Used
+	last := &used[len(used)-1]
+	last.Needed = !of.adapted && text != token.TextNone
+	r.calls = append(r.calls, calling{from, *last})
+}
+
+// tests notes that an operand is only asked for whether it is there.
+func (r *reader) tests(o operand) {
+	at := o.at
+	for at+1 < len(r.tokens) && r.tokens[at].Kind == token.LeftParen {
+		at++
+	}
+	for _, one := range slices.Backward(r.calls) {
+		if one.from == r.tokens[at].Start {
+			r.tested = append(r.tested, one.used)
+			return
+		}
+	}
 }
 
 // imported is a name for a macro, or for the template that has some.
@@ -37,6 +78,8 @@ type imported struct {
 type origin struct {
 	template string
 	known    bool
+	// adapted tells that the application finds the template in its own way.
+	adapted bool
 }
 
 // scope tells which part is read, and which of the imports are seen there: those from local on, and in a
@@ -63,6 +106,7 @@ func (r *reader) embed(tag []lexer.Token) {
 		parent, _, _ = r.textIn(first)
 	}
 	r.partOf(parent)
+	r.inheritsMore(parent == token.TextNone)
 }
 
 // partOf begins one that extends any of some templates.
@@ -75,7 +119,16 @@ func (r *reader) partOf(templates ...string) {
 		r.parts = append(r.parts, naming.Part{})
 	}
 	for _, template := range templates {
-		r.inherits(template)
+		r.inherits(template, len(templates) > 1)
+	}
+}
+
+// componentOf begins what a component is given, which is a template that extends that of the component.
+func (r *reader) componentOf(name string) {
+	views := r.own.Components(name)
+	r.partOf(views...)
+	if r.parts != nil && len(views) == 0 {
+		r.parts[r.scope.part].Open = true
 	}
 }
 
@@ -113,10 +166,17 @@ func (r *reader) uses(kind naming.Kind, text string, at ast.Span, of origin) {
 	}
 }
 
-func (r *reader) inherits(template string) {
+func (r *reader) inherits(template string, either bool) {
 	if r.parts != nil && template != token.TextNone {
 		part := &r.parts[r.scope.part]
-		part.Inherits = append(part.Inherits, naming.Inherited{Kind: naming.Block, Template: template}, naming.Inherited{Kind: naming.Macro, Template: template})
+		part.Inherits = append(part.Inherits, naming.Inherited{Kind: naming.Block, Template: template, Either: either}, naming.Inherited{Kind: naming.Macro, Template: template, Either: either})
+	}
+}
+
+// inheritsMore notes that a part may have names of a template that is not known.
+func (r *reader) inheritsMore(unknown bool) {
+	if r.parts != nil && (unknown || r.adapted) {
+		r.parts[r.scope.part].Open = true
 	}
 }
 
@@ -151,7 +211,7 @@ func (r *reader) templateNamed() origin {
 		return origin{known: true}
 	}
 	name, _, known := r.textIn(only)
-	return origin{name, known && name != token.TextNone}
+	return origin{name, known && name != token.TextNone, r.adapted}
 }
 
 // inheritsAny takes each string of an expression for a template that it may give.
@@ -161,9 +221,10 @@ func (r *reader) inheritsAny(expression []lexer.Token) {
 	}
 	for _, t := range expression {
 		if name, _, ok := r.textIn(t); ok {
-			r.inherits(name)
+			r.inherits(name, false)
 		}
 	}
+	r.inheritsMore(len(expression) != 1 || expression[0].Kind != token.ConstantString)
 }
 
 // importing reads the arguments of a tag that gives a template with macros a name.
@@ -192,7 +253,11 @@ func (r *reader) renamed(kind naming.Kind, from origin, renamed func(name, as le
 			return
 		}
 		r.takeText(name)
-		r.uses(kind, r.textOf(name), name.span(), from)
+		if kind == naming.Block {
+			r.called(kind, r.textOf(name), name.span(), from, uint32(name.from))
+		} else {
+			r.uses(kind, r.textOf(name), name.span(), from)
+		}
 		as := name
 		if r.is(wordAs) {
 			r.pos = r.peek().to
@@ -238,6 +303,7 @@ func (r *reader) using() {
 		part := &r.parts[r.scope.part]
 		part.Inherits = append(part.Inherits, naming.Inherited{Kind: naming.Block, Template: from.template, Except: except})
 	}
+	r.inheritsMore(!from.known)
 }
 
 // closesNamed reads the name that the end of a macro or a block may repeat.
@@ -273,7 +339,7 @@ func (r *reader) macroOf(dot lexeme, o operand, from origin) operand {
 		r.uses(naming.Macro, token.TextNone, ast.Span{Start: called.End, End: called.End}, from)
 	} else {
 		called.End, r.pos = uint32(name.to), name.to
-		r.uses(naming.Macro, r.textOf(name), name.span(), from)
+		r.calledMacro(r.textOf(name), name.span(), from, called.Start)
 	}
 	r.imply(token.Identifier)
 	r.arguments()
@@ -284,9 +350,18 @@ func (r *reader) macroOf(dot lexeme, o operand, from origin) operand {
 func (r *reader) importedMacro(l lexeme, one imported) {
 	r.word(token.TemplateFunction, l.from, l.to)
 	r.pos = l.to
-	r.uses(naming.Macro, one.macro, l.span(), one.from)
+	r.calledMacro(one.macro, l.span(), one.from, uint32(l.from))
 	r.imply(token.Identifier)
 	r.arguments()
+}
+
+// calledMacro notes the call of a macro, which Twig also finds by the name of its method.
+func (r *reader) calledMacro(name string, at ast.Span, from origin, begin uint32) {
+	if strings.HasPrefix(name, macroPrefix) {
+		r.uses(naming.Macro, name, at, from)
+		return
+	}
+	r.called(naming.Macro, name, at, from, begin)
 }
 
 // usesBlock notes the block that the function of that name is called for, by its tokens.
@@ -299,11 +374,13 @@ func (r *reader) usesBlock(call []lexer.Token) {
 		return
 	}
 	of := origin{known: true}
+	begin := call[0].Start
 	if template, given := r.argument(call, paramTemplate, 1); given {
 		of.template, _, of.known = r.textIn(template)
+		of.adapted = r.src[call[1].Start:call[1].End] != Block
 	}
 	if text, at, ok := r.textIn(name); ok {
-		r.uses(naming.Block, text, at, of)
+		r.called(naming.Block, text, at, of, begin)
 	}
 }
 
