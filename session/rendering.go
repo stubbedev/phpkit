@@ -213,8 +213,18 @@ func (s *Session) readRendered() {
 	parallel.For(len(unread), renderingGrain, func(int) func(int) {
 		return func(i int) { found[i] = s.renders.written(unread[i].input()) }
 	})
+	texts := map[string]string{}
 	for i, f := range unread {
-		s.renders.named[hostfs.Key(f.path)] = found[i]
+		for j := range found[i] {
+			text := &found[i][j].text
+			held, twice := texts[*text]
+			if !twice {
+				held = strings.Clone(*text)
+				texts[held] = held
+			}
+			*text = held
+		}
+		s.renders.named[hostfs.Key(f.path)] = slices.Clip(found[i])
 	}
 }
 
