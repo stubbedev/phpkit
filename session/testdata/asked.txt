@@ -4,6 +4,7 @@
 # reader is asked too, and need not be here.
 Codebase.Aliased class
 Codebase.Ancestors class
+Codebase.Answers - "tells what to go on with, which the next change is compared with"
 Codebase.BodiesRead - "keeps what was asked itself"
 Codebase.Below class
 Codebase.Builtin - "tells of a file by itself"
@@ -24,6 +25,7 @@ Codebase.Filter class
 Codebase.Final class
 Codebase.Function function
 Codebase.FunctionFrom file function
+Codebase.GoOn - "tells what the next change is compared with"
 Codebase.Having member
 Codebase.Heirs class
 Codebase.Included - "Session names who includes a file, and BodyReader is told of the rest"
