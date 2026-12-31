@@ -248,8 +248,10 @@ func (r routeFiles) imported(of importedRoutes, to *nameread.Said) {
 			return
 		}
 		resource = filepath.Join(dir, filepath.FromSlash(below))
-	} else if symbols.PathBaseOf(resource) != symbols.Absolute {
-		resource = filepath.Join(filepath.Dir(of.by), filepath.FromSlash(resource))
+	} else if resource = filepath.FromSlash(resource); symbols.PathBaseOf(resource) != symbols.Absolute {
+		resource = filepath.Join(filepath.Dir(of.by), resource)
+	} else {
+		resource = filepath.Clean(resource)
 	}
 	if at := strings.IndexAny(resource, globMarks); at >= 0 || of.resource.Computed {
 		if at >= 0 {
