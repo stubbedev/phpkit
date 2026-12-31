@@ -8,6 +8,8 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/calling"
+	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/plugins/internal/nameread"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -41,21 +43,71 @@ func attributesRoutes(_, src string) bool {
 // attributeRoute is a route that an attribute makes, with the action that it runs. Name is none
 // where it is not known.
 type attributeRoute struct {
-	name, path    string
+	name, path string
+	// known is what the name begins with where that is all that is known of it.
+	known         string
 	verbs         []string
 	class, method string
 	at, nameAt    ast.Span
 }
 
-// attributeRoutes adds the names of the routes that the attributes of a file make, those without
-// one as the framework names them. A prefix that the configuration gives an imported folder is not
-// known, nor are the routes of methods that a class inherits.
-func attributeRoutes(f *phpfile.File, add naming.Add) {
+// attributeRoutes finds the names of the routes that the attributes of a file make, those without one as
+// the framework names them. A class has the routes of the methods that it inherits too, below its own
+// prefix, so that those of an abstract class and of what a class extends leave names open.
+func attributeRoutes(f *phpfile.File, to *nameread.Said) {
 	eachRoute(f, func(r attributeRoute) {
 		if r.name != token.TextNone {
-			add(r.name, r.nameAt)
+			to.Add(r.name, r.nameAt)
+		} else {
+			to.Open(naming.Pattern{Begins: r.known})
 		}
 	})
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		decl, ok := symbols.ClassDeclOf(n)
+		if !ok {
+			return true
+		}
+		class, named := f.Declared(decl)
+		if !named {
+			return true
+		}
+		if decl.Kind != symbols.Class && decl.Kind != symbols.Trait || abstract(decl) {
+			for _, member := range decl.Members.All() {
+				if m, ok := ast.As[ast.Method](member); ok {
+					for _, route := range routesOf(f, m.Attrs()) {
+						ends := nameJoint + strings.ToLower(m.Name().Span().Text(f.Src))
+						if x, given := route.Args().Find(routeNameAt, paramRouteName, f.Src); given {
+							ends = nameread.Written{Computed: true}.Then(nameread.In(f, x)).Ends
+						}
+						to.Open(naming.Pattern{Ends: ends})
+					}
+				}
+			}
+			return true
+		}
+		if inherits(f, decl) {
+			to.Open(naming.Pattern{Begins: defaultRouteName(class, token.TextNone, 0)})
+			if prefix := prefixOf(f, routesOf(f, decl.Attrs)); prefix.unnamed || prefix.name != token.TextNone {
+				to.Open(naming.Pattern{Begins: prefix.name})
+			}
+		}
+		return true
+	})
+}
+
+// inherits tells whether a class may have methods of another one of the project.
+func inherits(f *phpfile.File, decl symbols.ClassDecl) bool {
+	if !decl.Parent.IsNil() {
+		if r, ok := f.Names.Lookup(decl.Parent.ID()); !ok || !strings.EqualFold(r.Name, extension.ClassAbstractController) {
+			return true
+		}
+	}
+	for _, member := range decl.Members.All() {
+		if member.Kind() == ast.KindTraitUse {
+			return true
+		}
+	}
+	return false
 }
 
 func eachRoute(f *phpfile.File, use func(attributeRoute)) {
@@ -84,20 +136,25 @@ type controllerPrefix struct {
 	unnamed bool
 }
 
+func prefixOf(f *phpfile.File, own []ast.Attribute) (prefix controllerPrefix) {
+	if len(own) == 0 {
+		return prefix
+	}
+	args := own[0].Args()
+	if x, given := args.Find(routeNameAt, paramRouteName, f.Src); given {
+		name := nameread.In(f, x)
+		prefix.name, prefix.unnamed = name.Begins, name.Computed
+	}
+	prefix.path = pathOf(f, own[0])
+	if x, given := args.Find(routeMethodsAt, paramMethods, f.Src); given {
+		prefix.verbs = verbsIn(f, x)
+	}
+	return prefix
+}
+
 func controllerRoutes(f *phpfile.File, class string, decl symbols.ClassDecl, use func(attributeRoute)) {
 	own := routesOf(f, decl.Attrs)
-	var prefix controllerPrefix
-	if len(own) > 0 {
-		args := own[0].Args()
-		if x, given := args.Find(routeNameAt, paramRouteName, f.Src); given {
-			name, known := f.Text(x)
-			prefix.name, prefix.unnamed = name, !known
-		}
-		prefix.path = pathOf(f, own[0])
-		if x, given := args.Find(routeMethodsAt, paramMethods, f.Src); given {
-			prefix.verbs = verbsIn(f, x)
-		}
-	}
+	prefix := prefixOf(f, own)
 	found, invoked := false, ast.Method{}
 	for _, member := range decl.Members.All() {
 		m, ok := ast.As[ast.Method](member)
@@ -140,12 +197,15 @@ func useRoutes(f *phpfile.File, prefix controllerPrefix, class, method string, r
 		if x, given := route.Args().Find(routeNameAt, paramRouteName, f.Src); !given {
 			r.name = defaultRouteName(class, method, unnamed)
 			unnamed++
-		} else if name, ok := f.Text(x); ok {
-			r.name, r.nameAt = name, x.Span()
+		} else if name := nameread.In(f, x); name.Computed {
+			r.known = name.Begins
+		} else {
+			r.name, r.nameAt = name.Begins, x.Span()
 		}
 		if prefix.unnamed {
-			r.name = token.TextNone
+			r.name, r.known = token.TextNone, token.TextNone
 		}
+		r.known = prefix.name + r.known
 		if r.name != token.TextNone {
 			r.name = prefix.name + r.name
 		}

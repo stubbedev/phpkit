@@ -1,0 +1,1 @@
+{"autoload": {"psr-4": {"Store\\": "src/", "Symfony\\": "vendor/symfony/", "Psr\\Container\\": "vendor/psr/", "Shop\\": "vendor/shop/shop/src/"}, "files": ["vendor/symfony/Component/DependencyInjection/Loader/Configurator/ContainerConfigurator.php"]}}

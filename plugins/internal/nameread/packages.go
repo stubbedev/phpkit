@@ -69,26 +69,6 @@ func (p *Packages) Files(kind naming.Kind, read Reading, may func(path, src stri
 		if err != nil {
 			return nil, err
 		}
-		paths := all[kind]
-		listed := map[string]struct{}{}
-		for _, path := range paths {
-			listed[hostfs.Key(path)] = struct{}{}
-		}
-		for i := 0; i < len(paths); i++ {
-			says, err := read.saidIn(p.fsys, paths[i])
-			if err != nil {
-				return nil, err
-			}
-			for _, of := range says.Includes {
-				if _, known := listed[hostfs.Key(of.Path)]; known {
-					continue
-				}
-				if _, err := fs.Stat(p.fsys, hostfs.Name(of.Path)); err == nil {
-					listed[hostfs.Key(of.Path)] = struct{}{}
-					paths = append(paths, of.Path)
-				}
-			}
-		}
-		return paths, nil
+		return read.Reader().Including(p.fsys, all[kind])
 	}))
 }

@@ -109,18 +109,55 @@ func (r Reading) Code(kind naming.Kind, in func(path, src string) bool) naming.C
 
 // Files gives those of files that are not analysed.
 func (r Reading) Files(kind naming.Kind, packaged bool, list func() ([]string, error)) naming.Files {
+	return r.Reader().Files(kind, packaged, list)
+}
+
+// Reader reads files as PHP.
+func (r Reading) Reader() Reader {
+	return func(path string, text naming.Text, to *Said) error {
+		return InPHP(path, text, func(f *phpfile.File) { r(f, to) })
+	}
+}
+
+// Reader finds the names of a kind in a file of any language.
+type Reader func(path string, text naming.Text, to *Said) error
+
+// Files gives the names of files that are not analysed.
+func (r Reader) Files(kind naming.Kind, packaged bool, list func() ([]string, error)) naming.Files {
 	return naming.Files{Kind: kind, Packaged: packaged, List: list, Read: func(path string, text naming.Text, add naming.Add) error {
-		return InPHP(path, text, func(f *phpfile.File) { r.names(f, add) })
+		return r(path, text, &Said{Add: add})
 	}, Extent: r.extent}
 }
 
-func (r Reading) extent(path string, text naming.Text) (says naming.Extent, err error) {
-	err = InPHP(path, text, func(f *phpfile.File) { says = r.says(f) })
-	return says, err
+func (r Reader) extent(path string, text naming.Text) (naming.Extent, error) {
+	to := Said{Add: func(string, ast.Span) {}}
+	err := r(path, text, &to)
+	return to.Extent, err
 }
 
-func (r Reading) saidIn(fsys fs.FS, path string) (naming.Extent, error) {
-	return r.extent(path, func() (string, error) { return hostfs.ReadString(fsys, path) })
+// Including gives some files and those that they include, each once.
+func (r Reader) Including(fsys fs.FS, paths []string) ([]string, error) {
+	paths = slices.Clone(paths)
+	listed := map[string]struct{}{}
+	for _, path := range paths {
+		listed[hostfs.Key(path)] = struct{}{}
+	}
+	for i := 0; i < len(paths); i++ {
+		says, err := r.extent(paths[i], func() (string, error) { return hostfs.ReadString(fsys, paths[i]) })
+		if err != nil {
+			return nil, err
+		}
+		for _, of := range says.Includes {
+			if _, known := listed[hostfs.Key(of.Path)]; known {
+				continue
+			}
+			if info, err := fs.Stat(fsys, hostfs.Name(of.Path)); err == nil && !info.IsDir() {
+				listed[hostfs.Key(of.Path)] = struct{}{}
+				paths = append(paths, of.Path)
+			}
+		}
+	}
+	return paths, nil
 }
 
 // Mentions tells whether a source has one of some texts.

@@ -1,0 +1,1 @@
+{"packages": [{"name": "symfony/framework-bundle", "install-path": "../symfony/framework-bundle"}, {"name": "shop/shop", "install-path": "../shop/shop", "autoload": {"psr-4": {"Shop\\": "src/"}}}]}

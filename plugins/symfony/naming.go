@@ -6,17 +6,25 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/servicecalls"
 	"github.com/stubbedev/phpkit/internal/yaml"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/plugins/internal/nameread"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
 )
 
+var unknownRoute = analyzer.RegisterCode(analyzer.CodeSpec{Name: codeUnknownRoute, Format: msgUnknownRoute})
+
 const (
+	codeUnknownRoute = "symfony-unknown-route"
+	msgUnknownRoute  = `no route has the name "%s"`
+	vendorSymfony    = "symfony"
+
 	configDir       = "config"
 	translationsDir = "translations"
 	environmentKey  = "when@"
@@ -71,6 +79,10 @@ const (
 
 var takings = [...]naming.Taking{
 	{Kind: naming.Service, Classes: []string{classPsrContainer, classContainer, classContainerImpl, classTestContainer}, Functions: []string{methodGet, methodHas, methodSet, methodInitialized}},
+	{Kind: naming.Service, Classes: []string{classAutowire}, Functions: []string{token.TextConstructor}, Segments: inAutowired},
+	{Kind: naming.Service, Classes: []string{classAsDecorator}, Functions: []string{token.TextConstructor}},
+	{Kind: naming.Service, Classes: []string{token.TextNone}, Functions: []string{functionService, functionClosure}},
+	{Kind: naming.Parameter, Classes: []string{token.TextNone}, Functions: []string{functionParam}},
 	{Kind: naming.Service, Parameter: autowireServiceAt, Classes: []string{classAutowire}, Functions: []string{token.TextConstructor}},
 	{Kind: naming.Parameter, Classes: []string{classContainer, classContainerImpl, classTestContainer}, Functions: []string{methodGetParameter, methodHasParameter, methodSetParameter}},
 	{Kind: naming.Parameter, Classes: []string{classParameterBag, classContainerBag, classParameterBagImpl, classContainerBagImpl}, Functions: []string{methodGet, methodHas, methodSet}},
@@ -86,24 +98,30 @@ var takings = [...]naming.Taking{
 	{Kind: naming.Environment, Parameter: autowireEnvAt, Classes: []string{classAutowire}, Functions: []string{token.TextConstructor}},
 }
 
-// names tells where the application gives the names that its code has in strings. What bundles
-// and configuration written in PHP give is not among them.
-func names(fsys fs.FS, root string) naming.Names {
+// names tells where the application gives the names that its code has in strings. Services that an
+// extension of the container adds while it is built are not among them.
+func names(p plugins.Project) naming.Names {
+	fsys, root := p.Host.FS, p.Autoload.Dir()
 	config, translations := filepath.Join(root, configDir), filepath.Join(root, translationsDir)
-	configured := naming.Listing(fsys, config, yamlExtension, ymlExtension)
+	own, given := naming.Listing(fsys, config, yamlExtension, ymlExtension, xmlExtension), bundled(fsys, p.Packages)
+	services, parameters, routes := namesConfigured(naming.Service), namesConfigured(naming.Parameter), routeFilesOf(p)
 	return naming.Names{
 		Takers: naming.Takers(takings[:]),
 		Adding: []string{methodContext},
-		Code:   []naming.Code{{Kind: naming.Route, In: attributesRoutes, Read: attributeRoutes}},
+		Checks: []naming.Check{{Kind: naming.Route, Code: unknownRoute}},
+		Code: []naming.Code{
+			nameread.Reading(attributeRoutes).Code(naming.Route, attributesRoutes),
+			nameread.Reading(routes.php).Code(naming.Route, routes.mayConfigure),
+			configuredNames(naming.Service).Code(naming.Service, configuresServices),
+			configuredNames(naming.Parameter).Code(naming.Parameter, configuresServices),
+		},
 		Files: []naming.Files{
-			{Kind: naming.Service, List: configured, Read: inYAML(serviceIDs)},
-			{Kind: naming.Parameter, List: configured, Read: inYAML(parameterNames)},
-			{Kind: naming.Route, List: configured, Read: func(path string, text naming.Text, add naming.Add) error {
-				if rest, _ := hostfs.Within(config, path); !strings.HasPrefix(rest, routesName) {
-					return nil
-				}
-				return inYAML(routeNames)(path, text, add)
-			}},
+			services.Files(naming.Service, false, own),
+			parameters.Files(naming.Parameter, false, own),
+			services.Files(naming.Service, true, given),
+			parameters.Files(naming.Parameter, true, given),
+			nameread.Reader(routes.read).Files(naming.Route, false, routes.list),
+			nameread.PackagesOf(p, p.Autoload.VendorDir()+slash+vendorSymfony).Files(naming.Route, ownRouters, mentionsRouter),
 			{Kind: naming.Translation, List: naming.Listing(fsys, translations, yamlExtension, ymlExtension), Read: inYAML(func(doc yaml.Node, add naming.Add) { messages(token.TextNone, doc, add) })},
 			{Kind: naming.Translation, List: naming.Listing(fsys, translations, xliffExtension, xliffLongExtension), Read: xliffSources},
 			{Kind: naming.Environment, List: func() ([]string, error) {
@@ -156,18 +174,6 @@ func parameterNames(doc yaml.Node, add naming.Add) {
 		parameters, _ := n.Get(keyParameters)
 		for _, it := range parameters.Items {
 			add(it.Key, servicecalls.KeySpan(it))
-		}
-	})
-}
-
-func routeNames(doc yaml.Node, add naming.Add) {
-	inEnvironments(doc, func(n yaml.Node) {
-		for _, it := range n.Items {
-			_, path := it.Value.Get(keyPath)
-			_, alias := it.Value.Get(extension.ServiceAliasKey)
-			if path || alias {
-				add(it.Key, servicecalls.KeySpan(it))
-			}
 		}
 	})
 }

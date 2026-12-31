@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services">
+    <parameters>
+        <parameter key="store.debug">true</parameter>
+    </parameters>
+    <services>
+        <service id="store.logger" class="Store\Cart">
+            <argument type="service"><service id="inner" class="Store\Cart"/></argument>
+        </service>
+        <service id="store.log" alias="store.logger"/>
+    </services>
+</container>

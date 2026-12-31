@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/parser"
@@ -30,7 +31,11 @@ const (
 
 	errPackages = "reading the installed packages of %s: %w"
 	errPlugin   = "%s: %w"
+
+	msgNoHostname = "the name of the host is not known"
 )
+
+var errNoHostname = errors.New(msgNoHostname)
 
 // Project is what a plugin reads. Packages is empty when Composer has installed
 // nothing. Every file is read through Host.FS, so a caller that holds the text of
@@ -41,6 +46,19 @@ type Project struct {
 	Packages []composer.Package
 	Sources  []string
 	Version  token.Version
+}
+
+// Evaluation is what evaluated code of the project sees of the machine: its files, but not the name of
+// the host.
+func (p Project) Evaluation() consteval.Host {
+	return consteval.Host{
+		Realpath: func(path string) (string, error) {
+			path = p.Autoload.Physical(path)
+			_, err := fs.Stat(p.Host.FS, hostfs.Name(path))
+			return path, err
+		},
+		Hostname: func() (string, error) { return token.TextNone, errNoHostname },
+	}
 }
 
 // Read loads the project at root for plugins to discover.

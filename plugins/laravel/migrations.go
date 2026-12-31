@@ -8,17 +8,10 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
-	"github.com/stubbedev/phpkit/consteval"
-	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
-	"github.com/stubbedev/phpkit/token"
 )
-
-const msgNoHostname = "the name of the host is not known"
-
-var errNoHostname = errors.New(msgNoHostname)
 
 // migrationSources are where the application keeps its migrations. unread is
 // set when a provider registers a path its source does not tell. What a file that
@@ -37,14 +30,7 @@ func migrationsOf(p plugins.Project) migrationSources {
 // EnvironmentOf gives what the code of a project may read of where it runs, but the name of the
 // host, which is not known.
 func EnvironmentOf(p plugins.Project) discovery.Environment {
-	return discovery.Environment{Root: p.Autoload.Dir(), Env: p.Host.Environ.Lookup, Version: p.Version, Host: consteval.Host{
-		Realpath: func(path string) (string, error) {
-			path = p.Autoload.Physical(path)
-			_, err := fs.Stat(p.Host.FS, hostfs.Name(path))
-			return path, err
-		},
-		Hostname: func() (string, error) { return token.TextNone, errNoHostname },
-	}}
+	return discovery.Environment{Root: p.Autoload.Dir(), Env: p.Host.Environ.Lookup, Version: p.Version, Host: p.Evaluation()}
 }
 
 func (m *migrationSources) scan(f *phpfile.File) {

@@ -1,0 +1,5 @@
+parameters:
+    shop.unit: piece
+services:
+    shop.stock:
+        class: Shop\ShopBundle

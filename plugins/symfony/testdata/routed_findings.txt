@@ -1,0 +1,20 @@
+config/bundles.php
+config/extra/admin.php
+config/routes.php
+config/routes/array.php
+config/services.php
+src/Cart.php
+src/Controller/Crud.php
+src/Controller/PayController.php
+src/Known.php
+	12: private property Store\Known::$stock is never read "#[Autowire('@shop.stock')] private object $stock"
+	13: private property Store\Known::$text is never read "#[Autowire('%store.currency%/%env(HOME)%/%shop.unit%')] private string $text"
+	14: private property Store\Known::$basket is never read "#[Autowire(service: 'store.basket')] private object $basket"
+src/RouteName.php
+src/Unknown.php
+	13: no route has the name "hme" "'hme'"
+	14: no route has the name "users" "'users'"
+	15: no route has the name "admin_logs" "'admin_logs'"
+	16: no route has the name "product" "'product'"
+	17: no route has the name "blog_edit" "'blog_edit'"
+	18: no route has the name "gone" "self::GONE"
