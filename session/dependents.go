@@ -37,13 +37,13 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 		return nil, err
 	}
 	if g.fileUses == nil {
-		l := fileUses{g: g, into: map[string][]inward{}, outside: map[string]struct{}{}, names: map[string][]inward{}, files: map[string]*codex.File{}}
+		l := fileUses{g: g, into: map[string][]inward{}, outside: map[string]struct{}{}, names: map[string][]inward{}, files: map[string]*codex.File{}, fanned: map[string][]*fan{}}
 		if err := l.read(ctx); err != nil {
 			return nil, err
 		}
 		g.fileUses = &l
 	}
-	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.fileUses.unknown), seen: map[Code]struct{}{}, whole: map[string]struct{}{}}
+	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.fileUses.unknown), seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[*fan][]inward{}}
 	for _, path := range paths {
 		d.take(path, len(d.found))
 	}
@@ -77,6 +77,8 @@ type fileUses struct {
 	// name in lower case. Each is one of several that say the same.
 	unknown []unresolvedUses
 	names   map[string][]inward
+	// fanned has the fans with code of each file.
+	fanned map[string][]*fan
 }
 
 type dependents struct {
@@ -86,6 +88,8 @@ type dependents struct {
 	found []Dependent
 	seen  map[Code]struct{}
 	whole map[string]struct{}
+	// left are the uses of each fan that was followed which are in the file that was.
+	left map[*fan][]inward
 }
 
 type unresolvedUses struct {
@@ -112,6 +116,13 @@ func (l *fileUses) read(ctx context.Context) error {
 			}
 			if use.from != (Code{}) && use.from.Path != use.to.Path {
 				l.into[use.to.Path] = append(l.into[use.to.Path], use)
+			}
+		}
+	}
+	for code, fanned := range g.fanned {
+		for _, of := range fanned {
+			if !slices.Contains(l.fanned[code.Path], of) {
+				l.fanned[code.Path] = append(l.fanned[code.Path], of)
 			}
 		}
 	}
@@ -227,8 +238,34 @@ func (l *fileUses) named(seen Inspection, in Declarations, path string) (found [
 	return found
 }
 
+// leading gives the uses that lead to a file from others, those of a fan only the first time.
+func (d *dependents) leading(path string) []inward {
+	fanned := d.fanned[path]
+	if len(fanned) == 0 {
+		return d.into[path]
+	}
+	uses := slices.Clone(d.into[path])
+	for _, of := range fanned {
+		from, followed := d.left[of]
+		if !followed {
+			from = of.uses
+		}
+		var left []inward
+		for _, use := range from {
+			if use.from.Path == path {
+				left = append(left, use)
+			} else {
+				uses = append(uses, use)
+			}
+		}
+		d.left[of] = left
+	}
+	slices.SortStableFunc(uses, compareInward)
+	return uses
+}
+
 func (d *dependents) follow(path string, by int) {
-	for _, use := range d.into[path] {
+	for _, use := range d.leading(path) {
 		d.add(use, by, 0)
 	}
 	for _, code := range codeIn(path, d.files[path]) {

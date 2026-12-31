@@ -54,6 +54,8 @@ type Graph struct {
 	// into are the edges of all files by what they lead to, once somebody asked for that.
 	into     map[Code][]inward
 	open     []inward
+	fans     fans
+	fanned   map[Code][]*fan
 	fileUses *fileUses
 }
 
@@ -61,10 +63,11 @@ func (s *Session) Graph() *Graph {
 	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}, below: map[string]map[Symbol]bool{}, asked: map[string][]asking{}, others: map[string]struct{}{}}
 }
 
-// graphEdge is what a node leads to, or, without Code, a use of what is not all known. At is what
-// names it, or else the node.
+// graphEdge is what a node leads to: Code or any of a fan, or, without both, a use of what is not all
+// known. At is what names it, or else the node.
 type graphEdge struct {
 	to        Code
+	fan       *fan
 	node      ast.NodeID
 	open      analyzer.Use
 	at        ast.Span
@@ -74,7 +77,11 @@ type graphEdge struct {
 	on        calling.Subject
 }
 
-func (e graphEdge) isOpen() bool { return e.to == Code{} }
+func (e graphEdge) isOpen() bool { return e.to == Code{} && e.fan == nil }
+
+func (e graphEdge) leadsTo(code Code) bool {
+	return e.to == code || e.fan != nil && slices.Contains(e.fan.codes, code)
+}
 
 // Step is code that was reached, By another step from its Node. An entry has itself as By.
 type Step struct {
@@ -208,6 +215,7 @@ func (w Walk) Way(step int) (way []int) {
 // class is Open. The error is that of ctx, which ends the walk; the graph can be asked again.
 func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 	w := Walk{at: map[Code]int{}, g: g}
+	fanned := map[*fan]struct{}{}
 	for _, e := range entries {
 		w.reach(e, len(w.Steps), 0)
 	}
@@ -222,10 +230,16 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 		for ; from < level; from++ {
 			step := w.Steps[from]
 			for _, e := range g.files[step.Path][step.Symbol] {
-				if e.isOpen() {
+				switch _, done := fanned[e.fan]; {
+				case e.isOpen():
 					w.Open = append(w.Open, OpenEnd{By: from, Node: e.node, Use: e.open})
-				} else {
+				case e.fan == nil:
 					w.reach(e.to, from, e.node)
+				case !done:
+					fanned[e.fan] = struct{}{}
+					for _, code := range e.fan.codes {
+						w.reach(code, from, e.node)
+					}
 				}
 			}
 			if step.Symbol.Class != token.TextNone {
@@ -310,7 +324,7 @@ func (g *Graph) readFiles(ctx context.Context, paths []string) error {
 		if err != nil {
 			return read{}
 		}
-		edges := fileEdges{path: paths[i], seen: seen, found: map[Symbol][]graphEdge{}}
+		edges := fileEdges{fans: &g.fans, path: paths[i], seen: seen, found: map[Symbol][]graphEdge{}}
 		var framework frameworkFile
 		g.s.Read(func(in Declarations) {
 			edges.in = in
@@ -335,6 +349,7 @@ type read struct {
 
 // fileEdges collects what each piece of code of a file leads to.
 type fileEdges struct {
+	fans   *fans
 	path   string
 	seen   Inspection
 	in     Declarations
@@ -412,6 +427,12 @@ func (f *fileEdges) may(to Code, at ast.Node, certainty Certainty, by Cause) {
 	f.edge(graphEdge{to: to, node: at.ID(), at: usedAt(at, f.seen.Src), certainty: certainty, by: by})
 }
 
+func (f *fileEdges) mayAny(of *fan, at ast.Node, certainty Certainty, by Cause) {
+	if len(of.codes) > 0 {
+		f.edge(graphEdge{fan: of, node: at.ID(), at: usedAt(at, f.seen.Src), certainty: certainty, by: by})
+	}
+}
+
 func (f *fileEdges) opens(use analyzer.Use, at ast.Node) {
 	f.edge(graphEdge{node: at.ID(), at: usedAt(at, f.seen.Src), open: use})
 }
@@ -475,15 +496,13 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 	if runsNamed(at, f.seen.Src) {
 		return
 	}
-	overrides, all := f.in.Overrides(use.Class, of.Member.Kind(), of.Member.Name())
+	overrides := f.fans.of(fanKey{class: use.Class, kind: of.Member.Kind(), name: of.Member.Name()}, f.in)
 	certainty := Possible
-	if len(overrides) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
+	if len(overrides.codes) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
 		certainty = Certain
 	}
-	for _, look := range overrides {
-		f.may(codeOfMember(look.Declaring(), look.Member()), at, certainty, by)
-	}
-	if !all {
+	f.mayAny(overrides, at, certainty, by)
+	if !overrides.all {
 		use.Why = analyzer.UnknownSubclass
 		f.opens(use, at)
 	}
@@ -492,13 +511,11 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 // unknown leads to every method of the project that a use may run when only the object is not
 // known. By a method that closures have the object may be one from anywhere.
 func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
-	classes, all := []codex.Class(nil), false
+	named := &fan{}
 	if mayUse[SymbolMethod][written(use.Kind)] && use.Method != token.TextNone && (use.Why == analyzer.UnknownValue || use.Why == analyzer.UnknownHeld) {
-		if classes, all = f.in.Having(use.Method); use.Kind == analyzer.UseCall {
-			others, _ := f.in.Having(token.TextCall)
-			classes = slices.Concat(classes, others)
-		}
+		named = f.fans.of(fanKey{name: use.Method, kind: symbols.Method, called: use.Kind == analyzer.UseCall}, f.in)
 	}
+	all := named.all
 	if closure, ok := f.in.Class(token.TextClosure); ok {
 		_, runs := closure.Method(use.Method)
 		all = all && !runs
@@ -506,15 +523,7 @@ func (f *fileEdges) unknown(use analyzer.Use, at ast.Node) {
 	if !all {
 		f.opens(use, at)
 	}
-	for _, k := range classes {
-		look, ok := k.Method(use.Method)
-		if !ok {
-			look, ok = k.Method(token.TextCall)
-		}
-		if ok {
-			f.may(codeOfMember(look.Declaring(), look.Member()), at, ByName, causeOf(use.Kind))
-		}
-	}
+	f.mayAny(named, at, ByName, causeOf(use.Kind))
 }
 
 func codeOfMember(class codex.ClassLike, m codex.Member) Code {

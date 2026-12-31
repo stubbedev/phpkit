@@ -175,7 +175,7 @@ func (f *fileEdges) pairs(in calling.Reading) {
 			}
 			for _, to := range targets(f.in, h.Target, Code{}) {
 				known := func(e graphEdge) bool {
-					return e.to == to && pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End
+					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && e.leadsTo(to)
 				}
 				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found[of], known) {
 					f.found[of] = append(f.found[of], graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
@@ -214,8 +214,8 @@ func (f *fileEdges) lacking(in calling.Reading) {
 			return true
 		}
 		for _, class := range in.Lacking(c) {
-			overrides, _ := f.in.Overrides(class, symbols.Method, c.Name)
-			if len(overrides) == 0 && within {
+			overrides := f.fans.of(fanKey{class: class, kind: symbols.Method, name: c.Name}, f.in)
+			if len(overrides.codes) == 0 && within {
 				f.runsAny(n, c, f.having(c.Name), ByName)
 				continue
 			}
@@ -225,25 +225,16 @@ func (f *fileEdges) lacking(in calling.Reading) {
 	})
 }
 
-// runsAny leads from a call to each of some methods that it does not lead to yet.
-func (f *fileEdges) runsAny(n ast.Node, c calling.Called, methods []codex.Lookup, certainty Certainty) {
-	of := f.codeAt(c.At)
-	for _, look := range methods {
-		e := graphEdge{to: codeOfMember(look.Declaring(), look.Member()), node: n.ID(), at: c.At, certainty: certainty}
-		if !slices.ContainsFunc(f.found[of], func(other graphEdge) bool { return other.to == e.to && other.at == e.at }) {
-			f.found[of] = append(f.found[of], e)
-		}
+// runsAny leads from a call to some methods.
+func (f *fileEdges) runsAny(n ast.Node, c calling.Called, methods *fan, certainty Certainty) {
+	if len(methods.codes) > 0 {
+		of := f.codeAt(c.At)
+		f.found[of] = append(f.found[of], graphEdge{fan: methods, node: n.ID(), at: c.At, certainty: certainty})
 	}
 }
 
-func (f *fileEdges) having(method string) (methods []codex.Lookup) {
-	classes, _ := f.in.Having(method)
-	for _, k := range classes {
-		if look, ok := k.Method(method); ok {
-			methods = append(methods, look)
-		}
-	}
-	return methods
+func (f *fileEdges) having(method string) *fan {
+	return f.fans.of(fanKey{name: method, kind: symbols.Method}, f.in)
 }
 
 // boundProperty opens a property of $this in a closure that the class around it lacks, or that may be of
@@ -341,7 +332,7 @@ func lacks(in Declarations, t calling.Target) bool {
 // prefer adds an edge in place of those that say less of the same at that place.
 func (f *fileEdges) prefer(of Symbol, e graphEdge) {
 	same := func(other graphEdge) bool { return other.to == e.to && other.at == e.at }
-	if i := slices.IndexFunc(f.found[of], same); i >= 0 {
+	if i := slices.IndexFunc(f.found[of], func(other graphEdge) bool { return other.at == e.at && other.leadsTo(e.to) }); i >= 0 {
 		before := f.found[of][i]
 		if before.by == Framework && (before.certainty < e.certainty || e.on == (calling.Subject{})) {
 			return

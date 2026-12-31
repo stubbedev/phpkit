@@ -164,6 +164,10 @@ func (c *Callers) follow(g *Graph, to int) {
 	if _, _, anonymous := codex.ParseAnonymousClassName(step.Symbol.Class); anonymous {
 		uses = slices.Concat(uses, g.into[Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path}])
 	}
+	fanned := g.fanned[step.Code]
+	if len(fanned) > 0 {
+		uses = surest(uses, fanned)
+	}
 	for _, use := range uses {
 		from := Outside
 		if use.from != (Code{}) {
@@ -176,6 +180,35 @@ func (c *Callers) follow(g *Graph, to int) {
 			c.Open = append(c.Open, Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open})
 		}
 	}
+}
+
+// surest gives the uses of some code with those of the fans that it is in, and of several from
+// one place to the same code the surest one, if a fan has any of them.
+func surest(uses []inward, fanned []*fan) []inward {
+	type place struct {
+		from Code
+		at   ast.Span
+	}
+	uses = slices.Clone(uses)
+	at := make(map[place]int, len(uses))
+	for i, use := range uses {
+		if before, twice := at[place{use.from, use.at}]; !twice || use.certainty < uses[before].certainty {
+			at[place{use.from, use.at}] = i
+		}
+	}
+	for _, of := range fanned {
+		for _, use := range of.uses {
+			before, twice := at[place{use.from, use.at}]
+			switch {
+			case !twice:
+				at[place{use.from, use.at}] = len(uses)
+				uses = append(uses, use)
+			case use.certainty < uses[before].certainty:
+				uses[before].certainty = use.certainty
+			}
+		}
+	}
+	return uses
 }
 
 // declared gives code as the project declares it, with its file, or as it is where nothing does.
@@ -229,7 +262,7 @@ func (g *Graph) readAll(ctx context.Context) error {
 		}
 	}
 	g.join()
-	into := map[Code][]inward{}
+	into, fanned := map[Code][]inward{}, map[Code][]*fan{}
 	for _, one := range g.itself {
 		if !slices.Contains(into[one.to], one) {
 			into[one.to] = append(into[one.to], one)
@@ -245,15 +278,23 @@ func (g *Graph) readAll(ctx context.Context) error {
 		for _, of := range from {
 			for _, e := range found[of] {
 				in := inward{from: Code{Symbol: of, Path: path}, path: path, graphEdge: e}
-				if e.isOpen() {
+				switch {
+				case e.isOpen():
 					g.open = append(g.open, in)
-					continue
+				case e.fan == nil:
+					into[e.to] = append(into[e.to], in)
+				default:
+					if len(e.fan.uses) == 0 {
+						for _, code := range e.fan.codes {
+							fanned[code] = append(fanned[code], e.fan)
+						}
+					}
+					e.fan.uses = append(e.fan.uses, in)
 				}
-				into[e.to] = append(into[e.to], in)
 			}
 		}
 	}
-	g.into = into
+	g.into, g.fanned = into, fanned
 	return nil
 }
 
