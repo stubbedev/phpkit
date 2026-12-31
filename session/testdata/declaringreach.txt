@@ -28,7 +28,7 @@ Broken.php class Broken => final class Broken: src/Album.php src/Broken.php src/
 Broken.php class Broken => class Shattered: src/Album.php src/Broken.php src/Counts.php src/Drawn.php src/Figure.php src/Sample.php src/Square.php src/calling.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Square.php extends Figure => extends Drawer: src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Square.php Figure<int> => Figure<string>: src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
-Square.php const SIDES = 4; => : src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
+Square.php const SIDES = 4; => : src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/sampling.php src/strings.php src/tagging.php
 Square.php use Counts; => : src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Square.php use Counts; => use Counts, Colours;: src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Square.php class Square => final class Square: src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
@@ -46,7 +46,7 @@ Tile.php public function both(): string => public $missed = 1; public function b
 Counts.php public function next(): int => public function next(): string: src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/drawing.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Counts.php public function next(): int => public function following(): int: src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/drawing.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Counts.php trait Counts => trait Counted: src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
-Counts.php private function more() => abstract private function other(): int; private function more(): src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/drawing.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
+Counts.php private function more() => abstract private function other(): int; private function more(): src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/drawing.php src/strings.php src/tagging.php
 Counts.php $this->hidden() => 2: src/Album.php src/Counts.php src/Sample.php src/Square.php src/Tile.php src/drawing.php src/releasing.php src/sampling.php src/tagging.php
 Colours.php function paint(string $with): string => function paint(int $with): int: src/Album.php src/Colours.php src/Layers.php src/Painter.php src/Sample.php src/Tagged.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
 Colours.php function paint => function brush: src/Album.php src/Colours.php src/Layers.php src/Painter.php src/Sample.php src/Tagged.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/functions.php src/more.php src/releasing.php src/sampling.php src/strings.php src/tagging.php
@@ -55,18 +55,18 @@ Suit.php case Spades = 's'; => case Spades = 's'; case Clubs = 'c';: src/Suit.ph
 Suit.php case Spades = 's'; => : src/Suit.php src/constants.php src/sampling.php
 Suit.php Suit: string => Suit: int: src/Suit.php src/constants.php src/sampling.php
 Suit.php enum Suit: string => enum Suit: src/Suit.php src/constants.php src/sampling.php
-functions.php const LIMIT = 10; => const LIMIT = 'ten';: src/Sample.php src/calling.php src/constants.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
-functions.php const LIMIT = 10; => : src/Sample.php src/calling.php src/constants.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
-functions.php 'SHAPE_MODE', 'fast' => 'SHAPE_MODE', 1.5: src/Sample.php src/calling.php src/constants.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
-functions.php 'SHAPE_MODE', 'fast' => 'ABSENT_ONE', 1: src/Sample.php src/calling.php src/constants.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
+functions.php const LIMIT = 10; => const LIMIT = 'ten';: src/Sample.php src/calling.php src/constants.php src/functions.php src/more.php src/releasing.php src/sampling.php
+functions.php const LIMIT = 10; => : src/Sample.php src/calling.php src/constants.php src/functions.php src/more.php src/releasing.php src/sampling.php
+functions.php 'SHAPE_MODE', 'fast' => 'SHAPE_MODE', 1.5: src/Sample.php src/calling.php src/constants.php src/functions.php src/more.php src/releasing.php src/sampling.php
+functions.php 'SHAPE_MODE', 'fast' => 'ABSENT_ONE', 1: src/Sample.php src/calling.php src/constants.php src/functions.php src/more.php src/releasing.php src/sampling.php
 functions.php function twice(int $of): int => function twice(string $of, $and): int: src/Sample.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
 functions.php function twice => function thrice: src/Sample.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
 functions.php positive-int => negative-int: src/Sample.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
-functions.php array &$into => array $into: src/Sample.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
-functions.php function make => function absent($a, $b) {} function make: src/Sample.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
-functions.php function make => function count($a) { return 'many'; } function strlen(int $a) { return ''; } function make: src/Sample.php src/Tagged.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php src/tagging.php
+functions.php array &$into => array $into: src/Sample.php src/calling.php src/functions.php src/more.php src/releasing.php src/sampling.php
+functions.php function make => function absent($a, $b) {} function make: src/Sample.php src/calling.php src/functions.php src/more.php src/releasing.php src/sampling.php
+functions.php function make => function count($a) { return 'many'; } function strlen(int $a) { return ''; } function make: src/Sample.php src/Tagged.php src/calling.php src/functions.php src/more.php src/releasing.php src/sampling.php src/tagging.php
 functions.php new Tile(1) => new Drawer(): src/Sample.php src/calling.php src/functions.php src/more.php src/releasing.php src/sampling.php
-functions.php string $name => int $name: src/Sample.php src/calling.php src/functions.php src/including.php src/more.php src/releasing.php src/sampling.php
+functions.php string $name => int $name: src/Sample.php src/calling.php src/functions.php src/more.php src/releasing.php src/sampling.php
 aliases.php Square::class => Tile::class: all
 aliases.php Shape\Quad => Shape\Fourth: all
 Album.php @property-read Tile => @property-read Square: src/Album.php src/Sample.php src/releasing.php src/sampling.php src/strings.php

@@ -69,7 +69,7 @@ func (a *Analyzer) keyedBy(atom, key types.Type) types.Type {
 
 func (a *Analyzer) yieldsReadably(d declared) bool {
 	file := d.member.File()
-	return d.ok && a.readable(file) && mayYield(d.member.Span().Text(a.fileInput(file).Src))
+	return d.ok && a.readable(file) && mayYield(d.member.Span().Text(a.memberInput(d.member).Src))
 }
 
 func (a *Analyzer) delegate(operand ast.Expr, s *scope) (from types.Type, left bool) {
@@ -156,7 +156,7 @@ func (a *Analyzer) yieldedKeysOf(d declared) *yieldedKeys {
 }
 
 func (a *Analyzer) followYields(d declared) (keys types.Type, from []declared, read bool) {
-	defer a.enterFile(d.member.File())()
+	defer a.enterMember(d.member)()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {

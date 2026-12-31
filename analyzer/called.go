@@ -132,11 +132,23 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 	return calledExit{from: uint32(from), to: uint32(len(a.calledPaths)), assignedFrom: uint32(assignedFrom), assignedTo: uint32(len(a.calledAssigned))}
 }
 
+// enterFile has the analyzer read a file, any of which what it finds may rest on, until the function that it gives is called.
 func (a *Analyzer) enterFile(f *codex.File) func() {
+	a.ask(f, AskBodies)
+	return a.turnTo(f)
+}
+
+// enterMember is enterFile for who reads the body of a member alone.
+func (a *Analyzer) enterMember(m codex.Member) func() {
+	a.ask(m.File(), AskBody)
+	return a.turnTo(m.File())
+}
+
+func (a *Analyzer) turnTo(f *codex.File) func() {
 	if f == a.file {
 		return func() {}
 	}
-	in := a.fileInput(f)
+	in := a.inferredInput(f)
 	tree, src, file, language, asserted, anonymous, names, outer := a.tree, a.src, a.file, a.language, a.asserting, a.anonymous, a.memberNames, a.flow
 	a.tree, a.src.Text, a.src.Names, a.file = in.Tree, in.Src, in.Names, in.Scan
 	a.language = TemplateLanguageOf(a.hooks.templates, f.Path())
@@ -173,14 +185,19 @@ func (a *Analyzer) followable(f *codex.File) bool {
 	return f == a.file || a.analysed(f.Path()) && a.readable(f)
 }
 
+// fileInput gives a file to who may read any of it.
 func (a *Analyzer) fileInput(f *codex.File) Input {
-	if f != a.file {
-		a.ask(f, AskBodies)
-	}
+	a.ask(f, AskBodies)
 	return a.inferredInput(f)
 }
 
-// inferredInput is fileInput for who makes an inference from the file, or asks for one that
+// memberInput gives the file of a member to who reads the body of that alone.
+func (a *Analyzer) memberInput(m codex.Member) Input {
+	a.ask(m.File(), AskBody)
+	return a.inferredInput(m.File())
+}
+
+// inferredInput is fileInput for who has asked, as who makes an inference from the file, or asks for one that
 // rests on it.
 func (a *Analyzer) inferredInput(f *codex.File) Input {
 	a.readsTwin(f)

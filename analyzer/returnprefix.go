@@ -64,7 +64,7 @@ func (a *Analyzer) follow(d declared) types.Type {
 	if !a.readable(file) {
 		return types.Type{}
 	}
-	defer a.enterFile(file)()
+	defer a.enterMember(d.member)()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {

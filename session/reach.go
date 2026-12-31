@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins/naming"
 )
@@ -80,10 +81,14 @@ func (r *reach) add(id uint32) {
 
 // renewal is what rests on a change: the files whose bodies are others now, those of which
 // something else may be inferred, and those in which something else may be found.
-type renewal struct{ bodies, inferred, analysed reach }
+type renewal struct {
+	bodies, inferred, analysed reach
+	// changed tells which bodies of a file are others, where that is not all.
+	changed map[uint32]codex.ChangedBodies
+}
 
 func newRenewal() *renewal {
-	return &renewal{newReach(), newReach(), newReach()}
+	return &renewal{newReach(), newReach(), newReach(), map[uint32]codex.ChangedBodies{}}
 }
 
 // rests adds a file of which all may be another now but its bodies.
@@ -97,18 +102,33 @@ func (r *renewal) changes(id uint32) {
 	r.rests(id)
 }
 
+// changesIn is changes for a file of which it is known which bodies are others.
+func (r *renewal) changesIn(id uint32, bodies codex.ChangedBodies) {
+	r.changes(id)
+	r.changed[id] = bodies
+}
+
 // restOn adds what rests on what the renewal has, and lets go of what all of that asked. An
 // analysis follows the bodies that it reads itself, so it rests on those alone and on what is
 // inferred from others, which rests on more in turn.
-func (a *askedFor) restOn(r *renewal) {
+func (a *askedFor) restOn(r *renewal, asks func(id uint32) *codex.Asks) {
 	inference, analysis := &a.by[analyzer.Inference], &a.by[analyzer.Analysis]
 	for _, of := range r.bodies.files {
+		concerned := everyAsker
+		if changed, known := r.changed[of]; known {
+			concerned = func(by uint32) bool { return changed.Read.Concerns(asks(by)) }
+		}
 		analysis[analyzer.AskBodies].addAsking(&r.analysed, of)
+		analysis[analyzer.AskBody].addConcerned(&r.analysed, of, concerned)
+		inference[analyzer.AskBody].addConcerned(&r.inferred, of, concerned)
 	}
 	for at := 0; at < len(r.inferred.files); {
 		of := r.inferred.files[at]
 		at++
 		inference[analyzer.AskBodies].addAsking(&r.inferred, of)
+		if _, known := r.changed[of]; !known {
+			inference[analyzer.AskBody].addAsking(&r.inferred, of)
+		}
 		inference[analyzer.AskInferred].addAsking(&r.inferred, of)
 		analysis[analyzer.AskInferred].addAsking(&r.analysed, of)
 	}
@@ -124,16 +144,23 @@ func (a *askedFor) restOn(r *renewal) {
 	a.passed.forget(r.analysed.seen)
 }
 
-// restOnWork adds what rests on what the bodies of a file do.
-func (a *askedFor) restOnWork(r *renewal, of uint32) {
-	a.by[analyzer.Inference][analyzer.AskWhatBodiesDo].addAsking(&r.inferred, of)
-	a.by[analyzer.Analysis][analyzer.AskWhatBodiesDo].addAsking(&r.analysed, of)
+// restOnWork adds what rests on what the bodies of a file do that do something else.
+func (a *askedFor) restOnWork(r *renewal, of uint32, concerned func(by uint32) bool) {
+	a.by[analyzer.Inference][analyzer.AskWhatBodiesDo].addConcerned(&r.inferred, of, concerned)
+	a.by[analyzer.Analysis][analyzer.AskWhatBodiesDo].addConcerned(&r.analysed, of, concerned)
 }
 
+func everyAsker(uint32) bool { return true }
+
 // addAsking adds the files that asked the file something.
-func (a *asked) addAsking(r *reach, of uint32) {
+func (a *asked) addAsking(r *reach, of uint32) { a.addConcerned(r, of, everyAsker) }
+
+// addConcerned adds those of the files that asked the file something which a change of it concerns.
+func (a *asked) addConcerned(r *reach, of uint32, concerned func(by uint32) bool) {
 	for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
-		r.add(by)
+		if concerned(by) {
+			r.add(by)
+		}
 	}
 }
 
@@ -193,6 +220,7 @@ func (s *Session) renewed(path string, read scanned, apply func() []string) (don
 		including = s.includers(path)
 	}
 	said := s.names.saidBefore(path)
+	before := s.versionWith(path, was.Scan)
 	done.Classes, done.Declares = apply(), !was.DeclaresAs(is)
 	named := s.checkedAnew(said)
 	if was.Table == nil {
@@ -208,11 +236,14 @@ func (s *Session) renewed(path string, read scanned, apply func() []string) (don
 		return done
 	}
 	r := newRenewal()
+	asks := func(id uint32) *codex.Asks { return s.files[id].asks }
 	if held {
-		r.changes(place)
-	}
-	if held && doElse {
-		s.asked.restOnWork(r, place)
+		bodies := codex.AllBodies()
+		if is.Table != nil {
+			bodies = s.codebase.ChangedBodies(before, s.versionWith(path, is.Scan))
+		}
+		r.changesIn(place, bodies)
+		s.asked.restOnWork(r, place, func(by uint32) bool { return bodies.Done.Concerns(asks(by)) })
 	}
 	for _, by := range slices.Concat(including, rendered, named) {
 		if id, analysed := s.at[hostfs.Key(by)]; analysed {
@@ -227,9 +258,18 @@ func (s *Session) renewed(path string, read scanned, apply func() []string) (don
 			r.rests(id)
 		}
 	}
-	s.asked.restOn(r)
+	s.asked.restOn(r, asks)
 	done.Files = s.asksAnew(r)
 	return done
+}
+
+// versionWith gives a version of a file with the text that the session has of it now.
+func (s *Session) versionWith(path string, scan *codex.File) codex.Written {
+	id, held := s.at[hostfs.Key(path)]
+	if !held {
+		return codex.Written{}
+	}
+	return codex.Written{Scan: scan, Src: s.files[id].body.text()}
 }
 
 // asksAnew lets go of what the renewed files asked and of what their code gave, and names those

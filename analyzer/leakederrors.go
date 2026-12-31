@@ -152,9 +152,9 @@ func (s *leakSearch) settle(together []codex.Code) {
 // on whose bodies those rest that ask what it leaks.
 func (s *leakSearch) leaving(c codex.Code) []string {
 	defer s.a.infersFrom(c.File())()
-	defer s.a.enterFile(c.File())()
+	defer s.a.enterMember(c.Member)()
 	w := leakWalk{leakSearch: s, of: c, typesRestOn: restsOnNone}
-	in := s.a.fileInput(c.File())
+	in := s.a.memberInput(c.Member)
 	defer s.a.notingIn(in.Asks)()
 	w.body, w.src = bodyOf(in, c), codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}
 	if w.body.IsNil() {

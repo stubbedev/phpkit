@@ -421,7 +421,7 @@ func (a *Analyzer) bodyKeyOf(d declared) followedKey {
 }
 
 func (a *Analyzer) followGiven(d declared) *givenValues {
-	defer a.enterFile(d.member.File())()
+	defer a.enterMember(d.member)()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {

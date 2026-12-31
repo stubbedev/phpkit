@@ -8,8 +8,10 @@ type Ask uint8
 const (
 	// AskWhatBodiesDo asks for what codex.Member.Body gives.
 	AskWhatBodiesDo Ask = iota
-	// AskBodies asks for the bodies themselves.
+	// AskBodies asks for any of the bodies themselves, and AskBody for that of a member or function that the codebase was
+	// asked for.
 	AskBodies
+	AskBody
 	// AskInferred asks for what is inferred from the bodies.
 	AskInferred
 )

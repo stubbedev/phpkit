@@ -144,7 +144,7 @@ func (a *Analyzer) mayBeReplaced(class, method string) bool {
 }
 
 func (a *Analyzer) followForeign(d declared) foreignRun {
-	defer a.enterFile(d.member.File())()
+	defer a.enterMember(d.member)()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {

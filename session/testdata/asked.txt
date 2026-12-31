@@ -10,6 +10,7 @@ Codebase.Below class
 Codebase.Builtin - "tells of a file by itself"
 Codebase.Builtins - "no file of the project changes it"
 Codebase.Changed - "tells what changed"
+Codebase.ChangedBodies - "tells what changed"
 Codebase.Class class
 Codebase.Constant constant
 Codebase.ConstantFrom file constant

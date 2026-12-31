@@ -140,7 +140,7 @@ func (w *lendWalk) number(body int32, name string) int32 {
 
 // walkCode reads what the class or one of its traits declares.
 func (w *lendWalk) walkCode(declaring codex.Class) bool {
-	site, tree, ok := w.a.siteIn(w.class, declaring)
+	site, tree, ok := w.a.siteIn(w.class, declaring, AskBodies)
 	if !ok {
 		return false
 	}

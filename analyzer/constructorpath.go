@@ -62,7 +62,7 @@ func (i *constructorRun) inside(look codex.Lookup, visit func(body ast.Block)) b
 	if !a.followable(m.File()) {
 		return false
 	}
-	defer a.enterFile(m.File())()
+	defer a.enterMember(m)()
 	enclosing := a.src.In
 	defer func() { a.src.In, i.path.in = enclosing, in }()
 	i.path.in = look.Declaring()

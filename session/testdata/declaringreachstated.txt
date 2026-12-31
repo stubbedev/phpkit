@@ -1,19 +1,19 @@
-Figure.php public function held() => public function kept(): src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php const LABEL = 'figure'; => const LABEL = 7;: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php const SIDES = 0; => const SIDES = 0; const ABSENT = 1;: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Figure.php public function held() => public function kept(): src/Album.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Figure.php const LABEL = 'figure'; => const LABEL = 7;: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
+Figure.php const SIDES = 0; => const SIDES = 0; const ABSENT = 1;: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
 Figure.php wide: int => wide: string: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Figure.php array{wide => array{deep?: int, wide: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
-Figure.php /** @return T */ => /** @return list<T> */: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Figure.php /** @return T */ => /** @return list<T> */: src/Album.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
 Figure.php @template T => @template T of string: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
-Figure.php public $name = 'figure'; => public int $name = 1;: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php public $name = 'figure'; => protected $name = 'figure';: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Figure.php public $name = 'figure'; => public int $name = 1;: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
+Figure.php public $name = 'figure'; => protected $name = 'figure';: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
 Figure.php implements Drawn => implements Named: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Figure.php implements Drawn => implements Drawn, \Countable: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
-Figure.php protected function hidden(): int => private function hidden(): int: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php protected function hidden(): int => public function hidden(): string: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php int $times = 1 => int $times: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php abstract public function area(): int; => abstract public function area(): float;: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
-Figure.php abstract public function area(): int; => abstract public function area(): int; public function missing(): bool { return true; }: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Figure.php protected function hidden(): int => private function hidden(): int: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
+Figure.php protected function hidden(): int => public function hidden(): string: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
+Figure.php int $times = 1 => int $times: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
+Figure.php abstract public function area(): int; => abstract public function area(): float;: src/Album.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Figure.php abstract public function area(): int; => abstract public function area(): int; public function missing(): bool { return true; }: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
 Figure.php abstract class => abstract readonly class: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Drawn.php extends Named => : src/Album.php src/Colours.php src/Counts.php src/Drawn.php src/Figure.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Drawn.php const PEN = 'black'; => const PEN = null;: src/Album.php src/Drawn.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
@@ -28,7 +28,7 @@ Broken.php class Broken => final class Broken: src/Album.php src/Broken.php src/
 Broken.php class Broken => class Shattered: src/Album.php src/Broken.php src/Drawn.php src/Square.php src/drawing.php src/strings.php
 Square.php extends Figure => extends Drawer: src/Album.php src/Colours.php src/Counts.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Square.php Figure<int> => Figure<string>: src/Album.php src/Colours.php src/Counts.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
-Square.php const SIDES = 4; => : src/Album.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
+Square.php const SIDES = 4; => : src/Album.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
 Square.php use Counts; => : src/Album.php src/Colours.php src/Counts.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Square.php use Counts; => use Counts, Colours;: src/Album.php src/Colours.php src/Counts.php src/Painter.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 Square.php class Square => final class Square: src/Album.php src/Colours.php src/Counts.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/strings.php src/tagging.php
@@ -69,16 +69,16 @@ functions.php new Tile(1) => new Drawer(): src/functions.php
 functions.php string $name => int $name: src/Sample.php src/calling.php src/functions.php
 aliases.php Square::class => Tile::class: all
 aliases.php Shape\Quad => Shape\Fourth: all
-Album.php @property-read Tile => @property-read Square: src/Album.php src/Sample.php src/strings.php
-Album.php @property-read Tile $first => @property-read int $second: src/Album.php src/Sample.php src/strings.php
-Album.php @method Square second(int $at) => @method Drawer second(): src/Album.php src/Sample.php src/strings.php
+Album.php @property-read Tile => @property-read Square: src/Album.php
+Album.php @property-read Tile $first => @property-read int $second: src/Album.php
+Album.php @method Square second(int $at) => @method Drawer second(): src/Album.php
 Album.php @mixin Drawer => @mixin Square: src/Album.php src/Sample.php src/strings.php
 Album.php class Album => class Album implements \IteratorAggregate: src/Album.php src/Sample.php src/strings.php
 Album.php class Album => abstract class Album: src/Album.php src/Sample.php src/strings.php
 Album.php from Figure => from Square: src/Album.php src/Sample.php src/strings.php
-Album.php ): static => ): self: src/Album.php src/Sample.php src/strings.php
-Album.php ): static => ): Square: src/Album.php src/Sample.php src/strings.php
-Album.php public function __call( => public function sorted(array &$them): void {} public function __call(: src/Album.php src/Sample.php src/strings.php
+Album.php ): static => ): self: src/Album.php src/strings.php
+Album.php ): static => ): Square: src/Album.php src/strings.php
+Album.php public function __call( => public function sorted(array &$them): void {} public function __call(: src/Album.php src/Sample.php
 Album.php public function __get( => public function got(: src/Album.php src/Sample.php src/strings.php
 Drawer.php opened(): string => opened(): int: src/Album.php src/Drawer.php src/tagging.php
 Drawer.php function opened => function closed: src/Album.php src/Drawer.php src/tagging.php

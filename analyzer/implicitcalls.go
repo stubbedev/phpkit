@@ -1337,7 +1337,7 @@ func (a *Analyzer) hookRan(hook codex.Code) ranHook {
 	}
 	var ran ranHook
 	if a.readable(hook.File()) {
-		in := a.fileInput(hook.File())
+		in := a.memberInput(hook.Member)
 		body := bodyOf(in, hook)
 		ran.plainly = codex.OnlyReadsIn(body, in.Src) && !codex.AsksValuesIn(body, in.Src) && !a.hookConverts(hook)
 		ast.WalkOwnCode(body, func(n ast.Node) bool {

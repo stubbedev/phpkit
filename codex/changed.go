@@ -2,6 +2,7 @@ package codex
 
 import (
 	"iter"
+	"maps"
 	"slices"
 	"strings"
 
@@ -73,13 +74,10 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	if d.objects {
 		d.add(ofObjects.about(token.TextNone))
 	}
-	asks := make([]ask, 0, len(d.changed))
-	for k := range d.changed {
-		asks = append(asks, k)
-	}
-	slices.Sort(asks)
-	return Changed{asks: asks}
+	return d.asks()
 }
+
+func (d *difference) asks() Changed { return Changed{asks: slices.Sorted(maps.Keys(d.changed))} }
 
 func (d FileVersion) links() bool {
 	return d.Table != nil && d.Table.NumIncludes()+d.Table.NumAliases() > 0

@@ -325,6 +325,7 @@ func (a *Analyzer) classScan() *classScan {
 	if a.walking.scan != nil {
 		return a.walking.scan
 	}
+	a.ask(a.file, AskBodies)
 	c := a.freshScan(scannable(a.walking.members))
 	a.walking.scan = c
 	for i, m := range a.walking.members.All() {

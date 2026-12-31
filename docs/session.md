@@ -51,7 +51,7 @@ fmt.Println("analyze again", change.Files)
 - A change of one file can change issues in others, with that feature also a new body.
   `Change.Files` names the files to analyze again, the changed one among them:
   those that asked for a declaration that is another now, also one that was not
-  there, and those whose analysis rests on the bodies of any of these. All are named
+  there, and those whose analysis rests on a body in any of these that changed. All are named
   where a file that includes others or calls `class_alias` declares something else,
   and where an extension asked for what changed, as it does not tell for which
   file. A file may not be named again before it was analyzed again, so keep the

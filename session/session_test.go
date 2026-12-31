@@ -112,6 +112,9 @@ const (
 	bodyEdits         = "testdata/bodies.txt"
 	followed          = "testdata/followed"
 	followedEdits     = "testdata/followedbodies.txt"
+	yielded           = "testdata/yielded"
+	yieldedEdits      = "testdata/yieldedbodies.txt"
+	yieldedReached    = "testdata/yieldedreach.txt"
 	priceFile         = "src/Price.php"
 	entityFile        = "src/Entity.php"
 	invoiceFile       = "src/Invoice.php"
@@ -317,9 +320,14 @@ func declaredConfig() analyzer.Config {
 	return cfg
 }
 
-func provingConfig() analyzer.Config {
+func provingDeclaredConfig() analyzer.Config {
 	cfg := inferringConfig()
 	cfg.EnableProofRules()
+	return cfg
+}
+
+func provingConfig() analyzer.Config {
+	cfg := provingDeclaredConfig()
 	cfg.Features |= analyzer.FeatureInferUndeclared
 	return cfg
 }
@@ -466,20 +474,30 @@ func editsOf(tb testing.TB, file string) []string {
 }
 
 func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
-	r := newReaching(t, untyped, provingConfig())
-	files, edits := r.s.Files(), editsOf(t, bodyEdits)
-	analysed(t, r.dir, r.s, files, r.kept)
-	for _, path := range files {
-		r.edit(path, edits)
-		seen, err := r.whole.Inspect(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		name := codextest.Rel(t, r.dir, path)
-		r.update(fmt.Sprintf(lineStep, name, stepRemoved), func(s *session.Session) (session.Change, error) { return s.Remove(path) })
-		r.set(fmt.Sprintf(lineStep, name, stepAdded), path, seen.Src)
+	for _, c := range [...]struct {
+		dir, edits, reached string
+		cfg                 analyzer.Config
+	}{
+		{untyped, bodyEdits, reachGolden, provingConfig()},
+		{yielded, yieldedEdits, yieldedReached, provingDeclaredConfig()},
+	} {
+		t.Run(filepath.Base(c.dir), func(t *testing.T) {
+			r := newReaching(t, c.dir, c.cfg)
+			files, edits := r.s.Files(), editsOf(t, c.edits)
+			analysed(t, r.dir, r.s, files, r.kept)
+			for _, path := range files {
+				r.edit(path, edits)
+				seen, err := r.whole.Inspect(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				name := codextest.Rel(t, r.dir, path)
+				r.update(fmt.Sprintf(lineStep, name, stepRemoved), func(s *session.Session) (session.Change, error) { return s.Remove(path) })
+				r.set(fmt.Sprintf(lineStep, name, stepAdded), path, seen.Src)
+			}
+			golden.Check(t, c.reached, strings.Join(r.lines, token.TextNewline))
+		})
 	}
-	golden.Check(t, reachGolden, strings.Join(r.lines, token.TextNewline))
 }
 
 // The edits stay, so that each meets what others left. Without the proof rules, a file may

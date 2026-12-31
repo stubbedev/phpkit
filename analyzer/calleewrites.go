@@ -93,7 +93,7 @@ func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool)
 	if !ok {
 		return bodySite{}, false
 	}
-	site, tree, ok := a.siteIn(k, declaring)
+	site, tree, ok := a.siteIn(k, declaring, AskBody)
 	if ok {
 		site.member = look.Member()
 		site.body = declarationAt[ast.Method](tree, site.member.Span()).Body().Node()
@@ -101,13 +101,15 @@ func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool)
 	return site, ok
 }
 
-// siteIn gives what the code of a class, or of a trait of it, is read with, and its file.
-func (a *Analyzer) siteIn(k, declaring codex.Class) (site bodySite, tree *ast.File, ok bool) {
+// siteIn gives what the code of a class, or of a trait of it, is read with, and its file, for who reads that of one member
+// or of all.
+func (a *Analyzer) siteIn(k, declaring codex.Class, ask Ask) (site bodySite, tree *ast.File, ok bool) {
 	file := declaring.Decl().File()
 	if !a.readable(file) {
 		return bodySite{}, nil, false
 	}
-	in := a.fileInput(file)
+	a.ask(file, ask)
+	in := a.inferredInput(file)
 	src := codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
 	return bodySite{ownedBy: siteOwner{class: k, declaring: declaring}, src: src}, in.Tree, true
 }
@@ -121,7 +123,7 @@ func (a *Analyzer) siteOf(d declared) (bodySite, bool) {
 		site, ok := a.methodSite(d.class, d.look)
 		return site, ok && !site.body.IsNil()
 	}
-	in := a.fileInput(m.File())
+	in := a.memberInput(m)
 	site := bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}}
 	return site, !site.body.IsNil()
 }

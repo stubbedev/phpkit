@@ -190,7 +190,7 @@ func (a *Analyzer) slotsHandedBy(d declared) (slots []lentSlot) {
 	}
 	a.handing++
 	defer func() { a.handing-- }()
-	defer a.enterFile(d.member.File())()
+	defer a.enterMember(d.member)()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, inner, ok := a.followedEntry(d)
 	if !ok {
@@ -449,7 +449,7 @@ func (a *Analyzer) handedProperties(class codex.Class) (names []string, unnamed 
 		if !a.readable(m.File()) {
 			return nil, true
 		}
-		leave := a.enterFile(m.File())
+		leave := a.enterMember(m)
 		for returned := range ast.Returns(declarationAt[ast.Method](a.tree, m.Span()).Body()) {
 			value := returned.Value()
 			if value.IsNil() {
