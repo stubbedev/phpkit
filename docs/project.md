@@ -65,7 +65,7 @@ set, err := settings.Read(composer.OSHost(), root)
 if err != nil {
 	return err
 }
-opened, err := session.Open(project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}, set.Config(analyzer.DefaultLevel))
+opened, err := session.Open(project.Root{Host: composer.OSHost(), Dir: root, Version: token.PHP84}, set.Config(analyzer.DefaultLevel), set.Plugin())
 if err != nil {
 	return err
 }
@@ -82,6 +82,8 @@ return opened.Check(ctx, func(path, src string, issues []analyzer.Issue) {
   severities. The levels of Psalm become the PHPStan level that reports about
   as much. With `customRulesetUsed` and no level PHPStan runs none of the rules
   it comes with (`OwnRules`), and neither does this configuration.
+- `Plugin` gives the session the `typeAliases` of PHPStan. Put it after other plugins, whose
+  aliases it then goes before.
 - `Filter` leaves out the files that the tool does not look at, and the issues
   that it ignores, up to the count of a baseline.
 - What is ignored is told by the PHPStan identifier or the issue type of Psalm,

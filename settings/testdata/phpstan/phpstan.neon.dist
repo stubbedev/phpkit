@@ -13,6 +13,12 @@ parameters:
     phpVersion:
         min: 80200
         max: 80400
+    typeAliases:
+        Name: 'string'
+        Names: 'array<Name, App\First>'
+        Broken: 'array<'
+        Ending: 'string */ class Sneaky {}'
+        int: string
     excludePaths:
         analyse:
             - src/Left/*

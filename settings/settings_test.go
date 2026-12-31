@@ -126,7 +126,7 @@ func report(t *testing.T, host composer.Host, dir string, set *settings.Settings
 	for _, unread := range set.Unread {
 		fmt.Fprintf(&b, unreadLine, local.Replace(unread))
 	}
-	s, err := session.Open(project.Root{Host: host, Dir: dir, Version: set.Version}, set.Config(analyzer.DefaultLevel))
+	s, err := session.Open(project.Root{Host: host, Dir: dir, Version: set.Version}, set.Config(analyzer.DefaultLevel), set.Plugin())
 	if err != nil {
 		t.Fatal(err)
 	}

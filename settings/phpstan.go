@@ -45,6 +45,7 @@ const (
 	keyCount        = "count"
 	keyPHPVersion   = "phpVersion"
 	keyMin          = "min"
+	keyTypeAliases  = "typeAliases"
 
 	levelMax       = "max"
 	optionalMark   = "(?)"
@@ -64,6 +65,7 @@ const (
 	unreadComputed   = "%s: what it computes when PHPStan runs it is not read"
 	unreadIdentifier = "%s: no rule for the identifier %s"
 	unreadMessage    = "%s: the pattern %s: %v"
+	unreadAlias      = "%s: the type alias %s is not one: %s"
 	errSettings      = "reading %s: %w"
 )
 
@@ -242,11 +244,25 @@ func (s section) parameter(at int) {
 			version, err := token.ParseVersion(fmt.Sprintf(versionLayout, id/versionParts/versionParts, id/versionParts%versionParts))
 			out.Version, out.HasVersion = version, err == nil
 		}
+	case keyTypeAliases:
+		for _, i := range neon.Children(s.entries, at) {
+			s.alias(s.entries[i])
+		}
 	case keyIgnoreErrors:
 		for _, i := range neon.Children(s.entries, at) {
 			s.ignore(i)
 		}
 	}
+}
+
+func (s section) alias(e neon.Entry) {
+	out := &s.reader.out
+	a := typeAlias{name: e.Key, typ: strings.Join(strings.Fields(e.Value), string(rune(token.CharSpace)))}
+	if !a.valid() {
+		out.Unread = append(out.Unread, fmt.Sprintf(unreadAlias, s.path, e.Key, e.Value))
+		return
+	}
+	out.aliases = append(out.aliases, a)
 }
 
 var codesOfPHPStan = sync.OnceValue(func() map[string][]analyzer.Code {

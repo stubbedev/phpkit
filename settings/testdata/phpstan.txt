@@ -1,8 +1,13 @@
 level 6 (true) strict true psalm false PHP 8.2 (true)
 unread computed.php: what it computes when PHPStan runs it is not read
 unread phpstan.neon.dist: rules.txt is neither NEON nor PHP
+unread phpstan.neon.dist: the type alias Broken is not one: array<
+unread phpstan.neon.dist: the type alias Ending is not one: string */ class Sneaky {}
+unread phpstan.neon.dist: the type alias int is not one: string
 unread phpstan.neon.dist: no rule for the identifier no.such
 unread phpstan.neon.dist: the pattern #(#: error parsing regexp: missing closing ): `(`
+src/Aliased.php: 3 non-existent-method: method App\First::lacking() does not exist
+src/Aliased.php: 3 invalid-argument: argument $name of App\Aliased::run expects Name, 1 given
 src/Deep/Third.php: 3 non-existent-method: method App\Third::absent() does not exist
 src/Deep/Third.php: 3 non-existent-function: function nowhere does not exist
 src/First.php: 3 non-existent-method: method App\First::absent() does not exist

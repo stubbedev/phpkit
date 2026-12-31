@@ -53,6 +53,7 @@ type Settings struct {
 	baseline string
 	accept   func(src, name string, code analyzer.Code) []Known
 	known    []known
+	aliases  []typeAlias
 }
 
 // known are issues that are not to be reported: some rules in some files, up to a number.
