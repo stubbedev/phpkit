@@ -118,8 +118,9 @@ func (l *fileUses) read(ctx context.Context) error {
 		}
 	}
 	for _, of := range g.fans.all {
+		framework := g.edges[of.uses[0]].by == Framework
 		for _, to := range of.members {
-			if to.kind.Outside() {
+			if framework && to.kind.Outside() {
 				l.outside[to.Path] = struct{}{}
 			}
 			if fanned := l.fanned[to.Path]; len(fanned) == 0 || fanned[len(fanned)-1] != of {

@@ -17,6 +17,7 @@ const (
 	dependentsGolden  = "testdata/dependents.txt"
 	dependentLine     = "\t%s by %s"
 	dependentMaybe    = ": %v"
+	dependentRuns     = ", which something outside runs"
 	dependentStops    = "\tgoing on from files only: %s"
 	errNotDependent   = "%s uses %s, but Graph.Dependents does not have it"
 	errNamed          = "%s names %v and not %v"
@@ -33,9 +34,13 @@ func TestWhatNeedsAFile(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		lines = append(lines, path)
 		for i, d := range found {
 			if d.By == i {
+				line := path
+				if d.Outside {
+					line += dependentRuns
+				}
+				lines = append(lines, line)
 				continue
 			}
 			line := fmt.Sprintf(dependentLine, codeText(d.Code), codeText(found[d.By].Code))

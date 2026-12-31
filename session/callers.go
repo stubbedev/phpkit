@@ -87,41 +87,31 @@ type inward struct {
 	graphEdge
 }
 
-// To is From the other way around: it gives all that uses some code, and what uses that, as far as
-// the limit lets it. A method is used by a call of one that it overrides too, which may run it, and
-// an anonymous class by the code that makes it. Code that no longer is there can be asked for as
-// well, as the calls that are left of it are Open. The first question reads the whole project. The
-// error is that of ctx, which ends the search; the graph can be asked again.
+// Reaching is From the other way around: it gives all that uses some code, and what uses that, from
+// the nearest on, as far as the limit lets it. A method is used by a call of one that it overrides
+// too, which may run it, and an anonymous class by the code that makes it. The first question reads
+// the whole project. The error is that of ctx, which ends the search; the graph can be asked again.
+func (g *Graph) Reaching(ctx context.Context, limit Limit, of ...Code) ([]Caller, error) {
+	w, err := g.toward(ctx, limit, of)
+	return w.steps, err
+}
+
+// To gives with what Reaching does each place that uses it. Code that no longer is there can be asked
+// for as well, as the calls that are left of it are Open.
 func (g *Graph) To(ctx context.Context, limit Limit, of ...Code) (Callers, error) {
-	if err := g.readAll(ctx); err != nil {
+	w, err := g.toward(ctx, limit, of)
+	if err != nil {
 		return Callers{}, err
 	}
-	c := Callers{at: map[Code]int{}}
-	for _, code := range of {
-		c.reach(g.declared(code), 0, Certain)
-	}
-	asked := len(c.Steps)
-	followed := map[int]struct{}{}
-	for next := make([]int, 0, asked); ; {
-		next = next[:0]
-		for i, step := range c.Steps {
-			if _, done := followed[i]; !done && !limit.stops(step, i < asked) {
-				next = append(next, i)
-			}
+	c := Callers{Steps: w.steps, at: w.at}
+	for i, step := range c.Steps {
+		if ctx.Err() != nil {
+			return Callers{}, ctx.Err()
 		}
-		if len(next) == 0 {
-			break
-		}
-		for _, i := range next {
-			followed[i] = struct{}{}
-			c.follow(g, i)
+		if !step.Beyond {
+			c.places(g, i)
 		}
 	}
-	for i := range c.Steps {
-		_, done := followed[i]
-		c.Steps[i].Beyond = !done
-	}
-	c.settle()
 	slices.SortStableFunc(c.Arrivals, func(x, y Arrival) int {
 		return cmp.Or(cmp.Compare(x.To, y.To), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Certainty, y.Certainty))
 	})
@@ -132,44 +122,101 @@ func (l Limit) stops(step Caller, asked bool) bool {
 	return l.Depth > 0 && step.Depth >= l.Depth || !asked && !l.ByName && step.Certainty == ByName
 }
 
-// reach gives the step of code. A surer way than the ones before makes the step as sure.
-func (c *Callers) reach(code Code, depth int, certainty Certainty) int {
-	if i, known := c.at[code]; known {
-		c.Steps[i].Certainty = min(c.Steps[i].Certainty, certainty)
-		return i
-	}
-	c.at[code] = len(c.Steps)
-	c.Steps = append(c.Steps, Caller{Code: code, Depth: depth, Certainty: certainty})
-	return len(c.Steps) - 1
+// toward is a walk over the code that leads to some other.
+type toward struct {
+	g     *Graph
+	limit Limit
+	asked int
+	steps []Caller
+	at    map[Code]int
+	// fans has how sure the way was by which each was followed. Another way only tells more if it is surer.
+	fans map[*fan]Certainty
+	next []int
 }
 
-// settle makes the steps as sure as those that they lead to turned out to be.
-func (c *Callers) settle() {
-	for surer := true; surer; {
-		surer = false
-		for _, a := range c.Arrivals {
-			if a.From == Outside {
+func (g *Graph) toward(ctx context.Context, limit Limit, of []Code) (toward, error) {
+	w := toward{g: g, limit: limit, at: map[Code]int{}, fans: map[*fan]Certainty{}}
+	if err := g.readAll(ctx); err != nil {
+		return w, err
+	}
+	for _, code := range of {
+		w.reach(g.declared(code), 0, Certain)
+	}
+	w.asked = len(w.steps)
+	for len(w.next) > 0 {
+		if ctx.Err() != nil {
+			return w, ctx.Err()
+		}
+		i := w.next[0]
+		w.next = w.next[1:]
+		w.follow(i)
+	}
+	return w, nil
+}
+
+// reach comes to code, and has it followed when no way before was as sure.
+func (w *toward) reach(code Code, depth int, certainty Certainty) {
+	i, known := w.at[code]
+	switch {
+	case !known:
+		i = len(w.steps)
+		w.at[code] = i
+		w.steps = append(w.steps, Caller{Code: code, Depth: depth, Certainty: certainty, Beyond: true})
+	case certainty < w.steps[i].Certainty:
+		w.steps[i].Certainty = certainty
+	default:
+		return
+	}
+	w.next = append(w.next, i)
+}
+
+func (w *toward) follow(i int) {
+	step := w.steps[i]
+	if w.limit.stops(step, i < w.asked) {
+		return
+	}
+	w.steps[i].Beyond = false
+	for _, code := range usedAs(step.Code) {
+		for _, id := range w.g.directly(w.g.into, code) {
+			w.use(id, step.Depth, step.Certainty)
+		}
+		for _, of := range w.g.into.fanned[code] {
+			certainty := max(step.Certainty, of.members[of.at].certainty)
+			if before, followed := w.fans[of.fan]; followed && before <= certainty {
 				continue
 			}
-			if certainty := max(c.Steps[a.To].Certainty, a.Certainty); certainty < c.Steps[a.From].Certainty {
-				c.Steps[a.From].Certainty, surer = certainty, true
+			w.fans[of.fan] = certainty
+			for _, id := range of.uses {
+				w.use(id, step.Depth, certainty)
 			}
 		}
 	}
 }
 
-func (c *Callers) follow(g *Graph, to int) {
-	step := c.Steps[to]
-	uses := g.usesOf(g.into, step.Code)
-	if _, _, anonymous := codex.ParseAnonymousClassName(step.Symbol.Class); anonymous {
-		uses = append(uses, g.usesOf(g.into, Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path})...)
+func (w *toward) use(id edgeID, depth int, certainty Certainty) {
+	e := &w.g.edges[id]
+	w.reach(w.g.codes.all[e.from], depth+1, max(certainty, e.certainty))
+}
+
+// usedAs gives code and, for a member of an anonymous class, the class.
+func usedAs(code Code) []Code {
+	if _, _, anonymous := codex.ParseAnonymousClassName(code.Symbol.Class); anonymous {
+		return []Code{code, {Symbol: Symbol{Kind: SymbolClass, Name: code.Symbol.Class}, Path: code.Path}}
 	}
-	for _, use := range uses {
-		from := Outside
-		if use.from != (Code{}) {
-			from = c.reach(use.from, step.Depth+1, max(step.Certainty, use.certainty))
+	return []Code{code}
+}
+
+// places adds the places that use a step, and those that may.
+func (c *Callers) places(g *Graph, to int) {
+	step := c.Steps[to]
+	for _, code := range usedAs(step.Code) {
+		for _, use := range g.usesOf(g.into, code) {
+			from := Outside
+			if use.from != (Code{}) {
+				from = c.at[use.from]
+			}
+			c.Arrivals = append(c.Arrivals, Arrival{Path: use.path, Span: use.at, From: from, To: to, Node: use.node, Certainty: use.certainty, By: use.by, Kind: use.kind, On: use.on})
 		}
-		c.Arrivals = append(c.Arrivals, Arrival{Path: use.path, Span: use.at, From: from, To: to, Node: use.node, Certainty: use.certainty, By: use.by, Kind: use.kind, On: use.on})
 	}
 	for _, at := range g.mayUse(step.Symbol) {
 		use := g.inward(g.into.open[at])
