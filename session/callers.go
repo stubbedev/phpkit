@@ -323,7 +323,7 @@ func (g *Graph) readAll(ctx context.Context) error {
 	}
 	g.gather(paths)
 	g.join()
-	g.into = g.turn(paths, g.itself)
+	g.into = g.turn(paths)
 	return nil
 }
 

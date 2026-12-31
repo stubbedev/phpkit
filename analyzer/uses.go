@@ -242,23 +242,24 @@ var accessUses = [accesses]UseKind{accessRead: UseRead, accessWrite: UseWrite, a
 // codex.Codebase.Overrides lists. Code that never runs has none, nor does a trait that
 // no analysed class uses. Class loaders and error handlers are left out: they may run
 // anywhere.
-func (r Result) Uses(n ast.NodeID) []Use {
+func (r Result) Uses(n ast.NodeID) []Use { return r.AppendUses(nil, n) }
+
+// AppendUses adds the Uses of a node to some others, for a caller that asks for one node after the other.
+func (r Result) AppendUses(uses []Use, n ast.NodeID) []Use {
 	if r = r.traced(); r.inspection == nil {
-		return nil
+		return uses
 	}
 	if r.inspection.outdated {
 		if _, may := ast.As[ast.Expr](r.inspection.tree.Node(n)); may {
-			return []Use{{Kind: UseImplicitCall, Why: UnknownChange}}
+			return append(uses, Use{Kind: UseImplicitCall, Why: UnknownChange})
 		}
-		return nil
+		return uses
 	}
 	found := r.inspection.uses(n)
-	if len(found) == 0 {
-		return nil
-	}
-	uses := make([]Use, 0, len(found))
+	first := len(uses)
+	uses = slices.Grow(uses, len(found))
 	add := func(u Use) {
-		if !slices.Contains(uses, u) {
+		if !slices.Contains(uses[first:], u) {
 			uses = append(uses, u)
 		}
 	}

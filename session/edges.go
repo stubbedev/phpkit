@@ -61,6 +61,8 @@ type foundEdges struct {
 	at    map[Symbol]int
 	lists []symbolEdges
 	asked map[fanKey]struct{}
+	// itself are those that a framework makes without any code.
+	itself []packedEdge
 }
 
 type symbolEdges struct {
@@ -78,7 +80,7 @@ func (f *foundEdges) reset() {
 	for i := range f.lists {
 		f.lists[i].edges = f.lists[i].edges[:0]
 	}
-	f.lists = f.lists[:0]
+	f.lists, f.itself = f.lists[:0], f.itself[:0]
 }
 
 func (f *foundEdges) from(of Symbol) *symbolEdges {
@@ -282,6 +284,8 @@ type graphEdges struct {
 	numbering
 	edges edgeList
 	files map[string][]edgeRange
+	// own are those that a framework makes without any code, by the file that says so, which they are from.
+	own map[string][]packedEdge
 }
 
 // take adds the edges of a file, sorted by the code that they are from.
@@ -303,6 +307,15 @@ func (g *graphEdges) take(path string, found *foundEdges) {
 		ranges = append(ranges, in)
 	}
 	g.files[path] = ranges
+	if len(found.itself) == 0 {
+		return
+	}
+	own, from := make([]packedEdge, len(found.itself)), g.codes.number(Code{Path: path})
+	for i, e := range found.itself {
+		own[i] = g.numbering.take(e, &found.numbering, &known)
+		own[i].from = from
+	}
+	g.own[path] = own
 }
 
 // cut takes away the edges from one on, which are the last ones of their files.
@@ -355,7 +368,7 @@ func (g *graphEdges) from(code Code) func(yield func(edgeID) bool) {
 
 // inwardEdges are the edges of all files by what they lead to, and what a framework runs by itself.
 type inwardEdges struct {
-	itself map[Code][]inward
+	itself map[uint32][]packedEdge
 	// direct holds the edges to each code one after the other, those to the code of a number from
 	// the first of that number on.
 	direct []edgeID
@@ -383,11 +396,13 @@ type openUses struct {
 }
 
 // turn finds the edges by what they lead to, in the order of the files that are given.
-func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
-	in := &inwardEdges{itself: map[Code][]inward{}, fanned: map[Code][]fanMember{}, named: map[string][]uint32{}, first: make([]uint32, len(g.codes.all)+1), fans: make([][]edgeID, len(g.fans.all))}
-	for _, one := range itself {
-		if !slices.Contains(in.itself[one.to], one) {
-			in.itself[one.to] = append(in.itself[one.to], one)
+func (g *graphEdges) turn(paths []string) *inwardEdges {
+	in := &inwardEdges{itself: map[uint32][]packedEdge{}, fanned: map[Code][]fanMember{}, named: map[string][]uint32{}, first: make([]uint32, len(g.codes.all)+1), fans: make([][]edgeID, len(g.fans.all))}
+	for _, path := range paths {
+		for _, one := range g.own[path] {
+			if !slices.Contains(in.itself[one.to], one) {
+				in.itself[one.to] = append(in.itself[one.to], one)
+			}
 		}
 	}
 	direct := uint32(0)
@@ -457,7 +472,16 @@ func (g *graphEdges) directly(in *inwardEdges, code Code) []edgeID {
 
 // used tells whether anything uses some code. A fan is only among those of its members when something uses it.
 func (in *inwardEdges) used(g *graphEdges, code Code) bool {
-	return len(in.itself[code])+len(g.directly(in, code))+len(in.fanned[code]) > 0
+	return len(g.itself(in, code))+len(g.directly(in, code))+len(in.fanned[code]) > 0
+}
+
+// itself gives the uses of some code that no code of the project has a part in.
+func (g *graphEdges) itself(in *inwardEdges, code Code) []packedEdge {
+	of, known := g.codes.at[code]
+	if !known {
+		return nil
+	}
+	return in.itself[of]
 }
 
 // arrived is an edge as one of what it may lead to has it: a member of a fan has a certainty and a kind of its own, and
@@ -465,7 +489,7 @@ func (in *inwardEdges) used(g *graphEdges, code Code) bool {
 // project has a part in it.
 type arrived struct {
 	edge      edgeID
-	itself    *inward
+	itself    *packedEdge
 	node      ast.NodeID
 	certainty Certainty
 	kind      calling.Kind
@@ -490,7 +514,7 @@ func (p *packedEdge) place() usePlace { return usePlace{p.from, p.at} }
 // add finds the uses of some code. Of several from one place to it, of which one is of a fan, the one
 // stands that says the most.
 func (a *arrivals) add(code Code) {
-	itself := a.in.itself[code]
+	itself := a.g.itself(a.in, code)
 	for i := range itself {
 		one := &itself[i]
 		a.uses = append(a.uses, arrived{itself: one, node: one.node, certainty: one.certainty, kind: one.kind})
@@ -538,10 +562,10 @@ func (a *arrivals) add(code Code) {
 
 // at tells where an arrival is.
 func (a *arrivals) at(use *arrived) (path string, start uint32) {
-	if use.itself != nil {
-		return use.itself.path, use.itself.at.Start
+	e := use.itself
+	if e == nil {
+		e = a.g.edges.at(use.edge)
 	}
-	e := a.g.edges.at(use.edge)
 	return a.g.codes.all[e.from].Path, e.at.Start
 }
 
@@ -557,7 +581,7 @@ func (a *arrivals) sorted() iter.Seq[inward] {
 			use := &a.uses[i]
 			var one inward
 			if use.itself != nil {
-				one = *use.itself
+				one = inward{path: a.g.codes.all[use.itself.from].Path, graphEdge: a.g.unpack(use.itself)}
 			} else {
 				one = a.g.inward(use.edge)
 			}

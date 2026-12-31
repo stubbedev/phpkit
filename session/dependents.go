@@ -103,7 +103,7 @@ func (d *dependents) take(path string, by int) {
 func (l *fileUses) read(ctx context.Context) error {
 	g := l.g
 	for code := range g.into.itself {
-		l.outside[code.Path] = struct{}{}
+		l.outside[g.codes.all[code].Path] = struct{}{}
 	}
 	for i, e := range g.edges.all() {
 		if e.end != endCode {

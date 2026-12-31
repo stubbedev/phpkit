@@ -69,7 +69,8 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 			add(graphNamesText, use.from, use.to, use.at)
 		}
 	}
-	for _, r := range g.registered {
+	for _, one := range g.registered {
+		r := *one
 		leads := r.Leads
 		r.Leads = nil
 		add(graphRestText, r)
@@ -77,8 +78,10 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 			add(graphRestText, *leads)
 		}
 	}
-	for _, one := range g.itself {
-		add(graphRestText, one)
+	for path, own := range g.own {
+		for i := range own {
+			add(graphRestText, inward{path: path, graphEdge: g.unpack(&own[i])})
+		}
 	}
 	add(graphRestText, g.missing)
 	add(graphRestText, g.acting)

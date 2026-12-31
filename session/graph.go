@@ -70,7 +70,7 @@ type Graph struct {
 }
 
 func (s *Session) Graph() *Graph {
-	return &Graph{s: s, files: map[string][]edgeRange{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]frameworkFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
+	return &Graph{s: s, files: map[string][]edgeRange{}, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]frameworkFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]fanKey{}}
 }
 
 // Step is code that was reached, By another step from its Node. An entry has itself as By.
@@ -394,6 +394,7 @@ func (g *Graph) Update(c Change) {
 func (g *Graph) forget(path string) {
 	delete(g.files, path)
 	delete(g.told, path)
+	delete(g.own, path)
 	delete(g.texts, path)
 	delete(g.asked, path)
 }
@@ -429,6 +430,7 @@ type fileEdges struct {
 	pieces       []piece
 	// arrays are those of two items, which can be callables.
 	arrays []ast.Array
+	using  []analyzer.Use
 	found  *foundEdges
 }
 
@@ -536,7 +538,8 @@ func (f *fileEdges) node(n ast.Node) {
 			}
 		}
 	}
-	for _, use := range f.seen.Uses(n.ID()) {
+	f.using = f.seen.AppendUses(f.using[:0], n.ID())
+	for _, use := range f.using {
 		f.uses(use, n)
 	}
 }

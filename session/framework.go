@@ -58,10 +58,8 @@ type framework struct {
 	// told is what each file that was read tells. The rest is that of all files, once all are read.
 	told map[string]frameworkFile
 	// registered are the calls that wait for a trigger.
-	registered []registeredCall
-	// itself are the calls that need no code.
-	itself []inward
-	joined bool
+	registered []*registeredCall
+	joined     bool
 	// acting are the files that do more than declare and return something.
 	acting []string
 	// missing are the calls of what the project does not have.
@@ -88,7 +86,6 @@ type asking struct {
 type frameworkFile struct {
 	registered []registeredCall
 	asked      []asking
-	itself     []inward
 	acts       bool
 	missing    []Call
 }
@@ -297,10 +294,10 @@ func (f *fileEdges) calls(rules *calling.Reader, calls []calling.Call, found *fr
 			switch {
 			case call.Runs == (calling.Target{}):
 			case call.Itself && call.On == (calling.Subject{}):
-				found.itself = append(found.itself, inward{path: path, graphEdge: e})
+				f.found.itself = append(f.found.itself, f.found.pack(e))
 			case call.Itself && rules.MayTrigger(call.Kind, call.On):
 				e.certainty = max(e.certainty, Possible)
-				found.itself = append(found.itself, inward{path: path, graphEdge: e})
+				f.found.itself = append(f.found.itself, f.found.pack(e))
 			case !call.Itself:
 				f.prefer(of, e)
 			}
@@ -378,12 +375,13 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 // registers takes what a file tells of a framework.
 func (g *Graph) registers(path string, found frameworkFile) {
 	if found.tells() {
+		found.registered = slices.Clone(found.registered)
 		g.told[path] = found
 	}
 }
 
 func (f *frameworkFile) tells() bool {
-	return f.acts || len(f.registered)+len(f.asked)+len(f.itself)+len(f.missing) > 0
+	return f.acts || len(f.registered)+len(f.asked)+len(f.missing) > 0
 }
 
 // rendersNamed tells whether the file names a template to render.
@@ -393,14 +391,15 @@ func (f *frameworkFile) rendersNamed() bool {
 
 // gather brings together what the files tell.
 func (g *Graph) gather(paths []string) {
-	g.registered, g.itself, g.missing, g.acting = nil, nil, nil, nil
+	g.registered, g.missing, g.acting = nil, nil, nil
 	for _, path := range paths {
 		told, ok := g.told[path]
 		if !ok {
 			continue
 		}
-		g.registered = append(g.registered, told.registered...)
-		g.itself = append(g.itself, told.itself...)
+		for i := range told.registered {
+			g.registered = append(g.registered, &told.registered[i])
+		}
 		g.missing = append(g.missing, told.missing...)
 		if told.acts {
 			g.acting = append(g.acting, path)
@@ -450,7 +449,7 @@ func (g *Graph) join() {
 
 // joining finds what triggers run, each kind and subject once.
 type joining struct {
-	byKind  [calling.NumKinds][]registeredCall
+	byKind  [calling.NumKinds][]*registeredCall
 	below   func(class, of string) bool
 	answers map[calling.Trigger]*fan
 }
@@ -518,8 +517,10 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 			calls = append(calls, Call{Location{r.path, r.At}, r.Kind, r.On, r.to, r.Certainty})
 		}
 	}
-	for _, one := range g.itself {
-		add(one.path, one.graphEdge)
+	for path, own := range g.own {
+		for i := range own {
+			add(path, g.unpack(&own[i]))
+		}
 	}
 	for i, e := range g.edges.all() {
 		if e.by == Framework && e.on == 0 && e.end == endCode {
@@ -610,8 +611,10 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 			entries = append(entries, file)
 		}
 	}
-	for _, one := range g.itself {
-		entries = append(entries, one.to)
+	for _, own := range g.own {
+		for _, one := range own {
+			entries = append(entries, g.codes.all[one.to])
+		}
 	}
 	for i, e := range g.edges.all() {
 		if e.by != Framework {
