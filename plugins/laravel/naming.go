@@ -9,6 +9,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -22,7 +23,6 @@ const (
 	viewsDir      = "views"
 	langVendorDir = "vendor"
 	frameworkLang = "src/Illuminate/Translation/lang"
-	envFile       = ".env"
 	envExample    = ".env.example"
 
 	jsonExtension = ".json"
@@ -162,7 +162,7 @@ func (app *App) names(fsys fs.FS, templates templateNames) naming.Names {
 			return inPHP(path, text, func(f *phpfile.File) { translations(f, shipped, add) })
 		}},
 		naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
-			return []string{filepath.Join(root, envFile), filepath.Join(root, envExample)}, nil
+			return []string{filepath.Join(root, plugins.EnvironmentFile), filepath.Join(root, envExample)}, nil
 		}, Read: naming.Variables},
 		naming.Files{Kind: naming.Component, List: func() ([]string, error) { return templates.packaged(fsys, app.installed.Autoload) }, Read: func(path string, text naming.Text, add naming.Add) error {
 			return inPHP(path, text, func(f *phpfile.File) { templates.inClasses(f, add) })

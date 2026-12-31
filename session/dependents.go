@@ -333,5 +333,9 @@ func (s Symbol) Qualified() string {
 	return s.Class + token.TextDoubleColon + s.Name
 }
 
+// Environment gives patterns, as fs.Glob takes them in the directory of the project, of the files that set it up on one
+// machine, such as .env. Version control mostly leaves them out, and what is not there now may come to be.
+func (s *Session) Environment() []string { return slices.Clone(s.environment) }
+
 // Templates gives the template languages of the project, as changes.Of asks for.
 func (s *Session) Templates() plugins.Templates { return s.templates.Templates }

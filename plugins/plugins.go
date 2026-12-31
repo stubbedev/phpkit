@@ -23,6 +23,11 @@ import (
 )
 
 const (
+	// EnvironmentFile holds environment variables in many frameworks, and EnvironmentFiles matches it with
+	// those for one environment, such as .env.testing.
+	EnvironmentFile  = ".env"
+	EnvironmentFiles = EnvironmentFile + "*"
+
 	errPackages = "reading the installed packages of %s: %w"
 	errPlugin   = "%s: %w"
 )
@@ -77,9 +82,12 @@ type Facts struct {
 	Classes func(*project.Index) project.ClassSource
 	// Extend is asked for the analyzer's extensions again after every update,
 	// and must not change the codebase.
-	Extend    Extend
-	Names     naming.Names
-	Templates Templates
+	Extend Extend
+	Names  naming.Names
+	// Environment are patterns, as fs.Glob takes them in the directory of the project, of the files that set
+	// it up on one machine. Version control mostly leaves them out, and they may not be there.
+	Environment []string
+	Templates   Templates
 	// Calls tells what the framework runs without a call being written.
 	Calls calling.Rules
 	// Tests reads the tests that the library runs, nothing when it runs none.
@@ -207,6 +215,18 @@ func (p Plugin) Running(calls calling.Rules) Plugin {
 	p.Discover = func(to Project) (Facts, error) {
 		facts, err := discover(to)
 		facts.Calls = calls
+		return facts, err
+	}
+	return p
+}
+
+// SetUpBy adds what sets up the project on one machine, for a plugin whose Discover does not tell it, by the patterns
+// of Facts.Environment.
+func (p Plugin) SetUpBy(patterns ...string) Plugin {
+	discover := p.Discover
+	p.Discover = func(to Project) (Facts, error) {
+		facts, err := discover(to)
+		facts.Environment = append(facts.Environment, patterns...)
 		return facts, err
 	}
 	return p

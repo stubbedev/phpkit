@@ -10,6 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/servicecalls"
 	"github.com/stubbedev/phpkit/internal/yaml"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
@@ -18,7 +19,6 @@ import (
 const (
 	configDir       = "config"
 	translationsDir = "translations"
-	envPattern      = ".env*"
 	environmentKey  = "when@"
 	routesName      = "routes"
 	keyPath         = "path"
@@ -107,7 +107,7 @@ func names(fsys fs.FS, root string) naming.Names {
 			{Kind: naming.Translation, List: naming.Listing(fsys, translations, yamlExtension, ymlExtension), Read: inYAML(func(doc yaml.Node, add naming.Add) { messages(token.TextNone, doc, add) })},
 			{Kind: naming.Translation, List: naming.Listing(fsys, translations, xliffExtension, xliffLongExtension), Read: xliffSources},
 			{Kind: naming.Environment, List: func() ([]string, error) {
-				found, err := fs.Glob(fsys, hostfs.Name(filepath.Join(root, envPattern)))
+				found, err := fs.Glob(fsys, hostfs.Name(filepath.Join(root, plugins.EnvironmentFiles)))
 				for i, path := range found {
 					found[i] = filepath.Join(root, filepath.Base(path))
 				}

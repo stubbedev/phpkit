@@ -8,5 +8,5 @@ const (
 )
 
 func Plugin() plugins.Plugin {
-	return plugins.Framework(name, Discover, packageFramework).Reading(Reads)
+	return plugins.Framework(name, Discover, packageFramework).Reading(Reads).SetUpBy(plugins.EnvironmentFile)
 }

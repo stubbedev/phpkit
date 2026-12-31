@@ -9,6 +9,9 @@ import (
 const (
 	name        = "drupal"
 	packageCore = "drupal/core"
+
+	siteSettings    = "sites/*/settings*.php"
+	webSiteSettings = "*/" + siteSettings
 )
 
 // Plugin adds a Drupal site. A project that installs the core and has no site around it, as
@@ -30,5 +33,5 @@ func Plugin() plugins.Plugin {
 			return plugins.Facts{}, err
 		}
 		return plugins.Facts{Sources: sources, Extend: app.Extend, Calls: app.Calls(p)}, nil
-	}}
+	}}.SetUpBy(siteSettings, webSiteSettings)
 }

@@ -7,6 +7,8 @@ const (
 	packageCore      = "johnpbloch/wordpress-core"
 	packageFull      = "roots/wordpress-full"
 	packageNoContent = "roots/wordpress-no-content"
+
+	configFile = "wp-config.php"
 )
 
 func Plugin() plugins.Plugin {
@@ -20,5 +22,5 @@ func Plugin() plugins.Plugin {
 			return plugins.Facts{}, err
 		}
 		return plugins.Facts{Declared: stubs, Excludes: app.Excludes(), LoadOrder: app.LoadOrder(), Extend: app.Extend, Calls: calls()}, nil
-	}}
+	}}.SetUpBy(plugins.EnvironmentFile, configFile)
 }

@@ -41,6 +41,7 @@ const (
 	labelBase         = "base"
 	separator         = " "
 	errSelected       = "%q installed, with %q, without %q: selected %q, want %q"
+	environments      = "testdata/environment.txt"
 	errUnknown        = "no plugin is named %s"
 )
 
@@ -164,6 +165,20 @@ func TestSessionReportsWhatTheHandWiredPluginDoes(t *testing.T) {
 			golden.Check(t, f.golden, f.report(t, root, s))
 		})
 	}
+}
+
+func TestEnvironment(t *testing.T) {
+	var lines []string
+	for _, f := range fixtures(t) {
+		root := f.root(t)
+		p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
+		s, err := session.Open(p, f.config(root), f.plugin.Always())
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines = append(lines, strings.Join(append([]string{f.plugin.Name}, s.Environment()...), separator)+token.TextNewline)
+	}
+	golden.Check(t, environments, strings.Join(slices.Compact(lines), token.TextNone))
 }
 
 func installed(names string) []composer.Package {

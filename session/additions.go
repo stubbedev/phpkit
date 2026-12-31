@@ -22,6 +22,8 @@ type additions struct {
 	templates templates
 	calls     []calling.Rules
 	runners   []tests.Runner
+	// environment are the patterns of plugins.Facts.
+	environment []string
 }
 
 func combine(sources []string, found []plugins.Facts) additions {
@@ -33,6 +35,7 @@ func combine(sources []string, found []plugins.Facts) additions {
 		further = append(further, facts.Sources...)
 		excludes = append(excludes, facts.Excludes...)
 		out.names = append(out.names, facts.Names)
+		out.environment = append(out.environment, facts.Environment...)
 		out.calls = append(out.calls, facts.Calls)
 		out.templates.Templates = append(out.templates.Templates, facts.Templates...)
 		for _, t := range facts.Templates {

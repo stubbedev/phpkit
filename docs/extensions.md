@@ -115,6 +115,9 @@ analyzer extensions for a codebase. A session does the rest. Every package under
 - `Plugin.Reads(src)`, where a plugin has it, tells whether discovery reads a
   source with that text. Keep the answer per file and leave the others out of
   `Project.Sources`; serve text already in memory through `Project.Host.FS`.
+- `Facts.Environment` has patterns of the files that set up the project on one
+  machine, such as `.env`, which version control mostly leaves out. `SetUpBy`
+  adds them to a plugin, and `Session.Environment` gives those of all plugins.
 
 ### What each App lists
 

@@ -14,5 +14,5 @@ func Plugin(options ...Option) plugins.Plugin {
 			return plugins.Facts{}, err
 		}
 		return plugins.Facts{Extend: app.Extend, Names: names(p.Host.FS, p.Autoload.Dir()), Calls: app.calls(p)}, nil
-	}, Reads: Reads}
+	}, Reads: Reads}.SetUpBy(plugins.EnvironmentFiles)
 }

@@ -1,0 +1,15 @@
+assert
+cakephp config/.env config/app_local.php
+codeigniter .env
+doctrine
+drupal sites/*/settings*.php */sites/*/settings*.php
+laminas config/autoload/*.php
+laravel .env*
+magento app/etc/*.php
+mockery
+nette config/*.neon app/config/*.neon
+phpunit
+prophecy
+symfony .env*
+wordpress .env wp-config.php
+yii .env config/*-local.php */config/*-local.php
