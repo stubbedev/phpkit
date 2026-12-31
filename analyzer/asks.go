@@ -6,15 +6,23 @@ import "github.com/stubbedev/phpkit/codex"
 type Ask uint8
 
 const (
-	// AskWhatBodiesDo asks for what codex.Member.Body gives.
-	AskWhatBodiesDo Ask = iota
-	// AskBodies asks for any of the bodies themselves, and AskBody for that of a member or function that the codebase was
+	// The first asks are those of AskPart. AskBodies asks for any of the bodies themselves, and AskBody for that of a member or function that the codebase was
 	// asked for.
-	AskBodies
+	AskBodies = Ask(codex.BodyParts) + iota
 	AskBody
+	// AskDemands, AskDeepDemands, AskStatics and AskFollowed ask for what BodyAnswers has of the body of a member or function,
+	// which a body that does something else may still answer alike. Deep demands are those that are asked for while so many
+	// other bodies are walked that some of what the body calls is left out.
+	AskDemands
+	AskDeepDemands
+	AskStatics
+	AskFollowed
 	// AskInferred asks for what is inferred from the bodies.
 	AskInferred
 )
+
+// AskPart is what asks for a part of what the bodies do.
+func AskPart(part codex.BodyPart) Ask { return Ask(part) }
 
 // Asker is what of a file rests on what it asks for.
 type Asker uint8
@@ -74,7 +82,7 @@ func (a *Analyzer) infersFrom(of *codex.File) func() {
 func (a *Analyzer) infers() bool { return a.inferred.reading != nil || a.following != nil }
 
 // ReadsBodies and ReadsMembers make the analyzer a codex.Reader.
-func (a *Analyzer) ReadsBodies(of *codex.File) { a.ask(of, AskWhatBodiesDo) }
+func (a *Analyzer) ReadsBodies(of *codex.File, part codex.BodyPart) { a.ask(of, AskPart(part)) }
 
 func (a *Analyzer) ReadsMembers(of codex.ClassLike, members int) {
 	a.siblingsRead += members

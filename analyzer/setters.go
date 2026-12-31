@@ -83,7 +83,7 @@ func (w *setterWalk) collect(look codex.Lookup) bool {
 		}
 	}
 	w.through = append(w.through, m)
-	if m.Body(w.a).Flags()&codex.ReturnsThis == 0 && w.a.returnsThisOn(w.class, look, nil) {
+	if !m.Returned(w.a).This() && w.a.returnsThisOn(w.class, look, nil) {
 		for passed := range m.Body(w.a).PassesThroughChain() {
 			if !w.pass(look, passed, callees) {
 				return false
@@ -210,14 +210,14 @@ const longestReturned = 16
 func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup, through []codex.Member) bool {
 	a.returnsFollowed++
 	m := look.Member()
-	if m.Body(a).Flags()&codex.ReturnsThis != 0 {
+	if m.Returned(a).This() {
 		return true
 	}
 	if m.Flags()&symbols.Static != 0 || len(through) == longestReturned || slices.Contains(through, m) {
 		return false
 	}
 	chained := false
-	for name := range m.Body(a).ReturnedChain() {
+	for name := range m.Returned(a).Chain() {
 		called, ok := a.methodCalledFrom(k, look, name)
 		if !ok || called.Member().Flags()&symbols.Static != 0 || !a.dispatchedFrom(k, look, called) || !a.returnsThisOn(k, called, append(through, m)) {
 			return false

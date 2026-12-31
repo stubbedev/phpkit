@@ -135,6 +135,13 @@ func (a *Asks) add(k ask) {
 	}
 }
 
+// Add adds what others were asked for.
+func (a *Asks) Add(others *Asks) {
+	for _, k := range others.Sorted() {
+		a.add(ask(k))
+	}
+}
+
 func (a *Asks) has(k ask) bool {
 	k = max(k, 1)
 	return len(a.table) > 0 && a.table[placeOf(a.table, k)] != 0 || a.keptHas(k)
@@ -269,7 +276,7 @@ type Reader interface {
 // declares.
 type Unnoted struct{}
 
-func (Unnoted) ReadsBodies(*File)           {}
+func (Unnoted) ReadsBodies(*File, BodyPart) {}
 func (Unnoted) ReadsMembers(ClassLike, int) {}
 
 func (c *Codebase) ReadsMembers(of ClassLike, _ int) {

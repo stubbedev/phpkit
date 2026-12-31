@@ -526,7 +526,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 						if name != token.TextNone {
 							s.lambdaCalled = add(s.lambdaCalled, name)
 						}
-						flags |= called & (WritesUnnamed | CallsNamedClass)
+						flags |= called & (WritesUnnamed | namesClasses)
 					}
 					return true
 				})
@@ -575,7 +575,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 	case !returnsThis || returnsOther:
 		s.chained = s.chained[:0]
 	case len(s.chained) == 0:
-		flags |= ReturnsThis
+		flags |= givesItsObject
 	}
 	kept := func(names []text) list {
 		first := len(s.f.bodyNames)
@@ -732,7 +732,7 @@ func (m chainedMethods) settle(chained int) {
 	}
 	c.returnsThis = true
 	method := &m.members[c.member-m.first]
-	method.bodyFlags |= ReturnsThis
+	method.bodyFlags |= givesItsObject
 	if method.body > 0 {
 		m.ownChained(m.f.bodies[method.body-1].handed)
 	}
@@ -750,7 +750,7 @@ func (m chainedMethods) returnsThis(name string) bool {
 	if chained, ok := slices.BinarySearchFunc(m.chainedBy, i+m.first, func(c chainedReturn, member int) int { return c.member - member }); ok {
 		m.settle(chained)
 	}
-	return method.bodyFlags&ReturnsThis != 0
+	return method.bodyFlags&givesItsObject != 0
 }
 
 // OnlyReadsIn tells whether code changes nothing outside of itself and calls nothing.
@@ -1008,7 +1008,7 @@ func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {
 	case ParentNamed(call.Class(), s.source()):
 		return token.TextNone, RunsOutside | WritesUnnamed
 	}
-	return token.TextNone, RunsOutside | CallsNamedClass
+	return token.TextNone, RunsOutside | namesClasses
 }
 
 func runsUnnamed(n ast.Node) bool {

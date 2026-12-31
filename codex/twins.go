@@ -19,7 +19,7 @@ func Twins(x, y ClassLike, by Reader, calls func(x, y Member) bool) bool {
 }
 
 // onlyPassing says what a method does with the parameters it passes on.
-const onlyPassing = CallsNamedClass | LendsToCalls
+const onlyPassing = namesClasses | LendsToCalls
 
 type twins struct{ f, g *File }
 
@@ -71,7 +71,7 @@ func (t twins) signature(x, y signatureRecord) bool {
 }
 
 func (t twins) body(x, y Member, by Reader, calls func(x, y Member) bool) bool {
-	b, c := x.Body(by), y.Body(by)
+	b, c := x.wholeBody(by), y.wholeBody(by)
 	p, q := b.r(), c.r()
 	same := b.sameNames(c, p.writes, q.writes) && b.sameNames(c, p.lambdaWrites, q.lambdaWrites) && b.sameNames(c, p.parentCalls, q.parentCalls) && b.sameNames(c, p.lent, q.lent) && b.sameNames(c, p.chained, q.chained)
 	return same && (b.sameNames(c, p.calls, q.calls) && b.sameNames(c, p.lambdaCalls, q.lambdaCalls) || !token.EqualFoldASCII(x.Name(), token.TextConstructor) && calls(x, y))

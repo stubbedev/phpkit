@@ -101,7 +101,7 @@ func (u *staticUses) reset() {
 
 // staticPlace gives the place of a body, and none for one that is known to write nothing.
 func (a *Analyzer) staticPlace(d declared) (int32, bool) {
-	if a.cb.Builtin(d.member.File()) || d.member.Body(a).OnlyReadsAlone() {
+	if a.cb.Builtin(d.member.File()) || d.member.OnlyReadsAlone(a) {
 		return 0, false
 	}
 	a.readsTwin(d.member.File())
@@ -126,7 +126,7 @@ func (a *Analyzer) staticBodyRead(at int32) {
 		return
 	}
 	b := u.bodies[at]
-	site, ok := a.siteOf(b.declared())
+	site, ok := a.siteFor(b.declared(), AskStatics)
 	if !ok {
 		u.bodies[at].read = true
 		return

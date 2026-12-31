@@ -32,7 +32,6 @@ const (
 	askedProperty = "property"
 	askedConstant = "constant"
 	askedCase     = "case"
-	askedBody     = "Body"
 	askedCode     = "Code"
 	askedSigned   = "Signature"
 	plainValue    = "%v"
@@ -493,7 +492,7 @@ func (t told) concernedBy(changed codex.Changed) bool {
 // reading keeps nothing of the bodies that are read, which Config.Asked is told of.
 type reading struct{ *codex.Codebase }
 
-func (reading) ReadsBodies(*codex.File) {}
+func (reading) ReadsBodies(*codex.File, codex.BodyPart) {}
 
 // round asks one version of the codebase, each question by itself.
 type round struct {
@@ -792,12 +791,17 @@ func (r *round) fields(to *strings.Builder, v reflect.Value) {
 	}
 }
 
+// readsBody tells whether a method tells of what a body does.
+func readsBody(method reflect.Type) bool {
+	return slices.Contains(slices.Collect(method.Ins()), reflect.TypeFor[codex.BodyReader]())
+}
+
 // telling gives the methods that tell of a value without being told anything.
 func (r *round) telling(of reflect.Type) []*askable {
 	all, known := r.tells[of]
 	if !known {
 		for m := range of.Methods() {
-			if len(taken(m.Type)) == 1 && m.Name != askedBody && m.Name != askedCode && m.Name != askedSigned {
+			if len(taken(m.Type)) == 1 && !readsBody(m.Type) && m.Name != askedCode && m.Name != askedSigned {
 				all = append(all, askableOf(m))
 			}
 		}

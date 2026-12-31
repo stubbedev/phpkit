@@ -51,10 +51,13 @@ func followedKeyOf(d declared) followedKey {
 func (a *Analyzer) followed(d declared) types.Type {
 	key := followedKeyOf(d)
 	if t, ok := a.followedReturns[key]; ok {
+		a.followedBack = a.followedBack || slices.Contains(a.followingReturns, key)
 		return t
 	}
 	a.followedReturns[key] = types.Type{}
+	a.followingReturns = append(a.followingReturns, key)
 	t := a.follow(d)
+	a.followingReturns = a.followingReturns[:len(a.followingReturns)-1]
 	a.followedReturns[key] = t
 	return t
 }
@@ -64,7 +67,7 @@ func (a *Analyzer) follow(d declared) types.Type {
 	if !a.readable(file) {
 		return types.Type{}
 	}
-	defer a.enterMember(d.member)()
+	defer a.enterMemberFor(d.member, AskFollowed)()
 	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {

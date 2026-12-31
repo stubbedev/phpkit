@@ -490,7 +490,7 @@ func ownCalls(body codex.Body) calledNames { return calledNames{body: body, of: 
 func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup, in *codex.File) calledNames {
 	calls := ownCalls(look.Member().Body(a))
 	sets, gets := a.writesThrough(class, token.TextSet), a.writesThrough(class, token.TextGet)
-	if calls.body.Flags()&codex.CallsNamedClass != 0 && a.mayNameOwnClass(class, look) && (in == nil || in == look.Member().File()) {
+	if a.mayNameOwnClass(class, look) && (in == nil || in == look.Member().File()) && look.Member().CallsNamedClass(a) {
 		calls.more = slices.Clip(a.calleeWritesAnalysed(class, look).named)
 	}
 	if sets && writesUndeclared(class, calls.body) {

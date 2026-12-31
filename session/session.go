@@ -54,12 +54,14 @@ type Session struct {
 	codebase *codex.Codebase
 	at       map[string]uint32
 	// listed are the files that at has, until it has others.
-	listed   atomic.Pointer[listing]
-	files    []file
-	free     []uint32
-	asked    askedFor
-	extended *codex.Asks
-	pool     *analyzers
+	listed atomic.Pointer[listing]
+	files  []file
+	free   []uint32
+	asked  askedFor
+	// answering is told of all that analyzers ask while an update finds what others learn from a file.
+	answering func(analyzer.Asked)
+	extended  *codex.Asks
+	pool      *analyzers
 	// provers are the analyzers of InspectProving, made once they are asked for.
 	provers func() *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
@@ -453,15 +455,19 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 	if err := errors.Join(errs...); err != nil {
 		return Change{}, err
 	}
+	learning, err := s.newAnswering(len(gone) + len(paths))
+	if err != nil {
+		return Change{}, err
+	}
 	all := newUpdates()
 	s.locked(func() {
 		for _, path := range gone {
 			if _, held := s.index.Table(path); held {
-				all.add(s.renewed(path, scanned{}, func() []string { return s.unset(path) }))
+				all.add(s.renewed(path, scanned{}, learning, func() []string { return s.unset(path) }))
 			}
 		}
 		for i, path := range paths {
-			all.add(s.renewed(path, read[i], func() []string { return s.set(path, read[i]) }))
+			all.add(s.renewed(path, read[i], learning, func() []string { return s.set(path, read[i]) }))
 		}
 		all.Files = slices.DeleteFunc(all.Files, func(path string) bool { return !s.analysed(path) })
 		slices.Sort(all.Files)

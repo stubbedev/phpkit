@@ -139,8 +139,11 @@ func (a *Analyzer) enterFile(f *codex.File) func() {
 }
 
 // enterMember is enterFile for who reads the body of a member alone.
-func (a *Analyzer) enterMember(m codex.Member) func() {
-	a.ask(m.File(), AskBody)
+func (a *Analyzer) enterMember(m codex.Member) func() { return a.enterMemberFor(m, AskBody) }
+
+// enterMemberFor is enterMember for who gets an answer from the body.
+func (a *Analyzer) enterMemberFor(m codex.Member, ask Ask) func() {
+	a.ask(m.File(), ask)
 	return a.turnTo(m.File())
 }
 

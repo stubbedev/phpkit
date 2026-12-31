@@ -47,7 +47,7 @@ func (c calleeWrites) writes(property string) bool {
 
 func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites {
 	m := look.Member()
-	if !m.Body(a).LendsProperties() && m.Body(a).Flags()&codex.CallsNamedClass == 0 {
+	if !m.Body(a).LendsProperties() && !m.CallsNamedClass(a) {
 		return calleeWrites{}
 	}
 	a.readsTwin(m.File())
@@ -89,11 +89,15 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 }
 
 func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool) {
+	return a.methodSiteFor(k, look, AskBody)
+}
+
+func (a *Analyzer) methodSiteFor(k codex.Class, look codex.Lookup, ask Ask) (bodySite, bool) {
 	declaring, ok := a.cb.Class(look.Declaring().Name())
 	if !ok {
 		return bodySite{}, false
 	}
-	site, tree, ok := a.siteIn(k, declaring, AskBody)
+	site, tree, ok := a.siteIn(k, declaring, ask)
 	if ok {
 		site.member = look.Member()
 		site.body = declarationAt[ast.Method](tree, site.member.Span()).Body().Node()
@@ -114,16 +118,20 @@ func (a *Analyzer) siteIn(k, declaring codex.Class, ask Ask) (site bodySite, tre
 	return bodySite{ownedBy: siteOwner{class: k, declaring: declaring}, src: src}, in.Tree, true
 }
 
-func (a *Analyzer) siteOf(d declared) (bodySite, bool) {
+func (a *Analyzer) siteOf(d declared) (bodySite, bool) { return a.siteFor(d, AskBody) }
+
+// siteFor is siteOf for who gets an answer from the body.
+func (a *Analyzer) siteFor(d declared, ask Ask) (bodySite, bool) {
 	m := d.member
 	if !a.followable(m.File()) {
 		return bodySite{}, false
 	}
 	if d.kind != FunctionCall {
-		site, ok := a.methodSite(d.class, d.look)
+		site, ok := a.methodSiteFor(d.class, d.look, ask)
 		return site, ok && !site.body.IsNil()
 	}
-	in := a.memberInput(m)
+	a.ask(m.File(), ask)
+	in := a.inferredInput(m.File())
 	site := bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}}
 	return site, !site.body.IsNil()
 }

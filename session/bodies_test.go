@@ -2,16 +2,23 @@ package session_test
 
 import (
 	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -19,6 +26,10 @@ const (
 	bodyEnds         = "}"
 	mostBodyFiles    = 6
 	mostBodiesOfFile = 4
+	answeringSteps   = "answeringsteps.txt"
+	answeringFound   = "testdata/answering.txt"
+	markText         = "/* %s */"
+	lineAnalysed     = "%s: %s"
 	msgBodiesChanged = "%d bodies were changed, and %d of %d analyses made again"
 )
 
@@ -27,7 +38,7 @@ var otherBodies = strings.Split(otherBodiesText, bodySeparator)
 
 const (
 	bodySeparator   = "|"
-	otherBodiesText = " $added = 1; | return null; | throw new \\LogicException(); | exit; | $this->added = 1; | /* one more */ | /** @var never $this */ |"
+	otherBodiesText = " $added = 1; | return null; | throw new \\LogicException(); | exit; | $this->added = 1; | \\strlen('added'); | self::$added = 1; /* one more */ | /* one more */ | /** @var never $this */ |"
 )
 
 // bodyPlaces gives the members and functions of a file that have a body, by where the text of that begins and ends.
@@ -101,7 +112,7 @@ func TestChangedBodies(t *testing.T) {
 				edits, analysed = edits+1, analysed+len(change.Files)
 				issuesOf(t, s, change.Files, found)
 				g.Update(change)
-				compareWithNew(t, name, root, plugins.Source{Path: path, Src: version}, g, found)
+				compareWithNew(t, name, root, []plugins.Source{{Path: path, Src: version}}, g, found)
 			}
 			change, err := s.Update([]plugins.Source{{Path: path, Src: src}}, nil)
 			if err != nil {
@@ -114,13 +125,13 @@ func TestChangedBodies(t *testing.T) {
 	})
 }
 
-func compareWithNew(t *testing.T, name string, root project.Root, edited plugins.Source, g *session.Graph, found map[string][]string) {
+func compareWithNew(t *testing.T, name string, root project.Root, edited []plugins.Source, g *session.Graph, found map[string][]string) {
 	t.Helper()
 	fresh, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
 	if err != nil {
 		t.Fatal(name, err)
 	}
-	if _, err := fresh.Update([]plugins.Source{edited}, nil); err != nil {
+	if _, err := fresh.Update(edited, nil); err != nil {
 		t.Fatal(name, err)
 	}
 	want := map[string][]string{}
@@ -141,4 +152,58 @@ func compareWithNew(t *testing.T, name string, root project.Root, edited plugins
 	if !slices.Equal(has, wanted) {
 		t.Errorf(errUpdatedDiffers, name, only(has, wanted), only(wanted, has))
 	}
+}
+
+// TestCallersThatLearnTheSame gives bodies code that others learn from or do not, and shows which files are analysed again.
+// What is known then is what a project that is opened anew knows.
+func TestCallersThatLearnTheSame(t *testing.T) {
+	root := locatedAt(t, answeringRoot)
+	s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found, g := map[string][]string{}, s.Graph()
+	issuesOf(t, s, s.Files(), found)
+	if _, err := session.GraphText(t.Context(), g); err != nil {
+		t.Fatal(err)
+	}
+	put := map[string]map[string]string{}
+	var lines []string
+	for _, step := range casefile.Read(t, answeringSteps) {
+		name := strings.Join(step, separator)
+		if put[step[0]] == nil {
+			put[step[0]] = map[string]string{}
+		}
+		put[step[0]][step[1]] = step[2]
+		var edited []plugins.Source
+		for _, file := range slices.Sorted(maps.Keys(put)) {
+			path := filepath.Join(root.Dir, file)
+			src, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			version := string(src)
+			for _, mark := range slices.Sorted(maps.Keys(put[file])) {
+				at := fmt.Sprintf(markText, mark)
+				if !strings.Contains(version, at) {
+					t.Fatal(name)
+				}
+				version = strings.Replace(version, at, at+put[file][mark], 1)
+			}
+			edited = append(edited, plugins.Source{Path: path, Src: version})
+		}
+		change, err := s.Update(edited[slices.IndexFunc(edited, func(e plugins.Source) bool { return e.Path == filepath.Join(root.Dir, step[0]) }):][:1], nil)
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		issuesOf(t, s, change.Files, found)
+		g.Update(change)
+		compareWithNew(t, name, root, edited, g, found)
+		files := make([]string, len(change.Files))
+		for i, path := range change.Files {
+			files[i] = codextest.Rel(t, root.Dir, path)
+		}
+		lines = append(lines, fmt.Sprintf(lineAnalysed, name, strings.Join(files, separator)))
+	}
+	golden.Check(t, answeringFound, strings.Join(lines, token.TextNewline))
 }

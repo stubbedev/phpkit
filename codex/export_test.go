@@ -4,8 +4,8 @@ import "reflect"
 
 // WithoutEach takes each kind of fact in turn from what is held of the body, and gives it back
 // once visit is done. Held tells whether the body had any of it.
-func (b Body) WithoutEach(visit func(fact string, held bool)) {
-	facts := reflect.ValueOf(b.r()).Elem()
+func (m Member) WithoutEach(visit func(fact string, held bool)) {
+	facts := reflect.ValueOf(Body{m}.r()).Elem()
 	for i := range facts.NumField() {
 		fact := (*list)(facts.Field(i).Addr().UnsafePointer())
 		held := *fact

@@ -1,0 +1,96 @@
+# A file of the project, the mark in it behind which code is put, and that code. What an earlier step put there goes.
+src/Base.php takes `$added = 1;`
+src/Base.php takes `\intdiv($value, 1);`
+src/Base.php takes `\intdiv($value, 1); $added = 1;`
+src/Base.php takes `Helper::needs($value);`
+src/Helper.php needs `$added = 1;`
+src/Helper.php needs `\intdiv($value, 1);`
+src/Helper.php needs `throw new \LogicException();`
+src/Helper.php needs ``
+src/Base.php takes ``
+src/Base.php taken `$added = 1;`
+src/Base.php taken `Helper::needs($value);`
+src/Helper.php needs `\intdiv($value, 1);`
+src/Helper.php needs ``
+src/Base.php taken `exit;`
+src/Base.php taken ``
+src/Base.php again `if ($depth > 0) { again($value, $depth - 1); }`
+src/Base.php again `if ($depth > 0) { again($value, $depth - 1); } \intdiv($value, 1);`
+src/Base.php again `Helper::needs($value); again($value, 0);`
+src/Helper.php needs `again($value, 1);`
+src/Helper.php needs `again($value, 1); \intdiv($value, 1);`
+src/Helper.php needs ``
+src/Base.php again `if ($depth > 5) { return; } again($value, $depth + 1); \intdiv($value, 1);`
+src/Base.php again `if ($depth > 5) { return; } again($value, $depth + 1);`
+src/Base.php again `Helper::needs($value);`
+src/Helper.php needs `\strlen($value); taken($value);`
+src/Base.php taken `Helper::resets(); Helper::made(); \intdiv($value, 1);`
+src/Base.php taken ``
+src/Helper.php needs ``
+src/Base.php again ``
+src/Base.php runs `$added = 1;`
+src/Base.php runs `self::$count = 3;`
+src/Base.php runs `self::$name = null;`
+src/Base.php runs `Helper::resets();`
+src/Helper.php resets `$added = 1;`
+src/Helper.php resets `Base::$name = null;`
+src/Helper.php resets `Base::$count++;`
+src/Helper.php resets ``
+src/Base.php runs `$resets = static fn () => self::$name = null; $resets();`
+src/Base.php runs ``
+src/Base.php gives `$added = 1;`
+src/Base.php gives `return 'text';`
+src/Base.php gives `return Helper::made();`
+src/Helper.php made `$added = 1;`
+src/Helper.php made `return 'made';`
+src/Helper.php made `return (new Base())->gives();`
+src/Helper.php made ``
+src/Base.php gives ``
+src/Heir.php heir `$added = 1;`
+src/Heir.php heir `return parent::gives();`
+src/Base.php gives `return [];`
+src/Base.php gives ``
+src/Base.php takes `$this->checks($value);`
+src/Base.php takes ``
+src/Base.php takes `Later::needs($value);`
+src/Later.php file `class Later { public static function needs($value): void { \intdiv($value, 1); } }`
+src/Later.php file ``
+src/Base.php takes `Helper::later($value);`
+src/Helper.php later `public static function later($value): void { \intdiv($value, 1); }`
+src/Helper.php later ``
+src/Base.php takes ``
+src/Base.php runs `Helper::made();`
+src/Helper.php resets `Base::$name = null;`
+src/Base.php runs `Helper::resets();`
+src/Base.php runs `$resets = static fn () => self::$count = 4; $resets();`
+src/Base.php runs `$resets = static fn () => self::$name = null; $resets();`
+src/Base.php runs ``
+src/Helper.php resets ``
+src/Base.php gives `return Helper::made();`
+src/Base.php takes `Helper::needs($this->gives());`
+src/Helper.php made `return 'made';`
+src/Helper.php made ``
+src/Base.php takes `$this->nobodys($value);`
+src/Base.php takes `$this->heirs($value);`
+src/Base.php takes ``
+src/Base.php taken `$added = 1;`
+src/Base.php taken `Helper::resets();`
+src/Helper.php resets `exit;`
+src/Helper.php resets ``
+src/Base.php other `return Helper::made();`
+src/Base.php gives `return self::other();`
+src/Base.php gives `$added = 1; return self::other();`
+src/Helper.php made `return 'made';`
+src/Helper.php made ``
+src/Base.php runs `$run = \getenv('RUN');`
+src/Base.php runs `$run = \getenv('RUN'); $run();`
+src/Base.php runs ``
+src/Base.php fluent `$added = 1;`
+src/Base.php fluent `return new static();`
+src/Base.php fluent ``
+src/Base.php touches `$other = $base->fluent(); echo $other->held;`
+src/Base.php touches `$other = $base->fluent(); $other->held = null;`
+src/Base.php touches ``
+src/Heir.php named `$added = 1;`
+src/Heir.php named `Base::drops();`
+src/Heir.php named ``

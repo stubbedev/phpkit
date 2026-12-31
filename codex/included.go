@@ -156,7 +156,7 @@ func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, 
 		if found.File == nil {
 			found.File = f
 		}
-		by.ReadsBodies(f)
+		by.ReadsBodies(f, BodyEffects)
 		if f.scope.flags&WritesUnnamed != 0 {
 			return Included{File: found.File}, false
 		}

@@ -82,9 +82,9 @@ const (
 	RunsOutside
 	LetsThisOut
 	WritesUnnamed
-	ReturnsThis
+	givesItsObject
 	HandsThisOut
-	CallsNamedClass
+	namesClasses
 	LendsToCalls
 	OnlyReads
 	Throws

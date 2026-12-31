@@ -19,6 +19,8 @@ const (
 	msgRefusedArgument = "argument $%s of %s is %s, for which every call fails: %s"
 
 	demandNesting = 4
+	// deepDemands is how many of them are walked where a body that is asked calls others that are hardly looked into.
+	deepDemands = demandNesting - 1
 	// demandWays is how many pairs are kept of what two ways ask.
 	demandWays = 16
 
@@ -388,26 +390,30 @@ func (a *Analyzer) demandsWithin(d declared, outer *demandWalk) []demanded {
 	if known, ok := a.demands[demandsKey{class: key.class, member: key.member, cut: true}]; ok && outer == nil {
 		return known
 	}
-	site, ok := a.siteOf(d)
+	site, ok := a.siteFor(d, outer.question())
 	if !ok {
 		a.demands[key] = nil
 		return nil
 	}
+	asked, cut := a.walkedDemands(d, site, outer)
+	if key.cut = cut != cutsNothing; !key.cut || outer == nil {
+		a.demands[key] = asked
+	} else {
+		outer.cut = max(outer.cut, cut)
+	}
+	return asked
+}
+
+func (a *Analyzer) walkedDemands(d declared, site bodySite, outer *demandWalk) (asked []demanded, cut cutting) {
 	w := a.demandWalk(d, site, outer)
 	defer a.endDemandWalk(w)
 	if generates(site.body) == generatorNo {
 		w.stmts(ast.Narrow[ast.Block](site.body).Stmts())
 	}
-	var asked []demanded
 	if len(w.found) > 0 {
 		asked = slices.Clone(w.found)
 	}
-	if key.cut = w.cut; !w.cut || outer == nil {
-		a.demands[key] = asked
-	} else {
-		outer.cut = true
-	}
-	return asked
+	return asked, w.cut
 }
 
 func (a *Analyzer) demandWalk(d declared, site bodySite, outer *demandWalk) *demandWalk {
@@ -415,7 +421,7 @@ func (a *Analyzer) demandWalk(d declared, site bodySite, outer *demandWalk) *dem
 	if last := len(a.spareDemandWalks) - 1; last >= 0 {
 		w, a.spareDemandWalks = a.spareDemandWalks[last], a.spareDemandWalks[:last]
 	}
-	*w = demandWalk{a: a, site: site, body: d, outer: outer, live: appendValueParams(w.live, d.member), found: w.found}
+	*w = demandWalk{a: a, site: site, body: d, outer: outer, depth: outer.nested() + 1, live: appendValueParams(w.live, d.member), found: w.found}
 	return w
 }
 
@@ -491,22 +497,54 @@ type demandWalk struct {
 	outer *demandWalk
 	live  []string
 	found []demanded
-	// cut tells that something was left out for how deep it lies.
-	cut bool
+	// depth is how many bodies are walked with this one.
+	depth int
+	// cut tells whether something was left out.
+	cut cutting
 	// locals tells how the variables of the body are written, once that is asked.
 	locals map[string]localWrite
 	// toEnd lets it go on where only some runs do, to tell all the ways that code can end.
 	toEnd bool
 }
 
-func (w *demandWalk) leadsBack(m codex.Member) bool {
-	depth := 0
+// cutting is why a walk leaves out what a body asks that is called.
+type cutting uint8
+
+const (
+	cutsNothing cutting = iota
+	// cutsDeep is for one that lies too deep, and cutsBack for one that is walked already.
+	cutsDeep
+	cutsBack
+)
+
+func (w *demandWalk) cuts(m codex.Member) cutting {
 	for at := w; at != nil; at = at.outer {
-		if depth++; at.body.member == m || depth == demandNesting {
-			return true
+		if at.body.member == m {
+			return cutsBack
 		}
 	}
-	return false
+	if w.nested() == demandNesting {
+		return cutsDeep
+	}
+	return cutsNothing
+}
+
+// nested gives how many bodies are walked.
+func (w *demandWalk) nested() int {
+	if w == nil {
+		return 0
+	}
+	return w.depth
+}
+
+// question gives what is asked of a body for the walk.
+func (w *demandWalk) question() Ask { return demandsAt(w.nested()) }
+
+func demandsAt(depth int) Ask {
+	if depth >= deepDemands {
+		return AskDeepDemands
+	}
+	return AskDemands
 }
 
 func (w *demandWalk) stmts(stmts ast.Nodes[ast.Stmt]) ending {
@@ -1286,11 +1324,11 @@ func (a *Analyzer) returnsSurely(d declared, outer *demandWalk) bool {
 	if known, ok := a.surelyReturns[key]; ok {
 		return known
 	}
-	if outer.leadsBack(d.member) {
-		outer.cut = true
+	if cut := outer.cuts(d.member); cut != cutsNothing {
+		outer.cut = max(outer.cut, cut)
 		return false
 	}
-	site, ok := a.siteOf(d)
+	site, ok := a.siteFor(d, outer.question())
 	if !ok {
 		return false
 	}
@@ -1300,8 +1338,8 @@ func (a *Analyzer) returnsSurely(d declared, outer *demandWalk) bool {
 		defer a.endDemandWalk(w)
 		w.toEnd = true
 		comes = w.stmts(ast.Narrow[ast.Block](site.body).Stmts())&^(endGoesOn|endReturns) == 0
-		if !comes && w.cut {
-			outer.cut = true
+		if !comes && w.cut != cutsNothing {
+			outer.cut = max(outer.cut, w.cut)
 			return false
 		}
 	}
@@ -1345,8 +1383,8 @@ func (w *demandWalk) passes(d declared, args ast.ArgList, builtin bool) {
 		if p.Flags()&symbols.ByRef != 0 || !builtin && !native.IsNil() && !strict && w.a.anyOf(native, coercesScalars) {
 			continue
 		}
-		if w.leadsBack(d.member) {
-			w.cut = true
+		if cut := w.cuts(d.member); cut != cutsNothing {
+			w.cut = max(w.cut, cut)
 			continue
 		}
 		for _, asked := range w.a.demandsWithin(d, w) {

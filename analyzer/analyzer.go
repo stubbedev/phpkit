@@ -204,6 +204,9 @@ type Analyzer struct {
 	printfUses       []printfUse
 	spareScans       []*classScan
 	followedReturns  map[followedKey]types.Type
+	// followingReturns are the bodies that are followed now, and followedBack tells that one of them was asked for again.
+	followingReturns []followedKey
+	followedBack     bool
 	followedKeys     map[followedKey]*yieldedKeys
 	delegates        []declared
 	given            map[followedKey]*givenValues
@@ -473,7 +476,7 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 func (a *Analyzer) begin(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.language = TemplateLanguageOf(a.hooks.templates, in.Scan.Path())
-	a.surroundings = a.surroundings.anew()
+	a.surroundings = a.anew()
 	a.asks.own = in.Asks
 	if !a.infers() {
 		a.asks.by, a.asks.asker = in.Scan, Analysis

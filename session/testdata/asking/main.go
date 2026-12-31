@@ -201,7 +201,7 @@ func changed(before, after *session.Session, class string) {
 					continue
 				}
 				given, still := now.Method(look.Member().Name())
-				if !still || !look.Member().Body(codex.Unnoted{}).DoesAs(given.Member().Body(codex.Unnoted{})) {
+				if !still || !look.Member().DoesAs(given.Member()) {
 					fmt.Println("does something else", look.Member().Name())
 				}
 			}

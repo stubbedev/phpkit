@@ -64,17 +64,17 @@ func TestBodies(t *testing.T) {
 	}
 }
 
-func bodyOf(t *testing.T, path, src string) codex.Body {
+func bodyOf(t *testing.T, path, src string) codex.Member {
 	t.Helper()
 	for class := range scan(t, path, src).Classes() {
 		for m := range class.Members(codex.Unnoted{}) {
 			if m.Kind() == symbols.Method && m.Name() == sameBodyMethod {
-				return m.Body(anyone{})
+				return m
 			}
 		}
 	}
 	t.Fatalf(errNoBody, src)
-	return codex.Body{}
+	return codex.Member{}
 }
 
 func TestBodiesThatDoTheSame(t *testing.T) {
@@ -108,7 +108,7 @@ func TestNoFactOfABodyIsLeftOut(t *testing.T) {
 
 type anyone struct{}
 
-func (anyone) ReadsBodies(*codex.File) {}
+func (anyone) ReadsBodies(*codex.File, codex.BodyPart) {}
 
 func describeBodies(f *codex.File) description {
 	var d description
@@ -146,13 +146,13 @@ func describeBodies(f *codex.File) description {
 			if body.Flags()&codex.AsksValues != 0 {
 				d.add(lineAsks)
 			}
-			if body.Flags()&codex.ReturnsThis != 0 {
+			if m.Returned(anyone{}).This() {
 				d.add(lineFluent)
 			}
 			if body.Flags()&codex.ReturnsProperty != 0 {
 				d.add(lineGetter)
 			}
-			if chained := slices.Collect(body.ReturnedChain()); len(chained) > 0 {
+			if chained := slices.Collect(m.Returned(anyone{}).Chain()); len(chained) > 0 {
 				d.add(lineChained, chained)
 			}
 			for stored := range body.Stores() {

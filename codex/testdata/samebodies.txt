@@ -14,3 +14,7 @@
 "return 1;" "return 2;" true
 "return $this;" "return $this->a;" false
 "throw new E;" "echo 1;" false
+"return $this;" "if ($x) { return $this; } return 1;" false
+"$x->run(); $y::run();" "$x->run(); $y->run(); D::run();" false
+"$x->run();" "$x->run(); D::run();" false
+"return $this->one()->two();" "return $this->one();" false

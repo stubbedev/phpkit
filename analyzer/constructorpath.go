@@ -109,7 +109,7 @@ func (i *constructorRun) yieldsThis(e ast.Expr) bool {
 		return codex.IsThis(e, i.a.src.Text)
 	}
 	look, ok := i.callee(e.Node())
-	return ok && look.Member().Body(i.a).Flags()&codex.ReturnsThis != 0
+	return ok && look.Member().Returned(i.a).This()
 }
 
 func (i *constructorRun) sets(call ast.Node) bool {

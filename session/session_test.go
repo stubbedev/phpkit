@@ -46,6 +46,7 @@ const (
 	reflecting         = "testdata/reflecting"
 	extending          = "testdata/reflectingedits"
 	resting            = "testdata/resting"
+	answeringRoot      = "testdata/answering"
 	restingEdits       = "testdata/restingedits"
 	restingSteps       = "restingsteps.txt"
 	restingFound       = "testdata/resting.txt"

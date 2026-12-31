@@ -19,28 +19,102 @@ type Written struct {
 }
 
 // ChangedBodies are the asks for members and functions that a new version of a file has other bodies for: Read of those with
-// another text, and Done of those that do something else as far as Member.Body tells. Read is all where the code outside of
-// bodies is another too, on which any body of the file may rest, and Done where what that code does is.
-type ChangedBodies struct{ Read, Done Changed }
+// another text, and Done of those that do something else, by the part of that which is another. Read is all where the code
+// outside of bodies is another too, on which any body of the file may rest, and Done where what that code does is.
+type ChangedBodies struct {
+	Read Changed
+	Done [BodyParts]Changed
+}
 
 // AllBodies are those of a file of which nothing is told apart.
-func AllBodies() ChangedBodies { return ChangedBodies{Changed{any: true}, Changed{any: true}} }
+func AllBodies() ChangedBodies {
+	all := ChangedBodies{Read: Changed{any: true}}
+	for part := range all.Done {
+		all.Done[part] = all.Read
+	}
+	return all
+}
 
-// ChangedBodies compares two versions of a file, of which the codebase has the later one. Who read a body of the file
-// has asked the codebase for the member or function that it is of.
-func (c *Codebase) ChangedBodies(was, is Written) ChangedBodies {
+// Rewriting is how the bodies of two versions of a file differ.
+type Rewriting struct {
+	was, is lexedFile
+	// known tells that there are two versions, and inside that only bodies differ.
+	known, inside bool
+}
+
+// CompareBodies compares two versions of a file. Who read a body of it has asked the codebase for the member or function
+// that it is of.
+func CompareBodies(was, is Written) *Rewriting {
 	if was.Scan == nil || is.Scan == nil {
-		return AllBodies()
+		return &Rewriting{}
 	}
+	r := &Rewriting{was: was.lexed(), is: is.lexed(), known: true}
+	r.inside = slices.Equal(r.was.around(), r.is.around())
+	return r
+}
+
+// Rewritten is a function, or a member of a class, of which both versions have a body.
+type Rewritten struct {
+	// Class is empty for a function.
+	Class   string
+	Was, Is Member
+}
+
+// Both gives the functions and members of which both versions have one body and these differ, or nothing where more does.
+func (r *Rewriting) Both() (both []Rewritten) {
+	if !r.known || !r.inside {
+		return nil
+	}
+	pair := func(class string, was, is iter.Seq[Member]) {
+		held := map[memberName][]writtenBody{}
+		for _, b := range r.was.bodies(was) {
+			held[b.key()] = append(held[b.key()], b)
+		}
+		after := map[memberName]int{}
+		bodies := r.is.bodies(is)
+		for _, b := range bodies {
+			after[b.key()]++
+		}
+		for _, b := range bodies {
+			if before := held[b.key()]; len(before) == 1 && after[b.key()] == 1 && !sameCode(before[0], b) {
+				both = append(both, Rewritten{class, before[0].of, b.of})
+			}
+		}
+	}
+	pair(token.TextNone, r.was.Scan.Functions(), r.is.Scan.Functions())
+	classes := map[string][]ClassLike{}
+	for class := range r.was.Scan.Classes() {
+		classes[classKey(class.Name())] = append(classes[classKey(class.Name())], class)
+	}
+	for class := range r.is.Scan.Classes() {
+		if before := classes[classKey(class.Name())]; len(before) == 1 {
+			pair(class.Name(), before[0].members(), class.members())
+		}
+	}
+	return both
+}
+
+// ChangedBodies gives what is asked for that another version of a file changed, of which the codebase has the later one.
+func (c *Codebase) ChangedBodies(r *Rewriting) ChangedBodies {
 	found := AllBodies()
-	wasLexed, isLexed := was.lexed(), is.lexed()
-	if slices.Equal(wasLexed.around(), isLexed.around()) {
-		found.Read = c.changedBodies(wasLexed, isLexed, sameCode)
+	if !r.known {
+		return found
 	}
-	if was.Scan.scopeDoesAs(is.Scan) {
-		found.Done = c.changedBodies(wasLexed, isLexed, func(x, y writtenBody) bool { return Body{x.of}.DoesAs(Body{y.of}) })
+	found.Read = c.ChangedBodiesBut(r, func(_, _ Member) bool { return false })
+	if r.was.Scan.scopeDoesAs(r.is.Scan) {
+		for part := range BodyParts {
+			found.Done[part] = c.changedBodies(r.was, r.is, func(x, y writtenBody) bool { return x.of.doesPartAs(part, y.of) })
+		}
 	}
 	return found
+}
+
+// ChangedBodiesBut gives what ChangedBodies has as Read to who takes some bodies for the same that differ.
+func (c *Codebase) ChangedBodiesBut(r *Rewriting, same func(was, is Member) bool) Changed {
+	if !r.known || !r.inside {
+		return Changed{any: true}
+	}
+	return c.changedBodies(r.was, r.is, func(x, y writtenBody) bool { return sameCode(x, y) || same(x.of, y.of) })
 }
 
 // lexedFile is a version of a file with its tokens.
@@ -63,6 +137,8 @@ func (b writtenBody) name() string {
 	}
 	return b.of.Name()
 }
+
+func (b writtenBody) key() memberName { return memberName{b.of.Kind(), b.name()} }
 
 func (b writtenBody) src() string { return b.of.Span().Text(b.in.Src) }
 
@@ -108,7 +184,7 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 		held = map[inClass][]writtenBody{}
 		for class := range w.Scan.Classes() {
 			for _, b := range w.bodies(class.members()) {
-				key := inClass{classKey(class.Name()), memberName{b.of.Kind(), b.name()}}
+				key := inClass{classKey(class.Name()), b.key()}
 				keys, held[key] = append(keys, key), append(held[key], b)
 			}
 		}

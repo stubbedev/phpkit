@@ -299,7 +299,7 @@ func (a *Analyzer) followInherited(c *inheritedCalls, base codex.Class, look cod
 		for name := range look.Member().Body(a).Calls() {
 			follow(name)
 		}
-		if look.Member().Body(a).Flags()&codex.CallsNamedClass != 0 {
+		if look.Member().CallsNamedClass(a) {
 			a.namedInherited(base, look, c, follow)
 		}
 	}
