@@ -40,22 +40,31 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	if err != nil {
 		return nil, err
 	}
-	known, err := of.known.restoring()
-	if err != nil {
-		return nil, err
-	}
-	builtins, err := restoreBuiltins(known, root.Version)
-	if err != nil {
-		return nil, err
-	}
-	passed := passedOf(known, changed)
+	var known *restoring
+	var before kept
+	var unknown error
+	restored := make(chan struct{})
 	var opened *opening
 	var failed error
 	var beginning sync.WaitGroup
-	beginning.Go(func() { opened, failed = begin(root, cfg, use, builtins, passed) })
-	r, err := of.reopening(known, root.Version)
+	beginning.Go(func() {
+		opened, failed = begin(root, cfg, use, func() (kept, error) {
+			<-restored
+			return before, unknown
+		})
+	})
+	if known, unknown = of.known.restoring(); unknown == nil {
+		if before, unknown = restoreKept(known, root.Version); unknown == nil {
+			before.passed = passedOf(known, changed)
+		}
+	}
+	close(restored)
+	var r *reopening
+	if unknown == nil {
+		r, err = of.reopening(known, root.Version)
+	}
 	beginning.Wait()
-	if err := cmp.Or(failed, err); err != nil {
+	if err := cmp.Or(unknown, failed, err); err != nil {
 		return nil, err
 	}
 	if len(opened.added.classes) > 0 {
@@ -117,6 +126,7 @@ func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
 	var declaring sync.WaitGroup
 	declaring.Go(func() { r.files.give(s.index, s.codebase) })
 	r.bodies(s, r.files)
+	declaring.Go(func() { s.listing().templates() })
 	stale, err := opened.stale(s, r.files, changed)
 	if err == nil {
 		r.graph(r.of)

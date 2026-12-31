@@ -193,8 +193,10 @@ func (s *Session) Store(w io.Writer, identity string) error {
 }
 
 func (g *Graph) store(w io.Writer, identity string, s storing) error {
-	work, builtins := g.work(), g.s.codebase.Builtins()
-	s.section(builtins.EncodedSize(), func(w io.Writer) error { return builtins.Encode(w, lexer.Stamp{}) })
+	work := g.work()
+	for _, of := range [...]encoded{g.s.codebase.Builtins(), g.s.index.Builtins()} {
+		s.section(of.EncodedSize(), func(w io.Writer) error { return of.Encode(w, lexer.Stamp{}) })
+	}
 	g.storeEdges(&s)
 	g.s.storeFiles(&s, &g.codes.names)
 	store(&s, g.codes.names.numbers(g.s.seen.passed()))

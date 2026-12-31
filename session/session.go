@@ -18,6 +18,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/names"
@@ -130,7 +131,7 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
-	o, err := begin(root, cfg, use, codex.Builtins(root.Version), nil)
+	o, err := begin(root, cfg, use, func() (kept, error) { return keptOf(root.Version), nil })
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +164,20 @@ type opening struct {
 	fsys fs.FS
 }
 
-func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtins *codex.File, passed map[string]struct{}) (*opening, error) {
+// kept is what a project is opened with that may be known from before: what PHP itself declares, and the files that plugins
+// passed over.
+type kept struct {
+	builtins *codex.File
+	index    func(*composer.Autoload) *project.Index
+	passed   map[string]struct{}
+}
+
+func keptOf(version token.Version) kept {
+	return kept{builtins: codex.Builtins(version), index: func(autoload *composer.Autoload) *project.Index { return project.New(autoload, version) }}
+}
+
+// begin asks for what is kept once it has listed the files.
+func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping func() (kept, error)) (*opening, error) {
 	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil || cfg.Inferences != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
@@ -171,11 +185,15 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtin
 	if err != nil {
 		return nil, err
 	}
+	known, err := keeping()
+	if err != nil {
+		return nil, err
+	}
 	seen := &seen{}
 	var discovered atomic.Bool
 	read.Host.FS = hostfs.TracePassing(root.Host.FS, seen.note, func(path string) bool {
-		_, known := passed[path]
-		return known && !discovered.Load()
+		_, passed := known.passed[path]
+		return passed && !discovered.Load()
 	})
 	found, err := plugins.Set(use).Discover(read)
 	discovered.Store(true)
@@ -187,8 +205,8 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, builtin
 	if analysed == nil {
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
-	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
+	index := known.index(autoload)
+	s := &Session{version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {

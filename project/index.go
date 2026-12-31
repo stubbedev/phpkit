@@ -60,6 +60,9 @@ func NewWithBuiltins(autoload *composer.Autoload, table *symbols.Table) *Index {
 	return newIndex(autoload, table.Version(), func() *symbols.Table { return table })
 }
 
+// Builtins gives the symbols of PHP itself, for NewWithBuiltins.
+func (x *Index) Builtins() *symbols.Table { return x.builtins() }
+
 func newIndex(autoload *composer.Autoload, version token.Version, builtin func() *symbols.Table) *Index {
 	seed := maphash.MakeSeed()
 	x := &Index{

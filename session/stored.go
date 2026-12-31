@@ -10,6 +10,7 @@ import (
 	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
@@ -155,13 +156,13 @@ func OpenStored(data []byte, identity string, host fs.FS, autoload *composer.Aut
 	if err != nil {
 		return nil, err
 	}
-	builtins, err := restoreBuiltins(r, version)
+	known, err := restoreKept(r, version)
 	if err != nil {
 		return nil, err
 	}
 	s := &Stored{host: host, version: version, declared: map[string]string{}}
-	s.index = project.New(autoload, version)
-	s.codebase = codex.NewWithBuiltins(s.index, builtins)
+	s.index = known.index(autoload)
+	s.codebase = codex.NewWithBuiltins(s.index, known.builtins)
 	s.below = map[string]map[Symbol]bool{}
 	s.declaring = func(use func(Declarations)) { use(s.codebase) }
 	s.restore(r)
@@ -232,12 +233,14 @@ func restoreRanges(r *restoring, names []string) map[string][]edgeRange {
 	return of
 }
 
-func restoreBuiltins(r *restoring, version token.Version) (*codex.File, error) {
-	builtins, err := codex.DecodeBuiltins(r.bytes(), version)
-	if err != nil {
-		return nil, fmt.Errorf(errStored, errors.Join(ErrNotStored, err))
+// restoreKept takes what PHP itself declares.
+func restoreKept(r *restoring, version token.Version) (kept, error) {
+	builtin, err := codex.DecodeBuiltins(r.bytes(), version)
+	table, tableErr := builtins.DecodeTable(r.bytes(), version)
+	if err := errors.Join(err, tableErr); err != nil {
+		return kept{}, fmt.Errorf(errStored, errors.Join(ErrNotStored, err))
 	}
-	return builtins, nil
+	return kept{builtins: builtin, index: func(autoload *composer.Autoload) *project.Index { return project.NewWithBuiltins(autoload, table) }}, nil
 }
 
 func (s *Stored) restoreFiles(r *restoring) error {
