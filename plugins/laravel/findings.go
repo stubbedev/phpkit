@@ -22,6 +22,7 @@ type Findings struct {
 	version       token.Version
 	macros        []macro
 	additions     []addition
+	changesRows   bool
 	bindings      []foundBinding
 	constructed   []string
 	contextuals   []ContextualBinding
@@ -75,6 +76,7 @@ func Find(f *phpfile.File, version token.Version) *Findings {
 	if addsByName(f) {
 		found.additions = append(found.additions, addition{})
 	}
+	found.changesRows = changesRows(f)
 	if found.arena != nil {
 		found.arena.Freeze()
 	}
@@ -116,6 +118,7 @@ func (app *App) add(found *Findings) {
 	app.macros = append(app.macros, found.macros...)
 	app.additions = append(app.additions, found.additions...)
 	app.ownQuery = app.ownQuery || found.ownQuery
+	app.changesRows = app.changesRows || found.changesRows
 	app.contextuals = append(app.contextuals, found.contextuals...)
 	for _, b := range found.bindings {
 		app.bindFound(b, found.constructed)

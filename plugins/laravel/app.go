@@ -54,6 +54,7 @@ type App struct {
 	macros        []macro
 	additions     []addition
 	ownQuery      bool
+	changesRows   bool
 	facades       map[string]string
 	accessors     map[string]string
 	keys          map[string]string
@@ -257,7 +258,7 @@ func (app *App) Model(class string) (discovery.Model, bool) {
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
-	if mentionsAdditions(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) || mentionsProviders(src) {
+	if mentionsAdditions(src) || mentionsRowChanges(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) || mentionsProviders(src) {
 		return true
 	}
 	if discovery.MentionsMigrations(src) {

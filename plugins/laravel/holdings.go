@@ -14,6 +14,7 @@ const (
 	isNotEmptyMethod      = "isNotEmpty"
 	allMethod             = "all"
 	valuesMethod          = "values"
+	groupByMethod         = "groupBy"
 	keysMethod            = "keys"
 	keyByMethod           = "keyBy"
 	toArrayMethod         = "toArray"
@@ -77,7 +78,7 @@ func ofCollections(names []string) []analyzer.Callee {
 	return slices.Concat(extension.Callees(classCollection, names...), extension.Callees(classEloquentCollect, names...))
 }
 
-func collectionHoldings() []analyzer.HolderExtension {
+func (r *resolver) collectionHoldings() []analyzer.HolderExtension {
 	always := func(h analyzer.Holding) func(analyzer.Call) analyzer.Holding {
 		return func(analyzer.Call) analyzer.Holding { return h }
 	}
@@ -91,6 +92,7 @@ func collectionHoldings() []analyzer.HolderExtension {
 		extension.Holding{On: ofCollections(collectionMany), In: rowCollection, Of: always(analyzer.HoldsAsMany)},
 		extension.Holding{On: ofCollections(collectionReadsOf), In: rowCollection, Of: always(analyzer.HoldsAsMany), Running: true},
 		extension.Holding{On: ofCollections([]string{chunkMethod}), In: rowCollection, Of: chunksHeld},
+		extension.Holding{On: ofCollections([]string{groupByMethod}), In: rowCollection, Of: r.groupsHeld, Running: true},
 	}
 }
 
@@ -100,6 +102,25 @@ func chunksHeld(c analyzer.Call) analyzer.Holding {
 		return analyzer.HoldsPartsOrNone
 	}
 	return analyzer.HoldsParts
+}
+
+// groupsHeld tells of the groups of a collection. An item for which the key is an empty array is in
+// none of them. The new items that are known of here are the rows of a query.
+func (r *resolver) groupsHeld(c analyzer.Call) analyzer.Holding {
+	if len(c.Args) == 0 || c.Names[0] != token.TextNone {
+		return analyzer.HoldsSome
+	}
+	by := c.Args[0]
+	if by.Kind() != types.KindStringLit {
+		if by.Kind() == types.KindCallable && by.Form() == types.Closure || by.Kind() == types.KindString {
+			return analyzer.HoldsPartsOrNone
+		}
+		return analyzer.HoldsSome
+	}
+	if r.readsArray(by.Literal()) {
+		return analyzer.HoldsPartsOrNone
+	}
+	return analyzer.HoldsPartsOfNew
 }
 
 func chunkPassings() []analyzer.PassingExtension {

@@ -34,6 +34,7 @@ type resolver struct {
 	factories extension.Memo[string]
 	scopes    extension.Memo[modelScopes]
 	passed    extension.Members[passedOn]
+	arrays    extension.Memo[bool]
 }
 
 const extraArguments = "arguments"
@@ -53,7 +54,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 		r := &resolver{
 			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: app.options, concrete: concrete,
 			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
-			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{}, passed: extension.Members[passedOn]{},
+			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{}, passed: extension.Members[passedOn]{}, arrays: extension.Memo[bool]{},
 		}
 		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.columnReturns(), r.collectionReturns(), r.supportReturns(), r.factoryReturns())
 		r.retyped = r.eloquentParameterTypes()
@@ -67,7 +68,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			Methods:        []analyzer.MethodsExtension{r}, Refusals: refusals, Properties: []analyzer.PropertiesExtension{r},
 			ClosureThis:   []analyzer.ClosureThisExtension{macroThis{r}},
 			ClosureParams: extension.ClosureParamTypes(modelEventClosures()),
-			Holders:       collectionHoldings(), Passings: chunkPassings(), Givings: queryGivings(), Forwardings: r.queryForwardings(),
+			Holders:       r.collectionHoldings(), Passings: chunkPassings(), Givings: queryGivings(), Forwardings: r.queryForwardings(),
 			Checks:        extension.Checks(r.viewChecks()),
 			ArrayAccesses: []analyzer.ArrayAccessExtension{r}, Generics: []analyzer.GenericsExtension{r}, Variables: []analyzer.VariablesExtension{r},
 		}

@@ -98,6 +98,7 @@ func decodeFindings(data []byte, path string, src lexer.Stamp, version token.Ver
 func (found *Findings) code(c *codec.Codec) {
 	c.Flag(&found.migrates)
 	c.Flag(&found.ownQuery)
+	c.Flag(&found.changesRows)
 	found.arena = codeArena(c, found.arena)
 	codec.List(c, &found.macros, func(c *codec.Codec, m *macro) {
 		c.Text(&m.class)

@@ -94,6 +94,24 @@ class Collection implements \IteratorAggregate, \Countable, \ArrayAccess
         return null;
     }
 
+    /**
+     * @param (callable(TValue, TKey): mixed)|array|string $groupBy
+     * @param bool $preserveKeys
+     * @return static<array-key, static<array-key, TValue>>
+     */
+    public function groupBy($groupBy, $preserveKeys = false)
+    {
+        $groups = [];
+        foreach ($this->items as $key => $value) {
+            $groupKeys = is_callable($groupBy) && !is_string($groupBy) ? $groupBy($value, $key) : (is_array($value) ? $value[$groupBy] ?? null : $value->{$groupBy} ?? null);
+            foreach (is_array($groupKeys) ? $groupKeys : [$groupKeys] as $groupKey) {
+                $groups[$groupKey][] = $value;
+            }
+        }
+
+        return new static(array_map(static fn (array $group) => new static($group), $groups));
+    }
+
     /** @return TValue|null */
     public function pop()
     {

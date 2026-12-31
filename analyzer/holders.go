@@ -17,6 +17,7 @@ const (
 	ownKey   = pathSeparator + "0own" + calledSuffix
 	partsKey = pathSeparator + "0parts" + calledSuffix
 	freshKey = pathSeparator + "0fresh" + calledSuffix
+	newKey   = pathSeparator + "0new" + calledSuffix
 )
 
 // Holder is a class whose objects hold the items that a foreach over them goes over.
@@ -45,6 +46,9 @@ const (
 	HoldsParts
 	// HoldsPartsOrNone is HoldsParts for a size that may be one for which it has no parts.
 	HoldsPartsOrNone
+	// HoldsPartsOfNew is HoldsParts where the items are as a PassingExtension or a
+	// GivingExtension of new objects gave them, and HoldsPartsOrNone where they may be others.
+	HoldsPartsOfNew
 )
 
 // HolderExtension tells of the methods of a Holder which items what they give holds. The methods
@@ -61,8 +65,8 @@ type HolderExtension interface {
 }
 
 // PassingExtension tells which parameter of a lambda that a method is passed always is a Holder
-// that has items and that nothing else refers to which runs meanwhile, by its place. The lambda is
-// named by the parameter that takes it.
+// that has items, by its place. Nothing else that runs meanwhile refers to it, nor to its items.
+// The lambda is named by the parameter that takes it.
 type PassingExtension interface {
 	Targeted
 	PassesItems(c Call, lambda string) (param int, ok bool)
@@ -71,7 +75,7 @@ type PassingExtension interface {
 // GivingExtension names the methods that give what their docblocks say, though PHP is not told.
 type GivingExtension interface {
 	Targeted
-	// GivesNew tells whether nothing else refers to the object that they give.
+	// GivesNew tells whether nothing else refers to the object that they give, nor to its items.
 	GivesNew() bool
 }
 
@@ -109,6 +113,9 @@ const (
 	isOwn
 	// partsAreOwn tells the same of its items, as long as nothing has read one.
 	partsAreOwn
+	// itemsAreNew tells that the items are those that an extension passed or gave with the object,
+	// and that nothing has run since that may have changed one.
+	itemsAreNew
 )
 
 // holderCall is what the last call that an extension vouches for gave: what it surely is, and
@@ -290,6 +297,9 @@ func (a *Analyzer) itemsOfVariable(name string, h Holder, s *scope) (held heldIt
 	if tells(name+freshKey, types.KindTrue) {
 		held |= partsAreOwn
 	}
+	if tells(name+newKey, types.KindTrue) {
+		held |= itemsAreNew
+	}
 	return held
 }
 
@@ -310,6 +320,9 @@ func (a *Analyzer) keepItems(name string, h Holder, held heldItems, s *scope) {
 	}
 	if held&partsAreOwn != 0 {
 		note(name+freshKey, a.arena.True())
+	}
+	if held&itemsAreNew != 0 {
+		note(name+newKey, a.arena.True())
 	}
 }
 
@@ -372,11 +385,17 @@ func (a *Analyzer) partsPassed(f ast.Foreach, held heldItems, s *scope) heldItem
 		return parts
 	}
 	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Subject()))
-	s.dropPath(name + freshKey)
+	s.itemsHandedOut(name)
 	if held&isOwn == 0 || !a.onlyRead(name) || a.usedIn(f.Body(), name) {
 		parts &^= partsAreOwn
 	}
 	return parts
+}
+
+// itemsHandedOut forgets that nothing else has the items of what a variable holds.
+func (s *scope) itemsHandedOut(name string) {
+	s.dropPath(name + freshKey)
+	s.dropPath(name + newKey)
 }
 
 // lambdaPassed notes what is known of the items of a parameter of a lambda. What the docblock of
@@ -395,7 +414,7 @@ func (a *Analyzer) lambdaPassed(params ast.Nodes[ast.Param], place int, s *scope
 		s.renew(name, held.valued)
 	}
 	if h, ok := a.holderNatively(held.native); ok {
-		a.keepItems(name, h, hasItems|isOwn, s)
+		a.keepItems(name, h, hasItems|isOwn|partsAreOwn|itemsAreNew, s)
 	}
 }
 
@@ -470,7 +489,7 @@ func (a *Analyzer) vouchedFor(d declared) calledHolder {
 			continue
 		}
 		if e.GivesNew() {
-			return calledHolder{known: true, typed: true, gives: isOwn}
+			return calledHolder{known: true, typed: true, gives: isOwn | partsAreOwn | itemsAreNew}
 		}
 		return calledHolder{known: true, typed: true}
 	}
@@ -543,6 +562,8 @@ type calledHolder struct {
 	before   heldItems
 	gives    heldItems
 	known    bool
+	// reads tells that the method runs no code that may change an object.
+	reads bool
 	// typed tells that the call surely gives the classes and the arrays that the docblock says.
 	typed bool
 	// native is what the call surely gives where an extension tells that itself.
@@ -562,7 +583,7 @@ func (a *Analyzer) callsHolder(m ast.MethodCall, on receivedOn, d declared, args
 	if !ok {
 		return calledHolder{}
 	}
-	c := calledHolder{holder: h, known: true}
+	c := calledHolder{holder: h, known: true, reads: a.holderReads(d, args)}
 	if on.held&isOwn != 0 {
 		c.before = on.held
 	}
@@ -577,12 +598,20 @@ func (a *Analyzer) callsHolder(m ast.MethodCall, on receivedOn, d declared, args
 	case HoldingUntold, HoldsSome:
 	case HoldsSame:
 		c.gives |= c.before & (hasItems | itemsHaveItems)
+		if c.reads {
+			c.gives |= c.before & itemsAreNew
+		}
 	case HoldsAsMany:
 		c.gives |= c.before & hasItems
 	case HoldsParts:
 		c.gives |= c.before&hasItems | itemsHaveItems | partsAreOwn
 	case HoldsPartsOrNone:
 		c.gives |= itemsHaveItems | partsAreOwn
+	case HoldsPartsOfNew:
+		c.gives |= itemsHaveItems | partsAreOwn
+		if c.before&itemsAreNew != 0 {
+			c.gives |= c.before & hasItems
+		}
 	}
 	return c
 }
@@ -606,9 +635,11 @@ func (a *Analyzer) calledOnHolder(call ast.Expr, c calledHolder, t types.Type, s
 	if c.variable == token.TextNone {
 		return t
 	}
-	s.dropPath(c.variable + freshKey)
+	if !c.reads || !a.allOf(t, isScalar) {
+		s.itemsHandedOut(c.variable)
+	}
 	if c.before&isOwn != 0 && a.onlyRead(c.variable) {
-		a.keepItems(c.variable, c.holder, c.before&^(itemsHaveItems|partsAreOwn), s)
+		a.keepItems(c.variable, c.holder, c.before&^(itemsHaveItems|partsAreOwn|itemsAreNew), s)
 	}
 	return t
 }
@@ -624,11 +655,11 @@ func (a *Analyzer) staysHeld(root, rest string, s *scope) bool {
 		return false
 	}
 	h, ok := a.holderNatively(held.native)
-	if !ok || root+rest != h.emptyKey(root) && root+rest != h.filledKey(root) && rest != ownKey && rest != freshKey && rest != partsKey {
+	if !ok || root+rest != h.emptyKey(root) && root+rest != h.filledKey(root) && rest != ownKey && rest != freshKey && rest != partsKey && rest != newKey {
 		return false
 	}
 	known := a.itemsOfVariable(root, h, s)
-	return known&isOwn != 0 && (rest != partsKey || known&partsAreOwn != 0) && a.onlyRead(root)
+	return known&isOwn != 0 && (rest != partsKey && rest != newKey || known&partsAreOwn != 0) && a.onlyRead(root)
 }
 
 type readVariable struct {

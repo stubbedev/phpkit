@@ -34,7 +34,7 @@ func (p Passing) PassesItems(c analyzer.Call, lambda string) (param int, ok bool
 // Giving names methods that give what their docblocks say.
 type Giving struct {
 	On []analyzer.Callee
-	// New tells that nothing else refers to the object that they give.
+	// New tells that nothing else refers to the object that they give, nor to its items.
 	New bool
 }
 
