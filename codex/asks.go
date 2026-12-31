@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // ask is the hash of something that a codebase can be asked for, by the names in it. Two that
@@ -206,6 +207,10 @@ func (c *Codebase) Keep(asks *Asks) {
 
 // Kept gives where the view notes what it is asked for.
 func (c *Codebase) Kept() *Asks { return c.keeps }
+
+// NoteAll notes that what is found rests on more declarations than are worth telling apart, so that
+// a change of any concerns it.
+func (c *Codebase) NoteAll() { c.note(ofFiles.about(token.TextNone)) }
 
 // MemberReader is told of each class or trait of which it goes through what that declares, and
 // how much that is.

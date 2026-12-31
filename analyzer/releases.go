@@ -115,12 +115,11 @@ func (in *recorder) noted(n ast.NodeID, kind UseKind) bool {
 
 // destructedClasses are the classes of the project that have a destructor, by the name of
 // each class that an object of them is of too. Releases holds what letsGo found, by the
-// releasedObject. An analyzer that notes what it asks the codebase for has its own for each
-// file, as what it finds rests on that.
+// releasedObject, and holds what an object of a class holds itself, by its name.
 type destructedClasses struct {
-	of         map[string][]string
-	all, known bool
-	releases   *sync.Map
+	of              map[string][]string
+	all, known      bool
+	releases, holds *sync.Map
 }
 
 func (d destructedClasses) none() bool { return len(d.of) == 0 && d.all }
@@ -136,11 +135,8 @@ func (a *Analyzer) destructed() destructedClasses {
 	if !a.rec.destructed.known {
 		a.rec.destructed = a.cb.Derived(destructedKey{a.strict, a.features}, func(cb *codex.Codebase) any {
 			classes, all := cb.Having(token.TextDestructor)
-			return destructedClasses{of: byAncestor(classes), all: all, known: true, releases: &sync.Map{}}
+			return destructedClasses{of: byAncestor(classes), all: all, known: true, releases: &sync.Map{}, holds: &sync.Map{}}
 		}).(destructedClasses)
-		if a.cb.Kept() != nil {
-			a.rec.destructed.releases = &sync.Map{}
-		}
 	}
 	return a.rec.destructed
 }
@@ -341,7 +337,8 @@ func (r *releasedValues) object(receiver types.Type, k codex.Class) {
 		return
 	}
 	let := r.a.letsGo(receiver, k)
-	for _, class := range let.classes {
+	for _, name := range let.classes {
+		class, _ := r.a.cb.Class(name)
 		if look, ok := class.Method(token.TextDestructor); ok {
 			r.a.noteUse(r.kind, class.Name(), look.Name())
 			r.a.noteLeavingFrom(r.a.inheritedThrows(look), calleeOn(class, look))
@@ -375,7 +372,7 @@ type releasedObject struct {
 // releasedClasses are the classes of the project with a destructor of which an object may be
 // let go together with another one. Unknown is the first that may hold any other.
 type releasedClasses struct {
-	classes  []codex.Class
+	classes  []string
 	unknown  string
 	unproven bool
 }
@@ -386,30 +383,52 @@ func (a *Analyzer) isProjectInterface(k codex.Class) bool {
 	return k.Decl().Kind() == symbols.Interface && !a.cb.Builtin(k.Decl().File()) && !a.inheritsUnknown(k)
 }
 
+// letsGo finds the classes with a destructor of which an object is let go with one of a class. That
+// can rest on most of the classes of the project, so it is found once for all files.
 func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 	of := releasedObject{class: k.Name(), exactly: receiver.Instance()}
 	destructed := a.destructed()
+	a.cb.NoteAll()
 	if let, known := destructed.releases.Load(of); known {
 		return let.(releasedClasses)
 	}
+	defer a.notingIn(nil)()
 	var let releasedClasses
 	walk := heldClasses{a: a, seen: []codex.Class{k}}
 	for at := 0; at < len(walk.seen) && let.unknown == token.TextNone; at++ {
 		held := walk.seen[at]
 		exactly := at == 0 && of.exactly
 		for _, name := range destructed.of[held.Name()] {
-			class, ok := a.cb.Class(name)
-			if ok && (!exactly || name == held.Name()) && !slices.Contains(let.classes, class) {
-				let.classes = append(let.classes, class)
+			if (!exactly || name == held.Name()) && !slices.Contains(let.classes, name) {
+				let.classes = append(let.classes, name)
 			}
 		}
-		if !a.isProjectInterface(held) && walk.holdsUnnamed(held) || !exactly && walk.addsSubclasses(held) {
+		if !a.isProjectInterface(held) && walk.takes(a.holds(destructed, held)) || !exactly && walk.addsSubclasses(held) {
 			let.unknown = held.Name()
 		}
 	}
 	let.unproven = let.unknown != token.TextNone || !of.exactly && !a.cb.Final(k.Name()) || a.mayHoldObjects(k)
 	destructed.releases.Store(of, let)
 	return let
+}
+
+// heldNames are the classes that the values of an object name, and whether it may hold others.
+type heldNames struct {
+	classes []string
+	unnamed bool
+}
+
+func (a *Analyzer) holds(destructed destructedClasses, k codex.Class) heldNames {
+	if held, known := destructed.holds.Load(k.Name()); known {
+		return held.(heldNames)
+	}
+	own := heldClasses{a: a}
+	held := heldNames{unnamed: own.holdsUnnamed(k), classes: make([]string, len(own.seen))}
+	for i, class := range own.seen {
+		held.classes[i] = class.Name()
+	}
+	destructed.holds.Store(k.Name(), held)
+	return held
 }
 
 // notesAsked notes that a builtin may ask an object it is given for more than what the

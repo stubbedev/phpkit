@@ -98,6 +98,15 @@ type heldClasses struct {
 // fewClasses are so few that looking at each is less work than a map of them.
 const fewClasses = 16
 
+func (h *heldClasses) takes(held heldNames) (unnamed bool) {
+	for _, name := range held.classes {
+		if k, ok := h.a.classNamed(name); ok {
+			h.add(k)
+		}
+	}
+	return held.unnamed
+}
+
 func (h *heldClasses) add(k codex.Class) {
 	if h.known == nil {
 		if slices.ContainsFunc(h.seen, func(seen codex.Class) bool { return seen.Name() == k.Name() }) {

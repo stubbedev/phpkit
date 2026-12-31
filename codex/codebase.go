@@ -373,7 +373,7 @@ func (c *Codebase) Builtins() *File { return c.d.builtins }
 // Files gives all that is declared: PHP's own stubs, then the files of the project by path.
 func (c *Codebase) Files() iter.Seq[*File] {
 	return func(yield func(*File) bool) {
-		c.note(ofFiles.about(token.TextNone))
+		c.NoteAll()
 		if !yield(c.d.builtins) {
 			return
 		}
