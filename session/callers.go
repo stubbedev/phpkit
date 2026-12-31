@@ -160,13 +160,9 @@ func (c *Callers) settle() {
 
 func (c *Callers) follow(g *Graph, to int) {
 	step := c.Steps[to]
-	uses := g.into[step.Code]
+	uses := g.usesOf(g.into, step.Code)
 	if _, _, anonymous := codex.ParseAnonymousClassName(step.Symbol.Class); anonymous {
-		uses = slices.Concat(uses, g.into[Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path}])
-	}
-	fanned := g.fanned[step.Code]
-	if len(fanned) > 0 {
-		uses = surest(uses, fanned)
+		uses = append(uses, g.usesOf(g.into, Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path})...)
 	}
 	for _, use := range uses {
 		from := Outside
@@ -175,40 +171,37 @@ func (c *Callers) follow(g *Graph, to int) {
 		}
 		c.Arrivals = append(c.Arrivals, Arrival{Path: use.path, Span: use.at, From: from, To: to, Node: use.node, Certainty: use.certainty, By: use.by, Kind: use.kind, On: use.on})
 	}
-	for _, use := range g.open {
-		if mayLeadTo(use.open, step.Symbol) && g.mayHold(use.open, step.Symbol) {
-			c.Open = append(c.Open, Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open})
-		}
+	for _, at := range g.mayUse(step.Symbol) {
+		use := g.inward(g.into.open[at])
+		c.Open = append(c.Open, Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open})
 	}
 }
 
-// surest gives the uses of some code with those of the fans that it is in, and of several from
-// one place to the same code the surest one, if a fan has any of them.
-func surest(uses []inward, fanned []*fan) []inward {
-	type place struct {
-		from Code
-		at   ast.Span
-	}
-	uses = slices.Clone(uses)
-	at := make(map[place]int, len(uses))
-	for i, use := range uses {
-		if before, twice := at[place{use.from, use.at}]; !twice || use.certainty < uses[before].certainty {
-			at[place{use.from, use.at}] = i
+// mayUse gives the places among the uses of what is not all known of those that may be of a symbol.
+func (g *Graph) mayUse(of Symbol) (open []uint32) {
+	for _, uses := range g.into.unnamed {
+		if g.mayBe(uses.use, of) {
+			open = append(open, uses.in...)
 		}
 	}
-	for _, of := range fanned {
-		for _, use := range of.uses {
-			before, twice := at[place{use.from, use.at}]
-			switch {
-			case !twice:
-				at[place{use.from, use.at}] = len(uses)
-				uses = append(uses, use)
-			case use.certainty < uses[before].certainty:
-				uses[before].certainty = use.certainty
-			}
+	for _, name := range namesFor(of) {
+		open = append(open, g.namedUses(name, of)...)
+	}
+	slices.Sort(open)
+	return open
+}
+
+func (g *Graph) namedUses(name string, of Symbol) (open []uint32) {
+	for _, at := range g.into.named[name] {
+		if g.mayBe(g.uses.all[g.edges[g.into.open[at]].to], of) {
+			open = append(open, at)
 		}
 	}
-	return uses
+	return open
+}
+
+func (g *Graph) mayBe(use analyzer.Use, of Symbol) bool {
+	return mayLeadTo(use, of) && g.mayHold(use, of)
 }
 
 // declared gives code as the project declares it, with its file, or as it is where nothing does.
@@ -262,39 +255,7 @@ func (g *Graph) readAll(ctx context.Context) error {
 		}
 	}
 	g.join()
-	into, fanned := map[Code][]inward{}, map[Code][]*fan{}
-	for _, one := range g.itself {
-		if !slices.Contains(into[one.to], one) {
-			into[one.to] = append(into[one.to], one)
-		}
-	}
-	for _, path := range paths {
-		found := g.files[path]
-		from := make([]Symbol, 0, len(found))
-		for of := range found {
-			from = append(from, of)
-		}
-		slices.SortFunc(from, compareSymbols)
-		for _, of := range from {
-			for _, e := range found[of] {
-				in := inward{from: Code{Symbol: of, Path: path}, path: path, graphEdge: e}
-				switch {
-				case e.isOpen():
-					g.open = append(g.open, in)
-				case e.fan == nil:
-					into[e.to] = append(into[e.to], in)
-				default:
-					if len(e.fan.uses) == 0 {
-						for _, code := range e.fan.codes {
-							fanned[code] = append(fanned[code], e.fan)
-						}
-					}
-					e.fan.uses = append(e.fan.uses, in)
-				}
-			}
-		}
-	}
-	g.into, g.fanned = into, fanned
+	g.into = g.turn(paths, g.itself)
 	return nil
 }
 

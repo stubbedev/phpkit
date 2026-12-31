@@ -1,0 +1,372 @@
+package session
+
+import (
+	"cmp"
+	"slices"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/plugins/calling"
+)
+
+// graphEdge is what a node leads to: Code or any of a fan, or, without both, a use of what is not all
+// known. At is what names it, or else the node.
+type graphEdge struct {
+	to        Code
+	fan       *fan
+	node      ast.NodeID
+	open      analyzer.Use
+	at        ast.Span
+	certainty Certainty
+	by        Cause
+	kind      calling.Kind
+	on        calling.Subject
+}
+
+func (e graphEdge) isOpen() bool { return e.to == Code{} && e.fan == nil }
+
+func (e graphEdge) leadsTo(code Code) bool {
+	return e.to == code || e.fan != nil && e.fan.has(code)
+}
+
+// inPlaceOf gives what stands of two edges from one place to the same code: what a framework tells
+// says more than the other, unless that is of a framework too and surer or this one says less.
+func (e graphEdge) inPlaceOf(before graphEdge) graphEdge {
+	if before.by == Framework && (before.certainty < e.certainty || e.on == (calling.Subject{})) {
+		return before
+	}
+	e.node, e.certainty = before.node, min(e.certainty, before.certainty)
+	return e
+}
+
+// foundEdges are the edges of one file while it is read, by the code that they lead from.
+type foundEdges struct {
+	at    map[Symbol]int
+	lists []symbolEdges
+}
+
+type symbolEdges struct {
+	of    Symbol
+	edges []graphEdge
+}
+
+func newFoundEdges() *foundEdges { return &foundEdges{at: map[Symbol]int{}} }
+
+// reset has it serve for another file.
+func (f *foundEdges) reset() {
+	clear(f.at)
+	for i := range f.lists {
+		clear(f.lists[i].edges)
+		f.lists[i].edges = f.lists[i].edges[:0]
+	}
+	f.lists = f.lists[:0]
+}
+
+func (f *foundEdges) from(of Symbol) *symbolEdges {
+	i, known := f.at[of]
+	if !known {
+		i = len(f.lists)
+		f.at[of] = i
+		f.lists = slices.Grow(f.lists, 1)[:i+1]
+		f.lists[i].of = of
+	}
+	return &f.lists[i]
+}
+
+func (f *foundEdges) add(of Symbol, e graphEdge) {
+	list := f.from(of)
+	list.edges = append(list.edges, e)
+}
+
+// numbered gives each of some values a number, in the order of their first use.
+type numbered[T comparable] struct {
+	all []T
+	at  map[T]uint32
+}
+
+func (n *numbered[T]) number(value T) uint32 {
+	id, known := n.at[value]
+	if !known {
+		if n.at == nil {
+			n.at = map[T]uint32{}
+		}
+		id = uint32(len(n.all))
+		n.at[value] = id
+		n.all = append(n.all, value)
+	}
+	return id
+}
+
+// edgeEnd is of what the end of a packedEdge is the number.
+type edgeEnd uint8
+
+const (
+	endCode edgeEnd = iota
+	endFan
+	endOpen
+)
+
+type edgeID uint32
+
+// packedEdge is a graphEdge that numbers what it names. On is one more than the number of the
+// subject, and none where there is none.
+type packedEdge struct {
+	from, to, on uint32
+	node         ast.NodeID
+	at           ast.Span
+	end          edgeEnd
+	certainty    Certainty
+	by           Cause
+	kind         calling.Kind
+}
+
+// edgeRange are the edges from some code, one after the other.
+type edgeRange struct {
+	from       uint32
+	first, end edgeID
+}
+
+// graphEdges are all edges that a Graph read.
+type graphEdges struct {
+	codes    numbered[Code]
+	uses     numbered[analyzer.Use]
+	subjects numbered[calling.Subject]
+	fans     numbered[*fan]
+	edges    []packedEdge
+	files    map[string][]edgeRange
+}
+
+func (g *graphEdges) pack(from uint32, e graphEdge) {
+	p := packedEdge{from: from, node: e.node, at: e.at, certainty: e.certainty, by: e.by, kind: e.kind}
+	switch {
+	case e.fan != nil:
+		p.end, p.to = endFan, g.fans.number(e.fan)
+	case e.isOpen():
+		p.end, p.to = endOpen, g.uses.number(e.open)
+	default:
+		p.to = g.codes.number(e.to)
+	}
+	if e.on != (calling.Subject{}) {
+		p.on = g.subjects.number(e.on) + 1
+	}
+	g.edges = append(g.edges, p)
+}
+
+// take adds the edges of a file, sorted by the code that they are from.
+func (g *graphEdges) take(path string, found *foundEdges) {
+	slices.SortFunc(found.lists, func(x, y symbolEdges) int { return compareSymbols(x.of, y.of) })
+	ranges := g.files[path]
+	for _, list := range found.lists {
+		if len(list.edges) == 0 {
+			continue
+		}
+		in := edgeRange{from: g.codes.number(Code{Symbol: list.of, Path: path}), first: edgeID(len(g.edges))}
+		for _, e := range list.edges {
+			g.pack(in.from, e)
+		}
+		in.end = edgeID(len(g.edges))
+		ranges = append(ranges, in)
+	}
+	g.files[path] = ranges
+}
+
+func (g *graphEdges) edge(id edgeID) graphEdge {
+	p := &g.edges[id]
+	e := graphEdge{node: p.node, at: p.at, certainty: p.certainty, by: p.by, kind: p.kind}
+	switch p.end {
+	case endCode:
+		e.to = g.codes.all[p.to]
+	case endFan:
+		e.fan = g.fans.all[p.to]
+	case endOpen:
+		e.open = g.uses.all[p.to]
+	}
+	if p.on != 0 {
+		e.on = g.subjects.all[p.on-1]
+	}
+	return e
+}
+
+func (g *graphEdges) inward(id edgeID) inward {
+	from := g.codes.all[g.edges[id].from]
+	return inward{from: from, path: from.Path, graphEdge: g.edge(id)}
+}
+
+// from gives the edges from some code.
+func (g *graphEdges) from(code Code) func(yield func(edgeID) bool) {
+	return func(yield func(edgeID) bool) {
+		of, known := g.codes.at[code]
+		if !known {
+			return
+		}
+		for _, in := range g.files[code.Path] {
+			for id := in.first; in.from == of && id < in.end; id++ {
+				if !yield(id) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// inwardEdges are the edges of all files by what they lead to, and what a framework runs by itself.
+type inwardEdges struct {
+	itself map[Code][]inward
+	// direct holds the edges to each code one after the other, those to the code of a number from
+	// the first of that number on.
+	direct []edgeID
+	first  []uint32
+	fanned map[Code][]fanMember
+	// open are the uses of what is not all known. Those that may be of a member of one name are
+	// in named, by the name in lower case, and the others in unnamed, by their places in open.
+	open    []edgeID
+	named   map[string][]uint32
+	unnamed []openUses
+}
+
+// fanMember is a place among the members of a fan.
+type fanMember struct {
+	*fan
+	at int
+}
+
+// openUses are the uses that say the same.
+type openUses struct {
+	use analyzer.Use
+	in  []uint32
+}
+
+// turn finds the edges by what they lead to, in the order of the files that are given.
+func (g *graphEdges) turn(paths []string, itself []inward) *inwardEdges {
+	in := &inwardEdges{itself: map[Code][]inward{}, fanned: map[Code][]fanMember{}, named: map[string][]uint32{}, first: make([]uint32, len(g.codes.all)+1)}
+	for _, one := range itself {
+		if !slices.Contains(in.itself[one.to], one) {
+			in.itself[one.to] = append(in.itself[one.to], one)
+		}
+	}
+	direct := uint32(0)
+	for _, e := range g.edges {
+		if e.end == endCode {
+			in.first[e.to]++
+			direct++
+		}
+	}
+	in.direct = make([]edgeID, direct)
+	next := uint32(0)
+	for i, count := range in.first {
+		in.first[i], next = next, next+count
+	}
+	place := slices.Clone(in.first)
+	unnamed := map[analyzer.Use]int{}
+	for _, path := range paths {
+		for _, of := range g.files[path] {
+			for id := of.first; id < of.end; id++ {
+				switch e := &g.edges[id]; e.end {
+				case endCode:
+					in.direct[place[e.to]] = id
+					place[e.to]++
+				case endFan:
+					in.fan(g.fans.all[e.to], id)
+				case endOpen:
+					in.opened(g.uses.all[e.to], id, unnamed)
+				}
+			}
+		}
+	}
+	return in
+}
+
+func (in *inwardEdges) fan(of *fan, id edgeID) {
+	if len(of.uses) == 0 {
+		for i, member := range of.members {
+			in.fanned[member.Code] = append(in.fanned[member.Code], fanMember{of, i})
+		}
+	}
+	of.uses = append(of.uses, id)
+}
+
+func (in *inwardEdges) opened(use analyzer.Use, id edgeID, unnamed map[analyzer.Use]int) {
+	at := uint32(len(in.open))
+	in.open = append(in.open, id)
+	if name, ok := oneName(use); ok {
+		in.named[name] = append(in.named[name], at)
+		return
+	}
+	use.Closure, use.Leading = 0, 0
+	i, known := unnamed[use]
+	if !known {
+		i, unnamed[use] = len(in.unnamed), len(in.unnamed)
+		in.unnamed = append(in.unnamed, openUses{use: use})
+	}
+	in.unnamed[i].in = append(in.unnamed[i].in, at)
+}
+
+func (g *graphEdges) directly(in *inwardEdges, code Code) []edgeID {
+	of, known := g.codes.at[code]
+	if !known || int(of)+1 >= len(in.first) {
+		return nil
+	}
+	return in.direct[in.first[of]:in.first[of+1]]
+}
+
+// usesOf gives the uses of some code. Of several from one place to it, of which one is of a fan, the one
+// stands that says the most.
+func (g *graphEdges) usesOf(in *inwardEdges, code Code) []inward {
+	uses := slices.Clone(in.itself[code])
+	for _, id := range g.directly(in, code) {
+		uses = append(uses, g.inward(id))
+	}
+	fanned := in.fanned[code]
+	if len(fanned) == 0 {
+		return uses
+	}
+	type place struct {
+		from Code
+		at   ast.Span
+	}
+	at := make(map[place]int, len(uses))
+	for i, use := range uses {
+		if before, twice := at[place{use.from, use.at}]; !twice || use.certainty < uses[before].certainty {
+			at[place{use.from, use.at}] = i
+		}
+	}
+	for _, one := range inOrder(fanned) {
+		use := g.inward(one.id)
+		use.to, use.fan, use.certainty = code, nil, max(use.certainty, one.certainty)
+		if use.by == Framework {
+			use.kind = one.kind
+		}
+		before, twice := at[place{use.from, use.at}]
+		switch {
+		case !twice:
+			at[place{use.from, use.at}] = len(uses)
+			uses = append(uses, use)
+		case use.by == Framework:
+			uses[before].graphEdge = use.inPlaceOf(uses[before].graphEdge)
+		default:
+			uses[before].certainty = min(uses[before].certainty, use.certainty)
+		}
+	}
+	return uses
+}
+
+type fanUse struct {
+	id edgeID
+	*member
+}
+
+// inOrder gives the uses of the fans in the order in which they were read.
+func inOrder(fanned []fanMember) []fanUse {
+	count := 0
+	for _, of := range fanned {
+		count += len(of.uses)
+	}
+	uses := make([]fanUse, 0, count)
+	for _, of := range fanned {
+		for _, id := range of.uses {
+			uses = append(uses, fanUse{id, &of.members[of.at]})
+		}
+	}
+	slices.SortFunc(uses, func(x, y fanUse) int { return cmp.Compare(x.id, y.id) })
+	return uses
+}

@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -13,11 +14,22 @@ import (
 // all methods of a name. The uses that may be of the same ones share a fan, as a project can have
 // as many uses of a name as it has classes with it.
 type fan struct {
-	codes []Code
+	members []member
 	// all tells whether these are all, as codex.Codebase.Subtypes does.
 	all bool
 	// uses are those of the whole project, once Graph.readAll has turned the edges around.
-	uses []inward
+	uses []edgeID
+}
+
+// member is what a fan leads to, how surely, and what a framework takes it for, if one leads there.
+type member struct {
+	Code
+	kind      calling.Kind
+	certainty Certainty
+}
+
+func (f *fan) has(code Code) bool {
+	return slices.ContainsFunc(f.members, func(m member) bool { return m.Code == code })
 }
 
 // fanKey tells what a fan is of: the members that override that of a Class, or without one the
@@ -46,7 +58,7 @@ func (k fanKey) fan(in Declarations) (made fan) {
 		code := codeOfMember(look.Declaring(), look.Member())
 		if _, twice := seen[code]; !twice {
 			seen[code] = struct{}{}
-			made.codes = append(made.codes, code)
+			made.members = append(made.members, member{Code: code})
 		}
 	}
 	if k.class != token.TextNone {

@@ -3,6 +3,7 @@ package session
 import (
 	"context"
 	"slices"
+	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -10,7 +11,6 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/names"
-	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -48,39 +48,18 @@ func CodeAt(f *codex.File, offset uint32) Code {
 // is meanwhile: make another after a change.
 type Graph struct {
 	s     *Session
-	files map[string]map[Symbol][]graphEdge
 	below map[string]map[Symbol]bool
+	graphEdges
 	framework
-	// into are the edges of all files by what they lead to, once somebody asked for that.
-	into     map[Code][]inward
-	open     []inward
-	fans     fans
-	fanned   map[Code][]*fan
+	// into are the edges of all files the other way around, once somebody asked for that.
+	into     *inwardEdges
+	known    fans
+	spare    sync.Pool
 	fileUses *fileUses
 }
 
 func (s *Session) Graph() *Graph {
-	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}, below: map[string]map[Symbol]bool{}, asked: map[string][]asking{}, others: map[string]struct{}{}}
-}
-
-// graphEdge is what a node leads to: Code or any of a fan, or, without both, a use of what is not all
-// known. At is what names it, or else the node.
-type graphEdge struct {
-	to        Code
-	fan       *fan
-	node      ast.NodeID
-	open      analyzer.Use
-	at        ast.Span
-	certainty Certainty
-	by        Cause
-	kind      calling.Kind
-	on        calling.Subject
-}
-
-func (e graphEdge) isOpen() bool { return e.to == Code{} && e.fan == nil }
-
-func (e graphEdge) leadsTo(code Code) bool {
-	return e.to == code || e.fan != nil && slices.Contains(e.fan.codes, code)
+	return &Graph{s: s, files: map[string][]edgeRange{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, asked: map[string][]asking{}, others: map[string]struct{}{}}
 }
 
 // Step is code that was reached, By another step from its Node. An entry has itself as By.
@@ -229,7 +208,8 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 		}
 		for ; from < level; from++ {
 			step := w.Steps[from]
-			for _, e := range g.files[step.Path][step.Symbol] {
+			for id := range g.from(step.Code) {
+				e := g.edge(id)
 				switch _, done := fanned[e.fan]; {
 				case e.isOpen():
 					w.Open = append(w.Open, OpenEnd{By: from, Node: e.node, Use: e.open})
@@ -237,8 +217,8 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 					w.reach(e.to, from, e.node)
 				case !done:
 					fanned[e.fan] = struct{}{}
-					for _, code := range e.fan.codes {
-						w.reach(code, from, e.node)
+					for _, to := range e.fan.members {
+						w.reach(to.Code, from, e.node)
 					}
 				}
 			}
@@ -324,7 +304,7 @@ func (g *Graph) readFiles(ctx context.Context, paths []string) error {
 		if err != nil {
 			return read{}
 		}
-		edges := fileEdges{fans: &g.fans, path: paths[i], seen: seen, found: map[Symbol][]graphEdge{}}
+		edges := fileEdges{fans: &g.known, path: paths[i], seen: seen, found: g.spare.Get().(*foundEdges)}
 		var framework frameworkFile
 		g.s.Read(func(in Declarations) {
 			edges.in = in
@@ -334,16 +314,27 @@ func (g *Graph) readFiles(ctx context.Context, paths []string) error {
 		return read{edges.found, framework}
 	}, func(i int, found read) {
 		if ctx.Err() == nil {
-			g.files[paths[i]] = found.edges
-			g.take(paths[i], found.frameworkFile)
+			g.hold(paths[i], found.edges)
+			g.registers(paths[i], found.frameworkFile)
 		}
 	})
 	return ctx.Err()
 }
 
+// hold takes the edges of a file, of which there are none where it could not be read.
+func (g *Graph) hold(path string, found *foundEdges) {
+	if found == nil {
+		g.files[path] = nil
+		return
+	}
+	g.take(path, found)
+	found.reset()
+	g.spare.Put(found)
+}
+
 // read is what the graph takes from a file.
 type read struct {
-	edges map[Symbol][]graphEdge
+	edges *foundEdges
 	frameworkFile
 }
 
@@ -357,7 +348,7 @@ type fileEdges struct {
 	pieces []piece
 	// arrays are those of two items, which can be callables.
 	arrays []ast.Array
-	found  map[Symbol][]graphEdge
+	found  *foundEdges
 }
 
 type codeAround struct {
@@ -417,8 +408,7 @@ func (f *fileEdges) enter(n ast.Node, declared map[uint32]Symbol) {
 }
 
 func (f *fileEdges) edge(e graphEdge) {
-	of := f.around[len(f.around)-1].of
-	f.found[of] = append(f.found[of], e)
+	f.found.add(f.around[len(f.around)-1].of, e)
 }
 
 func (f *fileEdges) add(to Code, at ast.Node) { f.may(to, at, Certain, Written) }
@@ -428,7 +418,7 @@ func (f *fileEdges) may(to Code, at ast.Node, certainty Certainty, by Cause) {
 }
 
 func (f *fileEdges) mayAny(of *fan, at ast.Node, certainty Certainty, by Cause) {
-	if len(of.codes) > 0 {
+	if len(of.members) > 0 {
 		f.edge(graphEdge{fan: of, node: at.ID(), at: usedAt(at, f.seen.Src), certainty: certainty, by: by})
 	}
 }
@@ -498,7 +488,7 @@ func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
 	}
 	overrides := f.fans.of(fanKey{class: use.Class, kind: of.Member.Kind(), name: of.Member.Name()}, f.in)
 	certainty := Possible
-	if len(overrides.codes) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
+	if len(overrides.members) == 1 && (of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface) {
 		certainty = Certain
 	}
 	f.mayAny(overrides, at, certainty, by)

@@ -37,13 +37,13 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 		return nil, err
 	}
 	if g.fileUses == nil {
-		l := fileUses{g: g, into: map[string][]inward{}, outside: map[string]struct{}{}, names: map[string][]inward{}, files: map[string]*codex.File{}, fanned: map[string][]*fan{}}
+		l := fileUses{g: g, into: map[string][]edgeID{}, texts: map[string][]inward{}, outside: map[string]struct{}{}, files: map[string]*codex.File{}, fanned: map[string][]*fan{}}
 		if err := l.read(ctx); err != nil {
 			return nil, err
 		}
 		g.fileUses = &l
 	}
-	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.fileUses.unknown), seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[*fan][]inward{}}
+	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.into.unnamed), seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[*fan][]edgeID{}}
 	for _, path := range paths {
 		d.take(path, len(d.found))
 	}
@@ -69,14 +69,12 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 // fileUses is what leads to each file. A Graph reads it once.
 type fileUses struct {
 	g *Graph
-	// into has the uses by the file that they lead to.
-	into    map[string][]inward
+	// into has the uses by the file that they lead to, but for those of the fans, and texts those by a
+	// class or a template that a string names.
+	into    map[string][]edgeID
+	texts   map[string][]inward
 	outside map[string]struct{}
 	files   map[string]*codex.File
-	// unknown are the uses that may be of anything of a kind, and names those of a member of that
-	// name in lower case. Each is one of several that say the same.
-	unknown []unresolvedUses
-	names   map[string][]inward
 	// fanned has the fans with code of each file.
 	fanned map[string][]*fan
 }
@@ -84,17 +82,12 @@ type fileUses struct {
 type dependents struct {
 	*fileUses
 	// open are the unknown uses that lead nowhere yet.
-	open  []unresolvedUses
+	open  []openUses
 	found []Dependent
 	seen  map[Code]struct{}
 	whole map[string]struct{}
 	// left are the uses of each fan that was followed which are in the file that was.
-	left map[*fan][]inward
-}
-
-type unresolvedUses struct {
-	use analyzer.Use
-	in  []inward
+	left map[*fan][]edgeID
 }
 
 func (d *dependents) take(path string, by int) {
@@ -109,54 +102,40 @@ func (d *dependents) take(path string, by int) {
 
 func (l *fileUses) read(ctx context.Context) error {
 	g := l.g
-	for _, uses := range g.into {
-		for _, use := range uses {
-			if use.from == (Code{}) || use.by == Framework && use.kind.Outside() {
-				l.outside[use.to.Path] = struct{}{}
-			}
-			if use.from != (Code{}) && use.from.Path != use.to.Path {
-				l.into[use.to.Path] = append(l.into[use.to.Path], use)
-			}
+	for code := range g.into.itself {
+		l.outside[code.Path] = struct{}{}
+	}
+	for i, e := range g.edges {
+		if e.end != endCode {
+			continue
+		}
+		to := g.codes.all[e.to].Path
+		if e.by == Framework && e.kind.Outside() {
+			l.outside[to] = struct{}{}
+		}
+		if g.codes.all[e.from].Path != to {
+			l.into[to] = append(l.into[to], edgeID(i))
 		}
 	}
-	for code, fanned := range g.fanned {
-		for _, of := range fanned {
-			if !slices.Contains(l.fanned[code.Path], of) {
-				l.fanned[code.Path] = append(l.fanned[code.Path], of)
+	for _, of := range g.fans.all {
+		for _, to := range of.members {
+			if to.kind.Outside() {
+				l.outside[to.Path] = struct{}{}
+			}
+			if fanned := l.fanned[to.Path]; len(fanned) == 0 || fanned[len(fanned)-1] != of {
+				l.fanned[to.Path] = append(fanned, of)
 			}
 		}
 	}
 	for _, waits := range g.registered {
 		l.outside[waits.to.Path] = struct{}{}
 	}
-	at := map[analyzer.Use]int{}
-	for _, open := range g.open {
-		use := open.open
-		if ofOneName(use) {
-			key := token.ToLowerASCII(use.Method)
-			l.names[key] = append(l.names[key], open)
-			continue
-		}
-		use.Closure, use.Leading = 0, 0
-		i, known := at[use]
-		if !known {
-			i, at[use] = len(l.unknown), len(l.unknown)
-			l.unknown = append(l.unknown, unresolvedUses{use: use})
-		}
-		l.unknown[i].in = append(l.unknown[i].in, open)
-	}
 	g.s.Read(func(in Declarations) {
 		for f := range in.Files() {
 			l.files[f.Path()] = f
 		}
 	})
-	if err := l.readStrings(ctx); err != nil {
-		return err
-	}
-	for _, uses := range l.into {
-		slices.SortStableFunc(uses, compareInward)
-	}
-	return nil
+	return l.readStrings(ctx)
 }
 
 func compareInward(x, y inward) int {
@@ -166,13 +145,13 @@ func compareInward(x, y inward) int {
 	return int(x.at.Start) - int(y.at.Start)
 }
 
-// ofOneName tells whether an unresolved use is of a member of one name.
-func ofOneName(use analyzer.Use) bool {
+// oneName gives the name, in lower case, of the member that an unresolved use is of where that is known.
+func oneName(use analyzer.Use) (string, bool) {
 	switch use.Why {
 	case analyzer.UnknownValue, analyzer.UnknownHeld, analyzer.UnknownName:
-		return use.Method != token.TextNone
+		return token.ToLowerASCII(use.Method), use.Method != token.TextNone
 	}
-	return false
+	return token.TextNone, false
 }
 
 // readStrings finds the classes that strings name, which something outside of the project may make, and
@@ -198,7 +177,7 @@ func (l *fileUses) readStrings(ctx context.Context) error {
 	}, func(_ int, found named) {
 		failed = cmp.Or(failed, found.err)
 		for _, use := range found.uses {
-			l.into[use.to.Path] = append(l.into[use.to.Path], use)
+			l.texts[use.to.Path] = append(l.texts[use.to.Path], use)
 		}
 	})
 	return failed
@@ -240,20 +219,20 @@ func (l *fileUses) named(seen Inspection, in Declarations, path string) (found [
 
 // leading gives the uses that lead to a file from others, those of a fan only the first time.
 func (d *dependents) leading(path string) []inward {
-	fanned := d.fanned[path]
-	if len(fanned) == 0 {
-		return d.into[path]
+	uses := make([]inward, 0, len(d.into[path])+len(d.texts[path]))
+	for _, id := range d.into[path] {
+		uses = append(uses, d.g.inward(id))
 	}
-	uses := slices.Clone(d.into[path])
-	for _, of := range fanned {
+	uses = append(uses, d.texts[path]...)
+	for _, of := range d.fanned[path] {
 		from, followed := d.left[of]
 		if !followed {
 			from = of.uses
 		}
-		var left []inward
-		for _, use := range from {
-			if use.from.Path == path {
-				left = append(left, use)
+		var left []edgeID
+		for _, id := range from {
+			if use := d.g.inward(id); use.from.Path == path {
+				left = append(left, id)
 			} else {
 				uses = append(uses, use)
 			}
@@ -269,22 +248,24 @@ func (d *dependents) follow(path string, by int) {
 		d.add(use, by, 0)
 	}
 	for _, code := range codeIn(path, d.files[path]) {
-		d.open = slices.DeleteFunc(d.open, func(uses unresolvedUses) bool {
-			leads := mayLeadTo(uses.use, code.Symbol) && d.g.mayHold(uses.use, code.Symbol)
+		d.open = slices.DeleteFunc(d.open, func(uses openUses) bool {
+			leads := d.g.mayBe(uses.use, code.Symbol)
 			if leads {
-				for _, use := range uses.in {
-					d.add(use, by, use.open.Why)
-				}
+				d.adds(uses.in, by)
 			}
 			return leads
 		})
 		for _, name := range namesFor(code.Symbol) {
-			for _, use := range d.names[name] {
-				if mayLeadTo(use.open, code.Symbol) && d.g.mayHold(use.open, code.Symbol) {
-					d.add(use, by, use.open.Why)
-				}
-			}
+			d.adds(d.g.namedUses(name, code.Symbol), by)
 		}
+	}
+}
+
+// adds adds uses by their places among those of what is not all known.
+func (d *dependents) adds(open []uint32, by int) {
+	for _, at := range open {
+		use := d.g.inward(d.g.into.open[at])
+		d.add(use, by, use.open.Why)
 	}
 }
 

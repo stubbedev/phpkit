@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"slices"
 	"strings"
 
@@ -147,7 +148,7 @@ func (f *fileEdges) gap(gap calling.Gap) {
 		}
 	}
 	of := f.codeAt(gap.At)
-	f.found[of] = append(f.found[of], graphEdge{at: gap.At, by: Framework, kind: gap.Kind, open: analyzer.Use{Kind: analyzer.UseCallable, Why: gap.Why, Class: gap.Class}})
+	f.found.add(of, graphEdge{at: gap.At, by: Framework, kind: gap.Kind, open: analyzer.Use{Kind: analyzer.UseCallable, Why: gap.Why, Class: gap.Class}})
 }
 
 // acts tells whether a file does something as it is loaded, other than to declare or return something.
@@ -177,8 +178,8 @@ func (f *fileEdges) pairs(in calling.Reading) {
 				known := func(e graphEdge) bool {
 					return pair.Span().Start <= e.at.Start && e.at.End <= pair.Span().End && e.leadsTo(to)
 				}
-				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found[of], known) {
-					f.found[of] = append(f.found[of], graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
+				if to.Symbol.Kind != SymbolClass && !slices.ContainsFunc(f.found.from(of).edges, known) {
+					f.found.add(of, graphEdge{to: to, node: pair.ID(), at: pair.Span(), certainty: Possible})
 				}
 			}
 		}
@@ -215,7 +216,7 @@ func (f *fileEdges) lacking(in calling.Reading) {
 		}
 		for _, class := range in.Lacking(c) {
 			overrides := f.fans.of(fanKey{class: class, kind: symbols.Method, name: c.Name}, f.in)
-			if len(overrides.codes) == 0 && within {
+			if len(overrides.members) == 0 && within {
 				f.runsAny(n, c, f.having(c.Name), ByName)
 				continue
 			}
@@ -227,9 +228,9 @@ func (f *fileEdges) lacking(in calling.Reading) {
 
 // runsAny leads from a call to some methods.
 func (f *fileEdges) runsAny(n ast.Node, c calling.Called, methods *fan, certainty Certainty) {
-	if len(methods.codes) > 0 {
+	if len(methods.members) > 0 {
 		of := f.codeAt(c.At)
-		f.found[of] = append(f.found[of], graphEdge{fan: methods, node: n.ID(), at: c.At, certainty: certainty})
+		f.found.add(of, graphEdge{fan: methods, node: n.ID(), at: c.At, certainty: certainty})
 	}
 }
 
@@ -254,7 +255,7 @@ func (f *fileEdges) boundProperty(fetch ast.PropertyFetch, binds bool) {
 			return
 		}
 	}
-	f.found[of] = append(f.found[of], graphEdge{node: fetch.ID(), at: fetch.Name().Span(), open: analyzer.Use{Kind: analyzer.UseRead, Why: analyzer.UnknownValue, Method: name}})
+	f.found.add(of, graphEdge{node: fetch.ID(), at: fetch.Name().Span(), open: analyzer.Use{Kind: analyzer.UseRead, Why: analyzer.UnknownValue, Method: name}})
 }
 
 // bindsClosures is in the name of each call that gives a closure another object: bind() and bindTo().
@@ -332,15 +333,12 @@ func lacks(in Declarations, t calling.Target) bool {
 // prefer adds an edge in place of those that say less of the same at that place.
 func (f *fileEdges) prefer(of Symbol, e graphEdge) {
 	same := func(other graphEdge) bool { return other.to == e.to && other.at == e.at }
-	if i := slices.IndexFunc(f.found[of], func(other graphEdge) bool { return other.at == e.at && other.leadsTo(e.to) }); i >= 0 {
-		before := f.found[of][i]
-		if before.by == Framework && (before.certainty < e.certainty || e.on == (calling.Subject{})) {
-			return
-		}
-		e.node, e.certainty = before.node, min(e.certainty, before.certainty)
-		f.found[of] = slices.DeleteFunc(f.found[of], same)
+	list := f.found.from(of)
+	if i := slices.IndexFunc(list.edges, func(other graphEdge) bool { return other.at == e.at && other.leadsTo(e.to) }); i >= 0 {
+		e = e.inPlaceOf(list.edges[i])
+		list.edges = slices.DeleteFunc(list.edges, same)
 	}
-	f.found[of] = append(f.found[of], e)
+	list.edges = append(list.edges, e)
 }
 
 // targets gives the code that a framework runs, with the class that has it. A closure is part of the
@@ -377,7 +375,8 @@ func targets(in Declarations, t calling.Target, here Code) []Code {
 	return []Code{here}
 }
 
-func (g *Graph) take(path string, found frameworkFile) {
+// registers takes what a file tells of a framework.
+func (g *Graph) registers(path string, found frameworkFile) {
 	g.registered = append(g.registered, found.registered...)
 	g.itself = append(g.itself, found.itself...)
 	g.missing = append(g.missing, found.missing...)
@@ -407,7 +406,7 @@ func (g *Graph) join() {
 		return
 	}
 	g.joined = true
-	j := joining{answers: map[calling.Trigger][]answer{}}
+	j := joining{answers: map[calling.Trigger]*fan{}}
 	for _, r := range g.registered {
 		j.byKind[r.Kind] = append(j.byKind[r.Kind], r)
 	}
@@ -416,13 +415,15 @@ func (g *Graph) join() {
 			k, ok := in.Class(class)
 			return token.EqualFoldASCII(class, of) || ok && k.Extends(of)
 		}
-		for path, asked := range g.asked {
-			edges := fileEdges{found: g.files[path]}
-			for _, a := range asked {
-				for _, r := range j.answersOf(a.Trigger) {
-					edges.prefer(a.of, graphEdge{to: r.to, at: a.At, certainty: r.certainty, by: Framework, kind: r.kind, on: a.On})
+		found := newFoundEdges()
+		for _, path := range slices.Sorted(maps.Keys(g.asked)) {
+			for _, a := range g.asked[path] {
+				if answers := j.answersOf(a.Trigger); len(answers.members) > 0 {
+					found.add(a.of, graphEdge{fan: answers, at: a.At, by: Framework, on: a.On})
 				}
 			}
+			g.take(path, found)
+			found.reset()
 		}
 	})
 }
@@ -431,31 +432,26 @@ func (g *Graph) join() {
 type joining struct {
 	byKind  [calling.NumKinds][]registeredCall
 	below   func(class, of string) bool
-	answers map[calling.Trigger][]answer
+	answers map[calling.Trigger]*fan
 }
 
-type answer struct {
-	to        Code
-	kind      calling.Kind
-	certainty Certainty
-}
-
-func (j *joining) answersOf(t calling.Trigger) []answer {
+func (j *joining) answersOf(t calling.Trigger) *fan {
 	t.At = ast.Span{}
 	found, known := j.answers[t]
 	if known {
 		return found
 	}
 	// What leads back to itself has no more answers than it had.
-	j.answers[t] = nil
+	found = &fan{all: true}
+	j.answers[t] = found
 	at := map[Code]int{}
-	add := func(a answer) {
-		if i, twice := at[a.to]; twice {
-			found[i].certainty = min(found[i].certainty, a.certainty)
+	add := func(a member) {
+		if i, twice := at[a.Code]; twice {
+			found.members[i].certainty = min(found.members[i].certainty, a.certainty)
 			return
 		}
-		at[a.to] = len(found)
-		found = append(found, a)
+		at[a.Code] = len(found.members)
+		found.members = append(found.members, a)
 	}
 	for _, r := range j.byKind[t.Kind] {
 		match, ok := r.On.MatchedBy(t.On, j.below)
@@ -464,15 +460,14 @@ func (j *joining) answersOf(t calling.Trigger) []answer {
 		}
 		certainty := max(match, r.Certainty, t.Certainty)
 		if r.Leads == nil {
-			add(answer{r.to, r.Kind, certainty})
+			add(member{r.to, r.Kind, certainty})
 			continue
 		}
-		for _, further := range j.answersOf(*r.Leads) {
+		for _, further := range j.answersOf(*r.Leads).members {
 			further.certainty = max(further.certainty, certainty)
 			add(further)
 		}
 	}
-	j.answers[t] = found
 	return found
 }
 
@@ -506,13 +501,9 @@ func (g *Graph) Calls(ctx context.Context) ([]Call, error) {
 	for _, one := range g.itself {
 		add(one.path, one.graphEdge)
 	}
-	for path, edges := range g.files {
-		for _, one := range edges {
-			for _, e := range one {
-				if e.on == (calling.Subject{}) {
-					add(path, e)
-				}
-			}
+	for i, e := range g.edges {
+		if e.by == Framework && e.on == 0 && e.end == endCode {
+			add(g.codes.all[e.from].Path, g.edge(edgeID(i)))
 		}
 	}
 	slices.SortFunc(calls, func(x, y Call) int {
@@ -571,17 +562,14 @@ func (g *Graph) readOthers() (paths []string, err error) {
 			if err := rule.Read(path, src, &read); err != nil {
 				return nil, fmt.Errorf(errCallsOf, path, err)
 			}
-			edges := fileEdges{path: path, found: g.files[path]}
-			if edges.found == nil {
-				edges.found = map[Symbol][]graphEdge{}
-			}
+			edges := fileEdges{path: path, found: newFoundEdges()}
 			var found frameworkFile
 			g.s.Read(func(in Declarations) {
 				edges.in = in
 				found = edges.take(g.s.calls, read)
 			})
-			g.files[path] = edges.found
-			g.take(path, found)
+			g.hold(path, edges.found)
+			g.registers(path, found)
 			g.others[path] = struct{}{}
 			paths = append(paths, path)
 		}
@@ -598,21 +586,28 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 	}
 	var entries []Code
 	for _, path := range g.acting {
-		if file := (Code{Path: path}); len(g.into[file]) == 0 {
+		if file := (Code{Path: path}); len(g.usesOf(g.into, file)) == 0 {
 			entries = append(entries, file)
 		}
 	}
 	for _, one := range g.itself {
 		entries = append(entries, one.to)
 	}
-	for path, edges := range g.files {
-		_, configures := g.others[path]
-		for _, one := range edges {
-			for _, e := range one {
-				if e.by == Framework && !e.isOpen() && (configures || e.kind.Outside()) {
-					entries = append(entries, e.to)
+	for i := range g.edges {
+		if g.edges[i].by != Framework {
+			continue
+		}
+		in := g.inward(edgeID(i))
+		_, configures := g.others[in.path]
+		switch {
+		case in.fan != nil:
+			for _, to := range in.fan.members {
+				if configures || to.kind.Outside() {
+					entries = append(entries, to.Code)
 				}
 			}
+		case !in.isOpen() && (configures || in.kind.Outside()):
+			entries = append(entries, in.to)
 		}
 	}
 	slices.SortFunc(entries, compareCode)
@@ -629,7 +624,7 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 		of := f.codeAt(at)
 		asked = append(asked, asking{of, calling.Trigger{Kind: calling.Template, On: calling.Subject{Name: name}, At: at}})
 		for _, path := range g.templates[templateName{kind, name}] {
-			f.found[of] = append(f.found[of], graphEdge{to: Code{Path: path}, at: at, by: Framework, kind: calling.Template, on: calling.Subject{Name: name}})
+			f.found.add(of, graphEdge{to: Code{Path: path}, at: at, by: Framework, kind: calling.Template, on: calling.Subject{Name: name}})
 		}
 	}
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
@@ -654,7 +649,7 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 			if !known {
 				of := f.codeAt(arg.Span())
 				asked = append(asked, asking{of, calling.Trigger{Kind: calling.Template, On: calling.Subject{Open: true}, At: arg.Span()}})
-				f.found[of] = append(f.found[of], graphEdge{node: n.ID(), at: arg.Span(), by: Framework, kind: calling.Template, open: analyzer.Use{Kind: analyzer.UseInclude, Why: analyzer.UnknownFile}})
+				f.found.add(of, graphEdge{node: n.ID(), at: arg.Span(), by: Framework, kind: calling.Template, open: analyzer.Use{Kind: analyzer.UseInclude, Why: analyzer.UnknownFile}})
 			}
 		}
 		return true
