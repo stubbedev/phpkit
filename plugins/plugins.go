@@ -90,6 +90,9 @@ type Source struct {
 type Facts struct {
 	// Declared are sources no file on disk holds, such as facade aliases.
 	Declared []Source
+	// Aliases are the classes among Declared whose type aliases every docblock of the project may use, as
+	// it does the words that PHPStan has itself.
+	Aliases []string
 	// Sources are further files to index.
 	Sources []string
 	// Excludes are files and directories to leave out.

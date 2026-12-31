@@ -41,6 +41,7 @@ type scanner struct {
 	version      token.Version
 	src          string
 	names        *names.Table
+	global       GlobalAliases
 	arena        *types.Arena
 	joining      *types.Arena
 	spare        *types.Arena
@@ -142,9 +143,18 @@ func appendClassKey(dst []byte, name string) []byte {
 
 // Scan reads the declarations of a file with their types and docblocks.
 func Scan(path string, tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
+	return GlobalAliases(nil).Scan(path, tree, src, resolved, table)
+}
+
+// GlobalAliases are the type aliases that a docblock may use without importing them, by name with the
+// class that declares it. An alias of the class or the function itself goes before.
+type GlobalAliases map[string]string
+
+// Scan is that of the package for a project that has these aliases.
+func (g GlobalAliases) Scan(path string, tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
 	s := scanners.Get().(*scanner)
 	defer s.release()
-	s.path = path
+	s.path, s.global = path, g
 	s.open(src, resolved, table)
 	s.f.strictTypes = declaresStrictTypes(tree, src)
 	ast.Walk(tree.Program(), s.visit)
@@ -201,7 +211,7 @@ func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
 func (s *scanner) release() {
 	s.interned.Reset()
 	s.arena.Reset()
-	s.path, s.src, s.names, s.table, s.defines, s.next = token.TextNone, token.TextNone, nil, nil, s.defines[:0], 0
+	s.path, s.src, s.names, s.global, s.table, s.defines, s.next = token.TextNone, token.TextNone, nil, nil, nil, s.defines[:0], 0
 	s.unset = s.unset[:0]
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],

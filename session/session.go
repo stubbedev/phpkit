@@ -177,11 +177,27 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		s.set(src.Path, declared)
 		s.declared[src.Path] = src.Src
 	}
+	s.templates.aliases = aliasesOf(s.codebase, added.aliases)
 	if err := s.scan(added.sources, analysed); err != nil {
 		return nil, fmt.Errorf(errScan, root.Dir, err)
 	}
 	s.renewAnalyzers()
 	return s, nil
+}
+
+func aliasesOf(in *codex.Codebase, classes []string) codex.GlobalAliases {
+	if len(classes) == 0 {
+		return nil
+	}
+	aliases := codex.GlobalAliases{}
+	for _, class := range classes {
+		if k, ok := in.Class(class); ok {
+			for alias := range k.Decl().Aliases() {
+				aliases[alias.Name()] = k.Name()
+			}
+		}
+	}
+	return aliases
 }
 
 type scanned struct {
@@ -190,14 +206,17 @@ type scanned struct {
 }
 
 // templates are the languages other than PHP that files of the project are in.
-type templates struct{ plugins.Templates }
+type templates struct {
+	plugins.Templates
+	aliases codex.GlobalAliases
+}
 
 func (t templates) declare(path, src string, version token.Version) (scanned, error) {
 	var out scanned
 	err := t.Inspect(path, src, version, func(tree *ast.File) {
 		names.Inspect(tree, src, func(resolved *names.Table) {
 			out.table = symbols.Build(tree, src, resolved)
-			out.input.Scan = codex.Scan(path, tree, src, resolved, out.table)
+			out.input.Scan = t.aliases.Scan(path, tree, src, resolved, out.table)
 		})
 	})
 	if err != nil {
@@ -213,7 +232,7 @@ func (t templates) read(path, src string, version token.Version) (scanned, error
 	}
 	resolved := names.Resolve(tree, src)
 	table := symbols.Build(tree, src, resolved)
-	return scanned{table: table, input: analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: codex.Scan(path, tree, src, resolved, table)}}, nil
+	return scanned{table: table, input: analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: t.aliases.Scan(path, tree, src, resolved, table)}}, nil
 }
 
 func (s *Session) scan(sources []string, analysed func(path string) bool) error {

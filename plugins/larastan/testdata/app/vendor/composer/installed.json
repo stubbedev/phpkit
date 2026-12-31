@@ -1,0 +1,1 @@
+{"packages": [{"name": "larastan/larastan", "version": "v3.9.0", "type": "phpstan-extension", "install-path": "../larastan/larastan"}]}

@@ -11,6 +11,7 @@
 "doctrine/mongodb-odm"  ""  ""  "doctrine scripts"
 "drupal/core"  ""  ""  "drupal scripts"
 "laminas/laminas-servicemanager"  ""  ""  "laminas scripts"
+"larastan/larastan"  ""  ""  "larastan scripts"
 "laravel/framework mockery/mockery phpunit/phpunit nette/utils symfony/console"  ""  ""  "laravel mockery phpunit scripts"
 "magento/framework"  ""  ""  "magento scripts"
 "nette/di"  ""  ""  "nette scripts"

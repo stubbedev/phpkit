@@ -1,0 +1,12 @@
+eloquent/Builder.php
+	9: Illuminate\Database\Eloquent\Builder::sole can end without returning TModel "{}"
+eloquent/Collection.php
+	12: Illuminate\Database\Eloquent\Collection::all can end without returning array<TKey, TModel> "{}"
+src/User.php
+src/Views.php
+	46: @param of $other in other is App\unknown-string, which the native string does not allow "public function other"
+	46: class App\unknown-string does not exist "string $other"
+	29: argument $view of App\Views::show expects view-string, 5 given "5"
+	30: method App\User::missing() does not exist "$query->sole()->missing()"
+	32: method App\User::missing() does not exist "$user->missing()"
+	36: method App\User::missing() does not exist "$user->missing()"

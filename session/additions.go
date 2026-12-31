@@ -14,6 +14,7 @@ import (
 
 type additions struct {
 	declared  []plugins.Source
+	aliases   []string
 	sources   []string
 	loadOrder []string
 	classes   []func(*project.Index) project.ClassSource
@@ -31,6 +32,7 @@ func combine(sources []string, found []plugins.Facts) additions {
 	var excludes, further []string
 	for _, facts := range found {
 		out.declared = append(out.declared, facts.Declared...)
+		out.aliases = append(out.aliases, facts.Aliases...)
 		out.loadOrder = append(out.loadOrder, facts.LoadOrder...)
 		further = append(further, facts.Sources...)
 		excludes = append(excludes, facts.Excludes...)

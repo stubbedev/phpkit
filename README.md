@@ -141,6 +141,7 @@ What is told of run time also says what is left open. [Examples](docs/session.md
 | `laravel`, `symfony`, `nette`, `laminas`, `cakephp`, `codeigniter`, `yii` | frameworks |
 | `wordpress`, `drupal`, `magento`, `shopware` | CMS and shops |
 | `doctrine` | databases |
+| `larastan` | the types that Larastan adds to docblocks |
 | `twig`, and Blade in `laravel` | templates |
 | `phpunit`, `pest`, `codeception`, `phpspec`, `behat`, `mockery`, `prophecy`, `assert` | tests and assertions |
 | `scripts` | what `composer.json` runs, in any project |

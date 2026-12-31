@@ -470,6 +470,9 @@ func (s *scanner) Alias(name string) (types.Type, bool) {
 			return t, true
 		}
 	}
+	if class, ok := s.global[name]; ok {
+		return s.arena.Alias(class, name), true
+	}
 	return types.Type{}, false
 }
 

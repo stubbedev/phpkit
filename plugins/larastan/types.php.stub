@@ -1,0 +1,12 @@
+<?php
+
+namespace Larastan;
+
+/**
+ * @phpstan-type view-string string
+ * @phpstan-type model-property<TModel> string
+ * @phpstan-type collection-of<TKey, TModel = null> (TModel is null ? \Illuminate\Database\Eloquent\Collection<array-key, TKey> : \Illuminate\Database\Eloquent\Collection<TKey, TModel>)
+ * @phpstan-type builder-of<TModel, TRelation = null> \Illuminate\Database\Eloquent\Builder<TModel>
+ * @phpstan-type relation-of<TModel, TRelation> \Illuminate\Database\Eloquent\Relations\Relation
+ */
+interface Types {}
