@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -41,6 +42,7 @@ const (
 	errRunners     = "%s has %d runners of tests"
 	errUnlisted    = "%s is found, but the runner does not list it"
 	errUnfound     = "the runner lists %s, which is not found"
+	errAlone       = "%s alone has\n%v\nwant\n%v"
 	errID          = "%s does not read as the ID of a test"
 )
 
@@ -79,6 +81,25 @@ func (p Project) Tests(tb testing.TB) (tests.Runner, tests.Table) {
 		tb.Fatalf(errRunners, p.Dir, count)
 	}
 	return runner, table
+}
+
+// CheckFiles compares the tests of each file, asked for alone, with those found in the project.
+func (p Project) CheckFiles(t *testing.T) {
+	t.Helper()
+	_, found := p.Tests(t)
+	in := map[string][]tests.Test{}
+	for _, test := range found.Tests {
+		in[test.In] = append(in[test.In], test)
+	}
+	for path, want := range in {
+		if err := p.Session.TestsIn(path, func(_ tests.Runner, alone tests.Table) {
+			if !reflect.DeepEqual(alone.Tests, want) {
+				t.Errorf(errAlone, path, alone.Tests, want)
+			}
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
 }
 
 // Written tells all of a table.

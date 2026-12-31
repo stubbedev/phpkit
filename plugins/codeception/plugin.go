@@ -82,11 +82,8 @@ func NewRunner(p plugins.Project) Runner { return Runner{project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
 	f := &finder{
-		project: r.project, cb: cb, files: files, declared: map[string]*codex.File{}, phpunit: phpunit.NewReader(cb, files),
+		project: r.project, cb: cb, files: files, phpunit: phpunit.NewReader(cb, files),
 		marks: marker{cb: cb, files: files, arena: types.NewArena()},
-	}
-	for file := range cb.Files() {
-		f.declared[file.Path()] = file
 	}
 	return f, nil
 }
@@ -125,12 +122,11 @@ func (Runner) Read(written string) (tests.ID, bool) {
 }
 
 type finder struct {
-	project  plugins.Project
-	cb       *codex.Codebase
-	files    tests.Files
-	declared map[string]*codex.File
-	phpunit  *phpunit.Reader
-	marks    marker
+	project plugins.Project
+	cb      *codex.Codebase
+	files   tests.Files
+	phpunit *phpunit.Reader
+	marks   marker
 }
 
 func (f *finder) Paths() ([]string, error) { return features.Paths(f.project) }
@@ -161,8 +157,8 @@ func (f *finder) Find(dst *tests.Table, path string) error {
 
 // classes gives those that a file declares and that can be made.
 func (f *finder) classes(path string, use func(codex.Class) error) error {
-	file, ok := f.declared[path]
-	if !ok {
+	file := f.cb.FileVersion(path).Scan
+	if file == nil {
 		return nil
 	}
 	for decl := range file.Classes() {

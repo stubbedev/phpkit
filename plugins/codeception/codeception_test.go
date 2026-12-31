@@ -27,6 +27,7 @@ func TestTests(t *testing.T) {
 	p := runnertest.Open(t, fixture, codeception.Plugin())
 	runner, found := p.Tests(t)
 	golden.Check(t, foundFile, p.Written(t, runner, found))
+	p.CheckFiles(t)
 	golden.Check(t, settingsFile, p.Settings(t, runner))
 }
 

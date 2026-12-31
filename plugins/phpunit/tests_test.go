@@ -36,6 +36,7 @@ func TestTests(t *testing.T) {
 	eachProject(t, func(t *testing.T, name string, p runnertest.Project) {
 		runner, found := p.Tests(t)
 		golden.Check(t, name+foundSuffix, p.Written(t, runner, found))
+		p.CheckFiles(t)
 		golden.Check(t, name+settingsSuffix, p.Settings(t, runner))
 	})
 }

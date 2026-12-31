@@ -22,6 +22,7 @@ func TestTests(t *testing.T) {
 	p := runnertest.Open(t, fixture, pest.Plugin())
 	runner, found := p.Tests(t)
 	golden.Check(t, foundFile, p.Written(t, runner, found))
+	p.CheckFiles(t)
 }
 
 // The list is what Pest itself gives for --list-tests.

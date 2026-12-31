@@ -49,19 +49,12 @@ type Runner struct {
 func NewRunner(p plugins.Project) Runner { return Runner{project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
-	f := &finder{Reader: NewReader(cb, files), files: map[string]*codex.File{}}
-	for file := range cb.Files() {
-		f.files[file.Path()] = file
-	}
-	return f, nil
+	return finder{NewReader(cb, files)}, nil
 }
 
-type finder struct {
-	*Reader
-	files map[string]*codex.File
-}
+type finder struct{ *Reader }
 
-func (f *finder) Find(dst *tests.Table, path string) error {
+func (f finder) Find(dst *tests.Table, path string) error {
 	k, ok := f.testClass(path)
 	if !ok {
 		return nil
@@ -123,9 +116,9 @@ func (f *Reader) Cover(test *tests.Test, k codex.Class, look codex.Lookup) error
 
 // testClass gives the class that PHPUnit takes the file for: the first whose name ends as that of
 // the file does.
-func (f *finder) testClass(path string) (codex.Class, bool) {
-	file, ok := f.files[path]
-	if !ok {
+func (f finder) testClass(path string) (codex.Class, bool) {
+	file := f.cb.FileVersion(path).Scan
+	if file == nil {
 		return codex.Class{}, false
 	}
 	base, _, _ := strings.Cut(filepath.Base(path), hiddenPart)

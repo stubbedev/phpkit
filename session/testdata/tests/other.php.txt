@@ -1,0 +1,8 @@
+<?php
+
+namespace Tests\Unit;
+
+class Other@Test extends BaseTestCase
+{
+    public function testOther(): void {}
+}

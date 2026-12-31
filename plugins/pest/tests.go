@@ -18,7 +18,6 @@ type finder struct {
 	files        tests.Files
 	dir          string
 	version      token.Version
-	paths        []string
 	shared       []use
 	sharedUnread []tests.Unread
 	// datasets are those of the files that are for nothing else, read when a test asks for one.
@@ -114,11 +113,11 @@ func (f *finder) applied(dst *tests.Table, path string, own []use) (base string,
 func (f *finder) sharedData(name, path string, own []dataset) (tests.Place, error) {
 	if !f.loaded {
 		f.loaded = true
-		for _, file := range f.paths {
-			if !f.declaresDatasets(file) {
+		for file := range f.cb.Files() {
+			if !f.declaresDatasets(file.Path()) {
 				continue
 			}
-			read, err := f.read(file)
+			read, err := f.read(file.Path())
 			if err != nil {
 				return tests.Place{}, err
 			}

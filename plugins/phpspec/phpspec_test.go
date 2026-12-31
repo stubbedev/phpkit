@@ -34,6 +34,7 @@ func TestTests(t *testing.T) {
 			p := runnertest.Open(t, at, phpspec.Plugin())
 			runner, found := p.Tests(t)
 			golden.Check(t, at+foundSuffix, p.Written(t, runner, found))
+			p.CheckFiles(t)
 			golden.Check(t, at+settingsSuffix, p.Settings(t, runner))
 			p.CheckListed(t, at+listedSuffix)
 		})

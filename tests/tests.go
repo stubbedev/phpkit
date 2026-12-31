@@ -56,6 +56,9 @@ type Test struct {
 	ID
 	Place
 	Title string
+	// In is the file that the runner is given to run the test: that of the class, where Place may
+	// be in one that it inherits from.
+	In string
 	// Base is the class that gives the test its $this, or that it is a method of.
 	Base string
 	Kind Kind

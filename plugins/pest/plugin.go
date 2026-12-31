@@ -15,7 +15,6 @@ import (
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/phpunit"
 	"github.com/stubbedev/phpkit/tests"
-	"github.com/stubbedev/phpkit/token"
 )
 
 const (
@@ -36,20 +35,16 @@ func Plugin() plugins.Plugin {
 // Runner reads tests as Pest does.
 type Runner struct {
 	phpunit.Runner
-	dir     string
-	version token.Version
+	project plugins.Project
 }
 
 func NewRunner(p plugins.Project) Runner {
-	return Runner{Runner: phpunit.NewRunner(p), dir: p.Autoload.Dir(), version: p.Version}
+	return Runner{Runner: phpunit.NewRunner(p), project: p}
 }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
-	f := &finder{cb: cb, files: files, dir: r.dir, version: r.version}
-	for file := range cb.Files() {
-		f.paths = append(f.paths, file.Path())
-	}
-	config, err := f.read(filepath.Join(r.dir, testsDirectory, fileConfig))
+	f := &finder{cb: cb, files: files, dir: r.project.Autoload.Dir(), version: r.project.Version}
+	config, err := f.read(filepath.Join(f.dir, testsDirectory, fileConfig))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}

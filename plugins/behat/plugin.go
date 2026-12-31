@@ -61,19 +61,15 @@ type Runner struct{ features.Lines }
 func NewRunner(p plugins.Project) Runner { return Runner{Project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
-	f := &finder{lines: r.Lines, cb: cb, files: files, declared: map[string]*codex.File{}}
-	for file := range cb.Files() {
-		f.declared[file.Path()] = file
-	}
+	f := &finder{lines: r.Lines, cb: cb, files: files}
 	return f, nil
 }
 
 type finder struct {
-	lines    features.Lines
-	cb       *codex.Codebase
-	files    tests.Files
-	declared map[string]*codex.File
-	doc      phpdoc.Doc
+	lines features.Lines
+	cb    *codex.Codebase
+	files tests.Files
+	doc   phpdoc.Doc
 }
 
 func (f *finder) Paths() ([]string, error) { return features.Paths(f.lines.Project) }
@@ -87,8 +83,8 @@ func (f *finder) Find(dst *tests.Table, path string) error {
 
 // contexts adds the hooks of the contexts that a file declares.
 func (f *finder) contexts(dst *tests.Table, path string) error {
-	file, ok := f.declared[path]
-	if !ok {
+	file := f.cb.FileVersion(path).Scan
+	if file == nil {
 		return nil
 	}
 	for decl := range file.Classes() {

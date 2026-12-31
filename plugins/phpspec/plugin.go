@@ -54,10 +54,7 @@ func NewRunner(p plugins.Project) Runner { return Runner{project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
 	_, stories := cb.Class(classStories)
-	f := &finder{lines: features.Lines{Project: r.project}, cb: cb, files: files, declared: map[string]*codex.File{}, stories: stories}
-	for file := range cb.Files() {
-		f.declared[file.Path()] = file
-	}
+	f := &finder{lines: features.Lines{Project: r.project}, cb: cb, files: files, stories: stories}
 	return f, nil
 }
 
@@ -92,11 +89,10 @@ func (r Runner) Read(written string) (tests.ID, bool) {
 }
 
 type finder struct {
-	lines    features.Lines
-	cb       *codex.Codebase
-	files    tests.Files
-	declared map[string]*codex.File
-	stories  bool
+	lines   features.Lines
+	cb      *codex.Codebase
+	files   tests.Files
+	stories bool
 }
 
 func (f *finder) Paths() ([]string, error) {
@@ -120,8 +116,8 @@ func (f *finder) Find(dst *tests.Table, path string) error {
 
 // class adds the examples of the first class of a file, which is the one that PHPSpec looks at.
 func (f *finder) class(dst *tests.Table, path string) {
-	file, ok := f.declared[path]
-	if !ok {
+	file := f.cb.FileVersion(path).Scan
+	if file == nil {
 		return
 	}
 	for decl := range file.Classes() {
