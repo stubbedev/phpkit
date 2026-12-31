@@ -141,7 +141,10 @@ func (r *resolver) service(id string) types.Type {
 		if class, ok := r.app.services[id]; ok {
 			return extension.Named(r.cb, r.arena, class)
 		}
-		return extension.Named(r.cb, r.arena, id)
+		if class := extension.Named(r.cb, r.arena, id); !class.IsNil() {
+			return class
+		}
+		return extension.Named(r.cb, r.arena, r.app.builtClass(id))
 	})
 }
 

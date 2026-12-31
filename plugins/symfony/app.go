@@ -44,6 +44,8 @@ type App struct {
 	defaults   definition
 	forms      map[string]Form
 	handlers   []Handler
+	// built are the services that code of the project registers under ids that it computes.
+	built []builtService
 	// taken tells that something was made of the file that is scanned.
 	taken bool
 }

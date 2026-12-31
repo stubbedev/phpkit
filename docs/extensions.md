@@ -503,3 +503,7 @@ What each of the frameworks runs, the graph of a session has as well:
 `symfony.Container(path)` reads that compiled container in place of the one in
 `var/cache/dev`. With `symfony.VaryingContainer()`, `has()` and
 `hasParameter()` stay `bool` instead of what that one container answers.
+Without a compiled container, services come from the configuration and from code of
+the project that registers them with a `ContainerBuilder`, also where it computes their
+ids: `setDefinition($entity . '.repository', new Definition(Repository::class))` tells
+the class of `get('product.repository')`.

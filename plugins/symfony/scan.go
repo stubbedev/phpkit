@@ -47,7 +47,7 @@ const (
 	snakeSeparator         = '_'
 )
 
-var needles = [...]string{argumentWord, optionWord, dataClassKey, handlerWord}
+var needles = [...]string{argumentWord, optionWord, dataClassKey, handlerWord, containerBuilder}
 
 var definitionSetters = [...]string{setDefinitionMethod, addArgumentsMethod, addOptionsMethod, setArgumentsMethod, setOptionsMethod}
 
@@ -120,6 +120,9 @@ func (app *App) readApplication(fsys fs.FS, autoload *composer.Autoload) error {
 func (app *App) scan(f *phpfile.File) bool {
 	app.taken = false
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		if call, ok := ast.As[ast.MethodCall](n); ok && !app.compiled && buildsContainer(f) {
+			app.builds(f, call)
+		}
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
@@ -131,6 +134,10 @@ func (app *App) scan(f *phpfile.File) bool {
 	})
 	return app.taken
 }
+
+// buildsContainer tells whether code works with the builder of the container, whose definitions have arguments as those of
+// commands do.
+func buildsContainer(f *phpfile.File) bool { return strings.Contains(f.Src, containerBuilder) }
 
 func (app *App) command(one command) {
 	app.commands, app.taken = append(app.commands, one), true
@@ -160,7 +167,11 @@ func (app *App) classDecl(f *phpfile.File, class string, n ast.Node, decl symbol
 				app.forms[token.ToLowerASCII(class)], app.taken = Form{Class: class, Data: strings.Clone(data)}, true
 			}
 		default:
-			if d := readInputs(f, app.arena, m.Body().Node()); strings.EqualFold(name, configureMethod) || len(d.inputs) > 0 || !d.complete {
+			configures := strings.EqualFold(name, configureMethod)
+			if !configures && buildsContainer(f) {
+				continue
+			}
+			if d := readInputs(f, app.arena, m.Body().Node()); configures || len(d.inputs) > 0 || !d.complete {
 				app.command(command{class: class, definition: d})
 			}
 		}

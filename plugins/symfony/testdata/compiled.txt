@@ -89,6 +89,22 @@ Integration.php:22 $nested = $serializer->deserialize('[]', Post::class . '[][]'
 Integration.php:23 $denormalized = $denormalizer->denormalize([], Post::class) => App\Entity\Post
 Integration.php:24 $cached = $cache->get('key', fn (): int => 42) => 42
 Integration.php:25:10 possibly-null-method-call method getResult() called on Symfony\Component\Messenger\Stamp\HandledStamp|null, which might be null
+StorePass.php:17 $id = $name . '.store' => non-falsy-string
+StorePass.php:19 $store = $container->getDefinition($id) => Symfony\Component\DependencyInjection\Definition
+StorePass.php:21 $store = new Definition(Mailer::class, []) => Symfony\Component\DependencyInjection\Definition
+StorePass.php:37 $one = $container->get('product.store') => object|null
+StorePass.php:38 $cached = $container->get('cached.product.store') => object|null
+StorePass.php:39 $open = $container->get('product.open') => object|null
+StorePass.php:40 $unknown = $container->get('product') => object|null
+StorePass.php:41 $clock = $container->get('store.clock') => object|null
+StorePass.php:42 $mailer = $container->get('app.mailer') => App\Service\Mailer
+StorePass.php:43 $queue = $container->get('product.queue.mails') => object|null
+StorePass.php:37:12 symfony-unknown-service service "product.store" is not registered in the container
+StorePass.php:38:15 symfony-unknown-service service "cached.product.store" is not registered in the container
+StorePass.php:39:13 symfony-unknown-service service "product.open" is not registered in the container
+StorePass.php:40:16 symfony-unknown-service service "product" is not registered in the container
+StorePass.php:41:14 symfony-unknown-service service "store.clock" is not registered in the container
+StorePass.php:43:14 symfony-unknown-service service "product.queue.mails" is not registered in the container
 Locator.php:10 $public = $container->get('app.mailer') => App\Service\Mailer
 Locator.php:11 $private = $container->get('app.clock') => App\Service\Clock
 Locator.php:12 $unknown = $container->get('app.unknown') => object|null
