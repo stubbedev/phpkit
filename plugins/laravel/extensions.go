@@ -66,6 +66,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			Methods:        []analyzer.MethodsExtension{r}, Refusals: refusals, Properties: []analyzer.PropertiesExtension{r},
 			ClosureThis:   []analyzer.ClosureThisExtension{macroThis{r}},
 			ClosureParams: extension.ClosureParamTypes(modelEventClosures()),
+			Holders:       collectionHoldings(), Passings: chunkPassings(), Givings: queryGivings(),
 			Checks:        extension.Checks(r.viewChecks()),
 			ArrayAccesses: []analyzer.ArrayAccessExtension{r}, Generics: []analyzer.GenericsExtension{r}, Variables: []analyzer.VariablesExtension{r},
 		}
