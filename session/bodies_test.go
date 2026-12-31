@@ -27,7 +27,7 @@ var otherBodies = strings.Split(otherBodiesText, bodySeparator)
 
 const (
 	bodySeparator   = "|"
-	otherBodiesText = " $added = 1; | return null; | throw new \\LogicException(); | exit; | $this->added = 1; |"
+	otherBodiesText = " $added = 1; | return null; | throw new \\LogicException(); | exit; | $this->added = 1; | /* one more */ | /** @var never $this */ |"
 )
 
 // bodyPlaces gives the members and functions of a file that have a body, by where the text of that begins and ends.

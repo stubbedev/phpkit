@@ -33,19 +33,28 @@ func (c *Codebase) ChangedBodies(was, is Written) ChangedBodies {
 		return AllBodies()
 	}
 	found := AllBodies()
-	if slices.Equal(was.around(), is.around()) {
-		found.Read = c.changedBodies(was, is, sameText)
+	wasLexed, isLexed := was.lexed(), is.lexed()
+	if slices.Equal(wasLexed.around(), isLexed.around()) {
+		found.Read = c.changedBodies(wasLexed, isLexed, sameCode)
 	}
 	if was.Scan.scopeDoesAs(is.Scan) {
-		found.Done = c.changedBodies(was, is, func(x, y writtenBody) bool { return Body{x.of}.DoesAs(Body{y.of}) })
+		found.Done = c.changedBodies(wasLexed, isLexed, func(x, y writtenBody) bool { return Body{x.of}.DoesAs(Body{y.of}) })
 	}
 	return found
 }
 
-// writtenBody is a member with its text.
+// lexedFile is a version of a file with its tokens.
+type lexedFile struct {
+	Written
+	tokens []lexer.Token
+}
+
+func (w Written) lexed() lexedFile { return lexedFile{w, lexer.Lex(w.Src, w.Scan.version)} }
+
+// writtenBody is a member with the file that it is in.
 type writtenBody struct {
-	of  Member
-	src string
+	of Member
+	in lexedFile
 }
 
 func (b writtenBody) name() string {
@@ -55,19 +64,38 @@ func (b writtenBody) name() string {
 	return b.of.Name()
 }
 
-// sameText tells whether two bodies have the same text, which tells all that they do but for the line that they are in.
-func sameText(x, y writtenBody) bool {
-	return x.src == y.src && !strings.Contains(token.ToLowerASCII(x.src), token.TextLineConst)
+func (b writtenBody) src() string { return b.of.Span().Text(b.in.Src) }
+
+// code gives the tokens of the body, with those comments that may tell of its code.
+func (b writtenBody) code() (code []codeToken) {
+	at := b.of.Span()
+	first, _ := slices.BinarySearchFunc(b.in.tokens, at.Start, func(t lexer.Token, start uint32) int { return cmp.Compare(t.Start, start) })
+	for _, t := range b.in.tokens[first:] {
+		if t.Start >= at.End {
+			break
+		}
+		if one := b.in.code(t); !t.Kind.IsTrivia() || strings.IndexByte(one.text, token.CharAt) >= 0 {
+			code = append(code, one)
+		}
+	}
+	return code
 }
 
-func (w Written) bodies(members iter.Seq[Member]) (all []writtenBody) {
+// sameCode tells whether two bodies are written alike but for white space, which tells all that they do but for the line
+// that they are in.
+func sameCode(x, y writtenBody) bool {
+	src := x.src()
+	return (src == y.src() || slices.Equal(x.code(), y.code())) && !strings.Contains(token.ToLowerASCII(src), token.TextLineConst)
+}
+
+func (f lexedFile) bodies(members iter.Seq[Member]) (all []writtenBody) {
 	for m := range members {
-		all = append(all, writtenBody{m, m.Span().Text(w.Src)})
+		all = append(all, writtenBody{m, f})
 	}
 	return all
 }
 
-func (c *Codebase) changedBodies(was, is Written, same func(x, y writtenBody) bool) Changed {
+func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) bool) Changed {
 	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}}
 	for _, b := range unlike(was.bodies(was.Scan.Functions()), is.bodies(is.Scan.Functions()), writtenBody.name, same) {
 		d.add(ofFunction.about(b))
@@ -76,7 +104,7 @@ func (c *Codebase) changedBodies(was, is Written, same func(x, y writtenBody) bo
 		class string
 		memberName
 	}
-	inClasses := func(w Written) (keys []inClass, held map[inClass][]writtenBody) {
+	inClasses := func(w lexedFile) (keys []inClass, held map[inClass][]writtenBody) {
 		held = map[inClass][]writtenBody{}
 		for class := range w.Scan.Classes() {
 			for _, b := range w.bodies(class.members()) {
@@ -114,12 +142,12 @@ func (c *Codebase) changedBodies(was, is Written, same func(x, y writtenBody) bo
 }
 
 // around gives the code of a file that is outside of its members and functions, with a mark for each of these.
-func (w Written) around() []codeToken {
+func (f lexedFile) around() []codeToken {
 	var spans []ast.Span
-	for m := range w.Scan.Functions() {
+	for m := range f.Scan.Functions() {
 		spans = append(spans, m.Span())
 	}
-	for class := range w.Scan.Classes() {
+	for class := range f.Scan.Classes() {
 		for m := range class.members() {
 			spans = append(spans, m.Span())
 		}
@@ -127,7 +155,7 @@ func (w Written) around() []codeToken {
 	slices.SortFunc(spans, func(x, y ast.Span) int { return cmp.Or(cmp.Compare(x.Start, y.Start), cmp.Compare(y.End, x.End)) })
 	var out []codeToken
 	next := 0
-	for _, t := range lexer.Lex(w.Src, w.Scan.version) {
+	for _, t := range f.tokens {
 		for next < len(spans) && spans[next].End <= t.Start {
 			next++
 		}
@@ -140,10 +168,12 @@ func (w Written) around() []codeToken {
 			}
 			continue
 		}
-		out = append(out, codeToken{t.Kind, w.Src[t.Start:t.End]})
+		out = append(out, f.code(t))
 	}
 	return out
 }
+
+func (f lexedFile) code(t lexer.Token) codeToken { return codeToken{t.Kind, f.Src[t.Start:t.End]} }
 
 // codeToken is a token with its text, or nothing in place of a member.
 type codeToken struct {
