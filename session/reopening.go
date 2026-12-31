@@ -19,40 +19,47 @@ import (
 // analysed, or what Composer installed.
 var ErrOutdated = errors.New(msgOutdated)
 
+// Reopened is a project that goes on from a state, with its graph and what its files became to those that rested on them.
+type Reopened struct {
+	Session *Session
+	Graph   *Graph
+	Change  Change
+}
+
 // Reopen opens a project that Graph.Store wrote, and has it take in that something is another now at the paths, as
 // composer.Changes gives them. Only what rests on that is read again. The project and its graph answer as those that Open
 // gives, and refer to data, which has to begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The
 // identity is that of the state, and the plugins and the configuration have to be those that it was made with. The error is
 // ErrNotStored for a state as that of OpenStored is, and ErrOutdated for a project that has to be opened anew.
-func Reopen(data []byte, identity string, changed []string, root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, *Graph, error) {
+func Reopen(data []byte, identity string, changed []string, root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Reopened, error) {
 	of, err := stateOf(data, identity)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	opened, err := begin(root, cfg, use)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if len(opened.added.classes) > 0 {
-		return nil, nil, ErrOutdated
+		return nil, ErrOutdated
 	}
 	s := opened.session
 	g := s.Graph()
 	stale, err := s.reopen(g, of, opened, changed)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	set, err := stale.read(opened.fsys)
 	if err != nil {
-		return nil, nil, fmt.Errorf(errScan, root.Dir, err)
+		return nil, fmt.Errorf(errScan, root.Dir, err)
 	}
-	s.names.remember(s)
+	s.names.remember(s, slices.Concat(stale.changed, stale.gone))
 	change, err := s.Update(set, stale.gone)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	g.Update(change)
-	return s, g, nil
+	return &Reopened{Session: s, Graph: g, Change: change}, nil
 }
 
 // reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
@@ -168,13 +175,19 @@ func (n *frameworkNames) take(key string, is bodyFacts) {
 // the templates that need names of others.
 type remembered struct{ borrowing, needing []string }
 
-// remember reads the names of the files again that a change is compared with, while the session is as it was stored.
-func (n *frameworkNames) remember(s *Session) {
+// remember reads the names of the files again that a change is compared with, those that it is of among them, while the
+// session is as it was stored.
+func (n *frameworkNames) remember(s *Session, changed []string) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	if len(n.checked) > 0 {
 		for _, key := range n.again.borrowing {
 			n.ofCode(&s.files[s.at[key]])
+		}
+		for _, path := range changed {
+			if id, held := s.at[hostfs.Key(path)]; held {
+				n.ofCode(&s.files[id])
+			}
 		}
 	}
 	for _, key := range n.again.needing {

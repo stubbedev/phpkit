@@ -2,6 +2,7 @@ package session_test
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -20,6 +21,7 @@ const (
 	mostReopenedFiles  = 3
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
 	msgReopened        = "%d changes were taken in and %d were not"
+	errIssuesLeft      = "%s: %s has other issues, and is not among the files that changed:\n%s\nbefore\n%s"
 	errReopening       = "%s: %v"
 )
 
@@ -28,8 +30,26 @@ type reopening struct {
 	*testing.T
 	root  project.Root
 	state string
+	// issues are those of each file when the state was made.
+	issues map[string][]string
 	// reopened and outdated count the changes that a state could take in and those that it could not.
 	reopened, outdated int
+}
+
+// found analyses all files, and gives what is found in each.
+func (r *reopening) found(s *session.Session) map[string][]string {
+	r.Helper()
+	found := map[string][]string{}
+	if err := s.Check(r.Context(), func(path, _ string, issues []analyzer.Issue) {
+		texts := make([]string, len(issues))
+		for i := range issues {
+			texts[i] = fmt.Sprint(issues[i].Focus(), issues[i].Severity, issues[i].Code, issues[i].Message())
+		}
+		found[path] = texts
+	}); err != nil {
+		r.Fatal(err)
+	}
+	return found
 }
 
 func (r *reopening) store(g *session.Graph) {
@@ -61,29 +81,41 @@ func (r *reopening) changed(what string, paths ...string) {
 	if err != nil {
 		return
 	}
-	made := fresh.Graph()
-	want, err := session.GraphText(r.Context(), made)
+	was, now := r.issues, r.found(fresh)
+	r.issues = now
+	graph := fresh.Graph()
+	want, err := session.GraphText(r.Context(), graph)
 	if err != nil {
 		r.Fatal(what, err)
 	}
-	_, g, err := session.Reopen(data.Bytes(), storedIdentity, paths, r.root, cfg, all.Plugins()...)
+	made, err := session.Reopen(data.Bytes(), storedIdentity, paths, r.root, cfg, all.Plugins()...)
 	if errors.Is(err, session.ErrOutdated) {
 		r.outdated++
-		r.store(made)
+		r.store(graph)
 		return
 	}
 	r.reopened++
 	if err != nil {
 		r.Fatalf(errReopening, what, err)
 	}
-	got, err := session.GraphText(r.Context(), g)
+	for path, issues := range now {
+		if !slices.Contains(made.Change.Files, path) && !slices.Equal(issues, was[path]) {
+			r.Errorf(errIssuesLeft, what, path, only(issues, was[path]), only(was[path], issues))
+		}
+	}
+	for _, path := range made.Change.Files {
+		if err := made.Session.Issues(path, func(string, []analyzer.Issue) {}); err != nil {
+			r.Fatal(what, err)
+		}
+	}
+	got, err := session.GraphText(r.Context(), made.Graph)
 	if err != nil {
 		r.Fatal(what, err)
 	}
 	if !slices.Equal(got, want) {
 		r.Errorf(errReopenedDiffers, what, only(got, want), only(want, got))
 	}
-	r.store(g)
+	r.store(made.Graph)
 }
 
 // TestReopenedProjectsTakeInChanges edits, removes and adds files of a project that is on the disk between two runs.
@@ -99,6 +131,7 @@ func TestReopenedProjectsTakeInChanges(t *testing.T) {
 			t.Skip(err)
 		}
 		r := reopening{T: t, root: root, state: filepath.Join(t.TempDir(), stateFile)}
+		r.issues = r.found(s)
 		r.store(s.Graph())
 		files := s.Files()
 		for at := 0; at < len(files); at += max(1, len(files)/mostReopenedFiles) {
