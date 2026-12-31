@@ -11,8 +11,6 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const chainOfCalls = "->"
-
 // Doubles are the names of the calls by which a library makes and configures doubles.
 type Doubles struct {
 	// Making make a double of the class that comes first. What follows may name methods.
@@ -42,6 +40,8 @@ type reader struct {
 	Doubles
 	in    calling.Reading
 	found *calling.Found
+	// made are the classes that the file makes doubles of.
+	made []string
 }
 
 func has(names []string, name string) bool {
@@ -57,6 +57,7 @@ func (r *reader) walk(root ast.Node, given []string) {
 		}
 		if has(r.Making, c.Name) {
 			made := r.classesOf(c)
+			r.made = append(r.made, made...)
 			for _, arg := range c.Args.Args().All() {
 				if arg.Value().IsNil() {
 					continue
@@ -125,7 +126,7 @@ func (r *reader) chain(n ast.Node) (classes []string) {
 func (r *reader) names(x ast.Expr, classes []string) {
 	if x.Kind() != ast.KindArray {
 		if text, ok := r.in.File.Text(x); ok {
-			name, _, _ := strings.Cut(text, chainOfCalls)
+			name, _, _ := strings.Cut(text, token.TextObjectOperator)
 			r.run(name, x.Span(), classes)
 		}
 		return
@@ -141,14 +142,24 @@ func (r *reader) names(x ast.Expr, classes []string) {
 	}
 }
 
+// run tells of the method in the class of the double. Where that is not known it may be any that the
+// file made before.
 func (r *reader) run(method string, at ast.Span, classes []string) {
+	if !r.has(method, at, classes, calling.Certain) {
+		r.has(method, at, r.made, calling.ByName)
+	}
+}
+
+func (r *reader) has(method string, at ast.Span, classes []string, certainty calling.Certainty) (some bool) {
 	for i, class := range classes {
 		k, ok := r.in.Class(class)
 		if !ok || slices.Contains(classes[:i], class) {
 			continue
 		}
 		if look, ok := k.Method(method); ok {
-			r.found.Run(calling.Call{Kind: calling.Double, Runs: calling.Target{Class: k.Name(), Method: look.Name()}, At: at})
+			r.found.Run(calling.Call{Kind: calling.Double, Runs: calling.Target{Class: k.Name(), Method: look.Name()}, At: at, Certainty: certainty})
+			some = true
 		}
 	}
+	return some
 }
