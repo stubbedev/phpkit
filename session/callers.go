@@ -136,6 +136,21 @@ func (w *toward) reach(code Code, depth int, certainty Certainty) {
 	w.next = append(w.next, i)
 }
 
+// compare puts the nearer step first, and of those that are as near the one whose code comes first, as the edges have no
+// order that stands: it is another one once files have been read again.
+func (c Caller) compare(with Caller) int {
+	return cmp.Or(cmp.Compare(c.Depth, with.Depth), compareCode(c.Code, with.Code))
+}
+
+// arrange gives the steps their order, behind those that were asked for.
+func (w *toward) arrange() {
+	found := w.steps[w.asked:]
+	slices.SortFunc(found, Caller.compare)
+	for i, step := range found {
+		w.at[step.Code] = w.asked + i
+	}
+}
+
 func (w *toward) follow(i int) {
 	step := w.steps[i]
 	if w.limit.stops(step, i < w.asked) {

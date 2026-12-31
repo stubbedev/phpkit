@@ -107,14 +107,18 @@ func (u *usage) toward(ctx context.Context, limit Limit, of []Code) (toward, err
 		w.reach(u.declared(code), 0, Certain)
 	}
 	w.asked = len(w.steps)
+	var round []int
 	for len(w.next) > 0 {
-		if ctx.Err() != nil {
-			return w, ctx.Err()
+		round, w.next = w.next, round[:0]
+		slices.SortFunc(round, func(x, y int) int { return w.steps[x].compare(w.steps[y]) })
+		for _, i := range round {
+			if ctx.Err() != nil {
+				return w, ctx.Err()
+			}
+			w.follow(i)
 		}
-		i := w.next[0]
-		w.next = w.next[1:]
-		w.follow(i)
 	}
+	w.arrange()
 	return w, nil
 }
 
