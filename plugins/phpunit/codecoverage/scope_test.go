@@ -6,11 +6,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/parser"
@@ -26,6 +29,7 @@ const (
 	scopesDir    = "testdata/scopes"
 	scopesGolden = "testdata/scopes.%d.txt"
 	rootMark     = "@"
+	listed       = "- "
 	scopeLine    = "%s\n"
 	countedLine  = "  counts %s:%d\n"
 	unnamedLine  = "  unnamed %s\n"
@@ -70,6 +74,13 @@ func TestWhatCountsForATest(t *testing.T) {
 	if err := s.Tests(func(_ tests.Runner, found tests.Table) { all = found.Tests }); err != nil {
 		t.Fatal(err)
 	}
+	slashed := s.Files()
+	for i, path := range slashed {
+		slashed[i] = strings.TrimPrefix(path, root)
+	}
+	for _, path := range slices.Clip(slashed) {
+		slashed = append(slashed, filepath.Dir(path))
+	}
 	disk := sourceDisk{root}
 	for _, release := range []codecoverage.Release{codecoverage.Release12, codecoverage.Release14} {
 		var out strings.Builder
@@ -81,8 +92,23 @@ func TestWhatCountsForATest(t *testing.T) {
 				}
 			}
 		})
-		golden.Check(t, fmt.Sprintf(scopesGolden, release), strings.ReplaceAll(out.String(), root, rootMark))
+		said := strings.ReplaceAll(out.String(), root, rootMark)
+		golden.Check(t, fmt.Sprintf(scopesGolden, release), rootFirst(codextest.SlashPaths(said, slashed...)))
 	}
+}
+
+// rootFirst sorts the lines of each list again, as a path begins with a drive on Windows.
+func rootFirst(said string) string {
+	lines := strings.Split(said, token.TextNewline)
+	for from := 0; from < len(lines); from++ {
+		to := from
+		for to < len(lines) && strings.HasPrefix(lines[to], listed) {
+			to++
+		}
+		slices.Sort(lines[from:to])
+		from = max(from, to-1)
+	}
+	return strings.Join(lines, token.TextNewline)
 }
 
 // describe tells of a test what it would count had it run every line.
@@ -93,7 +119,7 @@ func describe(out *strings.Builder, scoper *codecoverage.Scoper, d session.Decla
 	}
 	fmt.Fprintf(out, scopeLine, test.Member())
 	unnamed := map[string]struct{}{}
-	for f := range d.Files() {
+	for _, f := range slices.SortedFunc(d.Files(), func(x, y *codex.File) int { return strings.Compare(x.Path(), y.Path()) }) {
 		if _, is, err := disk.Stands(f.Path()); err != nil || is != codecoverage.Measured {
 			continue
 		}

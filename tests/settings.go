@@ -2,6 +2,7 @@ package tests
 
 import (
 	"path"
+	"path/filepath"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -81,11 +82,12 @@ type Pattern struct {
 // Has reports whether the file is one of the pattern. What is in a hidden directory is not,
 // unless the path of the pattern leads into it.
 func (p Pattern) Has(file string) bool {
+	file = filepath.ToSlash(file)
 	name := path.Base(file)
 	if !strings.HasPrefix(name, p.Prefix) || !strings.HasSuffix(name, p.Suffix) {
 		return false
 	}
-	at := strings.TrimRight(p.Path, separator)
+	at := strings.TrimRight(filepath.ToSlash(p.Path), separator)
 	if !strings.ContainsAny(at, wildcard+anyOne+classStart) {
 		below, ok := strings.CutPrefix(file, at)
 		return ok && (below == token.TextNone || strings.HasPrefix(below, separator) && visible(strings.Split(below[len(separator):], separator)))

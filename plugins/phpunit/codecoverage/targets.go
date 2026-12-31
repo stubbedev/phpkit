@@ -17,6 +17,7 @@ import (
 // Declarations is what Locate asks of a project, as session.Declarations and codex.Codebase tell it.
 type Declarations interface {
 	Files() iter.Seq[*codex.File]
+	Builtin(file *codex.File) bool
 	Class(name string) (codex.Class, bool)
 	Function(name string) (codex.Member, bool)
 	Subtypes(class string) (subtypes []codex.Class, all bool)
@@ -39,7 +40,7 @@ func Locate(cb Declarations, source func(path string) bool, target tests.Target)
 	case tests.TargetMethod:
 		l.method(target.Name, target.Method)
 	case tests.TargetFunction:
-		if f, ok := cb.Function(target.Name); ok && source(f.File().Path()) {
+		if f, ok := cb.Function(target.Name); ok && l.measured(f.File()) {
 			l.add(f.File(), f)
 		}
 	case tests.TargetNamespace:
@@ -68,13 +69,16 @@ type locator struct {
 	found  []tests.Place
 }
 
+// measured tells whether a file is of the source, which what PHP itself declares never is.
+func (l *locator) measured(f *codex.File) bool { return !l.cb.Builtin(f) && l.source(f.Path()) }
+
 func (l *locator) add(file *codex.File, declared interface{ Span() ast.Span }) {
 	l.found = append(l.found, tests.Place{File: file.Path(), Span: declared.Span()})
 }
 
 func (l *locator) declared(name string) (codex.Class, bool) {
 	k, ok := l.cb.Class(name)
-	return k, ok && l.source(k.Decl().File().Path())
+	return k, ok && l.measured(k.Decl().File())
 }
 
 // isClass tells whether php-code-coverage takes something for a class, as it does an enum.
@@ -125,7 +129,7 @@ func (l *locator) method(class, name string) {
 func (l *locator) namespace(prefix string) {
 	under := func(name string) bool { return strings.HasPrefix(token.ToLowerASCII(name), prefix) }
 	for f := range l.cb.Files() {
-		if !l.source(f.Path()) {
+		if !l.measured(f) {
 			continue
 		}
 		for k := range f.Classes() {
@@ -143,7 +147,7 @@ func (l *locator) namespace(prefix string) {
 
 func (l *locator) files(is func(path string) bool) {
 	for f := range l.cb.Files() {
-		if is(f.Path()) && l.source(f.Path()) {
+		if is(f.Path()) && l.measured(f) {
 			l.found = append(l.found, tests.Place{File: f.Path()})
 		}
 	}
@@ -174,7 +178,7 @@ func (l *locator) implementing(name string) {
 	}
 	heirs, _ := l.cb.Subtypes(name)
 	for _, heir := range heirs {
-		if heir.Decl().Kind() != symbols.Class || !l.source(heir.Decl().File().Path()) {
+		if heir.Decl().Kind() != symbols.Class || !l.measured(heir.Decl().File()) {
 			continue
 		}
 		for own := range heir.Decl().Interfaces() {

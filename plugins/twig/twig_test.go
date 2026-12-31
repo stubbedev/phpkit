@@ -176,7 +176,7 @@ func renamed(t *testing.T, dir string, s *session.Session, file, text string, at
 	}
 	renaming, err := s.RenameAt(context.Background(), session.SearchNaming, path, uint32(strings.Index(src, text)+at), to)
 	if err != nil {
-		return strings.ReplaceAll(fmt.Sprintf(lineRefused, err), dir+string(filepath.Separator), token.TextNone)
+		return filepath.ToSlash(strings.ReplaceAll(fmt.Sprintf(lineRefused, err), dir+string(filepath.Separator), token.TextNone))
 	}
 	var out strings.Builder
 	for _, path := range slices.Sorted(maps.Keys(renaming.Edits)) {

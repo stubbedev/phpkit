@@ -2,6 +2,7 @@ package phpunit
 
 import (
 	"iter"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -298,7 +299,7 @@ func (m *marker) placed(target *mark, at tests.Place, attribute int, p parameter
 		return err
 	}
 	evaluator := consteval.New(file.Src, file.Names, consteval.Options{
-		File:     consteval.StringValue(file.Path),
+		File:     consteval.StringValue(filepath.ToSlash(file.Path)),
 		Constant: func(name names.Resolved) (consteval.Value, bool) { return consteval.Unix.Constant(name.Effective()) },
 	})
 	ast.Covering(file.Tree, at.Span, func(n ast.Node) bool {
@@ -324,7 +325,7 @@ func argumentOf(evaluator *consteval.Evaluator, src string, args ast.ArgList, p 
 	for i, arg := range args.Args().All() {
 		if name := arg.Name(); name.IsNil() && i == int(p.at) || !name.IsNil() && name.Span().Text(src) == p.name {
 			text, known := evaluator.Eval(arg.Value()).Text()
-			return strings.Clone(text), !known
+			return strings.Clone(filepath.FromSlash(text)), !known
 		}
 	}
 	return token.TextNone, true

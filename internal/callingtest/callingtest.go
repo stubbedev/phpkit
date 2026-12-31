@@ -11,6 +11,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/namingtest"
 	"github.com/stubbedev/phpkit/plugins"
@@ -91,7 +92,11 @@ func Check(t *testing.T, app, goldenFile string, with ...plugins.Plugin) {
 	lines = slices.AppendSeq(lines, maps.Keys(open))
 	slices.Sort(lines)
 	out.WriteString(strings.Join(lines, token.TextNone))
-	golden.Check(t, goldenFile, strings.ReplaceAll(out.String(), dir+string(filepath.Separator), token.TextNone))
+	said, files := strings.ReplaceAll(out.String(), dir+string(filepath.Separator), token.TextNone), s.Files()
+	for i, path := range files {
+		files[i] = strings.TrimPrefix(path, dir+string(filepath.Separator))
+	}
+	golden.Check(t, goldenFile, codextest.SlashPaths(said, files...))
 }
 
 // place gives a file with the line in it.

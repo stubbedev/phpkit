@@ -35,6 +35,7 @@ const (
 	keyExtra       = "extra"
 	keyClass       = "class"
 
+	slash       = "/"
 	quote       = '"'
 	referTo     = "@"
 	wordQuotes  = `"'`
@@ -153,7 +154,7 @@ func (m manifest) script(event, line string, at ast.Span, found *calling.Found) 
 		found.Run(calling.Call{Kind: calling.Script, On: calling.Subject{Name: event}, Runs: target, At: at})
 	}
 	words := strings.Fields(line)
-	if len(words) == 1 && !strings.HasPrefix(line, referTo) && !strings.Contains(line, string(filepath.Separator)) {
+	if len(words) == 1 && !strings.HasPrefix(line, referTo) && !strings.Contains(line, slash) {
 		target, ok := calling.Method(line, token.TextNone)
 		if ok && target.Method != token.TextNone {
 			run(target)
