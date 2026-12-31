@@ -73,11 +73,8 @@ func (l *edgeList) add(e packedEdge) {
 }
 
 func newBlock(edges int) edgeRun {
-	mem, err := memory.MakeSliceUninit[packedEdge](&offheap.Allocator, edges)
-	if err != nil {
-		panic(err)
-	}
-	return edgeRun{edges: mem.Elems()[:0], block: memory.Own(&offheap.Allocator, mem)}
+	block := owned(memory.MakeSliceUninit[packedEdge](&offheap.Allocator, edges))
+	return edgeRun{edges: block.Handle().Elems()[:0], block: block}
 }
 
 // page notes the last run as that of the pages that begin in it.

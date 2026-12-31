@@ -173,7 +173,7 @@ func (g *graphEdges) turnSince(paths []string) *inwardEdges {
 				case endCode:
 					since.direct[e.to] = append(since.direct[e.to], id)
 				case endFan:
-					if len(since.fans[e.to]) == 0 && len(in.fans.of(e.to)) == 0 {
+					if len(since.fans[e.to]) == 0 && !some(in.fans.of(e.to)) {
 						for i, to := range g.fans.all[e.to].members {
 							since.fanned[to.code] = append(since.fanned[to.code], fanMember{e.to, uint32(i)})
 						}
@@ -257,7 +257,7 @@ func (in *inwardEdges) standing(turned iter.Seq[edgeID], others iter.Seq[edgeID]
 
 // directly gives the edges to the code of a number.
 func (in *inwardEdges) directly(of uint32) iter.Seq[edgeID] {
-	all := slices.Values(in.direct.of(of))
+	all := in.direct.of(of)
 	if in.since == nil {
 		return all
 	}
@@ -266,7 +266,7 @@ func (in *inwardEdges) directly(of uint32) iter.Seq[edgeID] {
 
 // fan gives the uses of the fan of a number.
 func (in *inwardEdges) fan(of uint32) iter.Seq[edgeID] {
-	all := slices.Values(in.fans.of(of))
+	all := in.fans.of(of)
 	if in.since == nil {
 		return all
 	}
@@ -276,7 +276,7 @@ func (in *inwardEdges) fan(of uint32) iter.Seq[edgeID] {
 // among gives where the code of a number is among the members of the fans that are or were used.
 func (in *inwardEdges) among(of uint32) iter.Seq[fanMember] {
 	return func(yield func(fanMember) bool) {
-		for _, one := range in.fanned.of(of) {
+		for one := range in.fanned.of(of) {
 			if !yield(one) {
 				return
 			}
@@ -287,11 +287,16 @@ func (in *inwardEdges) among(of uint32) iter.Seq[fanMember] {
 	}
 }
 
-func some[T any](of iter.Seq[T]) bool {
-	for range of {
-		return true
+func firstOf[T any](of iter.Seq[T]) (first T, is bool) {
+	for first = range of {
+		return first, true
 	}
-	return false
+	return first, false
+}
+
+func some[T any](of iter.Seq[T]) bool {
+	_, is := firstOf(of)
+	return is
 }
 
 // used tells whether anything uses the code of a number.

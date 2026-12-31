@@ -2,7 +2,13 @@ package session
 
 import (
 	"hash/maphash"
+	"iter"
+	"runtime"
 	"sync"
+
+	memory "github.com/stubbedev/memory-go"
+
+	"github.com/stubbedev/phpkit/internal/offheap"
 )
 
 const (
@@ -136,13 +142,28 @@ func (t *codeTable) path(id uint32) string { return t.names.all[t.codes.all[id].
 func (t *codeTable) len() int { return len(t.codes.all) }
 
 // grouped holds values by the number that each is of, one group after the other. Count each value first, then
-// arrange, and put them in the order that they are to have, and only then read them.
+// arrange, and put them in the order that they are to have, and only then read them. They are in off-heap memory, which goes
+// with the last copy, or in memory that is held elsewhere.
 type grouped[T any] struct {
-	first []uint32
-	all   []T
+	first  []uint32
+	all    []T
+	places *memory.Owned[memory.Slice[uint32]]
+	values *memory.Owned[memory.Slice[T]]
 }
 
-func groups[T any](count int) grouped[T] { return grouped[T]{first: make([]uint32, count+2)} }
+func groups[T any](count int) (g grouped[T]) {
+	g.places = owned(memory.MakeSlice[uint32](&offheap.Allocator, count+2))
+	g.first = g.places.Handle().Elems()
+	return g
+}
+
+// owned has off-heap memory go with the last that refers to its owner.
+func owned[T any](mem memory.Slice[T], err error) *memory.Owned[memory.Slice[T]] {
+	if err != nil {
+		panic(err)
+	}
+	return memory.Own(&offheap.Allocator, mem)
+}
 
 func (g *grouped[T]) count(of uint32) { g.first[of+2]++ }
 
@@ -152,7 +173,8 @@ func (g *grouped[T]) arrange() {
 		total += count
 		g.first[i] = total
 	}
-	g.all = make([]T, total)
+	g.values = owned(memory.MakeSliceUninit[T](&offheap.Allocator, int(total)))
+	g.all = g.values.Handle().Elems()
 }
 
 func (g *grouped[T]) put(of uint32, value T) {
@@ -161,11 +183,18 @@ func (g *grouped[T]) put(of uint32, value T) {
 }
 
 // of gives the group of a number, which has nothing where the number came after them.
-func (g *grouped[T]) of(number uint32) []T {
-	if int(number) >= g.len() {
-		return nil
+func (g *grouped[T]) of(number uint32) iter.Seq[T] {
+	return func(yield func(T) bool) {
+		if int(number) >= g.len() {
+			return
+		}
+		for _, value := range g.all[g.first[number]:g.first[number+1]] {
+			if !yield(value) {
+				break
+			}
+		}
+		runtime.KeepAlive(g)
 	}
-	return g.all[g.first[number]:g.first[number+1]]
 }
 
 // len gives how many groups there are.

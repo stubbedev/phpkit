@@ -119,11 +119,11 @@ func (l *fileUses) read(ctx context.Context) error {
 		}
 	}
 	for of := range uint32(g.into.fans.len()) {
-		uses := g.into.fans.of(of)
-		if len(uses) == 0 {
+		first, isUsed := firstOf(g.into.fans.of(of))
+		if !isUsed {
 			continue
 		}
-		framework := g.edges.at(uses[0]).by == Framework
+		framework := g.edges.at(first).by == Framework
 		for _, to := range g.fans.all[of].members {
 			path := g.codes.path(to.code)
 			if framework && to.kind.Outside() {
@@ -232,12 +232,12 @@ func (d *dependents) leading(path string) []inward {
 	}
 	uses = append(uses, d.texts[path]...)
 	for _, of := range d.fanned[path] {
-		from, followed := d.left[of]
-		if !followed {
-			from = d.g.into.fans.of(of)
+		from := d.g.into.fans.of(of)
+		if left, followed := d.left[of]; followed {
+			from = slices.Values(left)
 		}
 		var left []edgeID
-		for _, id := range from {
+		for id := range from {
 			if use := d.g.inward(id); use.from.Path == path {
 				left = append(left, id)
 			} else {
