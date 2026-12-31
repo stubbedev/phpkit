@@ -505,6 +505,10 @@ type listing struct {
 	templates func() map[templateName][]string
 }
 
+func (s *Session) listingOf(paths []string) *listing {
+	return &listing{paths, sync.OnceValue(func() map[templateName][]string { return s.names.ofTemplates(paths) })}
+}
+
 func (s *Session) listing() *listing {
 	if listed := s.listed.Load(); listed != nil {
 		return listed
@@ -514,7 +518,7 @@ func (s *Session) listing() *listing {
 		paths = append(paths, s.files[id].path)
 	}
 	slices.Sort(paths)
-	listed := &listing{paths, sync.OnceValue(func() map[templateName][]string { return s.names.ofTemplates(paths) })}
+	listed := s.listingOf(paths)
 	s.listed.Store(listed)
 	return listed
 }

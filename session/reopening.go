@@ -114,19 +114,23 @@ func (s *state) reopening(known *restoring, version token.Version) (*reopening, 
 // reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
 func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
 	s := opened.session
+	var declaring sync.WaitGroup
+	declaring.Go(func() { r.files.give(s.index, s.codebase) })
 	r.bodies(s, r.files)
 	stale, err := opened.stale(s, r.files, changed)
+	if err == nil {
+		r.graph(r.of)
+	}
+	declaring.Wait()
 	if err != nil {
 		return nil, err
 	}
-	r.files.give(s.index, s.codebase)
 	s.codebase.GoOn(r.told)
 	for _, src := range opened.added.declared {
 		s.declared[src.Path] = src.Src
 	}
 	s.templates.aliases = aliasesOf(s.codebase, opened.added.aliases)
 	s.renewAnalyzers()
-	r.graph(r.of)
 	r.of.nameTemplates()
 	return stale, r.more.err
 }
@@ -156,9 +160,10 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		scans[r.names[of.path]] = files.versions[i].Scan
 	}
 	bodies, asks, texts := restore[storedBody](r.more), restore[uint32](r.more), r.more.bytes()
-	held := make([]body, len(bodies))
+	held, paths := make([]body, len(bodies)), make([]string, len(bodies))
 	for i, of := range bodies {
 		path := r.names[of.path]
+		paths[i] = path
 		held[i].packed, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, of.is.has(isTemplate), s.templates
 		s.hold(file{path: path, scan: scans[path], asks: codex.KeptAsks(cut(&asks, of.asks)), body: &held[i]})
 		key := hostfs.Key(path)
@@ -167,6 +172,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 			s.renders.named[key] = nil
 		}
 	}
+	s.listed.Store(s.listingOf(paths))
 	s.extended = codex.KeptAsks(restore[uint32](r.more))
 	for _, ring := range s.asked.all() {
 		for _, k := range restore[storedAsk](r.more) {
