@@ -100,16 +100,23 @@ type Code struct {
 	// Jumps are those that can be reached, by their unit, their line and the order of the
 	// instructions. PHP compiles some twice, in arguments of a function that it may call either way.
 	Jumps []Jump
+	// choices are the matches and switches, in the order in which they are compiled.
+	choices []choice
 	// order has the units but the file in the order in which they are compiled, some twice.
 	order []uint32
 }
+
+// choice is a match or a switch, and the line of the instruction that chooses when PHP knows all
+// that is chosen from. It knows the constants of a class that was loaded before the file, which the
+// file does not tell.
+type choice struct{ unit, line, branch uint32 }
 
 // Read tells what PHP makes of a file.
 func Read(source Source, known Declarations) Code {
 	c := newCompiler(source, known)
 	c.file()
 	slices.SortStableFunc(c.jumps, inOrder)
-	return Code{Lines: c.executable(), Jumps: c.jumps, order: c.order}
+	return Code{Lines: c.executable(), Jumps: c.jumps, choices: c.choices, order: c.order}
 }
 
 func (c *compiler) executable() []uint32 {

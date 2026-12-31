@@ -339,6 +339,7 @@ func (c *compiler) staticVar(v ast.StaticVar) {
 func (c *compiler) switchStmt(n ast.Switch) {
 	subject := c.expr(n.Subject())
 	branch := c.branchOf(n.ID(), branches.KindSwitch)
+	c.choose(branch)
 	cases := n.Cases()
 	from := len(c.folded)
 	if c.tableOfCases(cases) {
@@ -422,6 +423,7 @@ func tabled(v consteval.Value) bool { return v.Kind() == consteval.Int || v.Kind
 func (c *compiler) match(n ast.Match) operand {
 	c.expr(n.Subject())
 	branch := c.branchOf(n.ID(), branches.KindMatch)
+	c.choose(branch)
 	from := len(c.folded)
 	conditions, defaults := 0, None
 	for i, arm := range n.Arms().All() {

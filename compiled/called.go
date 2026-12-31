@@ -284,12 +284,14 @@ type Loop struct {
 }
 
 // LocateLoops leads the loops that an extension lists for one unit back to the branches of the
-// table, as Locate does with outcomes. It takes all loops of the unit.
+// table, as Locate does with outcomes. It takes all loops of the unit. The line of one that is
+// tested after it ran is that on which its body starts, so those are told apart by their order alone.
 func (c Code) LocateLoops(dst []uint32, found branches.Table, unit uint32, seen []Loop) []uint32 {
 	for _, s := range seen {
+		beside := func(line uint32) bool { return line == s.Line || s.Shape == ShapeAfter }
 		before, alike := 0, 0
 		for _, other := range seen {
-			if other.Line == s.Line && other.Shape == s.Shape {
+			if beside(other.Line) && other.Shape == s.Shape {
 				alike++
 				if other.At < s.At {
 					before++
@@ -298,7 +300,7 @@ func (c Code) LocateLoops(dst []uint32, found branches.Table, unit uint32, seen 
 		}
 		var known []uint32
 		for _, j := range c.Jumps {
-			if j.Unit == unit && j.Line == s.Line && (j.Kind == JumpNext || j.Kind == JumpRepeat) && shapeOf(found.Branches[j.Branch].Kind) == s.Shape {
+			if j.Unit == unit && beside(j.Line) && (j.Kind == JumpNext || j.Kind == JumpRepeat) && shapeOf(found.Branches[j.Branch].Kind) == s.Shape {
 				known = append(known, j.Branch)
 			}
 		}

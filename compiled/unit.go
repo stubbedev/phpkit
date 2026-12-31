@@ -27,9 +27,10 @@ type compiler struct {
 	at    ast.Lines
 	line  uint32
 	// live tells whether control may get to the next instruction.
-	live  bool
-	lines []uint64
-	jumps []Jump
+	live    bool
+	lines   []uint64
+	jumps   []Jump
+	choices []choice
 	// order has the units as PHP compiles them, some twice.
 	order []uint32
 	index branches.Index
@@ -139,6 +140,13 @@ func (c *compiler) jump(kind JumpKind, branch, whenTrue, whenFalse uint32) {
 		return
 	}
 	c.jumps = append(c.jumps, Jump{Outcomes: [numWays]uint32{whenTrue, whenFalse}, Branch: branch, Unit: c.unit.index, Line: c.line, Kind: kind})
+}
+
+// choose is where a match or a switch chooses.
+func (c *compiler) choose(branch uint32) {
+	if branch != None && c.live {
+		c.choices = append(c.choices, choice{unit: c.unit.index, line: c.line, branch: branch})
+	}
 }
 
 // decide is an instruction that jumps with one of two outcomes.

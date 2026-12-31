@@ -46,9 +46,63 @@ func (c Code) Locate(dst []uint32, found branches.Table, unit uint32, seen []See
 		} else if ways = slices.Compact(ways); len(ways) == 1 {
 			way = ways[0]
 		}
+		if way == None {
+			way = c.chosen(found, unit, seen, s)
+		}
 		dst = append(dst, way)
 	}
 	return dst
+}
+
+// chosen gives the outcome of the match or switch on the line of one that was seen, if it is the only
+// one there and all of its outcomes were seen, on that line or after it. PHP then knew constants by
+// which it does not evaluate conditions on their own lines.
+func (c Code) chosen(found branches.Table, unit uint32, seen []Seen, s Seen) uint32 {
+	kind, chooses := choosing(s.Kind)
+	if !chooses {
+		return None
+	}
+	branch, others := None, false
+	note := func(in, line, other uint32) {
+		if in == unit && line == s.Line && found.Branches[other].Kind == kind {
+			others = others || branch != None && branch != other
+			branch = other
+		}
+	}
+	for _, one := range c.choices {
+		note(one.unit, one.line, one.branch)
+	}
+	if branch == None {
+		return None
+	}
+	for _, j := range c.Jumps {
+		note(j.Unit, j.Line, j.Branch)
+	}
+	if others {
+		return None
+	}
+	way := None
+	from, to := found.Range(int(branch))
+	for i := from; i < to; i++ {
+		if s.is(found.Outcomes[i]) {
+			way = uint32(i)
+		}
+		if !slices.ContainsFunc(seen, func(other Seen) bool { return other.Line >= s.Line && other.is(found.Outcomes[i]) }) {
+			return None
+		}
+	}
+	return way
+}
+
+// choosing gives the kind of branch that has an outcome, if that is one that chooses.
+func choosing(outcome branches.OutcomeKind) (kind branches.Kind, chooses bool) {
+	switch outcome {
+	case branches.MatchArm, branches.MatchNoArm:
+		return branches.KindMatch, true
+	case branches.SwitchCase, branches.SwitchDefault:
+		return branches.KindSwitch, true
+	}
+	return kind, false
 }
 
 func inOrder(x, y Jump) int {
