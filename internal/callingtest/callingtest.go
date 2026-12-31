@@ -117,7 +117,7 @@ func usesOf(t *testing.T, g *session.Graph, code session.Code, open map[string]s
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, a := range callers.Arrivals {
+	for a := range callers.Arrivals() {
 		if a.By != session.Framework || strings.HasPrefix(slashed(a.Path), vendorDir) {
 			continue
 		}
@@ -127,7 +127,7 @@ func usesOf(t *testing.T, g *session.Graph, code session.Code, open map[string]s
 		}
 		lines = append(lines, fmt.Sprintf(lineUse, place(t, a.Location, slashed), a.Kind, on, a.Certainty))
 	}
-	for _, o := range callers.Open {
+	for o := range callers.Open() {
 		if o.Use.Kind == analyzer.UseCallable && o.Use.Why == analyzer.UnknownName && o.Use.Class != token.TextNone && !strings.HasPrefix(slashed(o.Path), vendorDir) {
 			open[fmt.Sprintf(lineOpen, place(t, o.Location, slashed), o.Use.Class)] = struct{}{}
 		}

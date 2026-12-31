@@ -2,6 +2,7 @@ package session
 
 import (
 	"cmp"
+	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -29,10 +30,24 @@ func (e graphEdge) leadsTo(code Code) bool {
 	return e.to == code || e.fan != nil && e.fan.has(code)
 }
 
-// inPlaceOf gives what stands of two edges from one place to the same code: what a framework tells
-// says more than the other, unless that is of a framework too and surer or this one says less.
+// telling is what an edge says of how it comes about. On tells whether it has what makes a framework do so.
+type telling struct {
+	certainty Certainty
+	by        Cause
+	on        bool
+}
+
+// stands tells whether an edge stands where a framework tells of another one from the same place to the same code. That
+// says more, unless the edge is of a framework too and surer, or the other one says less.
+func (t telling) stands(other telling) bool {
+	return t.by == Framework && (t.certainty < other.certainty || !other.on)
+}
+
+func (e *graphEdge) says() telling { return telling{e.certainty, e.by, e.on != (calling.Subject{})} }
+
+// inPlaceOf gives what stands of two edges from one place to the same code, the later one of a framework.
 func (e graphEdge) inPlaceOf(before graphEdge) graphEdge {
-	if before.by == Framework && (before.certainty < e.certainty || e.on == (calling.Subject{})) {
+	if before.says().stands(e.says()) {
 		return before
 	}
 	e.node, e.certainty = before.node, min(e.certainty, before.certainty)
@@ -121,6 +136,8 @@ type packedEdge struct {
 	by           Cause
 	kind         calling.Kind
 }
+
+func (p *packedEdge) says(certainty Certainty) telling { return telling{certainty, p.by, p.on != 0} }
 
 // edgeRange are the edges from some code, one after the other.
 type edgeRange struct {
@@ -335,45 +352,118 @@ func (g *graphEdges) directly(in *inwardEdges, code Code) []edgeID {
 	return in.direct[in.first[of]:in.first[of+1]]
 }
 
-// usesOf gives the uses of some code. Of several from one place to it, of which one is of a fan, the one
+// used tells whether anything uses some code. A fan is only among those of its members when something uses it.
+func (in *inwardEdges) used(g *graphEdges, code Code) bool {
+	return len(in.itself[code])+len(g.directly(in, code))+len(in.fanned[code]) > 0
+}
+
+// arrived is an edge as one of what it may lead to has it: a member of a fan has a certainty and a kind of its own, and
+// the node may be that of another edge from the same place. Itself is set in place of the edge where no code of the
+// project has a part in it.
+type arrived struct {
+	edge      edgeID
+	itself    *inward
+	node      ast.NodeID
+	certainty Certainty
+	kind      calling.Kind
+}
+
+// arrivals finds the uses of one code after the other, in the same memory.
+type arrivals struct {
+	g     *graphEdges
+	in    *inwardEdges
+	uses  []arrived
+	fans  []fanUse
+	known map[usePlace]uint32
+}
+
+type usePlace struct {
+	from uint32
+	at   ast.Span
+}
+
+func (p *packedEdge) place() usePlace { return usePlace{p.from, p.at} }
+
+// add finds the uses of some code. Of several from one place to it, of which one is of a fan, the one
 // stands that says the most.
-func (g *graphEdges) usesOf(in *inwardEdges, code Code) []inward {
-	uses := slices.Clone(in.itself[code])
-	for _, id := range g.directly(in, code) {
-		uses = append(uses, g.inward(id))
+func (a *arrivals) add(code Code) {
+	itself := a.in.itself[code]
+	for i := range itself {
+		one := &itself[i]
+		a.uses = append(a.uses, arrived{itself: one, node: one.node, certainty: one.certainty, kind: one.kind})
 	}
-	fanned := in.fanned[code]
+	first := len(a.uses)
+	for _, id := range a.g.directly(a.in, code) {
+		e := &a.g.edges[id]
+		a.uses = append(a.uses, arrived{edge: id, node: e.node, certainty: e.certainty, kind: e.kind})
+	}
+	fanned := a.in.fanned[code]
 	if len(fanned) == 0 {
-		return uses
+		return
 	}
-	type place struct {
-		from Code
-		at   ast.Span
+	if a.known == nil {
+		a.known = map[usePlace]uint32{}
 	}
-	at := make(map[place]int, len(uses))
-	for i, use := range uses {
-		if before, twice := at[place{use.from, use.at}]; !twice || use.certainty < uses[before].certainty {
-			at[place{use.from, use.at}] = i
+	clear(a.known)
+	for i, use := range a.uses[first:] {
+		at := a.g.edges[use.edge].place()
+		if before, twice := a.known[at]; !twice || use.certainty < a.uses[before].certainty {
+			a.known[at] = uint32(first + i)
 		}
 	}
-	for _, one := range g.inOrder(in, fanned) {
-		use := g.inward(one.id)
-		use.to, use.fan, use.certainty = code, nil, max(use.certainty, one.certainty)
-		if use.by == Framework {
+	a.fans = a.g.inOrder(a.in, fanned, a.fans[:0])
+	for _, one := range a.fans {
+		e := &a.g.edges[one.id]
+		use := arrived{edge: one.id, node: e.node, certainty: max(e.certainty, one.certainty), kind: e.kind}
+		if e.by == Framework {
 			use.kind = one.kind
 		}
-		before, twice := at[place{use.from, use.at}]
+		at := e.place()
+		before, twice := a.known[at]
 		switch {
 		case !twice:
-			at[place{use.from, use.at}] = len(uses)
-			uses = append(uses, use)
-		case use.by == Framework:
-			uses[before].graphEdge = use.inPlaceOf(uses[before].graphEdge)
-		default:
-			uses[before].certainty = min(uses[before].certainty, use.certainty)
+			a.known[at] = uint32(len(a.uses))
+			a.uses = append(a.uses, use)
+		case e.by != Framework:
+			a.uses[before].certainty = min(a.uses[before].certainty, use.certainty)
+		case !a.g.edges[a.uses[before].edge].says(a.uses[before].certainty).stands(e.says(use.certainty)):
+			use.node, use.certainty = a.uses[before].node, min(use.certainty, a.uses[before].certainty)
+			a.uses[before] = use
 		}
 	}
-	return uses
+}
+
+// at tells where an arrival is.
+func (a *arrivals) at(use *arrived) (path string, start uint32) {
+	if use.itself != nil {
+		return use.itself.path, use.itself.at.Start
+	}
+	e := &a.g.edges[use.edge]
+	return a.g.codes.all[e.from].Path, e.at.Start
+}
+
+// sorted gives the uses that were found by file and place.
+func (a *arrivals) sorted() iter.Seq[inward] {
+	slices.SortStableFunc(a.uses, func(x, y arrived) int {
+		xPath, xStart := a.at(&x)
+		yPath, yStart := a.at(&y)
+		return cmp.Or(cmp.Compare(xPath, yPath), cmp.Compare(xStart, yStart), cmp.Compare(x.certainty, y.certainty))
+	})
+	return func(yield func(inward) bool) {
+		for i := range a.uses {
+			use := &a.uses[i]
+			var one inward
+			if use.itself != nil {
+				one = *use.itself
+			} else {
+				one = a.g.inward(use.edge)
+			}
+			one.node, one.certainty, one.kind = use.node, use.certainty, use.kind
+			if !yield(one) {
+				return
+			}
+		}
+	}
 }
 
 type fanUse struct {
@@ -382,12 +472,7 @@ type fanUse struct {
 }
 
 // inOrder gives the uses of the fans in the order in which they were read.
-func (g *graphEdges) inOrder(in *inwardEdges, fanned []fanMember) []fanUse {
-	count := 0
-	for _, of := range fanned {
-		count += len(in.fans[of.fan])
-	}
-	uses := make([]fanUse, 0, count)
+func (g *graphEdges) inOrder(in *inwardEdges, fanned []fanMember, uses []fanUse) []fanUse {
 	for _, of := range fanned {
 		member := &g.fans.all[of.fan].members[of.at]
 		for _, id := range in.fans[of.fan] {

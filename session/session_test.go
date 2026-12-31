@@ -1438,10 +1438,10 @@ func TestUsesAreFollowedBack(t *testing.T) {
 		for _, step := range found.Steps {
 			reaches[[2]session.Code{step.Code, code}] = true
 		}
-		for _, a := range found.Arrivals {
+		for a := range found.Arrivals() {
 			lines = append(lines, fmt.Sprintf(callerLine, found.Steps[a.From].Depth, codeText(found.Steps[a.From].Code), codeText(found.Steps[a.To].Code), a.By, a.Certainty))
 		}
-		for _, o := range found.Open {
+		for o := range found.Open() {
 			if o.To == 0 {
 				lines = append(lines, fmt.Sprintf(callerOpen, codeText(o.From), o.Use.Why))
 			}

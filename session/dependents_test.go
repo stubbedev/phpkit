@@ -83,7 +83,7 @@ func TestDependentsHaveAllThatUses(t *testing.T) {
 					t.Errorf(errNotDependent, codeText(step.Code), path)
 				}
 			}
-			for _, open := range users.Open {
+			for open := range users.Open() {
 				if !has(open.From) {
 					t.Errorf(errNotDependent, codeText(open.From), path)
 				}

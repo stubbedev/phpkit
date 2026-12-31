@@ -3,6 +3,7 @@ package session
 import (
 	"cmp"
 	"context"
+	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -65,13 +66,12 @@ type Unresolved struct {
 	Use  analyzer.Use
 }
 
-// Callers is what reaches some code: the Steps from the nearest on, with each place that uses one
-// of them, and the places that may.
+// Callers is what reaches some code: the Steps from the nearest on. The places that use them are read from the graph as
+// they are asked for, so the Callers are only good until the next Update of it.
 type Callers struct {
-	Steps    []Caller
-	Arrivals []Arrival
-	Open     []Unresolved
-	at       map[Code]int
+	Steps []Caller
+	at    map[Code]int
+	g     *Graph
 }
 
 // Reached gives the step of code that uses, in whatever way, what was asked for.
@@ -103,19 +103,7 @@ func (g *Graph) To(ctx context.Context, limit Limit, of ...Code) (Callers, error
 	if err != nil {
 		return Callers{}, err
 	}
-	c := Callers{Steps: w.steps, at: w.at}
-	for i, step := range c.Steps {
-		if ctx.Err() != nil {
-			return Callers{}, ctx.Err()
-		}
-		if !step.Beyond {
-			c.places(g, i)
-		}
-	}
-	slices.SortStableFunc(c.Arrivals, func(x, y Arrival) int {
-		return cmp.Or(cmp.Compare(x.To, y.To), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Certainty, y.Certainty))
-	})
-	return c, nil
+	return Callers{Steps: w.steps, at: w.at, g: g}, nil
 }
 
 func (l Limit) stops(step Caller, asked bool) bool {
@@ -206,21 +194,49 @@ func usedAs(code Code) []Code {
 	return []Code{code}
 }
 
-// places adds the places that use a step, and those that may.
-func (c *Callers) places(g *Graph, to int) {
-	step := c.Steps[to]
-	for _, code := range usedAs(step.Code) {
-		for _, use := range g.usesOf(g.into, code) {
-			from := Outside
-			if use.from != (Code{}) {
-				from = c.at[use.from]
+// Arrivals gives the places that use the steps, those of the first one first and each step's by file and place. A call
+// that may be of many members is given for each of them that is a step.
+func (c Callers) Arrivals() iter.Seq[Arrival] {
+	return func(yield func(Arrival) bool) {
+		if len(c.Steps) == 0 {
+			return
+		}
+		found := arrivals{g: &c.g.graphEdges, in: c.g.into}
+		for to, step := range c.Steps {
+			if step.Beyond {
+				continue
 			}
-			c.Arrivals = append(c.Arrivals, Arrival{Path: use.path, Span: use.at, From: from, To: to, Node: use.node, Certainty: use.certainty, By: use.by, Kind: use.kind, On: use.on})
+			found.uses = found.uses[:0]
+			for _, code := range usedAs(step.Code) {
+				found.add(code)
+			}
+			for one := range found.sorted() {
+				use := Arrival{Path: one.path, Span: one.at, From: Outside, To: to, Node: one.node, Certainty: one.certainty, By: one.by, Kind: one.kind, On: one.on}
+				if one.from != (Code{}) {
+					use.From = c.at[one.from]
+				}
+				if !yield(use) {
+					return
+				}
+			}
 		}
 	}
-	for _, at := range g.mayUse(step.Symbol) {
-		use := g.inward(g.into.open[at])
-		c.Open = append(c.Open, Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open})
+}
+
+// Open gives the places that may use the steps, in the order of these.
+func (c Callers) Open() iter.Seq[Unresolved] {
+	return func(yield func(Unresolved) bool) {
+		for to, step := range c.Steps {
+			if step.Beyond {
+				continue
+			}
+			for _, at := range c.g.mayUse(step.Symbol) {
+				use := c.g.inward(c.g.into.open[at])
+				if !yield(Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open}) {
+					return
+				}
+			}
+		}
 	}
 }
 

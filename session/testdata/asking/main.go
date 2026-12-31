@@ -104,14 +104,14 @@ func callers(ctx context.Context, s *session.Session, of session.Symbol) error {
 	if err != nil {
 		return err
 	}
-	for _, use := range found.Arrivals {
+	for use := range found.Arrivals() {
 		from := "something outside"
 		if use.From != session.Outside {
 			from = found.Steps[use.From].Symbol.Name
 		}
 		fmt.Println(found.Steps[use.To].Symbol.Name, "is used by", from, use.By, use.Certainty)
 	}
-	for _, use := range found.Open {
+	for use := range found.Open() {
 		fmt.Println("maybe by", use.From.Symbol.Name, use.Use.Why)
 	}
 	return nil

@@ -606,7 +606,7 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 	}
 	var entries []Code
 	for _, path := range g.acting {
-		if file := (Code{Path: path}); len(g.usesOf(g.into, file)) == 0 {
+		if file := (Code{Path: path}); !g.into.used(&g.graphEdges, file) {
 			entries = append(entries, file)
 		}
 	}
