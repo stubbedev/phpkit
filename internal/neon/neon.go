@@ -64,6 +64,9 @@ func Parse(src string) []Entry {
 // Children gives the entries of one of them, or the outermost of NoParent.
 func Children(entries []Entry, parent int) (indexes []int) {
 	for i := parent + 1; i < len(entries); i++ {
+		if entries[i].Parent < parent {
+			break
+		}
 		if entries[i].Parent == parent {
 			indexes = append(indexes, i)
 		}

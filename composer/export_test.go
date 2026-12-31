@@ -18,8 +18,6 @@ const (
 	EnvAssign        = envAssign
 )
 
-const PharScheme = pharScheme
-
 func ScansRules(src string) bool {
 	s, ok := scanEntries(src)
 	if !ok {

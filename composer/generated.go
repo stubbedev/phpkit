@@ -185,16 +185,16 @@ func (g *generated) rules(file generatedFile) ([]rule, error) {
 
 func (g *generated) file(v consteval.Value) (string, bool) {
 	parts, _ := v.Parts()
-	if len(parts) == 0 || parts[0].Kind != consteval.PartText || !strings.HasPrefix(parts[0].Text, pharScheme) {
+	if len(parts) == 0 || parts[0].Kind != consteval.PartText || !strings.HasPrefix(parts[0].Text, PharScheme) {
 		return g.path(v)
 	}
-	archive := parts[0].Text[len(pharScheme):]
+	archive := parts[0].Text[len(PharScheme):]
 	switch {
 	case len(parts) == 1 && isAbsolute(archive):
-		return pharScheme + resolve(g.dir, archive), true
+		return PharScheme + resolve(g.dir, archive), true
 	case archive == token.TextNone && slices.EqualFunc(parts, pharParts[:], func(p consteval.Part, kind consteval.PartKind) bool { return p.Kind == kind }) &&
 		strings.HasPrefix(parts[2].Text, token.TextPathSeparator):
-		return pharScheme + filepath.Join(joinClean(g.dir, parts[1].Text), parts[2].Text), true
+		return PharScheme + filepath.Join(joinClean(g.dir, parts[1].Text), parts[2].Text), true
 	}
 	return token.TextNone, false
 }

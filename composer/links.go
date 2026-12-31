@@ -81,7 +81,7 @@ func (s linkSearch) look(dir string) (ruled bool, err error) {
 }
 
 func (s linkSearch) lookAround(file string) error {
-	if strings.HasPrefix(file, pharScheme) {
+	if strings.HasPrefix(file, PharScheme) {
 		return nil
 	}
 	_, err := s.look(filepath.Dir(file))

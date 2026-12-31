@@ -3,6 +3,9 @@ includes:
     - phpstan-baseline.neon
     - vendor/phpstan/phpstan-strict-rules/rules.neon
     - generated.php
+    - computed.php
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - rules.txt
 
 parameters:
     level: 6 # over that of the base

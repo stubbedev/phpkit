@@ -29,10 +29,11 @@ const (
 	entryStart        = entryIndent + quote
 	entrySeparator    = space + string(rune(token.CharEquals)) + string(rune(token.CharGreaterThan)) + space
 	entryEnd          = string(rune(token.CharComma)) + token.TextNewline
-	pharScheme        = "phar://"
-	pharPrefix        = quote + pharScheme + quote + concatenation
-	vendorPathPrefix  = vendorDirVariable + concatenation + quote + token.TextPathSeparator
-	basePathPrefix    = baseDirVariable + concatenation + quote + token.TextPathSeparator
+	// PharScheme begins the path of a file within an archive.
+	PharScheme       = "phar://"
+	pharPrefix       = quote + PharScheme + quote + concatenation
+	vendorPathPrefix = vendorDirVariable + concatenation + quote + token.TextPathSeparator
+	basePathPrefix   = baseDirVariable + concatenation + quote + token.TextPathSeparator
 )
 
 type pathBase uint8
@@ -218,7 +219,7 @@ func (d *baseDirs) resolve(p entryPath, src string) string {
 		file = filepath.Join(d[p.base], file)
 	}
 	if p.phar {
-		return pharScheme + file
+		return PharScheme + file
 	}
 	return file
 }

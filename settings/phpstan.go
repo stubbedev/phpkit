@@ -60,7 +60,8 @@ const (
 	versionParts  = 100
 	versionLayout = "%d.%d"
 
-	unreadInclude    = "%s: %s is no NEON file"
+	unreadInclude    = "%s: %s is neither NEON nor PHP"
+	unreadComputed   = "%s: what it computes when PHPStan runs it is not read"
 	unreadIdentifier = "%s: no rule for the identifier %s"
 	unreadMessage    = "%s: the pattern %s: %v"
 	errSettings      = "reading %s: %w"
@@ -113,7 +114,18 @@ func (r *phpstanReader) file(path string) error {
 	if err != nil {
 		return fmt.Errorf(errSettings, path, err)
 	}
-	entries := neon.Parse(src)
+	entries := []neon.Entry(nil)
+	if filepath.Ext(path) != token.TextSourceExtension {
+		entries = neon.Parse(src)
+	} else {
+		all := false
+		if entries, all, err = phpEntries(path, src); err != nil {
+			return fmt.Errorf(errSettings, path, err)
+		}
+		if !all {
+			r.out.Unread = append(r.out.Unread, fmt.Sprintf(unreadComputed, path))
+		}
+	}
 	at := section{reader: r, path: path, entries: entries}
 	// A file overrides what it includes.
 	for _, i := range at.under(neon.NoParent, keyIncludes) {
@@ -149,17 +161,23 @@ func (s section) under(parent int, key string) (found []int) {
 
 func (s section) include(name string) error {
 	r := s.reader
+	if strings.HasPrefix(name, composer.PharScheme) {
+		// It is of PHPStan itself, as that for its bleeding edge.
+		return nil
+	}
 	path := s.absolute(name)
 	if _, inside := hostfs.Within(r.vendor, path); inside && r.vendor != token.TextNone {
 		// The files of packages register services, which are nothing to an analyzer other than PHPStan.
 		r.out.Strict = r.out.Strict || strings.Contains(filepath.ToSlash(path), strictRulesDir)
 		return nil
 	}
-	if filepath.Ext(path) != neonFile && !strings.HasSuffix(path, phpstanFileDist) {
+	extension := filepath.Ext(path)
+	if extension != token.TextSourceExtension && extension != neonFile && !strings.HasSuffix(path, phpstanFileDist) {
 		r.out.Unread = append(r.out.Unread, fmt.Sprintf(unreadInclude, s.path, name))
 		return nil
 	}
-	if strings.Contains(filepath.Base(path), baselineWord) {
+	// What is accepted is written into NEON.
+	if extension != token.TextSourceExtension && strings.Contains(filepath.Base(path), baselineWord) {
 		r.out.baseline = path
 	}
 	return r.file(path)
