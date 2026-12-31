@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/plugins/calling"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -56,13 +57,18 @@ func (f *fans) of(key fanKey, in Declarations) *fan {
 
 // renew finds the fans again, and gives those of which another one was made.
 func (f *fans) renew(in Declarations) map[fanKey]struct{} {
-	others := map[fanKey]struct{}{}
+	var keys []fanKey
+	var known []*fan
 	for key, held := range f.known.Range {
-		if made := key.(fanKey).fan(in, f.codes); !made.same(held.(*fan)) {
-			f.known.Store(key, &made)
-			others[key.(fanKey)] = struct{}{}
-		}
+		keys, known = append(keys, key.(fanKey)), append(known, held.(*fan))
 	}
+	others := map[fanKey]struct{}{}
+	parallel.Ordered(len(keys), func(i int) fan { return keys[i].fan(in, f.codes) }, func(i int, made fan) {
+		if !made.same(known[i]) {
+			f.known.Store(keys[i], &made)
+			others[keys[i]] = struct{}{}
+		}
+	})
 	return others
 }
 

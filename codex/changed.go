@@ -23,7 +23,8 @@ func (c *Codebase) FileVersion(path string) FileVersion {
 	return FileVersion{Table: table, Scan: c.d.files[hostfs.Key(path)].file}
 }
 
-func (d FileVersion) as(other FileVersion) bool {
+// DeclaresAs tells whether another version of the file declares the same.
+func (d FileVersion) DeclaresAs(other FileVersion) bool {
 	return d.Table != nil && other.Table != nil && d.Table.DeclaresAs(other.Table) && d.Scan.DeclaresAs(other.Scan)
 }
 
@@ -45,7 +46,7 @@ func (c Changed) Concerns(asks *Asks) bool {
 // version.
 func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	replaced := was.Table != nil && is.Table != nil
-	if replaced && was.Table.LinksAs(is.Table) && was.as(is) {
+	if replaced && was.Table.LinksAs(is.Table) && was.DeclaresAs(is) {
 		asks := slices.Clone(c.d.answered)
 		if c.d.answersOthers() {
 			asks = append(asks, ofObjects.about(token.TextNone))

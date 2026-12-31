@@ -345,11 +345,13 @@ func (g *Graph) Update(c Change) {
 		clear(g.texts)
 		g.templates = named
 	}
-	var others map[fanKey]struct{}
-	g.s.Read(func(in Declarations) { others = g.known.renew(in) })
-	for path, asked := range g.asked {
-		if slices.ContainsFunc(asked, func(key fanKey) bool { _, other := others[key]; return other }) {
-			g.forget(path)
+	if c.Declares {
+		var others map[fanKey]struct{}
+		g.s.Read(func(in Declarations) { others = g.known.renew(in) })
+		for path, asked := range g.asked {
+			if slices.ContainsFunc(asked, func(key fanKey) bool { _, other := others[key]; return other }) {
+				g.forget(path)
+			}
 		}
 	}
 	files := g.s.Files()

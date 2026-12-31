@@ -281,6 +281,8 @@ type Change struct {
 	// names changes, or where an extension asked. One that was not analysed since an
 	// earlier update named it, or never, may be left out.
 	Files []string
+	// Declares tells that a file declares something else than before, and not only does it.
+	Declares bool
 }
 
 func (s *Session) set(path string, read scanned) (classes []string) {
@@ -417,6 +419,7 @@ func newUpdates() *updates {
 func (u *updates) add(one Change) {
 	u.Classes = appendNew(u.Classes, u.classes, one.Classes)
 	u.Files = appendNew(u.Files, u.files, one.Files)
+	u.Declares = u.Declares || one.Declares
 }
 
 // appendNew adds the names that were not seen yet.
