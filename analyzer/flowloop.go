@@ -99,7 +99,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		if !overItems {
 			held = 0
 		}
-		e.parts = held & (itemsHaveItems | partsAreOwn)
+		e.parts = a.partsPassed(f, held, s)
 		a.answerForeach(f, subject, held)
 		a.iterated(t, f.Subject().Span(), s)
 		ran, foreign := a.ranImplicitly, a.foreign.implicitly

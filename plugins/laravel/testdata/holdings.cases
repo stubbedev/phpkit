@@ -51,6 +51,16 @@ inASingle Proven
 popped -
 beforePop Proven
 inAPoppedSingle -
+beforeChange -
+inFreshPart Proven
+inChangedPart -
+inPartOfBefore -
+inTakenPart -
+inReachedPart -
+inRepeatedPart -
+inLentPart -
+inMappedPart -
+inPoppedPart -
 row Proven
 rowAgain Proven
 untypedRow Proven

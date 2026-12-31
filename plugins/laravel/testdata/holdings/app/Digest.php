@@ -295,6 +295,66 @@ final class Digest
         }
     }
 
+    public function changedParts(int $times): void
+    {
+        $changed = Post::query()->get()->chunk(2);
+        $this->touch();
+        foreach ($changed as $beforeChange) {
+            foreach ($beforeChange as $inFreshPart) {
+            }
+            $beforeChange->pop();
+            foreach ($beforeChange as $inChangedPart) {
+            }
+        }
+        foreach ($changed as $changedBefore) {
+            foreach ($changedBefore as $inPartOfBefore) {
+            }
+        }
+        $taken = Post::query()->get()->chunk(2);
+        $first = $taken->first();
+        $first?->pop();
+        foreach ($taken as $maybeTaken) {
+            foreach ($maybeTaken as $inTakenPart) {
+            }
+        }
+        $reached = Post::query()->get()->chunk(2);
+        foreach ($reached as $reaching) {
+            foreach ($reaching as $inReachedPart) {
+            }
+            $reached->last()?->pop();
+        }
+        $repeated = Post::query()->get()->chunk(2);
+        for ($i = 0; $i < $times; $i++) {
+            foreach ($repeated as $repeatedPart) {
+                foreach ($repeatedPart as $inRepeatedPart) {
+                }
+                $repeatedPart->pop();
+            }
+        }
+        $lent = Post::query()->get()->chunk(2);
+        $this->kept = $lent;
+        foreach ($lent as $lentPart) {
+            foreach ($lentPart as $inLentPart) {
+            }
+            $this->touch();
+            $this->kept?->last()?->pop();
+        }
+        $mapped = Post::query()->get()->chunk(2);
+        $mapped->map(static fn (Collection $part) => $part->pop());
+        foreach ($mapped as $mappedPart) {
+            foreach ($mappedPart as $inMappedPart) {
+            }
+        }
+        $kept = Post::query()->get()->chunk(2);
+        foreach ($kept as $keptPart) {
+        }
+        foreach ($kept as $poppedPart) {
+            $poppedPart->pop();
+        }
+        foreach ($keptPart as $inPoppedPart) {
+        }
+    }
+
     public function chunks(Builder $query, ModelQuery $posts): void
     {
         $query->chunk(100, function (Collection $rows): void {

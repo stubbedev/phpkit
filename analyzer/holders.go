@@ -11,11 +11,12 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// ownKey and partsKey follow the name of a variable as what a method gives does, so that they are
+// These keys follow the name of a variable as what a method gives does, so that they are
 // forgotten as that is. No method can have a name that begins with a digit.
 const (
 	ownKey   = pathSeparator + "0own" + calledSuffix
 	partsKey = pathSeparator + "0parts" + calledSuffix
+	freshKey = pathSeparator + "0fresh" + calledSuffix
 )
 
 // Holder is a class whose objects hold the items that a foreach over them goes over.
@@ -84,7 +85,7 @@ const (
 	itemsHaveItems
 	// isOwn tells that nothing else refers to the object.
 	isOwn
-	// partsAreOwn tells the same of its items.
+	// partsAreOwn tells the same of its items, as long as nothing has read one.
 	partsAreOwn
 )
 
@@ -228,6 +229,9 @@ func (a *Analyzer) itemsOfVariable(name string, h Holder, s *scope) (held heldIt
 	if tells(name+ownKey, types.KindTrue) {
 		held |= isOwn
 	}
+	if tells(name+freshKey, types.KindTrue) {
+		held |= partsAreOwn
+	}
 	return held
 }
 
@@ -246,6 +250,9 @@ func (a *Analyzer) keepItems(name string, h Holder, held heldItems, s *scope) {
 	if held&isOwn != 0 {
 		note(name+ownKey, a.arena.True())
 	}
+	if held&partsAreOwn != 0 {
+		note(name+freshKey, a.arena.True())
+	}
 }
 
 // itemsHandedOn is what a variable is known to hold once a value is assigned to it. Of a value
@@ -254,9 +261,9 @@ func (a *Analyzer) itemsHandedOn(as ast.Assign, v valued, s *scope) heldItems {
 	if as.ByRef() || as.Target().Kind() != ast.KindVariable {
 		return 0
 	}
-	held := a.itemsKnown(as.Value(), v, s) &^ partsAreOwn
+	held := a.itemsKnown(as.Value(), v, s)
 	if as.Value().Kind() != ast.KindMethodCall {
-		held &^= isOwn
+		held &^= isOwn | partsAreOwn
 	}
 	return held
 }
@@ -273,16 +280,17 @@ func (a *Analyzer) itemsAssigned(target ast.Expr, v valued, held heldItems, s *s
 
 // itemPassed notes for the walk over the body of a foreach that the item at hand has items.
 func (a *Analyzer) itemPassed(f ast.Foreach, e *exit, body *scope) {
-	if e.parts == 0 || f.ByRef() || f.Value().Kind() != ast.KindVariable {
+	if e.parts&itemsHaveItems == 0 || f.ByRef() || f.Value().Kind() != ast.KindVariable {
 		return
 	}
 	held := hasItems
-	if e.parts&partsAreOwn == 0 {
+	switch {
+	case e.parts&partsAreOwn == 0:
 		h, ok := a.holderNatively(e.iteratedNatively)
 		if !ok || f.Subject().Kind() != ast.KindVariable || a.itemsOfVariable(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Subject())), h, body)&itemsHaveItems == 0 {
 			return
 		}
-	} else {
+	case f.Subject().Kind() != ast.KindVariable:
 		held |= isOwn
 	}
 	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Value()))
@@ -295,6 +303,22 @@ func (a *Analyzer) itemPassed(f ast.Foreach, e *exit, body *scope) {
 		body.renew(name, normalized(item.typ, a.plainly(e.value.typ, false)))
 	}
 	a.keepItems(name, class, held, body)
+}
+
+// partsPassed gives what is known of the items that a foreach goes over. It hands each to its
+// body, so that none is fresh from there on. The ones to come stay so where the body has no way
+// to the object that holds them.
+func (a *Analyzer) partsPassed(f ast.Foreach, held heldItems, s *scope) heldItems {
+	parts := held & (itemsHaveItems | partsAreOwn)
+	if parts&partsAreOwn == 0 || f.Subject().Kind() != ast.KindVariable {
+		return parts
+	}
+	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Subject()))
+	s.dropPath(name + freshKey)
+	if held&isOwn == 0 || !a.onlyRead(name) || a.usedIn(f.Body(), name) {
+		parts &^= partsAreOwn
+	}
+	return parts
 }
 
 // lambdaPassed notes what is known of the items of a parameter of a lambda. What the docblock of
@@ -506,8 +530,12 @@ func (a *Analyzer) calledOnHolder(call ast.Expr, c calledHolder, t types.Type, s
 	if c.typed {
 		a.handedItems = holderCall{by: call.ID(), native: a.plainly(t, c.gives&hasItems != 0), held: c.gives}
 	}
-	if c.variable != token.TextNone && c.before&isOwn != 0 && a.onlyRead(c.variable) {
-		a.keepItems(c.variable, c.holder, c.before&^itemsHaveItems, s)
+	if c.variable == token.TextNone {
+		return t
+	}
+	s.dropPath(c.variable + freshKey)
+	if c.before&isOwn != 0 && a.onlyRead(c.variable) {
+		a.keepItems(c.variable, c.holder, c.before&^(itemsHaveItems|partsAreOwn), s)
 	}
 	return t
 }
@@ -515,7 +543,7 @@ func (a *Analyzer) calledOnHolder(call ast.Expr, c calledHolder, t types.Type, s
 // staysHeld tells whether a path is of what is known of an object to which only a variable of the
 // body refers that does nothing but read it.
 func (a *Analyzer) staysHeld(root, rest string, s *scope) bool {
-	if !a.followsHolders() || strings.HasPrefix(rest, partsKey) {
+	if !a.followsHolders() {
 		return false
 	}
 	held, ok := s.get(root)
@@ -523,10 +551,11 @@ func (a *Analyzer) staysHeld(root, rest string, s *scope) bool {
 		return false
 	}
 	h, ok := a.holderNatively(held.native)
-	if !ok || root+rest != h.emptyKey(root) && root+rest != h.filledKey(root) && rest != ownKey {
+	if !ok || root+rest != h.emptyKey(root) && root+rest != h.filledKey(root) && rest != ownKey && rest != freshKey && rest != partsKey {
 		return false
 	}
-	return a.itemsOfVariable(root, h, s)&isOwn != 0 && a.onlyRead(root)
+	known := a.itemsOfVariable(root, h, s)
+	return known&isOwn != 0 && (rest != partsKey || known&partsAreOwn != 0) && a.onlyRead(root)
 }
 
 type readVariable struct {
@@ -558,6 +587,12 @@ func (a *Analyzer) onlyRead(name string) bool {
 	found, at := a.usesOf(name), a.flow.stmt
 	return !found.untold && !slices.ContainsFunc(found.uses, func(u holderUse) bool {
 		return u.lends && (at == ast.Span{} || u.at.Start < at.End || u.repeatsWith(at))
+	})
+}
+
+func (a *Analyzer) usedIn(st ast.Stmt, name string) bool {
+	return slices.ContainsFunc(a.usesOf(name).uses, func(u holderUse) bool {
+		return st.Span().Start <= u.at.Start && u.at.End <= st.Span().End
 	})
 }
 
