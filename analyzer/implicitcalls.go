@@ -1366,8 +1366,24 @@ func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
 		if !by.within {
 			return
 		}
-		t = a.itemTypes(t)
+		t = a.arena.Union(a.itemTypes(t), a.heldTypes(t))
 	}
+}
+
+// heldTypes gives what the properties of the objects in a value are declared to hold.
+func (a *Analyzer) heldTypes(t types.Type) types.Type {
+	held := a.arena.Never()
+	a.eachObject(t, func(_ types.Type, k codex.Class) {
+		if a.cb.Builtin(k.Decl().File()) {
+			return
+		}
+		for look := range k.Members() {
+			if m := look.Member(); m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && !m.Type().IsNil() {
+				held = a.arena.Union(held, a.arena.Import(m.Type()))
+			}
+		}
+	})
+	return held
 }
 
 // mayHoldObject tells whether a type names an object, may be one, or is an array that may
