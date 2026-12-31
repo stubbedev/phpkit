@@ -219,9 +219,10 @@ func (s *Session) renewed(path string, read scanned, apply func() []string) (don
 	if held && is.Table == nil {
 		including = s.includers(path)
 	}
-	said := s.names.saidBefore(path)
+	done.Declares = !was.DeclaresAs(is)
+	said := s.names.saidBefore(s, path, done.Declares)
 	before := s.versionWith(path, was.Scan)
-	done.Classes, done.Declares = apply(), !was.DeclaresAs(is)
+	done.Classes = apply()
 	named := s.checkedAnew(said)
 	if was.Table == nil {
 		including = s.includers(path)

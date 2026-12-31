@@ -1,0 +1,8 @@
+# A file of the routed project of Laravel, and which text of it another one takes the place of. The names of its routes
+# rest on the code of a method and on constants, which the files that use the names do not all ask for.
+app/Wing.php wing. wings.
+app/RouteName.php cart.show index
+app/Policies/OrderPolicy.php "public function before" "public const DOOR = 'door'; public function before"
+routes/web.php \Store\Names::ORDER \Store\Policies\OrderPolicy::DOOR
+app/Policies/OrderPolicy.php true false
+app/Policies/OrderPolicy.php 'door' 'hme'

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io/fs"
 	"iter"
-	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -66,8 +65,15 @@ type sourceNames struct {
 // fileNames is what the sources find in a file of the session.
 type fileNames struct {
 	sources []sourceNames
-	// borrows tells that a constant was asked for, which may be of another file.
+	// borrows tells that a constant or a class was asked for, which another file may declare.
 	borrows bool
+	// beside are the files, by their hostfs.Key, whose code was read for that.
+	beside []string
+}
+
+// restsOn tells whether the names may be others once a file is another one.
+func (f fileNames) restsOn(key string, declares bool) bool {
+	return declares && f.borrows || slices.Contains(f.beside, key)
 }
 
 // fileSource is a file as one of the sources reads it, by its place among them.
@@ -126,8 +132,8 @@ type frameworkNames struct {
 	readParts map[string]readFile[[]naming.Part]
 	// sought finds the names that templates need, until a file of the session changes.
 	sought *lookup
-	// again is what a reopened session has to read again before it changes.
-	again remembered
+	// restored tells of files, by their hostfs.Key, what a stored session knew of their names, until those are read again.
+	restored map[string]bodyFacts
 }
 
 func calledSymbol(class, function string) Symbol {
@@ -139,7 +145,7 @@ func calledSymbol(class, function string) Symbol {
 }
 
 func newFrameworkNames(of []naming.Names) *frameworkNames {
-	n := &frameworkNames{takers: map[Symbol][]naming.Taker{}, code: map[string]fileNames{}, read: map[fileSource]readFile[sourceNames]{}, known: map[naming.Kind]knownNames{}, checked: map[naming.Kind]map[string]struct{}{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
+	n := &frameworkNames{restored: map[string]bodyFacts{}, takers: map[Symbol][]naming.Taker{}, code: map[string]fileNames{}, read: map[fileSource]readFile[sourceNames]{}, known: map[naming.Kind]knownNames{}, checked: map[naming.Kind]map[string]struct{}{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
 	for _, one := range of {
 		n.Code = append(n.Code, one.Code...)
 		n.Files = append(n.Files, one.Files...)
@@ -208,8 +214,8 @@ func (n *frameworkNames) drop(path string) {
 	defer n.mu.Unlock()
 	delete(n.code, hostfs.Key(path))
 	delete(n.within, hostfs.Key(path))
+	delete(n.restored, hostfs.Key(path))
 	n.sought = nil
-	maps.DeleteFunc(n.code, func(_ string, of fileNames) bool { return of.borrows })
 	clear(n.known)
 }
 
@@ -383,6 +389,9 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 				other, ok := n.declaring(class)
 				if !ok {
 					return nil, false
+				}
+				if at := hostfs.Key(other.path); !slices.Contains(found.beside, at) {
+					found.beside = append(found.beside, at)
 				}
 				return other.opened(), true
 			})

@@ -189,18 +189,23 @@ func (s *Session) checkNames(cb *codex.Codebase) analyzer.Extender {
 // concerns tells whether the parameter may take names of the kind that is checked.
 func (k nameCheck) concerns() bool { return k.taker.Kind == k.check.Kind || k.taker.Segments != nil }
 
-// saidBefore keeps what the files say of checked names that a change of one may change.
-func (n *frameworkNames) saidBefore(path string) map[string][]sourceNames {
+// saidBefore takes out what the files say of names that a change of one may change. Declares tells that this one declares
+// something else then.
+func (n *frameworkNames) saidBefore(s *Session, path string, declares bool) map[string][]sourceNames {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if len(n.checked) == 0 {
-		return nil
+	key := hostfs.Key(path)
+	if len(n.checked) > 0 {
+		n.remember(s, key, declares)
 	}
-	said := map[string][]sourceNames{hostfs.Key(path): nil}
-	for key, of := range n.code {
-		if _, is := said[key]; is || of.borrows {
-			said[key] = of.sources
+	said := map[string][]sourceNames{key: n.code[key].sources}
+	for other, of := range n.code {
+		if of.restsOn(key, declares) {
+			said[other] = of.sources
 		}
+	}
+	for other := range said {
+		delete(n.code, other)
 	}
 	return said
 }
@@ -210,6 +215,9 @@ func (s *Session) checkedAnew(before map[string][]sourceNames) (paths []string) 
 	n := s.names
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if len(n.checked) == 0 {
+		return nil
+	}
 	for key, was := range before {
 		var is []sourceNames
 		if id, held := s.at[key]; held {

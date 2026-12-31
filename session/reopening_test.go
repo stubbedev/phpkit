@@ -6,11 +6,13 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
@@ -18,6 +20,9 @@ import (
 
 const (
 	stateFile          = "state"
+	routedProject      = "../plugins/laravel/testdata/routed"
+	namingSteps        = "namingsteps.txt"
+	errNoStep          = "%s has no %s"
 	mostReopenedFiles  = 4
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
 	msgReopened        = "%d changes were taken in and %d were not"
@@ -77,6 +82,24 @@ func (r *reopening) store(s *session.Session, g *session.Graph) {
 	}
 }
 
+// unasked reopens the project as it is, and keeps it without having asked anything.
+func (r *reopening) unasked() {
+	r.Helper()
+	data, err := memory.OpenConstFile(r.state)
+	if err != nil {
+		r.Fatal(err)
+	}
+	made, err := session.Reopen(data.Bytes(), storedIdentity, nil, r.root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+	if err != nil {
+		r.Fatal(err)
+	}
+	r.bare = false
+	r.store(made.Session, made.Graph)
+	if err := data.Close(); err != nil {
+		r.Fatal(err)
+	}
+}
+
 // changed reopens the project, compares it with one that is opened, and keeps it as it is then.
 func (r *reopening) changed(what string, paths ...string) {
 	r.Helper()
@@ -131,22 +154,51 @@ func (r *reopening) changed(what string, paths ...string) {
 	r.store(made.Session, made.Graph)
 }
 
+// reopeningCopy keeps a copy of a project that is on the disk.
+func reopeningCopy(t *testing.T, of string) (*reopening, *session.Session) {
+	t.Helper()
+	dir := filepath.Join(t.TempDir(), filepath.Base(of))
+	if err := os.CopyFS(dir, os.DirFS(of)); err != nil {
+		t.Fatal(err)
+	}
+	r := &reopening{T: t, root: locatedAt(t, dir), dir: t.TempDir()}
+	s, err := session.Open(r.root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+	if err != nil {
+		t.Skip(err)
+	}
+	r.issues = r.found(s)
+	r.store(s, s.Graph())
+	return r, s
+}
+
+// TestReopenedProjectsTakeInWhatNamesRestOn changes, one after the other, what a constant and the code of another file name.
+func TestReopenedProjectsTakeInWhatNamesRestOn(t *testing.T) {
+	r, _ := reopeningCopy(t, routedProject)
+	for _, step := range casefile.Read(t, namingSteps) {
+		path := filepath.Join(r.root.Dir, filepath.FromSlash(step[0]))
+		src, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(src), step[1]) {
+			t.Fatalf(errNoStep, step[0], step[1])
+		}
+		if err := os.WriteFile(path, []byte(strings.ReplaceAll(string(src), step[1], step[2])), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		r.unasked()
+		r.changed(strings.Join(step, separator), path)
+	}
+	if r.outdated > 0 {
+		t.Errorf(msgReopened, r.reopened, r.outdated)
+	}
+}
+
 // TestReopenedProjectsTakeInChanges edits, removes and adds files of a project that is on the disk between two runs.
 func TestReopenedProjectsTakeInChanges(t *testing.T) {
 	inEachProject(t, func(t *testing.T, was project.Root, _ *session.Session) {
-		dir := filepath.Join(t.TempDir(), filepath.Base(was.Dir))
-		if err := os.CopyFS(dir, os.DirFS(was.Dir)); err != nil {
-			t.Fatal(err)
-		}
-		root := locatedAt(t, dir)
-		s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
-		if err != nil {
-			t.Skip(err)
-		}
-		r := reopening{T: t, root: root, dir: t.TempDir()}
-		r.issues = r.found(s)
-		r.store(s, s.Graph())
-		files := s.Files()
+		r, s := reopeningCopy(t, was.Dir)
+		root, files := r.root, s.Files()
 		for at := 0; at < len(files); at += max(1, len(files)/mostReopenedFiles) {
 			path := files[at]
 			src, err := os.ReadFile(path)

@@ -71,15 +71,16 @@ type bodyFacts uint32
 
 const (
 	isTemplate bodyFacts = 1 << iota
-	// namesRead tells that the names were read that its code gives, namesNone that there are none, and namesBorrowed that they
+	// namesNone tells that its code gives no names, and namesBorrowed that they
 	// rest on other files.
-	namesRead
 	namesNone
 	namesBorrowed
 	// rendersRead tells that it is known what the file renders.
 	rendersRead
 	// needsNames is of a template that needs names of others.
 	needsNames
+	// namesBeside tells that the names rest on the code of other files too.
+	namesBeside
 )
 
 func (f bodyFacts) has(one bodyFacts) bool { return f&one != 0 }
@@ -246,9 +247,11 @@ func (g *Graph) work() *work {
 func (n *frameworkNames) facts(key string) (is bodyFacts) {
 	of, known := n.code[key]
 	if !known {
-		return 0
+		return n.restored[key] & (namesBorrowed | namesBeside)
 	}
-	is = namesRead
+	if len(of.beside) > 0 {
+		is |= namesBeside
+	}
 	if of.borrows {
 		is |= namesBorrowed
 	} else if len(of.sources) == 0 {

@@ -68,7 +68,7 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	if err != nil {
 		return nil, fmt.Errorf(errScan, root.Dir, err)
 	}
-	s.names.remember(s, slices.Concat(stale.changed, stale.gone))
+	s.readNeeding()
 	change, err := s.Update(set, stale.gone)
 	if err != nil {
 		return nil, err
@@ -182,38 +182,42 @@ func (n *frameworkNames) take(key string, is bodyFacts) {
 	if is.has(namesNone) {
 		n.code[key] = fileNames{}
 	}
-	if is.has(namesBorrowed) {
-		n.again.borrowing = append(n.again.borrowing, key)
-	}
-	if is.has(needsNames) {
-		n.again.needing = append(n.again.needing, key)
+	if is &= namesBorrowed | namesBeside | needsNames; is != 0 {
+		n.restored[key] = is
 	}
 }
 
-// remembered are the files, by their hostfs.Key, whose names a change is compared with: those that rest on other files, and
-// the templates that need names of others.
-type remembered struct{ borrowing, needing []string }
+// remember reads the names again that a change of a file is compared with, while the session is as it was before that:
+// its own, and those that the file may have a part in.
+func (n *frameworkNames) remember(s *Session, changed string, declares bool) {
+	read := func(key string) {
+		if id, held := s.at[key]; held {
+			n.ofCode(&s.files[id])
+		}
+		delete(n.restored, key)
+	}
+	read(changed)
+	resting := namesBeside
+	if declares {
+		resting = namesBorrowed
+	}
+	for key, is := range n.restored {
+		if is.has(resting) {
+			read(key)
+		}
+	}
+}
 
-// remember reads the names of the files again that a change is compared with, those that it is of among them, while the
-// session is as it was stored.
-func (n *frameworkNames) remember(s *Session, changed []string) {
-	n.mu.Lock()
-	defer n.mu.Unlock()
-	if len(n.checked) > 0 {
-		for _, key := range n.again.borrowing {
-			n.ofCode(&s.files[s.at[key]])
-		}
-		for _, path := range changed {
-			if id, held := s.at[hostfs.Key(path)]; held {
-				n.ofCode(&s.files[id])
-			}
+// readNeeding reads the parts again of the templates that need names of others.
+func (s *Session) readNeeding() {
+	s.names.mu.Lock()
+	defer s.names.mu.Unlock()
+	for key, is := range s.names.restored {
+		if is.has(needsNames) {
+			// The source of a file of the session is at hand, so nothing is read that could fail.
+			_, _ = s.partsOf(s.files[s.at[key]].path)
 		}
 	}
-	for _, key := range n.again.needing {
-		// The source of a file of the session is at hand, so nothing is read that could fail.
-		_, _ = s.partsOf(s.files[s.at[key]].path)
-	}
-	n.again = remembered{}
 }
 
 // graph takes what the graph knows of each file.
