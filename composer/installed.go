@@ -21,6 +21,8 @@ const (
 type Package struct {
 	Name string
 	Dir  string
+	// Version is as its authors write it, such as v1.2.3 or dev-main.
+	Version string
 	// Requires are the names of the packages and extensions that it says it needs, sorted.
 	Requires []string
 	Extra    json.RawMessage
@@ -43,6 +45,7 @@ func (r *required) UnmarshalJSON(data []byte) error {
 
 type installedPackage struct {
 	Name        string          `json:"name"`
+	Version     string          `json:"version"`
 	InstallPath string          `json:"install-path"`
 	Require     required        `json:"require"`
 	Extra       json.RawMessage `json:"extra"`
@@ -85,7 +88,7 @@ func Installed(fsys fs.FS, vendorDir string) ([]Package, error) {
 		if p.InstallPath != token.TextNone {
 			pkgDir = resolve(dir, p.InstallPath)
 		}
-		packages[i] = Package{Name: p.Name, Dir: pkgDir, Requires: p.Require, Extra: p.Extra}
+		packages[i] = Package{Name: p.Name, Dir: pkgDir, Version: p.Version, Requires: p.Require, Extra: p.Extra}
 	}
 	return packages, nil
 }
