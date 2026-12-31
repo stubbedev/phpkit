@@ -28,8 +28,10 @@ const (
 // reopening keeps a project on the disk while files of it change.
 type reopening struct {
 	*testing.T
-	root  project.Root
-	state string
+	root project.Root
+	// state is the last of the states in dir.
+	dir, state string
+	states     int
 	// issues are those of each file when the state was made.
 	issues map[string][]string
 	// bare tells that the state has no graph.
@@ -54,12 +56,14 @@ func (r *reopening) found(s *session.Session) map[string][]string {
 	return found
 }
 
-// store keeps the project, and each other time only its session.
+// store keeps the project, and each other time only its session. Windows lets nothing take the place of the last state
+// while that is read.
 func (r *reopening) store(s *session.Session, g *session.Graph) {
 	r.Helper()
 	r.bare = !r.bare
-	next := r.state + stateFile
-	f, err := os.Create(next)
+	r.states++
+	r.state = filepath.Join(r.dir, fmt.Sprint(stateFile, r.states))
+	f, err := os.Create(r.state)
 	if err != nil {
 		r.Fatal(err)
 	}
@@ -68,7 +72,7 @@ func (r *reopening) store(s *session.Session, g *session.Graph) {
 	} else {
 		err = g.Store(r.Context(), f, storedIdentity)
 	}
-	if err := errors.Join(err, f.Close(), os.Rename(next, r.state)); err != nil {
+	if err := errors.Join(err, f.Close()); err != nil {
 		r.Fatal(err)
 	}
 }
@@ -139,7 +143,7 @@ func TestReopenedProjectsTakeInChanges(t *testing.T) {
 		if err != nil {
 			t.Skip(err)
 		}
-		r := reopening{T: t, root: root, state: filepath.Join(t.TempDir(), stateFile)}
+		r := reopening{T: t, root: root, dir: t.TempDir()}
 		r.issues = r.found(s)
 		r.store(s, s.Graph())
 		files := s.Files()
