@@ -390,7 +390,7 @@ func (a *Analyzer) isProjectInterface(k codex.Class) bool {
 func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 	of := releasedObject{class: k.Name(), exactly: receiver.Instance()}
 	destructed := a.destructed()
-	a.cb.NoteAll()
+	a.cb.NoteObjects()
 	if let, known := destructed.releases.Load(of); known {
 		return let.(releasedClasses)
 	}

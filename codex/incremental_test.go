@@ -19,6 +19,7 @@ import (
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -139,8 +140,41 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 		slices.Sort(told)
 		return strings.Join(told, listSep)
 	},
+	func(cb *codex.Codebase, name string) string {
+		asks := cb.Kept()
+		cb.Keep(nil)
+		held := objectsOf(cb, name)
+		cb.Keep(asks)
+		cb.NoteObjects()
+		return strings.Join(held, listSep)
+	},
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.Final(name)) },
+}
+
+// objectsOf gives what tells which objects one of the class may hold.
+func objectsOf(cb *codex.Codebase, name string) (told []string) {
+	k, ok := cb.Class(name)
+	if !ok {
+		return nil
+	}
+	arena := types.NewArena()
+	for look := range k.Members() {
+		if m := look.Member(); m.Kind() == symbols.Property {
+			told = append(told, fmt.Sprintf(lineBelow, look.Name(), look.Type(arena)))
+		}
+	}
+	_, destructed := k.Method(token.TextDestructor)
+	_, reads := k.Method(token.TextGet)
+	for ancestor := range k.Ancestors() {
+		told = append(told, ancestor.Name())
+	}
+	subtypes, all := cb.Subtypes(name)
+	for _, sub := range subtypes {
+		told = append(told, sub.Name())
+	}
+	slices.Sort(told)
+	return append(told, fmt.Sprint(k.Decl().Kind(), cb.Final(name), destructed, reads, all))
 }
 
 type answer struct {

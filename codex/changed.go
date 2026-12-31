@@ -3,6 +3,7 @@ package codex
 import (
 	"iter"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
@@ -45,12 +46,16 @@ func (c Changed) Concerns(asks *Asks) bool {
 func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	replaced := was.Table != nil && is.Table != nil
 	if replaced && was.Table.LinksAs(is.Table) && was.as(is) {
-		return Changed{asks: slices.Clone(c.d.answered)}
+		asks := slices.Clone(c.d.answered)
+		if c.d.answersOthers() {
+			asks = append(asks, ofObjects.about(token.TextNone))
+		}
+		return Changed{asks: asks}
 	}
 	if c.d.supplying || replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
 		return Changed{any: true}
 	}
-	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}}
+	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, objects: c.d.answersOthers()}
 	for _, k := range c.d.answered {
 		d.add(k)
 	}
@@ -59,9 +64,13 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	d.constants(was, is)
 	d.named(was.Scan, is.Scan)
 	d.kin(was.Scan, is.Scan)
+	d.objects = d.objects || len(d.classes) > 0
 	d.below()
 	if d.links {
 		return Changed{any: true}
+	}
+	if d.objects {
+		d.add(ofObjects.about(token.TextNone))
 	}
 	asks := make([]ask, 0, len(d.changed))
 	for k := range d.changed {
@@ -80,15 +89,25 @@ type memberName struct {
 	name string
 }
 
+// tellsOfObjects tells whether the member is of what NoteObjects names.
+func (m memberName) tellsOfObjects() bool {
+	return m.kind != symbols.Method || strings.HasPrefix(m.name, token.TextMagicPrefix) && m.name != token.TextConstructor
+}
+
+// answersOthers tells whether something else is answered since the last change than what is
+// asked of the files themselves.
+func (c *declarations) answersOthers() bool { return len(c.answered) > 1 }
+
 // difference collects what two versions of a file tell apart. Classes are those that are
 // others themselves, and members are of those of which only that is another. Links tells that
-// files may include others than before.
+// files may include others than before, and objects what NoteObjects does.
 type difference struct {
 	d       *declarations
 	changed map[ask]struct{}
 	classes map[ask]struct{}
 	members map[ask][]memberName
 	links   bool
+	objects bool
 }
 
 func (d *difference) add(k ask) { d.changed[k] = struct{}{} }
@@ -174,6 +193,7 @@ func (d *difference) classLikes(was, is FileVersion) {
 			if m.kind == symbols.Method {
 				d.add(ofDeclaring.about(m.name))
 			}
+			d.objects = d.objects || m.tellsOfObjects()
 		}
 		if class := ofClass.about(name); !d.isOther(class) {
 			d.members[class] = others
@@ -207,6 +227,7 @@ func (d *difference) constants(was, is FileVersion) {
 		d.add(ofConstant.about(name))
 		d.add(ofAllConstants.about(token.TextNone))
 		d.links = d.links || d.d.index.IncludesBy(name)
+		d.objects = true
 	}
 	flags(was, is, (*symbols.Table).Constants, add)
 	for _, name := range unlike(collected(was.Scan, (*File).Constants), collected(is.Scan, (*File).Constants), Constant.Name, func(x, y Constant) bool {

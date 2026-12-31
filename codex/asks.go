@@ -34,6 +34,7 @@ const (
 	ofExtended
 	ofUnset
 	ofFiles
+	ofObjects
 )
 
 func (q question) about(name string) ask { return ask(hashName(uint32(q), name)) }
@@ -211,6 +212,11 @@ func (c *Codebase) Kept() *Asks { return c.keeps }
 // NoteAll notes that what is found rests on more declarations than are worth telling apart, so that
 // a change of any concerns it.
 func (c *Codebase) NoteAll() { c.note(ofFiles.about(token.TextNone)) }
+
+// NoteObjects is NoteAll for what rests on no more than which classes there are, on what they are
+// built, what their properties and constants are, and which magic methods they have. That tells
+// what an object may hold, and most changes leave it alone.
+func (c *Codebase) NoteObjects() { c.note(ofObjects.about(token.TextNone)) }
 
 // MemberReader is told of each class or trait of which it goes through what that declares, and
 // how much that is.
