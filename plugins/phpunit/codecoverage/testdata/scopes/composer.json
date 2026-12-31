@@ -1,0 +1,4 @@
+{
+    "autoload": {"psr-4": {"App\\": "src/", "PHPUnit\\Framework\\": "lib/phpunit/", "SebastianBergmann\\Comparator\\": "lib/comparator/"}, "files": ["src/functions.php"]},
+    "autoload-dev": {"psr-4": {"Tests\\": "tests/"}}
+}

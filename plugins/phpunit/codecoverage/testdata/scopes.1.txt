@@ -1,0 +1,201 @@
+Tests\AChildTest::testIt
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+  counts @/src/Child.php:11
+  counts @/src/Child.php:12
+  counts @/src/Child.php:17
+  counts @/src/Greets.php:11
+  counts @/src/Whispers.php:9
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Sub\Deep
+- App\Unloaded
+Tests\BInheritingTest::testIt
+Tests\DirectoryTest::testIt
+  counts @/src/Sub/Deep.php:11
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Child
+- App\Greets
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\ExtendingTest::testIt
+  counts @/src/Child.php:11
+  counts @/src/Child.php:12
+  counts @/src/Child.php:17
+  counts @/src/Sub/Deep.php:11
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Greets
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\FileTest::testIt
+  counts @/src/functions.php:7
+  counts @/src/functions.php:9
+  counts @/src/functions.php:10
+  counts @/src/functions.php:13
+  counts @/src/functions.php:16
+  says This test executed code that is not listed as code to be covered or used:
+- App\Base
+- App\Child
+- App\Greets
+- App\Sub\Deep
+- App\Unloaded
+- App\Whispers
+Tests\ForeignTest::testIt
+  says Directory @/tests is outside of the code that is configured to be first-party code using <source>, the attribute is ignored
+  says File @/tests/ForeignTest.php is outside of the code that is configured to be first-party code using <source>, the attribute is ignored
+  says Directory (recursively) src/absent is not a valid target for code coverage
+Tests\FunctionTest::testIt
+  counts @/src/functions.php:7
+  counts @/src/functions.php:9
+  counts @/src/functions.php:10
+  counts @/src/functions.php:13
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Child
+- App\Greets
+- App\Sub\Deep
+- App\Unloaded
+- App\Whispers
+Tests\ImplementingTest::testIt
+  counts @/src/Child.php:11
+  counts @/src/Child.php:12
+  counts @/src/Child.php:17
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Greets
+- App\Sub\Deep
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\InvalidTest::testIt
+  says Class App\Missing is not a valid target for code coverage
+Method App\Child::absent is not a valid target for code coverage
+  says Function nowhere is not a valid target for code coverage
+Tests\LargeTest::testIt
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+Tests\MethodTest::testIt
+  counts @/src/Child.php:11
+  counts @/src/Child.php:12
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base::base
+- App\Child::idle
+- App\Greets::greet
+- App\Sub\Deep::deep
+- App\Unloaded::never
+- App\Whispers::whisper
+Tests\NamespaceTest::testIt
+  counts @/src/Sub/Deep.php:11
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Child
+- App\Greets
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\NothingTest::testIt
+Tests\OnlyForeignTest::testIt
+  says File @/tests/OnlyForeignTest.php is outside of the code that is configured to be first-party code using <source>, the attribute is ignored
+Tests\PartlyTest::testNothing
+Tests\PartlyTest::testWith
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Child
+- App\Greets
+- App\Sub\Deep
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\PartlyTest::testAliased
+Tests\PartlyTest::testShared
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Child
+- App\Greets
+- App\Sub\Deep
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\RecursiveTest::testIt
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+  counts @/src/Child.php:11
+  counts @/src/Child.php:12
+  counts @/src/Child.php:17
+  counts @/src/Greets.php:11
+  counts @/src/NumberComparator.php:11
+  counts @/src/Sub/Deep.php:11
+  counts @/src/Unloaded.php:9
+  counts @/src/Whispers.php:9
+  counts @/src/functions.php:7
+  counts @/src/functions.php:9
+  counts @/src/functions.php:10
+  counts @/src/functions.php:13
+  counts @/src/functions.php:16
+Tests\SmallTest::testIt
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+Tests\StrictMethodTest::testIt
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Child::run
+- App\Greets::greet
+- App\Sub\Deep::deep
+- App\Unloaded::never
+- App\Whispers::whisper
+- App\helper
+Tests\StrictTest::testIt
+  counts @/src/Base.php:9
+  counts @/src/Base.php:10
+  counts @/src/Base.php:13
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Child
+- App\Greets
+- App\Sub\Deep
+- App\Unloaded
+- App\Whispers
+- App\helper
+Tests\TraitTest::testIt
+  counts @/src/Greets.php:11
+  counts @/src/Whispers.php:9
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Child
+- App\Sub\Deep
+- App\Unloaded
+- App\helper
+Tests\UnloadedTest::testIt
+  counts @/src/Unloaded.php:9
+  says This test executed code that is not listed as code to be covered or used:
+- @/src/functions.php:16
+- App\Base
+- App\Child
+- App\Greets
+- App\Sub\Deep
+- App\Whispers
+- App\helper
