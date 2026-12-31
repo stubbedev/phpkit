@@ -38,7 +38,7 @@ No level includes the strict, Psalm or proof rules.
 | `FeatureReportLoopOverwrites` | reports a value that only the next round of a loop overwrites |
 | `FeatureInferUndeclared` | reads bodies for types nobody declared; see [below](#inference) |
 | `FeatureFixVersion` | takes `PHP_VERSION_ID` and `version_compare()` to be of the configured version, and so finds branches that it never runs |
-| `FeatureFollowFilled` | reads the body of a function that is declared to return an array for whether it ever returns an empty one, where that body is certain to run; `Holders` of [extensions](extensions.md) tell the same of objects |
+| `FeatureFollowFilled` | reads the body of a function that is declared to return an array for whether it ever returns an empty one, and those of all that may take its place in a subtype; `Holders` of [extensions](extensions.md) tell the same of objects |
 
 ### Hints
 

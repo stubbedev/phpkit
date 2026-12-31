@@ -5,22 +5,59 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 // returnsFilled tells whether a call gives an array that has items, though its declaration only
-// says that it is an array: the body that surely runs returns no other.
+// says that it is an array: no body that it may run returns another.
 func (a *Analyzer) returnsFilled(d declared) bool {
 	if a.features&FeatureFollowFilled == 0 {
 		return false
 	}
 	native := d.member.Native()
-	if native.Kind() != types.KindArray || native.NonEmpty() || !a.runsReadably(d) {
+	if native.Kind() != types.KindArray || native.NonEmpty() {
+		return false
+	}
+	if d.kind == FunctionCall || d.exact {
+		return a.fillsItself(d)
+	}
+	return a.fillsBelow(d)
+}
+
+func (a *Analyzer) fillsItself(d declared) bool {
+	if !a.runsReadably(d) {
 		return false
 	}
 	found := a.inferenceOf(d)
 	return found != nil && found.filled
+}
+
+// fillsBelow is fillsItself of a method that a subtype may replace. The same method is read again
+// for a class that has it from a trait, where self is another.
+func (a *Analyzer) fillsBelow(d declared) bool {
+	subtypes, all := a.cb.Subtypes(d.class.Name())
+	if !all {
+		return false
+	}
+	runs := false
+	for _, k := range append([]codex.Class{d.class}, subtypes...) {
+		look, ok := k.Method(d.member.Name())
+		if !ok {
+			return false
+		}
+		if look.Member().Flags()&symbols.Abstract != 0 || look.Declaring().Kind() == symbols.Interface {
+			continue
+		}
+		body := methodCalled(d.kind, k, look, d.receiver, d.at)
+		body.exact = true
+		if !a.fillsItself(body) {
+			return false
+		}
+		runs = true
+	}
+	return runs
 }
 
 func (a *Analyzer) filledArray(t types.Type) types.Truth {

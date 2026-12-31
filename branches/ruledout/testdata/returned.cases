@@ -1,9 +1,17 @@
 # the variable of a foreach over what a function gives that only says that it is an array, and the
 # grounds on which it always runs
+ofEveryBody Proven
+ofNoBody -
+inherited Proven
+ofImplementations Proven
+ofEmptyInOne -
+ofEmptyInAnonymous -
+ofEmptyByTrait -
 overridable -
 finalMethod Proven
 documentedFinal -
 ofNew Proven
+notReplaced Proven
 ofEither Proven
 ofSometimes -
 ofDocumented Assumed

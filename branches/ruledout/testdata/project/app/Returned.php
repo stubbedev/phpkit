@@ -12,9 +12,164 @@ trait Fields
     }
 }
 
+abstract class Shaped
+{
+    abstract protected function shape(): array;
+
+    abstract protected function unshaped(): array;
+
+    protected function kinds(): array
+    {
+        return [static::class];
+    }
+
+    public function draw(): void
+    {
+        foreach ($this->shape() as $ofEveryBody) {
+        }
+        foreach ($this->unshaped() as $ofNoBody) {
+        }
+        foreach ($this->kinds() as $inherited) {
+        }
+    }
+}
+
+trait Shapes
+{
+    protected function shape(): array
+    {
+        return self::SHAPES;
+    }
+}
+
+final class Round extends Shaped
+{
+    use Shapes;
+
+    private const array SHAPES = ['circle'];
+}
+
+interface Listing
+{
+    public function listed(): array;
+
+    public function emptyInOne(): array;
+
+    public function emptyInAnonymous(): array;
+
+    public function emptyByTrait(): array;
+}
+
+trait Constants
+{
+    public function emptyByTrait(): array
+    {
+        return self::ITEMS;
+    }
+}
+
+final class Filling implements Listing
+{
+    use Constants;
+
+    private const array ITEMS = [1];
+
+    public function listed(): array
+    {
+        return [1];
+    }
+
+    public function emptyInOne(): array
+    {
+        return [1];
+    }
+
+    public function emptyInAnonymous(): array
+    {
+        return [1];
+    }
+}
+
+final class Emptying implements Listing
+{
+    use Constants;
+
+    private const array ITEMS = [];
+
+    public function listed(): array
+    {
+        return [2];
+    }
+
+    public function emptyInOne(): array
+    {
+        return [];
+    }
+
+    public function emptyInAnonymous(): array
+    {
+        return [2];
+    }
+}
+
+function listing(): Listing
+{
+    return new class () implements Listing {
+        public function listed(): array
+        {
+            return [3];
+        }
+
+        public function emptyInOne(): array
+        {
+            return [3];
+        }
+
+        public function emptyInAnonymous(): array
+        {
+            return [];
+        }
+
+        public function emptyByTrait(): array
+        {
+            return [3];
+        }
+    };
+}
+
+function listings(Listing $listing): void
+{
+    foreach ($listing->listed() as $ofImplementations) {
+    }
+    foreach ($listing->emptyInOne() as $ofEmptyInOne) {
+    }
+    foreach ($listing->emptyInAnonymous() as $ofEmptyInAnonymous) {
+    }
+    foreach ($listing->emptyByTrait() as $ofEmptyByTrait) {
+    }
+}
+
+class OpenWithNothing extends Open
+{
+    public function open(): array
+    {
+        return [];
+    }
+
+    public function saidToBeFinal(): array
+    {
+        return [];
+    }
+}
+
 class Open
 {
     public function open(): array
+    {
+        return [1];
+    }
+
+    public function neverReplaced(): array
     {
         return [1];
     }
@@ -39,6 +194,8 @@ class Open
         foreach ($this->saidToBeFinal() as $documentedFinal) {
         }
         foreach ((new self())->open() as $ofNew) {
+        }
+        foreach ($this->neverReplaced() as $notReplaced) {
         }
     }
 }
