@@ -165,3 +165,6 @@ src/Form.php formget : src/Form.php src/Forms.php
 src/Form.php formset $added = 1;: src/Form.php
 src/Form.php formset Form::unmarked();: src/Form.php src/Forms.php
 src/Form.php formset : src/Form.php src/Forms.php
+src/Ticket.php numbered $added = 1;: src/Ticket.php
+src/Ticket.php numbered \error_log('numbered');: src/Ticket.php src/tickets.php
+src/Ticket.php numbered : src/Ticket.php src/tickets.php

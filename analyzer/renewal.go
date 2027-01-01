@@ -349,7 +349,7 @@ func (r *renewal) readable(d declared) bool {
 	if d.kind == FunctionCall {
 		return r.by.cb.OnlyFunction(m.Name())
 	}
-	return !constructor(m) && d.look.Declaring().Kind() != symbols.Interface && r.by.inheritsCertainly(d)
+	return d.look.Declaring().Kind() != symbols.Interface && r.by.inheritsCertainly(d)
 }
 
 type renewedInference struct {
