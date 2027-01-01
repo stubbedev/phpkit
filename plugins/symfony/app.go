@@ -48,13 +48,13 @@ type App struct {
 	built []builtService
 	// coded are the classes of the services that code registers, which are empty where the code does not tell one class.
 	coded map[string]string
-	// taken tells that something was made of the file that is scanned.
-	taken bool
+	// reading has the types of the file that is scanned.
+	reading *types.Arena
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
-		arena: types.NewArena(), services: map[string]string{}, coded: map[string]string{}, private: map[string]struct{}{},
+		arena: types.NewArena(), reading: types.NewArena(), services: map[string]string{}, coded: map[string]string{}, private: map[string]struct{}{},
 		parameters: map[string]types.Type{}, forms: map[string]Form{},
 	}
 	for _, option := range options {
@@ -77,6 +77,7 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), own, Reads, app.scan); err != nil {
 		return nil, err
 	}
+	app.reading = nil
 	app.arena.Freeze()
 	return app, nil
 }

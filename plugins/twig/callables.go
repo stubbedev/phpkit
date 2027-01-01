@@ -120,18 +120,16 @@ func (r registered) match(name string) ([]string, bool) {
 
 // scanner reads what one file registers.
 type scanner struct {
-	app *App
-	f   *phpfile.File
+	f     *phpfile.File
+	found *findings
 }
 
 func (app *App) scan(f *phpfile.File) phpfile.Sum {
-	app.taken = false
-	scanner{app, f}.walk(f.Tree.Program().Node(), token.TextNone)
-	return f.SumIf(app.taken)
-}
-
-func (app *App) callable(one registered) {
-	app.callables, app.taken = append(app.callables, one), true
+	app.reading.Reset()
+	found := &findings{arena: app.reading}
+	scanner{f, found}.walk(f.Tree.Program().Node(), token.TextNone)
+	app.take(found)
+	return found.sum
 }
 
 func (r scanner) walk(root ast.Node, class string) {
@@ -166,7 +164,7 @@ func (r scanner) created(n ast.New, class string, in ast.Node) {
 		r.loader(args)
 		return
 	case strings.EqualFold(of, classArrayLoader):
-		r.app.anywhere()
+		r.found.elsewhere = true
 		return
 	}
 	for _, kind := range kinds {
@@ -192,11 +190,11 @@ func (r scanner) created(n ast.New, class string, in ast.Node) {
 				}
 				if parser, given := r.f.Item(options, optionParser); given && kind.use == token.TemplateFunction && r.parsesBlock(parser, class, in) {
 					one.callee = analyzer.Callee{Name: namespaceFunction + functionBlock}
-					r.app.additions.Blocks = append(r.app.additions.Blocks, one.name)
+					r.found.blocks = append(r.found.blocks, one.name)
 				}
 			}
 		}
-		r.app.callable(one)
+		r.found.callables = append(r.found.callables, one)
 	}
 }
 
@@ -269,7 +267,7 @@ func (r scanner) native(t ast.Type) types.Type {
 	if t.IsNil() {
 		return types.Type{}
 	}
-	of, ok := codex.NativeType(r.app.arena, t, codex.Source{Text: r.f.Src, Names: r.f.Names})
+	of, ok := codex.NativeType(r.found.arena, t, codex.Source{Text: r.f.Src, Names: r.f.Names})
 	if !ok {
 		return types.Type{}
 	}
@@ -318,7 +316,7 @@ func (r scanner) operator(args ast.ArgList) {
 		fetch, ok := ast.As[ast.ClassConstFetch](x)
 		one.Right = ok && r.f.Is(fetch.Name(), caseRight)
 	}
-	r.app.additions.Operators, r.app.taken = append(r.app.additions.Operators, one), true
+	r.found.operators = append(r.found.operators, one)
 }
 
 // declared reads the attributes of the methods of a class, and whether it is a bundle.
@@ -339,7 +337,9 @@ func (r scanner) declared(class string, decl symbols.ClassDecl) {
 	}
 	r.tag(decl)
 	r.component(class, decl)
-	r.app.taken = r.app.bundles.add(r.f, class, decl) || r.app.taken
+	if one, ok := extendingOf(r.f, decl); ok {
+		r.found.extending = append(r.found.extending, extendingClass{strings.Clone(class), one})
+	}
 }
 
 func (r scanner) attribute(class string, m ast.Method, a ast.Attribute) {
@@ -369,5 +369,5 @@ func (r scanner) attribute(class string, m ast.Method, a ast.Attribute) {
 			one.needs[i] = strings.EqualFold(first, classEnvironment)
 		}
 	}
-	r.app.callable(one)
+	r.found.callables = append(r.found.callables, one)
 }

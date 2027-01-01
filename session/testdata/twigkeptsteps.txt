@@ -1,0 +1,3 @@
+# Files of the test project of Twig of which its plugin makes the same after each change.
+src/Twig/ShopExtension.php "return $number . $inLanguage;" "return $inLanguage . $number;"
+src/Twig/ShopExtension.php "return ['app.js'];" "return [$this->spell('no')];"

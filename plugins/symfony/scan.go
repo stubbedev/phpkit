@@ -117,35 +117,34 @@ func (app *App) readApplication(fsys fs.FS, autoload *composer.Autoload) error {
 	return f.Close()
 }
 
+// scan takes what one file tells.
 func (app *App) scan(f *phpfile.File) phpfile.Sum {
-	app.taken = false
+	app.reading.Reset()
+	found := &findings{arena: app.reading}
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if call, ok := ast.As[ast.MethodCall](n); ok && !app.compiled && buildsContainer(f) {
-			app.builds(f, call)
+			found.builds(f, call)
 		}
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
 		}
 		if class, ok := f.Declared(decl); ok {
-			app.classDecl(f, strings.Clone(class), n, decl)
+			found.classDecl(f, strings.Clone(class), n, decl)
 		}
 		return true
 	})
-	return f.SumIf(app.taken)
+	app.take(found)
+	return found.sum
 }
 
 // buildsContainer tells whether code works with the builder of the container, whose definitions have arguments as those of
 // commands do.
 func buildsContainer(f *phpfile.File) bool { return strings.Contains(f.Src, containerBuilder) }
 
-func (app *App) command(one command) {
-	app.commands, app.taken = append(app.commands, one), true
-}
-
-func (app *App) classDecl(f *phpfile.File, class string, n ast.Node, decl symbols.ClassDecl) {
+func (found *findings) classDecl(f *phpfile.File, class string, n ast.Node, decl symbols.ClassDecl) {
 	if c, ok := ast.As[ast.ClassDecl](n); ok {
-		app.handlerAttrs(f, class, c.Attrs(), token.TextNone)
+		found.handlerAttrs(f, class, c.Attrs(), token.TextNone)
 	}
 	for _, member := range decl.Members.All() {
 		m, ok := ast.As[ast.Method](member)
@@ -153,26 +152,26 @@ func (app *App) classDecl(f *phpfile.File, class string, n ast.Node, decl symbol
 			continue
 		}
 		name := m.Name().Span().Text(f.Src)
-		app.handlerAttrs(f, class, m.Attrs(), name)
+		found.handlerAttrs(f, class, m.Attrs(), name)
 		if m.Body().IsNil() {
 			continue
 		}
 		switch {
 		case strings.EqualFold(name, token.TextInvoke):
-			if d := attributedInputs(f, app.arena, m.Params()); len(d.inputs) > 0 {
-				app.command(command{class: class, definition: d, attributed: true})
+			if d := attributedInputs(f, found.arena, m.Params()); len(d.inputs) > 0 {
+				found.commands = append(found.commands, command{class: class, definition: d, attributed: true})
 			}
 		case strings.EqualFold(name, configureOptionsMethod):
 			if data, ok := dataClass(f, m.Body().Node()); ok {
-				app.forms[token.ToLowerASCII(class)], app.taken = Form{Class: class, Data: strings.Clone(data)}, true
+				found.forms = append(found.forms, Form{Class: class, Data: strings.Clone(data)})
 			}
 		default:
 			configures := strings.EqualFold(name, configureMethod)
 			if !configures && buildsContainer(f) {
 				continue
 			}
-			if d := readInputs(f, app.arena, m.Body().Node()); configures || len(d.inputs) > 0 || !d.complete {
-				app.command(command{class: class, definition: d})
+			if d := readInputs(f, found.arena, m.Body().Node()); configures || len(d.inputs) > 0 || !d.complete {
+				found.commands = append(found.commands, command{class: class, definition: d})
 			}
 		}
 	}
@@ -310,7 +309,7 @@ func dataClass(f *phpfile.File, body ast.Node) (string, bool) {
 	return found, ok
 }
 
-func (app *App) handlerAttrs(f *phpfile.File, class string, groups ast.Nodes[ast.AttributeGroup], method string) {
+func (found *findings) handlerAttrs(f *phpfile.File, class string, groups ast.Nodes[ast.AttributeGroup], method string) {
 	for _, g := range groups.All() {
 		for _, a := range g.Attrs().All() {
 			r, ok := f.Names.Lookup(a.Name().ID())
@@ -326,7 +325,7 @@ func (app *App) handlerAttrs(f *phpfile.File, class string, groups ast.Nodes[ast
 				name, _ := f.Literal(x)
 				h.Method = strings.Clone(name)
 			}
-			app.handlers, app.taken = append(app.handlers, h), true
+			found.handlers = append(found.handlers, h)
 		}
 	}
 }

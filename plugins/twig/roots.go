@@ -64,7 +64,6 @@ func (r root) nameOf(path string) (string, bool) {
 func (r root) isOverridden() bool { return strings.HasPrefix(r.namespace, bundleMark) }
 
 func (app *App) root(dir, namespace string) {
-	app.taken = true
 	one := root{strings.Clone(dir), strings.Clone(namespace)}
 	if !slices.Contains(app.roots, one) {
 		app.roots = append(app.roots, one)
@@ -98,7 +97,7 @@ func (r scanner) pathAdded(call ast.MethodCall) {
 	if n, given := call.Args().Find(1, paramNamespace, r.f.Src); given {
 		known := false
 		if namespace, known = r.f.Literal(n); !known {
-			r.app.anywhere()
+			r.found.elsewhere = true
 			return
 		}
 	}
@@ -107,9 +106,9 @@ func (r scanner) pathAdded(call ast.MethodCall) {
 
 func (r scanner) path(x ast.Expr, namespace string) {
 	if dir, known := r.f.Literal(x); known && filepath.IsAbs(dir) {
-		r.app.root(filepath.Clean(dir), namespace)
+		r.found.roots = append(r.found.roots, root{strings.Clone(filepath.Clean(dir)), strings.Clone(namespace)})
 	} else {
-		r.app.unread(namespace)
+		r.found.unsure = append(r.found.unsure, strings.Clone(namespace))
 	}
 }
 
@@ -121,15 +120,10 @@ type extending struct {
 	abstract     bool
 }
 
-// add tells whether another file declares the class too, which this one then goes before.
-func (b bundles) add(f *phpfile.File, class string, decl symbols.ClassDecl) (again bool) {
-	one, ok := extendingOf(f, decl)
-	if !ok {
-		return false
-	}
-	_, again = b[class]
-	b[strings.Clone(class)] = one
-	return again
+// extendingClass is a class with what it extends.
+type extendingClass struct {
+	class string
+	extending
 }
 
 func extendingOf(f *phpfile.File, decl symbols.ClassDecl) (extending, bool) {

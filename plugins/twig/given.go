@@ -41,9 +41,9 @@ func (r scanner) globals(decl symbols.ClassDecl, class ast.Node) {
 		}
 		for _, one := range (surroundings{r, class, m.Member().Node()}).returned() {
 			if !one.sure && !one.of.IsNil() {
-				one.of = r.app.arena.Union(one.of, r.app.arena.Null())
+				one.of = r.found.arena.Union(one.of, r.found.arena.Null())
 			}
-			r.app.addGlobal(one.name, one.of)
+			r.found.globals = append(r.found.globals, global{strings.Clone(one.name), one.of})
 		}
 	}
 }
@@ -92,7 +92,7 @@ func (r surroundings) union(x, y types.Type) types.Type {
 	if x.IsNil() || y.IsNil() {
 		return types.Type{}
 	}
-	return r.app.arena.Union(x, y)
+	return r.found.arena.Union(x, y)
 }
 
 // itemsOf gives what an array has that is written in code, or a variable that holds one and is given more
@@ -207,7 +207,7 @@ func (r surroundings) heldBy(x ast.Expr) (value ast.Expr, more []ast.Assign, kno
 // shapeOf gives the type of an array that is written in code, where every key is a text. It may have more:
 // what a template is rendered with takes the place of a global, and not all that render it are known.
 func (r surroundings) shapeOf(x ast.Expr) types.Type {
-	arena := r.app.arena
+	arena := r.found.arena
 	items, known := r.itemsOf(x)
 	if !known || len(items) == 0 {
 		return types.Type{}

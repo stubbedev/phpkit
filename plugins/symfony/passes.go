@@ -17,15 +17,16 @@ const (
 	serviceClassAt      = 1
 )
 
-// builtService is what code registers under all ids of a pattern. The class is empty where the
-// code does not tell it.
+// builtService is what code registers under all ids of a pattern, or under the one that it begins with if the id is not
+// computed. The class is empty where the code does not tell it.
 type builtService struct {
-	ids   naming.Pattern
-	class string
+	ids      naming.Pattern
+	computed bool
+	class    string
 }
 
 // builds takes the service that a call registers with the builder of the container.
-func (app *App) builds(f *phpfile.File, call ast.MethodCall) {
+func (found *findings) builds(f *phpfile.File, call ast.MethodCall) {
 	args, method := call.Args().Args(), f.Identifier(call.Name())
 	defines := strings.EqualFold(method, setDefinitionMethod)
 	if args.Len() <= serviceClassAt || !defines && !isOneOf(method, classedServices) || !isContainer(f, call.Object()) {
@@ -41,15 +42,12 @@ func (app *App) builds(f *phpfile.File, call ast.MethodCall) {
 	}
 	class = strings.Clone(class)
 	for _, name := range nameread.All(f, id) {
-		switch {
-		case name.Class || name.Pattern == naming.Pattern{}:
+		if name.Class || name.Pattern == (naming.Pattern{}) {
 			continue
-		case name.Computed:
-			app.built = append(app.built, builtService{ids: naming.Pattern{Begins: strings.Clone(name.Begins), Ends: strings.Clone(name.Ends)}, class: class})
-		default:
-			app.names(name.Begins, class)
 		}
-		app.taken = true
+		found.built = append(found.built, builtService{
+			ids: naming.Pattern{Begins: strings.Clone(name.Begins), Ends: strings.Clone(name.Ends)}, computed: name.Computed, class: class,
+		})
 	}
 }
 
@@ -63,7 +61,6 @@ func (app *App) names(id, class string) {
 	if coded && !strings.EqualFold(was, class) {
 		class = token.TextNone
 	}
-	id = strings.Clone(id)
 	app.coded[id], app.services[id] = class, class
 }
 

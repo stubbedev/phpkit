@@ -111,14 +111,6 @@ type Sum func() uint64
 // Sum is that of a file of which something may be made that is another with each change.
 func (f *File) Sum() uint64 { return SumOf(f.Src) }
 
-// SumIf is Sum if something was made of the file.
-func (f *File) SumIf(made bool) Sum {
-	if !made {
-		return nil
-	}
-	return f.Sum
-}
-
 // SumOf gives the sum of what the text stands for.
 func SumOf(text string) uint64 { return max(lexer.StampOf(text).Hash, 1) }
 

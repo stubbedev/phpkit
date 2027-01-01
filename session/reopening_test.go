@@ -31,6 +31,12 @@ const (
 	modelledProject    = "../plugins/laravel/testdata/calls/eloquent_calls"
 	keptSteps          = "keptsteps.txt"
 	madeSteps          = "madesteps.txt"
+	consoleProject     = "../plugins/symfony/testdata/app"
+	consoleKeptSteps   = "consolekeptsteps.txt"
+	consoleMadeSteps   = "consolemadesteps.txt"
+	twigProject        = "../plugins/twig/testdata/app"
+	twigKeptSteps      = "twigkeptsteps.txt"
+	twigMadeSteps      = "twigmadesteps.txt"
 	errNoStep          = "%s has no %s"
 	mostReopenedFiles  = 4
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
@@ -220,6 +226,10 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 		{attributedProject, emptySteps, false},
 		{modelledProject, keptSteps, false},
 		{modelledProject, madeSteps, true},
+		{consoleProject, consoleKeptSteps, false},
+		{consoleProject, consoleMadeSteps, true},
+		{twigProject, twigKeptSteps, false},
+		{twigProject, twigMadeSteps, true},
 	} {
 		t.Run(c.steps, func(t *testing.T) {
 			r, _ := reopeningCopy(t, c.project)

@@ -24,7 +24,6 @@ type global struct {
 
 // addGlobal adds a global, which may hold any of the values that it is given at several places.
 func (app *App) addGlobal(name string, of types.Type) {
-	app.taken = true
 	at := slices.IndexFunc(app.globals, func(g global) bool { return g.name == name })
 	if at < 0 {
 		app.globals = append(app.globals, global{strings.Clone(name), of})
@@ -57,7 +56,7 @@ func (r scanner) globalAdded(call ast.MethodCall, class ast.Node) {
 	name, known := r.f.Literal(named)
 	value, given := call.Args().Find(globalValueAt, paramOfValue, r.f.Src)
 	if known && given {
-		r.app.addGlobal(name, in.valueOf(value))
+		r.found.globals = append(r.found.globals, global{strings.Clone(name), in.valueOf(value)})
 	}
 }
 
@@ -86,7 +85,7 @@ type surroundings struct {
 // valueOf gives the type of an expression as far as the code around it tells: of a value that is written
 // there, a new object, and a parameter or a property with a type that nothing else is assigned to.
 func (r surroundings) valueOf(x ast.Expr) types.Type {
-	arena := r.app.arena
+	arena := r.found.arena
 	if x.Kind() == ast.KindArray {
 		return r.shapeOf(x)
 	}
@@ -147,7 +146,7 @@ func (r surroundings) assigned(in ast.Node, x ast.Expr) (found bool) {
 func (r surroundings) ofParam(p ast.Param) types.Type {
 	of := r.native(p.Type())
 	if v, known := r.f.Eval(p.Default()); known && v.Kind() == consteval.Null && !of.IsNil() {
-		return r.app.arena.Union(of, r.app.arena.Null())
+		return r.found.arena.Union(of, r.found.arena.Null())
 	}
 	return of
 }

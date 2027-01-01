@@ -1,0 +1,6 @@
+# Files of the test project of Symfony's console of which its plugin makes the same after each change.
+src/Command/ImportCommand.php "$output->writeln($file);" "$output->writeln($format . $file);"
+src/Command/ImportCommand.php "'The file'" "'The file to read'"
+src/MessageHandler/SendEmailHandler.php "return true;" "return $message === null;"
+src/Form/PostType.php "class PostType extends AbstractType\n{" "class PostType extends AbstractType\n{\n    public function shown(): string\n    {\n        return Post::class;\n    }\n"
+src/DependencyInjection/StorePass.php "$one = $container->get('product.store');" "$one = $container->get('product.open');"

@@ -16,7 +16,7 @@ const (
 )
 
 type integer interface {
-	~uint8 | ~uint16 | ~uint32
+	~uint8 | ~uint16 | ~uint32 | ~uint64 | ~int | ~int64
 }
 
 // Codec either appends the values it is shown to its data or reads them back.

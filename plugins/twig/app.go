@@ -74,14 +74,14 @@ type App struct {
 	// tells that every one may.
 	unsure    map[string]bool
 	elsewhere bool
-	// taken tells that something was made of the file that is scanned.
-	taken bool
+	// reading has the types of the file that is scanned.
+	reading *types.Arena
 }
 
 // Discover reads the extensions of the packages that ask for Twig and those of the project, which come
 // before the ones of Twig itself and of each other in this order.
 func Discover(p plugins.Project) (*App, error) {
-	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), bundles: bundles{}, above: map[string]extending{}}
+	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), reading: types.NewArena(), bundles: bundles{}, above: map[string]extending{}}
 	var packaged, own []string
 	extending := extendingPackages(p)
 	for _, path := range p.Sources {
@@ -110,6 +110,7 @@ func Discover(p plugins.Project) (*App, error) {
 			return nil, err
 		}
 	}
+	app.reading = nil
 	app.arena.Freeze()
 	return app, nil
 }

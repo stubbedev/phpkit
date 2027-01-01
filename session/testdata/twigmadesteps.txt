@@ -1,0 +1,6 @@
+# Files of the test project of Twig of which its plugin makes something else after each change.
+src/Twig/ShopExtension.php "'intval', static fn (mixed $value): int => (int) $value" "'intval', static fn (mixed $value): string => (string) $value"
+src/Twig/ShopExtension.php "'spell'" "'spelled'"
+src/Twig/ShopExtension.php "'scripts', $this->scripts(...), ['needs_context' => true]" "'scripts', $this->scripts(...)"
+src/Twig/ShopExtension.php "needsCharset: true" "needsCharset: false"
+src/Twig/ShopExtension.php "return new BlockReferenceExpression(" "return new OtherExpression("

@@ -10,9 +10,8 @@ import (
 
 	"github.com/stubbedev/phpkit/internal/cache"
 	"github.com/stubbedev/phpkit/internal/codec"
-	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
-	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -65,23 +64,8 @@ func (found *Findings) Encode(w io.Writer, path string, src lexer.Stamp) error {
 	return nil
 }
 
-// foundNothing is how the findings of a file that tells nothing are written.
-var foundNothing = sync.OnceValue(func() string { return (&Findings{}).coded() })
-
-func (found *Findings) coded() string {
-	c := codec.Writer()
-	found.code(c)
-	return string(c.Data())
-}
-
 // sum is the phpfile.Sum of the file.
-func (found *Findings) sum() uint64 {
-	coded := found.coded()
-	if coded == foundNothing() {
-		return 0
-	}
-	return phpfile.SumOf(coded)
-}
+func (found *Findings) sum() uint64 { return coding.Sum(found.code, (&Findings{}).code) }
 
 // DecodeFindings reads what Encode wrote and keeps nothing of data.
 func DecodeFindings(data []byte, path string, src lexer.Stamp, version token.Version) (*Findings, error) {
@@ -118,11 +102,11 @@ func (found *Findings) code(c *codec.Codec) {
 	c.Flag(&found.migrates)
 	c.Flag(&found.ownQuery)
 	c.Flag(&found.changesRows)
-	found.arena = codeArena(c, found.arena)
+	found.arena = coding.Arena(c, found.arena)
 	codec.List(c, &found.macros, func(c *codec.Codec, m *macro) {
 		c.Text(&m.class)
 		c.Text(&m.name)
-		found.codeType(c, &m.signature)
+		coding.Type(c, found.arena, &m.signature)
 	})
 	codec.List(c, &found.additions, func(c *codec.Codec, a *addition) {
 		c.Text(&a.class)
@@ -154,7 +138,7 @@ func (found *Findings) code(c *codec.Codec) {
 		c.Text(&a.member.Class)
 		c.Text(&a.member.Name)
 		c.Flag(&a.read.stored)
-		found.codeType(c, &a.read.typ)
+		coding.Type(c, found.arena, &a.read.typ)
 	})
 	codec.Texts(c, &found.directives.Calls)
 	codec.Texts(c, &found.directives.Conditions)
@@ -167,53 +151,6 @@ func (found *Findings) code(c *codec.Codec) {
 		c.Text(&p.class)
 		c.Text(&p.parent)
 	})
-}
-
-// codeType writes a type by its place in the arena, where no type has the
-// first.
-func (found *Findings) codeType(c *codec.Codec, t *types.Type) {
-	var id types.ID
-	if !t.IsNil() {
-		id = t.ID()
-	}
-	if codec.Number(c, &id); id != 0 {
-		*t = found.arena.Type(id)
-	}
-}
-
-func codeArena(c *codec.Codec, arena *types.Arena) *types.Arena {
-	holds := arena != nil
-	if c.Flag(&holds); !holds {
-		return nil
-	}
-	var p types.Packed
-	var nodes, lists, text []byte
-	if arena != nil {
-		p = arena.Packed()
-		nodes, lists, text = arena.Sections()
-	}
-	for _, n := range [...]*uint32{&p.Nodes, &p.Lists, &p.Text} {
-		codec.Number(c, n)
-	}
-	if arena != nil {
-		c.Raw(nodes)
-		c.Raw(lists)
-		c.Raw(text)
-		return arena
-	}
-	words, ok := c.Take(p.WordSize())
-	if !ok {
-		return nil
-	}
-	text, ok = c.Take(int(p.Text))
-	if !ok {
-		return nil
-	}
-	read := &types.Arena{}
-	block := packed.Block(len(words))
-	copy(block, words)
-	read.Unpack(p, block, text)
-	return read
 }
 
 func codeModel(c *codec.Codec, m *discovery.Model) {

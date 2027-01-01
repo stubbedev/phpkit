@@ -126,7 +126,7 @@ func (app *App) readComponents(fsys fs.FS) error {
 // component reads a class for whether it is one.
 func (r scanner) component(class string, decl symbols.ClassDecl) {
 	if one, ok := componentOf(r.f, class, decl); ok {
-		r.app.components.classes, r.app.taken = append(r.app.components.classes, one), true
+		r.found.components = append(r.found.components, one)
 	}
 }
 

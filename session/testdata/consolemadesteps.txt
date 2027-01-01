@@ -1,0 +1,8 @@
+# Files of the test project of Symfony's console of which its plugin makes something else after each change.
+src/Command/ImportCommand.php "'At most', 10" "'At most', 'ten'"
+src/Command/ImportCommand.php "->addArgument('tags', InputArgument::IS_ARRAY)" "->addArgument('tags', InputArgument::OPTIONAL)"
+src/Command/ImportCommand.php "'format', 'f'" "'layout', 'f'"
+src/MessageHandler/SendEmailHandler.php "#[AsMessageHandler]" "#[AsMessageHandler(handles: 'App\\Message\\Ping')]"
+src/Form/PostType.php "Post::class" "PostType::class"
+src/DependencyInjection/StorePass.php "register('store.clock', Clock::class)" "register('store.clock', Mailer::class)"
+src/DependencyInjection/StorePass.php "CACHED = 'cached.'" "CACHED = 'kept.'"

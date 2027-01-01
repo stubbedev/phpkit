@@ -1,1 +1,1 @@
-{"packages": []}
+{"packages": [{"name": "symfony/framework-bundle", "install-path": "../symfony/framework-bundle"}]}

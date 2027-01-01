@@ -48,7 +48,6 @@ var lacking = [...]naming.Lacking{
 
 // unread notes that a namespace may have templates in other directories than those that are known.
 func (app *App) unread(namespace string) {
-	app.taken = true
 	if app.unsure == nil {
 		app.unsure = map[string]bool{}
 	}
@@ -56,18 +55,18 @@ func (app *App) unread(namespace string) {
 }
 
 // anywhere notes that something else finds templates too, so that any name may have one.
-func (app *App) anywhere() { app.elsewhere, app.taken = true, true }
+func (app *App) anywhere() { app.elsewhere = true }
 
 // loads notes a class that finds templates in a way of its own.
 func (r scanner) loads(decl symbols.ClassDecl) {
 	for _, name := range decl.Implements.All() {
 		if of, ok := r.f.Names.Lookup(name.ID()); ok && strings.EqualFold(of.Name, classLoader) {
-			r.app.anywhere()
+			r.found.elsewhere = true
 		}
 	}
 	if !decl.Parent.IsNil() {
 		if of, ok := r.f.Names.Lookup(decl.Parent.ID()); ok && (strings.EqualFold(of.Name, classFilesystemLoader) || strings.EqualFold(of.Name, classArrayLoader)) {
-			r.app.anywhere()
+			r.found.elsewhere = true
 		}
 	}
 }
@@ -85,7 +84,7 @@ func (r scanner) configures(call ast.MethodCall) {
 	x, _ := call.Args().Find(1, paramConfig, r.f.Src)
 	config, written := ast.As[ast.Array](x)
 	if !written {
-		r.app.anywhere()
+		r.found.elsewhere = true
 		return
 	}
 	paths, given := r.f.Item(config, keyPaths)
@@ -94,14 +93,14 @@ func (r scanner) configures(call ast.MethodCall) {
 	}
 	dirs, written := ast.As[ast.Array](paths)
 	if !written {
-		r.app.anywhere()
+		r.found.elsewhere = true
 		return
 	}
 	for _, item := range dirs.Items().All() {
 		if namespace, known := r.f.Literal(item.Value()); known && !item.Key().IsNil() {
-			r.app.unread(namespace)
+			r.found.unsure = append(r.found.unsure, strings.Clone(namespace))
 		} else {
-			r.app.unread(token.TextNone)
+			r.found.unsure = append(r.found.unsure, token.TextNone)
 		}
 	}
 }
