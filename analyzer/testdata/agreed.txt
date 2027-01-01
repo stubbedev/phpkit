@@ -435,9 +435,9 @@ compacted.php:30:63 missing-iterable-value-type Agreed\Compacted\F8::s return ty
 compacted.php:31:23 missing-iterable-value-type Agreed\Compacted\F8::an return type with no value type in iterable type array
 compacted.php:30:157 array-values-of-list array_values of array{1}, which is already a list, has no effect
 compacted.php:30:201 invalid-return-statement Agreed\Compacted\F8::s returns non-empty-array, declared array{a: array, d: array, u: array}
-compacted.php:34:153 invalid-return-statement class@anonymoustestdata/agreed/compacted.php:3265::rr returns '', declared stdClass
-compacted.php:33:102 incompatible-override class@anonymoustestdata/agreed/compacted.php:3101::r() returns an undeclared type, which string does not cover, unlike the overridden method of Agreed\Compacted\F9
-compacted.php:33:102 missing-return-type class@anonymoustestdata/agreed/compacted.php:3101::r has no return type
+compacted.php:34:153 invalid-return-statement class@anonymoustestdata/agreed/compacted.php:12::rr returns '', declared stdClass
+compacted.php:33:102 incompatible-override class@anonymoustestdata/agreed/compacted.php:10::r() returns an undeclared type, which string does not cover, unlike the overridden method of Agreed\Compacted\F9
+compacted.php:33:102 missing-return-type class@anonymoustestdata/agreed/compacted.php:10::r has no return type
 comparednulls.php:8:20 possibly-invalid-iterator foreach over array<string, class-string>|false, which might not be iterable
 comparednulls.php:8:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string given
 comparednulls.php:8:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, class-string>|false given
@@ -2458,7 +2458,7 @@ valueclassstrings.php:24:111 unresolvable-template-type Agreed\Valueclassstrings
 valueclassstrings.php:26:42 missing-property-type property Agreed\Valueclassstrings\LC::$s2 has no type
 valueclassstrings.php:26:42 unread-property private property Agreed\Valueclassstrings\LC::$s2 is never read
 valueclassstrings.php:26:62 unread-property private property Agreed\Valueclassstrings\LC::$s3 is never read
-valueclassstrings.php:27:72 missing-iterable-value-type class@anonymoustestdata/agreed/valueclassstrings.php:1364::$cache type with no value type in iterable type array
+valueclassstrings.php:27:72 missing-iterable-value-type class@anonymoustestdata/agreed/valueclassstrings.php:2::$cache type with no value type in iterable type array
 versionchecks.php:3:39 unread-property private property Agreed\Versionchecks\V::$o is never read
 versionchecks.php:5:36 redundant-condition method_exists($this, 'a') is always true
 versionchecks.php:6:37 redundant-condition method_exists($this, 'a') is always true

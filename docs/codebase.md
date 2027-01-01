@@ -30,8 +30,8 @@ fmt.Println(maybeID, users, checker.Contains(maybeID, t.IntLit(5)))
 `codex.Scan` reads a file's classes, members and functions with native and
 doc types; `codex.New` makes a codebase over the index that follows
 inheritance, traits and templates. An anonymous class is recorded under the
-name `class@anonymous<path>:<offset>`, built from the path given to `Scan` and
-the byte offset of its declaration, so `Scan` must get the same path as
+name `class@anonymous<path>:<number>`, built from the path given to `Scan` and
+its number among the classes of the file, so `Scan` must get the same path as
 `Codebase.Set`; `codex.AnonymousClassName` builds such a name and
 `codex.ParseAnonymousClassName` takes one apart. `TraitUsers` lists the
 classes using a trait, directly or through other traits, and

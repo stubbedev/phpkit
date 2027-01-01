@@ -104,7 +104,7 @@ const (
 	aroundSource    = "testdata/around/around.php"
 	aroundGolden    = "testdata/around.txt"
 	lineAround      = "%-50s class=%t member=%t %s"
-	lineAnonymous   = "  anonymous path=%s start=%d ok=%t"
+	lineAnonymous   = "  anonymous path=%s number=%d ok=%t"
 	errAnonymous    = "AnonymousClassName(%s, %d) = %s, want %s"
 )
 
@@ -183,10 +183,10 @@ func TestAnonymousClasses(t *testing.T) {
 			t.Fatalf(errNoClass, c.Name())
 		}
 		lines = append(lines, describeClass(k)...)
-		path, start, anonymous := codex.ParseAnonymousClassName(c.Name())
-		lines = append(lines, fmt.Sprintf(lineAnonymous, path, start, anonymous))
-		if built := codex.AnonymousClassName(path, start); anonymous && built != c.Name() {
-			t.Errorf(errAnonymous, path, start, built, c.Name())
+		path, number, anonymous := codex.ParseAnonymousClassName(c.Name())
+		lines = append(lines, fmt.Sprintf(lineAnonymous, path, number, anonymous))
+		if built := codex.AnonymousClassName(path, number); anonymous && built != c.Name() {
+			t.Errorf(errAnonymous, path, number, built, c.Name())
 		}
 	}
 	golden.Check(t, anonymousGolden, strings.Join(lines, token.TextNewline)+token.TextNewline)

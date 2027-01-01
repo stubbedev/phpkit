@@ -22,7 +22,7 @@ property {App\Meter value} in app.php: public int $value { get => measure(); }
 property {App\Meter count} in app.php: public static int $count = 0;
 class constant {App\Meter UNIT} in app.php: public const UNIT = self::WATT . "h";
 class constant {App\Meter WATT} in app.php: private const WATT = "W";
-method {class@anonymous/src/app.php:1133 run} in app.php: public function run(): void { fold('x'); }
+method {class@anonymous/src/app.php:5 run} in app.php: public function run(): void { fold('x'); }
 class { App\Label} in app.php: final class Label
 method {App\Label __construct} in app.php: public function __construct(private Sender $sender) {}
 property {App\Label sender} in app.php: private Sender $sender

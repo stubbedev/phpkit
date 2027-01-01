@@ -28,7 +28,7 @@ set heir.php heirbeneath.php names [],  differ
 remove heir.php names [resting\beneath],  differ
 set heir.php heirless.php names [],  differ
 set heir.php heirmade.php names [],  differ
-set heir.php heirless.php names [class@anonymous/src/heir.php:61],  differ
+set heir.php heirless.php names [class@anonymous/src/heir.php:0],  differ
 set heir.php childagain.php names [resting\child],  differ
 remove heir.php names [resting\child],  differ
 set popular.php popularprivate.php names [resting\popular resting\heir2 resting\heir3 resting\heir4 resting\heir5 resting\heir6 resting\heir7 resting\heir8 resting\heir9 resting\heir10 resting\heir11 resting\heir12 resting\heir13 resting\heir14 resting\heir15 resting\heir16 resting\child], src/popular.php differ
@@ -71,7 +71,7 @@ set heir.php heirbeneath.php names [], src/child.php differ
 remove heir.php names [resting\beneath], src/child.php differ
 set heir.php heirless.php names [],  differ
 set heir.php heirmade.php names [], src/child.php differ
-set heir.php heirless.php names [class@anonymous/src/heir.php:61], src/child.php differ
+set heir.php heirless.php names [class@anonymous/src/heir.php:0], src/child.php differ
 set heir.php childagain.php names [resting\child], src/child.php differ
 remove heir.php names [resting\child], src/child.php differ
 set popular.php popularprivate.php names [resting\popular resting\heir2 resting\heir3 resting\heir4 resting\heir5 resting\heir6 resting\heir7 resting\heir8 resting\heir9 resting\heir10 resting\heir11 resting\heir12 resting\heir13 resting\heir14 resting\heir15 resting\heir16 resting\child], src/popular.php differ

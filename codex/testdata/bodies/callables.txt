@@ -15,8 +15,8 @@ Calls::nested
   lambda calls: []
   parent calls: []
   lends: []
-moved code of class@anonymoustestdata/bodies/callables.php:409 names its own [inner]
-class@anonymoustestdata/bodies/callables.php:409::change
+moved code of class@anonymoustestdata/bodies/callables.php:1 names its own [inner]
+class@anonymoustestdata/bodies/callables.php:1::change
   writes: []
   calls: []
   lambda writes: [inner own]
@@ -30,8 +30,8 @@ Passes::pass
   lambda calls: []
   parent calls: []
   lends: []
-moved code of class@anonymoustestdata/bodies/callables.php:725 names its own [around]
-class@anonymoustestdata/bodies/callables.php:725::change
+moved code of class@anonymoustestdata/bodies/callables.php:3 names its own [around]
+class@anonymoustestdata/bodies/callables.php:3::change
   writes: []
   calls: []
   lambda writes: [around within]

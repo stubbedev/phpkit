@@ -18,7 +18,7 @@ trait Scan\Attributes\Stocks [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 enum Scan\Attributes\Stock [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
-class class@anonymoustestdata/scan/attributes.php:828 [] doc= parent="" interfaces=[] traits=[] backing=-
+class class@anonymoustestdata/scan/attributes.php:6 [] doc= parent="" interfaces=[] traits=[] backing=-
   attribute Scan\Attributes\Collects array{Scan\Attributes\Locks::class}
 class Scan\Attributes\LocksTest [final] doc= parent="" interfaces=[] traits=[] backing=-
   constant LIMIT public/public [] doc= origin=0 native=- doc-type=- value=2 self-out=- throws=

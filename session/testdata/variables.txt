@@ -212,7 +212,7 @@ variable { n}
 variable { o}
 	names.php:92:37 declares o = new class { public function n(int $n): int { return $n; } }
 	names.php:92:110 names o
-method {class@anonymous/src/names.php:1975 n}
+method {class@anonymous/src/names.php:3 n}
 	names.php:92:69 declares n
 	names.php:92:113 names n
 variable { n}

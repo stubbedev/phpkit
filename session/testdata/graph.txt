@@ -25,8 +25,8 @@ App\main
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -95,8 +95,8 @@ App\read
 	not reached: App\Letter::unused
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -167,8 +167,8 @@ App\made
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -239,8 +239,8 @@ App\open
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\open
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run, but maybe by App\open
 	not reached: App\Label
 	not reached: App\Label::__construct, but maybe by App\open
 	not reached: App\Label::sender
@@ -292,7 +292,7 @@ App\open
 	not reached: App\LIMIT
 App\later
 	App\later
-	App\later > class@anonymous/src/app.php:1133
+	App\later > class@anonymous/src/app.php:5
 	App\later > /src/app.php
 	App\later > /src/app.php > App\DEFAULT_LIMIT
 	App\later > /src/app.php > App\DEFAULT_LIMIT > /src/other.php
@@ -312,7 +312,7 @@ App\later
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -383,8 +383,8 @@ App\Letter::unused
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -455,8 +455,8 @@ App\unit
 	not reached: App\Letter::send
 	not reached: App\Letter::unused
 	not reached: App\Meter::value
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -529,8 +529,8 @@ App\untyped
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -603,8 +603,8 @@ App\undeclared
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -680,8 +680,8 @@ App\shows
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label::__construct
 	not reached: App\Job
 	not reached: App\Job::run
@@ -748,8 +748,8 @@ App\overwrites
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -821,8 +821,8 @@ App\builds
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133, but maybe by App\builds
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5, but maybe by App\builds
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label, but maybe by App\builds
 	not reached: App\Label::__construct, but maybe by App\builds
 	not reached: App\Label::sender
@@ -894,8 +894,8 @@ App\picks
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -967,8 +967,8 @@ App\lacks
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -1040,8 +1040,8 @@ App\evaluates
 	not reached: App\Meter::count, but maybe by App\evaluates
 	not reached: App\Meter::UNIT, but maybe by App\evaluates
 	not reached: App\Meter::WATT, but maybe by App\evaluates
-	not reached: class@anonymous/src/app.php:1133, but maybe by App\evaluates
-	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\evaluates
+	not reached: class@anonymous/src/app.php:5, but maybe by App\evaluates
+	not reached: class@anonymous/src/app.php:5::run, but maybe by App\evaluates
 	not reached: App\Label, but maybe by App\evaluates
 	not reached: App\Label::__construct, but maybe by App\evaluates
 	not reached: App\Label::sender, but maybe by App\evaluates
@@ -1113,8 +1113,8 @@ App\keeps
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\keeps
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run, but maybe by App\keeps
 	not reached: App\Label
 	not reached: App\Label::__construct, but maybe by App\keeps
 	not reached: App\Label::sender
@@ -1186,8 +1186,8 @@ App\invokes
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -1259,8 +1259,8 @@ App\reads
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -1337,8 +1337,8 @@ App\fetches
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT, but maybe by App\fetches
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label::__construct
 	not reached: App\Job
 	not reached: App\Job::run
@@ -1406,8 +1406,8 @@ App\names
 	not reached: App\Meter::value
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT, but maybe by App\names
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -1480,8 +1480,8 @@ App\dispatches
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label
 	not reached: App\Label::__construct
 	not reached: App\Label::sender
@@ -1568,8 +1568,8 @@ App\plans
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run
 	not reached: App\Label::__construct
 	not reached: App\Job
 	not reached: App\Job::run
@@ -1626,8 +1626,8 @@ App\given
 	not reached: App\Meter::count
 	not reached: App\Meter::UNIT
 	not reached: App\Meter::WATT
-	not reached: class@anonymous/src/app.php:1133
-	not reached: class@anonymous/src/app.php:1133::run, but maybe by App\given
+	not reached: class@anonymous/src/app.php:5
+	not reached: class@anonymous/src/app.php:5::run, but maybe by App\given
 	not reached: App\Label
 	not reached: App\Label::__construct, but maybe by App\given
 	not reached: App\Label::sender

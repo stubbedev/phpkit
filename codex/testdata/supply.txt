@@ -12,7 +12,7 @@ after set dog.php:
 class Zoo\DogFactory
   method anonymous public declared-in=Zoo\DogFactory type=object params=()
   method create public declared-in=Zoo\DogFactory type=Zoo\Dog params=()
-class class@anonymousgenerated/DogFactory.php:159
-  method id public declared-in=class@anonymousgenerated/DogFactory.php:159 type=int params=()
+class class@anonymousgenerated/DogFactory.php:1
+  method id public declared-in=class@anonymousgenerated/DogFactory.php:1 type=int params=()
 after remove dog.php:
 missing Zoo\DogFactory

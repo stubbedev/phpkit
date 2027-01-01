@@ -158,12 +158,12 @@ App\Meter::WATT
 	2 App\names uses App\Meter, written, certain
 	open in App\evaluates: code made at run time
 	open in App\names: computed name
-class@anonymous/src/app.php:1133
-	1 App\later uses class@anonymous/src/app.php:1133, written, certain
+class@anonymous/src/app.php:5
+	1 App\later uses class@anonymous/src/app.php:5, written, certain
 	open in App\builds: computed name
 	open in App\evaluates: code made at run time
-class@anonymous/src/app.php:1133::run
-	1 App\later uses class@anonymous/src/app.php:1133::run, written, certain
+class@anonymous/src/app.php:5::run
+	1 App\later uses class@anonymous/src/app.php:5::run, written, certain
 	open in App\evaluates: code made at run time
 	open in App\given: callable from elsewhere
 	open in App\keeps: callable from elsewhere
@@ -339,11 +339,11 @@ App\twice
 	open in App\open: callable from elsewhere
 App\fold
 	1 App\Letter::send uses App\fold, written, certain
-	1 class@anonymous/src/app.php:1133::run uses App\fold, written, certain
+	1 class@anonymous/src/app.php:5::run uses App\fold, written, certain
 	2 App\main uses App\Letter::send, written, possible
 	2 App\Label::__toString uses App\Letter::send, written, possible
 	2 App\untyped uses App\Letter::send, written, by name
-	2 App\later uses class@anonymous/src/app.php:1133::run, written, certain
+	2 App\later uses class@anonymous/src/app.php:5::run, written, certain
 	3 App\shows uses App\Label::__toString, implied, certain
 	3 App\fetches uses App\Label::__toString, implied, by name
 	3 App\Plan::keys uses App\Label::__toString, implied, by name

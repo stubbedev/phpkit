@@ -1286,7 +1286,7 @@ collectedclosures.php:45:35 invalid-argument argument $values of PHPStan\dumpTyp
 collectedclosures.php:42:13 unused-local-parameter Collectedclosures\nw never uses its parameter $g
 collectedclosures.php:46:3 unread-variable variable $o is never read
 collectedclosures.php:48:69 unused-constructor-parameter Collectedclosures\W::__construct never uses its parameter $c
-collectedclosures.php:46:83 unused-constructor-parameter class@anonymoustestdata/reference/collectedclosures.php:1661::__construct never uses its parameter $c
+collectedclosures.php:46:83 unused-constructor-parameter class@anonymoustestdata/reference/collectedclosures.php:2::__construct never uses its parameter $c
 collectedunderguard.php:16:17 non-boolean-condition ! expects a boolean, Closure|null given
 collectedunderguard.php:22:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
 collectedunderguard.php:31:17 non-boolean-condition ! expects a boolean, Closure|null given
@@ -4307,7 +4307,7 @@ missingconstanttypes.php:13:3 missing-iterable-value-type MissingConstantTypes\A
 missingconstanttypes.php:19:28 missing-iterable-value-type MissingConstantTypes\E::A type with no value type in iterable type array
 missingconstanttypes.php:20:33 missing-iterable-value-type MissingConstantTypes\I::A type with no value type in iterable type array
 missingconstanttypes.php:21:29 missing-iterable-value-type MissingConstantTypes\U::A type with no value type in iterable type array
-missingconstanttypes.php:23:36 missing-iterable-value-type class@anonymoustestdata/reference/missingconstanttypes.php:533::A type with no value type in iterable type array
+missingconstanttypes.php:23:36 missing-iterable-value-type class@anonymoustestdata/reference/missingconstanttypes.php:5::A type with no value type in iterable type array
 missingelements.php:20:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, non-empty-array<string, array{b: int}|array{b?: int, c: 1}> given
 missingelements.php:21:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, array{b?: int, c: 1} given
 missingelements.php:23:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, array{a: array{b?: int, c: 1}} given
@@ -5135,18 +5135,18 @@ objectparts.php:59:23 invalid-argument argument $values of PHPStan\dumpType expe
 objectparts.php:61:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 objectparts.php:65:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string|object given
 objectparts.php:66:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
-objectshapeacceptance.php:39:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1001 given
-objectshapeacceptance.php:46:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1144 given
-objectshapeacceptance.php:49:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1232 given
-objectshapeacceptance.php:52:9 invalid-property-assignment-value property $names of ObjectShapeAcceptance\Holder expects object{names: list<string>}, class@anonymoustestdata/reference/objectshapeacceptance.php:1313 given
-objectshapeacceptance.php:56:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1434 given
-objectshapeacceptance.php:59:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1518 given
-objectshapeacceptance.php:66:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1658 given
-objectshapeacceptance.php:69:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1748 given
-objectshapeacceptance.php:72:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1832 given
-objectshapeacceptance.php:75:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1920 given
-objectshapeacceptance.php:77:9 invalid-property-assignment-value property $names of ObjectShapeAcceptance\Holder expects object{names: list<string>}, class@anonymoustestdata/reference/objectshapeacceptance.php:1969 given
-objectshapeacceptance.php:81:9 invalid-property-assignment-value property $optional of ObjectShapeAcceptance\Holder expects object{n?: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:2094 given
+objectshapeacceptance.php:39:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:6 given
+objectshapeacceptance.php:46:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:7 given
+objectshapeacceptance.php:49:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:8 given
+objectshapeacceptance.php:52:9 invalid-property-assignment-value property $names of ObjectShapeAcceptance\Holder expects object{names: list<string>}, class@anonymoustestdata/reference/objectshapeacceptance.php:9 given
+objectshapeacceptance.php:56:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:10 given
+objectshapeacceptance.php:59:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:11 given
+objectshapeacceptance.php:66:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:12 given
+objectshapeacceptance.php:69:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:13 given
+objectshapeacceptance.php:72:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:14 given
+objectshapeacceptance.php:75:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:15 given
+objectshapeacceptance.php:77:9 invalid-property-assignment-value property $names of ObjectShapeAcceptance\Holder expects object{names: list<string>}, class@anonymoustestdata/reference/objectshapeacceptance.php:16 given
+objectshapeacceptance.php:81:9 invalid-property-assignment-value property $optional of ObjectShapeAcceptance\Holder expects object{n?: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:17 given
 objectshapeacceptance.php:88:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, stdClass given
 objectshapeacceptance.php:89:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Dynamic given
 objectshapeacceptance.php:90:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Magic given
@@ -5159,7 +5159,7 @@ objectshapeacceptance.php:109:9 invalid-property-assignment-value property $numb
 objectshapeacceptance.php:110:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n?: int} given
 objectshapeacceptance.php:111:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n: string} given
 objectshapeacceptance.php:112:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{more: int} given
-objectshapeacceptance.php:34:20 missing-property-type property class@anonymoustestdata/reference/objectshapeacceptance.php:831::$n has no type
+objectshapeacceptance.php:34:20 missing-property-type property class@anonymoustestdata/reference/objectshapeacceptance.php:4::$n has no type
 objectshapeproperties.php:25:12 non-existent-property property object{a?: int}::$a does not exist
 objectshapeproperties.php:31:5 non-existent-property property object{a?: int}::$a does not exist
 objectshapeproperties.php:37:5 non-existent-property property object{a: int}::$b does not exist

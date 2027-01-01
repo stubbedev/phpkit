@@ -43,9 +43,9 @@ App\Livewire\Ticker::ping
 	app/Livewire/Ticker.php:11 event ? certain
 	app/Mail/Welcome.php:17 event Illuminate\Mail\Mailables\Content possible
 	app/Notifications/Published.php:16 event Illuminate\Notifications\Messages\MailMessage possible
-	resources/views/components/⚡poll.blade.php:6 event class@anonymousresources/views/components/⚡poll.blade.php:57 possible
+	resources/views/components/⚡poll.blade.php:6 event class@anonymousresources/views/components/⚡poll.blade.php:0 possible
 	resources/views/livewire/counter.blade.php:5 event saved possible
-	resources/views/livewire/⚡tally/tally.php:6 event class@anonymousresources/views/livewire/⚡tally/tally.php:57 possible
+	resources/views/livewire/⚡tally/tally.php:6 event class@anonymousresources/views/livewire/⚡tally/tally.php:0 possible
 App\Providers\AppServiceProvider::boot
 	app/Providers/AppServiceProvider.php:14 setup certain
 	resources/views/profile.blade.php:7 template @money certain
@@ -111,9 +111,9 @@ file resources/views/components/button.blade.php
 	resources/views/profile.blade.php:6 template button certain
 file resources/views/components/byline.blade.php
 	resources/views/profile.blade.php:12 template byline certain
-class@anonymousresources/views/components/⚡poll.blade.php:57::post
+class@anonymousresources/views/components/⚡poll.blade.php:0::post
 	resources/views/components/⚡poll.blade.php:17 route certain
-class@anonymousresources/views/components/⚡poll.blade.php:57::vote
+class@anonymousresources/views/components/⚡poll.blade.php:0::vote
 	resources/views/components/⚡poll.blade.php:17 route certain
 file resources/views/emails/digest.blade.php
 	app/Mail/Digest.php:16 template emails.digest certain
@@ -149,7 +149,7 @@ entry App\Livewire\Counter::updatingCount
 entry App\Livewire\Search::updatedQuery
 entry App\Providers\AppServiceProvider::boot
 entry App\View\Components\Alert::render
-entry class@anonymousresources/views/components/⚡poll.blade.php:57::vote
+entry class@anonymousresources/views/components/⚡poll.blade.php:0::vote
 entry file resources/views/livewire/⚡tally/tally.php
 entry file routes/web.php
 open resources/views/layouts/app.blade.php:4 to Livewire\Component

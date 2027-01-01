@@ -331,8 +331,8 @@ func memberSpan(r *memberRecord) ast.Span     { return r.span }
 func constantSpan(r *constantRecord) ast.Span { return r.span }
 
 func (c *declarations) decl(name string) (ClassLike, bool) {
-	if path, start, ok := ParseAnonymousClassName(name); ok {
-		return c.anonymous(name, path, start)
+	if path, number, ok := ParseAnonymousClassName(name); ok {
+		return c.anonymous(name, path, number)
 	}
 	d, ok := c.index.Class(name)
 	if !ok {
@@ -356,14 +356,12 @@ func (c *declarations) declaringFile(name, path string) (*File, bool) {
 	return c.suppliedFile(name, path)
 }
 
-func (c *declarations) anonymous(name, path string, start uint32) (ClassLike, bool) {
+func (c *declarations) anonymous(name, path string, number uint32) (ClassLike, bool) {
 	f, ok := c.declaringFile(name, path)
 	if !ok {
 		return ClassLike{}, false
 	}
-	classes := f.classes
-	i := startAt(classes, classSpan, start)
-	return ClassLike{f, uint32(i)}, i < len(classes) && f.str(classes[i].name) == name
+	return ClassLike{f, number}, uint64(number) < uint64(len(f.classes)) && f.str(f.classes[number].name) == name
 }
 
 func (c *declarations) suppliedFile(name, path string) (*File, bool) {

@@ -1,5 +1,5 @@
-anonymous.php:8:5 unused-method private method class@anonymoustestdata/strictrules/anonymous.php:53::idle() is never called
-anonymous.php:6:5 unused-class-constant private constant class@anonymoustestdata/strictrules/anonymous.php:53::Q is never used
+anonymous.php:8:5 unused-method private method class@anonymoustestdata/strictrules/anonymous.php:0::idle() is never called
+anonymous.php:6:5 unused-class-constant private constant class@anonymoustestdata/strictrules/anonymous.php:0::Q is never used
 closureusesthis.php:23:30 closure-uses-this the closure takes $this as $self, but has $this itself
 closureusesthis.php:24:38 closure-uses-this the closure takes $this as $other, but has $this itself
 closureusesthis.php:25:30 closure-uses-this the closure takes $this as $self, but has $this itself

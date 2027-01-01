@@ -15,7 +15,7 @@ Bodies\Context::plain
   lambda calls: []
   parent calls: []
   lends: []
-class@anonymoustestdata/bodies/calls.php:611::inner
+class@anonymoustestdata/bodies/calls.php:1::inner
   writes: []
   calls: [innerCall]
   lambda writes: []

@@ -586,4 +586,4 @@ unusedparameters.php:340:24 unused-local-parameter UnusedParams\generator never 
 unusedparameters.php:347:5 unused-assignment value assigned to $a is never read
 unusedparameters.php:353:9 impossible-condition false is always false
 unusedparameters.php:363:40 unused-local-parameter UnusedParams\Suits::hidden never uses its parameter $a
-unusedparameters.php:375:37 unused-constructor-parameter class@anonymoustestdata/contracts/unusedparameters.php:4992::__construct never uses its parameter $a
+unusedparameters.php:375:37 unused-constructor-parameter class@anonymoustestdata/contracts/unusedparameters.php:13::__construct never uses its parameter $a

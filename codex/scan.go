@@ -105,26 +105,27 @@ const (
 	noProperty         = ""
 )
 
-// AnonymousClassName makes the name that a class without one has in the codebase.
-func AnonymousClassName(path string, start uint32) string {
-	return anonymousPrefix + path + anonymousSeparator + strconv.FormatUint(uint64(start), 10)
+// AnonymousClassName makes the name that a class without one has in the codebase, of its number among the classes of the file.
+// The name of a class stays while only code around it is another.
+func AnonymousClassName(path string, number uint32) string {
+	return anonymousPrefix + path + anonymousSeparator + strconv.FormatUint(uint64(number), 10)
 }
 
-// ParseAnonymousClassName gives the place of a class from its AnonymousClassName.
+// ParseAnonymousClassName gives the file and the number of a class from its AnonymousClassName.
 func ParseAnonymousClassName(name string) (string, uint32, bool) {
 	rest, ok := strings.CutPrefix(name, anonymousPrefix)
 	if !ok {
 		return token.TextNone, 0, false
 	}
-	path, offset, ok := strings.CutLast(rest, anonymousSeparator)
+	path, digits, ok := strings.CutLast(rest, anonymousSeparator)
 	if !ok {
 		return token.TextNone, 0, false
 	}
-	start, err := strconv.ParseUint(offset, 10, 32)
+	number, err := strconv.ParseUint(digits, 10, 32)
 	if err != nil {
 		return token.TextNone, 0, false
 	}
-	return path, uint32(start), true
+	return path, uint32(number), true
 }
 
 // classKey is what a codebase holds a class by: its name in lower case, as PHP does not tell
@@ -245,7 +246,7 @@ func (s *scanner) node(n ast.Node) bool {
 	case ast.KindNew:
 		if c := ast.Narrow[ast.New](n).Anonymous(); !c.IsNil() {
 			decl, _ := symbols.ClassDeclOf(c.Node())
-			s.class(decl, AnonymousClassName(s.path, decl.Span.Start), ast.Span{Start: decl.Span.Start, End: decl.Span.Start})
+			s.class(decl, AnonymousClassName(s.path, uint32(len(s.f.classes))), ast.Span{Start: decl.Span.Start, End: decl.Span.Start})
 		}
 	case ast.KindFunctionDecl:
 		s.function(ast.Narrow[ast.FunctionDecl](n))

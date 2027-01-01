@@ -126,8 +126,8 @@ initialized.php:66:13 unread-property private property FillsInLoop::$filled is n
 initialized.php:68:13 unread-property private property FillsInLoop::$started is never read
 initialized.php:81:21 uninitialized-property property OpensLazily::$stream has no default value and the constructor does not always set it
 initialized.php:81:21 unwritten-property private property OpensLazily::$stream is never written
-initialized.php:89:18 unset-property property class@anonymoustestdata/psalmrules/initialized.php:1601::$late has no default value and the constructor does not always set it
-initialized.php:90:22 uninitialized-property property class@anonymoustestdata/psalmrules/initialized.php:1601::$name has no default value and the constructor does not always set it
+initialized.php:89:18 unset-property property class@anonymoustestdata/psalmrules/initialized.php:7::$late has no default value and the constructor does not always set it
+initialized.php:90:22 uninitialized-property property class@anonymoustestdata/psalmrules/initialized.php:7::$name has no default value and the constructor does not always set it
 keptmaximum.php:16:16 non-nullable-coalesce $this->max on the left side of ?? is always set and never null
 keptmaximum.php:33:22 impossible-isset $this->max in isset() is never set
 keys.php:10:19 unread-property private property Keys\Offsets::$held is never read

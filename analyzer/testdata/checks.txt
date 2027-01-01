@@ -8,7 +8,7 @@ abstractproperties.php:64:1 unimplemented-property class AbstractProperties\Unme
 abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the get hook of property AbstractProperties\Sized::$label
 abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the set hook of property AbstractProperties\Sized::$label
 abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the get hook of property AbstractProperties\Sized::$size
-abstractproperties.php:74:18 unimplemented-property class class@anonymoustestdata/checks/abstractproperties.php:1112 does not implement the get hook of property AbstractProperties\Sized::$size
+abstractproperties.php:74:18 unimplemented-property class class@anonymoustestdata/checks/abstractproperties.php:14 does not implement the get hook of property AbstractProperties\Sized::$size
 access.php:37:16 unsafe-new-static new static() in Checks\Access\Vault is unsafe: a subclass can change the constructor
 access.php:42:9 readonly-property-write property Checks\Access\Vault::$owner is readonly here
 access.php:56:16 inaccessible-method method Checks\Access\Safe::hidden() is not visible here
@@ -481,7 +481,7 @@ classmembers.php:647:18 missing-property-type property ClassMembers\Case145\P::$
 classmembers.php:648:28 missing-property-type property ClassMembers\Case145\C::$a has no type
 classmembers.php:648:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case145\C::$a does not read its value
 classmembers.php:648:40 static-access-mismatch property ClassMembers\Case145\P::$a is not static, but is accessed statically
-classmembers.php:563:65 missing-property-type property class@anonymoustestdata/checks/classmembers.php:12659::$b has no type
+classmembers.php:563:65 missing-property-type property class@anonymoustestdata/checks/classmembers.php:173::$b has no type
 cloning.php:21:22 invalid-clone cloning $callable, which is callable(int): int and not an object
 cloning.php:25:22 invalid-clone cloning $values, which is iterable<int> and not an object
 cloning.php:26:22 invalid-clone cloning $maybe, which is Checks\Cloning\I|null and not an object
@@ -886,7 +886,7 @@ inheritedpropertydocs.php:5:7 trait-unused trait Checks\InheritedPropertyDocs\Un
 inheritedpropertydocs.php:7:69 incompatible-property-type property Checks\InheritedPropertyDocs\Promo::$html is int, which does not match the overridden string
 inheritedpropertydocs.php:10:31 incompatible-property-type property Checks\InheritedPropertyDocs\Promo2::$html is int, which does not match the overridden string
 inheritedpropertydocs.php:12:51 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which does not match the overridden string
-inheritedpropertydocs.php:15:54 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:707::$html is int, which does not match the overridden string
+inheritedpropertydocs.php:15:54 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:10::$html is int, which does not match the overridden string
 inheritedsignatures.php:5:11 missing-return-type InheritedSignatures\Case1\P::f has no return type
 inheritedsignatures.php:7:21 override-final-method method InheritedSignatures\Case1\P::f() is final and cannot be overridden
 inheritedsignatures.php:7:21 missing-return-type InheritedSignatures\Case1\C::f has no return type
@@ -1382,7 +1382,7 @@ readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effec
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
 readthrows.php:18:5 too-wide-throws-type Checks\ReadThrows\Caster::cast never throws JsonException, so it can be removed from the @throws tag
 readthrows.php:94:14 dead-catch JsonException is caught, but the try block never throws it
-readthrows.php:101:9 get-hook-no-read the get hook of non-virtual property class@anonymoustestdata/checks/readthrows.php:1625::$name does not read its value
+readthrows.php:101:9 get-hook-no-read the get hook of non-virtual property class@anonymoustestdata/checks/readthrows.php:6::$name does not read its value
 recursiveclosures.php:69:30 too-few-arguments Closure(int, int): int expects at least 2 arguments, 1 given
 redeclared.php:54:10 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
 redeclared.php:58:19 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
@@ -1918,7 +1918,7 @@ unreadproperties.php:99:35 missing-parameter-type Checks\UnreadProperties\Other:
 unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other2::m has parameter $m with no type
 unreadproperties.php:101:34 unread-property private property Checks\UnreadProperties\Abs::$h is never read
 unreadproperties.php:101:63 unread-property private property Checks\UnreadProperties\Abs::$k is never read
-unreadproperties.php:97:30 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
+unreadproperties.php:97:30 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:8::$anon is never read
 unusednull.php:15:5 too-wide-return-type Checks\UnusedNull\Schema::resolveAlias never returns null, so it can be removed from the return type
 unusednull.php:25:5 too-wide-return-type Checks\UnusedNull\Schema::algorithm never returns null, so it can be removed from the return type
 unusednull.php:33:5 too-wide-return-type Checks\UnusedNull\Schema::strictly never returns null, so it can be removed from the return type

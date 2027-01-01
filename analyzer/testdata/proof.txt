@@ -1571,7 +1571,7 @@ lambdathrows.php:13:33 missing-throws-docblock LambdaThrows\Hooked::x can throw 
 lambdathrows.php:18:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 lambdathrows.php:19:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
+lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:1::__construct can throw TypeError, which it does not declare
 lastingproperties.php:5:95 possible-integer-overflow int + 1 can leave the integer range and become a float
 lastingproperties.php:9:19 unread-property private property LastingProperties\Made::$other is never read
 lastingproperties.php:21:91 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

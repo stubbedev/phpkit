@@ -9,12 +9,12 @@ function inner(): void                             class=false member=true Aroun
 $b = 2;                                            class=false member=true Around\inner
 }                                                  class=false member=true Around\inner
 $c = new class {                                   class=false member=true Around\outer
-public int $held = 1;                              class=true member=true class@anonymoustestdata/around/around.php:142::held
-public function run(): void                        class=true member=true class@anonymoustestdata/around/around.php:142::run
-{                                                  class=true member=true class@anonymoustestdata/around/around.php:142::run
-$d = 3;                                            class=true member=true class@anonymoustestdata/around/around.php:142::run
-}                                                  class=true member=true class@anonymoustestdata/around/around.php:142::run
-};                                                 class=true member=false class@anonymoustestdata/around/around.php:142
+public int $held = 1;                              class=true member=true class@anonymoustestdata/around/around.php:0::held
+public function run(): void                        class=true member=true class@anonymoustestdata/around/around.php:0::run
+{                                                  class=true member=true class@anonymoustestdata/around/around.php:0::run
+$d = 3;                                            class=true member=true class@anonymoustestdata/around/around.php:0::run
+}                                                  class=true member=true class@anonymoustestdata/around/around.php:0::run
+};                                                 class=true member=false class@anonymoustestdata/around/around.php:0
 $e = 4;                                            class=false member=true Around\outer
 }                                                  class=false member=true Around\outer
 final class Order                                  class=true member=false Around\Order
