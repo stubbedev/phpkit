@@ -114,12 +114,8 @@ func (s *Session) naming(index *referenceIndex, asked []int) []lookedInto {
 	}
 	by := make([][]int, len(paths))
 	if len(named.searches) > 0 {
-		parallel.For(len(paths), searchGrain, func(int) func(int) {
-			return func(i int) {
-				if f, err := s.file(paths[i]); err == nil {
-					by[i] = named.in(f.body.text(), analyzer.TemplateLanguageOf(languages, paths[i]))
-				}
-			}
+		s.eachText(paths, func(i int, f *file, text string) {
+			by[i] = named.in(text, analyzer.TemplateLanguageOf(languages, f.path))
 		})
 	}
 	var into []lookedInto
@@ -129,4 +125,28 @@ func (s *Session) naming(index *referenceIndex, asked []int) []lookedInto {
 		}
 	}
 	return into
+}
+
+// eachText lends the texts of the files at paths, several at once, each until look returns. The session is locked for reading.
+func (s *Session) eachText(paths []string, look func(i int, f *file, text string)) {
+	parallel.For(len(paths), searchGrain, func(int) func(int) {
+		var room []byte
+		return func(i int) {
+			if f, err := s.file(paths[i]); err == nil {
+				look(i, f, f.body.into(&room))
+			}
+		}
+	})
+}
+
+// having gives the files whose text is wanted, in the order of the paths, as eachText lends it.
+func (s *Session) having(paths []string, wanted func(f *file, text string) bool) (kept []string) {
+	is := make([]bool, len(paths))
+	s.eachText(paths, func(i int, f *file, text string) { is[i] = wanted(f, text) })
+	for i, path := range paths {
+		if is[i] {
+			kept = append(kept, path)
+		}
+	}
+	return kept
 }

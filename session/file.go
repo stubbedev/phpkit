@@ -2,9 +2,12 @@ package session
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 	"unsafe"
 	"weak"
+
+	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -51,15 +54,38 @@ func (b *body) text() string {
 
 // unpacked is text for who holds reading.
 func (b *body) unpacked() string {
-	if b.packed.length == 0 {
-		return token.TextNone
-	}
-	if held := b.src.Value(); held != nil {
-		return unsafe.String(held, b.packed.length) //nolint:gosec // it points to a text of that length
+	if held, is := b.held(); is {
+		return held
 	}
 	src := b.packed.text()
 	b.src = weak.Make(unsafe.StringData(src)) //nolint:gosec // a text that is not empty has data
 	return src
+}
+
+// held gives the text if somebody has it, or if it is empty, to who holds reading.
+func (b *body) held() (string, bool) {
+	if b.packed.length == 0 {
+		return token.TextNone, true
+	}
+	held := b.src.Value()
+	if held == nil {
+		return token.TextNone, false
+	}
+	return unsafe.String(held, b.packed.length), true //nolint:gosec // it points to a text of that length
+}
+
+// into gives the text until the room is used for another one, which it is unpacked into if nobody has it.
+func (b *body) into(room *[]byte) string {
+	b.reading.Lock()
+	held, is := b.held()
+	b.reading.Unlock()
+	if is {
+		return held
+	}
+	length := int(b.packed.length)
+	*room = slices.Grow((*room)[:0], length)[:length]
+	b.packed.into(*room)
+	return memory.BorrowString(*room)
 }
 
 // read gives the tree and the names, which are the same as those before.
