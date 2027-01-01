@@ -82,10 +82,12 @@ Class.Case member
 Class.Constant member
 Class.DeclaredAbove member
 Class.Extends class
+Class.MarkedMethods
 Class.Member member-kind member
 Class.MembersOf member-kind
 Class.Method member
 Class.MethodFrom member-value
+Class.MethodsStarting member
 Class.NoteFact - "notes what a plugin knows, of which the plugin tells"
 Class.Property member
 Class.Shows shown

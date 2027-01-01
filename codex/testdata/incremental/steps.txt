@@ -43,3 +43,25 @@ set kitten.php kitten.php
 set kitten.php kitten2.php
 set kitten.php kitten.php
 remove purring.php
+set kennel.php kennel.php
+set shelter.php shelter.php
+set annex.php annex.php
+set hut.php hut.php
+remove hut.php
+remove annex.php
+set hut.php hut.php
+set annex.php annex.php
+set annex.php annex2.php
+set annex.php annex.php
+set shelter.php shelter2.php
+set shelter.php shelter.php
+set shelter.php shelter4.php
+set shelter.php shelter3.php
+remove annex.php
+set annex.php annex.php
+remove hut.php
+remove annex.php
+set annex.php annex.php
+set hut.php hut.php
+remove kennel.php
+remove shelter.php

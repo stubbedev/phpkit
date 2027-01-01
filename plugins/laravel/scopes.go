@@ -7,7 +7,6 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/extension"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -36,18 +35,15 @@ func ScopeOf(cb *codex.Codebase, model, name string) (string, bool) {
 
 func scopesOf(k codex.Class) modelScopes {
 	var scopes modelScopes
-	_, attributed := k.Method(scopeFromAttribute)
-	for look := range k.MembersOf(symbols.Method) {
-		m := look.Member()
-		name := look.Name()
-		if extension.HasPrefixFold(name, scopePrefix) {
-			scopes = append(scopes, scope{called: name[len(scopePrefix):], method: name})
-		}
-		if !attributed {
-			continue
-		}
-		if _, ok := codex.AttributeNamed(m.Attributes(), classScope); ok {
-			scopes = slices.Insert(scopes, 0, scope{called: name, method: name})
+	for look := range k.MethodsStarting(scopePrefix) {
+		scopes = append(scopes, scope{called: look.Name()[len(scopePrefix):], method: look.Name()})
+	}
+	if _, attributed := k.Method(scopeFromAttribute); !attributed {
+		return scopes
+	}
+	for look := range k.MarkedMethods() {
+		if _, ok := codex.AttributeNamed(look.Member().Attributes(), classScope); ok {
+			scopes = slices.Insert(scopes, 0, scope{called: look.Name(), method: look.Name()})
 		}
 	}
 	return scopes

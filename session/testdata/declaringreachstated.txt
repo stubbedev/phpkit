@@ -6,7 +6,7 @@ Figure.php array{wide => array{deep?: int, wide: src/Album.php src/Colours.php s
 Figure.php /** @return T */ => /** @return list<T> */: src/Album.php src/Figure.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/tagging.php
 Figure.php @template T => @template T of string: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/releasing.php src/strings.php src/tagging.php
 Figure.php public $name = 'figure'; => public int $name = 1;: src/Album.php src/Figure.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/functions.php src/releasing.php src/strings.php src/tagging.php
-Figure.php public $name = 'figure'; => protected $name = 'figure';: src/Album.php src/Figure.php src/Sample.php src/Square.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/functions.php src/releasing.php src/strings.php src/tagging.php
+Figure.php public $name = 'figure'; => protected $name = 'figure';: src/Album.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
 Figure.php implements Drawn => implements Named: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/releasing.php src/strings.php src/tagging.php
 Figure.php implements Drawn => implements Drawn, \Countable: src/Album.php src/Colours.php src/Counts.php src/Figure.php src/Sample.php src/Square.php src/Tagged.php src/Tile.php src/aliases.php src/calling.php src/constants.php src/drawing.php src/functions.php src/releasing.php src/strings.php src/tagging.php
 Figure.php protected function hidden(): int => private function hidden(): int: src/Album.php src/Counts.php src/Figure.php src/Square.php src/Tile.php src/constants.php src/drawing.php src/tagging.php
@@ -98,7 +98,7 @@ calling.php function calling() => function twice($a) { return 'text'; } function
 calling.php function calling() => class Tile { public function area() { return []; } } function calling(): src/Album.php src/Colours.php src/Sample.php src/Tagged.php src/Tile.php src/calling.php src/constants.php src/drawing.php src/functions.php src/releasing.php src/strings.php src/tagging.php
 strings.php function strings( => class More extends Square { public $missed; } final class Best extends Album { private $first; } function strings(: src/Album.php src/Sample.php src/calling.php src/drawing.php src/functions.php src/strings.php src/tagging.php
 strings.php function strings( => class Painted { use Counts, Colours { paint as both; } protected function hidden(): int { return 2; } } function strings(: src/Colours.php src/Counts.php src/strings.php
-sampling.php function sampling() => class Sampled extends Sample { public function area(): string { return ''; } } function sampling(): src/releasing.php src/sampling.php
+sampling.php function sampling() => class Sampled extends Sample { public function area(): string { return ''; } } function sampling(): src/sampling.php
 calling.php function calling() => const LIMIT_HIGH = 99; function calling(): src/calling.php
 calling.php function calling() => class LIMIT {} function calling(): src/calling.php src/constants.php
 Drawer.php class Drawer => class Sorter { public function sorted(&$them) {} } class Drawer: src/Drawer.php

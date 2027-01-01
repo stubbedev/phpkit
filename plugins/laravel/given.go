@@ -204,7 +204,7 @@ func modelsMade(in calling.Reading, classes []string, at ast.Span, found *callin
 
 // bootsMarked gives the methods of a model that an attribute has run as it boots.
 func bootsMarked(k codex.Class) (methods []string) {
-	for look := range k.MembersOf(symbols.Method) {
+	for look := range k.MarkedMethods() {
 		for a := range look.Member().Attributes() {
 			if slices.Contains(list(bootMarks), a.Name()) {
 				methods = append(methods, look.Name())

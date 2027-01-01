@@ -175,7 +175,7 @@ func (f lexedFile) bodies(members iter.Seq[Member]) (all []writtenBody) {
 }
 
 func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) bool) Changed {
-	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, telling: map[ask]struct{}{}}
+	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]changedMember{}, telling: map[ask]struct{}{}}
 	for _, b := range unlike(was.bodies(was.Scan.Functions()), is.bodies(is.Scan.Functions()), writtenBody.name, same) {
 		d.add(ofFunction.about(b))
 	}
@@ -202,7 +202,7 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 		}
 		seen[key] = struct{}{}
 		class := ofClass.about(key.class)
-		d.members[class] = append(d.members[class], key.memberName)
+		d.members[class] = append(d.members[class], changedMember{key.memberName, slices.ContainsFunc(slices.Concat(had[key], has[key]), func(b writtenBody) bool { return b.of.marked() })})
 		if key.kind == symbols.Method {
 			d.add(ofDeclaring.about(key.name))
 		}
@@ -216,7 +216,7 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 	}
 	// Who rests on more than is worth telling apart has not named the members.
 	d.add(ofFiles.about(token.TextNone))
-	d.objects(was.Scan)
+	d.objects(was.Scan, is.Scan)
 	return d.asks()
 }
 

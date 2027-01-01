@@ -2,6 +2,7 @@ package codex_test
 
 import (
 	"fmt"
+	"iter"
 	"maps"
 	"os"
 	"path/filepath"
@@ -26,6 +27,7 @@ import (
 const (
 	lineTold          = "%s %t %t %t"
 	lineBelow         = "%s in %s"
+	lineSigned        = "%s %d %s %s"
 	incrementalDir    = "testdata/incremental"
 	incrementalSteps  = "incremental/steps.txt"
 	incrementalAsked  = "incremental/builtins.txt"
@@ -151,33 +153,74 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 		cb.NoteObjects(name)
 		return strings.Join(held, listSep)
 	},
+	func(cb *codex.Codebase, name string) string {
+		return signatures(cb, name, func(k codex.Class) iter.Seq[codex.Lookup] { return k.MethodsStarting(token.TextMagicPrefix) })
+	},
+	func(cb *codex.Codebase, name string) string {
+		return signatures(cb, name, func(k codex.Class) iter.Seq[codex.Lookup] {
+			return k.MethodsStarting(token.TextGet[len(token.TextMagicPrefix):])
+		})
+	},
+	func(cb *codex.Codebase, name string) string {
+		return signatures(cb, name, codex.Class.MarkedMethods)
+	},
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.Final(name)) },
 }
 
-// objectsOf gives what tells which objects one of the class may hold, without the constants that types name.
-func objectsOf(cb *codex.Codebase, name string) (told []string) {
+// signatures gives how some methods of a class are declared.
+func signatures(cb *codex.Codebase, name string, methods func(codex.Class) iter.Seq[codex.Lookup]) string {
+	k, ok := cb.Class(name)
+	if !ok {
+		return token.TextNone
+	}
+	arena := types.NewArena()
+	var told []string
+	for look := range methods(k) {
+		told = append(told, fmt.Sprintf(lineSigned, look.Name(), look.Visibility(), look.Type(arena), look.Declaring().Name()))
+		for a := range look.Member().Attributes() {
+			told = append(told, a.Name())
+		}
+	}
+	return strings.Join(told, listSep)
+}
+
+// objectsOf gives what tells which objects one of the class may hold, without the constants that types name: what each class
+// on it holds, and not which these are where they hold nothing else.
+func objectsOf(cb *codex.Codebase, name string) []string {
 	k, ok := cb.Class(name)
 	if !ok {
 		return nil
 	}
 	arena := types.NewArena()
-	for look := range k.Members() {
-		if m := look.Member(); m.Kind() == symbols.Property && (!m.DocType().IsNil() || !m.Native().ScalarOrNull()) {
-			told = append(told, fmt.Sprintf(lineBelow, look.Name(), look.Type(arena)))
+	told := map[string]struct{}{}
+	subtypes, all := cb.Subtypes(name)
+	on := map[string]struct{}{k.Name(): {}}
+	for _, sub := range subtypes {
+		on[sub.Name()] = struct{}{}
+	}
+	tell := func(k codex.Class) {
+		for look := range k.Members() {
+			if m := look.Member(); m.Kind() == symbols.Property && (!m.DocType().IsNil() || !m.Native().ScalarOrNull()) {
+				told[fmt.Sprintf(lineBelow, look.Name(), look.Type(arena))] = struct{}{}
+			}
+		}
+		for ancestor := range k.Ancestors() {
+			if _, known := on[ancestor.Name()]; !known {
+				told[ancestor.Name()] = struct{}{}
+			}
+		}
+		_, reads := k.Method(token.TextGet)
+		told[fmt.Sprint(k.Decl().Kind(), reads)] = struct{}{}
+		if _, destructed := k.Method(token.TextDestructor); destructed {
+			told[k.Name()] = struct{}{}
 		}
 	}
-	_, destructed := k.Method(token.TextDestructor)
-	_, reads := k.Method(token.TextGet)
-	for ancestor := range k.Ancestors() {
-		told = append(told, ancestor.Name())
-	}
-	subtypes, all := cb.Subtypes(name)
+	tell(k)
 	for _, sub := range subtypes {
-		told = append(told, sub.Name())
+		tell(sub)
 	}
-	slices.Sort(told)
-	return append(told, fmt.Sprint(k.Decl().Kind(), cb.Final(name), destructed, reads, all))
+	return append(slices.Sorted(maps.Keys(told)), fmt.Sprint(k.Decl().Kind(), cb.Final(name), all))
 }
 
 // overriding are the members that take the place of one of a class, and having the classes with a method of its name.

@@ -103,7 +103,7 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	if replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
 		return Changed{any: true}
 	}
-	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, named: map[uint32]struct{}{}, above: map[ask]struct{}{}, telling: map[ask]struct{}{}}
+	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]changedMember{}, named: map[uint32]struct{}{}, above: map[ask]struct{}{}, telling: map[ask]struct{}{}}
 	for _, k := range c.d.answered {
 		d.add(k)
 	}
@@ -120,7 +120,7 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	if c.d.answersOthers() {
 		d.add(ofObjects.about(token.TextNone))
 	}
-	d.objects(was.Scan)
+	d.objects(was.Scan, is.Scan)
 	return d.asks()
 }
 
@@ -137,20 +137,49 @@ type memberName struct {
 	name string
 }
 
+// changedMember is a member that is another. Marked tells that it has or had an attribute.
+type changedMember struct {
+	memberName
+	marked bool
+}
+
 // mayTellOfObjects tells whether the member may be of what NoteObjects names.
 func (m memberName) mayTellOfObjects() bool {
 	return m.kind == symbols.Property || m.kind == symbols.Method && strings.HasPrefix(m.name, token.TextMagicPrefix) && m.name != token.TextConstructor
 }
 
-// tellsOfObjects tells whether a member of a class is of what NoteObjects names, in one of the versions that the class has.
-func (d *difference) tellsOfObjects(class string, m memberName, versions []Member) bool {
+func nameOfMember(m Member) memberName {
+	if m.Kind() == symbols.Method {
+		return memberName{m.Kind(), token.ToLowerASCII(m.Name())}
+	}
+	return memberName{m.Kind(), m.Name()}
+}
+
+func (m memberName) names(version Member) bool { return nameOfMember(version) == m }
+
+// mayHoldObjects tells whether the types of a property let it hold more than scalars, as far as it says itself.
+func (m Member) mayHoldObjects() bool {
+	return m.Kind() == symbols.Property && (!m.DocType().IsNil() || !m.Native().ScalarOrNull())
+}
+
+// holdsAlike tells whether two versions of a property have the same types.
+func holdsAlike(x, y Member) bool {
+	t := twins{x.f, y.f}
+	return x.Flags() == y.Flags() && x.Doc() == y.Doc() && t.typ(x.r().native, y.r().native) && t.typ(x.r().docType, y.r().docType)
+}
+
+// tellsOfObjects tells whether a member of a class that is another is of what NoteObjects names, in one of its versions.
+func (d *difference) tellsOfObjects(class string, m memberName, had, has []Member) bool {
 	if m.kind != symbols.Property {
 		return m.mayTellOfObjects()
 	}
-	for _, version := range versions {
-		if version.Kind() == symbols.Property && version.Name() == m.name && (!version.DocType().IsNil() || !version.Native().ScalarOrNull()) {
-			return true
-		}
+	other := func(version Member) bool { return !m.names(version) }
+	had, has = slices.DeleteFunc(slices.Clone(had), other), slices.DeleteFunc(slices.Clone(has), other)
+	if slices.EqualFunc(had, has, holdsAlike) {
+		return false
+	}
+	if slices.ContainsFunc(had, Member.mayHoldObjects) || slices.ContainsFunc(has, Member.mayHoldObjects) {
+		return true
 	}
 	view := d.d.view()
 	k, ok := view.Class(class)
@@ -190,7 +219,7 @@ type difference struct {
 	d       *declarations
 	changed map[ask]struct{}
 	classes map[ask]struct{}
-	members map[ask][]memberName
+	members map[ask][]changedMember
 	named   map[uint32]struct{}
 	above   map[ask]struct{}
 	telling map[ask]struct{}
@@ -271,23 +300,21 @@ func (d *difference) classLikes(was, is FileVersion) {
 			return all
 		}
 		had, has := members(before), members(after)
-		others := unlike(had, has, func(m Member) memberName {
-			if m.Kind() == symbols.Method {
-				return memberName{m.Kind(), token.ToLowerASCII(m.Name())}
-			}
-			return memberName{m.Kind(), m.Name()}
-		}, sameMember)
+		others := unlike(had, has, nameOfMember, sameMember)
 		for _, m := range others {
 			d.named[hashMember(m.kind, m.name)] = struct{}{}
 			if m.kind == symbols.Method {
 				d.add(ofDeclaring.about(m.name))
 			}
-			if d.tellsOfObjects(name, m, slices.Concat(had, has)) {
+			if d.tellsOfObjects(name, m, had, has) {
 				d.telling[ofClass.about(name)] = struct{}{}
 			}
 		}
 		if class := ofClass.about(name); !d.isOther(class) {
-			d.members[class] = others
+			for _, m := range others {
+				isMarked := func(version Member) bool { return m.names(version) && version.marked() }
+				d.members[class] = append(d.members[class], changedMember{m, slices.ContainsFunc(had, isMarked) || slices.ContainsFunc(has, isMarked)})
+			}
 		}
 	}
 }
@@ -422,6 +449,19 @@ func (d *difference) below() {
 	}
 	held := d.d.lineageOf()
 	for class, members := range d.members {
+		var starts []question
+		marked := false
+		for _, m := range members {
+			if m.kind != symbols.Method {
+				continue
+			}
+			marked = marked || m.marked
+			for length := range min(len(m.name), startAsked) + 1 {
+				starts = append(starts, methodsStarting(m.name[:length]))
+			}
+		}
+		slices.Sort(starts)
+		starts = slices.Compact(starts)
 		held.descend([]ask{class}, func(k ask, adapts bool) bool {
 			if adapts {
 				d.classes[k] = struct{}{}
@@ -431,6 +471,12 @@ func (d *difference) below() {
 			for _, m := range members {
 				d.add(k.member(m.kind, m.name))
 				d.add(membersOf(m.kind).of(k))
+			}
+			for _, start := range starts {
+				d.add(start.of(k))
+			}
+			if marked {
+				d.add(ofMarkedMethods.of(k))
 			}
 			return true
 		})
@@ -487,12 +533,18 @@ func (d *difference) builtOn(was *File) {
 
 // objects adds what NoteObjects notes of the classes that are others or have a member that tells of it, of those built on
 // them, and of all that these are built on or were.
-func (d *difference) objects(was *File) {
-	maps.Copy(d.telling, d.classes)
+func (d *difference) objects(was, is *File) {
+	held := d.d.lineageOf()
+	for class := range d.classes {
+		if d.addsNothing(class, was, is, held) {
+			d.add(ofObjects.of(class))
+		} else {
+			d.telling[class] = struct{}{}
+		}
+	}
 	if len(d.telling) == 0 {
 		return
 	}
-	held := d.d.lineageOf()
 	held.descend(slices.Collect(maps.Keys(d.telling)), func(k ask, _ bool) bool {
 		d.telling[k] = struct{}{}
 		return true
@@ -506,6 +558,45 @@ func (d *difference) objects(was *File) {
 	for k := range d.telling {
 		d.add(ofObjects.of(k))
 	}
+}
+
+// addsNothing tells whether the class is one that only one version has, of which the objects hold and do nothing else than
+// those of the class that it extends, and that nothing is built on.
+func (d *difference) addsNothing(class ask, was, is *File, held lineage) bool {
+	named := func(k ClassLike) bool { return ofClass.about(k.Name()) == class }
+	all := slices.Concat(slices.DeleteFunc(collected(was, (*File).Classes), not(named)), slices.DeleteFunc(collected(is, (*File).Classes), not(named)))
+	if len(all) != 1 || !all[0].onlyExtends() {
+		return false
+	}
+	for range held.under(class) {
+		return false
+	}
+	view, k := d.d.view(), all[0]
+	_, there := view.Class(k.Name())
+	if there != (k.f == is) || there && !view.OnlyClass(k.Name()) {
+		return false
+	}
+	above, known := view.Class(k.Parent())
+	if !known || view.Builtin(above.Decl().File()) || above.Decl().Kind() != symbols.Class {
+		return false
+	}
+	if _, destructed := above.Method(token.TextDestructor); destructed {
+		return false
+	}
+	for m := range k.members() {
+		if m.Kind() == symbols.Property || nameOfMember(m).mayTellOfObjects() {
+			return false
+		}
+	}
+	return true
+}
+
+func not[T any](is func(T) bool) func(T) bool { return func(v T) bool { return !is(v) } }
+
+// onlyExtends tells whether a class extends another, and has nothing that the types of its members could be others by.
+func (c ClassLike) onlyExtends() bool {
+	r := c.r()
+	return r.kind == symbols.Class && r.parent != (text{}) && r.interfaces.count+r.traits.count+r.templates.count+r.inherits.count+r.mixins.count+r.attributes.count == 0
 }
 
 // descend visits the classes and what is built on them, as long as visit tells to go on below.

@@ -38,11 +38,21 @@ const (
 	ofFiles
 	ofObjects
 	ofFact
+	ofMethodsStarting
+	ofMarkedMethods
 	// ofMembersOf is the first of those about the members of a kind, which has to stay the last here.
 	ofMembersOf
 )
 
 func membersOf(kind symbols.MemberKind) question { return ofMembersOf + question(kind) }
+
+// startAsked is how much of what a name begins with tells the asks for methods by that apart.
+const startAsked = 16
+
+// methodsStarting asks for the methods of which the name begins so.
+func methodsStarting(with string) question {
+	return question(namehash.Of(uint32(ofMethodsStarting), with[:min(len(with), startAsked)]))
+}
 
 func (q question) about(name string) ask { return ask(namehash.Of(uint32(q), name)) }
 
@@ -255,6 +265,17 @@ func (a *asker) noteOf(q question, class ask) {
 	}
 }
 
+// noteSome is noteOf for what only some of the members that another question is about answer, which a witness does not tell
+// apart.
+func (a *asker) noteSome(q, among question, class ask) {
+	if a.witness != nil {
+		a.witness.hear(among, class)
+	}
+	if a.keeps != nil {
+		a.keep(q.of(class))
+	}
+}
+
 // noteAll notes what was asked before for what is given now, and settled since.
 func (a *asker) noteAll(asks *Asks) {
 	if a.witness != nil {
@@ -346,8 +367,9 @@ func (c *Codebase) RestsOn(asks *Asks) { c.noteAll(asks) }
 func (c *Codebase) NoteAll() { c.note(ofFiles.about(token.TextNone)) }
 
 // NoteObjects notes that what is found rests on no more of a class, which there need not be, than what that is built on
-// and what on it, which of its properties PHP lets hold more than scalars, and which magic methods it has. That tells what
-// an object of it may hold, but for the constants that the types of properties name, and most changes leave it alone.
+// and what on it, the types of those of its properties that PHP lets hold more than scalars, and which magic methods it has.
+// That tells what an object of it may hold, but for the constants that the types of properties name, and most changes leave
+// it alone. A class on it that could hold and do nothing else than the one that it extends is none of these.
 func (c *Codebase) NoteObjects(class string) {
 	c.note(ofObjects.about(token.TextNone))
 	c.note(ofObjects.of(ofClass.about(class)))

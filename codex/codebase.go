@@ -1392,6 +1392,49 @@ func (k Class) MembersOf(kind symbols.MemberKind) iter.Seq[Lookup] {
 	}
 }
 
+type (
+	startingKey struct {
+		of   *class
+		with string
+	}
+	markedKey struct{ of *class }
+)
+
+// MethodsStarting gives the methods, own and inherited, of which the name begins so, whatever its case. What rests on them
+// rests on no others.
+func (k Class) MethodsStarting(with string) iter.Seq[Lookup] {
+	k.by.noteSome(methodsStarting(with), membersOf(symbols.Method), k.c.ask)
+	return k.methods(startingKey{k.c, with}, func(l Lookup) bool { return token.HasPrefixFold(l.Name(), with) })
+}
+
+// MarkedMethods gives the methods, own and inherited, that have an attribute, as MethodsStarting does.
+func (k Class) MarkedMethods() iter.Seq[Lookup] {
+	k.by.noteSome(ofMarkedMethods, membersOf(symbols.Method), k.c.ask)
+	return k.methods(markedKey{k.c}, func(l Lookup) bool { return l.Member().marked() })
+}
+
+func (m Member) marked() bool { return m.r().attributes.count > 0 }
+
+// methods gives those methods that are so, which are found once by the key.
+func (k Class) methods(key any, are func(Lookup) bool) iter.Seq[Lookup] {
+	found := k.by.d.onceAsked(key, func() any {
+		var found []resolved
+		for r := range k.c.settled().allMembers() {
+			if r.kind == symbols.Method && are(Lookup{k.c, k.by, r}) {
+				found = append(found, r)
+			}
+		}
+		return slices.Clip(found)
+	}).([]resolved)
+	return func(yield func(Lookup) bool) {
+		for _, r := range found {
+			if !yield(Lookup{k.c, k.by, r}) {
+				return
+			}
+		}
+	}
+}
+
 // Members gives all members, own and inherited.
 func (k Class) Members() iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
