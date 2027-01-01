@@ -5,11 +5,10 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
-	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -37,32 +36,32 @@ func Reads(src []byte) bool {
 	return bytes.Contains(src, []byte(tableNeedle)) || bytes.Contains(src, []byte(columnNeedle))
 }
 
-func (app *App) scan(f *phpfile.File) phpfile.Sum {
-	app.told = codec.Writer()
+// find reads one file for Discover.
+func find(f *phpfile.File, _ *types.Arena) *findings {
+	found := &findings{}
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
 		}
 		if class, ok := f.Declared(decl); ok {
-			app.classDecl(f, class, decl)
+			found.classDecl(f, class, decl)
 		}
 		return false
 	})
-	return coding.Told(app.told)
+	return found
 }
 
-func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
+func (found *findings) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	if isTableClass(class) {
-		app.table(class)
-		coding.Tell(app.told, class)
+		found.table(class)
 	}
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {
 			continue
 		}
-		b := body{app: app, f: f, class: class}
+		b := body{found: found, f: f, class: class}
 		ast.Walk(method.Body().Node(), b.visit)
 	}
 }
@@ -72,7 +71,7 @@ func isTableClass(class string) bool {
 }
 
 type body struct {
-	app    *App
+	found  *findings
 	f      *phpfile.File
 	class  string
 	tables map[string]string
@@ -178,24 +177,21 @@ func (b *body) own(call ast.MethodCall, name, className, property string) bool {
 		if property == token.TextNone {
 			property = b.textOption(call, secondArg, propertyOption)
 		}
-		t := b.app.table(b.class)
-		found := newAssociation(kind, arg, className, property)
-		t.associations = append(t.associations, found)
-		coding.Tell(b.app.told, b.class, kind.method, found.alias, found.target, found.property)
+		t := b.found.table(b.class)
+		t.associations = append(t.associations, newAssociation(kind, arg, className, property))
 		return true
 	}
 	switch {
 	case strings.EqualFold(name, addBehavior):
-		t := b.app.table(b.class)
-		t.behaviors = append(t.behaviors, strings.Clone(arg))
+		t := b.found.table(b.class)
+		t.behaviors = append(t.behaviors, arg)
 	case strings.EqualFold(name, setEntityClass):
-		b.app.table(b.class).entity = strings.Clone(arg)
+		b.found.table(b.class).entity = arg
 	case strings.EqualFold(name, setTable):
-		b.app.table(b.class).name = strings.Clone(arg)
+		b.found.table(b.class).name = arg
 	default:
 		return false
 	}
-	coding.Tell(b.app.told, b.class, strings.ToLower(name), arg)
 	return true
 }
 
@@ -230,15 +226,13 @@ func (b *body) migrated(call ast.MethodCall, columns []ast.MethodCall) (string, 
 		return token.TextNone, false
 	}
 	if id, set := b.boolOption(call, secondArg, idOption); !set || id {
-		b.app.schema(name)[idOption] = column{typ: columnInt}
-		coding.Tell(b.app.told, name)
+		b.found.columns = append(b.found.columns, foundColumn{table: name, name: idOption, column: column{typ: columnInt}})
 	}
 	b.columns(name, columns)
 	return name, true
 }
 
 func (b *body) columns(table string, calls []ast.MethodCall) {
-	schema := b.app.schema(table)
 	for _, call := range calls {
 		name, named := b.text(call, firstArg)
 		kind, typed := b.text(call, secondArg)
@@ -250,18 +244,6 @@ func (b *body) columns(table string, calls []ast.MethodCall) {
 			continue
 		}
 		nullable, _ := b.boolOption(call, columnArgs, nullOption)
-		schema[strings.Clone(name)] = column{typ: typ, nullable: nullable}
-		coding.Tell(b.app.told, table, name)
-		codec.Number(b.app.told, &typ)
-		b.app.told.Flag(&nullable)
+		b.found.columns = append(b.found.columns, foundColumn{table: table, name: name, column: column{typ: typ, nullable: nullable}})
 	}
-}
-
-func (app *App) schema(table string) map[string]column {
-	s, ok := app.schemas[table]
-	if !ok {
-		s = map[string]column{}
-		app.schemas[strings.Clone(table)] = s
-	}
-	return s
 }

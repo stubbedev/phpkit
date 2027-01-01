@@ -8,9 +8,9 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 )
 
 const (
@@ -31,8 +31,6 @@ type App struct {
 	namespace string
 	tables    map[string]*table
 	schemas   map[string]map[string]column
-	// told is what the file that is scanned has.
-	told *codec.Codec
 }
 
 // Discover reads the tables of an application. A project without a config is a library that
@@ -42,10 +40,10 @@ func Discover(p plugins.Project) (*App, error) {
 	if err := app.readNamespace(p.Host.FS, filepath.Join(p.Autoload.Dir(), configDir, appConfig)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
-	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
+	reading := coding.Reading[findings]{By: name, Find: find, Code: (*findings).code, Reads: Reads, Take: app.take}
+	if err := reading.Over(hostfs.NewReader(p.Host.FS), p.Sources); err != nil {
 		return nil, err
 	}
-	app.told = nil
 	return app, nil
 }
 
@@ -78,7 +76,16 @@ func (app *App) table(class string) *table {
 	t, ok := app.tables[class]
 	if !ok {
 		t = &table{}
-		app.tables[strings.Clone(class)] = t
+		app.tables[class] = t
 	}
 	return t
+}
+
+func (app *App) schema(table string) map[string]column {
+	s, ok := app.schemas[table]
+	if !ok {
+		s = map[string]column{}
+		app.schemas[table] = s
+	}
+	return s
 }

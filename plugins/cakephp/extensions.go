@@ -343,7 +343,7 @@ func (r *resolver) associationProperty(k codex.Class, name string) types.Type {
 			if !ok {
 				return types.Type{}
 			}
-			return r.arena.Named(a.kind.class, types.Exact, r.arena.Named(target, types.Exact))
+			return r.arena.Named(associationKinds[a.kind].class, types.Exact, r.arena.Named(target, types.Exact))
 		}
 	}
 	return types.Type{}
@@ -407,7 +407,7 @@ func (r *resolver) associated(a association) types.Type {
 		return types.Type{}
 	}
 	e := r.arena.Named(entity, types.Exact)
-	if a.kind.many {
+	if associationKinds[a.kind].many {
 		return r.arena.List(e, types.MaybeEmpty)
 	}
 	return r.arena.Union(e, r.arena.Null())

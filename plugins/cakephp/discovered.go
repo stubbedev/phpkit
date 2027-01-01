@@ -33,7 +33,8 @@ func (app *App) Tables() iter.Seq[Table] {
 	return extension.InOrder(app.tables, func(class string, t *table) Table {
 		of := Table{Class: class, Name: t.name, Entity: t.entity, Behaviors: t.behaviors, Associations: make([]Association, len(t.associations))}
 		for i, a := range t.associations {
-			of.Associations[i] = Association{Method: a.kind.method, Alias: a.alias, Target: a.target, Property: a.property, Many: a.kind.many}
+			spec := associationKinds[a.kind]
+			of.Associations[i] = Association{Method: spec.method, Alias: a.alias, Target: a.target, Property: a.property, Many: spec.many}
 		}
 		return of
 	})

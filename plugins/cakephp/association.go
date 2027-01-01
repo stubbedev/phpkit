@@ -13,46 +13,55 @@ const (
 	belongsToManyMethod = "belongsToMany"
 )
 
-type associationKind struct {
+type associationKind uint8
+
+const (
+	belongsTo associationKind = iota
+	hasOne
+	hasMany
+	belongsToMany
+)
+
+type associationSpec struct {
 	method string
 	class  string
 	many   bool
 }
 
-var associationKinds = [...]associationKind{
-	{belongsToMethod, classBelongsTo, false},
-	{hasOneMethod, classHasOne, false},
-	{hasManyMethod, classHasMany, true},
-	{belongsToManyMethod, classBelongsToMany, true},
+var associationKinds = [...]associationSpec{
+	belongsTo:     {belongsToMethod, classBelongsTo, false},
+	hasOne:        {hasOneMethod, classHasOne, false},
+	hasMany:       {hasManyMethod, classHasMany, true},
+	belongsToMany: {belongsToManyMethod, classBelongsToMany, true},
 }
 
 type association struct {
-	kind     *associationKind
+	kind     associationKind
 	alias    string
 	target   string
 	property string
 }
 
-func associationKindOf(method string) (*associationKind, bool) {
-	for i := range associationKinds {
-		if strings.EqualFold(associationKinds[i].method, method) {
-			return &associationKinds[i], true
+func associationKindOf(method string) (associationKind, bool) {
+	for kind, spec := range associationKinds {
+		if strings.EqualFold(spec.method, method) {
+			return associationKind(kind), true
 		}
 	}
-	return nil, false
+	return 0, false
 }
 
-func newAssociation(kind *associationKind, name, className, property string) association {
+func newAssociation(kind associationKind, name, className, property string) association {
 	_, alias := pluginSplit(name)
 	if className == token.TextNone {
 		className = name
 	}
 	if property == token.TextNone {
 		property = alias
-		if !kind.many {
+		if !associationKinds[kind].many {
 			property = singular(alias)
 		}
 		property = underscore(property)
 	}
-	return association{kind: kind, alias: strings.Clone(alias), target: strings.Clone(className), property: strings.Clone(property)}
+	return association{kind: kind, alias: alias, target: className, property: property}
 }
