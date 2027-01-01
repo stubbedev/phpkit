@@ -201,7 +201,7 @@ is given and where it is used. `NameUse.Above` is what a call puts before the na
 `filesystems.disks.` in `Storage::disk('s3')`.
 
 Names follow the files of the session, and other files as they are on disk. A file tells
-with `naming.Extent` what it includes below a prefix, and which names there may be
+with `naming.Said` what it includes below a prefix, and which names there may be
 besides (`Open`), as of `Route::name($prefix)`. Files of packages are `Packaged`: they are
 read once somebody asks for all names, or a name is not found in the project.
 

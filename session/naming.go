@@ -191,23 +191,13 @@ func (n *frameworkNames) addUnanalysed(s *Session, of plugins.Project, analysed 
 		}), nil
 	}
 	for _, code := range n.Code {
-		inspect := func(path string, text naming.Text, use func(*phpfile.File)) error {
+		n.Files = append(n.Files, naming.Files{Kind: code.Kind, Packaged: true, List: list, Read: func(path string, text naming.Text, to *naming.Said) error {
 			src, err := text()
 			if err != nil || !code.In(path, src) {
 				return err
 			}
-			return phpfile.Inspect(path, src, use)
-		}
-		files := naming.Files{Kind: code.Kind, Packaged: true, List: list, Read: func(path string, text naming.Text, add naming.Add) error {
-			return inspect(path, text, func(f *phpfile.File) { code.Read(f, add) })
-		}}
-		if code.Extent != nil {
-			files.Extent = func(path string, text naming.Text) (extent naming.Extent, err error) {
-				err = inspect(path, text, func(f *phpfile.File) { extent = code.Extent(f) })
-				return extent, err
-			}
-		}
-		n.Files = append(n.Files, files)
+			return phpfile.Inspect(path, src, func(f *phpfile.File) { code.Read(f, to) })
+		}})
 	}
 }
 
@@ -425,10 +415,9 @@ func (n *frameworkNames) inCode(f *file, text string) (found fileNames) {
 			})
 		}
 		of := sourceNames{kind: source.Kind, path: f.path}
-		source.Read(opened, of.add)
-		if source.Extent != nil {
-			of.extent = source.Extent(opened)
-		}
+		said := naming.Said{Add: of.add}
+		source.Read(opened, &said)
+		of.extent = said.Extent
 		found.sources = append(found.sources, of)
 	}
 	return found
@@ -442,10 +431,9 @@ func (n *frameworkNames) ofFile(fsys fs.FS, at int, path string) (sourceNames, e
 	source := n.Files[at]
 	return upToDate(n.read, fileSource{at, path}, fsys, path, func() (of sourceNames, err error) {
 		of = sourceNames{kind: source.Kind, path: path, fallback: source.Fallback}
-		text := sync.OnceValues(func() (string, error) { return hostfs.ReadString(fsys, path) })
-		if err = source.Read(path, text, of.add); err == nil && source.Extent != nil {
-			of.extent, err = source.Extent(path, text)
-		}
+		said := naming.Said{Add: of.add}
+		err = source.Read(path, func() (string, error) { return hostfs.ReadString(fsys, path) }, &said)
+		of.extent = said.Extent
 		return of, err
 	})
 }

@@ -139,14 +139,14 @@ func names(p plugins.Project) (naming.Names, error) {
 	}, nil
 }
 
-func inYAML(read func(yaml.Node, naming.Add)) func(string, naming.Text, naming.Add) error {
-	return func(_ string, text naming.Text, add naming.Add) error {
+func inYAML(read func(yaml.Node, naming.Add)) func(string, naming.Text, *naming.Said) error {
+	return func(_ string, text naming.Text, to *naming.Said) error {
 		src, err := text()
 		if err != nil {
 			return err
 		}
 		yaml.Read(src, func(doc yaml.Node) {
-			read(doc, func(name string, at ast.Span) { add(strings.Clone(name), at) })
+			read(doc, func(name string, at ast.Span) { to.Add(strings.Clone(name), at) })
 		})
 		return nil
 	}
@@ -197,7 +197,7 @@ func messages(above string, n yaml.Node, add naming.Add) {
 
 // xliffSources adds what the units of an XLIFF file translate: the name that a unit has, or else
 // its source text.
-func xliffSources(_ string, text naming.Text, add naming.Add) error {
+func xliffSources(_ string, text naming.Text, to *naming.Said) error {
 	src, err := text()
 	if err != nil {
 		return err
@@ -216,12 +216,12 @@ func xliffSources(_ string, text naming.Text, add naming.Add) error {
 			}
 			name, _ := attr(t.attrs, nameAttr)
 			if named = name != token.TextNone; named {
-				add(name, ast.Span{Start: uint32(t.at), End: uint32(s.at)})
+				to.Add(name, ast.Span{Start: uint32(t.at), End: uint32(s.at)})
 			}
 		case elemSource:
 			start := s.at
 			if end := s.next(); !t.empty && !named && end.kind == xmlEnd {
-				add(html.UnescapeString(end.text), ast.Span{Start: uint32(start), End: uint32(start + len(end.text))})
+				to.Add(html.UnescapeString(end.text), ast.Span{Start: uint32(start), End: uint32(start + len(end.text))})
 			}
 		}
 	}

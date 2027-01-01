@@ -293,12 +293,12 @@ func (app *App) addComponents(fsys fs.FS, named *naming.Names) {
 	named.Tags = app.componentTags
 	named.Code = append(named.Code, naming.Code{Kind: naming.Component, In: func(_, src string) bool {
 		return strings.Contains(src, wordComponent) || strings.Contains(src, wordLive)
-	}, Read: func(f *phpfile.File, add naming.Add) {
+	}, Read: func(f *phpfile.File, to *naming.Said) {
 		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 			if decl, ok := symbols.ClassDeclOf(n); ok {
 				if class, declared := f.Declared(decl); declared {
 					if one, ok := componentOf(f, class, decl); ok && c.named(one).name != token.TextNone {
-						add(c.named(one).name, decl.Name.Span())
+						to.Add(c.named(one).name, decl.Name.Span())
 					}
 				}
 			}
@@ -313,10 +313,10 @@ func (app *App) addComponents(fsys fs.FS, named *naming.Names) {
 		if root.namespace != token.TextNone {
 			dir = componentsDir
 		}
-		named.Files = append(named.Files, naming.Files{Kind: naming.Component, Templates: true, List: naming.Listing(fsys, filepath.Join(root.dir, filepath.FromSlash(dir)), componentSuffix), Read: func(path string, _ naming.Text, add naming.Add) error {
+		named.Files = append(named.Files, naming.Files{Kind: naming.Component, Templates: true, List: naming.Listing(fsys, filepath.Join(root.dir, filepath.FromSlash(dir)), componentSuffix), Read: func(path string, _ naming.Text, to *naming.Said) error {
 			if view, ok := root.nameOf(path); ok {
 				if name, ok := c.anonymousOf(view); ok {
-					add(name, ast.Span{})
+					to.Add(name, ast.Span{})
 				}
 			}
 			return nil

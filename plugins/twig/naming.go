@@ -60,9 +60,9 @@ var takings = [...]naming.Taking{
 func (app *App) names(fsys fs.FS) naming.Names {
 	named := naming.Names{Takers: naming.Takers(takings[:]), Shared: []string{variableSelf, variableContext, variableCharset, variableLoop}, Parts: app.parts, Lacking: lacking[:]}
 	for _, root := range app.roots {
-		named.Files = append(named.Files, naming.Files{Kind: naming.View, Templates: true, List: naming.Listing(fsys, root.dir, syntax.Extension), Read: func(path string, _ naming.Text, add naming.Add) error {
+		named.Files = append(named.Files, naming.Files{Kind: naming.View, Templates: true, List: naming.Listing(fsys, root.dir, syntax.Extension), Read: func(path string, _ naming.Text, to *naming.Said) error {
 			if name, ok := root.nameOf(path); ok {
-				add(name, ast.Span{})
+				to.Add(name, ast.Span{})
 			}
 			return nil
 		}})

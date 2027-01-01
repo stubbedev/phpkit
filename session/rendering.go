@@ -371,7 +371,7 @@ func (n *frameworkNames) ofTemplates(paths []string) map[templateName][]string {
 // ofTemplate gives the names that a template is rendered by.
 func (n *frameworkNames) ofTemplate(path string) (names []templateName) {
 	var kind naming.Kind
-	add := func(name string, _ ast.Span) { names = append(names, templateName{kind, name}) }
+	said := naming.Said{Add: func(name string, _ ast.Span) { names = append(names, templateName{kind, name}) }}
 	for i := range n.Files {
 		source := &n.Files[i]
 		if !source.Templates {
@@ -379,7 +379,7 @@ func (n *frameworkNames) ofTemplate(path string) (names []templateName) {
 		}
 		kind = source.Kind
 		// A template has the name of its path, so nothing is read that could fail.
-		_ = source.Read(path, nil, add)
+		_ = source.Read(path, nil, &said)
 	}
 	return names
 }

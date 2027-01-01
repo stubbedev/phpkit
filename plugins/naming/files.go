@@ -36,7 +36,7 @@ func Listing(fsys fs.FS, dir string, extensions ...string) func() ([]string, err
 }
 
 // Variables adds the variables that a .env file sets.
-func Variables(_ string, text Text, add Add) error {
+func Variables(_ string, text Text, to *Said) error {
 	src, err := text()
 	if err != nil {
 		return err
@@ -47,7 +47,7 @@ func Variables(_ string, text Text, add Add) error {
 		name := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(key), envExport))
 		if sets && name != token.TextNone && !strings.HasPrefix(name, envComment) {
 			start := at + uint32(strings.Index(line, name))
-			add(name, ast.Span{Start: start, End: start + uint32(len(name))})
+			to.Add(name, ast.Span{Start: start, End: start + uint32(len(name))})
 		}
 		at += uint32(len(line))
 	}

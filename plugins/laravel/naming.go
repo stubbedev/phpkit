@@ -246,8 +246,8 @@ func (app *App) names(p plugins.Project, templates templateNames) (naming.Names,
 		shippedKeys,
 		translations(shipped).shared().Files(naming.Translation, false, naming.Listing(fsys, shipped, token.TextSourceExtension)),
 		naming.Files{Kind: naming.Environment, List: listed(filepath.Join(root, plugins.EnvironmentFile), filepath.Join(root, envExample)), Read: naming.Variables},
-		naming.Files{Kind: naming.Component, List: func() ([]string, error) { return templates.packaged(fsys, app.installed.Autoload) }, Read: func(path string, text naming.Text, add naming.Add) error {
-			return nameread.InPHP(path, text, func(f *phpfile.File) { templates.inClasses(f, add) })
+		naming.Files{Kind: naming.Component, List: func() ([]string, error) { return templates.packaged(fsys, app.installed.Autoload) }, Read: func(path string, text naming.Text, to *naming.Said) error {
+			return nameread.InPHP(path, text, func(f *phpfile.File) { templates.inClasses(f, to) })
 		}},
 	)
 	named.Files = append(named.Files, templates.files(fsys)...)
@@ -255,13 +255,13 @@ func (app *App) names(p plugins.Project, templates templateNames) (naming.Names,
 }
 
 // saying is what a file says of names, with what is read of them in the ways of Laravel.
-type saying struct{ *nameread.Said }
+type saying struct{ *naming.Said }
 
 // reading finds the names of a kind in a file of PHP.
 type reading func(f *phpfile.File, to saying)
 
 func (r reading) shared() nameread.Reading {
-	return func(f *phpfile.File, to *nameread.Said) { r(f, saying{to}) }
+	return func(f *phpfile.File, to *naming.Said) { r(f, saying{to}) }
 }
 
 // langDirs are the directories with translations: those of the application, and last that of the
@@ -322,7 +322,7 @@ func addedLines(f *phpfile.File, to saying) {
 
 // jsonKeys adds the keys of a file of translations, which are texts themselves. One that is being
 // written has those before the place that is not JSON yet.
-func jsonKeys(_ string, text naming.Text, add naming.Add) error {
+func jsonKeys(_ string, text naming.Text, to *naming.Said) error {
 	src, err := text()
 	if err != nil {
 		return err
@@ -338,7 +338,7 @@ func jsonKeys(_ string, text naming.Text, add naming.Add) error {
 		if err != nil {
 			return nil
 		}
-		add(key.String(), ast.Span{Start: from, End: uint32(read.InputOffset())})
+		to.Add(key.String(), ast.Span{Start: from, End: uint32(read.InputOffset())})
 		if read.SkipValue() != nil {
 			return nil
 		}

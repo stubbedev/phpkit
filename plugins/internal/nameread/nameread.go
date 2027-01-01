@@ -16,71 +16,12 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const separator = token.TextCurrentDir
-
-// Said collects the names that a file gives and what else it says of them.
-type Said struct {
-	Add    naming.Add
-	Extent naming.Extent
-}
-
-// Name adds a name, or what is known of one that is computed. The names of classes are of no kind.
-func (s *Said) Name(w naming.Written, at ast.Span) {
-	if w.Class {
-		return
-	}
-	if w.Computed {
-		s.Open(w.Pattern)
-		return
-	}
-	s.Add(w.Begins, at)
-}
-
-// Names adds each name that an expression may be.
-func (s *Said) Names(all []naming.Written, at ast.Span) {
-	for _, w := range all {
-		s.Name(w, at)
-	}
-}
-
-// Open tells of names that there may be besides.
-func (s *Said) Open(p naming.Pattern) {
-	if !slices.Contains(s.Extent.Open, p) {
-		s.Extent.Open = append(s.Extent.Open, p)
-	}
-}
-
-// Above opens what is below a name.
-func (s *Said) Above(w naming.Written) {
-	if !w.Computed {
-		w.Begins += separator
-	}
-	s.Open(naming.Pattern{Begins: w.Begins})
-}
-
-// Include has the names of another file, or of those in a directory, below a prefix.
-func (s *Said) Include(path string, prefix naming.Written) {
-	if prefix.Computed {
-		s.Open(naming.Pattern{Begins: prefix.Begins})
-		return
-	}
-	s.Extent.Includes = append(s.Extent.Includes, naming.Inclusion{Path: path, Prefix: prefix.Begins})
-}
-
 // Reading finds the names of a kind in a file of PHP.
-type Reading func(f *phpfile.File, to *Said)
-
-func (r Reading) names(f *phpfile.File, add naming.Add) { r(f, &Said{Add: add}) }
-
-func (r Reading) says(f *phpfile.File) naming.Extent {
-	to := Said{Add: func(string, ast.Span) {}}
-	r(f, &to)
-	return to.Extent
-}
+type Reading func(f *phpfile.File, to *naming.Said)
 
 // Code gives the names that code of the project has.
 func (r Reading) Code(kind naming.Kind, in func(path, src string) bool) naming.Code {
-	return naming.Code{Kind: kind, In: in, Read: r.names, Extent: r.says}
+	return naming.Code{Kind: kind, In: in, Read: r}
 }
 
 // Files gives those of files that are not analysed.
@@ -90,14 +31,14 @@ func (r Reading) Files(kind naming.Kind, packaged bool, list func() ([]string, e
 
 // Reader reads files as PHP.
 func (r Reading) Reader() Reader {
-	return func(path string, text naming.Text, to *Said) error {
+	return func(path string, text naming.Text, to *naming.Said) error {
 		return InPHP(path, text, func(f *phpfile.File) { r(f, to) })
 	}
 }
 
 // Beside has the files know the classes that others declare, as Composer finds them.
 func (r Reading) Beside(fsys fs.FS, autoload *composer.Autoload) Reader {
-	return func(path string, text naming.Text, to *Said) error {
+	return func(path string, text naming.Text, to *naming.Said) error {
 		opened := map[string]*phpfile.File{}
 		var errs []error
 		err := InPHP(path, text, func(f *phpfile.File) {
@@ -125,17 +66,15 @@ func (r Reading) Beside(fsys fs.FS, autoload *composer.Autoload) Reader {
 }
 
 // Reader finds the names of a kind in a file of any language.
-type Reader func(path string, text naming.Text, to *Said) error
+type Reader func(path string, text naming.Text, to *naming.Said) error
 
 // Files gives the names of files that are not analysed.
 func (r Reader) Files(kind naming.Kind, packaged bool, list func() ([]string, error)) naming.Files {
-	return naming.Files{Kind: kind, Packaged: packaged, List: list, Read: func(path string, text naming.Text, add naming.Add) error {
-		return r(path, text, &Said{Add: add})
-	}, Extent: r.extent}
+	return naming.Files{Kind: kind, Packaged: packaged, List: list, Read: r}
 }
 
 func (r Reader) extent(path string, text naming.Text) (naming.Extent, error) {
-	to := Said{Add: func(string, ast.Span) {}}
+	to := naming.Said{Add: func(string, ast.Span) {}}
 	err := r(path, text, &to)
 	return to.Extent, err
 }

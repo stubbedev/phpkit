@@ -53,7 +53,7 @@ type attributeRoute struct {
 // attributes finds the names of the routes that the attributes of a file make, those without one as
 // the framework names them. A class has the routes of the methods that it inherits too, below its own
 // prefix, so that those of an abstract class and of what a class extends leave names open.
-func (r routeFiles) attributes(f *phpfile.File, to *nameread.Said) {
+func (r routeFiles) attributes(f *phpfile.File, to *naming.Said) {
 	eachRoute(f, func(route attributeRoute) {
 		if route.name != token.TextNone {
 			to.Add(route.name, route.nameAt)

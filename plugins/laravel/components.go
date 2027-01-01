@@ -134,27 +134,27 @@ func (r templateRoot) add(name string, add naming.Add) {
 // files gives the templates by the names of views and of components.
 func (n templateNames) files(fsys fs.FS) (all []naming.Files) {
 	for _, root := range n.views {
-		all = append(all, naming.Files{Kind: naming.View, Templates: true, List: root.list(fsys), Read: func(path string, _ naming.Text, add naming.Add) error {
+		all = append(all, naming.Files{Kind: naming.View, Templates: true, List: root.list(fsys), Read: func(path string, _ naming.Text, to *naming.Said) error {
 			if name, ok := root.named(path); ok {
-				root.add(name, add)
+				root.add(name, to.Add)
 			}
 			return nil
 		}})
 	}
 	for _, root := range n.components {
-		all = append(all, naming.Files{Kind: naming.Component, Templates: true, List: root.list(fsys), Read: func(path string, _ naming.Text, add naming.Add) error {
+		all = append(all, naming.Files{Kind: naming.Component, Templates: true, List: root.list(fsys), Read: func(path string, _ naming.Text, to *naming.Said) error {
 			if name, ok := root.named(path); ok {
-				root.add(name, add)
+				root.add(name, to.Add)
 				if above, last := lastOf(name); above != token.TextNone && last == componentIndex || doubled(above, last) {
-					root.add(above, add)
+					root.add(above, to.Add)
 				}
 			}
 			return nil
 		}})
 	}
-	return append(all, naming.Files{Kind: naming.Component, Templates: true, List: n.aliased(fsys), Read: func(path string, _ naming.Text, add naming.Add) error {
+	return append(all, naming.Files{Kind: naming.Component, Templates: true, List: n.aliased(fsys), Read: func(path string, _ naming.Text, to *naming.Said) error {
 		for _, alias := range n.aliasesOf(path) {
-			add(alias, ast.Span{})
+			to.Add(alias, ast.Span{})
 		}
 		return nil
 	}})
@@ -216,14 +216,14 @@ func doubled(above, last string) bool {
 }
 
 // inClasses gives the components of the classes that a file declares.
-func (n templateNames) inClasses(f *phpfile.File, add naming.Add) {
+func (n templateNames) inClasses(f *phpfile.File, to *naming.Said) {
 	ast.Walk(f.Tree.Program().Node(), func(node ast.Node) bool {
 		decl, ok := symbols.ClassDeclOf(node)
 		if !ok {
 			return true
 		}
 		if class, named := f.Declared(decl); named && decl.Kind == symbols.Class && !f.Modified(decl.Modifiers, token.TextAbstract) {
-			n.ofClass(class, func(name string) { add(name, decl.Name.Span()) })
+			n.ofClass(class, func(name string) { to.Add(name, decl.Name.Span()) })
 		}
 		return false
 	})

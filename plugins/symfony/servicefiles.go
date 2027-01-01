@@ -45,7 +45,7 @@ func configuresServices(_, src string) bool {
 // builder, as an array that a file of configuration returns, and with #[AsAlias].
 func configuredNames(kind naming.Kind) nameread.Reading {
 	key := map[naming.Kind]string{naming.Service: extension.ServicesKey, naming.Parameter: keyParameters}[kind]
-	return func(f *phpfile.File, to *nameread.Said) {
+	return func(f *phpfile.File, to *naming.Said) {
 		if array, ok := returnedConfig(f, appConfigClass); ok && inConfig(f.Name) {
 			configuredItems(f, array, key, to)
 		}
@@ -132,7 +132,7 @@ func inConfig(path string) bool {
 	return strings.Contains(filepath.ToSlash(path), slash+configDir+slash)
 }
 
-func configuredItems(f *phpfile.File, array ast.Array, key string, to *nameread.Said) {
+func configuredItems(f *phpfile.File, array ast.Array, key string, to *naming.Said) {
 	for _, item := range array.Items().All() {
 		if item.IsNil() || item.Key().IsNil() {
 			continue
@@ -162,10 +162,10 @@ func namesConfigured(kind naming.Kind) nameread.Reader {
 		element, key, inFile = elemParameter, attrKey, parameterNames
 	}
 	code := configuredNames(kind).Reader()
-	return func(path string, text naming.Text, to *nameread.Said) error {
+	return func(path string, text naming.Text, to *naming.Said) error {
 		switch {
 		case isYAML(path):
-			return inYAML(inFile)(path, text, to.Add)
+			return inYAML(inFile)(path, text, to)
 		case strings.HasSuffix(path, token.TextSourceExtension):
 			return code(path, text, to)
 		}

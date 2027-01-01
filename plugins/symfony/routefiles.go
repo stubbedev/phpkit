@@ -105,7 +105,7 @@ func (r routeFiles) configuresPackage(path string) bool {
 	return in
 }
 
-func (r routeFiles) read(path string, text naming.Text, to *nameread.Said) error {
+func (r routeFiles) read(path string, text naming.Text, to *naming.Said) error {
 	if r.configuresPackage(path) {
 		return r.otherRoutes(path, text, to)
 	}
@@ -126,7 +126,7 @@ func (r routeFiles) read(path string, text naming.Text, to *nameread.Said) error
 
 // otherRoutes tells of routes that the configuration of the framework loads in place of those of the
 // kernel.
-func (r routeFiles) otherRoutes(path string, text naming.Text, to *nameread.Said) error {
+func (r routeFiles) otherRoutes(path string, text naming.Text, to *naming.Said) error {
 	src, err := text()
 	if err != nil {
 		return err
@@ -151,7 +151,7 @@ func (r routeFiles) otherRoutes(path string, text naming.Text, to *nameread.Said
 	return nil
 }
 
-func (r routeFiles) yaml(path string, doc yaml.Node, to *nameread.Said) {
+func (r routeFiles) yaml(path string, doc yaml.Node, to *naming.Said) {
 	inEnvironments(doc, func(n yaml.Node) {
 		for _, it := range n.Items {
 			_, routed := it.Value.Get(keyPath)
@@ -179,7 +179,7 @@ func (r routeFiles) yaml(path string, doc yaml.Node, to *nameread.Said) {
 	})
 }
 
-func (r routeFiles) xml(path, src string, to *nameread.Said) {
+func (r routeFiles) xml(path, src string, to *naming.Said) {
 	s := xmlScanner{src: src}
 	for t := s.next(); t.kind != xmlEOF; t = s.next() {
 		if t.kind != xmlStart {
@@ -203,12 +203,12 @@ func (r routeFiles) xml(path, src string, to *nameread.Said) {
 }
 
 // inLocale tells of the routes for one locale, which have it behind their name.
-func inLocale(locale string, to *nameread.Said) {
+func inLocale(locale string, to *naming.Said) {
 	to.Open(naming.Pattern{Ends: keySeparator + locale})
 }
 
 // localized tells of the locales of a path or a prefix that is an array of one for each.
-func localized(f *phpfile.File, x ast.Expr, to *nameread.Said) {
+func localized(f *phpfile.File, x ast.Expr, to *naming.Said) {
 	array, ok := ast.As[ast.Array](x)
 	if !ok {
 		return
@@ -228,7 +228,7 @@ type importedRoutes struct {
 
 // imported has the names of what a file imports below the prefix. Where that cannot be read, there may
 // be any below it.
-func (r routeFiles) imported(of importedRoutes, to *nameread.Said) {
+func (r routeFiles) imported(of importedRoutes, to *naming.Said) {
 	resource, any := of.resource.Begins, naming.Pattern{Begins: of.prefix.Begins}
 	prefixed := of.prefix.Computed || of.prefix.Begins != token.TextNone
 	switch {
@@ -343,7 +343,7 @@ func (r routeFiles) mayConfigure(path, src string) bool {
 
 // php finds the routes that code configures: with the object that a closure or a method is given for that,
 // or as an array that a file returns.
-func (r routeFiles) php(f *phpfile.File, to *nameread.Said) {
+func (r routeFiles) php(f *phpfile.File, to *naming.Said) {
 	if array, ok := returnedConfig(f, routesConfigClass); ok && r.isPHPConfig(f.Name) {
 		r.array(f, array, to)
 	}
@@ -374,7 +374,7 @@ func (r routeFiles) isPHPConfig(path string) bool {
 func mentionsRouter(_, src string) bool { return nameread.Mentions(src, routerWords) }
 
 // ownRouters tells of classes that find routes in their own way.
-func ownRouters(f *phpfile.File, to *nameread.Said) {
+func ownRouters(f *phpfile.File, to *naming.Said) {
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if decl, ok := symbols.ClassDeclOf(n); ok && ownRouter(f, decl) {
 			to.Open(naming.Pattern{})
@@ -401,7 +401,7 @@ func isRouter(f *phpfile.File, name ast.Name) bool {
 	return ok && slices.ContainsFunc(routerClasses, func(router string) bool { return strings.EqualFold(r.Name, router) })
 }
 
-func (r routeFiles) array(f *phpfile.File, array ast.Array, to *nameread.Said) {
+func (r routeFiles) array(f *phpfile.File, array ast.Array, to *naming.Said) {
 	for _, item := range array.Items().All() {
 		if item.IsNil() {
 			continue
@@ -475,7 +475,7 @@ func returnedConfig(f *phpfile.File, class string) (ast.Array, bool) {
 type configuredRoutes struct {
 	*phpfile.File
 	routeFiles
-	to            *nameread.Said
+	to            *naming.Said
 	configurators map[string]bool
 }
 

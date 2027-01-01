@@ -69,9 +69,7 @@ type Code struct {
 	Kind Kind
 	// In tells whether a file may give names, by its path and text.
 	In   func(path, src string) bool
-	Read func(f *phpfile.File, add Add)
-	// Extent tells what else the file says of the names, if any does.
-	Extent func(f *phpfile.File) Extent
+	Read func(f *phpfile.File, to *Said)
 }
 
 // Extent is what a file says of the names of a kind next to those that it gives.
@@ -102,9 +100,7 @@ type Files struct {
 	// List gives the files that there are at the time.
 	List func() ([]string, error)
 	// Read asks for the text of a file only if the names are not those of its path.
-	Read func(path string, text Text, add Add) error
-	// Extent is that of Code.
-	Extent func(path string, text Text) (Extent, error)
+	Read func(path string, text Text, to *Said) error
 	// Packaged tells that these are what packages have. For a Check they are read only if nothing else
 	// has a name.
 	Packaged bool
