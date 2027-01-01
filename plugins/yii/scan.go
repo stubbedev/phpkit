@@ -5,13 +5,11 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/extension"
-	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -31,12 +29,6 @@ var scanWords = [...][]byte{
 	[]byte(hasOneMethod), []byte(hasManyMethod), []byte(functionKeyword + behaviorsMethod), []byte(functionKeyword + findMethod),
 }
 
-func (app *App) scanSources(r *reader, paths []string) {
-	if err := phpfile.Sift(hostfs.NewReader(r.fsys), paths, Reads, func(f *phpfile.File) phpfile.Sum { return app.scan(r, &source{f: f}) }); err != nil {
-		r.fail(err)
-	}
-}
-
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
 	for i := 0; ; i++ {
@@ -53,23 +45,33 @@ func Reads(src []byte) bool {
 	}
 }
 
-// scan gives the sum of what the file has. What else that follows from, as a file that it includes, is read.
-func (app *App) scan(r *reader, src *source) phpfile.Sum {
-	told := codec.Writer()
-	ast.Walk(src.f.Tree.Program().Node(), func(n ast.Node) bool {
+// find reads one file for Discover.
+func find(f *phpfile.File, _ *types.Arena) *findings {
+	includes := false
+	found := opener(func(string) *source {
+		includes = true
+		return nil
+	}).find(f)
+	found.includes = includes
+	return found
+}
+
+func (o opener) find(f *phpfile.File) *findings {
+	found, src := &findings{}, &source{f: f}
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
 		}
-		if class, ok := src.f.Declared(decl); ok {
-			app.classDecl(r, src, class, decl, told)
+		if class, ok := f.Declared(decl); ok {
+			found.classDecl(o, src, class, decl)
 		}
 		return true
 	})
-	return coding.Told(told)
+	return found
 }
 
-func (app *App) classDecl(r *reader, src *source, class string, decl symbols.ClassDecl, told *codec.Codec) {
+func (found *findings) classDecl(o opener, src *source, class string, decl symbols.ClassDecl) {
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {
@@ -84,31 +86,26 @@ func (app *App) classDecl(r *reader, src *source, class string, decl symbols.Cla
 			returned := value{src: src, x: ret.Value()}
 			switch {
 			case strings.EqualFold(name, behaviorsMethod):
-				r.entries(returned, func(e entry) {
-					if behavior, ok := r.classOf(e.value); ok {
-						app.behaviors[strings.Clone(class)] = appendNew(app.behaviors[class], behavior)
-						coding.Tell(told, class, behaviorsMethod, behavior)
+				o.entries(returned, func(e entry) {
+					if behavior, ok := o.classOf(e.value); ok {
+						found.behaviors = append(found.behaviors, foundClass{of: class, class: behavior})
 					}
 				})
 			case strings.EqualFold(name, findMethod):
-				if query, ok := r.built(returned); ok {
-					app.finders[strings.Clone(class)] = strings.Clone(query)
-					app.queries[strings.Clone(query)] = strings.Clone(class)
-					coding.Tell(told, class, findMethod, query)
+				if query, ok := o.built(returned); ok {
+					found.queries = append(found.queries, foundClass{of: class, class: query})
 				}
 			case extension.HasPrefixFold(name, getterPrefix):
-				if rel, ok := r.relation(returned); ok {
-					rel.getter = strings.Clone(name)
-					app.relations[extension.Member{Class: strings.Clone(class), Name: strings.ToLower(name)}] = rel
-					coding.Tell(told, class, name, rel.model)
-					told.Flag(&rel.many)
+				if rel, ok := o.relation(returned); ok {
+					rel.getter = name
+					found.relations = append(found.relations, foundRelation{of: class, relation: rel})
 				}
 			}
 		}
 	}
 }
 
-func (r *reader) relation(v value) (relation, bool) {
+func (o opener) relation(v value) (relation, bool) {
 	f := v.src.f
 	for x := v.x; ; {
 		call, ok := ast.As[ast.MethodCall](x)
@@ -124,7 +121,7 @@ func (r *reader) relation(v value) (relation, bool) {
 		if !many && !f.Is(call.Name(), hasOneMethod) || args.Len() == 0 {
 			return relation{}, false
 		}
-		model, ok := r.text(value{src: v.src, x: args.At(0).Value()})
-		return relation{model: strings.Clone(model), many: many}, ok
+		model, ok := o.text(value{src: v.src, x: args.At(0).Value()})
+		return relation{model: model, many: many}, ok
 	}
 }

@@ -1,0 +1,4 @@
+yii.Behaviors {Class:App\Line Classes:[App\Stamped App\Slugged]}
+yii.Behaviors {Class:App\Order Classes:[App\Stamped App\Trashed]}
+yii.Behaviors {Class:App\Row Classes:[App\Stamped]}
+yii.Relation {Class:App\Order Getter:getLines Model:App\Line Many:true}

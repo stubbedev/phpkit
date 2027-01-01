@@ -44,7 +44,7 @@ func Discover(p plugins.Project) (*App, error) {
 	if yii3 {
 		app.readDefinitions(r, p.Autoload, p.Packages)
 	}
-	app.scanSources(r, p.Sources)
+	app.scan(r, p.Sources)
 	return app, r.close()
 }
 

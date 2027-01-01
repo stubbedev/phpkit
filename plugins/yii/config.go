@@ -47,13 +47,21 @@ type entry struct {
 	value value
 }
 
+// opener gives the source of a file that another one includes, or nil.
+type opener func(path string) *source
+
 type reader struct {
+	opener
 	fsys  fs.FS
 	files map[string]*source
 	err   error
 }
 
-func newReader(fsys fs.FS) *reader { return &reader{fsys: fsys, files: map[string]*source{}} }
+func newReader(fsys fs.FS) *reader {
+	r := &reader{fsys: fsys, files: map[string]*source{}}
+	r.opener = r.open
+	return r
+}
 
 func (r *reader) open(path string) *source {
 	key := hostfs.Key(path)
@@ -159,7 +167,7 @@ func returned(src *source) value {
 	return value{}
 }
 
-func (r *reader) entries(v value, yield func(entry)) {
+func (o opener) entries(v value, yield func(entry)) {
 	if v.src == nil {
 		return
 	}
@@ -176,7 +184,7 @@ func (r *reader) entries(v value, yield func(entry)) {
 			}
 			val := value{src: v.src, x: item.Value()}
 			if item.Unpack() {
-				r.entries(val, yield)
+				o.entries(val, yield)
 				continue
 			}
 			e := entry{value: val}
@@ -188,33 +196,33 @@ func (r *reader) entries(v value, yield func(entry)) {
 	case ast.KindVariable:
 		name := f.Variable(ast.Narrow[ast.Variable](v.x))
 		for _, x := range v.src.vars[name] {
-			r.entries(value{src: v.src, x: x}, yield)
+			o.entries(value{src: v.src, x: x}, yield)
 		}
 		for _, d := range v.src.dims[name] {
 			yield(entry{key: d.path[0], keyed: true, value: value{src: v.src, x: d.value, path: d.path[1:]}})
 		}
 	case ast.KindInclude:
-		r.entries(returned(r.included(v.src, ast.Narrow[ast.Include](v.x))), yield)
+		o.entries(returned(o.included(v.src, ast.Narrow[ast.Include](v.x))), yield)
 	case ast.KindCall:
 		call := ast.Narrow[ast.Call](v.x)
 		if f.Merges(call) {
-			r.arguments(v.src, call.Args(), yield)
+			o.arguments(v.src, call.Args(), yield)
 		}
 	case ast.KindStaticCall:
 		call := ast.Narrow[ast.StaticCall](v.x)
 		if f.Is(call.Name(), mergeMethod) {
-			r.arguments(v.src, call.Args(), yield)
+			o.arguments(v.src, call.Args(), yield)
 		}
 	}
 }
 
-func (r *reader) arguments(src *source, args ast.ArgList, yield func(entry)) {
+func (o opener) arguments(src *source, args ast.ArgList, yield func(entry)) {
 	for _, arg := range args.Args().All() {
-		r.entries(value{src: src, x: arg.Value()}, yield)
+		o.entries(value{src: src, x: arg.Value()}, yield)
 	}
 }
 
-func (r *reader) included(src *source, inc ast.Include) *source {
+func (o opener) included(src *source, inc ast.Include) *source {
 	v, ok := src.f.Eval(inc.Operand())
 	if !ok {
 		return nil
@@ -223,18 +231,18 @@ func (r *reader) included(src *source, inc ast.Include) *source {
 	if !ok {
 		return nil
 	}
-	return r.open(filepath.Join(filepath.Dir(src.f.Name), filepath.FromSlash(p)))
+	return o(filepath.Join(filepath.Dir(src.f.Name), filepath.FromSlash(p)))
 }
 
-func (r *reader) lookup(v value, key string, yield func(value)) {
-	r.entries(v, func(e entry) {
+func (o opener) lookup(v value, key string, yield func(value)) {
+	o.entries(v, func(e entry) {
 		if e.keyed && e.key == key {
 			yield(e.value)
 		}
 	})
 }
 
-func (r *reader) text(v value) (string, bool) {
+func (o opener) text(v value) (string, bool) {
 	if v.src == nil || len(v.path) > 0 {
 		return token.TextNone, false
 	}
@@ -250,19 +258,19 @@ func (r *reader) text(v value) (string, bool) {
 	return class, class != token.TextNone
 }
 
-func (r *reader) classOf(v value) (string, bool) {
-	if class, ok := r.text(v); ok {
+func (o opener) classOf(v value) (string, bool) {
+	if class, ok := o.text(v); ok {
 		return class, true
 	}
 	if v.src != nil && len(v.path) == 0 {
-		if class, ok := r.built(v); ok {
+		if class, ok := o.built(v); ok {
 			return class, true
 		}
 	}
 	class, found := token.TextNone, false
 	for _, key := range [...]string{classKey, legacyClassKey} {
-		r.lookup(v, key, func(c value) {
-			if text, ok := r.text(c); ok {
+		o.lookup(v, key, func(c value) {
+			if text, ok := o.text(c); ok {
 				class, found = text, true
 			}
 		})
@@ -270,7 +278,7 @@ func (r *reader) classOf(v value) (string, bool) {
 	return class, found
 }
 
-func (r *reader) built(v value) (string, bool) {
+func (o opener) built(v value) (string, bool) {
 	f := v.src.f
 	switch v.x.Kind() {
 	case ast.KindNew:
@@ -281,27 +289,27 @@ func (r *reader) built(v value) (string, bool) {
 		if class, ok := f.TypeName(fn.ReturnType()); ok {
 			return class, true
 		}
-		return r.classOf(value{src: v.src, x: fn.Body()})
+		return o.classOf(value{src: v.src, x: fn.Body()})
 	case ast.KindClosure:
 		fn := ast.Narrow[ast.Closure](v.x)
 		if class, ok := f.TypeName(fn.ReturnType()); ok {
 			return class, true
 		}
-		return r.returnedNew(v.src, fn.Body())
+		return o.returnedNew(v.src, fn.Body())
 	case ast.KindStaticCall:
 		call := ast.Narrow[ast.StaticCall](v.x)
 		args := call.Args().Args()
 		method, ok := referenceMethods[f.ClassName(call.Class())]
 		if ok && f.Is(call.Name(), method) && args.Len() == 1 {
-			return r.text(value{src: v.src, x: args.At(0).Value()})
+			return o.text(value{src: v.src, x: args.At(0).Value()})
 		}
 	}
 	return token.TextNone, false
 }
 
-func (r *reader) returnedNew(src *source, body ast.Block) (string, bool) {
+func (o opener) returnedNew(src *source, body ast.Block) (string, bool) {
 	for returned := range ast.Returns(body) {
-		if class, ok := r.built(value{src: src, x: returned.Value()}); ok {
+		if class, ok := o.built(value{src: src, x: returned.Value()}); ok {
 			return class, true
 		}
 	}

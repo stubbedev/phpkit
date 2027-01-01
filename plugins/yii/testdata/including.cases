@@ -1,0 +1,8 @@
+# file times source lines repeated
+composer.json 1 "{\"autoload\": {\"psr-4\": {\"App\\\\\": \"src/\"}}}" 0 ""
+vendor/composer/installed.json 1 "{\"packages\": [{\"name\": \"yiisoft/di\", \"version\": \"1.0.0\", \"install-path\": \"../yiisoft/di\"}]}" 0 ""
+src/Order.php 1 "<?php\nnamespace App;\nclass Order\n{\n    public function behaviors(): array { return require __DIR__ . '/behaviors.php'; }\n    public function getLines() { return $this->hasMany(Line::class, []); }\n}\n" 0 ""
+src/Line.php 1 "<?php\nnamespace App;\n$own = [Lost::class];\nclass Line\n{\n    public function behaviors(): array { return array_merge([Stamped::class, 'slug' => require __DIR__ . '/slugged.php'], $own); }\n}\n" 0 ""
+src/Row.php 1 "<?php\nnamespace App;\nclass Row\n{\n    public function behaviors(): array { return [Stamped::class, ...require __DIR__ . '/missing.php']; }\n}\n" 0 ""
+src/behaviors.php 1 "<?php\nnamespace App;\n$shared = [Stamped::class];\nreturn array_merge($shared, ['soft' => ['class' => Trashed::class]]);\n" 0 ""
+src/slugged.php 1 "<?php\nreturn ['class' => 'App\\Slugged'];\n" 0 ""
