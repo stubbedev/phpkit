@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -182,36 +183,47 @@ func hidden(look codex.Lookup, in codex.Class) bool {
 
 // meansElse looks for a file in which the new name stands for something else: where the file
 // is changed under an import or as the name of another symbol, and in any where PHP takes the
-// global function or constant only as long as the namespace has none.
+// global function or constant only as long as the namespace has none, which writes the new name.
 func (s *Session) meansElse(renamed, was Symbol, out Renaming) error {
-	short := lexer.LastSegment(renamed.Name)
-	for _, path := range s.sorted() {
-		f, err := s.file(path)
-		if err != nil {
-			return err
+	short := Symbol{Kind: renamed.Kind, Name: lexer.LastSegment(renamed.Name)}
+	paths := slices.Sorted(maps.Keys(out.Edits))
+	if renamed.Kind != SymbolClass {
+		var written nameWritten
+		written.add(short.Kind, short.Name)
+		paths = s.having(s.sorted(), func(f *file, text string) bool { return len(out.Edits[f.path]) > 0 || written.in(text) })
+	}
+	taken := make([]bool, len(paths))
+	parallel.For(len(paths), 1, func(int) func(int) {
+		return func(i int) {
+			f, err := s.file(paths[i])
+			taken[i] = err == nil && f.meansElse(renamed, was, short, out.Edits[paths[i]])
 		}
-		edits := out.Edits[path]
-		tree, resolved := f.read()
-		for id, r := range resolved.All() {
-			if namedSymbols[r.Symbol] != renamed.Kind || r.Role != names.Reference {
-				continue
-			}
-			if r.Fallback && renamed.sameName(r.Name) {
-				return takenAt(path)
-			}
-			written := tree.Node(id).Span().Text(f.body.text())
-			first, _, _ := strings.Cut(written, token.TextNamespaceSeparator)
-			if len(edits) > 0 && !was.sameName(r.Name) && (Symbol{Kind: renamed.Kind, Name: short}).sameName(first) {
-				return takenAt(path)
-			}
-		}
-		for _, edit := range edits {
-			if target, ok := resolved.Imported(resolvedSymbols[renamed.Kind], short, edit.Span.Start); ok && !was.sameName(target) {
-				return takenAt(path)
-			}
-		}
+	})
+	if at := slices.Index(taken, true); at >= 0 {
+		return takenAt(paths[at])
 	}
 	return nil
+}
+
+func (f *file) meansElse(renamed, was, short Symbol, edits ast.TextEdits) bool {
+	tree, resolved := f.read()
+	src := f.body.text()
+	for id, r := range resolved.All() {
+		if namedSymbols[r.Symbol] != renamed.Kind || r.Role != names.Reference {
+			continue
+		}
+		if r.Fallback && renamed.sameName(r.Name) {
+			return true
+		}
+		first, _, _ := strings.Cut(tree.Node(id).Span().Text(src), token.TextNamespaceSeparator)
+		if len(edits) > 0 && !was.sameName(r.Name) && short.sameName(first) {
+			return true
+		}
+	}
+	return slices.ContainsFunc(edits, func(edit ast.TextEdit) bool {
+		target, ok := resolved.Imported(resolvedSymbols[renamed.Kind], short.Name, edit.Span.Start)
+		return ok && !was.sameName(target)
+	})
 }
 
 var resolvedSymbols = map[SymbolKind]names.Symbol{SymbolClass: names.Class, SymbolFunction: names.Function, SymbolConstant: names.Constant}
