@@ -2,7 +2,6 @@ package codex
 
 import (
 	"cmp"
-	"iter"
 	"maps"
 	"slices"
 	"strings"
@@ -252,49 +251,7 @@ func (c *Codebase) TakesReferences(method string) bool {
 	return ok || names.supplying
 }
 
-type (
-	hierarchyKey struct{}
-
-	// heir is a class or trait that names another one that it is built on.
-	heir struct {
-		class ClassLike
-		above ask
-		as    kinship
-	}
-
-	// heirs are sorted by the class that they name.
-	heirs []heir
-)
-
-func heirsIn(files ...*File) heirs {
-	classes := 0
-	for _, f := range files {
-		classes += len(f.classes)
-	}
-	found := make(heirs, 0, 2*classes)
-	for _, f := range files {
-		for class := range f.Classes() {
-			for name, as := range class.builtOn {
-				found = append(found, heir{class, ofClass.about(lexer.TrimLeadingSeparator(name)), as})
-			}
-		}
-	}
-	slices.SortFunc(found, func(x, y heir) int { return cmp.Compare(x.above, y.above) })
-	return found
-}
-
-// of gives the classes and traits that name a class to be built on it in one of the ways.
-func (h heirs) of(name string, as kinship) iter.Seq[ClassLike] {
-	return func(yield func(ClassLike) bool) {
-		above := ofClass.about(name)
-		at, _ := slices.BinarySearchFunc(h, above, func(k heir, of ask) int { return cmp.Compare(k.above, of) })
-		for ; at < len(h) && h[at].above == above; at++ {
-			if k := h[at]; k.as&as != 0 && k.class.names(name, k.as) && !yield(k.class) {
-				return
-			}
-		}
-	}
-}
+type hierarchyKey struct{}
 
 func (c ClassLike) names(above string, built kinship) bool {
 	for name, as := range c.builtOn {

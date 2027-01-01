@@ -105,6 +105,7 @@ type work struct {
 	rings    []grouped[uint32]
 	answers  [2][]storedAnswer
 	sums     storedSums
+	heirs    []codex.Heir
 	read     []uint32
 	rendered []storedRendered
 	checked  []storedChecked
@@ -154,6 +155,7 @@ func (w *work) store(s *storing) {
 		store(s, answers)
 	}
 	w.sums.store(s)
+	store(s, w.heirs)
 	store(s, w.read)
 	store(s, w.rendered)
 	store(s, w.checked)
@@ -376,7 +378,12 @@ func (g *Graph) work() *work {
 		}
 		w.rings = append(w.rings, asks)
 	}
-	told := s.codebase.Answers()
+	var files []*codex.File
+	for path := range s.index.Files() {
+		files = append(files, s.codebase.FileVersion(path).Scan)
+	}
+	told := s.codebase.Answers(files)
+	w.heirs = told.BuiltOn
 	for _, of := range told.Extended {
 		w.answers[0] = append(w.answers[0], storedAnswer{class: names.number(of.Class), is: word(of.Is)})
 	}

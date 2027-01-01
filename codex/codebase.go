@@ -84,7 +84,7 @@ type declarations struct {
 	fromParent    [len(memberPasses)][]resolved
 	derived       derived
 	declared      declared
-	lineage       lineage
+	standing      []kin
 	answered      []ask
 }
 
@@ -96,7 +96,7 @@ func New(index *project.Index, version token.Version) *Codebase {
 // NewWithBuiltins creates a codebase on builtins a caller kept from an earlier
 // process, see DecodeBuiltins, instead of scanning them.
 func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
-	d := &declarations{index: index, builtins: builtins, builtinHeirs: sync.OnceValue(func() heirs { return heirsIn(builtins) }), version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
+	d := &declarations{index: index, builtins: builtins, builtinHeirs: sync.OnceValue(func() heirs { return heirsIn([]*File{builtins}) }), version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
 	d.read.Store(&classMap{})
 	return d.view()
 }
@@ -129,7 +129,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 	if !had {
 		c.d.sorted.Store(nil)
 	}
-	c.d.relate(old.file, f)
+	c.d.declared.replace(old.file, f)
 	c.d.dropShadows(old.file)
 	c.d.indexTraitUses(key, old.file, f)
 	if old.table == nil || now.table == nil || !old.table.DeclaresAs(now.table) {
@@ -171,7 +171,7 @@ func (c *Codebase) Remove(path string) []string {
 	}
 	now := c.d.source(path)
 	c.d.forget(standsOver(old, now))
-	c.d.relate(old.file, nil)
+	c.d.declared.replace(old.file, nil)
 	c.d.declared.chosenAnew()
 	delete(c.d.files, key)
 	c.d.sorted.Store(nil)
@@ -189,7 +189,7 @@ func (c *declarations) source(path string) source {
 
 func (c *declarations) indexAliases(old, now source) {
 	if old.numAliases()+now.numAliases() > 0 {
-		c.lineage, c.aliasedTraits = nil, nil
+		c.standing, c.aliasedTraits = nil, nil
 	}
 	for i := range now.numAliases() {
 		c.aliases[now.aliasKey(i)]++

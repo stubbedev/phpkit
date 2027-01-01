@@ -15,7 +15,7 @@ import (
 // that class_alias() gives to each class, until a file declares something else than before.
 type declared struct {
 	lock  sync.Mutex
-	heirs heirs
+	heirs *heirs
 	// methods holds the classes that were asked for by a method, and byMethod all of them, once
 	// so many were asked for that going through all files for each costs more.
 	methods  map[string][]ClassLike
@@ -87,9 +87,16 @@ func (d *declared) heirsOf(files map[string]source) heirs {
 				held = append(held, s.file)
 			}
 		}
-		d.heirs = heirsIn(held...)
+		all := heirsIn(held)
+		d.heirs = &all
 	}
-	return d.heirs
+	return *d.heirs
+}
+
+func (d *declared) goOn(with heirs) {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	d.heirs = &with
 }
 
 func (d *declared) declaring(method string, files map[string]source) []ClassLike {
@@ -155,13 +162,8 @@ func (d *declared) replace(was, is *File) {
 	d.lock.Lock()
 	defer d.lock.Unlock()
 	if d.heirs != nil {
-		d.heirs = slices.DeleteFunc(d.heirs, func(h heir) bool { return h.class.File() == was })
-		if is != nil {
-			for _, h := range heirsIn(is) {
-				at, _ := slices.BinarySearchFunc(d.heirs, h.above, func(k heir, of ask) int { return cmp.Compare(k.above, of) })
-				d.heirs = slices.Insert(d.heirs, at, h)
-			}
-		}
+		now := d.heirs.with(was, is)
+		d.heirs = &now
 	}
 	d.byMethod = methodIndex{}
 	for method, found := range d.methods {

@@ -27,6 +27,8 @@ type Answers struct {
 	Unset      []UnsetAnswer
 	BodiesRead []string
 	SumsUp     Sums
+	// BuiltOn is what the classes of the files name to be built on.
+	BuiltOn []Heir
 }
 
 // NamePair is of two names, of which the second may be none.
@@ -44,8 +46,9 @@ type Sums struct {
 	ByReference, Unset, Accessing []string
 }
 
-// Answers gives what the codebase told, sorted, for another codebase of the same files that is to go on in place of this one.
-func (c *Codebase) Answers() (told Answers) {
+// Answers gives what the codebase, of which these are the files, told, sorted, for another codebase of the same files that is to go on in place of this one.
+func (c *Codebase) Answers(files []*File) (told Answers) {
+	told.BuiltOn = heirsIn(files).all
 	names, unsetting := c.d.memberNames(), c.d.unsetting()
 	for name, by := range names.moved {
 		told.SumsUp.Moved = append(told.SumsUp.Moved, NamePair{name, by.class})
@@ -73,8 +76,8 @@ func (c *Codebase) Answers() (told Answers) {
 	return told
 }
 
-// GoOn has the codebase take answers of another one of the same files for its own.
-func (c *Codebase) GoOn(told Answers) {
+// GoOn has the codebase, of which these are the files, take answers of another one of the same files in this order for its own.
+func (c *Codebase) GoOn(files []*File, told Answers) {
 	names, unsetting := newMemberNames(), &unsetting{unset: setOf(told.SumsUp.Unset), accessed: setOf(told.SumsUp.Accessing)}
 	names.byReference, names.supplying = setOf(told.SumsUp.ByReference), c.d.supplying
 	for _, of := range told.SumsUp.Moved {
@@ -94,6 +97,7 @@ func (c *Codebase) GoOn(told Answers) {
 	for _, key := range told.BodiesRead {
 		c.d.derived.noteRead(key)
 	}
+	c.d.declared.goOn(heirs{files, told.BuiltOn})
 }
 
 func setOf(names []string) map[string]struct{} {

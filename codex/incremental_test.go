@@ -205,6 +205,14 @@ func (w workspace) describe(name string) []string {
 	return describeClass(k)
 }
 
+func (w workspace) files(paths []string) []*codex.File {
+	files := make([]*codex.File, len(paths))
+	for i, path := range paths {
+		files[i] = w.cb.FileVersion(path).Scan
+	}
+	return files
+}
+
 func TestIncrementalInvalidation(t *testing.T) {
 	dir, err := filepath.Abs(incrementalDir)
 	if err != nil {
@@ -231,7 +239,8 @@ func TestIncrementalInvalidation(t *testing.T) {
 		for _, p := range slices.Sorted(maps.Keys(sources)) {
 			later.set(t, p, sources[p], declared)
 		}
-		later.cb.GoOn(incremental.cb.Answers())
+		held := slices.Sorted(maps.Keys(sources))
+		later.cb.GoOn(later.files(held), incremental.cb.Answers(incremental.files(held)))
 		before := later.cb.FileVersion(path)
 		switch op {
 		case opSet:
@@ -259,7 +268,8 @@ func TestIncrementalInvalidation(t *testing.T) {
 		for _, p := range slices.Sorted(maps.Keys(sources)) {
 			fresh.set(t, p, sources[p], declared)
 		}
-		if got, want := later.cb.Answers().SumsUp, fresh.cb.Answers().SumsUp; !reflect.DeepEqual(got, want) {
+		held = slices.Sorted(maps.Keys(sources))
+		if got, want := later.cb.Answers(later.files(held)).SumsUp, fresh.cb.Answers(fresh.files(held)).SumsUp; !reflect.DeepEqual(got, want) {
 			t.Errorf(errSumsDiffer, op, step[1], got, want)
 		}
 		for _, name := range append(slices.Sorted(maps.Keys(declared)), builtins...) {

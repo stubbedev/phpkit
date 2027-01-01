@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
@@ -298,16 +299,21 @@ func unlikeKeys[V comparable](x, y map[string]V) []string {
 // ceased to be. A class that is declared by the name of an alias takes what is built on that from
 // the class that the alias stands for.
 func (d *difference) kin(was, is *File) {
-	x, y := was.kin(nil), is.kin(nil)
+	x, y := was.kin(), is.kin()
 	var hidden []ask
 	if len(d.classes) > 0 {
 		held := d.d.lineageOf()
-		for _, k := range held {
-			if k.as == standingFor && d.isOther(k.below) && len(held.under(k.below)) > 0 {
+		for _, k := range held.standing {
+			if !d.isOther(k.below) {
+				continue
+			}
+			for range held.under(k.below) {
 				hidden = append(hidden, k.below)
+				break
 			}
 		}
 	}
+	all := sync.OnceValue(func() []kin { return d.d.lineageOf().all() })
 	above := func(as kinship, asked question) {
 		classes := map[ask]struct{}{}
 		for _, alias := range hidden {
@@ -321,7 +327,7 @@ func (d *difference) kin(was, is *File) {
 		if len(classes) == 0 {
 			return
 		}
-		d.d.lineageOf().over(classes, as)
+		over(all(), classes, as)
 		for class := range classes {
 			d.add(asked.of(class))
 		}
@@ -371,7 +377,7 @@ func (l lineage) descend(classes []ask, visit func(class ask, adapts bool) bool)
 		}
 	}
 	for i := 0; i < len(classes); i++ {
-		for _, k := range l.under(classes[i]) {
+		for k := range l.under(classes[i]) {
 			if _, known := seen[k.below]; known {
 				continue
 			}
