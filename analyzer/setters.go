@@ -27,6 +27,8 @@ type setterWalk struct {
 	untold  codex.BodyFlags
 	through []codex.Member
 	writes  []setterWrite
+	// back tells that a method led back to itself.
+	back bool
 }
 
 type fluentCall struct {
@@ -41,7 +43,12 @@ type propertyWrites struct {
 	property string
 	untold   codex.BodyFlags
 	visited  []codex.Member
+	// named is told of each body that does not write the property, where there is one to tell.
+	named func(body codex.Body, callees calleeWrites)
 }
+
+// setterReader reads the bodies for what a setter leaves in its object.
+func (a *Analyzer) setterReader() codex.BodyReader { return &a.readers[AskSetters] }
 
 func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *scope) {
 	walk := &a.setterWalk
@@ -56,7 +63,7 @@ func (a *Analyzer) setterCalled(object string, d declared, args []argument, s *s
 
 func (w *setterWalk) begin(a *Analyzer, k codex.Class) {
 	w.a, w.class, w.untold = a, k, a.setterUntold(k)
-	w.through, w.writes = w.through[:0], w.writes[:0]
+	w.through, w.writes, w.back = w.through[:0], w.writes[:0], false
 }
 
 func (w *setterWalk) follow(look codex.Lookup) {
@@ -70,37 +77,39 @@ func (w *setterWalk) follow(look codex.Lookup) {
 func (w *setterWalk) collect(look codex.Lookup) bool {
 	m := look.Member()
 	w.a.readsTwin(m.File())
-	if m.Flags()&symbols.Static != 0 || m.Body(w.a).Flags()&w.untold != 0 || slices.Contains(w.through, m) || w.a.writesHooked(w.class, m) {
+	body := m.Body(w.a.setterReader())
+	again := slices.Contains(w.through, m)
+	w.back = w.back || again
+	if again || m.Flags()&symbols.Static != 0 || body.Flags()&w.untold != 0 || writesHooked(w.class, body) {
 		return false
 	}
-	callees := w.a.calleeWritesOf(w.class, look)
+	callees := w.a.calleeWritesOf(w.class, look, body)
 	if callees.unknown() {
 		return false
 	}
-	for stored := range m.Body(w.a).Stores() {
+	for stored := range body.Stores() {
 		if w.a.ownProperty(w.class, look, stored.Property) && !callees.writes(stored.Property) && !w.a.laterWritten(w.class, look, stored.Property, w.untold, codex.Member{}) {
 			w.writes = append(w.writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
 	w.through = append(w.through, m)
 	if !m.Returned(w.a).This() && w.a.returnsThisOn(w.class, look, nil) {
-		for passed := range m.Body(w.a).PassesThroughChain() {
-			if !w.pass(look, passed, callees) {
+		for passed := range body.PassesThroughChain() {
+			if !w.pass(look, body, passed, callees) {
 				return false
 			}
 		}
 		return true
 	}
-	for passed := range m.Body(w.a).Passes() {
-		if !w.pass(look, passed, callees) {
+	for passed := range body.Passes() {
+		if !w.pass(look, body, passed, callees) {
 			return false
 		}
 	}
 	return true
 }
 
-func (w *setterWalk) pass(caller codex.Lookup, passed codex.Passed, callees calleeWrites) bool {
-	m := caller.Member()
+func (w *setterWalk) pass(caller codex.Lookup, body codex.Body, passed codex.Passed, callees calleeWrites) bool {
 	called, ok := w.a.methodCalledFrom(w.class, caller, passed.Method)
 	if !ok || passed.Arg >= called.Member().NumParams() {
 		return true
@@ -112,7 +121,7 @@ func (w *setterWalk) pass(caller codex.Lookup, passed codex.Passed, callees call
 	w.follow(called)
 	kept := w.writes[:mark]
 	for _, write := range w.writes[mark:] {
-		if write.param == passed.Arg && !w.a.writesNamed(m, write.property) && !callees.writes(write.property) && !w.a.laterWritten(w.class, caller, write.property, w.untold, called.Member()) {
+		if write.param == passed.Arg && !writesNamed(body, write.property) && !callees.writes(write.property) && !w.a.laterWritten(w.class, caller, write.property, w.untold, called.Member()) {
 			kept = append(kept, setterWrite{property: write.property, param: passed.Param})
 		}
 	}
@@ -152,7 +161,7 @@ func (a *Analyzer) setterUntold(k codex.Class) codex.BodyFlags {
 
 func (a *Analyzer) handsThisOut(k codex.Class) bool {
 	handsOut := func(m codex.Member) bool {
-		return m.Kind() == symbols.Method && m.Body(a).Flags()&codex.HandsThisOut != 0
+		return m.Kind() == symbols.Method && m.Body(a.setterReader()).Flags()&codex.HandsThisOut != 0
 	}
 	for look := range k.Members() {
 		if handsOut(look.Member()) {
@@ -172,7 +181,7 @@ func (a *Analyzer) handsThisOut(k codex.Class) bool {
 func (a *Analyzer) laterWritten(k codex.Class, caller codex.Lookup, property string, untold codex.BodyFlags, writer codex.Member) bool {
 	m := caller.Member()
 	a.readsTwin(m.File())
-	for name := range m.Body(a).CallsAnywhere() {
+	for name := range m.Body(a.setterReader()).CallsAnywhere() {
 		called, ok := a.methodCalledFrom(k, caller, name)
 		if !ok || called.Member() != writer && (&propertyWrites{a: a, class: k, property: property, untold: untold}).in(called) {
 			return true
@@ -268,10 +277,18 @@ func (w *propertyWrites) in(look codex.Lookup) bool {
 		return false
 	}
 	w.visited = append(w.visited, m)
-	if m.Body(w.a).Flags()&w.untold != 0 || look.Abstract() || m.Origin() != codex.Declared || w.a.writesHooked(w.class, m) || w.a.writesNamed(m, w.property) || w.a.calleeWritesOf(w.class, look).writes(w.property) {
+	body := m.Body(w.a.setterReader())
+	if body.Flags()&w.untold != 0 || look.Abstract() || m.Origin() != codex.Declared || writesHooked(w.class, body) || writesNamed(body, w.property) {
 		return true
 	}
-	for name := range m.Body(w.a).CallsAnywhere() {
+	callees := w.a.calleeWritesOf(w.class, look, body)
+	if callees.writes(w.property) {
+		return true
+	}
+	if w.named != nil {
+		w.named(body, callees)
+	}
+	for name := range body.CallsAnywhere() {
 		called, ok := w.a.methodCalledFrom(w.class, look, name)
 		if !ok || w.in(called) {
 			return true
@@ -280,8 +297,8 @@ func (w *propertyWrites) in(look codex.Lookup) bool {
 	return false
 }
 
-func (a *Analyzer) writesNamed(m codex.Member, property string) bool {
-	for name := range m.Body(a).WritesAnywhere() {
+func writesNamed(body codex.Body, property string) bool {
+	for name := range body.WritesAnywhere() {
 		if name == property {
 			return true
 		}
@@ -289,8 +306,8 @@ func (a *Analyzer) writesNamed(m codex.Member, property string) bool {
 	return false
 }
 
-func (a *Analyzer) writesHooked(k codex.Class, m codex.Member) bool {
-	for name := range m.Body(a).WritesAnywhere() {
+func writesHooked(k codex.Class, body codex.Body) bool {
+	for name := range body.WritesAnywhere() {
 		if look, ok := k.Property(name); ok && look.Member().Stated()&codex.HookedProperty != 0 {
 			return true
 		}

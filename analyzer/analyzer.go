@@ -186,6 +186,7 @@ type Analyzer struct {
 	receiversHeld    []ast.NodeID
 	kindsApart       map[taking]kindsApart
 	methodUses       methodUses
+	readers          [AskInferred]answerReader
 	declaredNames    numbering
 	propertyNames    propertyNames
 	useNames         numbering
@@ -361,6 +362,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, quietnesses: map[calledBody]quietness{}, handedDown: map[inheritedCheck][]codex.Lookup{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, shared: cfg.Inferences, asks: asks{tell: cfg.Asked, told: map[fileAsk]struct{}{}}, loaded: map[string]Input{}, bodiless: map[*codex.File]struct{}{}, leastTwins: leastTwins, extenders: cfg.Extenders,
 	}
+	a.readers = newAnswerReaders(a)
 	a.normalize(a.arena)
 	a.normalize(a.recording.staged)
 	if a.lend = cfg.Lend; a.lend == nil {

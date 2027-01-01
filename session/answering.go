@@ -31,39 +31,52 @@ func (s *Session) newAnswering(versions int) (*answering, error) {
 	return &answering{s, in}, err
 }
 
-// answered are the bodies of a file that a new version has otherwise, with what others learn from them.
+// answered are the bodies of a file that a new version has otherwise, with what others learn from them by each of the asks that
+// any file had.
 type answered struct {
 	*answering
 	both []codex.Rewritten
-	was  []analyzer.BodyAnswers
-	// asked are what the last answers rest on.
+	asks []learned
+}
+
+// learned is what one of the asks gives of each body, and what the last answers rest on.
+type learned struct {
+	ask   analyzer.Ask
+	was   []analyzer.BodyAnswers
 	asked *codex.Asks
 	told  []analyzer.Asked
 }
 
 // before finds the answers of the version that the session still has, or gives nothing where nobody asked for them.
 func (a *answering) before(place uint32, r *codex.Rewriting) *answered {
-	if a == nil || !a.s.asked.answers(place) {
+	if a == nil {
+		return nil
+	}
+	asked := a.s.asked.answered(place)
+	if len(asked) == 0 {
 		return nil
 	}
 	both := r.Both()
 	if len(both) == 0 || len(both) > mostBodiesAnswered {
 		return nil
 	}
-	of := &answered{answering: a, both: both}
-	of.was = of.answers(func(one codex.Rewritten) codex.Member { return one.Was }, func(analyzer.Asked) {})
+	of := &answered{answering: a, both: both, asks: make([]learned, len(asked))}
+	for i, ask := range asked {
+		of.asks[i].ask = ask
+		of.asks[i].was = of.answers(&of.asks[i], func(one codex.Rewritten) codex.Member { return one.Was }, func(analyzer.Asked) {})
+	}
 	return of
 }
 
-func (a *answered) answers(version func(codex.Rewritten) codex.Member, asked func(analyzer.Asked)) []analyzer.BodyAnswers {
-	a.asked = codex.NewAsks()
-	a.in.Asks, a.s.answering = a.asked, asked
+func (a *answered) answers(l *learned, version func(codex.Rewritten) codex.Member, asked func(analyzer.Asked)) []analyzer.BodyAnswers {
+	l.asked = codex.NewAsks()
+	a.in.Asks, a.s.answering = l.asked, asked
 	defer func() { a.s.answering = nil }()
 	by := a.s.pool.take()
 	defer a.s.pool.put(by)
 	all := make([]analyzer.BodyAnswers, len(a.both))
 	for i, one := range a.both {
-		all[i] = by.Answers(a.in, one.Class, version(one))
+		all[i] = by.Answers(a.in, l.ask, one.Class, version(one))
 	}
 	return all
 }
@@ -71,43 +84,47 @@ func (a *answered) answers(version func(codex.Rewritten) codex.Member, asked fun
 // alike finds the answers of the new version, and gives what who asks one of them may learn otherwise. That is not known
 // where the answers rest on what is inferred from a file that the renewal has.
 func (a *answered) alike(r *renewal, rewriting *codex.Rewriting) map[analyzer.Ask]codex.Changed {
-	anew := false
-	is := a.answers(func(one codex.Rewritten) codex.Member { return one.Is }, func(asked analyzer.Asked) {
-		anew = anew || asked.Ask == analyzer.AskInferred && r.infers(a.s, asked.Of) || r.infers(a.s, asked.By)
-		if asked.By == token.TextNone {
-			a.told = append(a.told, asked)
-		}
-	})
-	if anew {
-		return nil
-	}
 	changed := map[analyzer.Ask]codex.Changed{}
-	for _, ask := range analyzer.Answered {
-		changed[ask] = a.s.codebase.ChangedBodiesBut(rewriting, func(was, now codex.Member) bool {
+	for i := range a.asks {
+		l, anew := &a.asks[i], false
+		is := a.answers(l, func(one codex.Rewritten) codex.Member { return one.Is }, func(asked analyzer.Asked) {
+			anew = anew || asked.Ask == analyzer.AskInferred && r.infers(a.s, asked.Of) || r.infers(a.s, asked.By)
+			if asked.By == token.TextNone {
+				l.told = append(l.told, asked)
+			}
+		})
+		if anew {
+			continue
+		}
+		changed[l.ask] = a.s.codebase.ChangedBodiesBut(rewriting, func(was, now codex.Member) bool {
 			at := slices.IndexFunc(a.both, func(one codex.Rewritten) bool { return one.Was == was && one.Is == now })
-			return at >= 0 && a.was[at].SameTo(ask, is[at])
+			return at >= 0 && l.was[at].SameTo(is[at])
 		})
 	}
 	return changed
 }
 
-// restOn has files that are not analysed again rest on what the new answers do.
-func (a *answered) restOn(files []uint32) {
-	for _, id := range files {
-		f := &a.s.files[id]
-		f.asks.Add(a.asked)
-		for _, asked := range a.told {
-			a.s.keepAsk(&a.s.asked.by[asked.Asker][asked.Ask], f.path, asked.Of)
+// restOn has files that are not analysed again rest on what the new answers do to what they asked.
+func (a *answered) restOn(files map[analyzer.Ask][]uint32) {
+	for i := range a.asks {
+		l := &a.asks[i]
+		for _, id := range files[l.ask] {
+			f := &a.s.files[id]
+			f.asks.Add(l.asked)
+			for _, asked := range l.told {
+				a.s.keepAsk(&a.s.asked.by[asked.Asker][asked.Ask], f.path, asked.Of)
+			}
 		}
 	}
 }
 
-// answers tells whether a file asked another one what analyzer.BodyAnswers has.
-func (a *askedFor) answers(of uint32) bool {
+// answered gives those of analyzer.Answered that a file was asked.
+func (a *askedFor) answered(of uint32) (asks []analyzer.Ask) {
 	for _, question := range analyzer.Answered {
 		for range a.by[analyzer.Analysis][question].asking(of) {
-			return true
+			asks = append(asks, question)
+			break
 		}
 	}
-	return false
+	return asks
 }

@@ -20,7 +20,7 @@ const (
 	writesReceiver
 )
 
-type lentWrites func(k codex.Class, method codex.Lookup) calleeWrites
+type lentWrites func(k codex.Class, method codex.Lookup, body codex.Body) calleeWrites
 
 type ownUse struct {
 	properties propertySet
@@ -621,14 +621,13 @@ func (a *Analyzer) parentMethod(class codex.Class, caller codex.Lookup, name str
 	return parent.Method(name)
 }
 
-func (a *Analyzer) bodyWrites(w *ownUse, class codex.Class, look codex.Lookup, lent lentWrites) []string {
-	body := look.Member().Body(a)
+func (a *Analyzer) bodyWrites(w *ownUse, class codex.Class, look codex.Lookup, body codex.Body, lent lentWrites) []string {
 	w.unknown = w.unknown || body.Flags()&codex.WritesAnyProperty != 0
 	w.properties = a.withProperties(w.properties, body.Writes())
 	if !body.LendsProperties() {
 		return nil
 	}
-	callees := lent(class, look)
+	callees := lent(class, look, body)
 	w.unknown = w.unknown || callees.unnamed
 	w.properties = a.withProperties(w.properties, slices.Values(callees.lent))
 	return callees.lent

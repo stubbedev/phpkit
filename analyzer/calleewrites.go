@@ -45,9 +45,9 @@ func (c calleeWrites) writes(property string) bool {
 	return c.unknown() || slices.Contains(c.lent, property)
 }
 
-func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites {
+func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup, body codex.Body) calleeWrites {
 	m := look.Member()
-	if !m.Body(a).LendsProperties() && !m.CallsNamedClass(a) {
+	if !body.LendsProperties() && !m.CallsNamedClass(a) {
 		return calleeWrites{}
 	}
 	a.readsTwin(m.File())
@@ -55,20 +55,19 @@ func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites
 	if c, ok := a.calleeWrites[key]; ok {
 		return c
 	}
-	c := a.walkCallees(k, look)
+	c := a.walkCallees(k, look, body)
 	a.calleeWrites[key] = c
 	return c
 }
 
-func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup) calleeWrites {
+func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup, body codex.Body) calleeWrites {
 	if !a.followable(look.Member().File()) {
 		return calleeWrites{unnamed: true}
 	}
-	return a.calleeWritesOf(k, look)
+	return a.calleeWritesOf(k, look, body)
 }
 
-func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
-	m := look.Member()
+func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup, body codex.Body) calleeWrites {
 	site, ok := a.methodSite(k, look)
 	if !ok {
 		return calleeWrites{unnamed: true}
@@ -80,7 +79,7 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 		} else if ok && a.callsOwnMethod(site, call) {
 			c.named = addName(c.named, call.Name().Span().Text(site.src.Text))
 		}
-		if !c.unnamed && m.Body(a).LendsProperties() {
+		if !c.unnamed && body.LendsProperties() {
 			c.unnamed = !a.lentToCall(site, n, func(property string) { c.lent = addName(c.lent, property) })
 		}
 		return !c.unnamed

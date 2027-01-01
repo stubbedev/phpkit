@@ -17,12 +17,45 @@ const (
 	AskDeepDemands
 	AskStatics
 	AskFollowed
+	// AskSeenWrites, AskOwnWrites, AskDeclaredWrites and AskOnlyReads ask for what a method and those that it calls do to its
+	// object, of which BodyAnswers tells too. What the bodies do is all that such an answer rests on.
+	AskSeenWrites
+	AskOwnWrites
+	AskDeclaredWrites
+	AskOnlyReads
+	// AskSetters asks for the properties that hold an argument of the method after it, and for those that it may write.
+	AskSetters
 	// AskInferred asks for what is inferred from the bodies.
 	AskInferred
 )
 
 // AskPart is what asks for a part of what the bodies do.
 func AskPart(part codex.BodyPart) Ask { return Ask(part) }
+
+// RestsOnWork tells whether the answer is another one only where codex.BodyEffects of a body is.
+func (a Ask) RestsOnWork() bool { return a >= AskSeenWrites && a <= AskSetters }
+
+// answerReader reads what bodies do for the answer to an ask, where an analysis asks that. What is inferred rests on all that
+// the bodies do.
+type answerReader struct {
+	a   *Analyzer
+	ask Ask
+}
+
+func (r *answerReader) ReadsBodies(of *codex.File, part codex.BodyPart) {
+	if part == codex.BodyEffects && r.a.asks.asker == Analysis {
+		r.a.ask(of, r.ask)
+		return
+	}
+	r.a.ReadsBodies(of, part)
+}
+
+func newAnswerReaders(a *Analyzer) (readers [AskInferred]answerReader) {
+	for ask := range readers {
+		readers[ask] = answerReader{a, Ask(ask)}
+	}
+	return readers
+}
 
 // Asker is what of a file rests on what it asks for.
 type Asker uint8

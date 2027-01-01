@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -14,11 +15,19 @@ import (
 const mostHeirsAnswered = 16
 
 // Answered are the asks to which BodyAnswers may tell that two versions of a body answer alike.
-var Answered = [...]Ask{AskDemands, AskDeepDemands, AskStatics, AskFollowed}
+var Answered = [...]Ask{AskDemands, AskDeepDemands, AskStatics, AskFollowed, AskSeenWrites, AskOwnWrites, AskDeclaredWrites, AskOnlyReads, AskSetters}
 
-// BodyAnswers are what the code that calls a function or method learns from its body, for each class that has the method.
-// They stay valid after the analyzer goes on.
+// usesAnswered are the uses that files ask of each other for, limited to what one file tells of its own calls where that is
+// how they ask.
+var usesAnswered = [...]struct {
+	kind    ownUseKind
+	limited bool
+}{{propertiesSeenWritten, true}, {propertiesWritten, false}, {propertiesWritten, true}, {propertiesDeclaredWritten, false}, {onlyReading, false}}
+
+// BodyAnswers are what the code that calls a function or method learns from its body by one ask, for each class that has the
+// method. They stay valid after the analyzer goes on.
 type BodyAnswers struct {
+	ask  Ask
 	all  []bodyAnswer
 	sure bool
 }
@@ -33,6 +42,30 @@ type bodyAnswer struct {
 	demandsApart, followedApart bool
 	statics                     staticAnswer
 	followed                    types.Type
+	uses                        []useAnswer
+	setter                      setterAnswer
+}
+
+// setterAnswer is what a method leaves in the properties of its object, and what it may write there, for who knows the object
+// itself and for who knows more below a property. HandsOut is codex.HandsThisOut, which counts for all methods of the class.
+type setterAnswer struct {
+	writes         []setterWrite
+	written        [2]namedWrites
+	handsOut, back bool
+}
+
+// namedWrites are all properties that a method may write, where these are known.
+type namedWrites struct {
+	named   []string
+	unknown bool
+}
+
+// useAnswer is a methodUse, and whether others may find another one.
+type useAnswer struct {
+	properties, replaced    []string
+	escapes, unknown        bool
+	bodies                  codex.BodyFlags
+	lends, givesThis, apart bool
 }
 
 type demandsAnswer struct {
@@ -61,25 +94,26 @@ type touchedNamed struct {
 	effect                   writeEffect
 }
 
-// Answers gives what who calls a function, or a method of a class, learns from its body. What the analyzer asks for that is
-// asked by the file of the input, which is to be one that has no code.
-func (a *Analyzer) Answers(in Input, class string, m codex.Member) BodyAnswers {
+// Answers gives what who calls a function, or a method of a class, learns from its body by one of the asks in Answered. What
+// the analyzer asks for that is asked by the file of the input, which is to be one that has no code.
+func (a *Analyzer) Answers(in Input, ask Ask, class string, m codex.Member) BodyAnswers {
 	a.arena.Reset()
 	a.begin(in)
 	defer a.leaveFile()
-	runs, known := a.runsOf(class, m)
+	runs, known := a.runsOf(ask, class, m)
 	if !known {
 		return BodyAnswers{}
 	}
 	all := make([]bodyAnswer, len(runs))
 	for i, d := range runs {
-		all[i] = a.answerOf(d)
+		all[i] = a.answerOf(ask, d)
 	}
-	return BodyAnswers{all, true}
+	return BodyAnswers{ask, all, true}
 }
 
-// runsOf gives a body as each class runs it that has it.
-func (a *Analyzer) runsOf(class string, m codex.Member) ([]declared, bool) {
+// runsOf gives a body as each class runs it that has it. For what it does to its object that is also as those do that have
+// another one in place of it, which may call it as that of their parent.
+func (a *Analyzer) runsOf(ask Ask, class string, m codex.Member) ([]declared, bool) {
 	if class == token.TextNone {
 		return []declared{{member: m, kind: FunctionCall, ok: true}}, a.cb.OnlyFunction(m.Name())
 	}
@@ -91,17 +125,107 @@ func (a *Analyzer) runsOf(class string, m codex.Member) ([]declared, bool) {
 	if !all || len(heirs) > mostHeirsAnswered {
 		return nil, false
 	}
+	look, ok := k.Method(m.Name())
+	if !ok || look.Member() != m {
+		return nil, false
+	}
 	var runs []declared
 	for _, k := range append(slices.Clip(heirs), k) {
-		if look, ok := k.Method(m.Name()); ok && look.Member() == m {
+		if own, ok := k.Method(m.Name()); ok && own.Member() == m {
+			runs = append(runs, declaredOf(k, own))
+		} else if ask.RestsOnWork() {
 			runs = append(runs, declaredOf(k, look))
 		}
 	}
-	return runs, len(runs) > 0
+	return runs, true
 }
 
-func (a *Analyzer) answerOf(d declared) (is bodyAnswer) {
-	is.class = className(d.class)
+func (a *Analyzer) answerOf(ask Ask, d declared) bodyAnswer {
+	is := bodyAnswer{class: className(d.class)}
+	switch ask {
+	case AskDemands, AskDeepDemands:
+		a.answerDemands(&is, d)
+	case AskStatics:
+		is.statics = a.staticAnswerOf(d)
+	case AskFollowed:
+		a.followedBack = false
+		if t := a.followed(d); !t.IsNil() {
+			is.followed = keptApart(t)
+		}
+		is.followedApart = a.followedBack
+	case AskSetters:
+		if d.kind != FunctionCall {
+			is.setter = a.setterAnswerOf(d)
+		}
+	default:
+		is.uses = a.learnedUses(ask, d)
+	}
+	return is
+}
+
+// learnedUses gives what a method does to its object as the ask tells of it, and nothing for a function.
+func (a *Analyzer) learnedUses(ask Ask, d declared) (uses []useAnswer) {
+	if d.kind == FunctionCall {
+		return nil
+	}
+	w := &a.methodUses
+	for _, one := range usesAnswered {
+		if useQuestions[one.kind] != ask {
+			continue
+		}
+		asked := useAsk{kind: one.kind}
+		if one.limited {
+			asked.in = a.file
+		}
+		w.reset()
+		w.answering = d.member.File()
+		use := w.found[a.useOf(d.class, d.look, asked)]
+		uses = append(uses, useAnswer{keptNames(use.properties.all()), keptNames(use.replaced.all()), use.escapes, use.unknown, use.bodies, use.lends, use.givesThis, w.apart})
+	}
+	w.reset()
+	return uses
+}
+
+func (a *Analyzer) setterAnswerOf(d declared) setterAnswer {
+	walk := &a.setterWalk
+	walk.begin(a, d.class)
+	walk.follow(d.look)
+	return setterAnswer{
+		writes: setterWritesCloned(walk.writes), back: walk.back, handsOut: d.member.Body(a.setterReader()).Flags()&codex.HandsThisOut != 0,
+		written: [...]namedWrites{a.namedWritesOf(d, walk.untold), a.namedWritesOf(d, walk.untold|codex.RunsOutside)},
+	}
+}
+
+func setterWritesCloned(writes []setterWrite) []setterWrite {
+	writes = slices.Clone(writes)
+	for i := range writes {
+		writes[i].property = strings.Clone(writes[i].property)
+	}
+	return writes
+}
+
+// namedWritesOf has the walk look for a property without a name, which finds only what may write any.
+func (a *Analyzer) namedWritesOf(d declared, untold codex.BodyFlags) (is namedWrites) {
+	walk := propertyWrites{a: a, class: d.class, untold: untold, named: func(body codex.Body, callees calleeWrites) {
+		is.named = slices.AppendSeq(append(is.named, callees.lent...), body.WritesAnywhere())
+	}}
+	if walk.in(d.look) {
+		return namedWrites{unknown: true}
+	}
+	is.named = keptNames(slices.Values(is.named))
+	return is
+}
+
+// keptNames gives each name once and sorted, to last longer than what it is from.
+func keptNames(all iter.Seq[string]) []string {
+	names := slices.Compact(slices.Sorted(all))
+	for i, name := range names {
+		names[i] = strings.Clone(name)
+	}
+	return names
+}
+
+func (a *Analyzer) answerDemands(is *bodyAnswer, d declared) {
 	is.demands[0].whole = true
 	if site, ok := a.siteFor(d, AskDemands); ok {
 		alone, cut := a.walkedDemands(d, site, nil)
@@ -116,13 +240,6 @@ func (a *Analyzer) answerOf(d declared) (is bodyAnswer) {
 		is.demands[depth] = demandsAnswer{asked, a.returnsSurely(d, walked), walked.cut == cutsNothing}
 		is.demandsApart = is.demandsApart || walked.cut == cutsBack
 	}
-	is.statics = a.staticAnswerOf(d)
-	a.followedBack = false
-	if t := a.followed(d); !t.IsNil() {
-		is.followed = keptApart(t)
-	}
-	is.followedApart = a.followedBack
-	return is
 }
 
 func apartDemands(all []demanded) []demanded {
@@ -162,21 +279,23 @@ func (a *Analyzer) staticAnswerOf(d declared) (is staticAnswer) {
 	return is
 }
 
-// SameTo tells whether other answers are the same to who asked this.
-func (b BodyAnswers) SameTo(ask Ask, other BodyAnswers) bool {
-	return b.sure && other.sure && slices.EqualFunc(b.all, other.all, func(x, y bodyAnswer) bool {
+// SameTo tells whether other answers are the same to who asked.
+func (b BodyAnswers) SameTo(other BodyAnswers) bool {
+	return b.ask == other.ask && b.sure && other.sure && slices.EqualFunc(b.all, other.all, func(x, y bodyAnswer) bool {
 		if x.class != y.class {
 			return false
 		}
-		switch ask {
+		switch b.ask {
 		case AskDemands, AskDeepDemands:
-			return x.demandsAs(ask, &y)
+			return x.demandsAs(b.ask, &y)
 		case AskStatics:
 			return x.statics.equal(&y.statics)
 		case AskFollowed:
 			return !x.followedApart && !y.followedApart && types.Equal(x.followed, y.followed)
+		case AskSetters:
+			return x.setter.equal(&y.setter)
 		}
-		return false
+		return slices.EqualFunc(x.uses, y.uses, useAnswer.equal)
 	})
 }
 
@@ -191,6 +310,16 @@ func (b *bodyAnswer) demandsAs(ask Ask, other *bodyAnswer) bool {
 		}
 	}
 	return true
+}
+
+func (u useAnswer) equal(other useAnswer) bool {
+	return !u.apart && !other.apart && slices.Equal(u.properties, other.properties) && slices.Equal(u.replaced, other.replaced) && u.escapes == other.escapes &&
+		u.unknown == other.unknown && u.bodies == other.bodies && u.lends == other.lends && u.givesThis == other.givesThis
+}
+
+func (s *setterAnswer) equal(other *setterAnswer) bool {
+	return !s.back && !other.back && s.handsOut == other.handsOut && slices.Equal(s.writes, other.writes) &&
+		slices.EqualFunc(s.written[:], other.written[:], func(x, y namedWrites) bool { return x.unknown == y.unknown && slices.Equal(x.named, y.named) })
 }
 
 func (d demanded) equal(other demanded) bool {

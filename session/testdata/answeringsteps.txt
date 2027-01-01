@@ -94,3 +94,44 @@ src/Base.php touches ``
 src/Heir.php named `$added = 1;`
 src/Heir.php named `Base::drops();`
 src/Heir.php named ``
+src/Basket.php add `$added = 1;`
+src/Basket.php add `$this->names();`
+src/Basket.php names `\strlen('name');`
+src/Basket.php names `$this->label = null;`
+src/Basket.php names ``
+src/Basket.php add `$this->label = null;`
+src/Basket.php add `$this->clears();`
+src/Basket.php clears `$this->label = null;`
+src/Basket.php clears `$this->names();`
+src/Basket.php clears ``
+src/Basket.php add `$this->steps();`
+src/Basket.php steps `$this->names();`
+src/Basket.php steps `$this->note = null;`
+src/Basket.php steps ``
+src/Basket.php add `$this->empties();`
+src/Basket.php add `taken($this);`
+src/Basket.php add `taken($this); $this->names();`
+src/Basket.php add `$this->nobodys();`
+src/Basket.php add `throw new \LogicException();`
+src/Basket.php add ``
+src/Basket.php repeats `if ($times > 0) { $this->clears(); }`
+src/Basket.php clears `$this->repeats(0);`
+src/Basket.php clears `$this->repeats(0); $this->names();`
+src/Basket.php clears `$this->repeats(0); $this->empties();`
+src/Basket.php clears ``
+src/Basket.php repeats ``
+src/Basket.php add `$this->nobodys();`
+src/Basket.php add `$this->steps();`
+src/Basket.php add `$this->clears();`
+src/Basket.php add `\sort($this->items);`
+src/Basket.php add `\sort($this->items); $this->names();`
+src/Basket.php add `$this->label = $item;`
+src/Basket.php add `$this->label = $item; $this->names();`
+src/Basket.php add `$this->label = $item; $this->clears();`
+src/Basket.php clears `$this->label = null;`
+src/Basket.php clears ``
+src/Basket.php add ``
+src/Basket.php add `$this->packs();`
+src/Basket.php add `taken($this);`
+src/Basket.php add `taken($this); $this->lends();`
+src/Basket.php add ``
