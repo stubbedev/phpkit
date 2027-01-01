@@ -680,8 +680,7 @@ func tellsNothing(t types.Type) bool { return isNull(t) || types.IsEmptyShape(t)
 
 // gives adds what the slots hold to what was known before.
 func (r *classReader) gives(before *inference) *inference {
-	gives := &inference{slots: make(map[memberSlot]heldSlot, len(r.slots))}
-	kept := types.NewArena()
+	slots, kept := make([]memberSlot, 0, len(r.slots)), make([]heldSlot, 0, len(r.slots))
 	same := !before.unmade
 	for i := range r.slots {
 		m := &r.members[r.slots[i].member]
@@ -699,13 +698,20 @@ func (r *classReader) gives(before *inference) *inference {
 			continue
 		}
 		same = same && found.changes == known.changes
-		found.slotValue = found.importedInto(kept)
-		gives.slots[slot] = found
+		slots, kept = append(slots, slot), append(kept, found)
 	}
 	if same {
 		return before
 	}
-	kept.Freeze()
+	held := make([]*types.Type, len(kept))
+	for i := range kept {
+		held[i] = &kept[i].typ
+	}
+	types.KeepApart(held...)
+	gives := &inference{slots: make(map[memberSlot]heldSlot, len(slots))}
+	for i, slot := range slots {
+		gives.slots[slot] = kept[i]
+	}
 	return gives
 }
 

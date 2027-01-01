@@ -240,13 +240,20 @@ func (a *Analyzer) answerDemands(is *bodyAnswer, d declared) {
 }
 
 func apartDemands(all []demanded) []demanded {
+	var held []*types.Type
+	all = clonedDemands(all, &held)
+	types.KeepApart(held...)
+	return all
+}
+
+// clonedDemands adds the types of the clones to those that are held.
+func clonedDemands(all []demanded, held *[]*types.Type) []demanded {
 	all = slices.Clone(all)
 	for i := range all {
 		one := &all[i]
-		one.taken, one.native, one.taker.value, one.in.value = keptApart(one.taken), keptApart(one.native), keptApart(one.taker.value), keptApart(one.in.value)
+		*held = append(*held, &one.taken, &one.native, &one.taker.value, &one.in.value)
 		if one.both != nil {
-			both := apartDemands(one.both[:])
-			one.both = (*[2]demanded)(both)
+			one.both = (*[2]demanded)(clonedDemands(one.both[:], held))
 		}
 	}
 	return all

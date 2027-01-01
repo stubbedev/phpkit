@@ -64,6 +64,8 @@ const (
 	errRoundTrip   = "%s: printed as %s, which converts to %s"
 	errBuiltTwice  = "%s: built twice as %d and %d"
 	errAdopted     = "building the adopted types again grew the arena from %d to %d bytes"
+	errKeptApart   = "%s: kept as %s, with %d others, %d bytes to spare"
+	errKeptNothing = "nothing was kept as %s"
 	errImported    = "%s: imported as %s"
 	errOrder       = "%s: imported as %s, its atoms joined give %s"
 	errWantAnswer  = "%s: want %q, not yes or no"
@@ -571,6 +573,33 @@ func TestImportedUnionsAreInOrder(t *testing.T) {
 		got := joined.Import(mustConvert(t, apart, src))
 		if want := joined.Union(slices.Collect(got.Atoms())...); !types.Equal(got, want) {
 			t.Errorf(errOrder, src, got, want)
+		}
+	}
+}
+
+func TestKeptApartIsTheSameInAnArenaOfItsOwn(t *testing.T) {
+	a := types.NewArena()
+	var nothing types.Type
+	from, kept := []types.Type{}, []types.Type{}
+	for _, c := range casefile.Fixed(t, docCases, 2) {
+		from = append(from, mustConvert(t, a, c[0]))
+	}
+	kept = append(kept, from...)
+	held := []*types.Type{&nothing}
+	for i := range kept {
+		held = append(held, &kept[i])
+	}
+	types.KeepApart(held...)
+	if !nothing.IsNil() {
+		t.Errorf(errKeptNothing, nothing)
+	}
+	for i, want := range from {
+		alone := want
+		types.KeepApart(&alone)
+		for got, among := range map[types.Type]int{kept[i]: len(kept) - 1, alone: 0} {
+			if in := got.Holder(); in == a || in != kept[0].Holder() && among > 0 || in.Spare() > 0 || !types.Equal(got, want) || got.String() != want.String() {
+				t.Errorf(errKeptApart, want, got, among, in.Spare())
+			}
 		}
 	}
 }

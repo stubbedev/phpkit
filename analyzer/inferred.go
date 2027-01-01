@@ -358,10 +358,8 @@ func deepened(before, t types.Type) (depth int, deeper bool) {
 }
 
 func keptApart(t types.Type) types.Type {
-	arena := types.NewArena()
-	kept := arena.Import(t)
-	arena.Freeze()
-	return kept
+	types.KeepApart(&t)
+	return t
 }
 
 func (a *Analyzer) returnedFrom(d declared) (valued, bool) {

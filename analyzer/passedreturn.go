@@ -146,14 +146,14 @@ func (a *Analyzer) keepGiven(m codex.Member, params []givenParam) *givenParams {
 	}) {
 		return outer
 	}
-	arena := types.NewArena()
 	kept := &givenParams{member: m, params: slices.Clone(params), nested: outer.depth() + 1}
 	key := []byte{byte(kept.nested)}
+	held := make([]*types.Type, len(params))
 	for i, p := range params {
-		kept.params[i].typ = arena.Import(p.typ)
+		held[i] = &kept.params[i].typ
 		key = append(appendGivenKey(append(append(key, p.name...), 0), p.typ), 0)
 	}
-	arena.Freeze()
+	types.KeepApart(held...)
 	kept.key = string(key)
 	return kept
 }

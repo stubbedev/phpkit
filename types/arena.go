@@ -2,6 +2,7 @@ package types
 
 import (
 	"slices"
+	"sync"
 
 	"github.com/stubbedev/phpkit/internal/intern"
 	"github.com/stubbedev/phpkit/internal/packed"
@@ -147,6 +148,37 @@ func (a *Arena) forgetTypes() {
 func (a *Arena) Freeze() {
 	a.nodes, a.lists, a.text = slices.Clip(a.nodes), slices.Clip(a.lists), slices.Clip(a.text)
 	a.builder = nil
+}
+
+// compact gives a copy of the arena in one block of just its size, which can only be read.
+func (a *Arena) compact() *Arena {
+	kept := &Arena{}
+	rest := packed.Move(&kept.nodes, packed.Block(a.Size()), a.nodes)
+	rest = packed.Move(&kept.lists, rest, a.lists)
+	kept.text = rest[:copy(rest, a.text)]
+	return kept
+}
+
+var drafts = sync.Pool{New: func() any { return NewArena() }}
+
+// KeepApart moves types into one arena of their own, which holds nothing else and can only be
+// read.
+func KeepApart(all ...*Type) {
+	draft := drafts.Get().(*Arena)
+	defer drafts.Put(draft)
+	defer draft.Reset()
+	for _, t := range all {
+		*t = draft.Import(*t)
+	}
+	if draft.Len() == 0 {
+		return
+	}
+	kept := draft.compact()
+	for _, t := range all {
+		if !t.IsNil() {
+			*t = kept.Type(t.id)
+		}
+	}
 }
 
 // Len gives how many types the arena holds.
