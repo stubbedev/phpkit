@@ -126,12 +126,20 @@ func TestRecordings(t *testing.T) {
 			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
 				t.Error(errGoesOn, err)
 			}
-			asked := map[string]bool{at(missingFile): true, at(subDir, phpFile): true, at(linkName): false, dir: false, at(subDir): false}
+			read, looked, listed := hostfs.Read.Alone(), hostfs.Look.Alone(), hostfs.List.Alone()
+			asked := map[string]hostfs.Accesses{at(missingFile): read, at(subDir, phpFile): read, at(linkName): looked, dir: looked, at(subDir): looked | listed, at(skippedDir): listed}
 			for _, of := range []*hostfs.Recording{recording, later} {
 				if got := maps.Collect(of.Asked()); !maps.Equal(got, asked) {
 					t.Errorf(errAsked, got, asked)
 				}
 			}
+			later.End()
+			hostfs.IsDir(later.FS(), dir)
+			if got := maps.Collect(later.Asked()); len(got) > 0 {
+				t.Errorf(errAsked, got, nil)
+			}
+			later = hostfs.Record(hostfs.OS())
+			later.GoOn(compared(t, record))
 			// What changes after that was compared is not taken for what was read.
 			c.do(t, at)
 			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {

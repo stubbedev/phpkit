@@ -64,7 +64,7 @@ func Record(host Host) *Recording {
 func (r *Recording) note(q question) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
-	if _, ok := r.asked[q]; !ok {
+	if _, ok := r.asked[q]; r.asked != nil && !ok {
 		r.asked[q] = q.of(r.host)
 	}
 }
@@ -78,7 +78,15 @@ func (r *Recording) Host() Host {
 }
 
 // Asked gives the files that were asked for, as hostfs.Recording.Asked does.
-func (r *Recording) Asked() iter.Seq2[string, bool] { return r.files.Asked() }
+func (r *Recording) Asked() iter.Seq2[string, hostfs.Accesses] { return r.files.Asked() }
+
+// End has the recording note nothing more and forget what it has, for who goes on with the host but keeps nothing.
+func (r *Recording) End() {
+	r.lock.Lock()
+	r.asked = nil
+	r.lock.Unlock()
+	r.files.End()
+}
 
 type recordedEnvironment struct{ r *Recording }
 

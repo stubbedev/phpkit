@@ -16,6 +16,17 @@ const (
 	List
 )
 
+// Accesses is a set of the ways that something was asked for.
+type Accesses uint32
+
+// Alone is the set of this way only.
+func (a Access) Alone() Accesses { return 1 << a }
+
+func (a Accesses) Has(by Access) bool { return a&by.Alone() != 0 }
+
+// Content tells whether what is in the file was asked for.
+func (a Accesses) Content() bool { return a.Has(Read) || a.Has(Skim) }
+
 // Asked is called with each path that something is asked of, also where there is nothing. Several goroutines may call it
 // at the same time, and the path is only valid during the call.
 type Asked func(abs string, by Access)

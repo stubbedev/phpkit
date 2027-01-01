@@ -40,23 +40,16 @@ type Recording struct {
 	began time.Time
 	since *Since
 	lock  sync.Mutex
-	asked map[string]accesses
+	asked map[string]Accesses
 }
-
-// accesses is a set of the ways that something was asked for.
-type accesses uint32
-
-func (a accesses) has(by Access) bool { return a&(1<<by) != 0 }
-
-func (a accesses) content() bool { return a.has(Read) || a.has(Skim) }
-
-func (a accesses) beyondNames() bool { return a.content() || a.has(Look) }
 
 const (
 	// missing is of what was not there.
-	missing accesses = 1 << 31
+	missing Accesses = 1 << 31
 	// moving is of a directory that changed while something was missing in it, so that its stamp tells nothing.
-	moving accesses = 1 << 30
+	moving Accesses = 1 << 30
+	// ways are the others, for how something was asked for.
+	ways = ^(missing | moving)
 )
 
 // recorded is a path that so many bytes of the texts are, how it was asked for, and what was there. What was missing has
@@ -67,7 +60,7 @@ type recorded struct {
 	stamp  uint64
 	names  uint64
 	length uint32
-	asked  accesses
+	asked  Accesses
 }
 
 // recordHeader begins a record. The records come after it, first those of so many directories, and then the paths.
@@ -83,7 +76,7 @@ var recordSchema = sync.OnceValue(func() uint64 {
 
 // Record begins to note what is asked of a file system.
 func Record(fsys fs.FS) *Recording {
-	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}, asked: map[string]accesses{}}
+	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}, asked: map[string]Accesses{}}
 }
 
 // FS is the file system, which notes what it is asked for.
@@ -92,29 +85,36 @@ func (r *Recording) FS() fs.FS { return Trace(r.fsys, r.note) }
 func (r *Recording) note(path string, by Access) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
-	if was := r.asked[path]; !was.has(by) {
-		r.asked[strings.Clone(path)] = was | 1<<by
+	if was := r.asked[path]; r.asked != nil && !was.Has(by) {
+		r.asked[strings.Clone(path)] = was | by.Alone()
 	}
 }
 
-// Asked gives the paths that somebody wanted more of than the names in a directory, by now and in what the recording goes on
-// from, with whether that was for what is in the file. A path may come twice, and they come in no order.
-func (r *Recording) Asked() iter.Seq2[string, bool] {
+// Asked gives what was asked for, by now and in what the recording goes on from, with how. A path may come twice, and they
+// come in no order.
+func (r *Recording) Asked() iter.Seq2[string, Accesses] {
 	r.lock.Lock()
 	asked := maps.Clone(r.asked)
 	r.lock.Unlock()
-	return func(yield func(string, bool) bool) {
+	return func(yield func(string, Accesses) bool) {
 		for i, of := range r.since.records[r.since.directories:] {
-			if of.asked.beyondNames() && !yield(r.since.paths[r.since.directories+i], of.asked.content()) {
+			if !yield(r.since.paths[r.since.directories+i], of.asked&ways) {
 				return
 			}
 		}
 		for path, of := range asked {
-			if of.beyondNames() && !yield(path, of.content()) {
+			if !yield(path, of) {
 				return
 			}
 		}
 	}
+}
+
+// End has the recording note nothing more and forget what it has, for who goes on with the file system but keeps nothing.
+func (r *Recording) End() {
+	r.lock.Lock()
+	defer r.lock.Unlock()
+	r.asked, r.since = nil, &Since{}
 }
 
 // Encode gives what was asked for so far and how it is now, for Compare. The error is ErrChanging where something
@@ -180,7 +180,7 @@ func (e *entry) look(fsys fs.FS) time.Time {
 		how |= missing
 	}
 	e.is = recorded{stamp: now.stamp, length: uint32(len(e.path)), asked: how}
-	if how.has(List) {
+	if how.Has(List) {
 		e.is.names = namesIn(fsys, e.path, how)
 	}
 	return now.latest
@@ -279,7 +279,7 @@ func (s *Since) Changed() (paths []string) {
 }
 
 // with gives an entry for all that was recorded or asked for since, sorted.
-func (s *Since) with(asked map[string]accesses) []entry {
+func (s *Since) with(asked map[string]Accesses) []entry {
 	entries := make([]entry, 0, len(s.is)+len(asked))
 	for i, is := range s.is {
 		at := s.directories + i
@@ -334,14 +334,14 @@ func (r recorded) standing(fsys fs.FS, path string, same []bool) standing {
 		return unchanged
 	case now.stamp == r.stamp:
 		return untouched
-	case r.asked.has(List) && !r.asked.has(Read) && namesIn(fsys, path, r.asked) == r.names:
+	case r.asked.Has(List) && !r.asked.Has(Read) && namesIn(fsys, path, r.asked) == r.names:
 		return unchanged
 	}
 	return changed
 }
 
 // namesIn tells a directory with some names in it, and what these are, from all others.
-func namesIn(fsys fs.FS, dir string, asked accesses) uint64 {
+func namesIn(fsys fs.FS, dir string, asked Accesses) uint64 {
 	entries, err := fs.ReadDir(fsys, Name(dir))
 	if err != nil {
 		return 0
@@ -360,11 +360,11 @@ type found struct {
 	latest time.Time
 }
 
-func look(fsys fs.FS, path string, asked accesses) (now found) {
+func look(fsys fs.FS, path string, asked Accesses) (now found) {
 	name := Name(path)
 	var is version
 	var target string
-	if asked.has(Look) {
+	if asked.Has(Look) {
 		if link, err := fs.Lstat(fsys, name); err == nil && link.Mode()&fs.ModeSymlink != 0 {
 			target, _ = fs.ReadLink(fsys, name)
 			now.there = true
@@ -374,7 +374,7 @@ func look(fsys fs.FS, path string, asked accesses) (now found) {
 	if err == nil {
 		now.there = true
 		is.kind = uint64(info.Mode().Type())
-		if asked.content() || asked.has(List) {
+		if asked.Content() || asked.Has(List) {
 			is, now.latest = versionOf(info)
 		}
 	}
