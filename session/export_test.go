@@ -30,6 +30,32 @@ func AsksLookedAt(files int) (reached, looked int) {
 	return len(first.inferred.files), a.by[analyzer.Inference][analyzer.AskInferred].looked
 }
 
+// Asked is a store of asks.
+type Asked struct{ asked }
+
+func NewAsked() *Asked {
+	a := &Asked{}
+	a.reset()
+	return a
+}
+
+func (a *Asked) Add(of, by uint32) { a.add(ask{of: of, by: by}) }
+
+func (a *Asked) Forget(files map[uint32]struct{}) { a.forget(files) }
+
+// By gives the files whose asks of a file count, sorted.
+func (a *Asked) By(of uint32) []uint32 { return slices.Sorted(a.ring(of)) }
+
+// Len is how many asks count, and Held how many entries hold them.
+func (a *Asked) Len() (n int) {
+	for range a.all() {
+		n++
+	}
+	return n
+}
+
+func (a *Asked) Held() int { return len(a.before) }
+
 // Waits tells whether an update waits for those that read.
 func (s *Session) Waits() bool {
 	s.gate.mu.Lock()

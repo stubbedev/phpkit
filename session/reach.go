@@ -16,20 +16,42 @@ import (
 // the files of the session.
 type ask struct{ of, by uint32 }
 
+// link is what an ask has: the file that asked before it, and in the bits above linkFiles in which turn it was asked.
+type link uint32
+
+const (
+	linkFiles = 26
+	linkTurns = 1 << (32 - linkFiles)
+	// fewAsks is how many asks are looked through anew however few they were.
+	fewAsks = 1 << 10
+	// asksOfFile is about how many asks of a file make it cheaper to look through all of them than to note the file.
+	asksOfFile = 8
+)
+
+func linkOf(before, turn uint32) link { return link(turn<<linkFiles | before) }
+
+func (l link) before() uint32 { return uint32(l) & (1<<linkFiles - 1) }
+
+func (l link) turn() uint32 { return uint32(l) >> linkFiles }
+
 // asked are the asks since each of the files was last to be analysed again. Those of
 // one file are a ring: each gives the file that asked before it, and the file itself,
 // asking for its own bodies, stands for its start and its end. Kept are those of a state, sorted for each file that was
-// asked, but for what the files anew asked then.
+// asked, but for what the files anew asked then. What a file asked counts as long as its turn is that of the file, which
+// has another one whenever its asks are forgotten. Those that do not count leave once they may be as many as the others.
 type asked struct {
 	mu     sync.Mutex
-	before map[ask]uint32
+	before map[ask]link
+	turns  map[uint32]uint32
+	swept  int
 	kept   grouped[uint32]
 	anew   map[uint32]struct{}
 	looked int
 }
 
 func (a *asked) reset() {
-	a.before, a.kept, a.anew = map[ask]uint32{}, grouped[uint32]{}, map[uint32]struct{}{}
+	a.before, a.turns, a.swept = map[ask]link{}, map[uint32]uint32{}, 0
+	a.kept, a.anew = grouped[uint32]{}, map[uint32]struct{}{}
 }
 
 func (a *asked) keeps(k ask) bool {
@@ -50,35 +72,55 @@ func (a *asked) all() iter.Seq[ask] {
 				}
 			}
 		}
-		for k := range a.before {
-			if k.of != k.by && !yield(k) {
+		for k, l := range a.before {
+			if k.of != k.by && a.counts(k, l) && !yield(k) {
 				return
 			}
 		}
 	}
 }
 
+// counts tells whether an ask is of the turn that its file has now.
+func (a *asked) counts(k ask, l link) bool { return l.turn() == a.turns[k.by] }
+
 func (a *asked) add(k ask) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if _, ok := a.before[k]; ok || k.of == k.by || a.keeps(k) {
+	l, ok := a.before[k]
+	if ok && a.counts(k, l) || k.of == k.by || a.keeps(k) {
+		return
+	}
+	turn := a.turns[k.by]
+	if ok {
+		a.before[k] = linkOf(l.before(), turn)
 		return
 	}
 	start := ask{of: k.of, by: k.of}
 	last, ok := a.before[start]
 	if !ok {
-		last = k.of
+		last = linkOf(k.of, 0)
 	}
-	a.before[k], a.before[start] = last, k.by
+	a.before[k], a.before[start] = linkOf(last.before(), turn), linkOf(k.by, 0)
 }
 
-// next follows the ring of a file. A file nobody asked for has none.
-func (a *asked) next(k ask) uint32 {
-	a.looked++
-	if by, ok := a.before[k]; ok {
-		return by
+// ring gives the files whose asks of a file count.
+func (a *asked) ring(of uint32) iter.Seq[uint32] {
+	return func(yield func(uint32) bool) {
+		a.looked++
+		last, ok := a.before[ask{of: of, by: of}]
+		if !ok {
+			return
+		}
+		for by := last.before(); by != of; {
+			a.looked++
+			k := ask{of: of, by: by}
+			l := a.before[k]
+			if a.counts(k, l) && !yield(by) {
+				return
+			}
+			by = l.before()
+		}
 	}
-	return k.of
 }
 
 // askedFor are the asks by what asks and for each thing that it can ask for. Passed are those of
@@ -244,7 +286,7 @@ func (a *asked) addConcerned(r *reach, of uint32, concerned func(by uint32) bool
 			r.add(by)
 		}
 	}
-	for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
+	for by := range a.ring(of) {
 		if concerned(by) {
 			r.add(by)
 		}
@@ -256,26 +298,48 @@ func (a *asked) forget(files map[uint32]struct{}) {
 	if len(a.kept.all) > 0 {
 		maps.Copy(a.anew, files)
 	}
-	for start := range a.before {
+	if len(a.before) == 0 {
+		return
+	}
+	if len(files)*asksOfFile >= len(a.before) {
+		a.sweep(files)
+		return
+	}
+	full := false
+	for file := range files {
+		a.turns[file]++
+		full = full || a.turns[file] == linkTurns-1
+	}
+	if full || len(a.before) > max(2*a.swept, fewAsks) {
+		a.sweep(nil)
+	}
+}
+
+// sweep removes the asks that do not count, and those of the files, and begins all turns anew.
+func (a *asked) sweep(files map[uint32]struct{}) {
+	for start, last := range a.before {
 		if start.of != start.by {
 			continue
 		}
 		kept := start
-		for by := a.next(start); by != start.of; {
+		for by := last.before(); by != start.of; {
 			k := ask{of: start.of, by: by}
-			by = a.next(k)
-			if _, ok := files[k.by]; ok {
+			l := a.before[k]
+			by = l.before()
+			if _, ok := files[k.by]; ok || !a.counts(k, l) {
 				delete(a.before, k)
 				continue
 			}
-			a.before[kept], kept = k.by, k
+			a.before[kept], kept = linkOf(k.by, 0), k
 		}
 		if kept == start {
 			delete(a.before, start)
 		} else {
-			a.before[kept] = start.of
+			a.before[kept] = linkOf(start.of, 0)
 		}
 	}
+	clear(a.turns)
+	a.swept = len(a.before)
 }
 
 // asks keeps what each file asked of which other one. Analyzers run while the session is
