@@ -95,7 +95,7 @@ type App struct {
 	extensions []Extension
 	files      []string
 	services   map[string]service
-	entities   []entityType
+	entities   entityTypes
 	hooks      hookSet
 }
 
@@ -119,7 +119,7 @@ func Discover(p plugins.Project) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	if s.entities, err = readEntityTypes(files, entityFiles); err != nil {
+	if err := s.readEntityTypes(files, entityFiles); err != nil {
 		return nil, err
 	}
 	if s.hooks, err = readHooks(files, found.apis, s.extensions); err != nil {

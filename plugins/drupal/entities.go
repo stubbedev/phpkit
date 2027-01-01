@@ -5,10 +5,10 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -89,32 +89,38 @@ type entityType struct {
 
 func (e *entityType) setHandler(key, class string) {
 	if h, ok := handlerOf(key); ok && class != token.TextNone {
-		e.handlers[h] = strings.Clone(strings.TrimPrefix(class, token.TextNamespaceSeparator))
+		e.handlers[h] = strings.TrimPrefix(class, token.TextNamespaceSeparator)
 	}
 }
 
-func readEntityTypes(files reader, paths []string) ([]entityType, error) {
-	var out []entityType
-	err := phpfile.Sift(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(entityNeedle)) }, func(f *phpfile.File) phpfile.Sum {
-		told := codec.Writer()
-		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-			decl, ok := ast.As[ast.ClassDecl](n)
-			if !ok {
-				return true
+// readEntityTypes adds those that the files declare.
+func (s *App) readEntityTypes(files reader, paths []string) error {
+	reading := coding.Reading[entityTypes]{By: nameEntities, Find: findEntityTypes, Code: (*entityTypes).code, Reads: mayDeclareEntityType}
+	reading.Take = func(_ string, found *entityTypes) phpfile.Sum {
+		s.entities = append(s.entities, *found...)
+		return found.sum
+	}
+	return reading.Over(files.r, paths)
+}
+
+func mayDeclareEntityType(src []byte) bool { return bytes.Contains(src, []byte(entityNeedle)) }
+
+func findEntityTypes(f *phpfile.File, _ *types.Arena) *entityTypes {
+	found := &entityTypes{}
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		decl, ok := ast.As[ast.ClassDecl](n)
+		if !ok {
+			return true
+		}
+		if r, ok := f.Names.Lookup(decl.Name().ID()); ok {
+			if e, ok := declaredEntityType(f, decl); ok {
+				e.class = r.Name
+				*found = append(*found, e)
 			}
-			if r, ok := f.Names.Lookup(decl.Name().ID()); ok {
-				if e, ok := declaredEntityType(f, decl); ok {
-					e.class = strings.Clone(r.Name)
-					out = append(out, e)
-					coding.Tell(told, append(e.handlers[:], e.id, e.class)...)
-					codec.Number(told, &e.kind)
-				}
-			}
-			return false
-		})
-		return coding.Told(told)
+		}
+		return false
 	})
-	return out, err
+	return found
 }
 
 func declaredEntityType(f *phpfile.File, decl ast.ClassDecl) (entityType, bool) {
@@ -145,7 +151,7 @@ func attributeEntityType(f *phpfile.File, attr ast.Attribute) (entityType, bool)
 		switch arg.Name().Span().Text(f.Src) {
 		case idKey:
 			if id, ok := f.Literal(arg.Value()); ok {
-				e.id = strings.Clone(id)
+				e.id = id
 			}
 		case handlersKey:
 			list, ok := ast.As[ast.Array](arg.Value())
@@ -187,7 +193,7 @@ func annotationEntityType(doc string) (entityType, bool) {
 	readAnnotation(doc[at+len(entityKinds[kind].annotation):], func(path []string, key, value string) {
 		switch {
 		case len(path) == 0 && key == idKey:
-			e.id = strings.Clone(value)
+			e.id = value
 		case len(path) == 1 && path[0] == handlersKey:
 			e.setHandler(key, value)
 		}

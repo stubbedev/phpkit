@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/discovertest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins/drupal"
 	"github.com/stubbedev/phpkit/token"
@@ -19,6 +20,16 @@ const (
 
 func TestFindings(t *testing.T) {
 	_, app := discover(t)
+	checkFindings(t, app)
+}
+
+// TestKeptFindings discovers the site with what was found in its files before.
+func TestKeptFindings(t *testing.T) {
+	checkFindings(t, discovertest.Anew(t, drupal.Discover, codextest.Composer(t, fixture).Project))
+}
+
+func checkFindings(t *testing.T, app *drupal.App) {
+	t.Helper()
 	var lines []string
 	lines = codextest.AppendFindings(lines, app.Services())
 	lines = codextest.AppendFindings(lines, app.EntityTypes())

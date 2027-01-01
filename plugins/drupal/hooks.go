@@ -12,10 +12,10 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -178,25 +178,36 @@ func hookClassFiles(fsys fs.FS, exts []Extension) ([]string, error) {
 	return out, nil
 }
 
+// readClasses adds the methods of the files that have the attribute of a hook.
 func (h *hookSet) readClasses(files reader, paths []string) error {
 	h.methods = map[string]HookMethod{}
-	return phpfile.Sift(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(hookAttributeName)) }, func(f *phpfile.File) phpfile.Sum {
-		told := codec.Writer()
-		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-			decl, ok := ast.As[ast.ClassDecl](n)
-			if !ok {
-				return true
+	reading := coding.Reading[hookMethods]{By: nameHooks, Find: findHookMethods, Code: (*hookMethods).code, Reads: mayHook}
+	reading.Take = func(_ string, found *hookMethods) phpfile.Sum {
+		for _, m := range *found {
+			h.methods[string(appendMemberKey(nil, m.Class, m.Method))] = m
+		}
+		return found.sum
+	}
+	return reading.Over(files.r, paths)
+}
+
+func mayHook(src []byte) bool { return bytes.Contains(src, []byte(hookAttributeName)) }
+
+func findHookMethods(f *phpfile.File, _ *types.Arena) *hookMethods {
+	found := &hookMethods{}
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		decl, ok := ast.As[ast.ClassDecl](n)
+		if !ok {
+			return true
+		}
+		if r, ok := f.Names.Lookup(decl.Name().ID()); ok {
+			for method := range hookedMethods(f, decl) {
+				*found = append(*found, HookMethod{Class: r.Name, Method: method})
 			}
-			if r, ok := f.Names.Lookup(decl.Name().ID()); ok {
-				for method := range hookedMethods(f, decl) {
-					h.addMethod(r.Name, method)
-					coding.Tell(told, r.Name, method)
-				}
-			}
-			return false
-		})
-		return coding.Told(told)
+		}
+		return false
 	})
+	return found
 }
 
 // hookedMethods gives the methods of a class that implement a hook.
@@ -219,10 +230,6 @@ func hookedMethods(f *phpfile.File, decl ast.ClassDecl) iter.Seq[string] {
 			}
 		}
 	}
-}
-
-func (h *hookSet) addMethod(class, method string) {
-	h.methods[string(appendMemberKey(nil, class, method))] = HookMethod{Class: strings.Clone(class), Method: strings.Clone(method)}
 }
 
 func invokedMethod(f *phpfile.File, attr ast.Attribute) string {
