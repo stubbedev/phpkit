@@ -140,6 +140,8 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		return nil, err
 	}
 	s := o.session
+	s.index.Reserve(len(o.added.sources))
+	s.codebase.Reserve(len(o.added.sources))
 	if len(o.added.classes) > 0 {
 		s.codebase.SupplyClasses(o.added.classSource(s.index))
 	}
