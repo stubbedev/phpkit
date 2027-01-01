@@ -683,7 +683,7 @@ func (c *declarations) invalidateExtended(old, now source, changed []string) []s
 	before, after := map[string]string{}, map[string]string{}
 	old.file.addSupertypes(before)
 	now.file.addSupertypes(after)
-	aliased := len(old.aliases)+len(now.aliases) > 0
+	aliased := old.numAliases()+now.numAliases() > 0
 	if !aliased && maps.Equal(before, after) {
 		return changed
 	}

@@ -17,7 +17,7 @@ var PropertyMethods = [...]string{token.TextGet, token.TextSet, token.TextIssetM
 type unsettingKey struct{}
 
 func (unsettingKey) sameFrom(old, now source) bool {
-	return len(old.aliases)+len(now.aliases) == 0 && slices.Equal(old.file.unsetFacts(), now.file.unsetFacts())
+	return old.numAliases()+now.numAliases() == 0 && slices.Equal(old.file.unsetFacts(), now.file.unsetFacts())
 }
 
 // unsetting holds the properties that any code unsets, and the lower-case names of the
@@ -112,7 +112,7 @@ func (c *declarations) unsetting() *unsetting {
 		c.builtins.eachUnsetFact(add)
 		for _, s := range c.files {
 			s.file.eachUnsetFact(add)
-			c.eachAliasFact(s, add)
+			s.eachAliasFact(add)
 		}
 		for len(accessors) > 0 {
 			held.looked++
@@ -148,14 +148,9 @@ func (f *File) eachUnsetFact(visit func(unsetFact)) {
 	}
 }
 
-func (c *declarations) eachAliasFact(s source, visit func(unsetFact)) {
-	if len(s.aliases) == 0 {
-		return
-	}
-	if table, ok := c.index.Table(s.path); ok {
-		for alias := range table.Aliases() {
-			visit(unsetFact{kind: passesOn, name: token.ToLowerASCII(alias.Name()), with: token.ToLowerASCII(alias.Original())})
-		}
+func (s source) eachAliasFact(visit func(unsetFact)) {
+	for i := range s.numAliases() {
+		visit(unsetFact{kind: passesOn, name: s.aliasKey(i), with: token.ToLowerASCII(s.table.AliasAt(i).Original())})
 	}
 }
 

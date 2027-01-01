@@ -30,11 +30,18 @@ const (
 type classMap = map[string]*class
 
 type source struct {
-	table   *symbols.Table
-	path    string
-	file    *File
-	aliases []string
+	table *symbols.Table
+	file  *File
 }
+
+func (s source) numAliases() uint32 {
+	if s.table == nil {
+		return 0
+	}
+	return s.table.NumAliases()
+}
+
+func (s source) aliasKey(i uint32) string { return token.ToLowerASCII(s.table.AliasAt(i).Name()) }
 
 // Codebase tells what all files declare. Each analysis has a view of its own, which notes
 // what it is asked for in the Asks that it is told to keep that in.
@@ -109,7 +116,7 @@ func (c *Codebase) Reserve(files int) {
 	}
 }
 
-// Set puts the declarations of a file in place of those it had and gives the classes that may
+// Set puts the declarations that were scanned at a path in place of those it had and gives the classes that may
 // have changed, in lower case but for the paths in the names of anonymous ones.
 func (c *Codebase) Set(path string, f *File) []string {
 	c.d.mu.Lock()
@@ -117,7 +124,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 	key := hostfs.Key(path)
 	old, had := c.d.files[key]
 	now := c.d.source(path)
-	now.path, now.file = path, f
+	now.file = f
 	c.d.forget(standsOver(old, now))
 	if !had {
 		c.d.sorted.Store(nil)
@@ -129,7 +136,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 		c.d.declared.chosenAnew()
 	}
 	c.d.files[key] = now
-	c.d.indexAliases(old.aliases, now.aliases)
+	c.d.indexAliases(old, now)
 	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateRechosen(old, now, c.d.invalidateAll(old, now)))))
 }
 
@@ -168,7 +175,7 @@ func (c *Codebase) Remove(path string) []string {
 	c.d.declared.chosenAnew()
 	delete(c.d.files, key)
 	c.d.sorted.Store(nil)
-	c.d.indexAliases(old.aliases, nil)
+	c.d.indexAliases(old, source{})
 	c.d.dropShadows(old.file)
 	c.d.indexTraitUses(key, old.file, nil)
 	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateRechosen(old, now, c.d.invalidateAll(old, now)))))
@@ -176,25 +183,19 @@ func (c *Codebase) Remove(path string) []string {
 
 // source gives what the index has of a file.
 func (c *declarations) source(path string) source {
-	t, ok := c.index.Table(path)
-	if !ok {
-		return source{}
-	}
-	s := source{table: t}
-	for a := range t.Aliases() {
-		s.aliases = append(s.aliases, token.ToLowerASCII(a.Name()))
-	}
-	return s
+	t, _ := c.index.Table(path)
+	return source{table: t}
 }
 
-func (c *declarations) indexAliases(old, now []string) {
-	if len(old)+len(now) > 0 {
+func (c *declarations) indexAliases(old, now source) {
+	if old.numAliases()+now.numAliases() > 0 {
 		c.lineage, c.aliasedTraits = nil, nil
 	}
-	for _, key := range now {
-		c.aliases[key]++
+	for i := range now.numAliases() {
+		c.aliases[now.aliasKey(i)]++
 	}
-	for _, key := range old {
+	for i := range old.numAliases() {
+		key := old.aliasKey(i)
 		if c.aliases[key]--; c.aliases[key] == 0 {
 			delete(c.aliases, key)
 		}
@@ -209,8 +210,8 @@ func (c *declarations) invalidateAll(sources ...source) []string {
 				changed = c.invalidate(classKey(k.Name()), changed)
 			}
 		}
-		for _, key := range s.aliases {
-			changed = c.invalidate(key, changed)
+		for i := range s.numAliases() {
+			changed = c.invalidate(s.aliasKey(i), changed)
 		}
 	}
 	return changed
@@ -1882,16 +1883,16 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 		}
 		var buf [keyBuffer]byte
 		for _, key := range c.d.traitUses[string(appendTraitKey(buf[:0], name))] {
-			src := c.d.files[key]
-			if !within(src.path) {
+			file := c.d.files[key].file
+			if !within(file.path) {
 				continue
 			}
-			for k := range src.file.Classes() {
+			for k := range file.Classes() {
 				if !usesTrait(k, name) {
 					continue
 				}
 				if k.Kind() != symbols.Trait {
-					out = append(out, TraitUser{Path: src.path, Class: k})
+					out = append(out, TraitUser{Path: file.path, Class: k})
 					continue
 				}
 				traits = withTrait(traits, k.Name())

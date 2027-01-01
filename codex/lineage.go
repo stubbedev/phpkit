@@ -69,13 +69,9 @@ func (c *declarations) lineageOf() lineage {
 	held := c.builtins.kin(nil)
 	for _, s := range c.files {
 		held = s.file.kin(held)
-		if len(s.aliases) == 0 {
-			continue
-		}
-		if table, ok := c.index.Table(s.path); ok {
-			for alias := range table.Aliases() {
-				held = append(held, kin{above: ofClass.about(lexer.TrimLeadingSeparator(alias.Original())), below: ofClass.about(lexer.TrimLeadingSeparator(alias.Name())), as: standingFor})
-			}
+		for i := range s.numAliases() {
+			alias := s.table.AliasAt(i)
+			held = append(held, kin{above: ofClass.about(lexer.TrimLeadingSeparator(alias.Original())), below: ofClass.about(lexer.TrimLeadingSeparator(alias.Name())), as: standingFor})
 		}
 	}
 	slices.SortFunc(held, compareKin)
