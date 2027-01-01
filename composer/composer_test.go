@@ -74,34 +74,37 @@ const (
 	includeFromMaps    = "generated"
 	includeManifest    = `{"include-path": ["lib/", "/usr/share/php"]}`
 
-	globalDir      = "/c"
-	isolatedHome   = "/isolated"
-	passwdVar      = "passwd"
-	msgNoPasswd    = "no passwd entry"
-	otherManifest  = "x.json"
-	relativeDir    = "relative"
-	badPSR4        = `{"autoload": {"psr-4": {"A\\": 1}}}`
-	extraManifest  = `{"extra": {"laravel": {"dont-discover": ["*"]}}}`
-	extra          = `{"laravel": {"dont-discover": ["*"]}}`
-	packageA       = "acme/a"
-	packageB       = "acme/b"
-	packageADir    = "vendor/acme/a"
-	packageBDir    = "/opt/b"
-	platformPHP    = "php"
-	packageAExtra  = `{"x": 1}`
-	noManifest     = "no manifest"
-	missingOther   = "other manifest missing"
-	envDir         = "env names a directory"
-	paddedEnvDir   = "padded env names a directory"
-	manifestSubdir = "sub"
-	paddedSubdir   = " sub\t"
-	notAMap        = "not a map"
-	pharEntry      = "phar entry"
-	dynamicEntry   = "dynamic entry"
-	partGenerated  = "partly generated"
-	invalidJSONFor = "invalid json"
-	badGlobal      = "bad global config"
-	badPSR4For     = "bad psr-4"
+	globalDir       = "/c"
+	isolatedHome    = "/isolated"
+	passwdVar       = "passwd"
+	msgNoPasswd     = "no passwd entry"
+	otherManifest   = "x.json"
+	relativeDir     = "relative"
+	badPSR4         = `{"autoload": {"psr-4": {"A\\": 1}}}`
+	extraManifest   = `{"extra": {"laravel": {"dont-discover": ["*"]}}}`
+	replaceManifest = `{"replace": {"acme/d": "self.version", "acme/c": "*"}}`
+	extra           = `{"laravel": {"dont-discover": ["*"]}}`
+	packageA        = "acme/a"
+	packageB        = "acme/b"
+	packageC        = "acme/c"
+	packageD        = "acme/d"
+	packageADir     = "vendor/acme/a"
+	packageBDir     = "/opt/b"
+	platformPHP     = "php"
+	packageAExtra   = `{"x": 1}`
+	noManifest      = "no manifest"
+	missingOther    = "other manifest missing"
+	envDir          = "env names a directory"
+	paddedEnvDir    = "padded env names a directory"
+	manifestSubdir  = "sub"
+	paddedSubdir    = " sub\t"
+	notAMap         = "not a map"
+	pharEntry       = "phar entry"
+	dynamicEntry    = "dynamic entry"
+	partGenerated   = "partly generated"
+	invalidJSONFor  = "invalid json"
+	badGlobal       = "bad global config"
+	badPSR4For      = "bad psr-4"
 
 	errCheck         = "%s:\n got %q\nwant %q"
 	errFixture       = "reading fixture %s: %v"
@@ -117,6 +120,7 @@ const (
 	errInstalledWant = "%s: %+v, want %+v"
 	errNoInstalled   = "missing installed.json: %v"
 	errExtra         = "extra %s"
+	errReplaces      = "replaces %q"
 	errAddRule       = "adding %q: %v"
 	errRuleAccepted  = "adding %q: %v, want %v"
 	errScans         = "%s: want scanned %t"
@@ -556,7 +560,7 @@ func TestInstalled(t *testing.T) {
 		if err != nil {
 			t.Fatalf(errInstalled, name, err)
 		}
-		want := []composer.Package{{Name: packageA, Dir: abs(packageADir), Requires: []string{packageB, platformPHP}, Extra: []byte(packageAExtra)}, {Name: packageB, Dir: abs(packageBDir)}}
+		want := []composer.Package{{Name: packageA, Dir: abs(packageADir), Requires: []string{packageB, platformPHP}, Replaces: []string{packageC, packageD}, Extra: []byte(packageAExtra)}, {Name: packageB, Dir: abs(packageBDir)}}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf(errInstalledWant, name, got, want)
 		}
@@ -567,6 +571,12 @@ func TestInstalled(t *testing.T) {
 	a := load(t, fstest.MapFS{composer.ManifestFile: file(extraManifest)}, nil)
 	if string(a.Extra()) != extra {
 		t.Errorf(errExtra, a.Extra())
+	}
+	if got := a.Replaces(); len(got) != 0 {
+		t.Errorf(errReplaces, got)
+	}
+	if got := load(t, fstest.MapFS{composer.ManifestFile: file(replaceManifest)}, nil).Replaces(); !slices.Equal(got, []string{packageC, packageD}) {
+		t.Errorf(errReplaces, got)
 	}
 }
 

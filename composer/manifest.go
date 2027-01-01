@@ -16,6 +16,7 @@ type manifest struct {
 	Autoload    manifestRules              `json:"autoload"`
 	AutoloadDev manifestRules              `json:"autoload-dev"`
 	IncludePath []string                   `json:"include-path"`
+	Replace     linked                     `json:"replace"`
 	Extra       json.RawMessage            `json:"extra"`
 }
 

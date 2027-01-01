@@ -82,6 +82,7 @@ type Autoload struct {
 	files         []string
 	includePaths  []string
 	extra         json.RawMessage
+	replaces      []string
 	links         links
 	root          RootRules
 }
@@ -104,7 +105,7 @@ func Load(host Host, dir string) (*Autoload, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Autoload{layout: layout, extra: m.Extra, root: m.root(layout.Dir), psr4At: map[string]int{}, classMap: map[string]string{}}
+	a := &Autoload{layout: layout, extra: m.Extra, replaces: m.Replace, root: m.root(layout.Dir), psr4At: map[string]int{}, classMap: map[string]string{}}
 	switch err := a.readGenerated(host.FS, mapsDir(layout.VendorDir)); {
 	case errors.Is(err, errNotGenerated):
 		a.source = Manifest
@@ -154,6 +155,9 @@ func (a *Autoload) IncludePaths() []string { return append([]string(nil), a.incl
 
 // Extra is the extra section of composer.json.
 func (a *Autoload) Extra() json.RawMessage { return slices.Clone(a.extra) }
+
+// Replaces are the names of the packages that composer.json says the project has within itself, sorted.
+func (a *Autoload) Replaces() []string { return slices.Clone(a.replaces) }
 
 // AddPSR4 adds a rule, for which prefix ends in a backslash or is empty and the directories
 // are absolute.

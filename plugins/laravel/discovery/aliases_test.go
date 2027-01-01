@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"testing"
 	"testing/fstest"
 
@@ -60,7 +61,8 @@ func readFile(t *testing.T, name string) []byte {
 	return data
 }
 
-func fixture(t *testing.T, replaced, replacement string) fstest.MapFS {
+// fixture gives the project with some files replaced, each by one of replacementsDir or by none.
+func fixture(t *testing.T, replacing ...string) fstest.MapFS {
 	t.Helper()
 	files := map[string]*fstest.MapFile{}
 	err := fs.WalkDir(os.DirFS(projectFixture), token.TextCurrentDir, func(name string, d fs.DirEntry, err error) error {
@@ -73,12 +75,14 @@ func fixture(t *testing.T, replaced, replacement string) fstest.MapFS {
 	if err != nil {
 		t.Fatalf(errFixture, projectFixture, err)
 	}
-	switch {
-	case replaced == token.TextNone:
-	case replacement == token.TextNone:
-		delete(files, path.Join(projectName, replaced))
-	default:
-		files[path.Join(projectName, replaced)] = &fstest.MapFile{Data: readFile(t, filepath.Join(replacementsDir, replacement))}
+	for pair := range slices.Chunk(replacing, 2) {
+		switch replaced, replacement := pair[0], pair[1]; {
+		case replaced == token.TextNone:
+		case replacement == token.TextNone:
+			delete(files, path.Join(projectName, replaced))
+		default:
+			files[path.Join(projectName, replaced)] = &fstest.MapFile{Data: readFile(t, filepath.Join(replacementsDir, replacement))}
+		}
 	}
 	return hostfstest.FS(files)
 }
@@ -205,24 +209,28 @@ func TestCorpusFacadesResolve(t *testing.T) {
 const (
 	installedFile    = "vendor/composer/installed.json"
 	noPackagesFile   = "no_packages.json"
+	forkedFile       = "forked.json"
+	itselfFile       = "itself.json"
 	frameworkFixture = "vendor/laravel/framework"
-	errFramework     = "%s: Locate = %q, %v; want %q, %v"
+	forkFixture      = "vendor/acme/framework"
+	errFramework     = "%q: Locate = %q, %v; want %q, %v"
 )
 
 func TestLocate(t *testing.T) {
 	for _, c := range [...]struct {
-		replaced    string
-		replacement string
-		dir         string
-		err         error
+		replacing []string
+		dir       string
+		err       error
 	}{
-		{token.TextNone, token.TextNone, filepath.Join(hostfstest.Path(projectName), filepath.FromSlash(frameworkFixture)), nil},
-		{installedFile, noPackagesFile, token.TextNone, discovery.ErrNotLaravel},
+		{nil, filepath.Join(hostfstest.Path(projectName), filepath.FromSlash(frameworkFixture)), nil},
+		{[]string{installedFile, noPackagesFile}, token.TextNone, discovery.ErrNotLaravel},
+		{[]string{installedFile, forkedFile}, filepath.Join(hostfstest.Path(projectName), filepath.FromSlash(forkFixture)), nil},
+		{[]string{installedFile, noPackagesFile, composer.ManifestName, itselfFile}, hostfstest.Path(projectName), nil},
 	} {
-		fsys := fixture(t, c.replaced, c.replacement)
+		fsys := fixture(t, c.replacing...)
 		installed, err := locate(t, fsys, noEnv)
 		if installed.Dir != c.dir || !errors.Is(err, c.err) {
-			t.Errorf(errFramework, c.replacement, installed.Dir, err, c.dir, c.err)
+			t.Errorf(errFramework, c.replacing, installed.Dir, err, c.dir, c.err)
 		}
 	}
 }

@@ -1,1 +1,1 @@
-[{"name": "acme/a", "require": {"php": "^8.2", "acme/b": "^1.0"}, "extra": {"x": 1}}, {"name": "acme/b", "install-path": "/opt/b", "require": []}]
+[{"name": "acme/a", "require": {"php": "^8.2", "acme/b": "^1.0"}, "replace": {"acme/d": "self.version", "acme/c": "*"}, "extra": {"x": 1}}, {"name": "acme/b", "install-path": "/opt/b", "require": [], "replace": []}]

@@ -45,6 +45,8 @@ type Project struct {
 	Host     composer.Host
 	Autoload *composer.Autoload
 	Packages []composer.Package
+	// Replaces are the packages that the project has within itself, as composer.Autoload.Replaces gives them.
+	Replaces []string
 	Sources  []string
 	Version  token.Version
 }
@@ -80,12 +82,15 @@ func Listed(root project.Root, autoload *composer.Autoload, sources []string) (P
 	for i := range packages {
 		packages[i].Dir = autoload.Physical(packages[i].Dir)
 	}
-	return Project{Host: root.Host, Autoload: autoload, Packages: packages, Sources: sources, Version: root.Version}, nil
+	return Project{Host: root.Host, Autoload: autoload, Packages: packages, Replaces: autoload.Replaces(), Sources: sources, Version: root.Version}, nil
 }
 
-// Installs reports whether Composer installed one of the named packages.
+// Installs reports whether the project has one of the named packages: installed by Composer, or within another package or
+// the project itself, as InstalledVersions::isInstalled() tells.
 func (p Project) Installs(names ...string) bool {
-	return slices.ContainsFunc(p.Packages, func(installed composer.Package) bool { return slices.Contains(names, installed.Name) })
+	return slices.ContainsFunc(names, func(name string) bool {
+		return slices.Contains(p.Replaces, name) || slices.ContainsFunc(p.Packages, func(installed composer.Package) bool { return installed.Has(name) })
+	})
 }
 
 type Source struct {

@@ -1,0 +1,4 @@
+# project  selected plugins
+"itself"  "mockery scripts shopware"
+"package"  "scripts symfony"
+"required"  "scripts"

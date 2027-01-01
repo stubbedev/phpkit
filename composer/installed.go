@@ -25,13 +25,18 @@ type Package struct {
 	Version string
 	// Requires are the names of the packages and extensions that it says it needs, sorted.
 	Requires []string
+	// Replaces are the names of the packages that it says it has within itself, sorted. They are not installed on their own.
+	Replaces []string
 	Extra    json.RawMessage
 }
 
-// required reads the names of an object, and none where PHP wrote an empty array.
-type required []string
+// Has tells whether the package is the one of a name, or has that within itself.
+func (p Package) Has(name string) bool { return p.Name == name || slices.Contains(p.Replaces, name) }
 
-func (r *required) UnmarshalJSON(data []byte) error {
+// linked reads the names of an object, and none where PHP wrote an empty array.
+type linked []string
+
+func (r *linked) UnmarshalJSON(data []byte) error {
 	if string(data) == emptyJSONArray {
 		return nil
 	}
@@ -47,7 +52,8 @@ type installedPackage struct {
 	Name        string          `json:"name"`
 	Version     string          `json:"version"`
 	InstallPath string          `json:"install-path"`
-	Require     required        `json:"require"`
+	Require     linked          `json:"require"`
+	Replace     linked          `json:"replace"`
 	Extra       json.RawMessage `json:"extra"`
 }
 
@@ -88,7 +94,7 @@ func Installed(fsys fs.FS, vendorDir string) ([]Package, error) {
 		if p.InstallPath != token.TextNone {
 			pkgDir = resolve(dir, p.InstallPath)
 		}
-		packages[i] = Package{Name: p.Name, Dir: pkgDir, Version: p.Version, Requires: p.Require, Extra: p.Extra}
+		packages[i] = Package{Name: p.Name, Dir: pkgDir, Version: p.Version, Requires: p.Require, Replaces: p.Replace, Extra: p.Extra}
 	}
 	return packages, nil
 }

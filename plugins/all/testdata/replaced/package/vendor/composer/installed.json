@@ -1,0 +1,1 @@
+{"packages": [{"name": "symfony/symfony", "install-path": "../symfony/symfony", "replace": {"symfony/framework-bundle": "self.version"}}]}

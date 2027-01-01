@@ -31,6 +31,8 @@ const (
 	nameLaravel       = "laravel"
 	fixtureCases      = "fixtures.txt"
 	packageCases      = "packages.txt"
+	replacedCases     = "replaced.txt"
+	replacedProjects  = "testdata/replaced"
 	manifest          = "composer.json"
 	noManifest        = "testdata/composer.json"
 	fileMode          = 0o600
@@ -44,6 +46,7 @@ const (
 	separator         = " "
 	errSelected       = "%q installed, with %q, without %q: selected %q, want %q"
 	environments      = "testdata/environment.txt"
+	errReplaced       = "%s: selected %q, want %q"
 	errUnknown        = "no plugin is named %s"
 )
 
@@ -235,6 +238,28 @@ func TestSelection(t *testing.T) {
 		slices.Sort(got)
 		if text := strings.Join(got, separator); text != c[3] {
 			t.Errorf(errSelected, c[0], c[1], c[2], text, c[3])
+		}
+	}
+}
+
+// TestReplaced has projects with a package that is only within another one.
+func TestReplaced(t *testing.T) {
+	for _, c := range casefile.Fixed(t, replacedCases, 2) {
+		dir, err := filepath.Abs(filepath.Join(replacedProjects, c[0]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := plugins.Read(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		if _, err := recorded(&got, all.Plugins()).Discover(p); err != nil {
+			t.Fatal(err)
+		}
+		slices.Sort(got)
+		if text := strings.Join(got, separator); text != c[1] {
+			t.Errorf(errReplaced, c[0], text, c[1])
 		}
 	}
 }

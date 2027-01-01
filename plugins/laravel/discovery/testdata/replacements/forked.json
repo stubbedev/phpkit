@@ -1,0 +1,1 @@
+{"packages": [{"name": "acme/framework", "install-path": "../acme/framework", "replace": {"laravel/framework": "self.version"}}]}

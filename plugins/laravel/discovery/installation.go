@@ -23,14 +23,16 @@ type Installation struct {
 	Dir string
 }
 
-// Installation finds laravel/framework among the packages. The error is
-// ErrNotLaravel when it is not one of them.
+// Installation finds laravel/framework among the packages, or the package or project that has it within itself. The
+// error is ErrNotLaravel when there is none.
 func (p Project) Installation() (Installation, error) {
-	i := slices.IndexFunc(p.Packages, func(installed composer.Package) bool { return installed.Name == FrameworkPackage })
-	if i < 0 {
-		return Installation{}, ErrNotLaravel
+	if i := slices.IndexFunc(p.Packages, func(installed composer.Package) bool { return installed.Has(FrameworkPackage) }); i >= 0 {
+		return Installation{Project: p, Dir: p.Packages[i].Dir}, nil
 	}
-	return Installation{Project: p, Dir: p.Packages[i].Dir}, nil
+	if slices.Contains(p.Autoload.Replaces(), FrameworkPackage) {
+		return Installation{Project: p, Dir: p.Autoload.Dir()}, nil
+	}
+	return Installation{}, ErrNotLaravel
 }
 
 // Aliases gives the configured aliases with those of the discovered packages.

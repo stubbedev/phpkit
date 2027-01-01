@@ -1,0 +1,1 @@
+{"name": "acme/app", "require": {"shopware/core": "*"}, "conflict": {"mockery/mockery": "*"}}

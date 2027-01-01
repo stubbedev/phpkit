@@ -1,0 +1,1 @@
+{"name": "acme/platform", "replace": {"shopware/core": "self.version", "mockery/mockery": "self.version"}}
