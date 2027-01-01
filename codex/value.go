@@ -17,7 +17,6 @@ import (
 const (
 	intBase         = 0
 	numberBits      = 64
-	maxShapeItems   = 64
 	minJoinSize     = 64 << 10
 	compactedGrowth = 2
 	negation        = -1
@@ -380,7 +379,7 @@ func (s *scanner) item(fetch ast.ArrayDimFetch) types.Type {
 
 func (s *scanner) array(arr ast.Array) types.Type {
 	items := arr.Items()
-	if items.Len() > maxShapeItems {
+	if items.Len() > types.ShapeLimit {
 		return s.generalArray(items)
 	}
 	var array types.Type
