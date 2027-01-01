@@ -14,6 +14,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
@@ -201,7 +202,7 @@ func TestPsalmPatterns(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, settings.PsalmFile), fmt.Appendf(nil, globConfig, c[0], c[1]), fileMode); err != nil {
 			t.Fatal(err)
 		}
-		of, err := settings.Psalm(os.DirFS(token.TextPathSeparator), dir)
+		of, err := settings.Psalm(hostfs.OS(), dir)
 		if err != nil {
 			t.Fatal(err)
 		}
