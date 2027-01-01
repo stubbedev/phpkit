@@ -586,8 +586,16 @@ func (s *Session) file(path string) (*file, error) {
 
 // Issues analyses the file at path and lends use its source and issues, which
 // are valid until use returns. No lock is held meanwhile, so use may call any
-// method of the session.
+// method of the session. Of a file that is attended to they are those of the Inspection that the session keeps.
 func (s *Session) Issues(path string, use func(src string, issues []analyzer.Issue)) error {
+	if s.attends(path) {
+		seen, err := s.InspectUses(path)
+		if err != nil {
+			return fmt.Errorf(errIssues, path, err)
+		}
+		use(seen.Src, seen.Issues())
+		return nil
+	}
 	found, err := s.analyse(path)
 	if err != nil {
 		return fmt.Errorf(errIssues, path, err)

@@ -43,6 +43,18 @@ func (a *attended) of(path string) (*attention, bool) {
 	return k, attended
 }
 
+// attends tells whether the session keeps the Inspection of a file.
+func (s *Session) attends(path string) bool {
+	s.gate.read()
+	defer s.gate.leave()
+	f, err := s.file(path)
+	if err != nil {
+		return false
+	}
+	_, attended := s.attended.of(f.path)
+	return attended
+}
+
 // renew lets go of what was found in the files.
 func (a *attended) renew(files []string) {
 	a.mu.Lock()

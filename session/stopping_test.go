@@ -167,7 +167,7 @@ func searches(t *testing.T, s *session.Session) map[string]func() search {
 	return map[string]func() search{
 		searchCheck: same(func(ctx context.Context) (string, error) {
 			var files []string
-			err := s.Check(ctx, func(path, _ string, issues []analyzer.Issue) { files = append(files, fmt.Sprint(path, len(issues))) })
+			err := session.Check(ctx, s, func(path, _ string, issues []analyzer.Issue) string { return fmt.Sprint(path, len(issues)) }, func(_, found string) { files = append(files, found) })
 			return strings.Join(files, separator), err
 		}),
 		searchInspectAll:     same(inspected(session.InspectAll[string])),

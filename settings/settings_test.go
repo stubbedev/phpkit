@@ -130,11 +130,13 @@ func report(t *testing.T, host composer.Host, dir string, set *settings.Settings
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = s.Check(t.Context(), func(path, _ string, issues []analyzer.Issue) {
+	err = session.Check(t.Context(), s, func(path, _ string, issues []analyzer.Issue) string {
+		var lines strings.Builder
 		for _, i := range set.Filter(path, issues) {
-			fmt.Fprintf(&b, issueLine, local.Replace(path), i.Severity, i.Code, i.Message())
+			fmt.Fprintf(&lines, issueLine, local.Replace(path), i.Severity, i.Code, i.Message())
 		}
-	})
+		return lines.String()
+	}, func(_, lines string) { b.WriteString(lines) })
 	if err != nil {
 		t.Fatal(err)
 	}

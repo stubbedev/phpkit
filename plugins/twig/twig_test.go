@@ -238,11 +238,17 @@ func TestEdits(t *testing.T) {
 func lacking(t *testing.T, s *session.Session) map[string]string {
 	t.Helper()
 	found := map[string]string{}
-	if err := s.Check(t.Context(), func(path, _ string, issues []analyzer.Issue) {
+	if err := session.Check(t.Context(), s, func(_, _ string, issues []analyzer.Issue) string {
+		var lines strings.Builder
 		for _, issue := range issues {
 			if strings.HasPrefix(issue.Code.String(), unknownCodes) {
-				found[path] += fmt.Sprintf(lineLacked, issue.Message())
+				fmt.Fprintf(&lines, lineLacked, issue.Message())
 			}
+		}
+		return lines.String()
+	}, func(path, lines string) {
+		if lines != token.TextNone {
+			found[path] = lines
 		}
 	}); err != nil {
 		t.Fatal(err)

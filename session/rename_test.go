@@ -82,18 +82,19 @@ func textsOf(t *testing.T, s *session.Session) map[string]string {
 // rulesFound gives the place and rule of all issues.
 func rulesFound(t *testing.T, s *session.Session) string {
 	t.Helper()
-	var lines []string
-	if err := s.Check(t.Context(), func(path, src string, issues []analyzer.Issue) {
+	var all []string
+	if err := session.Check(t.Context(), s, func(path, src string, issues []analyzer.Issue) (lines []string) {
 		at := ast.NewLines(src)
 		for _, issue := range issues {
 			line, _ := at.Position(issue.Span.Start)
 			lines = append(lines, fmt.Sprintf(lineIssueAt, filepath.Base(path), line, issue.Code))
 		}
-	}); err != nil {
+		return lines
+	}, func(_ string, lines []string) { all = append(all, lines...) }); err != nil {
 		t.Fatal(err)
 	}
-	slices.Sort(lines)
-	return strings.Join(lines, token.TextNewline)
+	slices.Sort(all)
+	return strings.Join(all, token.TextNewline)
 }
 
 // withTexts gives files other sources and returns those of all files.

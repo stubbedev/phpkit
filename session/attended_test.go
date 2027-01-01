@@ -10,6 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/countingtest"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/session"
@@ -42,9 +43,10 @@ func seenIn(t *testing.T, s *session.Session, dir, path string) []string {
 func TestAttendedFilesAreAsTheyAre(t *testing.T) {
 	root := locatedAt(t, answeringRoot)
 	var sessions [2]*session.Session
-	for i := range sessions {
+	var analyses countingtest.Analyses
+	for i, use := range [len(sessions)][]plugins.Plugin{{analyses.Plugin()}, nil} {
 		var err error
-		if sessions[i], err = session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...); err != nil {
+		if sessions[i], err = session.Open(root, analyzer.Configure(analyzer.MaxLevel), append(all.Plugins(), use...)...); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -56,6 +58,14 @@ func TestAttendedFilesAreAsTheyAre(t *testing.T) {
 			if got, want := seenIn(t, attending, root.Dir, path), seenIn(t, other, root.Dir, path); !slices.Equal(got, want) {
 				t.Errorf(errReopenedDiffers, step, only(got, want), only(want, got))
 			}
+		}
+		analyses.Taken()
+		got := checkedIn(t, attending)
+		if again := analyses.Taken(); len(again) > 0 {
+			t.Error(step, again)
+		}
+		if want := checkedIn(t, other); !slices.Equal(got, want) {
+			t.Errorf(errReopenedDiffers, step, only(got, want), only(want, got))
 		}
 	}
 	compare(t.Name())
@@ -92,22 +102,30 @@ func TestAttendedFilesAreInspectedOnce(t *testing.T) {
 	}
 }
 
+// checkedIn gives the issues of all files.
+func checkedIn(t *testing.T, s *session.Session) (lines []string) {
+	t.Helper()
+	if err := session.Check(t.Context(), s, issuesFound, func(_ string, found []string) { lines = append(lines, found...) }); err != nil {
+		t.Fatal(err)
+	}
+	return lines
+}
+
+func issuesFound(path, _ string, issues []analyzer.Issue) []string {
+	lines := make([]string, len(issues))
+	for i := range issues {
+		lines[i] = fmt.Sprint(path, issues[i].Focus(), issues[i].Severity, issues[i].Code, issues[i].Message())
+	}
+	return lines
+}
+
 // TestChosenFilesAreChecked checks each file on its own and compares it with the check of all.
 func TestChosenFilesAreChecked(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
-	var whole, each []string
-	to := func(lines *[]string) func(string, string, []analyzer.Issue) {
-		return func(path, _ string, issues []analyzer.Issue) {
-			for i := range issues {
-				*lines = append(*lines, fmt.Sprint(path, issues[i].Focus(), issues[i].Code, issues[i].Message()))
-			}
-		}
-	}
-	if err := s.Check(t.Context(), to(&whole)); err != nil {
-		t.Fatal(err)
-	}
+	whole := checkedIn(t, s)
+	var each []string
 	for _, path := range s.Files() {
-		if err := s.CheckFiles(t.Context(), []string{path}, to(&each)); err != nil {
+		if err := session.CheckFiles(t.Context(), s, []string{path}, issuesFound, func(_ string, found []string) { each = append(each, found...) }); err != nil {
 			t.Fatal(err)
 		}
 	}

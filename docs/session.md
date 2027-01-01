@@ -26,14 +26,15 @@ fmt.Println("analyze again", change.Files)
   running lookups and hold back the next.
 - `Update` sets and removes many files at once, as after a checkout of another branch. It
   reads them on all cores, and nobody finds only a part of them changed.
-- `Check` analyzes all files on all cores and hands them over one at a time,
-  sorted by path; `CheckFiles` does that for some of them, and `Issues` analyzes one.
+- `Check` analyzes all files on all cores. A function of yours takes what it wants of the
+  source and issues of each there, and another one gets that, one at a time and sorted by
+  path. `CheckFiles` does that for some of them, and `Issues` analyzes one.
 - `Attend` names files that are asked about again and again, as those open in an editor.
   The session inspects each of them once after a change that concerns it, and every
-  question about it shares that `Inspection`. Call it with no paths to keep none.
+  question about it shares that `Inspection`, `Issues` and `Check` too. Call it with no
+  paths to keep none.
 - `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
-  all files on all cores. A function of yours takes what it wants of each `Inspection` there,
-  and another one gets that, one at a time and sorted by path. Give positions, names or text
+  all files on all cores, and takes what is wanted of each `Inspection` there. Give positions, names or text
   and not the `Inspection` itself, which holds the tree of its file.
 - What goes through the project takes a context: `Check`, `InspectAll`, `InspectAllUses`,
   `References`, `ReferencesEach`, `InspectReferences`, `Effects`, `Throws`, `Graph.From`, `Flow.Origins` and `Flow.Reaches`. Once
@@ -43,7 +44,7 @@ fmt.Println("analyze again", change.Files)
   `Throws`, `Origins` or `Text` analyses the file once more, in the project as it is
   then; when the file itself has changed since, they answer that nothing is known.
   `InspectUses` and `InspectAllUses` record it at once.
-- `Issues` and `Check` lend the issues until their callback returns. An `Inspection` is a
+- `Issues` and `Check` lend the issues until the callback that gets them returns. An `Inspection` is a
   snapshot: it stays valid, and unchanged, after its file is updated or
   removed.
 - `Read` lends the declarations for looking up classes, functions and

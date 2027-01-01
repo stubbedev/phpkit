@@ -26,13 +26,14 @@ func main() {
 		log.Fatal(err)
 	}
 
-	err = s.Check(context.Background(), func(path, src string, issues []analyzer.Issue) {
+	err = session.Check(context.Background(), s, func(path, src string, issues []analyzer.Issue) (report string) {
 		lines := ast.NewLines(src)
 		for _, issue := range issues {
 			line, col := lines.Position(issue.Span.Start)
-			fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
+			report += fmt.Sprintf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
 		}
-	})
+		return report
+	}, func(_, report string) { fmt.Print(report) })
 	if err != nil {
 		log.Fatal(err)
 	}

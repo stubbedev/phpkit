@@ -71,13 +71,13 @@ type reopening struct {
 func (r *reopening) found(s *session.Session) map[string][]string {
 	r.Helper()
 	found := map[string][]string{}
-	if err := s.Check(r.Context(), func(path, _ string, issues []analyzer.Issue) {
+	if err := session.Check(r.Context(), s, func(_, _ string, issues []analyzer.Issue) []string {
 		texts := make([]string, len(issues))
 		for i := range issues {
 			texts[i] = fmt.Sprint(issues[i].Focus(), issues[i].Severity, issues[i].Code, issues[i].Message())
 		}
-		found[path] = texts
-	}); err != nil {
+		return texts
+	}, func(path string, texts []string) { found[path] = texts }); err != nil {
 		r.Fatal(err)
 	}
 	return found

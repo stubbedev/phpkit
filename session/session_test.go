@@ -286,8 +286,7 @@ func TestCheckReportsWhatIssuesDoes(t *testing.T) {
 	cfg.Analysed = everything
 	s := open(t, cfg)
 	var checked []string
-	if err := s.Check(t.Context(), func(path, src string, issues []analyzer.Issue) {
-		checked = append(checked, path)
+	if err := session.Check(t.Context(), s, func(path, src string, issues []analyzer.Issue) struct{} {
 		if err := s.Issues(path, func(want string, one []analyzer.Issue) {
 			if src != want || !slices.EqualFunc(issues, one, sameIssue) {
 				t.Errorf(errIssues, path, issues)
@@ -295,7 +294,8 @@ func TestCheckReportsWhatIssuesDoes(t *testing.T) {
 		}); err != nil {
 			t.Error(err)
 		}
-	}); err != nil {
+		return struct{}{}
+	}, func(path string, _ struct{}) { checked = append(checked, path) }); err != nil {
 		t.Fatal(err)
 	}
 	if want := s.Files(); !slices.Equal(checked, want) {
@@ -308,7 +308,7 @@ func TestCheckInfersTheSameOnAnyNumberOfCores(t *testing.T) {
 	for _, cores := range [...]int{1, 2, lookups} {
 		runtime.GOMAXPROCS(cores)
 		root, s := openUntyped(t, provingConfig())
-		if err := s.Check(t.Context(), func(string, string, []analyzer.Issue) {}); err != nil {
+		if err := session.Check(t.Context(), s, noIssues, func(string, struct{}) {}); err != nil {
 			t.Fatal(err)
 		}
 		golden.Check(t, untypedFound, reportFrom(t, root, s))
@@ -862,14 +862,14 @@ func named(tb testing.TB, dir string, files, all []string) string {
 
 func TestCheckLeavesOutARemovedFile(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
-	if err := s.Check(t.Context(), func(string, string, []analyzer.Issue) {
+	if err := session.Check(t.Context(), s, noIssues, func(string, struct{}) {
 		if _, err := s.Remove(at(t, reportFile)); err != nil {
 			t.Error(err)
 		}
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Check(t.Context(), func(path, _ string, _ []analyzer.Issue) {
+	if err := session.Check(t.Context(), s, noIssues, func(path string, _ struct{}) {
 		if path == at(t, reportFile) {
 			t.Errorf(errFound, path, true)
 		}
@@ -1185,7 +1185,13 @@ func TestPanicsLeaveTheSessionUsable(t *testing.T) {
 				return path
 			}, func(string, string) {})
 		},
-		func() error { return s.Check(t.Context(), func(string, string, []analyzer.Issue) { breaks() }) },
+		func() error { return session.Check(t.Context(), s, noIssues, func(string, struct{}) { breaks() }) },
+		func() error {
+			return session.Check(t.Context(), s, func(string, string, []analyzer.Issue) struct{} {
+				breaks()
+				return struct{}{}
+			}, func(string, struct{}) {})
+		},
 	} {
 		func() {
 			defer func() {
@@ -1199,6 +1205,8 @@ func TestPanicsLeaveTheSessionUsable(t *testing.T) {
 		inspect(t, s, invoiceFile)
 	}
 }
+
+func noIssues(string, string, []analyzer.Issue) (none struct{}) { return none }
 
 func whole(_ string, seen session.Inspection) session.Inspection { return seen }
 
