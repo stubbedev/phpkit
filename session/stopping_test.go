@@ -187,10 +187,14 @@ func searches(t *testing.T, s *session.Session) map[string]func() search {
 			does, err := s.Effects(ctx, m)
 			return fmt.Sprint(does), err
 		})),
-		searchThrows: same(askAll(members, func(ctx context.Context, m codex.Member) (string, error) {
-			classes, extent, err := s.Throws(ctx, m)
-			return fmt.Sprint(classes, extent), err
-		})),
+		// A session that knows what is thrown does not search for it.
+		searchThrows: func() search {
+			_, anew := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
+			return askAll(members, func(ctx context.Context, m codex.Member) (string, error) {
+				classes, extent, err := anew.Throws(ctx, m)
+				return fmt.Sprint(classes, extent), err
+			})
+		},
 	}
 }
 

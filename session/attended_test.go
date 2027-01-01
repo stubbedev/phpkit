@@ -111,3 +111,46 @@ func TestChosenFilesAreChecked(t *testing.T) {
 		t.Error(only(whole, each), only(each, whole))
 	}
 }
+
+// thrownIn gives what each function and method of the project may throw.
+func thrownIn(t *testing.T, s *session.Session, dir string) (lines []string) {
+	t.Helper()
+	for _, m := range bodied(t, s) {
+		classes, extent, err := s.Throws(t.Context(), m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines = append(lines, fmt.Sprint(codextest.Rel(t, dir, m.File().Path()), calleeOf(m), classes, extent))
+	}
+	return lines
+}
+
+// TestThrowsIsAsItIs asks what is thrown after each step, and compares it with what a project that is opened anew says.
+func TestThrowsIsAsItIs(t *testing.T) {
+	root := locatedAt(t, answeringRoot)
+	opened := func() *session.Session {
+		s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	s, marked := opened(), newMarked(root.Dir)
+	thrownIn(t, s, root.Dir)
+	for _, step := range casefile.Read(t, answeringSteps) {
+		var edited []plugins.Source
+		for edit := range slices.Chunk(step, fieldsOfEdit) {
+			edited = append(edited, marked.put(t, edit))
+		}
+		anew := opened()
+		if _, err := anew.Update(marked.sources(), nil); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Update(edited, nil); err != nil {
+			t.Fatal(err)
+		}
+		if got, want := thrownIn(t, s, root.Dir), thrownIn(t, anew, root.Dir); !slices.Equal(got, want) {
+			t.Errorf(errReopenedDiffers, strings.Join(step, separator), only(got, want), only(want, got))
+		}
+	}
+}

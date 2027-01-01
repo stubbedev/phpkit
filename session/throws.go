@@ -2,7 +2,9 @@ package session
 
 import (
 	"context"
+	"maps"
 	"slices"
+	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -16,13 +18,69 @@ import (
 // analyzer.Result.Throws does, and goes into the code of the project that it runs and that
 // does not say what it throws, into every override of a method. Of code that runs itself again
 // it is not known, so what runs it is open. The error is that of ctx, which ends the search.
+// What was found is kept until a file that it rests on changes, or what the project declares does.
 func (s *Session) Throws(ctx context.Context, m codex.Member) (classes []string, extent analyzer.ThrowsExtent, err error) {
+	code := codeOf(m, false)
+	known, turn := s.thrown.of(code)
+	if known != nil {
+		return slices.Clone(known.classes), known.extent, nil
+	}
 	w := throwWalk{codeInspection: newCodeInspection(s), done: ctx.Err, known: map[ranCode]leaves{}}
-	left := w.leaving(codeOf(m, false))
+	left := w.leaving(code)
 	if err := ctx.Err(); err != nil {
 		return nil, analyzer.ThrowsOpen, err
 	}
+	s.thrown.keep(code, turn, &thrownOnce{leaves{slices.Clone(left.classes), left.extent}, slices.Collect(maps.Keys(w.seen))})
 	return left.classes, left.extent, nil
+}
+
+// thrown are the answers of Throws that are still true.
+type thrown struct {
+	mu    sync.Mutex
+	known map[ranCode]*thrownOnce
+	// turn counts the updates, as an answer that was sought during one may be of before it.
+	turn uint64
+}
+
+// thrownOnce is an answer, with the files that it rests on.
+type thrownOnce struct {
+	leaves
+	files []string
+}
+
+func (t *thrown) of(code ranCode) (*thrownOnce, uint64) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.known[code], t.turn
+}
+
+func (t *thrown) keep(code ranCode, turn uint64, found *thrownOnce) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if turn != t.turn {
+		return
+	}
+	if t.known == nil {
+		t.known = map[ranCode]*thrownOnce{}
+	}
+	t.known[code] = found
+}
+
+// renew lets go of the answers that may be others after a change.
+func (t *thrown) renew(c Change) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.turn++
+	if c.Declares {
+		clear(t.known)
+		return
+	}
+	maps.DeleteFunc(t.known, func(_ ranCode, known *thrownOnce) bool {
+		return slices.ContainsFunc(known.files, func(path string) bool {
+			_, changed := slices.BinarySearch(c.Files, path)
+			return changed
+		})
+	})
 }
 
 // leaves is what may leave a body.

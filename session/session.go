@@ -63,6 +63,7 @@ type Session struct {
 	extended  *codex.Asks
 	pool      *analyzers
 	attended  attended
+	thrown    thrown
 	// provers are the analyzers of InspectProving, made once they are asked for.
 	provers func() *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
@@ -497,6 +498,7 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 		}
 		change = s.renewed(revisions, learning)
 		s.attended.renew(change.Files)
+		s.thrown.renew(change)
 		change.Files = slices.DeleteFunc(change.Files, func(path string) bool { return !s.analysed(path) })
 	})
 	return change, nil
