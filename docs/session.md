@@ -32,7 +32,9 @@ fmt.Println("analyze again", change.Files)
   The session inspects each of them once after a change that concerns it, and every
   question about it shares that `Inspection`. Call it with no paths to keep none.
 - `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
-  all files on all cores and hands them over one at a time, sorted by path.
+  all files on all cores. A function of yours takes what it wants of each `Inspection` there,
+  and another one gets that, one at a time and sorted by path. Give positions, names or text
+  and not the `Inspection` itself, which holds the tree of its file.
 - What goes through the project takes a context: `Check`, `InspectAll`, `InspectAllUses`,
   `References`, `Effects`, `Throws`, `Graph.From`, `Flow.Origins` and `Flow.Reaches`. Once
   that is done they end after the files they are at and give its error. The session, the
@@ -381,14 +383,15 @@ methods named by strings and arrays that are passed as callables.
 ```go
 // What does each piece of code run, read and write, also where PHP calls something unasked?
 func uses(ctx context.Context, s *session.Session) error {
-	return s.InspectAllUses(ctx, func(path string, seen session.Inspection) {
+	return session.InspectAllUses(ctx, s, func(path string, seen session.Inspection) (found []string) {
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			for _, use := range seen.Uses(n.ID()) {
-				fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why)
+				found = append(found, fmt.Sprintln(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why))
 			}
 			return true
 		})
-	})
+		return found
+	}, func(path string, found []string) { fmt.Print(strings.Join(found, "")) })
 }
 ```
 

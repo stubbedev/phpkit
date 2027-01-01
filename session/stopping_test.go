@@ -144,10 +144,10 @@ func searches(t *testing.T, s *session.Session) map[string]func() search {
 		entries = append(entries, s.Graph().In(path)...)
 	}
 	sinks, literals := flowEnds(t, s)
-	inspected := func(all func(context.Context, func(string, session.Inspection)) error) search {
+	inspected := func(all func(context.Context, *session.Session, func(string, session.Inspection) string, func(string, string)) error) search {
 		return func(ctx context.Context) (string, error) {
 			var files []string
-			err := all(ctx, func(path string, _ session.Inspection) { files = append(files, path) })
+			err := all(ctx, s, func(path string, _ session.Inspection) string { return path }, func(_, path string) { files = append(files, path) })
 			return strings.Join(files, separator), err
 		}
 	}
@@ -168,8 +168,8 @@ func searches(t *testing.T, s *session.Session) map[string]func() search {
 			err := s.Check(ctx, func(path, _ string, issues []analyzer.Issue) { files = append(files, fmt.Sprint(path, len(issues))) })
 			return strings.Join(files, separator), err
 		}),
-		searchInspectAll:     same(inspected(s.InspectAll)),
-		searchInspectAllUses: same(inspected(s.InspectAllUses)),
+		searchInspectAll:     same(inspected(session.InspectAll[string])),
+		searchInspectAllUses: same(inspected(session.InspectAllUses[string])),
 		searchReferences: same(func(ctx context.Context) (string, error) {
 			found, err := s.References(ctx, session.SearchEvery, session.Symbol{Kind: session.SymbolFunction, Name: flowSink})
 			return fmt.Sprint(found), err

@@ -273,11 +273,11 @@ func declaredIn(of Symbol, in Declarations) (Location, bool) {
 // that do so to it, as they have to keep the same name, and a promoted property with the
 // parameter that it is. Search tells where it looks. The error is that of ctx, which ends the search.
 func (s *Session) References(ctx context.Context, in Search, of ...Symbol) ([]Reference, error) {
-	search, err := s.search(ctx, in, of)
+	_, found, err := s.search(ctx, in, of)
 	if err != nil {
 		return nil, err
 	}
-	return search.found, nil
+	return found, nil
 }
 
 // ReferencesIn is References in one file only, which may be one that PHP or a plugin declares.
@@ -286,33 +286,38 @@ func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
 	if err != nil {
 		return nil, err
 	}
-	search := s.widened(of)
-	s.findIn(search, path, seen)
+	found := s.findIn(s.widened(of), path, seen)
 	if _, ok := s.written(path); ok {
 		for _, one := range of {
 			if at, ok := s.Declaration(one); ok && at.Path == path {
-				search.found = append(search.found, Reference{Location: at, Kind: ReferenceDeclares})
+				found = append(found, Reference{Location: at, Kind: ReferenceDeclares})
 			}
 		}
 	}
-	return search.found, nil
+	return found, nil
 }
 
-func (s *Session) search(ctx context.Context, in Search, of []Symbol) (*referenceSearch, error) {
-	search := s.widened(of)
+func (s *Session) search(ctx context.Context, in Search, of []Symbol) (search *referenceSearch, found []Reference, err error) {
+	search = s.widened(of)
 	if path, ok := search.onlyIn(); ok {
 		if seen, err := s.InspectUses(path); err == nil {
-			s.findIn(search, path, seen)
+			found = s.findIn(search, path, seen)
 		}
-		return search, ctx.Err()
+		return search, found, ctx.Err()
 	}
-	return search, s.inspectAll(ctx, s.naming(in, search), s.InspectUses, func(path string, seen Inspection) { s.findIn(search, path, seen) })
+	err = inspectAll(ctx, s, s.naming(in, search), s.InspectUses, func(path string, seen Inspection) []Reference { return s.findIn(search, path, seen) },
+		func(_ string, here []Reference) { found = append(found, here...) })
+	return search, found, err
 }
 
-func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) {
+// findIn only reads the search, which all files share.
+func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) (found []Reference) {
 	s.Read(func(in Declarations) {
-		fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}, written: map[uint32]bool{}}.find()
+		f := &fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}, written: map[uint32]bool{}}
+		f.find()
+		found = f.found
 	})
+	return found
 }
 
 // widened starts a search with all that has to keep the name of the symbols.
@@ -342,7 +347,6 @@ type referenceSearch struct {
 	families map[string]struct{}
 	// implicit tells of a method that PHP calls by itself, where nothing of its name is written.
 	implicit bool
-	found    []Reference
 }
 
 // onlyIn gives the file that has all there is to find: that of the variables of its functions.
@@ -427,10 +431,10 @@ type fileReferences struct {
 	values map[uint32]ast.NodeID
 	// written are the places where the names end of what is written to.
 	written map[uint32]bool
+	found   []Reference
 }
 
-func (f fileReferences) find() {
-	first := len(f.found)
+func (f *fileReferences) find() {
 	f.declarations()
 	f.docblocks()
 	f.variables()
@@ -439,7 +443,7 @@ func (f fileReferences) find() {
 		return true
 	})
 	f.namesResolved()
-	here := f.found[first:]
+	here := f.found
 	if len(here) == 0 {
 		return
 	}
@@ -454,11 +458,11 @@ func (f fileReferences) find() {
 	slices.SortStableFunc(here, func(x, y Reference) int {
 		return cmp.Or(cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
 	})
-	f.found = append(f.found[:first], slices.CompactFunc(here, func(x, y Reference) bool { return x.Span == y.Span })...)
+	f.found = slices.CompactFunc(here, func(x, y Reference) bool { return x.Span == y.Span })
 }
 
 // gives notes the expressions that a node gives to something with a name as its value.
-func (f fileReferences) gives(n ast.Node) {
+func (f *fileReferences) gives(n ast.Node) {
 	given := func(name ast.Span, value ast.Expr) {
 		if !value.IsNil() {
 			f.values[name.End] = value.ID()
@@ -499,16 +503,16 @@ func (f fileReferences) gives(n ast.Node) {
 	}
 }
 
-func (f fileReferences) nameEnd(e ast.Expr) uint32 {
+func (f *fileReferences) nameEnd(e ast.Expr) uint32 {
 	at, _ := writtenName(e.Node(), f.seen.Src)
 	return at.End
 }
 
-func (f fileReferences) add(kind ReferenceKind, at ast.Span, node ast.NodeID) {
+func (f *fileReferences) add(kind ReferenceKind, at ast.Span, node ast.NodeID) {
 	f.found = append(f.found, Reference{Kind: kind, Path: f.path, Span: at, Node: node})
 }
 
-func (f fileReferences) declarations() {
+func (f *fileReferences) declarations() {
 	for at := range f.members {
 		if at.Path == f.path {
 			f.add(ReferenceDeclares, at.Span, 0)
@@ -532,7 +536,7 @@ func (f fileReferences) declarations() {
 	}
 }
 
-func (f fileReferences) namesResolved() {
+func (f *fileReferences) namesResolved() {
 	for id, r := range f.seen.Names.All() {
 		if r.Role == names.Declaration {
 			continue
@@ -547,7 +551,7 @@ func (f fileReferences) namesResolved() {
 }
 
 // named adds a name, which may be qualified, or an alias.
-func (f fileReferences) named(of Symbol, at ast.Span, node ast.NodeID) {
+func (f *fileReferences) named(of Symbol, at ast.Span, node ast.NodeID) {
 	last := at
 	last.Start = at.End - uint32(len(lexer.LastSegment(at.Text(f.seen.Src))))
 	if of.writes(last.Text(f.seen.Src)) {
@@ -557,7 +561,7 @@ func (f fileReferences) named(of Symbol, at ast.Span, node ast.NodeID) {
 	f.add(ReferenceImplies, at, node)
 }
 
-func (f fileReferences) docblocks() {
+func (f *fileReferences) docblocks() {
 	if len(f.members) > 0 {
 		for at, look := range mentioned(f.seen, f.in) {
 			if _, wanted := f.members[memberAt(look.Member())]; wanted {
@@ -607,7 +611,7 @@ func namesInDocs(seen Inspection) iter.Seq2[ast.Span, string] {
 	}
 }
 
-func (f fileReferences) used(n ast.Node) {
+func (f *fileReferences) used(n ast.Node) {
 	at, written := writtenName(n, f.seen.Src)
 	if callsName(n) {
 		f.calls[ast.Narrow[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()).Name().ID()] = n.ID()
@@ -661,7 +665,7 @@ func leftOut(n ast.Node, method, written string) string {
 	return method[:at]
 }
 
-func (f fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameters []string) {
+func (f *fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameters []string) {
 	if len(parameters) == 0 {
 		return
 	}
@@ -674,7 +678,7 @@ func (f fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameter
 
 // handed adds the names in the arguments that are the callables which a call hands on, and
 // tells whether any has it. One that a first-class callable makes has a use of its own.
-func (f fileReferences) handed(n ast.Node, of Symbol) (found bool) {
+func (f *fileReferences) handed(n ast.Node, of Symbol) (found bool) {
 	for _, arg := range ast.ArgsOf(n).Args().All() {
 		value := arg.Value()
 		if value.IsNil() {

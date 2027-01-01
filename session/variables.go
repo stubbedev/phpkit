@@ -351,7 +351,7 @@ func parametersNamed(seen Inspection, n ast.Node, name string, in Declarations, 
 }
 
 // variables adds the places of variables. One of the program is known in its own file only.
-func (f fileReferences) variables() {
+func (f *fileReferences) variables() {
 	if !slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolVariable }) {
 		return
 	}

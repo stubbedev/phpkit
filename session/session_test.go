@@ -1174,7 +1174,15 @@ func TestPanicsLeaveTheSessionUsable(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	breaks := func() { panic(errDiffers) }
 	for _, all := range []func() error{
-		func() error { return s.InspectAll(t.Context(), func(string, session.Inspection) { breaks() }) },
+		func() error {
+			return session.InspectAll(t.Context(), s, func(path string, _ session.Inspection) string { return path }, func(string, string) { breaks() })
+		},
+		func() error {
+			return session.InspectAll(t.Context(), s, func(path string, _ session.Inspection) string {
+				breaks()
+				return path
+			}, func(string, string) {})
+		},
 		func() error { return s.Check(t.Context(), func(string, string, []analyzer.Issue) { breaks() }) },
 	} {
 		func() {
@@ -1190,10 +1198,12 @@ func TestPanicsLeaveTheSessionUsable(t *testing.T) {
 	}
 }
 
+func whole(_ string, seen session.Inspection) session.Inspection { return seen }
+
 func TestInspectAllGivesWhatInspectDoesInOrder(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	var paths []string
-	if err := s.InspectAll(t.Context(), func(path string, seen session.Inspection) {
+	if err := session.InspectAll(t.Context(), s, whole, func(path string, seen session.Inspection) {
 		paths = append(paths, path)
 		alone, err := s.Inspect(path)
 		if err != nil {
@@ -1550,7 +1560,7 @@ func TestVariables(t *testing.T) {
 func TestParameterAt(t *testing.T) {
 	_, s := openAt(t, flowsProject, analyzer.Configure(analyzer.DefaultLevel))
 	var lines []string
-	if err := s.InspectAll(t.Context(), func(path string, seen session.Inspection) {
+	if err := session.InspectAll(t.Context(), s, whole, func(path string, seen session.Inspection) {
 		if _, ok := seen.ParameterAt(0); ok {
 			t.Errorf(errParameter, path, 0)
 		}

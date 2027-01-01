@@ -723,31 +723,37 @@ func (s *Session) lend(from func() *analyzers, in analyzer.Input, use func(*anal
 	return true
 }
 
-// InspectAll inspects every file on all cores and hands each Inspection to use, one at a
-// time in the order of Files. Those that use keeps stay valid. A file removed meanwhile is
-// left out. The error is that of ctx, after which no more files are inspected.
-func (s *Session) InspectAll(ctx context.Context, use func(path string, seen Inspection)) error {
-	return s.inspectAll(ctx, s.Files(), s.Inspect, use)
+// InspectAll inspects every file on all cores. Take runs there, on several files at once, and gives
+// what is wanted of an Inspection, which use gets one at a time in the order of Files. As an
+// Inspection holds the tree of its file, only what take gives should outlive it: then no more
+// trees are in memory than there are cores. A file removed meanwhile is left out. The error is that
+// of ctx, after which no more files are inspected.
+func InspectAll[T any](ctx context.Context, s *Session, take func(path string, seen Inspection) T, use func(path string, taken T)) error {
+	return inspectAll(ctx, s, s.Files(), s.Inspect, take, use)
 }
 
 // InspectAllUses is InspectAll for a caller that is going to ask what the code uses.
-func (s *Session) InspectAllUses(ctx context.Context, use func(path string, seen Inspection)) error {
-	return s.inspectAll(ctx, s.Files(), s.InspectUses, use)
+func InspectAllUses[T any](ctx context.Context, s *Session, take func(path string, seen Inspection) T, use func(path string, taken T)) error {
+	return inspectAll(ctx, s, s.Files(), s.InspectUses, take, use)
 }
 
-func (s *Session) inspectAll(ctx context.Context, paths []string, inspect func(path string) (Inspection, error), use func(path string, seen Inspection)) error {
-	parallel.Ordered(len(paths), func(i int) *Inspection {
+func inspectAll[T any](ctx context.Context, s *Session, paths []string, inspect func(path string) (Inspection, error), take func(path string, seen Inspection) T, use func(path string, taken T)) error {
+	type made struct {
+		taken T
+		ok    bool
+	}
+	parallel.OrderedByCost(s.costs(paths), func(i int) (m made) {
 		if ctx.Err() != nil {
-			return nil
+			return m
 		}
 		seen, err := inspect(paths[i])
 		if err != nil {
-			return nil
+			return m
 		}
-		return &seen
-	}, func(i int, seen *Inspection) {
-		if seen != nil && ctx.Err() == nil {
-			use(paths[i], *seen)
+		return made{take(paths[i], seen), true}
+	}, func(i int, m made) {
+		if m.ok && ctx.Err() == nil {
+			use(paths[i], m.taken)
 		}
 	})
 	return ctx.Err()

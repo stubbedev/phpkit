@@ -67,12 +67,12 @@ func (s *Session) Rename(ctx context.Context, in Search, name string, of ...Symb
 			return Renaming{}, fmt.Errorf(errRename, sym.Name, name, ErrNoName)
 		}
 	}
-	search, err := s.search(ctx, in, of)
+	search, found, err := s.search(ctx, in, of)
 	if err != nil {
 		return Renaming{}, err
 	}
 	out := Renaming{Edits: map[string]ast.TextEdits{}, Moves: map[string]string{}}
-	for _, r := range search.found {
+	for _, r := range found {
 		if r.Kind == ReferenceDeclares || r.Kind == ReferenceNames {
 			out.Edits[r.Path] = append(out.Edits[r.Path], ast.TextEdit{Span: r.Span, Text: r.writing(name)})
 		}

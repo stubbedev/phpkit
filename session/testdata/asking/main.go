@@ -70,14 +70,15 @@ func main() {
 
 // What does each piece of code run, read and write, also where PHP calls something unasked?
 func uses(ctx context.Context, s *session.Session) error {
-	return s.InspectAllUses(ctx, func(path string, seen session.Inspection) {
+	return session.InspectAllUses(ctx, s, func(path string, seen session.Inspection) (found []string) {
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			for _, use := range seen.Uses(n.ID()) {
-				fmt.Println(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why)
+				found = append(found, fmt.Sprintln(n.Span().Text(seen.Src), use.Kind, use.Class, use.Name, use.Why))
 			}
 			return true
 		})
-	})
+		return found
+	}, func(path string, found []string) { fmt.Print(strings.Join(found, "")) })
 }
 
 // Which code does none of the entries reach?
