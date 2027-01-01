@@ -35,6 +35,12 @@ const (
 	consoleKeptSteps   = "consolekeptsteps.txt"
 	consoleMadeSteps   = "consolemadesteps.txt"
 	twigProject        = "../plugins/twig/testdata/app"
+	doctrineProject    = "../plugins/doctrine/testdata/calls"
+	doctrineKeptSteps  = "doctrinekeptsteps.txt"
+	doctrineMadeSteps  = "doctrinemadesteps.txt"
+	wordpressProject   = "../plugins/wordpress/testdata/calls"
+	wordpressKeptSteps = "wordpresskeptsteps.txt"
+	wordpressMadeSteps = "wordpressmadesteps.txt"
 	passingSteps       = "passingsteps.txt"
 	passingFound       = "testdata/passing.txt"
 	twigKeptSteps      = "twigkeptsteps.txt"
@@ -244,6 +250,10 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 		{consoleProject, consoleMadeSteps, true},
 		{twigProject, twigKeptSteps, false},
 		{twigProject, twigMadeSteps, true},
+		{doctrineProject, doctrineKeptSteps, false},
+		{doctrineProject, doctrineMadeSteps, true},
+		{wordpressProject, wordpressKeptSteps, false},
+		{wordpressProject, wordpressMadeSteps, true},
 	} {
 		t.Run(c.steps, func(t *testing.T) {
 			r, _ := reopeningCopy(t, c.project)

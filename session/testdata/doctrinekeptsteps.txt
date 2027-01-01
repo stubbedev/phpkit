@@ -1,0 +1,4 @@
+# Files of the test project of Doctrine of which its plugin makes the same after each change.
+src/Invoice.php "public function number(): void\n    {" "public function number(): void\n    {\n        $one = 1;"
+src/Order.php "public function never(): void\n    {" "public function never(): void\n    {\n        $mapped = Order::class;"
+src/Order.php "Order::class;" "OrderListener::class;"

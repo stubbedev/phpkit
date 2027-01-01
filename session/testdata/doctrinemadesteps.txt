@@ -1,0 +1,4 @@
+# Files of the test project of Doctrine of which its plugin makes something else after each change.
+src/Order.php "#[ORM\\Entity]" "#[ORM\\Entity(repositoryClass: Orders::class)]"
+src/Order.php "class Order\n{" "class Order\n{\n    #[ORM\\Column(type: 'integer')]\n    private $number;\n"
+src/Order.php "type: 'integer'" "type: 'string'"

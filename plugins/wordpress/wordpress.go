@@ -10,6 +10,7 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/embedphp"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/phpkit/token"
@@ -71,7 +72,6 @@ type App struct {
 
 func Discover(p plugins.Project) (*App, error) {
 	s := &App{hooks: map[string]types.Type{}, arena: types.NewArena()}
-	var h hookScanner
 	var entries []string
 	for _, file := range p.Sources {
 		slashed := filepath.ToSlash(file)
@@ -89,13 +89,10 @@ func Discover(p plugins.Project) (*App, error) {
 				s.excluded = append(s.excluded, file)
 			}
 		}
-		src, err := hostfs.ReadString(p.Host.FS, file)
-		if err != nil {
-			return nil, hostfs.ReadError(file, err)
-		}
-		if err := h.scan(s, file, src); err != nil {
-			return nil, err
-		}
+	}
+	h := hookScanner{app: s, reading: types.NewArena()}
+	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, h.scan); err != nil {
+		return nil, err
 	}
 	for _, entry := range entries {
 		if slices.Contains(p.Sources, entry) {

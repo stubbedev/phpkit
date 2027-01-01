@@ -7,7 +7,10 @@ import (
 	"slices"
 	"strings"
 
+	memory "github.com/stubbedev/memory-go"
+
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -58,8 +61,15 @@ func Discover(p plugins.Project) (*App, error) {
 		return nil, err
 	}
 	m := &App{}
-	for _, path := range slices.Concat(p.Sources, mappings) {
-		if err := m.read(p.Host.FS, path); err != nil {
+	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, m.scan); err != nil {
+		return nil, err
+	}
+	for _, path := range mappings {
+		src, err := hostfs.ReadString(p.Host.FS, path)
+		if err != nil {
+			return nil, hostfs.ReadError(path, err)
+		}
+		if err := m.readXML(path, src); err != nil {
 			return nil, err
 		}
 	}
@@ -81,21 +91,10 @@ func xmlMappings(fsys fs.FS, dir string) ([]string, error) {
 	return out, nil
 }
 
-func (m *App) read(fsys fs.FS, path string) error {
-	src, err := hostfs.ReadString(fsys, path)
-	if err != nil {
-		return hostfs.ReadError(path, err)
-	}
-	if hostfs.HasSuffix(path, xmlExtension) {
-		return m.readXML(path, src)
-	}
-	if !declaresMapping(src) {
-		return nil
-	}
-	return m.readSource(path, src)
-}
-
 var classMarkers = [...]string{markerEntity, markerMappedSuperclass, markerDocument}
+
+// Reads reports whether Discover reads a source with this text.
+func Reads(src []byte) bool { return declaresMapping(memory.BorrowString(src)) }
 
 func declaresMapping(src string) bool {
 	if !strings.Contains(src, nsORMNeedle) && !strings.Contains(src, nsODMNeedle) {

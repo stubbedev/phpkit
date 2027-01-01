@@ -1,0 +1,4 @@
+# Files of the test project of WordPress of which its plugin makes something else after each change.
+shop.php "return apply_filters(" "/** @param float $price */ return apply_filters("
+shop.php "@param float" "@param int"
+shop.php "apply_filters('shop_price'" "apply_filters('shop_cost'"

@@ -8,4 +8,6 @@ const (
 	packageODM = "doctrine/mongodb-odm"
 )
 
-func Plugin() plugins.Plugin { return plugins.Framework(name, Discover, packageORM, packageODM) }
+func Plugin() plugins.Plugin {
+	return plugins.Framework(name, Discover, packageORM, packageODM).Reading(Reads)
+}

@@ -36,16 +36,16 @@ type source struct {
 	lower []byte
 }
 
-func (m *App) readSource(path, src string) error {
-	return phpfile.Inspect(path, src, func(f *phpfile.File) {
-		s := &source{f: f}
-		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-			if decl, ok := ast.As[ast.ClassDecl](n); ok {
-				m.add(s.class(decl))
-			}
-			return true
-		})
+func (m *App) scan(f *phpfile.File) phpfile.Sum {
+	s, found := &source{f: f}, &App{}
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		if decl, ok := ast.As[ast.ClassDecl](n); ok {
+			found.add(s.class(decl))
+		}
+		return true
 	})
+	m.entities = append(m.entities, found.entities...)
+	return found.sum
 }
 
 func (s *source) class(decl ast.ClassDecl) entity {

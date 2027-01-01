@@ -1,14 +1,16 @@
 package wordpress
 
 import (
+	"bytes"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
-	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -59,42 +61,33 @@ type documented struct {
 }
 
 type hookScanner struct {
-	tokens []lexer.Token
-	found  []documented
-	doc    phpdoc.Doc
+	app *App
+	// reading has the types of the file that is scanned.
+	reading *types.Arena
+	tokens  []lexer.Token
+	found   []documented
+	doc     phpdoc.Doc
 }
+
+// Reads reports whether Discover reads a source with this text.
+func Reads(src []byte) bool { return bytes.Contains(src, []byte(applyFilters)) }
 
 func filterFunction(name string) bool {
 	name = strings.TrimPrefix(name, token.TextNamespaceSeparator)
 	return strings.EqualFold(name, applyFilters) || strings.EqualFold(name, applyFiltersRef) || strings.EqualFold(name, applyFiltersOld)
 }
 
-func (h *hookScanner) scan(s *App, path, src string) error {
-	if !strings.Contains(src, applyFilters) {
-		return nil
-	}
-	h.tokens = lexer.AppendSyntax(h.tokens[:0], src, token.Latest)
+func (h *hookScanner) scan(f *phpfile.File) phpfile.Sum {
+	h.tokens = lexer.AppendSyntax(h.tokens[:0], f.Src, token.Latest)
 	h.found = h.found[:0]
-	namespaced := false
 	for i, t := range h.tokens {
-		namespaced = namespaced || t.Kind == token.Namespace
-		if (t.Kind == token.Identifier || t.Kind == token.NameFullyQualified) && filterFunction(t.Text(src)) {
-			h.call(s, src, i)
+		if (t.Kind == token.Identifier || t.Kind == token.NameFullyQualified) && filterFunction(t.Text(f.Src)) {
+			h.call(f.Src, i)
 		}
 	}
-	if len(h.found) == 0 {
-		return nil
-	}
-	if !namespaced {
-		h.record(s, src, types.GlobalScope{})
-		return nil
-	}
-	if err := parser.Inspect(src, token.Latest, func(tree *ast.File) {
-		h.record(s, src, fileScope{names: names.Resolve(tree, src)})
-	}); err != nil {
-		return parser.FileError(path, err)
-	}
-	return nil
+	found := h.filters(f)
+	h.app.take(found)
+	return found.sum
 }
 
 func (h *hookScanner) significant(i, step int) (lexer.Token, int) {
@@ -106,7 +99,7 @@ func (h *hookScanner) significant(i, step int) (lexer.Token, int) {
 	return lexer.Token{}, -1
 }
 
-func (h *hookScanner) call(s *App, src string, at int) {
+func (h *hookScanner) call(src string, at int) {
 	switch prev, _ := h.significant(at, -1); prev.Kind {
 	case token.ObjectOperator, token.NullsafeObjectOperator, token.DoubleColon, token.Function:
 		return
@@ -120,7 +113,7 @@ func (h *hookScanner) call(s *App, src string, at int) {
 		return
 	}
 	hook, ok := lexer.Unquote(lit.Text(src))
-	if _, seen := s.hooks[hook]; !ok || seen {
+	if !ok {
 		return
 	}
 	for j := at - 1; j >= 0; j-- {
@@ -134,22 +127,26 @@ func (h *hookScanner) call(s *App, src string, at int) {
 	}
 }
 
-func (h *hookScanner) record(s *App, src string, scope types.Scope) {
-	for _, f := range h.found {
-		if _, seen := s.hooks[f.hook]; seen {
+func (h *hookScanner) filters(f *phpfile.File) *findings {
+	h.reading.Reset()
+	found, scope := &findings{}, fileScope{names: f.Names}
+	for _, one := range h.found {
+		if slices.ContainsFunc(found.hooks, func(has Hook) bool { return has.Name == one.hook }) {
 			continue
 		}
-		h.doc.Parse(src, f.doc)
-		tag, ok := firstParam(&h.doc, src)
+		h.doc.Parse(f.Src, one.doc)
+		tag, ok := firstParam(&h.doc, f.Src)
 		if !ok {
 			continue
 		}
-		t, err := s.arena.FromDoc(tag.Type, scope)
+		t, err := h.reading.FromDoc(tag.Type, scope)
 		if err != nil {
 			continue
 		}
-		s.hooks[strings.Clone(f.hook)] = t
+		found.arena = h.reading
+		found.hooks = append(found.hooks, Hook{strings.Clone(one.hook), t})
 	}
+	return found
 }
 
 func firstParam(d *phpdoc.Doc, src string) (*phpdoc.Tag, bool) {
