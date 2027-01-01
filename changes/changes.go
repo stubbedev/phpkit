@@ -112,18 +112,32 @@ func (c Change) Now() Member {
 	return c.After
 }
 
-const phpExtension = ".php"
+// phpExtensions end the names of files that are PHP whatever their text begins with.
+var phpExtensions = [...]string{token.TextSourceExtension, phtmlExtension, includedExtension}
+
+const (
+	phtmlExtension    = ".phtml"
+	includedExtension = ".inc"
+)
 
 const errCompare = "comparing the versions of %s: %w"
 
-// hasCode tells whether a file is one of PHP or of a template language, by its text or its name.
+// hasCode tells whether a file is one of PHP or of a template language, by its name, or by what its text begins with. One that
+// only has PHP somewhere, as a manual or a cache does, is none.
 func (f File) hasCode(in plugins.Templates) bool {
 	for _, of := range [...]*plugins.Source{f.Before, f.After} {
-		if of != nil && (in.Of(of.Path) != nil || filepath.Ext(of.Path) == phpExtension || strings.Contains(of.Src, token.TextOpenTag) || strings.Contains(of.Src, token.TextOpenTagWithEcho)) {
+		if of != nil && (in.Of(of.Path) != nil || slices.Contains(phpExtensions[:], filepath.Ext(of.Path)) || beginsAsPHP(of.Src)) {
 			return true
 		}
 	}
 	return false
+}
+
+func beginsAsPHP(src string) bool {
+	if strings.HasPrefix(src, token.TextShebang) {
+		_, src, _ = strings.Cut(src, token.TextNewline)
+	}
+	return token.HasPrefixFold(src, token.TextOpenTag) || strings.HasPrefix(src, token.TextOpenTagWithEcho)
 }
 
 // Of gives the members that differ between the versions of files of PHP or of a template language of

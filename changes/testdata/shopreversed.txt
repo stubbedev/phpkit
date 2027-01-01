@@ -26,3 +26,7 @@ body of the code of Suit.php
 signature of class App\Suit at Suit.php:4-13
 place of the code of old.php, which was the code of config.php
 body of the code of page.php
+removed the code of part.phtml
+removed function parted at part.phtml:4-4
+removed the code of tool
+removed function tooled at tool:4-4

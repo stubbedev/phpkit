@@ -1,0 +1,4 @@
+#!/usr/bin/env php
+<?php
+
+function tooled(): int { return 1; }
