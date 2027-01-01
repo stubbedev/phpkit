@@ -116,6 +116,21 @@ func (c *Codebase) Reserve(files int) {
 	}
 }
 
+// Restore gives a codebase that has none and was asked for nothing the files that its index has, so many.
+func (c *Codebase) Restore(files iter.Seq2[string, FileVersion], count int) {
+	c.Reserve(count)
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	for path, version := range files {
+		key, now := hostfs.Key(path), source{version.Table, version.Scan}
+		c.d.files[key] = now
+		c.d.indexTraitUses(key, nil, version.Scan)
+		c.d.indexAliases(source{}, now)
+	}
+	c.d.sorted.Store(nil)
+	c.d.forget(nothingStands)
+}
+
 // Set puts the declarations that were scanned at a path in place of those it had and gives the classes that may
 // have changed, in lower case but for the paths in the names of anonymous ones.
 func (c *Codebase) Set(path string, f *File) []string {

@@ -402,15 +402,20 @@ func (f *restoredFiles) supplyAgain(s *Session, by additions) bool {
 
 func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
 	index.Restore(func(yield func(string, *symbols.Table) bool) {
-		for i, of := range f.all {
-			if !yield(f.names[of.path], f.versions[i].Table) {
+		for path, version := range f.each {
+			if !yield(path, version.Table) {
 				return
 			}
 		}
 	}, len(f.all), f.places)
-	codebase.Reserve(len(f.all))
+	codebase.Restore(f.each, len(f.all))
+}
+
+func (f *restoredFiles) each(yield func(string, codex.FileVersion) bool) {
 	for i, of := range f.all {
-		codebase.Set(f.names[of.path], f.versions[i].Scan)
+		if !yield(f.names[of.path], f.versions[i]) {
+			return
+		}
 	}
 }
 

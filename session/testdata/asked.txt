@@ -58,6 +58,7 @@ Codebase.ReadsMembers - "notes what a class declares"
 Codebase.Remove - "changes the codebase"
 Codebase.Reserve - "makes room, and changes nothing"
 Codebase.RestsOn - "notes what was asked before"
+Codebase.Restore - "changes the codebase"
 Codebase.RivalConstants file constant-value
 Codebase.Set - "changes the codebase"
 Codebase.SubclassAccesses class
