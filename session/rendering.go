@@ -36,10 +36,10 @@ type renders struct {
 	mu sync.Mutex
 	// named are the names that a file may render, by what is written in it.
 	named map[string][]templateName
-	// by are the files that may render a name, once somebody asked since the last change, and computing those with names
-	// that code computes.
-	by        map[templateName][]string
-	computing []string
+	// by are the files that render a name, once somebody asked since the last change, and computed the names that code
+	// computes.
+	by       map[templateName][]string
+	computed []computedName
 	// passed is what a file passes, until that may be something else.
 	passed map[passingOf]*passing
 }
@@ -53,6 +53,13 @@ type templateName struct {
 
 func (n templateName) compare(other templateName) int {
 	return cmp.Or(cmp.Compare(n.kind, other.kind), cmp.Compare(n.text, other.text))
+}
+
+// computedName is a name that code computes, with the files that have it.
+type computedName struct {
+	kind  naming.Kind
+	names naming.Pattern
+	by    []string
 }
 
 func (n templateName) isComputed() bool { return strings.Contains(n.text, computedMark) }
@@ -148,7 +155,7 @@ func (r *renders) drop(path string) {
 	defer r.mu.Unlock()
 	delete(r.named, hostfs.Key(path))
 	r.forget(path)
-	r.by, r.computing = nil, nil
+	r.by, r.computed = nil, nil
 }
 
 // renew has the code of a file read again for what it passes.
@@ -247,23 +254,22 @@ func (s *Session) renderers(name templateName) []string {
 		s.readRendered()
 		r.by = map[templateName][]string{}
 		for _, path := range s.sorted() {
-			computes := false
 			for _, name := range r.named[hostfs.Key(path)] {
-				if name.isComputed() {
-					computes = true
-				} else {
-					r.by[name] = append(r.by[name], path)
-				}
+				r.by[name] = append(r.by[name], path)
 			}
-			if computes {
-				r.computing = append(r.computing, path)
+		}
+		for _, name := range slices.SortedFunc(maps.Keys(r.by), templateName.compare) {
+			if begins, ends, computed := strings.Cut(name.text, computedMark); computed {
+				r.computed = append(r.computed, computedName{name.kind, naming.Pattern{Begins: begins, Ends: ends}, r.by[name]})
 			}
 		}
 	}
 	by := r.by[name]
-	for _, path := range r.computing {
-		if slices.ContainsFunc(r.named[hostfs.Key(path)], func(written templateName) bool { return written.mayBe(name) }) {
-			by = appendSorted(by, path)
+	for _, computed := range r.computed {
+		if computed.kind == name.kind && computed.names.Has(name.text) {
+			for _, path := range computed.by {
+				by = appendSorted(by, path)
+			}
 		}
 	}
 	return by
