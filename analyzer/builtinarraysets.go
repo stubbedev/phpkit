@@ -1,11 +1,15 @@
 package analyzer
 
 import (
+	"iter"
+	"slices"
+
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-const comparedItemsLimit = 4096
+// scannedItems is up to how many items of another array are looked at for each of the first one.
+const scannedItems = 8
 
 type comparedArrays struct {
 	keys, values, intersects bool
@@ -26,22 +30,21 @@ func (o comparedArrays) shape(c Call) (types.Type, bool) {
 	if given.Kind() != types.KindShape || given.Unsealed() {
 		return types.Type{}, false
 	}
-	compared := 0
-	for i, other := range c.Args[1:] {
+	for i := range c.Args[1:] {
 		if t, ok := c.arg(i + 1); !ok || !c.from.allOf(t, isArray) {
 			return types.Type{}, false
 		}
-		compared += given.Len() * max(other.Len(), 1)
-	}
-	if compared > comparedItemsLimit {
-		return types.Type{}, false
 	}
 	a := c.from
+	others := make([]comparedItems, len(c.Args)-1)
+	for i, other := range c.Args[1:] {
+		others[i] = o.itemsOf(other)
+	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	changed := false
 	for item := range given.Elems() {
-		kept := o.keeps(c, item)
+		kept := o.keeps(c, others, item)
 		if kept == trinaryNo {
 			changed = true
 			continue
@@ -58,10 +61,10 @@ func (o comparedArrays) shape(c Call) (types.Type, bool) {
 	return c.Arena.Shape(types.ShapeSpec{Items: a.typeBuf[mark:], UnorderedKeys: !given.KeyOrderKnown()}), true
 }
 
-func (o comparedArrays) keeps(c Call, item types.Type) trinary {
+func (o comparedArrays) keeps(c Call, others []comparedItems, item types.Type) trinary {
 	kept := trinaryYes
-	for _, other := range c.Args[1:] {
-		held := o.holds(c, other, item)
+	for i := range others {
+		held := others[i].holds(c, item)
 		if !o.intersects {
 			held = held.not()
 		}
@@ -70,23 +73,68 @@ func (o comparedArrays) keeps(c Call, item types.Type) trinary {
 	return kept
 }
 
-func (o comparedArrays) holds(c Call, other, item types.Type) trinary {
-	if other.Kind() != types.KindShape {
-		key, value := c.from.keyValue(other)
-		return min(o.same(item, key, value), trinaryMaybe)
+// comparedItems finds the items of an array that may be the same as another one by the text of what
+// is compared first. The others are those of which that is not one known text.
+type comparedItems struct {
+	comparedArrays
+	array  types.Type
+	texts  map[string][]types.Type
+	others []types.Type
+}
+
+func (o comparedArrays) itemsOf(array types.Type) comparedItems {
+	in := comparedItems{comparedArrays: o, array: array}
+	if array.Kind() != types.KindShape || array.Len() <= scannedItems {
+		return in
 	}
+	in.texts = make(map[string][]types.Type, array.Len())
+	for candidate := range array.Elems() {
+		if text, ok := literalText(o.first(candidate)); ok {
+			in.texts[text] = append(in.texts[text], candidate)
+		} else {
+			in.others = append(in.others, candidate)
+		}
+	}
+	return in
+}
+
+// first gives what of an item is compared first.
+func (o comparedArrays) first(item types.Type) types.Type {
+	if o.keys {
+		return item.Key()
+	}
+	return item.Value()
+}
+
+func (in *comparedItems) holds(c Call, item types.Type) trinary {
+	if in.array.Kind() != types.KindShape {
+		key, value := c.from.keyValue(in.array)
+		return min(in.same(item, key, value), trinaryMaybe)
+	}
+	var held trinary
+	if text, ok := literalText(in.first(item)); ok && in.texts != nil {
+		held = max(in.among(slices.Values(in.texts[text]), item), in.among(slices.Values(in.others), item))
+	} else {
+		held = in.among(in.array.Elems(), item)
+	}
+	if !in.array.Unsealed() {
+		return held
+	}
+	return max(held, min(in.same(item, in.array.Key(), in.array.Value()), trinaryMaybe))
+}
+
+func (in *comparedItems) among(candidates iter.Seq[types.Type], item types.Type) trinary {
 	held := trinaryNo
-	for candidate := range other.Elems() {
-		same := o.same(item, candidate.Key(), candidate.Value())
+	for candidate := range candidates {
+		same := in.same(item, candidate.Key(), candidate.Value())
 		if candidate.Optional() {
 			same = min(same, trinaryMaybe)
 		}
-		held = max(held, same)
+		if held = max(held, same); held == trinaryYes {
+			break
+		}
 	}
-	if !other.Unsealed() {
-		return held
-	}
-	return max(held, min(o.same(item, other.Key(), other.Value()), trinaryMaybe))
+	return held
 }
 
 func (o comparedArrays) same(item, key, value types.Type) trinary {

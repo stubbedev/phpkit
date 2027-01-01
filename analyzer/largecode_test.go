@@ -40,7 +40,7 @@ func TestLargeCodeIsKnownAsSmallCodeIs(t *testing.T) {
 			dir := t.TempDir()
 			for _, repeats := range [...]int{1, many} {
 				b := codextest.NewBuilder(t, nil, token.PHP84)
-				f := b.Add(filepath.Join(dir, growthSource), casefile.Repeated(c[2], c[3], repeats))
+				f := b.Add(filepath.Join(dir, growthSource), casefile.Repeated(casefile.Numbered(c[2], repeats), c[3], repeats))
 				files := []codextest.File{f, b.Add(filepath.Join(dir, largeIncluded), casefile.Repeated(c[4], c[3], repeats))}
 				result := analyzer.New(b.Codebase, inferring(codextest.Loader(t, files))).Inspect(f.Input(), types.NewArena())
 				dumped, found := dumpedExpr(f)

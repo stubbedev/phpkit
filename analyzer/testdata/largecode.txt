@@ -1,7 +1,10 @@
-# name times source repeated included type: what dumpType() is given is of the type however often the code is repeated. The source or the file that it includes has the place
+# name times source repeated included type: what dumpType() is given is of the type however often the code is repeated. The source or the file that it includes has the place, and @ in the source is how often
 function 4000 `<?php function f() { $a = 1; /* repeated */ return $a; } dumpType(f());` `echo 'some text of line @';` `<?php` int
 method 4000 `<?php final class A { public function f() { $a = 1; /* repeated */ return $a; } } dumpType((new A)->f());` `echo 'some text of line @';` `<?php` int
 class 3000 `<?php class A { private function g($x) { dumpType($x); } public function f() { $this->g(1); } /* repeated */ }` `public function f@(): string { return 'some text of method @'; }` `<?php` int
 trait 3000 `<?php trait T { /* repeated */ } class A { use T; private function g($x) { dumpType($x); } public function f() { $this->g(1); } }` `public function f@(): string { return 'some text of method @'; }` `<?php` int
 included 4000 `<?php $a = include __DIR__ . '/included.php'; dumpType($a);` `echo 'some text of line @';` `<?php /* repeated */ return 1;` int
 constant 200 `<?php class A { const C = [ /* repeated */ ]; } dumpType(A::C['k1']);` `'k@' => @,` `<?php` 1
+missing 100 `<?php dumpType(array_diff_key(['x' => 1, /* repeated */], [/* repeated */]));` `'k@' => @,/* repeated */'k@' => 0,` `<?php` `array{x: 1}`
+common 100 `<?php dumpType(array_intersect_assoc(['x' => 1, /* repeated */], ['x' => 1, /* repeated */]));` `'k@' => @,/* repeated */'k@' => 0,` `<?php` `array{x: 1}`
+valued 100 `<?php dumpType(array_diff(['x' => 'a', /* repeated */], [/* repeated */]));` `'k@' => 'v@',/* repeated */'v@',` `<?php` `array{x: 'a'}`
