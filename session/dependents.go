@@ -38,13 +38,13 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 		return nil, err
 	}
 	if g.fileUses == nil {
-		l := fileUses{g: g, into: map[string][]edgeID{}, texts: map[string][]inward{}, outside: map[string]struct{}{}, files: map[string]*codex.File{}, fanned: map[string][]uint32{}}
+		l := fileUses{g: g, into: map[uint32][]edgeID{}, texts: map[uint32][]inward{}, outside: map[uint32]struct{}{}, files: map[string]*codex.File{}, fanned: map[uint32][]uint32{}}
 		if err := l.read(ctx); err != nil {
 			return nil, err
 		}
 		g.fileUses = &l
 	}
-	d := dependents{fileUses: g.fileUses, open: openFor{usage: &g.usage}, seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[uint32][]edgeID{}}
+	d := dependents{fileUses: g.fileUses, open: openFor{usage: &g.usage}, seen: map[uint32]struct{}{}, whole: map[uint32]struct{}{}, left: map[uint32][]edgeID{}}
 	for _, path := range paths {
 		d.take(path, len(d.found))
 	}
@@ -59,25 +59,27 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 		if from.By != at && !through(from.Code) {
 			continue
 		}
-		if _, done := d.whole[from.Path]; done && from.By != at {
+		file := g.codes.names.number(from.Path)
+		if _, done := d.whole[file]; done && from.By != at {
 			continue
 		}
-		d.whole[from.Path] = struct{}{}
-		d.follow(from.Path, at)
+		d.whole[file] = struct{}{}
+		d.follow(file, at)
 	}
 }
 
-// fileUses is what leads to each file. A Graph reads it once.
+// fileUses is what leads to each file, by the number of its path. A Graph reads it once.
 type fileUses struct {
 	g *Graph
 	// into has the uses by the file that they lead to, but for those of the fans, and texts those by a
 	// class or a template that a string names.
-	into    map[string][]edgeID
-	texts   map[string][]inward
-	outside map[string]struct{}
-	files   map[string]*codex.File
+	into    map[uint32][]edgeID
+	texts   map[uint32][]inward
+	outside map[uint32]struct{}
 	// fanned has the fans with code of each file.
-	fanned map[string][]uint32
+	fanned map[uint32][]uint32
+	// files are those that declare something, by their paths, as many of them have no number.
+	files map[string]*codex.File
 }
 
 type dependents struct {
@@ -85,36 +87,38 @@ type dependents struct {
 	// open gives the unknown uses that led nowhere yet.
 	open  openFor
 	found []Dependent
-	seen  map[Code]struct{}
-	whole map[string]struct{}
+	// seen has the numbers of the code that was found, and whole those of the files that were followed.
+	seen  map[uint32]struct{}
+	whole map[uint32]struct{}
 	// left are the uses of each fan that was followed which are in the file that was.
 	left map[uint32][]edgeID
 }
 
 func (d *dependents) take(path string, by int) {
 	code := Code{Path: path}
-	if _, twice := d.seen[code]; twice {
+	of := d.g.codes.number(code)
+	if _, twice := d.seen[of]; twice {
 		return
 	}
-	d.seen[code] = struct{}{}
-	_, outside := d.outside[path]
+	d.seen[of] = struct{}{}
+	_, outside := d.outside[d.g.codes.file(of)]
 	d.found = append(d.found, Dependent{Code: code, By: by, Outside: outside})
 }
 
 func (l *fileUses) read(ctx context.Context) error {
 	g := l.g
 	for code := range g.into.itself {
-		l.outside[g.codes.path(code)] = struct{}{}
+		l.outside[g.codes.file(code)] = struct{}{}
 	}
 	for i, e := range g.edges.all() {
 		if e.end != endCode {
 			continue
 		}
-		to := g.codes.path(e.to)
+		to := g.codes.file(e.to)
 		if e.by == Framework && e.kind.Outside() {
 			l.outside[to] = struct{}{}
 		}
-		if g.codes.path(e.from) != to {
+		if g.codes.file(e.from) != to {
 			l.into[to] = append(l.into[to], i)
 		}
 	}
@@ -125,17 +129,17 @@ func (l *fileUses) read(ctx context.Context) error {
 		}
 		framework := g.edges.at(first).by == Framework
 		for _, to := range g.fans.all[of].members {
-			path := g.codes.path(to.code)
+			file := g.codes.file(to.code)
 			if framework && to.kind.Outside() {
-				l.outside[path] = struct{}{}
+				l.outside[file] = struct{}{}
 			}
-			if fanned := l.fanned[path]; len(fanned) == 0 || fanned[len(fanned)-1] != of {
-				l.fanned[path] = append(fanned, of)
+			if fanned := l.fanned[file]; len(fanned) == 0 || fanned[len(fanned)-1] != of {
+				l.fanned[file] = append(fanned, of)
 			}
 		}
 	}
 	for _, waits := range g.registered {
-		l.outside[waits.to.Path] = struct{}{}
+		l.outside[g.codes.names.number(waits.to.Path)] = struct{}{}
 	}
 	g.s.Read(func(in Declarations) {
 		for f := range in.Files() {
@@ -187,7 +191,8 @@ func (l *fileUses) readStrings(ctx context.Context) error {
 	})
 	for _, path := range all {
 		for _, use := range l.g.texts[path] {
-			l.texts[use.to.Path] = append(l.texts[use.to.Path], use)
+			to := l.g.codes.names.number(use.to.Path)
+			l.texts[to] = append(l.texts[to], use)
 		}
 	}
 	return failed
@@ -230,23 +235,23 @@ func (l *fileUses) named(f *file, in Declarations) (found []inward) {
 }
 
 // leading gives the uses that lead to a file from others, those of a fan only the first time.
-func (d *dependents) leading(path string) []inward {
-	uses := make([]inward, 0, len(d.into[path])+len(d.texts[path]))
-	for _, id := range d.into[path] {
+func (d *dependents) leading(file uint32) []inward {
+	uses := make([]inward, 0, len(d.into[file])+len(d.texts[file]))
+	for _, id := range d.into[file] {
 		uses = append(uses, d.g.inward(id))
 	}
-	uses = append(uses, d.texts[path]...)
-	for _, of := range d.fanned[path] {
+	uses = append(uses, d.texts[file]...)
+	for _, of := range d.fanned[file] {
 		from := d.g.into.fans.of(of)
 		if left, followed := d.left[of]; followed {
 			from = slices.Values(left)
 		}
 		var left []edgeID
 		for id := range from {
-			if use := d.g.inward(id); use.from.Path == path {
+			if d.g.codes.file(d.g.edges.at(id).from) == file {
 				left = append(left, id)
 			} else {
-				uses = append(uses, use)
+				uses = append(uses, d.g.inward(id))
 			}
 		}
 		d.left[of] = left
@@ -255,10 +260,11 @@ func (d *dependents) leading(path string) []inward {
 	return uses
 }
 
-func (d *dependents) follow(path string, by int) {
-	for _, use := range d.leading(path) {
+func (d *dependents) follow(file uint32, by int) {
+	for _, use := range d.leading(file) {
 		d.add(use, by, 0)
 	}
+	path := d.g.codes.names.all[file]
 	for _, code := range codeIn(path, d.files[path]) {
 		for _, id := range d.open.next(code.Symbol) {
 			use := d.g.inward(id)
@@ -282,11 +288,12 @@ func namesFor(of Symbol) []string {
 }
 
 func (d *dependents) add(use inward, by int, why analyzer.Unknown) {
-	if _, twice := d.seen[use.from]; twice {
+	of := d.g.codes.number(use.from)
+	if _, twice := d.seen[of]; twice {
 		return
 	}
-	d.seen[use.from] = struct{}{}
-	_, outside := d.outside[use.from.Path]
+	d.seen[of] = struct{}{}
+	_, outside := d.outside[d.g.codes.file(of)]
 	if _, other := d.g.others[use.from.Path]; other {
 		outside = true
 	}

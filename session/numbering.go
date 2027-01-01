@@ -137,7 +137,10 @@ func (t *codeTable) at(id uint32) Code {
 	return Code{Path: t.names.all[of.path], Symbol: Symbol{Kind: of.kind, Class: t.names.all[of.class], Name: t.names.all[of.name]}}
 }
 
-func (t *codeTable) path(id uint32) string { return t.names.all[t.codes.all[id].path] }
+func (t *codeTable) path(id uint32) string { return t.names.all[t.file(id)] }
+
+// file gives the number that the path of some code has among the names.
+func (t *codeTable) file(id uint32) uint32 { return t.codes.all[id].path }
 
 func (t *codeTable) len() int { return len(t.codes.all) }
 
