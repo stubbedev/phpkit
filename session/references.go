@@ -67,9 +67,17 @@ type Symbol struct {
 	Scope       Location
 }
 
-func (s Symbol) sameName(name string) bool {
-	switch s.Kind {
+// exact tells of the kinds whose names PHP tells apart by case.
+func (k SymbolKind) exact() bool {
+	switch k {
 	case SymbolProperty, SymbolClassConstant, SymbolConstant, SymbolVariable:
+		return true
+	}
+	return false
+}
+
+func (s Symbol) sameName(name string) bool {
+	if s.Kind.exact() {
 		return s.Name == name
 	}
 	return token.EqualFoldASCII(s.Name, name)
@@ -274,10 +282,23 @@ func declaredIn(of Symbol, in Declarations) (Location, bool) {
 // parameter that it is. Search tells where it looks. The error is that of ctx, which ends the search.
 func (s *Session) References(ctx context.Context, in Search, of ...Symbol) ([]Reference, error) {
 	_, found, err := s.search(ctx, in, of)
-	if err != nil {
-		return nil, err
+	return found, err
+}
+
+// ReferencesEach is References for each of the symbols by itself, in their order. All of them are searched for at once: each
+// file is analysed once, however many of them it names.
+func (s *Session) ReferencesEach(ctx context.Context, in Search, of ...Symbol) ([][]Reference, error) {
+	searches := make([]*referenceSearch, len(of))
+	for i := range of {
+		searches[i] = s.widened(of[i : i+1])
 	}
-	return found, nil
+	return s.searchEach(ctx, in, searches)
+}
+
+// InspectReferences is References for a caller that wants something else of each file that has some. Take runs on all cores
+// with what was found in one file and the Inspection that it was found in, and use gets what that gives, as with InspectAll.
+func InspectReferences[T any](ctx context.Context, s *Session, in Search, of []Symbol, take func(path string, seen Inspection, found []Reference) T, use func(path string, taken T)) error {
+	return inspectFound(ctx, s, in, []*referenceSearch{s.widened(of)}, func(path string, seen Inspection, found []answer) T { return take(path, seen, found[0].found) }, use)
 }
 
 // ReferencesIn is References in one file only, which may be one that PHP or a plugin declares.
@@ -286,7 +307,10 @@ func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
 	if err != nil {
 		return nil, err
 	}
-	found := s.findIn(s.widened(of), path, seen)
+	var found []Reference
+	for _, one := range s.findIn(indexed(SearchNaming, []*referenceSearch{s.widened(of)}), lookedInto{path: path, by: []int{0}}, seen) {
+		found = one.found
+	}
 	if _, ok := s.written(path); ok {
 		for _, one := range of {
 			if at, ok := s.Declaration(one); ok && at.Path == path {
@@ -297,25 +321,57 @@ func (s *Session) ReferencesIn(path string, of ...Symbol) ([]Reference, error) {
 	return found, nil
 }
 
-func (s *Session) search(ctx context.Context, in Search, of []Symbol) (search *referenceSearch, found []Reference, err error) {
-	search = s.widened(of)
-	if path, ok := search.onlyIn(); ok {
-		if seen, err := s.InspectUses(path); err == nil {
-			found = s.findIn(search, path, seen)
-		}
-		return search, found, ctx.Err()
+func (s *Session) search(ctx context.Context, in Search, of []Symbol) (*referenceSearch, []Reference, error) {
+	search := s.widened(of)
+	found, err := s.searchEach(ctx, in, []*referenceSearch{search})
+	if err != nil {
+		return nil, nil, err
 	}
-	err = inspectAll(ctx, s, s.naming(in, search), s.InspectUses, func(path string, seen Inspection) []Reference { return s.findIn(search, path, seen) },
-		func(_ string, here []Reference) { found = append(found, here...) })
-	return search, found, err
+	return search, found[0], nil
 }
 
-// findIn only reads the search, which all files share.
-func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) (found []Reference) {
+// searchEach gives what each of the searches finds.
+func (s *Session) searchEach(ctx context.Context, in Search, searches []*referenceSearch) ([][]Reference, error) {
+	each := make([][]Reference, len(searches))
+	err := inspectFound(ctx, s, in, searches, func(_ string, _ Inspection, found []answer) []answer { return found }, func(_ string, found []answer) {
+		for _, one := range found {
+			each[one.search] = append(each[one.search], one.found...)
+		}
+	})
+	if err != nil {
+		return nil, err
+	}
+	return each, nil
+}
+
+// answer is what one of some searches finds in a file.
+type answer struct {
+	search int
+	found  []Reference
+}
+
+// inspectFound inspects the files that the searches look into, and has take have those in which any finds something.
+func inspectFound[T any](ctx context.Context, s *Session, in Search, searches []*referenceSearch, take func(path string, seen Inspection, found []answer) T, use func(path string, taken T)) error {
+	index := indexed(in, searches)
+	into := s.lookInto(index)
+	paths := make([]string, len(into))
+	for i := range into {
+		paths[i] = into[i].path
+	}
+	return inspectAll(ctx, s, paths, s.InspectUses, func(i int, seen Inspection) (taken T, any bool) {
+		found := s.findIn(index, into[i], seen)
+		if len(found) == 0 {
+			return taken, false
+		}
+		return take(paths[i], seen, found), true
+	}, use)
+}
+
+// findIn only reads the index, which all files share.
+func (s *Session) findIn(index *referenceIndex, into lookedInto, seen Inspection) (found []answer) {
 	s.Read(func(in Declarations) {
-		f := &fileReferences{referenceSearch: search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}, written: map[uint32]bool{}}
-		f.find()
-		found = f.found
+		f := &fileReferences{referenceIndex: index, lookedInto: into, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}, values: map[uint32]ast.NodeID{}, written: map[uint32]bool{}}
+		found = f.find()
 	})
 	return found
 }
@@ -421,8 +477,8 @@ func runsUnasked(method codex.Lookup, in Declarations) bool {
 }
 
 type fileReferences struct {
-	*referenceSearch
-	path string
+	*referenceIndex
+	lookedInto
 	seen Inspection
 	in   Declarations
 	// calls are those of functions, by the name they call.
@@ -431,10 +487,16 @@ type fileReferences struct {
 	values map[uint32]ast.NodeID
 	// written are the places where the names end of what is written to.
 	written map[uint32]bool
-	found   []Reference
+	found   []foundBy
 }
 
-func (f *fileReferences) find() {
+// foundBy is a reference with the search that it is an answer to.
+type foundBy struct {
+	search int
+	Reference
+}
+
+func (f *fileReferences) find() []answer {
 	f.declarations()
 	f.docblocks()
 	f.variables()
@@ -443,22 +505,34 @@ func (f *fileReferences) find() {
 		return true
 	})
 	f.namesResolved()
-	here := f.found
-	if len(here) == 0 {
-		return
+	if len(f.found) == 0 {
+		return nil
 	}
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
 		f.gives(n)
 		return true
 	})
-	for i, r := range here {
-		here[i].Value = f.values[r.Span.End]
-		here[i].Writes = here[i].Value != 0 || f.written[r.Span.End]
-	}
-	slices.SortStableFunc(here, func(x, y Reference) int {
-		return cmp.Or(cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
+	slices.SortStableFunc(f.found, func(x, y foundBy) int {
+		return cmp.Or(cmp.Compare(x.search, y.search), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
 	})
-	f.found = slices.CompactFunc(here, func(x, y Reference) bool { return x.Span == y.Span })
+	f.found = slices.CompactFunc(f.found, func(x, y foundBy) bool { return x.search == y.search && x.Span == y.Span })
+	return f.answers()
+}
+
+// answers gives what was found by each search that found something.
+func (f *fileReferences) answers() (each []answer) {
+	all := make([]Reference, len(f.found))
+	first := 0
+	for i, r := range f.found {
+		r.Value = f.values[r.Span.End]
+		r.Writes = r.Value != 0 || f.written[r.Span.End]
+		all[i] = r.Reference
+		if next := i + 1; next == len(f.found) || f.found[next].search != r.search {
+			each = append(each, answer{r.search, all[first:next:next]})
+			first = next
+		}
+	}
+	return each
 }
 
 // gives notes the expressions that a node gives to something with a name as its value.
@@ -508,31 +582,25 @@ func (f *fileReferences) nameEnd(e ast.Expr) uint32 {
 	return at.End
 }
 
-func (f *fileReferences) add(kind ReferenceKind, at ast.Span, node ast.NodeID) {
-	f.found = append(f.found, Reference{Kind: kind, Path: f.path, Span: at, Node: node})
+// add adds a place for each of some searches that look into the file.
+func (f *fileReferences) add(searches []int, r Reference) {
+	r.Path = f.path
+	for _, search := range searches {
+		if f.everywhere[search] || f.looksIn(search) {
+			f.found = append(f.found, foundBy{search, r})
+		}
+	}
 }
 
 func (f *fileReferences) declarations() {
-	for at := range f.members {
-		if at.Path == f.path {
-			f.add(ReferenceDeclares, at.Span, 0)
-		}
+	for _, one := range f.declares[f.path] {
+		f.add(one.searches, Reference{Kind: ReferenceDeclares, Span: one.at})
 	}
-	for _, of := range f.of {
-		switch of.Kind {
-		case SymbolClass:
-			for c := range f.seen.Scan.Classes() {
-				if of.sameName(c.Name()) {
-					f.add(ReferenceDeclares, c.NameSpan(), 0)
-				}
-			}
-		case SymbolConstant:
-			for c := range f.seen.Scan.Constants() {
-				if of.sameName(c.Name()) {
-					f.add(ReferenceDeclares, c.NameSpan(), 0)
-				}
-			}
-		}
+	for c := range f.seen.Scan.Classes() {
+		f.add(f.named(SymbolClass, c.Name()), Reference{Kind: ReferenceDeclares, Span: c.NameSpan()})
+	}
+	for c := range f.seen.Scan.Constants() {
+		f.add(f.named(SymbolConstant, c.Name()), Reference{Kind: ReferenceDeclares, Span: c.NameSpan()})
 	}
 }
 
@@ -541,51 +609,42 @@ func (f *fileReferences) namesResolved() {
 		if r.Role == names.Declaration {
 			continue
 		}
-		name := resolvedName(r, f.in)
-		for _, of := range f.of {
-			if of.Class == token.TextNone && of.Kind == namedSymbols[r.Symbol] && of.sameName(name) {
-				f.named(of, f.seen.Tree.Node(id).Span(), cmp.Or(f.calls[id], id))
-			}
+		kind := namedSymbols[r.Symbol]
+		if f.has(kind) {
+			f.name(kind, resolvedName(r, f.in), f.seen.Tree.Node(id).Span(), cmp.Or(f.calls[id], id))
 		}
 	}
 }
 
-// named adds a name, which may be qualified, or an alias.
-func (f *fileReferences) named(of Symbol, at ast.Span, node ast.NodeID) {
-	last := at
-	last.Start = at.End - uint32(len(lexer.LastSegment(at.Text(f.seen.Src))))
-	if of.writes(last.Text(f.seen.Src)) {
-		f.add(ReferenceNames, last, node)
+// name adds a name, which may be qualified, or an alias, for who asked for what it stands for.
+func (f *fileReferences) name(kind SymbolKind, name string, at ast.Span, node ast.NodeID) {
+	searches := f.named(kind, name)
+	if len(searches) == 0 {
 		return
 	}
-	f.add(ReferenceImplies, at, node)
+	last := at
+	last.Start = at.End - uint32(len(lexer.LastSegment(at.Text(f.seen.Src))))
+	if (Symbol{Kind: kind, Name: name}).writes(last.Text(f.seen.Src)) {
+		f.add(searches, Reference{Kind: ReferenceNames, Span: last, Node: node})
+		return
+	}
+	f.add(searches, Reference{Kind: ReferenceImplies, Span: at, Node: node})
 }
 
 func (f *fileReferences) docblocks() {
 	if len(f.members) > 0 {
 		for at, look := range mentioned(f.seen, f.in) {
-			if _, wanted := f.members[memberAt(look.Member())]; wanted {
-				f.add(ReferenceNames, at, 0)
-			}
+			f.add(f.members[memberAt(look.Member())], Reference{Kind: ReferenceNames, Span: at})
 		}
 	}
-	if slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolFunction }) {
+	if f.has(SymbolFunction) {
 		for at, name := range functionsMentioned(f.seen, f.in) {
-			for _, of := range f.of {
-				if of.Kind == SymbolFunction && of.sameName(name) {
-					f.named(of, at, 0)
-				}
-			}
+			f.name(SymbolFunction, name, at, 0)
 		}
 	}
-	if !slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolClass }) {
-		return
-	}
-	for at, name := range namesInDocs(f.seen) {
-		for _, of := range f.of {
-			if of.Kind == SymbolClass && of.sameName(name) {
-				f.named(of, at, 0)
-			}
+	if f.has(SymbolClass) {
+		for at, name := range namesInDocs(f.seen) {
+			f.name(SymbolClass, name, at, 0)
 		}
 	}
 }
@@ -618,8 +677,10 @@ func (f *fileReferences) used(n ast.Node) {
 	}
 	for _, use := range f.seen.Uses(n.ID()) {
 		if !use.Known() {
-			if slices.ContainsFunc(f.of, func(of Symbol) bool { return mayUse[of.Kind][use.Kind] && of.sameName(written) }) {
-				f.add(ReferenceMayName, at, n.ID())
+			for kind := range symbolKinds {
+				if mayUse[kind][use.Kind] {
+					f.add(f.named(kind, written), Reference{Kind: ReferenceMayName, Span: at, Node: n.ID()})
+				}
 			}
 			continue
 		}
@@ -630,24 +691,21 @@ func (f *fileReferences) used(n ast.Node) {
 		declaration := memberAt(of.Member)
 		f.argumentsNamed(ReferenceNames, n, f.parameters[declaration])
 		f.argumentsNamed(ReferenceMayName, n, f.related[declaration])
+		searches := f.members[declaration]
 		switch {
-		case !f.members[declaration]:
+		case len(searches) == 0:
 		case use.Kind != analyzer.UseImplicitCall && SymbolOf(of.Class, of.Member).writes(written):
-			f.add(ReferenceNames, at, n.ID())
+			f.add(searches, Reference{Kind: ReferenceNames, Span: at, Node: n.ID()})
 		case leftOut(n, of.Member.Name(), written) != token.TextNone:
-			f.found = append(f.found, Reference{Kind: ReferenceNames, Path: f.path, Span: at, Node: n.ID(), Prefix: leftOut(n, of.Member.Name(), written)})
-		case f.handed(n, SymbolOf(of.Class, of.Member)):
+			f.add(searches, Reference{Kind: ReferenceNames, Span: at, Node: n.ID(), Prefix: leftOut(n, of.Member.Name(), written)})
+		case f.handed(searches, n, SymbolOf(of.Class, of.Member)):
 		case !callsName(n) || use.Kind == analyzer.UseCallable && !ast.ArgsOf(n).CreatesClosure():
-			f.add(ReferenceImplies, n.Span(), n.ID())
+			f.add(searches, Reference{Kind: ReferenceImplies, Span: n.Span(), Node: n.ID()})
 		}
 	}
-	if n.Kind() == ast.KindLiteral {
+	if n.Kind() == ast.KindLiteral && f.has(SymbolClass) {
 		text, _ := lexer.Unquote(n.Span().Text(f.seen.Src))
-		for _, of := range f.of {
-			if of.Kind == SymbolClass && of.sameName(strings.TrimPrefix(text, token.TextNamespaceSeparator)) {
-				f.add(ReferenceMayName, n.Span(), n.ID())
-			}
-		}
+		f.add(f.named(SymbolClass, strings.TrimPrefix(text, token.TextNamespaceSeparator)), Reference{Kind: ReferenceMayName, Span: n.Span(), Node: n.ID()})
 	}
 }
 
@@ -665,20 +723,21 @@ func leftOut(n ast.Node, method, written string) string {
 	return method[:at]
 }
 
-func (f *fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameters []string) {
+func (f *fileReferences) argumentsNamed(kind ReferenceKind, n ast.Node, parameters map[string][]int) {
 	if len(parameters) == 0 {
 		return
 	}
 	for _, arg := range ast.ArgsOf(n).Args().All() {
-		if !arg.Name().IsNil() && slices.Contains(parameters, arg.Name().Span().Text(f.seen.Src)) {
-			f.add(kind, arg.Name().Span(), n.ID())
+		if !arg.Name().IsNil() {
+			at := arg.Name().Span()
+			f.add(parameters[at.Text(f.seen.Src)], Reference{Kind: kind, Span: at, Node: n.ID()})
 		}
 	}
 }
 
 // handed adds the names in the arguments that are the callables which a call hands on, and
 // tells whether any has it. One that a first-class callable makes has a use of its own.
-func (f *fileReferences) handed(n ast.Node, of Symbol) (found bool) {
+func (f *fileReferences) handed(searches []int, n ast.Node, of Symbol) (found bool) {
 	for _, arg := range ast.ArgsOf(n).Args().All() {
 		value := arg.Value()
 		if value.IsNil() {
@@ -689,7 +748,7 @@ func (f *fileReferences) handed(n ast.Node, of Symbol) (found bool) {
 		case ast.ArgsOf(value.Node()).CreatesClosure():
 			found = true
 		case (value.Kind() == ast.KindLiteral || value.Kind() == ast.KindArray) && of.writes(written):
-			f.add(ReferenceNames, at, n.ID())
+			f.add(searches, Reference{Kind: ReferenceNames, Span: at, Node: n.ID()})
 			found = true
 		}
 	}

@@ -36,7 +36,7 @@ fmt.Println("analyze again", change.Files)
   and another one gets that, one at a time and sorted by path. Give positions, names or text
   and not the `Inspection` itself, which holds the tree of its file.
 - What goes through the project takes a context: `Check`, `InspectAll`, `InspectAllUses`,
-  `References`, `Effects`, `Throws`, `Graph.From`, `Flow.Origins` and `Flow.Reaches`. Once
+  `References`, `ReferencesEach`, `InspectReferences`, `Effects`, `Throws`, `Graph.From`, `Flow.Origins` and `Flow.Reaches`. Once
   that is done they end after the files they are at and give its error. The session, the
   graph and the flow can be asked again.
 - `Inspect` does not record what the code uses. The first call of `Uses`, `Callees`,
@@ -466,7 +466,11 @@ func uses(ctx context.Context, s *session.Session) error {
 - `Session.SymbolsAt(path, offset)` gives the classes, functions, constants, members and
   variables that a name in the code or a docblock stands for,
   `Session.Declaration(symbol)` where one is declared, and
-  `Session.References(symbols...)` where the project declares and uses them.
+  `Session.References(search, symbols...)` where the project declares and uses them.
+- `Session.ReferencesEach(search, symbols...)` tells that of each symbol by itself. It searches
+  for all of them at once, so that each file is analyzed once. `InspectReferences` has a
+  function of yours take what it wants of each file with references while its `Inspection` is
+  there, as `InspectAll` does.
 - What PHP itself declares has no file. `Declaration` gives a path such as
   `php://builtins/classes/ArrayObject.php` for it, and `Session.Source(path)` its text: the
   class, function or constant as PHP, with the types that phpkit knows of it in docblocks.

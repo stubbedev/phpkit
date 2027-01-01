@@ -22,9 +22,11 @@ import (
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
+	"github.com/stubbedev/phpkit/internal/countingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
@@ -1657,6 +1659,56 @@ func TestReferences(t *testing.T) {
 		left := slices.DeleteFunc(whole, func(r session.Reference) bool { return slices.Contains(named, r) })
 		if len(left)+len(named) != len(parts) || slices.ContainsFunc(left, func(r session.Reference) bool { return namesSymbol(t, s, r, of) }) {
 			t.Errorf(errReferencesNaming, of, left)
+		}
+	}
+}
+
+// TestSearchingForManyIsSearchingForEach compares a search for all that a project declares with one for each of that, and
+// with one that takes something from each file.
+func TestSearchingForManyIsSearchingForEach(t *testing.T) {
+	for _, dir := range []string{referencesProject, answeringRoot} {
+		var analyses countingtest.Analyses
+		s, err := session.Open(locatedAt(t, dir), analyzer.Configure(analyzer.DefaultLevel), append(all.Plugins(), analyses.Plugin())...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		asked := declaredSymbols(t, s)
+		named := slices.DeleteFunc(slices.Clone(asked), func(of session.Symbol) bool { return of.Class != token.TextNone || of.Kind == session.SymbolVariable })
+		for _, in := range []session.Search{session.SearchNaming, session.SearchEvery} {
+			analyses.Taken()
+			if _, err := s.ReferencesEach(t.Context(), in, named...); err != nil {
+				t.Fatal(err)
+			}
+			analyses.AtMost(t, 1)
+			each, err := s.ReferencesEach(t.Context(), in, asked...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i, of := range asked {
+				alone, err := s.References(t.Context(), in, of)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !slices.Equal(each[i], alone) {
+					t.Errorf(errReferencesIn, of, each[i], alone)
+				}
+			}
+			together, err := s.References(t.Context(), in, asked...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var taken []session.Reference
+			if err := session.InspectReferences(t.Context(), s, in, asked, func(path string, seen session.Inspection, found []session.Reference) []session.Reference {
+				if seen.Scan.Path() != path || len(found) == 0 {
+					t.Errorf(errFound, path, len(found) > 0)
+				}
+				return found
+			}, func(_ string, found []session.Reference) { taken = append(taken, found...) }); err != nil {
+				t.Fatal(err)
+			}
+			if len(taken) == 0 || !slices.Equal(taken, together) {
+				t.Errorf(errReferencesIn, dir, taken, together)
+			}
 		}
 	}
 }

@@ -352,30 +352,31 @@ func parametersNamed(seen Inspection, n ast.Node, name string, in Declarations, 
 
 // variables adds the places of variables. One of the program is known in its own file only.
 func (f *fileReferences) variables() {
-	if !slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolVariable }) {
+	if len(f.variablesAsked) == 0 {
 		return
 	}
 	places := variablesOf(f.seen)
-	for _, of := range f.of {
-		if of.Kind != SymbolVariable {
-			continue
-		}
+	for _, asked := range f.variablesAsked {
+		of, searches := asked.of, []int{asked.search}
 		own := of.Scope.Path == f.path
 		var first variablePlace
 		if own {
 			first, _ = declaringPlace(places, of)
 		}
 		for _, p := range places {
+			place := Reference{Span: p.at, Node: p.node}
 			within := own && p.scope == of.Scope.Span
 			switch {
 			case within && p == first:
-				f.add(ReferenceDeclares, p.at, p.node)
+				place.Kind = ReferenceDeclares
 			case within && p.name == of.Name:
-				f.add(ReferenceNames, p.at, p.node)
-				f.found[len(f.found)-1].Key = p.key
-			case within && !p.named(), p.global && p.name == of.Name && f.globals[of]:
-				f.add(ReferenceMayName, p.at, p.node)
+				place.Kind, place.Key = ReferenceNames, p.key
+			case within && !p.named(), p.global && p.name == of.Name && asked.global:
+				place.Kind = ReferenceMayName
+			default:
+				continue
 			}
+			f.add(searches, place)
 		}
 	}
 }

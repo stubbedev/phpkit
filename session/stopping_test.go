@@ -17,15 +17,17 @@ import (
 )
 
 const (
-	searchCheck          = "Check"
-	searchInspectAll     = "InspectAll"
-	searchInspectAllUses = "InspectAllUses"
-	searchReferences     = "References"
-	searchFrom           = "From"
-	searchOrigins        = "Origins"
-	searchReaches        = "Reaches"
-	searchEffects        = "Effects"
-	searchThrows         = "Throws"
+	searchCheck             = "Check"
+	searchInspectAll        = "InspectAll"
+	searchInspectAllUses    = "InspectAllUses"
+	searchReferences        = "References"
+	searchReferencesEach    = "ReferencesEach"
+	searchInspectReferences = "InspectReferences"
+	searchFrom              = "From"
+	searchOrigins           = "Origins"
+	searchReaches           = "Reaches"
+	searchEffects           = "Effects"
+	searchThrows            = "Throws"
 
 	// looksGrow keeps the first stops close together, where the files are read.
 	looksGrow = 32
@@ -173,6 +175,17 @@ func searches(t *testing.T, s *session.Session) map[string]func() search {
 		searchReferences: same(func(ctx context.Context) (string, error) {
 			found, err := s.References(ctx, session.SearchEvery, session.Symbol{Kind: session.SymbolFunction, Name: flowSink})
 			return fmt.Sprint(found), err
+		}),
+		searchReferencesEach: same(func(ctx context.Context) (string, error) {
+			found, err := s.ReferencesEach(ctx, session.SearchEvery, session.Symbol{Kind: session.SymbolFunction, Name: flowSink}, session.Symbol{Kind: session.SymbolClass, Name: flowSink})
+			return fmt.Sprint(found), err
+		}),
+		searchInspectReferences: same(func(ctx context.Context) (string, error) {
+			var files []string
+			err := session.InspectReferences(ctx, s, session.SearchEvery, []session.Symbol{{Kind: session.SymbolFunction, Name: flowSink}}, func(path string, _ session.Inspection, found []session.Reference) string {
+				return fmt.Sprint(path, found)
+			}, func(_, found string) { files = append(files, found) })
+			return strings.Join(files, separator), err
 		}),
 		searchFrom: func() search {
 			graph := s.Graph()

@@ -730,28 +730,41 @@ func (s *Session) lend(from func() *analyzers, in analyzer.Input, use func(*anal
 // trees are in memory than there are cores. A file removed meanwhile is left out. The error is that
 // of ctx, after which no more files are inspected.
 func InspectAll[T any](ctx context.Context, s *Session, take func(path string, seen Inspection) T, use func(path string, taken T)) error {
-	return inspectAll(ctx, s, s.Files(), s.Inspect, take, use)
+	return inspectFiles(ctx, s, s.Inspect, take, use)
 }
 
 // InspectAllUses is InspectAll for a caller that is going to ask what the code uses.
 func InspectAllUses[T any](ctx context.Context, s *Session, take func(path string, seen Inspection) T, use func(path string, taken T)) error {
-	return inspectAll(ctx, s, s.Files(), s.InspectUses, take, use)
+	return inspectFiles(ctx, s, s.InspectUses, take, use)
 }
 
-func inspectAll[T any](ctx context.Context, s *Session, paths []string, inspect func(path string) (Inspection, error), take func(path string, seen Inspection) T, use func(path string, taken T)) error {
+func inspectFiles[T any](ctx context.Context, s *Session, inspect func(path string) (Inspection, error), take func(path string, seen Inspection) T, use func(path string, taken T)) error {
+	paths := s.Files()
+	return inspectAll(ctx, s, paths, inspect, func(i int, seen Inspection) (T, bool) { return take(paths[i], seen), true }, use)
+}
+
+// inspectAll inspects the files at paths. Take is given the place of each among them, and tells whether there is something for use.
+func inspectAll[T any](ctx context.Context, s *Session, paths []string, inspect func(path string) (Inspection, error), take func(i int, seen Inspection) (T, bool), use func(path string, taken T)) error {
+	return onAllCores(ctx, s, paths, func(i int) (taken T, ok bool) {
+		seen, err := inspect(paths[i])
+		if err != nil {
+			return taken, false
+		}
+		return take(i, seen)
+	}, use)
+}
+
+// onAllCores has take give something of each of the files at paths, the costliest first, and use get it in their order.
+func onAllCores[T any](ctx context.Context, s *Session, paths []string, take func(i int) (T, bool), use func(path string, taken T)) error {
 	type made struct {
 		taken T
 		ok    bool
 	}
 	parallel.OrderedByCost(s.costs(paths), func(i int) (m made) {
-		if ctx.Err() != nil {
-			return m
+		if ctx.Err() == nil {
+			m.taken, m.ok = take(i)
 		}
-		seen, err := inspect(paths[i])
-		if err != nil {
-			return m
-		}
-		return made{take(paths[i], seen), true}
+		return m
 	}, func(i int, m made) {
 		if m.ok && ctx.Err() == nil {
 			use(paths[i], m.taken)

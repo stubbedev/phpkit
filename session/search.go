@@ -68,51 +68,65 @@ func (w *nameWritten) inTemplate(src string, language analyzer.TemplateExtension
 	return false
 }
 
-// naming gives the files to look into for what was asked. A class or a constant is used by its name
-// only, so that nothing is missed by leaving out the other files.
-func (s *Session) naming(in Search, search *referenceSearch) []string {
-	paths := s.Files()
-	s.gate.read()
-	defer s.gate.leave()
-	if slices.ContainsFunc(search.of, func(of Symbol) bool { return of.Kind != SymbolClass && of.Kind != SymbolConstant }) &&
-		(in == SearchEvery || search.implicit) {
-		return paths
-	}
-	var written nameWritten
-	for _, of := range search.of {
+// written gives what a file has to write for the search to look into it.
+func (r *referenceSearch) written() (written nameWritten) {
+	for _, of := range r.of {
 		written.add(of.Kind, of.Name)
 		if of.Kind == SymbolMethod && token.EqualFoldASCII(of.Name, token.TextConstructor) {
-			for class := range search.families {
+			for class := range r.families {
 				written.folded = append(written.folded, lexer.LastSegment(class))
 			}
 		}
 	}
-	for _, named := range search.parameters {
+	for _, named := range r.parameters {
 		written.exact = append(written.exact, named...)
 	}
-	for _, named := range search.related {
+	for _, named := range r.related {
 		written.exact = append(written.exact, named...)
 	}
+	return written
+}
+
+// looksEverywhere tells of a search for which a file has to be looked into whatever it writes. A class or a constant is
+// used by its name only, so that nothing is missed by leaving out the other files.
+func (r *referenceSearch) looksEverywhere(in Search) bool {
+	if _, only := r.onlyIn(); only {
+		return false
+	}
+	return (in == SearchEvery || r.implicit) &&
+		slices.ContainsFunc(r.of, func(of Symbol) bool { return of.Kind != SymbolClass && of.Kind != SymbolConstant })
+}
+
+// naming gives the files to look into for some of the searches of an index.
+func (s *Session) naming(index *referenceIndex, asked []int) []lookedInto {
+	paths := s.Files()
+	s.gate.read()
+	defer s.gate.leave()
 	languages := s.pool.languages()
-	wanted := make([]bool, len(paths))
-	parallel.For(len(paths), searchGrain, func(int) func(int) {
-		return func(i int) {
-			f, err := s.file(paths[i])
-			if err != nil {
-				return
-			}
-			if language := analyzer.TemplateLanguageOf(languages, paths[i]); language != nil {
-				wanted[i] = written.inTemplate(f.body.text(), language)
-			} else {
-				wanted[i] = written.in(f.body.text())
-			}
-		}
-	})
-	kept := paths[:0]
-	for i, path := range paths {
-		if wanted[i] {
-			kept = append(kept, path)
+	named := namesWritten{by: map[string][]int{}}
+	all := false
+	for _, search := range asked {
+		if index.everywhere[search] {
+			all = true
+		} else {
+			named.add(search, index.searches[search].written(), languages)
 		}
 	}
-	return kept
+	by := make([][]int, len(paths))
+	if len(named.searches) > 0 {
+		parallel.For(len(paths), searchGrain, func(int) func(int) {
+			return func(i int) {
+				if f, err := s.file(paths[i]); err == nil {
+					by[i] = named.in(f.body.text(), analyzer.TemplateLanguageOf(languages, paths[i]))
+				}
+			}
+		})
+	}
+	var into []lookedInto
+	for i, path := range paths {
+		if all || len(by[i]) > 0 {
+			into = append(into, lookedInto{path, by[i]})
+		}
+	}
+	return into
 }
