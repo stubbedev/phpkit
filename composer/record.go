@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/binary"
 	"encoding/json"
+	"iter"
 	"slices"
 	"sync"
 
@@ -75,6 +76,9 @@ func (r *Recording) Host() Host {
 		return r.host.PasswdHome()
 	}}
 }
+
+// Asked gives the files that were asked for, as hostfs.Recording.Asked does.
+func (r *Recording) Asked() iter.Seq2[string, bool] { return r.files.Asked() }
 
 type recordedEnvironment struct{ r *Recording }
 

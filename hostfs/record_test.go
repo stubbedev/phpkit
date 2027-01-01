@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -124,6 +125,12 @@ func TestRecordings(t *testing.T) {
 			later.GoOn(compared(t, record))
 			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
 				t.Error(errGoesOn, err)
+			}
+			asked := map[string]bool{at(missingFile): true, at(subDir, phpFile): true, at(linkName): false, dir: false, at(subDir): false}
+			for _, of := range []*hostfs.Recording{recording, later} {
+				if got := maps.Collect(of.Asked()); !maps.Equal(got, asked) {
+					t.Errorf(errAsked, got, asked)
+				}
 			}
 			// What changes after that was compared is not taken for what was read.
 			c.do(t, at)

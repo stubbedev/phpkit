@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"iter"
 	"maps"
 	"path/filepath"
 	"reflect"
@@ -47,6 +48,10 @@ type accesses uint32
 
 func (a accesses) has(by Access) bool { return a&(1<<by) != 0 }
 
+func (a accesses) content() bool { return a.has(Read) || a.has(Skim) }
+
+func (a accesses) beyondNames() bool { return a.content() || a.has(Look) }
+
 // missing is of what was not there.
 const missing accesses = 1 << 31
 
@@ -85,6 +90,26 @@ func (r *Recording) note(path string, by Access) {
 	defer r.lock.Unlock()
 	if was := r.asked[path]; !was.has(by) {
 		r.asked[strings.Clone(path)] = was | 1<<by
+	}
+}
+
+// Asked gives the paths that somebody wanted more of than the names in a directory, by now and in what the recording goes on
+// from, with whether that was for what is in the file. A path may come twice, and they come in no order.
+func (r *Recording) Asked() iter.Seq2[string, bool] {
+	r.lock.Lock()
+	asked := maps.Clone(r.asked)
+	r.lock.Unlock()
+	return func(yield func(string, bool) bool) {
+		for i, of := range r.since.records[r.since.directories:] {
+			if of.asked.beyondNames() && !yield(r.since.paths[r.since.directories+i], of.asked.content()) {
+				return
+			}
+		}
+		for path, of := range asked {
+			if of.beyondNames() && !yield(path, of.content()) {
+				return
+			}
+		}
 	}
 }
 
@@ -342,7 +367,7 @@ func look(fsys fs.FS, path string, asked accesses) (now found) {
 	if err == nil {
 		now.there = true
 		is.kind = uint64(info.Mode().Type())
-		if asked.has(Read) || asked.has(Skim) || asked.has(List) {
+		if asked.content() || asked.has(List) {
 			is, now.latest = versionOf(info)
 		}
 	}
