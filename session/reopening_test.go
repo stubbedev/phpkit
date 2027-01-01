@@ -56,6 +56,8 @@ const (
 	drupalProject        = "testdata/frameworks/drupal"
 	drupalKeptSteps      = "drupalkeptsteps.txt"
 	drupalMadeSteps      = "drupalmadesteps.txt"
+	magentoProject       = "../plugins/magento/testdata/calls"
+	magentoKeptSteps     = "magentokeptsteps.txt"
 	passingSteps         = "passingsteps.txt"
 	passingFound         = "testdata/passing.txt"
 	checkingSteps        = "checkingsteps.txt"
@@ -352,6 +354,7 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 		{yiiProject, yiiMadeSteps, true},
 		{drupalProject, drupalKeptSteps, false},
 		{drupalProject, drupalMadeSteps, true},
+		{magentoProject, magentoKeptSteps, false},
 	} {
 		t.Run(c.steps, func(t *testing.T) {
 			r := reopeningCopy(t, c.project)

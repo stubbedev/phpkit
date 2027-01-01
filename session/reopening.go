@@ -66,9 +66,6 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	if err := cmp.Or(unknown, failed, err); err != nil {
 		return nil, err
 	}
-	if len(opened.added.classes) > 0 {
-		return nil, ErrOutdated
-	}
 	s, g := opened.session, r.of
 	g.ofSession(s)
 	stale, err := r.reopen(opened, changed)
@@ -159,6 +156,9 @@ func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
 	declaring.Wait()
 	if err != nil {
 		return nil, err
+	}
+	if !r.files.supplyAgain(s, opened.added) {
+		return nil, ErrOutdated
 	}
 	scans := make([]*codex.File, len(r.files.versions))
 	for i, of := range r.files.versions {

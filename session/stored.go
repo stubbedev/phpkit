@@ -365,6 +365,23 @@ func (f *restoredFiles) supply(name string) (path, src string, ok bool) {
 	return f.names[of.path], f.names[of.src], ok
 }
 
+// supplyAgain has the plugins serve the classes that no file declares, and tells whether those that somebody asked for are as they were.
+func (f *restoredFiles) supplyAgain(s *Session, by additions) bool {
+	if len(by.classes) == 0 {
+		return len(f.supplied) == 0
+	}
+	s.codebase.SupplyClasses(by.classSource(s.index))
+	for _, of := range f.supplied {
+		if _, found := s.index.Class(f.names[of.class]); !found {
+			return false
+		}
+		if src, _ := s.index.Supplied(f.names[of.path]); src != f.names[of.src] {
+			return false
+		}
+	}
+	return true
+}
+
 func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
 	index.Reserve(len(f.all))
 	codebase.Reserve(len(f.all))

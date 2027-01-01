@@ -1,0 +1,8 @@
+# Files of a shop of Magento, which makes classes of those that have a name for it, after each change.
+app/code/Vendor/Shop/Model/Orders.php "        return $id;" "        return $id + 1;"
+app/code/Vendor/Shop/Controller/Save.php "private Orders $orders)" "private Orders $orders, private \\Vendor\\Shop\\Model\\OrdersFactory $made)"
+app/code/Vendor/Shop/Controller/Save.php "$this->orders->save(1)" "$this->made->create()->save(1)"
+app/code/Vendor/Shop/Model/Orders.php "save(int $id): int" "save(int $id): string"
+app/code/Vendor/Shop/Controller/Save.php "$this->made->create()->save(1)" "strlen($this->made->create()->save(1))"
+app/code/Vendor/Shop/Model/Orders.php "class Orders " "class Sales "
+app/code/Vendor/Shop/Model/Orders.php "class Sales " "class Orders "
