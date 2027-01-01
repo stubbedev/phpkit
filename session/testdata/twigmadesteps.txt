@@ -5,3 +5,5 @@ src/Twig/ShopExtension.php "'scripts', $this->scripts(...), ['needs_context' => 
 src/Twig/ShopExtension.php "needsCharset: true" "needsCharset: false"
 src/Twig/ShopExtension.php "return new BlockReferenceExpression(" "return new OtherExpression("
 src/Twig/ShopExtension.php "'intval', static fn (mixed $value): string => (string) $value" "'intval', 'no_such_function'"
+src/Packing/Box.php "class Box" "class Box extends \\Symfony\\Component\\HttpKernel\\Bundle\\Bundle"
+modules/Blog/Module.php "extends Bundle" "extends \\Symfony\\Component\\HttpKernel\\Bundle\\AbstractBundle"

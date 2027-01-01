@@ -152,7 +152,7 @@ func (app *App) readBundles(fsys fs.FS, files *hostfs.Reader, base string) error
 	}
 	slices.Sort(named)
 	for _, class := range slices.Compact(named) {
-		dir, ok, err := app.bundleDir(fsys, files, class)
+		dir, ok, err := app.bundleDir(files, class)
 		if err != nil {
 			return err
 		}
@@ -208,18 +208,16 @@ func (app *App) namedBundles(fsys fs.FS) (named []string, err error) {
 }
 
 // bundleDir gives what getPath() of a bundle does, if the class is one. That is made of the files of all that it extends.
-func (app *App) bundleDir(fsys fs.FS, files *hostfs.Reader, class string) (string, bool, error) {
+func (app *App) bundleDir(files *hostfs.Reader, class string) (string, bool, error) {
 	var line []string
 	for range longestLine {
-		one, ok, err := app.extends(fsys, class)
+		one, ok, err := app.extends(files, class)
 		if !ok || err != nil {
 			return token.TextNone, false, err
 		}
+		files.Made(one.file, extendingClass{class, one}.sum)
 		line = append(line, one.file)
 		if abstract := strings.EqualFold(one.parent, classAbstractBundle); abstract || strings.EqualFold(one.parent, classBundle) {
-			for _, path := range line {
-				files.Took(path)
-			}
 			dir := filepath.Dir(line[0])
 			if abstract {
 				dir = filepath.Dir(dir)
@@ -231,14 +229,14 @@ func (app *App) bundleDir(fsys fs.FS, files *hostfs.Reader, class string) (strin
 	return token.TextNone, false, nil
 }
 
-func (app *App) extends(fsys fs.FS, class string) (extending, bool, error) {
+func (app *App) extends(files *hostfs.Reader, class string) (extending, bool, error) {
 	one, known := app.bundles[class]
 	if !known {
 		one, known = app.above[class]
 	}
 	if !known {
 		var err error
-		if one, err = app.read(fsys, class); err != nil {
+		if one, err = app.read(files, class); err != nil {
 			return extending{}, false, err
 		}
 		app.above[class] = one
@@ -247,24 +245,23 @@ func (app *App) extends(fsys fs.FS, class string) (extending, bool, error) {
 }
 
 // read finds the class in the file that it is to be in.
-func (app *App) read(fsys fs.FS, class string) (one extending, err error) {
-	f, err := phpfile.OpenClass(fsys, app.autoload, class)
-	if isAbsent(err) {
-		return extending{}, nil
-	}
-	if err != nil {
-		return extending{}, err
-	}
-	found := false
-	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-		if decl, is := symbols.ClassDeclOf(n); is {
-			if declared, named := f.Declared(decl); named && strings.EqualFold(declared, class) {
-				one, found = extendingOf(f, decl)
+func (app *App) read(files *hostfs.Reader, class string) (one extending, err error) {
+	err = phpfile.SiftClass(files, app.autoload, class, func(f *phpfile.File) phpfile.Sum {
+		found := false
+		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+			if decl, is := symbols.ClassDeclOf(n); is {
+				if declared, named := f.Declared(decl); named && strings.EqualFold(declared, class) {
+					one, found = extendingOf(f, decl)
+				}
 			}
-		}
-		return !found
+			return !found
+		})
+		return nil
 	})
-	return one, f.Close()
+	if isAbsent(err) {
+		err = nil
+	}
+	return one, err
 }
 
 func isAbsent(err error) bool { return errors.Is(err, fs.ErrNotExist) }

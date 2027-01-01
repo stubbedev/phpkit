@@ -46,22 +46,28 @@ func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, er
 		r.tell(abs, Skim)
 		return nil, nil
 	}
+	data, err := r.Peek(abs)
+	if err != nil || !interesting(data) {
+		return nil, err
+	}
+	return data, nil
+}
+
+// Peek is Read for who tells with Made what it makes of the file, if anything.
+func (r *Reader) Peek(abs string) ([]byte, error) {
 	data, err := r.read(abs)
 	if err != nil {
 		r.tell(abs, Read)
 		return nil, err
 	}
 	r.tell(abs, Skim)
-	if !interesting(data) {
-		return nil, nil
-	}
 	return data, nil
 }
 
-// Took tells that something was made of what is in a file that Pick gave.
+// Took tells that something was made of what is in a file that Pick or Peek gave.
 func (r *Reader) Took(abs string) { r.tell(abs, Read) }
 
-// Made tells what was made of a file that Pick gave, by a sum that is asked for if anybody wants to know. It is another once
+// Made tells what was made of a file that Pick or Peek gave, by a sum that is asked for if anybody wants to know. It is another once
 // something else would be made of the file, and 0 if nothing was.
 func (r *Reader) Made(abs string, sum func() uint64) {
 	if len(r.told) == 0 {

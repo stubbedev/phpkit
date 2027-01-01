@@ -69,6 +69,28 @@ func OpenClass(fsys fs.FS, autoload *composer.Autoload, class string) (*File, er
 	return nil, MissingClass(class)
 }
 
+// SiftClass lends the file that OpenClass gives to a use that tells what it made of it, as that of Sift does.
+func SiftClass(files *hostfs.Reader, autoload *composer.Autoload, class string, use func(*File) Sum) error {
+	for candidate := range autoload.Candidates(class) {
+		src, err := files.Peek(candidate)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return hostfs.ReadError(candidate, err)
+		}
+		f, err := parse(candidate, string(src), class)
+		if err != nil {
+			return err
+		}
+		if sum := use(f); sum != nil {
+			files.Made(f.Name, sum)
+		}
+		return f.Close()
+	}
+	return MissingClass(class)
+}
+
 // Open reads a file as the latest version of PHP. Close frees its tree.
 func Open(fsys fs.FS, name string) (*File, error) { return open(fsys, name, token.TextNone) }
 

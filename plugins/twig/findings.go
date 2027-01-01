@@ -23,8 +23,8 @@ type findings struct {
 	roots      []root
 	unsure     []string
 	elsewhere  bool
-	// extending are the classes with what they extend, if anything, which are of interest where they may be bundles. Who finds
-	// the directory of one tells so, and repeated are those that another file declares too, which this one then goes before.
+	// extending are the classes with what they extend, if anything, which are of interest where they may be bundles. Who looks
+	// whether one is tells so, and repeated are those that another file declares too, which this one then goes before.
 	extending, repeated []extendingClass
 }
 
@@ -106,9 +106,14 @@ func (found *findings) code(c *codec.Codec) {
 	})
 	codec.Texts(c, &found.unsure)
 	c.Flag(&found.elsewhere)
-	codec.List(c, &found.repeated, func(c *codec.Codec, one *extendingClass) {
-		c.Text(&one.class)
-		c.Text(&one.parent)
-		c.Flag(&one.abstract)
-	})
+	codec.List(c, &found.repeated, func(c *codec.Codec, one *extendingClass) { one.code(c) })
+}
+
+// sum is the phpfile.Sum of the class for who looks whether it is a bundle.
+func (e extendingClass) sum() uint64 { return coding.Sum(e.code, func(*codec.Codec) {}) }
+
+func (e *extendingClass) code(c *codec.Codec) {
+	c.Text(&e.class)
+	c.Text(&e.parent)
+	c.Flag(&e.abstract)
 }
