@@ -206,7 +206,7 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 		if key.kind == symbols.Method {
 			d.add(ofDeclaring.about(key.name))
 		}
-		d.objects = d.objects || key.tellsOfObjects()
+		d.objects = d.objects || key.mayTellOfObjects()
 	}
 	d.below()
 	if len(d.changed) == 0 {

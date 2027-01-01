@@ -1554,6 +1554,14 @@ func (a *Analyzer) inlineVars(out []written) []written {
 	return out
 }
 
+// expandingAnew has types be expanded as if none were yet, so that it is noted again what that asks for, until the function
+// that it gives is called.
+func (a *Analyzer) expandingAnew() func() {
+	expanded, items := a.expanded, a.lastItems
+	a.expanded, a.lastItems = map[types.Type]types.Type{}, itemsFound{}
+	return func() { a.expanded, a.lastItems = expanded, items }
+}
+
 func (a *Analyzer) expand(t types.Type) types.Type {
 	if t.IsNil() {
 		return t

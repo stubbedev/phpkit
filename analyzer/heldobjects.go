@@ -70,7 +70,7 @@ func (h *heldClasses) addsProperties(k codex.Class) {
 		if m.Flags()&symbols.Static != 0 {
 			continue
 		}
-		held := a.expand(a.memberType(look))
+		held := h.typeOf(look)
 		for depth := 0; depth <= deepestLeaves && !held.IsNil(); depth++ {
 			for atom := range held.Atoms() {
 				if atom.Kind() == types.KindNamed {
@@ -94,6 +94,9 @@ type heldClasses struct {
 	// known has the names of those seen, once they are many.
 	known map[string]struct{}
 	many  bool
+	// apart tells that rests is to have what is asked to read the types that name more than classes, and not who asks.
+	apart bool
+	rests *codex.Asks
 }
 
 // fewClasses are so few that looking at each is less work than a map of them.
@@ -136,6 +139,36 @@ func (h *heldClasses) add(k codex.Class) {
 	}
 }
 
+// typeOf gives the type of a property.
+func (h *heldClasses) typeOf(look codex.Lookup) types.Type {
+	a := h.a
+	if m := look.Member(); h.apart && (!a.namesClassesOnly(m.Native()) || !a.namesClassesOnly(m.DocType())) {
+		if h.rests == nil {
+			h.rests = codex.NewAsks()
+		}
+		defer a.notingIn(h.rests)()
+	}
+	return a.expand(a.memberType(look))
+}
+
+// namesClassesOnly tells whether a type as it is written names nothing but classes that there are, and not a constant or an
+// alias.
+func (a *Analyzer) namesClassesOnly(t types.Type) bool {
+	only := true
+	t.Walk(func(part types.Type) bool {
+		switch part.Kind() {
+		case types.KindNamed:
+			_, known := a.cb.Class(part.Class())
+			only = only && known
+		case types.KindUnion, types.KindIntersection, types.KindArray, types.KindList, types.KindIterable, types.KindNull, types.KindMixed, types.KindObject:
+		default:
+			only = only && isScalar(part)
+		}
+		return only
+	})
+	return only
+}
+
 func (h *heldClasses) holdsUnnamed(k codex.Class) bool {
 	a := h.a
 	switch {
@@ -151,7 +184,7 @@ func (h *heldClasses) holdsUnnamed(k codex.Class) bool {
 	}
 	for look := range k.MembersOf(symbols.Property) {
 		m := look.Member()
-		if m.Flags()&symbols.Static == 0 && h.adds(a.expand(a.memberType(look)), 0) {
+		if m.Flags()&symbols.Static == 0 && h.adds(h.typeOf(look), 0) {
 			return true
 		}
 	}

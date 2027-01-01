@@ -133,6 +133,11 @@ func (t Type) Constants() iter.Seq[consteval.Value] {
 	}
 }
 
+// ScalarOrNull tells whether a type has no values but scalars and null.
+func (t Type) ScalarOrNull() bool {
+	return !t.IsNil() && allAtoms(t, func(atom Type) bool { return atom.Kind() == KindNull || scalarKinds.has(atom.Kind()) })
+}
+
 func constantScalar(t Type) bool {
 	_, ok := t.constantValue()
 	return ok || t.Kind() == KindBool

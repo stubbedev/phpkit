@@ -155,7 +155,7 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.Final(name)) },
 }
 
-// objectsOf gives what tells which objects one of the class may hold.
+// objectsOf gives what tells which objects one of the class may hold, without the constants that types name.
 func objectsOf(cb *codex.Codebase, name string) (told []string) {
 	k, ok := cb.Class(name)
 	if !ok {
@@ -163,7 +163,7 @@ func objectsOf(cb *codex.Codebase, name string) (told []string) {
 	}
 	arena := types.NewArena()
 	for look := range k.Members() {
-		if m := look.Member(); m.Kind() == symbols.Property {
+		if m := look.Member(); m.Kind() == symbols.Property && (!m.DocType().IsNil() || !m.Native().ScalarOrNull()) {
 			told = append(told, fmt.Sprintf(lineBelow, look.Name(), look.Type(arena)))
 		}
 	}

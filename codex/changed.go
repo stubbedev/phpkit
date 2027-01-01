@@ -136,9 +136,46 @@ type memberName struct {
 	name string
 }
 
-// tellsOfObjects tells whether the member is of what NoteObjects names.
-func (m memberName) tellsOfObjects() bool {
-	return m.kind != symbols.Method || strings.HasPrefix(m.name, token.TextMagicPrefix) && m.name != token.TextConstructor
+// mayTellOfObjects tells whether the member may be of what NoteObjects names.
+func (m memberName) mayTellOfObjects() bool {
+	return m.kind == symbols.Property || m.kind == symbols.Method && strings.HasPrefix(m.name, token.TextMagicPrefix) && m.name != token.TextConstructor
+}
+
+// tellsOfObjects tells whether a member of a class is of what NoteObjects names, in one of the versions that the class has.
+func (d *difference) tellsOfObjects(class string, m memberName, versions []Member) bool {
+	if m.kind != symbols.Property {
+		return m.mayTellOfObjects()
+	}
+	for _, version := range versions {
+		if version.Kind() == symbols.Property && version.Name() == m.name && (!version.DocType().IsNil() || !version.Native().ScalarOrNull()) {
+			return true
+		}
+	}
+	view := d.d.view()
+	k, ok := view.Class(class)
+	return !ok || k.Decl().Kind() == symbols.Trait || view.inheritsProperty(k, m.name)
+}
+
+// inheritsProperty tells whether the class would have a property by the name if it did not declare one.
+func (c *Codebase) inheritsProperty(k Class, name string) bool {
+	has := func(above string) bool {
+		class, ok := c.Class(above)
+		if ok {
+			_, ok = class.Property(name)
+		}
+		return ok
+	}
+	for above := range k.Ancestors() {
+		if has(above.Name()) {
+			return true
+		}
+	}
+	for trait := range k.Decl().Traits() {
+		if has(trait) {
+			return true
+		}
+	}
+	return false
 }
 
 // answersOthers tells whether something else is answered since the last change than what is
@@ -232,7 +269,8 @@ func (d *difference) classLikes(was, is FileVersion) {
 			}
 			return all
 		}
-		others := unlike(members(before), members(after), func(m Member) memberName {
+		had, has := members(before), members(after)
+		others := unlike(had, has, func(m Member) memberName {
 			if m.Kind() == symbols.Method {
 				return memberName{m.Kind(), token.ToLowerASCII(m.Name())}
 			}
@@ -243,7 +281,7 @@ func (d *difference) classLikes(was, is FileVersion) {
 			if m.kind == symbols.Method {
 				d.add(ofDeclaring.about(m.name))
 			}
-			d.objects = d.objects || m.tellsOfObjects()
+			d.objects = d.objects || d.tellsOfObjects(name, m, slices.Concat(had, has))
 		}
 		if class := ofClass.about(name); !d.isOther(class) {
 			d.members[class] = others
@@ -277,7 +315,6 @@ func (d *difference) constants(was, is FileVersion) {
 		d.add(ofConstant.about(name))
 		d.add(ofAllConstants.about(token.TextNone))
 		d.links = d.links || d.d.index.IncludesBy(name)
-		d.objects = true
 	}
 	flags(was, is, (*symbols.Table).Constants, add)
 	for _, name := range unlike(collected(was.Scan, (*File).Constants), collected(is.Scan, (*File).Constants), Constant.Name, func(x, y Constant) bool {

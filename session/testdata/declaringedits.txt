@@ -136,3 +136,10 @@ redoubled.php `define('Shape\\DOUBLED', 'two');` `if (!defined('Shape\\DOUBLED')
 running.php "define('ORDERED', 1);\ninclude __DIR__ . '/early.php';" "include __DIR__ . '/early.php';\ndefine('ORDERED', 1);"
 Drawer.php `class Drawer` `trait Paints { public function paint(string $with): int { return 1; } } class Drawer`
 Layers.php `trait Layers` `class Layers`
+Holding.php `public int $width = 1;` `public int $width = 1; private int $tag = 0;`
+Holding.php `public int $width = 1;` `public int $width = 1; private ?Burning $other = null;`
+Holding.php `public int $width = 1;` `public int $width = 1; private int $height = 0;`
+Holding.php `public int $width = 1;` `public $width = 1;`
+Holding.php `const KINDS = [1, 2];` `const KIND = [1, 2];`
+Holding.php `const KINDS = [1, 2];` `const KINDS = [1, new Burning()];`
+Holding.php `const DEPTH = 2;` `const DEPTH = 3;`
