@@ -37,11 +37,11 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 	a := s.arena
 	switch e.Kind() {
 	case ast.KindLiteral:
-		return LiteralType(a, ast.Narrow[ast.Literal](e), s.src)
+		return s.literal(ast.Narrow[ast.Literal](e))
 	case ast.KindInterpolatedString:
 		if ast.Narrow[ast.InterpolatedString](e).Token() == token.StartHeredoc {
 			if text, ok := lexer.UnquoteHeredoc(e.Span().Text(s.src)); ok {
-				return a.StringLit(text)
+				return a.LimitedStringLit(text)
 			}
 		}
 		return a.String(0)
@@ -77,6 +77,16 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 		}
 	}
 	return types.Type{}
+}
+
+// literal gives the type of a literal without keeping a text of any length, as the file is held for long.
+func (s *scanner) literal(lit ast.Literal) types.Type {
+	if len(lit.Span().Text(s.src)) > types.TextLimit {
+		if text, ok := ast.StringValue(lit.Expr(), s.src); ok {
+			return s.arena.LimitedStringLit(text)
+		}
+	}
+	return LiteralType(s.arena, lit, s.src)
 }
 
 func (s *scanner) ternary(t ast.Ternary) types.Type {

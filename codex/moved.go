@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/packed"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -55,7 +56,10 @@ func (s *scanner) callableArray(array ast.Array) {
 	if items.Len() != CallablePairItems || items.At(0).IsNil() || items.At(1).IsNil() {
 		return
 	}
-	if name, ok := ast.StringValue(items.At(1).Value(), s.src); ok {
+	if class, ok := ast.StringValue(items.At(0).Value(), s.src); ok && !classPattern(class) {
+		return
+	}
+	if name, ok := ast.StringValue(items.At(1).Value(), s.src); ok && lexer.IsLabel(name) {
 		s.moves(name, array.Span().Start)
 	}
 }
@@ -65,8 +69,9 @@ func (s *scanner) callableString(literal ast.Literal) {
 		return
 	}
 	if callable, ok := ast.StringValue(literal.Expr(), s.src); ok {
-		_, name, _ := strings.CutLast(callable, token.TextDoubleColon)
-		s.moves(name, literal.Span().Start)
+		if _, name, _ := strings.CutLast(callable, token.TextDoubleColon); lexer.IsLabel(name) {
+			s.moves(name, literal.Span().Start)
+		}
 	}
 }
 

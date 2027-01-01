@@ -263,6 +263,14 @@ func (a *Arena) textNode(k Kind, parts ...string) node {
 // StringLit gives the literal string that the parts make together.
 func (a *Arena) StringLit(parts ...string) Type { return a.add(a.textNode(KindStringLit, parts...)) }
 
+// LimitedStringLit gives the literal string, or what is known of one that is longer than TextLimit.
+func (a *Arena) LimitedStringLit(text string) Type {
+	if len(text) > TextLimit {
+		return a.String(literalFlags(text))
+	}
+	return a.StringLit(text)
+}
+
 // ClassString gives class-string<of>, for the kinds of classes that f takes.
 func (a *Arena) ClassString(f ClassFilter, of Type) Type {
 	return a.add(node{kind: KindClassString, aux: uint8(f), a: uint32(a.own(of))})

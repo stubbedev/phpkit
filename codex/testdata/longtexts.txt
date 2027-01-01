@@ -1,0 +1,5 @@
+# Source with a constant, what its text is made of, then the type of the constant once the text is longer than is kept.
+"<?php const TEXT = '%s';" "a" "literal-string&lowercase-string&non-decimal-int-string&non-falsy-string"
+"<?php const TEXT = \"%s\";" "A" "literal-string&non-decimal-int-string&non-falsy-string&uppercase-string"
+"<?php const TEXT = '%s';" "1" "literal-string&lowercase-string&non-decimal-int-string&non-falsy-string&numeric-string&uppercase-string"
+"<?php const TEXT = <<<X\n%s\nX;" "é" "literal-string&lowercase-string&non-decimal-int-string&non-falsy-string"

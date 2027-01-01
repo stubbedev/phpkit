@@ -48,3 +48,4 @@ class Passes
 
 $pair = ['a', $b];
 $callable = ['Calls', 'outside'];
+$currencies = [['USD', 'US$'], ['US$', 'dollar'], ['1st', 'first'], 'Calls::not a name', 'Calls::'];
