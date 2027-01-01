@@ -28,7 +28,7 @@ func (u *usage) callers(ctx context.Context, limit Limit, of []Code) (Callers, e
 	if err != nil {
 		return Callers{}, err
 	}
-	return Callers{Steps: w.steps, at: w.at, u: u}, nil
+	return Callers{Steps: w.steps, stepPlaces: w.stepPlaces, u: u}, nil
 }
 
 // mayHold tells whether an object of the class that a computed name is of, or of one that extends
@@ -191,9 +191,9 @@ func (u *usage) declared(code Code) Code {
 }
 
 func (u *usage) toward(ctx context.Context, limit Limit, of []Code) (toward, error) {
-	w := toward{u: u, limit: limit, at: map[Code]int{}, fans: map[uint32]Certainty{}}
+	w := toward{u: u, limit: limit, at: map[uint32]int{}, fans: map[uint32]Certainty{}}
 	for _, code := range of {
-		w.reach(u.declared(code), 0, Certain)
+		w.ask(u.declared(code))
 	}
 	w.asked = len(w.steps)
 	var round []int

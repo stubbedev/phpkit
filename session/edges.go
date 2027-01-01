@@ -445,15 +445,15 @@ func (a *arrivals) at(use *arrived) (path string, start uint32) {
 }
 
 // sorted gives the uses that were found by file and place.
-func (a *arrivals) sorted() iter.Seq[inward] {
+func (a *arrivals) sorted() iter.Seq[*arrived] {
 	slices.SortStableFunc(a.uses, func(x, y arrived) int {
 		xPath, xStart := a.at(&x)
 		yPath, yStart := a.at(&y)
 		return cmp.Or(cmp.Compare(xPath, yPath), cmp.Compare(xStart, yStart), cmp.Compare(x.certainty, y.certainty))
 	})
-	return func(yield func(inward) bool) {
+	return func(yield func(*arrived) bool) {
 		for i := range a.uses {
-			if !yield(a.g.edgeOf(&a.uses[i])) {
+			if !yield(&a.uses[i]) {
 				return
 			}
 		}

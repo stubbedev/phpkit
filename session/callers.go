@@ -69,13 +69,28 @@ type Unresolved struct {
 // they are asked for, so the Callers are only good until the next Update of it.
 type Callers struct {
 	Steps []Caller
-	at    map[Code]int
-	u     *usage
+	stepPlaces
+	u *usage
+}
+
+// stepPlaces are the places of steps by the number of their code. Unnumbered are those that were asked for of which there
+// was no number, as no edge is from or to them.
+type stepPlaces struct {
+	at         map[uint32]int
+	unnumbered map[Code]int
 }
 
 // Reached gives the step of code that uses, in whatever way, what was asked for.
 func (c Callers) Reached(code Code) (step int, ok bool) {
-	step, ok = c.at[code]
+	if len(c.Steps) == 0 {
+		return 0, false
+	}
+	if of, known := c.u.codes.find(code); known {
+		if step, ok = c.at[of]; ok {
+			return step, ok
+		}
+	}
+	step, ok = c.unnumbered[code]
 	return step, ok
 }
 
@@ -114,20 +129,41 @@ type toward struct {
 	limit Limit
 	asked int
 	steps []Caller
-	at    map[Code]int
+	stepPlaces
 	// fans has how sure the way was by which each was followed. Another way only tells more if it is surer.
 	fans map[uint32]Certainty
 	next []int
 }
 
-// reach comes to code, and has it followed when no way before was as sure.
-func (w *toward) reach(code Code, depth int, certainty Certainty) {
-	i, known := w.at[code]
+// ask has the walk begin at code.
+func (w *toward) ask(code Code) {
+	if of, known := w.u.codes.find(code); known {
+		w.reach(of, 0, Certain)
+		return
+	}
+	if _, twice := w.unnumbered[code]; twice {
+		return
+	}
+	if w.unnumbered == nil {
+		w.unnumbered = map[Code]int{}
+	}
+	w.unnumbered[code] = w.add(Caller{Code: code, Certainty: Certain, Beyond: true})
+}
+
+// add has a step followed, and gives its place.
+func (w *toward) add(step Caller) int {
+	i := len(w.steps)
+	w.steps, w.next = append(w.steps, step), append(w.next, i)
+	return i
+}
+
+// reach comes to the code of a number, and has it followed when no way before was as sure.
+func (w *toward) reach(of uint32, depth int, certainty Certainty) {
+	i, known := w.at[of]
 	switch {
 	case !known:
-		i = len(w.steps)
-		w.at[code] = i
-		w.steps = append(w.steps, Caller{Code: code, Depth: depth, Certainty: certainty, Beyond: true})
+		w.at[of] = w.add(Caller{Code: w.u.codes.at(of), Depth: depth, Certainty: certainty, Beyond: true})
+		return
 	case certainty < w.steps[i].Certainty:
 		w.steps[i].Certainty = certainty
 	default:
@@ -147,7 +183,8 @@ func (w *toward) arrange() {
 	found := w.steps[w.asked:]
 	slices.SortFunc(found, Caller.compare)
 	for i, step := range found {
-		w.at[step.Code] = w.asked + i
+		of, _ := w.u.codes.find(step.Code)
+		w.at[of] = w.asked + i
 	}
 }
 
@@ -180,7 +217,7 @@ func (w *toward) follow(i int) {
 
 func (w *toward) use(id edgeID, depth int, certainty Certainty) {
 	e := w.u.edges.at(id)
-	w.reach(w.u.codes.at(e.from), depth+1, max(certainty, e.certainty))
+	w.reach(e.from, depth+1, max(certainty, e.certainty))
 }
 
 // usedAs gives code and, for a member of an anonymous class, the class.
@@ -216,10 +253,11 @@ func (c Callers) Arrivals() iter.Seq[Arrival] {
 	}
 }
 
-func (c Callers) arrival(one inward, to int) Arrival {
+func (c Callers) arrival(of *arrived, to int) Arrival {
+	one := c.u.edgeOf(of)
 	use := Arrival{Path: one.path, Span: one.at, From: Outside, To: to, Node: one.node, Certainty: one.certainty, By: one.by, Kind: one.kind, On: one.on}
-	if one.from != (Code{}) {
-		use.From = c.at[one.from]
+	if of.itself == nil {
+		use.From = c.at[c.u.edges.at(of.edge).from]
 	}
 	return use
 }
@@ -233,8 +271,8 @@ type target struct {
 // nearest finds what each use of the steps leads to.
 type nearest struct {
 	Callers
-	// makes are the steps in anonymous classes, by the class, whose uses are theirs as well.
-	makes map[Code][]int
+	// makes are the steps in anonymous classes, by the number of the class, whose uses are theirs as well.
+	makes map[uint32][]int
 	fans  map[uint32][]target
 	found map[nearUse]int
 	uses  []nearArrival
@@ -255,18 +293,18 @@ type nearArrival struct {
 // others.
 func (c Callers) Nearest(most int) iter.Seq2[Arrival, int] {
 	return func(yield func(Arrival, int) bool) {
-		n := nearest{Callers: c, makes: map[Code][]int{}, fans: map[uint32][]target{}, found: map[nearUse]int{}}
+		n := nearest{Callers: c, makes: map[uint32][]int{}, fans: map[uint32][]target{}, found: map[nearUse]int{}}
 		for i, step := range c.Steps {
 			if step.Beyond {
 				continue
 			}
 			for _, code := range usedAs(step.Code) {
-				if code != step.Code {
-					n.makes[code] = append(n.makes[code], i)
-				}
 				number, known := c.u.codes.find(code)
 				if !known {
 					continue
+				}
+				if code != step.Code {
+					n.makes[number] = append(n.makes[number], i)
 				}
 				itself := c.u.into.itself[number]
 				for at := range itself {
@@ -287,8 +325,8 @@ func (c Callers) Nearest(most int) iter.Seq2[Arrival, int] {
 	}
 }
 
-// stepsOf gives the steps that a use of some code is of.
-func (n *nearest) stepsOf(code Code) iter.Seq[int] {
+// stepsOf gives the steps that a use of the code of a number is of.
+func (n *nearest) stepsOf(code uint32) iter.Seq[int] {
 	return func(yield func(int) bool) {
 		if step, reached := n.at[code]; reached && !n.Steps[step].Beyond && !yield(step) {
 			return
@@ -304,7 +342,7 @@ func (n *nearest) stepsOf(code Code) iter.Seq[int] {
 func (n *nearest) give(yield func(Arrival, int) bool) bool {
 	for i := range n.uses {
 		use := &n.uses[i]
-		if !yield(n.arrival(n.u.edgeOf(&use.arrived), use.step), use.more) {
+		if !yield(n.arrival(&use.arrived, use.step), use.more) {
 			return false
 		}
 	}
@@ -321,7 +359,7 @@ func (n *nearest) from(code Code, most int) {
 		case endFan:
 			fanned = append(fanned, id)
 		case endCode:
-			for step := range n.stepsOf(n.u.codes.at(e.to)) {
+			for step := range n.stepsOf(e.to) {
 				at := nearUse{e.place(), step}
 				if before, twice := n.found[at]; !twice || e.certainty < n.uses[before].certainty {
 					n.found[at] = len(n.uses)
@@ -411,7 +449,7 @@ func (n *nearest) targets(number uint32) []target {
 	}
 	members := n.u.fans.all[number].members
 	for i := range members {
-		for step := range n.stepsOf(n.u.codes.at(members[i].code)) {
+		for step := range n.stepsOf(members[i].code) {
 			targets = append(targets, target{step, &members[i]})
 		}
 	}
