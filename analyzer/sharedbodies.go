@@ -74,7 +74,7 @@ func (a *Analyzer) keepFollowed(key followedKey, body followedBody) {
 // sharesBodies tells whether a body is followed for all files. One is not for an inference,
 // which may wait for what the body asks.
 func (a *Analyzer) sharesBodies() bool {
-	return a.sharesFindings() && a.inferred.chain == nil
+	return a.sharesFindings() && a.inferred.reading == nil
 }
 
 // followShared follows a body for all files with an analyzer that knows of nothing else, so
