@@ -36,10 +36,9 @@ type renders struct {
 	mu sync.Mutex
 	// named are the names that a file may render, by what is written in it. Files that render nothing are not there.
 	named map[string][]templateName
-	// by are the files that render a name, once somebody asked since the last change, and computed the names that code
-	// computes.
+	// by are the files that render a name, once somebody asked, and computed the names among these that code computes.
 	by       map[templateName][]string
-	computed []computedName
+	computed map[templateName]naming.Pattern
 	// passed is what a file passes, until that may be something else.
 	passed map[passingOf]*passing
 }
@@ -55,22 +54,21 @@ func (n templateName) compare(other templateName) int {
 	return cmp.Or(cmp.Compare(n.kind, other.kind), cmp.Compare(n.text, other.text))
 }
 
-// computedName is a name that code computes, with the files that have it.
-type computedName struct {
-	kind  naming.Kind
-	names naming.Pattern
-	by    []string
-}
-
 func (n templateName) isComputed() bool { return strings.Contains(n.text, computedMark) }
+
+// pattern gives what a name that code computes may be.
+func (n templateName) pattern() (names naming.Pattern, computed bool) {
+	begins, ends, computed := strings.Cut(n.text, computedMark)
+	return naming.Pattern{Begins: begins, Ends: ends}, computed
+}
 
 // mayBe tells whether what is written as the name of a template may be that of one.
 func (n templateName) mayBe(name templateName) bool {
 	if n == name {
 		return true
 	}
-	begins, ends, computed := strings.Cut(n.text, computedMark)
-	return computed && n.kind == name.kind && naming.Pattern{Begins: begins, Ends: ends}.Has(name.text)
+	names, computed := n.pattern()
+	return computed && n.kind == name.kind && names.Has(name.text)
 }
 
 // textOfName gives the text of a templateName as far as the code tells it. One that begins with something else may be of any
@@ -160,9 +158,26 @@ func newRenders(names *frameworkNames) *renders {
 func (r *renders) drop(path string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	delete(r.named, hostfs.Key(path))
+	key := hostfs.Key(path)
+	if r.by != nil {
+		for _, name := range r.named[key] {
+			r.by[name] = slices.DeleteFunc(slices.Clone(r.by[name]), func(by string) bool { return hostfs.Same(by, path) })
+			if len(r.by[name]) == 0 {
+				delete(r.by, name)
+				delete(r.computed, name)
+			}
+		}
+	}
+	delete(r.named, key)
 	r.forget(path)
-	r.by, r.computed = nil, nil
+}
+
+// find has the index know which files may render a name.
+func (r *renders) find(name templateName, paths []string) {
+	r.by[name] = paths
+	if names, computed := name.pattern(); computed {
+		r.computed[name] = names
+	}
 }
 
 func (r *renders) forget(path string) {
@@ -263,22 +278,17 @@ func (s *Session) renderers(name templateName) []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.by == nil {
-		r.by = map[templateName][]string{}
+		r.by, r.computed = map[templateName][]string{}, map[templateName]naming.Pattern{}
 		for _, path := range s.sorted() {
 			for _, name := range r.named[hostfs.Key(path)] {
-				r.by[name] = append(r.by[name], path)
-			}
-		}
-		for _, name := range slices.SortedFunc(maps.Keys(r.by), templateName.compare) {
-			if begins, ends, computed := strings.Cut(name.text, computedMark); computed {
-				r.computed = append(r.computed, computedName{name.kind, naming.Pattern{Begins: begins, Ends: ends}, r.by[name]})
+				r.find(name, append(r.by[name], path))
 			}
 		}
 	}
 	by := r.by[name]
-	for _, computed := range r.computed {
-		if computed.kind == name.kind && computed.names.Has(name.text) {
-			for _, path := range computed.by {
+	for computed, names := range r.computed {
+		if computed.kind == name.kind && names.Has(name.text) {
+			for _, path := range r.by[computed] {
 				by = appendSorted(by, path)
 			}
 		}
@@ -310,6 +320,11 @@ func (r *renders) has(path string, rendered []templateName) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.named[hostfs.Key(path)] = rendered
+	if r.by != nil {
+		for _, name := range rendered {
+			r.find(name, appendSorted(r.by[name], path))
+		}
+	}
 }
 
 // renderedAnew gives the templates that a file may render by a name that it did not have before. All others asked for what it

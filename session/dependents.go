@@ -219,7 +219,7 @@ func (l *fileUses) named(f *file, in Declarations) (found []inward) {
 				if !ok {
 					continue
 				}
-				for _, template := range l.g.templates[templateName{kind, text}] {
+				for _, template := range l.g.listed.templates()[templateName{kind, text}] {
 					add(arg.Value().Node(), Code{Path: template})
 				}
 			}

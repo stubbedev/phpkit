@@ -66,7 +66,7 @@ type framework struct {
 	// others are the files that are no PHP.
 	others map[string]struct{}
 
-	templates map[templateName][]string
+	listed *listing
 }
 
 type registeredCall struct {
@@ -614,7 +614,7 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 	add := func(kind naming.Kind, name string, at ast.Span) {
 		of := f.codeAt(at)
 		asked = append(asked, asking{of, calling.Trigger{Kind: calling.Template, On: calling.Subject{Name: name}, At: at}})
-		for _, path := range g.templates[templateName{kind, name}] {
+		for _, path := range g.listed.templates()[templateName{kind, name}] {
 			f.found.add(of, graphEdge{to: Code{Path: path}, at: at, by: Framework, kind: calling.Template, on: calling.Subject{Name: name}})
 		}
 	}
@@ -657,23 +657,22 @@ func (f *fileEdges) renders(g *Graph) (asked []asking) {
 		}
 		name := componentOf(tag, f.seen.Src)
 		add(naming.Component, name, tag.At)
-		if tag.Base != token.TextNone && len(g.templates[templateName{naming.Component, name}]) == 0 {
+		if tag.Base != token.TextNone && len(g.listed.templates()[templateName{naming.Component, name}]) == 0 {
 			f.gap(calling.Gap{Kind: calling.Template, At: tag.At, Why: analyzer.UnknownName, Class: tag.Base})
 		}
 	}
 	return asked
 }
 
-// nameTemplates finds which templates a name renders.
+// nameTemplates has the graph know which templates a name renders.
 func (g *Graph) nameTemplates() {
-	if g.templates != nil {
-		return
+	if g.listed == nil {
+		g.listed = g.s.filesNow()
 	}
-	g.templates = g.s.templatesNamed()
 }
 
-func (s *Session) templatesNamed() map[templateName][]string {
+func (s *Session) filesNow() *listing {
 	s.gate.read()
 	defer s.gate.leave()
-	return s.listing().templates()
+	return s.listing()
 }

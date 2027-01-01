@@ -345,15 +345,16 @@ func (g *Graph) Update(c Change) {
 	for _, path := range c.Files {
 		g.forget(path)
 	}
-	if named := g.s.templatesNamed(); g.templates != nil && !maps.EqualFunc(named, g.templates, slices.Equal[[]string]) {
+	listed := g.s.filesNow()
+	if g.listed != nil && g.listed != listed && !maps.EqualFunc(listed.templates(), g.listed.templates(), slices.Equal[[]string]) {
 		for path := range g.told {
 			if told := g.told[path]; told.rendersNamed() {
 				g.forget(path)
 			}
 		}
 		clear(g.texts)
-		g.templates = named
 	}
+	g.listed = listed
 	if c.Declares {
 		g.joinsAnew = true
 		var others []bool
@@ -364,11 +365,8 @@ func (g *Graph) Update(c Change) {
 			}
 		}
 	}
-	g.s.gate.read()
-	files := g.s.sorted()
-	g.s.gate.leave()
 	for path := range g.files {
-		if _, there := slices.BinarySearch(files, path); !there {
+		if _, there := slices.BinarySearch(listed.paths, path); !there {
 			g.forget(path)
 		}
 	}

@@ -149,7 +149,6 @@ func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
 	declaring.Go(func() { r.files.give(s.index, s.codebase) })
 	r.files.find()
 	r.bodies(s, r.files)
-	declaring.Go(func() { s.listing().templates() })
 	stale, err := opened.stale(s, r.files, changed)
 	if err == nil && !maps.Equal(r.made, s.seen.sums()) {
 		err = ErrOutdated
