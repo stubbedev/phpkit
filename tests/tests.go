@@ -271,6 +271,8 @@ func (f File) Source() codex.Source { return codex.Source{Path: f.Path, Text: f.
 // Files gives the files of a project by their path.
 type Files interface {
 	File(path string) (File, error)
+	// Text gives the source of a file alone, for who looks into it before having it parsed.
+	Text(path string) (string, error)
 }
 
 // Finder finds the tests that a file declares. It is good until the project changes.
@@ -282,6 +284,13 @@ type Finder interface {
 type Lister interface {
 	Finder
 	Paths() ([]string, error)
+}
+
+// Reader is a Finder that reads a file by itself, several of them at once. What it gives adds the tests of the
+// file, and is asked to for one file after another.
+type Reader interface {
+	Finder
+	Read(path string) (func(dst *Table) error, error)
 }
 
 // Runner is what runs tests: how a project tells it where they are, what it takes for a test, and

@@ -3,6 +3,7 @@ package session_test
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/casefile"
@@ -52,4 +53,27 @@ func TestTestsInAskForOneFile(t *testing.T) {
 	if among := testing.AllocsPerRun(testsRuns, ask); among > alone {
 		t.Errorf(errTestsAlloc, alone, among, otherCount)
 	}
+}
+
+// TestTestsWhileFilesCome asks for the tests while the project gets more files.
+func TestTestsWhileFilesCome(t *testing.T) {
+	p := runnertest.Open(t, testsProject, phpunit.Plugin())
+	src, err := os.ReadFile(otherTests)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var asking sync.WaitGroup
+	asking.Go(func() {
+		for range testsRuns {
+			if err := p.Session.Tests(func(tests.Runner, tests.Table) {}); err != nil {
+				t.Error(err)
+			}
+		}
+	})
+	for i := range testsRuns {
+		if _, err := p.Session.Set(filepath.Join(p.Dir, casefile.Numbered(otherFile, i)), casefile.Numbered(string(src), i)); err != nil {
+			t.Error(err)
+		}
+	}
+	asking.Wait()
 }

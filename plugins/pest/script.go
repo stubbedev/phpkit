@@ -102,13 +102,47 @@ type script struct {
 	blocks  []block
 	made    int
 	presets []preset
+	declared
+}
 
+// declared is what was found in a file.
+type declared struct {
 	tests    []tests.Test
 	targets  []tests.Target
 	hooks    []tests.Hook
 	uses     []use
 	datasets []dataset
 	unread   []tests.Unread
+}
+
+// startKind is what a function that Pest reads begins.
+type startKind uint8
+
+const (
+	startTest startKind = iota
+	startIt
+	startDescribe
+	startHook
+	startCovers
+	startDataset
+	startUse
+)
+
+// starts are the functions that begin a chain that Pest reads.
+var starts = map[string]startKind{
+	callTest: startTest, callTodo: startTest, callArch: startTest, callIt: startIt, callDescribe: startDescribe,
+	callBeforeAll: startHook, callBeforeEach: startHook, callAfterEach: startHook, callAfterAll: startHook,
+	callCovers: startCovers, callDataset: startDataset, callUses: startUse, callPest: startUse,
+}
+
+// declares tells whether a source writes the name of a function that Pest reads.
+func declares(src string) bool {
+	for name := range starts {
+		if lexer.WritesNameFold(src, name) {
+			return true
+		}
+	}
+	return false
 }
 
 // link is a call in a chain, or the function that it starts with, by its name in lower case.
@@ -151,30 +185,28 @@ func (s *script) expression(e ast.Expr, eval *consteval.Evaluator) bool {
 	}
 	first, rest := links[0], links[1:]
 	at := tests.Place{File: s.File.Path, Span: e.Span()}
-	switch first.name {
-	case callTest, callTodo, callArch:
-		s.test(at, token.TextNone, first, rest, eval)
-	case callIt:
-		s.test(at, itPrefix, first, rest, eval)
-	case callDescribe:
-		s.describe(first, rest, eval)
-	case callBeforeAll:
-		s.hook(at, tests.BeforeAll, first)
-	case callAfterAll:
-		s.hook(at, tests.AfterAll, first)
-	case callAfterEach:
-		s.hook(at, tests.AfterEach, first)
-	case callBeforeEach:
-		s.hook(at, tests.BeforeEach, first)
-		s.preset(s.blocks, rest, eval)
-	case callCovers:
-		s.preset(s.blocks, links, eval)
-	case callDataset:
-		s.dataset(at, first, eval)
-	case callUses, callPest:
-		s.use(at, first, rest, eval)
-	default:
+	start, ok := starts[first.name]
+	if !ok {
 		return false
+	}
+	switch start {
+	case startTest:
+		s.test(at, token.TextNone, first, rest, eval)
+	case startIt:
+		s.test(at, itPrefix, first, rest, eval)
+	case startDescribe:
+		s.describe(first, rest, eval)
+	case startHook:
+		s.hook(at, useHooks[first.name], first)
+		if first.name == callBeforeEach {
+			s.preset(s.blocks, rest, eval)
+		}
+	case startCovers:
+		s.preset(s.blocks, links, eval)
+	case startDataset:
+		s.dataset(at, first, eval)
+	case startUse:
+		s.use(at, first, rest, eval)
 	}
 	return true
 }

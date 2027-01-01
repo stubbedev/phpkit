@@ -25,27 +25,48 @@ type finder struct {
 	loaded   bool
 }
 
-func (f *finder) read(path string) (script, error) {
+func (f *finder) read(path string) (declared, error) {
 	file, err := f.files.File(path)
 	if err != nil {
-		return script{}, err
+		return declared{}, err
 	}
 	s := script{Script: declaring.New(f.cb, file)}
 	s.Run(f.version, s.expression)
 	for i := range s.datasets {
 		s.datasets[i].scope = f.scope(path)
 	}
-	return s, nil
+	return s.declared, nil
 }
 
 func (f *finder) Find(dst *tests.Table, path string) error {
-	found, err := f.read(path)
+	add, err := f.Read(path)
 	if err != nil {
 		return err
 	}
-	if len(found.tests)+len(found.unread) == 0 {
-		return nil
+	return add(dst)
+}
+
+func (f *finder) Read(path string) (func(dst *tests.Table) error, error) {
+	text, err := f.files.Text(path)
+	if err != nil {
+		return nil, err
 	}
+	if !declares(text) {
+		return addNothing, nil
+	}
+	found, err := f.read(path)
+	if err != nil {
+		return nil, err
+	}
+	if len(found.tests)+len(found.unread) == 0 {
+		return addNothing, nil
+	}
+	return func(dst *tests.Table) error { return f.add(dst, path, found) }, nil
+}
+
+func addNothing(*tests.Table) error { return nil }
+
+func (f *finder) add(dst *tests.Table, path string, found declared) error {
 	dst.Unread = append(dst.Unread, found.unread...)
 	relative, err := filepath.Rel(f.dir, path)
 	if err != nil {
