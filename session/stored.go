@@ -299,8 +299,10 @@ func (s *Stored) restoreFiles(r *restoring) error {
 
 // restoredFiles are the files of a state, with what they declare.
 type restoredFiles struct {
-	names    []string
-	all      []storedFile
+	names []string
+	all   []storedFile
+	// at has the place of each in all, by the key of its path, once find was called.
+	at       map[string]uint32
 	versions []codex.FileVersion
 	broken   []packedLines
 	supplied map[string]storedSupply
@@ -330,7 +332,32 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 	for _, of := range restore[storedSupply](r) {
 		supplied[token.ToLowerASCII(names[of.class])] = of
 	}
-	return &restoredFiles{names, files, versions, broken, supplied, restore[uint32](r)}, nil
+	return &restoredFiles{names: names, all: files, versions: versions, broken: broken, supplied: supplied, order: restore[uint32](r)}, nil
+}
+
+func (f *restoredFiles) find() {
+	f.at = make(map[string]uint32, len(f.all))
+	for i, of := range f.all {
+		f.at[hostfs.Key(f.names[of.path])] = uint32(i)
+	}
+}
+
+// scan gives what is known of the code of a file, or nil if it is none of these.
+func (f *restoredFiles) scan(path string) *codex.File {
+	at, ok := f.at[hostfs.Key(path)]
+	if !ok {
+		return nil
+	}
+	return f.versions[at].Scan
+}
+
+// isDeclared tells of a file that a plugin declares, which is none of the project.
+func (f *restoredFiles) isDeclared(of storedFile) bool { return f.names[of.src] != token.TextNone }
+
+// ofProject gives the place of a file of the project by the key of its path.
+func (f *restoredFiles) ofProject(key string) (uint32, bool) {
+	at, ok := f.at[key]
+	return at, ok && !f.isDeclared(f.all[at])
 }
 
 func (f *restoredFiles) supply(name string) (path, src string, ok bool) {

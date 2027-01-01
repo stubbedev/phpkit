@@ -147,6 +147,7 @@ func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
 	s := opened.session
 	var declaring sync.WaitGroup
 	declaring.Go(func() { r.files.give(s.index, s.codebase) })
+	r.files.find()
 	r.bodies(s, r.files)
 	declaring.Go(func() { s.listing().templates() })
 	stale, err := opened.stale(s, r.files, changed)
@@ -198,16 +199,13 @@ func (r *reopening) texts(of []uint32) []string {
 
 // bodies takes what the session knows of the files that it analyses.
 func (r *reopening) bodies(s *Session, files *restoredFiles) {
-	declared := make(map[uint32]int, len(files.all))
-	for i, of := range files.all {
-		declared[of.path] = i
-	}
 	bodies, asks, texts := restore[storedBody](r.more), restoreAsks(r.more), r.more.bytes()
 	held, paths := make([]body, len(bodies)), make([]string, len(bodies))
+	s.files, s.at = slices.Grow(s.files, len(bodies)), make(map[string]uint32, len(bodies))
 	for i, of := range bodies {
 		path := r.names[of.path]
 		paths[i] = path
-		is := declared[of.path]
+		is := files.at[hostfs.Key(path)]
 		held[i].packed, held[i].broken, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, files.broken[is], of.is.has(isTemplate), s.templates
 		s.hold(file{path: path, scan: files.versions[is].Scan, asks: asks.ofFile(of.asks), body: &held[i]})
 		key := hostfs.Key(path)
@@ -222,11 +220,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	extended := restoreAsks(r.more)
 	s.extended = extended.next(uint32(len(extended.of)), uint32(len(extended.own)))
 	inferred := r.more.bytes()
-	versions := make(map[string]*codex.File, len(files.all))
-	for i, of := range files.all {
-		versions[r.names[of.path]] = files.versions[i].Scan
-	}
-	s.config.Inferences = analyzer.InferencesFrom(inferred, func(path string) *codex.File { return versions[path] })
+	s.config.Inferences = analyzer.InferencesFrom(inferred, files.scan)
 	for _, ring := range s.asked.all() {
 		ring.kept = restoreGroups[uint32](r.more)
 	}
@@ -348,48 +342,46 @@ func (s *stale) read(fsys fs.FS) ([]plugins.Source, error) {
 // stale tells which files are to be read again. The session has those of the state. What changed has to be one of them, one
 // that came or went, or a directory that only names some, and none that anything but their code was made of.
 func (o *opening) stale(s *Session, files *restoredFiles, changed []string) (*stale, error) {
-	now := make(map[string]struct{}, len(o.added.sources))
+	out, there, others := &stale{}, make([]bool, len(files.all)), map[string]struct{}{}
 	for _, path := range o.added.sources {
-		now[hostfs.Key(s.index.Physical(path))] = struct{}{}
+		at, before := files.ofProject(hostfs.Key(path))
+		if !before {
+			key := hostfs.Key(s.index.Physical(path))
+			if at, before = files.ofProject(key); !before {
+				others[key] = struct{}{}
+				out.changed = append(out.changed, path)
+				continue
+			}
+		}
+		there[at] = true
 	}
-	out := &stale{}
-	was := make(map[string]struct{}, len(files.all))
-	for _, of := range files.all {
-		if files.names[of.src] != token.TextNone {
+	if slices.ContainsFunc(out.changed, func(path string) bool { return !o.analysed(path) }) {
+		return nil, ErrOutdated
+	}
+	for at, of := range files.all {
+		if there[at] || files.isDeclared(of) {
 			continue
 		}
-		path := files.names[of.path]
-		key := hostfs.Key(path)
-		was[key] = struct{}{}
-		if _, there := now[key]; !there {
-			if of.analysed == 0 {
-				return nil, ErrOutdated
-			}
-			out.gone = append(out.gone, path)
+		if of.analysed == 0 {
+			return nil, ErrOutdated
 		}
-	}
-	for _, path := range o.added.sources {
-		if _, there := was[hostfs.Key(s.index.Physical(path))]; !there {
-			if !o.analysed(path) {
-				return nil, ErrOutdated
-			}
-			out.changed = append(out.changed, path)
-		}
+		out.gone = append(out.gone, files.names[of.path])
 	}
 	for _, path := range changed {
 		key := hostfs.Key(s.index.Physical(path))
-		_, before := was[key]
-		_, there := now[key]
-		if s.seen.restsOn(path, before && there) {
+		at, before := files.ofProject(key)
+		_, is := others[key]
+		is = is || before && there[at]
+		if s.seen.restsOn(path, before && is) {
 			return nil, ErrOutdated
 		}
 		_, analysed := s.at[key]
 		switch {
-		case before && there && !analysed:
+		case before && is && !analysed:
 			return nil, ErrOutdated
-		case before && there:
+		case before && is:
 			out.changed = append(out.changed, path)
-		case !before && !there && !hostfs.IsDir(o.fsys, path):
+		case !before && !is && !hostfs.IsDir(o.fsys, path):
 			return nil, ErrOutdated
 		}
 	}
