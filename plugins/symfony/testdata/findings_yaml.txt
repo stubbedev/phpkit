@@ -3,6 +3,8 @@ symfony.Service {ID:app.clock Class:App\Service\Clock Private:false}
 symfony.Service {ID:app.mail Class:App\Service\Mailer Private:false}
 symfony.Service {ID:app.mailer Class:App\Service\Mailer Private:false}
 symfony.Service {ID:store.clock Class:App\Service\Clock Private:false}
+symfony.Service {ID:store.given Class: Private:false}
+symfony.Service {ID:store.torn Class: Private:false}
 symfony.Parameter {Name:app.debug Type:bool}
 symfony.Parameter {Name:app.empty Type:array{}}
 symfony.Parameter {Name:app.env Type:int}

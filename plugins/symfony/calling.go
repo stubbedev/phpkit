@@ -196,7 +196,7 @@ func (app *App) calls(p plugins.Project) calling.Rules {
 		Container: calling.Container{
 			Makes: func(abstract string) (string, bool) {
 				class, ok := app.services[abstract]
-				return class, ok && class != abstract
+				return class, ok && class != token.TextNone && class != abstract
 			},
 			Fills: isFilled,
 		},
@@ -377,7 +377,7 @@ func configures(in calling.Reading, x ast.Expr) (string, bool) {
 // classOf gives the class of a service, by its id.
 func (app *App) classOf(id string) string {
 	id = strings.TrimPrefix(id, extension.ServiceReference)
-	if class, ok := app.services[id]; ok {
+	if class := app.services[id]; class != token.TextNone {
 		return class
 	}
 	return id

@@ -29,6 +29,9 @@ class StorePass
         }
         $container->register('store.clock', Clock::class);
         $container->register('app.mailer', Clock::class);
+        $container->register('store.torn', Clock::class);
+        $container->register('store.torn', Mailer::class);
+        $container->register('store.given', $class);
     }
 }
 
@@ -41,4 +44,6 @@ function stored(ContainerBuilder $container): void
     $clock = $container->get('store.clock');
     $mailer = $container->get('app.mailer');
     $queue = $container->get('product.queue.mails');
+    $torn = $container->get('store.torn');
+    $given = $container->get('store.given');
 }

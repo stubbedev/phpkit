@@ -46,20 +46,25 @@ func (app *App) builds(f *phpfile.File, call ast.MethodCall) {
 			continue
 		case name.Computed:
 			app.built = append(app.built, builtService{ids: naming.Pattern{Begins: strings.Clone(name.Begins), Ends: strings.Clone(name.Ends)}, class: class})
-		case class != token.TextNone:
-			app.names(name.Begins, class)
 		default:
-			continue
+			app.names(name.Begins, class)
 		}
 		app.taken = true
 	}
 }
 
-// names gives a service that code registers its class, unless the configuration has one of that id.
+// names gives a service that code registers its class, unless the configuration has one of that id. It has none where code
+// registers several.
 func (app *App) names(id, class string) {
-	if _, configured := app.services[id]; !configured {
-		app.services[strings.Clone(id)] = class
+	was, coded := app.coded[id]
+	if _, known := app.services[id]; known && !coded {
+		return
 	}
+	if coded && !strings.EqualFold(was, class) {
+		class = token.TextNone
+	}
+	id = strings.Clone(id)
+	app.coded[id], app.services[id] = class, class
 }
 
 // definedClass gives the class of a definition: of the one that is made in place, or of all that its variable is set to. One

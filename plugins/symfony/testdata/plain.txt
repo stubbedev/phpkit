@@ -84,13 +84,15 @@ Integration.php:25:10 possibly-null-method-call method getResult() called on Sym
 StorePass.php:17 $id = $name . '.store' => non-falsy-string
 StorePass.php:19 $store = $container->getDefinition($id) => Symfony\Component\DependencyInjection\Definition
 StorePass.php:21 $store = new Definition(Mailer::class, []) => Symfony\Component\DependencyInjection\Definition
-StorePass.php:37 $one = $container->get('product.store') => object|null
-StorePass.php:38 $cached = $container->get('cached.product.store') => object|null
-StorePass.php:39 $open = $container->get('product.open') => object|null
-StorePass.php:40 $unknown = $container->get('product') => object|null
-StorePass.php:41 $clock = $container->get('store.clock') => object|null
-StorePass.php:42 $mailer = $container->get('app.mailer') => object|null
-StorePass.php:43 $queue = $container->get('product.queue.mails') => object|null
+StorePass.php:40 $one = $container->get('product.store') => object|null
+StorePass.php:41 $cached = $container->get('cached.product.store') => object|null
+StorePass.php:42 $open = $container->get('product.open') => object|null
+StorePass.php:43 $unknown = $container->get('product') => object|null
+StorePass.php:44 $clock = $container->get('store.clock') => object|null
+StorePass.php:45 $mailer = $container->get('app.mailer') => object|null
+StorePass.php:46 $queue = $container->get('product.queue.mails') => object|null
+StorePass.php:47 $torn = $container->get('store.torn') => object|null
+StorePass.php:48 $given = $container->get('store.given') => object|null
 Locator.php:10 $public = $container->get('app.mailer') => object|null
 Locator.php:11 $private = $container->get('app.clock') => object|null
 Locator.php:12 $unknown = $container->get('app.unknown') => object|null

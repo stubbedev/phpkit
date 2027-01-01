@@ -46,13 +46,15 @@ type App struct {
 	handlers   []Handler
 	// built are the services that code of the project registers under ids that it computes.
 	built []builtService
+	// coded are the classes of the services that code registers, which are empty where the code does not tell one class.
+	coded map[string]string
 	// taken tells that something was made of the file that is scanned.
 	taken bool
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
-		arena: types.NewArena(), services: map[string]string{}, private: map[string]struct{}{},
+		arena: types.NewArena(), services: map[string]string{}, coded: map[string]string{}, private: map[string]struct{}{},
 		parameters: map[string]types.Type{}, forms: map[string]Form{},
 	}
 	for _, option := range options {
