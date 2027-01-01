@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"maps"
 	"sync"
 	"sync/atomic"
 
@@ -66,11 +65,13 @@ func (n *neededInference) file() *codex.File {
 	return n.class.Decl().File()
 }
 
-// keptInference is what is known of a key: what it gives and from which file, or who makes that.
+// keptInference is what is known of a key: what it gives, or who makes that. Given is what the body is read with, if
+// anything.
 type keptInference struct {
+	result
 	maker *inferenceChain
 	made  *inference
-	from  *codex.File
+	given *givenParams
 }
 
 // waitsFor tells whether an inference that is underway cannot be finished before the
@@ -90,8 +91,9 @@ func (k *keptInference) waitsFor(chain *inferenceChain) bool {
 type Inferences struct {
 	lock      sync.Mutex
 	finished  *sync.Cond
+	ids       resultIDs
 	known     map[inferredKey]*keptInference
-	leaked    map[leakedKey]leakedErrors
+	leaked    map[leakedKey]*leakedErrors
 	followers map[followersKey]*followers
 	spare     []*Analyzer
 	visited   atomic.Int64
@@ -100,28 +102,15 @@ type Inferences struct {
 }
 
 func NewInferences() *Inferences {
-	i := &Inferences{known: map[inferredKey]*keptInference{}, leaked: map[leakedKey]leakedErrors{}, followers: map[followersKey]*followers{}}
+	i := &Inferences{known: map[inferredKey]*keptInference{}, leaked: map[leakedKey]*leakedErrors{}, followers: map[followersKey]*followers{}}
 	i.finished = sync.NewCond(&i.lock)
 	return i
-}
-
-// Forget lets go of what the code of some files gave, once the codebase changed and the
-// analysis of these may find something else. No analyzer may run meanwhile.
-func (i *Inferences) Forget(changed func(path string) bool) {
-	i.spare = nil
-	for key, kept := range i.known {
-		if kept.made == nil || changed(kept.from.Path()) {
-			delete(i.known, key)
-		}
-	}
-	i.forgetFollowed(changed)
-	maps.DeleteFunc(i.leaked, func(_ leakedKey, by leakedErrors) bool { return changed(by.from.Path()) })
 }
 
 func (i *Inferences) of(key inferredKey) *keptInference {
 	kept, ok := i.known[key]
 	if !ok {
-		kept = &keptInference{}
+		kept = &keptInference{id: i.ids.next()}
 		i.known[key] = kept
 	}
 	return kept
@@ -136,7 +125,7 @@ func (i *Inferences) settled(key inferredKey) *inference {
 // claim gives an inference once another chain has made it. It gives nothing when the chain
 // that asks is to make it, or when the other one waits for that chain in turn: both then
 // make the same.
-func (i *Inferences) claim(chain *inferenceChain, key inferredKey) *inference {
+func (i *Inferences) claim(chain *inferenceChain, key inferredKey) (*inference, resultID) {
 	i.lock.Lock()
 	defer i.lock.Unlock()
 	kept := i.of(key)
@@ -148,7 +137,7 @@ func (i *Inferences) claim(chain *inferenceChain, key inferredKey) *inference {
 	if kept.made == nil && kept.maker == nil {
 		kept.maker = chain
 	}
-	return kept.made
+	return kept.made, kept.id
 }
 
 // settle keeps what the last group of a chain gives.
@@ -158,7 +147,7 @@ func (i *Inferences) settle(chain *inferenceChain) {
 	for at := chain.top().members; at < len(chain.members); at++ {
 		m := &chain.members[at]
 		if kept := i.of(m.key); kept.made == nil {
-			kept.maker, kept.made, kept.from = nil, m.last(), m.needed.file()
+			kept.maker, kept.made, kept.from, kept.on, kept.given = nil, m.last(), m.needed.file(), m.resting.settled(), m.needed.body.given
 		}
 	}
 	i.finished.Broadcast()

@@ -107,6 +107,8 @@ type asks struct {
 	told  map[fileAsk]struct{}
 	by    *codex.File
 	asker Asker
+	// resting collects what the result rests on that the analyzer makes, if it makes one.
+	resting *resting
 }
 
 func (a *Analyzer) ask(of *codex.File, ask Ask) {
@@ -123,11 +125,11 @@ func (a *Analyzer) ask(of *codex.File, ask Ask) {
 }
 
 // infersFrom has what the analyzer asks for from now on be what an inference from the bodies of
-// a file rests on, until the function that it gives is called.
-func (a *Analyzer) infersFrom(of *codex.File) func() {
-	by, asker := a.asks.by, a.asks.asker
-	a.asks.by, a.asks.asker = of, Inference
-	return func() { a.asks.by, a.asks.asker = by, asker }
+// a file rests on, and the results that it reads what the result does, until the function that it gives is called.
+func (a *Analyzer) infersFrom(of *codex.File, result *resting) func() {
+	by, asker, outer := a.asks.by, a.asks.asker, a.asks.resting
+	a.asks.by, a.asks.asker, a.asks.resting = of, Inference, result
+	return func() { a.asks.by, a.asks.asker, a.asks.resting = by, asker, outer }
 }
 
 // infers tells whether what the analyzer reads is for an inference that others share.

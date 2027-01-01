@@ -82,13 +82,13 @@ func (a *answered) answers(l *learned, version func(codex.Rewritten) codex.Membe
 }
 
 // alike finds the answers of the new version, and gives what who asks one of them may learn otherwise. That is not known
-// where the answers rest on what is inferred from a file that the renewal has.
+// where the answers rest on a file of which something else is inferred.
 func (a *answered) alike(r *renewal) map[analyzer.Ask]codex.Changed {
 	changed := map[analyzer.Ask]codex.Changed{}
 	for i := range a.asks {
 		l, anew := &a.asks[i], false
 		is := a.answers(l, func(one codex.Rewritten) codex.Member { return one.Is }, func(asked analyzer.Asked) {
-			anew = anew || asked.Ask == analyzer.AskInferred && r.infers(a.s, asked.Of) || r.infers(a.s, asked.By)
+			anew = anew || asked.Ask == analyzer.AskInferred && r.gives.has(a.s, asked.Of) || r.gives.has(a.s, asked.By)
 			if asked.By == token.TextNone {
 				l.told = append(l.told, asked)
 			}

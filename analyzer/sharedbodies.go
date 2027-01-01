@@ -3,22 +3,21 @@ package analyzer
 import (
 	"slices"
 	"strings"
-
-	"github.com/stubbedev/phpkit/codex"
 )
 
 // followedBody is what a body does with what it is given. Where it leads to bodies that call each
 // other, what is found of these depends on which of them was met first: it is not shared then,
 // and each file finds it for itself.
 type followedBody struct {
+	result
 	given  *givenValues
 	shared bool
-	from   *codex.File
+	made   bool
 }
 
 // followers follow bodies for the analyzers that report the same with the same strictness.
 type followers struct {
-	known map[followedKey]followedBody
+	known map[followedKey]*followedBody
 	spare []*Analyzer
 }
 
@@ -37,38 +36,32 @@ type bodyChain struct {
 func (i *Inferences) followersOf(key followersKey) *followers {
 	f, ok := i.followers[key]
 	if !ok {
-		f = &followers{known: map[followedKey]followedBody{}}
+		f = &followers{known: map[followedKey]*followedBody{}}
 		i.followers[key] = f
 	}
 	return f
 }
 
-func (i *Inferences) forgetFollowed(changed func(path string) bool) {
-	for _, f := range i.followers {
-		f.spare = nil
-		for key, body := range f.known {
-			if changed(body.from.Path()) {
-				delete(f.known, key)
-			}
-		}
-	}
-}
-
 func (a *Analyzer) followersKey() followersKey { return followersKey{a.strict, a.enabled} }
 
-func (a *Analyzer) followedAs(key followedKey) (followedBody, bool) {
+func (a *Analyzer) followedAs(key followedKey) followedBody {
 	i := a.inferences()
 	i.lock.Lock()
 	defer i.lock.Unlock()
-	body, ok := i.followersOf(a.followersKey()).known[key]
-	return body, ok
+	known := i.followersOf(a.followersKey()).known
+	body, ok := known[key]
+	if !ok {
+		body = &followedBody{id: i.ids.next()}
+		known[key] = body
+	}
+	return *body
 }
 
 func (a *Analyzer) keepFollowed(key followedKey, body followedBody) {
 	i := a.inferences()
 	i.lock.Lock()
 	defer i.lock.Unlock()
-	i.followersOf(a.followersKey()).known[key] = body
+	*i.followersOf(a.followersKey()).known[key] = body
 }
 
 // sharesBodies tells whether a body is followed for all files. One is not for an inference,
@@ -93,9 +86,10 @@ func (a *Analyzer) followShared(key followedKey, d declared) (*givenValues, bool
 		return &givenValues{}, true
 	}
 	a.ask(d.member.File(), AskInferred)
-	body, known := a.followedAs(key)
-	if !known {
-		body = a.followWith(chain, key, d)
+	body := a.followedAs(key)
+	a.restsOn(body.id)
+	if !body.made {
+		body = a.followWith(chain, key, d, body.id)
 	}
 	if body.shared {
 		return body.given, true
@@ -104,19 +98,20 @@ func (a *Analyzer) followShared(key followedKey, d declared) (*givenValues, bool
 	return &givenValues{}, len(chain.open) > 0
 }
 
-func (a *Analyzer) followWith(chain *bodyChain, key followedKey, d declared) followedBody {
+func (a *Analyzer) followWith(chain *bodyChain, key followedKey, d declared, id resultID) followedBody {
 	in := a.inferredInput(d.member.File())
 	reader := a.borrowFollower()
 	defer a.giveFollowerBack(reader)
 	defer a.notingIn(in.Asks[Inference])()
 	chain.open = append(chain.open, key)
 	reader.following = chain
-	defer reader.infersFrom(d.member.File())()
+	var rests resting
+	defer reader.infersFrom(d.member.File(), &rests)()
 	reader.arena.Reset()
 	reader.begin(in)
-	body := followedBody{given: reader.followGiven(d).apart(), from: d.member.File()}
+	body := followedBody{given: reader.followGiven(d).apart(), made: true}
 	chain.open = chain.open[:len(chain.open)-1]
-	body.shared = !chain.broken
+	body.shared, body.result = !chain.broken, result{id, rests.settled(), d.member.File()}
 	a.codeSearched, reader.codeSearched = a.codeSearched+reader.codeSearched, 0
 	a.keepFollowed(key, body)
 	return body

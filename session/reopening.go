@@ -203,6 +203,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	}
 	s.listed.Store(s.listingOf(paths))
 	extended := restoreAsks(r.more)
+	s.unheld = true
 	s.extended = extended.next(uint32(len(extended.of)), uint32(len(extended.own)))
 	for _, ring := range s.asked.all() {
 		ring.kept = restoreGroups[uint32](r.more)

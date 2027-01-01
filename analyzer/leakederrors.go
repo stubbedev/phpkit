@@ -86,6 +86,8 @@ type leakSearch struct {
 	a       *Analyzer
 	failure types.Type
 	open    []codex.Code
+	// resting collects for each of the open code what it rests on.
+	resting []*resting
 	restsOn int
 }
 
@@ -104,6 +106,7 @@ func (s *leakSearch) visit(c codex.Code) []string {
 		return nil
 	}
 	s.a.ask(c.File(), AskInferred)
+	s.a.restsOnLeaked(c)
 	if known, ok := s.a.leakedOf(c); ok {
 		if at := slices.Index(s.open, c); at >= 0 {
 			s.restsOn = min(s.restsOn, at)
@@ -111,7 +114,7 @@ func (s *leakSearch) visit(c codex.Code) []string {
 		return known
 	}
 	at, outer := len(s.open), s.restsOn
-	s.open, s.restsOn = append(s.open, c), restsOnNone
+	s.open, s.resting, s.restsOn = append(s.open, c), append(s.resting, &resting{}), restsOnNone
 	s.a.leaked[c] = nil
 	s.a.leaked[c] = s.leaving(c)
 	restsOn := s.restsOn
@@ -124,8 +127,8 @@ func (s *leakSearch) visit(c codex.Code) []string {
 	if restsOn == at {
 		s.settle(together)
 	}
-	s.open, s.restsOn = s.open[:at], outer
-	s.a.keepLeaked(together)
+	s.a.keepLeaked(together, s.resting[at:])
+	s.open, s.resting, s.restsOn = s.open[:at], s.resting[:at], outer
 	return s.a.leaked[c]
 }
 
@@ -148,14 +151,19 @@ func (s *leakSearch) settle(together []codex.Code) {
 	}
 }
 
-// leaving reads the body of some code. What that asks for is noted for the file that it is in,
-// on whose bodies those rest that ask what it leaks.
+// leaving reads the body of some code. Where others are told what it leaks, what that asks for is noted for the file that
+// it is in, on whose bodies those rest.
 func (s *leakSearch) leaving(c codex.Code) []string {
-	defer s.a.infersFrom(c.File())()
+	shares := s.a.sharesFindings()
+	if shares {
+		defer s.a.infersFrom(c.File(), s.resting[slices.Index(s.open, c)])()
+	}
 	defer s.a.enterMember(c.Member)()
 	w := leakWalk{leakSearch: s, of: c, typesRestOn: restsOnNone}
 	in := s.a.memberInput(c.Member)
-	defer s.a.notingIn(in.Asks[Inference])()
+	if shares {
+		defer s.a.notingIn(in.Asks[Inference])()
+	}
 	w.body, w.src = bodyOf(in, c), codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}
 	if w.body.IsNil() {
 		return nil
@@ -169,17 +177,21 @@ func (s *leakSearch) leaving(c codex.Code) []string {
 }
 
 func (a *Analyzer) enclosingClass(m codex.Member) (codex.Class, bool) {
-	var around codex.ClassLike
-	found := false
+	around, found := enclosing(m)
+	if !found {
+		return codex.Class{}, false
+	}
+	return a.cb.Declared(around), true
+}
+
+// enclosing gives the innermost class that the member is written in.
+func enclosing(m codex.Member) (around codex.ClassLike, found bool) {
 	for c := range m.File().Classes() {
 		if c.Span().Start <= m.Span().Start && m.Span().End <= c.Span().End && (!found || c.Span().Start > around.Span().Start) {
 			around, found = c, true
 		}
 	}
-	if !found {
-		return codex.Class{}, false
-	}
-	return a.cb.Declared(around), true
+	return around, found
 }
 
 func bodyOf(in Input, c codex.Code) ast.Node {
@@ -685,8 +697,9 @@ func (w *leakWalk) assignments() map[string][]ast.Expr {
 
 // leakedErrors are what some code leaks, for an analyzer that is so strict.
 type leakedErrors struct {
+	result
 	names []string
-	from  *codex.File
+	made  bool
 }
 
 type leakedKey struct {
@@ -709,21 +722,46 @@ func (a *Analyzer) leakedOf(c codex.Code) ([]string, bool) {
 	return names, known
 }
 
-func (a *Analyzer) keepLeaked(by []codex.Code) {
+func (a *Analyzer) keepLeaked(by []codex.Code, rests []*resting) {
 	if !a.sharesFindings() {
 		return
 	}
 	i := a.inferences()
 	i.lock.Lock()
 	defer i.lock.Unlock()
-	for _, c := range by {
-		i.leaked[leakedKey{c, a.strict}] = leakedErrors{names: a.leaked[c], from: c.File()}
+	for at, c := range by {
+		kept := i.leakedAt(leakedKey{c, a.strict})
+		kept.on, kept.from, kept.names, kept.made = rests[at].settled(), c.File(), a.leaked[c], true
 	}
+}
+
+func (i *Inferences) leakedAt(key leakedKey) *leakedErrors {
+	kept, ok := i.leaked[key]
+	if !ok {
+		kept = &leakedErrors{id: i.ids.next()}
+		i.leaked[key] = kept
+	}
+	return kept
+}
+
+// restsOnLeaked notes that what is being made for others rests on what the code leaks.
+func (a *Analyzer) restsOnLeaked(c codex.Code) {
+	if a.asks.resting == nil || !a.sharesFindings() {
+		return
+	}
+	i := a.inferences()
+	i.lock.Lock()
+	id := i.leakedAt(leakedKey{c, a.strict}).id
+	i.lock.Unlock()
+	a.restsOn(id)
 }
 
 func (i *Inferences) leakedOf(key leakedKey) ([]string, bool) {
 	i.lock.Lock()
 	defer i.lock.Unlock()
 	found, ok := i.leaked[key]
-	return found.names, ok
+	if !ok || !found.made {
+		return nil, false
+	}
+	return found.names, true
 }

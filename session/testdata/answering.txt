@@ -1,98 +1,98 @@
-src/Base.php takes $added = 1;: src/Base.php src/follows.php
-src/Base.php takes \intdiv($value, 1);: src/Base.php src/follows.php src/passes.php
-src/Base.php takes \intdiv($value, 1); $added = 1;: src/Base.php src/follows.php
-src/Base.php takes Helper::needs($value);: src/Base.php src/follows.php src/passes.php
+src/Base.php takes $added = 1;: src/Base.php
+src/Base.php takes \intdiv($value, 1);: src/Base.php src/passes.php
+src/Base.php takes \intdiv($value, 1); $added = 1;: src/Base.php
+src/Base.php takes Helper::needs($value);: src/Base.php src/passes.php
 src/Helper.php needs $added = 1;: src/Helper.php
 src/Helper.php needs \intdiv($value, 1);: src/Helper.php src/passes.php
 src/Helper.php needs throw new \LogicException();: src/Helper.php src/passes.php
 src/Helper.php needs : src/Helper.php src/passes.php
-src/Base.php takes : src/Base.php src/follows.php src/passes.php
-src/Base.php taken $added = 1;: src/Base.php src/follows.php
-src/Base.php taken Helper::needs($value);: src/Base.php src/calls.php src/follows.php
+src/Base.php takes : src/Base.php src/passes.php
+src/Base.php taken $added = 1;: src/Base.php
+src/Base.php taken Helper::needs($value);: src/Base.php src/calls.php
 src/Helper.php needs \intdiv($value, 1);: src/Helper.php src/calls.php
 src/Helper.php needs : src/Helper.php src/calls.php
-src/Base.php taken exit;: src/Base.php src/calls.php src/follows.php
-src/Base.php taken : src/Base.php src/calls.php src/follows.php
-src/Base.php again if ($depth > 0) { again($value, $depth - 1); }: src/Base.php src/follows.php src/repeats.php
-src/Base.php again if ($depth > 0) { again($value, $depth - 1); } \intdiv($value, 1);: src/Base.php src/follows.php src/repeats.php
-src/Base.php again Helper::needs($value); again($value, 0);: src/Base.php src/follows.php src/repeats.php
+src/Base.php taken exit;: src/Base.php src/calls.php
+src/Base.php taken : src/Base.php src/calls.php
+src/Base.php again if ($depth > 0) { again($value, $depth - 1); }: src/Base.php src/repeats.php
+src/Base.php again if ($depth > 0) { again($value, $depth - 1); } \intdiv($value, 1);: src/Base.php src/repeats.php
+src/Base.php again Helper::needs($value); again($value, 0);: src/Base.php src/repeats.php
 src/Helper.php needs again($value, 1);: src/Base.php src/Helper.php src/repeats.php
 src/Helper.php needs again($value, 1); \intdiv($value, 1);: src/Base.php src/Helper.php src/repeats.php
 src/Helper.php needs : src/Base.php src/Helper.php src/repeats.php
-src/Base.php again if ($depth > 5) { return; } again($value, $depth + 1); \intdiv($value, 1);: src/Base.php src/follows.php src/repeats.php
-src/Base.php again if ($depth > 5) { return; } again($value, $depth + 1);: src/Base.php src/follows.php src/repeats.php
-src/Base.php again Helper::needs($value);: src/Base.php src/follows.php src/repeats.php
+src/Base.php again if ($depth > 5) { return; } again($value, $depth + 1); \intdiv($value, 1);: src/Base.php src/repeats.php
+src/Base.php again if ($depth > 5) { return; } again($value, $depth + 1);: src/Base.php src/repeats.php
+src/Base.php again Helper::needs($value);: src/Base.php src/repeats.php
 src/Helper.php needs \strlen($value); taken($value);: src/Helper.php src/repeats.php
-src/Base.php taken Helper::resets(); Helper::made(); \intdiv($value, 1);: src/Base.php src/calls.php src/follows.php
-src/Base.php taken : src/Base.php src/calls.php src/follows.php
+src/Base.php taken Helper::resets(); Helper::made(); \intdiv($value, 1);: src/Base.php src/calls.php
+src/Base.php taken : src/Base.php src/calls.php
 src/Helper.php needs : src/Helper.php src/repeats.php
-src/Base.php again : src/Base.php src/follows.php
-src/Base.php runs $added = 1;: src/Base.php src/follows.php
-src/Base.php runs self::$count = 3;: src/Base.php src/follows.php src/reads.php
-src/Base.php runs self::$name = null;: src/Base.php src/follows.php src/reads.php
-src/Base.php runs Helper::resets();: src/Base.php src/follows.php src/reads.php
+src/Base.php again : src/Base.php
+src/Base.php runs $added = 1;: src/Base.php
+src/Base.php runs self::$count = 3;: src/Base.php src/reads.php
+src/Base.php runs self::$name = null;: src/Base.php src/reads.php
+src/Base.php runs Helper::resets();: src/Base.php src/reads.php
 src/Helper.php resets $added = 1;: src/Helper.php
 src/Helper.php resets Base::$name = null;: src/Helper.php src/reads.php
 src/Helper.php resets Base::$count++;: src/Helper.php src/reads.php
 src/Helper.php resets : src/Helper.php src/reads.php
-src/Base.php runs $resets = static fn () => self::$name = null; $resets();: src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php runs : src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php gives $added = 1;: src/Base.php src/follows.php
+src/Base.php runs $resets = static fn () => self::$name = null; $resets();: src/Base.php src/Heir.php src/reads.php
+src/Base.php runs : src/Base.php src/Heir.php src/reads.php
+src/Base.php gives $added = 1;: src/Base.php
 src/Base.php gives return 'text';: src/Base.php src/follows.php
 src/Base.php gives return Helper::made();: src/Base.php src/follows.php
-src/Helper.php made $added = 1;: src/Base.php src/Helper.php src/follows.php
+src/Helper.php made $added = 1;: src/Helper.php
 src/Helper.php made return 'made';: src/Base.php src/Helper.php src/follows.php
 src/Helper.php made return (new Base())->gives();: src/Base.php src/Helper.php src/follows.php
 src/Helper.php made : src/Base.php src/Helper.php src/follows.php
 src/Base.php gives : src/Base.php src/follows.php
-src/Heir.php heir $added = 1;: src/Heir.php src/follows.php
+src/Heir.php heir $added = 1;: src/Heir.php
 src/Heir.php heir return parent::gives();: src/Heir.php src/follows.php
 src/Base.php gives return [];: src/Base.php src/Heir.php src/follows.php
 src/Base.php gives : src/Base.php src/Heir.php src/follows.php
-src/Base.php takes $this->checks($value);: src/Base.php src/Heir.php src/follows.php src/passes.php
-src/Base.php takes : src/Base.php src/Heir.php src/follows.php src/passes.php
-src/Base.php takes Later::needs($value);: src/Base.php src/Heir.php src/follows.php src/passes.php
+src/Base.php takes $this->checks($value);: src/Base.php src/Heir.php src/passes.php
+src/Base.php takes : src/Base.php src/Heir.php src/passes.php
+src/Base.php takes Later::needs($value);: src/Base.php src/Heir.php src/passes.php
 src/Later.php file class Later { public static function needs($value): void { \intdiv($value, 1); } }: src/Base.php src/Later.php src/passes.php
 src/Later.php file : src/Base.php src/Later.php src/passes.php
-src/Base.php takes Helper::later($value);: src/Base.php src/Heir.php src/follows.php
+src/Base.php takes Helper::later($value);: src/Base.php
 src/Helper.php later public static function later($value): void { \intdiv($value, 1); }: src/Base.php src/Helper.php src/passes.php src/repeats.php
 src/Helper.php later : src/Base.php src/Helper.php src/passes.php
-src/Base.php takes : src/Base.php src/Heir.php src/follows.php src/passes.php
-src/Base.php runs Helper::made();: src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Helper.php resets Base::$name = null;: src/Base.php src/Helper.php
-src/Base.php runs Helper::resets();: src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php runs $resets = static fn () => self::$count = 4; $resets();: src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php runs $resets = static fn () => self::$name = null; $resets();: src/Base.php src/Heir.php src/Helper.php src/follows.php src/reads.php
-src/Base.php runs : src/Base.php src/Heir.php src/Helper.php src/follows.php src/reads.php
+src/Base.php takes : src/Base.php src/Heir.php src/passes.php
+src/Base.php runs Helper::made();: src/Base.php src/Heir.php src/reads.php
+src/Helper.php resets Base::$name = null;: src/Helper.php
+src/Base.php runs Helper::resets();: src/Base.php src/reads.php
+src/Base.php runs $resets = static fn () => self::$count = 4; $resets();: src/Base.php src/Heir.php src/reads.php
+src/Base.php runs $resets = static fn () => self::$name = null; $resets();: src/Base.php src/Heir.php src/Helper.php src/reads.php
+src/Base.php runs : src/Base.php src/Heir.php src/Helper.php src/reads.php
 src/Helper.php resets : src/Helper.php
 src/Base.php gives return Helper::made();: src/Base.php src/Heir.php src/follows.php
-src/Base.php takes Helper::needs($this->gives());: src/Base.php src/Heir.php src/follows.php src/passes.php
+src/Base.php takes Helper::needs($this->gives());: src/Base.php src/Heir.php src/passes.php
 src/Helper.php made return 'made';: src/Base.php src/Heir.php src/Helper.php src/follows.php
 src/Helper.php made : src/Base.php src/Heir.php src/Helper.php src/follows.php
-src/Base.php takes $this->nobodys($value);: src/Base.php src/Heir.php src/follows.php
-src/Base.php takes $this->heirs($value);: src/Base.php src/Heir.php src/follows.php src/passes.php
-src/Base.php takes : src/Base.php src/Heir.php src/follows.php src/passes.php
-src/Base.php taken $added = 1;: src/Base.php src/Heir.php src/follows.php
-src/Base.php taken Helper::resets();: src/Base.php src/Heir.php src/calls.php src/follows.php
-src/Helper.php resets exit;: src/Base.php src/Heir.php src/Helper.php src/calls.php src/follows.php
-src/Helper.php resets : src/Base.php src/Heir.php src/Helper.php src/calls.php src/follows.php
-src/Base.php other return Helper::made();: src/Base.php src/Heir.php src/follows.php
+src/Base.php takes $this->nobodys($value);: src/Base.php
+src/Base.php takes $this->heirs($value);: src/Base.php src/passes.php
+src/Base.php takes : src/Base.php src/Heir.php src/passes.php
+src/Base.php taken $added = 1;: src/Base.php
+src/Base.php taken Helper::resets();: src/Base.php src/calls.php
+src/Helper.php resets exit;: src/Helper.php src/calls.php
+src/Helper.php resets : src/Helper.php src/calls.php
+src/Base.php other return Helper::made();: src/Base.php src/Heir.php
 src/Base.php gives return self::other();: src/Base.php src/Heir.php src/follows.php
-src/Base.php gives $added = 1; return self::other();: src/Base.php src/Heir.php src/follows.php
+src/Base.php gives $added = 1; return self::other();: src/Base.php
 src/Helper.php made return 'made';: src/Base.php src/Heir.php src/Helper.php src/follows.php
 src/Helper.php made : src/Base.php src/Heir.php src/Helper.php src/follows.php
-src/Base.php runs $run = \getenv('RUN');: src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php runs $run = \getenv('RUN'); $run();: src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php runs : src/Base.php src/Heir.php src/follows.php src/reads.php
-src/Base.php fluent $added = 1;: src/Base.php src/Heir.php src/follows.php
-src/Base.php fluent return new static();: src/Base.php src/Heir.php src/follows.php src/holds.php
-src/Base.php fluent : src/Base.php src/Heir.php src/follows.php src/holds.php
-src/Base.php touches $other = $base->fluent(); echo $other->held;: src/Base.php src/Heir.php src/follows.php src/holds.php
-src/Base.php touches $other = $base->fluent(); $other->held = null;: src/Base.php src/Heir.php src/follows.php src/holds.php
-src/Base.php touches : src/Base.php src/Heir.php src/follows.php src/holds.php
-src/Heir.php named $added = 1;: src/Heir.php src/follows.php
-src/Heir.php named Base::drops();: src/Heir.php src/follows.php src/holds.php
-src/Heir.php named : src/Heir.php src/follows.php src/holds.php
+src/Base.php runs $run = \getenv('RUN');: src/Base.php src/Heir.php src/reads.php
+src/Base.php runs $run = \getenv('RUN'); $run();: src/Base.php src/reads.php
+src/Base.php runs : src/Base.php src/Heir.php src/reads.php
+src/Base.php fluent $added = 1;: src/Base.php
+src/Base.php fluent return new static();: src/Base.php src/Heir.php src/holds.php
+src/Base.php fluent : src/Base.php src/Heir.php src/holds.php
+src/Base.php touches $other = $base->fluent(); echo $other->held;: src/Base.php src/Heir.php src/holds.php
+src/Base.php touches $other = $base->fluent(); $other->held = null;: src/Base.php src/holds.php
+src/Base.php touches : src/Base.php src/Heir.php src/holds.php
+src/Heir.php named $added = 1;: src/Heir.php
+src/Heir.php named Base::drops();: src/Heir.php src/holds.php
+src/Heir.php named : src/Heir.php src/holds.php
 src/Basket.php add $added = 1;: src/Basket.php
 src/Basket.php add $this->names();: src/Basket.php
 src/Basket.php names \strlen('name');: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
@@ -145,5 +145,5 @@ src/part1.php part $added = 1; src/part2.php part $added = 1; src/part3.php part
 src/part1.php part $added = 2; src/part2.php part $added = 2; src/part3.php part $added = 2; src/part4.php part $added = 2; src/part5.php part $added = 2; src/part6.php part $added = 2; src/part7.php part $added = 2; src/part8.php part $added = 2; src/part9.php part $added = 2; src/part10.php part \intdiv($value, 1);: src/part1.php src/part10.php src/part2.php src/part3.php src/part4.php src/part5.php src/part6.php src/part7.php src/part8.php src/part9.php src/parts.php
 src/part1.php part  src/part2.php part  src/part3.php part  src/part4.php part  src/part5.php part  src/part6.php part  src/part7.php part  src/part8.php part  src/part9.php part  src/part10.php part : src/part1.php src/part10.php src/part2.php src/part3.php src/part4.php src/part5.php src/part6.php src/part7.php src/part8.php src/part9.php src/parts.php
 src/part1.php part $added = 1; src/Basket.php add $added = 1; src/Shelf.php holds $added = 1; src/sized.php sized $added = 1;: src/Basket.php src/Shelf.php src/part1.php src/shelves.php src/sized.php
-src/part1.php part Helper::needs($value); src/Helper.php needs \intdiv($value, 1); src/Basket.php add $this->names(); src/Basket.php names $this->label = null;: src/Base.php src/Basket.php src/Crate.php src/Heir.php src/Helper.php src/caught.php src/crates.php src/follows.php src/labels.php src/nameless.php src/part1.php src/parts.php
-src/part1.php part  src/Helper.php needs $added = 1; src/Basket.php add  src/Basket.php names  src/Shelf.php holds  src/sized.php sized : src/Base.php src/Basket.php src/Crate.php src/Heir.php src/Helper.php src/Shelf.php src/caught.php src/crates.php src/follows.php src/labels.php src/nameless.php src/part1.php src/parts.php src/shelves.php src/sized.php
+src/part1.php part Helper::needs($value); src/Helper.php needs \intdiv($value, 1); src/Basket.php add $this->names(); src/Basket.php names $this->label = null;: src/Basket.php src/Crate.php src/Helper.php src/caught.php src/crates.php src/labels.php src/nameless.php src/part1.php src/parts.php
+src/part1.php part  src/Helper.php needs $added = 1; src/Basket.php add  src/Basket.php names  src/Shelf.php holds  src/sized.php sized : src/Basket.php src/Crate.php src/Helper.php src/Shelf.php src/caught.php src/crates.php src/labels.php src/nameless.php src/part1.php src/parts.php src/shelves.php src/sized.php

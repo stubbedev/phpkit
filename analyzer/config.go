@@ -185,7 +185,7 @@ type Config struct {
 	// call it at once, and more than once for the same files.
 	Asked func(Asked)
 	// Inferences are kept for all analyzers that are given them, also over changes of the
-	// codebase, after which Inferences.Forget is to be told of the files that rest on
+	// codebase, after which Inferences.Renew is to be told of the files that rest on
 	// those. Without them what is inferred lives until a declaration changes.
 	Inferences *Inferences
 }

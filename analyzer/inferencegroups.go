@@ -42,6 +42,7 @@ type groupMember struct {
 	strict    bool
 	holdsBack bool
 	closed    bool
+	resting   *resting
 }
 
 type roundValue struct {
@@ -102,7 +103,7 @@ func (c *inferenceChain) push(key inferredKey, needed neededInference) {
 	place := len(c.members)
 	c.places[key] = place
 	c.groups = append(c.groups, inferenceGroup{members: place, due: len(c.due)})
-	c.members = append(c.members, groupMember{key: key, needed: needed})
+	c.members = append(c.members, groupMember{key: key, needed: needed, resting: &resting{}})
 	c.schedule(place, 1)
 }
 
@@ -249,7 +250,9 @@ func (a *Analyzer) inferenceFor(needed neededInference) *inference {
 		a.inferred.chain = &inferenceChain{}
 	}
 	c := a.inferred.chain
-	if made := shared.claim(c, key); made != nil {
+	made, id := shared.claim(c, key)
+	a.restsOn(id)
+	if made != nil {
 		return made
 	}
 	if place, asked := c.places[key]; asked {
@@ -337,7 +340,7 @@ func (a *Analyzer) makeInference(needed neededInference, r *groupReading, before
 	reader := all.borrow(a)
 	defer all.giveBack(reader)
 	reader.inferred = inferring{shared: all, chain: a.inferred.chain, reading: r, given: needed.body.given}
-	defer reader.infersFrom(needed.file())()
+	defer reader.infersFrom(needed.file(), a.inferred.chain.members[r.member].resting)()
 	if needed.body.ok {
 		in := a.inferredInput(needed.body.file())
 		defer a.notingIn(in.Asks[Inference])()

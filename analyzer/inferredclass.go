@@ -166,8 +166,7 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 }
 
 // classFiles gives the files that hold the code of a class of which every trait is
-// known: its own and those of the traits.
-// classFiles gives the file of a class, and then those of its traits.
+// known: its own, and then those of the traits.
 func (a *Analyzer) classFiles(k codex.Class) iter.Seq[*codex.File] {
 	return func(yield func(*codex.File) bool) {
 		if !yield(k.Decl().File()) {
@@ -408,7 +407,7 @@ func (r *classReader) follow(i int) {
 	r.nested++
 	r.a = outer.inferred.shared.borrow(outer)
 	r.a.inferred = outer.inferred.within(r)
-	resume, done := outer.notingIn(r.bodies[i].in.Asks[Inference]), r.a.infersFrom(outer.asks.by)
+	resume, done := outer.notingIn(r.bodies[i].in.Asks[Inference]), r.a.infersFrom(outer.asks.by, outer.asks.resting)
 	r.evaluate(i)
 	done()
 	resume()

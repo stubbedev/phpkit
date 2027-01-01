@@ -27,7 +27,8 @@ func AsksLookedAt(files int) (reached, looked int) {
 	first := newRenewal()
 	first.changes(0)
 	asks := func(uint32, analyzer.Asker) *codex.Asks { return codex.NewAsks() }
-	a.inferOn(first, asks)
+	a.inferOnAll(first, asks)
+	first.gives = first.inferred
 	a.analyseOn(first, asks, nil)
 	return len(first.inferred.files), a.by[analyzer.Inference][analyzer.AskInferred].looked
 }
