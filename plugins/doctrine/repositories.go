@@ -103,11 +103,7 @@ func (r *resolver) owner(receiver types.Type) (owner, bool) {
 			return owner{model: m}, true
 		}
 	}
-	o, ok := r.owners[receiver.Class()]
-	if !ok {
-		o = r.declaredOwner(receiver.Class())
-		r.owners[strings.Clone(receiver.Class())] = o
-	}
+	o := r.owners.Get(receiver.Class(), func() owner { return r.declaredOwner(receiver.Class()) })
 	return o, o.model != nil
 }
 

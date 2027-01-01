@@ -131,14 +131,12 @@ func (r *resolver) consoleOf(class string) (*console, bool) {
 	if class == token.TextNone {
 		return nil, false
 	}
-	if cmd, ok := r.consoles[string(r.lowered(class))]; ok {
-		return cmd, cmd != nil
-	}
-	var cmd *console
-	if k, ok := r.cb.Class(class); ok {
-		cmd = r.console(k)
-	}
-	r.consoles[token.ToLowerASCII(class)] = cmd
+	cmd := r.consoles.Get(token.ToLowerASCII(class), func() *console {
+		if k, ok := r.cb.Class(class); ok {
+			return r.console(k)
+		}
+		return nil
+	})
 	return cmd, cmd != nil
 }
 

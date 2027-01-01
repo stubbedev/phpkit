@@ -12,8 +12,8 @@ type resolver struct {
 	parts []types.Type
 }
 
-func Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{cb: cb}
 		return analyzer.Extensions{
 			ReturnTypes:  extension.ReturnTypes(r.mockReturns()),

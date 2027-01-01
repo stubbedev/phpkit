@@ -111,7 +111,7 @@ func TestGlobals(t *testing.T) {
 		t.Fatal(err)
 	}
 	l := load(t, fixtures[0])
-	globals := l.site.Extend(l.cb)().Globals
+	globals := l.site.Extend(l.cb)(l.cb).Globals
 	arena := types.NewArena()
 	var lines []string
 	for name := range strings.Lines(string(in)) {

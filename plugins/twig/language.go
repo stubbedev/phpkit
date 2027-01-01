@@ -80,9 +80,10 @@ type speaker struct {
 }
 
 // Extend gives the extensions for a codebase.
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	s, checks := &speaker{app, cb}, extension.Checks(app.checks())
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	checks := extension.Checks(app.checks())
+	return func(cb *codex.Codebase) analyzer.Extensions {
+		s := &speaker{app, cb}
 		return analyzer.Extensions{Checks: checks, Templates: []analyzer.TemplateExtension{s}, Variables: []analyzer.VariablesExtension{s}}
 	}
 }

@@ -18,11 +18,7 @@ const (
 	scopeQueryParams   = 1
 )
 
-type scope struct {
-	called   string
-	method   string
-	resolved analyzer.ResolvedMethod
-}
+type scope struct{ called, method string }
 
 type modelScopes []scope
 
@@ -60,12 +56,12 @@ func scopesOf(k codex.Class) modelScopes {
 	return scopes
 }
 
-func (s modelScopes) named(name string) (*scope, bool) {
+func (s modelScopes) named(name string) (scope, bool) {
 	i := slices.IndexFunc(s, func(s scope) bool { return strings.EqualFold(s.called, name) })
 	if i < 0 {
-		return nil, false
+		return scope{}, false
 	}
-	return &s[i], true
+	return s[i], true
 }
 
 func (r *resolver) scopesIn(k codex.Class) modelScopes {
@@ -77,12 +73,11 @@ func (r *resolver) scope(k codex.Class, name string) (analyzer.ResolvedMethod, b
 	if !ok {
 		return analyzer.ResolvedMethod{}, false
 	}
-	if s.resolved.Callable.IsNil() {
+	return r.scoped.Get(k.Name(), s.method, func() analyzer.ResolvedMethod {
 		look, _ := k.Method(s.method)
 		params := r.params(look, r.plain(k), scopeQueryParams)
-		s.resolved = extension.Forwarded(k, look, extension.Closure(r.arena, params, types.Type{}))
-	}
-	return s.resolved, true
+		return extension.Forwarded(k, look, extension.Closure(r.arena, params, types.Type{}))
+	}), true
 }
 
 func (r *resolver) builderScope(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {

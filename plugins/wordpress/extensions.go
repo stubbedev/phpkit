@@ -15,8 +15,8 @@ const (
 	assertNotError    = "assertNotWPError"
 )
 
-func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (site *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		out := analyzer.Extensions{
 			Checks: extension.Checks(hookCallbacks{cb}.checks(), hookDocChecks()),
 			ReturnTypes: extension.ReturnTypes(stringReturns(), listReturns(), []extension.Return{

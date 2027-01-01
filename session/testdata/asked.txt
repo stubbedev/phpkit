@@ -7,6 +7,7 @@ Codebase.Alone class-like
 Codebase.Ancestors class
 Codebase.Answers - "tells what to go on with, which the next change is compared with"
 Codebase.AnswersAlike - "notes what it is asked for, as the analyzer tests show"
+Codebase.Beside - "makes a view"
 Codebase.BodiesRead - "keeps what was asked itself"
 Codebase.Below class
 Codebase.Builtin - "tells of a file by itself"
@@ -43,6 +44,8 @@ Codebase.MayBeUnset any-class member
 Codebase.MovedCodeReaches any-class member
 Codebase.NamesCallable callable
 Codebase.NamesClass class
+Codebase.NoteAs - "changes the view"
+Codebase.Noted - "gives what is asked while it runs"
 Codebase.OnlyClass class
 Codebase.OnlyFunction function
 Codebase.Overrides class member-kind member
@@ -51,6 +54,7 @@ Codebase.ReadsBodies - "notes a file for good"
 Codebase.ReadsMembers - "notes what a class declares"
 Codebase.Remove - "changes the codebase"
 Codebase.Reserve - "makes room, and changes nothing"
+Codebase.RestsOn - "notes what was asked before"
 Codebase.RivalConstants file constant-value
 Codebase.Set - "changes the codebase"
 Codebase.SubclassAccesses class

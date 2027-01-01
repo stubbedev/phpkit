@@ -19,19 +19,19 @@ type resolver struct {
 	props    extension.Members[types.Type]
 	refined  extension.Members[types.Type]
 	methods  extension.Members[analyzer.ResolvedMethod]
-	attached map[string][]codex.Class
+	attached extension.Memo[[]codex.Class]
 	services extension.Members[types.Type]
 	getters  extension.Members[types.Type]
 	finds    extension.Memo[types.Type]
 	models   extension.Memo[types.Type]
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{
-			cb: cb, app: app, arena: types.NewArena(), props: extension.Members[types.Type]{}, refined: extension.Members[types.Type]{}, methods: extension.Members[analyzer.ResolvedMethod]{},
-			attached: map[string][]codex.Class{}, services: extension.Members[types.Type]{}, getters: extension.Members[types.Type]{},
-			finds: extension.Memo[types.Type]{}, models: extension.Memo[types.Type]{},
+			cb: cb, app: app, arena: types.NewArena(), props: extension.NewMembers[types.Type](cb), refined: extension.NewMembers[types.Type](cb), methods: extension.NewMembers[analyzer.ResolvedMethod](cb),
+			attached: extension.NewMemo[[]codex.Class](cb), services: extension.NewMembers[types.Type](cb), getters: extension.NewMembers[types.Type](cb),
+			finds: extension.NewMemo[types.Type](cb), models: extension.NewMemo[types.Type](cb),
 		}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.recordReturns()),
@@ -160,10 +160,10 @@ func (r *resolver) returns(k codex.Class, look codex.Lookup) types.Type {
 }
 
 func (r *resolver) behaviorsOf(k codex.Class) []codex.Class {
-	if found, ok := r.attached[k.Name()]; ok {
-		return found
-	}
-	var found []codex.Class
+	return r.attached.Get(k.Name(), func() []codex.Class { return r.behaviorsFound(k) })
+}
+
+func (r *resolver) behaviorsFound(k codex.Class) (found []codex.Class) {
 	if k.Extends(classComponent) {
 		for decl := range extension.Declarations(k) {
 			for _, name := range r.app.behaviors[decl.Name()] {
@@ -173,7 +173,6 @@ func (r *resolver) behaviorsOf(k codex.Class) []codex.Class {
 			}
 		}
 	}
-	r.attached[strings.Clone(k.Name())] = found
 	return found
 }
 

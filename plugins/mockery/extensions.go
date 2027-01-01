@@ -31,8 +31,8 @@ type resolver struct {
 	parts   []types.Type
 }
 
-func Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{cb: cb, arena: types.NewArena()}
 		r.message = extension.Variadic(r.arena, extraArguments, r.arena.Named(classComposite, types.Exact))
 		return analyzer.Extensions{

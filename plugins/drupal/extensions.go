@@ -69,12 +69,12 @@ type resolver struct {
 	fields    extension.Memo[fieldRole]
 }
 
-func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (site *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{
-			cb: cb, site: site, arena: types.NewArena(), services: extension.Memo[types.Type]{},
+			cb: cb, site: site, arena: types.NewArena(), services: extension.NewMemo[types.Type](cb),
 			byID: make(map[string]int, len(site.entities)), byClass: make(map[string]int, len(site.entities)),
-			byStorage: extension.Memo[int]{}, fields: extension.Memo[fieldRole]{},
+			byStorage: extension.NewMemo[int](cb), fields: extension.NewMemo[fieldRole](cb),
 		}
 		for i, e := range site.entities {
 			if _, declared := r.byID[e.id]; !declared {

@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
+	named "github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -27,10 +28,10 @@ var objectManagerCallees = []analyzer.Callee{
 	{Class: classTestObjectManager, Name: getObjectMethod},
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		return analyzer.Extensions{
-			ReturnTypes: []analyzer.ReturnTypeExtension{&objectManager{cb: cb, app: app, resolved: map[string]string{}}},
+			ReturnTypes: []analyzer.ReturnTypeExtension{&objectManager{cb: cb, app: app, resolved: named.NewMemo[string](cb)}},
 			Methods:     []analyzer.MethodsExtension{dataObject{}},
 		}
 	}
@@ -39,8 +40,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 type objectManager struct {
 	cb       *codex.Codebase
 	app      *App
-	resolved map[string]string
-	key      []byte
+	resolved named.Memo[string]
 }
 
 func (*objectManager) Callees() []analyzer.Callee { return objectManagerCallees }
@@ -63,11 +63,10 @@ func (o *objectManager) ReturnType(c analyzer.Call) (types.Type, bool) {
 }
 
 func (o *objectManager) implementation(name string) string {
-	o.key = token.AppendLowerASCII(o.key[:0], name)
-	if impl, ok := o.resolved[string(o.key)]; ok {
-		return impl
-	}
-	key := string(o.key)
+	return o.resolved.Get(token.ToLowerASCII(name), func() string { return o.preferred(name) })
+}
+
+func (o *objectManager) preferred(name string) string {
 	impl := name
 	for range len(o.app.preferences) {
 		next, ok := o.app.preferences[token.ToLowerASCII(impl)]
@@ -80,9 +79,7 @@ func (o *objectManager) implementation(name string) string {
 		}
 		impl = k.Name()
 	}
-	impl = strings.Clone(impl)
-	o.resolved[key] = impl
-	return impl
+	return strings.Clone(impl)
 }
 
 type dataObject struct{}

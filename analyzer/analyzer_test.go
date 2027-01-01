@@ -932,7 +932,7 @@ func (forwarder) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.Res
 func TestCallees(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, calleesProject))
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
-	cfg.Extenders = []analyzer.Extender{func() analyzer.Extensions {
+	cfg.Extenders = []analyzer.Extender{func(*codex.Codebase) analyzer.Extensions {
 		return analyzer.Extensions{Methods: []analyzer.MethodsExtension{forwarder{}}}
 	}}
 	golden.Check(t, filepath.Join(testdata, calleesProject+goldenExt), codextest.CalleeReport(analyzer.New(cb, cfg), files, codextest.Base))
@@ -1039,7 +1039,7 @@ func TestExtensions(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, extProject))
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Severities[analyzer.UnusedParameter] = analyzer.Error
-	cfg.Extenders = []analyzer.Extender{func() analyzer.Extensions {
+	cfg.Extenders = []analyzer.Extender{func(*codex.Codebase) analyzer.Extensions {
 		return analyzer.Extensions{
 			ReturnTypes:   []analyzer.ReturnTypeExtension{resolver{}},
 			Checks:        []analyzer.CallCheckExtension{dumper{}},
@@ -1053,7 +1053,7 @@ func TestExtensions(t *testing.T) {
 			Globals:       []analyzer.GlobalsExtension{refiner{}},
 			Contracts:     []analyzer.ContractExtension{refiner{}},
 		}
-	}, func() analyzer.Extensions {
+	}, func(*codex.Codebase) analyzer.Extensions {
 		return analyzer.Extensions{
 			ReturnTypes: []analyzer.ReturnTypeExtension{specials{}},
 			Checks:      []analyzer.CallCheckExtension{audit{}, needs{}},

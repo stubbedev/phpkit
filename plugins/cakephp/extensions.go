@@ -41,19 +41,22 @@ type resolver struct {
 	cb       *codex.Codebase
 	app      *App
 	arena    *types.Arena
-	names    map[registered]string
-	entities map[string]string
-	tablesOf map[string]string
+	names    [registries]extension.Memo[string]
+	entities extension.Memo[string]
+	tablesOf extension.Once[map[string]string]
 	rebound  extension.Members[types.Type]
 	props    extension.Members[types.Type]
 	methods  extension.Members[analyzer.ResolvedMethod]
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{
-			cb: cb, app: app, arena: types.NewArena(), names: map[registered]string{}, entities: map[string]string{},
-			rebound: extension.Members[types.Type]{}, props: extension.Members[types.Type]{}, methods: extension.Members[analyzer.ResolvedMethod]{},
+			cb: cb, app: app, arena: types.NewArena(), entities: extension.NewMemo[string](cb), tablesOf: extension.NewOnce[map[string]string](cb),
+			rebound: extension.NewMembers[types.Type](cb), props: extension.NewMembers[types.Type](cb), methods: extension.NewMembers[analyzer.ResolvedMethod](cb),
+		}
+		for in := range r.names {
+			r.names[in] = extension.NewMemo[string](cb)
 		}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes([]extension.Return{
@@ -202,11 +205,7 @@ func (r *resolver) defaultTable(k codex.Class) (alias, class string, ok bool) {
 }
 
 func (r *resolver) entity(k codex.Class) (string, bool) {
-	e, ok := r.entities[k.Name()]
-	if !ok {
-		e = strings.Clone(r.entityOf(k))
-		r.entities[strings.Clone(k.Name())] = e
-	}
+	e := r.entities.Get(k.Name(), func() string { return strings.Clone(r.entityOf(k)) })
 	return e, e != token.TextNone
 }
 
@@ -277,25 +276,27 @@ func (r *resolver) dbTable(k codex.Class) string {
 }
 
 func (r *resolver) tableOf(entity string) (codex.Class, bool) {
-	if r.tablesOf == nil {
-		r.tablesOf = map[string]string{}
-		for _, name := range slices.Sorted(maps.Keys(r.app.tables)) {
-			k, ok := r.cb.Class(name)
-			if !ok {
-				continue
-			}
-			if e, ok := r.entity(k); ok && !strings.EqualFold(e, classEntity) {
-				if _, taken := r.tablesOf[e]; !taken {
-					r.tablesOf[e] = name
-				}
-			}
-		}
-	}
-	name, ok := r.tablesOf[entity]
+	name, ok := r.tablesOf.Get(r.entityTables)[entity]
 	if !ok {
 		return codex.Class{}, false
 	}
 	return r.cb.Class(name)
+}
+
+func (r *resolver) entityTables() map[string]string {
+	tablesOf := map[string]string{}
+	for _, name := range slices.Sorted(maps.Keys(r.app.tables)) {
+		k, ok := r.cb.Class(name)
+		if !ok {
+			continue
+		}
+		if e, ok := r.entity(k); ok && !strings.EqualFold(e, classEntity) {
+			if _, taken := tablesOf[e]; !taken {
+				tablesOf[e] = name
+			}
+		}
+	}
+	return tablesOf
 }
 
 func (r *resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {

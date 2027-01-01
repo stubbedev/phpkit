@@ -59,7 +59,7 @@ func twinsConfig(extend analyzer.Extensions) analyzer.Config {
 	cfg.EnablePsalmRules()
 	cfg.EnableStrictRules()
 	cfg.EnableProofRules()
-	cfg.Extenders = []analyzer.Extender{func() analyzer.Extensions { return extend }}
+	cfg.Extenders = []analyzer.Extender{func(*codex.Codebase) analyzer.Extensions { return extend }}
 	return cfg
 }
 

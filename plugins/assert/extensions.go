@@ -8,8 +8,8 @@ import (
 	"github.com/stubbedev/phpkit/plugins/extension"
 )
 
-func Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{cb: cb}
 		beberlei := r.beberlei()
 		chained := newChains(cb, beberlei)

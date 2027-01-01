@@ -88,18 +88,19 @@ type analyzers struct {
 	idle      []*analyzer.Analyzer
 }
 
-// newAnalyzers makes analyzers of a codebase that ask extensions, which share a view of it.
-func newAnalyzers(cb, shared *codex.Codebase, cfg analyzer.Config, extend []plugins.Extend) *analyzers {
+// newAnalyzers makes analyzers of a codebase that ask extensions. What these ask before they know a file is noted in extended.
+func newAnalyzers(cb *codex.Codebase, extended *codex.Asks, cfg analyzer.Config, extend []plugins.Extend) *analyzers {
+	cfg.Extended = extended
 	p := &analyzers{codebase: cb, config: sync.OnceValue(func() analyzer.Config {
 		cfg.Extenders = slices.Clone(cfg.Extenders)
 		for _, e := range extend {
-			cfg.Extenders = append(cfg.Extenders, e(shared))
+			cfg.Extenders = append(cfg.Extenders, e(cb.View(extended)))
 		}
 		return cfg
 	})}
 	p.languages = sync.OnceValue(func() (all []analyzer.TemplateExtension) {
 		for _, extender := range p.config().Extenders {
-			all = append(all, extender().Templates...)
+			all = append(all, extender(cb.View(nil)).Templates...)
 		}
 		return all
 	})
@@ -429,14 +430,14 @@ func (s *Session) load(path string) analyzer.Input {
 // the bodies of files they inferred from.
 func (s *Session) renewAnalyzers() {
 	if s.pool == nil || s.config.Load != nil || len(s.config.Extenders)+len(s.extend) > 0 {
-		s.pool = newAnalyzers(s.codebase, s.codebase.View(s.extended), s.config, s.extend)
+		s.pool = newAnalyzers(s.codebase, s.extended, s.config, s.extend)
 	}
 	s.provers = sync.OnceValue(func() *analyzers {
 		cfg := s.config
 		cfg.EnableProofRules()
 		cfg.Features |= analyzer.FeatureFollowFilled
 		cfg.Load, cfg.Asked, cfg.Lend, cfg.Inferences = s.load, nil, s.lending(s.proving), analyzer.NewInferences()
-		return newAnalyzers(s.codebase, s.codebase.View(s.extended), cfg, s.extend)
+		return newAnalyzers(s.codebase, s.extended, cfg, s.extend)
 	})
 }
 

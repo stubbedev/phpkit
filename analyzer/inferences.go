@@ -244,7 +244,7 @@ func (a *Analyzer) inferredStrictly() Strictness {
 // inferrer makes an analyzer that infers the same for all that share inferences. It reports
 // nothing.
 func (a *Analyzer) inferrer() *Analyzer {
-	return New(a.cb, Config{Strict: a.inferredStrictly(), Features: a.features, Extenders: a.extenders, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell})
+	return New(a.cb, Config{Strict: a.inferredStrictly(), Features: a.features, Extenders: a.extenders, Extended: a.extended, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell})
 }
 
 // inferring is what an analyzer holds of inferences: those it asks, and the reading it

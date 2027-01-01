@@ -44,8 +44,8 @@ var pluginHosts = [...]pluginHost{
 	{classPhpRenderer, viewHelpers},
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := resolver{cb: cb, app: app}
 		pluginCallees := make([]analyzer.Callee, 0, len(pluginHosts))
 		for _, h := range pluginHosts {

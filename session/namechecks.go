@@ -165,8 +165,8 @@ func (k askedName) Guards(c analyzer.Call, when codex.AssertKind) (all []analyze
 }
 
 // checkNames gives the extensions that report the names that nothing gives.
-func (s *Session) checkNames(cb *codex.Codebase) analyzer.Extender {
-	return func() (out analyzer.Extensions) {
+func (s *Session) checkNames(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) (out analyzer.Extensions) {
 		for i := range s.names.Checks {
 			check := &s.names.Checks[i]
 			for _, takers := range s.names.takers {

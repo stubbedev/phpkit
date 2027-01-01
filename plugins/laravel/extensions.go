@@ -33,6 +33,7 @@ type resolver struct {
 	builders  extension.Memo[types.Type]
 	factories extension.Memo[string]
 	scopes    extension.Memo[modelScopes]
+	scoped    extension.Members[analyzer.ResolvedMethod]
 	passed    extension.Members[passedOn]
 	arrays    extension.Memo[bool]
 }
@@ -48,13 +49,12 @@ const (
 
 func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	concrete := concretes(cb, app)
-	models := eloquentModels{cb: cb, app: app}
-	schema := app.migrations.Schema(models.keys)
-	return func() analyzer.Extensions {
+	schema := app.migrations.Schema(eloquentModels{cb: cb, app: app}.keys)
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{
-			cb: cb, arena: types.NewArena(), app: app, eloquent: models, schema: schema, options: app.options, concrete: concrete,
-			methods: extension.Members[analyzer.ResolvedMethod]{}, props: extension.Members[types.Type]{}, models: extension.Memo[types.Type]{},
-			builders: extension.Memo[types.Type]{}, factories: extension.Memo[string]{}, scopes: extension.Memo[modelScopes]{}, passed: extension.Members[passedOn]{}, arrays: extension.Memo[bool]{},
+			cb: cb, arena: types.NewArena(), app: app, eloquent: eloquentModels{cb: cb, app: app}, schema: schema, options: app.options, concrete: concrete,
+			methods: extension.NewMembers[analyzer.ResolvedMethod](cb), props: extension.NewMembers[types.Type](cb), models: extension.NewMemo[types.Type](cb),
+			builders: extension.NewMemo[types.Type](cb), factories: extension.NewMemo[string](cb), scopes: extension.NewMemo[modelScopes](cb), scoped: extension.NewMembers[analyzer.ResolvedMethod](cb), passed: extension.NewMembers[passedOn](cb), arrays: extension.NewMemo[bool](cb),
 		}
 		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.columnReturns(), r.collectionReturns(), r.supportReturns(), r.factoryReturns())
 		r.retyped = r.eloquentParameterTypes()

@@ -1432,12 +1432,14 @@ func (w *demandWalk) returnsQuietly(d declared, args ast.ArgList) bool {
 	return true
 }
 
-// onlyFails tells whether a builtin function changes nothing, and throws nothing but an Error.
+// onlyFails tells whether a builtin function changes nothing, and throws nothing but an Error. That
+// rests on no file of the project.
 func (a *Analyzer) onlyFails(m codex.Member) bool {
 	fails, known := a.failsOnly[m]
 	if known {
 		return fails
 	}
+	defer a.notingIn(nil)()
 	if pure, _ := a.purityOf(m, codex.Class{}); pure {
 		thrown, probed := builtins.ThrownBy(m.Name())
 		fails = probed && !slices.ContainsFunc(thrown.Classes, func(class string) bool { return !a.isError(a.arena.Named(class, types.Exact)) })

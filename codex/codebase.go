@@ -48,7 +48,7 @@ func (s source) aliasKey(i uint32) string { return token.ToLowerASCII(s.table.Al
 type Codebase struct {
 	d        *declarations
 	checkers sync.Pool
-	asker
+	*asker
 }
 
 // declarations are what the views of a codebase share.
@@ -102,7 +102,7 @@ func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
 }
 
 func (c *declarations) view() *Codebase {
-	view := &Codebase{d: c}
+	view := &Codebase{d: c, asker: new(asker)}
 	view.checkers.New = func() any { return types.NewChecker(view) }
 	return view
 }

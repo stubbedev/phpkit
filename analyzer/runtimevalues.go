@@ -35,7 +35,7 @@ const (
 
 // RuntimeValues types what depends on the running process, such as the superglobals, as Psalm
 // does.
-func RuntimeValues() Extensions {
+func RuntimeValues(*codex.Codebase) Extensions {
 	return Extensions{
 		ReturnTypes:   []ReturnTypeExtension{runtimeReturning{}},
 		ParameterOuts: []ParameterOutExtension{selectedStreams{}},

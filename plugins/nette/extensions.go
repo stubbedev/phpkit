@@ -30,8 +30,8 @@ type resolver struct {
 	app *App
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := resolver{cb: cb, app: app}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes([]extension.Return{

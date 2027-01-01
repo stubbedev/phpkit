@@ -51,16 +51,16 @@ type resolver struct {
 	app     *App
 	arena   *types.Arena
 	rows    extension.Memo[types.Type]
-	models  map[string]string
+	models  extension.Once[map[string]string]
 	props   extension.Members[types.Type]
 	methods extension.Members[analyzer.ResolvedMethod]
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{
-			cb: cb, app: app, arena: types.NewArena(), rows: extension.Memo[types.Type]{},
-			props: extension.Members[types.Type]{}, methods: extension.Members[analyzer.ResolvedMethod]{},
+			cb: cb, app: app, arena: types.NewArena(), rows: extension.NewMemo[types.Type](cb),
+			models: extension.NewOnce[map[string]string](cb), props: extension.NewMembers[types.Type](cb), methods: extension.NewMembers[analyzer.ResolvedMethod](cb),
 		}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes([]extension.Return{

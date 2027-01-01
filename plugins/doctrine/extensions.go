@@ -37,20 +37,20 @@ type resolver struct {
 	arena        *types.Arena
 	index        map[string]int
 	byRepository map[string]int
-	models       []*model
-	owners       map[string]owner
+	models       extension.Answers[int, *model]
+	owners       extension.Memo[owner]
 	magic        extension.Members[types.Type]
 	scalar       types.Type
 	items        []types.Type
 	lower        []byte
 }
 
-func (m *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
+func (m *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
 		r := &resolver{
 			cb: cb, mapping: m, arena: types.NewArena(),
 			index: make(map[string]int, len(m.entities)), byRepository: map[string]int{},
-			models: make([]*model, len(m.entities)), owners: map[string]owner{}, magic: extension.Members[types.Type]{},
+			models: extension.NewAnswers[int, *model](cb), owners: extension.NewMemo[owner](cb), magic: extension.NewMembers[types.Type](cb),
 		}
 		for i, e := range m.entities {
 			r.index[strings.ToLower(e.class)] = i
@@ -87,15 +87,15 @@ func (r *resolver) entity(class string) (*model, bool) {
 }
 
 func (r *resolver) model(i int) *model {
-	if m := r.models[i]; m != nil {
-		return m
-	}
+	return r.models.Get(i, func() *model { return r.mapped(i) })
+}
+
+func (r *resolver) mapped(i int) *model {
 	e := r.mapping.entities[i]
 	m := &model{class: e.class, manager: e.manager, superclass: e.superclass}
 	if repo, ok := r.cb.Class(e.repository); ok {
 		m.repository = repo.Name()
 	}
-	r.models[i] = m
 	k, ok := r.cb.Class(e.class)
 	if !ok {
 		m.columns = r.appendColumns(m.columns, codex.Class{}, e)

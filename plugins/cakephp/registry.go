@@ -32,6 +32,7 @@ const (
 	components
 	helpers
 	entities
+	registries
 )
 
 type layout struct {
@@ -47,19 +48,8 @@ var layouts = [...]layout{
 	entities:   {[]string{dirModelEntity}, token.TextNone},
 }
 
-type registered struct {
-	in   registry
-	name string
-}
-
 func (r *resolver) lookup(in registry, name string) (string, bool) {
-	key := registered{in, name}
-	class, ok := r.names[key]
-	if !ok {
-		class = strings.Clone(r.find(in, name))
-		key.name = strings.Clone(name)
-		r.names[key] = class
-	}
+	class := r.names[in].Get(name, func() string { return strings.Clone(r.find(in, name)) })
 	return class, class != token.TextNone
 }
 

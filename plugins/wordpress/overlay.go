@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
+	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -66,12 +67,12 @@ type refined struct {
 	cb       *codex.Codebase
 	check    *types.Checker
 	arena    *types.Arena
-	defaults map[param]types.Type
+	defaults extension.Answers[param, types.Type]
 	lower    []byte
 }
 
 func newRefined(cb *codex.Codebase) *refined {
-	return &refined{o: overlays(), cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), defaults: map[param]types.Type{}}
+	return &refined{o: overlays(), cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), defaults: extension.NewAnswers[param, types.Type](cb)}
 }
 
 func (r *refined) Callees() []analyzer.Callee { return r.o.returns }
@@ -162,16 +163,13 @@ func (r *refined) argument(c analyzer.Call, m codex.Member, name string) types.T
 	case i < len(c.Args):
 		return c.Args[i]
 	}
-	key := param{m, i}
-	if def, ok := r.defaults[key]; ok {
+	return r.defaults.Get(param{m, i}, func() types.Type {
+		def := m.Param(i).Default()
+		if !def.IsNil() {
+			def = r.cb.Expand(r.arena, r.arena.Import(def))
+		}
 		return def
-	}
-	def := m.Param(i).Default()
-	if !def.IsNil() {
-		def = r.cb.Expand(r.arena, r.arena.Import(def))
-	}
-	r.defaults[key] = def
-	return def
+	})
 }
 
 func paramIndex(m codex.Member, name string) (int, bool) {

@@ -14,18 +14,17 @@ type resolver struct {
 	arena    *types.Arena
 	services extension.Memo[types.Type]
 	commands map[string][]int
-	consoles map[string]*console
-	forms    map[string]types.Type
-	messages map[string]types.Type
+	consoles extension.Memo[*console]
+	forms    extension.Once[map[string]types.Type]
+	messages extension.Once[map[string]types.Type]
 	lower    []byte
 }
 
-func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
-	return func() analyzer.Extensions {
-		r := &resolver{cb: cb, app: app, arena: types.NewArena(), services: extension.Memo[types.Type]{}}
-		r.commands, r.consoles = commandIndex(app.commands), map[string]*console{}
-		r.forms = r.formTypes()
-		r.messages = r.messageTypes()
+func (app *App) Extend(*codex.Codebase) analyzer.Extender {
+	return func(cb *codex.Codebase) analyzer.Extensions {
+		r := &resolver{cb: cb, app: app, arena: types.NewArena(), services: extension.NewMemo[types.Type](cb)}
+		r.commands, r.consoles = commandIndex(app.commands), extension.NewMemo[*console](cb)
+		r.forms, r.messages = extension.NewOnce[map[string]types.Type](cb), extension.NewOnce[map[string]types.Type](cb)
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.httpReturns(), r.consoleReturns(), r.formReturns(), r.messengerReturns()),
 			Checks:      extension.Checks(r.containerChecks(), r.consoleChecks()),

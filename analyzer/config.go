@@ -1,6 +1,10 @@
 package analyzer
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/codex"
+)
 
 // Level is a level of PHPStan, from which on an issue is reported.
 type Level uint8
@@ -153,8 +157,10 @@ var featureCodes = [...]struct {
 	{FeatureCheckAssertTags, codes(WeakerAssertTag)},
 }
 
-// Extender makes the extensions of an analyzer. It is called once for each.
-type Extender func() Extensions
+// Extender makes the extensions of an analyzer. It is called once for each, with the view of the
+// codebase that they are to ask: that notes what they ask for the file whose code is analysed. An
+// answer that they keep for later has to tell what it rests on again, as an extension.Memo does.
+type Extender func(cb *codex.Codebase) Extensions
 
 // Config tells what an analyzer reports and how it infers. Configure gives that of a level.
 type Config struct {
@@ -162,8 +168,10 @@ type Config struct {
 	Strict     Strictness
 	Features   Feature
 	Extenders  []Extender
-	Pragmas    Pragmas
-	Analysed   func(path string) bool
+	// Extended is where to note what the Extenders ask when they make extensions, on which every file rests.
+	Extended *codex.Asks
+	Pragmas  Pragmas
+	Analysed func(path string) bool
 	// Load gives the file at a path for its bodies to be read, or an empty Input
 	// when only the declarations of it are kept.
 	Load func(path string) Input
@@ -271,10 +279,16 @@ func codes(cs ...Code) codeSet {
 	return s
 }
 
-func (c *Config) extensions() Extensions {
+// extensions are those of an analyzer, which ask cb. What they ask while they are made counts for
+// every file.
+func (c *Config) extensions(cb *codex.Codebase) Extensions {
+	if c.Extended != nil {
+		cb.Keep(c.Extended)
+		defer cb.Keep(nil)
+	}
 	sets := make([]Extensions, len(c.Extenders))
 	for i, extend := range c.Extenders {
-		sets[i] = extend()
+		sets[i] = extend(cb)
 	}
 	return join(sets...)
 }

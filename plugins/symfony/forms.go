@@ -72,7 +72,7 @@ func (r *resolver) dataClass(formType types.Type) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	t, _ := r.inherited(k, r.forms)
+	t, _ := r.inherited(k, r.forms.Get(r.formTypes))
 	return t
 }
 

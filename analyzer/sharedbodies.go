@@ -139,7 +139,7 @@ func (a *Analyzer) borrowFollower() *Analyzer {
 	n := len(f.spare)
 	if n == 0 {
 		i.lock.Unlock()
-		reader := New(a.cb, Config{Strict: a.strict, Features: a.features, Extenders: a.extenders, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell, Inferences: i})
+		reader := New(a.cb, Config{Strict: a.strict, Features: a.features, Extenders: a.extenders, Extended: a.extended, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell, Inferences: i})
 		reader.enabled = a.enabled
 		reader.consult(a.cb)
 		return reader

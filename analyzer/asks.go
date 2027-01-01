@@ -138,6 +138,7 @@ func (a *Analyzer) consult(cb *codex.Codebase) {
 		return
 	}
 	a.cb, a.cases.cb = cb, cb
+	a.extending.NoteAs(cb)
 	a.check.Consult(cb)
 	a.arena.Consult(cb)
 	a.recording.staged.Consult(cb)

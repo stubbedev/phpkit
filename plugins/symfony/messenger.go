@@ -98,7 +98,7 @@ func (r *resolver) handle(c analyzer.Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	t, ok := r.inherited(k, r.messages)
+	t, ok := r.inherited(k, r.messages.Get(r.messageTypes))
 	if !ok {
 		return types.Type{}, false
 	}

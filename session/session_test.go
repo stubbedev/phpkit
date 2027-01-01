@@ -658,7 +658,7 @@ func TestAnyFileMayRestOnABodyThatAnExtensionRead(t *testing.T) {
 				look.Member().Body(cb)
 			}
 		}
-		return func() analyzer.Extensions { return analyzer.Extensions{} }
+		return func(*codex.Codebase) analyzer.Extensions { return analyzer.Extensions{} }
 	})
 	for reads, use := range map[bool][]plugins.Plugin{false: nil, true: {reading}} {
 		root := locatedAt(t, untyped)
@@ -1111,7 +1111,7 @@ func TestPluginFacts(t *testing.T) {
 			Excludes: []string{at(t, reportFile), filepath.Dir(at(t, clockFile))},
 			Extend: func(*codex.Codebase) analyzer.Extender {
 				built++
-				return func() analyzer.Extensions { return analyzer.Extensions{} }
+				return func(*codex.Codebase) analyzer.Extensions { return analyzer.Extensions{} }
 			},
 		}, nil
 	}})
@@ -1685,7 +1685,7 @@ func TestUseMayUpdate(t *testing.T) {
 func TestLookupsAndUpdatesRunConcurrently(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel), plugins.Library(pluginName, func(cb *codex.Codebase) analyzer.Extender {
 		cb.Class(classEntity)
-		return func() analyzer.Extensions { return analyzer.Extensions{} }
+		return func(*codex.Codebase) analyzer.Extensions { return analyzer.Extensions{} }
 	}))
 	original, err := os.ReadFile(at(t, entityFile))
 	if err != nil {

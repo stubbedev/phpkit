@@ -304,6 +304,35 @@ func (c *Codebase) Keep(asks *Asks) {
 // Kept gives where the view notes what it is asked for.
 func (c *Codebase) Kept() *Asks { return c.keeps }
 
+// Beside gives another view that notes wherever this one does, for who keeps it longer than that.
+func (c *Codebase) Beside() *Codebase {
+	view := c.d.view()
+	view.NoteAs(c)
+	return view
+}
+
+// NoteAs has the view note wherever another one does from now on, and tell the same witness. Both are
+// asked by one goroutine.
+func (c *Codebase) NoteAs(other *Codebase) { c.asker = other.asker }
+
+// Noted gives what is asked while ask runs, for RestsOn. Who asks the view is noted to have asked
+// for that as well.
+func (c *Codebase) Noted(ask func()) *Asks {
+	asks, notes := NewAsks(), c.asker
+	outer := notes.keeps
+	func() {
+		defer notes.keepIn(outer)
+		notes.keepIn(asks)
+		ask()
+	}()
+	asks.Settle()
+	notes.noteAll(asks)
+	return asks
+}
+
+// RestsOn notes that what is given now rests on what was asked before.
+func (c *Codebase) RestsOn(asks *Asks) { c.noteAll(asks) }
+
 // NoteAll notes that what is found rests on more declarations than are worth telling apart, so that
 // a change of any concerns it.
 func (c *Codebase) NoteAll() { c.note(ofFiles.about(token.TextNone)) }

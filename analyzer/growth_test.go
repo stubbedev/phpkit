@@ -12,6 +12,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/phpref"
@@ -142,7 +143,7 @@ func growingWith(t testing.TB, cfg analyzer.Config, source, body string, extende
 }
 
 func counting(calls *int) analyzer.Extender {
-	return func() analyzer.Extensions {
+	return func(*codex.Codebase) analyzer.Extensions {
 		return analyzer.Extensions{ReturnTypes: []analyzer.ReturnTypeExtension{callCounter{calls}}}
 	}
 }

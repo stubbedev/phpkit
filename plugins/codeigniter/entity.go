@@ -66,25 +66,27 @@ func dropSeparators(c rune) rune {
 }
 
 func (r *resolver) modelOf(entity string) (codex.Class, bool) {
-	if r.models == nil {
-		r.models = map[string]string{}
-		for _, name := range r.app.models {
-			k, ok := r.cb.Class(name)
-			if !ok || !k.Extends(classBaseModel) {
-				continue
-			}
-			if row, ok := r.row(k.Name()); ok && row.Kind() == types.KindNamed {
-				if _, taken := r.models[row.Class()]; !taken {
-					r.models[strings.Clone(row.Class())] = strings.Clone(k.Name())
-				}
-			}
-		}
-	}
-	name, ok := r.models[entity]
+	name, ok := r.models.Get(r.entityModels)[entity]
 	if !ok {
 		return codex.Class{}, false
 	}
 	return r.cb.Class(name)
+}
+
+func (r *resolver) entityModels() map[string]string {
+	models := map[string]string{}
+	for _, name := range r.app.models {
+		k, ok := r.cb.Class(name)
+		if !ok || !k.Extends(classBaseModel) {
+			continue
+		}
+		if row, ok := r.row(k.Name()); ok && row.Kind() == types.KindNamed {
+			if _, taken := models[row.Class()]; !taken {
+				models[strings.Clone(row.Class())] = strings.Clone(k.Name())
+			}
+		}
+	}
+	return models
 }
 
 func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {
