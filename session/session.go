@@ -47,6 +47,8 @@ type Session struct {
 	extend  []plugins.Extend
 	host    fs.FS
 	seen    *seen
+	// discover is how the plugins found what seen has.
+	discover discovery
 	// declared are the texts of what plugins declare, by a path that is no file.
 	declared map[string]string
 
@@ -211,38 +213,24 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 			return nil, err
 		}
 	}
-	read, err := plugins.Listed(root, autoload, listed)
+	discover := discovery{root, autoload, use}
+	discovered, err := discover.with(known, listed)
 	if err != nil {
 		return nil, err
 	}
-	seen := &seen{}
-	seen.skimmed.Grow(len(known.passed) + len(known.found))
-	var discovered atomic.Bool
-	read.Host.FS = hostfs.TraceSkims(root.Host.FS, seen.note, hostfs.Skims{Made: seen.made, Passed: func(path string) bool {
-		_, passed := known.passed[path]
-		return passed && !discovered.Load()
-	}, Found: seen.find, Known: func(path, by string) ([]byte, bool) {
-		found, known := known.found[findingsOf{path, by}]
-		return found, known && !discovered.Load()
-	}})
-	found, err := plugins.Set(use).Discover(read)
-	discovered.Store(true)
-	if err != nil {
-		return nil, fmt.Errorf(errDiscover, root.Dir, err)
-	}
-	added := combine(read.Sources, found)
+	seen, added := discovered.seen, discovered.added
 	analysed := cfg.Analysed
 	if analysed == nil {
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := known.index(autoload)
-	s := &Session{sources: listed, version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), facts: added.told, templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
+	s := &Session{sources: listed, version: root.Version, host: discovered.read.Host.FS, seen: seen, discover: discover, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), facts: added.told, templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {
 		s.extend = append(s.extend, s.checkNames)
 	}
-	s.names.addUnanalysed(s, read, analysed)
+	s.names.addUnanalysed(s, discovered.read, analysed)
 	s.renders = newRenders(s.names)
 	s.templates.rendered = s.renders.reader()
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })

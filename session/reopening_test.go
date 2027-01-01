@@ -17,6 +17,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
@@ -64,6 +65,8 @@ const (
 	errNoStep            = "%s has no %s"
 	mostReopenedFiles    = 4
 	errReopenedDiffers   = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
+	errRanOnDiffers      = "%s: the project that runs on has\n%s\nand one that is opened has\n%s"
+	errRanOn             = "%d of %d changes were taken in by the session that runs"
 	msgReopened          = "%d changes were taken in and %d were not"
 	errIssuesLeft        = "%s: %s has other issues, and is not among the files that changed:\n%s\nbefore\n%s"
 	errReopening         = "%s: %v"
@@ -92,6 +95,9 @@ type reopening struct {
 	bare bool
 	// reopened and outdated count the changes that a state could take in and those that it could not.
 	reopened, outdated int
+	// running is the session of the last state, and ranOn counts the changes of which it told that it could take them in.
+	running *session.Session
+	ranOn   int
 }
 
 // found analyses all files, and gives what is found in each.
@@ -115,6 +121,7 @@ func (r *reopening) found(s *session.Session) map[string][]string {
 func (r *reopening) store(s *session.Session, g *session.Graph) {
 	r.Helper()
 	r.bare = !r.bare
+	r.running = s
 	r.states++
 	r.state = filepath.Join(r.dir, fmt.Sprint(stateFile, r.states))
 	f, err := os.Create(r.state)
@@ -131,21 +138,74 @@ func (r *reopening) store(s *session.Session, g *session.Graph) {
 	}
 }
 
-// unasked reopens the project as it is, and keeps it without having asked anything.
-func (r *reopening) unasked() {
+// opened gives the last state, to which the sessions that are made of it refer until the test ends.
+func (r *reopening) opened() *memory.ConstFile {
 	r.Helper()
 	data, err := memory.OpenConstFile(r.state)
 	if err != nil {
 		r.Fatal(err)
 	}
+	r.Cleanup(func() {
+		if err := data.Close(); err != nil {
+			r.Error(err)
+		}
+	})
+	return data
+}
+
+// unasked reopens the project as it is, and keeps it without having asked anything.
+func (r *reopening) unasked() {
+	r.Helper()
+	data := r.opened()
 	made, err := session.Reopen(data.Bytes(), storedIdentity, nil, r.root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
 	if err != nil {
 		r.Fatal(err)
 	}
 	r.bare = false
 	r.store(made.Session, made.Graph)
-	if err := data.Close(); err != nil {
-		r.Fatal(err)
+}
+
+// runOn has the session that runs take in the changes, unless it is outdated, and compares it with a new one.
+func (r *reopening) runOn(what string, paths, want []string) {
+	r.Helper()
+	outdated, err := r.running.Outdated(paths)
+	if err != nil {
+		r.Fatal(what, err)
+	}
+	if outdated {
+		return
+	}
+	r.ranOn++
+	var set []plugins.Source
+	var gone []string
+	for _, path := range paths {
+		if hostfs.IsDir(r.root.Host.FS, path) {
+			continue
+		}
+		src, err := os.ReadFile(path)
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			gone = append(gone, path)
+		case err != nil:
+			r.Fatal(what, err)
+		default:
+			set = append(set, plugins.Source{Path: path, Src: string(src)})
+		}
+	}
+	if _, err := r.running.Update(set, gone); err != nil {
+		r.Fatal(what, err)
+	}
+	got, err := session.GraphText(r.Context(), r.running.Graph())
+	if err != nil {
+		r.Fatal(what, err)
+	}
+	if !slices.Equal(got, want) {
+		r.Errorf(errRanOnDiffers, what, only(got, want), only(want, got))
+	}
+	for path, issues := range r.found(r.running) {
+		if !slices.Equal(issues, r.issues[path]) {
+			r.Errorf(errRanOnDiffers, what, only(issues, r.issues[path]), only(r.issues[path], issues))
+		}
 	}
 }
 
@@ -153,15 +213,7 @@ func (r *reopening) unasked() {
 // of what is analysed again.
 func (r *reopening) changed(what string, paths ...string) (again string) {
 	r.Helper()
-	data, err := memory.OpenConstFile(r.state)
-	if err != nil {
-		r.Fatal(err)
-	}
-	defer func() {
-		if err := data.Close(); err != nil {
-			r.Error(err)
-		}
-	}()
+	data := r.opened()
 	cfg := analyzer.Configure(analyzer.MaxLevel)
 	fresh, err := session.Open(r.root, cfg, all.Plugins()...)
 	if err != nil {
@@ -174,6 +226,7 @@ func (r *reopening) changed(what string, paths ...string) (again string) {
 	if err != nil {
 		r.Fatal(what, err)
 	}
+	r.runOn(what, paths, want)
 	made, err := session.Reopen(data.Bytes(), storedIdentity, paths, r.root, cfg, all.Plugins()...)
 	if errors.Is(err, session.ErrOutdated) {
 		r.outdated++
@@ -308,6 +361,9 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 			}
 			if was := len(steps); c.outdated && r.outdated != was || !c.outdated && r.reopened != was {
 				t.Errorf(msgReopened, r.reopened, r.outdated)
+			}
+			if (r.ranOn == 0) != c.outdated {
+				t.Errorf(errRanOn, r.ranOn, len(steps))
 			}
 		})
 	}

@@ -45,6 +45,7 @@ Codebase.MovedCodeReaches any-class member
 Codebase.NamesCallable callable
 Codebase.NamesClass class
 Codebase.NoteAs - "changes the view"
+Codebase.NoteFact - "notes what a plugin knows, of which the plugin tells"
 Codebase.Noted - "gives what is asked while it runs"
 Codebase.OnlyClass class
 Codebase.OnlyFunction function
@@ -82,6 +83,7 @@ Class.Member member-kind member
 Class.MembersOf member-kind
 Class.Method member
 Class.MethodFrom member-value
+Class.NoteFact - "notes what a plugin knows, of which the plugin tells"
 Class.Property member
 Class.Shows shown
 ClassLike.Alias member

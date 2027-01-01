@@ -1,6 +1,7 @@
 package hostfs
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -96,6 +97,15 @@ func ReadFile(fsys fs.FS, abs string) ([]byte, error) { return fs.ReadFile(fsys,
 func ReadString(fsys fs.FS, abs string) (string, error) {
 	data, err := ReadFile(fsys, abs)
 	return memory.BorrowString(data), err
+}
+
+// Exists tells whether there is something at a path.
+func Exists(fsys fs.FS, abs string) (bool, error) {
+	_, err := fs.Stat(fsys, Name(abs))
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // IsDir is false when it cannot be told.

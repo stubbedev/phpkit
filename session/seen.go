@@ -102,6 +102,23 @@ func (s *seen) foundIn(key func(path string) string) (all []findingsOf, data [][
 	return all, data
 }
 
+// kept gives what is known of the files but for some others.
+func (s *seen) kept(key func(path string) string, others map[string]struct{}) kept {
+	passed, known := s.passed(key), kept{passed: map[string]struct{}{}, found: map[findingsOf][]byte{}}
+	for _, path := range passed {
+		if _, other := others[path]; !other {
+			known.passed[path] = struct{}{}
+		}
+	}
+	of, data := s.foundIn(key)
+	for i, one := range of {
+		if _, other := others[one.path]; !other {
+			known.found[one] = data[i]
+		}
+	}
+	return known
+}
+
 func (s *seen) note(path string, by hostfs.Access) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
