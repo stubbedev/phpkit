@@ -31,6 +31,9 @@ const (
 	removedFile = "a file less"
 	linkedElse  = "a link to something else"
 	savedAnew   = "a file replaced by its next version"
+	longBefore  = "a file written long before it was read"
+	justBefore  = "a file written just before it was read"
+	afterwards  = "a file written after it was read"
 )
 
 // TestRecordings makes one change at a time after a project was recorded, and looks whether it is seen.
@@ -116,15 +119,12 @@ func TestRecordings(t *testing.T) {
 				t.Fatal(err)
 			}
 			hostfs.IsDir(fsys, at(linkName))
-			record, err := recording.Encode()
-			if err != nil {
-				t.Fatal(err)
-			}
+			record := recording.Encode()
 			// One that goes on from a record is of the same.
 			later := hostfs.Record(hostfs.OS())
 			later.GoOn(compared(t, record))
-			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
-				t.Error(errGoesOn, err)
+			if !bytes.Equal(later.Encode(), record) {
+				t.Error(errGoesOn)
 			}
 			read, looked, listed := hostfs.Read.Alone(), hostfs.Look.Alone(), hostfs.List.Alone()
 			asked := map[string]hostfs.Accesses{at(missingFile): read, at(subDir, phpFile): read, at(linkName): looked, dir: looked, at(subDir): looked | listed, at(skippedDir): listed}
@@ -142,8 +142,8 @@ func TestRecordings(t *testing.T) {
 			later.GoOn(compared(t, record))
 			// What changes after that was compared is not taken for what was read.
 			c.do(t, at)
-			if next, err := later.Encode(); err != nil || !bytes.Equal(next, record) {
-				t.Error(errGoesOn, err)
+			if !bytes.Equal(later.Encode(), record) {
+				t.Error(errGoesOn)
 			}
 			var want []string
 			for _, names := range c.changed {
@@ -159,10 +159,7 @@ func TestRecordings(t *testing.T) {
 			if _, err := fs.Stat(after.FS(), hostfs.Name(at(otherFile))); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				t.Fatal(err)
 			}
-			next, err := after.Encode()
-			if err != nil {
-				t.Fatal(err)
-			}
+			next := after.Encode()
 			if changed := compared(t, next).Changed(); len(changed) > 0 {
 				t.Errorf(errChanges, c.name, changed, []string{})
 			}
@@ -203,10 +200,7 @@ func TestRecordingBesideWhatChanges(t *testing.T) {
 	if _, err := hostfs.ReadString(recording.FS(), path); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatal(err)
 	}
-	record, err := recording.Encode()
-	if err != nil {
-		t.Fatal(err)
-	}
+	record := recording.Encode()
 	if changed := compared(t, record).Changed(); len(changed) > 0 {
 		t.Errorf(errChanges, stranger, changed, []string{})
 	}
@@ -226,17 +220,58 @@ func TestRecordingBesideWhatChanges(t *testing.T) {
 	}
 }
 
-// TestRecordingWhileItChanges has a file change after the recording began, with an older time.
+// TestRecordingWhileItChanges has a file change around the time it is read. Unless that was clearly before, it is taken for
+// changed the next time, alone, and no more once it was read again.
 func TestRecordingWhileItChanges(t *testing.T) {
-	path := filepath.Join(t.TempDir(), phpFile)
-	recording := hostfs.Record(hostfs.OS())
-	if err := os.WriteFile(path, []byte(echoLine), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := hostfs.ReadString(recording.FS(), path); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := recording.Encode(); !errors.Is(err, hostfs.ErrChanging) {
-		t.Error(err)
+	for _, c := range []struct {
+		name          string
+		before, after time.Duration
+		written, seen bool
+	}{
+		{name: longBefore, before: settle},
+		{name: justBefore, seen: true},
+		{name: afterwards, before: settle, after: settle, written: true, seen: true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path, other := filepath.Join(dir, phpFile), filepath.Join(dir, otherFile)
+			write := func(path string) {
+				if err := os.WriteFile(path, []byte(echoLine), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			read := func(from *hostfs.Recording) {
+				for _, path := range []string{other, path} {
+					if _, err := hostfs.ReadString(from.FS(), path); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			write(other)
+			time.Sleep(settle)
+			recording := hostfs.Record(hostfs.OS())
+			write(path)
+			time.Sleep(c.before)
+			read(recording)
+			if c.written {
+				time.Sleep(c.after)
+				write(path)
+			}
+			var want []string
+			if c.seen {
+				want = []string{path}
+			}
+			since := compared(t, recording.Encode())
+			if changed := since.Changed(); !slices.Equal(changed, want) {
+				t.Errorf(errChanges, c.name, changed, want)
+			}
+			time.Sleep(settle)
+			again := hostfs.Record(hostfs.OS())
+			again.GoOn(since)
+			read(again)
+			if changed := compared(t, again.Encode()).Changed(); len(changed) > 0 {
+				t.Errorf(errChanges, c.name, changed, []string{})
+			}
+		})
 	}
 }

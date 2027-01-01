@@ -100,13 +100,9 @@ func (e recordedEnvironment) HasPrefix(prefix string) bool {
 	return e.r.host.Environ.HasPrefix(prefix)
 }
 
-// Encode gives what was asked for so far and what the host answers now, for Compare. The error is
-// hostfs.ErrChanging where a file changed since the recording began.
+// Encode gives what was asked for so far and what the host answers now, for Compare.
 func (r *Recording) Encode() ([]byte, error) {
-	files, err := r.files.Encode()
-	if err != nil {
-		return nil, err
-	}
+	files := r.files.Encode()
 	r.lock.Lock()
 	defer r.lock.Unlock()
 	all := make([]asked, 0, len(r.asked))

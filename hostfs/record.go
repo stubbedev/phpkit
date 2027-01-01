@@ -2,7 +2,6 @@ package hostfs
 
 import (
 	"encoding/binary"
-	"errors"
 	"io"
 	"io/fs"
 	"iter"
@@ -22,7 +21,6 @@ import (
 )
 
 const (
-	msgChanging = "it changed while it was recorded"
 	// fineClock and coarseClock are how far apart two changes may be that have the same time, in file systems that
 	// keep parts of a second and in those that do not.
 	fineClock   = 20 * time.Millisecond
@@ -31,22 +29,26 @@ const (
 	recordGrain = 256
 )
 
-// ErrChanging is given for what changed since its recording began, of which nobody can tell which version was read.
-var ErrChanging = errors.New(msgChanging)
-
 // Recording has what was asked of a file system since it began, and what it goes on from.
 type Recording struct {
 	fsys  fs.FS
 	began time.Time
 	since *Since
 	lock  sync.Mutex
-	asked map[string]Accesses
+	asked map[string]asking
+}
+
+// asking is how something was asked for, and when that was first, after the recording began.
+type asking struct {
+	how Accesses
+	at  time.Duration
 }
 
 const (
 	// missing is of what was not there.
 	missing Accesses = 1 << 31
-	// moving is of a directory that changed while something was missing in it, so that its stamp tells nothing.
+	// moving is of what may have changed after it was asked for, or of a directory after something was missing in it, so that its
+	// stamp tells nothing.
 	moving Accesses = 1 << 30
 	// ways are the others, for how something was asked for.
 	ways = ^(missing | moving)
@@ -76,7 +78,7 @@ var recordSchema = sync.OnceValue(func() uint64 {
 
 // Record begins to note what is asked of a file system.
 func Record(fsys fs.FS) *Recording {
-	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}, asked: map[string]Accesses{}}
+	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}, asked: map[string]asking{}}
 }
 
 // FS is the file system, which notes what it is asked for.
@@ -85,9 +87,15 @@ func (r *Recording) FS() fs.FS { return Trace(r.fsys, r.note) }
 func (r *Recording) note(path string, by Access) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
-	if was := r.asked[path]; r.asked != nil && !was.Has(by) {
-		r.asked[strings.Clone(path)] = was | by.Alone()
+	was, again := r.asked[path]
+	if r.asked == nil || was.how.Has(by) {
+		return
 	}
+	if !again {
+		path, was.at = strings.Clone(path), time.Since(r.began)
+	}
+	was.how |= by.Alone()
+	r.asked[path] = was
 }
 
 // Asked gives what was asked for, by now and in what the recording goes on from, with how. A path may come twice, and they
@@ -103,7 +111,7 @@ func (r *Recording) Asked() iter.Seq2[string, Accesses] {
 			}
 		}
 		for path, of := range asked {
-			if !yield(path, of) {
+			if !yield(path, of.how) {
 				return
 			}
 		}
@@ -117,19 +125,18 @@ func (r *Recording) End() {
 	r.asked, r.since = nil, &Since{}
 }
 
-// Encode gives what was asked for so far and how it is now, for Compare. The error is ErrChanging where something
-// changed since the recording began. What was as recorded when what it goes on from was compared is not looked at again: the
-// next Compare finds what changed since.
-func (r *Recording) Encode() ([]byte, error) {
+// Encode gives what was asked for so far and how it is now, for Compare, which takes for changed what changed after it was asked
+// for, as nobody can tell which version was read. What was as recorded when what it goes on from was compared is not looked at
+// again: the next Compare finds what changed since.
+func (r *Recording) Encode() []byte {
 	r.lock.Lock()
 	asked := maps.Clone(r.asked)
 	r.lock.Unlock()
 	entries := r.since.with(asked)
-	latest := make([]time.Time, len(entries))
 	parallel.For(len(entries), recordGrain, func(int) func(int) {
 		return func(i int) {
 			if e := &entries[i]; !e.stands {
-				latest[i] = e.look(r.fsys)
+				r.look(e)
 			}
 		}
 	})
@@ -154,36 +161,36 @@ func (r *Recording) Encode() ([]byte, error) {
 		}
 		e.is.stamp = at
 	}
-	if slices.ContainsFunc(latest, r.changing) {
-		return nil, ErrChanging
-	}
 	paths := slices.Grow(dirs, len(entries))
 	records = slices.Grow(records, len(entries))
 	for _, e := range entries {
 		paths, records = append(paths, e.path), append(records, e.is)
 	}
-	return encodeRecords(paths, records, len(dirs)), nil
+	return encodeRecords(paths, records, len(dirs))
 }
 
-// entry is a path with its record, which stands where that is as it was.
+// entry is a path with its record, which stands where that is as it was, and when it was asked for since.
 type entry struct {
 	path   string
 	is     recorded
 	stands bool
+	at     time.Duration
 }
 
-// look records what is at the path now, and gives when that changed the last time.
-func (e *entry) look(fsys fs.FS) time.Time {
-	how := e.is.asked &^ missing
-	now := look(fsys, e.path, how)
+// look records what is at the path now.
+func (r *Recording) look(e *entry) {
+	how := e.is.asked & ways
+	now := look(r.fsys, e.path, how)
 	if !now.there {
 		how |= missing
 	}
 	e.is = recorded{stamp: now.stamp, length: uint32(len(e.path)), asked: how}
 	if how.Has(List) {
-		e.is.names = namesIn(fsys, e.path, how)
+		e.is.names = namesIn(r.fsys, e.path, how)
 	}
-	return now.latest
+	if r.changedAfter(e.at, now.latest) {
+		e.is.asked |= moving
+	}
 }
 
 // holding gives the closest directory that there is of the one in which the entry is missing.
@@ -195,7 +202,7 @@ func (r *Recording) holding(dir string, e *entry) (string, recorded) {
 		now, above := look(r.fsys, dir, 1<<List), filepath.Dir(dir)
 		if now.there || above == dir {
 			is := recorded{stamp: now.stamp, length: uint32(len(dir)), asked: 1 << List}
-			if r.changing(now.latest) {
+			if r.changedAfter(0, now.latest) {
 				is.asked |= moving
 			}
 			return dir, is
@@ -204,13 +211,13 @@ func (r *Recording) holding(dir string, e *entry) (string, recorded) {
 	}
 }
 
-// changing tells whether something may have changed again, after it was read, without having another time.
-func (r *Recording) changing(latest time.Time) bool {
+// changedAfter tells whether something that has this time may have changed after a moment of the recording.
+func (r *Recording) changedAfter(at time.Duration, latest time.Time) bool {
 	clock := fineClock
 	if latest.Nanosecond() == 0 {
 		clock = coarseClock
 	}
-	return latest.After(r.began.Add(-clock))
+	return latest.After(r.began.Add(at - clock))
 }
 
 func encodeRecords(paths []string, records []recorded, directories int) []byte {
@@ -279,20 +286,20 @@ func (s *Since) Changed() (paths []string) {
 }
 
 // with gives an entry for all that was recorded or asked for since, sorted.
-func (s *Since) with(asked map[string]Accesses) []entry {
+func (s *Since) with(asked map[string]asking) []entry {
 	entries := make([]entry, 0, len(s.is)+len(asked))
 	for i, is := range s.is {
 		at := s.directories + i
-		e := entry{s.paths[at], s.records[at], is == untouched}
-		if how, again := asked[e.path]; again {
+		e := entry{path: s.paths[at], is: s.records[at], stands: is == untouched}
+		if of, again := asked[e.path]; again {
 			delete(asked, e.path)
-			e.stands = e.stands && how&^e.is.asked == 0
-			e.is.asked |= how
+			e.stands, e.at = e.stands && of.how&^e.is.asked == 0, of.at
+			e.is.asked |= of.how
 		}
 		entries = append(entries, e)
 	}
-	for path, how := range asked {
-		entries = append(entries, entry{path: path, is: recorded{asked: how}})
+	for path, of := range asked {
+		entries = append(entries, entry{path: path, is: recorded{asked: of.how}, at: of.at})
 	}
 	slices.SortFunc(entries, func(a, b entry) int { return strings.Compare(a.path, b.path) })
 	return entries
@@ -322,6 +329,9 @@ func recordsOf(record []byte) (records []recorded, paths []string, directories i
 // standing compares what is at the path with what was. Same tells which of the directories are as they were that things were
 // missing in.
 func (r recorded) standing(fsys fs.FS, path string, same []bool) standing {
+	if r.asked&moving != 0 {
+		return changed
+	}
 	gone := r.asked&missing != 0
 	if gone && same[r.stamp] {
 		return untouched
