@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
@@ -55,6 +56,7 @@ func allocated(t *testing.T, ask func() error) uint64 {
 
 // TestSearchesKeepTheTextsPacked asks for a name that no file has, and renames what few files name.
 func TestSearchesKeepTheTextsPacked(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
 	s, size := padded(t, answeringRoot)
 	for of, ask := range map[session.Symbol]func(session.Symbol) error{
 		{Kind: session.SymbolClass, Name: renamedTo}: func(of session.Symbol) error {
