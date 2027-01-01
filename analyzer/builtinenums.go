@@ -30,10 +30,8 @@ func (enumReturning) ReturnType(c Call) (types.Type, bool) {
 	}
 	ar := c.Arena
 	var declared []codex.Member
-	for l := range k.Members() {
-		if l.Member().Kind() == symbols.Case {
-			declared = append(declared, l.Member())
-		}
+	for l := range k.MembersOf(symbols.Case) {
+		declared = append(declared, l.Member())
 	}
 	slices.SortFunc(declared, func(x, y codex.Member) int { return cmp.Compare(x.Span().Start, y.Span().Start) })
 	cases := make([]types.Type, len(declared))

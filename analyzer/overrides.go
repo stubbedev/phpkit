@@ -446,8 +446,8 @@ func (a *Analyzer) overrideWrites(c *classScan) {
 		return
 	}
 	parent, hasParent := a.cb.Class(k.Decl().Parent())
-	for look := range k.Members() {
-		if look.Member().Kind() != symbols.Method || look.Visibility() == symbols.Private || strings.EqualFold(look.Name(), token.TextConstructor) {
+	for look := range k.MembersOf(symbols.Method) {
+		if look.Visibility() == symbols.Private || strings.EqualFold(look.Name(), token.TextConstructor) {
 			continue
 		}
 		if _, ok := c.method(look.Name()); !ok {

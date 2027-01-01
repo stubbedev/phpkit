@@ -35,8 +35,8 @@ func newInjection(cb *codex.Codebase) injection {
 	if !ok {
 		return i
 	}
-	for l := range drupal.Members() {
-		if m := l.Member(); m.Kind() == symbols.Method && m.Flags()&symbols.Static != 0 {
+	for l := range drupal.MembersOf(symbols.Method) {
+		if m := l.Member(); m.Flags()&symbols.Static != 0 {
 			i.on = append(i.on, analyzer.Callee{Class: classDrupal, Name: l.Name()})
 		}
 	}

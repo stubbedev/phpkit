@@ -167,7 +167,7 @@ func alikeWhere[T any](x, y list, mine, theirs func(i uint32) T, is func(T) bool
 func (c *Codebase) AnswersAlike(t Testimony, class ClassLike) bool {
 	whole := slices.Contains(t.asked, ofMembers)
 	asked := func(m Member) bool {
-		return whole || slices.Contains(t.asked, question(hashMember(m.Kind(), m.Name())))
+		return whole || slices.Contains(t.asked, membersOf(m.Kind())) || slices.Contains(t.asked, question(hashMember(m.Kind(), m.Name())))
 	}
 	if !membersAlike(t.of, class, asked) || slices.ContainsFunc(t.unset, func(u unsetAnswer) bool {
 		return c.askUnset(unsetAsk{class: class.Name(), property: u.property}) != u.is

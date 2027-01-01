@@ -133,9 +133,9 @@ func (f *finder) class(dst *tests.Table, path string) {
 
 func (f *finder) examples(dst *tests.Table, k codex.Class) {
 	targets := f.described(k.Name())
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Method) {
 		m := look.Member()
-		if m.Kind() != symbols.Method || look.Visibility() != symbols.Public {
+		if look.Visibility() != symbols.Public {
 			continue
 		}
 		at := tests.Place{File: m.File().Path(), Span: m.Span()}

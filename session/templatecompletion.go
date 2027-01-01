@@ -269,9 +269,9 @@ func (c *completing) taken(k codex.Class, passes func(string) bool) {
 			}
 		}
 	}
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Property) {
 		m := look.Member()
-		if m.Kind() != symbols.Property || m.Flags()&symbols.Static != 0 || look.Visibility() != symbols.Public || mounted[look.Name()] || !c.begins(look.Name()) || passes(look.Name()) {
+		if m.Flags()&symbols.Static != 0 || look.Visibility() != symbols.Public || mounted[look.Name()] || !c.begins(look.Name()) || passes(look.Name()) {
 			continue
 		}
 		of := SymbolOf(look.Declaring(), m)

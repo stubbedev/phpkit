@@ -256,9 +256,9 @@ func (app *App) allAttributes(in calling.Reading, k codex.Class, casts calling.M
 	run := func(class, method string) {
 		found.Run(calling.Call{Kind: calling.Model, Runs: calling.Target{Class: class, Method: method}, At: at, Certainty: calling.Possible})
 	}
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Method) {
 		m := look.Member()
-		if m.Kind() != symbols.Method || m.Origin() != codex.Declared || look.Declaring().Name() == classModel {
+		if m.Origin() != codex.Declared || look.Declaring().Name() == classModel {
 			continue
 		}
 		if t := m.Type(); is(look.Name()) || t.Kind() == types.KindNamed && in.Below(t.Class(), classAttribute) {
@@ -418,8 +418,8 @@ func factoryRelates(in calling.Reading, c calling.Called, relation string, found
 // anyRelation runs each relation of some models, where nothing tells which one a call names.
 func anyRelation(in calling.Reading, classes []string, at ast.Span, found *calling.Found) {
 	for _, k := range modelsOf(in, classes) {
-		for look := range k.Members() {
-			if m := look.Member(); m.Kind() == symbols.Method && m.Type().Kind() == types.KindNamed && in.Below(m.Type().Class(), classRelation) && look.Declaring().Name() != classModel {
+		for look := range k.MembersOf(symbols.Method) {
+			if m := look.Member(); m.Type().Kind() == types.KindNamed && in.Below(m.Type().Class(), classRelation) && look.Declaring().Name() != classModel {
 				found.Run(calling.Call{Kind: calling.Model, Runs: calling.Target{Class: k.Name(), Method: look.Name()}, At: at, Certainty: calling.Possible})
 			}
 		}

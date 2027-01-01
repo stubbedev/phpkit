@@ -736,9 +736,9 @@ func (a *Analyzer) holdsDefaults(as ast.Assign, made types.Type, s *scope) {
 	}
 	k, _ := a.classNamed(made.Class())
 	object := ast.VariableName(a.src.Text, v)
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Property) {
 		m := look.Member()
-		if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Flags()&symbols.Static != 0 || m.Stated()&codex.HookedProperty != 0 || !a.holdsUnnamed(a.orMixed(a.expand(a.memberType(look))), 0) {
+		if m.Origin() != codex.Declared || m.Flags()&symbols.Static != 0 || m.Stated()&codex.HookedProperty != 0 || !a.holdsUnnamed(a.orMixed(a.expand(a.memberType(look))), 0) {
 			continue
 		}
 		if held := a.expand(a.arena.Import(a.defaultOf(m))); !held.IsNil() && !unresolved(held) {
@@ -1388,8 +1388,8 @@ func (a *Analyzer) heldTypes(t types.Type) types.Type {
 		if a.cb.Builtin(k.Decl().File()) {
 			return
 		}
-		for look := range k.Members() {
-			if m := look.Member(); m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && !m.Type().IsNil() {
+		for look := range k.MembersOf(symbols.Property) {
+			if m := look.Member(); m.Flags()&symbols.Static == 0 && !m.Type().IsNil() {
 				held = a.arena.Union(held, a.arena.Import(m.Type()))
 			}
 		}

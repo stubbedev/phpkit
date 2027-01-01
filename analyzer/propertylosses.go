@@ -591,8 +591,8 @@ func (a *Analyzer) ownPaths(s *scope, visit func(at int, v *variable)) {
 		s.vars.eachPath(visit)
 		return
 	}
-	for look := range a.fn.class.Members() {
-		if m := look.Member(); m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && a.writtenByClass(look) {
+	for look := range a.fn.class.MembersOf(symbols.Property) {
+		if m := look.Member(); m.Flags()&symbols.Static == 0 && a.writtenByClass(look) {
 			s.vars.under(a.arena.Text(token.TextThis, pathSeparator, look.Name()), visit)
 		}
 	}

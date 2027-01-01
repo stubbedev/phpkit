@@ -560,9 +560,9 @@ func (a *Analyzer) onlyFills(k codex.Class, property codex.Lookup) bool {
 	if !a.fillsOnce(property) {
 		return false
 	}
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Method) {
 		m := look.Member()
-		if m.Kind() != symbols.Method || m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 || !slices.Contains(slices.Collect(m.Body(a).WritesAnywhere()), property.Name()) {
+		if m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 || !slices.Contains(slices.Collect(m.Body(a).WritesAnywhere()), property.Name()) {
 			continue
 		}
 		if site, ok := a.methodSite(k, look); !ok || !fillsOnly(site, property.Name()) {

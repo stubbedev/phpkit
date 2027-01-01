@@ -80,10 +80,10 @@ Album.php ): static => ): self: src/Album.php src/Sample.php src/strings.php
 Album.php ): static => ): Square: src/Album.php src/Sample.php src/strings.php
 Album.php public function __call( => public function sorted(array &$them): void {} public function __call(: src/Album.php src/Sample.php src/releasing.php src/sampling.php src/strings.php
 Album.php public function __get( => public function got(: src/Album.php src/Sample.php src/strings.php
-Drawer.php opened(): string => opened(): int: src/Album.php src/Drawer.php src/including.php src/settings.php src/tagging.php
-Drawer.php function opened => function closed: src/Album.php src/Drawer.php src/including.php src/settings.php src/tagging.php
+Drawer.php opened(): string => opened(): int: src/Album.php src/Drawer.php src/including.php src/tagging.php
+Drawer.php function opened => function closed: src/Album.php src/Drawer.php src/including.php src/tagging.php
 Drawer.php class Drawer => class Drawer extends Broken: src/Album.php src/Drawer.php src/Sample.php src/Tagged.php src/including.php src/releasing.php src/settings.php src/tagging.php
-Drawer.php class Drawer => class Drawer { public function area(): bool { return false; } } class Quad: src/Album.php src/Drawer.php src/calling.php src/including.php src/settings.php src/tagging.php
+Drawer.php class Drawer => class Drawer { public function area(): bool { return false; } } class Quad: src/Album.php src/Drawer.php src/calling.php src/including.php src/tagging.php
 Drawer.php return 'open'; => unset($this->seen); return 'open';: src/Drawer.php src/including.php
 Drawer.php return 'open'; => return (function () { return $this->seen = 1; })();: src/Drawer.php src/Sample.php src/including.php src/releasing.php src/sampling.php
 Sample.php make('square') => make('tile'): src/Sample.php

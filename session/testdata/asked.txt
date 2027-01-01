@@ -79,6 +79,7 @@ Class.Constant member
 Class.DeclaredAbove member
 Class.Extends class
 Class.Member member-kind member
+Class.MembersOf member-kind
 Class.Method member
 Class.MethodFrom member-value
 Class.Property member

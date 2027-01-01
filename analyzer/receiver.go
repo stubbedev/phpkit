@@ -638,8 +638,8 @@ func (a *Analyzer) builtinOwnWrites(w *ownUse, class codex.Class, m codex.Member
 		return
 	}
 	written := a.withProperties(propertySet{}, func(yield func(string) bool) {
-		for look := range class.Members() {
-			if member := look.Member(); member.Kind() == symbols.Property && a.cb.Builtin(member.File()) && !yield(look.Name()) {
+		for look := range class.MembersOf(symbols.Property) {
+			if member := look.Member(); a.cb.Builtin(member.File()) && !yield(look.Name()) {
 				return
 			}
 		}

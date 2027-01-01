@@ -178,8 +178,8 @@ func named(k codex.Class, name string) (methods []string) {
 		return methods
 	}
 	pattern := token.ToLowerASCII(name)
-	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Method && (look.Visibility() == symbols.Public || name != Any && look.Visibility() == symbols.Protected) && !look.Abstract() && fits(pattern, token.ToLowerASCII(look.Name())) {
+	for look := range k.MembersOf(symbols.Method) {
+		if (look.Visibility() == symbols.Public || name != Any && look.Visibility() == symbols.Protected) && !look.Abstract() && fits(pattern, token.ToLowerASCII(look.Name())) {
 			methods = append(methods, look.Name())
 		}
 	}

@@ -36,7 +36,11 @@ const (
 	ofUnset
 	ofFiles
 	ofObjects
+	// ofMembersOf is the first of those about the members of a kind, which has to stay the last here.
+	ofMembersOf
 )
+
+func membersOf(kind symbols.MemberKind) question { return ofMembersOf + question(kind) }
 
 func (q question) about(name string) ask { return ask(hashName(uint32(q), name)) }
 

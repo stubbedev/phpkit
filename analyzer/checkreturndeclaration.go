@@ -40,9 +40,9 @@ func (a *Analyzer) argumentsLeftOpen(value ast.Expr, made types.Type) bool {
 
 func (a *Analyzer) takesOwnTemplate(k codex.Class) bool {
 	own := func(atom types.Type) bool { return isTemplate(atom) && strings.EqualFold(atom.Owner(), k.Name()) }
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Method) {
 		m := look.Member()
-		if m.Kind() != symbols.Method || look.Visibility() != symbols.Public || strings.EqualFold(look.Name(), token.TextConstructor) {
+		if look.Visibility() != symbols.Public || strings.EqualFold(look.Name(), token.TextConstructor) {
 			continue
 		}
 		for i := range m.NumParams() {

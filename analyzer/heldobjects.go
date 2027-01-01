@@ -65,9 +65,9 @@ func (a *Analyzer) destructibleWithin(k codex.Class) spread {
 // addsProperties adds the classes that the properties of a class name.
 func (h *heldClasses) addsProperties(k codex.Class) {
 	a := h.a
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Property) {
 		m := look.Member()
-		if m.Kind() != symbols.Property || m.Flags()&symbols.Static != 0 {
+		if m.Flags()&symbols.Static != 0 {
 			continue
 		}
 		held := a.expand(a.memberType(look))
@@ -149,9 +149,9 @@ func (h *heldClasses) holdsUnnamed(k codex.Class) bool {
 	case a.cb.Builtin(k.Decl().File()):
 		return h.takesUnnamed(k)
 	}
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Property) {
 		m := look.Member()
-		if m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && h.adds(a.expand(a.memberType(look)), 0) {
+		if m.Flags()&symbols.Static == 0 && h.adds(a.expand(a.memberType(look)), 0) {
 			return true
 		}
 	}
@@ -161,9 +161,9 @@ func (h *heldClasses) holdsUnnamed(k codex.Class) bool {
 // takesUnnamed tells whether a method of a builtin class is given a value that may be or hold
 // an object of a class that is not known, which the object may keep.
 func (h *heldClasses) takesUnnamed(k codex.Class) bool {
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Method) {
 		m := look.Member()
-		if m.Kind() != symbols.Method || m.Flags()&symbols.Static != 0 || slices.Contains(restoringMethods[:], token.ToLowerASCII(m.Name())) {
+		if m.Flags()&symbols.Static != 0 || slices.Contains(restoringMethods[:], token.ToLowerASCII(m.Name())) {
 			continue
 		}
 		for p := range m.Params() {

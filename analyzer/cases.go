@@ -22,10 +22,8 @@ func (e *closedClasses) Cases(dst *types.Arena, enum string) (types.Type, bool) 
 		return types.Type{}, false
 	}
 	e.parts = e.parts[:0]
-	for l := range k.Members() {
-		if l.Member().Kind() == symbols.Case {
-			e.parts = append(e.parts, dst.EnumCase(k.Name(), l.Name()))
-		}
+	for l := range k.MembersOf(symbols.Case) {
+		e.parts = append(e.parts, dst.EnumCase(k.Name(), l.Name()))
 	}
 	if len(e.parts) == 0 {
 		return types.Type{}, false

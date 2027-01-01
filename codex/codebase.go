@@ -1365,6 +1365,18 @@ func (k Class) MethodFrom(declared Member) (Lookup, bool) {
 	return Lookup{}, false
 }
 
+// MembersOf gives the members of a kind, own and inherited.
+func (k Class) MembersOf(kind symbols.MemberKind) iter.Seq[Lookup] {
+	return func(yield func(Lookup) bool) {
+		k.by.noteOf(membersOf(kind), k.c.ask)
+		for r := range k.c.settled().allMembers() {
+			if r.kind == kind && !yield(Lookup{k.c, k.by, r}) {
+				return
+			}
+		}
+	}
+}
+
 // Members gives all members, own and inherited.
 func (k Class) Members() iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {

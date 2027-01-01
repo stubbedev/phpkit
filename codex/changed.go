@@ -390,6 +390,7 @@ func (d *difference) below() {
 			d.add(ofMembers.of(k))
 			for _, m := range members {
 				d.add(k.member(m.kind, m.name))
+				d.add(membersOf(m.kind).of(k))
 			}
 			return true
 		})

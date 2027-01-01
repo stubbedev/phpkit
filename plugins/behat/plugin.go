@@ -92,8 +92,8 @@ func (f *finder) contexts(dst *tests.Table, path string) error {
 		if decl.Kind() != symbols.Class || decl.Flags()&symbols.Abstract != 0 || !k.Extends(classContext) {
 			continue
 		}
-		for look := range k.Members() {
-			if look.Member().Kind() != symbols.Method || look.Visibility() != symbols.Public {
+		for look := range k.MembersOf(symbols.Method) {
+			if look.Visibility() != symbols.Public {
 				continue
 			}
 			if err := f.hooks(dst, k, look); err != nil {

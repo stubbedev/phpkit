@@ -75,11 +75,8 @@ func (app *App) dataRuns(in calling.Reading, at ast.Span, classes []string, runs
 				}
 				found.Run(calling.Call{Kind: calling.Validation, Runs: calling.Target{Class: k.Name(), Method: method}, At: at, Certainty: calling.Possible})
 			}
-			for look := range k.Members() {
+			for look := range k.MembersOf(symbols.Property) {
 				m := look.Member()
-				if m.Kind() != symbols.Property {
-					continue
-				}
 				held := classesWithin(m.DocType(), classesWithin(m.Type(), nil))
 				run(held, calling.Possible)
 				for _, class := range app.dataConfigured(in, runs.configured, held) {

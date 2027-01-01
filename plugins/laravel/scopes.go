@@ -37,11 +37,8 @@ func ScopeOf(cb *codex.Codebase, model, name string) (string, bool) {
 func scopesOf(k codex.Class) modelScopes {
 	var scopes modelScopes
 	_, attributed := k.Method(scopeFromAttribute)
-	for look := range k.Members() {
+	for look := range k.MembersOf(symbols.Method) {
 		m := look.Member()
-		if m.Kind() != symbols.Method {
-			continue
-		}
 		name := look.Name()
 		if extension.HasPrefixFold(name, scopePrefix) {
 			scopes = append(scopes, scope{called: name[len(scopePrefix):], method: name})

@@ -240,10 +240,8 @@ func (a *Analyzer) addMethods(h *heir, class string) {
 	if !ok {
 		return
 	}
-	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Method {
-			h.methods[a.lowered(look.Name())] = look.Name()
-		}
+	for look := range k.MembersOf(symbols.Method) {
+		h.methods[a.lowered(look.Name())] = look.Name()
 	}
 }
 

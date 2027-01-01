@@ -172,8 +172,8 @@ func (c *composition) methods() {
 	}
 	brought := c.a.brought[:0]
 	for _, trait := range c.traits {
-		for look := range trait.Members() {
-			if look.Member().Kind() != symbols.Method || look.Member().Origin() != codex.Declared {
+		for look := range trait.MembersOf(symbols.Method) {
+			if look.Member().Origin() != codex.Declared {
 				continue
 			}
 			m := broughtMethod{name: look.Name(), look: look, visibility: look.Visibility(), from: trait}

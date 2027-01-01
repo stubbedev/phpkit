@@ -587,8 +587,8 @@ func (c *Codebase) caseValues(dst *types.Arena, enum string) (types.Type, bool) 
 		return types.Type{}, false
 	}
 	var values []types.Type
-	for l := range k.Members() {
-		if l.Member().Kind() == symbols.Case && !l.Member().Value().IsNil() {
+	for l := range k.MembersOf(symbols.Case) {
+		if !l.Member().Value().IsNil() {
 			values = append(values, l.Member().Value())
 		}
 	}

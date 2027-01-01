@@ -149,10 +149,8 @@ func dumped(in calling.Reading, classes []string, at ast.Span, found *calling.Fo
 		if look, ok := k.Method(token.TextDebugInfo); ok {
 			found.Run(calling.Call{Kind: calling.Hook, Runs: calling.Target{Class: k.Name(), Method: look.Name()}, At: at})
 		}
-		for look := range k.Members() {
-			if m := look.Member(); m.Kind() == symbols.Property {
-				classes = classesWithin(m.Type(), classes)
-			}
+		for look := range k.MembersOf(symbols.Property) {
+			classes = classesWithin(look.Member().Type(), classes)
 		}
 	}
 }
@@ -206,10 +204,7 @@ func modelsMade(in calling.Reading, classes []string, at ast.Span, found *callin
 
 // bootsMarked gives the methods of a model that an attribute has run as it boots.
 func bootsMarked(k codex.Class) (methods []string) {
-	for look := range k.Members() {
-		if look.Member().Kind() != symbols.Method {
-			continue
-		}
+	for look := range k.MembersOf(symbols.Method) {
 		for a := range look.Member().Attributes() {
 			if slices.Contains(list(bootMarks), a.Name()) {
 				methods = append(methods, look.Name())

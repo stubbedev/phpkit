@@ -357,8 +357,8 @@ func (a *Analyzer) mayHoldObjects(k codex.Class) bool {
 	if a.inheritsUnknown(k) || a.cb.Builtin(k.Decl().File()) {
 		return true
 	}
-	for look := range k.Members() {
-		if m := look.Member(); m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && !a.holdsNoObject(look.Native(a.arena)) {
+	for look := range k.MembersOf(symbols.Property) {
+		if m := look.Member(); m.Flags()&symbols.Static == 0 && !a.holdsNoObject(look.Native(a.arena)) {
 			return true
 		}
 	}

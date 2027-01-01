@@ -379,9 +379,9 @@ func (a *Analyzer) traitsCompose(k, used codex.Class, at ast.Span) {
 		if !ok {
 			continue
 		}
-		for look := range used.Members() {
+		for look := range used.MembersOf(symbols.Property) {
 			m := look.Member()
-			if m.Kind() != symbols.Property || m.Origin() != codex.Declared {
+			if m.Origin() != codex.Declared {
 				continue
 			}
 			if own, ok := k.Property(m.Name()); ok && own.Declaring().Name() == k.Name() {

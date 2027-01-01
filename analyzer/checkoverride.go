@@ -105,8 +105,8 @@ func (a *Analyzer) inheritedSignatures(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) requiredSignatures(k, of codex.Class, head ast.Span) {
-	for required := range of.Members() {
-		if required.Member().Kind() != symbols.Method || required.Member().Origin() != codex.Declared || !required.Abstract() {
+	for required := range of.MembersOf(symbols.Method) {
+		if required.Member().Origin() != codex.Declared || !required.Abstract() {
 			continue
 		}
 		look, ok := k.Method(required.Name())
