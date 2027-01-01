@@ -43,8 +43,7 @@ const (
 
 	errSettings  = "reading %s: %w"
 	errParameter = "reading %s: only running it tells what %q is"
-	errIncludes  = "the settings in %s include themselves"
-	maxIncludes  = 16
+	errCircular  = "the settings in %s include themselves"
 )
 
 // formats are the ends of the files that a suite runs.
@@ -55,7 +54,7 @@ var formats = [...]string{suffixCept, suffixCest, suffixTest, gherkin.Extension}
 // path with a parameter, which can come from anywhere.
 func (r Runner) Settings() (tests.Settings, error) {
 	var out tests.Settings
-	err := r.read(&out, r.project.Autoload.Dir(), maxIncludes)
+	err := r.read(&out, r.project.Autoload.Dir(), nil)
 	return out, err
 }
 
@@ -65,7 +64,10 @@ type layers struct {
 	nodes []*yaml.Node
 }
 
-func (r Runner) load(l *layers, path string) error {
+func (r Runner) load(l *layers, path string, above []string) error {
+	if slices.Contains(above, path) {
+		return fmt.Errorf(errCircular, path)
+	}
 	src, err := hostfs.ReadString(r.project.Host.FS, path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
@@ -78,7 +80,7 @@ func (r Runner) load(l *layers, path string) error {
 		return fmt.Errorf(errSettings, path, err)
 	}
 	if preset := yamltree.Text(yamltree.Get(root, keyExtends)); preset != token.TextNone {
-		if err := r.load(l, absolute(filepath.Dir(path), preset)); err != nil {
+		if err := r.load(l, absolute(filepath.Dir(path), preset), append(slices.Clip(above), path)); err != nil {
 			return err
 		}
 	}
@@ -124,13 +126,13 @@ func absolute(dir, path string) string {
 	return filepath.Join(dir, path)
 }
 
-func (r Runner) read(out *tests.Settings, dir string, depth int) error {
-	if depth == 0 {
-		return fmt.Errorf(errIncludes, dir)
+func (r Runner) read(out *tests.Settings, dir string, above []string) error {
+	if slices.Contains(above, dir) {
+		return fmt.Errorf(errCircular, dir)
 	}
 	var l layers
 	for _, name := range [...]string{fileSettingsDist, fileSettings} {
-		if err := r.load(&l, filepath.Join(dir, name)); err != nil {
+		if err := r.load(&l, filepath.Join(dir, name), nil); err != nil {
 			return err
 		}
 	}
@@ -156,7 +158,7 @@ func (r Runner) read(out *tests.Settings, dir string, depth int) error {
 			return err
 		}
 		for _, below := range dirs {
-			if err := r.read(out, below, depth-1); err != nil {
+			if err := r.read(out, below, append(slices.Clip(above), dir)); err != nil {
 				return err
 			}
 		}
@@ -237,7 +239,7 @@ func (r Runner) suitePath(l *layers, testsDir, name string) (string, error) {
 	if path == token.TextNone {
 		var own layers
 		for _, suffix := range [...]string{suffixSuiteDist, suffixSuite} {
-			if err := r.load(&own, filepath.Join(testsDir, name+suffix)); err != nil {
+			if err := r.load(&own, filepath.Join(testsDir, name+suffix), nil); err != nil {
 				return token.TextNone, err
 			}
 		}

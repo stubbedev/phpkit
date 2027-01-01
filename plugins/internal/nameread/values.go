@@ -18,8 +18,6 @@ const (
 	maxSteps = 512
 	// maxValues is how many an expression may be. One of more is computed.
 	maxValues = 128
-	// maxAbove is how many parents of a class are looked at.
-	maxAbove = 8
 
 	functionGetClass = "get_class"
 	functionSprintf  = "sprintf"
@@ -346,7 +344,7 @@ func (r reader) declaredWith(fetch ast.Node, name string) (reader, ast.Expr, boo
 		return r, ast.Expr{}, false
 	}
 	below, in := decl, r
-	for range maxAbove {
+	for seen := []string(nil); ; {
 		if in.sets(name) {
 			break
 		}
@@ -368,6 +366,10 @@ func (r reader) declaredWith(fetch ast.Node, name string) (reader, ast.Expr, boo
 		if !known {
 			break
 		}
+		if slices.ContainsFunc(seen, func(class string) bool { return strings.EqualFold(class, above.Name) }) {
+			break
+		}
+		seen = append(seen, above.Name)
 		file, parent, found := in.Declaring(above.Name)
 		if !found {
 			break

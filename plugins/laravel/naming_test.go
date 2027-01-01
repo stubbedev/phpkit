@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/namingtest"
 	"github.com/stubbedev/phpkit/plugins/laravel"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -15,6 +16,8 @@ import (
 )
 
 const (
+	deepCases      = "deep.cases"
+	deepGolden     = "testdata/deep.txt"
 	findingApp     = "testdata/finding"
 	findingGolden  = "testdata/finding.txt"
 	namedApp       = "testdata/named"
@@ -82,4 +85,9 @@ func TestNamesOfOtherFiles(t *testing.T) {
 	if got, want := issues(alone), issues(analyzer.Configure(analyzer.DefaultLevel)); got != want {
 		t.Errorf(errNotSame, got, want)
 	}
+}
+
+// TestNamesOfAProviderFarBelow has a provider with many classes above it, whose methods ask each other.
+func TestNamesOfAProviderFarBelow(t *testing.T) {
+	namingtest.Check(t, casefile.Written(t, deepCases), deepGolden, laravel.Plugin())
 }

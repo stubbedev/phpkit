@@ -12,6 +12,10 @@ import (
 )
 
 const (
+	deepCases     = "deep.cases"
+	deepFile      = "testdata/deep.txt"
+	circularCases = "circular.cases"
+	presetCases   = "presets.cases"
 	onlyCases     = "only.cases"
 	onlyFile      = "testdata/only.txt"
 	fixture       = "testdata/project"
@@ -62,4 +66,19 @@ func TestIDs(t *testing.T) {
 
 func TestOnly(t *testing.T) {
 	runnertest.CheckOnly(t, onlyCases, onlyFile, func(p plugins.Project) tests.Runner { return codeception.NewRunner(p) })
+}
+
+func TestSettingsThatIncludeManyProjects(t *testing.T) {
+	p := runnertest.Open(t, casefile.Written(t, deepCases), codeception.Plugin())
+	runner, _ := p.Tests(t)
+	golden.Check(t, deepFile, p.Settings(t, runner))
+}
+
+func TestSettingsThatLeadBackToThemselves(t *testing.T) {
+	for _, cases := range [...]string{circularCases, presetCases} {
+		runner, _ := runnertest.Open(t, casefile.Written(t, cases), codeception.Plugin()).Tests(t)
+		if _, err := runner.Settings(); err == nil {
+			t.Errorf(errRead, cases)
+		}
+	}
 }

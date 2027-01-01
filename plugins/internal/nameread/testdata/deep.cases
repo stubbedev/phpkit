@@ -1,0 +1,7 @@
+# file times source lines repeated
+composer.json 1 "{\"autoload\": {\"psr-4\": {\"App\\\\\": \"app/\"}}}" 0 ""
+app/Above0.php 1 "<?php\nnamespace App;\nclass Above0 { protected $name = 'deep'; }" 0 ""
+app/Above@.php 30 "<?php\nnamespace App;\nclass Above@ extends Above~ {}" 0 ""
+app/Last.php 1 "<?php\nnamespace App;\nclass Last extends Above30 { function name() { return $this->name; } }" 0 ""
+app/Circle.php 1 "<?php\nnamespace App;\nclass Circle extends Back { function name() { return $this->name; } }" 0 ""
+app/Back.php 1 "<?php\nnamespace App;\nclass Back extends Circle {}" 0 ""

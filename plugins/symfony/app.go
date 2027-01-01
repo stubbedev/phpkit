@@ -17,7 +17,6 @@ const (
 	cacheDir         = "var/cache/dev"
 	containerSuffix  = "Container.xml"
 	servicesYAML     = "config/services.yaml"
-	maxAliasHops     = 32
 	aliasOptionalTag = "?"
 )
 
@@ -131,18 +130,24 @@ func (app *App) readServicesFile(fsys fs.FS, path string, aliases map[string]str
 }
 
 func (app *App) resolveAliases(aliases map[string]string) {
-	for id, target := range aliases {
-		for range maxAliasHops {
-			next, ok := aliases[target]
-			if !ok {
-				break
-			}
-			target = next
-		}
-		class, ok := app.services[target]
-		if !ok {
-			class = target
-		}
-		app.services[id] = class
+	for id := range aliases {
+		app.resolveAlias(aliases, id)
 	}
+}
+
+// resolveAlias gives the class of what an alias leads to, and takes it out of those that are left.
+// One that leads back to itself has none.
+func (app *App) resolveAlias(aliases map[string]string, id string) string {
+	target, ok := aliases[id]
+	if !ok {
+		if class, known := app.services[id]; known {
+			return class
+		}
+		return id
+	}
+	delete(aliases, id)
+	app.services[id] = token.TextNone
+	class := app.resolveAlias(aliases, target)
+	app.services[id] = class
+	return class
 }

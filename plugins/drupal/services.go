@@ -9,11 +9,10 @@ import (
 )
 
 const (
-	parentKey     = "parent"
-	factoryKey    = "factory"
-	serviceCall   = ":"
-	maxAliasDepth = 16
-	factoryParts  = 2
+	parentKey    = "parent"
+	factoryKey   = "factory"
+	serviceCall  = ":"
+	factoryParts = 2
 )
 
 type factory struct {
@@ -48,16 +47,17 @@ func readServices(files reader, paths []string) (map[string]service, error) {
 	return services, nil
 }
 
-func resolveService(raw map[string]service, id string, depth int) (service, bool) {
+// resolveService goes over as many others as there are at most, as one that is passed again leads in a circle.
+func resolveService(raw map[string]service, id string, passed int) (service, bool) {
 	s, ok := raw[id]
-	if !ok || depth > maxAliasDepth {
+	if !ok || passed > len(raw) {
 		return service{}, false
 	}
 	if s.alias != token.TextNone {
-		return resolveService(raw, s.alias, depth+1)
+		return resolveService(raw, s.alias, passed+1)
 	}
 	if s.class == token.TextNone && s.factory.method == token.TextNone && s.parent != token.TextNone {
-		return resolveService(raw, s.parent, depth+1)
+		return resolveService(raw, s.parent, passed+1)
 	}
 	if s.class == token.TextNone && s.factory.method == token.TextNone && strings.Contains(id, token.TextNamespaceSeparator) {
 		s.class = strings.TrimPrefix(id, token.TextNamespaceSeparator)

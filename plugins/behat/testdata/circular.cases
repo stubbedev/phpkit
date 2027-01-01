@@ -1,0 +1,4 @@
+# file times source lines repeated
+composer.json 1 "{}" 0 ""
+behat.yml 1 "imports: [shared.yml]" 0 ""
+shared.yml 1 "imports: [behat.yml]" 0 ""

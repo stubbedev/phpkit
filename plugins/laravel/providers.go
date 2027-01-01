@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -27,7 +28,6 @@ const (
 	methodHasComponent   = "hasViewComponent"
 	methodHasComponents  = "hasViewComponents"
 	hasView              = "hasView"
-	maxAsked             = 32
 )
 
 // provider is a class that may register something in what it inherits, or by what its own methods
@@ -61,7 +61,34 @@ func (found *Findings) provider(f *phpfile.File, class string, decl symbols.Clas
 type lineage struct {
 	found *Findings
 	of    []declaredProvider
-	depth int
+	given map[askedMember]givenMember
+}
+
+// askedMember is a method, or the value of a constant or property, of one of the classes of a lineage.
+type askedMember struct {
+	at int
+	id ast.NodeID
+}
+
+type givenMember struct {
+	value consteval.Value
+	known bool
+}
+
+// once gives what a member gives, which is found out once. One that asks for itself gives nothing.
+func (l *lineage) once(at int, of ast.Node, give func() (consteval.Value, bool)) (consteval.Value, bool) {
+	key := askedMember{at, of.ID()}
+	given, asked := l.given[key]
+	if !asked {
+		l.given[key] = givenMember{}
+		given.value, given.known = give()
+		l.given[key] = given
+	}
+	return given.value, given.known
+}
+
+func (l *lineage) has(class string) bool {
+	return slices.ContainsFunc(l.of, func(in declaredProvider) bool { return strings.EqualFold(in.name, class) })
 }
 
 type declaredProvider struct {
@@ -91,8 +118,8 @@ func (app *App) provided(fsys fs.FS, autoload *composer.Autoload) error {
 		return f, err
 	}
 	for _, p := range app.providers {
-		line := lineage{found: &Findings{version: app.version}}
-		for class := p.class; class != token.TextNone && !strings.EqualFold(class, classServiceProvider) && len(line.of) < maxAsked; {
+		line := lineage{found: &Findings{version: app.version}, given: map[askedMember]givenMember{}}
+		for class := p.class; class != token.TextNone && !strings.EqualFold(class, classServiceProvider) && !line.has(class); {
 			f, err := open(class)
 			if errors.Is(err, fs.ErrNotExist) {
 				break
@@ -190,11 +217,6 @@ func (d declaredProvider) method(name string) (ast.Method, bool) {
 
 // member gives what the provider has under a name that the code of one of its classes asks for.
 func (l *lineage) member(from int, m consteval.Member) (consteval.Value, bool) {
-	if l.depth == maxAsked {
-		return consteval.Value{}, false
-	}
-	l.depth++
-	defer func() { l.depth-- }()
 	switch {
 	case strings.EqualFold(m.Class, token.TextParent):
 		from++
@@ -209,18 +231,20 @@ func (l *lineage) member(from int, m consteval.Member) (consteval.Value, bool) {
 		switch m.Kind {
 		case consteval.MemberMethod, consteval.MemberStaticMethod:
 			if method, ok := in.method(m.Name); ok {
-				return l.returned(at, method)
+				return l.once(at, method.Node(), func() (consteval.Value, bool) { return l.returned(at, method) })
 			}
 		case consteval.MemberConstant:
 			if x, ok := in.constant(m.Name); ok {
-				return l.eval(at, x)
+				return l.once(at, x.Node(), func() (consteval.Value, bool) { return l.eval(at, x) })
 			}
 		case consteval.MemberProperty, consteval.MemberStaticProperty:
 			if x, ok := in.property(m.Name); ok {
-				if l.writes(m.Name) {
-					return consteval.Value{}, false
-				}
-				return l.eval(at, x)
+				return l.once(at, x.Node(), func() (consteval.Value, bool) {
+					if l.writes(m.Name) {
+						return consteval.Value{}, false
+					}
+					return l.eval(at, x)
+				})
 			}
 		}
 	}

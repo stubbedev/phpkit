@@ -1,0 +1,5 @@
+settings behat.yml
+bootstrap 
+suite deep
+  include features/deep "" ".feature" 
+source

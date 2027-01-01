@@ -1,0 +1,5 @@
+# file times source lines repeated
+composer.json 1 "{\"extra\": {\"installer-paths\": {\"web/core\": [\"type:drupal-core\"]}}}" 0 ""
+web/core/lib/Drupal.php 1 "<?php" 0 ""
+web/core/lib/Drupal/Core/Mailer.php 1 "<?php" 0 ""
+web/core/core.services.yml 1 "services:\n  named0: {class: Drupal\\Mailer}\n  circle: {alias: back}\n  back: {alias: circle}\n/* repeated */" 50 "  named@: {alias: named~}"

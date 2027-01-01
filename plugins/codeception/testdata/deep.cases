@@ -1,0 +1,6 @@
+# file times source lines repeated
+composer.json 1 "{}" 0 ""
+codeception.yml 1 "include: [part40]" 0 ""
+part@/codeception.yml 40 "include: [../part~]" 0 ""
+part0/codeception.yml 1 "{paths: {tests: tests}, suites: {deep: {path: .}}}" 0 ""
+part0/tests/DeepCest.php 1 "<?php" 0 ""

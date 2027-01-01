@@ -1,0 +1,2 @@
+view "deep::shelf": views/shelf.blade.php ""
+service "config": vendor/laravel/framework/src/Illuminate/Foundation/Application.php "'config'"

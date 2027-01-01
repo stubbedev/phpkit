@@ -1,0 +1,8 @@
+settings codeception.yml
+bootstrap 
+suite deep
+  include part0/tests "" "Cept.php" 
+  include part0/tests "" "Cest.php" 
+  include part0/tests "" "Test.php" 
+  include part0/tests "" ".feature" 
+source

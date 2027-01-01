@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/gherkin"
@@ -36,8 +37,7 @@ const (
 	defaultPath = "features"
 	basePath    = "%paths.base%"
 	errSettings = "reading %s: %w"
-	errTooDeep  = "the settings in %s import themselves"
-	maxImports  = 32
+	errCircular = "the settings in %s import themselves"
 )
 
 // settingsFiles are the files that Behat looks for, in this order, and then in the directory config.
@@ -68,7 +68,7 @@ func (r Runner) Settings() (tests.Settings, error) {
 	for _, dir := range [...]string{root, filepath.Join(root, dirConfig)} {
 		for _, name := range settingsFiles {
 			path := filepath.Join(dir, name)
-			suites, err := r.suites(path, defaultName, maxImports)
+			suites, err := r.suites(path, defaultName, nil)
 			if errors.Is(err, fs.ErrNotExist) {
 				continue
 			}
@@ -104,9 +104,9 @@ func located(suites []suite, root string) []tests.Suite {
 
 // suites gives those of a profile in a file and in what it imports. A suite that is given again
 // takes the place of the first.
-func (r Runner) suites(path, wanted string, depth int) ([]suite, error) {
-	if depth == 0 {
-		return nil, fmt.Errorf(errTooDeep, path)
+func (r Runner) suites(path, wanted string, above []string) ([]suite, error) {
+	if slices.Contains(above, path) {
+		return nil, fmt.Errorf(errCircular, path)
 	}
 	src, err := hostfs.ReadString(r.Project.Host.FS, path)
 	if err != nil {
@@ -131,7 +131,7 @@ func (r Runner) suites(path, wanted string, depth int) ([]suite, error) {
 		if !filepath.IsAbs(from) {
 			from = filepath.Join(filepath.Dir(path), from)
 		}
-		more, err := r.suites(from, wanted, depth-1)
+		more, err := r.suites(from, wanted, append(slices.Clip(above), path))
 		if err != nil {
 			return nil, err
 		}

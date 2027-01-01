@@ -1,0 +1,5 @@
+# file times source lines repeated
+composer.json 1 "{}" 0 ""
+behat.yml 1 "imports: [shared40.yml]" 0 ""
+shared@.yml 40 "imports: [shared~.yml]" 0 ""
+shared0.yml 1 "default: {suites: {deep: {paths: [features/deep]}}}" 0 ""
