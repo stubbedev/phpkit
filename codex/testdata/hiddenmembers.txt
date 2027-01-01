@@ -1,0 +1,4 @@
+# A file of testdata/hiddenmembers and a class that it declares, then the methods that the class has.
+taken.php Hidden\Item first,given,lent
+taken.php Hidden\Shelf first,given,lent,shelved
+hidden.php Hidden\Item lent,second,shelved

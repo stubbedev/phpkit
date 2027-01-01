@@ -1,0 +1,12 @@
+# A class of testdata/aliasedmembers and a method that is looked up, then the name that the class has it under, who sees it, whether the class makes it final, and what declares it.
+Aliased\Outer runinner runInner protected false Aliased\Inner::run
+Aliased\Outer runLast runLast public true Aliased\Inner::run
+Aliased\Outer stay stay private false Aliased\Inner::stay
+Aliased\Root runOuter runOuter public false Aliased\Inner::run
+Aliased\Root runInner runInner protected false Aliased\Inner::run
+Aliased\Middle runouter runOuter public false Aliased\Inner::run
+Aliased\Middle runLast runLast public true Aliased\Inner::run
+Aliased\Middle run run public false Aliased\Inner::run
+Aliased\Leaf runOuter RUNOUTER public false Aliased\Inner::run
+Aliased\Leaf runInner runInner protected false Aliased\Inner::run
+Aliased\Leaf stay stay public false Aliased\Inner::stay

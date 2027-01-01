@@ -16,13 +16,13 @@ const (
 // memberTable holds the members of a class in order. One that adds little to what its parent
 // has holds only what differs, on top of the table of the parent.
 type memberTable struct {
-	members []resolved
-	places  memberPlaces
-	below   *layer
+	held   []resolved
+	places memberPlaces
+	below  *layer
 }
 
 // layer is what a table lies on: that of the parent, with the owner in the class for each
-// one in the parent. The class has so many members in all, over so many tables.
+// one in the parent, all of which the class has. The class has so many members in all, over so many tables.
 type layer struct {
 	parent *class
 	owners []owner
@@ -32,7 +32,7 @@ type layer struct {
 
 func (t *memberTable) count() int {
 	if t.below == nil {
-		return len(t.members)
+		return len(t.held)
 	}
 	return t.below.count
 }
@@ -49,59 +49,57 @@ func (t *memberTable) sharedWith(added int) bool {
 	return t.count() >= sharedShare*max(added, scannedMembers) && t.layers() < mostLayers
 }
 
-func (l *layer) mapped(r resolved) resolved {
-	r.owner, r.docsOwner = l.owners[r.owner-ownClass], l.owners[r.docsOwner-ownClass]
-	return r
-}
+func (l *layer) mapped(o owner) owner { return l.owners[o-ownClass] }
 
-func (t *memberTable) lookup(kind symbols.MemberKind, name string) (resolved, bool) {
-	if t.places == nil && t.below == nil {
-		return t.scan(kind, name)
+func (cl *class) lookup(kind symbols.MemberKind, name string) (resolved, bool) {
+	if cl.members.places == nil && cl.members.below == nil {
+		return cl.scan(kind, name)
 	}
-	return t.find(hashMember(kind, name), kind, name)
+	return cl.find(hashMember(kind, name), kind, name)
 }
 
-func (t *memberTable) find(hash uint32, kind symbols.MemberKind, name string) (resolved, bool) {
+func (cl *class) find(hash uint32, kind symbols.MemberKind, name string) (resolved, bool) {
+	t := &cl.members
 	if t.places == nil {
-		if r, ok := t.scan(kind, name); ok {
+		if r, ok := cl.scan(kind, name); ok {
 			return r, true
 		}
-	} else if r, ok := t.places.find(t.members, hash, kind, name); ok {
+	} else if r, ok := t.places.find(cl, hash, kind, name); ok {
 		return *r, true
 	}
 	if t.below == nil {
 		return resolved{}, false
 	}
-	r, ok := t.below.parent.members.find(hash, kind, name)
+	r, ok := t.below.parent.find(hash, kind, name)
 	if !ok {
 		return resolved{}, false
 	}
-	return t.below.mapped(r), true
+	return r.under(t.below.mapped)
 }
 
-func (t *memberTable) scan(kind symbols.MemberKind, name string) (resolved, bool) {
-	for i := range t.members {
-		if r := &t.members[i]; r.names(kind, name) {
+func (cl *class) scan(kind symbols.MemberKind, name string) (resolved, bool) {
+	for i := range cl.members.held {
+		if r := &cl.members.held[i]; cl.names(r, kind, name) {
 			return *r, true
 		}
 	}
 	return resolved{}, false
 }
 
-// memberCursor goes through the members in order. Of the tables on top of each other the
-// highest that has a member gives it.
+// memberCursor goes through the members in order. Of the classes whose tables are on top of
+// each other the highest that has a member gives it.
 type memberCursor struct {
-	tables [mostLayers]*memberTable
-	left   [mostLayers][]resolved
-	layers int
+	classes [mostLayers]*class
+	left    [mostLayers][]resolved
+	layers  int
 }
 
-func (t *memberTable) cursor() memberCursor {
+func (cl *class) cursor() memberCursor {
 	var c memberCursor
-	for ; ; t = &t.below.parent.members {
-		c.tables[c.layers], c.left[c.layers] = t, t.members
+	for ; ; cl = cl.members.below.parent {
+		c.classes[c.layers], c.left[c.layers] = cl, cl.members.held
 		c.layers++
-		if t.below == nil {
+		if cl.members.below == nil {
 			return c
 		}
 	}
@@ -115,7 +113,7 @@ func (c *memberCursor) next() (resolved, bool) {
 		}
 		order := -1
 		if first != missingLayer {
-			order = compareResolved(c.left[i][0], c.left[first][0])
+			order = c.classes[i].compare(&c.left[i][0], c.classes[first], &c.left[first][0])
 		}
 		switch {
 		case order < 0:
@@ -130,15 +128,15 @@ func (c *memberCursor) next() (resolved, bool) {
 	r := c.left[first][0]
 	c.left[first] = c.left[first][1:]
 	for i := first; i > 0; i-- {
-		r = c.tables[i-1].below.mapped(r)
+		r, _ = r.under(c.classes[i-1].members.below.mapped)
 	}
 	return r, true
 }
 
-// all gives the members in order.
-func (t *memberTable) all() iter.Seq[resolved] {
+// allMembers gives the members in order.
+func (cl *class) allMembers() iter.Seq[resolved] {
 	return func(yield func(resolved) bool) {
-		c := t.cursor()
+		c := cl.cursor()
 		for r, ok := c.next(); ok; r, ok = c.next() {
 			if !yield(r) {
 				return
@@ -147,11 +145,11 @@ func (t *memberTable) all() iter.Seq[resolved] {
 	}
 }
 
-// named gives the members of the names that others have.
-func (t *memberTable) named(others []resolved) iter.Seq[resolved] {
+// membersNamed gives the members of the names that others have, which are of another class.
+func (cl *class) membersNamed(of *class, others []resolved) iter.Seq[resolved] {
 	return func(yield func(resolved) bool) {
 		for i := range others {
-			if r, ok := t.lookup(others[i].kind, others[i].name); ok && !yield(r) {
+			if r, ok := cl.lookup(others[i].kind, of.nameOf(&others[i])); ok && !yield(r) {
 				return
 			}
 		}
@@ -159,15 +157,17 @@ func (t *memberTable) named(others []resolved) iter.Seq[resolved] {
 }
 
 // addParent adds members of the parent, each where the passes over the others left a place
-// for it.
+// for it. The owners are those of the parent.
 func (s *memberSet) addParent(p *class, places [len(memberPasses)]int, members iter.Seq[resolved]) {
-	s.mapOwners(p)
 	for i := range s.parents {
 		s.parents[i] = s.parents[i][:0]
 	}
 	for r := range members {
 		record := p.memberOf(&r).r()
-		r.owner, r.docsOwner = s.mapped(r.owner), s.mapped(r.docsOwner)
+		r, ok := r.under(s.mapped)
+		if !ok {
+			continue
+		}
 		for i, pass := range memberPasses {
 			if pass.parent(record) {
 				s.parents[i] = append(s.parents[i], r)
@@ -182,15 +182,15 @@ func (s *memberSet) addParent(p *class, places [len(memberPasses)]int, members i
 // table keeps the settled members. On top of the table of a parent these are the ones of the
 // names that not only the parent gives.
 func (s *memberSet) table(below *class) memberTable {
-	members := slices.Clone(s.out)
+	held := slices.Clone(s.out)
 	if below == nil {
-		return memberTable{members: members, places: placeMembers(members)}
+		return memberTable{held: held, places: s.cl.placeMembers(held)}
 	}
 	l := &layer{parent: below, owners: slices.Clone(s.owners), count: below.members.count(), layers: below.members.layers() + 1}
-	for _, r := range members {
-		if _, ok := below.members.lookup(r.kind, r.name); !ok {
+	for i := range held {
+		if _, ok := below.lookup(held[i].kind, s.cl.nameOf(&held[i])); !ok {
 			l.count++
 		}
 	}
-	return memberTable{members: members, places: placeMembers(members), below: l}
+	return memberTable{held: held, places: s.cl.placeMembers(held), below: l}
 }

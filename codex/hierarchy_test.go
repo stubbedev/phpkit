@@ -72,6 +72,13 @@ const (
 	heldScale       = 4
 	heldLimit       = 5
 	errHeld         = "%d heirs hold %d members, %d hold %d"
+	aliasedDir      = "testdata/aliasedmembers"
+	aliasedCases    = "aliasedmembers.txt"
+	errAliased      = "%s has %s as %v, want %v"
+	errListed       = "%s lists %s as %v, but finds %v"
+	hiddenDir       = "testdata/hiddenmembers"
+	hiddenCases     = "hiddenmembers.txt"
+	errHidden       = "%s of %s has %s, want %s"
 	manyCases       = "manyancestors.txt"
 	manyTimes       = 400
 	manyLooked      = 4
@@ -118,6 +125,51 @@ func TestAncestorsOfAnAliasBeginWithItsClass(t *testing.T) {
 	for _, c := range casefile.Fixed(t, ancestorCases, 2) {
 		if got := slices.Collect(cb.Ancestors(c[0])); !slices.Equal(got, strings.Fields(c[1])) {
 			t.Errorf(errAncestors, c[0], got, c[1])
+		}
+	}
+}
+
+// TestAliasedMembers asks for methods that use statements rename, also by way of other traits and
+// in classes that hold only what their parents lack.
+func TestAliasedMembers(t *testing.T) {
+	cb, _ := codebase(t, aliasedDir)
+	seen := func(look codex.Lookup) []string {
+		return []string{look.Name(), look.Visibility().String(), strconv.FormatBool(look.Final()), look.Declaring().Name() + token.TextDoubleColon + look.Member().Name()}
+	}
+	for _, c := range casefile.Fixed(t, aliasedCases, 6) {
+		k, _ := cb.Class(c[0])
+		look, _ := k.Method(c[1])
+		if got := seen(look); !slices.Equal(got, c[2:]) {
+			t.Errorf(errAliased, c[0], c[1], got, c[2:])
+		}
+		for listed := range k.Members() {
+			if found, _ := k.Member(listed.Member().Kind(), listed.Name()); found != listed {
+				t.Errorf(errListed, c[0], listed.Name(), seen(listed), seen(found))
+			}
+		}
+	}
+}
+
+// TestHiddenClassInheritsNothingOfItsOwnName has a class that extends one which extends another
+// class of the same name.
+func TestHiddenClassInheritsNothingOfItsOwnName(t *testing.T) {
+	cb, files := codextest.Load(t, hiddenDir)
+	for _, c := range casefile.Fixed(t, hiddenCases, 3) {
+		for _, f := range files {
+			for class := range f.Scan.Classes() {
+				if filepath.Base(f.Path) != c[0] || class.Name() != c[1] {
+					continue
+				}
+				var methods []string
+				for look := range cb.Declared(class).Members() {
+					if look.Member().Kind() == symbols.Method {
+						methods = append(methods, look.Name())
+					}
+				}
+				if got := strings.Join(methods, listSeparator); got != c[2] {
+					t.Errorf(errHidden, c[1], c[0], got, c[2])
+				}
+			}
 		}
 	}
 }

@@ -20,7 +20,7 @@ func (m Member) WithoutEach(visit func(fact string, held bool)) {
 func (c *Codebase) AccessorsLooked() int { return c.d.unsetting().looked }
 
 // MembersHeld tells how many records the class keeps of its members.
-func (k Class) MembersHeld() int { return len(k.c.table().members) }
+func (k Class) MembersHeld() int { return len(k.c.settled().members.held) }
 
 // AncestorsLooked tells how many ancestors are looked at to find each one of the class, and how
 // many it has.

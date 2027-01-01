@@ -60,7 +60,7 @@ func startOf(places []uint16, hash uint32) uint32 { return hash & uint32(len(pla
 
 func after(places []uint16, at uint32) uint32 { return (at + 1) & uint32(len(places)-1) }
 
-func placeMembers(members []resolved) memberPlaces {
+func (cl *class) placeMembers(members []resolved) memberPlaces {
 	if len(members) <= scannedMembers || len(members) >= math.MaxUint16 {
 		return nil
 	}
@@ -70,7 +70,7 @@ func placeMembers(members []resolved) memberPlaces {
 	}
 	places := make(memberPlaces, size)
 	for i := range members {
-		at := startOf(places, hashMember(members[i].kind, members[i].name))
+		at := startOf(places, hashMember(members[i].kind, cl.nameOf(&members[i])))
 		for places[at] != 0 {
 			at = after(places, at)
 		}
@@ -107,15 +107,19 @@ func mixed(h uint64) uint64 {
 	return h ^ h>>nameHashFold
 }
 
-func (p memberPlaces) find(members []resolved, hash uint32, kind symbols.MemberKind, name string) (*resolved, bool) {
+func (p memberPlaces) find(in *class, hash uint32, kind symbols.MemberKind, name string) (*resolved, bool) {
 	for at := startOf(p, hash); p[at] != 0; at = after(p, at) {
-		if r := &members[p[at]-1]; r.names(kind, name) {
+		if r := &in.members.held[p[at]-1]; in.names(r, kind, name) {
 			return r, true
 		}
 	}
 	return nil, false
 }
 
-func (r *resolved) names(kind symbols.MemberKind, name string) bool {
-	return r.kind == kind && len(r.name) == len(name) && (r.name == name || kind == symbols.Method && token.EqualFoldASCII(r.name, name))
+func (cl *class) names(r *resolved, kind symbols.MemberKind, name string) bool {
+	if r.kind != kind {
+		return false
+	}
+	held := cl.nameOf(r)
+	return len(held) == len(name) && (held == name || kind == symbols.Method && token.EqualFoldASCII(held, name))
 }
