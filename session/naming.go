@@ -76,6 +76,9 @@ func (f fileNames) restsOn(key string, declares bool) bool {
 	return declares && f.borrows || slices.Contains(f.beside, key)
 }
 
+// none tells that the code says nothing of names, whatever else the project has.
+func (f fileNames) none() bool { return len(f.sources) == 0 && !f.borrows }
+
 // fileSource is a file as one of the sources reads it, by its place among them.
 type fileSource struct {
 	source int
@@ -132,8 +135,6 @@ type frameworkNames struct {
 	readParts map[string]readFile[[]naming.Part]
 	// sought finds the names that templates need, until a file of the session changes.
 	sought *lookup
-	// restored tells of files, by their hostfs.Key, what a stored session knew of their names, until those are read again.
-	restored map[string]bodyFacts
 }
 
 func calledSymbol(class, function string) Symbol {
@@ -145,7 +146,7 @@ func calledSymbol(class, function string) Symbol {
 }
 
 func newFrameworkNames(of []naming.Names) *frameworkNames {
-	n := &frameworkNames{restored: map[string]bodyFacts{}, takers: map[Symbol][]naming.Taker{}, code: map[string]fileNames{}, read: map[fileSource]readFile[sourceNames]{}, known: map[naming.Kind]knownNames{}, checked: map[naming.Kind]map[string]struct{}{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
+	n := &frameworkNames{takers: map[Symbol][]naming.Taker{}, code: map[string]fileNames{}, read: map[fileSource]readFile[sourceNames]{}, known: map[naming.Kind]knownNames{}, checked: map[naming.Kind]map[string]struct{}{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
 	for _, one := range of {
 		n.Code = append(n.Code, one.Code...)
 		n.Files = append(n.Files, one.Files...)
@@ -214,7 +215,6 @@ func (n *frameworkNames) drop(path string) {
 	defer n.mu.Unlock()
 	delete(n.code, hostfs.Key(path))
 	delete(n.within, hostfs.Key(path))
-	delete(n.restored, hostfs.Key(path))
 	n.sought = nil
 	clear(n.known)
 }

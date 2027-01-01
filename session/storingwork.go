@@ -79,16 +79,12 @@ type bodyFacts uint32
 
 const (
 	isTemplate bodyFacts = 1 << iota
-	// namesNone tells that its code gives no names, and namesBorrowed that they
-	// rest on other files.
+	// namesNone tells that it is known that its code says nothing of names. What is known of that of others is in storedNames.
 	namesNone
-	namesBorrowed
 	// rendersRead tells that it is known what the file renders.
 	rendersRead
 	// needsNames is of a template that needs names of others.
 	needsNames
-	// namesBeside tells that the names rest on the code of other files too.
-	namesBeside
 )
 
 func (f bodyFacts) has(one bodyFacts) bool { return f&one != 0 }
@@ -106,6 +102,7 @@ type work struct {
 	read     []uint32
 	rendered []storedRendered
 	checked  []storedChecked
+	names    namesWork
 	seen     []uint32
 	lookedUp []uint32
 	made     []storedMade
@@ -152,6 +149,7 @@ func (w *work) store(s *storing) {
 	store(s, w.read)
 	store(s, w.rendered)
 	store(s, w.checked)
+	w.names.store(s)
 	store(s, w.seen)
 	store(s, w.lookedUp)
 	store(s, w.made)
@@ -328,7 +326,11 @@ func (g *Graph) work() *work {
 		if _, needs := needing[path]; needs {
 			one.is |= needsNames
 		}
-		one.is |= s.names.facts(key)
+		if of, known := s.names.code[key]; known && of.none() {
+			one.is |= namesNone
+		} else if known {
+			w.names.add(one.path, of, names)
+		}
 		if rendered, known := s.renders.named[key]; known {
 			one.is |= rendersRead
 			for _, name := range rendered {
@@ -373,23 +375,6 @@ func (g *Graph) work() *work {
 	}
 	w.graph = g.graphWork()
 	return w
-}
-
-// facts tells what is known of the names that the code of a file gives.
-func (n *frameworkNames) facts(key string) (is bodyFacts) {
-	of, known := n.code[key]
-	if !known {
-		return n.restored[key] & (namesBorrowed | namesBeside)
-	}
-	if len(of.beside) > 0 {
-		is |= namesBeside
-	}
-	if of.borrows {
-		is |= namesBorrowed
-	} else if len(of.sources) == 0 {
-		is |= namesNone
-	}
-	return is
 }
 
 func (g *Graph) graphWork() (w graphWork) {

@@ -79,7 +79,7 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	if err != nil {
 		return nil, fmt.Errorf(errScan, root.Dir, err)
 	}
-	s.readNeeding()
+	s.readNeeding(r.needing)
 	change, err := s.Update(set, stale.gone)
 	if err != nil {
 		return nil, err
@@ -165,6 +165,8 @@ type reopening struct {
 	more  *restoring
 	// told is what the codebase is to compare changes with, once it has all files.
 	told codex.Answers
+	// needing are the templates that need names of others.
+	needing []string
 	// made are the sums of what the plugins made of the files.
 	made map[string]uint64
 }
@@ -192,7 +194,12 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		held[i].packed, held[i].broken, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, files.broken[is], of.is.has(isTemplate), s.templates
 		s.hold(file{path: path, scan: files.versions[is].Scan, asks: asks.next(of.shared, of.asks), body: &held[i]})
 		key := hostfs.Key(path)
-		s.names.take(key, of.is)
+		if of.is.has(namesNone) {
+			s.names.code[key] = fileNames{}
+		}
+		if of.is.has(needsNames) {
+			r.needing = append(r.needing, path)
+		}
 		if of.is.has(rendersRead) {
 			s.renders.named[key] = nil
 		}
@@ -221,6 +228,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		}
 		s.names.checked[of.kind][r.names[of.path]] = struct{}{}
 	}
+	r.codeNames(s.names)
 	for _, by := range [...]hostfs.Access{hostfs.Read, hostfs.Look} {
 		for _, path := range r.texts(restore[uint32](r.more)) {
 			s.seen.note(path, by)
@@ -231,46 +239,13 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	}
 }
 
-// take notes what is known of the names of a file, of which those of the ones to remember are read again.
-func (n *frameworkNames) take(key string, is bodyFacts) {
-	if is.has(namesNone) {
-		n.code[key] = fileNames{}
-	}
-	if is &= namesBorrowed | namesBeside | needsNames; is != 0 {
-		n.restored[key] = is
-	}
-}
-
-// remember reads the names again that a change of a file is compared with, while the session is as it was before that:
-// its own, and those that the file may have a part in.
-func (n *frameworkNames) remember(s *Session, changed string, declares bool) {
-	read := func(key string) {
-		if id, held := s.at[key]; held {
-			n.ofCode(&s.files[id])
-		}
-		delete(n.restored, key)
-	}
-	read(changed)
-	resting := namesBeside
-	if declares {
-		resting = namesBorrowed
-	}
-	for key, is := range n.restored {
-		if is.has(resting) {
-			read(key)
-		}
-	}
-}
-
 // readNeeding reads the parts again of the templates that need names of others.
-func (s *Session) readNeeding() {
+func (s *Session) readNeeding(templates []string) {
 	s.names.mu.Lock()
 	defer s.names.mu.Unlock()
-	for key, is := range s.names.restored {
-		if is.has(needsNames) {
-			// The source of a file of the session is at hand, so nothing is read that could fail.
-			_, _ = s.partsOf(s.files[s.at[key]].path)
-		}
+	for _, path := range templates {
+		// The source of a file of the session is at hand, so nothing is read that could fail.
+		_, _ = s.partsOf(path)
 	}
 }
 

@@ -191,13 +191,10 @@ func (k nameCheck) concerns() bool { return k.taker.Kind == k.check.Kind || k.ta
 
 // saidBefore takes out what the files say of names that a change of one may change. Declares tells that this one declares
 // something else then.
-func (n *frameworkNames) saidBefore(s *Session, path string, declares bool) map[string][]sourceNames {
+func (n *frameworkNames) saidBefore(path string, declares bool) map[string][]sourceNames {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	key := hostfs.Key(path)
-	if len(n.checked) > 0 {
-		n.remember(s, key, declares)
-	}
 	said := map[string][]sourceNames{key: n.code[key].sources}
 	for other, of := range n.code {
 		if of.restsOn(key, declares) {

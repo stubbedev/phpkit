@@ -395,7 +395,7 @@ func (s *Session) renewed(path string, read scanned, learning *answering, apply 
 		including = s.includers(path)
 	}
 	done.Declares = !was.DeclaresAs(is)
-	said := s.names.saidBefore(s, path, done.Declares)
+	said := s.names.saidBefore(path, done.Declares)
 	var rewriting *codex.Rewriting
 	var learned *answered
 	if held && is.Table != nil {
