@@ -28,7 +28,7 @@ const (
 	// codeSections are the sections of the names and the code that what is known ends with. Before them are listSections:
 	// the one of the files of the project, empty where these are to be listed, the one of those that were passed over, and those
 	// of what was found in others.
-	codeSections = 3
+	codeSections = 5
 	listSections = 4
 	// decodingGrain is how many files are decoded at a time.
 	decodingGrain = 64
@@ -202,8 +202,9 @@ func (t *codeTable) restore(r *restoring) {
 	for i, of := range texts {
 		names[i] = text[of.at:][:of.length]
 	}
-	t.names.restore(names)
-	t.codes.restore(codes)
+	t.keep()
+	t.names.lend(names, restore[uint32](r))
+	t.codes.lend(codes, restore[uint32](r))
 }
 
 // restore takes what the state knows of what uses what.

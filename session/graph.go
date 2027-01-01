@@ -78,6 +78,7 @@ func (s *Session) Graph() *Graph {
 func newGraph() *Graph {
 	g := &Graph{files: map[string][]edgeRange{}, triggered: map[string][]edgeRange{}, unjoined: map[string][]registeredCall{}, joinsAnew: true, own: map[string][]packedEdge{}, spare: sync.Pool{New: func() any { return newFoundEdges() }}, below: map[string]map[Symbol]bool{}, told: map[string]toldFile{}, others: map[string]struct{}{}, texts: map[string][]inward{}, asked: map[string][]uint32{}}
 	g.known.codes = &g.codes
+	g.codes.keep()
 	return g
 }
 

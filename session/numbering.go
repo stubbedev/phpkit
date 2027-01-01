@@ -4,10 +4,12 @@ import (
 	"hash/maphash"
 	"iter"
 	"runtime"
+	"slices"
 	"sync"
 
 	memory "github.com/stubbedev/memory-go"
 
+	"github.com/stubbedev/phpkit/internal/namehash"
 	"github.com/stubbedev/phpkit/internal/offheap"
 )
 
@@ -23,25 +25,36 @@ const (
 type numbered[T comparable] struct {
 	all  []T
 	seed maphash.Seed
+	// hash takes the place of that of the seed where slots are stored, as it is the same in each process.
+	hash func(T) uint64
 	// slots find a value by its hash. They have one more than its number, so that an empty one has none.
 	slots []uint32
+	// lent tells that the slots are read where they are stored, and copied before they change.
+	lent bool
 }
 
 // slot gives the slot that has a value, or else the one to put it in.
 func (n *numbered[T]) slot(value T) *uint32 {
 	mask := uint64(len(n.slots) - 1)
-	for i := maphash.Comparable(n.seed, value) & mask; ; i = (i + 1) & mask {
+	for i := n.hashed(value) & mask; ; i = (i + 1) & mask {
 		if held := n.slots[i]; held == noNumber || n.all[held-numbersBefore] == value {
 			return &n.slots[i]
 		}
 	}
 }
 
+func (n *numbered[T]) hashed(value T) uint64 {
+	if n.hash != nil {
+		return n.hash(value)
+	}
+	return maphash.Comparable(n.seed, value)
+}
+
 func (n *numbered[T]) grow() {
-	if n.slots == nil {
+	if n.slots == nil && n.hash == nil {
 		n.seed = maphash.MakeSeed()
 	}
-	n.slots = make([]uint32, max(firstSlots, 2*len(n.slots)))
+	n.slots, n.lent = make([]uint32, max(firstSlots, 2*len(n.slots))), false
 	n.place()
 }
 
@@ -57,6 +70,10 @@ func (n *numbered[T]) number(value T) uint32 {
 	}
 	slot := n.slot(value)
 	if *slot == noNumber {
+		if n.lent {
+			n.slots, n.lent = slices.Clone(n.slots), false
+			slot = n.slot(value)
+		}
 		n.all = append(n.all, value)
 		*slot = uint32(len(n.all)-1) + numbersBefore
 	}
@@ -78,6 +95,9 @@ func (n *numbered[T]) find(value T) (id uint32, known bool) {
 	held := *n.slot(value)
 	return held - numbersBefore, held != noNumber
 }
+
+// lend is restore with the slots that a hash gave them.
+func (n *numbered[T]) lend(all []T, slots []uint32) { n.all, n.slots, n.lent = all, slots, true }
 
 // restore takes values that have their places as numbers.
 func (n *numbered[T]) restore(all []T) {
@@ -108,6 +128,16 @@ type packedCode struct {
 	path, class, name uint32
 	kind              SymbolKind
 	_                 [3]byte
+}
+
+func (c packedCode) hash() uint64 {
+	const half, kindBits = 32, 8
+	return namehash.Mixed(namehash.Mixed(uint64(c.path)<<half|uint64(c.class)) ^ (uint64(c.name)<<kindBits | uint64(c.kind)))
+}
+
+// keep has the slots of the table be such that they can be stored.
+func (t *codeTable) keep() {
+	t.names.hash, t.codes.hash = func(name string) uint64 { return uint64(namehash.Of(0, name)) }, packedCode.hash
 }
 
 func (t *codeTable) number(code Code) uint32 {
