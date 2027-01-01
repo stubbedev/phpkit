@@ -42,7 +42,9 @@ jobs:
           - name: fixes and refactorings
             run: go test -race -timeout 600s -p 1 ./fixes ./refactor
           - name: session
-            run: go test -race -timeout 600s -skip "$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
+            run: go test -race -timeout 600s -skip "$FIRST|$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
+          - name: session, first names
+            run: go test -race -timeout 600s -run "$FIRST" -skip "$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
           - name: session, what is looked up again
             run: go test -race -timeout 600s -run "$AGAIN" ./session
           - name: session, changes
@@ -84,6 +86,7 @@ jobs:
           PHP_TOKENIZERS: ${{ matrix.part.tokenizers }}
           NESTED: ^TestReadsOfNestedCode
           STRAIGHT: ^TestStraight
+          FIRST: ^Test[AB]
           FLOWS: ^Test(Origins|Reaches|StoppedSearchesCanBeAskedAgain)$
           CHANGES: ^TestGraphsTakeInChanges$
           KEPT: ^Test(ChangedBodies|ReopenedProjectsTakeInChanges)$
