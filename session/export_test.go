@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"runtime"
+	"runtime/debug"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -55,6 +57,22 @@ func (a *Asked) Len() (n int) {
 }
 
 func (a *Asked) Held() int { return len(a.before) }
+
+// ParsedForRenderers tells how many files are parsed for the first who asks which files render a template, and how many
+// names they render.
+func ParsedForRenderers(s *Session) (parsed, rendered int) {
+	s.gate.read()
+	defer s.gate.leave()
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	runtime.GC()
+	s.renderers(templateName{})
+	for _, id := range s.at {
+		if s.files[id].body.tree.Value() != nil {
+			parsed++
+		}
+	}
+	return parsed, len(s.renders.by)
+}
 
 // Waits tells whether an update waits for those that read.
 func (s *Session) Waits() bool {

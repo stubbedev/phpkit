@@ -85,8 +85,6 @@ const (
 	isTemplate bodyFacts = 1 << iota
 	// namesNone tells that it is known that its code says nothing of names. What is known of that of others is in storedNames.
 	namesNone
-	// rendersRead tells that it is known what the file renders.
-	rendersRead
 	// needsNames is of a template that needs names of others.
 	needsNames
 )
@@ -352,11 +350,8 @@ func (g *Graph) work() *work {
 		} else if known {
 			w.names.add(one.path, of, names)
 		}
-		if rendered, known := s.renders.named[key]; known {
-			one.is |= rendersRead
-			for _, name := range rendered {
-				w.rendered = append(w.rendered, storedRendered{by: uint32(i), text: names.number(name.text), kind: name.kind})
-			}
+		for _, name := range s.renders.named[key] {
+			w.rendered = append(w.rendered, storedRendered{by: uint32(i), text: names.number(name.text), kind: name.kind})
 		}
 		w.bodies[i] = one
 	}

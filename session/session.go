@@ -235,6 +235,7 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 	}
 	s.names.addUnanalysed(s, read, analysed)
 	s.renders = newRenders(s.names)
+	s.templates.rendered = s.renders.reader()
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend, s.config.Asked, s.config.Inferences, s.extended = s.analysed, s.lending(s.ruling), s.asks, analyzer.NewInferences(), codex.NewAsks()
 	s.asked.reset()
@@ -267,6 +268,8 @@ type scanned struct {
 	codex.FileVersion
 	template bool
 	body     *body
+	// rendered are the names that it may render, if it is analysed.
+	rendered []templateName
 }
 
 // templates are the languages other than PHP that files of the project are in.
@@ -274,13 +277,25 @@ type templates struct {
 	plugins.Templates
 	version token.Version
 	aliases codex.GlobalAliases
+	// rendered reads what a file may render, if the project renders anything.
+	rendered func(analyzer.Input) []templateName
 }
 
 func (t *templates) declare(path, src string) (scanned, error) {
+	return t.inspect(path, src, nil)
+}
+
+// inspect is declare, and reads what a file may render if it is told how.
+func (t *templates) inspect(path, src string, rendered func(analyzer.Input) []templateName) (scanned, error) {
 	var out scanned
 	err := t.Inspect(path, src, t.version, func(tree *ast.File) {
 		out.template = tree.Template != nil
-		names.Inspect(tree, src, func(resolved *names.Table) { out.FileVersion = t.scan(path, src, tree, resolved) })
+		names.Inspect(tree, src, func(resolved *names.Table) {
+			out.FileVersion = t.scan(path, src, tree, resolved)
+			if rendered != nil {
+				out.rendered = rendered(analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: out.Scan})
+			}
+		})
 	})
 	if err != nil {
 		return scanned{}, parser.FileError(path, err)
@@ -295,7 +310,7 @@ func (t *templates) scan(path, src string, tree *ast.File, resolved *names.Table
 
 // analyse is declare for a file whose body is kept.
 func (t *templates) analyse(path, src string) (scanned, error) {
-	out, err := t.declare(path, src)
+	out, err := t.inspect(path, src, t.rendered)
 	out.body = t.body(src, out.template)
 	return out, err
 }
@@ -363,6 +378,7 @@ func (s *Session) set(path string, read scanned) (classes []string) {
 	}
 	s.forget(path)
 	s.hold(file{path: path, scan: read.Scan, asks: analyzer.NewFileAsks(), body: read.body})
+	s.renders.has(path, read.rendered)
 	return classes
 }
 

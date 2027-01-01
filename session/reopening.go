@@ -200,9 +200,6 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		if of.is.has(needsNames) {
 			r.needing = append(r.needing, path)
 		}
-		if of.is.has(rendersRead) {
-			s.renders.named[key] = nil
-		}
 	}
 	s.listed.Store(s.listingOf(paths))
 	extended := restoreAsks(r.more)

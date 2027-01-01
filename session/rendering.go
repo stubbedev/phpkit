@@ -7,13 +7,13 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"unique"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/token"
@@ -21,7 +21,6 @@ import (
 )
 
 const (
-	renderingGrain = 16
 	// computedMark stands for what is not known of a name. No file has it in its own.
 	computedMark = "\x00"
 )
@@ -35,7 +34,7 @@ type renders struct {
 	adding    map[string]struct{}
 
 	mu sync.Mutex
-	// named are the names that a file may render, by what is written in it.
+	// named are the names that a file may render, by what is written in it. Files that render nothing are not there.
 	named map[string][]templateName
 	// by are the files that render a name, once somebody asked since the last change, and computed the names that code
 	// computes.
@@ -183,7 +182,15 @@ func (r *renders) of(key passingOf) *passing {
 	return p
 }
 
-// written gives the names that a file may render, sorted.
+// reader gives what reads the names that a file may render while its tree is at hand, or none in a project that renders nothing.
+func (r *renders) reader() func(analyzer.Input) []templateName {
+	if len(r.functions)+len(r.names.tags) == 0 && !slices.ContainsFunc(r.names.Owners, func(o naming.Owner) bool { return o.Views != nil }) {
+		return nil
+	}
+	return r.written
+}
+
+// written gives the names that a file may render, sorted, with texts that do not hold on to that of the file.
 func (r *renders) written(in analyzer.Input) []templateName {
 	var found []templateName
 	ast.Walk(in.Tree.Program(), func(n ast.Node) bool {
@@ -214,7 +221,11 @@ func (r *renders) written(in analyzer.Input) []templateName {
 		}
 	}
 	slices.SortFunc(found, templateName.compare)
-	return slices.Compact(found)
+	found = slices.Clip(slices.Compact(found))
+	for i := range found {
+		found[i].text = unique.Make(found[i].text).Value()
+	}
+	return found
 }
 
 // mayRender gives the kinds of the names that a call takes if it is of something named as what
@@ -252,7 +263,6 @@ func (s *Session) renderers(name templateName) []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.by == nil {
-		s.readRendered()
 		r.by = map[templateName][]string{}
 		for _, path := range s.sorted() {
 			for _, name := range r.named[hostfs.Key(path)] {
@@ -285,41 +295,21 @@ func appendSorted(paths []string, path string) []string {
 	return slices.Insert(slices.Clip(paths), at, path)
 }
 
-// readRendered reads the files of which it is not known what they may render.
-func (s *Session) readRendered() {
-	var unread []*file
-	for key, id := range s.at {
-		if _, known := s.renders.named[key]; !known {
-			unread = append(unread, &s.files[id])
-		}
-	}
-	found := make([][]templateName, len(unread))
-	parallel.For(len(unread), renderingGrain, func(int) func(int) {
-		return func(i int) { found[i] = s.renders.written(unread[i].input()) }
-	})
-	texts := map[string]string{}
-	for i, f := range unread {
-		for j := range found[i] {
-			text := &found[i][j].text
-			held, twice := texts[*text]
-			if !twice {
-				held = strings.Clone(*text)
-				texts[held] = held
-			}
-			*text = held
-		}
-		s.renders.named[hostfs.Key(f.path)] = slices.Clip(found[i])
-	}
+// writtenBy gives the names that a file may render.
+func (s *Session) writtenBy(path string) []templateName {
+	s.renders.mu.Lock()
+	defer s.renders.mu.Unlock()
+	return s.renders.named[hostfs.Key(path)]
 }
 
-// writtenBy gives the names that a file may render, if anybody asked for what is passed to templates. The session is locked
-// for writing.
-func (s *Session) writtenBy(path string) []templateName {
-	id, held := s.at[hostfs.Key(path)]
-	if !held || len(s.renders.named) == 0 {
-		return nil
+// has takes what an analysed file may render, which was written in it.
+func (r *renders) has(path string, rendered []templateName) {
+	if len(rendered) == 0 {
+		return
 	}
-	return s.renders.written(s.files[id].input())
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.named[hostfs.Key(path)] = rendered
 }
 
 // renderedAnew gives the templates that a file may render by a name that it did not have before. All others asked for what it

@@ -16,6 +16,7 @@ const (
 	errAnalysed       = "%d declarations were analysed by %s"
 	componentsProject = "../plugins/laravel/testdata/named"
 	mentioningOf      = 4
+	errRendering      = "%d of %d files were parsed to tell who renders %d names"
 	askedWhoNeeds     = "Graph.Dependents"
 	askedCodeAt       = "Session.CodeAt"
 )
@@ -91,5 +92,13 @@ func TestUsesOfComponentsAnalyseWhatMentionsThem(t *testing.T) {
 	}
 	if used == 0 {
 		t.Error(found)
+	}
+}
+
+// TestRenderersAreKnownFromTheFirstReading parses no file another time to tell which render a template.
+func TestRenderersAreKnownFromTheFirstReading(t *testing.T) {
+	s, _ := openAnalysing(t, componentsProject, all.Plugins()...)
+	if parsed, rendered := session.ParsedForRenderers(s); parsed > 0 || rendered == 0 {
+		t.Errorf(errRendering, parsed, len(s.Files()), rendered)
 	}
 }
