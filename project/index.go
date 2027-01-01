@@ -174,8 +174,8 @@ func (x *Index) Remove(path string) {
 // Files gives the files that were set, with their symbols.
 func (x *Index) Files() iter.Seq2[string, *symbols.Table] {
 	return func(yield func(string, *symbols.Table) bool) {
-		for id, f := range x.files {
-			if fileID(id) != builtinsFile && f.table != nil && !yield(f.path, f.table) {
+		for _, f := range x.files[builtinsFile+1:] {
+			if f.table != nil && !yield(f.path, f.table) {
 				return
 			}
 		}

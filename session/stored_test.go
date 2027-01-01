@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 )
@@ -25,6 +26,7 @@ const (
 	stateForeign     = "of another identity"
 	stateBare        = "that has no graph"
 	damagedPlaces    = 40
+	storedTimes      = 4
 )
 
 // answering is what a project that is read and one that is stored have in common.
@@ -86,6 +88,39 @@ func TestStoredProjectsAnswerAlike(t *testing.T) {
 					t.Errorf(errStoredDiffers, path, fmt.Sprint(held), fmt.Sprint(live))
 				}
 			}
+		}
+	})
+}
+
+// TestProjectsAreStoredWhileTheyAnswer stores projects in which nothing was looked up yet while their files are analysed, for the race
+// detector.
+func TestProjectsAreStoredWhileTheyAnswer(t *testing.T) {
+	inEachProject(t, func(t *testing.T, root project.Root, _ *session.Session) {
+		cfg := analyzer.Configure(analyzer.DefaultLevel)
+		s, err := session.Open(root, cfg, all.Plugins()...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var state bytes.Buffer
+		stored := make(chan error)
+		go func() {
+			for range storedTimes {
+				state.Reset()
+				if err := s.Store(&state, storedIdentity); err != nil {
+					stored <- err
+					return
+				}
+			}
+			stored <- nil
+		}()
+		if err := session.Check(t.Context(), s, func(_, _ string, issues []analyzer.Issue) int { return len(issues) }, func(string, int) {}); err != nil {
+			t.Error(err)
+		}
+		if err := <-stored; err != nil {
+			t.Fatal(err)
+		}
+		if _, err := session.Reopen(state.Bytes(), storedIdentity, nil, root, cfg, all.Plugins()...); err != nil {
+			t.Error(err)
 		}
 	})
 }

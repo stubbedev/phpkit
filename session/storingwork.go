@@ -376,18 +376,7 @@ func (g *Graph) work() *work {
 	w.passed = s.passedWork(names)
 	w.extended, w.inferred = sharingOf(s.extended), s.config.Inferences.Stored()
 	for _, ring := range s.asked.all() {
-		asks := groups[uint32](len(paths))
-		for k := range ring.all() {
-			asks.count(places[k.of])
-		}
-		asks.arrange()
-		for k := range ring.all() {
-			asks.put(places[k.of], places[k.by])
-		}
-		for i := range paths {
-			slices.Sort(asks.group(uint32(i)))
-		}
-		w.rings = append(w.rings, asks)
+		w.rings = append(w.rings, ring.grouped(places, len(paths)))
 	}
 	var files []*codex.File
 	for path := range s.index.Files() {

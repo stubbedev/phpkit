@@ -80,6 +80,24 @@ func (a *asked) all() iter.Seq[ask] {
 	}
 }
 
+// grouped gives who asks of each place, sorted, while others go on asking.
+func (a *asked) grouped(places []uint32, count int) grouped[uint32] {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	by := groups[uint32](count)
+	for k := range a.all() {
+		by.count(places[k.of])
+	}
+	by.arrange()
+	for k := range a.all() {
+		by.put(places[k.of], places[k.by])
+	}
+	for i := range count {
+		slices.Sort(by.group(uint32(i)))
+	}
+	return by
+}
+
 // counts tells whether an ask is of the turn that its file has now.
 func (a *asked) counts(k ask, l link) bool { return l.turn() == a.turns[k.by] }
 
