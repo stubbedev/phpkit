@@ -472,25 +472,32 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 	if err := errors.Join(errs...); err != nil {
 		return Change{}, err
 	}
-	learning, err := s.newAnswering(len(gone) + len(paths))
+	learning, err := s.newAnswering()
 	if err != nil {
 		return Change{}, err
 	}
-	all := newUpdates()
+	var change Change
 	s.locked(func() {
 		s.lists(gone, paths)
-		for _, path := range gone {
-			if _, held := s.index.Table(path); held {
-				all.add(s.renewed(path, scanned{}, learning, func() []string { return s.unset(path) }))
+		revisions, last := make([]*revision, 0, len(gone)+len(paths)), make(map[string]int, len(paths))
+		for i, path := range paths {
+			last[hostfs.Key(path)] = i
+		}
+		for _, path := range slices.Compact(slices.Sorted(slices.Values(gone))) {
+			_, set := last[hostfs.Key(path)]
+			if _, held := s.index.Table(path); held && !set {
+				revisions = append(revisions, s.revised(path, scanned{}, func() []string { return s.unset(path) }))
 			}
 		}
 		for i, path := range paths {
-			all.add(s.renewed(path, read[i], learning, func() []string { return s.set(path, read[i]) }))
+			if last[hostfs.Key(path)] == i {
+				revisions = append(revisions, s.revised(path, read[i], func() []string { return s.set(path, read[i]) }))
+			}
 		}
-		all.Files = slices.DeleteFunc(all.Files, func(path string) bool { return !s.analysed(path) })
-		slices.Sort(all.Files)
+		change = s.renewed(revisions, learning)
+		change.Files = slices.DeleteFunc(change.Files, func(path string) bool { return !s.analysed(path) })
 	})
-	return all.Change, nil
+	return change, nil
 }
 
 // lists forgets which files the project has where some came or went.
@@ -502,22 +509,6 @@ func (s *Session) lists(gone, set []string) {
 	if slices.ContainsFunc(gone, has) || slices.ContainsFunc(set, func(path string) bool { return !has(path) }) {
 		s.sources = nil
 	}
-}
-
-// updates are those of many files, one after the other.
-type updates struct {
-	Change
-	classes, files map[string]struct{}
-}
-
-func newUpdates() *updates {
-	return &updates{classes: map[string]struct{}{}, files: map[string]struct{}{}}
-}
-
-func (u *updates) add(one Change) {
-	u.Classes = appendNew(u.Classes, u.classes, one.Classes)
-	u.Files = appendNew(u.Files, u.files, one.Files)
-	u.Declares = u.Declares || one.Declares
 }
 
 // appendNew adds the names that were not seen yet.

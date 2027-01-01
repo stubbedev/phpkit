@@ -189,15 +189,17 @@ func (s *Session) checkNames(cb *codex.Codebase) analyzer.Extender {
 // concerns tells whether the parameter may take names of the kind that is checked.
 func (k nameCheck) concerns() bool { return k.taker.Kind == k.check.Kind || k.taker.Segments != nil }
 
-// saidBefore takes out what the files say of names that a change of one may change. Declares tells that this one declares
+// saidBefore takes out what the files say of names that a change of others may change, any of which may declare
 // something else then.
-func (n *frameworkNames) saidBefore(path string, declares bool) map[string][]sourceNames {
+func (n *frameworkNames) saidBefore(changed map[string]struct{}, declares bool) map[string][]sourceNames {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	key := hostfs.Key(path)
-	said := map[string][]sourceNames{key: n.code[key].sources}
+	said := make(map[string][]sourceNames, len(changed))
+	for key := range changed {
+		said[key] = n.code[key].sources
+	}
 	for other, of := range n.code {
-		if of.restsOn(key, declares) {
+		if of.restsOn(changed, declares) {
 			said[other] = of.sources
 		}
 	}

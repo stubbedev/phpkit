@@ -175,7 +175,7 @@ func (r *reach) add(id uint32) {
 // something else may be inferred, and those in which something else may be found.
 type renewal struct {
 	bodies, inferred, analysed reach
-	// changed tells which bodies of a file are others, where that is not all.
+	// changed tells which bodies of those files are others.
 	changed map[uint32]codex.ChangedBodies
 }
 
@@ -189,14 +189,16 @@ func (r *renewal) rests(id uint32) {
 	r.analysed.add(id)
 }
 
-func (r *renewal) changes(id uint32) {
-	r.bodies.add(id)
-	r.rests(id)
-}
+// changes adds a file of which all may be another now.
+func (r *renewal) changes(id uint32) { r.changesIn(id, codex.AllBodies()) }
+
+// whole tells whether all of the bodies of a file may be others.
+func (r *renewal) whole(id uint32) bool { return r.changed[id].Any() }
 
 // changesIn is changes for a file of which it is known which bodies are others.
 func (r *renewal) changesIn(id uint32, bodies codex.ChangedBodies) {
-	r.changes(id)
+	r.bodies.add(id)
+	r.rests(id)
 	r.changed[id] = bodies
 }
 
@@ -208,10 +210,7 @@ func (r *renewal) infers(s *Session, path string) bool {
 }
 
 func (r *renewal) concerned(of uint32, question analyzer.Ask, asks func(id uint32) *codex.Asks) func(by uint32) bool {
-	changed, known := r.changed[of]
-	if !known {
-		return everyAsker
-	}
+	changed := r.changed[of]
 	bodies := changed.Read
 	if question.RestsOnWork() {
 		bodies = changed.Done[codex.BodyEffects]
@@ -243,30 +242,32 @@ func (a *askedFor) inferOn(r *renewal, asks func(id uint32) *codex.Asks) {
 
 // analyseOn adds the files in which something else may be found as they rest on what the renewal has, and lets go of what
 // all of that asked. An analysis follows the bodies that it reads itself, so it rests on those alone and on what is inferred
-// from others. Alike has what may be learned otherwise from the bodies of the file that it is of, by the question. The files
-// that rest on these bodies and learn the same are given, by the question too.
-func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, place uint32, alike map[analyzer.Ask]codex.Changed) map[analyzer.Ask][]uint32 {
-	left := map[analyzer.Ask][]uint32{}
+// from others. Alike has what may be learned otherwise from the bodies of a file, by its place and the question. The files
+// that rest on these bodies and learn the same are given, by both too.
+func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, alike map[uint32]map[analyzer.Ask]codex.Changed) map[uint32]map[analyzer.Ask][]uint32 {
+	left := make(map[uint32]map[analyzer.Ask][]uint32, len(alike))
 	inference, analysis := &a.by[analyzer.Inference], &a.by[analyzer.Analysis]
 	for _, of := range r.bodies.files {
 		analysis[analyzer.AskBodies].addAsking(&r.analysed, of)
 		for question := analyzer.AskBody; question < analyzer.AskInferred; question++ {
 			concerned := r.concerned(of, question, asks)
-			learned, known := alike[question]
-			if !known || of != place {
+			learned, known := alike[of][question]
+			if !known || r.whole(of) {
 				analysis[question].addConcerned(&r.analysed, of, concerned)
 				continue
 			}
-			analysis[question].addConcerned(&r.analysed, of, func(by uint32) bool {
-				if !concerned(by) {
-					return false
+			for by := range analysis[question].asking(of) {
+				switch {
+				case !concerned(by):
+				case learned.Concerns(asks(by)):
+					r.analysed.add(by)
+				default:
+					if left[of] == nil {
+						left[of] = map[analyzer.Ask][]uint32{}
+					}
+					left[of][question] = append(left[of][question], by)
 				}
-				other := learned.Concerns(asks(by))
-				if !other {
-					left[question] = append(left[question], by)
-				}
-				return other
-			})
+			}
 		}
 	}
 	for _, of := range r.inferred.files {
@@ -282,11 +283,13 @@ func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, place
 		analysis[i].forget(r.analysed.seen)
 	}
 	a.passed.forget(r.analysed.seen)
-	for question, files := range left {
-		left[question] = slices.DeleteFunc(files, func(by uint32) bool {
-			_, analysed := r.analysed.seen[by]
-			return analysed
-		})
+	for _, questions := range left {
+		for question, files := range questions {
+			questions[question] = slices.DeleteFunc(files, func(by uint32) bool {
+				_, analysed := r.analysed.seen[by]
+				return analysed
+			})
+		}
 	}
 	return left
 }
@@ -377,80 +380,129 @@ func (s *Session) keepAsk(in *asked, by, of string) {
 	}
 }
 
-// renewed applies a change and names the files to analyse again: the one that changed, those
+// revision is a file that an update gives another version, with what the one before it gave others.
+type revision struct {
+	path    string
+	was, is codex.FileVersion
+	// place is that of the version before, where the session held one.
+	place uint32
+	held  bool
+	// unread tells that it is not known who rests on the version before.
+	unread    bool
+	rewriting *codex.Rewriting
+	learned   *answered
+	gave      []naming.Part
+	apply     func() (classes []string)
+}
+
+// revised looks at a file before it is another one.
+func (s *Session) revised(path string, read scanned, apply func() []string) *revision {
+	v := &revision{path: path, was: s.codebase.FileVersion(path), is: read.FileVersion, apply: apply}
+	v.place, v.held = s.at[hostfs.Key(path)]
+	doElse := v.was.Scan == nil || v.is.Scan == nil || !v.was.Scan.DeclaresAs(v.is.Scan) || !v.was.Scan.BodiesDoAs(v.is.Scan)
+	v.unread = !v.held && v.was.Table != nil || doElse && s.codebase.BodiesRead(path)
+	if v.held && v.is.Table != nil {
+		v.rewriting = codex.CompareBodies(codex.Written{Scan: v.was.Scan, Src: s.files[v.place].body.text()}, codex.Written{Scan: v.is.Scan, Src: read.body.text()})
+	}
+	return v
+}
+
+// renewed applies the revisions and names the files to analyse again: those that changed, those
 // that asked for what is another now, and those that rest on the bodies of any of these or on what
-// is inferred from them.
-func (s *Session) renewed(path string, read scanned, learning *answering, apply func() []string) (done Change) {
-	was, is := s.codebase.FileVersion(path), read.FileVersion
-	place, held := s.at[hostfs.Key(path)]
-	doElse := was.Scan == nil || is.Scan == nil || !was.Scan.DeclaresAs(is.Scan) || !was.Scan.BodiesDoAs(is.Scan)
-	unknown := !held && was.Table != nil || doElse && s.codebase.BodiesRead(path)
-	rendered, needing := s.renderedBy(path), s.needing()
-	var gave []naming.Part
-	if len(needing) > 0 {
-		gave = s.partsHeld(path)
+// is inferred from them. What rests on all of the changes is followed once.
+func (s *Session) renewed(revisions []*revision, learning *answering) (done Change) {
+	needing := s.needing()
+	places := make(map[uint32]struct{}, len(revisions))
+	for _, v := range revisions {
+		if v.held {
+			places[v.place] = struct{}{}
+		}
+		done.Declares = done.Declares || !v.was.DeclaresAs(v.is)
 	}
-	var including []string
-	if held && is.Table == nil {
-		including = s.includers(path)
+	var touched []string
+	paths := make(map[string]struct{}, len(revisions))
+	for _, v := range revisions {
+		touched = append(touched, s.renderedBy(v.path)...)
+		if len(needing) > 0 {
+			v.gave = s.partsHeld(v.path)
+		}
+		if v.held && v.is.Table == nil {
+			touched = append(touched, s.includers(v.path)...)
+		}
+		paths[hostfs.Key(v.path)] = struct{}{}
 	}
-	done.Declares = !was.DeclaresAs(is)
-	said := s.names.saidBefore(path, done.Declares)
-	var rewriting *codex.Rewriting
-	var learned *answered
-	if held && is.Table != nil {
-		rewriting = codex.CompareBodies(codex.Written{Scan: was.Scan, Src: s.files[place].body.text()}, codex.Written{Scan: is.Scan, Src: read.body.text()})
-		learned = learning.before(place, rewriting)
+	said := s.names.saidBefore(paths, done.Declares)
+	learning.before(revisions, func(by uint32) bool { _, another := places[by]; return !another })
+	any, changed, classes := false, make([]codex.Changed, 0, len(revisions)), map[string]struct{}{}
+	for _, v := range revisions {
+		done.Classes = appendNew(done.Classes, classes, v.apply())
+		one := s.codebase.Changed(v.path, v.was, v.is)
+		any = any || v.unread || one.Any()
+		changed = append(changed, one)
 	}
-	done.Classes = apply()
-	named := s.checkedAnew(said)
-	if was.Table == nil {
-		including = s.includers(path)
+	touched = append(touched, s.checkedAnew(said)...)
+	alike := true
+	for _, v := range revisions {
+		if v.was.Table == nil {
+			touched = append(touched, s.includers(v.path)...)
+		}
+		touched = append(touched, s.renderedBy(v.path)...)
+		alike = alike && (len(needing) == 0 || giveAlike(v.gave, s.partsHeld(v.path)))
 	}
-	rendered = append(rendered, s.renderedBy(path)...)
-	if len(needing) > 0 && !giveAlike(gave, s.partsHeld(path)) {
-		rendered = append(rendered, needing...)
+	if !alike {
+		touched = append(touched, needing...)
 	}
-	changed := s.codebase.Changed(path, was, is)
-	if unknown || changed.Any() || changed.Concerns(s.extended) {
+	declared := codex.JoinChanged(changed)
+	if any || declared.Concerns(s.extended) {
 		done.Files = s.reachAll()
 		return done
 	}
-	r := newRenewal()
-	asks := func(id uint32) *codex.Asks { return s.files[id].asks }
-	if held {
-		bodies := codex.AllBodies()
-		if rewriting != nil {
-			bodies = s.codebase.ChangedBodies(rewriting)
+	r, nothing := newRenewal(), codex.NewAsks()
+	asks := func(id uint32) *codex.Asks {
+		if asks := s.files[id].asks; asks != nil {
+			return asks
 		}
-		r.changesIn(place, bodies)
-		for part, done := range bodies.Done {
-			s.asked.restOnWork(r, place, codex.BodyPart(part), func(by uint32) bool { return done.Concerns(asks(by)) })
+		return nothing
+	}
+	for _, v := range revisions {
+		if v.held {
+			bodies := codex.AllBodies()
+			if v.rewriting != nil {
+				bodies = s.codebase.ChangedBodies(v.rewriting)
+			}
+			r.changesIn(v.place, bodies)
+			for part, done := range bodies.Done {
+				s.asked.restOnWork(r, v.place, codex.BodyPart(part), func(by uint32) bool { return done.Concerns(asks(by)) })
+			}
+		}
+		if id, held := s.at[hostfs.Key(v.path)]; held && (!v.held || id != v.place) {
+			r.changes(id)
 		}
 	}
-	for _, by := range slices.Concat(including, rendered, named) {
+	for _, by := range touched {
 		if id, analysed := s.at[hostfs.Key(by)]; analysed {
 			r.changes(id)
 		}
 	}
 	for _, id := range s.at {
-		switch {
-		case s.files[id].path == path:
-			r.changes(id)
-		case changed.Concerns(s.files[id].asks):
+		if declared.Concerns(s.files[id].asks) {
 			r.rests(id)
 		}
 	}
 	s.asked.inferOn(r, asks)
-	var alike map[analyzer.Ask]codex.Changed
-	if learned != nil {
-		s.inferAnew(r)
-		alike = learned.alike(r, rewriting)
+	s.inferAnew(r)
+	same := map[uint32]map[analyzer.Ask]codex.Changed{}
+	for _, v := range revisions {
+		if v.learned != nil {
+			same[v.place] = v.learned.alike(r)
+		}
 	}
-	left := s.asked.analyseOn(r, asks, place, alike)
+	left := s.asked.analyseOn(r, asks, same)
 	done.Files = s.asksAnew(r)
-	if learned != nil {
-		learned.restOn(left)
+	for _, v := range revisions {
+		if v.learned != nil {
+			v.learned.restOn(left[v.place])
+		}
 	}
 	return done
 }
@@ -472,7 +524,6 @@ func (s *Session) asksAnew(r *renewal) []string {
 		paths = append(paths, f.path)
 	}
 	slices.Sort(paths)
-	s.inferAnew(r)
 	return paths
 }
 
@@ -495,6 +546,7 @@ func (s *Session) reachAll() []string {
 	for _, id := range s.at {
 		all.rests(id)
 	}
+	s.inferAnew(all)
 	return s.asksAnew(all)
 }
 

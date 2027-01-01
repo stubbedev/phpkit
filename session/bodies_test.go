@@ -27,6 +27,7 @@ const (
 	mostBodyFiles    = 6
 	mostBodiesOfFile = 4
 	answeringSteps   = "answeringsteps.txt"
+	fieldsOfEdit     = 3
 	answeringFound   = "testdata/answering.txt"
 	standInRoot      = "../analyzer/testdata/standins"
 	standInSteps     = "standinsteps.txt"
@@ -212,10 +213,41 @@ func analysedLine(t *testing.T, step string, root project.Root, change session.C
 	return fmt.Sprintf(lineAnalysed, step, strings.Join(files, separator))
 }
 
-// TestCallersThatLearnTheSame gives bodies code that others learn from or do not, and shows which files are analysed again.
+// TestCallersThatLearnTheSame gives bodies code that others learn from or do not, some of them at once, and shows which files
+// are analysed again.
 // What is known then is what a project that is opened anew knows.
 func TestCallersThatLearnTheSame(t *testing.T) {
 	takesSteps(t, answeringRoot, answeringSteps, answeringFound)
+}
+
+// TestLastVersionCounts removes each file in the update that gives it two versions.
+func TestLastVersionCounts(t *testing.T) {
+	root := locatedAt(t, answeringRoot)
+	s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found, g := map[string][]string{}, s.Graph()
+	issuesOf(t, s, s.Files(), found)
+	if _, err := session.GraphText(t.Context(), g); err != nil {
+		t.Fatal(err)
+	}
+	marked := newMarked(root.Dir)
+	var versions []plugins.Source
+	var gone []string
+	for _, step := range casefile.Read(t, answeringSteps) {
+		for edit := range slices.Chunk(step, fieldsOfEdit) {
+			version := marked.put(t, edit)
+			versions, gone = append(versions, version), append(gone, version.Path)
+		}
+	}
+	change, err := s.Update(versions, gone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	issuesOf(t, s, change.Files, found)
+	g.Update(change)
+	compareWithNew(t, t.Name(), root, marked.sources(), g, found)
 }
 
 // TestStandInsRestOnTheirUsers changes users of a trait that others stand in for in the same way.
@@ -239,8 +271,11 @@ func takesSteps(t *testing.T, dir, steps, analysed string) {
 	var lines []string
 	for _, step := range casefile.Read(t, steps) {
 		name := strings.Join(step, separator)
-		edited := marked.put(t, step)
-		change, err := s.Update([]plugins.Source{edited}, nil)
+		var edited []plugins.Source
+		for edit := range slices.Chunk(step, fieldsOfEdit) {
+			edited = append(edited, marked.put(t, edit))
+		}
+		change, err := s.Update(edited, nil)
 		if err != nil {
 			t.Fatal(name, err)
 		}

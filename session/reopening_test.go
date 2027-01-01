@@ -252,12 +252,15 @@ func TestReopenedCallersThatLearnTheSame(t *testing.T) {
 	var lines []string
 	for _, step := range casefile.Read(t, answeringSteps) {
 		name := strings.Join(step, separator)
-		edited := marked.put(t, step)
-		path := filepath.Join(r.root.Dir, step[0])
-		if err := os.WriteFile(path, []byte(edited.Src), 0o600); err != nil {
-			t.Fatal(err)
+		var paths []string
+		for edit := range slices.Chunk(step, fieldsOfEdit) {
+			path := filepath.Join(r.root.Dir, edit[0])
+			if err := os.WriteFile(path, []byte(marked.put(t, edit).Src), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			paths = append(paths, path)
 		}
-		lines = append(lines, r.changed(name, path))
+		lines = append(lines, r.changed(name, paths...))
 	}
 	golden.Check(t, answeringFound, strings.Join(lines, token.TextNewline))
 }

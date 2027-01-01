@@ -1,4 +1,4 @@
-# A file of the project, the mark in it behind which code is put, and that code. What an earlier step put there goes.
+# A file of the project, the mark in it behind which code is put, and that code. What an earlier step put there goes. A step may put more at once.
 src/Base.php takes `$added = 1;`
 src/Base.php takes `\intdiv($value, 1);`
 src/Base.php takes `\intdiv($value, 1); $added = 1;`
@@ -135,3 +135,16 @@ src/Basket.php add `$this->packs();`
 src/Basket.php add `taken($this);`
 src/Basket.php add `taken($this); $this->lends();`
 src/Basket.php add ``
+src/Shelf.php holds `$added = 1;`
+src/Shelf.php holds `$this->label = null;`
+src/Shelf.php holds ``
+src/sized.php sized `$added = 1;`
+src/sized.php size `$added = 1;`
+src/sized.php size ``
+src/sized.php sized ``
+src/part1.php part `$added = 1;` src/part2.php part `$added = 1;` src/part3.php part `$added = 1;` src/part4.php part `$added = 1;` src/part5.php part `$added = 1;` src/part6.php part `$added = 1;` src/part7.php part `$added = 1;` src/part8.php part `$added = 1;` src/part9.php part `$added = 1;` src/part10.php part `$added = 1;`
+src/part1.php part `$added = 2;` src/part2.php part `$added = 2;` src/part3.php part `$added = 2;` src/part4.php part `$added = 2;` src/part5.php part `$added = 2;` src/part6.php part `$added = 2;` src/part7.php part `$added = 2;` src/part8.php part `$added = 2;` src/part9.php part `$added = 2;` src/part10.php part `\intdiv($value, 1);`
+src/part1.php part `` src/part2.php part `` src/part3.php part `` src/part4.php part `` src/part5.php part `` src/part6.php part `` src/part7.php part `` src/part8.php part `` src/part9.php part `` src/part10.php part ``
+src/part1.php part `$added = 1;` src/Basket.php add `$added = 1;` src/Shelf.php holds `$added = 1;` src/sized.php sized `$added = 1;`
+src/part1.php part `Helper::needs($value);` src/Helper.php needs `\intdiv($value, 1);` src/Basket.php add `$this->names();` src/Basket.php names `$this->label = null;`
+src/part1.php part `` src/Helper.php needs `$added = 1;` src/Basket.php add `` src/Basket.php names `` src/Shelf.php holds `` src/sized.php sized ``

@@ -11,9 +11,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// mostHeirsAnswered is how many classes may inherit a method for its answers to be told of each.
-const mostHeirsAnswered = 16
-
 // Answered are the asks to which BodyAnswers may tell that two versions of a body answer alike.
 var Answered = [...]Ask{AskDemands, AskDeepDemands, AskStatics, AskFollowed, AskSeenWrites, AskOwnWrites, AskDeclaredWrites, AskOnlyReads, AskSetters}
 
@@ -122,7 +119,7 @@ func (a *Analyzer) runsOf(ask Ask, class string, m codex.Member) ([]declared, bo
 		return nil, false
 	}
 	heirs, all := a.cb.Subtypes(k.Name())
-	if !all || len(heirs) > mostHeirsAnswered {
+	if !all {
 		return nil, false
 	}
 	look, ok := k.Method(m.Name())

@@ -43,6 +43,20 @@ func (c Changed) Concerns(asks *Asks) bool {
 	return c.any || slices.ContainsFunc(c.asks, asks.has)
 }
 
+// JoinChanged gives what any of the changes did.
+func JoinChanged(changes []Changed) Changed {
+	asked := map[ask]struct{}{}
+	for _, c := range changes {
+		if c.any {
+			return Changed{any: true}
+		}
+		for _, k := range c.asks {
+			asked[k] = struct{}{}
+		}
+	}
+	return Changed{asks: slices.Sorted(maps.Keys(asked))}
+}
+
 // Changed gives what the last Set or Remove changed, which gave the file at the path another
 // version.
 func (c *Codebase) Changed(path string, was, is FileVersion) Changed {

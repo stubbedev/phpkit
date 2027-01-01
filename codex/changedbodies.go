@@ -35,6 +35,9 @@ func AllBodies() ChangedBodies {
 	return all
 }
 
+// Any tells that it may be any.
+func (c ChangedBodies) Any() bool { return c.Read.any }
+
 // Rewriting is how the bodies of two versions of a file differ.
 type Rewriting struct {
 	was, is lexedFile

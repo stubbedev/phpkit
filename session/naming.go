@@ -71,9 +71,9 @@ type fileNames struct {
 	beside []string
 }
 
-// restsOn tells whether the names may be others once a file is another one.
-func (f fileNames) restsOn(key string, declares bool) bool {
-	return declares && f.borrows || slices.Contains(f.beside, key)
+// restsOn tells whether the names may be others once some files are, any of which may declare something else.
+func (f fileNames) restsOn(changed map[string]struct{}, declares bool) bool {
+	return declares && f.borrows || slices.ContainsFunc(f.beside, func(key string) bool { _, is := changed[key]; return is })
 }
 
 // none tells that the code says nothing of names, whatever else the project has.

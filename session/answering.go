@@ -8,13 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const (
-	// mostVersionsAnswered is how many files may change at once for their bodies to be compared by what others learn from
-	// them, and mostBodiesAnswered how many bodies of each.
-	mostVersionsAnswered = 8
-	mostBodiesAnswered   = 8
-)
-
 // answering finds what files learn from the bodies of another one, so that those need not be analysed again which learn the
 // same from its next version.
 type answering struct {
@@ -22,9 +15,9 @@ type answering struct {
 	in analyzer.Input
 }
 
-// newAnswering gives nothing where so many files change that all who asked are better analysed again.
-func (s *Session) newAnswering(versions int) (*answering, error) {
-	if versions > mostVersionsAnswered || s.config.Load == nil {
+// newAnswering gives nothing where the bodies of files are not at hand to others.
+func (s *Session) newAnswering() (*answering, error) {
+	if s.config.Load == nil {
 		return nil, nil
 	}
 	in, err := s.templates.read(token.TextNone, token.TextNone)
@@ -35,8 +28,9 @@ func (s *Session) newAnswering(versions int) (*answering, error) {
 // any file had.
 type answered struct {
 	*answering
-	both []codex.Rewritten
-	asks []learned
+	rewriting *codex.Rewriting
+	both      []codex.Rewritten
+	asks      []learned
 }
 
 // learned is what one of the asks gives of each body, and what the last answers rest on.
@@ -47,25 +41,31 @@ type learned struct {
 	told  []analyzer.Asked
 }
 
-// before finds the answers of the version that the session still has, or gives nothing where nobody asked for them.
-func (a *answering) before(place uint32, r *codex.Rewriting) *answered {
+// before finds the answers of the versions that the session still has, of those that somebody asked for who is not analysed
+// again anyway.
+func (a *answering) before(revisions []*revision, stays func(by uint32) bool) {
 	if a == nil {
-		return nil
+		return
 	}
-	asked := a.s.asked.answered(place)
-	if len(asked) == 0 {
-		return nil
+	for _, v := range revisions {
+		if v.rewriting == nil {
+			continue
+		}
+		asked := a.s.asked.answered(v.place, stays)
+		if len(asked) == 0 {
+			continue
+		}
+		both := v.rewriting.Both()
+		if len(both) == 0 {
+			continue
+		}
+		of := &answered{answering: a, rewriting: v.rewriting, both: both, asks: make([]learned, len(asked))}
+		for i, ask := range asked {
+			of.asks[i].ask = ask
+			of.asks[i].was = of.answers(&of.asks[i], func(one codex.Rewritten) codex.Member { return one.Was }, func(analyzer.Asked) {})
+		}
+		v.learned = of
 	}
-	both := r.Both()
-	if len(both) == 0 || len(both) > mostBodiesAnswered {
-		return nil
-	}
-	of := &answered{answering: a, both: both, asks: make([]learned, len(asked))}
-	for i, ask := range asked {
-		of.asks[i].ask = ask
-		of.asks[i].was = of.answers(&of.asks[i], func(one codex.Rewritten) codex.Member { return one.Was }, func(analyzer.Asked) {})
-	}
-	return of
 }
 
 func (a *answered) answers(l *learned, version func(codex.Rewritten) codex.Member, asked func(analyzer.Asked)) []analyzer.BodyAnswers {
@@ -83,7 +83,7 @@ func (a *answered) answers(l *learned, version func(codex.Rewritten) codex.Membe
 
 // alike finds the answers of the new version, and gives what who asks one of them may learn otherwise. That is not known
 // where the answers rest on what is inferred from a file that the renewal has.
-func (a *answered) alike(r *renewal, rewriting *codex.Rewriting) map[analyzer.Ask]codex.Changed {
+func (a *answered) alike(r *renewal) map[analyzer.Ask]codex.Changed {
 	changed := map[analyzer.Ask]codex.Changed{}
 	for i := range a.asks {
 		l, anew := &a.asks[i], false
@@ -96,7 +96,7 @@ func (a *answered) alike(r *renewal, rewriting *codex.Rewriting) map[analyzer.As
 		if anew {
 			continue
 		}
-		changed[l.ask] = a.s.codebase.ChangedBodiesBut(rewriting, func(was, now codex.Member) bool {
+		changed[l.ask] = a.s.codebase.ChangedBodiesBut(a.rewriting, func(was, now codex.Member) bool {
 			at := slices.IndexFunc(a.both, func(one codex.Rewritten) bool { return one.Was == was && one.Is == now })
 			return at >= 0 && l.was[at].SameTo(is[at])
 		})
@@ -118,12 +118,14 @@ func (a *answered) restOn(files map[analyzer.Ask][]uint32) {
 	}
 }
 
-// answered gives those of analyzer.Answered that a file was asked.
-func (a *askedFor) answered(of uint32) (asks []analyzer.Ask) {
+// answered gives those of analyzer.Answered that a file was asked by some files.
+func (a *askedFor) answered(of uint32, some func(by uint32) bool) (asks []analyzer.Ask) {
 	for _, question := range analyzer.Answered {
-		for range a.by[analyzer.Analysis][question].asking(of) {
-			asks = append(asks, question)
-			break
+		for by := range a.by[analyzer.Analysis][question].asking(of) {
+			if some(by) {
+				asks = append(asks, question)
+				break
+			}
 		}
 	}
 	return asks
