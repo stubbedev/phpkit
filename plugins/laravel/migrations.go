@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
@@ -31,6 +32,21 @@ func migrationsOf(p plugins.Project) migrationSources {
 // host, which is not known.
 func EnvironmentOf(p plugins.Project) discovery.Environment {
 	return discovery.Environment{Root: p.Autoload.Dir(), Env: p.Host.Environ.Lookup, Version: p.Version, Host: p.Evaluation()}
+}
+
+// registeredIn reads what a file of the application registers. What that is changes with the file.
+func (m *migrationSources) registeredIn(files *hostfs.Reader, path string) error {
+	src, err := files.Peek(path)
+	if err != nil {
+		return hostfs.ReadError(path, err)
+	}
+	f, err := phpfile.Parse(path, string(src))
+	if err != nil {
+		return err
+	}
+	m.scan(f)
+	files.Made(path, f.Sum)
+	return f.Close()
 }
 
 func (m *migrationSources) scan(f *phpfile.File) {

@@ -68,7 +68,7 @@ type registration struct {
 
 // registered finds what a call names. Paths that are not absolute are those from the root of the
 // application, which is not known here.
-func (found *Findings) registered(f *phpfile.File, around, class string, own bool, method ast.Expr, args ast.ArgList) {
+func (found *findings) registered(f *phpfile.File, around, class string, own bool, method ast.Expr, args ast.ArgList) {
 	r, asked := registrar{found: found, f: f, args: args, member: found.asks}, found.asked
 	found.asked = false
 	defer func() { found.asked = found.asked || asked }()
@@ -116,7 +116,7 @@ func mentionsRegistrations(src []byte) bool {
 
 // registrar reads the arguments of a call that registers something.
 type registrar struct {
-	found *Findings
+	found *findings
 	f     *phpfile.File
 	args  ast.ArgList
 	// member gives what the class around the call has, if that is known.
@@ -139,7 +139,7 @@ func (r registrar) value(x ast.Expr) consteval.Value {
 
 // evaluator reads values in a file. Paths that are not absolute are those from the root of the
 // application.
-func (found *Findings) evaluator(f *phpfile.File, member func(consteval.Member) (consteval.Value, bool)) consteval.Evaluator {
+func (found *findings) evaluator(f *phpfile.File, member func(consteval.Member) (consteval.Value, bool)) consteval.Evaluator {
 	environment := discovery.Environment{
 		Root: relativeRoot, Env: func(string) (string, bool) { return token.TextNone, false }, Version: found.version,
 		Host: consteval.Host{Realpath: func(path string) (string, error) { return filepath.Clean(path), nil }},

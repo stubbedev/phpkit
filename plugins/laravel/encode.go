@@ -1,104 +1,15 @@
 package laravel
 
 import (
-	"fmt"
-	"io"
-	"sync"
-	"unsafe"
-
-	memory "github.com/stubbedev/memory-go"
-
-	"github.com/stubbedev/phpkit/internal/cache"
 	"github.com/stubbedev/phpkit/internal/codec"
-	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
-	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
-
-const (
-	encodingMagic      = "phplrv\x00\x01"
-	encodingFormat     = 6
-	encodingName       = "file of Laravel findings"
-	headerSize         = int(unsafe.Sizeof(header{}))
-	headerSummed       = int(unsafe.Offsetof(header{}.sum))
-	errEncoding        = "writing the Laravel findings of a file: %w"
-	errDecoding        = "reading the Laravel findings of %s: %w"
-	errFindingsVersion = "the Laravel findings of %s are for PHP %s, want %s"
-)
-
-var findingsFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: encodingFormat, Schema: sync.OnceValue(func() uint64 {
-	return cache.Schema(func(w io.Writer) {
-		types.PackedSchema(w)
-		fmt.Fprint(w, cache.FieldSep, encodingFormat, cache.FieldSep, discovery.NumModelFields, cache.FieldSep, discovery.NumRelationKinds)
-	})
-})}
-
-type header struct {
-	cache.Header
-	path uint64
-	body uint32
-	sum  uint32
-}
-
-func (h *header) checksum() uint32 { return cache.Checksum(memory.BorrowValueBytes(h)[:headerSummed]) }
-
-func (h *header) intact() bool { return h.sum == h.checksum() }
-
-// Encode writes the findings of the file at path, whose text src stamps.
-func (found *Findings) Encode(w io.Writer, path string, src lexer.Stamp) error {
-	c := codec.Writer()
-	found.code(c)
-	h := header{
-		Header: findingsFormat.Header(cache.Source{Stamp: src, Version: found.version}),
-		path:   lexer.StampOf(path).Hash,
-		body:   cache.Checksum(c.Data()),
-	}
-	h.sum = h.checksum()
-	for _, part := range [...][]byte{memory.BorrowValueBytes(&h), c.Data()} {
-		if _, err := w.Write(part); err != nil {
-			return fmt.Errorf(errEncoding, err)
-		}
-	}
-	return nil
-}
 
 // sum is the phpfile.Sum of the file.
-func (found *Findings) sum() uint64 { return coding.Sum(found.code, (&Findings{}).code) }
+func (found *findings) sum() uint64 { return coding.Sum(found.code, (&findings{}).code) }
 
-// DecodeFindings reads what Encode wrote and keeps nothing of data.
-func DecodeFindings(data []byte, path string, src lexer.Stamp, version token.Version) (*Findings, error) {
-	found, err := decodeFindings(data, path, src, version)
-	if err != nil {
-		return nil, fmt.Errorf(errDecoding, path, err)
-	}
-	return found, nil
-}
-
-func decodeFindings(data []byte, path string, src lexer.Stamp, version token.Version) (*Findings, error) {
-	var h header
-	if copy(memory.BorrowValueBytes(&h), data) < headerSize {
-		return nil, cache.ErrCorrupt
-	}
-	if err := h.Check(findingsFormat, cache.Source{Stamp: src, Version: version}, h.intact); err != nil {
-		return nil, err
-	}
-	if h.path != lexer.StampOf(path).Hash {
-		return nil, cache.ErrStale
-	}
-	body := data[headerSize:]
-	if cache.Checksum(body) != h.body {
-		return nil, cache.ErrBodyChecksum
-	}
-	found, c := &Findings{version: version}, codec.Reader(body)
-	if found.code(c); !c.Whole() {
-		return nil, cache.ErrCorrupt
-	}
-	return found, nil
-}
-
-func (found *Findings) code(c *codec.Codec) {
+func (found *findings) code(c *codec.Codec) {
 	c.Flag(&found.migrates)
 	c.Flag(&found.ownQuery)
 	c.Flag(&found.changesRows)
@@ -177,9 +88,9 @@ func codeModel(c *codec.Codec, m *discovery.Model) {
 	codec.Number(c, &m.Unread)
 }
 
+// codeUnread leaves out which node the cast is, as any change of the file before it makes that another one.
 func codeUnread(c *codec.Codec, u *discovery.UnreadCast) {
 	c.Text(&u.Attribute)
-	codec.Number(c, &u.Expr)
 	c.Text(&u.Caster.Class)
 	c.Text(&u.Caster.Method)
 	c.Text(&u.Caster.Cast)

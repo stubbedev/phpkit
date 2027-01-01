@@ -38,7 +38,7 @@ type provider struct{ class, parent string }
 func (p provider) alone() bool { return strings.EqualFold(p.parent, classServiceProvider) }
 
 // asks notes that something is registered with what the class around it has.
-func (found *Findings) asks(consteval.Member) (consteval.Value, bool) {
+func (found *findings) asks(consteval.Member) (consteval.Value, bool) {
 	found.asked = true
 	return consteval.Value{}, false
 }
@@ -48,7 +48,7 @@ func mentionsProviders(src []byte) bool {
 }
 
 // provider finds a class that an application can have for a provider.
-func (found *Findings) provider(f *phpfile.File, class string, decl symbols.ClassDecl) {
+func (found *findings) provider(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	if decl.Kind != symbols.Class || decl.Parent.IsNil() || !strings.Contains(f.Src, providerExtends) && !strings.Contains(f.Src, loadsViews) || f.Modified(decl.Modifiers, token.TextAbstract) {
 		return
 	}
@@ -59,7 +59,7 @@ func (found *Findings) provider(f *phpfile.File, class string, decl symbols.Clas
 
 // lineage is a provider with the classes above it, itself first.
 type lineage struct {
-	found *Findings
+	found *findings
 	of    []declaredProvider
 	given map[askedMember]givenMember
 }
@@ -118,7 +118,7 @@ func (app *App) provided(fsys fs.FS, autoload *composer.Autoload) error {
 		return f, err
 	}
 	for _, p := range app.providers {
-		line := lineage{found: &Findings{version: app.version}, given: map[askedMember]givenMember{}}
+		line := lineage{found: &findings{version: app.version}, given: map[askedMember]givenMember{}}
 		for class := p.class; class != token.TextNone && !strings.EqualFold(class, classServiceProvider) && !line.has(class); {
 			f, err := open(class)
 			if errors.Is(err, fs.ErrNotExist) {
@@ -332,7 +332,7 @@ func (l *lineage) writes(property string) (writes bool) {
 
 // packaged finds what a method tells the package that it is given, as those do that use
 // spatie/laravel-package-tools.
-func (found *Findings) packaged(f *phpfile.File, m ast.Method) {
+func (found *findings) packaged(f *phpfile.File, m ast.Method) {
 	if !strings.Contains(f.Src, hasView) || m.Body().IsNil() {
 		return
 	}

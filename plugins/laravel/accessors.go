@@ -37,7 +37,7 @@ type accessor struct {
 	stored bool
 }
 
-func (found *Findings) accessorDecls(f *phpfile.File, class string, decl symbols.ClassDecl) {
+func (found *findings) accessorDecls(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	for _, member := range decl.Members.All() {
 		m, ok := ast.As[ast.Method](member.Node())
 		if !ok || m.Body().IsNil() {
@@ -54,7 +54,7 @@ func (found *Findings) accessorDecls(f *phpfile.File, class string, decl symbols
 	}
 }
 
-func (found *Findings) accessor(f *phpfile.File, x ast.Expr) (accessor, bool) {
+func (found *findings) accessor(f *phpfile.File, x ast.Expr) (accessor, bool) {
 	for {
 		call, ok := ast.As[ast.MethodCall](x)
 		if !ok {
@@ -81,7 +81,7 @@ func (found *Findings) accessor(f *phpfile.File, x ast.Expr) (accessor, bool) {
 	return accessor{}, false
 }
 
-func (found *Findings) getter(f *phpfile.File, list ast.ArgList) (accessor, bool) {
+func (found *findings) getter(f *phpfile.File, list ast.ArgList) (accessor, bool) {
 	for _, arg := range list.Args().All() {
 		if arg.Unpack() {
 			return accessor{}, false

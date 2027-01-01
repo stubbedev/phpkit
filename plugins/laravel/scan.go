@@ -97,7 +97,7 @@ func (p place) receiver(f *phpfile.File, object ast.Expr) receiver {
 	return receiver{}
 }
 
-func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
+func (found *findings) walk(f *phpfile.File, root ast.Node, in place) {
 	ast.Walk(root, func(n ast.Node) bool {
 		found.migrates = found.migrates || discovery.RegistersMigrations(f, n)
 		switch n.Kind() {
@@ -151,7 +151,7 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, in place) {
 }
 
 // directive finds one that the application adds to Blade.
-func (found *Findings) directive(f *phpfile.File, class string, method ast.Expr, args ast.Nodes[ast.Arg]) {
+func (found *findings) directive(f *phpfile.File, class string, method ast.Expr, args ast.Nodes[ast.Arg]) {
 	if !strings.EqualFold(class, classBladeFacade) && !strings.EqualFold(class, classBladeCompiler) {
 		return
 	}
@@ -186,7 +186,7 @@ func paramClasses(f *phpfile.File, params ast.Nodes[ast.Param]) map[string]strin
 	return classes
 }
 
-func (found *Findings) methodsAdded(f *phpfile.File, in place, to receiver, method ast.Expr, list ast.ArgList, passed int) {
+func (found *findings) methodsAdded(f *phpfile.File, in place, to receiver, method ast.Expr, list ast.ArgList, passed int) {
 	args := list.Args()
 	switch {
 	case f.Is(method, mixinMethod):
@@ -215,7 +215,7 @@ func macroName(f *phpfile.File, args ast.Nodes[ast.Arg]) (string, bool) {
 	return f.Text(args.At(0).Value())
 }
 
-func (found *Findings) macroSignature(f *phpfile.File, macro ast.Expr, passed int) types.Type {
+func (found *findings) macroSignature(f *phpfile.File, macro ast.Expr, passed int) types.Type {
 	switch macro.Kind() {
 	case ast.KindClosure:
 		c := ast.Narrow[ast.Closure](macro)
@@ -227,7 +227,7 @@ func (found *Findings) macroSignature(f *phpfile.File, macro ast.Expr, passed in
 	return found.types().Callable(types.CallableSpec{Form: types.Closure})
 }
 
-func (found *Findings) signature(f *phpfile.File, params ast.Nodes[ast.Param], passed int, ret ast.Type) types.Type {
+func (found *findings) signature(f *phpfile.File, params ast.Nodes[ast.Param], passed int, ret ast.Type) types.Type {
 	src := codex.Source{Text: f.Src, Names: f.Names}
 	spec := types.CallableSpec{Form: types.Closure, Signature: true, Params: make([]types.Type, 0, params.Len())}
 	for i, p := range params.All() {
@@ -243,7 +243,7 @@ func (found *Findings) signature(f *phpfile.File, params ast.Nodes[ast.Param], p
 	return found.types().Callable(spec)
 }
 
-func (found *Findings) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
+func (found *findings) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	found.containerDecl(f, class, decl)
 	found.accessorDecls(f, class, decl)
 	found.provider(f, class, decl)

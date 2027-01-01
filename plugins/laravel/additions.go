@@ -47,13 +47,13 @@ func ownMacros(class string) bool {
 	return strings.EqualFold(class, classEloquentBuilder) || strings.EqualFold(class, classMacroable)
 }
 
-func (found *Findings) addition(in place, to receiver, name string) {
+func (found *findings) addition(in place, to receiver, name string) {
 	if !ownMacros(in.class) {
 		found.additions = append(found.additions, addition{strings.Clone(to.class), strings.Clone(to.maker), strings.Clone(name)})
 	}
 }
 
-func (found *Findings) macrosWritten(f *phpfile.File, in place, target ast.Expr) {
+func (found *findings) macrosWritten(f *phpfile.File, in place, target ast.Expr) {
 	for target.Kind() == ast.KindArrayDimFetch {
 		target = ast.Narrow[ast.ArrayDimFetch](target).Array()
 	}

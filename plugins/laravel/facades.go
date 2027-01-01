@@ -95,7 +95,7 @@ func mentionsFacades(src []byte) bool {
 	return slices.ContainsFunc(facadeNeedles[:], func(needle string) bool { return bytes.Contains(src, []byte(needle)) })
 }
 
-func (found *Findings) binding(f *phpfile.File, call ast.MethodCall, always bool) {
+func (found *findings) binding(f *phpfile.File, call ast.MethodCall, always bool) {
 	args := call.Args().Args()
 	if args.Len() == 0 || !onContainer(f, call.Object()) || !slices.ContainsFunc(bindingMethods[:], func(m string) bool { return f.Is(call.Name(), m) }) {
 		return
@@ -118,7 +118,7 @@ func (found *Findings) binding(f *phpfile.File, call ast.MethodCall, always bool
 	}
 }
 
-func (found *Findings) contextual(f *phpfile.File, call ast.MethodCall) {
+func (found *findings) contextual(f *phpfile.File, call ast.MethodCall) {
 	needs, ok := ast.As[ast.MethodCall](call.Object())
 	if !ok || !f.Is(call.Name(), giveMethod) || !f.Is(needs.Name(), needsMethod) {
 		return
@@ -287,7 +287,7 @@ func onlyReturn(body ast.Block) (ast.Expr, bool) {
 	return ret.Value(), true
 }
 
-func (found *Findings) containerDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
+func (found *findings) containerDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	for _, member := range decl.Members.All() {
 		switch member.Kind() {
 		case ast.KindMethod:
@@ -304,7 +304,7 @@ func (found *Findings) containerDecl(f *phpfile.File, class string, decl symbols
 	}
 }
 
-func (found *Findings) boundProperty(f *phpfile.File, p ast.Property) {
+func (found *findings) boundProperty(f *phpfile.File, p ast.Property) {
 	for _, item := range p.Items().All() {
 		bindings, ok := ast.As[ast.Array](item.Default())
 		if !ok || !slices.Contains(bindingProperties[:], f.Variable(item.Var())) {

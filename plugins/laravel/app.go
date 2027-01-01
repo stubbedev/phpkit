@@ -80,12 +80,6 @@ type App struct {
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
-	return DiscoverHeld(p, func(string) (*Findings, bool) { return nil, false }, options...)
-}
-
-// DiscoverHeld discovers like Discover and reads only the sources whose
-// findings the caller does not hold.
-func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error) {
 	fsys, autoload := p.Host.FS, p.Autoload
 	installed, err := discovery.Project{FS: fsys, Autoload: autoload, Env: p.Host.Environ.Lookup, Packages: p.Packages}.Installation()
 	if err != nil {
@@ -107,7 +101,7 @@ func DiscoverHeld(p plugins.Project, held Held, options ...Option) (*App, error)
 	if err := app.readBindings(fsys, autoload); err != nil {
 		return nil, err
 	}
-	if err := app.scan(hostfs.NewReader(fsys), p.Sources, held); err != nil {
+	if err := app.scan(hostfs.NewReader(fsys), p.Sources); err != nil {
 		return nil, err
 	}
 	if err := app.provided(fsys, autoload); err != nil {
