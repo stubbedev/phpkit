@@ -15,6 +15,10 @@ func Plugin(options ...Option) plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Extend: app.Extend, Names: names(p), Calls: app.calls(p)}, nil
+		named, err := names(p)
+		if err != nil {
+			return plugins.Facts{}, err
+		}
+		return plugins.Facts{Extend: app.Extend, Names: named, Calls: app.calls(p)}, nil
 	}, Reads: Reads}.SetUpBy(plugins.EnvironmentFiles)
 }

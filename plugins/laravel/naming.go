@@ -25,6 +25,7 @@ const (
 	langVendorDir   = "vendor"
 	frameworkLang   = "src/Illuminate/Translation/lang"
 	addLinesMethod  = "addLines"
+	packagedNames   = "laravel packaged names"
 	frameworkSource = "src/Illuminate"
 	providerFile    = "ServiceProvider" + token.TextSourceExtension
 	envExample      = ".env.example"
@@ -188,8 +189,8 @@ var takings = [...]naming.Taking{
 }
 
 // names tells where the application gives the names that its code has in strings.
-func (app *App) names(p plugins.Project, templates templateNames) naming.Names {
-	fsys, packages, routes := p.Host.FS, nameread.PackagesOf(p, app.installed.Dir), routeNames(EnvironmentOf(p), p.Autoload.Vendored)
+func (app *App) names(p plugins.Project, templates templateNames) (naming.Names, error) {
+	fsys, routes := p.Host.FS, routeNames(EnvironmentOf(p), p.Autoload.Vendored)
 	root := app.installed.Autoload.Dir()
 	config := filepath.Join(root, configDir)
 	langs := langDirs(root, app.installed)
@@ -224,13 +225,19 @@ func (app *App) names(p plugins.Project, templates templateNames) naming.Names {
 		reading(defaultMiddleware).shared().Files(naming.Middleware, true, inFramework(frameworkMiddleware)),
 		reading(coreServices).shared().Files(naming.Service, true, inFramework(frameworkApplication)),
 		reading(serviceNames).shared().Files(naming.Service, true, naming.Listing(fsys, filepath.Join(app.installed.Dir, filepath.FromSlash(frameworkSource)), providerFile)),
-		packages.Files(naming.Route, routes.shared(), packagesRoutes),
-		packages.Files(naming.Config, reading(configSet).shared(), setsConfig),
-		packages.Files(naming.Middleware, reading(middlewareNames).shared(), namesMiddleware),
-		packages.Files(naming.Ability, reading(abilityNames).shared(), namesAbilities),
-		packages.Files(naming.Service, reading(serviceNames).shared(), namesServices),
-		packages.Files(naming.Translation, reading(addedLines).shared(), addsLines),
 	}
+	packaged, err := nameread.InPackages(p, packagedNames, app.installed.Dir,
+		nameread.Packaged{Kind: naming.Route, Read: routes.shared(), May: packagesRoutes},
+		nameread.Packaged{Kind: naming.Config, Read: reading(configSet).shared(), May: setsConfig},
+		nameread.Packaged{Kind: naming.Middleware, Read: reading(middlewareNames).shared(), May: namesMiddleware},
+		nameread.Packaged{Kind: naming.Ability, Read: reading(abilityNames).shared(), May: namesAbilities},
+		nameread.Packaged{Kind: naming.Service, Read: reading(serviceNames).shared(), May: namesServices},
+		nameread.Packaged{Kind: naming.Translation, Read: reading(addedLines).shared(), May: addsLines},
+	)
+	if err != nil {
+		return naming.Names{}, err
+	}
+	named.Files = append(named.Files, packaged...)
 	for _, dir := range langs[:len(langs)-1] {
 		named.Code = append(named.Code, translations(dir).shared().Code(naming.Translation, func(path, _ string) bool { return isPHPIn(dir, path) }))
 		named.Files = append(named.Files, naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, dir, jsonExtension), Read: jsonKeys})
@@ -244,7 +251,7 @@ func (app *App) names(p plugins.Project, templates templateNames) naming.Names {
 		}},
 	)
 	named.Files = append(named.Files, templates.files(fsys)...)
-	return named
+	return named, nil
 }
 
 // saying is what a file says of names, with what is read of them in the ways of Laravel.

@@ -168,7 +168,7 @@ Levels 5, 8 and 9 are compared too, for what each level turns on. Where a tool i
 
 [What code uses](session.md#what-code-uses) has the rest. It is worked out when it is first
 asked for, by an analyzer that `Config.Lend` gives or a new one; `InspectUses` does it at
-once.
+once, and `InspectUnchecked` too, which asks no check of calls for issues.
 
 - An `Analyzer` serves one goroutine: make one for each over the same codebase.
 - `Issues()` is valid until the next call of the analyzer.

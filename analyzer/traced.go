@@ -27,7 +27,7 @@ func (r Result) traced() Result {
 	t.once.Do(func() {
 		lent := t.lend(t.in, func(a *Analyzer) {
 			arena := types.NewArena()
-			t.found = a.InspectUses(t.in, arena).inspection
+			t.found = a.InspectUnchecked(t.in, arena).inspection
 			arena.Freeze()
 		})
 		if !lent {

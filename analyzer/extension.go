@@ -458,6 +458,7 @@ type hooks struct {
 	checking       []numbered
 	ran            []int
 	ranFrom        int
+	unchecked      bool
 	names          []string
 	linked         []types.Type
 }
@@ -525,7 +526,7 @@ func (a *Analyzer) leaveCall(outer callFrame) {
 
 func (a *Analyzer) checkCall(c Call, k codex.Class, args []argument, at ast.Span) {
 	h := &a.hooks
-	if a.quiet > 0 || !h.checks.hooked(c.Kind) {
+	if a.quiet > 0 || h.unchecked || !h.checks.hooked(c.Kind) {
 		return
 	}
 	mark := len(h.checking)

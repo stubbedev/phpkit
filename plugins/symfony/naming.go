@@ -24,6 +24,7 @@ const (
 	codeUnknownRoute = "symfony-unknown-route"
 	msgUnknownRoute  = `no route has the name "%s"`
 	vendorSymfony    = "symfony"
+	packagedNames    = "symfony packaged names"
 
 	configDir       = "config"
 	translationsDir = "translations"
@@ -100,11 +101,15 @@ var takings = [...]naming.Taking{
 
 // names tells where the application gives the names that its code has in strings. Services that an
 // extension of the container adds while it is built are not among them.
-func names(p plugins.Project) naming.Names {
+func names(p plugins.Project) (naming.Names, error) {
 	fsys, root := p.Host.FS, p.Autoload.Dir()
 	config, translations := filepath.Join(root, configDir), filepath.Join(root, translationsDir)
 	own, given := naming.Listing(fsys, config, yamlExtension, ymlExtension, xmlExtension), bundled(fsys, p.Packages)
 	services, parameters, routes := namesConfigured(naming.Service), namesConfigured(naming.Parameter), routeFilesOf(p)
+	packaged, err := nameread.InPackages(p, packagedNames, p.Autoload.VendorDir()+slash+vendorSymfony, nameread.Packaged{Kind: naming.Route, Read: ownRouters, May: mentionsRouter})
+	if err != nil {
+		return naming.Names{}, err
+	}
 	return naming.Names{
 		Takers: naming.Takers(takings[:]),
 		Adding: []string{methodContext},
@@ -115,24 +120,23 @@ func names(p plugins.Project) naming.Names {
 			configuredNames(naming.Service).Code(naming.Service, configuresServices),
 			configuredNames(naming.Parameter).Code(naming.Parameter, configuresServices),
 		},
-		Files: []naming.Files{
+		Files: append(packaged,
 			services.Files(naming.Service, false, own),
 			parameters.Files(naming.Parameter, false, own),
 			services.Files(naming.Service, true, given),
 			parameters.Files(naming.Parameter, true, given),
 			nameread.Reader(routes.read).Files(naming.Route, false, routes.list),
-			nameread.PackagesOf(p, p.Autoload.VendorDir()+slash+vendorSymfony).Files(naming.Route, ownRouters, mentionsRouter),
-			{Kind: naming.Translation, List: naming.Listing(fsys, translations, yamlExtension, ymlExtension), Read: inYAML(func(doc yaml.Node, add naming.Add) { messages(token.TextNone, doc, add) })},
-			{Kind: naming.Translation, List: naming.Listing(fsys, translations, xliffExtension, xliffLongExtension), Read: xliffSources},
-			{Kind: naming.Environment, List: func() ([]string, error) {
+			naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, translations, yamlExtension, ymlExtension), Read: inYAML(func(doc yaml.Node, add naming.Add) { messages(token.TextNone, doc, add) })},
+			naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, translations, xliffExtension, xliffLongExtension), Read: xliffSources},
+			naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
 				found, err := fs.Glob(fsys, hostfs.Name(filepath.Join(root, plugins.EnvironmentFiles)))
 				for i, path := range found {
 					found[i] = filepath.Join(root, filepath.Base(path))
 				}
 				return found, err
 			}, Read: naming.Variables},
-		},
-	}
+		),
+	}, nil
 }
 
 func inYAML(read func(yaml.Node, naming.Add)) func(string, naming.Text, naming.Add) error {

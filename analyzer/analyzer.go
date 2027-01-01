@@ -403,6 +403,13 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 // InspectUses is Inspect for a caller that is going to ask what the code uses.
 func (a *Analyzer) InspectUses(in Input, dst *types.Arena) Result { return a.inspect(in, dst, true) }
 
+// InspectUnchecked is InspectUses for a caller that leaves the issues alone: no CallCheckExtension is asked.
+func (a *Analyzer) InspectUnchecked(in Input, dst *types.Arena) Result {
+	a.hooks.unchecked = true
+	defer func() { a.hooks.unchecked = false }()
+	return a.InspectUses(in, dst)
+}
+
 // Unsettled tells how often a loop, or a jump back, of the files analysed so far still changed what
 // is known after its last round. Variables whose types it changed hold any value of their kinds then.
 func (a *Analyzer) Unsettled() int { return a.unsettled }

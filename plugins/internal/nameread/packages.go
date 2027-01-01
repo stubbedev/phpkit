@@ -1,12 +1,11 @@
 package nameread
 
 import (
-	"io/fs"
+	"errors"
 	"sync"
 
 	memory "github.com/stubbedev/memory-go"
 
-	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/plugins"
@@ -15,73 +14,78 @@ import (
 
 const packagedGrain = 64
 
-// Packages finds the files of the packages that may give names, by what they mention. All are read
-// once, when the first of them is asked for: packages do not change meanwhile.
-type Packages struct {
-	fsys     fs.FS
-	autoload *composer.Autoload
-	may      map[naming.Kind]func(path, src string) bool
-	read     func() (map[naming.Kind][]string, error)
+// Packaged are the names of a kind that files of packages give.
+type Packaged struct {
+	Kind naming.Kind
+	Read Reading
+	// May tells by what a file mentions whether it may give some. It follows from the file alone.
+	May func(path, src string) bool
 }
 
-// PackagesOf gives those of a project, without the files in one directory.
-func PackagesOf(p plugins.Project, without string) *Packages {
+// InPackages gives the files of the packages of a project that may give names and what these include, but for the files in one
+// directory. It looks for them at once and keeps what it finds in a file by the name of who asks, so that none is looked
+// into again before it changes.
+func InPackages(p plugins.Project, by, without string, of ...Packaged) ([]naming.Files, error) {
 	var paths []string
 	for _, path := range p.Sources {
 		if _, shipped := hostfs.Within(without, path); !shipped && p.Autoload.Vendored(path) {
 			paths = append(paths, path)
 		}
 	}
-	of := &Packages{fsys: p.Host.FS, autoload: p.Autoload, may: map[naming.Kind]func(path, src string) bool{}}
-	of.read = sync.OnceValues(func() (map[naming.Kind][]string, error) { return of.scan(paths) })
-	return of
+	may, err := mayGive(hostfs.NewReader(p.Host.FS), by, paths, of)
+	if err != nil {
+		return nil, err
+	}
+	files := make([]naming.Files, len(of))
+	for i, one := range of {
+		reader := one.Read.Beside(p.Host.FS, p.Autoload)
+		files[i] = reader.Files(one.Kind, true, sync.OnceValues(func() ([]string, error) { return reader.Including(p.Host.FS, may[i]) }))
+	}
+	return files, nil
 }
 
-func (p *Packages) scan(paths []string) (map[naming.Kind][]string, error) {
-	kinds, errs := make([][]naming.Kind, len(paths)), make([]error, len(paths))
-	files := hostfs.NewReader(p.fsys)
-	parallel.For(len(paths), packagedGrain, func(w int) func(int) {
-		r := files
-		if w > 0 {
-			r = files.Clone()
+// mayGive gives for each of some names the files that may give them. What is kept of a file are the places of those.
+func mayGive(files *hostfs.Reader, by string, paths []string, of []Packaged) ([][]string, error) {
+	gives, errs := make([][]byte, len(paths)), make([]error, len(paths))
+	var unknown []int
+	for i, path := range paths {
+		known := false
+		if gives[i], known = files.Known(path, by); !known && !files.Passed(path) {
+			unknown = append(unknown, i)
 		}
-		return func(i int) {
-			if _, err := r.Pick(paths[i], func(src []byte) bool {
-				for kind, may := range p.may {
-					if may(paths[i], memory.BorrowString(src)) {
-						kinds[i] = append(kinds[i], kind)
+	}
+	parallel.For(len(unknown), packagedGrain, func(w int) func(int) {
+		own := files
+		if w > 0 {
+			own = files.Clone()
+		}
+		return func(at int) {
+			i := unknown[at]
+			if _, err := own.Pick(paths[i], func(src []byte) bool {
+				for n, one := range of {
+					if one.May(paths[i], memory.BorrowString(src)) {
+						gives[i] = append(gives[i], byte(n))
 					}
 				}
-				return len(kinds[i]) > 0
+				return len(gives[i]) > 0
 			}); err != nil {
 				errs[i] = hostfs.ReadError(paths[i], err)
 			}
-			if len(kinds[i]) > 0 {
-				r.Took(paths[i])
-			}
 		}
 	})
-	found := map[naming.Kind][]string{}
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	may := make([][]string, len(of))
 	for i, path := range paths {
-		if errs[i] != nil {
-			return nil, errs[i]
+		files.Found(path, by, gives[i])
+		if len(gives[i]) == 0 {
+			continue
 		}
-		for _, kind := range kinds[i] {
-			found[kind] = append(found[kind], path)
+		files.Took(path)
+		for _, n := range gives[i] {
+			may[n] = append(may[n], path)
 		}
 	}
-	return found, nil
-}
-
-// Files gives those with names of a kind, of the packages that may have some, and what these include.
-func (p *Packages) Files(kind naming.Kind, read Reading, may func(path, src string) bool) naming.Files {
-	p.may[kind] = may
-	reader := read.Beside(p.fsys, p.autoload)
-	return reader.Files(kind, true, sync.OnceValues(func() ([]string, error) {
-		all, err := p.read()
-		if err != nil {
-			return nil, err
-		}
-		return reader.Including(p.fsys, all[kind])
-	}))
+	return may, nil
 }

@@ -22,6 +22,10 @@ func Plugin(options ...Option) plugins.Plugin {
 		if err != nil {
 			return plugins.Facts{}, err
 		}
-		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: app.directives.Declarations()}}, Extend: app.Extend, Names: app.names(p, app.templating), Templates: templates, Calls: app.calls(), Told: app.told()}, nil
+		names, err := app.names(p, app.templating)
+		if err != nil {
+			return plugins.Facts{}, err
+		}
+		return plugins.Facts{Declared: []plugins.Source{{Path: discovery.Path, Src: aliases.Source()}, {Path: blade.Path, Src: app.directives.Declarations()}}, Extend: app.Extend, Names: names, Templates: templates, Calls: app.calls(), Told: app.told()}, nil
 	}, Reads: Reads}.SetUpBy(plugins.EnvironmentFiles)
 }
