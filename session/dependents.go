@@ -3,6 +3,7 @@ package session
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -169,11 +170,14 @@ func (l *fileUses) readStrings(ctx context.Context) error {
 		if ctx.Err() != nil {
 			return named{err: ctx.Err()}
 		}
-		seen, err := l.g.s.InspectUses(paths[i])
-		if err != nil {
-			return named{err: err}
-		}
-		l.g.reading(paths[i], func(in *codex.Codebase) { found.uses = l.named(seen, in, paths[i]) })
+		l.g.reading(paths[i], func(in *codex.Codebase) {
+			f, err := l.g.s.file(paths[i])
+			if err != nil {
+				found.err = fmt.Errorf(errSource, paths[i], err)
+				return
+			}
+			found.uses = l.named(f, in)
+		})
 		return found
 	}, func(i int, found named) {
 		failed = cmp.Or(failed, found.err)
@@ -189,15 +193,17 @@ func (l *fileUses) readStrings(ctx context.Context) error {
 	return failed
 }
 
-func (l *fileUses) named(seen Inspection, in Declarations, path string) (found []inward) {
+func (l *fileUses) named(f *file, in Declarations) (found []inward) {
+	tree, _ := f.read()
+	src := f.body.text()
 	add := func(n ast.Node, to Code) {
-		if to.Path != path {
-			found = append(found, inward{from: CodeAt(seen.Scan, n.Span().Start), path: path, to: to, node: n.ID(), at: n.Span(), certainty: ByName})
+		if to.Path != f.path {
+			found = append(found, inward{from: CodeAt(f.scan, n.Span().Start), path: f.path, to: to, node: n.ID(), at: n.Span(), certainty: ByName})
 		}
 	}
-	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
 		if n.Kind() == ast.KindLiteral {
-			text, _ := lexer.Unquote(n.Span().Text(seen.Src))
+			text, _ := lexer.Unquote(n.Span().Text(src))
 			class, _, _ := strings.Cut(lexer.TrimLeadingSeparator(text), token.TextDoubleColon)
 			if class == token.TextNone || !lexer.IsLabelChar(class[0]) {
 				return true
@@ -207,9 +213,9 @@ func (l *fileUses) named(seen Inspection, in Declarations, path string) (found [
 			}
 			return true
 		}
-		for _, kind := range l.g.s.renders.mayRender(n, seen.Src) {
+		for _, kind := range l.g.s.renders.mayRender(n, src) {
 			for _, arg := range argsOf(n).All() {
-				text, ok := ast.StringValue(arg.Value(), seen.Src)
+				text, ok := ast.StringValue(arg.Value(), src)
 				if !ok {
 					continue
 				}
@@ -289,11 +295,20 @@ func (d *dependents) add(use inward, by int, why analyzer.Unknown) {
 
 // CodeAt gives the code of an analysed file that an offset is in.
 func (s *Session) CodeAt(path string, offset uint32) (Code, error) {
-	seen, err := s.Inspect(path)
-	if err != nil {
-		return Code{}, err
+	if src, ok := s.written(path); ok {
+		read, err := s.templates.declare(path, src)
+		if err != nil {
+			return Code{}, fmt.Errorf(errSource, path, err)
+		}
+		return CodeAt(read.Scan, offset), nil
 	}
-	return CodeAt(seen.Scan, offset), nil
+	s.gate.read()
+	defer s.gate.leave()
+	f, err := s.file(path)
+	if err != nil {
+		return Code{}, fmt.Errorf(errSource, path, err)
+	}
+	return CodeAt(f.scan, offset), nil
 }
 
 // Named gives what a text names as code does: Class::method, Class::$property, Class::CONSTANT, and a
