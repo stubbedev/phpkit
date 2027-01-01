@@ -14,13 +14,18 @@ import (
 )
 
 const (
-	largeCases    = "largecode.txt"
-	largeIncluded = "included.php"
-	patternCases  = "manypatterns.txt"
-	manyPatterns  = 400
-	errLarge      = "with %d repetitions %s is %s, want %s"
-	errNoneDumped = "nothing is dumped"
-	errPatterns   = "%d of %d patterns are still held after the file"
+	largeCases       = "largecode.txt"
+	largeIncluded    = "included.php"
+	unlikeUsers      = 10
+	alikeUsers       = 100
+	manyStandInCases = "manystandins.txt"
+	laterUserFile    = "userslater@.php"
+	patternCases     = "manypatterns.txt"
+	manyPatterns     = 400
+	errLarge         = "with %d repetitions %s is %s, want %s"
+	errNoneDumped    = "nothing is dumped"
+	errStoodIn       = "the method is read %d times for %d users and %d times for %d"
+	errPatterns      = "%d of %d patterns are still held after the file"
 )
 
 // TestLargeCodeIsKnownAsSmallCodeIs has bodies, classes and included files of any size.
@@ -58,6 +63,36 @@ func dumpedExpr(f codextest.File) (dumped ast.Expr, found bool) {
 		return !found
 	})
 	return dumped, found
+}
+
+// TestStandInsAreFoundBehindUnlikeUsers has more users that are all unlike than are sought among at first.
+func TestStandInsAreFoundBehindUnlikeUsers(t *testing.T) {
+	for _, c := range casefile.Fixed(t, manyStandInCases, 4) {
+		t.Run(c[0], func(t *testing.T) {
+			read := func(alike int) int {
+				b := codextest.NewBuilder(t, nil, token.PHP84)
+				files := []codextest.File{b.Add(growthSource, c[1])}
+				for i := range unlikeUsers + alike {
+					name, user := userFile, c[2]
+					if i >= unlikeUsers {
+						name, user = laterUserFile, c[3]
+					}
+					files = append(files, b.Add(casefile.Numbered(name, i), casefile.Numbered(user, i)))
+				}
+				cfg := twinsConfig(analyzer.Extensions{})
+				calls := 0
+				cfg.Extenders = []analyzer.Extender{counting(&calls)}
+				cfg.Load, cfg.Asked = codextest.Loader(t, files), func(analyzer.Asked) {}
+				analyzer.New(b.Codebase, cfg).File(files[0].Input())
+				return calls
+			}
+			few, many := read(alikeUsers), read(straightScale*alikeUsers)
+			t.Logf(errStoodIn, few, unlikeUsers+alikeUsers, many, unlikeUsers+straightScale*alikeUsers)
+			if few == 0 || many > few {
+				t.Errorf(errStoodIn, few, unlikeUsers+alikeUsers, many, unlikeUsers+straightScale*alikeUsers)
+			}
+		})
+	}
 }
 
 // TestAllPatternsOfAFileAreHeld has none parsed twice, which each round of a loop would else do.

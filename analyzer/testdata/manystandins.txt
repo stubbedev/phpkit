@@ -1,0 +1,3 @@
+# name trait unlike alike: @ is the number of a user, each in its own file. No two of the first are alike, and the method of the trait makes one call that is counted
+constants `<?php namespace Growth; class A { public function g(): int { return 1; } } trait T { public function f(): int { (new A)->g(); return strlen(self::K); } }` `<?php class A@ { use \Growth\T; const K = @; }` `<?php class B@ { use \Growth\T; const K = 0; }`
+properties `<?php namespace Growth; class A { public function g(): int { return 1; } } trait T { public function f(): int { (new A)->g(); return strlen($this->p); } }` `<?php class A@ { use \Growth\T; protected int|A@ $p = @; }` `<?php class B@ { use \Growth\T; protected int $p = 0; }`

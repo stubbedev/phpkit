@@ -12,9 +12,13 @@ import (
 // answers to all that the analysis of a method asked about it, whatever else they declare. The method
 // is analysed for two such users, which have to give the same, before the others take that over.
 
-// mostStandIns is for how many users a method is analysed in search of two that have the same
-// answers. Beyond that it is analysed for each.
-const mostStandIns = 6
+const (
+	// standInsSoughtFirst are the first users in a row for which a method is analysed in search of two
+	// that have the same answers. Where these are all unlike, one more is looked at each time that
+	// there were standInsSoughtAfter times as many users, which costs little however many there are.
+	standInsSoughtFirst = 6
+	standInsSoughtAfter = 2
+)
 
 // standIns are those of the methods of a trait for its users. Group gives for each user the
 // methods of those that it is Kindred with, or noGroup, and sighted tells whether the user at hand was
@@ -39,7 +43,8 @@ type standIn struct {
 	method    ast.NodeID
 	shared    bool
 	trusted   bool
-	tries     int
+	turns     int
+	due       int
 	class     codex.Class
 	testimony codex.Testimony
 	asks      []twinAsk
@@ -137,7 +142,7 @@ func (a *Analyzer) standInMethod(k, trait codex.Class, m ast.Method) {
 	case s.trusted && alike:
 		a.takeIssues(s.gave, in.renamed(a.arena, s.class))
 		return
-	case s.trusted:
+	case s.trusted, !alike && !s.seeks():
 		a.method(k, trait, m)
 		return
 	}
@@ -148,8 +153,16 @@ func (a *Analyzer) standInMethod(k, trait codex.Class, m ast.Method) {
 		s.trusted = s.class == k && sameIssues(a.issues[before.gave.from:before.gave.to], a.issues[s.gave.from:s.gave.to], in.renamed(a.arena, before.class), &back)
 		s.shared = s.trusted
 	}
-	s.tries++
-	s.shared = s.shared && (s.trusted || s.tries < mostStandIns)
+}
+
+// seeks tells whether it is the turn of a user to be the one that others are compared with.
+func (s *standIn) seeks() bool {
+	s.turns++
+	if s.turns > standInsSoughtFirst && s.turns < s.due {
+		return false
+	}
+	s.due = standInsSoughtAfter * s.turns
+	return true
 }
 
 // testify analyses a method for the user at hand and keeps what that asked about it. Nobody
