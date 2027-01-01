@@ -321,12 +321,13 @@ func (in *inwardEdges) openOf(name string) iter.Seq[edgeID] {
 	return in.standing(all, in.since.at(in.since.named[name]))
 }
 
-// openTo gives the uses of what is not all known that are of no one name and that may be of what is asked for.
-func (in *inwardEdges) openTo(may func(analyzer.Use) bool) iter.Seq[edgeID] {
+// openTo gives the uses of what is not all known that are of no one name and that may be of what is
+// asked for. Those that say the same are asked about once, with the first of them.
+func (in *inwardEdges) openTo(may func(first edgeID, use analyzer.Use) bool) iter.Seq[edgeID] {
 	of := func(o *openEdges) iter.Seq[edgeID] {
 		return func(yield func(edgeID) bool) {
 			for _, uses := range o.unnamed {
-				if !may(uses.use) {
+				if !may(o.open[uses.in[0]], uses.use) {
 					continue
 				}
 				for id := range o.at(uses.in) {

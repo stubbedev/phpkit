@@ -420,14 +420,20 @@ func (n *nearest) targets(number uint32) []target {
 	return targets
 }
 
-// Open gives the places that may use the steps, in the order of these.
-func (c Callers) Open() iter.Seq[Unresolved] {
+// Open gives the places that may use the steps, in the order of these. One that may use several comes with each.
+func (c Callers) Open() iter.Seq[Unresolved] { return c.open((*openFor).again) }
+
+// NearestOpen is Open with each place only for the nearest of the steps that it may use.
+func (c Callers) NearestOpen() iter.Seq[Unresolved] { return c.open((*openFor).next) }
+
+func (c Callers) open(of func(*openFor, Symbol) []edgeID) iter.Seq[Unresolved] {
 	return func(yield func(Unresolved) bool) {
+		open := &openFor{usage: c.u}
 		for to, step := range c.Steps {
 			if step.Beyond {
 				continue
 			}
-			for _, id := range c.u.mayUse(step.Symbol) {
+			for _, id := range of(open, step.Symbol) {
 				use := c.u.inward(id)
 				if !yield(Unresolved{Path: use.from.Path, Span: use.at, From: use.from, To: to, Node: use.node, Use: use.open}) {
 					return

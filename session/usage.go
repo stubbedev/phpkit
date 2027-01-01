@@ -3,7 +3,6 @@ package session
 import (
 	"cmp"
 	"context"
-	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
@@ -91,26 +90,68 @@ func mayHave(in Declarations, class string, of Symbol) (may, known bool) {
 	return slices.ContainsFunc(heirs, func(heir codex.Class) bool { return heir.Extends(k.Name()) && has(heir) }), true
 }
 
-// mayUse gives the uses of what is not all known that may be of a symbol, by file and in the order of its code.
-func (u *usage) mayUse(of Symbol) []edgeID {
-	open := slices.Collect(u.into.openTo(func(use analyzer.Use) bool { return u.mayBe(use, of) }))
-	for _, name := range namesFor(of) {
-		open = slices.AppendSeq(open, u.namedUses(name, of))
-	}
-	slices.SortFunc(open, func(x, y edgeID) int {
-		return cmp.Or(cmp.Compare(u.codes.path(u.edges.at(x).from), u.codes.path(u.edges.at(y).from)), cmp.Compare(x, y))
-	})
-	return open
+// openFor gives the uses of what is not all known that may be of symbols that are asked for one after the other, each use
+// for the first of them.
+type openFor struct {
+	*usage
+	// given has those that were, and whole the first of each of the openUses that all were.
+	given edgeSet
+	whole edgeSet
+	found []edgeID
 }
 
-func (u *usage) namedUses(name string, of Symbol) iter.Seq[edgeID] {
-	return func(yield func(edgeID) bool) {
-		for id := range u.into.openOf(name) {
-			if u.mayBe(u.uses.all[u.edges.at(id).to], of) && !yield(id) {
-				return
+// next gives those for a symbol by file and in the order of its code, until it is asked for the next.
+func (o *openFor) next(of Symbol) []edgeID {
+	o.found = o.found[:0]
+	for id := range o.into.openTo(func(first edgeID, use analyzer.Use) bool {
+		return !o.whole.has(first) && o.mayBe(use, of) && o.whole.add(first)
+	}) {
+		o.take(id)
+	}
+	for _, name := range namesFor(of) {
+		for id := range o.into.openOf(name) {
+			if !o.given.has(id) && o.mayBe(o.uses.all[o.edges.at(id).to], of) {
+				o.take(id)
 			}
 		}
 	}
+	slices.SortFunc(o.found, func(x, y edgeID) int {
+		return cmp.Or(cmp.Compare(o.codes.path(o.edges.at(x).from), o.codes.path(o.edges.at(y).from)), cmp.Compare(x, y))
+	})
+	return o.found
+}
+
+// again is next for a symbol that is asked for by itself, with those that were given before.
+func (o *openFor) again(of Symbol) []edgeID {
+	clear(o.given)
+	clear(o.whole)
+	return o.next(of)
+}
+
+func (o *openFor) take(id edgeID) {
+	if o.given.add(id) {
+		o.found = append(o.found, id)
+	}
+}
+
+// edgeSet is a set of edges, with a bit for each up to the last that is in it.
+type edgeSet []uint64
+
+func (s edgeSet) has(id edgeID) bool {
+	at := int(id / 64)
+	return at < len(s) && s[at]&(1<<(id%64)) != 0
+}
+
+// add tells whether the edge was not in the set.
+func (s *edgeSet) add(id edgeID) bool {
+	if s.has(id) {
+		return false
+	}
+	if at := int(id / 64); at >= len(*s) {
+		*s = append(*s, make([]uint64, at+1-len(*s))...)
+	}
+	(*s)[id/64] |= 1 << (id % 64)
+	return true
 }
 
 func (u *usage) mayBe(use analyzer.Use, of Symbol) bool {

@@ -33,6 +33,13 @@ func arrivalTexts(arrivals iter.Seq[session.Arrival]) (lines []string) {
 	return lines
 }
 
+func openTexts(uses iter.Seq[session.Unresolved]) (lines []string) {
+	for open := range uses {
+		lines = append(lines, fmt.Sprintf(openText, open.Path, open.Span, open.To, open.Use))
+	}
+	return lines
+}
+
 func withoutCount(uses iter.Seq2[session.Arrival, int]) iter.Seq[session.Arrival] {
 	return func(yield func(session.Arrival) bool) {
 		for a := range uses {
@@ -64,6 +71,23 @@ func TestNearestUsesAreThoseOfTheSteps(t *testing.T) {
 			if given+left != len(steps) {
 				t.Errorf(errNearestMiscount, path, given, left, len(steps))
 			}
+			nearest := map[session.Unresolved]int{}
+			wanted := func(yield func(session.Unresolved) bool) {
+				for open := range found.Open() {
+					of := open
+					of.To = 0
+					if first, known := nearest[of]; known && first != open.To {
+						continue
+					}
+					nearest[of] = open.To
+					if !yield(open) {
+						return
+					}
+				}
+			}
+			if open, want := openTexts(found.NearestOpen()), openTexts(wanted); !slices.Equal(open, want) {
+				t.Errorf(errNearestDiffers, path, only(open, want), only(want, open))
+			}
 		}
 	})
 }
@@ -84,10 +108,7 @@ func nearestText(t *testing.T, g *session.Graph, asked [][]session.Code) (lines 
 			uses = append(uses, fmt.Sprintf(moreText, fmt.Sprintf(arrivalText, a.From, a.To, a.Path, a.Span, a.Node, a.Certainty, a.By, a.Kind, a.On), more))
 		}
 		slices.Sort(uses)
-		lines = append(append(lines, uses...), arrivalTexts(found.Arrivals())...)
-		for open := range found.Open() {
-			lines = append(lines, fmt.Sprintf(openText, open.Path, open.Span, open.To, open.Use))
-		}
+		lines = append(append(append(lines, uses...), arrivalTexts(found.Arrivals())...), openTexts(found.Open())...)
 	}
 	return lines
 }

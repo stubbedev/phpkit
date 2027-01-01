@@ -3,7 +3,6 @@ package session
 import (
 	"cmp"
 	"context"
-	"iter"
 	"slices"
 	"strings"
 
@@ -44,7 +43,7 @@ func (g *Graph) Dependents(ctx context.Context, through func(Code) bool, paths .
 		}
 		g.fileUses = &l
 	}
-	d := dependents{fileUses: g.fileUses, open: slices.Clone(g.into.unnamed), seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[uint32][]edgeID{}}
+	d := dependents{fileUses: g.fileUses, open: openFor{usage: &g.usage}, seen: map[Code]struct{}{}, whole: map[string]struct{}{}, left: map[uint32][]edgeID{}}
 	for _, path := range paths {
 		d.take(path, len(d.found))
 	}
@@ -82,8 +81,8 @@ type fileUses struct {
 
 type dependents struct {
 	*fileUses
-	// open are the unknown uses that lead nowhere yet.
-	open  []openUses
+	// open gives the unknown uses that led nowhere yet.
+	open  openFor
 	found []Dependent
 	seen  map[Code]struct{}
 	whole map[string]struct{}
@@ -255,24 +254,10 @@ func (d *dependents) follow(path string, by int) {
 		d.add(use, by, 0)
 	}
 	for _, code := range codeIn(path, d.files[path]) {
-		d.open = slices.DeleteFunc(d.open, func(uses openUses) bool {
-			leads := d.g.mayBe(uses.use, code.Symbol)
-			if leads {
-				d.adds(d.g.into.at(uses.in), by)
-			}
-			return leads
-		})
-		for _, name := range namesFor(code.Symbol) {
-			d.adds(d.g.namedUses(name, code.Symbol), by)
+		for _, id := range d.open.next(code.Symbol) {
+			use := d.g.inward(id)
+			d.add(use, by, use.open.Why)
 		}
-	}
-}
-
-// adds adds uses of what is not all known.
-func (d *dependents) adds(open iter.Seq[edgeID], by int) {
-	for id := range open {
-		use := d.g.inward(id)
-		d.add(use, by, use.open.Why)
 	}
 }
 
