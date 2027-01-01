@@ -1,0 +1,8 @@
+# Changes of a shop of Magento, where classes are made on demand, of which the first is used afterwards.
+app/code/Vendor/Shop/Controller/Save.php "private Orders $orders)" "private Orders $orders, private \\Vendor\\Shop\\Model\\OrdersFactory $made, private \\Vendor\\Shop\\Plugin\\Audit\\Proxy $audit, private \\Vendor\\Shop\\Model\\LaterFactory $later)"
+app/code/Vendor/Shop/Controller/Save.php "$this->orders->save(1)" "$this->made->create()->save(1)"
+app/code/Vendor/Shop/Observer/Saved.php "class Saved" "function aside(): void\n{\n}\n\nclass Saved"
+app/code/Vendor/Shop/Model/Orders.php "save(int $id): int" "save(int $id): string"
+app/code/Vendor/Shop/Plugin/Audit.php "public function never(): void" "public function never(): int"
+app/code/Vendor/Shop/Observer/Saved.php "class Saved" "interface Later\n{\n}\n\nclass Saved"
+app/code/Vendor/Shop/Observer/Saved.php "namespace Vendor\\Shop\\Observer;" "namespace Vendor\\Shop\\Model;"

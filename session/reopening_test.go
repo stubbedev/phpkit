@@ -62,6 +62,8 @@ const (
 	passingFound         = "testdata/passing.txt"
 	checkingSteps        = "checkingsteps.txt"
 	checkingFound        = "testdata/checking.txt"
+	supplyingSteps       = "supplyingsteps.txt"
+	supplyingFound       = "testdata/supplying.txt"
 	twigKeptSteps        = "twigkeptsteps.txt"
 	twigMadeSteps        = "twigmadesteps.txt"
 	errNoStep            = "%s has no %s"
@@ -314,6 +316,7 @@ func TestReopenedProjectsAnalyseWhatRestsOnSteps(t *testing.T) {
 	for _, c := range []struct{ project, steps, found string }{
 		{twigProject, passingSteps, passingFound},
 		{routedProject, checkingSteps, checkingFound},
+		{magentoProject, supplyingSteps, supplyingFound},
 	} {
 		t.Run(c.steps, func(t *testing.T) {
 			r := reopeningCopy(t, c.project)

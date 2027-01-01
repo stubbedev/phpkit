@@ -1,6 +1,7 @@
 package project
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"maps"
@@ -52,6 +53,14 @@ type supplies struct {
 	byPath map[string]string
 	// read stays while other files change, as the source may give the same again.
 	read map[string]*reading
+	// asked has what was given for each name, by its key, until SuppliedAnew finds something else.
+	asked map[string]suppliedAnswer
+}
+
+// suppliedAnswer is what the source gave for a name, with nil for one of which it gives no class.
+type suppliedAnswer struct {
+	name, path string
+	*reading
 }
 
 // SupplyClasses asks s for the classes that no file declares, and has their files read by r too,
@@ -59,7 +68,7 @@ type supplies struct {
 func (x *Index) SupplyClasses(s ClassSource, r SuppliedReader) {
 	x.supply.mu.Lock()
 	defer x.supply.mu.Unlock()
-	x.supply.source, x.supply.reader, x.supply.read = s, r, nil
+	x.supply.source, x.supply.reader, x.supply.read, x.supply.asked = s, r, nil, nil
 	x.supply.forget()
 }
 
@@ -71,21 +80,86 @@ func (x *Index) forgetSupplied() {
 	x.supply.forget()
 }
 
-// SuppliedClass is a class that SupplyClasses made for somebody who asked for it.
+// SuppliedClass is a class that SupplyClasses made for somebody who asked for it, or the name of one that it does not make,
+// without a path.
 type SuppliedClass struct{ Name, Path, Src string }
 
-// SuppliedClasses gives the classes that were made so far, sorted by name.
+// SuppliedClasses gives what was asked for so far, sorted by name.
 func (x *Index) SuppliedClasses() []SuppliedClass {
 	x.supply.mu.Lock()
 	defer x.supply.mu.Unlock()
 	var made []SuppliedClass
-	for _, one := range x.supply.byName {
+	for _, one := range x.supply.asked {
+		class := SuppliedClass{Name: one.name}
 		if one.reading != nil {
-			made = append(made, SuppliedClass{one.decl.Symbol.Name(), one.decl.Path, one.src})
+			class.Path, class.Src = one.path, one.src
 		}
+		made = append(made, class)
 	}
 	slices.SortFunc(made, func(a, b SuppliedClass) int { return strings.Compare(a.Name, b.Name) })
 	return made
+}
+
+// SuppliedVersion is a class file that SupplyClasses made, or one without a table where it makes none.
+type SuppliedVersion struct {
+	Table *symbols.Table
+	File  SuppliedFile
+}
+
+func (a suppliedAnswer) version() SuppliedVersion {
+	if a.reading == nil {
+		return SuppliedVersion{}
+	}
+	return SuppliedVersion{a.table, a.file}
+}
+
+// SuppliedChange is what was given to who asked for a class that no file declares, and what would be given now.
+type SuppliedChange struct {
+	Path    string
+	Was, Is SuppliedVersion
+}
+
+// SuppliedAnew gives what was asked for and would be given otherwise now, sorted by name. That is then what was given. A class that
+// a file came to declare is told of with that.
+func (x *Index) SuppliedAnew() []SuppliedChange {
+	s := &x.supply
+	s.mu.Lock()
+	asked := maps.Clone(s.asked)
+	s.mu.Unlock()
+	var changes []SuppliedChange
+	for _, key := range slices.Sorted(maps.Keys(asked)) {
+		was := asked[key]
+		now := suppliedAnswer{name: was.name}
+		if d, found := x.Class(was.name); found {
+			read, supplied := x.suppliedAt(d.Path)
+			if !supplied {
+				continue
+			}
+			now.path, now.reading = d.Path, read
+		}
+		if now == was {
+			continue
+		}
+		changes = append(changes, SuppliedChange{cmp.Or(now.path, was.path), was.version(), now.version()})
+		s.mu.Lock()
+		s.asked[key] = now
+		s.mu.Unlock()
+	}
+	return changes
+}
+
+// SuppliedFiles gives what the reader made of the classes that were given to somebody, in no order.
+func (x *Index) SuppliedFiles() []SuppliedFile {
+	s := &x.supply
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var files []SuppliedFile
+	for _, one := range s.asked {
+		if one.reading != nil {
+			files = append(files, one.file)
+		}
+	}
+	return files
 }
 
 // Supplied gives the source of a class file that SupplyClasses made.
@@ -132,6 +206,12 @@ func (x *Index) supplied(name string) (Decl[symbols.ClassSymbol], bool) {
 		s.byName, s.byPath = map[string]suppliedClass{}, map[string]string{}
 	}
 	s.byName[string(key)] = got
+	if _, before := s.asked[string(key)]; !before {
+		if s.asked == nil {
+			s.asked = map[string]suppliedAnswer{}
+		}
+		s.asked[string(key)] = suppliedAnswer{strings.Clone(name), got.decl.Path, got.reading}
+	}
 	if got.reading != nil {
 		s.byPath[hostfs.Key(got.decl.Path)] = string(key)
 	}

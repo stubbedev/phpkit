@@ -146,8 +146,9 @@ func (f *File) kin() (held []kin) {
 
 // lineage tells of all classes on which others they are built, and which names stand for others.
 type lineage struct {
-	held     [2]heirs
-	standing []kin
+	held [2]heirs
+	// beside are those that are of no file, as of the names that stand for others and of the classes that are supplied on demand.
+	beside []kin
 }
 
 func (c *declarations) lineageOf() lineage {
@@ -160,7 +161,14 @@ func (c *declarations) lineageOf() lineage {
 			}
 		}
 	}
-	return lineage{[...]heirs{c.declared.heirsOf(c.files), c.builtinHeirs()}, c.standing}
+	beside := c.standing
+	if c.supplying {
+		beside = slices.Clip(beside)
+		for _, supplied := range c.index.SuppliedFiles() {
+			beside = append(beside, supplied.(*File).kin()...)
+		}
+	}
+	return lineage{[...]heirs{c.declared.heirsOf(c.files), c.builtinHeirs()}, beside}
 }
 
 // under gives those that are built on a class.
@@ -173,7 +181,7 @@ func (l lineage) under(class ask) iter.Seq[kin] {
 				}
 			}
 		}
-		for _, k := range l.standing {
+		for _, k := range l.beside {
 			if k.above == class && !yield(k) {
 				return
 			}
@@ -183,7 +191,7 @@ func (l lineage) under(class ask) iter.Seq[kin] {
 
 // all gives all of it.
 func (l lineage) all() []kin {
-	all := slices.Clone(l.standing)
+	all := slices.Clone(l.beside)
 	for _, held := range l.held {
 		for _, k := range held.all {
 			all = append(all, ClassLike{held.files[k.file], k.class}.kin(k.above, k.as))

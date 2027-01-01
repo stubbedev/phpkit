@@ -305,6 +305,8 @@ type restoredFiles struct {
 	at       map[string]uint32
 	versions []codex.FileVersion
 	broken   []packedLines
+	// asked are the classes that somebody asked for and no file declares, and supplied those of them that there are.
+	asked    []storedSupply
 	supplied map[string]storedSupply
 	order    []uint32
 }
@@ -329,10 +331,13 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 		broken[i] = cut(&lines, of.lines)
 	}
 	supplied := map[string]storedSupply{}
-	for _, of := range restore[storedSupply](r) {
-		supplied[token.ToLowerASCII(names[of.class])] = of
+	asked := restore[storedSupply](r)
+	for _, of := range asked {
+		if names[of.path] != token.TextNone {
+			supplied[token.ToLowerASCII(names[of.class])] = of
+		}
 	}
-	return &restoredFiles{names: names, all: files, versions: versions, broken: broken, supplied: supplied, order: restore[uint32](r)}, nil
+	return &restoredFiles{names: names, all: files, versions: versions, broken: broken, asked: asked, supplied: supplied, order: restore[uint32](r)}, nil
 }
 
 func (f *restoredFiles) find() {
@@ -368,18 +373,20 @@ func (f *restoredFiles) supply(name string) (path, src string, ok bool) {
 // supplyAgain has the plugins serve the classes that no file declares, and tells whether those that somebody asked for are as they were.
 func (f *restoredFiles) supplyAgain(s *Session, by additions) bool {
 	if len(by.classes) == 0 {
-		return len(f.supplied) == 0
+		return len(f.asked) == 0
 	}
 	s.codebase.SupplyClasses(by.classSource(s.index))
-	for _, of := range f.supplied {
-		if _, found := s.index.Class(f.names[of.class]); !found {
-			return false
-		}
-		if src, _ := s.index.Supplied(f.names[of.path]); src != f.names[of.src] {
-			return false
-		}
+	for _, of := range f.asked {
+		s.index.Class(f.names[of.class])
 	}
-	return true
+	now := map[string]project.SuppliedClass{}
+	for _, class := range s.index.SuppliedClasses() {
+		now[token.ToLowerASCII(class.Name)] = class
+	}
+	return !slices.ContainsFunc(f.asked, func(of storedSupply) bool {
+		is := now[token.ToLowerASCII(f.names[of.class])]
+		return is.Path != f.names[of.path] || is.Src != f.names[of.src]
+	})
 }
 
 func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {

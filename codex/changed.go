@@ -10,6 +10,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -99,7 +100,7 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 		}
 		return Changed{asks: asks}
 	}
-	if c.d.supplying || replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
+	if replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
 		return Changed{any: true}
 	}
 	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, named: map[uint32]struct{}{}, above: map[ask]struct{}{}, objects: c.d.answersOthers()}
@@ -376,7 +377,7 @@ func (d *difference) kin(was, is *File) {
 	var hidden []ask
 	if len(d.classes) > 0 {
 		held := d.d.lineageOf()
-		for _, k := range held.standing {
+		for _, k := range d.d.standing {
 			if !d.isOther(k.below) {
 				continue
 			}
@@ -440,6 +441,28 @@ func (d *difference) below() {
 		d.add(k)
 		return true
 	})
+}
+
+// ChangedSupply gives what the changes since it was asked last changed of the classes that are supplied on demand.
+func (c *Codebase) ChangedSupply() []Changed {
+	if !c.d.supplying {
+		return nil
+	}
+	var changed []Changed
+	for _, one := range c.d.index.SuppliedAnew() {
+		if one.Was.Table != nil && one.Is.Table != nil {
+			return []Changed{{any: true}}
+		}
+		changed = append(changed, c.Changed(one.Path, suppliedVersion(one.Was), suppliedVersion(one.Is)))
+	}
+	return changed
+}
+
+func suppliedVersion(of project.SuppliedVersion) FileVersion {
+	if of.Table == nil {
+		return FileVersion{}
+	}
+	return FileVersion{Table: of.Table, Scan: of.File.(*File)}
 }
 
 // builtOn finds what the classes that are others, and those built on them, are built on now or were.

@@ -479,6 +479,9 @@ func (s *Session) renewed(revisions []*revision, facts []codex.Fact, learning *a
 		any = any || v.unread || one.Any()
 		changed = append(changed, one)
 	}
+	for _, one := range s.codebase.ChangedSupply() {
+		any, changed = any || one.Any(), append(changed, one)
+	}
 	s.renewAnalyzers()
 	touched = append(touched, s.checkedAnew(said)...)
 	var linked []string
