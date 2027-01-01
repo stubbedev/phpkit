@@ -220,29 +220,34 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 	return d.asks()
 }
 
-// around gives the code of a file that is outside of its members and functions, with a mark for each of these.
+// around gives the code of a file that is outside of its members and functions, with a mark for each function: code may have it
+// declared only at times. Which members a class has is for who compares those.
 func (f lexedFile) around() []codeToken {
-	var spans []ast.Span
+	type declaration struct {
+		ast.Span
+		marked bool
+	}
+	var all []declaration
 	for m := range f.Scan.Functions() {
-		spans = append(spans, m.Span())
+		all = append(all, declaration{m.Span(), true})
 	}
 	for class := range f.Scan.Classes() {
 		for m := range class.members() {
-			spans = append(spans, m.Span())
+			all = append(all, declaration{Span: m.Span()})
 		}
 	}
-	slices.SortFunc(spans, func(x, y ast.Span) int { return cmp.Or(cmp.Compare(x.Start, y.Start), cmp.Compare(y.End, x.End)) })
+	slices.SortFunc(all, func(x, y declaration) int { return cmp.Or(cmp.Compare(x.Start, y.Start), cmp.Compare(y.End, x.End)) })
 	var out []codeToken
 	next := 0
 	for _, t := range f.tokens {
-		for next < len(spans) && spans[next].End <= t.Start {
+		for next < len(all) && all[next].End <= t.Start {
 			next++
 		}
 		if t.Kind.IsTrivia() {
 			continue
 		}
-		if next < len(spans) && spans[next].Start <= t.Start {
-			if spans[next].Start == t.Start {
+		if next < len(all) && all[next].Start <= t.Start {
+			if all[next].marked && all[next].Start == t.Start {
 				out = append(out, codeToken{})
 			}
 			continue
@@ -254,7 +259,7 @@ func (f lexedFile) around() []codeToken {
 
 func (f lexedFile) code(t lexer.Token) codeToken { return codeToken{t.Kind, f.Src[t.Start:t.End]} }
 
-// codeToken is a token with its text, or nothing in place of a member.
+// codeToken is a token with its text, or nothing in place of a function.
 type codeToken struct {
 	kind token.Kind
 	text string
