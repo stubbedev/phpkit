@@ -13,6 +13,8 @@ import (
 	"sync"
 	"unsafe"
 
+	memory "github.com/stubbedev/memory-go"
+
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
@@ -112,6 +114,19 @@ func ReadFull(r io.Reader, buf []byte) error {
 		return fmt.Errorf(errShortRead, ErrCorrupt, err)
 	}
 	return err
+}
+
+// LentHeader reads the header that data begins with where it is.
+func LentHeader[H any](data []byte) (*H, error) {
+	size := int(unsafe.Sizeof(*new(H)))
+	if len(data) < size {
+		return nil, ErrCorrupt
+	}
+	of, err := memory.BorrowRange[H](data, 0, 1)
+	if err != nil {
+		return nil, err
+	}
+	return &of[0], nil
 }
 
 // Lent cuts the n bytes a header announces from the front of what follows it.

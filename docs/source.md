@@ -156,8 +156,8 @@ for inc := range table.Includes() {
 - `Table.Encode` and `symbols.Decode` store a table so an index loads
   without parsing.
 - `symbols.DecodeBorrowed` and `codex.DecodeBorrowed` read a table or file in
-  place from bytes the caller keeps, such as a cache file mapped read-only. `DecodeTrusted` does so without
-  reading all of them, for who knows that they are as they were written.
+  place from bytes the caller keeps, such as a cache file mapped read-only. The methods `DecodeTrusted` of a
+  table and a file do so without reading all of them, for who knows that they are as they were written.
 
 ## Constant expressions
 

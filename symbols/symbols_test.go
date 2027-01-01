@@ -295,8 +295,8 @@ func TestDecodeRejects(t *testing.T) {
 func TestDecodeTrustedRoundTripsTheCorpus(t *testing.T) {
 	for path, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
 		table := build(t, src)
-		decoded, err := symbols.DecodeTrusted(frozentest.Copy(t, trustedBytes(t, table)), token.Latest, lexer.ModeFile)
-		if err != nil {
+		decoded := new(symbols.Table)
+		if err := decoded.DecodeTrusted(frozentest.Copy(t, trustedBytes(t, table)), token.Latest, lexer.ModeFile); err != nil {
 			t.Fatalf(errPath, path, err)
 		}
 		if got, want := describe(decoded, src), describe(table, src); !slices.Equal(got, want) {
@@ -333,7 +333,7 @@ func TestDecodeTrustedRejects(t *testing.T) {
 		{caseTruncated, encoded[:len(encoded)-1], token.Latest, symbols.ErrCorrupt},
 		{caseTree, treeBytes(t, sample), token.Latest, symbols.ErrCorrupt},
 	} {
-		if _, err := symbols.DecodeTrusted(frozentest.Copy(t, c.data), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
+		if err := new(symbols.Table).DecodeTrusted(frozentest.Copy(t, c.data), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
 			t.Errorf(errDecodeRejects, c.name, err, c.want)
 		}
 	}

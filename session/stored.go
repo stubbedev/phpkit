@@ -320,8 +320,14 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 		}
 	}
 	versions, errs := make([]codex.FileVersion, len(files)), make([]error, len(files))
+	tables, scans := make([]symbols.Table, len(files)), make([]codex.File, len(files))
 	parallel.For(len(files), decodingGrain, func(int) func(int) {
-		return func(i int) { versions[i], errs[i] = decode(names[files[i].path], encoded[i], version) }
+		return func(i int) {
+			versions[i].Table, errs[i] = &tables[i], tables[i].DecodeTrusted(encoded[i][0], version, lexer.ModeFile)
+			if files[i].scan > 0 {
+				versions[i].Scan, errs[i] = &scans[i], errors.Join(errs[i], scans[i].DecodeTrusted(encoded[i][1], names[files[i].path], version, lexer.ModeFile))
+			}
+		}
 	})
 	if err := errors.Join(errs...); err != nil {
 		return nil, errors.Join(ErrNotStored, err)
@@ -397,16 +403,6 @@ func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
 		index.Set(path, f.versions[i].Table)
 		codebase.Set(path, f.versions[i].Scan)
 	}
-}
-
-func decode(path string, encoded [2][]byte, version token.Version) (of codex.FileVersion, err error) {
-	if of.Table, err = symbols.DecodeTrusted(encoded[0], version, 0); err != nil {
-		return of, err
-	}
-	if len(encoded[1]) > 0 {
-		of.Scan, err = codex.DecodeTrusted(encoded[1], path, version, 0)
-	}
-	return of, err
 }
 
 // To is Graph.To.

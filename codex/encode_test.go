@@ -107,8 +107,8 @@ func TestDecodeTrustedRoundTrips(t *testing.T) {
 	for path, src := range scanSources(t) {
 		f := scan(t, path, src)
 		data := frozentest.Copy(t, encodeTrusted(t, f))
-		decoded, err := codex.DecodeTrusted(data, path, token.Latest, lexer.ModeFile)
-		if err != nil {
+		decoded := new(codex.File)
+		if err := decoded.DecodeTrusted(data, path, token.Latest, lexer.ModeFile); err != nil {
 			t.Fatalf(errPath, path, err)
 		}
 		if got, want := describe(decoded, src), describe(f, src); !slices.Equal(got, want) {
@@ -145,7 +145,7 @@ func TestDecodeTrustedRejects(t *testing.T) {
 			{caseTruncated, encoded[:len(encoded)-1], path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 			{caseEmpty, nil, path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 		} {
-			if _, err := codex.DecodeTrusted(frozentest.Copy(t, c.data), c.path, c.version, c.mode); !errors.Is(err, c.want) {
+			if err := new(codex.File).DecodeTrusted(frozentest.Copy(t, c.data), c.path, c.version, c.mode); !errors.Is(err, c.want) {
 				t.Errorf(errDecodeRejects, c.name, err, c.want)
 			}
 		}

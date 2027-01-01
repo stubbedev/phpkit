@@ -208,7 +208,7 @@ func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
 	l := layoutOf(&s.f, len(s.text), s.arena)
 	body := packed.Block(l.size())
 	pack(&s.f, s.text, s.arena, body)
-	return unpack(l, body, s.path, version, mode)
+	return unpacked(l, body, s.path, version, mode)
 }
 
 func (s *scanner) release() {

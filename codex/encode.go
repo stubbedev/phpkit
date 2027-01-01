@@ -152,8 +152,14 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 	}
 }
 
-func unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) *File {
-	f := &File{body: body, path: path, version: version, mode: mode}
+func unpacked(l layout, body []byte, path string, version token.Version, mode lexer.Mode) *File {
+	f := new(File)
+	f.unpack(l, body, path, version, mode)
+	return f
+}
+
+func (f *File) unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) {
+	*f = File{body: body, path: path, version: version, mode: mode}
 	f.strictTypes, f.unsetNames, f.movedNames, f.scope = l.strictTypes != 0, l.unsetNames, l.movedNames, l.scope
 	rest := packed.Cut(&f.classes, body, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)
@@ -181,7 +187,6 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 	text := rest[l.arena.WordSize():]
 	f.arena.Unpack(l.arena, rest, text[l.text:])
 	f.text = packed.Text(text[:l.text])
-	return f
 }
 
 // EncodedSize is how many bytes Encode writes.
@@ -228,34 +233,42 @@ func Decode(r io.Reader, path string, src lexer.Stamp, version token.Version, mo
 // refer to data, which has to start at a multiple of 4 bytes and may be read-only.
 // It must not change or be unmapped while any of that is in use.
 func DecodeBorrowed(data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (*File, error) {
-	h, body, err := lent(data, path, src, version, mode)
+	var h header
+	if copy(h.bytes(), data) < headerSize {
+		return nil, fmt.Errorf(errDecodingHeader, ErrCorrupt)
+	}
+	body, err := h.lent(data[headerSize:], path, src, version, mode)
 	if err != nil {
 		return nil, err
 	}
 	return h.file(body, path)
 }
 
-// DecodeTrusted decodes like DecodeBorrowed what File.Encode wrote for no source, and leaves it to the caller to know that
-// the data is as it was written: only its beginning is looked at.
-func DecodeTrusted(data []byte, path string, version token.Version, mode lexer.Mode) (*File, error) {
-	h, body, err := lent(data, path, lexer.Stamp{}, version, mode)
+// DecodeTrusted decodes into f like DecodeBorrowed what File.Encode wrote for no source, and leaves it to the caller to know
+// that the data is as it was written: only its beginning is looked at, where it is, so that it has to start at a multiple of
+// 8 bytes. It takes no memory.
+func (f *File) DecodeTrusted(data []byte, path string, version token.Version, mode lexer.Mode) error {
+	h, err := cache.LentHeader[header](data)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf(errDecodingHeader, err)
 	}
-	return unpack(h.layout, body, path, h.Version(), h.Mode()), nil
+	body, err := h.lent(data[headerSize:], path, lexer.Stamp{}, version, mode)
+	if err != nil {
+		return err
+	}
+	f.unpack(h.layout, body, path, h.Version(), h.Mode())
+	return nil
 }
 
-func lent(data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (h header, body []byte, err error) {
-	if copy(h.bytes(), data) < headerSize {
-		return h, nil, fmt.Errorf(errDecodingHeader, ErrCorrupt)
-	}
+func (h *header) lent(data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) ([]byte, error) {
 	if err := h.check(path, src, version, mode); err != nil {
-		return h, nil, err
+		return nil, err
 	}
-	if body, err = cache.Lent(data[headerSize:], h.size()); err != nil {
-		return h, nil, fmt.Errorf(errDecodingBody, h.size(), err)
+	body, err := cache.Lent(data, h.size())
+	if err != nil {
+		return nil, fmt.Errorf(errDecodingBody, h.size(), err)
 	}
-	return h, body, nil
+	return body, nil
 }
 
 func (h *header) check(path string, src lexer.Stamp, version token.Version, mode lexer.Mode) error {
@@ -272,5 +285,5 @@ func (h *header) file(body []byte, path string) (*File, error) {
 	if cache.Checksum(body) != h.body {
 		return nil, cache.ErrBodyChecksum
 	}
-	return unpack(h.layout, body, path, h.Version(), h.Mode()), nil
+	return unpacked(h.layout, body, path, h.Version(), h.Mode()), nil
 }
