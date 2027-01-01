@@ -23,9 +23,6 @@ func (a *Analyzer) readIncluded(file *codex.File) includedFile {
 		return includedFile{}
 	}
 	a.ask(file, AskInferred)
-	if len(a.inferredInput(file).Src) > inferredBytes {
-		return includedFile{}
-	}
 	found := a.inferenceFor(neededInference{body: declared{included: file, ok: true}})
 	switch {
 	case found == nil:

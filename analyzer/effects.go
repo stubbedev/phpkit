@@ -94,7 +94,7 @@ func (a *Analyzer) quietnessOf(of calledBody) quietness {
 func (a *Analyzer) bodyNamed(of calledBody) (declared, bool) {
 	if of.class == token.TextNone {
 		fn, ok := a.functionSeen(of.name)
-		return declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, ok && mayBeQuiet(fn) && a.cb.OnlyFunction(of.name) && a.readsShort(fn)
+		return declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, ok && mayBeQuiet(fn) && a.cb.OnlyFunction(of.name) && a.readsBody(fn)
 	}
 	k, ok := a.cb.Class(of.class)
 	if !ok {
@@ -105,7 +105,7 @@ func (a *Analyzer) bodyNamed(of calledBody) (declared, bool) {
 		return declared{}, false
 	}
 	d := declaredOf(k, look)
-	return d, a.inheritsCertainly(d) && a.readsShort(d.member)
+	return d, a.inheritsCertainly(d) && a.readsBody(d.member)
 }
 
 func mayBeQuiet(m codex.Member) bool {

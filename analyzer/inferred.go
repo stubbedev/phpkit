@@ -14,7 +14,6 @@ import (
 const (
 	inferredRounds = 6
 	preciseRounds  = 2
-	inferredBytes  = 1 << 16
 	receiversRead  = 16
 )
 
@@ -198,11 +197,11 @@ func (a *Analyzer) runsReadably(d declared) bool {
 		return false
 	}
 	if d.kind == FunctionCall {
-		return a.cb.OnlyFunction(m.Name()) && a.readsShort(m)
+		return a.cb.OnlyFunction(m.Name()) && a.readsBody(m)
 	}
 	return d.exact && !constructor(m) && d.look.Declaring().Kind() != symbols.Interface && a.inheritsCertainly(d) &&
 		a.visible(d.class, d.look, d.look.Visibility()) &&
-		a.readsShort(m)
+		a.readsBody(m)
 }
 
 // inheritsCertainly tells whether no other declaration of a class can give the object
@@ -247,11 +246,9 @@ func (a *Analyzer) asReceived(d declared) (declared, bool) {
 	return d, a.inheritsCertainly(d)
 }
 
-// readsShort asks for the file before it looks at the size, which changes with the
-// body.
-func (a *Analyzer) readsShort(m codex.Member) bool {
+func (a *Analyzer) readsBody(m codex.Member) bool {
 	a.ask(m.File(), AskInferred)
-	return a.readable(m.File()) && m.Span().End-m.Span().Start <= inferredBytes
+	return a.readable(m.File())
 }
 
 // file gives where the body is.

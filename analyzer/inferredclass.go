@@ -13,9 +13,8 @@ import (
 )
 
 const (
-	inferredClassBytes = 1 << 17
-	valueSlot          = 0
-	firstParamSlot     = 1
+	valueSlot      = 0
+	firstParamSlot = 1
 )
 
 // memberSlot is something of a private member that has one type for the whole
@@ -148,7 +147,6 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 	for range k.Decl().Adaptations() {
 		return false
 	}
-	size := k.Decl().Span().End - k.Decl().Span().Start
 	for name := range k.Decl().Traits() {
 		trait, ok := a.cb.Class(name)
 		if !ok || trait.Decl().Kind() != symbols.Trait || !a.cb.OnlyClass(trait.Name()) {
@@ -157,7 +155,6 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 		for range trait.Decl().Traits() {
 			return false
 		}
-		size += trait.Decl().Span().End - trait.Decl().Span().Start
 	}
 	for f := range a.classFiles(k) {
 		a.ask(f, AskInferred)
@@ -165,7 +162,7 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 			return false
 		}
 	}
-	return size <= inferredClassBytes
+	return true
 }
 
 // classFiles gives the files that hold the code of a class of which every trait is

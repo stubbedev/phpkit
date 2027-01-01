@@ -1,0 +1,6 @@
+# name times source repeated included type: what dumpType() is given is of the type however often the code is repeated. The source or the file that it includes has the place
+function 4000 `<?php function f() { $a = 1; /* repeated */ return $a; } dumpType(f());` `echo 'some text of line @';` `<?php` int
+method 4000 `<?php final class A { public function f() { $a = 1; /* repeated */ return $a; } } dumpType((new A)->f());` `echo 'some text of line @';` `<?php` int
+class 3000 `<?php class A { private function g($x) { dumpType($x); } public function f() { $this->g(1); } /* repeated */ }` `public function f@(): string { return 'some text of method @'; }` `<?php` int
+trait 3000 `<?php trait T { /* repeated */ } class A { use T; private function g($x) { dumpType($x); } public function f() { $this->g(1); } }` `public function f@(): string { return 'some text of method @'; }` `<?php` int
+included 4000 `<?php $a = include __DIR__ . '/included.php'; dumpType($a);` `echo 'some text of line @';` `<?php /* repeated */ return 1;` int
