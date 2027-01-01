@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"slices"
 	"sync"
 
@@ -125,7 +126,7 @@ func (s *state) reopening(known *restoring, version token.Version) (*reopening, 
 	if err := errors.Join(err, known.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
-	return &reopening{of: g, names: g.codes.names.all, files: files, more: s.work.restoring()}, nil
+	return &reopening{of: g, names: g.codes.names.all, files: files, more: s.work.restoring(), made: map[string]uint64{}}, nil
 }
 
 // reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
@@ -136,6 +137,9 @@ func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
 	r.bodies(s, r.files)
 	declaring.Go(func() { s.listing().templates() })
 	stale, err := opened.stale(s, r.files, changed)
+	if err == nil && !maps.Equal(r.made, s.seen.sums()) {
+		err = ErrOutdated
+	}
 	if err == nil {
 		r.graph(r.of)
 	}
@@ -161,6 +165,8 @@ type reopening struct {
 	more  *restoring
 	// told is what the codebase is to compare changes with, once it has all files.
 	told codex.Answers
+	// made are the sums of what the plugins made of the files.
+	made map[string]uint64
 }
 
 func (r *reopening) texts(of []uint32) []string {
@@ -217,6 +223,9 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	}
 	for _, path := range r.texts(restore[uint32](r.more)) {
 		s.seen.note(path, hostfs.Read)
+	}
+	for _, of := range restore[storedMade](r.more) {
+		r.made[r.names[of.path]] = of.sum
 	}
 }
 

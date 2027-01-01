@@ -1,0 +1,4 @@
+# Files of the test project of Laravel's models of which its plugin makes something else after each change.
+app/Models/Post.php "protected $casts = ['price' => MoneyCast::class];" "protected $casts = ['price' => 'int'];"
+app/Models/Author.php "return $this->hasMany(Post::class);" "return $this->hasMany(Comment::class);"
+app/Models/Author.php "    /** @return HasMany<Post, $this> */" "    protected $table = 'writers';\n\n    /** @return HasMany<Post, $this> */"

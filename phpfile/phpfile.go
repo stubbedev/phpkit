@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/symbols"
@@ -98,15 +99,33 @@ func Inspect(name, src string, use func(*File)) error {
 // Scan reads files in parallel and calls use, one at a time and in the order of paths, for those whose source
 // is interesting. The file is gone once use returns.
 func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File)) error {
-	return Sift(files, paths, interesting, func(f *File) bool {
+	return Sift(files, paths, interesting, func(f *File) Sum {
 		use(f)
-		return true
+		return f.Sum
 	})
 }
 
-// Sift is Scan for a use that tells whether it made anything of the file. One of which nothing was made need not be read
-// again until it changes, so what use makes of a file has to follow from that file alone.
-func Sift(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File) bool) error {
+// Sum gives a number that is another once something else would be made of a file, and 0 if nothing was.
+type Sum func() uint64
+
+// Sum is that of a file of which something may be made that is another with each change.
+func (f *File) Sum() uint64 { return SumOf(f.Src) }
+
+// SumIf is Sum if something was made of the file.
+func (f *File) SumIf(made bool) Sum {
+	if !made {
+		return nil
+	}
+	return f.Sum
+}
+
+// SumOf gives the sum of what the text stands for.
+func SumOf(text string) uint64 { return max(lexer.StampOf(text).Hash, 1) }
+
+// Sift is Scan for a use that tells what it made of the file, by a sum that is asked for before the file is gone, or nil for
+// nothing. Who keeps the project goes on with what was made of the files until that changes, so it has to follow from the file
+// alone.
+func Sift(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File) Sum) error {
 	sources, errs := make([]string, len(paths)), make([]error, len(paths))
 	parallel.For(len(paths), scanGrain, func(w int) func(int) {
 		r := files
@@ -144,8 +163,10 @@ func Sift(files *hostfs.Reader, paths []string, interesting func(src []byte) boo
 			failed = cmp.Or(failed, made.err)
 			return
 		}
-		if failed == nil && use(made.file) {
-			files.Took(made.file.Name)
+		if failed == nil {
+			if sum := use(made.file); sum != nil {
+				files.Made(made.file.Name, sum)
+			}
 		}
 		failed = cmp.Or(failed, made.file.Close())
 	})

@@ -27,6 +27,9 @@ const (
 	attributedProject  = "../plugins/symfony/testdata/calls"
 	passedSteps        = "passedsteps.txt"
 	emptySteps         = "emptysteps.txt"
+	modelledProject    = "../plugins/laravel/testdata/calls/eloquent_calls"
+	keptSteps          = "keptsteps.txt"
+	madeSteps          = "madesteps.txt"
 	errNoStep          = "%s has no %s"
 	mostReopenedFiles  = 4
 	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
@@ -195,43 +198,36 @@ func (r *reopening) step(step []string) {
 	if !strings.Contains(string(src), step[1]) {
 		r.Fatalf(errNoStep, step[0], step[1])
 	}
+	r.unasked()
 	if err := os.WriteFile(path, []byte(strings.ReplaceAll(string(src), step[1], step[2])), 0o600); err != nil {
 		r.Fatal(err)
 	}
-	r.unasked()
 	r.changed(strings.Join(step, separator), path)
 }
 
-// TestReopenedProjectsTakeInWhatNamesRestOn changes, one after the other, what a constant and the code of another file name.
-func TestReopenedProjectsTakeInWhatNamesRestOn(t *testing.T) {
-	r, _ := reopeningCopy(t, routedProject)
-	for _, step := range casefile.Read(t, namingSteps) {
-		r.step(step)
-	}
-	if r.outdated > 0 {
-		t.Errorf(msgReopened, r.reopened, r.outdated)
-	}
-}
-
-// TestReopenedProjectsLookIntoWhatChanged has files be of interest to a plugin that had passed them over.
-func TestReopenedProjectsLookIntoWhatChanged(t *testing.T) {
-	r, _ := reopeningCopy(t, attributedProject)
-	for _, step := range casefile.Read(t, passedSteps) {
-		r.step(step)
-	}
-	if r.reopened > 0 {
-		t.Errorf(msgReopened, r.reopened, r.outdated)
-	}
-}
-
-// TestReopenedProjectsGoOnWithoutPlugins changes a file that a plugin looks into and makes nothing of.
-func TestReopenedProjectsGoOnWithoutPlugins(t *testing.T) {
-	r, _ := reopeningCopy(t, attributedProject)
-	for _, step := range casefile.Read(t, emptySteps) {
-		r.step(step)
-	}
-	if r.outdated > 0 {
-		t.Errorf(msgReopened, r.reopened, r.outdated)
+// TestReopenedProjectsTakeInSteps makes changes one after the other, all of which a state can take in, or none: what a constant
+// and the code of another file name, and files that a plugin looks into, of which it makes something else or the same.
+func TestReopenedProjectsTakeInSteps(t *testing.T) {
+	for _, c := range []struct {
+		project, steps string
+		outdated       bool
+	}{
+		{routedProject, namingSteps, false},
+		{attributedProject, passedSteps, true},
+		{attributedProject, emptySteps, false},
+		{modelledProject, keptSteps, false},
+		{modelledProject, madeSteps, true},
+	} {
+		t.Run(c.steps, func(t *testing.T) {
+			r, _ := reopeningCopy(t, c.project)
+			steps := casefile.Read(t, c.steps)
+			for _, step := range steps {
+				r.step(step)
+			}
+			if c.outdated != (r.outdated == len(steps)) || c.outdated != (r.reopened == 0) {
+				t.Errorf(msgReopened, r.reopened, r.outdated)
+			}
+		})
 	}
 }
 

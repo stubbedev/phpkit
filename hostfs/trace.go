@@ -23,19 +23,25 @@ type Asked func(abs string, by Access)
 // traced is a file system that tells what it is asked for.
 type traced struct {
 	fs.FS
-	asked  Asked
-	passed func(abs string) bool
+	asked Asked
+	Skims
+}
+
+// Skims is for what somebody makes of files that they look into. Several goroutines may call these at the same time.
+type Skims struct {
+	// Passed tells the files that are known to have nothing of interest to anybody, which are told as Skim without being read.
+	Passed func(abs string) bool
+	// Made is told a sum of what was made of a file that had something of interest, which is another once something else would
+	// be made of it. The path is only valid during the call.
+	Made func(abs string, sum uint64)
 }
 
 // Trace gives fsys as it is, and tells of all that is asked of it. What was made of the answers is as it was as long as
 // they are.
 func Trace(fsys fs.FS, asked Asked) fs.FS { return traced{FS: fsys, asked: asked} }
 
-// TracePassing is Trace where it is known of some files that nothing in them is of interest to those that Pick them.
-// These are told as Skim without being read. Several goroutines may call passed at the same time.
-func TracePassing(fsys fs.FS, asked Asked, passed func(abs string) bool) fs.FS {
-	return traced{fsys, asked, passed}
-}
+// TraceSkims is Trace for who wants to know more of the files that somebody only looks into.
+func TraceSkims(fsys fs.FS, asked Asked, skims Skims) fs.FS { return traced{fsys, asked, skims} }
 
 func (t traced) Open(name string) (fs.File, error) {
 	t.asked(Abs(name), Read)

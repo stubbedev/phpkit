@@ -12,7 +12,11 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 )
 
-const errAsked = "asked for %v, want %v"
+const (
+	errAsked = "asked for %v, want %v"
+	// madeSum is no access, so that the sum is told from these.
+	madeSum = 99
+)
 
 type access struct {
 	path string
@@ -40,8 +44,9 @@ func TestTrace(t *testing.T) {
 		return err
 	}
 	passing := func(path string) *hostfs.Reader {
-		return hostfs.NewReader(hostfs.TracePassing(hostfs.OS(), note, func(abs string) bool { return abs == path })).Clone()
+		return hostfs.NewReader(hostfs.TraceSkims(hostfs.OS(), note, hostfs.Skims{Passed: func(abs string) bool { return abs == path }})).Clone()
 	}
+	summing := hostfs.NewReader(hostfs.TraceSkims(hostfs.OS(), note, hostfs.Skims{Made: func(abs string, sum uint64) { note(abs, hostfs.Access(sum)) }}))
 	for _, c := range []struct {
 		do   func() error
 		want []access
@@ -52,6 +57,9 @@ func TestTrace(t *testing.T) {
 		{func() error { _, err := reader.Read(at(subDir, phpFile)); return err }, []access{{at(subDir, phpFile), hostfs.Read}}, nil},
 		{func() error { return pick(reader, echoLine) }, []access{{at(subDir, phpFile), hostfs.Skim}}, nil},
 		{func() error { reader.Took(at(subDir, phpFile)); return nil }, []access{{at(subDir, phpFile), hostfs.Read}}, nil},
+		{func() error { reader.Made(at(subDir, phpFile), func() uint64 { return madeSum }); return nil }, []access{{at(subDir, phpFile), hostfs.Read}}, nil},
+		{func() error { reader.Made(at(subDir, phpFile), func() uint64 { return 0 }); return nil }, nil, nil},
+		{func() error { summing.Made(at(subDir, phpFile), func() uint64 { return madeSum }); return nil }, []access{{at(subDir, phpFile), madeSum}}, nil},
 		{func() error { return pick(reader, otherLine) }, []access{{at(subDir, phpFile), hostfs.Skim}}, nil},
 		{func() error { return pick(hostfs.NewReader(hostfs.Trace(fsys, note)), otherLine) }, []access{{at(subDir, phpFile), hostfs.Skim}, {at(subDir, phpFile), hostfs.Skim}}, nil},
 		{func() error { return pick(passing(at(subDir, phpFile)), echoLine) }, []access{{at(subDir, phpFile), hostfs.Skim}}, nil},

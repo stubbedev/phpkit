@@ -207,10 +207,10 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 	}
 	seen := &seen{}
 	var discovered atomic.Bool
-	read.Host.FS = hostfs.TracePassing(root.Host.FS, seen.note, func(path string) bool {
+	read.Host.FS = hostfs.TraceSkims(root.Host.FS, seen.note, hostfs.Skims{Made: seen.made, Passed: func(path string) bool {
 		_, passed := known.passed[path]
 		return passed && !discovered.Load()
-	})
+	}})
 	found, err := plugins.Set(use).Discover(read)
 	discovered.Store(true)
 	if err != nil {

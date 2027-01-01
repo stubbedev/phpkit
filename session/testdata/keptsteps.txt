@@ -1,0 +1,4 @@
+# Files of the test project of Laravel's models of which its plugin makes the same after each change.
+app/Models/Post.php "return [];" "return ['title' => $this->getTitleAttribute('no')];"
+app/Models/Author.php "    /** @return HasMany<Post, $this> */" "    public function shown(): string\n    {\n        return Post::class;\n    }\n\n    /** @return HasMany<Post, $this> */"
+app/Models/Author.php "return Post::class;" "return Comment::class;"

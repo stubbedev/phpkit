@@ -11,11 +11,10 @@ const minReadBuffer = 64 << 10
 
 // Reader reads files into a buffer that it uses again.
 type Reader struct {
-	fsys  fs.FS
-	asked []Asked
-	// passed tell the files that nothing is of interest in.
-	passed []func(abs string) bool
-	buf    []byte
+	fsys fs.FS
+	// told are those who trace the file system.
+	told []traced
+	buf  []byte
 }
 
 // NewReader makes a Reader that reads every file into the same buffer. It is for one
@@ -27,15 +26,12 @@ func NewReader(fsys fs.FS) *Reader {
 		if !ok {
 			return r
 		}
-		r.fsys, r.asked = t.FS, append(r.asked, t.asked)
-		if t.passed != nil {
-			r.passed = append(r.passed, t.passed)
-		}
+		r.fsys, r.told = t.FS, append(r.told, t)
 	}
 }
 
 // Clone gives a Reader of the same file system with a buffer of its own.
-func (r *Reader) Clone() *Reader { return &Reader{fsys: r.fsys, asked: r.asked, passed: r.passed} }
+func (r *Reader) Clone() *Reader { return &Reader{fsys: r.fsys, told: r.told} }
 
 // Read gives the content of a file, which the next Read overwrites.
 func (r *Reader) Read(abs string) ([]byte, error) {
@@ -44,9 +40,9 @@ func (r *Reader) Read(abs string) ([]byte, error) {
 }
 
 // Pick is Read for a file that is only wanted if its content is interesting, and gives nil otherwise. Who then uses something
-// of it tells so with Took.
+// of it tells so with Made, or with Took if that follows from more than the file.
 func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, error) {
-	if slices.ContainsFunc(r.passed, func(passed func(string) bool) bool { return passed(abs) }) {
+	if slices.ContainsFunc(r.told, func(t traced) bool { return t.Passed != nil && t.Passed(abs) }) {
 		r.tell(abs, Skim)
 		return nil, nil
 	}
@@ -65,9 +61,28 @@ func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, er
 // Took tells that something was made of what is in a file that Pick gave.
 func (r *Reader) Took(abs string) { r.tell(abs, Read) }
 
+// Made tells what was made of a file that Pick gave, by a sum that is asked for if anybody wants to know. It is another once
+// something else would be made of the file, and 0 if nothing was.
+func (r *Reader) Made(abs string, sum func() uint64) {
+	if len(r.told) == 0 {
+		return
+	}
+	of := sum()
+	if of == 0 {
+		return
+	}
+	for _, t := range r.told {
+		if t.Made != nil {
+			t.Made(abs, of)
+		} else {
+			t.asked(abs, Read)
+		}
+	}
+}
+
 func (r *Reader) tell(abs string, by Access) {
-	for _, asked := range r.asked {
-		asked(abs, by)
+	for _, t := range r.told {
+		t.asked(abs, by)
 	}
 }
 

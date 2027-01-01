@@ -40,6 +40,13 @@ type (
 		_    [3]byte
 	}
 
+	// storedMade is the sum of what the plugins made of a file.
+	storedMade struct {
+		sum  uint64
+		path uint32
+		_    [4]byte
+	}
+
 	// storedKnown is a fan that was asked for. Its number is one more than that among the fans, or none where it is not there.
 	storedKnown struct{ number, all uint32 }
 
@@ -100,6 +107,7 @@ type work struct {
 	rendered []storedRendered
 	checked  []storedChecked
 	seen     []uint32
+	made     []storedMade
 	graph    graphWork
 }
 
@@ -144,6 +152,7 @@ func (w *work) store(s *storing) {
 	store(s, w.rendered)
 	store(s, w.checked)
 	store(s, w.seen)
+	store(s, w.made)
 	g := &w.graph
 	store(s, g.keys)
 	store(s, g.known)
@@ -350,6 +359,10 @@ func (g *Graph) work() *work {
 	}
 	w.sums = storedSumsOf(&told.SumsUp, names)
 	w.read, w.seen = names.numbers(told.BodiesRead), names.numbers(s.seen.sorted())
+	sums := s.seen.sums()
+	for _, path := range slices.Sorted(maps.Keys(sums)) {
+		w.made = append(w.made, storedMade{sum: sums[path], path: names.number(path)})
+	}
 	for _, kind := range slices.Sorted(maps.Keys(s.names.checked)) {
 		for _, path := range slices.Sorted(maps.Keys(s.names.checked[kind])) {
 			w.checked = append(w.checked, storedChecked{path: names.number(path), kind: kind})

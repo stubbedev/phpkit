@@ -168,7 +168,7 @@ func (app *App) scan(reader *hostfs.Reader, sources []string, held Held) error {
 			read = append(read, path)
 		}
 	}
-	err := phpfile.Scan(reader, read, Reads, func(f *phpfile.File) {
+	err := phpfile.Sift(reader, read, Reads, func(f *phpfile.File) phpfile.Sum {
 		found, ok := findings[f.Name]
 		if !ok {
 			found = Find(f, app.version)
@@ -176,7 +176,9 @@ func (app *App) scan(reader *hostfs.Reader, sources []string, held Held) error {
 		}
 		if found.migrates && !app.loading.packaged(f.Name) {
 			app.loading.scan(f)
+			return f.Sum
 		}
+		return found.sum
 	})
 	if err != nil {
 		return err

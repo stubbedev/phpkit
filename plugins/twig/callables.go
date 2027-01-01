@@ -124,10 +124,10 @@ type scanner struct {
 	f   *phpfile.File
 }
 
-func (app *App) scan(f *phpfile.File) bool {
+func (app *App) scan(f *phpfile.File) phpfile.Sum {
 	app.taken = false
 	scanner{app, f}.walk(f.Tree.Program().Node(), token.TextNone)
-	return app.taken
+	return f.SumIf(app.taken)
 }
 
 func (app *App) callable(one registered) {

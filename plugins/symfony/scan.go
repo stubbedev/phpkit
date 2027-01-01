@@ -117,7 +117,7 @@ func (app *App) readApplication(fsys fs.FS, autoload *composer.Autoload) error {
 	return f.Close()
 }
 
-func (app *App) scan(f *phpfile.File) bool {
+func (app *App) scan(f *phpfile.File) phpfile.Sum {
 	app.taken = false
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if call, ok := ast.As[ast.MethodCall](n); ok && !app.compiled && buildsContainer(f) {
@@ -132,7 +132,7 @@ func (app *App) scan(f *phpfile.File) bool {
 		}
 		return true
 	})
-	return app.taken
+	return f.SumIf(app.taken)
 }
 
 // buildsContainer tells whether code works with the builder of the container, whose definitions have arguments as those of

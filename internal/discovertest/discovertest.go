@@ -31,10 +31,10 @@ func Again(p plugins.Plugin) plugins.Plugin {
 		if facts, err := discover(of); err != nil {
 			return facts, err
 		}
-		of.Host.FS = hostfs.TracePassing(fsys, func(string, hostfs.Access) {}, func(path string) bool {
+		of.Host.FS = hostfs.TraceSkims(fsys, func(string, hostfs.Access) {}, hostfs.Skims{Passed: func(path string) bool {
 			took, looked := taken[path]
 			return looked && !took
-		})
+		}})
 		return discover(of)
 	}
 	return p

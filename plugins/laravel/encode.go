@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -62,6 +63,24 @@ func (found *Findings) Encode(w io.Writer, path string, src lexer.Stamp) error {
 		}
 	}
 	return nil
+}
+
+// foundNothing is how the findings of a file that tells nothing are written.
+var foundNothing = sync.OnceValue(func() string { return (&Findings{}).coded() })
+
+func (found *Findings) coded() string {
+	c := codec.Writer()
+	found.code(c)
+	return string(c.Data())
+}
+
+// sum is the phpfile.Sum of the file.
+func (found *Findings) sum() uint64 {
+	coded := found.coded()
+	if coded == foundNothing() {
+		return 0
+	}
+	return phpfile.SumOf(coded)
 }
 
 // DecodeFindings reads what Encode wrote and keeps nothing of data.
