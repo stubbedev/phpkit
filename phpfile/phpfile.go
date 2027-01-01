@@ -1,7 +1,6 @@
 package phpfile
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -11,7 +10,6 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -22,7 +20,6 @@ import (
 const (
 	envFunction       = "env"
 	envDefaultAt      = 1
-	scanGrain         = 64
 	fnArrayMerge      = "array_merge"
 	fnArrayMergeDeep  = "array_merge_recursive"
 	fnArrayReplace    = "array_replace"
@@ -97,55 +94,6 @@ func Inspect(name, src string, use func(*File)) error {
 		return parser.FileError(name, err)
 	}
 	return nil
-}
-
-// Scan reads files in parallel and calls use, one at a time and in the order of paths, for those whose source
-// is interesting. The file is gone once use returns.
-func Scan(files *hostfs.Reader, paths []string, interesting func(src []byte) bool, use func(*File)) error {
-	sources, errs := make([]string, len(paths)), make([]error, len(paths))
-	parallel.For(len(paths), scanGrain, func(w int) func(int) {
-		r := files
-		if w > 0 {
-			r = files.Clone()
-		}
-		return func(i int) {
-			data, err := r.Pick(paths[i], interesting)
-			if err != nil {
-				errs[i] = hostfs.ReadError(paths[i], err)
-				return
-			}
-			sources[i] = string(data)
-		}
-	})
-	if err := cmp.Or(errs...); err != nil {
-		return err
-	}
-	var picked []int
-	for i, src := range sources {
-		if src != token.TextNone {
-			picked = append(picked, i)
-		}
-	}
-	type parsed struct {
-		file *File
-		err  error
-	}
-	var failed error
-	parallel.Ordered(len(picked), func(i int) parsed {
-		f, err := parse(paths[picked[i]], sources[picked[i]], token.TextNone)
-		return parsed{f, err}
-	}, func(_ int, made parsed) {
-		if made.err != nil {
-			failed = cmp.Or(failed, made.err)
-			return
-		}
-		if failed == nil {
-			use(made.file)
-			files.Made(made.file.Name, made.file.Sum)
-		}
-		failed = cmp.Or(failed, made.file.Close())
-	})
-	return failed
 }
 
 // Sum gives a number that is another once something else would be made of a file, and 0 if nothing was.
