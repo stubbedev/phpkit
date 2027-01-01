@@ -1,0 +1,6 @@
+routes/web.php ->name('home') ->name('hearth'): app/Known.php resources/views/orders.blade.php routes/web.php
+routes/web.php ->name('hearth') ->name('home'): app/Known.php resources/views/orders.blade.php routes/web.php
+routes/web.php ->name('home') ->name('nobody.asks'); Route::get('/also', fn () => null)->name('home'): routes/web.php
+config/store.php 'name' => 'title' =>: app/Known.php config/store.php
+app/Known.php route('home'); route('hearth');: app/Known.php
+routes/web.php ->name('nobody.asks') ->name('hearth'): app/Known.php routes/web.php

@@ -1,0 +1,7 @@
+# Files of the routed project of Laravel, a text in each, and what takes its place. Only what uses a name is analysed again once that comes or goes.
+routes/web.php "->name('home')" "->name('hearth')"
+routes/web.php "->name('hearth')" "->name('home')"
+routes/web.php "->name('home')" "->name('nobody.asks'); Route::get('/also', fn () => null)->name('home')"
+config/store.php "'name' =>" "'title' =>"
+app/Known.php "route('home');" "route('hearth');"
+routes/web.php "->name('nobody.asks')" "->name('hearth')"

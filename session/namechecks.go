@@ -1,8 +1,9 @@
 package session
 
 import (
-	"maps"
+	"iter"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -56,10 +57,8 @@ func (s *Session) lacks(check *naming.Check, name, by string) bool {
 	n := s.names
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if n.checked[check.Kind] == nil {
-		n.checked[check.Kind] = map[string]struct{}{}
-	}
-	n.checked[check.Kind][hostfs.Key(by)] = struct{}{}
+	key := hostfs.Key(by)
+	n.noteChecked(key, checkedName{check.Kind, name})
 	known, read := n.known[check.Kind]
 	if !read {
 		var err error
@@ -77,7 +76,28 @@ func (s *Session) lacks(check *naming.Check, name, by string) bool {
 		return false
 	}
 	n.known[check.Kind] = known
-	return !known.mayHave(name) && (check.Sayable == nil || check.Sayable(name, known.has))
+	return !known.mayHave(name) && (check.Sayable == nil || check.Sayable(name, func(other string) bool {
+		n.noteChecked(key, checkedName{check.Kind, other})
+		return known.has(other)
+	}))
+}
+
+// checkedName is a name of a kind of which a file rests on whether something gives it.
+type checkedName struct {
+	kind naming.Kind
+	text string
+}
+
+func (n *frameworkNames) noteChecked(key string, name checkedName) {
+	of := n.checked[key]
+	if of == nil {
+		of = map[checkedName]struct{}{}
+		n.checked[key] = of
+	}
+	if _, known := of[name]; !known {
+		name.text = strings.Clone(name.text)
+		of[name] = struct{}{}
+	}
 }
 
 // nameCheck reports what a parameter takes and nothing gives.
@@ -209,7 +229,7 @@ func (n *frameworkNames) saidBefore(changed map[string]struct{}, declares bool) 
 	return said
 }
 
-// checkedAnew gives the files with checked names of which others are said now.
+// checkedAnew gives the files that checked names of which others are said now.
 func (s *Session) checkedAnew(before map[string][]sourceNames) (paths []string) {
 	n := s.names
 	n.mu.Lock()
@@ -217,42 +237,78 @@ func (s *Session) checkedAnew(before map[string][]sourceNames) (paths []string) 
 	if len(n.checked) == 0 {
 		return nil
 	}
+	all, some := map[naming.Kind]struct{}{}, map[checkedName]struct{}{}
 	for key, was := range before {
 		var is []sourceNames
 		if id, held := s.at[key]; held {
 			is = n.ofCode(&s.files[id])
 		}
-		for kind, checked := range n.checked {
-			if !slices.Equal(saidOf(kind, was), saidOf(kind, is)) {
-				paths = slices.AppendSeq(paths, maps.Keys(checked))
-				delete(n.checked, kind)
+		for of := range differing(statedIn(was), statedIn(is)) {
+			if of.name == token.TextNone {
+				all[of.kind] = struct{}{}
+			} else {
+				some[checkedName{of.kind, of.name}] = struct{}{}
+			}
+		}
+	}
+	if len(all)+len(some) == 0 {
+		return nil
+	}
+	for path, names := range n.checked {
+		for name := range names {
+			if _, anew := all[name.kind]; anew || name.endsWithOne(some) {
+				paths = append(paths, path)
+				delete(n.checked, path)
+				break
 			}
 		}
 	}
 	return paths
 }
 
-// stated is a name, or what else a file says of a kind.
+// endsWithOne tells whether the name may be one of others, which a file that includes theirs may give a prefix.
+func (c checkedName) endsWithOne(of map[checkedName]struct{}) bool {
+	for at := range c.text {
+		if _, is := of[checkedName{c.kind, c.text[at:]}]; is {
+			return true
+		}
+	}
+	return false
+}
+
+// stated is a name of a kind, or what else a file says of one.
 type stated struct {
+	kind    naming.Kind
 	name    string
 	open    naming.Pattern
 	include naming.Inclusion
 }
 
-func saidOf(kind naming.Kind, sources []sourceNames) (all []stated) {
+func statedIn(sources []sourceNames) map[stated]struct{} {
+	all := map[stated]struct{}{}
 	for _, of := range sources {
-		if of.kind != kind {
-			continue
-		}
 		for _, name := range of.names {
-			all = append(all, stated{name: name.Text})
+			all[stated{kind: of.kind, name: name.Text}] = struct{}{}
 		}
 		for _, open := range of.extent.Open {
-			all = append(all, stated{open: open})
+			all[stated{kind: of.kind, open: open}] = struct{}{}
 		}
 		for _, include := range of.extent.Includes {
-			all = append(all, stated{include: include})
+			all[stated{kind: of.kind, include: include}] = struct{}{}
 		}
 	}
 	return all
+}
+
+// differing gives what only one of two sets has.
+func differing[K comparable](x, y map[K]struct{}) iter.Seq[K] {
+	return func(yield func(K) bool) {
+		for _, sets := range [...][2]map[K]struct{}{{x, y}, {y, x}} {
+			for of := range sets[0] {
+				if _, both := sets[1][of]; !both && !yield(of) {
+					return
+				}
+			}
+		}
+	}
 }

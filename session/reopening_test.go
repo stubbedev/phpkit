@@ -57,6 +57,8 @@ const (
 	drupalMadeSteps      = "drupalmadesteps.txt"
 	passingSteps         = "passingsteps.txt"
 	passingFound         = "testdata/passing.txt"
+	checkingSteps        = "checkingsteps.txt"
+	checkingFound        = "testdata/checking.txt"
 	twigKeptSteps        = "twigkeptsteps.txt"
 	twigMadeSteps        = "twigmadesteps.txt"
 	errNoStep            = "%s has no %s"
@@ -251,15 +253,22 @@ func (r *reopening) step(step []string) string {
 	return r.changed(strings.Join(step, separator), path)
 }
 
-// TestTemplatesThatArePassedTheSame changes code that passes templates something else or the same, and shows which files are
-// analysed again.
-func TestTemplatesThatArePassedTheSame(t *testing.T) {
-	r := reopeningCopy(t, twigProject)
-	var lines []string
-	for _, step := range casefile.Read(t, passingSteps) {
-		lines = append(lines, r.step(step))
+// TestReopenedProjectsAnalyseWhatRestsOnSteps shows which files are analysed again where code passes templates something else or
+// the same, and where names come and go that other files use.
+func TestReopenedProjectsAnalyseWhatRestsOnSteps(t *testing.T) {
+	for _, c := range []struct{ project, steps, found string }{
+		{twigProject, passingSteps, passingFound},
+		{routedProject, checkingSteps, checkingFound},
+	} {
+		t.Run(c.steps, func(t *testing.T) {
+			r := reopeningCopy(t, c.project)
+			var lines []string
+			for _, step := range casefile.Read(t, c.steps) {
+				lines = append(lines, r.step(step))
+			}
+			golden.Check(t, c.found, strings.Join(lines, token.TextNewline))
+		})
 	}
-	golden.Check(t, passingFound, strings.Join(lines, token.TextNewline))
 }
 
 // TestReopenedProjectsTakeInSteps makes changes one after the other, all of which a state can take in, or none: what a constant

@@ -128,9 +128,9 @@ type frameworkNames struct {
 	mu   sync.Mutex
 	code map[string]fileNames
 	read map[fileSource]readFile[sourceNames]
-	// known are the names of the kinds that were checked, and checked the files where they were.
+	// known are the names of the kinds that were checked, and checked those that it was asked for in each file, by its key.
 	known   map[naming.Kind]knownNames
-	checked map[naming.Kind]map[string]struct{}
+	checked map[string]map[checkedName]struct{}
 	// within are the parts of the templates of the session, and readParts those of others.
 	within    map[string][]naming.Part
 	readParts map[string]readFile[[]naming.Part]
@@ -147,7 +147,7 @@ func calledSymbol(class, function string) Symbol {
 }
 
 func newFrameworkNames(of []naming.Names) *frameworkNames {
-	n := &frameworkNames{takers: map[Symbol][]naming.Taker{}, code: map[string]fileNames{}, read: map[fileSource]readFile[sourceNames]{}, known: map[naming.Kind]knownNames{}, checked: map[naming.Kind]map[string]struct{}{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
+	n := &frameworkNames{takers: map[Symbol][]naming.Taker{}, code: map[string]fileNames{}, read: map[fileSource]readFile[sourceNames]{}, known: map[naming.Kind]knownNames{}, checked: map[string]map[checkedName]struct{}{}, within: map[string][]naming.Part{}, readParts: map[string]readFile[[]naming.Part]{}}
 	for _, one := range of {
 		n.Code = append(n.Code, one.Code...)
 		n.Files = append(n.Files, one.Files...)

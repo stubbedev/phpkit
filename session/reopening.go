@@ -238,10 +238,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		s.renders.named[key] = append(s.renders.named[key], templateName{of.kind, r.names[of.text]})
 	}
 	for _, of := range restore[storedChecked](r.more) {
-		if s.names.checked[of.kind] == nil {
-			s.names.checked[of.kind] = map[string]struct{}{}
-		}
-		s.names.checked[of.kind][r.names[of.path]] = struct{}{}
+		s.names.noteChecked(r.names[of.path], checkedName{of.kind, r.names[of.text]})
 	}
 	r.codeNames(s.names)
 	r.passed(s.renders)

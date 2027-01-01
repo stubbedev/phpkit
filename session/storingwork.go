@@ -1,9 +1,11 @@
 package session
 
 import (
+	"cmp"
 	"io"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -39,9 +41,9 @@ type (
 	}
 
 	storedChecked struct {
-		path uint32
-		kind naming.Kind
-		_    [3]byte
+		path, text uint32
+		kind       naming.Kind
+		_          [3]byte
 	}
 
 	// storedMade is the sum of what the plugins made of a file.
@@ -397,9 +399,12 @@ func (g *Graph) work() *work {
 	for _, path := range slices.Sorted(maps.Keys(sums)) {
 		w.made = append(w.made, storedMade{sum: sums[path], path: names.number(path)})
 	}
-	for _, kind := range slices.Sorted(maps.Keys(s.names.checked)) {
-		for _, path := range slices.Sorted(maps.Keys(s.names.checked[kind])) {
-			w.checked = append(w.checked, storedChecked{path: names.number(path), kind: kind})
+	for _, path := range slices.Sorted(maps.Keys(s.names.checked)) {
+		of := slices.SortedFunc(maps.Keys(s.names.checked[path]), func(x, y checkedName) int {
+			return cmp.Or(cmp.Compare(x.kind, y.kind), strings.Compare(x.text, y.text))
+		})
+		for _, name := range of {
+			w.checked = append(w.checked, storedChecked{path: names.number(path), text: names.number(name.text), kind: name.kind})
 		}
 	}
 	w.graph = g.graphWork()
