@@ -446,16 +446,9 @@ func (s *Session) usesWithin(ctx context.Context, of NameKey) ([]Location, error
 // uses gives where the files of the session use a name, and whether one of the places may mean another
 // name too.
 func (l *lookup) uses(ctx context.Context, of NameKey) (found []Location, shared bool, err error) {
-	for _, path := range l.sorted() {
+	for _, path := range l.having(l.sorted(), func(f *file, text string) bool { return f.body.template && strings.Contains(text, of.Text) }) {
 		if err := ctx.Err(); err != nil {
 			return nil, false, err
-		}
-		f, err := l.file(path)
-		if err != nil {
-			return nil, false, err
-		}
-		if !f.body.template || !strings.Contains(f.body.text(), of.Text) {
-			continue
 		}
 		parts, err := l.partsOf(path)
 		if err != nil {

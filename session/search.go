@@ -139,6 +139,13 @@ func (s *Session) eachText(paths []string, look func(i int, f *file, text string
 	})
 }
 
+// mentioning gives those of all files whose text is wanted, as having does.
+func (s *Session) mentioning(wanted func(f *file, text string) bool) []string {
+	s.gate.read()
+	defer s.gate.leave()
+	return s.having(s.sorted(), wanted)
+}
+
 // having gives the files whose text is wanted, in the order of the paths, as eachText lends it.
 func (s *Session) having(paths []string, wanted func(f *file, text string) bool) (kept []string) {
 	is := make([]bool, len(paths))

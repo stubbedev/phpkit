@@ -159,9 +159,6 @@ func onlyClass(of *codex.File) (only string) {
 // holds that.
 func (s *Session) writtenAs(of NameKey) []string {
 	needles := []string{of.Text[strings.LastIndex(of.Text, nameJoint)+1:]}
-	if of.Kind == naming.Component {
-		return needles
-	}
 	holds := func(value types.Type) bool {
 		text, ok := value.StringValue()
 		return ok && strings.Contains(text, needles[0])

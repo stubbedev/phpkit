@@ -605,6 +605,17 @@ func (n *frameworkNames) tagsOf(tree *ast.File, src string) iter.Seq[naming.Tag]
 		if tree.Template == nil {
 			return
 		}
+		for tag := range n.tagsIn(src) {
+			if !yield(tag) {
+				return
+			}
+		}
+	}
+}
+
+// tagsIn is tagsOf for the text of a template.
+func (n *frameworkNames) tagsIn(src string) iter.Seq[naming.Tag] {
+	return func(yield func(naming.Tag) bool) {
 		for _, read := range n.tags {
 			for _, tag := range read(src) {
 				if !yield(tag) {
@@ -615,43 +626,47 @@ func (n *frameworkNames) tagsOf(tree *ast.File, src string) iter.Seq[naming.Tag]
 	}
 }
 
+// tagged tells whether a tag in the text of a template stands for a component.
+func (n *frameworkNames) tagged(src, component string) bool {
+	for tag := range n.tagsIn(src) {
+		if componentOf(tag, src) == component {
+			return true
+		}
+	}
+	return false
+}
+
 // NameUses gives where the analysed files use a name of the project, between the quotes.
 func (s *Session) NameUses(ctx context.Context, of NameKey) ([]Location, error) {
 	if of.Kind.Within() {
 		return s.usesWithin(ctx, of)
 	}
-	var found []Location
 	needles := s.writtenAs(of)
-	for _, path := range s.Files() {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		if src, err := s.Source(path); err != nil {
-			return nil, err
-		} else if !slices.ContainsFunc(needles, func(needle string) bool { return strings.Contains(src, needle) }) && of.Kind != naming.Component {
-			continue
-		}
-		seen, err := s.InspectUses(path)
-		if err != nil {
-			return nil, err
-		}
+	paths := s.mentioning(func(f *file, text string) bool {
+		return slices.ContainsFunc(needles, func(needle string) bool { return strings.Contains(text, needle) }) ||
+			of.Kind == naming.Component && f.body.template && s.names.tagged(text, of.Text)
+	})
+	var found []Location
+	err := inspectAll(ctx, s, paths, s.InspectUses, func(i int, seen Inspection) (here []Location, uses bool) {
 		if of.Kind == naming.Component {
 			for tag := range s.names.tagsOf(seen.Tree, seen.Src) {
 				if componentOf(tag, seen.Src) == of.Text {
-					found = append(found, Location{Path: path, Span: tag.At})
+					here = append(here, Location{Path: paths[i], Span: tag.At})
 				}
 			}
 		}
 		s.Read(func(in Declarations) {
 			for held := range s.names.held(seen, in, func(text string) bool { return strings.Contains(text, needles[0]) }) {
 				if held.name() == of {
-					found = append(found, Location{Path: path, Span: held.span()})
+					here = append(here, Location{Path: paths[i], Span: held.span()})
 				}
 			}
 		})
+		slices.SortStableFunc(here, func(x, y Location) int { return cmp.Compare(x.Span.Start, y.Span.Start) })
+		return here, len(here) > 0
+	}, func(_ string, here []Location) { found = append(found, here...) })
+	if err != nil {
+		return nil, err
 	}
-	slices.SortStableFunc(found, func(x, y Location) int {
-		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start))
-	})
 	return found, nil
 }
