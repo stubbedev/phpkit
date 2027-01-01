@@ -183,6 +183,41 @@ func compared(t *testing.T, record []byte) *hostfs.Since {
 	return since
 }
 
+// TestRecordingBesideWhatChanges has a directory change, after the recording began, in which a file is missing. That comes
+// later, and is found also where the directory has the stamp that it was recorded with.
+func TestRecordingBesideWhatChanges(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, missingFile)
+	recording := hostfs.Record(hostfs.OS())
+	if err := os.WriteFile(filepath.Join(dir, otherFile), []byte(echoLine), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hostfs.ReadString(recording.FS(), path); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatal(err)
+	}
+	record, err := recording.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changed := compared(t, record).Changed(); len(changed) > 0 {
+		t.Errorf(errChanges, stranger, changed, []string{})
+	}
+	still := hostfs.Trace(hostfs.OS(), func(asked string, _ hostfs.Access) {
+		if asked == path {
+			if err := os.WriteFile(path, []byte(echoLine), 0o600); err != nil {
+				t.Error(err)
+			}
+		}
+	})
+	since, known := hostfs.Compare(still, record)
+	if !known {
+		t.Fatal(errUnknown)
+	}
+	if changed := since.Changed(); !slices.Equal(changed, []string{path}) {
+		t.Errorf(errChanges, nowThere, changed, []string{path})
+	}
+}
+
 // TestRecordingWhileItChanges has a file change after the recording began, with an older time.
 func TestRecordingWhileItChanges(t *testing.T) {
 	path := filepath.Join(t.TempDir(), phpFile)

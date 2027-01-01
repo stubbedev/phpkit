@@ -52,12 +52,16 @@ func (a accesses) content() bool { return a.has(Read) || a.has(Skim) }
 
 func (a accesses) beyondNames() bool { return a.content() || a.has(Look) }
 
-// missing is of what was not there.
-const missing accesses = 1 << 31
+const (
+	// missing is of what was not there.
+	missing accesses = 1 << 31
+	// moving is of a directory that changed while something was missing in it, so that its stamp tells nothing.
+	moving accesses = 1 << 30
+)
 
 // recorded is a path that so many bytes of the texts are, how it was asked for, and what was there. What was missing has
 // in place of that the number of the record of the directory that it was missing in. These directories come first and
-// were not asked for: that one of them changed only tells to look for what was missing. A directory that was listed has
+// were not asked for: that one of them changed only tells to look for what was missing, as does one that was changing. A directory that was listed has
 // the names in it too, as it has another stamp whenever something in it is written anew.
 type recorded struct {
 	stamp  uint64
@@ -140,7 +144,7 @@ func (r *Recording) Encode() ([]byte, error) {
 		dir := filepath.Dir(e.path)
 		at, seen := places[dir]
 		if !seen {
-			held, is := r.holding(dir, e, &latest)
+			held, is := r.holding(dir, e)
 			if at, seen = places[held]; !seen {
 				at = uint64(len(dirs))
 				dirs, records = append(dirs, held), append(records, is)
@@ -183,15 +187,18 @@ func (e *entry) look(fsys fs.FS) time.Time {
 }
 
 // holding gives the closest directory that there is of the one in which the entry is missing.
-func (r *Recording) holding(dir string, e *entry, latest *[]time.Time) (string, recorded) {
+func (r *Recording) holding(dir string, e *entry) (string, recorded) {
 	if e.stands {
 		return r.since.paths[e.is.stamp], r.since.records[e.is.stamp]
 	}
 	for {
 		now, above := look(r.fsys, dir, 1<<List), filepath.Dir(dir)
 		if now.there || above == dir {
-			*latest = append(*latest, now.latest)
-			return dir, recorded{stamp: now.stamp, length: uint32(len(dir)), asked: 1 << List}
+			is := recorded{stamp: now.stamp, length: uint32(len(dir)), asked: 1 << List}
+			if r.changing(now.latest) {
+				is.asked |= moving
+			}
+			return dir, is
 		}
 		dir = above
 	}
@@ -251,7 +258,7 @@ func Compare(fsys fs.FS, record []byte) (since *Since, known bool) {
 	same := make([]bool, directories)
 	for i := range same {
 		now := look(fsys, paths[i], records[i].asked)
-		same[i] = now.there && now.stamp == records[i].stamp
+		same[i] = now.there && now.stamp == records[i].stamp && records[i].asked&moving == 0
 	}
 	since = &Since{paths, records, directories, make([]standing, len(records)-directories)}
 	parallel.For(len(since.is), recordGrain, func(int) func(int) {
