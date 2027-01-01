@@ -15,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/composertest"
+	"github.com/stubbedev/phpkit/internal/countingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/scripts"
@@ -40,6 +41,8 @@ const (
 
 	affectedDir    = "testdata/affected"
 	affectedGolden = "testdata/affected.txt"
+	// affectedRounds is for the constants that changed, and for those that are made of them.
+	affectedRounds = 2
 	lineCode       = "%v %s %s in %s"
 	lineEffect     = "\t%v: %s\n"
 
@@ -214,7 +217,8 @@ func TestWhatConfigurationRuns(t *testing.T) {
 }
 
 func TestWhatTakesFromAChange(t *testing.T) {
-	root, s := open(t, filepath.Join(affectedDir, afterDir))
+	var analyses countingtest.Analyses
+	root, s := open(t, filepath.Join(affectedDir, afterDir), analyses.Plugin())
 	before, after := sourcesIn(t, filepath.Join(affectedDir, beforeDir)), sourcesIn(t, filepath.Join(affectedDir, afterDir))
 	found, err := changes.Of(changes.Pair(before, after), nil, token.Latest)
 	if err != nil {
@@ -224,6 +228,7 @@ func TestWhatTakesFromAChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	analyses.AtMost(t, affectedRounds)
 	var b strings.Builder
 	for i, c := range found {
 		b.WriteString(nameOf(root, c.Now().Code) + token.TextNewline)

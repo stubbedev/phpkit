@@ -56,14 +56,19 @@ type Effect struct {
 // for session.Graph.To. The error is that of ctx, which ends the search.
 func Affected(ctx context.Context, s *session.Session, changed []Change) ([]Effect, error) {
 	a := affected{s: s, seen: map[Effect]struct{}{}}
-	for i, c := range changed {
-		a.of = i
-		for _, of := range slices.Compact([]session.Symbol{c.Before.Symbol, c.After.Symbol}) {
-			s.Read(func(in session.Declarations) { a.below(in, of, c) })
-			if err := a.reads(ctx, of); err != nil {
-				return nil, err
+	var readers []readersOf
+	s.Read(func(in session.Declarations) {
+		for i, c := range changed {
+			for _, of := range slices.Compact([]session.Symbol{c.Before.Symbol, c.After.Symbol}) {
+				a.below(in, of, i, c)
+				if constant(of) {
+					readers = append(readers, readersOf{i, []session.Symbol{of}})
+				}
 			}
 		}
+	})
+	if err := a.reads(ctx, readers); err != nil {
+		return nil, err
 	}
 	changes := func(e Effect) bool {
 		return slices.ContainsFunc(changed, func(c Change) bool { return c.After.Code == e.Code })
@@ -78,14 +83,13 @@ func Affected(ctx context.Context, s *session.Session, changed []Change) ([]Effe
 
 type affected struct {
 	s     *session.Session
-	of    int
 	found []Effect
 	seen  map[Effect]struct{}
 }
 
 // add tells whether the effect is new.
-func (a *affected) add(code session.Code, taking Taking) bool {
-	e := Effect{Code: code, Of: a.of, Taking: taking}
+func (a *affected) add(of int, code session.Code, taking Taking) bool {
+	e := Effect{Code: code, Of: of, Taking: taking}
 	if _, twice := a.seen[e]; twice {
 		return false
 	}
@@ -99,7 +103,7 @@ var memberKinds = map[session.SymbolKind][]symbols.MemberKind{
 }
 
 // below adds the classes below the one that changed or whose member did.
-func (a *affected) below(in session.Declarations, of session.Symbol, c Change) {
+func (a *affected) below(in session.Declarations, of session.Symbol, change int, c Change) {
 	class := of.Class
 	if of.Kind == session.SymbolClass {
 		class = of.Name
@@ -111,7 +115,7 @@ func (a *affected) below(in session.Declarations, of session.Symbol, c Change) {
 	for _, below := range classes {
 		path := below.File().Path()
 		if of.Kind == session.SymbolClass {
-			a.add(session.Code{Symbol: session.Symbol{Kind: session.SymbolClass, Name: below.Name()}, Path: path}, Inherits)
+			a.add(change, session.Code{Symbol: session.Symbol{Kind: session.SymbolClass, Name: below.Name()}, Path: path}, Inherits)
 			continue
 		}
 		k, ok := in.Class(below.Name())
@@ -126,35 +130,62 @@ func (a *affected) below(in session.Declarations, of session.Symbol, c Change) {
 			code := session.Code{Symbol: session.Symbol{Kind: of.Kind, Class: k.Name(), Name: look.Name()}, Path: path}
 			switch {
 			case token.EqualFoldASCII(look.Declaring().Name(), class):
-				a.add(code, Inherits)
+				a.add(change, code, Inherits)
 			case token.EqualFoldASCII(look.Declaring().Name(), k.Name()) && (c.Added() || c.Removed() || c.Parts != Body):
-				a.add(code, Overrides)
+				a.add(change, code, Overrides)
 			}
 		}
 	}
 }
 
-// reads adds what has a constant in it, and what reads those that are made of it.
-func (a *affected) reads(ctx context.Context, of session.Symbol) error {
-	next := []session.Symbol{of}
+func constant(of session.Symbol) bool {
+	return of.Kind == session.SymbolConstant || of.Kind == session.SymbolClassConstant
+}
+
+// readersOf is what has to be looked for of a change next: what reads any of the constants.
+type readersOf struct {
+	change    int
+	constants []session.Symbol
+}
+
+// reads adds what has a constant in it, and what reads those that are made of it. Each round of it searches once for the
+// constants of all changes that were not searched for before.
+func (a *affected) reads(ctx context.Context, next []readersOf) error {
+	known := map[session.Symbol][]session.Reference{}
 	for len(next) > 0 {
-		constants := slices.DeleteFunc(next, func(s session.Symbol) bool {
-			return s.Kind != session.SymbolConstant && s.Kind != session.SymbolClassConstant
-		})
-		next = nil
-		if len(constants) == 0 {
-			break
-		}
-		uses, err := a.s.References(ctx, session.SearchEvery, constants...)
-		if err != nil {
-			return err
-		}
-		a.s.Read(func(in session.Declarations) {
-			files := map[string]*codex.File{}
-			for f := range in.Files() {
-				files[f.Path()] = f
+		var asked []session.Symbol
+		for _, r := range next {
+			for _, of := range r.constants {
+				if _, before := known[of]; !before {
+					known[of] = nil
+					asked = append(asked, of)
+				}
 			}
-			for _, use := range uses {
+		}
+		if len(asked) > 0 {
+			found, err := a.s.ReferencesEach(ctx, session.SearchEvery, asked...)
+			if err != nil {
+				return err
+			}
+			for i, of := range asked {
+				known[of] = found[i]
+			}
+		}
+		next = a.readBy(next, known)
+	}
+	return nil
+}
+
+// readBy adds what reads the constants, and gives what is to be looked for in turn.
+func (a *affected) readBy(readers []readersOf, known map[session.Symbol][]session.Reference) (next []readersOf) {
+	a.s.Read(func(in session.Declarations) {
+		files := map[string]*codex.File{}
+		for f := range in.Files() {
+			files[f.Path()] = f
+		}
+		for _, r := range readers {
+			var made []session.Symbol
+			for _, use := range usesOf(r.constants, known) {
 				if use.Kind == session.ReferenceDeclares {
 					continue
 				}
@@ -166,11 +197,25 @@ func (a *affected) reads(ctx context.Context, of session.Symbol) error {
 				if f, ok := files[use.Path]; ok {
 					code = session.CodeAt(f, use.Span.Start)
 				}
-				if a.add(code, taking) && taking == Reads {
-					next = append(next, code.Symbol)
+				if a.add(r.change, code, taking) && taking == Reads && constant(code.Symbol) {
+					made = append(made, code.Symbol)
 				}
 			}
-		})
+			if len(made) > 0 {
+				next = append(next, readersOf{r.change, made})
+			}
+		}
+	})
+	return next
+}
+
+// usesOf gives the references to any of some constants, each place once: as the one that is surest there.
+func usesOf(constants []session.Symbol, known map[session.Symbol][]session.Reference) (uses []session.Reference) {
+	for _, of := range constants {
+		uses = append(uses, known[of]...)
 	}
-	return nil
+	slices.SortStableFunc(uses, func(x, y session.Reference) int {
+		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
+	})
+	return slices.CompactFunc(uses, func(x, y session.Reference) bool { return x.Path == y.Path && x.Span == y.Span })
 }
