@@ -37,19 +37,25 @@ type Reading[F any] struct {
 func (r Reading[F]) Over(files *hostfs.Reader, paths []string) error {
 	nothing := r.written(new(F))
 	found, errs := make([][]byte, len(paths)), make([]error, len(paths))
-	parallel.For(len(paths), readingGrain, func(w int) func(int) {
+	var others []int
+	for i, path := range paths {
+		if data, known := files.Known(path, r.By); known {
+			found[i] = data
+		} else if !files.Passed(path) {
+			others = append(others, i)
+		}
+	}
+	parallel.For(len(others), readingGrain, func(w int) func(int) {
 		own := files
 		if w > 0 {
 			own = files.Clone()
 		}
 		arena := types.NewArena()
-		return func(i int) {
-			data, known := own.Known(paths[i], r.By)
-			if !known {
-				arena.Reset()
-				data, errs[i] = r.look(own, paths[i], arena)
-			}
-			if !bytes.Equal(data, nothing) {
+		return func(at int) {
+			i := others[at]
+			arena.Reset()
+			data, err := r.look(own, paths[i], arena)
+			if errs[i] = err; !bytes.Equal(data, nothing) {
 				found[i] = data
 			}
 		}

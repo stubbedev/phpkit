@@ -42,8 +42,7 @@ func (r *Reader) Read(abs string) ([]byte, error) {
 // Pick is Read for a file that is only wanted if its content is interesting, and gives nil otherwise. Who then uses something
 // of it tells so with Made, or with Took if that follows from more than the file.
 func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, error) {
-	if slices.ContainsFunc(r.told, func(t traced) bool { return t.Passed != nil && t.Passed(abs) }) {
-		r.tell(abs, Skim)
+	if r.Passed(abs) {
 		return nil, nil
 	}
 	data, err := r.Peek(abs)
@@ -51,6 +50,15 @@ func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, er
 		return nil, err
 	}
 	return data, nil
+}
+
+// Passed tells whether a file is known to have nothing of interest, so that Pick does not read it.
+func (r *Reader) Passed(abs string) bool {
+	passed := slices.ContainsFunc(r.told, func(t traced) bool { return t.Skims.Passed != nil && t.Skims.Passed(abs) })
+	if passed {
+		r.tell(abs, Skim)
+	}
+	return passed
 }
 
 // Peek is Read for who tells with Made what it makes of the file, if anything.
