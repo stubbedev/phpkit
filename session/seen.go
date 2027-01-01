@@ -19,7 +19,7 @@ type seen struct {
 	// paths are those of which more was asked than whether they are there, which is all that was asked of those looked up.
 	paths, lookedUp map[string]struct{}
 	// skimmed are those that somebody only looked into, also where another one read them.
-	skimmed map[string]skimmed
+	skimmed hostfs.ByPath[skimmed]
 	// plugins are the names of those that tell what they find in a file, and have a bit in skimmed by their place.
 	plugins []string
 	// found is what plugins found in files, each by its name.
@@ -45,9 +45,8 @@ func (s *seen) find(path, by string, data []byte) {
 	if at < 0 {
 		at, s.plugins = len(s.plugins), append(s.plugins, by)
 	}
-	of := s.skimmed[path]
+	of, _ := s.skimmed.Of(path)
 	of.by |= 1 << at
-	s.skimmed[path] = of
 	if data == nil {
 		return
 	}
@@ -74,7 +73,7 @@ func (s *seen) forget(keys iter.Seq[string]) {
 func (s *seen) foundIn(key func(path string) string) (all []findingsOf, data [][]byte) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	for path, of := range s.skimmed {
+	for path, of := range s.skimmed.All() {
 		if of.by == 0 {
 			continue
 		}
@@ -102,7 +101,7 @@ func (s *seen) note(path string, by hostfs.Access) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 	if by == hostfs.Skim {
-		s.add(path, 0)
+		s.skimmed.Of(path)
 		return
 	}
 	of := &s.paths
@@ -122,19 +121,8 @@ func (s *seen) note(path string, by hostfs.Access) {
 func (s *seen) made(path string, sum uint64) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	s.add(path, sum)
-}
-
-func (s *seen) add(path string, sum uint64) {
-	of, known := s.skimmed[path]
-	if known && sum == 0 {
-		return
-	}
-	if !known {
-		path = strings.Clone(path)
-	}
+	of, _ := s.skimmed.Of(path)
 	of.sum += sum
-	s.skimmed[path] = of
 }
 
 // sums gives those of the files of which something was made.
@@ -142,7 +130,7 @@ func (s *seen) sums() map[string]uint64 {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 	sums := map[string]uint64{}
-	for path, of := range s.skimmed {
+	for path, of := range s.skimmed.All() {
 		if of.sum != 0 {
 			sums[path] = of.sum
 		}
@@ -166,8 +154,8 @@ func (s *seen) restsOn(path string, asBefore bool) bool {
 func (s *seen) passed() []string {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	passed := make([]string, 0, len(s.skimmed))
-	for path, of := range s.skimmed {
+	passed := make([]string, 0, s.skimmed.Len())
+	for path, of := range s.skimmed.All() {
 		if _, read := s.paths[path]; !read && of.sum == 0 {
 			passed = append(passed, path)
 		}

@@ -213,7 +213,8 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 	if err != nil {
 		return nil, err
 	}
-	seen := &seen{skimmed: make(map[string]skimmed, len(known.passed)+len(known.found))}
+	seen := &seen{}
+	seen.skimmed.Grow(len(known.passed) + len(known.found))
 	var discovered atomic.Bool
 	read.Host.FS = hostfs.TraceSkims(root.Host.FS, seen.note, hostfs.Skims{Made: seen.made, Passed: func(path string) bool {
 		_, passed := known.passed[path]

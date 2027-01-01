@@ -35,7 +35,8 @@ type Recording struct {
 	began time.Time
 	since *Since
 	lock  sync.Mutex
-	asked map[string]asking
+	asked ByPath[asking]
+	ended bool
 }
 
 // asking is how something was asked for, and when that was first, after the recording began.
@@ -78,7 +79,7 @@ var recordSchema = sync.OnceValue(func() uint64 {
 
 // Record begins to note what is asked of a file system.
 func Record(fsys fs.FS) *Recording {
-	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}, asked: map[string]asking{}}
+	return &Recording{fsys: fsys, began: time.Now(), since: &Since{}}
 }
 
 // FS is the file system, which notes what it is asked for.
@@ -87,22 +88,21 @@ func (r *Recording) FS() fs.FS { return Trace(r.fsys, r.note) }
 func (r *Recording) note(path string, by Access) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
-	was, again := r.asked[path]
-	if r.asked == nil || was.how.Has(by) {
+	if r.ended {
 		return
 	}
+	of, again := r.asked.Of(path)
 	if !again {
-		path, was.at = strings.Clone(path), time.Since(r.began)
+		of.at = time.Since(r.began)
 	}
-	was.how |= by.Alone()
-	r.asked[path] = was
+	of.how |= by.Alone()
 }
 
 // Asked gives what was asked for, by now and in what the recording goes on from, with how. A path may come twice, and they
 // come in no order.
 func (r *Recording) Asked() iter.Seq2[string, Accesses] {
 	r.lock.Lock()
-	asked := maps.Clone(r.asked)
+	asked := maps.Collect(r.asked.All())
 	r.lock.Unlock()
 	return func(yield func(string, Accesses) bool) {
 		for i, of := range r.since.records[r.since.directories:] {
@@ -122,7 +122,7 @@ func (r *Recording) Asked() iter.Seq2[string, Accesses] {
 func (r *Recording) End() {
 	r.lock.Lock()
 	defer r.lock.Unlock()
-	r.asked, r.since = nil, &Since{}
+	r.asked, r.since, r.ended = ByPath[asking]{}, &Since{}, true
 }
 
 // Encode gives what was asked for so far and how it is now, for Compare, which takes for changed what changed after it was asked
@@ -130,9 +130,8 @@ func (r *Recording) End() {
 // again: the next Compare finds what changed since.
 func (r *Recording) Encode() []byte {
 	r.lock.Lock()
-	asked := maps.Clone(r.asked)
+	entries := r.since.with(&r.asked)
 	r.lock.Unlock()
-	entries := r.since.with(asked)
 	parallel.For(len(entries), recordGrain, func(int) func(int) {
 		return func(i int) {
 			if e := &entries[i]; !e.stands {
@@ -286,20 +285,24 @@ func (s *Since) Changed() (paths []string) {
 }
 
 // with gives an entry for all that was recorded or asked for since, sorted.
-func (s *Since) with(asked map[string]asking) []entry {
-	entries := make([]entry, 0, len(s.is)+len(asked))
+func (s *Since) with(asked *ByPath[asking]) []entry {
+	entries, met := make([]entry, 0, len(s.is)+asked.Len()), make([]bool, asked.Len())
 	for i, is := range s.is {
 		at := s.directories + i
 		e := entry{path: s.paths[at], is: s.records[at], stands: is == untouched}
-		if of, again := asked[e.path]; again {
-			delete(asked, e.path)
+		if place, again := asked.Place(e.path); again {
+			_, of := asked.At(place)
+			met[place] = true
 			e.stands, e.at = e.stands && of.how&^e.is.asked == 0, of.at
 			e.is.asked |= of.how
 		}
 		entries = append(entries, e)
 	}
-	for path, of := range asked {
-		entries = append(entries, entry{path: path, is: recorded{asked: of.how}, at: of.at})
+	for place, known := range met {
+		if !known {
+			path, of := asked.At(place)
+			entries = append(entries, entry{path: path, is: recorded{asked: of.how}, at: of.at})
+		}
 	}
 	slices.SortFunc(entries, func(a, b entry) int { return strings.Compare(a.path, b.path) })
 	return entries
