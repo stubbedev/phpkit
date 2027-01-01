@@ -157,7 +157,21 @@ func (r *psalmReader) open(within []string, e xml.StartElement) {
 }
 
 func (r *psalmReader) pattern(e xml.StartElement) pathPattern {
-	return pathPatternOf(r.absolute(attribute(e, attrName)))
+	name := attribute(e, attrName)
+	if !strings.Contains(name, anyName) {
+		return pathPattern{path: r.absolute(name)}
+	}
+	if !filepath.IsAbs(name) {
+		name = filepath.Join(globEscapes.Replace(filepath.Dir(r.path)), name)
+	}
+	name = filepath.ToSlash(filepath.Clean(name))
+	if e.Name.Local == elemFile {
+		return pathPattern{name, globFile}
+	}
+	for strings.HasSuffix(name, token.TextPathSeparator+anyDepth) {
+		name = strings.TrimSuffix(name, token.TextPathSeparator+anyDepth)
+	}
+	return pathPattern{name, globBelow}
 }
 
 func (r *psalmReader) close(within []string) {

@@ -42,6 +42,10 @@ const (
 	latest        = "latest"
 	fnmatchCases  = "fnmatch.txt"
 	fnmatchFields = 3
+	globCases     = "glob.txt"
+	globFields    = 4
+	globConfig    = "<psalm><projectFiles><%s name=%q/></projectFiles></psalm>"
+	msgGlob       = "%s %s has %s is %t, want %t"
 	msgFnmatch    = "fnmatch(%q, %q) is %t, want %t"
 	msgPHP        = "%q: PHP %v, %v, want %v"
 	msgNoError    = "%s: got %v, want %v"
@@ -186,6 +190,23 @@ func TestFnmatch(t *testing.T) {
 	for _, c := range casefile.Fixed(t, fnmatchCases, fnmatchFields) {
 		if got, want := settings.Fnmatch(c[0], c[1]), casefile.Bool(t, c[2]); got != want {
 			t.Errorf(msgFnmatch, c[0], c[1], got, want)
+		}
+	}
+}
+
+// TestPsalmPatterns compares with what Psalm says, which wrote the answers.
+func TestPsalmPatterns(t *testing.T) {
+	for _, c := range casefile.Fixed(t, globCases, globFields) {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, settings.PsalmFile), fmt.Appendf(nil, globConfig, c[0], c[1]), fileMode); err != nil {
+			t.Fatal(err)
+		}
+		of, err := settings.Psalm(os.DirFS(token.TextPathSeparator), dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, want := of.Covers(filepath.Join(dir, c[2])), casefile.Bool(t, c[3]); got != want {
+			t.Errorf(msgGlob, c[0], c[1], c[2], got, want)
 		}
 	}
 }

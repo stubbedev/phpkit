@@ -56,22 +56,23 @@ type known struct {
 	limited bool
 }
 
-// pathPattern is a file, a directory with all that is in it, or a pattern for the whole path.
+// pathPattern is a file, a directory with all that is in it, or a pattern.
 type pathPattern struct {
 	path string
-	glob bool
+	// matches tells whether the path is a pattern for one with slashes, and is nil where that is none.
+	matches func(pattern, path string) bool
 }
 
 func pathPatternOf(path string) pathPattern {
 	if strings.ContainsAny(path, globChars) {
-		return pathPattern{filepath.ToSlash(path), true}
+		return pathPattern{filepath.ToSlash(path), fnmatch}
 	}
 	return pathPattern{path: filepath.Clean(path)}
 }
 
 func (p pathPattern) has(path string) bool {
-	if p.glob {
-		return fnmatch(p.path, filepath.ToSlash(path))
+	if p.matches != nil {
+		return p.matches(p.path, filepath.ToSlash(path))
 	}
 	if path == p.path {
 		return true
