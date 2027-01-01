@@ -166,7 +166,7 @@ func (x *Index) readSupplied(path, src string, reader SuppliedReader) *reading {
 	r = &reading{src: src}
 	r.err = parser.Inspect(src, x.version, func(tree *ast.File) {
 		names.Inspect(tree, src, func(resolved *names.Table) {
-			r.table = symbols.Build(tree, src, resolved)
+			r.table = symbols.BuildHeads(tree, src, resolved)
 			r.bound = boundScopes(tree, src, resolved, r.table)
 			if reader != nil {
 				r.file = reader(path, src, tree, resolved, r.table)

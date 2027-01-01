@@ -92,6 +92,8 @@ type builder struct {
 	chained    ast.NodeID
 	interned   intern.Set
 	classFlags Flags
+	// heads leaves out the members of classes and the parameters.
+	heads bool
 }
 
 type guard struct {
@@ -123,7 +125,24 @@ func Build(tree *ast.File, src string, table *names.Table) *Table {
 // BuildFor is Build for source that declares what a version of PHP has in the
 // syntax of another.
 func BuildFor(version token.Version, tree *ast.File, src string, table *names.Table) *Table {
+	return builders.Get().(*builder).build(version, tree, src, table)
+}
+
+// BuildHeads is Build without the members of the classes and without the parameters, of which the
+// table tells that there are none. It is for who keeps the codex.File of the source as well, which
+// has them.
+func BuildHeads(tree *ast.File, src string, table *names.Table) *Table {
+	return BuildHeadsFor(tree.Version, tree, src, table)
+}
+
+// BuildHeadsFor is to BuildHeads what BuildFor is to Build.
+func BuildHeadsFor(version token.Version, tree *ast.File, src string, table *names.Table) *Table {
 	b := builders.Get().(*builder)
+	b.heads = true
+	return b.build(version, tree, src, table)
+}
+
+func (b *builder) build(version token.Version, tree *ast.File, src string, table *names.Table) *Table {
 	defer b.release()
 	b.src, b.names, b.symbolic = src, table, consteval.Symbolic(consteval.IndexRuleFor(tree.Version))
 	b.top, b.local = consteval.New(src, table, b.symbolic), consteval.New(src, table, b.symbolic)
@@ -135,7 +154,7 @@ func BuildFor(version token.Version, tree *ast.File, src string, table *names.Ta
 func (b *builder) release() {
 	b.interned.Reset()
 	b.src, b.names, b.scope, b.symbolic = token.TextNone, nil, nil, consteval.Options{}
-	b.chained = 0
+	b.chained, b.heads = 0, false
 	b.top, b.local = consteval.Evaluator{}, consteval.Evaluator{}
 	b.t = records{
 		classes: b.t.classes[:0], members: b.t.members[:0], params: b.t.params[:0], functions: b.t.functions[:0],
@@ -463,6 +482,9 @@ func PropertyModifiers(ms ast.Nodes[ast.Modifier], class Flags) (Visibility, Vis
 func (b *builder) members(ms ast.Nodes[ast.Member]) (list, list) {
 	first, traits := len(b.t.members), len(b.t.names)
 	for _, m := range ms.All() {
+		if b.heads && m.Kind() != ast.KindTraitUse {
+			continue
+		}
 		switch m.Kind() {
 		case ast.KindMethod:
 			b.method(ast.Narrow[ast.Method](m))
@@ -527,6 +549,9 @@ func (b *builder) method(m ast.Method) {
 }
 
 func (b *builder) params(ps ast.Nodes[ast.Param]) list {
+	if b.heads {
+		return list{}
+	}
 	first := len(b.t.params)
 	for _, p := range ps.All() {
 		vis, _, flags := Modifiers(p.Modifiers())

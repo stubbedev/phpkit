@@ -121,12 +121,12 @@ func parse(in plugins.Templates, path, src string, version token.Version) (analy
 		return analyzer.Input{}, err
 	}
 	resolved := names.Resolve(tree, src)
-	return analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: codex.Scan(path, tree, src, resolved, symbols.Build(tree, src, resolved))}, nil
+	return analyzer.Input{Tree: tree, Src: src, Names: resolved, Scan: codex.Scan(path, tree, src, resolved, symbols.BuildHeads(tree, src, resolved))}, nil
 }
 
 func (c *code) declare(in analyzer.Input) {
 	path := in.Scan.Path()
-	c.index.Set(path, symbols.Build(in.Tree, in.Src, in.Names))
+	c.index.Set(path, symbols.BuildHeads(in.Tree, in.Src, in.Names))
 	c.codebase.Set(path, in.Scan)
 }
 

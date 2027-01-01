@@ -230,16 +230,19 @@ func inspect(v token.Version, use func(tree *ast.File, src string, resolved *nam
 // Inspect lends use the parsed Source.
 func Inspect(v token.Version, use func(tree *ast.File, src string, resolved *names.Table)) {
 	inspect(v, func(tree *ast.File, src string, resolved *names.Table) {
-		tables[v].fill(func() *symbols.Table { return symbols.BuildFor(v, tree, src, resolved) })
+		tables[v].fill(func() *symbols.Table { return symbols.BuildHeadsFor(v, tree, src, resolved) })
 		use(tree, src, resolved)
 	})
 }
 
-// Table gives the symbols of PHP in a version.
+// Table gives the symbols of PHP in a version, as symbols.BuildHeads does: codex.Builtins has the
+// members and the parameters.
 func Table(v token.Version) *symbols.Table {
 	return tables[v].fill(func() *symbols.Table {
 		var t *symbols.Table
-		inspect(v, func(tree *ast.File, src string, resolved *names.Table) { t = symbols.BuildFor(v, tree, src, resolved) })
+		inspect(v, func(tree *ast.File, src string, resolved *names.Table) {
+			t = symbols.BuildHeadsFor(v, tree, src, resolved)
+		})
 		return t
 	})
 }

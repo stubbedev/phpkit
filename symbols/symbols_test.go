@@ -74,6 +74,7 @@ const (
 
 	errReadSample     = "reading %s: %v"
 	errBuild          = "got:\n%s\nwant:\n%s"
+	errHeadsHold      = "the heads have %d members and %d parameters"
 	errClassLookup    = "Class lookup found %v %q"
 	errPath           = "%s: %v"
 	errDecodedDiffers = "%s: decoded table differs"
@@ -109,6 +110,20 @@ func build(tb testing.TB, src string) *symbols.Table {
 	return symbols.Build(tree, src, names.Resolve(tree, src))
 }
 
+func TestBuildHeadsLeavesOutMembersAndParameters(t *testing.T) {
+	sample := readSample(t)
+	tree, err := parser.Parse(sample, token.Latest)
+	tree = treetest.Keep(t, tree, err)
+	resolved := names.Resolve(tree, sample)
+	heads := symbols.BuildHeads(tree, sample, resolved)
+	if heads.NumMembers()+heads.NumParams() > 0 {
+		t.Errorf(errHeadsHold, heads.NumMembers(), heads.NumParams())
+	}
+	if got, want := describe(heads, sample), describeHeads(symbols.Build(tree, sample, resolved), sample); !slices.Equal(got, want) {
+		t.Errorf(errBuild, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
+	}
+}
+
 func flags(f symbols.Flags) string {
 	var out []string
 	for i, name := range []string{token.TextAbstract, token.TextFinal, token.TextReadonly, token.TextStatic, flagByRef, flagVariadic, flagPromoted, flagOptional, flagGuarded, flagExplicitSet, flagUnreadable, flagUnwritable, flagPositional} {
@@ -130,6 +145,20 @@ func partsText(parts []consteval.Part) string {
 }
 
 func describe(t *symbols.Table, src string) []string {
+	return describeWith(t, src, symbols.ClassSymbol.Members, symbols.FunctionSymbol.Params)
+}
+
+func describeHeads(t *symbols.Table, src string) []string {
+	return describeWith(t, src,
+		func(symbols.ClassSymbol) iter.Seq[symbols.MemberSymbol] {
+			return func(func(symbols.MemberSymbol) bool) {}
+		},
+		func(symbols.FunctionSymbol) iter.Seq[symbols.ParamSymbol] {
+			return func(func(symbols.ParamSymbol) bool) {}
+		})
+}
+
+func describeWith(t *symbols.Table, src string, members func(symbols.ClassSymbol) iter.Seq[symbols.MemberSymbol], accepted func(symbols.FunctionSymbol) iter.Seq[symbols.ParamSymbol]) []string {
 	var lines []string
 	params := func(ps func(func(symbols.ParamSymbol) bool)) string {
 		var out []string
@@ -142,13 +171,13 @@ func describe(t *symbols.Table, src string) []string {
 		lines = append(lines, fmt.Sprintf(describeClass,
 			c.Kind(), c.Name(), flags(c.Flags()), slices.Collect(c.Extends()), slices.Collect(c.Implements()),
 			slices.Collect(c.Traits()), c.BackingType(), text(src, c.Doc())))
-		for m := range c.Members() {
+		for m := range members(c) {
 			lines = append(lines, fmt.Sprintf(describeMember, m.Kind(), m.Name(), m.Visibility(), m.SetVisibility(),
 				flags(m.Flags()), m.Type(), params(m.Params()), text(src, m.Value())))
 		}
 	}
 	for f := range t.Functions() {
-		lines = append(lines, fmt.Sprintf(describeFunction, f.Name(), flags(f.Flags()), f.ReturnType(), params(f.Params())))
+		lines = append(lines, fmt.Sprintf(describeFunction, f.Name(), flags(f.Flags()), f.ReturnType(), params(accepted(f))))
 	}
 	for c := range t.Constants() {
 		lines = append(lines, fmt.Sprintf(describeConstant, c.Name(), text(src, c.Value()), text(src, c.NameSpan()), partsText(c.Parts()), flags(c.Flags())))

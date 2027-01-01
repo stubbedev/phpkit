@@ -57,7 +57,7 @@ func (w workspace) set(tb testing.TB, path, src string, declared map[string]bool
 	tree, err := parser.Parse(src, token.Latest)
 	tree = treetest.Keep(tb, tree, err)
 	resolved := names.Resolve(tree, src)
-	table := symbols.Build(tree, src, resolved)
+	table := symbols.BuildHeads(tree, src, resolved)
 	for c := range table.Classes() {
 		declared[c.Name()] = true
 	}

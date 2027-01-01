@@ -304,7 +304,7 @@ func (t *templates) inspect(path, src string, rendered func(analyzer.Input) []te
 }
 
 func (t *templates) scan(path, src string, tree *ast.File, resolved *names.Table) codex.FileVersion {
-	table := symbols.Build(tree, src, resolved)
+	table := symbols.BuildHeads(tree, src, resolved)
 	return codex.FileVersion{Table: table, Scan: t.aliases.Scan(path, tree, src, resolved, table)}
 }
 

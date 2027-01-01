@@ -71,7 +71,7 @@ func newEvalCompiler(builtins *codex.File, version token.Version) *evalCompiler 
 // refusal gives the first thing in the code that PHP does not compile.
 func (e *evalCompiler) refusal(path string, code evaluatedCode, supply project.ClassSource) (Issue, bool) {
 	code.names = names.Resolve(code.tree, code.src)
-	table := symbols.Build(code.tree, code.src, code.names)
+	table := symbols.BuildHeads(code.tree, code.src, code.names)
 	scan := codex.Scan(path, code.tree, code.src, code.names, table)
 	e.index.Set(path, table)
 	e.cb.Set(path, scan)

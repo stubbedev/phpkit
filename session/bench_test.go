@@ -82,7 +82,7 @@ func (w *wired) set(b *testing.B, path, src string) {
 		b.Fatal(err)
 	}
 	resolved := names.Resolve(tree, src)
-	table := symbols.Build(tree, src, resolved)
+	table := symbols.BuildHeads(tree, src, resolved)
 	w.index.Set(path, table)
 	scan := codex.Scan(path, tree, src, resolved, table)
 	w.cb.Set(path, scan)

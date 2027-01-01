@@ -319,7 +319,7 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 		return func(i int) { versions[i], errs[i] = decode(names[files[i].path], encoded[i], version) }
 	})
 	if err := errors.Join(errs...); err != nil {
-		return nil, err
+		return nil, errors.Join(ErrNotStored, err)
 	}
 	lines, broken := r.bytes(), make([]packedLines, len(files))
 	for i, of := range files {

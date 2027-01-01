@@ -170,8 +170,7 @@ const directiveStrictTypes = "strict_types"
 
 func (s *scanner) open(src string, resolved *names.Table, table *symbols.Table) {
 	s.src, s.names, s.table = src, resolved, table
-	s.f.classes, s.f.members = packed.Reserve(s.f.classes, int(table.NumClasses())), packed.Reserve(s.f.members, int(table.NumMembers()))
-	s.f.params, s.f.functions = packed.Reserve(s.f.params, int(table.NumParams())), packed.Reserve(s.f.functions, int(table.NumFunctions()))
+	s.f.classes, s.f.functions = packed.Reserve(s.f.classes, int(table.NumClasses())), packed.Reserve(s.f.functions, int(table.NumFunctions()))
 	s.f.constants = packed.Reserve(s.f.constants, int(table.NumConstants()))
 	s.defines, s.next = packed.Reserve(s.defines[:0], int(table.NumConstants())), 0
 	for i := range table.NumConstants() {

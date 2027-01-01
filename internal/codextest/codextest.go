@@ -120,7 +120,7 @@ func (b *Builder) parse(path, src string) File {
 		b.tb.Fatal(err)
 	}
 	resolved := names.Resolve(tree, src)
-	table := symbols.Build(tree, src, resolved)
+	table := symbols.BuildHeads(tree, src, resolved)
 	b.Index.Set(path, table)
 	scan := codex.Scan(path, tree, src, resolved, table)
 	b.Codebase.Set(path, scan)
