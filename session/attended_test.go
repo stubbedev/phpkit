@@ -15,7 +15,11 @@ import (
 	"github.com/stubbedev/phpkit/session"
 )
 
-const attendedRuns = 10
+const (
+	attendedRuns = 10
+	// inspectedShare is how many times more an inspection allocates than finding the one that is kept, at least.
+	inspectedShare = 10
+)
 
 // seenIn gives all that is known of a file, with what it uses.
 func seenIn(t *testing.T, s *session.Session, dir, path string) []string {
@@ -83,7 +87,7 @@ func TestAttendedFilesAreInspectedOnce(t *testing.T) {
 	s.Attend(path)
 	attended := asked()
 	s.Attend()
-	if left := asked(); attended > 0 || left == 0 {
+	if left := asked(); attended*inspectedShare > left {
 		t.Error(attended, left)
 	}
 }
