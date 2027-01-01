@@ -2,7 +2,6 @@ package session
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/internal/parallel"
@@ -17,8 +16,7 @@ type Search uint8
 const searchGrain = 32
 
 const (
-	// SearchNaming looks into the files that write the name of the symbol or that of the class that
-	// has it. Whatever names the symbol is there. What uses it without its name, as a call by one
+	// SearchNaming looks into the files that write the name of the symbol. Whatever names it is there. What uses it without its name, as a call by one
 	// that is computed, is missed in the other files. A method that PHP calls by itself is searched
 	// for as SearchEvery does, but a constructor by the names of the classes that it makes.
 	SearchNaming Search = iota
@@ -51,8 +49,8 @@ func (w *nameWritten) add(kind SymbolKind, name string) {
 }
 
 func (w *nameWritten) in(src string) bool {
-	return slices.ContainsFunc(w.exact, func(name string) bool { return strings.Contains(src, name) }) ||
-		slices.ContainsFunc(w.folded, func(name string) bool { return token.ContainsFold(src, name) }) ||
+	return slices.ContainsFunc(w.exact, func(name string) bool { return lexer.WritesName(src, name) }) ||
+		slices.ContainsFunc(w.folded, func(name string) bool { return lexer.WritesNameFold(src, name) }) ||
 		w.quoted && lexer.EscapesNumbers(src)
 }
 
@@ -62,7 +60,7 @@ func (w *nameWritten) inTemplate(src string, language analyzer.TemplateExtension
 	}
 	for _, reading := range language.Readings() {
 		for _, name := range w.shortened {
-			if short, ok := reading.Short(name); ok && token.ContainsFold(src, short) {
+			if short, ok := reading.Short(name); ok && lexer.WritesNameFold(src, short) {
 				return true
 			}
 		}
@@ -72,7 +70,7 @@ func (w *nameWritten) inTemplate(src string, language analyzer.TemplateExtension
 
 // naming gives the files to look into for what was asked. A class or a constant is used by its name
 // only, so that nothing is missed by leaving out the other files.
-func (s *Session) naming(in Search, search *referenceSearch, asked []Symbol) []string {
+func (s *Session) naming(in Search, search *referenceSearch) []string {
 	paths := s.Files()
 	s.gate.read()
 	defer s.gate.leave()
@@ -87,11 +85,6 @@ func (s *Session) naming(in Search, search *referenceSearch, asked []Symbol) []s
 			for class := range search.families {
 				written.folded = append(written.folded, lexer.LastSegment(class))
 			}
-		}
-	}
-	for _, of := range asked {
-		if of.Class != token.TextNone {
-			written.folded = append(written.folded, lexer.LastSegment(of.Class))
 		}
 	}
 	for _, named := range search.parameters {

@@ -1,0 +1,14 @@
+# A source, a name, whether the source writes it, and whether it does in any case of letters.
+"$cart->getPrice()" getPrice true true
+"$cart->getprice()" getPrice false true
+"$cart->getPriceDefinition()" getPrice false false
+"$cart->forgetPrice()" getPrice false false
+"getPriceOf getPrice" getPrice true true
+"getPriceOf GETPRICE" getPrice false true
+getPrice getPrice true true
+"$price" price true true
+"price2" price false false
+"App\\Cart::class" Cart true true
+"caféprice" price false false
+"" price false false
+"price" "" false false

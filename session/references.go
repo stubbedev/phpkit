@@ -306,7 +306,7 @@ func (s *Session) search(ctx context.Context, in Search, of []Symbol) (*referenc
 		}
 		return search, ctx.Err()
 	}
-	return search, s.inspectAll(ctx, s.naming(in, search, of), s.InspectUses, func(path string, seen Inspection) { s.findIn(search, path, seen) })
+	return search, s.inspectAll(ctx, s.naming(in, search), s.InspectUses, func(path string, seen Inspection) { s.findIn(search, path, seen) })
 }
 
 func (s *Session) findIn(search *referenceSearch, path string, seen Inspection) {
