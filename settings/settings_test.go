@@ -24,24 +24,27 @@ import (
 )
 
 const (
-	projects     = "testdata"
-	withPHPStan  = "phpstan"
-	withPsalm    = "psalm"
-	withOwnRules = "ownrules"
-	goldenFile   = ".txt"
-	summary      = "level %d (%t) strict %t psalm %t PHP %s (%t)\n"
-	issueLine    = "%s: %v %v: %s\n"
-	unreadLine   = "unread %s\n"
-	acceptCases  = "accept.txt"
-	acceptFields = 7
-	fileMode     = 0o600
-	msgAccept    = "%q: accepted as %v: %v"
-	msgText      = "%q: writes %q, want %q"
-	msgLeft      = "%q: %d issues are left of %d"
-	versionCases = "versions.txt"
-	latest       = "latest"
-	msgPHP       = "%q: PHP %v, %v, want %v"
-	msgNoError   = "%s: got %v, want %v"
+	projects      = "testdata"
+	withPHPStan   = "phpstan"
+	withPsalm     = "psalm"
+	withOwnRules  = "ownrules"
+	goldenFile    = ".txt"
+	summary       = "level %d (%t) strict %t psalm %t PHP %s (%t)\n"
+	issueLine     = "%s: %v %v: %s\n"
+	unreadLine    = "unread %s\n"
+	acceptCases   = "accept.txt"
+	acceptFields  = 7
+	fileMode      = 0o600
+	msgAccept     = "%q: accepted as %v: %v"
+	msgText       = "%q: writes %q, want %q"
+	msgLeft       = "%q: %d issues are left of %d"
+	versionCases  = "versions.txt"
+	latest        = "latest"
+	fnmatchCases  = "fnmatch.txt"
+	fnmatchFields = 3
+	msgFnmatch    = "fnmatch(%q, %q) is %t, want %t"
+	msgPHP        = "%q: PHP %v, %v, want %v"
+	msgNoError    = "%s: got %v, want %v"
 )
 
 func TestSettings(t *testing.T) {
@@ -176,4 +179,13 @@ func version(t *testing.T, text string) token.Version {
 		t.Fatal(err)
 	}
 	return v
+}
+
+// TestFnmatch compares with what PHP says, which wrote the answers.
+func TestFnmatch(t *testing.T) {
+	for _, c := range casefile.Fixed(t, fnmatchCases, fnmatchFields) {
+		if got, want := settings.Fnmatch(c[0], c[1]), casefile.Bool(t, c[2]); got != want {
+			t.Errorf(msgFnmatch, c[0], c[1], got, want)
+		}
+	}
 }

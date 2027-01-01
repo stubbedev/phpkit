@@ -18,16 +18,6 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const (
-	anyText    = ".*"
-	anyChar    = "."
-	wild       = '*'
-	wildOne    = '?'
-	globChars  = "*?["
-	patternEnd = "$"
-	patternAny = "^"
-)
-
 // Settings is what the configuration of a tool says.
 type Settings struct {
 	// Path is the file that it was read from.
@@ -68,39 +58,20 @@ type known struct {
 
 // pathPattern is a file, a directory with all that is in it, or a pattern for the whole path.
 type pathPattern struct {
-	path    string
-	pattern *regexp.Regexp
+	path string
+	glob bool
 }
 
 func pathPatternOf(path string) pathPattern {
-	p := pathPattern{path: filepath.Clean(path)}
 	if strings.ContainsAny(path, globChars) {
-		if pattern, err := regexp.Compile(patternAny + globText(filepath.ToSlash(path)) + patternEnd); err == nil {
-			p.pattern = pattern
-		}
+		return pathPattern{filepath.ToSlash(path), true}
 	}
-	return p
-}
-
-// globText writes a pattern of fnmatch, whose * also goes over slashes.
-func globText(glob string) string {
-	var b strings.Builder
-	for _, c := range glob {
-		switch c {
-		case wild:
-			b.WriteString(anyText)
-		case wildOne:
-			b.WriteString(anyChar)
-		default:
-			b.WriteString(regexp.QuoteMeta(string(c)))
-		}
-	}
-	return b.String()
+	return pathPattern{path: filepath.Clean(path)}
 }
 
 func (p pathPattern) has(path string) bool {
-	if p.pattern != nil {
-		return p.pattern.MatchString(filepath.ToSlash(path))
+	if p.glob {
+		return fnmatch(p.path, filepath.ToSlash(path))
 	}
 	if path == p.path {
 		return true
