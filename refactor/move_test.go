@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/internal/countingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/refactor"
 	"github.com/stubbedev/phpkit/session"
@@ -101,6 +102,17 @@ func TestMove(t *testing.T) {
 	}
 	golden.Check(t, movedFile, out.String())
 	ran(t, root, all)
+}
+
+func TestMoveAnalysesEachFileOnce(t *testing.T) {
+	var analyses countingtest.Analyses
+	root, s := opened(t, analyses.Plugin())
+	for _, files := range moves(t, root) {
+		if _, err := refactor.Move(t.Context(), s, files); err != nil {
+			t.Fatal(err)
+		}
+		analyses.AtMost(t, 1)
+	}
 }
 
 func TestMoveRefuses(t *testing.T) {

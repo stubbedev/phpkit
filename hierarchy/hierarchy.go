@@ -78,42 +78,32 @@ type Calls struct {
 
 // Callers gives the calls of a function or method, by the code that they are in and in the order of
 // References, which looks where Search tells. A static call that runs the method of another class, as parent::run() does, is none.
-func Callers(ctx context.Context, s *session.Session, in session.Search, of session.Symbol) ([]Calls, error) {
-	found, err := s.References(ctx, in, of)
+func Callers(ctx context.Context, s *session.Session, in session.Search, of session.Symbol) (calls []Calls, err error) {
+	err = session.InspectReferences(ctx, s, in, []session.Symbol{of}, func(path string, seen session.Inspection, found []session.Reference) []Calls {
+		return callsIn(path, seen, found, of.Class)
+	}, func(_ string, here []Calls) { calls = append(calls, here...) })
 	if err != nil {
 		return nil, err
 	}
-	type code struct {
-		of   session.Symbol
-		path string
-	}
-	var calls []Calls
-	by := map[code]int{}
-	var path string
-	var seen session.Inspection
+	return calls, nil
+}
+
+// callsIn gives those among the references in a file that call the function or the method of a class.
+func callsIn(path string, seen session.Inspection, found []session.Reference, class string) (calls []Calls) {
+	by := map[session.Symbol]int{}
 	for _, r := range found {
-		if r.Kind == session.ReferenceDeclares || r.Kind == session.ReferenceMayName {
-			continue
-		}
-		if r.Path != path {
-			if seen, err = s.InspectUses(r.Path); err != nil {
-				return nil, err
-			}
-			path = r.Path
-		}
-		if runsAnother(seen, r.Node, of.Class) {
+		if r.Kind == session.ReferenceDeclares || r.Kind == session.ReferenceMayName || runsAnother(seen, r.Node, class) {
 			continue
 		}
 		caller, _ := session.SymbolAround(seen.Scan, r.Span.Start)
-		at := code{caller, r.Path}
-		i, known := by[at]
+		i, known := by[caller]
 		if !known {
-			i, by[at] = len(calls), len(calls)
-			calls = append(calls, Calls{Of: caller, Path: r.Path})
+			i, by[caller] = len(calls), len(calls)
+			calls = append(calls, Calls{Of: caller, Path: path})
 		}
 		calls[i].At = append(calls[i].At, r.Span)
 	}
-	return calls, nil
+	return calls
 }
 
 // runsAnother tells of a static call that runs the method of another class than the one that is

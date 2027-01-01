@@ -3,6 +3,7 @@ package refactor_test
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/composertest"
+	"github.com/stubbedev/phpkit/internal/countingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/refactor"
 	"github.com/stubbedev/phpkit/token"
@@ -73,4 +75,17 @@ func TestMissed(t *testing.T) {
 		}
 	}
 	golden.Check(t, missedGolden, out.String())
+}
+
+// TestMissedSearchesOnce deletes all that is declared at once.
+func TestMissedSearchesOnce(t *testing.T) {
+	var analyses countingtest.Analyses
+	root, s := opened(t, analyses.Plugin())
+	missed, err := refactor.Missed(t.Context(), s, func(path string) bool {
+		return slices.Contains(s.Files(), path) && path != filepath.Join(root, mainScript)
+	})
+	if err != nil || len(missed) == 0 {
+		t.Fatal(missed, err)
+	}
+	analyses.AtMost(t, 1)
 }

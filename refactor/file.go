@@ -1,6 +1,7 @@
 package refactor
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -45,48 +46,56 @@ type Moving struct {
 func Move(ctx context.Context, s *session.Session, files []Moving) (session.Renaming, error) {
 	out := session.Renaming{Edits: map[string]ast.TextEdits{}, Moves: map[string]string{}}
 	v := &moves{from: map[string]*source{}, to: map[names.Symbol]map[string]string{}, taken: map[names.Symbol]map[string]bool{}}
-	paths := map[string]bool{}
+	left := map[string]bool{}
 	for _, m := range files {
-		seen, err := s.InspectUses(m.From)
-		if err != nil {
+		v.from[m.From] = &source{Moving: m}
+		out.Moves[m.From], left[m.From] = m.To, true
+	}
+	for _, d := range declaredIn(s, func(path string) bool { return left[path] }) {
+		v.from[d.path].found = append(v.from[d.path].found, d)
+	}
+	for _, m := range files {
+		if err := v.from[m.From].read(s); err != nil {
 			return session.Renaming{}, err
 		}
-		v.from[m.From] = &source{Moving: m, seen: seen}
-		out.Moves[m.From], paths[m.From] = m.To, true
 	}
 	var err error
-	s.Read(func(in session.Declarations) {
-		v.in = in
-		err = v.plan(files)
-	})
+	s.Read(func(in session.Declarations) { err = v.plan(in, files) })
 	if err != nil {
 		return session.Renaming{}, err
 	}
-	if len(v.of) > 0 {
-		found, err := s.References(ctx, session.SearchNaming, v.of...)
-		if err != nil {
-			return session.Renaming{}, err
-		}
+	var failed error
+	err = session.InspectReferences(ctx, s, session.SearchNaming, v.of, func(path string, seen session.Inspection, found []session.Reference) (c changes) {
 		for _, r := range found {
 			if r.Kind == session.ReferenceMayName {
-				out.Unsure = append(out.Unsure, r)
-			} else {
-				paths[r.Path] = true
+				c.unsure = append(c.unsure, r)
 			}
 		}
+		if c.looked = len(c.unsure) < len(found); c.looked {
+			c.edits, c.err = v.edits(s, path, seen)
+		}
+		return c
+	}, func(path string, c changes) {
+		failed = cmp.Or(failed, c.err)
+		out.Unsure = append(out.Unsure, c.unsure...)
+		if c.looked {
+			delete(left, path)
+		}
+		if len(c.edits) > 0 {
+			out.Edits[path] = c.edits
+		}
+	})
+	if err = cmp.Or(err, failed); err != nil {
+		return session.Renaming{}, err
 	}
-	for _, path := range slices.Sorted(maps.Keys(paths)) {
+	for _, path := range slices.Sorted(maps.Keys(left)) {
 		seen, err := s.InspectUses(path)
 		if err != nil {
 			return session.Renaming{}, err
 		}
-		var edits ast.TextEdits
-		s.Read(func(in session.Declarations) {
-			v.in = in
-			edits, err = v.file(path, seen)
-		})
+		edits, err := v.edits(s, path, seen)
 		if err != nil {
-			return session.Renaming{}, fmt.Errorf(errEdits, path, err)
+			return session.Renaming{}, err
 		}
 		if len(edits) > 0 {
 			out.Edits[path] = edits
@@ -95,17 +104,44 @@ func Move(ctx context.Context, s *session.Session, files []Moving) (session.Rena
 	return out, ctx.Err()
 }
 
+// changes are what Move takes from a file that names something that moves. Looked tells that it may have edits.
+type changes struct {
+	unsure []session.Reference
+	edits  ast.TextEdits
+	looked bool
+	err    error
+}
+
 // source is a file that moves.
 type source struct {
 	Moving
-	seen session.Inspection
-	// was is the namespace that it is in, and at its name.
-	was string
-	at  ast.Span
+	// found are what it declares in the namespace that it is in.
+	found   []declaration
+	version token.Version
+	// was is the namespace that it is in, and at its name. Only tells that it has no other.
+	was  string
+	at   ast.Span
+	only bool
+}
+
+// read finds the namespace of the file, which takes no analysis.
+func (f *source) read(s *session.Session) error {
+	src, tree, err := s.Tree(f.From)
+	if err != nil {
+		return err
+	}
+	f.version = tree.Version
+	f.only = f.inNamespace(tree, src)
+	names.Inspect(tree, src, func(resolved *names.Table) {
+		f.found = slices.DeleteFunc(f.found, func(d declaration) bool {
+			// define() gives a constant any name, whatever the namespace of its file.
+			return d.symbol == names.Constant && !strings.EqualFold(lexer.Namespace(d.Name), resolved.Namespace(d.at.Start))
+		})
+	})
+	return nil
 }
 
 type moves struct {
-	in   session.Declarations
 	from map[string]*source
 	of   []session.Symbol
 	// to gives the new name of each symbol by the key of the old one, and taken the keys of the new.
@@ -127,29 +163,29 @@ func (v *moves) renamed(of names.Symbol, name string) (string, bool) {
 }
 
 // declares tells whether there is something of a name once the files have moved.
-func (v *moves) declares(of names.Symbol, name string) bool {
+func (v *moves) declares(in session.Declarations, of names.Symbol, name string) bool {
 	if v.taken[of][keyOf(of, name)] {
 		return true
 	}
 	_, gone := v.renamed(of, name)
-	return !gone && fixes.Declared(v.in, of, name)
+	return !gone && fixes.Declared(in, of, name)
 }
 
 // inNamespace finds the only namespace statement of the file.
-func (f *source) inNamespace() (only bool) {
-	for _, stmt := range f.seen.Tree.Program().Stmts().All() {
+func (f *source) inNamespace(tree *ast.File, src string) (only bool) {
+	for _, stmt := range tree.Program().Stmts().All() {
 		if ns, ok := ast.As[ast.Namespace](stmt); ok {
 			if only || ns.Name().IsNil() {
 				return false
 			}
-			only, f.at, f.was = true, ns.Name().Span(), ns.Name().Span().Text(f.seen.Src)
+			only, f.at, f.was = true, ns.Name().Span(), ns.Name().Span().Text(src)
 		}
 	}
 	return only
 }
 
 // plan works out the new names of what the files declare.
-func (v *moves) plan(files []Moving) error {
+func (v *moves) plan(in session.Declarations, files []Moving) error {
 	for _, m := range files {
 		if err := v.declared(v.from[m.From]); err != nil {
 			return fmt.Errorf(errMove, m.From, m.To, err)
@@ -158,7 +194,7 @@ func (v *moves) plan(files []Moving) error {
 	for of, renamed := range v.to {
 		for was, to := range renamed {
 			key := keyOf(of, to)
-			if _, moves := renamed[key]; v.taken[of][key] || key != was && !moves && fixes.Declared(v.in, of, to) {
+			if _, moves := renamed[key]; v.taken[of][key] || key != was && !moves && fixes.Declared(in, of, to) {
 				return fmt.Errorf(errTaken, to, session.ErrNameTaken)
 			}
 			if v.taken[of] == nil {
@@ -171,23 +207,18 @@ func (v *moves) plan(files []Moving) error {
 }
 
 func (v *moves) declared(f *source) error {
-	found := slices.DeleteFunc(declarationsOf(f.seen.Scan), func(d declaration) bool {
-		// define() gives a constant any name, whatever the namespace of its file.
-		return d.symbol == names.Constant && !strings.EqualFold(lexer.Namespace(d.Name), f.seen.Names.Namespace(d.at.Start))
-	})
-	only := f.inNamespace()
-	if !only && f.at == (ast.Span{}) && len(found) == 0 {
+	if !f.only && f.at == (ast.Span{}) && len(f.found) == 0 {
 		f.Namespace = f.was
 		return nil
 	}
-	if f.was != f.Namespace && (!only || f.Namespace == token.TextNone) {
+	if f.was != f.Namespace && (!f.only || f.Namespace == token.TextNone) {
 		return ErrNamespace
 	}
 	short, next := base(f.From), base(f.To)
-	for _, d := range found {
+	for _, d := range f.found {
 		last := lexer.LastSegment(d.Name)
 		if d.symbol == names.Class && strings.EqualFold(last, short) && short != next {
-			if last = next; !lexer.IsLabel(next) || token.IsReservedClassName(next, f.seen.Tree.Version) {
+			if last = next; !lexer.IsLabel(next) || token.IsReservedClassName(next, f.version) {
 				return session.ErrNoName
 			}
 		}
@@ -208,19 +239,32 @@ type declaration struct {
 	session.Symbol
 	symbol names.Symbol
 	at     ast.Span
+	path   string
+}
+
+// declaredIn gives what some files of the project declare.
+func declaredIn(s *session.Session, of func(path string) bool) (found []declaration) {
+	s.Read(func(in session.Declarations) {
+		for file := range in.Files() {
+			if of(file.Path()) {
+				found = append(found, declarationsOf(file)...)
+			}
+		}
+	})
+	return found
 }
 
 func declarationsOf(file *codex.File) (found []declaration) {
 	for class := range file.Classes() {
 		if _, _, anonymous := codex.ParseAnonymousClassName(class.Name()); !anonymous {
-			found = append(found, declaration{session.Symbol{Kind: session.SymbolClass, Name: class.Name()}, names.Class, class.Span()})
+			found = append(found, declaration{session.Symbol{Kind: session.SymbolClass, Name: class.Name()}, names.Class, class.Span(), file.Path()})
 		}
 	}
 	for fn := range file.Functions() {
-		found = append(found, declaration{session.Symbol{Kind: session.SymbolFunction, Name: fn.Name()}, names.Function, fn.Span()})
+		found = append(found, declaration{session.Symbol{Kind: session.SymbolFunction, Name: fn.Name()}, names.Function, fn.Span(), file.Path()})
 	}
 	for c := range file.Constants() {
-		found = append(found, declaration{session.Symbol{Kind: session.SymbolConstant, Name: c.Name()}, names.Constant, c.Span()})
+		found = append(found, declaration{session.Symbol{Kind: session.SymbolConstant, Name: c.Name()}, names.Constant, c.Span(), file.Path()})
 	}
 	return found
 }
@@ -230,6 +274,7 @@ func base(path string) string { return strings.TrimSuffix(filepath.Base(path), p
 // changed is the change of one file of the project.
 type changed struct {
 	*moves
+	in   session.Declarations
 	seen session.Inspection
 	// own is the file if it moves itself.
 	own   *source
@@ -238,8 +283,17 @@ type changed struct {
 	imports map[string]bool
 }
 
-func (v *moves) file(path string, seen session.Inspection) (ast.TextEdits, error) {
-	f := &changed{moves: v, seen: seen, own: v.from[path], imports: map[string]bool{}}
+// edits gives those of a file, and may run for several at once.
+func (v *moves) edits(s *session.Session, path string, seen session.Inspection) (edits ast.TextEdits, err error) {
+	s.Read(func(in session.Declarations) { edits, err = v.file(in, path, seen) })
+	if err != nil {
+		return nil, fmt.Errorf(errEdits, path, err)
+	}
+	return edits, nil
+}
+
+func (v *moves) file(in session.Declarations, path string, seen session.Inspection) (ast.TextEdits, error) {
+	f := &changed{moves: v, in: in, seen: seen, own: v.from[path], imports: map[string]bool{}}
 	if f.own != nil {
 		if f.own.was != f.own.Namespace {
 			f.write(f.own.at, f.own.Namespace)
@@ -374,7 +428,7 @@ func (f *changed) keeps(of names.Symbol, was, to string, at uint32, through ...s
 		return false
 	}
 	local := prefixed(f.namespace(at), last)
-	return !names.SameName(of, local, to) && f.declares(of, local)
+	return !names.SameName(of, local, to) && f.declares(f.in, of, local)
 }
 
 // namespace gives that of a place once the files have moved.
@@ -417,7 +471,7 @@ func (f *changed) name(at ast.Span, text string, of names.Symbol, full string, f
 			f.write(at, last)
 		}
 	case fallback && !fixes.Declared(f.in, of, full):
-		if f.declares(of, prefixed(namespace, text)) {
+		if f.declares(f.in, of, prefixed(namespace, text)) {
 			f.write(at, token.TextNamespaceSeparator+text)
 		}
 	case !moved && !fixes.Declared(f.in, of, full):
@@ -449,7 +503,7 @@ func (f *changed) aliased(of names.Symbol, word, full string) bool {
 // reach names something that is in another namespace than the code.
 func (f *changed) reach(at ast.Span, of names.Symbol, full, namespace string) {
 	last := lexer.LastSegment(full)
-	if _, taken := f.seen.Names.Imported(of, last, at.Start); taken || f.declares(of, prefixed(namespace, last)) {
+	if _, taken := f.seen.Names.Imported(of, last, at.Start); taken || f.declares(f.in, of, prefixed(namespace, last)) {
 		f.write(at, token.TextNamespaceSeparator+full)
 		return
 	}

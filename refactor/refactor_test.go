@@ -22,6 +22,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/refactor"
 	"github.com/stubbedev/phpkit/session"
@@ -57,14 +58,14 @@ const (
 
 var anonymousAt = regexp.MustCompile(patternAnonymous)
 
-func opened(t *testing.T) (root string, s *session.Session) {
+func opened(t *testing.T, use ...plugins.Plugin) (root string, s *session.Session) {
 	t.Helper()
 	dir, err := filepath.Abs(projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	at := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}
-	s, err = session.Open(at, analyzer.Configure(analyzer.MaxLevel))
+	s, err = session.Open(at, analyzer.Configure(analyzer.MaxLevel), use...)
 	if err != nil {
 		t.Fatal(err)
 	}

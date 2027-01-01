@@ -71,27 +71,24 @@ type StillUsed struct {
 // Missed gives the classes, functions and constants that files declare which are gone, and that
 // others still use. What only may be a use is left out. The error is that of ctx.
 func Missed(ctx context.Context, s *session.Session, gone func(path string) bool) (missed []StillUsed, err error) {
-	var declared []declaration
-	s.Read(func(in session.Declarations) {
-		for file := range in.Files() {
-			if gone(file.Path()) {
-				declared = append(declared, declarationsOf(file)...)
-			}
-		}
-	})
-	for _, of := range declared {
-		found, err := s.References(ctx, session.SearchEvery, of.Symbol)
-		if err != nil {
-			return nil, err
-		}
+	declared := declaredIn(s, gone)
+	of := make([]session.Symbol, len(declared))
+	for i, one := range declared {
+		of[i] = one.Symbol
+	}
+	found, err := s.ReferencesEach(ctx, session.SearchEvery, of...)
+	if err != nil {
+		return nil, err
+	}
+	for i, each := range found {
 		places := 0
-		for _, r := range found {
+		for _, r := range each {
 			if r.Kind != session.ReferenceMayName && !gone(r.Path) {
 				places++
 			}
 		}
 		if places > 0 {
-			missed = append(missed, StillUsed{Symbol: of.Symbol, Places: places})
+			missed = append(missed, StillUsed{Symbol: of[i], Places: places})
 		}
 	}
 	return missed, nil

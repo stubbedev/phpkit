@@ -12,7 +12,9 @@ import (
 	"github.com/stubbedev/phpkit/hierarchy"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/composertest"
+	"github.com/stubbedev/phpkit/internal/countingtest"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
@@ -33,13 +35,13 @@ const (
 	linePlace       = " %d %s"
 )
 
-func opened(t *testing.T) *session.Session {
+func opened(t *testing.T, use ...plugins.Plugin) *session.Session {
 	t.Helper()
 	dir, err := filepath.Abs(projectDir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}, analyzer.Configure(analyzer.MaxLevel))
+	s, err := session.Open(project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: dir, Version: token.Latest}, analyzer.Configure(analyzer.MaxLevel), use...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,6 +100,19 @@ func TestCalls(t *testing.T) {
 		write(directionCalled, called)
 	}
 	golden.Check(t, callsGolden, out.String())
+}
+
+func TestCallersAnalyseEachFileOnce(t *testing.T) {
+	var analyses countingtest.Analyses
+	s := opened(t, analyses.Plugin())
+	all := functions(t, s)
+	analyses.Taken()
+	for _, of := range all {
+		if _, err := hierarchy.Callers(t.Context(), s, session.SearchEvery, of); err != nil {
+			t.Fatal(err)
+		}
+		analyses.AtMost(t, 1)
+	}
 }
 
 func functions(t *testing.T, s *session.Session) (all []session.Symbol) {
