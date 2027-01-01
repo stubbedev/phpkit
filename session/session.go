@@ -62,6 +62,7 @@ type Session struct {
 	answering func(analyzer.Asked)
 	extended  *codex.Asks
 	pool      *analyzers
+	attended  attended
 	// provers are the analyzers of InspectProving, made once they are asked for.
 	provers func() *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
@@ -495,6 +496,7 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 			}
 		}
 		change = s.renewed(revisions, learning)
+		s.attended.renew(change.Files)
 		change.Files = slices.DeleteFunc(change.Files, func(path string) bool { return !s.analysed(path) })
 	})
 	return change, nil
@@ -637,13 +639,13 @@ type Inspection struct {
 // A path that Declaration gives for what PHP or a plugin declares can be asked about as well. Its
 // issues mean nothing, as the bodies are not there.
 func (s *Session) Inspect(path string) (Inspection, error) {
-	return s.inspect(path, s.ruling, (*analyzer.Analyzer).Inspect)
+	return s.inspect(path, &s.attended, s.ruling, (*analyzer.Analyzer).Inspect)
 }
 
 // InspectProving is Inspect by the rules that EnableProofRules sets, whatever those of the session are, for a
 // caller that needs a Result that Proves.
 func (s *Session) InspectProving(path string) (Inspection, error) {
-	return s.inspect(path, s.proving, (*analyzer.Analyzer).Inspect)
+	return s.inspect(path, &attended{}, s.proving, (*analyzer.Analyzer).Inspect)
 }
 
 // ruling and proving give the analyzers to inspect with. They are asked while the session is read.
@@ -653,10 +655,13 @@ func (s *Session) proving() *analyzers { return s.provers() }
 
 // InspectUses is Inspect for a caller that is going to ask what the code uses.
 func (s *Session) InspectUses(path string) (Inspection, error) {
-	return s.inspect(path, s.ruling, (*analyzer.Analyzer).InspectUses)
+	return s.inspect(path, &s.attended, s.ruling, (*analyzer.Analyzer).InspectUses)
 }
 
-func (s *Session) inspect(path string, with func() *analyzers, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
+// inspecting is how an Analyzer inspects a file.
+type inspecting func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result
+
+func (s *Session) inspect(path string, of *attended, with func() *analyzers, by inspecting) (Inspection, error) {
 	if src, ok := s.written(path); ok {
 		read, err := s.templates.read(path, src)
 		if err != nil {
@@ -674,14 +679,21 @@ func (s *Session) inspect(path string, with func() *analyzers, by func(*analyzer
 	if err != nil {
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
 	}
-	in, err := s.withLacking(s.withPassed(f.input()))
-	if err != nil {
-		return Inspection{}, fmt.Errorf(errInspect, path, err)
+	if kept, attended := of.of(f.path); attended {
+		return kept.look(func() (Inspection, error) { return s.looked(f, with(), (*analyzer.Analyzer).InspectUses) })
 	}
-	return with().inspected(in, by), nil
+	return s.looked(f, with(), by)
 }
 
-func (p *analyzers) inspected(in analyzer.Input, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) Inspection {
+func (s *Session) looked(f *file, with *analyzers, by inspecting) (Inspection, error) {
+	in, err := s.withLacking(s.withPassed(f.input()))
+	if err != nil {
+		return Inspection{}, fmt.Errorf(errInspect, f.path, err)
+	}
+	return with.inspected(in, by), nil
+}
+
+func (p *analyzers) inspected(in analyzer.Input, by inspecting) Inspection {
 	arena := types.NewArena()
 	a := p.take()
 	result := by(a, in, arena)

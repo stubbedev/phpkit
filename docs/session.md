@@ -27,7 +27,10 @@ fmt.Println("analyze again", change.Files)
 - `Update` sets and removes many files at once, as after a checkout of another branch. It
   reads them on all cores, and nobody finds only a part of them changed.
 - `Check` analyzes all files on all cores and hands them over one at a time,
-  sorted by path; `Issues` analyzes one.
+  sorted by path; `CheckFiles` does that for some of them, and `Issues` analyzes one.
+- `Attend` names files that are asked about again and again, as those open in an editor.
+  The session inspects each of them once after a change that concerns it, and every
+  question about it shares that `Inspection`. Call it with no paths to keep none.
 - `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
   all files on all cores and hands them over one at a time, sorted by path.
 - What goes through the project takes a context: `Check`, `InspectAll`, `InspectAllUses`,

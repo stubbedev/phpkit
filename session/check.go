@@ -16,7 +16,11 @@ import (
 // removed meanwhile is left out. The largest files are analysed first. The error is that of
 // ctx, after which no more files are analysed.
 func (s *Session) Check(ctx context.Context, use func(path, src string, issues []analyzer.Issue)) error {
-	paths := s.Files()
+	return s.CheckFiles(ctx, s.Files(), use)
+}
+
+// CheckFiles is Check for some of the files, in the order of the paths.
+func (s *Session) CheckFiles(ctx context.Context, paths []string, use func(path, src string, issues []analyzer.Issue)) error {
 	reports := sync.Pool{New: func() any { return &report{arena: types.NewArena()} }}
 	parallel.OrderedByCost(s.costs(paths), func(i int) *report {
 		if ctx.Err() != nil {

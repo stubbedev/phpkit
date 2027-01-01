@@ -1,0 +1,113 @@
+package session_test
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/all"
+	"github.com/stubbedev/phpkit/session"
+)
+
+const attendedRuns = 10
+
+// seenIn gives all that is known of a file, with what it uses.
+func seenIn(t *testing.T, s *session.Session, dir, path string) []string {
+	t.Helper()
+	seen, err := s.Inspect(path)
+	if err != nil {
+		t.Fatal(path, err)
+	}
+	lines := codextest.AppendResult(nil, codextest.Rel(t, dir, path), seen.Tree, seen.Src, seen.Result, seen.Issues())
+	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+		if uses := seen.Uses(n.ID()); len(uses) > 0 {
+			lines = append(lines, fmt.Sprint(n.Span(), uses))
+		}
+		return true
+	})
+	return lines
+}
+
+// TestAttendedFilesAreAsTheyAre attends to all files, and compares them after each step with those of a session that does not.
+func TestAttendedFilesAreAsTheyAre(t *testing.T) {
+	root := locatedAt(t, answeringRoot)
+	var sessions [2]*session.Session
+	for i := range sessions {
+		var err error
+		if sessions[i], err = session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	attending, other := sessions[0], sessions[1]
+	attending.Attend(attending.Files()...)
+	marked := newMarked(root.Dir)
+	compare := func(step string) {
+		for _, path := range attending.Files() {
+			if got, want := seenIn(t, attending, root.Dir, path), seenIn(t, other, root.Dir, path); !slices.Equal(got, want) {
+				t.Errorf(errReopenedDiffers, step, only(got, want), only(want, got))
+			}
+		}
+	}
+	compare(t.Name())
+	for _, step := range casefile.Read(t, answeringSteps) {
+		var edited []plugins.Source
+		for edit := range slices.Chunk(step, fieldsOfEdit) {
+			edited = append(edited, marked.put(t, edit))
+		}
+		for _, s := range sessions {
+			if _, err := s.Update(edited, nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		compare(strings.Join(step, separator))
+	}
+}
+
+// TestAttendedFilesAreInspectedOnce asks twice about a file that is attended to, and about one that no longer is.
+func TestAttendedFilesAreInspectedOnce(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	path := at(t, reportFile)
+	asked := func() float64 {
+		return testing.AllocsPerRun(attendedRuns, func() {
+			if _, err := s.InspectUses(path); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	s.Attend(path)
+	attended := asked()
+	s.Attend()
+	if left := asked(); attended > 0 || left == 0 {
+		t.Error(attended, left)
+	}
+}
+
+// TestChosenFilesAreChecked checks each file on its own and compares it with the check of all.
+func TestChosenFilesAreChecked(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	var whole, each []string
+	to := func(lines *[]string) func(string, string, []analyzer.Issue) {
+		return func(path, _ string, issues []analyzer.Issue) {
+			for i := range issues {
+				*lines = append(*lines, fmt.Sprint(path, issues[i].Focus(), issues[i].Code, issues[i].Message()))
+			}
+		}
+	}
+	if err := s.Check(t.Context(), to(&whole)); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range s.Files() {
+		if err := s.CheckFiles(t.Context(), []string{path}, to(&each)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(whole) == 0 || !slices.Equal(whole, each) {
+		t.Error(only(whole, each), only(each, whole))
+	}
+}
