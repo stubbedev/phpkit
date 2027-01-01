@@ -377,7 +377,7 @@ type releasedClasses struct {
 	classes  []string
 	unknown  string
 	unproven bool
-	rests    []*codex.Asks
+	rests    *codex.Asks
 }
 
 // isProjectInterface tells whether an object of an interface is one of the subclasses that
@@ -391,28 +391,31 @@ func (a *Analyzer) isProjectInterface(k codex.Class) bool {
 func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 	of := releasedObject{class: k.Name(), exactly: receiver.Instance()}
 	destructed := a.destructed()
-	a.cb.NoteObjects()
 	let, known := destructed.releases.Load(of)
 	if !known {
 		let = a.findReleased(destructed, of, k)
 		destructed.releases.Store(of, let)
 	}
 	released := let.(releasedClasses)
-	for _, asks := range released.rests {
-		a.cb.RestsOn(asks)
-	}
+	a.cb.RestsOn(released.rests)
 	return released
 }
 
-// findReleased is letsGo for the first that asks, who notes no more of it than what NoteObjects leaves out.
+// findReleased is letsGo for the first that asks. It rests on what NoteObjects tells of each class that it comes by, and on
+// what that leaves out.
 func (a *Analyzer) findReleased(destructed destructedClasses, of releasedObject, k codex.Class) releasedClasses {
 	defer a.notingIn(nil)()
 	defer a.expandingAnew()()
-	var let releasedClasses
+	let := releasedClasses{rests: codex.NewAsks()}
+	rests := func(class string) {
+		defer a.notingIn(let.rests)()
+		a.cb.NoteObjects(class)
+	}
 	walk := &a.rec.walk
 	walk.begin(a, k)
 	for at := 0; at < len(walk.seen) && let.unknown == token.TextNone; at++ {
 		held := walk.seen[at]
+		rests(held.Name())
 		exactly := at == 0 && of.exactly
 		for _, name := range destructed.of[held.Name()] {
 			if (!exactly || name == held.Name()) && !slices.Contains(let.classes, name) {
@@ -423,8 +426,11 @@ func (a *Analyzer) findReleased(destructed destructedClasses, of releasedObject,
 		if !a.isProjectInterface(held) {
 			names := a.holds(destructed, held)
 			unnamed = walk.takes(names)
+			for _, name := range names.named {
+				rests(name)
+			}
 			if names.rests != nil {
-				let.rests = append(let.rests, names.rests)
+				let.rests.Add(names.rests)
 			}
 		}
 		if unnamed || !exactly && walk.addsSubclasses(held) {
@@ -432,14 +438,16 @@ func (a *Analyzer) findReleased(destructed destructedClasses, of releasedObject,
 		}
 	}
 	let.unproven = let.unknown != token.TextNone || !of.exactly && !a.cb.Final(k.Name()) || a.mayHoldObjects(k)
+	let.rests.Settle()
 	return let
 }
 
-// heldNames are the classes that the values of an object name, and whether it may hold others. Rests has what was asked to
-// read the types that name more than classes, if there are any.
+// heldNames are the classes that the values of an object name, and whether it may hold others. Named are those that it
+// rests on besides. Rests has what was asked to read the types that name more than classes, if there are any.
 type heldNames struct {
 	classes []string
 	unnamed bool
+	named   []string
 	rests   *codex.Asks
 }
 
@@ -451,6 +459,11 @@ func (a *Analyzer) holds(destructed destructedClasses, k codex.Class) heldNames 
 	held := heldNames{unnamed: own.holdsUnnamed(k), classes: make([]string, len(own.seen))}
 	for i, class := range own.seen {
 		held.classes[i] = class.Name()
+	}
+	for _, name := range own.named {
+		if !slices.Contains(held.classes, name) && !slices.Contains(held.named, name) {
+			held.named = append(held.named, strings.Clone(name))
+		}
 	}
 	if own.rests != nil {
 		own.rests.Settle()

@@ -97,6 +97,8 @@ type heldClasses struct {
 	// apart tells that rests is to have what is asked to read the types that name more than classes, and not who asks.
 	apart bool
 	rests *codex.Asks
+	// named are the classes that the types name, if apart.
+	named []string
 }
 
 // fewClasses are so few that looking at each is less work than a map of them.
@@ -215,6 +217,14 @@ var restoringMethods = [...]string{token.TextUnserializeMethod, token.TextWakeup
 // them is not known.
 func (h *heldClasses) adds(t types.Type, depth int) bool {
 	a := h.a
+	if h.apart && !t.IsNil() {
+		t.Walk(func(part types.Type) bool {
+			if part.Kind() == types.KindNamed {
+				h.named = append(h.named, part.Class())
+			}
+			return true
+		})
+	}
 	if t.IsNil() || a.anyUnnamedObject(t) {
 		return true
 	}

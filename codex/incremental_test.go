@@ -148,7 +148,7 @@ var questions = [...]func(cb *codex.Codebase, name string) string{
 		cb.Keep(nil)
 		held := objectsOf(cb, name)
 		cb.Keep(asks)
-		cb.NoteObjects()
+		cb.NoteObjects(name)
 		return strings.Join(held, listSep)
 	},
 	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },

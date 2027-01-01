@@ -342,11 +342,13 @@ func (c *Codebase) RestsOn(asks *Asks) { c.noteAll(asks) }
 // a change of any concerns it.
 func (c *Codebase) NoteAll() { c.note(ofFiles.about(token.TextNone)) }
 
-// NoteObjects is NoteAll for what rests on no more than which classes there are, on what they are
-// built, which of their properties PHP lets hold more than scalars, and which magic methods they have. That
-// tells what an object may hold, but for the constants that the types of properties name, and most
-// changes leave it alone.
-func (c *Codebase) NoteObjects() { c.note(ofObjects.about(token.TextNone)) }
+// NoteObjects notes that what is found rests on no more of a class, which there need not be, than what that is built on
+// and what on it, which of its properties PHP lets hold more than scalars, and which magic methods it has. That tells what
+// an object of it may hold, but for the constants that the types of properties name, and most changes leave it alone.
+func (c *Codebase) NoteObjects(class string) {
+	c.note(ofObjects.about(token.TextNone))
+	c.note(ofObjects.of(ofClass.about(class)))
+}
 
 // MemberReader is told of each class or trait of which it goes through what that declares, and
 // how much that is.

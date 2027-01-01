@@ -16,6 +16,7 @@ Codebase.Changed - "tells what changed"
 Codebase.ChangedBodies - "tells what changed"
 Codebase.ChangedBodiesBut - "tells what changed"
 Codebase.ChangedSupply - "tells what changed"
+Codebase.NoteObjects - "gives nothing"
 Codebase.Class class
 Codebase.Constant constant
 Codebase.ConstantFrom file constant

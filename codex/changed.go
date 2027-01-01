@@ -103,7 +103,7 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	if replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
 		return Changed{any: true}
 	}
-	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, named: map[uint32]struct{}{}, above: map[ask]struct{}{}, objects: c.d.answersOthers()}
+	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, named: map[uint32]struct{}{}, above: map[ask]struct{}{}, telling: map[ask]struct{}{}}
 	for _, k := range c.d.answered {
 		d.add(k)
 	}
@@ -112,15 +112,15 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	d.constants(was, is)
 	d.byName(was.Scan, is.Scan)
 	d.kin(was.Scan, is.Scan)
-	d.objects = d.objects || len(d.classes) > 0
 	d.below()
 	d.builtOn(was.Scan)
 	if d.links {
 		return Changed{any: true}
 	}
-	if d.objects {
+	if c.d.answersOthers() {
 		d.add(ofObjects.about(token.TextNone))
 	}
+	d.objects(was.Scan)
 	return d.asks()
 }
 
@@ -185,7 +185,7 @@ func (c *declarations) answersOthers() bool { return len(c.answered) > 1 }
 
 // difference collects what two versions of a file tell apart. Classes are those that are
 // others themselves, and members are of those of which only that is another. Links tells that
-// files may include others than before, and objects what NoteObjects does.
+// files may include others than before, and telling are the classes with a member of what NoteObjects names.
 type difference struct {
 	d       *declarations
 	changed map[ask]struct{}
@@ -193,8 +193,8 @@ type difference struct {
 	members map[ask][]memberName
 	named   map[uint32]struct{}
 	above   map[ask]struct{}
+	telling map[ask]struct{}
 	links   bool
-	objects bool
 }
 
 func (d *difference) add(k ask) { d.changed[k] = struct{}{} }
@@ -282,7 +282,9 @@ func (d *difference) classLikes(was, is FileVersion) {
 			if m.kind == symbols.Method {
 				d.add(ofDeclaring.about(m.name))
 			}
-			d.objects = d.objects || d.tellsOfObjects(name, m, slices.Concat(had, has))
+			if d.tellsOfObjects(name, m, slices.Concat(had, has)) {
+				d.telling[ofClass.about(name)] = struct{}{}
+			}
 		}
 		if class := ofClass.about(name); !d.isOther(class) {
 			d.members[class] = others
@@ -481,6 +483,29 @@ func (d *difference) builtOn(was *File) {
 		}
 	}
 	over(held.all(), d.above, subtyping|using)
+}
+
+// objects adds what NoteObjects notes of the classes that are others or have a member that tells of it, of those built on
+// them, and of all that these are built on or were.
+func (d *difference) objects(was *File) {
+	maps.Copy(d.telling, d.classes)
+	if len(d.telling) == 0 {
+		return
+	}
+	held := d.d.lineageOf()
+	held.descend(slices.Collect(maps.Keys(d.telling)), func(k ask, _ bool) bool {
+		d.telling[k] = struct{}{}
+		return true
+	})
+	for _, k := range was.kin() {
+		if _, other := d.telling[k.below]; other {
+			d.telling[k.above] = struct{}{}
+		}
+	}
+	over(held.all(), d.telling, subtyping|using)
+	for k := range d.telling {
+		d.add(ofObjects.of(k))
+	}
 }
 
 // descend visits the classes and what is built on them, as long as visit tells to go on below.

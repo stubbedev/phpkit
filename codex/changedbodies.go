@@ -175,7 +175,7 @@ func (f lexedFile) bodies(members iter.Seq[Member]) (all []writtenBody) {
 }
 
 func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) bool) Changed {
-	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}}
+	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, telling: map[ask]struct{}{}}
 	for _, b := range unlike(was.bodies(was.Scan.Functions()), is.bodies(is.Scan.Functions()), writtenBody.name, same) {
 		d.add(ofFunction.about(b))
 	}
@@ -206,7 +206,9 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 		if key.kind == symbols.Method {
 			d.add(ofDeclaring.about(key.name))
 		}
-		d.objects = d.objects || key.mayTellOfObjects()
+		if key.mayTellOfObjects() {
+			d.telling[class] = struct{}{}
+		}
 	}
 	d.below()
 	if len(d.changed) == 0 {
@@ -214,9 +216,7 @@ func (c *Codebase) changedBodies(was, is lexedFile, same func(x, y writtenBody) 
 	}
 	// Who rests on more than is worth telling apart has not named the members.
 	d.add(ofFiles.about(token.TextNone))
-	if d.objects {
-		d.add(ofObjects.about(token.TextNone))
-	}
+	d.objects(was.Scan)
 	return d.asks()
 }
 

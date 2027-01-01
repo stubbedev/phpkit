@@ -11,5 +11,5 @@ app/code/Vendor/Shop/Observer/Saved.php class Saved interface Later
 {
 }
 
-class Saved: app/code/Vendor/Shop/Controller/Save.php app/code/Vendor/Shop/Model/Orders.php app/code/Vendor/Shop/Observer/Saved.php app/code/Vendor/Shop/Plugin/Audit.php
-app/code/Vendor/Shop/Observer/Saved.php namespace Vendor\Shop\Observer; namespace Vendor\Shop\Model;: app/code/Vendor/Shop/Controller/Save.php app/code/Vendor/Shop/Model/Orders.php app/code/Vendor/Shop/Observer/Saved.php app/code/Vendor/Shop/Plugin/Audit.php
+class Saved: app/code/Vendor/Shop/Observer/Saved.php
+app/code/Vendor/Shop/Observer/Saved.php namespace Vendor\Shop\Observer; namespace Vendor\Shop\Model;: app/code/Vendor/Shop/Controller/Save.php app/code/Vendor/Shop/Observer/Saved.php
