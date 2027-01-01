@@ -97,6 +97,7 @@ type work struct {
 	texts    []packedText
 	asks     sharingAsks
 	extended sharingAsks
+	inferred *analyzer.StoredInferences
 	// rings are who asked each file.
 	rings    []grouped[uint32]
 	answers  [2][]storedAnswer
@@ -142,6 +143,7 @@ func (w *work) store(s *storing) {
 		return nil
 	})
 	w.extended.store(s)
+	s.section(w.inferred.EncodedSize(), w.inferred.Encode)
 	for _, ring := range w.rings {
 		storeGroups(s, &ring)
 	}
@@ -356,7 +358,7 @@ func (g *Graph) work() *work {
 		w.bodies[i] = one
 	}
 	w.passed = s.passedWork(names)
-	w.extended = sharingOf(s.extended)
+	w.extended, w.inferred = sharingOf(s.extended), s.config.Inferences.Stored()
 	for _, ring := range s.asked.all() {
 		asks := groups[uint32](len(paths))
 		for k := range ring.all() {

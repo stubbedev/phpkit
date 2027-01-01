@@ -146,16 +146,21 @@ func (a *Analyzer) keepGiven(m codex.Member, params []givenParam) *givenParams {
 	}) {
 		return outer
 	}
-	kept := &givenParams{member: m, params: slices.Clone(params), nested: outer.depth() + 1}
-	key := []byte{byte(kept.nested)}
+	kept := newGivenParams(m, slices.Clone(params), outer.depth()+1)
 	held := make([]*types.Type, len(params))
-	for i, p := range params {
+	for i := range params {
 		held[i] = &kept.params[i].typ
-		key = append(appendGivenKey(append(append(key, p.name...), 0), p.typ), 0)
 	}
 	types.KeepApart(held...)
-	kept.key = string(key)
 	return kept
+}
+
+func newGivenParams(m codex.Member, params []givenParam, nested int) *givenParams {
+	key := []byte{byte(nested)}
+	for _, p := range params {
+		key = append(appendGivenKey(append(append(key, p.name...), 0), p.typ), 0)
+	}
+	return &givenParams{member: m, key: string(key), params: params, nested: nested}
 }
 
 // appendGivenKey appends what tells a type from all others: the way it is written leaves out

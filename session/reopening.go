@@ -203,8 +203,13 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	}
 	s.listed.Store(s.listingOf(paths))
 	extended := restoreAsks(r.more)
-	s.unheld = true
 	s.extended = extended.next(uint32(len(extended.of)), uint32(len(extended.own)))
+	inferred := r.more.bytes()
+	versions := make(map[string]*codex.File, len(files.all))
+	for i, of := range files.all {
+		versions[r.names[of.path]] = files.versions[i].Scan
+	}
+	s.config.Inferences = analyzer.InferencesFrom(inferred, func(path string) *codex.File { return versions[path] })
 	for _, ring := range s.asked.all() {
 		ring.kept = restoreGroups[uint32](r.more)
 	}

@@ -562,7 +562,7 @@ func (s *Session) filesOf(r *renewal) []string {
 // inferAnew finds the files of which something else is inferred now. Where the session has what was inferred before, it
 // infers that again which may be something else, and goes on only to who rests on what is.
 func (s *Session) inferAnew(r *renewal, asks asksOf, by *answering, revisions []*revision) {
-	if by == nil || s.unheld {
+	if by == nil {
 		s.asked.inferOnAll(r, asks)
 		s.forgetInferred(r)
 		s.asked.forgetInferences(r.inferred.seen)
@@ -607,7 +607,6 @@ func (a *askedFor) forgetInferences(files map[uint32]struct{}) {
 func (s *Session) reachAll() []string {
 	s.asked.reset()
 	s.extended.Forget()
-	s.unheld = false
 	all := newRenewal()
 	for _, id := range s.at {
 		all.rests(id)

@@ -85,7 +85,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](), reflect.TypeFor[storedNames](), reflect.TypeFor[storedSaid](), reflect.TypeFor[storedName](), reflect.TypeFor[storedMade](),
 			reflect.TypeFor[storedPassing](), reflect.TypeFor[storedCall](), reflect.TypeFor[storedVariable](), reflect.TypeFor[types.Packed](),
 			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
-		types.PackedSchema(w)
+		analyzer.InferencesSchema(w)
 		fmt.Fprint(w, len(new(askedFor).all()))
 	})
 })

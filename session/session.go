@@ -61,11 +61,9 @@ type Session struct {
 	// answering is told of all that analyzers ask while an update finds what others learn from a file.
 	answering func(analyzer.Asked)
 	extended  *codex.Asks
-	// unheld tells that files rest on inferences which the session has not, as it was reopened without them.
-	unheld   bool
-	pool     *analyzers
-	attended attended
-	thrown   thrown
+	pool      *analyzers
+	attended  attended
+	thrown    thrown
 	// provers are the analyzers of InspectProving, made once they are asked for.
 	provers func() *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.

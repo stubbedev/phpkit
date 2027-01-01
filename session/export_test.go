@@ -179,3 +179,6 @@ func (e *Edges) Kept() (byNumber, all []uint32) {
 	}
 	return byNumber, all
 }
+
+// Inferences are what the analyzers of the session share.
+func (s *Session) Inferences() *analyzer.Inferences { return s.config.Inferences }
