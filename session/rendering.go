@@ -239,12 +239,14 @@ func (s *Session) renderedBy(path string) (templates []string) {
 	if len(names) == 0 {
 		return nil
 	}
-	for _, id := range s.at {
-		f := &s.files[id]
-		if f.body.template && slices.ContainsFunc(s.names.ofTemplate(f.path), func(name templateName) bool { return slices.Contains(names, name) }) {
-			templates = append(templates, f.path)
-		}
+	named, seen := s.listing().templates(), map[string]struct{}{}
+	for _, name := range names {
+		templates = appendNew(templates, seen, named[name])
 	}
+	templates = slices.DeleteFunc(templates, func(path string) bool {
+		f, err := s.file(path)
+		return err != nil || !f.body.template
+	})
 	return templates
 }
 
