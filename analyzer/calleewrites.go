@@ -68,20 +68,24 @@ func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup, body c
 }
 
 func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup, body codex.Body) calleeWrites {
-	site, ok := a.methodSite(k, look)
+	names, owner, ok := a.namedIn(k, look, AskClassCalls)
 	if !ok {
 		return calleeWrites{unnamed: true}
 	}
 	var c calleeWrites
-	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
-		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
+	for _, call := range names.calls {
+		if a.callsAncestorMethod(owner, call) {
 			c.ancestor = true
-		} else if ok && a.callsOwnMethod(site, call) {
-			c.named = addName(c.named, call.Name().Span().Text(site.src.Text))
+		} else if a.callsOwnMethod(owner, call) {
+			c.named = addName(c.named, call.method)
 		}
-		if !c.unnamed && body.LendsProperties() {
-			c.unnamed = !a.lentToCall(site, n, func(property string) { c.lent = addName(c.lent, property) })
-		}
+	}
+	if !body.LendsProperties() {
+		return c
+	}
+	site, _ := a.methodSite(k, look)
+	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
+		c.unnamed = !a.lentToCall(site, n, func(property string) { c.lent = addName(c.lent, property) })
 		return !c.unnamed
 	})
 	return c
@@ -98,10 +102,13 @@ func (a *Analyzer) methodSiteFor(k codex.Class, look codex.Lookup, ask Ask) (bod
 	}
 	site, tree, ok := a.siteIn(k, declaring, ask)
 	if ok {
-		site.member = look.Member()
-		site.body = declarationAt[ast.Method](tree, site.member.Span()).Body().Node()
+		site.ofMethod(tree, look.Member())
 	}
 	return site, ok
+}
+
+func (site *bodySite) ofMethod(tree *ast.File, m codex.Member) {
+	site.member, site.body = m, declarationAt[ast.Method](tree, m.Span()).Body().Node()
 }
 
 // siteIn gives what the code of a class, or of a trait of it, is read with, and its file, for who reads that of one member
@@ -264,17 +271,26 @@ func methodsNamed(classes []codex.Class, name ast.Expr, src string, targets []de
 
 func (a *Analyzer) siteClass(site bodySite, e ast.Expr) (codex.Class, bool) {
 	owner, owned := site.owner()
-	if codex.IsThis(e, site.src.Text) {
-		return owner.class, owned
+	m := classMentioned(e, site.src)
+	if !owned {
+		if !m.known {
+			return codex.Class{}, false
+		}
+		return a.cb.Class(m.name)
 	}
-	ref, ok := codex.ClassOf(e, site.src)
-	switch {
-	case !ok:
-		return codex.Class{}, false
-	case owned && strings.EqualFold(ref.Name, owner.declaring.Name()):
+	return a.classIn(owner, m)
+}
+
+// classIn gives the class that stands before a double colon in the code of a method: that of the object where it names the one
+// that has the code.
+func (a *Analyzer) classIn(owner siteOwner, m classMention) (codex.Class, bool) {
+	if owner.ownMention(m) {
 		return owner.class, true
 	}
-	return a.cb.Class(ref.Name)
+	if !m.known {
+		return codex.Class{}, false
+	}
+	return a.cb.Class(m.name)
 }
 
 func (a *Analyzer) siteCreated(site bodySite, created ast.New) (codex.Class, bool) {
@@ -424,26 +440,23 @@ func parameterNamed(m codex.Member, name string) (codex.Param, bool) {
 	return codex.Param{}, false
 }
 
-func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool {
-	class, ok := a.siteClass(site, call.Class())
-	owner, owned := site.owner()
-	if !ok || !owned || strings.EqualFold(class.Name(), owner.class.Name()) || !owner.class.Extends(class.Name()) {
+func (a *Analyzer) callsAncestorMethod(owner siteOwner, call classCall) bool {
+	class, ok := a.classIn(owner, call.class)
+	if !ok || strings.EqualFold(class.Name(), owner.class.Name()) || !owner.class.Extends(class.Name()) {
 		return false
 	}
-	var few [fewTargets]declared
-	targets, found := methodsNamed([]codex.Class{class}, call.Name(), site.src.Text, few[:0])
-	return !found || targets[0].member.Flags()&symbols.Static == 0
+	return call.computed() || runsOnObject(class, call.method)
+}
+
+func runsOnObject(class codex.Class, method string) bool {
+	look, declared := class.Method(method)
+	return !declared || look.Member().Flags()&symbols.Static == 0
 }
 
 // callsOwnMethod tells whether a call that names a class calls a method of the object itself.
-func (a *Analyzer) callsOwnMethod(site bodySite, call ast.StaticCall) bool {
-	class, ok := a.siteClass(site, call.Class())
-	owner, owned := site.owner()
-	if !ok || !owned || call.Name().Kind() != ast.KindIdentifierExpr || !strings.EqualFold(class.Name(), owner.class.Name()) {
-		return false
-	}
-	look, declared := class.Method(call.Name().Span().Text(site.src.Text))
-	return !declared || look.Member().Flags()&symbols.Static == 0
+func (a *Analyzer) callsOwnMethod(owner siteOwner, call classCall) bool {
+	class, ok := a.classIn(owner, call.class)
+	return ok && !call.computed() && strings.EqualFold(class.Name(), owner.class.Name()) && runsOnObject(class, call.method)
 }
 
 func declarationAt[T ast.View[T]](tree *ast.File, at ast.Span) T {

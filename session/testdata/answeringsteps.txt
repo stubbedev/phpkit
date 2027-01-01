@@ -148,3 +148,21 @@ src/part1.php part `` src/part2.php part `` src/part3.php part `` src/part4.php 
 src/part1.php part `$added = 1;` src/Basket.php add `$added = 1;` src/Shelf.php holds `$added = 1;` src/sized.php sized `$added = 1;`
 src/part1.php part `Helper::needs($value);` src/Helper.php needs `\intdiv($value, 1);` src/Basket.php add `$this->names();` src/Basket.php names `$this->label = null;`
 src/part1.php part `` src/Helper.php needs `$added = 1;` src/Basket.php add `` src/Basket.php names `` src/Shelf.php holds `` src/sized.php sized ``
+src/Form.php marks `$added = 1;`
+src/Form.php marks `self::unmarked();`
+src/Form.php marks `self::unmarked(); $added = 1;`
+src/Form.php marks `$that = $this->mark(); $that->mark = null;`
+src/Form.php marks `$that = $this->mark(); $that->mark = null; $added = 1;`
+src/Form.php marks `$that = $this->mark(); $that->next = null;`
+src/Form.php marks ``
+src/Form.php mark `$added = 1;`
+src/Form.php mark `if ($this->next === null) { return $this; }`
+src/Form.php mark `if ($this->absent === null) { return $this; }`
+src/Form.php mark ``
+src/Form.php formget `$added = 1;`
+src/Form.php formget `self::unmarked();`
+src/Form.php formget `$this->mark = null;`
+src/Form.php formget ``
+src/Form.php formset `$added = 1;`
+src/Form.php formset `Form::unmarked();`
+src/Form.php formset ``

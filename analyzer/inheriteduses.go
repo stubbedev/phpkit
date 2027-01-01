@@ -6,7 +6,6 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -333,29 +332,19 @@ func (a *Analyzer) followInherited(c *inheritedCalls, base codex.Class, look cod
 // namedInherited follows the calls in a method that name a class: the one that has the method
 // stands for that of the object.
 func (a *Analyzer) namedInherited(base codex.Class, look codex.Lookup, c *inheritedCalls, follow func(name string)) {
-	if !a.followable(look.Member().File()) {
+	body, owner, ok := a.followedNames(base, look, AskClassCalls)
+	if !ok {
 		return
 	}
-	site, ok := a.methodSite(base, look)
-	owner, owned := site.owner()
-	if !ok || !owned {
-		return
+	for _, call := range body.calls {
+		if !call.class.known {
+			continue
+		}
+		if class, ok := a.classIn(owner, call.class); ok && strings.EqualFold(class.Name(), base.Name()) && !call.computed() {
+			follow(call.method)
+		}
+		if !strings.EqualFold(call.class.name, owner.declaring.Name()) {
+			c.classes[a.lowered(call.class.name)] = true
+		}
 	}
-	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
-		call, ok := ast.As[ast.StaticCall](n)
-		if !ok {
-			return true
-		}
-		ref, named := codex.ClassOf(call.Class(), site.src)
-		if !named {
-			return true
-		}
-		if class, ok := a.siteClass(site, call.Class()); ok && strings.EqualFold(class.Name(), base.Name()) && call.Name().Kind() == ast.KindIdentifierExpr {
-			follow(call.Name().Span().Text(site.src.Text))
-		}
-		if !strings.EqualFold(ref.Name, owner.declaring.Name()) {
-			c.classes[a.lowered(ref.Name)] = true
-		}
-		return true
-	})
 }

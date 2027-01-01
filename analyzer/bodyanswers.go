@@ -12,7 +12,7 @@ import (
 )
 
 // Answered are the asks to which BodyAnswers may tell that two versions of a body answer alike.
-var Answered = [...]Ask{AskDemands, AskDeepDemands, AskStatics, AskFollowed, AskSeenWrites, AskOwnWrites, AskDeclaredWrites, AskOnlyReads, AskSetters}
+var Answered = [...]Ask{AskDemands, AskDeepDemands, AskStatics, AskFollowed, AskClassCalls, AskPropertyReads, AskResultUse, AskSeenWrites, AskOwnWrites, AskDeclaredWrites, AskOnlyReads, AskSetters}
 
 // usesAnswered are the uses that files ask of each other for, limited to what one file tells of its own calls where that is
 // how they ask.
@@ -41,6 +41,7 @@ type bodyAnswer struct {
 	followed                    types.Type
 	uses                        []useAnswer
 	setter                      setterAnswer
+	names                       methodNaming
 }
 
 // setterAnswer is what a method leaves in the properties of its object, and what it may write there, for who knows the object
@@ -118,6 +119,10 @@ func (a *Analyzer) runsOf(ask Ask, class string, m codex.Member) ([]declared, bo
 	if !ok || k.Decl().Kind() == symbols.Trait || !a.cb.OnlyClass(k.Name()) {
 		return nil, false
 	}
+	if ask.names() {
+		own, ok := k.Method(m.Name())
+		return []declared{declaredOf(k, own)}, ok && own.Member() == m
+	}
 	heirs, all := a.cb.Subtypes(k.Name())
 	if !all {
 		return nil, false
@@ -153,6 +158,12 @@ func (a *Analyzer) answerOf(ask Ask, d declared) bodyAnswer {
 	case AskSetters:
 		if d.kind != FunctionCall {
 			is.setter = a.setterAnswerOf(d)
+		}
+	case AskClassCalls, AskPropertyReads, AskResultUse:
+		if d.kind != FunctionCall {
+			if m, _, ok := a.namedIn(d.class, d.look, ask); ok {
+				is.names = m.kept()
+			}
 		}
 	default:
 		is.uses = a.learnedUses(ask, d)
@@ -298,6 +309,8 @@ func (b BodyAnswers) SameTo(other BodyAnswers) bool {
 			return !x.followedApart && !y.followedApart && types.Equal(x.followed, y.followed)
 		case AskSetters:
 			return x.setter.equal(&y.setter)
+		case AskClassCalls, AskPropertyReads, AskResultUse:
+			return x.names.equal(&y.names)
 		}
 		return slices.EqualFunc(x.uses, y.uses, useAnswer.equal)
 	})

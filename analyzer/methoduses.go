@@ -1,11 +1,9 @@
 package analyzer
 
 import (
-	"iter"
 	"slices"
 	"strings"
 
-	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -338,46 +336,29 @@ func (a *Analyzer) resultUsed(class codex.Class, look codex.Lookup, called strin
 		return
 	}
 	own.givesThis = own.givesThis || a.mayGiveObject(look.Member())
-	if ask.kind == propertiesWritten && !ownCode(class, look) || a.onlyChains(class, look, called) {
+	if ask.kind == propertiesWritten && !ownCode(class, look) {
+		return
+	}
+	body, _, known := a.followedNames(class, look, AskResultUse)
+	if known && body.chains(called) {
 		return
 	}
 	if ask.kind == propertiesSeenWritten {
 		own.escapes = true
-		own.properties = a.withProperties(own.properties, a.writtenOnOthers(class, look))
+		if known {
+			own.properties = a.withProperties(own.properties, slices.Values(body.onOthers))
+		}
 		return
 	}
 	own.ownUse = ownUse{unknown: true}
 }
 
-// writtenOnOthers names the properties that a method writes on what it does not name $this.
-func (a *Analyzer) writtenOnOthers(class codex.Class, look codex.Lookup) iter.Seq[string] {
-	return func(yield func(string) bool) {
-		site, ok := a.followedSite(class, look)
-		if !ok {
-			return
-		}
-		more := true
-		written := func(target ast.Expr) {
-			fetch, ok := ast.As[ast.PropertyFetch](offsetBase(target))
-			if !ok || codex.IsThis(fetch.Object(), site.src.Text) {
-				return
-			}
-			if name, named := codex.PropertyName(fetch, site.src.Text); named {
-				more = more && yield(name)
-			}
-		}
-		ast.WalkOwnCode(site.body, func(n ast.Node) bool {
-			codex.WriteTargets(n, written)
-			return more
-		})
-	}
-}
-
-func (a *Analyzer) followedSite(class codex.Class, look codex.Lookup) (bodySite, bool) {
+// followedNames is namedIn for who follows a call into the method.
+func (a *Analyzer) followedNames(class codex.Class, look codex.Lookup, ask Ask) (methodNaming, siteOwner, bool) {
 	if !a.followable(look.Member().File()) {
-		return bodySite{}, false
+		return methodNaming{}, siteOwner{}, false
 	}
-	return a.methodSite(class, look)
+	return a.namedIn(class, look, ask)
 }
 
 func (a *Analyzer) mayGiveObject(m codex.Member) bool {
@@ -385,38 +366,6 @@ func (a *Analyzer) mayGiveObject(m codex.Member) bool {
 	return native.IsNil() || a.anyOf(native, func(atom types.Type) bool {
 		return atom.Kind() == types.KindMixed || atom.Kind() == types.KindObject || a.carriesObject(atom, 0)
 	})
-}
-
-// onlyChains tells whether a method does nothing with what a method of its object gives but
-// call another on it, return it or drop it.
-func (a *Analyzer) onlyChains(class codex.Class, look codex.Lookup, called string) bool {
-	site, ok := a.followedSite(class, look)
-	if !ok {
-		return false
-	}
-	chained := map[ast.NodeID]bool{}
-	chains := func(e ast.Expr) {
-		if !e.IsNil() {
-			chained[e.ID()] = true
-		}
-	}
-	only := true
-	ast.Walk(site.body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindExprStmt:
-			chains(ast.Narrow[ast.ExprStmt](n).Expr())
-		case ast.KindReturn:
-			chains(ast.Narrow[ast.Return](n).Value())
-		case ast.KindMethodCall:
-			call := ast.Narrow[ast.MethodCall](n)
-			chains(call.Object())
-			only = only && (chained[n.ID()] || !strings.EqualFold(call.Name().Span().Text(site.src.Text), called))
-		case ast.KindStaticCall:
-			only = only && (chained[n.ID()] || !strings.EqualFold(ast.Narrow[ast.StaticCall](n).Name().Span().Text(site.src.Text), called))
-		}
-		return only
-	})
-	return only
 }
 
 // useWalk is the walk of one method for what is asked about it, which is found at a place.
@@ -568,25 +517,15 @@ func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 	if m.Body(a).Flags()&codex.WritesUnnamed != 0 {
 		return ownUse{unknown: true}
 	}
-	site, ok := a.followedSite(class, look)
-	if !ok {
+	body, owner, ok := a.followedNames(class, look, AskPropertyReads)
+	if !ok || body.unnamed || slices.ContainsFunc(body.reads, func(name string) bool { return !storedIn(class, name) }) {
 		return ownUse{unknown: true}
 	}
-	var own ownUse
-	ast.WalkOwnCode(site.body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindPropertyFetch:
-			if fetch := ast.Narrow[ast.PropertyFetch](n); codex.IsThis(fetch.Object(), site.src.Text) {
-				name, named := codex.PropertyName(fetch, site.src.Text)
-				own.unknown = !named || !storedIn(class, name)
-				own.properties = a.withProperty(own.properties, name)
-			}
-		case ast.KindStaticCall:
-			own.unknown = a.callsAncestorMethod(site, ast.Narrow[ast.StaticCall](n))
-		}
-		return !own.unknown
-	})
-	return own
+	calls, _, _ := a.followedNames(class, look, AskClassCalls)
+	if slices.ContainsFunc(calls.calls, func(call classCall) bool { return a.callsAncestorMethod(owner, call) }) {
+		return ownUse{unknown: true}
+	}
+	return ownUse{properties: a.withProperties(propertySet{}, slices.Values(body.reads))}
 }
 
 // storedIn tells whether reading the property runs no code.

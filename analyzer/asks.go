@@ -17,6 +17,11 @@ const (
 	AskDeepDemands
 	AskStatics
 	AskFollowed
+	// AskClassCalls, AskPropertyReads and AskResultUse ask for the parts of what a body has as methodNaming, which tell only of
+	// the body itself.
+	AskClassCalls
+	AskPropertyReads
+	AskResultUse
 	// AskSeenWrites, AskOwnWrites, AskDeclaredWrites and AskOnlyReads ask for what a method and those that it calls do to its
 	// object, of which BodyAnswers tells too. What the bodies do is all that such an answer rests on.
 	AskSeenWrites
@@ -34,6 +39,9 @@ func AskPart(part codex.BodyPart) Ask { return Ask(part) }
 
 // RestsOnWork tells whether the answer is another one only where codex.BodyEffects of a body is.
 func (a Ask) RestsOnWork() bool { return a >= AskSeenWrites && a <= AskSetters }
+
+// names tells whether the answer is a part of methodNaming.
+func (a Ask) names() bool { return a >= AskClassCalls && a <= AskResultUse }
 
 // answerReader reads what bodies do for the answer to an ask, where an analysis asks that. What is inferred rests on all that
 // the bodies do.
