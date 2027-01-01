@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 )
@@ -30,6 +31,8 @@ type App struct {
 	namespace string
 	tables    map[string]*table
 	schemas   map[string]map[string]column
+	// told is what the file that is scanned has.
+	told *codec.Codec
 }
 
 // Discover reads the tables of an application. A project without a config is a library that
@@ -39,9 +42,10 @@ func Discover(p plugins.Project) (*App, error) {
 	if err := app.readNamespace(p.Host.FS, filepath.Join(p.Autoload.Dir(), configDir, appConfig)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
-	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
+	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
 		return nil, err
 	}
+	app.told = nil
 	return app, nil
 }
 

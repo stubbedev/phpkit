@@ -1,0 +1,3 @@
+# Files of a site of Drupal of which its plugin makes the same after each change.
+web/modules/shop/src/Entity/Order.php "'orders'" "'all orders'"
+web/modules/shop/src/Hook/Hooks.php "'orders'" "'all orders'"

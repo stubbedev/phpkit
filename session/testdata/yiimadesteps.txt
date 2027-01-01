@@ -1,0 +1,6 @@
+# Files of a project with Yii of which its plugin makes something else after each change.
+src/Order.php "Stamped::class" "Slugged::class"
+src/Order.php "new OrderQuery()" "new OfferQuery()"
+src/Order.php "Line::class" "Row::class"
+src/Order.php "hasMany(" "hasOne("
+src/Order.php "getLines" "getRows"

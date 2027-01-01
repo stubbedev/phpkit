@@ -18,7 +18,7 @@ type App struct {
 // APP_NAMESPACE is a library that works with CodeIgniter, and has none.
 func Discover(p plugins.Project) (*App, error) {
 	app := &App{schemas: map[string][]field{}}
-	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
+	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	slices.Sort(app.models)

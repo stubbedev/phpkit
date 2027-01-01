@@ -19,6 +19,20 @@ func Sum(found, nothing func(*codec.Codec)) uint64 {
 	return phpfile.SumOf(packed.Text(coded))
 }
 
+// Tell writes texts that say together what was found.
+func Tell(c *codec.Codec, texts ...string) { codec.Texts(c, &texts) }
+
+// Told gives the phpfile.Sum of a file by what was written of it in the order of its code, for who adds that to what other
+// files have at once. It has to be a new Writer for each file.
+func Told(c *codec.Codec) phpfile.Sum {
+	return func() uint64 {
+		if len(c.Data()) == 0 {
+			return 0
+		}
+		return phpfile.SumOf(packed.Text(c.Data()))
+	}
+}
+
 func written(code func(*codec.Codec)) []byte {
 	c := codec.Writer()
 	code(c)

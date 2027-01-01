@@ -5,13 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 	"path/filepath"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -177,31 +180,43 @@ func hookClassFiles(fsys fs.FS, exts []Extension) ([]string, error) {
 
 func (h *hookSet) readClasses(files reader, paths []string) error {
 	h.methods = map[string]HookMethod{}
-	return phpfile.Scan(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(hookAttributeName)) }, func(f *phpfile.File) {
+	return phpfile.Sift(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(hookAttributeName)) }, func(f *phpfile.File) phpfile.Sum {
+		told := codec.Writer()
 		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 			decl, ok := ast.As[ast.ClassDecl](n)
 			if !ok {
 				return true
 			}
 			if r, ok := f.Names.Lookup(decl.Name().ID()); ok {
-				h.addMethods(f, r.Name, decl)
+				for method := range hookedMethods(f, decl) {
+					h.addMethod(r.Name, method)
+					coding.Tell(told, r.Name, method)
+				}
 			}
 			return false
 		})
+		return coding.Told(told)
 	})
 }
 
-func (h *hookSet) addMethods(f *phpfile.File, class string, decl ast.ClassDecl) {
-	for attr := range hookAttributes(f, decl.Attrs()) {
-		h.addMethod(class, invokedMethod(f, attr))
-	}
-	for _, m := range decl.Members().All() {
-		method, ok := ast.As[ast.Method](m)
-		if !ok {
-			continue
+// hookedMethods gives the methods of a class that implement a hook.
+func hookedMethods(f *phpfile.File, decl ast.ClassDecl) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for attr := range hookAttributes(f, decl.Attrs()) {
+			if !yield(invokedMethod(f, attr)) {
+				return
+			}
 		}
-		for range hookAttributes(f, method.Attrs()) {
-			h.addMethod(class, method.Name().Span().Text(f.Src))
+		for _, m := range decl.Members().All() {
+			method, ok := ast.As[ast.Method](m)
+			if !ok {
+				continue
+			}
+			for range hookAttributes(f, method.Attrs()) {
+				if !yield(method.Name().Span().Text(f.Src)) {
+					return
+				}
+			}
 		}
 	}
 }

@@ -1,0 +1,8 @@
+# Files of a project with CakePHP of which its plugin makes something else after each change.
+src/Model/Table/OrdersTable.php "'Timestamp'" "'Sluggable'"
+src/Model/Table/OrdersTable.php "'Lines'" "'Rows'"
+src/Model/Table/OrdersTable.php "addBehavior" "setTable"
+src/CreateOrders.php "'string'" "'integer'"
+src/CreateOrders.php "'limit' => $limit" "'null' => true"
+src/CreateOrders.php "'title'" "'name'"
+src/CreateOrders.php "table('orders')" "table('offers')"

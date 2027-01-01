@@ -1,0 +1,3 @@
+# Files of a project with Yii of which its plugin makes the same after each change.
+src/Order.php "'orders'" "'all orders'"
+src/Order.php "'order' => 'id'" "'order' => 'number'"

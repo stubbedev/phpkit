@@ -5,7 +5,9 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -93,7 +95,8 @@ func (e *entityType) setHandler(key, class string) {
 
 func readEntityTypes(files reader, paths []string) ([]entityType, error) {
 	var out []entityType
-	err := phpfile.Scan(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(entityNeedle)) }, func(f *phpfile.File) {
+	err := phpfile.Sift(files.r, paths, func(src []byte) bool { return bytes.Contains(src, []byte(entityNeedle)) }, func(f *phpfile.File) phpfile.Sum {
+		told := codec.Writer()
 		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 			decl, ok := ast.As[ast.ClassDecl](n)
 			if !ok {
@@ -103,10 +106,13 @@ func readEntityTypes(files reader, paths []string) ([]entityType, error) {
 				if e, ok := declaredEntityType(f, decl); ok {
 					e.class = strings.Clone(r.Name)
 					out = append(out, e)
+					coding.Tell(told, append(e.handlers[:], e.id, e.class)...)
+					codec.Number(told, &e.kind)
 				}
 			}
 			return false
 		})
+		return coding.Told(told)
 	})
 	return out, err
 }

@@ -1,0 +1,4 @@
+# Files of a site of Drupal of which its plugin makes something else after each change.
+web/modules/shop/src/Entity/Order.php "id: 'order'" "id: 'offer'"
+web/modules/shop/src/Entity/Order.php "OrderAccess" "OfferAccess"
+web/modules/shop/src/Hook/Hooks.php "    public function cleared" "    #[Hook('cache_flush')]\n    public function cleared"

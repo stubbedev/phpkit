@@ -5,7 +5,9 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -35,7 +37,8 @@ func Reads(src []byte) bool {
 	return bytes.Contains(src, []byte(tableNeedle)) || bytes.Contains(src, []byte(columnNeedle))
 }
 
-func (app *App) scan(f *phpfile.File) {
+func (app *App) scan(f *phpfile.File) phpfile.Sum {
+	app.told = codec.Writer()
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
@@ -46,11 +49,13 @@ func (app *App) scan(f *phpfile.File) {
 		}
 		return false
 	})
+	return coding.Told(app.told)
 }
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	if isTableClass(class) {
 		app.table(class)
+		coding.Tell(app.told, class)
 	}
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
@@ -174,7 +179,9 @@ func (b *body) own(call ast.MethodCall, name, className, property string) bool {
 			property = b.textOption(call, secondArg, propertyOption)
 		}
 		t := b.app.table(b.class)
-		t.associations = append(t.associations, newAssociation(kind, arg, className, property))
+		found := newAssociation(kind, arg, className, property)
+		t.associations = append(t.associations, found)
+		coding.Tell(b.app.told, b.class, kind.method, found.alias, found.target, found.property)
 		return true
 	}
 	switch {
@@ -188,6 +195,7 @@ func (b *body) own(call ast.MethodCall, name, className, property string) bool {
 	default:
 		return false
 	}
+	coding.Tell(b.app.told, b.class, strings.ToLower(name), arg)
 	return true
 }
 
@@ -223,6 +231,7 @@ func (b *body) migrated(call ast.MethodCall, columns []ast.MethodCall) (string, 
 	}
 	if id, set := b.boolOption(call, secondArg, idOption); !set || id {
 		b.app.schema(name)[idOption] = column{typ: columnInt}
+		coding.Tell(b.app.told, name)
 	}
 	b.columns(name, columns)
 	return name, true
@@ -242,6 +251,9 @@ func (b *body) columns(table string, calls []ast.MethodCall) {
 		}
 		nullable, _ := b.boolOption(call, columnArgs, nullOption)
 		schema[strings.Clone(name)] = column{typ: typ, nullable: nullable}
+		coding.Tell(b.app.told, table, name)
+		codec.Number(b.app.told, &typ)
+		b.app.told.Flag(&nullable)
 	}
 }
 

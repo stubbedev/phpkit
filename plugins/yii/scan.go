@@ -6,8 +6,10 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -30,7 +32,7 @@ var scanWords = [...][]byte{
 }
 
 func (app *App) scanSources(r *reader, paths []string) {
-	if err := phpfile.Scan(hostfs.NewReader(r.fsys), paths, Reads, func(f *phpfile.File) { app.scan(r, &source{f: f}) }); err != nil {
+	if err := phpfile.Sift(hostfs.NewReader(r.fsys), paths, Reads, func(f *phpfile.File) phpfile.Sum { return app.scan(r, &source{f: f}) }); err != nil {
 		r.fail(err)
 	}
 }
@@ -51,20 +53,23 @@ func Reads(src []byte) bool {
 	}
 }
 
-func (app *App) scan(r *reader, src *source) {
+// scan gives the sum of what the file has. What else that follows from, as a file that it includes, is read.
+func (app *App) scan(r *reader, src *source) phpfile.Sum {
+	told := codec.Writer()
 	ast.Walk(src.f.Tree.Program().Node(), func(n ast.Node) bool {
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
 		}
 		if class, ok := src.f.Declared(decl); ok {
-			app.classDecl(r, src, class, decl)
+			app.classDecl(r, src, class, decl, told)
 		}
 		return true
 	})
+	return coding.Told(told)
 }
 
-func (app *App) classDecl(r *reader, src *source, class string, decl symbols.ClassDecl) {
+func (app *App) classDecl(r *reader, src *source, class string, decl symbols.ClassDecl, told *codec.Codec) {
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {
@@ -82,17 +87,21 @@ func (app *App) classDecl(r *reader, src *source, class string, decl symbols.Cla
 				r.entries(returned, func(e entry) {
 					if behavior, ok := r.classOf(e.value); ok {
 						app.behaviors[strings.Clone(class)] = appendNew(app.behaviors[class], behavior)
+						coding.Tell(told, class, behaviorsMethod, behavior)
 					}
 				})
 			case strings.EqualFold(name, findMethod):
 				if query, ok := r.built(returned); ok {
 					app.finders[strings.Clone(class)] = strings.Clone(query)
 					app.queries[strings.Clone(query)] = strings.Clone(class)
+					coding.Tell(told, class, findMethod, query)
 				}
 			case extension.HasPrefixFold(name, getterPrefix):
 				if rel, ok := r.relation(returned); ok {
 					rel.getter = strings.Clone(name)
 					app.relations[extension.Member{Class: strings.Clone(class), Name: strings.ToLower(name)}] = rel
+					coding.Tell(told, class, name, rel.model)
+					told.Flag(&rel.many)
 				}
 			}
 		}

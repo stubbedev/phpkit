@@ -1,0 +1,1 @@
+{"autoload": {"psr-4": {"app\\": "src/", "yii\\": "vendor/yii/"}, "files": ["vendor/framework/framework.php"]}}

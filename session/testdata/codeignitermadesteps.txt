@@ -1,0 +1,7 @@
+# Files of a project with CodeIgniter of which its plugin makes something else after each change.
+app/CreateOrders.php "'VARCHAR'" "'INT'"
+app/CreateOrders.php "'constraint' => $limit" "'null' => true"
+app/CreateOrders.php "'title'" "'name'"
+app/CreateOrders.php "createTable('orders')" "createTable('offers')"
+app/OrderModel.php "class OrderModel" "class OfferModel"
+app/OrderModel.php "namespace App;" "namespace App;\n\ndefine('APP_NAMESPACE', 'App');"

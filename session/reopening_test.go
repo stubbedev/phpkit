@@ -22,40 +22,52 @@ import (
 )
 
 const (
-	stateFile          = "state"
-	routedProject      = "../plugins/laravel/testdata/routed"
-	namingSteps        = "namingsteps.txt"
-	attributedProject  = "../plugins/symfony/testdata/calls"
-	passedSteps        = "passedsteps.txt"
-	emptySteps         = "emptysteps.txt"
-	modelledProject    = "../plugins/laravel/testdata/calls/eloquent_calls"
-	keptSteps          = "keptsteps.txt"
-	madeSteps          = "madesteps.txt"
-	consoleProject     = "../plugins/symfony/testdata/app"
-	consoleKeptSteps   = "consolekeptsteps.txt"
-	consoleMadeSteps   = "consolemadesteps.txt"
-	twigProject        = "../plugins/twig/testdata/app"
-	doctrineProject    = "../plugins/doctrine/testdata/calls"
-	doctrineKeptSteps  = "doctrinekeptsteps.txt"
-	doctrineMadeSteps  = "doctrinemadesteps.txt"
-	wordpressProject   = "../plugins/wordpress/testdata/calls"
-	wordpressKeptSteps = "wordpresskeptsteps.txt"
-	wordpressMadeSteps = "wordpressmadesteps.txt"
-	passingSteps       = "passingsteps.txt"
-	passingFound       = "testdata/passing.txt"
-	twigKeptSteps      = "twigkeptsteps.txt"
-	twigMadeSteps      = "twigmadesteps.txt"
-	errNoStep          = "%s has no %s"
-	mostReopenedFiles  = 4
-	errReopenedDiffers = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
-	msgReopened        = "%d changes were taken in and %d were not"
-	errIssuesLeft      = "%s: %s has other issues, and is not among the files that changed:\n%s\nbefore\n%s"
-	errReopening       = "%s: %v"
-	listedProject      = "testdata/quiet"
-	listedDir          = "src"
-	listedFile         = "uses.php"
-	listedNew          = "more.php"
-	errListed          = "changed %v: the directory was listed: %t"
+	stateFile            = "state"
+	routedProject        = "../plugins/laravel/testdata/routed"
+	namingSteps          = "namingsteps.txt"
+	attributedProject    = "../plugins/symfony/testdata/calls"
+	passedSteps          = "passedsteps.txt"
+	emptySteps           = "emptysteps.txt"
+	modelledProject      = "../plugins/laravel/testdata/calls/eloquent_calls"
+	keptSteps            = "keptsteps.txt"
+	madeSteps            = "madesteps.txt"
+	consoleProject       = "../plugins/symfony/testdata/app"
+	consoleKeptSteps     = "consolekeptsteps.txt"
+	consoleMadeSteps     = "consolemadesteps.txt"
+	twigProject          = "../plugins/twig/testdata/app"
+	doctrineProject      = "../plugins/doctrine/testdata/calls"
+	doctrineKeptSteps    = "doctrinekeptsteps.txt"
+	doctrineMadeSteps    = "doctrinemadesteps.txt"
+	wordpressProject     = "../plugins/wordpress/testdata/calls"
+	wordpressKeptSteps   = "wordpresskeptsteps.txt"
+	wordpressMadeSteps   = "wordpressmadesteps.txt"
+	cakePHPProject       = "testdata/frameworks/cakephp"
+	cakePHPKeptSteps     = "cakephpkeptsteps.txt"
+	cakePHPMadeSteps     = "cakephpmadesteps.txt"
+	codeIgniterProject   = "testdata/frameworks/codeigniter"
+	codeIgniterKeptSteps = "codeigniterkeptsteps.txt"
+	codeIgniterMadeSteps = "codeignitermadesteps.txt"
+	yiiProject           = "testdata/frameworks/yii"
+	yiiKeptSteps         = "yiikeptsteps.txt"
+	yiiMadeSteps         = "yiimadesteps.txt"
+	drupalProject        = "testdata/frameworks/drupal"
+	drupalKeptSteps      = "drupalkeptsteps.txt"
+	drupalMadeSteps      = "drupalmadesteps.txt"
+	passingSteps         = "passingsteps.txt"
+	passingFound         = "testdata/passing.txt"
+	twigKeptSteps        = "twigkeptsteps.txt"
+	twigMadeSteps        = "twigmadesteps.txt"
+	errNoStep            = "%s has no %s"
+	mostReopenedFiles    = 4
+	errReopenedDiffers   = "%s: the reopened project has\n%s\nand one that is opened has\n%s"
+	msgReopened          = "%d changes were taken in and %d were not"
+	errIssuesLeft        = "%s: %s has other issues, and is not among the files that changed:\n%s\nbefore\n%s"
+	errReopening         = "%s: %v"
+	listedProject        = "testdata/quiet"
+	listedDir            = "src"
+	listedFile           = "uses.php"
+	listedNew            = "more.php"
+	errListed            = "changed %v: the directory was listed: %t"
 )
 
 // reopening keeps a project on the disk while files of it change.
@@ -187,8 +199,8 @@ func (r *reopening) changed(what string, paths ...string) (again string) {
 	return analysedLine(r.T, what, r.root, made.Change)
 }
 
-// reopeningCopy keeps a copy of a project that is on the disk.
-func reopeningCopy(t *testing.T, of string) (*reopening, *session.Session) {
+// copied keeps a copy of a project that is on the disk. The error is that of a project that cannot be opened in another place.
+func copied(t *testing.T, of string) (*reopening, *session.Session, error) {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), filepath.Base(of))
 	if err := os.CopyFS(dir, os.DirFS(of)); err != nil {
@@ -197,11 +209,20 @@ func reopeningCopy(t *testing.T, of string) (*reopening, *session.Session) {
 	r := &reopening{T: t, root: locatedAt(t, dir), dir: t.TempDir()}
 	s, err := session.Open(r.root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
 	if err != nil {
-		t.Skip(err)
+		return nil, nil, err
 	}
 	r.issues = r.found(s)
 	r.store(s, s.Graph())
-	return r, s
+	return r, s, nil
+}
+
+func reopeningCopy(t *testing.T, of string) *reopening {
+	t.Helper()
+	r, _, err := copied(t, of)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
 }
 
 // step has a text of a file take the place of another one, and reopens the project. It gives the line of what is analysed
@@ -226,7 +247,7 @@ func (r *reopening) step(step []string) string {
 // TestTemplatesThatArePassedTheSame changes code that passes templates something else or the same, and shows which files are
 // analysed again.
 func TestTemplatesThatArePassedTheSame(t *testing.T) {
-	r, _ := reopeningCopy(t, twigProject)
+	r := reopeningCopy(t, twigProject)
 	var lines []string
 	for _, step := range casefile.Read(t, passingSteps) {
 		lines = append(lines, r.step(step))
@@ -254,14 +275,22 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 		{doctrineProject, doctrineMadeSteps, true},
 		{wordpressProject, wordpressKeptSteps, false},
 		{wordpressProject, wordpressMadeSteps, true},
+		{cakePHPProject, cakePHPKeptSteps, false},
+		{cakePHPProject, cakePHPMadeSteps, true},
+		{codeIgniterProject, codeIgniterKeptSteps, false},
+		{codeIgniterProject, codeIgniterMadeSteps, true},
+		{yiiProject, yiiKeptSteps, false},
+		{yiiProject, yiiMadeSteps, true},
+		{drupalProject, drupalKeptSteps, false},
+		{drupalProject, drupalMadeSteps, true},
 	} {
 		t.Run(c.steps, func(t *testing.T) {
-			r, _ := reopeningCopy(t, c.project)
+			r := reopeningCopy(t, c.project)
 			steps := casefile.Read(t, c.steps)
 			for _, step := range steps {
 				r.step(step)
 			}
-			if c.outdated && r.reopened > 0 || !c.outdated && r.outdated > 0 {
+			if was := len(steps); c.outdated && r.outdated != was || !c.outdated && r.reopened != was {
 				t.Errorf(msgReopened, r.reopened, r.outdated)
 			}
 		})
@@ -271,7 +300,7 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 // TestReopenedCallersThatLearnTheSame makes the steps of TestCallersThatLearnTheSame in a project that is reopened for each,
 // where no other files are analysed again.
 func TestReopenedCallersThatLearnTheSame(t *testing.T) {
-	r, _ := reopeningCopy(t, answeringRoot)
+	r := reopeningCopy(t, answeringRoot)
 	marked := newMarked(answeringRoot)
 	var lines []string
 	for _, step := range casefile.Read(t, answeringSteps) {
@@ -292,7 +321,10 @@ func TestReopenedCallersThatLearnTheSame(t *testing.T) {
 // TestReopenedProjectsTakeInChanges edits, removes and adds files of a project that is on the disk between two runs.
 func TestReopenedProjectsTakeInChanges(t *testing.T) {
 	inEachProject(t, func(t *testing.T, was project.Root, _ *session.Session) {
-		r, s := reopeningCopy(t, was.Dir)
+		r, s, err := copied(t, was.Dir)
+		if err != nil {
+			t.Skip(err)
+		}
 		root, files := r.root, s.Files()
 		for at := 0; at < len(files); at += max(1, len(files)/mostReopenedFiles) {
 			path := files[at]
@@ -326,7 +358,7 @@ func TestReopenedProjectsTakeInChanges(t *testing.T) {
 
 // TestReopenedProjectsKnowTheirFiles looks whether the code is listed again, which only another file calls for.
 func TestReopenedProjectsKnowTheirFiles(t *testing.T) {
-	r, _ := reopeningCopy(t, listedProject)
+	r := reopeningCopy(t, listedProject)
 	data, err := os.ReadFile(r.state)
 	if err != nil {
 		t.Fatal(err)

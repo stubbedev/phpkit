@@ -1,0 +1,3 @@
+# Files of a project with CakePHP of which its plugin makes the same after each change.
+src/Model/Table/OrdersTable.php "'orders'" "'all orders'"
+src/CreateOrders.php "$limit = 10" "$limit = 20"

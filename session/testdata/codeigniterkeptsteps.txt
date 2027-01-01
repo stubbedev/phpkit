@@ -1,0 +1,3 @@
+# Files of a project with CodeIgniter of which its plugin makes the same after each change.
+app/OrderModel.php "'orders'" "'all orders'"
+app/CreateOrders.php "$limit = 10" "$limit = 20"
