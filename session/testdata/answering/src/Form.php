@@ -6,6 +6,7 @@ abstract class Form
 {
     protected ?string $mark = null;
     protected ?Form $next = null;
+    protected array $seen = [/* seen */];
 
     public function __get($name)
     {

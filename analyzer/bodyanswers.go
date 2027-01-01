@@ -119,16 +119,15 @@ func (a *Analyzer) runsOf(ask Ask, class string, m codex.Member) ([]declared, bo
 	if !ok || k.Decl().Kind() == symbols.Trait || !a.cb.OnlyClass(k.Name()) {
 		return nil, false
 	}
+	look, ok := k.Method(m.Name())
+	if !ok || look.Member() != m {
+		return nil, false
+	}
 	if ask.names() {
-		own, ok := k.Method(m.Name())
-		return []declared{declaredOf(k, own)}, ok && own.Member() == m
+		return []declared{declaredOf(k, look)}, true
 	}
 	heirs, all := a.cb.Subtypes(k.Name())
 	if !all {
-		return nil, false
-	}
-	look, ok := k.Method(m.Name())
-	if !ok || look.Member() != m {
 		return nil, false
 	}
 	var runs []declared
