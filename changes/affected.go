@@ -70,10 +70,14 @@ func Affected(ctx context.Context, s *session.Session, changed []Change) ([]Effe
 	if err := a.reads(ctx, readers); err != nil {
 		return nil, err
 	}
-	changes := func(e Effect) bool {
-		return slices.ContainsFunc(changed, func(c Change) bool { return c.After.Code == e.Code })
+	now := make(map[session.Code]struct{}, len(changed))
+	for _, c := range changed {
+		now[c.After.Code] = struct{}{}
 	}
-	a.found = slices.DeleteFunc(a.found, changes)
+	a.found = slices.DeleteFunc(a.found, func(e Effect) bool {
+		_, changes := now[e.Code]
+		return changes
+	})
 	slices.SortFunc(a.found, func(x, y Effect) int {
 		return cmp.Or(cmp.Compare(x.Of, y.Of), cmp.Compare(x.Path, y.Path), cmp.Compare(x.Symbol.Class, y.Symbol.Class),
 			cmp.Compare(x.Symbol.Kind, y.Symbol.Kind), cmp.Compare(x.Symbol.Name, y.Symbol.Name), cmp.Compare(x.Taking, y.Taking))

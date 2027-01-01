@@ -468,6 +468,21 @@ func (c Callers) Open() iter.Seq[Unresolved] { return c.open((*openFor).again) }
 // NearestOpen is Open with each place only for the nearest of the steps that it may use.
 func (c Callers) NearestOpen() iter.Seq[Unresolved] { return c.open((*openFor).next) }
 
+// NumOpen gives for each step that some places may use how many these are, as Open has them.
+func (c Callers) NumOpen() iter.Seq2[int, int] {
+	return func(yield func(step, places int) bool) {
+		open := &openFor{usage: c.u}
+		for to, step := range c.Steps {
+			if step.Beyond {
+				continue
+			}
+			if places := open.count(step.Symbol); places > 0 && !yield(to, places) {
+				return
+			}
+		}
+	}
+}
+
 func (c Callers) open(of func(*openFor, Symbol) []edgeID) iter.Seq[Unresolved] {
 	return func(yield func(Unresolved) bool) {
 		open := &openFor{usage: c.u}
@@ -498,8 +513,13 @@ func (g *Graph) ReadAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	known := make(map[string]struct{}, len(paths)+len(others))
+	for _, path := range paths {
+		known[path] = struct{}{}
+	}
 	for _, path := range others {
-		if !slices.Contains(paths, path) {
+		if _, twice := known[path]; !twice {
+			known[path] = struct{}{}
 			paths = append(paths, path)
 		}
 	}

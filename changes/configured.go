@@ -1,8 +1,6 @@
 package changes
 
 import (
-	"slices"
-
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/session"
 )
@@ -40,15 +38,16 @@ func Configured(s *session.Session, files []File, in plugins.Templates) ([]Confi
 			sides[i], c.Known = calls, known
 		}
 		before, after := sides[0], sides[1]
+		had, has := callsIn(before), callsIn(after)
 		for _, call := range after {
-			if contains(before, call) {
+			if had.have(call) {
 				c.Kept = append(c.Kept, call)
 			} else {
 				c.Added = append(c.Added, call)
 			}
 		}
 		for _, call := range before {
-			if !contains(after, call) {
+			if !has.have(call) {
 				c.Removed = append(c.Removed, call)
 			}
 		}
@@ -57,9 +56,20 @@ func Configured(s *session.Session, files []File, in plugins.Templates) ([]Confi
 	return all, nil
 }
 
-// contains tells whether a call is among others, at whatever place.
-func contains(calls []session.Call, call session.Call) bool {
-	return slices.ContainsFunc(calls, func(other session.Call) bool {
-		return other.Kind == call.Kind && other.On == call.On && other.Runs == call.Runs && other.Certainty == call.Certainty
-	})
+// callSet are calls at whatever place.
+type callSet map[session.Call]struct{}
+
+func callsIn(calls []session.Call) callSet {
+	set := make(callSet, len(calls))
+	for _, call := range calls {
+		call.Location = session.Location{}
+		set[call] = struct{}{}
+	}
+	return set
+}
+
+func (s callSet) have(call session.Call) bool {
+	call.Location = session.Location{}
+	_, has := s[call]
+	return has
 }

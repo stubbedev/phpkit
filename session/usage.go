@@ -102,6 +102,14 @@ type openFor struct {
 
 // next gives those for a symbol by file and in the order of its code, until it is asked for the next.
 func (o *openFor) next(of Symbol) []edgeID {
+	o.find(of)
+	slices.SortFunc(o.found, func(x, y edgeID) int {
+		return cmp.Or(cmp.Compare(o.codes.path(o.edges.at(x).from), o.codes.path(o.edges.at(y).from)), cmp.Compare(x, y))
+	})
+	return o.found
+}
+
+func (o *openFor) find(of Symbol) {
 	o.found = o.found[:0]
 	for id := range o.into.openTo(func(first edgeID, use analyzer.Use) bool {
 		return !o.whole.has(first) && o.mayBe(use, of) && o.whole.add(first)
@@ -115,17 +123,24 @@ func (o *openFor) next(of Symbol) []edgeID {
 			}
 		}
 	}
-	slices.SortFunc(o.found, func(x, y edgeID) int {
-		return cmp.Or(cmp.Compare(o.codes.path(o.edges.at(x).from), o.codes.path(o.edges.at(y).from)), cmp.Compare(x, y))
-	})
-	return o.found
 }
 
 // again is next for a symbol that is asked for by itself, with those that were given before.
 func (o *openFor) again(of Symbol) []edgeID {
+	o.forget()
+	return o.next(of)
+}
+
+func (o *openFor) forget() {
 	clear(o.given)
 	clear(o.whole)
-	return o.next(of)
+}
+
+// count tells how many again gives.
+func (o *openFor) count(of Symbol) int {
+	o.forget()
+	o.find(of)
+	return len(o.found)
 }
 
 func (o *openFor) take(id edgeID) {

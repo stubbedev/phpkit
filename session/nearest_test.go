@@ -3,6 +3,7 @@ package session_test
 import (
 	"fmt"
 	"iter"
+	"maps"
 	"math"
 	"slices"
 	"testing"
@@ -15,6 +16,7 @@ import (
 const (
 	arrivalText        = "%d %d %s %v %d %v %v %v %v"
 	errNearestDiffers  = "%s: going over the uses gives\n%s\nand over the steps\n%s"
+	errOpenMiscount    = "%s: counted %v open uses, want %v"
 	errNearestMiscount = "%s: %d uses with the %d that they leave out are not %d"
 	mostAskedFiles     = 12
 	fewTargets         = 2
@@ -70,6 +72,13 @@ func TestNearestUsesAreThoseOfTheSteps(t *testing.T) {
 			}
 			if given+left != len(steps) {
 				t.Errorf(errNearestMiscount, path, given, left, len(steps))
+			}
+			open, counted := map[int]int{}, maps.Collect(found.NumOpen())
+			for one := range found.Open() {
+				open[one.To]++
+			}
+			if !maps.Equal(open, counted) {
+				t.Errorf(errOpenMiscount, path, counted, open)
 			}
 			nearest := map[session.Unresolved]int{}
 			wanted := func(yield func(session.Unresolved) bool) {
