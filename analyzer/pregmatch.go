@@ -188,14 +188,18 @@ func (c Call) matchedBy(pattern types.Type, m regexMatch, flagsArg int) (types.T
 	return c.Arena.Union(parts...), true
 }
 
-const patternsLimit = 256
+// patternsKept is how many patterns are still held for the next file. One file has all of its own.
+const patternsKept = 256
+
+func (a *Analyzer) forgetPatterns() {
+	if len(a.patterns) > patternsKept {
+		clear(a.patterns)
+	}
+}
 
 func (a *Analyzer) regex(pattern string) (*pcre.Pattern, bool) {
 	if p, ok := a.patterns[pattern]; ok {
 		return p, p != nil
-	}
-	if len(a.patterns) >= patternsLimit {
-		clear(a.patterns)
 	}
 	pattern = strings.Clone(pattern)
 	p, err := pcre.Parse(pattern)

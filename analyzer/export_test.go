@@ -107,6 +107,9 @@ func (a *Analyzer) AnalyseEachTwin() { a.leastTwins = math.MaxInt }
 
 func (a *Analyzer) TypesMade() int { return a.arena.Len() }
 
+// PatternsHeld counts the patterns that are parsed already.
+func (a *Analyzer) PatternsHeld() int { return len(a.patterns) }
+
 func CompareVersions(x, y string) int { return compareVersions(x, y) }
 
 const pooled = 64

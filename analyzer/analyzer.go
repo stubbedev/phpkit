@@ -500,6 +500,7 @@ func (a *Analyzer) begin(in Input) {
 	a.asserting.clear()
 	a.lent, a.sharing = a.lent[:0], a.sharing[:0]
 	a.forgetBodies()
+	a.forgetPatterns()
 	clear(a.outwritten)
 	clear(a.holderUses)
 	a.handedItems, a.passes = holderCall{}, passedFilled{}

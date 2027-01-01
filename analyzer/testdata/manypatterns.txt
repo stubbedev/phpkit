@@ -1,0 +1,2 @@
+# name source repeated
+matches `<?php function f(string $s): void { /* repeated */ }` `if (preg_match('/^(a)@/', $s, $m)) { echo $m[1]; }`

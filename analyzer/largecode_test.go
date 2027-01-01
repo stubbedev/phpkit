@@ -16,8 +16,11 @@ import (
 const (
 	largeCases    = "largecode.txt"
 	largeIncluded = "included.php"
+	patternCases  = "manypatterns.txt"
+	manyPatterns  = 400
 	errLarge      = "with %d repetitions %s is %s, want %s"
 	errNoneDumped = "nothing is dumped"
+	errPatterns   = "%d of %d patterns are still held after the file"
 )
 
 // TestLargeCodeIsKnownAsSmallCodeIs has bodies, classes and included files of any size.
@@ -55,4 +58,17 @@ func dumpedExpr(f codextest.File) (dumped ast.Expr, found bool) {
 		return !found
 	})
 	return dumped, found
+}
+
+// TestAllPatternsOfAFileAreHeld has none parsed twice, which each round of a loop would else do.
+func TestAllPatternsOfAFileAreHeld(t *testing.T) {
+	for _, c := range casefile.Fixed(t, patternCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			a, in := straightFile(t, analyzer.Configure(analyzer.MaxLevel), c, manyPatterns)
+			a.File(in)
+			if held := a.PatternsHeld(); held != manyPatterns {
+				t.Errorf(errPatterns, held, manyPatterns)
+			}
+		})
+	}
 }
