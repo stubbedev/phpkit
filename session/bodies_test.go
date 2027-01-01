@@ -28,6 +28,9 @@ const (
 	mostBodiesOfFile = 4
 	answeringSteps   = "answeringsteps.txt"
 	answeringFound   = "testdata/answering.txt"
+	standInRoot      = "../analyzer/testdata/standins"
+	standInSteps     = "standinsteps.txt"
+	standInFound     = "testdata/standins.txt"
 	quietRoot        = "testdata/quiet"
 	quietBody        = "src/Price.php"
 	quietUser        = "src/uses.php"
@@ -212,7 +215,17 @@ func analysedLine(t *testing.T, step string, root project.Root, change session.C
 // TestCallersThatLearnTheSame gives bodies code that others learn from or do not, and shows which files are analysed again.
 // What is known then is what a project that is opened anew knows.
 func TestCallersThatLearnTheSame(t *testing.T) {
-	root := locatedAt(t, answeringRoot)
+	takesSteps(t, answeringRoot, answeringSteps, answeringFound)
+}
+
+// TestStandInsRestOnTheirUsers changes users of a trait that others stand in for in the same way.
+func TestStandInsRestOnTheirUsers(t *testing.T) {
+	takesSteps(t, standInRoot, standInSteps, standInFound)
+}
+
+func takesSteps(t *testing.T, dir, steps, analysed string) {
+	t.Helper()
+	root := locatedAt(t, dir)
 	s, err := session.Open(root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
 	if err != nil {
 		t.Fatal(err)
@@ -224,7 +237,7 @@ func TestCallersThatLearnTheSame(t *testing.T) {
 	}
 	marked := newMarked(root.Dir)
 	var lines []string
-	for _, step := range casefile.Read(t, answeringSteps) {
+	for _, step := range casefile.Read(t, steps) {
 		name := strings.Join(step, separator)
 		edited := marked.put(t, step)
 		change, err := s.Update([]plugins.Source{edited}, nil)
@@ -236,7 +249,7 @@ func TestCallersThatLearnTheSame(t *testing.T) {
 		compareWithNew(t, name, root, marked.sources(), g, found)
 		lines = append(lines, analysedLine(t, name, root, change))
 	}
-	golden.Check(t, answeringFound, strings.Join(lines, token.TextNewline))
+	golden.Check(t, analysed, strings.Join(lines, token.TextNewline))
 }
 
 // TestUnusedResultsRestOnBodies changes a body that a function comes to call in another file, for nothing where it is quiet.

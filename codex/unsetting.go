@@ -65,6 +65,9 @@ func (c *Codebase) askUnset(ask unsetAsk) bool {
 	}
 	is := c.d.unsetting().answer(ask)
 	c.note(ask.hash())
+	if c.witness != nil {
+		c.witness.hearUnset(ask, is)
+	}
 	c.d.derived.noteUnset(ask, is)
 	return is
 }

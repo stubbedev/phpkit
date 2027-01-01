@@ -15,13 +15,17 @@ import (
 // judges two methods that call different ones.
 func Twins(x, y ClassLike, by Reader, calls func(x, y Member) bool) bool {
 	t := twins{x.f, y.f}
-	return t.f.strictTypes == t.g.strictTypes && len(t.f.fnAliases())+len(t.g.fnAliases()) == 0 && t.f.version == t.g.version && t.classes(*x.r(), *y.r()) && t.members(x, y, by, calls)
+	return t.files() && t.classes(*x.r(), *y.r()) && t.members(x, y, by, calls)
 }
 
 // onlyPassing says what a method does with the parameters it passes on.
 const onlyPassing = namesClasses | LendsToCalls
 
 type twins struct{ f, g *File }
+
+func (t twins) files() bool {
+	return t.f.strictTypes == t.g.strictTypes && len(t.f.fnAliases())+len(t.g.fnAliases()) == 0 && t.f.version == t.g.version
+}
 
 func (t twins) classes(x, y classRecord) bool {
 	if x.templates.count+y.templates.count+x.aliases.count+y.aliases.count+x.adaptations.count+y.adaptations.count > 0 {

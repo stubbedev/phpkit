@@ -1,0 +1,15 @@
+# As answeringsteps.txt, for users of a trait that others stand in for.
+delta.php own `public function testMore(): int { return 1; }`
+delta.php own `public function unheard(int $n): int { return $n; }`
+delta.php own `public function unseen(int $n): string { return ''; }`
+delta.php own `public int $unseen = 1;`
+delta.php own ``
+delta.php resets `$this->label = 'b';`
+delta.php resets ``
+bravo.php own `public function unheard(int $n): int { return $n; }`
+bravo.php own ``
+lima.php own `public function __call(string $name, array $given): string { return $name; }`
+lima.php own `public int $missing = 1;`
+lima.php own ``
+lima.php beside `class Papa extends Lima { protected function resets(): void { $this->label = 'b'; } }`
+lima.php beside ``

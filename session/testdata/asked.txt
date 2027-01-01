@@ -3,8 +3,10 @@
 # what an edit is not told to change, with the reason. What takes nothing but an arena or a
 # reader is asked too, and need not be here.
 Codebase.Aliased class
+Codebase.Alone class-like
 Codebase.Ancestors class
 Codebase.Answers - "tells what to go on with, which the next change is compared with"
+Codebase.AnswersAlike - "notes what it is asked for, as the analyzer tests show"
 Codebase.BodiesRead - "keeps what was asked itself"
 Codebase.Below class
 Codebase.Builtin - "tells of a file by itself"
@@ -55,6 +57,9 @@ Codebase.SubclassAccesses class
 Codebase.Subtypes class
 Codebase.SupplyClasses - "changes the codebase"
 Codebase.TakesReferences member
+Codebase.Tell - "changes the view"
+Codebase.TellFile - "tells a witness, and gives nothing"
+Codebase.TellRest - "tells a witness, and gives nothing"
 Codebase.TraitUsers class
 Codebase.TraitUsersWithin class anywhere
 Codebase.Variance class number

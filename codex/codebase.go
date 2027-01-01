@@ -1154,7 +1154,7 @@ func (k Class) Ancestors() iter.Seq[ClassLike] {
 // DeclaredAbove gives the methods of a name that the ancestors of the class declare.
 func (k Class) DeclaredAbove(method string) iter.Seq2[ClassLike, Member] {
 	return func(yield func(ClassLike, Member) bool) {
-		k.by.noteMember(k.c.ask, hashMember(symbols.Method, method))
+		k.by.noteOf(question(hashMember(symbols.Method, method)), k.c.ask)
 		for _, a := range k.c.ancestors {
 			if m, ok := a.cls.declaredMethod(method); ok && !yield(a.cls.decl, m) {
 				return
@@ -1271,7 +1271,7 @@ func (c ClassLike) boundArg(dst *types.Arena, named, atom types.Type) (types.Typ
 // Member finds a member of a kind as Method, Property, Constant and Case do.
 func (k Class) Member(kind symbols.MemberKind, name string) (Lookup, bool) {
 	hash := hashMember(kind, name)
-	k.by.noteMember(k.c.ask, hash)
+	k.by.noteOf(question(hash), k.c.ask)
 	r, ok := k.c.table().find(hash, kind, name)
 	if !ok {
 		return Lookup{}, false
@@ -1281,7 +1281,7 @@ func (k Class) Member(kind symbols.MemberKind, name string) (Lookup, bool) {
 
 // tableRead gives the members of the class to who goes through them.
 func (k Class) tableRead() *memberTable {
-	k.by.note(ofMembers.of(k.c.ask))
+	k.by.noteOf(ofMembers, k.c.ask)
 	return k.c.table()
 }
 

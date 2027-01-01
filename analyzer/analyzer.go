@@ -238,6 +238,7 @@ type Analyzer struct {
 	handedDown       map[inheritedCheck][]codex.Lookup
 	usersOf          map[string][]codex.TraitUser
 	twin             *twin
+	standIns         *standIns
 	leastTwins       int
 	refusedTwin      bool
 	targetBuf        []declared
@@ -459,6 +460,17 @@ func (a *Analyzer) forgetFollowed() {
 	a.methodUses.reset()
 }
 
+// forgetBodies drops what was found of bodies that are not analysed themselves.
+func (a *Analyzer) forgetBodies() {
+	clear(a.setterUntolds)
+	clear(a.leaked)
+	clear(a.ranHooks)
+	clear(a.quietnesses)
+	clear(a.handedDown)
+	clear(a.shapes)
+	a.passedUses.reset()
+}
+
 func (a *Analyzer) normalize(arena *types.Arena) {
 	arena.NormalizeAgainst(a.cb)
 	arena.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
@@ -487,14 +499,11 @@ func (a *Analyzer) begin(in Input) {
 	a.printfPieces, a.placed = a.printfPieces[:0], a.placed[:0]
 	a.asserting.clear()
 	a.lent, a.sharing = a.lent[:0], a.sharing[:0]
-	clear(a.setterUntolds)
-	clear(a.leaked)
-	clear(a.ranHooks)
+	a.forgetBodies()
 	clear(a.outwritten)
 	clear(a.holderUses)
 	a.handedItems, a.passes = holderCall{}, passedFilled{}
 	a.laterWrites = a.laterWrites[:0]
-	a.passedUses.reset()
 	a.propertyNames.reset()
 	a.calledPaths = a.calledPaths[:0]
 	a.calledAssigned = a.calledAssigned[:0]
@@ -504,7 +513,6 @@ func (a *Analyzer) begin(in Input) {
 	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:0], a.flow.replaced[:0]
 	a.flow.mixed.reset()
 	a.flow.doubts, a.flow.flowMarks = false, flowMarks{}
-	clear(a.quietnesses)
 	clear(a.usersOf)
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
@@ -931,11 +939,14 @@ func (a *Analyzer) guardingConstructor(k codex.Class, members ast.Nodes[ast.Memb
 
 func (a *Analyzer) methodBody(k, trait codex.Class, m ast.Method) {
 	a.walking.current = m.Name().Span().Text(a.src.Text)
-	if a.twin != nil {
+	switch {
+	case a.standIns != nil:
+		a.standInMethod(k, trait, m)
+	case a.twin != nil:
 		a.twinMethod(k, trait, m)
-		return
+	default:
+		a.method(k, trait, m)
 	}
-	a.method(k, trait, m)
 }
 
 var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive, RedundantSwitchCase, ImpossibleSwitchCase, UnnecessaryCoalesce, UnreachableCode).union(writeFlowCodes)
@@ -952,13 +963,16 @@ func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
 func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users []codex.Class) {
 	mark := len(a.issues)
 	var passes []int
-	twins := a.twinsOf(users, decl)
+	twins, outer := a.twinsOf(users, decl), a.standIns
+	stands := a.standInsOf(trait, users, decl)
 	for i, user := range users {
 		passes = append(passes, len(a.issues))
 		a.src.In, a.declaring = user.Decl().Enclosing(), user
 		a.strictTypes = user.Decl().File().StrictTypes()
 		if a.rec == nil {
+			a.standIns = stands.turnedTo(i)
 			a.methodBodies(user, trait, decl)
+			a.standIns = outer
 			continue
 		}
 		a.rec.enterUser()

@@ -1,0 +1,14 @@
+delta.php own public function testMore(): int { return 1; }: behaves.php delta.php reaches.php
+delta.php own public function unheard(int $n): int { return $n; }: behaves.php delta.php reaches.php
+delta.php own public function unseen(int $n): string { return ''; }: behaves.php delta.php reaches.php
+delta.php own public int $unseen = 1;: behaves.php delta.php reaches.php
+delta.php own : behaves.php delta.php reaches.php
+delta.php resets $this->label = 'b';: behaves.php delta.php reaches.php
+delta.php resets : behaves.php delta.php reaches.php
+bravo.php own public function unheard(int $n): int { return $n; }: behaves.php bravo.php reaches.php
+bravo.php own : behaves.php bravo.php reaches.php
+lima.php own public function __call(string $name, array $given): string { return $name; }: behaves.php lima.php reaches.php
+lima.php own public int $missing = 1;: behaves.php lima.php reaches.php
+lima.php own : behaves.php lima.php reaches.php
+lima.php beside class Papa extends Lima { protected function resets(): void { $this->label = 'b'; } }: behaves.php lima.php reaches.php
+lima.php beside : behaves.php lima.php reaches.php

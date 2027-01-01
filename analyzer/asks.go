@@ -92,6 +92,7 @@ type asks struct {
 }
 
 func (a *Analyzer) ask(of *codex.File, ask Ask) {
+	a.cb.TellFile(of)
 	if a.asks.tell == nil || of == a.asks.by {
 		return
 	}

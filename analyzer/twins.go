@@ -163,7 +163,7 @@ func (a *Analyzer) twinsOf(users []codex.Class, decl symbols.ClassDecl) []twin {
 	out := make([]twin, len(users))
 	var groups []*twinGroup
 	for i, user := range users {
-		if user.Decl().Kind() != symbols.Class || user.Decl().File() == a.file || anonymousClass(user) {
+		if !a.mayShare(user) {
 			continue
 		}
 		at := slices.IndexFunc(groups, func(g *twinGroup) bool {
@@ -190,6 +190,11 @@ func (a *Analyzer) twinsOf(users []codex.Class, decl symbols.ClassDecl) []twin {
 		}
 	}
 	return out
+}
+
+// mayShare tells whether other users of a trait in the file may be given the same as this one.
+func (a *Analyzer) mayShare(user codex.Class) bool {
+	return user.Decl().Kind() == symbols.Class && user.Decl().File() != a.file && !anonymousClass(user)
 }
 
 func (a *Analyzer) twinMethods(decl symbols.ClassDecl) []twinMethod {
@@ -227,9 +232,9 @@ func (a *Analyzer) reach(k codex.Class, m codex.Member) ownUse {
 	return own
 }
 
-func (g *twinGroup) names() []string {
-	out := make([]string, len(g.classes))
-	for i, k := range g.classes {
+func namesOf(classes []codex.Class) []string {
+	out := make([]string, len(classes))
+	for i, k := range classes {
 		out[i] = k.Name()
 	}
 	return out
@@ -249,7 +254,7 @@ func (a *Analyzer) enterTwin(t *twin) func() {
 		return func() { a.twin = nil }
 	}
 	if g.watch == nil {
-		g.watch = types.NewWatch(g.names())
+		g.watch = types.NewWatch(namesOf(g.classes))
 		a.forgetTypes()
 	}
 	other := g.classes[analysedTwins-1-t.at]
@@ -349,13 +354,14 @@ func (a *Analyzer) answersAlike(t *twin) bool {
 	g := t.group
 	from := g.classes[analysedTwins-1]
 	t.in, t.kept = renamerOf(a.arena, from, t.class()), renamerOf(a.rec.arena, from, t.class())
-	for _, q := range g.passes[analysedTwins-1].asks {
-		asked, ok := t.in.ask(q, from, t.class())
-		if !ok || a.answer(asked) != asked {
-			return false
-		}
-	}
-	return true
+	return a.extensionsAlike(g.passes[analysedTwins-1].asks, &t.in, from, t.class())
+}
+
+func (a *Analyzer) extensionsAlike(asks []twinAsk, in *renamer, from, to codex.Class) bool {
+	return !slices.ContainsFunc(asks, func(q twinAsk) bool {
+		asked, ok := in.ask(q, from, to)
+		return !ok || a.answer(asked) != asked
+	})
 }
 
 func (r *renamer) ask(q twinAsk, from, to codex.Class) (twinAsk, bool) {
@@ -380,7 +386,7 @@ func (a *Analyzer) settleTwins(t *twin) {
 	for i := range g.methods {
 		m, x, y := &g.methods[i], &first.gave[i], &second.gave[i]
 		m.shared = m.shared && g.shared && !x.refused && !y.refused && a.sameNodes(m, first, second, &kept, &t.kept) &&
-			a.sameScopes(x, y, &kept, &t.kept) && a.sameCallees(x, y, &kept, &t.kept) && a.sameIssues(x, y, &forth, &t.in)
+			a.sameScopes(x, y, &kept, &t.kept) && a.sameCallees(x, y, &kept, &t.kept) && sameIssues(a.issues[x.from.issues:x.to.issues], a.issues[y.from.issues:y.to.issues], &forth, &t.in)
 	}
 	first.nodes, second.nodes, second.issues = nil, nil, nil
 	first.issues = nil
@@ -458,8 +464,8 @@ func (a *Analyzer) sameCallees(x, y *twinGave, forth, back *renamer) bool {
 	})
 }
 
-func (a *Analyzer) sameIssues(x, y *twinGave, forth, back *renamer) bool {
-	return slices.EqualFunc(a.issues[x.from.issues:x.to.issues], a.issues[y.from.issues:y.to.issues], func(i, j Issue) bool {
+func sameIssues(x, y []Issue, forth, back *renamer) bool {
+	return slices.EqualFunc(x, y, func(i, j Issue) bool {
 		there, ok := forth.issue(i)
 		_, known := back.issue(j)
 		return ok && known && there == j
@@ -484,8 +490,13 @@ func (a *Analyzer) takeOver(t *twin, i int) {
 		in.passes = max(in.passes, r.site.pass)
 		in.sites = append(in.sites, r)
 	}
-	for _, issue := range a.issues[gave.from.issues:gave.to.issues] {
-		issue, _ = t.in.issue(issue)
+	a.takeIssues(issueRange{gave.from.issues, gave.to.issues}, &t.in)
+}
+
+// takeIssues adds issues that were given for another class, which sameIssues found can be renamed.
+func (a *Analyzer) takeIssues(given issueRange, in *renamer) {
+	for _, issue := range a.issues[given.from:given.to] {
+		issue, _ = in.issue(issue)
 		a.issues = append(a.issues, issue)
 	}
 }

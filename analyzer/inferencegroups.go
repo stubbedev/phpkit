@@ -244,6 +244,7 @@ func (a *Analyzer) inferenceFor(needed neededInference) *inference {
 	}
 	a.ask(needed.file(), AskInferred)
 	shared, r, key := a.inferences(), a.inferred.reading, needed.key()
+	a.cb.TellRest(key.class, key.given)
 	if a.inferred.chain == nil {
 		a.inferred.chain = &inferenceChain{}
 	}

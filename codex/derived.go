@@ -381,7 +381,7 @@ func (c *Codebase) Heirs(class string) (count int, known bool) {
 	}
 	h := c.hierarchy()
 	class = c.unaliased(h, class)
-	c.note(ofHeirs.of(ofClass.about(class)))
+	c.noteOf(ofHeirs, ofClass.about(class))
 	return h.count(classKey(class)), true
 }
 
@@ -448,7 +448,7 @@ func (c *Codebase) viewed(held []*class) []Class {
 // subtypes goes through traits too below a class of PHP's own, as that may be what a trait has
 // its users implement.
 func (h *hierarchy) subtypes(c *Codebase, asked Class) []Class {
-	c.note(ofSubtypes.of(ofClass.about(asked.Name())))
+	c.noteOf(ofSubtypes, ofClass.about(asked.Name()))
 	as := subtyping
 	if h.isBuiltin(asked.Decl()) {
 		as |= using
@@ -480,7 +480,7 @@ func (h *hierarchy) subtypes(c *Codebase, asked Class) []Class {
 func (c *Codebase) Below(name string) (below []ClassLike, all bool) {
 	h := c.hierarchy()
 	name = c.unaliased(h, name)
-	c.note(ofBelow.of(ofClass.about(name)))
+	c.noteOf(ofBelow, ofClass.about(name))
 	h.descend(name, subtyping|using, func(k ClassLike) bool {
 		if !h.isBuiltin(k) {
 			below = append(below, k)

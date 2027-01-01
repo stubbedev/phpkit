@@ -195,12 +195,14 @@ func (a *Asks) Forget() {
 }
 
 // asker notes what a view is asked for. Noted holds what it noted of late, by keys that are
-// those of one file, and merged what noteAll did, by the numbers of both. Classes are those it gave of late, for a view that one goroutine asks.
+// those of one file, and merged what noteAll did, by the numbers of both. Classes are those it gave of late, for a view that one goroutine asks, and the
+// witness is told beside what it notes.
 type asker struct {
 	keeps   *Asks
 	noted   *[recentAsks]atomic.Uint64
 	merged  *[recentMerged]atomic.Uint64
 	classes *classesByPlace
+	witness *Witness
 }
 
 // classesByPlace holds classes by the name that they declare, each where the name that was
@@ -218,20 +220,38 @@ func (c *classesByPlace) of(name string) *namedClass {
 }
 
 func (a *asker) note(k ask) {
+	if a.witness != nil {
+		a.witness.met.add(k)
+	}
 	if a.keeps != nil {
 		a.keep(k)
 	}
 }
 
+func (a *asker) notes() bool { return a.keeps != nil || a.witness != nil }
+
 // noteName notes what the question asks about a name.
 func (a *asker) noteName(q question, name string) {
+	if a.notes() {
+		a.note(q.about(lexer.TrimLeadingSeparator(name)))
+	}
+}
+
+// noteOf notes what the question asks about a class.
+func (a *asker) noteOf(q question, class ask) {
+	if a.witness != nil {
+		a.witness.hear(q, class)
+	}
 	if a.keeps != nil {
-		a.keep(q.about(lexer.TrimLeadingSeparator(name)))
+		a.keep(q.of(class))
 	}
 }
 
 // noteAll notes what was asked before for what is given now, and settled since.
 func (a *asker) noteAll(asks *Asks) {
+	if a.witness != nil {
+		a.witness.hearAll(asks)
+	}
 	if a.keeps == nil {
 		return
 	}
@@ -249,13 +269,6 @@ func (a *asker) noteAll(asks *Asks) {
 		}
 	}
 	held.Store(both)
-}
-
-// noteMember notes a member of a class by what hashMember gives.
-func (a *asker) noteMember(class ask, hash uint32) {
-	if a.keeps != nil {
-		a.keep(class.memberHashed(hash))
-	}
 }
 
 func (a *asker) keep(k ask) {
@@ -320,7 +333,7 @@ func (Unnoted) ReadsBodies(*File, BodyPart) {}
 func (Unnoted) ReadsMembers(ClassLike, int) {}
 
 func (c *Codebase) ReadsMembers(of ClassLike, _ int) {
-	c.note(ofMembers.of(ofClass.about(of.Name())))
+	c.noteOf(ofMembers, ofClass.about(of.Name()))
 }
 
 // DeclaredMethod gives the method of a name that the class or trait itself declares.
