@@ -5,11 +5,10 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/phpfile"
-	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -30,16 +29,16 @@ func Reads(src []byte) bool {
 	return bytes.Contains(src, []byte(appNamespaceConst)) || bytes.Contains(src, []byte(returnTypeNeedle)) || bytes.Contains(src, []byte(createTableNeedle))
 }
 
-func (app *App) scan(f *phpfile.File) phpfile.Sum {
-	s := scanner{app: app, f: f, told: codec.Writer(), models: strings.Contains(f.Src, returnTypeNeedle)}
+// find reads one file for Discover.
+func find(f *phpfile.File, _ *types.Arena) *findings {
+	s := scanner{f: f, models: strings.Contains(f.Src, returnTypeNeedle)}
 	ast.Walk(f.Tree.Program().Node(), s.visit)
-	return coding.Told(s.told)
+	return &s.found
 }
 
 type scanner struct {
-	app     *App
 	f       *phpfile.File
-	told    *codec.Codec
+	found   findings
 	models  bool
 	pending []field
 }
@@ -47,8 +46,7 @@ type scanner struct {
 func (s *scanner) visit(n ast.Node) bool {
 	if decl, ok := symbols.ClassDeclOf(n); ok && s.models {
 		if class, ok := s.f.Declared(decl); ok {
-			s.app.models = append(s.app.models, strings.Clone(class))
-			coding.Tell(s.told, class)
+			s.found.models = append(s.found.models, class)
 		}
 	}
 	switch n.Kind() {
@@ -69,8 +67,7 @@ func (s *scanner) define(call ast.Call) {
 	name, named := s.f.Text(args.At(0).Value())
 	value, valued := s.f.Text(args.At(1).Value())
 	if named && valued && name == appNamespaceConst {
-		s.app.namespace = strings.Clone(value)
-		coding.Tell(s.told, name, value)
+		s.found.namespace = value
 	}
 }
 
@@ -85,13 +82,7 @@ func (s *scanner) forge(call ast.MethodCall) {
 		s.addFields(arg)
 	case strings.EqualFold(name, createTable):
 		if table, ok := s.f.Text(arg); ok {
-			s.app.schemas[strings.Clone(table)] = append(s.app.schemas[table], s.pending...)
-			coding.Tell(s.told, createTable, table)
-			codec.List(s.told, &s.pending, func(c *codec.Codec, f *field) {
-				c.Text(&f.name)
-				codec.Number(c, &f.typ)
-				c.Flag(&f.nullable)
-			})
+			s.found.tables = append(s.found.tables, foundTable{name: table, fields: s.pending})
 		}
 		s.pending = nil
 	}
@@ -116,6 +107,6 @@ func (s *scanner) addFields(arg ast.Expr) {
 		null, _ := s.f.BoolItem(options, nullOption)
 		increments, _ := s.f.BoolItem(options, autoIncrement)
 		c := column{typ: affinity(sqlType), nullable: null && !increments}
-		s.pending = append(s.pending, field{name: strings.Clone(name), column: c})
+		s.pending = append(s.pending, field{name: name, column: c})
 	}
 }

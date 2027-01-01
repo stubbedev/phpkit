@@ -4,8 +4,8 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 )
 
 type App struct {
@@ -18,7 +18,8 @@ type App struct {
 // APP_NAMESPACE is a library that works with CodeIgniter, and has none.
 func Discover(p plugins.Project) (*App, error) {
 	app := &App{schemas: map[string][]field{}}
-	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
+	reading := coding.Reading[findings]{By: name, Find: find, Code: (*findings).code, Reads: Reads, Take: app.take}
+	if err := reading.Over(hostfs.NewReader(p.Host.FS), p.Sources); err != nil {
 		return nil, err
 	}
 	slices.Sort(app.models)
