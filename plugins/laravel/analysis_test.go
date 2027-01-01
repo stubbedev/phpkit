@@ -251,9 +251,9 @@ func TestScopeOf(t *testing.T) {
 }
 
 func TestAppModel(t *testing.T) {
-	_, _, app := discover(t, fixture)
+	cb, _, app := discover(t, fixture)
 	for _, c := range casefile.Read(t, appModelCases) {
-		m, ok := app.Model(c[0])
+		m, ok := app.Model(cb, c[0])
 		if len(c) == 2 {
 			if ok {
 				t.Errorf(errAppModel, c[0], m, ok, c[1:])

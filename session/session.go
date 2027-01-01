@@ -78,6 +78,8 @@ type Session struct {
 	runners []tests.Runner
 	// environment are the patterns of plugins.Facts.
 	environment []string
+	// facts are the sums of plugins.Facts.
+	facts map[codex.Fact]uint64
 }
 
 type analyzers struct {
@@ -234,7 +236,7 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 		analysed = func(path string) bool { return !autoload.Vendored(path) }
 	}
 	index := known.index(autoload)
-	s := &Session{sources: listed, version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
+	s := &Session{sources: listed, version: root.Version, host: read.Host.FS, seen: seen, declared: map[string]string{}, config: cfg, extend: added.extend, index: index, codebase: codex.NewWithBuiltins(index, known.builtins), at: map[string]uint32{}, gate: newGate(), names: newFrameworkNames(added.names), calls: calling.NewReader(added.calls), facts: added.told, templates: &templates{Templates: added.templates, version: root.Version}, runners: added.runners, environment: added.environment}
 	s.names.constant = func(class, name string) (string, bool) { return textOfMember(s.codebase, class, name) }
 	s.names.declaring = s.declaring
 	if len(s.names.Checks) > 0 {
@@ -372,7 +374,7 @@ type Change struct {
 	// names changes, or where an extension asked. One that was not analysed since an
 	// earlier update named it, or never, may be left out.
 	Files []string
-	// Declares tells that a file declares something else than before, and not only does it.
+	// Declares tells that a file declares something else than before, and not only does it, or that a plugin tells another fact.
 	Declares bool
 	// declared tells what, or is nil where that is not known.
 	declared *codex.Changed
@@ -500,6 +502,11 @@ func (s *Session) Remove(path string) (Change, error) { return s.Update(nil, []s
 // Update is Remove and then Set for many files at once, as when another branch is checked
 // out. Nobody finds a part of them changed only, and when one cannot be read none is.
 func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) {
+	return s.update(set, remove, nil)
+}
+
+// update is Update that also takes in which facts are others.
+func (s *Session) update(set []plugins.Source, remove []string, facts []codex.Fact) (Change, error) {
 	gone := make([]string, len(remove))
 	for i, path := range remove {
 		var err error
@@ -543,7 +550,7 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 				revisions = append(revisions, s.revised(path, read[i], func() []string { return s.set(path, read[i]) }))
 			}
 		}
-		change = s.renewed(revisions, learning)
+		change = s.renewed(revisions, facts, learning)
 		for _, path := range gone {
 			last[hostfs.Key(path)] = -1
 		}

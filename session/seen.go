@@ -32,7 +32,11 @@ type seen struct {
 type skimmed struct {
 	sum uint64
 	by  uint64
+	// holds tells that one of them found something, whether anything is made of it or not.
+	holds bool
 }
+
+func (s skimmed) nothing() bool { return s.sum == 0 && !s.holds }
 
 // findingsOf is a file with the name of one that looked into it.
 type findingsOf struct{ path, by string }
@@ -50,6 +54,7 @@ func (s *seen) find(path, by string, data []byte) {
 	if data == nil {
 		return
 	}
+	of.holds = true
 	if s.found == nil {
 		s.found = map[findingsOf][]byte{}
 	}
@@ -80,14 +85,14 @@ func (s *seen) foundIn(key func(path string) string) (all []findingsOf, data [][
 		if _, other := s.others[key(path)]; other {
 			continue
 		}
-		_, read := s.paths[path]
+		if _, read := s.paths[path]; !read && of.nothing() {
+			continue
+		}
 		for at, by := range s.plugins {
 			if of.by&(1<<at) == 0 {
 				continue
 			}
-			if one := (findingsOf{path, by}); read || of.sum != 0 || s.found[one] != nil {
-				all = append(all, one)
-			}
+			all = append(all, findingsOf{path, by})
 		}
 	}
 	slices.SortFunc(all, func(a, b findingsOf) int { return cmp.Or(strings.Compare(a.path, b.path), strings.Compare(a.by, b.by)) })
@@ -150,13 +155,19 @@ func (s *seen) restsOn(path string, asBefore bool) bool {
 	return known
 }
 
-// passed gives the files in which nothing was of interest to anybody, sorted.
-func (s *seen) passed() []string {
+// passed gives the files in which nothing was of interest to anybody, sorted. Key gives that of a path.
+func (s *seen) passed(key func(path string) string) []string {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 	passed := make([]string, 0, s.skimmed.Len())
 	for path, of := range s.skimmed.All() {
-		if _, read := s.paths[path]; !read && of.sum == 0 {
+		if !of.nothing() {
+			continue
+		}
+		if _, read := s.paths[path]; read {
+			continue
+		}
+		if _, other := s.others[key(path)]; !other {
 			passed = append(passed, path)
 		}
 	}

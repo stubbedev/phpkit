@@ -53,6 +53,13 @@ type (
 		_    [4]byte
 	}
 
+	// storedFact is the sum of a fact that a plugin tells.
+	storedFact struct {
+		sum  uint64
+		fact codex.Fact
+		_    [4]byte
+	}
+
 	// storedFound is what the one of a name found in a file, in so many bytes.
 	storedFound struct{ path, by, length uint32 }
 
@@ -116,6 +123,7 @@ type work struct {
 	seen     []uint32
 	lookedUp []uint32
 	made     []storedMade
+	facts    []storedFact
 	graph    graphWork
 }
 
@@ -166,6 +174,7 @@ func (w *work) store(s *storing) {
 	store(s, w.seen)
 	store(s, w.lookedUp)
 	store(s, w.made)
+	store(s, w.facts)
 	g := &w.graph
 	store(s, g.keys)
 	store(s, g.known)
@@ -398,6 +407,9 @@ func (g *Graph) work() *work {
 	sums := s.seen.sums()
 	for _, path := range slices.Sorted(maps.Keys(sums)) {
 		w.made = append(w.made, storedMade{sum: sums[path], path: names.number(path)})
+	}
+	for _, fact := range slices.Sorted(maps.Keys(s.facts)) {
+		w.facts = append(w.facts, storedFact{sum: s.facts[fact], fact: fact})
 	}
 	for _, path := range slices.Sorted(maps.Keys(s.names.checked)) {
 		of := slices.SortedFunc(maps.Keys(s.names.checked[path]), func(x, y checkedName) int {

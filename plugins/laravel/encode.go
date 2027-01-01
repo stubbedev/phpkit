@@ -1,13 +1,43 @@
 package laravel
 
 import (
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
 )
 
-// sum is the phpfile.Sum of the file.
-func (found *findings) sum() uint64 { return coding.Sum(found.code, (&findings{}).code) }
+const (
+	modelFacts     = name + ".model"
+	attributeFacts = name + ".attributes"
+)
+
+// sum is the phpfile.Sum of the file, but for what App.told has one of.
+func (found *findings) sum() uint64 {
+	rest := *found
+	rest.models, rest.attributes = nil, nil
+	if len(rest.macros) == 0 {
+		rest.arena = nil
+	}
+	return coding.Sum(rest.code, (&findings{}).code)
+}
+
+// told gives the plugins.Facts.Told of the application.
+func (app *App) told() map[codex.Fact]uint64 {
+	told := map[codex.Fact]uint64{}
+	app.models.SumsInto(told, func(m discovery.Model) uint64 {
+		return coding.Sum(func(c *codec.Codec) { codeModel(c, &m) }, func(*codec.Codec) {})
+	})
+	app.attributes.SumsInto(told, func(have []attribute) uint64 {
+		return coding.Sum(func(c *codec.Codec) {
+			for _, one := range have {
+				c.Flag(&one.read.stored)
+				coding.Tell(c, one.method, one.read.typ.String())
+			}
+		}, func(*codec.Codec) {})
+	})
+	return told
+}
 
 func (found *findings) code(c *codec.Codec) {
 	c.Flag(&found.migrates)
@@ -46,10 +76,12 @@ func (found *findings) code(c *codec.Codec) {
 		codeModel(c, &m.model)
 	})
 	codec.List(c, &found.attributes, func(c *codec.Codec, a *foundAttribute) {
-		c.Text(&a.member.Class)
-		c.Text(&a.member.Name)
-		c.Flag(&a.read.stored)
-		coding.Type(c, found.arena, &a.read.typ)
+		c.Text(&a.class)
+		codec.List(c, &a.have, func(c *codec.Codec, one *attribute) {
+			c.Text(&one.method)
+			c.Flag(&one.read.stored)
+			coding.Type(c, found.arena, &one.read.typ)
+		})
 	})
 	codec.Texts(c, &found.directives.Calls)
 	codec.Texts(c, &found.directives.Conditions)

@@ -414,7 +414,10 @@ func (app *App) castsUnknown(in calling.Reading, fetch ast.PropertyFetch, found 
 			if !ok || name == classModel {
 				continue
 			}
-			if look, ok := of.Method(castsMethod); ok && look.Declaring().Name() == name && !app.models[strings.ToLower(name)].MethodCasts.Read() {
+			if look, ok := of.Method(castsMethod); !ok || look.Declaring().Name() != name {
+				continue
+			}
+			if m, _ := app.models.Of(k, name); !m.MethodCasts.Read() {
 				found.Miss(calling.Gap{Kind: calling.Model, At: fetch.Span(), Why: analyzer.UnknownName, Class: classCastsAttributes})
 				return
 			}

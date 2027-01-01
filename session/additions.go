@@ -3,6 +3,7 @@ package session
 import (
 	"slices"
 
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/calling"
@@ -25,10 +26,11 @@ type additions struct {
 	runners   []tests.Runner
 	// environment are the patterns of plugins.Facts.
 	environment []string
+	told        map[codex.Fact]uint64
 }
 
 func combine(sources []string, found []plugins.Facts) additions {
-	out := additions{sources: sources}
+	out := additions{sources: sources, told: map[codex.Fact]uint64{}}
 	var excludes, further []string
 	for _, facts := range found {
 		out.declared = append(out.declared, facts.Declared...)
@@ -42,6 +44,9 @@ func combine(sources []string, found []plugins.Facts) additions {
 		out.templates = append(out.templates, facts.Templates...)
 		for _, t := range facts.Templates {
 			further = append(further, t.Files...)
+		}
+		for fact, sum := range facts.Told {
+			out.told[fact] += sum
 		}
 		if facts.Classes != nil {
 			out.classes = append(out.classes, facts.Classes)
@@ -82,4 +87,19 @@ func (a additions) classSource(index *project.Index) project.ClassSource {
 		}
 		return token.TextNone, token.TextNone, false
 	}
+}
+
+// factsAnew gives the facts of which one has another sum than in the other, or none.
+func factsAnew(was, is map[codex.Fact]uint64) (facts []codex.Fact) {
+	for fact, sum := range is {
+		if before, known := was[fact]; !known || before != sum {
+			facts = append(facts, fact)
+		}
+	}
+	for fact := range was {
+		if _, known := is[fact]; !known {
+			facts = append(facts, fact)
+		}
+	}
+	return facts
 }

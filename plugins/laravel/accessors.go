@@ -1,12 +1,12 @@
 package laravel
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpfile"
-	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -37,7 +37,14 @@ type accessor struct {
 	stored bool
 }
 
+// attribute is a method that gives an Attribute, and what that reads as.
+type attribute struct {
+	method string
+	read   accessor
+}
+
 func (found *findings) accessorDecls(f *phpfile.File, class string, decl symbols.ClassDecl) {
+	var have []attribute
 	for _, member := range decl.Members.All() {
 		m, ok := ast.As[ast.Method](member.Node())
 		if !ok || m.Body().IsNil() {
@@ -48,9 +55,12 @@ func (found *findings) accessorDecls(f *phpfile.File, class string, decl symbols
 		}
 		if x, ok := onlyReturn(m.Body()); ok {
 			if read, ok := found.accessor(f, x); ok {
-				found.attributes = append(found.attributes, foundAttribute{extension.Member{Class: strings.ToLower(class), Name: strings.ToLower(m.Name().Span().Text(f.Src))}, read})
+				have = append(have, attribute{strings.Clone(m.Name().Span().Text(f.Src)), read})
 			}
 		}
+	}
+	if len(have) > 0 {
+		found.attributes = append(found.attributes, foundAttribute{strings.Clone(class), have})
 	}
 }
 
@@ -109,7 +119,11 @@ func (r *resolver) attributeType(k codex.Class, look codex.Lookup) accessor {
 	if t := r.concreteArg(look.Type(r.arena), classAttribute); !t.IsNil() {
 		return accessor{typ: t}
 	}
-	read := r.app.attributes[extension.Member{Class: strings.ToLower(look.Declaring().Name()), Name: strings.ToLower(look.Name())}]
+	var read accessor
+	have, _ := r.app.attributes.Of(r.cb, look.Declaring().Name())
+	if i := slices.IndexFunc(have, func(one attribute) bool { return strings.EqualFold(one.method, look.Name()) }); i >= 0 {
+		read = have[i].read
+	}
 	if !read.typ.IsNil() {
 		read.typ, _ = r.bound(r.arena.Import(read.typ), r.plain(k))
 	}

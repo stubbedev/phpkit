@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
-	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/laravel/blade"
 	"github.com/stubbedev/phpkit/plugins/laravel/discovery"
@@ -53,8 +52,8 @@ type foundModel struct {
 }
 
 type foundAttribute struct {
-	member extension.Member
-	read   accessor
+	class string
+	have  []attribute
 }
 
 // find reads one file for Discover.
@@ -124,13 +123,13 @@ func (app *App) add(found *findings) {
 		app.accessors[a.facade] = a.accessor
 	}
 	for _, m := range found.models {
-		app.models[m.class] = m.model
+		app.models.Tell(m.class, m.model)
 	}
 	app.directives.Add(found.directives)
 	app.registrations = append(app.registrations, found.registrations...)
 	app.providers = append(app.providers, found.providers...)
 	for _, a := range found.attributes {
-		app.attributes[a.member] = a.read
+		app.attributes.Tell(a.class, a.have)
 	}
 }
 

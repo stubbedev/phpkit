@@ -1,4 +1,15 @@
-# Files of the test project of Laravel's models of which its plugin makes the same after each change.
+# Files of the test project of Laravel's models of which its plugin makes the same after each change, or other facts of a model.
 app/Models/Post.php "return [];" "return ['title' => $this->getTitleAttribute('no')];"
 app/Models/Author.php "    /** @return HasMany<Post, $this> */" "    public function shown(): string\n    {\n        return Post::class;\n    }\n\n    /** @return HasMany<Post, $this> */"
 app/Models/Author.php "return Post::class;" "return Comment::class;"
+app/Models/Post.php "protected $casts = ['price' => MoneyCast::class];" "protected $casts = ['price' => 'int'];"
+app/Models/Author.php "return $this->hasMany(Post::class);" "return $this->hasMany(Comment::class);"
+app/Models/Author.php "    /** @return HasMany<Post, $this> */" "    protected $table = 'writers';\n\n    /** @return HasMany<Post, $this> */"
+app/Models/Post.php "protected $casts = ['price' => 'int'];" "protected $casts = ['price' => 'int', 'published' => 'bool'];\n\n    protected $fillable = ['title'];"
+app/Models/Post.php "protected $fillable = ['title'];" "protected $fillable = ['title', 'price'];"
+app/Models/Post.php "fn (): string => 'summary'" "fn (): int => 5"
+app/Models/Post.php "fn (): int => 5" "fn (): array => [5]"
+app/Models/Author.php "    /** @return HasMany<Post, $this> */" "    public function remarks()\n    {\n        return $this->hasMany(Comment::class);\n    }\n\n    /** @return HasMany<Post, $this> */"
+app/Models/Author.php "return $this->hasMany(Comment::class);" "return $this->hasMany(Author::class);"
+app/Models/Post.php "class Post extends Model" "class Article extends Model"
+app/Models/Post.php "class Article extends Model" "class Post extends Model"

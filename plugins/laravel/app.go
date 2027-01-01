@@ -61,8 +61,8 @@ type App struct {
 	bound         map[string]bound
 	extended      map[string]bool
 	contextuals   []ContextualBinding
-	models        map[string]discovery.Model
-	attributes    map[extension.Member]accessor
+	models        extension.Facts[discovery.Model]
+	attributes    extension.Facts[[]attribute]
 	directives    blade.Custom
 	registrations []registration
 	providers     []provider
@@ -88,7 +88,7 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{}, extended: map[string]bool{},
-		models: map[string]discovery.Model{}, attributes: map[extension.Member]accessor{}, version: p.Version, installed: installed, texts: newTexts(fsys, langDirs(autoload.Dir(), installed)), loading: migrationsOf(p),
+		models: extension.NewFacts[discovery.Model](modelFacts), attributes: extension.NewFacts[[]attribute](attributeFacts), version: p.Version, installed: installed, texts: newTexts(fsys, langDirs(autoload.Dir(), installed)), loading: migrationsOf(p),
 	}
 	app.config = app.configOf(fsys)
 	app.listeners = func() []string { return app.listenerDirs(fsys) }
@@ -245,9 +245,9 @@ var modelNeedles = func() [][]byte {
 	return needles
 }()
 
-func (app *App) Model(class string) (discovery.Model, bool) {
-	m, ok := app.models[strings.ToLower(class)]
-	return m, ok
+// Model gives what the class of a model says of its table to who asks the codebase for that.
+func (app *App) Model(by extension.Learner, class string) (discovery.Model, bool) {
+	return app.models.Of(by, class)
 }
 
 // Reads reports whether Discover reads a source with this text.

@@ -86,7 +86,7 @@ func (m eloquentModels) source(k codex.Class, f discovery.ModelField) (discovery
 	if !ok || laravelOwn(look.Declaring().Name()) {
 		return laravelDefaults, true
 	}
-	model, ok := m.app.models[strings.ToLower(look.Declaring().Name())]
+	model, ok := m.app.models.Of(m.cb, look.Declaring().Name())
 	return model, ok && model.Read.Has(f)
 }
 
@@ -190,11 +190,13 @@ func (r *resolver) methodCast(look codex.Lookup, name string) (string, discovery
 }
 
 func (r *resolver) returnedCasts(look codex.Lookup) discovery.CastTable {
-	return r.app.models[strings.ToLower(look.Declaring().Name())].MethodCasts
+	m, _ := r.app.models.Of(r.cb, look.Declaring().Name())
+	return m.MethodCasts
 }
 
 func (r *resolver) firstReturnedCast(look codex.Lookup, name string) (string, discovery.Presence) {
-	casts := r.app.models[strings.ToLower(look.Declaring().Name())].FirstReturnedCasts
+	m, _ := r.app.models.Of(r.cb, look.Declaring().Name())
+	casts := m.FirstReturnedCasts
 	if casts.Partial {
 		return token.TextNone, discovery.Missing
 	}
@@ -281,7 +283,8 @@ func (r *resolver) hidesCasts(k codex.Class) bool {
 	case !ok || laravelOwn(look.Declaring().Name()):
 		return false
 	case r.options&ParseModelCastsMethod != 0:
-		return r.app.models[strings.ToLower(look.Declaring().Name())].FirstReturnedCasts.Partial
+		m, _ := r.app.models.Of(r.cb, look.Declaring().Name())
+		return m.FirstReturnedCasts.Partial
 	}
 	return look.Type(r.arena).Kind() != types.KindShape && !r.returnedCasts(look).Read()
 }

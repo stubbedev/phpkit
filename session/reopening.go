@@ -80,7 +80,7 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 		return nil, fmt.Errorf(errScan, root.Dir, err)
 	}
 	s.readNeeding(r.needing)
-	change, err := s.Update(set, stale.gone)
+	change, err := s.update(set, stale.gone, factsAnew(r.facts, s.facts))
 	if err != nil {
 		return nil, err
 	}
@@ -139,7 +139,7 @@ func (s *state) reopening(known *restoring, version token.Version) (*reopening, 
 	if err := errors.Join(err, known.err); err != nil {
 		return nil, fmt.Errorf(errStored, err)
 	}
-	return &reopening{of: g, names: g.codes.names.all, files: files, more: s.work.restoring(), made: map[string]uint64{}}, nil
+	return &reopening{of: g, names: g.codes.names.all, files: files, more: s.work.restoring(), made: map[string]uint64{}, facts: map[codex.Fact]uint64{}}, nil
 }
 
 // reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
@@ -186,6 +186,8 @@ type reopening struct {
 	needing []string
 	// made are the sums of what the plugins made of the files.
 	made map[string]uint64
+	// facts are the sums of those that the plugins told.
+	facts map[codex.Fact]uint64
 }
 
 func (r *reopening) texts(of []uint32) []string {
@@ -248,6 +250,9 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	}
 	for _, of := range restore[storedMade](r.more) {
 		r.made[r.names[of.path]] = of.sum
+	}
+	for _, of := range restore[storedFact](r.more) {
+		r.facts[of.fact] = of.sum
 	}
 }
 

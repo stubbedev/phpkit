@@ -615,7 +615,7 @@ func guessedPolicies(in calling.Reading, found *calling.Found) {
 // castOf gives the class that casts an attribute of a model.
 func (app *App) castOf(k codex.Class, attribute string) (string, bool) {
 	for _, name := range append([]string{k.Name()}, ancestors(k)...) {
-		m, ok := app.models[strings.ToLower(name)]
+		m, ok := app.models.Of(k, name)
 		if !ok {
 			continue
 		}

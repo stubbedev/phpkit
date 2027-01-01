@@ -1,4 +1,3 @@
-# Files of the test project of Laravel's models of which its plugin makes something else after each change.
-app/Models/Post.php "protected $casts = ['price' => MoneyCast::class];" "protected $casts = ['price' => 'int'];"
-app/Models/Author.php "return $this->hasMany(Post::class);" "return $this->hasMany(Comment::class);"
-app/Models/Author.php "    /** @return HasMany<Post, $this> */" "    protected $table = 'writers';\n\n    /** @return HasMany<Post, $this> */"
+# Files of the test project of Laravel's models of which its plugin makes something else after each change that is no fact of a model.
+app/Providers/AppServiceProvider.php "        Author::creating(" "        \\Illuminate\\Support\\Str::macro('shout', fn (string $of): string => $of);\n        Author::creating("
+app/Providers/AppServiceProvider.php "        Author::creating(" "        $this->app->singleton('authors', Author::class);\n        Author::creating("

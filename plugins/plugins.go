@@ -124,6 +124,9 @@ type Facts struct {
 	Calls calling.Rules
 	// Tests reads the tests that the library runs, nothing when it runs none.
 	Tests tests.Runner
+	// Told has a sum of each fact that the plugin tells no more of with hostfs.Reader.Made, as extension.Facts gives them. It is another
+	// once the fact is. Who learns a fact has to note it, so that a change concerns nobody else.
+	Told map[codex.Fact]uint64
 }
 
 // Template are files of a language that holds PHP. They are analysed like the PHP of the project.

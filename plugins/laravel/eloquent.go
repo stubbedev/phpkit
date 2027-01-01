@@ -675,7 +675,7 @@ func (r *resolver) relation(k codex.Class, look codex.Lookup) types.Type {
 	if declared.Len() > 0 {
 		return r.related(declared)
 	}
-	model := r.app.models[strings.ToLower(look.Declaring().Name())]
+	model, _ := r.app.models.Of(r.cb, look.Declaring().Name())
 	i := slices.IndexFunc(model.Relations, func(relation discovery.Relation) bool { return strings.EqualFold(relation.Method, look.Name()) })
 	if i < 0 {
 		return r.related(declared)

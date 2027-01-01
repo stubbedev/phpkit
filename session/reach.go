@@ -426,8 +426,9 @@ func (s *Session) revised(path string, read scanned, apply func() []string) *rev
 // renewed applies the revisions and names the files to analyse again: those that changed, those
 // that asked for what is another now, and those that rest on the bodies of any of these or on what
 // is inferred from them. What rests on all of the changes is followed once.
-func (s *Session) renewed(revisions []*revision, learning *answering) (done Change) {
+func (s *Session) renewed(revisions []*revision, facts []codex.Fact, learning *answering) (done Change) {
 	needing := s.needing()
+	done.Declares = len(facts) > 0
 	places := make(map[uint32]struct{}, len(revisions))
 	for _, v := range revisions {
 		if v.held {
@@ -453,7 +454,7 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 	for _, v := range revisions {
 		s.renders.takeOut(v.path, had)
 	}
-	any, changed, classes := false, make([]codex.Changed, 0, len(revisions)), map[string]struct{}{}
+	any, changed, classes := false, []codex.Changed{codex.FactsChanged(facts)}, map[string]struct{}{}
 	for _, v := range revisions {
 		done.Classes = appendNew(done.Classes, classes, v.apply())
 		one := s.codebase.Changed(v.path, v.was, v.is)

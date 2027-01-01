@@ -36,6 +36,7 @@ const (
 	ofUnset
 	ofFiles
 	ofObjects
+	ofFact
 	// ofMembersOf is the first of those about the members of a kind, which has to stay the last here.
 	ofMembersOf
 )

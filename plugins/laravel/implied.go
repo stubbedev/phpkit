@@ -284,7 +284,7 @@ func (app *App) allAttributes(in calling.Reading, k codex.Class, casts calling.M
 // castsOf gives the casts of all attributes of a model.
 func (app *App) castsOf(k codex.Class) (all []string) {
 	for _, name := range append([]string{k.Name()}, ancestors(k)...) {
-		m := app.models[strings.ToLower(name)]
+		m, _ := app.models.Of(k, name)
 		for _, casts := range [...]map[string]string{m.MethodCasts.Casts, m.FirstReturnedCasts.Casts, m.Casts} {
 			for _, cast := range casts {
 				all = append(all, cast)
