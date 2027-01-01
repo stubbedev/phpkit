@@ -93,7 +93,7 @@ func (w *setterWalk) collect(look codex.Lookup) bool {
 		}
 	}
 	w.through = append(w.through, m)
-	if !m.Returned(w.a).This() && w.a.returnsThisOn(w.class, look, nil) {
+	if !m.Returned(w.a).This() && w.a.returnsThisOn(w.class, look) {
 		for passed := range body.PassesThroughChain() {
 			if !w.pass(look, body, passed, callees) {
 				return false
@@ -203,7 +203,7 @@ func (a *Analyzer) fluentReturned(call ast.Expr, on fluentCall, called declared,
 		return fluentCall{}
 	}
 	switch {
-	case a.returnsThisOn(called.class, called.look, nil):
+	case a.returnsThisOn(called.class, called.look):
 	case returned.Kind() == types.KindNamed && strings.EqualFold(returned.Class(), called.class.Name()):
 		on.certain = false
 	default:
@@ -212,23 +212,38 @@ func (a *Analyzer) fluentReturned(call ast.Expr, on fluentCall, called declared,
 	return fluentCall{call: call, object: on.object, certain: on.certain}
 }
 
-// longestReturned is the most methods that hand on what another one of them returns, up to one
-// that returns $this, for which that is found out.
-const longestReturned = 16
+// returnedOn is a method as the objects of a class have it from another one.
+type returnedOn struct {
+	class, declaring string
+	member           codex.Member
+}
 
-func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup, through []codex.Member) bool {
+// returnsThisOn tells whether a method returns its object, itself or by what it hands on of others.
+// None does that hands on what it returns itself.
+func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup) bool {
 	a.returnsFollowed++
+	key := returnedOn{k.Name(), look.Declaring().Name(), look.Member()}
+	returns, known := a.returnsThis[key]
+	if !known {
+		a.returnsThis[key] = false
+		returns = a.handsOnThis(k, look)
+		a.returnsThis[key] = returns
+	}
+	return returns
+}
+
+func (a *Analyzer) handsOnThis(k codex.Class, look codex.Lookup) bool {
 	m := look.Member()
 	if m.Returned(a).This() {
 		return true
 	}
-	if m.Flags()&symbols.Static != 0 || len(through) == longestReturned || slices.Contains(through, m) {
+	if m.Flags()&symbols.Static != 0 {
 		return false
 	}
 	chained := false
 	for name := range m.Returned(a).Chain() {
 		called, ok := a.methodCalledFrom(k, look, name)
-		if !ok || called.Member().Flags()&symbols.Static != 0 || !a.dispatchedFrom(k, look, called) || !a.returnsThisOn(k, called, append(through, m)) {
+		if !ok || called.Member().Flags()&symbols.Static != 0 || !a.dispatchedFrom(k, look, called) || !a.returnsThisOn(k, called) {
 			return false
 		}
 		chained = true

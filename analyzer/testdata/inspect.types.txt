@@ -26226,6 +26226,136 @@ setterschained.php:249:5 unused-expression the result of this expression is not 
 setterschained.php:270:5 unused-expression the result of this expression is not used
 setterschained.php:272:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:16 $this => $this(SettersFar\Context)
+9:9 scope $this: $this(SettersFar\Context)
+14:16 $this => $this(SettersFar\Context)
+14:16 $this->step1() => SettersFar\Context
+14:16 enforced $this->step1()
+14:9 scope $this: $this(SettersFar\Context)
+19:16 $this => $this(SettersFar\Context)
+19:16 $this->step3() => SettersFar\Context
+19:16 enforced $this->step3()
+19:9 scope $this: $this(SettersFar\Context)
+24:16 $this => $this(SettersFar\Context)
+24:16 $this->step5() => SettersFar\Context
+24:16 enforced $this->step5()
+24:9 scope $this: $this(SettersFar\Context)
+29:16 $this => $this(SettersFar\Context)
+29:16 $this->step7() => SettersFar\Context
+29:16 enforced $this->step7()
+29:9 scope $this: $this(SettersFar\Context)
+34:16 $this => $this(SettersFar\Context)
+34:16 $this->step9() => SettersFar\Context
+34:16 enforced $this->step9()
+34:9 scope $this: $this(SettersFar\Context)
+39:16 $this => $this(SettersFar\Context)
+39:16 $this->step11() => SettersFar\Context
+39:16 enforced $this->step11()
+39:9 scope $this: $this(SettersFar\Context)
+44:16 $this => $this(SettersFar\Context)
+44:16 $this->step13() => SettersFar\Context
+44:16 enforced $this->step13()
+44:9 scope $this: $this(SettersFar\Context)
+49:16 $this => $this(SettersFar\Context)
+49:16 $this->step15() => SettersFar\Context
+49:16 enforced $this->step15()
+49:9 scope $this: $this(SettersFar\Context)
+54:16 $this => $this(SettersFar\Context)
+54:16 $this->step17() => SettersFar\Context
+54:16 enforced $this->step17()
+54:9 scope $this: $this(SettersFar\Context)
+59:16 $this => $this(SettersFar\Context)
+59:16 $this->step19() => SettersFar\Context
+59:16 enforced $this->step19()
+59:9 scope $this: $this(SettersFar\Context)
+64:16 $this => $this(SettersFar\Context)
+64:16 $this->here() => SettersFar\Context
+64:16 enforced $this->here()
+64:9 scope $this: $this(SettersFar\Context)
+74:34 $limit => int
+74:30 enforced int $limit
+76:9 $this => $this(SettersFar\Context)
+76:9 $this->limit => int
+76:24 $limit => int
+76:9 $this->limit = $limit => int
+76:9 scope $this: $this(SettersFar\Context), $limit: int
+78:16 $this => $this(SettersFar\Context)
+78:9 scope $this: $this(SettersFar\Context), $limit: int
+78:9 paths $this->limit: int
+83:16 $this => $this(SettersFar\Context)
+83:16 $this->step0() => SettersFar\Context
+83:16 enforced $this->step0()
+83:9 scope $this: $this(SettersFar\Context)
+88:16 $this => $this(SettersFar\Context)
+88:16 $this->step2() => SettersFar\Context
+88:16 enforced $this->step2()
+88:9 scope $this: $this(SettersFar\Context)
+93:16 $this => $this(SettersFar\Context)
+93:16 $this->step4() => SettersFar\Context
+93:16 enforced $this->step4()
+93:9 scope $this: $this(SettersFar\Context)
+98:16 $this => $this(SettersFar\Context)
+98:16 $this->step6() => SettersFar\Context
+98:16 enforced $this->step6()
+98:9 scope $this: $this(SettersFar\Context)
+103:16 $this => $this(SettersFar\Context)
+103:16 $this->step8() => SettersFar\Context
+103:16 enforced $this->step8()
+103:9 scope $this: $this(SettersFar\Context)
+108:16 $this => $this(SettersFar\Context)
+108:16 $this->step10() => SettersFar\Context
+108:16 enforced $this->step10()
+108:9 scope $this: $this(SettersFar\Context)
+113:16 $this => $this(SettersFar\Context)
+113:16 $this->step12() => SettersFar\Context
+113:16 enforced $this->step12()
+113:9 scope $this: $this(SettersFar\Context)
+118:16 $this => $this(SettersFar\Context)
+118:16 $this->step14() => SettersFar\Context
+118:16 enforced $this->step14()
+118:9 scope $this: $this(SettersFar\Context)
+123:16 $this => $this(SettersFar\Context)
+123:16 $this->step16() => SettersFar\Context
+123:16 enforced $this->step16()
+123:9 scope $this: $this(SettersFar\Context)
+128:16 $this => $this(SettersFar\Context)
+128:16 $this->step18() => SettersFar\Context
+128:16 enforced $this->step18()
+128:9 scope $this: $this(SettersFar\Context)
+133:16 $this => $this(SettersFar\Context)
+133:16 $this->there() => SettersFar\Context
+133:16 enforced $this->there()
+133:9 scope $this: $this(SettersFar\Context)
+137:22 $ctx => SettersFar\Context
+137:14 enforced Context $ctx
+139:5 $ctx => SettersFar\Context
+139:5 $ctx->step20() => SettersFar\Context
+139:5 enforced $ctx->step20()
+139:30 3 => 3
+139:5 $ctx->step20()->setLimit(3) => SettersFar\Context
+139:5 enforced $ctx->step20()->setLimit(3)
+139:5 scope $ctx: SettersFar\Context
+140:5 $ctx => SettersFar\Context
+140:5 $ctx->limit => int
+140:5 enforced $ctx->limit
+140:5 scope $ctx: SettersFar\Context
+140:5 paths $ctx->limit: 3
+143:27 $ctx => SettersFar\Context
+143:19 enforced Context $ctx
+145:5 $ctx => SettersFar\Context
+145:5 $ctx->here() => SettersFar\Context
+145:5 enforced $ctx->here()
+145:28 3 => 3
+145:5 $ctx->here()->setLimit(3) => SettersFar\Context
+145:5 enforced $ctx->here()->setLimit(3)
+145:5 scope $ctx: SettersFar\Context
+146:5 $ctx => SettersFar\Context
+146:5 $ctx->limit => int
+146:5 enforced $ctx->limit
+146:5 scope $ctx: SettersFar\Context
+settersfar.php:140:5 unused-expression the result of this expression is not used
+settersfar.php:146:5 unused-expression the result of this expression is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:38 $next => SettersKept\Handler|null
 9:29 enforced ?Handler $next
 11:9 $this => $this(SettersKept\Handler)
