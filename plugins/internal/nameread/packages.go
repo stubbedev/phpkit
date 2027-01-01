@@ -4,6 +4,8 @@ import (
 	"io/fs"
 	"sync"
 
+	memory "github.com/stubbedev/memory-go"
+
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
@@ -37,17 +39,25 @@ func PackagesOf(p plugins.Project, without string) *Packages {
 
 func (p *Packages) scan(paths []string) (map[naming.Kind][]string, error) {
 	kinds, errs := make([][]naming.Kind, len(paths)), make([]error, len(paths))
-	parallel.For(len(paths), packagedGrain, func(int) func(int) {
+	files := hostfs.NewReader(p.fsys)
+	parallel.For(len(paths), packagedGrain, func(w int) func(int) {
+		r := files
+		if w > 0 {
+			r = files.Clone()
+		}
 		return func(i int) {
-			src, err := hostfs.ReadString(p.fsys, paths[i])
-			if err != nil {
-				errs[i] = hostfs.ReadError(paths[i], err)
-				return
-			}
-			for kind, may := range p.may {
-				if may(paths[i], src) {
-					kinds[i] = append(kinds[i], kind)
+			if _, err := r.Pick(paths[i], func(src []byte) bool {
+				for kind, may := range p.may {
+					if may(paths[i], memory.BorrowString(src)) {
+						kinds[i] = append(kinds[i], kind)
+					}
 				}
+				return len(kinds[i]) > 0
+			}); err != nil {
+				errs[i] = hostfs.ReadError(paths[i], err)
+			}
+			if len(kinds[i]) > 0 {
+				r.Took(paths[i])
 			}
 		}
 	})
