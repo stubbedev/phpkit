@@ -160,6 +160,55 @@ func compareWithNew(t *testing.T, name string, root project.Root, edited []plugi
 	}
 }
 
+// marked are the files of a project with code put behind marks in them.
+type marked struct {
+	dir  string
+	code map[string]map[string]string
+	now  map[string]plugins.Source
+}
+
+func newMarked(dir string) *marked {
+	return &marked{dir, map[string]map[string]string{}, map[string]plugins.Source{}}
+}
+
+// put takes the step that puts code behind a mark of a file, and gives that file.
+func (m *marked) put(t *testing.T, step []string) plugins.Source {
+	t.Helper()
+	file := step[0]
+	if m.code[file] == nil {
+		m.code[file] = map[string]string{}
+	}
+	m.code[file][step[1]] = step[2]
+	src, err := os.ReadFile(filepath.Join(m.dir, file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	version := string(src)
+	for _, mark := range slices.Sorted(maps.Keys(m.code[file])) {
+		at := fmt.Sprintf(markText, mark)
+		if !strings.Contains(version, at) {
+			t.Fatal(strings.Join(step, separator))
+		}
+		version = strings.Replace(version, at, at+m.code[file][mark], 1)
+	}
+	m.now[file] = plugins.Source{Path: filepath.Join(m.dir, file), Src: version}
+	return m.now[file]
+}
+
+func (m *marked) sources() []plugins.Source {
+	return slices.SortedFunc(maps.Values(m.now), func(a, b plugins.Source) int { return strings.Compare(a.Path, b.Path) })
+}
+
+// analysedLine names the files to analyse again after a step.
+func analysedLine(t *testing.T, step string, root project.Root, change session.Change) string {
+	t.Helper()
+	files := make([]string, len(change.Files))
+	for i, path := range change.Files {
+		files[i] = codextest.Rel(t, root.Dir, path)
+	}
+	return fmt.Sprintf(lineAnalysed, step, strings.Join(files, separator))
+}
+
 // TestCallersThatLearnTheSame gives bodies code that others learn from or do not, and shows which files are analysed again.
 // What is known then is what a project that is opened anew knows.
 func TestCallersThatLearnTheSame(t *testing.T) {
@@ -173,43 +222,19 @@ func TestCallersThatLearnTheSame(t *testing.T) {
 	if _, err := session.GraphText(t.Context(), g); err != nil {
 		t.Fatal(err)
 	}
-	put := map[string]map[string]string{}
+	marked := newMarked(root.Dir)
 	var lines []string
 	for _, step := range casefile.Read(t, answeringSteps) {
 		name := strings.Join(step, separator)
-		if put[step[0]] == nil {
-			put[step[0]] = map[string]string{}
-		}
-		put[step[0]][step[1]] = step[2]
-		var edited []plugins.Source
-		for _, file := range slices.Sorted(maps.Keys(put)) {
-			path := filepath.Join(root.Dir, file)
-			src, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			version := string(src)
-			for _, mark := range slices.Sorted(maps.Keys(put[file])) {
-				at := fmt.Sprintf(markText, mark)
-				if !strings.Contains(version, at) {
-					t.Fatal(name)
-				}
-				version = strings.Replace(version, at, at+put[file][mark], 1)
-			}
-			edited = append(edited, plugins.Source{Path: path, Src: version})
-		}
-		change, err := s.Update(edited[slices.IndexFunc(edited, func(e plugins.Source) bool { return e.Path == filepath.Join(root.Dir, step[0]) }):][:1], nil)
+		edited := marked.put(t, step)
+		change, err := s.Update([]plugins.Source{edited}, nil)
 		if err != nil {
 			t.Fatal(name, err)
 		}
 		issuesOf(t, s, change.Files, found)
 		g.Update(change)
-		compareWithNew(t, name, root, edited, g, found)
-		files := make([]string, len(change.Files))
-		for i, path := range change.Files {
-			files[i] = codextest.Rel(t, root.Dir, path)
-		}
-		lines = append(lines, fmt.Sprintf(lineAnalysed, name, strings.Join(files, separator)))
+		compareWithNew(t, name, root, marked.sources(), g, found)
+		lines = append(lines, analysedLine(t, name, root, change))
 	}
 	golden.Check(t, answeringFound, strings.Join(lines, token.TextNewline))
 }

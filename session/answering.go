@@ -105,7 +105,7 @@ func (a *answered) restOn(files []uint32) {
 // answers tells whether a file asked another one what analyzer.BodyAnswers has.
 func (a *askedFor) answers(of uint32) bool {
 	for _, question := range analyzer.Answered {
-		for range a.by[analyzer.Analysis][question].ring(of) {
+		for range a.by[analyzer.Analysis][question].asking(of) {
 			return true
 		}
 	}

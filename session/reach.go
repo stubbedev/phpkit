@@ -123,6 +123,23 @@ func (a *asked) ring(of uint32) iter.Seq[uint32] {
 	}
 }
 
+// asking gives the files whose asks of a file count, those of what was kept first.
+func (a *asked) asking(of uint32) iter.Seq[uint32] {
+	return func(yield func(uint32) bool) {
+		for _, by := range a.kept.group(of) {
+			a.looked++
+			if _, anew := a.anew[by]; !anew && !yield(by) {
+				return
+			}
+		}
+		for by := range a.ring(of) {
+			if !yield(by) {
+				return
+			}
+		}
+	}
+}
+
 // askedFor are the asks by what asks and for each thing that it can ask for. Passed are those of
 // templates for what another file passes to them, which is found by its analysis.
 type askedFor struct {
@@ -280,13 +297,7 @@ func (a *asked) addAsking(r *reach, of uint32) { a.addConcerned(r, of, everyAske
 
 // addConcerned adds those of the files that asked the file something which a change of it concerns.
 func (a *asked) addConcerned(r *reach, of uint32, concerned func(by uint32) bool) {
-	for _, by := range a.kept.group(of) {
-		a.looked++
-		if _, anew := a.anew[by]; !anew && concerned(by) {
-			r.add(by)
-		}
-	}
-	for by := range a.ring(of) {
+	for by := range a.asking(of) {
 		if concerned(by) {
 			r.add(by)
 		}

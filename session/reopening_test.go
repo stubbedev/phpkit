@@ -14,6 +14,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/plugins/all"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
@@ -113,8 +114,9 @@ func (r *reopening) unasked() {
 	}
 }
 
-// changed reopens the project, compares it with one that is opened, and keeps it as it is then.
-func (r *reopening) changed(what string, paths ...string) {
+// changed reopens the project, compares it with one that is opened, and keeps it as it is then. It gives the line
+// of what is analysed again.
+func (r *reopening) changed(what string, paths ...string) (again string) {
 	r.Helper()
 	data, err := memory.OpenConstFile(r.state)
 	if err != nil {
@@ -128,7 +130,7 @@ func (r *reopening) changed(what string, paths ...string) {
 	cfg := analyzer.Configure(analyzer.MaxLevel)
 	fresh, err := session.Open(r.root, cfg, all.Plugins()...)
 	if err != nil {
-		return
+		return again
 	}
 	was, now := r.issues, r.found(fresh)
 	r.issues = now
@@ -141,7 +143,7 @@ func (r *reopening) changed(what string, paths ...string) {
 	if errors.Is(err, session.ErrOutdated) {
 		r.outdated++
 		r.store(fresh, graph)
-		return
+		return again
 	}
 	r.reopened++
 	if err != nil {
@@ -168,6 +170,7 @@ func (r *reopening) changed(what string, paths ...string) {
 		r.Errorf(errReopenedDiffers, what, only(got, want), only(want, got))
 	}
 	r.store(made.Session, made.Graph)
+	return analysedLine(r.T, what, r.root, made.Change)
 }
 
 // reopeningCopy keeps a copy of a project that is on the disk.
@@ -229,6 +232,24 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestReopenedCallersThatLearnTheSame makes the steps of TestCallersThatLearnTheSame in a project that is reopened for each,
+// where no other files are analysed again.
+func TestReopenedCallersThatLearnTheSame(t *testing.T) {
+	r, _ := reopeningCopy(t, answeringRoot)
+	marked := newMarked(answeringRoot)
+	var lines []string
+	for _, step := range casefile.Read(t, answeringSteps) {
+		name := strings.Join(step, separator)
+		edited := marked.put(t, step)
+		path := filepath.Join(r.root.Dir, step[0])
+		if err := os.WriteFile(path, []byte(edited.Src), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		lines = append(lines, r.changed(name, path))
+	}
+	golden.Check(t, answeringFound, strings.Join(lines, token.TextNewline))
 }
 
 // TestReopenedProjectsTakeInChanges edits, removes and adds files of a project that is on the disk between two runs.
