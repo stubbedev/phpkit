@@ -42,13 +42,14 @@ func (w Workspace) Sources() ([]string, error) {
 		skip[hostfs.Key(physical(w.Autoload, e))] = true
 	}
 	var files []string
+	var held paths
 	walk := func(root string) error {
 		err := hostfs.Walk(w.FS, root, func(p string, dir bool) bool {
 			if skip[hostfs.Key(p)] || dir && len(p) > len(root) && hidden(filepath.Base(p)) {
 				return false
 			}
 			if !dir && hostfs.HasSuffix(p, token.TextSourceExtension) {
-				files = append(files, strings.Clone(p))
+				files = append(files, held.keep(p))
 			}
 			return true
 		})
@@ -77,6 +78,20 @@ func (w Workspace) Sources() ([]string, error) {
 	}
 	slices.Sort(files)
 	return slices.Compact(files), nil
+}
+
+const pathsChunk = 1 << 16
+
+// paths are the texts of a list of files, which lie together as the list is held as one.
+type paths []byte
+
+func (t *paths) keep(p string) string {
+	if cap(*t)-len(*t) < len(p) {
+		*t = make(paths, 0, max(pathsChunk, len(p)))
+	}
+	at := len(*t)
+	*t = append(*t, p...)
+	return memory.BorrowString((*t)[at:])
 }
 
 func physical(autoload *composer.Autoload, p string) string {

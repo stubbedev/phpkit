@@ -1,7 +1,9 @@
 package project_test
 
 import (
+	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -105,6 +107,9 @@ const (
 	errChosen     = "%s first: %s in %s, want %s"
 	errRegistered = "%s registered %t: in %s, want %s"
 	errOutlived   = "a long name outlived its file"
+
+	manySources     = 5000
+	manySourcesName = "many/source%05d.php"
 
 	lookupRuns      = 10
 	errLookupAllocs = "PHP %s: finding %s allocates %v times"
@@ -283,6 +288,20 @@ func TestParseReportsUnreadableFiles(t *testing.T) {
 	err := x.Parse(rooted(load(t, withoutComposerDir)), abs(aFile, goneFile))
 	if err == nil || pathOf(class(x, classA)) != aFile {
 		t.Errorf(errUnreadable, err, pathOf(class(x, classA)))
+	}
+}
+
+func TestSourcesOfManyFiles(t *testing.T) {
+	files := fstest.MapFS{}
+	for i := range manySources {
+		files[fmt.Sprintf(manySourcesName, i)] = &fstest.MapFile{}
+	}
+	got, err := project.Workspace{FS: rooted(files), Dir: projectDir}.Sources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := abs(slices.Sorted(maps.Keys(files))...); !slices.Equal(got, want) {
+		t.Errorf(errSourcesNot, got, want)
 	}
 }
 
