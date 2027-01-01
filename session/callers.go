@@ -194,7 +194,7 @@ func (w *toward) follow(i int) {
 		return
 	}
 	w.steps[i].Beyond = false
-	for _, code := range usedAs(step.Code) {
+	for code := range usedAs(step.Code) {
 		number, known := w.u.codes.find(code)
 		if !known {
 			continue
@@ -221,11 +221,15 @@ func (w *toward) use(id edgeID, depth int, certainty Certainty) {
 }
 
 // usedAs gives code and, for a member of an anonymous class, the class.
-func usedAs(code Code) []Code {
-	if _, _, anonymous := codex.ParseAnonymousClassName(code.Symbol.Class); anonymous {
-		return []Code{code, {Symbol: Symbol{Kind: SymbolClass, Name: code.Symbol.Class}, Path: code.Path}}
+func usedAs(code Code) iter.Seq[Code] {
+	return func(yield func(Code) bool) {
+		if !yield(code) {
+			return
+		}
+		if _, _, anonymous := codex.ParseAnonymousClassName(code.Symbol.Class); anonymous {
+			yield(Code{Symbol: Symbol{Kind: SymbolClass, Name: code.Symbol.Class}, Path: code.Path})
+		}
 	}
-	return []Code{code}
 }
 
 // Arrivals gives the places that use the steps, those of the first one first and each step's by file and place. A call
@@ -241,7 +245,7 @@ func (c Callers) Arrivals() iter.Seq[Arrival] {
 				continue
 			}
 			found.uses = found.uses[:0]
-			for _, code := range usedAs(step.Code) {
+			for code := range usedAs(step.Code) {
 				found.add(code)
 			}
 			for one := range found.sorted() {
@@ -298,7 +302,7 @@ func (c Callers) Nearest(most int) iter.Seq2[Arrival, int] {
 			if step.Beyond {
 				continue
 			}
-			for _, code := range usedAs(step.Code) {
+			for code := range usedAs(step.Code) {
 				number, known := c.u.codes.find(code)
 				if !known {
 					continue
