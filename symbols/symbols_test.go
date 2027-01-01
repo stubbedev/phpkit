@@ -263,6 +263,53 @@ func TestDecodeRejects(t *testing.T) {
 	}
 }
 
+func TestDecodeTrustedRoundTripsTheCorpus(t *testing.T) {
+	for path, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
+		table := build(t, src)
+		decoded, err := symbols.DecodeTrusted(frozentest.Copy(t, trustedBytes(t, table)), token.Latest, lexer.ModeFile)
+		if err != nil {
+			t.Fatalf(errPath, path, err)
+		}
+		if got, want := describe(decoded, src), describe(table, src); !slices.Equal(got, want) {
+			t.Fatalf(errDecodedDiffers, path)
+		}
+	}
+}
+
+func trustedBytes(tb testing.TB, table *symbols.Table) []byte {
+	tb.Helper()
+	var buf bytes.Buffer
+	if err := table.Encode(&buf, lexer.Stamp{}); err != nil {
+		tb.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+func TestDecodeTrustedRejects(t *testing.T) {
+	sample := readSample(t)
+	table := build(t, sample)
+	encoded := trustedBytes(t, table)
+	var stamped bytes.Buffer
+	if err := table.Encode(&stamped, lexer.StampOf(sample)); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name    string
+		data    []byte
+		version token.Version
+		want    error
+	}{
+		{caseOtherSource, stamped.Bytes(), token.Latest, symbols.ErrStale},
+		{caseOtherVersion, encoded, token.PHP80, symbols.ErrStale},
+		{caseTruncated, encoded[:len(encoded)-1], token.Latest, symbols.ErrCorrupt},
+		{caseTree, treeBytes(t, sample), token.Latest, symbols.ErrCorrupt},
+	} {
+		if _, err := symbols.DecodeTrusted(frozentest.Copy(t, c.data), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
+			t.Errorf(errDecodeRejects, c.name, err, c.want)
+		}
+	}
+}
+
 func treeBytes(t *testing.T, sample string) []byte {
 	tree, err := parser.Parse(sample, token.Latest)
 	tree = treetest.Keep(t, tree, err)

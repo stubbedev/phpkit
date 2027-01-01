@@ -103,6 +103,55 @@ func TestEncodeRoundTrips(t *testing.T) {
 	})
 }
 
+func TestDecodeTrustedRoundTrips(t *testing.T) {
+	for path, src := range scanSources(t) {
+		f := scan(t, path, src)
+		data := frozentest.Copy(t, encodeTrusted(t, f))
+		decoded, err := codex.DecodeTrusted(data, path, token.Latest, lexer.ModeFile)
+		if err != nil {
+			t.Fatalf(errPath, path, err)
+		}
+		if got, want := describe(decoded, src), describe(f, src); !slices.Equal(got, want) {
+			t.Errorf(errDecodedDiffers, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
+		}
+	}
+}
+
+func encodeTrusted(tb testing.TB, f *codex.File) []byte {
+	tb.Helper()
+	var buf bytes.Buffer
+	if err := f.Encode(&buf, lexer.Stamp{}); err != nil {
+		tb.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+func TestDecodeTrustedRejects(t *testing.T) {
+	for path, src := range scanSources(t) {
+		f := scan(t, path, src)
+		encoded := encodeTrusted(t, f)
+		for _, c := range []struct {
+			name    string
+			data    []byte
+			path    string
+			version token.Version
+			mode    lexer.Mode
+			want    error
+		}{
+			{caseOtherSource, encode(t, f, src), path, token.Latest, lexer.ModeFile, codex.ErrStale},
+			{caseOtherPath, encoded, path + sourceSuffix, token.Latest, lexer.ModeFile, codex.ErrStale},
+			{caseOtherVersion, encoded, path, token.PHP80, lexer.ModeFile, codex.ErrStale},
+			{caseOtherMode, encoded, path, token.Latest, lexer.ModeFile + 1, codex.ErrStale},
+			{caseTruncated, encoded[:len(encoded)-1], path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+			{caseEmpty, nil, path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+		} {
+			if _, err := codex.DecodeTrusted(frozentest.Copy(t, c.data), c.path, c.version, c.mode); !errors.Is(err, c.want) {
+				t.Errorf(errDecodeRejects, c.name, err, c.want)
+			}
+		}
+	}
+}
+
 func TestDecodeBorrowedNeedsAlignedBytes(t *testing.T) {
 	for path, src := range scanSources(t) {
 		data := frozentest.Copy(t, append([]byte{0}, encode(t, scan(t, path, src), src)...))
