@@ -237,7 +237,7 @@ func TestReopenedProjectsTakeInSteps(t *testing.T) {
 			for _, step := range steps {
 				r.step(step)
 			}
-			if c.outdated != (r.outdated == len(steps)) || c.outdated != (r.reopened == 0) {
+			if c.outdated && r.reopened > 0 || !c.outdated && r.outdated > 0 {
 				t.Errorf(msgReopened, r.reopened, r.outdated)
 			}
 		})

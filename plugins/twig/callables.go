@@ -337,7 +337,7 @@ func (r scanner) declared(class string, decl symbols.ClassDecl) {
 	}
 	r.tag(decl)
 	r.component(class, decl)
-	if one, ok := extendingOf(r.f, decl); ok {
+	if one, ok := extendingOf(r.f, decl); ok || decl.Kind == symbols.Class && decl.Parent.IsNil() {
 		r.found.extending = append(r.found.extending, extendingClass{strings.Clone(class), one})
 	}
 }

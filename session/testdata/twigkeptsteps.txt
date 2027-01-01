@@ -7,3 +7,4 @@ templates/base.html.twig "{{ total.x }}" "{{ total }}{% block added %}{% endbloc
 templates/base.html.twig "{% block title %}{{ site }}{% endblock %}" "{{ site }}"
 templates/shop/show.html.twig "{% include 'shop/line.html.twig' %}" "{% include 'shop/absent.html.twig' %}"
 templates/shop/show.html.twig "{% extends 'base.html.twig' %}" "{% extends 'named/layout.html.twig' %}"
+src/Packing/BundleReader.php "return 'one Bundle';" "return 'no Bundle';"

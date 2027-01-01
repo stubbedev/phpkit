@@ -4,6 +4,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -22,8 +23,8 @@ type findings struct {
 	roots      []root
 	unsure     []string
 	elsewhere  bool
-	// extending are the classes that extend another, which are of interest where they may be bundles. Who finds the directory of
-	// one tells so, and repeated are those that another file declares too, which this one then goes before.
+	// extending are the classes with what they extend, if anything, which are of interest where they may be bundles. Who finds
+	// the directory of one tells so, and repeated are those that another file declares too, which this one then goes before.
 	extending, repeated []extendingClass
 }
 
@@ -50,6 +51,9 @@ func (app *App) take(found *findings) {
 	app.elsewhere = app.elsewhere || found.elsewhere
 	for _, one := range found.extending {
 		if _, again := app.bundles[one.class]; again {
+			if one.parent == token.TextNone {
+				continue
+			}
 			found.repeated = append(found.repeated, one)
 		}
 		app.bundles[one.class] = one.extending

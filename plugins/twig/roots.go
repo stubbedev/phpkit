@@ -112,7 +112,7 @@ func (r scanner) path(x ast.Expr, namespace string) {
 	}
 }
 
-// bundles are the classes of a project by their names, of which some may be bundles.
+// bundles are the classes of a project by their names, of which some may be bundles. One that extends nothing is none.
 type bundles map[string]extending
 
 type extending struct {
@@ -120,7 +120,7 @@ type extending struct {
 	abstract     bool
 }
 
-// extendingClass is a class with what it extends.
+// extendingClass is a class with what it extends, if anything.
 type extendingClass struct {
 	class string
 	extending
@@ -146,7 +146,7 @@ func (app *App) readBundles(fsys fs.FS, files *hostfs.Reader, base string) error
 		return err
 	}
 	for class, one := range app.bundles {
-		if !one.abstract {
+		if !one.abstract && one.parent != token.TextNone {
 			named = append(named, class)
 		}
 	}
