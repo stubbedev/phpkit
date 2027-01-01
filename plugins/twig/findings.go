@@ -2,6 +2,7 @@ package twig
 
 import (
 	"github.com/stubbedev/phpkit/internal/codec"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/token"
@@ -29,7 +30,7 @@ type findings struct {
 }
 
 // take adds what a file tells to what the ones before it do.
-func (app *App) take(found *findings) {
+func (app *App) take(path string, found *findings) phpfile.Sum {
 	for _, one := range found.callables {
 		one.returns = app.arena.Import(one.returns)
 		app.callables = append(app.callables, one)
@@ -50,6 +51,7 @@ func (app *App) take(found *findings) {
 	}
 	app.elsewhere = app.elsewhere || found.elsewhere
 	for _, one := range found.extending {
+		one.file = path
 		if _, again := app.bundles[one.class]; again {
 			if one.parent == token.TextNone {
 				continue
@@ -58,11 +60,19 @@ func (app *App) take(found *findings) {
 		}
 		app.bundles[one.class] = one.extending
 	}
+	return found.sum
 }
 
 // sum is the phpfile.Sum of the file.
 func (found *findings) sum() uint64 { return coding.Sum(found.code, (&findings{}).code) }
 
+// stored writes and reads all of it.
+func (found *findings) stored(c *codec.Codec) {
+	found.code(c)
+	codec.List(c, &found.extending, func(c *codec.Codec, one *extendingClass) { one.code(c) })
+}
+
+// code is stored, but for what others tell of.
 func (found *findings) code(c *codec.Codec) {
 	found.arena = coding.Arena(c, found.arena)
 	codec.List(c, &found.callables, func(c *codec.Codec, one *registered) {

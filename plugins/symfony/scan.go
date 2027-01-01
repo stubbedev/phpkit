@@ -118,24 +118,39 @@ func (app *App) readApplication(fsys fs.FS, autoload *composer.Autoload) error {
 }
 
 // scan takes what one file tells.
-func (app *App) scan(f *phpfile.File) phpfile.Sum {
-	app.reading.Reset()
-	found := &findings{arena: app.reading}
+// find gives what a file tells of an application whose container is not compiled.
+func find(f *phpfile.File, arena *types.Arena) *findings {
+	found := &findings{arena: arena}
+	if buildsContainer(f) {
+		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+			if call, ok := ast.As[ast.MethodCall](n); ok {
+				found.builds(f, call)
+			}
+			return true
+		})
+	}
+	found.classes(f)
+	return found
+}
+
+// findCompiled gives what a file tells next to the compiled container, which has the services.
+func findCompiled(f *phpfile.File, arena *types.Arena) *findings {
+	found := &findings{arena: arena}
+	found.classes(f)
+	return found
+}
+
+func (found *findings) classes(f *phpfile.File) {
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-		if call, ok := ast.As[ast.MethodCall](n); ok && !app.compiled && buildsContainer(f) {
-			found.builds(f, call)
-		}
 		decl, ok := symbols.ClassDeclOf(n)
 		if !ok {
 			return true
 		}
 		if class, ok := f.Declared(decl); ok {
-			found.classDecl(f, strings.Clone(class), n, decl)
+			found.classDecl(f, class, n, decl)
 		}
 		return true
 	})
-	app.take(found)
-	return found.sum
 }
 
 // buildsContainer tells whether code works with the builder of the container, whose definitions have arguments as those of

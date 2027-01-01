@@ -61,12 +61,9 @@ type documented struct {
 }
 
 type hookScanner struct {
-	app *App
-	// reading has the types of the file that is scanned.
-	reading *types.Arena
-	tokens  []lexer.Token
-	found   []documented
-	doc     phpdoc.Doc
+	tokens []lexer.Token
+	found  []documented
+	doc    phpdoc.Doc
 }
 
 // Reads reports whether Discover reads a source with this text.
@@ -77,17 +74,14 @@ func filterFunction(name string) bool {
 	return strings.EqualFold(name, applyFilters) || strings.EqualFold(name, applyFiltersRef) || strings.EqualFold(name, applyFiltersOld)
 }
 
-func (h *hookScanner) scan(f *phpfile.File) phpfile.Sum {
-	h.tokens = lexer.AppendSyntax(h.tokens[:0], f.Src, token.Latest)
-	h.found = h.found[:0]
+func find(f *phpfile.File, arena *types.Arena) *findings {
+	h := hookScanner{tokens: lexer.AppendSyntax(nil, f.Src, token.Latest)}
 	for i, t := range h.tokens {
 		if (t.Kind == token.Identifier || t.Kind == token.NameFullyQualified) && filterFunction(t.Text(f.Src)) {
 			h.call(f.Src, i)
 		}
 	}
-	found := h.filters(f)
-	h.app.take(found)
-	return found.sum
+	return h.filters(f, arena)
 }
 
 func (h *hookScanner) significant(i, step int) (lexer.Token, int) {
@@ -127,8 +121,7 @@ func (h *hookScanner) call(src string, at int) {
 	}
 }
 
-func (h *hookScanner) filters(f *phpfile.File) *findings {
-	h.reading.Reset()
+func (h *hookScanner) filters(f *phpfile.File, arena *types.Arena) *findings {
 	found, scope := &findings{}, fileScope{names: f.Names}
 	for _, one := range h.found {
 		if slices.ContainsFunc(found.hooks, func(has Hook) bool { return has.Name == one.hook }) {
@@ -139,11 +132,11 @@ func (h *hookScanner) filters(f *phpfile.File) *findings {
 		if !ok {
 			continue
 		}
-		t, err := h.reading.FromDoc(tag.Type, scope)
+		t, err := arena.FromDoc(tag.Type, scope)
 		if err != nil {
 			continue
 		}
-		found.arena = h.reading
+		found.arena = arena
 		found.hooks = append(found.hooks, Hook{strings.Clone(one.hook), t})
 	}
 	return found

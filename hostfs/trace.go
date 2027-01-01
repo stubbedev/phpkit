@@ -45,6 +45,10 @@ type Skims struct {
 	// Made is told a sum of what was made of a file that had something of interest, which is another once something else would
 	// be made of it. The path is only valid during the call.
 	Made func(abs string, sum uint64)
+	// Known gives what the one of that name found in a file, if that is known and the file did not change since.
+	Known func(abs, by string) ([]byte, bool)
+	// Found is told that for who asks the next time. The data is not written to anymore.
+	Found func(abs, by string, data []byte)
 }
 
 // Trace gives fsys as it is, and tells of all that is asked of it. What was made of the answers is as it was as long as

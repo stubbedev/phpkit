@@ -55,7 +55,7 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	})
 	known := of.known.restoring()
 	if before, unknown = restoreKept(known, root.Version); unknown == nil {
-		before.sources, before.passed = listsOf(known, changed)
+		before.sources, before.passed, before.found = listsOf(known, changed)
 	}
 	close(restored)
 	var r *reopening
@@ -88,9 +88,9 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	return &Reopened{Session: s, Graph: g, Change: change}, nil
 }
 
-// listsOf gives the files of the project, unless a change of something else may have brought others, and those that nobody
-// has to look into again, as nothing in them was of interest and they did not change.
-func listsOf(known *restoring, changed []string) (sources []string, passed map[string]struct{}) {
+// listsOf gives the files of the project, unless a change of something else may have brought others, and of those that did not
+// change the ones that nobody has to look into again, as nothing in them was of interest, and what was found in the others.
+func listsOf(known *restoring, changed []string) (sources []string, passed map[string]struct{}, found map[findingsOf][]byte) {
 	sections := known.sections[len(known.sections)-codeSections-listSections:]
 	listed, passedOver := memory.BorrowSlice[uint32](sections[0]), memory.BorrowSlice[uint32](sections[1])
 	texts, text := memory.BorrowSlice[storedString](sections[listSections+1]), memory.BorrowString(sections[listSections+2])
@@ -105,6 +105,19 @@ func listsOf(known *restoring, changed []string) (sources []string, passed map[s
 	for _, number := range passedOver {
 		passed[pathOf(number)] = struct{}{}
 	}
+	records, data := memory.BorrowSlice[storedFound](sections[2]), sections[3]
+	found = make(map[findingsOf][]byte, len(records))
+	for _, of := range records {
+		found[findingsOf{pathOf(of.path), pathOf(of.by)}] = cut(&data, of.length)
+	}
+	others := make(map[string]struct{}, len(changed))
+	for _, path := range changed {
+		others[path] = struct{}{}
+	}
+	maps.DeleteFunc(found, func(of findingsOf, _ []byte) bool {
+		_, other := others[of.path]
+		return other
+	})
 	for _, path := range changed {
 		delete(passed, path)
 		if _, has := slices.BinarySearch(sources, path); !has {
@@ -112,9 +125,9 @@ func listsOf(known *restoring, changed []string) (sources []string, passed map[s
 		}
 	}
 	if len(sources) == 0 {
-		return nil, passed
+		return nil, passed, found
 	}
-	return sources, passed
+	return sources, passed, found
 }
 
 // reopening restores what needs no session.

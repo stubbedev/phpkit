@@ -102,6 +102,9 @@ func open(fsys fs.FS, name, class string) (*File, error) {
 	return parse(name, src, class)
 }
 
+// Parse reads the text of a file.
+func Parse(name, src string) (*File, error) { return parse(name, src, token.TextNone) }
+
 func parse(name, src, class string) (*File, error) {
 	tree, err := parser.Parse(src, token.Latest)
 	if err != nil {

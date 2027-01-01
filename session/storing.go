@@ -82,7 +82,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 		cache.Layout(w, reflect.TypeFor[storedHeader](), reflect.TypeFor[storedString](), reflect.TypeFor[storedFile](), reflect.TypeFor[storedSupply](),
 			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](),
 			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember](),
-			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](), reflect.TypeFor[storedNames](), reflect.TypeFor[storedSaid](), reflect.TypeFor[storedName](), reflect.TypeFor[storedMade](),
+			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](), reflect.TypeFor[storedNames](), reflect.TypeFor[storedSaid](), reflect.TypeFor[storedName](), reflect.TypeFor[storedMade](), reflect.TypeFor[storedFound](),
 			reflect.TypeFor[storedPassing](), reflect.TypeFor[storedCall](), reflect.TypeFor[storedVariable](), reflect.TypeFor[types.Packed](),
 			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
 		analyzer.InferencesSchema(w)
@@ -206,6 +206,13 @@ func (g *Graph) store(w io.Writer, identity string, s storing) error {
 	g.s.storeFiles(&s, &g.codes.names)
 	store(&s, g.codes.names.numbers(g.s.sources))
 	store(&s, g.codes.names.numbers(g.s.seen.passed()))
+	of, found := g.s.seen.foundIn()
+	known := make([]storedFound, len(of))
+	for i, one := range of {
+		known[i] = storedFound{g.codes.names.number(one.path), g.codes.names.number(one.by), uint32(len(found[i]))}
+	}
+	store(&s, known)
+	store(&s, found...)
 	g.codes.store(&s)
 	s.known = uint32(len(s.sizes))
 	work.store(&s)

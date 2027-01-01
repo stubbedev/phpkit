@@ -51,6 +51,9 @@ type (
 		_    [4]byte
 	}
 
+	// storedFound is what the one of a name found in a file, in so many bytes.
+	storedFound struct{ path, by, length uint32 }
+
 	// storedKnown is a fan that was asked for. Its number is one more than that among the fans, or none where it is not there.
 	storedKnown struct{ number, all uint32 }
 

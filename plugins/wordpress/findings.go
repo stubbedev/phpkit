@@ -2,6 +2,7 @@ package wordpress
 
 import (
 	"github.com/stubbedev/phpkit/internal/codec"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -13,12 +14,13 @@ type findings struct {
 }
 
 // take adds the hooks that no file before this one documents.
-func (s *App) take(found *findings) {
+func (s *App) take(_ string, found *findings) phpfile.Sum {
 	for _, one := range found.hooks {
 		if _, seen := s.hooks[one.Name]; !seen {
 			s.hooks[one.Name] = s.arena.Import(one.Argument)
 		}
 	}
+	return found.sum
 }
 
 // sum is the phpfile.Sum of the file.

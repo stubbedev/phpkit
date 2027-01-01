@@ -1,6 +1,7 @@
 package session
 
 import (
+	"cmp"
 	"maps"
 	"slices"
 	"strings"
@@ -19,6 +20,43 @@ type seen struct {
 	// skimmed are the sums of what was made of those that somebody only looked into, also where another one read them, or 0
 	// where that is nothing.
 	skimmed map[string]uint64
+	// found is what plugins found in files, each by its name.
+	found map[findingsOf][]byte
+}
+
+// findingsOf is a file with the name of one that looked into it.
+type findingsOf struct{ path, by string }
+
+func (s *seen) find(path, by string, data []byte) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	if s.found == nil {
+		s.found = map[findingsOf][]byte{}
+	}
+	s.found[findingsOf{strings.Clone(path), by}] = data
+}
+
+// forget has nothing be known of what is found in files that are others now.
+func (s *seen) forget(changed func(path string) bool) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	maps.DeleteFunc(s.found, func(of findingsOf, _ []byte) bool { return changed(of.path) })
+}
+
+// foundIn gives what was found in the files of which something was made, sorted. Nobody asks for it of the others.
+func (s *seen) foundIn() (all []findingsOf, data [][]byte) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	for of := range s.found {
+		if _, read := s.paths[of.path]; read || s.skimmed[of.path] != 0 {
+			all = append(all, of)
+		}
+	}
+	slices.SortFunc(all, func(a, b findingsOf) int { return cmp.Or(strings.Compare(a.path, b.path), strings.Compare(a.by, b.by)) })
+	for _, of := range all {
+		data = append(data, s.found[of])
+	}
+	return all, data
 }
 
 func (s *seen) note(path string, by hostfs.Access) {

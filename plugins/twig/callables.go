@@ -124,12 +124,10 @@ type scanner struct {
 	found *findings
 }
 
-func (app *App) scan(f *phpfile.File) phpfile.Sum {
-	app.reading.Reset()
-	found := &findings{arena: app.reading}
+func find(f *phpfile.File, arena *types.Arena) *findings {
+	found := &findings{arena: arena}
 	scanner{f, found}.walk(f.Tree.Program().Node(), token.TextNone)
-	app.take(found)
-	return found.sum
+	return found
 }
 
 func (r scanner) walk(root ast.Node, class string) {

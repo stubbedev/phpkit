@@ -3,7 +3,9 @@ package symfony
 import "github.com/stubbedev/phpkit/plugins"
 
 const (
-	name                   = "symfony"
+	name = "symfony"
+	// compiledName is of what is found next to a compiled container.
+	compiledName           = name + "/compiled"
 	packageFrameworkBundle = "symfony/framework-bundle"
 )
 

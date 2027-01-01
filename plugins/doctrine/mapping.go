@@ -10,8 +10,8 @@ import (
 	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -61,7 +61,8 @@ func Discover(p plugins.Project) (*App, error) {
 		return nil, err
 	}
 	m := &App{}
-	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, m.scan); err != nil {
+	reading := coding.Reading[App]{By: name, Reads: Reads, Find: find, Code: (*App).code, Take: m.take}
+	if err := reading.Over(hostfs.NewReader(p.Host.FS), p.Sources); err != nil {
 		return nil, err
 	}
 	for _, path := range mappings {

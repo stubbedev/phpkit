@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type valueKind uint8
@@ -36,7 +37,7 @@ type source struct {
 	lower []byte
 }
 
-func (m *App) scan(f *phpfile.File) phpfile.Sum {
+func find(f *phpfile.File, _ *types.Arena) *App {
 	s, found := &source{f: f}, &App{}
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if decl, ok := ast.As[ast.ClassDecl](n); ok {
@@ -44,6 +45,10 @@ func (m *App) scan(f *phpfile.File) phpfile.Sum {
 		}
 		return true
 	})
+	return found
+}
+
+func (m *App) take(_ string, found *App) phpfile.Sum {
 	m.entities = append(m.entities, found.entities...)
 	return found.sum
 }

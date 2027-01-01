@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
-	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -47,13 +47,11 @@ type App struct {
 	built []builtService
 	// coded are the classes of the services that code registers, which are empty where the code does not tell one class.
 	coded map[string]string
-	// reading has the types of the file that is scanned.
-	reading *types.Arena
 }
 
 func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
-		arena: types.NewArena(), reading: types.NewArena(), services: map[string]string{}, coded: map[string]string{}, private: map[string]struct{}{},
+		arena: types.NewArena(), services: map[string]string{}, coded: map[string]string{}, private: map[string]struct{}{},
 		parameters: map[string]types.Type{}, forms: map[string]Form{},
 	}
 	for _, option := range options {
@@ -73,10 +71,13 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 			own = append(own, path)
 		}
 	}
-	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), own, Reads, app.scan); err != nil {
+	reading := coding.Reading[findings]{By: name, Reads: Reads, Find: find, Code: (*findings).code, Take: app.take}
+	if app.compiled {
+		reading.By, reading.Find = compiledName, findCompiled
+	}
+	if err := reading.Over(hostfs.NewReader(p.Host.FS), own); err != nil {
 		return nil, err
 	}
-	app.reading = nil
 	app.arena.Freeze()
 	return app, nil
 }

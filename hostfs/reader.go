@@ -86,6 +86,29 @@ func (r *Reader) Made(abs string, sum func() uint64) {
 	}
 }
 
+// Known gives what the one of that name told with Found of a file, which then need not be read.
+func (r *Reader) Known(abs, by string) ([]byte, bool) {
+	for _, t := range r.told {
+		if t.Known == nil {
+			continue
+		}
+		if data, known := t.Known(abs, by); known {
+			r.tell(abs, Skim)
+			return data, true
+		}
+	}
+	return nil, false
+}
+
+// Found tells what the one of that name found in a file that Pick or Peek gave, which has to follow from the file alone.
+func (r *Reader) Found(abs, by string, data []byte) {
+	for _, t := range r.told {
+		if t.Found != nil {
+			t.Found(abs, by, data)
+		}
+	}
+}
+
 func (r *Reader) tell(abs string, by Access) {
 	for _, t := range r.told {
 		t.asked(abs, by)

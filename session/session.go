@@ -179,6 +179,8 @@ type kept struct {
 	builtins *codex.File
 	index    func(*composer.Autoload) *project.Index
 	passed   map[string]struct{}
+	// found is what plugins found in the files that did not change.
+	found map[findingsOf][]byte
 	// sources are the files of the project, or nil where they have to be listed.
 	sources []string
 }
@@ -215,6 +217,9 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 	read.Host.FS = hostfs.TraceSkims(root.Host.FS, seen.note, hostfs.Skims{Made: seen.made, Passed: func(path string) bool {
 		_, passed := known.passed[path]
 		return passed && !discovered.Load()
+	}, Found: seen.find, Known: func(path, by string) ([]byte, bool) {
+		found, known := known.found[findingsOf{path, by}]
+		return found, known && !discovered.Load()
 	}})
 	found, err := plugins.Set(use).Discover(read)
 	discovered.Store(true)
@@ -514,6 +519,11 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 			}
 		}
 		change = s.renewed(revisions, learning)
+		s.seen.forget(func(path string) bool {
+			key := hostfs.Key(s.index.Physical(path))
+			_, set := last[key]
+			return set || slices.ContainsFunc(gone, func(path string) bool { return hostfs.Key(path) == key })
+		})
 		s.attended.renew(change.Files)
 		s.thrown.renew(change)
 		change.Files = slices.DeleteFunc(change.Files, func(path string) bool { return !s.analysed(path) })

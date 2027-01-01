@@ -10,8 +10,8 @@ import (
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/yaml"
-	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -74,14 +74,12 @@ type App struct {
 	// tells that every one may.
 	unsure    map[string]bool
 	elsewhere bool
-	// reading has the types of the file that is scanned.
-	reading *types.Arena
 }
 
 // Discover reads the extensions of the packages that ask for Twig and those of the project, which come
 // before the ones of Twig itself and of each other in this order.
 func Discover(p plugins.Project) (*App, error) {
-	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), reading: types.NewArena(), bundles: bundles{}, above: map[string]extending{}}
+	app := &App{fsys: p.Host.FS, autoload: p.Autoload, arena: types.NewArena(), bundles: bundles{}, above: map[string]extending{}}
 	var packaged, own []string
 	extending := extendingPackages(p)
 	for _, path := range p.Sources {
@@ -92,11 +90,12 @@ func Discover(p plugins.Project) (*App, error) {
 		}
 	}
 	files := hostfs.NewReader(p.Host.FS)
-	if err := phpfile.Sift(files, packaged, Reads, app.scan); err != nil {
+	reading := coding.Reading[findings]{By: name, Reads: Reads, Find: find, Code: (*findings).stored, Take: app.take}
+	if err := reading.Over(files, packaged); err != nil {
 		return nil, err
 	}
 	clear(app.bundles)
-	if err := phpfile.Sift(files, own, Reads, app.scan); err != nil {
+	if err := reading.Over(files, own); err != nil {
 		return nil, err
 	}
 	if p.Installs(packageTwigBundle) {
@@ -110,7 +109,6 @@ func Discover(p plugins.Project) (*App, error) {
 			return nil, err
 		}
 	}
-	app.reading = nil
 	app.arena.Freeze()
 	return app, nil
 }

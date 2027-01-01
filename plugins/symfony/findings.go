@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/internal/codec"
+	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -19,7 +20,7 @@ type findings struct {
 }
 
 // take adds what a file tells to what the ones before it do.
-func (app *App) take(found *findings) {
+func (app *App) take(_ string, found *findings) phpfile.Sum {
 	for _, one := range found.commands {
 		one.definition.inputs = slices.Clone(one.definition.inputs)
 		for i := range one.definition.inputs {
@@ -39,6 +40,7 @@ func (app *App) take(found *findings) {
 			app.names(one.ids.Begins, one.class)
 		}
 	}
+	return found.sum
 }
 
 // sum is the phpfile.Sum of the file.

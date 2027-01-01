@@ -10,8 +10,8 @@ import (
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/embedphp"
-	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/wordpress/internal/stubfile"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -90,8 +90,8 @@ func Discover(p plugins.Project) (*App, error) {
 			}
 		}
 	}
-	h := hookScanner{app: s, reading: types.NewArena()}
-	if err := phpfile.Sift(hostfs.NewReader(p.Host.FS), p.Sources, Reads, h.scan); err != nil {
+	reading := coding.Reading[findings]{By: name, Reads: Reads, Find: find, Code: (*findings).code, Take: s.take}
+	if err := reading.Over(hostfs.NewReader(p.Host.FS), p.Sources); err != nil {
 		return nil, err
 	}
 	for _, entry := range entries {

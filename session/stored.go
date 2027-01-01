@@ -26,9 +26,10 @@ import (
 
 const (
 	// codeSections are the sections of the names and the code that what is known ends with. Before them are listSections:
-	// the one of the files of the project, empty where these are to be listed, and the one of those that were passed over.
+	// the one of the files of the project, empty where these are to be listed, the one of those that were passed over, and those
+	// of what was found in others.
 	codeSections = 3
-	listSections = 2
+	listSections = 4
 	// decodingGrain is how many files are decoded at a time.
 	decodingGrain = 64
 )
