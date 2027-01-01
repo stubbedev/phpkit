@@ -42,7 +42,9 @@ jobs:
           - name: fixes and refactorings
             run: go test -race -timeout 600s -p 1 ./fixes ./refactor
           - name: session
-            run: go test -race -timeout 600s -skip "$FLOWS|$CHANGES|$KEPT|$ANEW" ./session
+            run: go test -race -timeout 600s -skip "$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
+          - name: session, what is looked up again
+            run: go test -race -timeout 600s -run "$AGAIN" ./session
           - name: session, changes
             run: go test -race -timeout 600s -run "$CHANGES" ./session
           - name: session, what is kept
@@ -85,6 +87,7 @@ jobs:
           FLOWS: ^Test(Origins|Reaches|StoppedSearchesCanBeAskedAgain)$
           CHANGES: ^TestGraphsTakeInChanges$
           KEPT: ^Test(ChangedBodies|ReopenedProjectsTakeInChanges)$
+          AGAIN: ^Test(ThrowsIsAsItIs|AttendedFilesAreAsTheyAre|(Reopened)?CallersThatLearnTheSame|ReopenedProjectsTakeInSteps)$
           ANEW: ^Test(AGraphIsAsANewOneWhenFilesAreReadAgain|RenamedThereAndBack)$
         run: ${{ matrix.part.run }}
 
