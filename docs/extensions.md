@@ -121,6 +121,12 @@ analyzer extensions for a codebase. A session does the rest. Every package under
   `model-property<T>`, `collection-of<T>`, `builder-of<T>` and `relation-of<T, K>` this
   way. A collection or builder that a model has of its own is not told apart from that
   of Eloquent.
+- `Facts.Told` has a sum of each single fact that a change may concern alone, such
+  as what is known of one model. `extension.Facts` keeps such facts by name, gives
+  the sums with `SumsInto`, and notes who asks with `Of`. After a change only those
+  are analysed again. What a plugin makes of a file and does not tell so is summed
+  up with `hostfs.Reader.Made`, and a change of that has the project opened anew.
+  `Session.Outdated` tells a process that keeps a project open when that is due.
 - `Facts.Environment` has patterns of the files that set up the project on one
   machine, such as `.env`, which version control mostly leaves out. `SetUpBy`
   adds them to a plugin, and `Session.Environment` gives those of all plugins.
