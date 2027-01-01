@@ -1,13 +1,17 @@
 package codex
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/internal/namehash"
+)
 
 // Fact names something that is known beside the declarations, as what a framework makes of a class. It is a hash, which means the
 // same in each process of one build. Two that share one are taken for the same.
 type Fact uint32
 
 // FactOf gives that of a kind about a name, in which case does not matter.
-func FactOf(kind, name string) Fact { return Fact(hashName(uint32(ofFact.about(kind)), name)) }
+func FactOf(kind, name string) Fact { return Fact(namehash.Of(uint32(ofFact.about(kind)), name)) }
 
 func (f Fact) ask() ask { return ofFact.of(ask(f)) }
 

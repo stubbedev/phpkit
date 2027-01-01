@@ -18,6 +18,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/cache"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -87,6 +88,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 			reflect.TypeFor[storedPassing](), reflect.TypeFor[storedCall](), reflect.TypeFor[storedVariable](), reflect.TypeFor[types.Packed](),
 			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
 		analyzer.InferencesSchema(w)
+		project.PlacesSchema(w)
 		fmt.Fprint(w, len(new(askedFor).all()))
 	})
 })
@@ -363,6 +365,9 @@ func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 		first[i] = names.number(path)
 	}
 	store(to, first)
+	for _, part := range s.index.Places() {
+		store(to, part)
+	}
 }
 
 func word(is bool) uint32 {

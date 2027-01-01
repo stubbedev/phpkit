@@ -1,6 +1,10 @@
 package codex
 
-import "reflect"
+import (
+	"reflect"
+
+	"github.com/stubbedev/phpkit/internal/namehash"
+)
 
 // WithoutEach takes each kind of fact in turn from what is held of the body, and gives it back
 // once visit is done. Held tells whether the body had any of it.
@@ -31,7 +35,7 @@ func (k Class) AncestorsLooked() (looked, held int) {
 			continue
 		}
 		looked++
-		for at := startOf(k.c.places, hashName(0, k.c.ancestors[i].cls.decl.Name())); int(k.c.places[at]) != i+1; at = after(k.c.places, at) {
+		for at := startOf(k.c.places, namehash.Of(0, k.c.ancestors[i].cls.decl.Name())); int(k.c.places[at]) != i+1; at = after(k.c.places, at) {
 			looked++
 		}
 	}

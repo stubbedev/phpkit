@@ -45,6 +45,8 @@ type suppliedClass struct {
 	err  error
 }
 
+const keyBuffer = 256
+
 type supplies struct {
 	mu     sync.Mutex
 	source ClassSource

@@ -2,7 +2,6 @@ package project
 
 import (
 	"cmp"
-	"hash/maphash"
 	"iter"
 	"slices"
 	"strings"
@@ -12,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/namehash"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
@@ -24,8 +24,8 @@ type Index struct {
 	autoload     *composer.Autoload
 	loadOrder    map[string]int
 	loadFirst    []string
-	ids          map[string]fileID
 	files        []indexed
+	paths        chains
 	unused       []fileID
 	decls        declarations
 	declared     sync.Once
@@ -64,19 +64,17 @@ func NewWithBuiltins(autoload *composer.Autoload, table *symbols.Table) *Index {
 func (x *Index) Builtins() *symbols.Table { return x.builtins() }
 
 func newIndex(autoload *composer.Autoload, version token.Version, builtin func() *symbols.Table) *Index {
-	seed := maphash.MakeSeed()
 	x := &Index{
 		version:   version,
 		builtins:  builtin,
 		autoload:  autoload,
 		loadOrder: map[string]int{},
-		ids:       map[string]fileID{},
 		files:     []indexed{builtinsFile: {path: builtins.Path}},
 		decls: declarations{
-			classes:   newDeclared(names.Class, seed, (*symbols.Table).NumClasses, (*symbols.Table).ClassAt),
-			aliases:   newDeclared(names.Class, seed, (*symbols.Table).NumAliases, (*symbols.Table).AliasAt),
-			functions: newDeclared(names.Function, seed, (*symbols.Table).NumFunctions, (*symbols.Table).FunctionAt),
-			constants: newDeclared(names.Constant, seed, (*symbols.Table).NumConstants, (*symbols.Table).ConstantAt),
+			classes:   declared[symbols.ClassSymbol]{sym: names.Class, count: (*symbols.Table).NumClasses, symbol: (*symbols.Table).ClassAt},
+			aliases:   declared[symbols.AliasSymbol]{sym: names.Class, count: (*symbols.Table).NumAliases, symbol: (*symbols.Table).AliasAt},
+			functions: declared[symbols.FunctionSymbol]{sym: names.Function, count: (*symbols.Table).NumFunctions, symbol: (*symbols.Table).FunctionAt},
+			constants: declared[symbols.ConstantSymbol]{sym: names.Constant, count: (*symbols.Table).NumConstants, symbol: (*symbols.Table).ConstantAt},
 		},
 	}
 	if autoload != nil {
@@ -98,10 +96,11 @@ type indexed struct {
 
 // Reserve makes room for so many files, before they are set for the first time.
 func (x *Index) Reserve(files int) {
-	if len(x.ids) > 0 {
+	if x.Len() > 0 {
 		return
 	}
-	x.ids, x.files = make(map[string]fileID, files), slices.Grow(x.files, files)
+	x.files = slices.Grow(x.files, files)
+	x.paths.reserve(files)
 	x.decls.classes.reserve(files)
 }
 
@@ -115,16 +114,27 @@ func (x *Index) Set(path string, t *symbols.Table) {
 	} else {
 		x.files = append(x.files, indexed{path, t})
 	}
-	x.ids[hostfs.Key(path)] = id
+	x.paths.insert(entry{hash: hashPath(path), file: id}, endOfList)
 	x.declare(id)
 	x.graph = nil
 	x.forgetSupplied()
 }
 
+func hashPath(path string) uint32 { return namehash.Of(0, hostfs.Key(path)) }
+
+func (x *Index) idOf(path string) (fileID, bool) {
+	for r := x.paths.first(hashPath(path)); r != endOfList; r = x.paths.after(r) {
+		if id := x.paths.entry(r).file; hostfs.Same(x.files[id].path, path) {
+			return id, true
+		}
+	}
+	return builtinsFile, false
+}
+
 func (x *Index) indexed(path string) (indexed, bool) {
-	id, ok := x.ids[hostfs.Key(path)]
+	id, ok := x.idOf(path)
 	if !ok {
-		id, ok = x.ids[hostfs.Key(x.Physical(path))]
+		id, ok = x.idOf(x.Physical(path))
 	}
 	if !ok {
 		return indexed{}, false
@@ -154,12 +164,11 @@ func (x *Index) declarations() *declarations {
 
 // Remove takes the symbols of a file out.
 func (x *Index) Remove(path string) {
-	key := hostfs.Key(path)
-	id, ok := x.ids[key]
+	id, ok := x.idOf(path)
 	if !ok {
 		return
 	}
-	delete(x.ids, key)
+	x.paths.remove(id, hashPath(path))
 	d := &x.decls
 	d.classes.removeAll(x.files, id)
 	d.aliases.removeAll(x.files, id)
@@ -205,7 +214,7 @@ func (x *Index) Table(path string) (*symbols.Table, bool) {
 }
 
 // Len gives how many files the index has.
-func (x *Index) Len() int { return len(x.ids) }
+func (x *Index) Len() int { return len(x.files) - 1 - len(x.unused) }
 
 // AutoloadFile gives the file of the index in which Composer looks for a class.
 func (x *Index) AutoloadFile(class string) (string, bool) {
@@ -377,8 +386,8 @@ func (x *Index) FindsClass(name string) bool {
 // OnlyClass tells whether a class has one declaration, and no more.
 func (x *Index) OnlyClass(name string) bool {
 	name = lexer.TrimLeadingSeparator(name)
-	d := x.declarations().classes
-	if _, _, declared := d.matching(x.files, d.heads[d.hash(name)], name); declared {
+	d := &x.declarations().classes
+	if _, _, declared := d.matching(x.files, d.named(name), name); declared {
 		return d.once(x.files, name)
 	}
 	_, supplied := x.supplied(name)

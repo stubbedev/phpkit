@@ -239,11 +239,9 @@ func (x *Index) links() links {
 
 func (x *Index) link(workingDirs func(file string) []string, order precedence) links {
 	g := links{steps: map[string][]step{}, in: map[string][]string{}}
-	for _, id := range x.ids {
-		f := x.files[id]
-		file := f.path
-		for i := range f.table.NumIncludes() {
-			inc := f.table.IncludeAt(i)
+	for file, table := range x.Files() {
+		for i := range table.NumIncludes() {
+			inc := table.IncludeAt(i)
 			to, ok := x.resolve(file, inc, workingDirs(file), order)
 			if !ok || slices.ContainsFunc(g.steps[file], func(s step) bool { return s.to == to }) {
 				continue
@@ -294,8 +292,8 @@ func (x *Index) IncludesBy(constant string) bool {
 			}
 		}
 	}
-	for _, id := range x.ids {
-		for include := range x.files[id].table.Includes() {
+	for _, table := range x.Files() {
+		for include := range table.Includes() {
 			add(include.Parts())
 		}
 	}

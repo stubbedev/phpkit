@@ -1,10 +1,8 @@
 package project
 
 import (
-	"hash/maphash"
-	"slices"
-
 	"github.com/stubbedev/phpkit/builtins"
+	"github.com/stubbedev/phpkit/internal/namehash"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 )
@@ -22,38 +20,12 @@ type declaration interface {
 	located
 }
 
-const keyBuffer = 256
-
-type fileID uint32
-
-type entryRef uint32
-
-const endOfList entryRef = 0
-
-type declEntry struct {
-	file   fileID
-	symbol uint32
-	next   entryRef
-}
-
+// declared finds the symbols of one kind by their names. Those of a name follow each other by the paths of their files.
 type declared[S named] struct {
-	sym     names.Symbol
-	seed    maphash.Seed
-	count   func(*symbols.Table) uint32
-	symbol  func(*symbols.Table, uint32) S
-	heads   map[uint64]entryRef
-	entries []declEntry
-	free    entryRef
-}
-
-func newDeclared[S named](sym names.Symbol, seed maphash.Seed, count func(*symbols.Table) uint32, symbol func(*symbols.Table, uint32) S) declared[S] {
-	return declared[S]{sym: sym, seed: seed, count: count, symbol: symbol, heads: map[uint64]entryRef{}}
-}
-
-func (d *declared[S]) reserve(symbols int) {
-	if len(d.heads) == 0 {
-		d.heads, d.entries = make(map[uint64]entryRef, symbols), slices.Grow(d.entries, symbols)
-	}
+	chains
+	sym    names.Symbol
+	count  func(*symbols.Table) uint32
+	symbol func(*symbols.Table, uint32) S
 }
 
 func (d *declared[S]) addAll(files []indexed, file fileID) {
@@ -66,74 +38,28 @@ func (d *declared[S]) addAll(files []indexed, file fileID) {
 func (d *declared[S]) removeAll(files []indexed, file fileID) {
 	t := files[file].table
 	for i := range d.count(t) {
-		d.remove(file, d.symbol(t, i).Name())
+		d.remove(file, d.hash(d.symbol(t, i).Name()))
 	}
 }
 
-func (d *declared[S]) hash(name string) uint64 {
-	var buf [keyBuffer]byte
-	return maphash.Bytes(d.seed, names.AppendKey(buf[:0], d.sym, name))
-}
+func (d *declared[S]) hash(name string) uint32 { return namehash.Of(uint32(d.sym), name) }
 
-func (d *declared[S]) entry(r entryRef) *declEntry { return &d.entries[r-1] }
-
-func (d *declared[S]) alloc(e declEntry) entryRef {
-	if d.free == endOfList {
-		d.entries = append(d.entries, e)
-		return entryRef(len(d.entries))
-	}
-	r := d.free
-	d.free = d.entry(r).next
-	*d.entry(r) = e
-	return r
-}
+func (d *declared[S]) named(name string) entryRef { return d.first(d.hash(name)) }
 
 func (d *declared[S]) add(files []indexed, file fileID, symbol uint32, name string) {
-	h, path := d.hash(name), files[file].path
-	prev, next := endOfList, d.heads[h]
-	for next != endOfList && files[d.entry(next).file].path <= path {
-		prev, next = next, d.entry(next).next
+	h, path, before := d.hash(name), files[file].path, endOfList
+	for r := d.first(h); r != endOfList && files[d.entry(r).file].path <= path; r = d.after(r) {
+		before = r
 	}
-	r := d.alloc(declEntry{file: file, symbol: symbol, next: next})
-	if prev == endOfList {
-		d.heads[h] = r
-		return
-	}
-	d.entry(prev).next = r
-}
-
-func (d *declared[S]) remove(file fileID, name string) {
-	h := d.hash(name)
-	head, prev := d.heads[h], endOfList
-	for r := head; r != endOfList; {
-		e := d.entry(r)
-		next := e.next
-		switch {
-		case e.file != file:
-			prev = r
-		case prev == endOfList:
-			head = next
-		default:
-			d.entry(prev).next = next
-		}
-		if e.file == file {
-			e.next, d.free = d.free, r
-		}
-		r = next
-	}
-	if head == endOfList {
-		delete(d.heads, h)
-		return
-	}
-	d.heads[h] = head
+	d.insert(entry{hash: h, file: file, symbol: symbol}, before)
 }
 
 func (d *declared[S]) matching(files []indexed, r entryRef, name string) (Decl[S], entryRef, bool) {
-	for ; r != endOfList; r = d.entry(r).next {
+	for ; r != endOfList; r = d.after(r) {
 		e := d.entry(r)
 		f := files[e.file]
 		if s := d.symbol(f.table, e.symbol); names.SameName(d.sym, s.Name(), name) {
-			return Decl[S]{f.path, s}, e.next, true
+			return Decl[S]{f.path, s}, d.after(r), true
 		}
 	}
 	return Decl[S]{}, endOfList, false
@@ -141,7 +67,7 @@ func (d *declared[S]) matching(files []indexed, r entryRef, name string) (Decl[S
 
 func (d *declared[S]) matches(files []indexed, name string) []Decl[S] {
 	var all []Decl[S]
-	for decl, next, ok := d.matching(files, d.heads[d.hash(name)], name); ok; decl, next, ok = d.matching(files, next, name) {
+	for decl, next, ok := d.matching(files, d.named(name), name); ok; decl, next, ok = d.matching(files, next, name) {
 		all = append(all, decl)
 	}
 	return all
@@ -149,7 +75,7 @@ func (d *declared[S]) matches(files []indexed, name string) []Decl[S] {
 
 // once tells whether there is one declaration of a name, and no more.
 func (d *declared[S]) once(files []indexed, name string) bool {
-	_, next, ok := d.matching(files, d.heads[d.hash(name)], name)
+	_, next, ok := d.matching(files, d.named(name), name)
 	if !ok {
 		return false
 	}
@@ -158,7 +84,7 @@ func (d *declared[S]) once(files []indexed, name string) bool {
 }
 
 func chosen[S declaration](d *declared[S], files []indexed, name, from string, p policy[S], order precedence) (Decl[S], bool) {
-	first, next, ok := d.matching(files, d.heads[d.hash(name)], name)
+	first, next, ok := d.matching(files, d.named(name), name)
 	if !ok {
 		return Decl[S]{}, false
 	}

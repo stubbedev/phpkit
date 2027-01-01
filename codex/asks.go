@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
+	"github.com/stubbedev/phpkit/internal/namehash"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -43,10 +44,12 @@ const (
 
 func membersOf(kind symbols.MemberKind) question { return ofMembersOf + question(kind) }
 
-func (q question) about(name string) ask { return ask(hashName(uint32(q), name)) }
+func (q question) about(name string) ask { return ask(namehash.Of(uint32(q), name)) }
 
 // of gives what the question asks about a class.
-func (q question) of(class ask) ask { return ask(mixed(uint64(class)<<askBits|uint64(q)) >> askBits) }
+func (q question) of(class ask) ask {
+	return ask(namehash.Mixed(uint64(class)<<askBits|uint64(q)) >> askBits)
+}
 
 func (class ask) member(kind symbols.MemberKind, name string) ask {
 	return class.memberHashed(hashMember(kind, name))
@@ -220,7 +223,7 @@ type namedClass struct {
 }
 
 func (c *classesByPlace) of(name string) *namedClass {
-	at := uint64(uintptr(unsafe.Pointer(unsafe.StringData(name)))) * nameHashFactor //nolint:gosec // the address only chooses a place
+	at := uint64(uintptr(unsafe.Pointer(unsafe.StringData(name)))) * namehash.Factor //nolint:gosec // the address only chooses a place
 	return &c[at>>(keyBits-recentClassBits)]
 }
 
@@ -261,7 +264,7 @@ func (a *asker) noteAll(asks *Asks) {
 		return
 	}
 	both := uint64(a.keeps.id)<<askBits | uint64(asks.id)
-	held := &a.merged[both*nameHashFactor>>(keyBits-recentMergedBits)]
+	held := &a.merged[both*namehash.Factor>>(keyBits-recentMergedBits)]
 	if held.Load() == both {
 		return
 	}
@@ -277,7 +280,7 @@ func (a *asker) noteAll(asks *Asks) {
 }
 
 func (a *asker) keep(k ask) {
-	key := (uint64(a.keeps.id)<<askBits | uint64(k)) * nameHashFactor
+	key := (uint64(a.keeps.id)<<askBits | uint64(k)) * namehash.Factor
 	if held := &a.noted[key>>(keyBits-recentBits)]; held.Load() != key {
 		held.Store(key)
 		a.keeps.add(k)

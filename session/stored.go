@@ -309,6 +309,7 @@ type restoredFiles struct {
 	asked    []storedSupply
 	supplied map[string]storedSupply
 	order    []uint32
+	places   project.Places
 }
 
 func restoreFiles(r *restoring, names []string, version token.Version) (*restoredFiles, error) {
@@ -343,7 +344,11 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 			supplied[token.ToLowerASCII(names[of.class])] = of
 		}
 	}
-	return &restoredFiles{names: names, all: files, versions: versions, broken: broken, asked: asked, supplied: supplied, order: restore[uint32](r)}, nil
+	restored := &restoredFiles{names: names, all: files, versions: versions, broken: broken, asked: asked, supplied: supplied, order: restore[uint32](r)}
+	for i := range restored.places {
+		restored.places[i] = r.bytes()
+	}
+	return restored, nil
 }
 
 func (f *restoredFiles) find() {
@@ -396,12 +401,16 @@ func (f *restoredFiles) supplyAgain(s *Session, by additions) bool {
 }
 
 func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
-	index.Reserve(len(f.all))
+	index.Restore(func(yield func(string, *symbols.Table) bool) {
+		for i, of := range f.all {
+			if !yield(f.names[of.path], f.versions[i].Table) {
+				return
+			}
+		}
+	}, len(f.all), f.places)
 	codebase.Reserve(len(f.all))
 	for i, of := range f.all {
-		path := f.names[of.path]
-		index.Set(path, f.versions[i].Table)
-		codebase.Set(path, f.versions[i].Scan)
+		codebase.Set(f.names[of.path], f.versions[i].Scan)
 	}
 }
 

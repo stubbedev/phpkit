@@ -59,6 +59,8 @@ cache can keep them there with `codex.EncodeBuiltins` and pass what
 `codex.DecodeBuiltins` reads back to `codex.NewWithBuiltins`. The symbol table
 that `project.New` builds of them is kept the same way, with
 `builtins.EncodeTable`, `builtins.DecodeTable` and `project.NewWithBuiltins`.
+What an index finds its declarations by is kept with `Index.Places`: an empty index
+that `Index.Restore` gives these and the files reads them in place.
 
 ```go
 dst := types.NewArena()
