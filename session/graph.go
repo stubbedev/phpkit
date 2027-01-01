@@ -103,13 +103,21 @@ type OpenEnd struct {
 type Walk struct {
 	Steps []Step
 	Open  []OpenEnd
-	at    map[Code]int
-	g     *Graph
+	// at has the places of the steps by the number of their code.
+	at map[uint32]int
+	g  *Graph
 }
 
 // Reached gives the step that reaches code.
 func (w Walk) Reached(c Code) (step int, ok bool) {
-	step, ok = w.at[c]
+	if len(w.Steps) == 0 {
+		return 0, false
+	}
+	of, known := w.g.codes.find(c)
+	if !known {
+		return 0, false
+	}
+	step, ok = w.at[of]
 	return step, ok
 }
 
@@ -200,10 +208,10 @@ func (w Walk) Way(step int) (way []int) {
 // is taken as installed: an object is of a class that it declares, and a call on one of another
 // class is Open. The error is that of ctx, which ends the walk; the graph can be asked again.
 func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
-	w := Walk{at: map[Code]int{}, g: g}
-	fanned := map[*fan]struct{}{}
+	w := Walk{at: map[uint32]int{}, g: g}
+	fanned := map[uint32]struct{}{}
 	for _, e := range entries {
-		w.reach(e, len(w.Steps), 0)
+		w.reach(g.codes.number(e), len(w.Steps), 0)
 	}
 	for from := 0; from < len(w.Steps); {
 		level := len(w.Steps)
@@ -216,34 +224,36 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 		for ; from < level; from++ {
 			step := w.Steps[from]
 			for id := range g.from(step.Code) {
-				e := g.edge(id)
-				switch _, done := fanned[e.fan]; {
-				case e.isOpen():
-					w.Open = append(w.Open, OpenEnd{By: from, Node: e.node, Use: e.open})
-				case e.fan == nil:
+				switch e := g.edges.at(id); e.end {
+				case endOpen:
+					w.Open = append(w.Open, OpenEnd{By: from, Node: e.node, Use: g.uses.all[e.to]})
+				case endCode:
 					w.reach(e.to, from, e.node)
-				case !done:
-					fanned[e.fan] = struct{}{}
-					for _, to := range e.fan.members {
-						w.reach(g.codes.at(to.code), from, e.node)
+				case endFan:
+					if _, done := fanned[e.to]; done {
+						continue
+					}
+					fanned[e.to] = struct{}{}
+					for _, to := range g.fans.all[e.to].members {
+						w.reach(to.code, from, e.node)
 					}
 				}
 			}
 			if step.Symbol.Class != token.TextNone {
-				w.reach(Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path}, from, 0)
+				w.reach(g.codes.number(Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path}), from, 0)
 			}
 			if step.Path != builtins.Path {
-				w.reach(Code{Path: step.Path}, from, 0)
+				w.reach(g.codes.number(Code{Path: step.Path}), from, 0)
 			}
 		}
 	}
 	return w, nil
 }
 
-func (w *Walk) reach(c Code, by int, node ast.NodeID) {
-	if _, known := w.at[c]; !known {
-		w.at[c] = len(w.Steps)
-		w.Steps = append(w.Steps, Step{Code: c, By: by, Node: node})
+func (w *Walk) reach(of uint32, by int, node ast.NodeID) {
+	if _, known := w.at[of]; !known {
+		w.at[of] = len(w.Steps)
+		w.Steps = append(w.Steps, Step{Code: w.g.codes.at(of), By: by, Node: node})
 	}
 }
 
