@@ -64,7 +64,7 @@ func (k Kind) Within() bool { return k == Macro || k == Block }
 // Add takes a name and where a file gives it, which is nowhere for one that the whole file has.
 type Add func(name string, at ast.Span)
 
-// Code finds names in the PHP files of a project.
+// Code finds names in the PHP files of a project, in several of them at once.
 type Code struct {
 	Kind Kind
 	// In tells whether a file may give names, by its path and text.

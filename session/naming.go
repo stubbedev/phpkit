@@ -17,6 +17,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/cursor"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
 	"github.com/stubbedev/phpkit/plugins/naming"
@@ -266,8 +267,10 @@ type gathering []sourceNames
 func (s *Session) gathered(kind naming.Kind, packaged bool) (all gathering, err error) {
 	n := s.names
 	if slices.ContainsFunc(n.Code, func(c naming.Code) bool { return c.Kind == kind }) {
-		for _, id := range s.at {
-			for _, of := range n.ofCode(&s.files[id]) {
+		paths := s.sorted()
+		s.readCode(paths)
+		for _, path := range paths {
+			for _, of := range n.code[hostfs.Key(path)].sources {
 				if of.kind == kind {
 					all = append(all, of)
 				}
@@ -291,6 +294,25 @@ func (s *Session) gathered(kind naming.Kind, packaged bool) (all gathering, err 
 		}
 	}
 	return all, nil
+}
+
+// readCode reads on all cores what those files give that were not read yet. Its caller has the locks.
+func (s *Session) readCode(paths []string) {
+	n := s.names
+	var unread []*file
+	for _, path := range paths {
+		if _, known := n.code[hostfs.Key(path)]; !known {
+			unread = append(unread, &s.files[s.at[hostfs.Key(path)]])
+		}
+	}
+	read := make([]fileNames, len(unread))
+	parallel.For(len(unread), searchGrain, func(int) func(int) {
+		var room []byte
+		return func(i int) { read[i] = n.inCode(unread[i], unread[i].body.into(&room)) }
+	})
+	for i, f := range unread {
+		n.code[hostfs.Key(f.path)] = read[i]
+	}
 }
 
 // prefixes gives those that the names of a file have by the files that include it, or none if nothing does.
@@ -365,16 +387,22 @@ func (s *Session) NamesGivenAt(path string, offset uint32) ([]Name, error) {
 
 func holds(at ast.Span, offset uint32) bool { return at.Start <= offset && offset < at.End }
 
-// ofCode reads the names that a file of the session gives. Its holder has the locks.
+// ofCode gives the names that a file of the session gives. Its caller has the locks.
 func (n *frameworkNames) ofCode(f *file) []sourceNames {
 	key := hostfs.Key(f.path)
 	found, known := n.code[key]
-	if known {
-		return found.sources
+	if !known {
+		found = n.inCode(f, f.body.text())
+		n.code[key] = found
 	}
+	return found.sources
+}
+
+// inCode reads the names that a file with this text gives.
+func (n *frameworkNames) inCode(f *file, text string) (found fileNames) {
 	var opened *phpfile.File
 	for _, source := range n.Code {
-		if !source.In(f.path, f.body.text()) {
+		if !source.In(f.path, text) {
 			continue
 		}
 		if opened == nil {
@@ -403,8 +431,7 @@ func (n *frameworkNames) ofCode(f *file) []sourceNames {
 		}
 		found.sources = append(found.sources, of)
 	}
-	n.code[key] = found
-	return found.sources
+	return found
 }
 
 func (of *sourceNames) add(name string, at ast.Span) {
