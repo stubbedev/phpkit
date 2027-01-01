@@ -18,7 +18,7 @@ import (
 type file struct {
 	path string
 	scan *codex.File
-	asks *codex.Asks
+	asks analyzer.FileAsks
 	body *body
 }
 

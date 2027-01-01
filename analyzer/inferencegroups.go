@@ -340,11 +340,11 @@ func (a *Analyzer) makeInference(needed neededInference, r *groupReading, before
 	defer reader.infersFrom(needed.file())()
 	if needed.body.ok {
 		in := a.inferredInput(needed.body.file())
-		defer a.notingIn(in.Asks)()
+		defer a.notingIn(in.Asks[Inference])()
 		return reader.inferBody(needed.body, in, before, change)
 	}
 	inputs := a.classInputs(needed.class)
-	defer a.notingIn(inputs[0].Asks)()
+	defer a.notingIn(inputs[0].Asks[Inference])()
 	return reader.inferClass(needed.class, inputs, before)
 }
 

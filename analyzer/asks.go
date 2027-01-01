@@ -67,6 +67,24 @@ const (
 	Inference
 )
 
+// FileAsks are where to keep what the code of a file asks the codebase for, if anywhere, apart for each Asker.
+type FileAsks [Inference + 1]*codex.Asks
+
+// NewFileAsks gives asks for a file that did not ask for anything.
+func NewFileAsks() (asks FileAsks) {
+	for asker := range asks {
+		asks[asker] = codex.NewAsks()
+	}
+	return asks
+}
+
+// Settle is codex.Asks.Settle for what each asked.
+func (f *FileAsks) Settle() {
+	for _, asks := range f {
+		asks.Settle()
+	}
+}
+
 // Asked tells that a part of the file By rests on what another file is asked for.
 type Asked struct {
 	By, Of string
@@ -84,7 +102,7 @@ type fileAsk struct {
 // is analysed. Own are where to keep what that file asks the codebase for, and by is what
 // asks, also while it reads the bodies of others.
 type asks struct {
-	own   *codex.Asks
+	own   FileAsks
 	tell  func(Asked)
 	told  map[fileAsk]struct{}
 	by    *codex.File

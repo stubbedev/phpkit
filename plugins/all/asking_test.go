@@ -30,7 +30,7 @@ type asking struct {
 func (a asking) asks(paths []string) map[string]map[uint32]struct{} {
 	inputs := make(map[string]analyzer.Input, len(a.files))
 	for path, seen := range a.files {
-		inputs[path] = analyzer.Input{Tree: seen.Tree, Src: seen.Src, Names: seen.Names, Scan: seen.Scan, Asks: codex.NewAsks()}
+		inputs[path] = analyzer.Input{Tree: seen.Tree, Src: seen.Src, Names: seen.Names, Scan: seen.Scan, Asks: analyzer.NewFileAsks()}
 	}
 	cfg := a.config
 	cfg.Extended, cfg.Inferences = codex.NewAsks(), analyzer.NewInferences()
@@ -41,7 +41,7 @@ func (a asking) asks(paths []string) map[string]map[uint32]struct{} {
 	noted := make(map[string]map[uint32]struct{}, len(paths))
 	for _, path := range paths {
 		by.Inspect(inputs[path], types.NewArena())
-		noted[path] = asksOf(cfg.Extended, inputs[path].Asks)
+		noted[path] = asksOf(cfg.Extended, inputs[path].Asks[analyzer.Analysis])
 	}
 	return noted
 }

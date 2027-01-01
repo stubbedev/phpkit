@@ -52,11 +52,11 @@ src/Base.php gives : src/Base.php src/Heir.php src/follows.php
 src/Base.php takes $this->checks($value);: src/Base.php src/Heir.php src/follows.php src/passes.php
 src/Base.php takes : src/Base.php src/Heir.php src/follows.php src/passes.php
 src/Base.php takes Later::needs($value);: src/Base.php src/Heir.php src/follows.php src/passes.php
-src/Later.php file class Later { public static function needs($value): void { \intdiv($value, 1); } }: src/Base.php src/Heir.php src/Later.php src/follows.php src/passes.php
-src/Later.php file : src/Base.php src/Heir.php src/Later.php src/follows.php src/passes.php
+src/Later.php file class Later { public static function needs($value): void { \intdiv($value, 1); } }: src/Base.php src/Later.php src/passes.php
+src/Later.php file : src/Base.php src/Later.php src/passes.php
 src/Base.php takes Helper::later($value);: src/Base.php src/Heir.php src/follows.php
-src/Helper.php later public static function later($value): void { \intdiv($value, 1); }: src/Base.php src/Heir.php src/Helper.php src/follows.php src/passes.php src/repeats.php
-src/Helper.php later : src/Base.php src/Heir.php src/Helper.php src/follows.php src/passes.php
+src/Helper.php later public static function later($value): void { \intdiv($value, 1); }: src/Base.php src/Helper.php src/passes.php src/repeats.php
+src/Helper.php later : src/Base.php src/Helper.php src/passes.php
 src/Base.php takes : src/Base.php src/Heir.php src/follows.php src/passes.php
 src/Base.php runs Helper::made();: src/Base.php src/Heir.php src/follows.php src/reads.php
 src/Helper.php resets Base::$name = null;: src/Base.php src/Helper.php
@@ -77,7 +77,7 @@ src/Base.php taken Helper::resets();: src/Base.php src/Heir.php src/calls.php sr
 src/Helper.php resets exit;: src/Base.php src/Heir.php src/Helper.php src/calls.php src/follows.php
 src/Helper.php resets : src/Base.php src/Heir.php src/Helper.php src/calls.php src/follows.php
 src/Base.php other return Helper::made();: src/Base.php src/Heir.php src/follows.php
-src/Base.php gives return self::other();: src/Base.php src/Heir.php src/follows.php src/passes.php
+src/Base.php gives return self::other();: src/Base.php src/Heir.php src/follows.php
 src/Base.php gives $added = 1; return self::other();: src/Base.php src/Heir.php src/follows.php
 src/Helper.php made return 'made';: src/Base.php src/Heir.php src/Helper.php src/follows.php
 src/Helper.php made : src/Base.php src/Heir.php src/Helper.php src/follows.php
@@ -114,10 +114,10 @@ src/Basket.php add $this->nobodys();: src/Basket.php src/Crate.php src/caught.ph
 src/Basket.php add throw new \LogicException();: src/Basket.php
 src/Basket.php add : src/Basket.php src/caught.php
 src/Basket.php repeats if ($times > 0) { $this->clears(); }: src/Basket.php src/Crate.php src/nameless.php src/turns.php
-src/Basket.php clears $this->repeats(0);: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php src/turns.php
-src/Basket.php clears $this->repeats(0); $this->names();: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php src/turns.php
-src/Basket.php clears $this->repeats(0); $this->empties();: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php src/turns.php
-src/Basket.php clears : src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php src/turns.php
+src/Basket.php clears $this->repeats(0);: src/Basket.php src/Crate.php src/nameless.php src/turns.php
+src/Basket.php clears $this->repeats(0); $this->names();: src/Basket.php src/Crate.php src/nameless.php src/turns.php
+src/Basket.php clears $this->repeats(0); $this->empties();: src/Basket.php src/Crate.php src/nameless.php src/turns.php
+src/Basket.php clears : src/Basket.php src/Crate.php src/nameless.php src/turns.php
 src/Basket.php repeats : src/Basket.php src/Crate.php src/nameless.php src/turns.php
 src/Basket.php add $this->nobodys();: src/Basket.php
 src/Basket.php add $this->steps();: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
@@ -127,8 +127,8 @@ src/Basket.php add \sort($this->items); $this->names();: src/Basket.php src/caug
 src/Basket.php add $this->label = $item;: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
 src/Basket.php add $this->label = $item; $this->names();: src/Basket.php src/caught.php src/crates.php src/labels.php src/nameless.php
 src/Basket.php add $this->label = $item; $this->clears();: src/Basket.php src/caught.php src/crates.php src/labels.php src/nameless.php
-src/Basket.php clears $this->label = null;: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php src/turns.php
-src/Basket.php clears : src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php src/turns.php
+src/Basket.php clears $this->label = null;: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
+src/Basket.php clears : src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
 src/Basket.php add : src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
 src/Basket.php add $this->packs();: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
 src/Basket.php add taken($this);: src/Basket.php src/Crate.php src/caught.php src/crates.php src/labels.php src/nameless.php
@@ -145,5 +145,5 @@ src/part1.php part $added = 1; src/part2.php part $added = 1; src/part3.php part
 src/part1.php part $added = 2; src/part2.php part $added = 2; src/part3.php part $added = 2; src/part4.php part $added = 2; src/part5.php part $added = 2; src/part6.php part $added = 2; src/part7.php part $added = 2; src/part8.php part $added = 2; src/part9.php part $added = 2; src/part10.php part \intdiv($value, 1);: src/part1.php src/part10.php src/part2.php src/part3.php src/part4.php src/part5.php src/part6.php src/part7.php src/part8.php src/part9.php src/parts.php
 src/part1.php part  src/part2.php part  src/part3.php part  src/part4.php part  src/part5.php part  src/part6.php part  src/part7.php part  src/part8.php part  src/part9.php part  src/part10.php part : src/part1.php src/part10.php src/part2.php src/part3.php src/part4.php src/part5.php src/part6.php src/part7.php src/part8.php src/part9.php src/parts.php
 src/part1.php part $added = 1; src/Basket.php add $added = 1; src/Shelf.php holds $added = 1; src/sized.php sized $added = 1;: src/Basket.php src/Shelf.php src/part1.php src/shelves.php src/sized.php
-src/part1.php part Helper::needs($value); src/Helper.php needs \intdiv($value, 1); src/Basket.php add $this->names(); src/Basket.php names $this->label = null;: src/Base.php src/Basket.php src/Crate.php src/Heir.php src/Helper.php src/calls.php src/caught.php src/crates.php src/follows.php src/labels.php src/nameless.php src/part1.php src/parts.php src/turns.php
-src/part1.php part  src/Helper.php needs $added = 1; src/Basket.php add  src/Basket.php names  src/Shelf.php holds  src/sized.php sized : src/Base.php src/Basket.php src/Crate.php src/Heir.php src/Helper.php src/Shelf.php src/calls.php src/caught.php src/crates.php src/follows.php src/labels.php src/nameless.php src/part1.php src/parts.php src/shelves.php src/sized.php src/turns.php
+src/part1.php part Helper::needs($value); src/Helper.php needs \intdiv($value, 1); src/Basket.php add $this->names(); src/Basket.php names $this->label = null;: src/Base.php src/Basket.php src/Crate.php src/Heir.php src/Helper.php src/caught.php src/crates.php src/follows.php src/labels.php src/nameless.php src/part1.php src/parts.php
+src/part1.php part  src/Helper.php needs $added = 1; src/Basket.php add  src/Basket.php names  src/Shelf.php holds  src/sized.php sized : src/Base.php src/Basket.php src/Crate.php src/Heir.php src/Helper.php src/Shelf.php src/caught.php src/crates.php src/follows.php src/labels.php src/nameless.php src/part1.php src/parts.php src/shelves.php src/sized.php

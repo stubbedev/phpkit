@@ -120,7 +120,7 @@ src/functions.php doubled => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/func
 src/functions.php doubled => { return priced(1); }: src/functions.php src/refund.php src/report.php
 src/functions.php doubled => { $this->amount = null; return $this; }: src/functions.php src/refund.php src/report.php
 src/functions.php restored: src/functions.php src/refund.php src/report.php
-src/functions.php removed: src/refund.php src/report.php
+src/functions.php removed: src/handed.php src/refund.php src/report.php
 src/functions.php added: src/functions.php src/refund.php src/report.php
 src/handed.php restored: src/handed.php
 src/handed.php removed: 

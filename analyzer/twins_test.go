@@ -114,7 +114,7 @@ func standIns(t *testing.T, project, trait string, extend analyzer.Extensions) (
 	each.AnalyseEachTwin()
 	got, want = codex.NewAsks(), codex.NewAsks()
 	shared, whole := f.Input(), f.Input()
-	shared.Asks, whole.Asks = got, want
+	shared.Asks, whole.Asks = analyzer.FileAsks{got, got}, analyzer.FileAsks{want, want}
 	given, wanted := twinIssueLines(sharing.File(shared)), twinIssueLines(each.File(whole))
 	if !slices.Equal(given, wanted) {
 		t.Errorf(errTwinsDiffer, trait, strings.Join(given, token.TextNewline), strings.Join(wanted, token.TextNewline))

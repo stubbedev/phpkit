@@ -192,7 +192,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		paths[i] = path
 		is := declared[of.path]
 		held[i].packed, held[i].broken, held[i].template, held[i].in = packedText{cut(&texts, of.packed), of.length}, files.broken[is], of.is.has(isTemplate), s.templates
-		s.hold(file{path: path, scan: files.versions[is].Scan, asks: asks.next(of.shared, of.asks), body: &held[i]})
+		s.hold(file{path: path, scan: files.versions[is].Scan, asks: asks.ofFile(of.asks), body: &held[i]})
 		key := hostfs.Key(path)
 		if of.is.has(namesNone) {
 			s.names.code[key] = fileNames{}

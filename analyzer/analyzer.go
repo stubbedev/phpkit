@@ -22,8 +22,7 @@ type Input struct {
 	Src   string
 	Names *names.Table
 	Scan  *codex.File
-	// Asks are where to keep what the code of the file asks the codebase for, if anywhere.
-	Asks *codex.Asks
+	Asks  FileAsks
 	// Passed are variables that all known callers of a template pass to it.
 	Passed []Variable
 	// Unsettled are the names of variables that some caller of a template passes to it, and of which
@@ -494,7 +493,7 @@ func (a *Analyzer) begin(in Input) {
 	if !a.infers() {
 		a.asks.by, a.asks.asker = in.Scan, Analysis
 	}
-	a.noteIn(in.Asks)
+	a.noteIn(in.Asks[a.asks.asker])
 	a.anonymous = a.anonymous[:0]
 	a.holdsConstants, a.checksResources = false, false
 	a.links.entries = a.links.entries[:0]

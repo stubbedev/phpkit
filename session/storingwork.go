@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
@@ -18,11 +19,14 @@ import (
 type (
 	storedBody struct {
 		path uint32
-		// asks are how many it asked itself, shared how many asks it has with others, and packed how many bytes its text of
-		// the length is packed in.
-		asks, shared, packed, length uint32
-		is                           bodyFacts
+		// asks are those of each analyzer.Asker, and packed tells how many bytes the text of the length is packed in.
+		asks           [len(analyzer.FileAsks{})]storedAsks
+		packed, length uint32
+		is             bodyFacts
 	}
+
+	// storedAsks tells how many asks somebody has alone, and how many of those that others have too.
+	storedAsks struct{ own, shared uint32 }
 
 	storedAnswer struct{ class, property, is uint32 }
 
@@ -232,6 +236,13 @@ func restoreAsks(r *restoring) *restoredAsks {
 	return a
 }
 
+func (a *restoredAsks) ofFile(stored [len(analyzer.FileAsks{})]storedAsks) (asks analyzer.FileAsks) {
+	for asker, of := range stored {
+		asks[asker] = a.next(of.shared, of.own)
+	}
+	return asks
+}
+
 func (a *restoredAsks) next(shared, own uint32) *codex.Asks {
 	of := cut(&a.of, shared)
 	if len(of) == 0 {
@@ -304,14 +315,18 @@ func (g *Graph) work() *work {
 	paths := s.sorted()
 	places := make([]uint32, len(s.files))
 	w.bodies, w.texts = make([]storedBody, len(paths)), make([]packedText, len(paths))
-	asked := make([]*codex.Asks, len(paths))
+	asked := make([]*codex.Asks, 0, len(paths)*len(analyzer.FileAsks{}))
 	parallel.For(len(paths), decodingGrain, func(int) func(int) {
 		return func(i int) {
 			f := &s.files[s.at[hostfs.Key(paths[i])]]
 			f.asks.Settle()
-			asked[i], w.texts[i] = f.asks, f.body.packed
+			w.texts[i] = f.body.packed
 		}
 	})
+	for _, path := range paths {
+		asks := s.files[s.at[hostfs.Key(path)]].asks
+		asked = append(asked, asks[:]...)
+	}
 	w.asks = sharingOf(asked...)
 	needing := map[string]struct{}{}
 	for _, path := range s.needing() {
@@ -321,7 +336,11 @@ func (g *Graph) work() *work {
 		key := hostfs.Key(path)
 		id := s.at[key]
 		places[id] = uint32(i)
-		one := storedBody{path: names.number(path), asks: uint32(len(w.asks.own[i])), shared: uint32(len(w.asks.of[i])), packed: uint32(len(w.texts[i].data)), length: w.texts[i].length}
+		one := storedBody{path: names.number(path), packed: uint32(len(w.texts[i].data)), length: w.texts[i].length}
+		for asker := range one.asks {
+			at := i*len(one.asks) + asker
+			one.asks[asker] = storedAsks{own: uint32(len(w.asks.own[at])), shared: uint32(len(w.asks.of[at]))}
+		}
 		if s.files[id].body.template {
 			one.is |= isTemplate
 		}

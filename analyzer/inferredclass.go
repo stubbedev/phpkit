@@ -408,7 +408,7 @@ func (r *classReader) follow(i int) {
 	r.nested++
 	r.a = outer.inferred.shared.borrow(outer)
 	r.a.inferred = outer.inferred.within(r)
-	resume, done := outer.notingIn(r.bodies[i].in.Asks), r.a.infersFrom(outer.asks.by)
+	resume, done := outer.notingIn(r.bodies[i].in.Asks[Inference]), r.a.infersFrom(outer.asks.by)
 	r.evaluate(i)
 	done()
 	resume()

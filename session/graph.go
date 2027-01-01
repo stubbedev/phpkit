@@ -327,10 +327,10 @@ func (g *Graph) reading(path string, use func(in *codex.Codebase)) {
 		if !held {
 			view = g.s.codebase.View(nil)
 		}
-		view.Keep(f.asks)
+		view.Keep(f.asks[analyzer.Analysis])
 		use(view)
 		view.Keep(nil)
-		f.asks.Settle()
+		f.asks[analyzer.Analysis].Settle()
 		g.views.Put(view)
 	})
 }

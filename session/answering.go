@@ -70,7 +70,7 @@ func (a *answering) before(revisions []*revision, stays func(by uint32) bool) {
 
 func (a *answered) answers(l *learned, version func(codex.Rewritten) codex.Member, asked func(analyzer.Asked)) []analyzer.BodyAnswers {
 	l.asked = codex.NewAsks()
-	a.in.Asks, a.s.answering = l.asked, asked
+	a.in.Asks, a.s.answering = analyzer.FileAsks{l.asked, l.asked}, asked
 	defer func() { a.s.answering = nil }()
 	by := a.s.pool.take()
 	defer a.s.pool.put(by)
@@ -110,7 +110,7 @@ func (a *answered) restOn(files map[analyzer.Ask][]uint32) {
 		l := &a.asks[i]
 		for _, id := range files[l.ask] {
 			f := &a.s.files[id]
-			f.asks.Add(l.asked)
+			f.asks[analyzer.Analysis].Add(l.asked)
 			for _, asked := range l.told {
 				a.s.keepAsk(&a.s.asked.by[asked.Asker][asked.Ask], f.path, asked.Of)
 			}

@@ -108,7 +108,7 @@ func (a *Analyzer) followWith(chain *bodyChain, key followedKey, d declared) fol
 	in := a.inferredInput(d.member.File())
 	reader := a.borrowFollower()
 	defer a.giveFollowerBack(reader)
-	defer a.notingIn(in.Asks)()
+	defer a.notingIn(in.Asks[Inference])()
 	chain.open = append(chain.open, key)
 	reader.following = chain
 	defer reader.infersFrom(d.member.File())()

@@ -171,6 +171,9 @@ func (r *reach) add(id uint32) {
 	}
 }
 
+// asksOf gives what an asker of a file asked the codebase for.
+type asksOf func(id uint32, asker analyzer.Asker) *codex.Asks
+
 // renewal is what rests on a change: the files whose bodies are others now, those of which
 // something else may be inferred, and those in which something else may be found.
 type renewal struct {
@@ -209,22 +212,23 @@ func (r *renewal) infers(s *Session, path string) bool {
 	return held && renewed
 }
 
-func (r *renewal) concerned(of uint32, question analyzer.Ask, asks func(id uint32) *codex.Asks) func(by uint32) bool {
+// concerned tells which files a change of the bodies of a file concerns that an asker asked the question of it for.
+func (r *renewal) concerned(of uint32, asker analyzer.Asker, question analyzer.Ask, asks asksOf) func(by uint32) bool {
 	changed := r.changed[of]
 	bodies := changed.Read
 	if question.RestsOnWork() {
 		bodies = changed.Done[codex.BodyEffects]
 	}
-	return func(by uint32) bool { return bodies.Concerns(asks(by)) }
+	return func(by uint32) bool { return bodies.Concerns(asks(by, asker)) }
 }
 
 // inferOn adds the files of which something else may be inferred as they rest on what the renewal has: on the bodies that
 // changed, and on what is inferred from others, which rests on more in turn.
-func (a *askedFor) inferOn(r *renewal, asks func(id uint32) *codex.Asks) {
+func (a *askedFor) inferOn(r *renewal, asks asksOf) {
 	inference := &a.by[analyzer.Inference]
 	for _, of := range r.bodies.files {
 		for question := analyzer.AskBody; question < analyzer.AskInferred; question++ {
-			inference[question].addConcerned(&r.inferred, of, r.concerned(of, question, asks))
+			inference[question].addConcerned(&r.inferred, of, r.concerned(of, analyzer.Inference, question, asks))
 		}
 	}
 	for at := 0; at < len(r.inferred.files); {
@@ -244,13 +248,13 @@ func (a *askedFor) inferOn(r *renewal, asks func(id uint32) *codex.Asks) {
 // all of that asked. An analysis follows the bodies that it reads itself, so it rests on those alone and on what is inferred
 // from others. Alike has what may be learned otherwise from the bodies of a file, by its place and the question. The files
 // that rest on these bodies and learn the same are given, by both too.
-func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, alike map[uint32]map[analyzer.Ask]codex.Changed) map[uint32]map[analyzer.Ask][]uint32 {
+func (a *askedFor) analyseOn(r *renewal, asks asksOf, alike map[uint32]map[analyzer.Ask]codex.Changed) map[uint32]map[analyzer.Ask][]uint32 {
 	left := make(map[uint32]map[analyzer.Ask][]uint32, len(alike))
 	inference, analysis := &a.by[analyzer.Inference], &a.by[analyzer.Analysis]
 	for _, of := range r.bodies.files {
 		analysis[analyzer.AskBodies].addAsking(&r.analysed, of)
 		for question := analyzer.AskBody; question < analyzer.AskInferred; question++ {
-			concerned := r.concerned(of, question, asks)
+			concerned := r.concerned(of, analyzer.Analysis, question, asks)
 			learned, known := alike[of][question]
 			if !known || r.whole(of) {
 				analysis[question].addConcerned(&r.analysed, of, concerned)
@@ -259,7 +263,7 @@ func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, alike
 			for by := range analysis[question].asking(of) {
 				switch {
 				case !concerned(by):
-				case learned.Concerns(asks(by)):
+				case learned.Concerns(asks(by, analyzer.Analysis)):
 					r.analysed.add(by)
 				default:
 					if left[of] == nil {
@@ -297,9 +301,10 @@ func (a *askedFor) forgetAnalyses(files map[uint32]struct{}) {
 }
 
 // restOnWork adds what rests on a part of what the bodies of a file do that do something else.
-func (a *askedFor) restOnWork(r *renewal, of uint32, part codex.BodyPart, concerned func(by uint32) bool) {
-	a.by[analyzer.Inference][analyzer.AskPart(part)].addConcerned(&r.inferred, of, concerned)
-	a.by[analyzer.Analysis][analyzer.AskPart(part)].addConcerned(&r.analysed, of, concerned)
+func (a *askedFor) restOnWork(r *renewal, of uint32, part codex.BodyPart, does codex.Changed, asks asksOf) {
+	for asker, to := range [...]*reach{analyzer.Analysis: &r.analysed, analyzer.Inference: &r.inferred} {
+		a.by[asker][analyzer.AskPart(part)].addConcerned(to, of, func(by uint32) bool { return does.Concerns(asks(by, analyzer.Asker(asker))) })
+	}
 }
 
 func everyAsker(uint32) bool { return true }
@@ -473,8 +478,8 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 		return done
 	}
 	r, nothing := newRenewal(), codex.NewAsks()
-	asks := func(id uint32) *codex.Asks {
-		if asks := s.files[id].asks; asks != nil {
+	asks := func(id uint32, asker analyzer.Asker) *codex.Asks {
+		if asks := s.files[id].asks[asker]; asks != nil {
 			return asks
 		}
 		return nothing
@@ -487,7 +492,7 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 			}
 			r.changesIn(v.place, bodies)
 			for part, done := range bodies.Done {
-				s.asked.restOnWork(r, v.place, codex.BodyPart(part), func(by uint32) bool { return done.Concerns(asks(by)) })
+				s.asked.restOnWork(r, v.place, codex.BodyPart(part), done, asks)
 			}
 		}
 		if id, held := s.at[hostfs.Key(v.path)]; held && (!v.held || id != v.place) {
@@ -500,8 +505,11 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 		}
 	}
 	for _, id := range s.at {
-		if declared.Concerns(s.files[id].asks) {
+		switch of := &s.files[id].asks; {
+		case declared.Concerns(of[analyzer.Inference]):
 			r.rests(id)
+		case declared.Concerns(of[analyzer.Analysis]):
+			r.analysed.add(id)
 		}
 	}
 	s.asked.inferOn(r, asks)
@@ -524,11 +532,13 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 	return done
 }
 
-// asksAnew lets go of what the renewed files asked. That is kept while a part of a file still rests on it.
+// asksAnew lets go of what the renewed files asked.
 func (s *Session) asksAnew(r *renewal) {
-	for _, id := range r.analysed.files {
-		if _, both := r.inferred.seen[id]; both && s.files[id].asks != nil {
-			s.files[id].asks.Forget()
+	for asker, renewed := range [...][]uint32{analyzer.Analysis: r.analysed.files, analyzer.Inference: r.inferred.files} {
+		for _, id := range renewed {
+			if asks := s.files[id].asks[asker]; asks != nil {
+				asks.Forget()
+			}
 		}
 	}
 }
@@ -537,7 +547,7 @@ func (s *Session) asksAnew(r *renewal) {
 func (s *Session) filesOf(r *renewal) []string {
 	paths := make([]string, 0, len(r.analysed.files))
 	for _, id := range r.analysed.files {
-		if f := &s.files[id]; f.asks != nil {
+		if f := &s.files[id]; f.asks[analyzer.Analysis] != nil {
 			paths = append(paths, f.path)
 		}
 	}

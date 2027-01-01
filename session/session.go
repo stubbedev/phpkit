@@ -362,7 +362,7 @@ func (s *Session) set(path string, read scanned) (classes []string) {
 		return classes
 	}
 	s.forget(path)
-	s.hold(file{path: path, scan: read.Scan, asks: codex.NewAsks(), body: read.body})
+	s.hold(file{path: path, scan: read.Scan, asks: analyzer.NewFileAsks(), body: read.body})
 	return classes
 }
 
@@ -678,7 +678,7 @@ func (s *Session) inspect(path string, of *attended, with func() *analyzers, by 
 		if err != nil {
 			return Inspection{}, fmt.Errorf(errInspect, path, err)
 		}
-		read.Asks = codex.NewAsks()
+		read.Asks = analyzer.NewFileAsks()
 		s.gate.read()
 		defer s.gate.leave()
 		// No analyzer is lent for the file later, so what it uses is traced at once.
