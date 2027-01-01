@@ -250,7 +250,7 @@ func (s saying) gate(f *phpfile.File, method ast.Expr, args ast.ArgList) {
 	if !f.Is(method, resourceMethod) || given.Len() < 2 {
 		return
 	}
-	base := nameread.In(f, given.At(0).Value()).Then(nameread.Whole(keySeparator))
+	base := nameread.In(f, given.At(0).Value()).Then(naming.Whole(keySeparator))
 	if given.Len() > abilitiesAt {
 		if own, ok := ast.As[ast.Array](given.At(abilitiesAt).Value()); ok {
 			for _, item := range own.Items().All() {
@@ -262,7 +262,7 @@ func (s saying) gate(f *phpfile.File, method ast.Expr, args ast.ArgList) {
 		}
 	}
 	for _, ability := range list(resourceAbility) {
-		s.Name(base.Then(nameread.Whole(ability)), given.At(0).Value().Span())
+		s.Name(base.Then(naming.Whole(ability)), given.At(0).Value().Span())
 	}
 }
 

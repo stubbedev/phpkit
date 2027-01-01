@@ -11,4 +11,9 @@ class ItemController extends StorefrontController
     {
         return $this->renderStorefront('page.html.twig', ['item' => $item]);
     }
+
+    public function kinds(Item $item): object
+    {
+        return $this->renderStorefront('kinds.html.twig', ['item' => $item]);
+    }
 }

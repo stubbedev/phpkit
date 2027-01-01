@@ -1,0 +1,4 @@
+{% sw_include 'kind/' ~ item.label ~ '.html.twig' with {shown: item, title: 'a'} only %}
+{% sw_include "kind/#{item.label}.html.twig" with {shown: item, title: 'a', once: item} only %}
+{% sw_include 'kind/named.html.twig' with {shown: 5, count: 5} only %}
+{% sw_include item.label ~ '.html.twig' with {title: 5, shown: item} only %}

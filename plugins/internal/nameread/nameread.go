@@ -18,34 +18,6 @@ import (
 
 const separator = token.TextCurrentDir
 
-// Written is a name as far as the code tells it: all of it, or how it begins and ends.
-type Written struct {
-	naming.Pattern
-	Computed bool
-	// Class tells that a computed one is the name of a class.
-	Class bool
-}
-
-// Whole is a name that is known.
-func Whole(text string) Written {
-	return Written{Begins: text}
-}
-
-// Then gives the name with another one behind it.
-func (w Written) Then(next Written) Written {
-	w.Class, next.Class = false, false
-	switch {
-	case !w.Computed:
-		next.Begins = w.Begins + next.Begins
-		return next
-	case !next.Computed:
-		w.Ends += next.Begins
-	default:
-		w.Ends = next.Ends
-	}
-	return w
-}
-
 // Said collects the names that a file gives and what else it says of them.
 type Said struct {
 	Add    naming.Add
@@ -53,7 +25,7 @@ type Said struct {
 }
 
 // Name adds a name, or what is known of one that is computed. The names of classes are of no kind.
-func (s *Said) Name(w Written, at ast.Span) {
+func (s *Said) Name(w naming.Written, at ast.Span) {
 	if w.Class {
 		return
 	}
@@ -65,7 +37,7 @@ func (s *Said) Name(w Written, at ast.Span) {
 }
 
 // Names adds each name that an expression may be.
-func (s *Said) Names(all []Written, at ast.Span) {
+func (s *Said) Names(all []naming.Written, at ast.Span) {
 	for _, w := range all {
 		s.Name(w, at)
 	}
@@ -79,7 +51,7 @@ func (s *Said) Open(p naming.Pattern) {
 }
 
 // Above opens what is below a name.
-func (s *Said) Above(w Written) {
+func (s *Said) Above(w naming.Written) {
 	if !w.Computed {
 		w.Begins += separator
 	}
@@ -87,7 +59,7 @@ func (s *Said) Above(w Written) {
 }
 
 // Include has the names of another file, or of those in a directory, below a prefix.
-func (s *Said) Include(path string, prefix Written) {
+func (s *Said) Include(path string, prefix naming.Written) {
 	if prefix.Computed {
 		s.Open(naming.Pattern{Begins: prefix.Begins})
 		return

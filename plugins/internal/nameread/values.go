@@ -8,6 +8,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -38,7 +39,7 @@ var (
 	argumentSetters = strings.Fields(setsArguments)
 	// pure are the functions that go by nothing but the texts that they are given.
 	pure     = pureFunctions()
-	computed = Written{Computed: true}
+	computed = naming.Written{Computed: true}
 )
 
 func pureFunctions() consteval.Functions {
@@ -50,12 +51,12 @@ func pureFunctions() consteval.Functions {
 }
 
 // In reads what an expression says of a name. Of one that may be several, nothing is known.
-func In(f *phpfile.File, x ast.Expr) Written {
+func In(f *phpfile.File, x ast.Expr) naming.Written {
 	all := All(f, x)
 	first := all[0]
 	for _, w := range all[1:] {
 		if w != first {
-			first = Written{Computed: true, Class: first.Class && w.Class}
+			first = naming.Written{Computed: true, Class: first.Class && w.Class}
 		}
 	}
 	return first
@@ -63,13 +64,13 @@ func In(f *phpfile.File, x ast.Expr) Written {
 
 // All gives what an expression may be, at least one: by what its variables are set to around it, what a
 // loop goes through, the cases of an enum and what methods return. What is not known is Computed.
-func All(f *phpfile.File, x ast.Expr) []Written {
+func All(f *phpfile.File, x ast.Expr) []naming.Written {
 	steps := maxSteps
 	return distinct(reader{File: f, steps: &steps}.values(x))
 }
 
-func distinct(all []value) []Written {
-	found := make([]Written, 0, len(all))
+func distinct(all []value) []naming.Written {
+	found := make([]naming.Written, 0, len(all))
 	for _, v := range all {
 		if !slices.Contains(found, v.Written) {
 			found = append(found, v.Written)
@@ -83,7 +84,7 @@ type enumCase struct{ class, name string }
 
 // value is what an expression may be: a string, or the case of an enum.
 type value struct {
-	Written
+	naming.Written
 	of enumCase
 }
 
@@ -104,7 +105,7 @@ func unknown() []value { return []value{{Written: computed}} }
 
 func className() []value { return []value{{Computed: true, Class: true}} }
 
-func whole(text string) value { return value{Written: Whole(text)} }
+func whole(text string) value { return value{Written: naming.Whole(text)} }
 
 func (r reader) values(x ast.Expr) []value {
 	*r.steps--
@@ -113,7 +114,7 @@ func (r reader) values(x ast.Expr) []value {
 	}
 	if of, ok := r.caseOf(x); ok {
 		text, _ := r.Text(x)
-		return []value{{Written: Whole(text), of: of}}
+		return []value{{Written: naming.Whole(text), of: of}}
 	}
 	if text, ok := r.Text(x); ok {
 		return []value{whole(text)}
@@ -275,7 +276,7 @@ func (r reader) valueOf(of enumCase) (value, bool) {
 		if one, ok := ast.As[ast.EnumCase](member); ok && one.Name().Span().Text(in.Src) == of.name {
 			held := computed
 			if text, ok := in.Text(one.Value()); ok {
-				held = Whole(text)
+				held = naming.Whole(text)
 			}
 			return value{held, of}, true
 		}
@@ -423,7 +424,7 @@ func (r reader) called(call ast.Call) []value {
 		var found []value
 		for _, format := range r.values(args.At(0).Value()) {
 			begins, _, open := strings.Cut(format.Begins, formatMark)
-			found = append(found, value{Pattern: Whole(begins).Pattern, Computed: open || format.Computed})
+			found = append(found, value{Pattern: naming.Whole(begins).Pattern, Computed: open || format.Computed})
 		}
 		return found
 	}
@@ -987,34 +988,34 @@ func Items(f *phpfile.File, x ast.Expr) (found []Item, ok bool) {
 	steps := maxSteps
 	items, ok := reader{File: f, steps: &steps}.items(x)
 	for _, one := range items {
-		found = append(found, Item{one.key.Written, func() []Written { return distinct(one.values()) }})
+		found = append(found, Item{one.key.Written, func() []naming.Written { return distinct(one.values()) }})
 	}
 	return found, ok
 }
 
 // Below gives what an array may have at a key, and an empty text where it may have none, as one that is
 // not written there may.
-func Below(f *phpfile.File, x ast.Expr, key string) (found []Written) {
+func Below(f *phpfile.File, x ast.Expr, key string) (found []naming.Written) {
 	items, ok := Items(f, x)
 	if !ok {
-		return []Written{computed}
+		return []naming.Written{computed}
 	}
 	for _, item := range items {
 		switch {
 		case item.Key.Computed:
-			return []Written{computed}
+			return []naming.Written{computed}
 		case item.Key.Begins == key:
 			found = append(found, item.Values()...)
 		}
 	}
 	if len(found) == 0 || x.Kind() != ast.KindArray {
-		found = append(found, Whole(token.TextNone))
+		found = append(found, naming.Whole(token.TextNone))
 	}
 	return found
 }
 
 // Joined gives each of some names with each of others behind it.
-func Joined(names, others []Written) (found []Written) {
+func Joined(names, others []naming.Written) (found []naming.Written) {
 	for _, name := range names {
 		for _, other := range others {
 			found = append(found, name.Then(other))
@@ -1025,8 +1026,8 @@ func Joined(names, others []Written) (found []Written) {
 
 // Item is one of an array.
 type Item struct {
-	Key    Written
-	Values func() []Written
+	Key    naming.Written
+	Values func() []naming.Written
 }
 
 // Sources gives what a variable is set to around a place, and the types of the parameters that it is. More

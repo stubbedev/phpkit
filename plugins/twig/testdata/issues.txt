@@ -108,7 +108,7 @@ templates/shop/given.html.twig
 	3: foreach over App\Order, which is not iterable "always"
 	4: property App\Order::$missing does not exist "listed.order.missing"
 templates/shop/globalised.html.twig
-	1: property App\Order::$missing does not exist "featured.missing"
+	1: property App\Line::$missing does not exist "featured.missing"
 	1: property App\Order::$missing does not exist "latest.missing"
 templates/shop/globals.html.twig
 	1: property App\Order::$missing does not exist "basket.missing"

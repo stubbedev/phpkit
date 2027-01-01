@@ -82,7 +82,7 @@ func (r routeFiles) attributes(f *phpfile.File, to *nameread.Said) {
 					for _, route := range routesOf(f, m.Attrs()) {
 						ends := nameJoint + strings.ToLower(m.Name().Span().Text(f.Src))
 						if x, given := route.Args().Find(routeNameAt, paramRouteName, f.Src); given {
-							ends = nameread.Written{Computed: true}.Then(nameread.In(f, x)).Ends
+							ends = naming.Written{Computed: true}.Then(nameread.In(f, x)).Ends
 						}
 						to.Open(naming.Pattern{Ends: ends})
 					}

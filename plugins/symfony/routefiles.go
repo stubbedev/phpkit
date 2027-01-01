@@ -174,7 +174,7 @@ func (r routeFiles) yaml(path string, doc yaml.Node, to *nameread.Said) {
 			if of, below := resource.Get(keyPath); below {
 				resource = of
 			}
-			r.imported(importedRoutes{by: path, resource: nameread.Whole(strings.Clone(resource.Text)), kind: strings.Clone(kind.Text), prefix: nameread.Whole(strings.Clone(prefix.Text))}, to)
+			r.imported(importedRoutes{by: path, resource: naming.Whole(strings.Clone(resource.Text)), kind: strings.Clone(kind.Text), prefix: naming.Whole(strings.Clone(prefix.Text))}, to)
 		}
 	})
 }
@@ -197,7 +197,7 @@ func (r routeFiles) xml(path, src string, to *nameread.Said) {
 			resource, _ := attr(t.attrs, keyResource)
 			kind, _ := attr(t.attrs, attrType)
 			prefix, _ := attr(t.attrs, attrNamePrefix)
-			r.imported(importedRoutes{by: path, resource: nameread.Whole(resource), kind: kind, prefix: nameread.Whole(prefix)}, to)
+			r.imported(importedRoutes{by: path, resource: naming.Whole(resource), kind: kind, prefix: naming.Whole(prefix)}, to)
 		}
 	}
 }
@@ -215,7 +215,7 @@ func localized(f *phpfile.File, x ast.Expr, to *nameread.Said) {
 	}
 	for _, item := range array.Items().All() {
 		if !item.IsNil() && !item.Key().IsNil() {
-			to.Open(nameread.Written{Computed: true}.Then(nameread.Whole(keySeparator)).Then(nameread.In(f, item.Key())).Pattern)
+			to.Open(naming.Written{Computed: true}.Then(naming.Whole(keySeparator)).Then(nameread.In(f, item.Key())).Pattern)
 		}
 	}
 }
@@ -223,7 +223,7 @@ func localized(f *phpfile.File, x ast.Expr, to *nameread.Said) {
 // importedRoutes is what a file imports, with what its names begin with then.
 type importedRoutes struct {
 	by, kind         string
-	resource, prefix nameread.Written
+	resource, prefix naming.Written
 }
 
 // imported has the names of what a file imports below the prefix. Where that cannot be read, there may
@@ -435,7 +435,7 @@ func (r routeFiles) array(f *phpfile.File, array ast.Array, to *nameread.Said) {
 			resource, _ = f.Item(of, keyPath)
 		}
 		kind, _ := f.TextItem(value, attrType)
-		prefix := nameread.Whole(token.TextNone)
+		prefix := naming.Whole(token.TextNone)
 		if x, ok := f.Item(value, keyNamePrefix); ok {
 			prefix = nameread.In(f, x)
 		}
@@ -444,13 +444,13 @@ func (r routeFiles) array(f *phpfile.File, array ast.Array, to *nameread.Said) {
 }
 
 // path evaluates that of a resource, with the directory of the file.
-func (r routeFiles) path(f *phpfile.File, x ast.Expr) nameread.Written {
+func (r routeFiles) path(f *phpfile.File, x ast.Expr) naming.Written {
 	if x.IsNil() {
-		return nameread.Written{Computed: true}
+		return naming.Written{Computed: true}
 	}
 	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.StringValue(filepath.ToSlash(f.Name)), Functions: r.functions})
 	if path, ok := in.Eval(x).Text(); ok {
-		return nameread.Whole(path)
+		return naming.Whole(path)
 	}
 	return nameread.In(f, x)
 }
@@ -515,7 +515,7 @@ func (r configuredRoutes) node(n ast.Node) bool {
 	if !ok {
 		return true
 	}
-	prefix := nameread.Whole(token.TextNone)
+	prefix := naming.Whole(token.TextNone)
 	var imports *importedRoutes
 	for _, call := range calls {
 		if call.args.Len() == 0 {
@@ -536,7 +536,7 @@ func (r configuredRoutes) node(n ast.Node) bool {
 		case strings.EqualFold(call.method, attrAlias):
 			r.to.Name(nameread.In(r.File, first), first.Span())
 		case strings.EqualFold(call.method, methodImport):
-			imports = &importedRoutes{by: r.Name, resource: r.resource(first), prefix: nameread.Whole(token.TextNone)}
+			imports = &importedRoutes{by: r.Name, resource: r.resource(first), prefix: naming.Whole(token.TextNone)}
 			if call.args.Len() > importTypeAt {
 				imports.kind, _ = r.Text(call.args.At(importTypeAt).Value())
 			}
@@ -550,7 +550,7 @@ func (r configuredRoutes) node(n ast.Node) bool {
 	return false
 }
 
-func (r configuredRoutes) resource(x ast.Expr) nameread.Written {
+func (r configuredRoutes) resource(x ast.Expr) naming.Written {
 	if array, ok := ast.As[ast.Array](x); ok {
 		x, _ = r.Item(array, keyPath)
 	}

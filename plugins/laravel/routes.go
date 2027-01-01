@@ -96,7 +96,7 @@ func packagesRoutes(path, src string) bool {
 // around them in the file. Those of a group that includes another file are for the names in that.
 func routeNames(env discovery.Environment, vendored func(path string) bool) reading {
 	return func(f *phpfile.File, to saying) {
-		(routeReader{File: f, to: to, env: env, vendored: vendored, isRouter: func(x ast.Node) bool { return isRouter(f, x) }}).within(f.Tree.Program().Node(), nameread.Whole(token.TextNone))
+		(routeReader{File: f, to: to, env: env, vendored: vendored, isRouter: func(x ast.Node) bool { return isRouter(f, x) }}).within(f.Tree.Program().Node(), naming.Whole(token.TextNone))
 	}
 }
 
@@ -133,7 +133,7 @@ type link struct {
 	args   ast.ArgList
 }
 
-func (r routeReader) within(n ast.Node, prefix nameread.Written) {
+func (r routeReader) within(n ast.Node, prefix naming.Written) {
 	ast.Walk(n, func(n ast.Node) bool {
 		if links, ok := r.chain(n); ok {
 			r.registered(links, prefix)
@@ -146,7 +146,7 @@ func (r routeReader) within(n ast.Node, prefix nameread.Written) {
 
 // other reads what is no call of the router: another file that is included, and a name for a route
 // that something else gives.
-func (r routeReader) other(n ast.Node, prefix nameread.Written) {
+func (r routeReader) other(n ast.Node, prefix naming.Written) {
 	switch n.Kind() {
 	case ast.KindInclude:
 		for _, path := range r.files(ast.Narrow[ast.Include](n).Operand(), prefix) {
@@ -178,7 +178,7 @@ func (r routeReader) other(n ast.Node, prefix nameread.Written) {
 				if ok && r.Is(of.Name(), methodRoute) {
 					r.to.Name(prefix.Then(name), args.At(0).Value().Span())
 				}
-				r.to.Open(nameread.Written{Computed: true}.Then(name).Pattern)
+				r.to.Open(naming.Written{Computed: true}.Then(name).Pattern)
 			}
 		}
 	}
@@ -186,7 +186,7 @@ func (r routeReader) other(n ast.Node, prefix nameread.Written) {
 
 // file has the routes in another file below a prefix. The names in one of a package are read only if
 // that has them itself.
-func (r routeReader) file(x ast.Expr, prefix nameread.Written) {
+func (r routeReader) file(x ast.Expr, prefix naming.Written) {
 	for _, path := range r.files(x, prefix) {
 		r.to.Include(path, prefix)
 		if r.vendored(path) && !r.vendored(r.Name) {
@@ -197,7 +197,7 @@ func (r routeReader) file(x ast.Expr, prefix nameread.Written) {
 
 // files gives those that an expression names. One that is not known may be any of the project, which
 // have their names without a prefix too.
-func (r routeReader) files(x ast.Expr, prefix nameread.Written) (paths []string) {
+func (r routeReader) files(x ast.Expr, prefix naming.Written) (paths []string) {
 	in := consteval.New(r.Src, r.Names, r.env.Options(r.Name))
 	v := in.Eval(x)
 	files := []consteval.Value{v}
@@ -251,11 +251,11 @@ func (l link) arg(i int) ast.Expr {
 	return l.args.Args().At(i).Value()
 }
 
-func (r routeReader) registered(links []link, prefix nameread.Written) {
+func (r routeReader) registered(links []link, prefix naming.Written) {
 	if slices.Contains(list(asksRouter), links[0].method) {
 		return
 	}
-	names, at, named, made := []nameread.Written{nameread.Whole(token.TextNone)}, ast.Span{}, false, false
+	names, at, named, made := []naming.Written{naming.Whole(token.TextNone)}, ast.Span{}, false, false
 	sets := func(x ast.Expr) {
 		if x.IsNil() {
 			return
@@ -266,7 +266,7 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 		}
 		names, at, named = next, x.Span(), true
 	}
-	each := func(use func(name nameread.Written)) {
+	each := func(use func(name naming.Written)) {
 		for _, name := range names {
 			use(name)
 		}
@@ -276,10 +276,10 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 		_, isResource := resourceActions[l.method]
 		switch {
 		case l.method == routeGroup:
-			each(func(name nameread.Written) { r.group(l, i == 0, prefix, name) })
+			each(func(name naming.Written) { r.group(l, i == 0, prefix, name) })
 			return
 		case isResource:
-			each(func(name nameread.Written) {
+			each(func(name naming.Written) {
 				r.resource(l.method, l.arg(0), l.arg(optionsAt), links[i+1:], prefix, name)
 			})
 			return
@@ -290,7 +290,7 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 				return
 			}
 			for _, item := range all.Items().All() {
-				each(func(name nameread.Written) {
+				each(func(name naming.Written) {
 					r.resource(many, item.Key(), l.arg(optionsOfManyAt), links[i+1:], prefix, name)
 				})
 			}
@@ -314,12 +314,12 @@ func (r routeReader) registered(links []link, prefix nameread.Written) {
 		}
 	}
 	if named {
-		each(func(name nameread.Written) { r.to.Name(prefix.Then(name), at) })
+		each(func(name naming.Written) { r.to.Name(prefix.Then(name), at) })
 	}
 }
 
 // arguments reads the closures that a call is given, as a macro.
-func (r routeReader) arguments(l link, prefix nameread.Written) {
+func (r routeReader) arguments(l link, prefix naming.Written) {
 	for _, arg := range l.args.Args().All() {
 		if x := arg.Value(); x.Kind() == ast.KindClosure || x.Kind() == ast.KindArrowFunction {
 			r.within(x.Node(), prefix)
@@ -328,7 +328,7 @@ func (r routeReader) arguments(l link, prefix nameread.Written) {
 }
 
 // group reads the routes of one, which a router takes with its attributes and a registrar without.
-func (r routeReader) group(l link, onRouter bool, prefix, name nameread.Written) {
+func (r routeReader) group(l link, onRouter bool, prefix, name naming.Written) {
 	if onRouter {
 		if l.args.Args().Len() > 1 {
 			for _, as := range nameread.Below(r.File, l.arg(0), routeAs) {
@@ -340,7 +340,7 @@ func (r routeReader) group(l link, onRouter bool, prefix, name nameread.Written)
 	r.grouped(l, onRouter, prefix.Then(name))
 }
 
-func (r routeReader) grouped(l link, onRouter bool, prefix nameread.Written) {
+func (r routeReader) grouped(l link, onRouter bool, prefix naming.Written) {
 	for i, arg := range l.args.Args().All() {
 		if onRouter && i == 0 && l.args.Args().Len() > 1 || arg.Value().IsNil() {
 			continue
@@ -446,7 +446,7 @@ func (r routeReader) optionsOf(method string, given ast.Expr, behind []link) res
 
 // resource adds a name for each action of a resource, as ResourceRegistrar::getResourceRouteName() gives
 // it.
-func (r routeReader) resource(method string, x, given ast.Expr, behind []link, prefix, as nameread.Written) {
+func (r routeReader) resource(method string, x, given ast.Expr, behind []link, prefix, as naming.Written) {
 	if x.IsNil() {
 		return
 	}
@@ -471,9 +471,9 @@ func (r routeReader) resource(method string, x, given ast.Expr, behind []link, p
 			name = nameread.In(r.File, of.base)
 		}
 		if as.Computed || as.Begins != token.TextNone {
-			name = as.Then(nameread.Whole(keySeparator)).Then(name)
+			name = as.Then(naming.Whole(keySeparator)).Then(name)
 		}
-		if name = name.Then(nameread.Whole(keySeparator + action)); !name.Computed {
+		if name = name.Then(naming.Whole(keySeparator + action)); !name.Computed {
 			name.Begins = strings.Trim(name.Begins, keySeparator)
 		}
 		r.to.Name(prefix.Then(name), at)

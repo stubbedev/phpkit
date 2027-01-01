@@ -7,6 +7,14 @@ templates/functions.html.twig
 	3: block "nowhere" does not exist "nowhere"
 templates/given.html.twig
 	1: property $x accessed on string "title.x"
+templates/kind/big.html.twig
+	1: property App\Item::$labl does not exist "shown.labl"
+	1: property $x accessed on string "title.x"
+templates/kind/named.html.twig
+	1: property App\Item::$labl does not exist "shown.labl"
+	1: property $x accessed on int "count.x"
+templates/kind/plain.txt.twig
+templates/kinds.html.twig
 templates/other.html.twig
 templates/page.html.twig
 	2: property App\Item::$labl does not exist "item.labl"

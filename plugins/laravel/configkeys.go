@@ -53,7 +53,7 @@ func (s saying) keys(f *phpfile.File, name string) {
 	if array, err := f.Returned(); err == nil {
 		s.items(f, name, array)
 	} else {
-		s.Above(nameread.Whole(name))
+		s.Above(naming.Whole(name))
 	}
 }
 
@@ -67,7 +67,7 @@ func (s saying) items(f *phpfile.File, above string, array ast.Array) {
 			key, ok = f.Text(item.Key())
 		}
 		if !ok {
-			s.Above(nameread.Whole(above))
+			s.Above(naming.Whole(above))
 			continue
 		}
 		name := above + keySeparator + key
@@ -81,7 +81,7 @@ func (s saying) below(f *phpfile.File, name string, value ast.Expr) {
 	if array, ok := ast.As[ast.Array](value); ok {
 		s.items(f, name, array)
 	} else if !scalar(f, value) {
-		s.Above(nameread.Whole(name))
+		s.Above(naming.Whole(name))
 	}
 }
 
@@ -315,11 +315,11 @@ func (s saying) set(f *phpfile.File, key, value ast.Expr) {
 }
 
 func (s saying) adds(f *phpfile.File, above string, args ast.ArgList) {
-	name := nameread.Written{Computed: true}
+	name := naming.Written{Computed: true}
 	if given := args.Args(); given.Len() > 0 && !given.At(0).Value().IsNil() {
 		name = nameread.In(f, given.At(0).Value())
 	}
-	name = nameread.Whole(above).Then(name)
+	name = naming.Whole(above).Then(name)
 	s.Open(naming.Pattern{Begins: name.Begins})
 }
 
@@ -340,7 +340,7 @@ func (s saying) provides(f *phpfile.File, call ast.MethodCall) {
 		}
 	case f.Is(call.Name(), hasConfigFile) && args.Len() > 0:
 		for _, name := range (routeReader{File: f}).textsIn(args.At(0).Value()) {
-			s.Above(nameread.Whole(name))
+			s.Above(naming.Whole(name))
 		}
 		if _, listed := ast.As[ast.Array](args.At(0).Value()); !listed && nameread.In(f, args.At(0).Value()).Computed {
 			s.Open(naming.Pattern{})
@@ -351,11 +351,11 @@ func (s saying) provides(f *phpfile.File, call ast.MethodCall) {
 }
 
 // packageName gives what $package->name('laravel-shop') has as the name of its file.
-func packageName(f *phpfile.File, x ast.Expr) nameread.Written {
+func packageName(f *phpfile.File, x ast.Expr) naming.Written {
 	for {
 		call, ok := ast.As[ast.MethodCall](x)
 		if !ok {
-			return nameread.Written{Computed: true}
+			return naming.Written{Computed: true}
 		}
 		if f.Is(call.Name(), routeName) && call.Args().Args().Len() == 1 {
 			name := nameread.In(f, call.Args().Args().At(0).Value())

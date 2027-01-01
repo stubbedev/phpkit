@@ -2,6 +2,7 @@ package session
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -9,6 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/lexer"
@@ -17,7 +19,11 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const renderingGrain = 16
+const (
+	renderingGrain = 16
+	// computedMark stands for what is not known of a name. No file has it in its own.
+	computedMark = "\x00"
+)
 
 // renders knows which files render the templates of the project, and what they pass to them.
 type renders struct {
@@ -30,13 +36,16 @@ type renders struct {
 	mu sync.Mutex
 	// named are the names that a file may render, by what is written in it.
 	named map[string][]templateName
-	// by are the files that may render a name, once somebody asked since the last change.
-	by map[templateName][]string
+	// by are the files that may render a name, once somebody asked since the last change, and computing those with names
+	// that code computes.
+	by        map[templateName][]string
+	computing []string
 	// passed is what a file passes, until that may be something else.
 	passed map[passingOf]*passing
 }
 
-// templateName is that of a view, or of the component that a template is.
+// templateName is that of a view, or of the component that a template is. One that code computes has its computedMark
+// between how it begins and ends.
 type templateName struct {
 	kind naming.Kind
 	text string
@@ -44,6 +53,51 @@ type templateName struct {
 
 func (n templateName) compare(other templateName) int {
 	return cmp.Or(cmp.Compare(n.kind, other.kind), cmp.Compare(n.text, other.text))
+}
+
+func (n templateName) isComputed() bool { return strings.Contains(n.text, computedMark) }
+
+// mayBe tells whether what is written as the name of a template may be that of one.
+func (n templateName) mayBe(name templateName) bool {
+	if n == name {
+		return true
+	}
+	begins, ends, computed := strings.Cut(n.text, computedMark)
+	return computed && n.kind == name.kind && naming.Pattern{Begins: begins, Ends: ends}.Has(name.text)
+}
+
+// textOfName gives the text of a templateName as far as the code tells it. One that begins with something else may be of any
+// template, which tells nothing.
+func textOfName(x ast.Expr, src string) (string, bool) {
+	name := writtenIn(x, src)
+	if !name.Computed {
+		return name.Begins, true
+	}
+	return name.Begins + computedMark + name.Ends, name.Begins != token.TextNone
+}
+
+func writtenIn(x ast.Expr, src string) naming.Written {
+	if text, ok := ast.StringValue(x, src); ok {
+		return naming.Whole(text)
+	}
+	if b, ok := ast.As[ast.Binary](x); ok && b.Op() == token.Dot {
+		return writtenIn(b.Left(), src).Then(writtenIn(b.Right(), src))
+	}
+	s, ok := ast.As[ast.InterpolatedString](x)
+	if !ok {
+		return naming.Written{Computed: true}
+	}
+	name := naming.Whole(token.TextNone)
+	for _, part := range s.Parts().All() {
+		next := naming.Written{Computed: true}
+		if part.Kind() != ast.KindStringPart {
+			next = writtenIn(part, src)
+		} else if text, ok := consteval.StringPartText(part, src); ok {
+			next = naming.Whole(text)
+		}
+		name = name.Then(next)
+	}
+	return name
 }
 
 // passingOf is the code of a file, read with what is passed to it or without.
@@ -94,7 +148,7 @@ func (r *renders) drop(path string) {
 	defer r.mu.Unlock()
 	delete(r.named, hostfs.Key(path))
 	r.forget(path)
-	r.by = nil
+	r.by, r.computing = nil, nil
 }
 
 // renew has the code of a file read again for what it passes.
@@ -130,7 +184,7 @@ func (r *renders) written(in analyzer.Input) []templateName {
 			return true
 		}
 		for _, arg := range argsOf(n).All() {
-			if text, ok := ast.StringValue(arg.Value(), in.Src); ok {
+			if text, ok := textOfName(arg.Value(), in.Src); ok {
 				for _, kind := range kinds {
 					found = append(found, templateName{kind, text})
 				}
@@ -193,12 +247,35 @@ func (s *Session) renderers(name templateName) []string {
 		s.readRendered()
 		r.by = map[templateName][]string{}
 		for _, path := range s.sorted() {
+			computes := false
 			for _, name := range r.named[hostfs.Key(path)] {
-				r.by[name] = append(r.by[name], path)
+				if name.isComputed() {
+					computes = true
+				} else {
+					r.by[name] = append(r.by[name], path)
+				}
+			}
+			if computes {
+				r.computing = append(r.computing, path)
 			}
 		}
 	}
-	return r.by[name]
+	by := r.by[name]
+	for _, path := range r.computing {
+		if slices.ContainsFunc(r.named[hostfs.Key(path)], func(written templateName) bool { return written.mayBe(name) }) {
+			by = appendSorted(by, path)
+		}
+	}
+	return by
+}
+
+// appendSorted gives sorted paths with one more, and leaves those that it is given as they are.
+func appendSorted(paths []string, path string) []string {
+	at, has := slices.BinarySearch(paths, path)
+	if has {
+		return paths
+	}
+	return slices.Insert(slices.Clip(paths), at, path)
 }
 
 // readRendered reads the files of which it is not known what they may render.
@@ -242,6 +319,13 @@ func (s *Session) renderedBy(path string) (templates []string) {
 	named, seen := s.listing().templates(), map[string]struct{}{}
 	for _, name := range names {
 		templates = appendNew(templates, seen, named[name])
+	}
+	if computed := slices.DeleteFunc(names, func(name templateName) bool { return !name.isComputed() }); len(computed) > 0 {
+		for _, name := range slices.SortedFunc(maps.Keys(named), templateName.compare) {
+			if slices.ContainsFunc(computed, func(written templateName) bool { return written.mayBe(name) }) {
+				templates = appendNew(templates, seen, named[name])
+			}
+		}
 	}
 	templates = slices.DeleteFunc(templates, func(path string) bool {
 		f, err := s.file(path)
@@ -291,36 +375,45 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 		own := s.passedBy(path, true)
 		defaults, set = own.defaults, own.set
 	}
+	var surely, perhaps []renderingCall
 	var again [][]analyzer.Variable
 	var some []string
-	calls := 0
 	for _, name := range s.names.ofTemplate(path) {
 		for _, by := range s.renderers(name) {
 			for _, call := range s.passedBy(by, s.renderedFrom(path, by)).calls {
 				switch {
-				case call.template != name:
+				case !call.template.mayBe(name):
 				case call.scoped && by == path:
 					again = append(again, call.passed)
+				case call.template.isComputed():
+					perhaps = append(perhaps, call)
 				default:
-					given := call.passed
-					for _, v := range given {
-						some = append(some, v.Name)
-					}
-					if !call.open {
-						given = withDefaults(arena, given, defaults)
-					}
-					if calls++; calls == 1 {
-						passed = slices.Clone(given)
-						continue
-					}
-					passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool { return !passes(given, v.Name) })
-					joinPassed(arena, passed, given)
+					surely = append(surely, call)
 				}
 			}
 			s.keepAsk(&s.asked.passed, path, by)
 		}
 	}
-	// A template that renders itself passes on what it does not set.
+	if len(surely) == 0 {
+		surely, perhaps = perhaps, nil
+	}
+	for i, call := range surely {
+		for _, v := range call.passed {
+			some = append(some, v.Name)
+		}
+		given := call.held(arena, defaults)
+		if i == 0 {
+			passed = slices.Clone(given)
+			continue
+		}
+		passed = slices.DeleteFunc(passed, func(v analyzer.Variable) bool { return !passes(given, v.Name) })
+		joinPassed(arena, passed, given)
+	}
+	// What is passed by a computed name to a template that others name may be meant for another one: what it lacks tells
+	// nothing, nor does what it has more. A template that renders itself passes on what it does not set.
+	for _, call := range perhaps {
+		joinPassed(arena, passed, call.held(arena, defaults))
+	}
 	for _, own := range again {
 		joinPassed(arena, passed, own)
 	}
@@ -338,6 +431,14 @@ func (s *Session) withPassed(in analyzer.Input) analyzer.Input {
 func (n *frameworkNames) declaresVariables(src string) bool {
 	mentioned := func(function string) bool { return strings.Contains(src, function) }
 	return slices.ContainsFunc(n.Defaults, mentioned) || slices.ContainsFunc(n.Setting, mentioned)
+}
+
+// held gives what a template with defaults holds after the call, as far as that is known.
+func (c renderingCall) held(arena *types.Arena, defaults []analyzer.Variable) []analyzer.Variable {
+	if c.open {
+		return c.passed
+	}
+	return withDefaults(arena, c.passed, defaults)
 }
 
 // withDefaults gives what a template that has defaults holds after a call: the default where
@@ -491,7 +592,7 @@ func (r *passingReader) call(n ast.Node) {
 		}
 	}
 	for i, arg := range args.All() {
-		name, ok := ast.StringValue(arg.Value(), r.seen.Src)
+		name, ok := textOfName(arg.Value(), r.seen.Src)
 		if !ok {
 			continue
 		}
