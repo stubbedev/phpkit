@@ -37,3 +37,8 @@ set apprentice.php: arrayiterator, arrayobject, cachingiterator, countable, dom\
 remove apprentice.php: arrayiterator, arrayobject, cachingiterator, countable, dom\dtdnamednodemap, dom\htmlcollection, dom\namednodemap, dom\nodelist, dom\tokenlist, domnamednodemap, domnodelist, ds\collection, ds\deque, ds\map, ds\priorityqueue, ds\queue, ds\sequence, ds\set, ds\stack, ds\vector, globiterator, imagick, mongodb\driver\bulkwrite, mongodb\driver\bulkwritecommand, parallel\events, phar, phardata, rdkafka\metadata\collection, recursivearrayiterator, recursivecachingiterator, resourcebundle, simplexmlelement, simplexmliterator, spldoublylinkedlist, splfixedarray, splheap, splmaxheap, splminheap, splobjectstorage, splpriorityqueue, splqueue, splstack, swoole\connection\iterator, swoole\coroutine\context, swoole\coroutine\iterator, swoole\table, swoole\thread\arraylist, swoole\thread\map, swoole\thread\queue, swoole\timer\iterator, weakmap, ziparchive, zoo\apprentice, zoo\sweeps
 set keeper.php: zoo\animal, zoo\apprentice, zoo\dog, zoo\keeper, zoo\pet
 remove keeper.php: zoo\animal, zoo\dog, zoo\keeper, zoo\pet
+set purring.php: 
+set kitten.php: 
+set kitten.php: zoo\kitten
+set kitten.php: zoo\kitten
+remove purring.php: zoo\purring

@@ -373,6 +373,29 @@ type Change struct {
 	Files []string
 	// Declares tells that a file declares something else than before, and not only does it.
 	Declares bool
+	// declared tells what, or is nil where that is not known.
+	declared *codex.Changed
+}
+
+// And gives what an update touches with one that came after it.
+func (c Change) And(later Change) Change {
+	all := Change{Classes: union(c.Classes, later.Classes), Files: union(c.Files, later.Files), Declares: c.Declares || later.Declares}
+	switch {
+	case !later.Declares:
+		all.declared = c.declared
+	case !c.Declares:
+		all.declared = later.declared
+	case c.declared != nil && later.declared != nil:
+		declared := codex.JoinChanged([]codex.Changed{*c.declared, *later.declared})
+		all.declared = &declared
+	}
+	return all
+}
+
+func union(x, y []string) []string {
+	all := slices.Concat(x, y)
+	slices.Sort(all)
+	return slices.Compact(all)
 }
 
 func (s *Session) set(path string, read scanned) (classes []string) {

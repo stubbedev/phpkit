@@ -89,15 +89,30 @@ func (t *codeTable) unpackKey(key packedFanKey) fanKey {
 	return fanKey{class: t.names.all[key.class], name: t.names.all[key.name], kind: key.kind, called: key.called}
 }
 
-// renew finds the fans again, and tells by their numbers of which another one was made.
-func (f *fans) renew(in Declarations) (others []bool) {
+// renew finds the fans again that may be others since a change, or all where nothing is told of it, and tells by their numbers
+// of which another one was made.
+func (f *fans) renew(in Declarations, since *codex.Changed) (others []bool) {
 	others = make([]bool, len(f.known))
-	parallel.Ordered(len(f.known), func(i int) fan { return f.codes.unpackKey(f.keys.all[i]).fan(in, f.codes) }, func(i int, made fan) {
-		if !made.same(f.known[i]) {
-			f.known[i], others[i] = &made, true
+	var again []int
+	for i := range f.known {
+		if since == nil || f.codes.unpackKey(f.keys.all[i]).changes(since) {
+			again = append(again, i)
+		}
+	}
+	parallel.Ordered(len(again), func(i int) fan { return f.codes.unpackKey(f.keys.all[again[i]]).fan(in, f.codes) }, func(i int, made fan) {
+		if at := again[i]; !made.same(f.known[at]) {
+			f.known[at], others[at] = &made, true
 		}
 	})
 	return others
+}
+
+// changes tells whether the fan may be another one.
+func (k fanKey) changes(since *codex.Changed) bool {
+	if k.class != token.TextNone {
+		return since.Overriding(k.class, k.kind, k.name)
+	}
+	return since.Having(k.name) || k.called && since.Having(token.TextCall)
 }
 
 func (f *fan) same(other *fan) bool {

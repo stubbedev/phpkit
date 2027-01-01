@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"cmp"
 	"iter"
 	"maps"
 	"slices"
@@ -34,6 +35,10 @@ func (d FileVersion) DeclaresAs(other FileVersion) bool {
 type Changed struct {
 	any  bool
 	asks []ask
+	// named are the hashes of the members of which something else is told in any class, and above the classes that are others
+	// themselves, or on which these are built or were. Both are sorted.
+	named []uint32
+	above []ask
 }
 
 // Any tells that it may be any.
@@ -44,18 +49,43 @@ func (c Changed) Concerns(asks *Asks) bool {
 	return c.any || slices.ContainsFunc(c.asks, asks.has)
 }
 
+// Overriding tells whether Codebase.Overrides may give something else.
+func (c Changed) Overriding(class string, kind symbols.MemberKind, name string) bool {
+	if c.any || c.has(kind, name) {
+		return true
+	}
+	_, above := slices.BinarySearch(c.above, ofClass.about(class))
+	return above
+}
+
+// Having tells whether Codebase.Having may give something else, or a method of one of those.
+func (c Changed) Having(method string) bool {
+	return c.any || len(c.above) > 0 || c.has(symbols.Method, method)
+}
+
+func (c Changed) has(kind symbols.MemberKind, name string) bool {
+	_, named := slices.BinarySearch(c.named, hashMember(kind, name))
+	return named
+}
+
 // JoinChanged gives what any of the changes did.
 func JoinChanged(changes []Changed) Changed {
-	asked := map[ask]struct{}{}
-	for _, c := range changes {
-		if c.any {
-			return Changed{any: true}
-		}
-		for _, k := range c.asks {
-			asked[k] = struct{}{}
-		}
+	if slices.ContainsFunc(changes, Changed.Any) {
+		return Changed{any: true}
 	}
-	return Changed{asks: slices.Sorted(maps.Keys(asked))}
+	return Changed{
+		asks:  joined(changes, func(c Changed) []ask { return c.asks }),
+		named: joined(changes, func(c Changed) []uint32 { return c.named }),
+		above: joined(changes, func(c Changed) []ask { return c.above }),
+	}
+}
+
+func joined[T cmp.Ordered](changes []Changed, of func(Changed) []T) (all []T) {
+	for _, c := range changes {
+		all = append(all, of(c)...)
+	}
+	slices.Sort(all)
+	return slices.Compact(all)
 }
 
 // Changed gives what the last Set or Remove changed, which gave the file at the path another
@@ -72,17 +102,18 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	if c.d.supplying || replaced && !was.Table.LinksAs(is.Table) || !replaced && (was.links() || is.links()) {
 		return Changed{any: true}
 	}
-	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, objects: c.d.answersOthers()}
+	d := difference{d: c.d, changed: map[ask]struct{}{}, classes: map[ask]struct{}{}, members: map[ask][]memberName{}, named: map[uint32]struct{}{}, above: map[ask]struct{}{}, objects: c.d.answersOthers()}
 	for _, k := range c.d.answered {
 		d.add(k)
 	}
 	d.classLikes(was, is)
 	d.functions(was, is)
 	d.constants(was, is)
-	d.named(was.Scan, is.Scan)
+	d.byName(was.Scan, is.Scan)
 	d.kin(was.Scan, is.Scan)
 	d.objects = d.objects || len(d.classes) > 0
 	d.below()
+	d.builtOn(was.Scan)
 	if d.links {
 		return Changed{any: true}
 	}
@@ -92,7 +123,9 @@ func (c *Codebase) Changed(path string, was, is FileVersion) Changed {
 	return d.asks()
 }
 
-func (d *difference) asks() Changed { return Changed{asks: slices.Sorted(maps.Keys(d.changed))} }
+func (d *difference) asks() Changed {
+	return Changed{asks: slices.Sorted(maps.Keys(d.changed)), named: slices.Sorted(maps.Keys(d.named)), above: slices.Sorted(maps.Keys(d.above))}
+}
 
 func (d FileVersion) links() bool {
 	return d.Table != nil && d.Table.NumIncludes()+d.Table.NumAliases() > 0
@@ -120,6 +153,8 @@ type difference struct {
 	changed map[ask]struct{}
 	classes map[ask]struct{}
 	members map[ask][]memberName
+	named   map[uint32]struct{}
+	above   map[ask]struct{}
 	links   bool
 	objects bool
 }
@@ -204,6 +239,7 @@ func (d *difference) classLikes(was, is FileVersion) {
 			return memberName{m.Kind(), m.Name()}
 		}, sameMember)
 		for _, m := range others {
+			d.named[hashMember(m.kind, m.name)] = struct{}{}
 			if m.kind == symbols.Method {
 				d.add(ofDeclaring.about(m.name))
 			}
@@ -252,8 +288,8 @@ func (d *difference) constants(was, is FileVersion) {
 	}
 }
 
-// named adds what is told of members by their names alone.
-func (d *difference) named(was, is *File) {
+// byName adds what is told of members by their names alone.
+func (d *difference) byName(was, is *File) {
 	names := func(f *File) *memberNames {
 		n := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}}
 		if f != nil {
@@ -366,6 +402,24 @@ func (d *difference) below() {
 		d.add(k)
 		return true
 	})
+}
+
+// builtOn finds what the classes that are others, and those built on them, are built on now or were.
+func (d *difference) builtOn(was *File) {
+	if len(d.classes) == 0 {
+		return
+	}
+	held := d.d.lineageOf()
+	held.descend(slices.Collect(maps.Keys(d.classes)), func(k ask, _ bool) bool {
+		d.above[k] = struct{}{}
+		return true
+	})
+	for _, k := range was.kin() {
+		if d.isOther(k.below) {
+			d.above[k.above] = struct{}{}
+		}
+	}
+	over(held.all(), d.above, subtyping|using)
 }
 
 // descend visits the classes and what is built on them, as long as visit tells to go on below.

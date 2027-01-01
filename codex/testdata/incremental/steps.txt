@@ -38,3 +38,8 @@ set apprentice.php apprentice.php
 remove apprentice.php
 set keeper.php keeper2.php
 remove keeper.php
+set purring.php purring.php
+set kitten.php kitten.php
+set kitten.php kitten2.php
+set kitten.php kitten.php
+remove purring.php

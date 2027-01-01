@@ -358,7 +358,7 @@ func (g *Graph) Update(c Change) {
 	if c.Declares {
 		g.joinsAnew = true
 		var others []bool
-		g.s.Read(func(in Declarations) { others = g.known.renew(in) })
+		g.s.Read(func(in Declarations) { others = g.known.renew(in, c.declared) })
 		for path, asked := range g.asked {
 			if slices.ContainsFunc(asked, func(key uint32) bool { return others[key] }) {
 				g.forget(path)

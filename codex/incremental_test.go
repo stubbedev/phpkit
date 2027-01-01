@@ -37,6 +37,7 @@ const (
 	errStep           = "step %q: unknown operation"
 	lineAnswer        = "%d %t"
 	errUnconcerned    = "after %s %s, question %d about %s is answered with %q, not %q, and that is not told"
+	errOverridden     = "after %s %s, what has the place of %v is %q, not %q, and that is not told"
 	errAnswerDiffers  = "after %s %s, question %d about %s is answered with %q, and by a fresh codebase with %q"
 	errSumsDiffer     = "%s %s: the declarations add up to %v, want %v"
 	errStateDiffers   = "after %s %s, %s differs from a fresh codebase:\n%s"
@@ -179,6 +180,55 @@ func objectsOf(cb *codex.Codebase, name string) (told []string) {
 	return append(told, fmt.Sprint(k.Decl().Kind(), cb.Final(name), destructed, reads, all))
 }
 
+// overriding are the members that take the place of one of a class, and having the classes with a method of its name.
+type overriding struct {
+	class string
+	kind  symbols.MemberKind
+	name  string
+}
+
+func (w workspace) overrides(asked overriding) (overrides, having string) {
+	where := func(class codex.ClassLike) string { return fmt.Sprintf(lineBelow, class.Name(), class.File().Path()) }
+	var texts []string
+	looks, _ := w.cb.Overrides(asked.class, asked.kind, asked.name)
+	for _, look := range looks {
+		texts = append(texts, where(look.Declaring()))
+	}
+	overrides = strings.Join(texts, listSep)
+	if asked.kind != symbols.Method {
+		return overrides, token.TextNone
+	}
+	classes, _ := w.cb.Having(asked.name)
+	texts = texts[:0]
+	for _, k := range classes {
+		if look, ok := k.Method(asked.name); ok {
+			texts = append(texts, where(k.Decl()), where(look.Declaring()))
+		}
+	}
+	return overrides, strings.Join(texts, listSep)
+}
+
+// overridden gives all that the classes of these names may be asked for by overriding.
+func (w workspace) overridden(names []string) map[overriding][2]string {
+	all := map[overriding][2]string{}
+	var members []codex.Lookup
+	for _, name := range names {
+		if k, ok := w.cb.Class(name); ok {
+			members = slices.AppendSeq(members, k.Members())
+		}
+	}
+	for _, name := range names {
+		for _, look := range members {
+			asked := overriding{name, look.Member().Kind(), look.Name()}
+			if _, known := all[asked]; !known {
+				overrides, having := w.overrides(asked)
+				all[asked] = [...]string{overrides, having}
+			}
+		}
+	}
+	return all
+}
+
 type answer struct {
 	question int
 	name     string
@@ -235,6 +285,7 @@ func TestIncrementalInvalidation(t *testing.T) {
 		}
 		var changed []string
 		given, was := incremental.answers(slices.Concat(builtins, slices.Sorted(maps.Keys(declared)))), incremental.cb.FileVersion(path)
+		overridden := incremental.overridden(slices.Sorted(maps.Keys(declared)))
 		later := newWorkspace()
 		for _, p := range slices.Sorted(maps.Keys(sources)) {
 			later.set(t, p, sources[p], declared)
@@ -260,6 +311,15 @@ func TestIncrementalInvalidation(t *testing.T) {
 			now := questions[a.question](incremental.cb, a.name)
 			if now != a.gives && (!told.Concerns(a.asks) || !toldLater.Concerns(codex.KeptAsks(a.asks.Own(), a.asks.Shared()...))) {
 				t.Errorf(errUnconcerned, op, step[1], a.question, a.name, now, a.gives)
+			}
+		}
+		for asked, gave := range overridden {
+			overrides, having := incremental.overrides(asked)
+			if overrides != gave[0] && !told.Overriding(asked.class, asked.kind, asked.name) {
+				t.Errorf(errOverridden, op, step[1], asked, overrides, gave[0])
+			}
+			if having != gave[1] && !told.Having(asked.name) {
+				t.Errorf(errOverridden, op, step[1], asked, having, gave[1])
 			}
 		}
 		slices.Sort(changed)

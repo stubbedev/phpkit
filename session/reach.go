@@ -480,6 +480,9 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 		touched = append(touched, needing...)
 	}
 	declared := codex.JoinChanged(changed)
+	if !any {
+		done.declared = &declared
+	}
 	if any || declared.Concerns(s.extended) {
 		done.Files = s.reachAll()
 		return done
