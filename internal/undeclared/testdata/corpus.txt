@@ -5,5 +5,6 @@ vendor/guzzlehttp/psr7/src/BufferStream.php apart GuzzleHttp\Psr7\BufferStream::
 vendor/guzzlehttp/psr7/src/PumpStream.php apart GuzzleHttp\Psr7\PumpStream::seek void never "it throws on every path"
 vendor/guzzlehttp/psr7/src/Utils.php apart GuzzleHttp\Psr7\Utils::assertValidModifyRequestChange void never "it throws on every path"
 vendor/guzzlehttp/guzzle/src/Handler/CurlShareHandleState.php apart $handle resource never "every caller passes a CurlShareHandle, so that is_resource is false"
+vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php apart $handle resource never "curl_init() gives a CurlHandle, so that is_resource is false"
 vendor/guzzlehttp/guzzle/src/Client.php unreached false false "" "the call before it throws on every path"
 vendor/guzzlehttp/psr7/src/Utils.php unreached 2 2 "" "the call before it throws on every path"
