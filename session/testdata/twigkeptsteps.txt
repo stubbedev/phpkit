@@ -1,3 +1,9 @@
 # Files of the test project of Twig of which its plugin makes the same after each change.
 src/Twig/ShopExtension.php "return $number . $inLanguage;" "return $inLanguage . $number;"
 src/Twig/ShopExtension.php "return ['app.js'];" "return [$this->spell('no')];"
+templates/shop/line.html.twig "{{ line.titel }}" "{{ line.title }} {{ 'a'|ucwords }}"
+templates/shop/line.html.twig "{{ order.numbre }}" "{{ order.number }} {{ absent }}"
+templates/base.html.twig "{{ total.x }}" "{{ total }}{% block added %}{% endblock %}"
+templates/base.html.twig "{% block title %}{{ site }}{% endblock %}" "{{ site }}"
+templates/shop/show.html.twig "{% include 'shop/line.html.twig' %}" "{% include 'shop/absent.html.twig' %}"
+templates/shop/show.html.twig "{% extends 'base.html.twig' %}" "{% extends 'named/layout.html.twig' %}"

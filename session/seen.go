@@ -10,11 +10,12 @@ import (
 )
 
 // seen are the paths that plugins and the analysis asked something of the file system about, next to the sources of the
-// project themselves. What was made of these files is another once one of them changes. It is not where a file was only
+// project themselves. What was made of the answers is another once one of them changes. It is not where a file was only
 // looked into and is of no interest.
 type seen struct {
-	lock  sync.Mutex
-	paths map[string]struct{}
+	lock sync.Mutex
+	// paths are those of which more was asked than whether they are there, which is all that was asked of those looked up.
+	paths, lookedUp map[string]struct{}
 	// skimmed are the sums of what was made of those that somebody only looked into, also where another one read them, or 0
 	// where that is nothing.
 	skimmed map[string]uint64
@@ -27,13 +28,17 @@ func (s *seen) note(path string, by hostfs.Access) {
 		s.add(path, 0)
 		return
 	}
-	if _, known := s.paths[path]; known {
+	of := &s.paths
+	if by == hostfs.Look {
+		of = &s.lookedUp
+	}
+	if _, known := (*of)[path]; known {
 		return
 	}
-	if s.paths == nil {
-		s.paths = map[string]struct{}{}
+	if *of == nil {
+		*of = map[string]struct{}{}
 	}
-	s.paths[strings.Clone(path)] = struct{}{}
+	(*of)[strings.Clone(path)] = struct{}{}
 }
 
 // made takes the sum of what one of any number of plugins made of a file.
@@ -69,10 +74,15 @@ func (s *seen) sums() map[string]uint64 {
 	return sums
 }
 
-func (s *seen) has(path string) bool {
+// restsOn tells whether something may be another with what is at a path now. If there is a file as before, that only goes for
+// what asked for more than whether it is there.
+func (s *seen) restsOn(path string, asBefore bool) bool {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 	_, known := s.paths[path]
+	if !known && !asBefore {
+		_, known = s.lookedUp[path]
+	}
 	return known
 }
 
@@ -90,8 +100,9 @@ func (s *seen) passed() []string {
 	return passed
 }
 
-func (s *seen) sorted() []string {
+// sorted gives the paths, and those that were looked up, sorted.
+func (s *seen) sorted() (paths, lookedUp []string) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	return slices.Sorted(maps.Keys(s.paths))
+	return slices.Sorted(maps.Keys(s.paths)), slices.Sorted(maps.Keys(s.lookedUp))
 }

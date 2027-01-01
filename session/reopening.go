@@ -221,8 +221,10 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		}
 		s.names.checked[of.kind][r.names[of.path]] = struct{}{}
 	}
-	for _, path := range r.texts(restore[uint32](r.more)) {
-		s.seen.note(path, hostfs.Read)
+	for _, by := range [...]hostfs.Access{hostfs.Read, hostfs.Look} {
+		for _, path := range r.texts(restore[uint32](r.more)) {
+			s.seen.note(path, by)
+		}
 	}
 	for _, of := range restore[storedMade](r.more) {
 		r.made[r.names[of.path]] = of.sum
@@ -378,12 +380,12 @@ func (o *opening) stale(s *Session, files *restoredFiles, changed []string) (*st
 		}
 	}
 	for _, path := range changed {
-		if s.seen.has(path) {
-			return nil, ErrOutdated
-		}
 		key := hostfs.Key(s.index.Physical(path))
 		_, before := was[key]
 		_, there := now[key]
+		if s.seen.restsOn(path, before && there) {
+			return nil, ErrOutdated
+		}
 		_, analysed := s.at[key]
 		switch {
 		case before && there && !analysed:
