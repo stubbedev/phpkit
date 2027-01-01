@@ -9,8 +9,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const endingCalls = 4
-
 // outcome tells whether an expression lets control go on after it.
 type outcome uint8
 
@@ -45,12 +43,12 @@ func (a *Analyzer) endArm(e ast.Expr, v valued, s *scope) {
 func (a *Analyzer) neverGivesBack(call ast.Expr, s *scope) bool {
 	var few [fewTargets]declared
 	targets, ok := a.madeByCall(call, s, few[:0])
-	return ok && a.neverReturn(call, a.src.Text, targets, endingCalls)
+	return ok && a.neverReturn(call, a.src.Text, targets)
 }
 
 // neverReturn tells whether the bodies that a call can run show that it never returns.
-func (a *Analyzer) neverReturn(call ast.Expr, src string, targets []declared, calls int) bool {
-	if calls == 0 || len(targets) == 0 {
+func (a *Analyzer) neverReturn(call ast.Expr, src string, targets []declared) bool {
+	if len(targets) == 0 {
 		return false
 	}
 	static, ok := ast.As[ast.StaticCall](call)
@@ -62,12 +60,25 @@ func (a *Analyzer) neverReturn(call ast.Expr, src string, targets []declared, ca
 		if d.member.Native().Kind() == types.KindNever || a.cb.Builtin(d.member.File()) {
 			continue
 		}
-		site, found := a.siteOf(d)
-		if !found || mayGiveBack(site.body) || !a.endsWithin(site, ast.Narrow[ast.Block](site.body).Stmts(), calls-1) {
+		if !a.neverGivesBackFrom(d) {
 			return false
 		}
 	}
 	return true
+}
+
+// neverGivesBackFrom tells whether a body shows that it never returns, which none does by calling
+// what led to it.
+func (a *Analyzer) neverGivesBackFrom(d declared) bool {
+	key := followedKeyOf(d)
+	never, known := a.neverBack[key]
+	if !known {
+		a.neverBack[key] = false
+		site, found := a.siteOf(d)
+		never = found && !mayGiveBack(site.body) && a.endsWithin(site, ast.Narrow[ast.Block](site.body).Stmts())
+		a.neverBack[key] = never
+	}
+	return never
 }
 
 // mayGiveBack tells whether code returns, or jumps to where it may go on.
@@ -85,43 +96,43 @@ func mayGiveBack(body ast.Node) bool {
 	return found
 }
 
-func (a *Analyzer) endsWithin(site bodySite, stmts ast.Nodes[ast.Stmt], calls int) bool {
+func (a *Analyzer) endsWithin(site bodySite, stmts ast.Nodes[ast.Stmt]) bool {
 	for _, st := range stmts.All() {
-		if a.stmtEnds(site, st, calls) {
+		if a.stmtEnds(site, st) {
 			return true
 		}
 	}
 	return false
 }
 
-func (a *Analyzer) stmtEnds(site bodySite, st ast.Stmt, calls int) bool {
+func (a *Analyzer) stmtEnds(site bodySite, st ast.Stmt) bool {
 	if st.IsNil() {
 		return false
 	}
 	switch st.Kind() {
 	case ast.KindExprStmt:
-		return a.exprEnds(site, ast.Narrow[ast.ExprStmt](st).Expr(), calls)
+		return a.exprEnds(site, ast.Narrow[ast.ExprStmt](st).Expr())
 	case ast.KindBlock:
-		return a.endsWithin(site, ast.Narrow[ast.Block](st).Stmts(), calls)
+		return a.endsWithin(site, ast.Narrow[ast.Block](st).Stmts())
 	case ast.KindIf:
 		i := ast.Narrow[ast.If](st)
 		for _, elseIf := range i.ElseIfs().All() {
-			if !a.stmtEnds(site, elseIf.Body(), calls) {
+			if !a.stmtEnds(site, elseIf.Body()) {
 				return false
 			}
 		}
-		return a.stmtEnds(site, i.Then(), calls) && a.stmtEnds(site, i.Else(), calls)
+		return a.stmtEnds(site, i.Then()) && a.stmtEnds(site, i.Else())
 	case ast.KindTry:
 		t := ast.Narrow[ast.Try](st)
-		if !t.Finally().IsNil() && a.endsWithin(site, t.Finally().Stmts(), calls) {
+		if !t.Finally().IsNil() && a.endsWithin(site, t.Finally().Stmts()) {
 			return true
 		}
 		for _, c := range t.Catches().All() {
-			if !a.endsWithin(site, c.Body().Stmts(), calls) {
+			if !a.endsWithin(site, c.Body().Stmts()) {
 				return false
 			}
 		}
-		return a.endsWithin(site, t.Body().Stmts(), calls)
+		return a.endsWithin(site, t.Body().Stmts())
 	case ast.KindWhile:
 		return a.alwaysHolds(ast.Narrow[ast.While](st).Cond(), site.src.Text) && !a.jumpsOut(st.Node(), site.src.Text, 1)
 	case ast.KindDoWhile:
@@ -164,14 +175,14 @@ func (a *Analyzer) jumpsOut(loop ast.Node, src string, depth uint32) bool {
 	return found
 }
 
-func (a *Analyzer) exprEnds(site bodySite, e ast.Expr, calls int) bool {
+func (a *Analyzer) exprEnds(site bodySite, e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindThrow, ast.KindExit:
 		return true
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		var few [fewTargets]declared
 		targets, ok := a.siteTargets(site, e.Node(), few[:0])
-		return ok && a.neverReturn(e, site.src.Text, targets, calls)
+		return ok && a.neverReturn(e, site.src.Text, targets)
 	}
 	return false
 }

@@ -413,6 +413,7 @@ crowdedmembers.php:130:17 unproven-member nothing shows that $name names a prope
 crowdedmembers.php:134:17 unproven-member nothing shows that $name names a property that exists
 crowdedmembers.php:187:13 unproven-offset nothing shows that the offset int exists on array<int, int>
 crowdedmembers.php:191:13 unproven-offset nothing shows that the offset int exists on array<int, int>
+deepnevers.php:104:12 possibly-null-method-call method count() called on DeepNevers\Items|null, which might be null
 deepreferences.php:13:14 mixed-array-access offset 'b' accessed on mixed
 deepreferences.php:13:14 mixed-array-access offset 'c' accessed on mixed
 deepreferences.php:13:14 mixed-array-access offset 'd' accessed on mixed
