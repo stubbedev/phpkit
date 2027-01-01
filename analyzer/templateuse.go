@@ -184,7 +184,10 @@ func (a *Analyzer) templateCallee(runs TemplateCallable, at ast.Span) declared {
 	}
 	if runs.Callee.Class == token.TextNone {
 		fn, ok := a.cb.Function(runs.Callee.Name)
-		return declared{member: fn, name: fn.Name(), at: at, kind: FunctionCall, ok: ok}
+		if !ok {
+			return declared{}
+		}
+		return declared{member: fn, name: fn.Name(), at: at, kind: FunctionCall, ok: true}
 	}
 	k, ok := a.classNamed(runs.Callee.Class)
 	if !ok {
