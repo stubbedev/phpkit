@@ -17,6 +17,7 @@ import (
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/cache"
 	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -82,7 +83,9 @@ var storedSchema = sync.OnceValue(func() uint64 {
 			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](),
 			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember](),
 			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](), reflect.TypeFor[storedNames](), reflect.TypeFor[storedSaid](), reflect.TypeFor[storedName](), reflect.TypeFor[storedMade](),
+			reflect.TypeFor[storedPassing](), reflect.TypeFor[storedCall](), reflect.TypeFor[storedVariable](), reflect.TypeFor[types.Packed](),
 			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
+		types.PackedSchema(w)
 		fmt.Fprint(w, len(new(askedFor).all()))
 	})
 })

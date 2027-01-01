@@ -1,0 +1,11 @@
+src/Controller/ShopController.php return $this->twig->render('shop/show.html.twig' $added = 1; return $this->twig->render('shop/show.html.twig': src/Controller/ShopController.php
+src/Controller/ShopController.php 'user' => 'Ann' 'user' => 5: src/Controller/ShopController.php templates/base.html.twig templates/shop/line.html.twig templates/shop/show.html.twig
+src/Controller/ShopController.php 'user' => 5 'user' => 'Ann': src/Controller/ShopController.php templates/base.html.twig templates/shop/line.html.twig templates/shop/show.html.twig
+src/Controller/ShopController.php ['tool' => 'saw'] ['tool' => 'saw', 'more' => 1]: src/Controller/ShopController.php templates/bundles/ToolsBundle/panel.html.twig
+src/Order.php class Order /** An order. */ class Order: src/Order.php
+templates/shop/show.html.twig {{ user|initials }} : templates/shop/show.html.twig
+templates/shop/show.html.twig {% set total = order.total %} {% set total = 'much' %}: templates/base.html.twig templates/shop/line.html.twig templates/shop/show.html.twig
+templates/shop/show.html.twig {line: line} {line: 5}: templates/shop/alone.html.twig templates/shop/show.html.twig
+templates/shop/line.html.twig {{ line.titel }} : templates/shop/line.html.twig
+templates/shop/alone.html.twig {{ {% include 'shop/show.html.twig' %}{{: templates/base.html.twig templates/shop/alone.html.twig templates/shop/line.html.twig templates/shop/show.html.twig
+templates/shop/alone.html.twig {% include 'shop/show.html.twig' %} : templates/base.html.twig templates/shop/alone.html.twig templates/shop/line.html.twig templates/shop/show.html.twig

@@ -1,0 +1,12 @@
+# Files of the test project of Twig, a text in each, and what takes its place. Templates are analysed again that are passed something else.
+src/Controller/ShopController.php "return $this->twig->render('shop/show.html.twig'" "$added = 1; return $this->twig->render('shop/show.html.twig'"
+src/Controller/ShopController.php "'user' => 'Ann'" "'user' => 5"
+src/Controller/ShopController.php "'user' => 5" "'user' => 'Ann'"
+src/Controller/ShopController.php "['tool' => 'saw']" "['tool' => 'saw', 'more' => 1]"
+src/Order.php "class Order" "/** An order. */ class Order"
+templates/shop/show.html.twig "{{ user|initials }}" ""
+templates/shop/show.html.twig "{% set total = order.total %}" "{% set total = 'much' %}"
+templates/shop/show.html.twig "{line: line}" "{line: 5}"
+templates/shop/line.html.twig "{{ line.titel }}" ""
+templates/shop/alone.html.twig "{{" "{% include 'shop/show.html.twig' %}{{"
+templates/shop/alone.html.twig "{% include 'shop/show.html.twig' %}" ""

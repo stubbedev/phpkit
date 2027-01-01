@@ -103,6 +103,7 @@ type work struct {
 	rendered []storedRendered
 	checked  []storedChecked
 	names    namesWork
+	passed   passedWork
 	seen     []uint32
 	lookedUp []uint32
 	made     []storedMade
@@ -150,6 +151,7 @@ func (w *work) store(s *storing) {
 	store(s, w.rendered)
 	store(s, w.checked)
 	w.names.store(s)
+	w.passed.store(s)
 	store(s, w.seen)
 	store(s, w.lookedUp)
 	store(s, w.made)
@@ -339,6 +341,7 @@ func (g *Graph) work() *work {
 		}
 		w.bodies[i] = one
 	}
+	w.passed = s.passedWork(names)
 	w.extended = sharingOf(s.extended)
 	for _, ring := range s.asked.all() {
 		asks := groups[uint32](len(paths))

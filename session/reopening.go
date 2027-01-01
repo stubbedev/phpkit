@@ -229,6 +229,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 		s.names.checked[of.kind][r.names[of.path]] = struct{}{}
 	}
 	r.codeNames(s.names)
+	r.passed(s.renders)
 	for _, by := range [...]hostfs.Access{hostfs.Read, hostfs.Look} {
 		for _, path := range r.texts(restore[uint32](r.more)) {
 			s.seen.note(path, by)

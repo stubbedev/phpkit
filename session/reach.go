@@ -273,16 +273,10 @@ func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, alike
 	for _, of := range r.inferred.files {
 		analysis[analyzer.AskInferred].addAsking(&r.analysed, of)
 	}
-	for at := 0; at < len(r.analysed.files); {
-		of := r.analysed.files[at]
-		at++
-		a.passed.addAsking(&r.analysed, of)
-	}
 	for i := range inference {
 		inference[i].forget(r.inferred.seen)
-		analysis[i].forget(r.analysed.seen)
 	}
-	a.passed.forget(r.analysed.seen)
+	a.forgetAnalyses(r.analysed.seen)
 	for _, questions := range left {
 		for question, files := range questions {
 			questions[question] = slices.DeleteFunc(files, func(by uint32) bool {
@@ -292,6 +286,14 @@ func (a *askedFor) analyseOn(r *renewal, asks func(id uint32) *codex.Asks, alike
 		}
 	}
 	return left
+}
+
+// forgetAnalyses lets go of what the analysis of the files asked.
+func (a *askedFor) forgetAnalyses(files map[uint32]struct{}) {
+	for i := range a.by[analyzer.Analysis] {
+		a.by[analyzer.Analysis][i].forget(files)
+	}
+	a.passed.forget(files)
 }
 
 // restOnWork adds what rests on a part of what the bodies of a file do that do something else.
@@ -392,7 +394,9 @@ type revision struct {
 	rewriting *codex.Rewriting
 	learned   *answered
 	gave      []naming.Part
-	apply     func() (classes []string)
+	// rendered are the names that the version before may render.
+	rendered []templateName
+	apply    func() (classes []string)
 }
 
 // revised looks at a file before it is another one.
@@ -422,7 +426,7 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 	var touched []string
 	paths := make(map[string]struct{}, len(revisions))
 	for _, v := range revisions {
-		touched = append(touched, s.renderedBy(v.path)...)
+		v.rendered = s.writtenBy(v.path)
 		if len(needing) > 0 {
 			v.gave = s.partsHeld(v.path)
 		}
@@ -433,6 +437,10 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 	}
 	said := s.names.saidBefore(paths, done.Declares)
 	learning.before(revisions, func(by uint32) bool { _, another := places[by]; return !another })
+	had := map[passingOf]*passing{}
+	for _, v := range revisions {
+		s.renders.takeOut(v.path, had)
+	}
 	any, changed, classes := false, make([]codex.Changed, 0, len(revisions)), map[string]struct{}{}
 	for _, v := range revisions {
 		done.Classes = appendNew(done.Classes, classes, v.apply())
@@ -440,13 +448,20 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 		any = any || v.unread || one.Any()
 		changed = append(changed, one)
 	}
+	s.renewAnalyzers()
 	touched = append(touched, s.checkedAnew(said)...)
+	var linked []string
 	alike := true
 	for _, v := range revisions {
 		if v.was.Table == nil {
 			touched = append(touched, s.includers(v.path)...)
 		}
-		touched = append(touched, s.renderedBy(v.path)...)
+		rendering := s.writtenBy(v.path)
+		added := s.renderedAnew(rendering, v.rendered)
+		touched = append(touched, added...)
+		if s.isTemplate(v.path) && !slices.Equal(rendering, v.rendered) {
+			linked = append(append(linked, v.path), added...)
+		}
 		alike = alike && (len(needing) == 0 || giveAlike(v.gave, s.partsHeld(v.path)))
 	}
 	if !alike {
@@ -498,7 +513,9 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 		}
 	}
 	left := s.asked.analyseOn(r, asks, same)
-	done.Files = s.asksAnew(r)
+	s.asksAnew(r)
+	s.passOn(r, had, linked)
+	done.Files = s.filesOf(r)
 	for _, v := range revisions {
 		if v.learned != nil {
 			v.learned.restOn(left[v.place])
@@ -507,21 +524,22 @@ func (s *Session) renewed(revisions []*revision, learning *answering) (done Chan
 	return done
 }
 
-// asksAnew lets go of what the renewed files asked and of what their code gave, and names those
-// that are still there and to be analysed again, sorted. What a file asked is kept while a part
-// of it still rests on that.
-func (s *Session) asksAnew(r *renewal) []string {
+// asksAnew lets go of what the renewed files asked. That is kept while a part of a file still rests on it.
+func (s *Session) asksAnew(r *renewal) {
+	for _, id := range r.analysed.files {
+		if _, both := r.inferred.seen[id]; both && s.files[id].asks != nil {
+			s.files[id].asks.Forget()
+		}
+	}
+}
+
+// filesOf names the files to analyse again that are still there, sorted.
+func (s *Session) filesOf(r *renewal) []string {
 	paths := make([]string, 0, len(r.analysed.files))
 	for _, id := range r.analysed.files {
-		f := &s.files[id]
-		if f.asks == nil {
-			continue
+		if f := &s.files[id]; f.asks != nil {
+			paths = append(paths, f.path)
 		}
-		if _, both := r.inferred.seen[id]; both {
-			f.asks.Forget()
-		}
-		s.renders.renew(f.path)
-		paths = append(paths, f.path)
 	}
 	slices.Sort(paths)
 	return paths
@@ -547,7 +565,9 @@ func (s *Session) reachAll() []string {
 		all.rests(id)
 	}
 	s.inferAnew(all)
-	return s.asksAnew(all)
+	s.asksAnew(all)
+	s.renders.forgetPassed()
+	return s.filesOf(all)
 }
 
 // includers gives the analysed files that include a file, themselves or by another one, sorted.

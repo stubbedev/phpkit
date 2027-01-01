@@ -533,7 +533,6 @@ func (s *Session) locked(apply func()) {
 	s.gate.write()
 	defer s.gate.written()
 	apply()
-	s.renewAnalyzers()
 }
 
 // Files lists the analysed files, sorted.

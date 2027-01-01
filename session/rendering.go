@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -113,9 +114,16 @@ type passingOf struct {
 	bare bool
 }
 
+func passingsOf(path string) [2]passingOf {
+	key := hostfs.Key(path)
+	return [...]passingOf{{file: key}, {file: key, bare: true}}
+}
+
 // passing is what the code of a file passes to templates, read for who asks first.
 type passing struct {
-	once  sync.Once
+	once sync.Once
+	// read tells that it is known.
+	read  atomic.Bool
 	calls []renderingCall
 	// defaults are what the variables of a template hold where nothing is passed.
 	defaults []analyzer.Variable
@@ -158,17 +166,10 @@ func (r *renders) drop(path string) {
 	r.by, r.computed = nil, nil
 }
 
-// renew has the code of a file read again for what it passes.
-func (r *renders) renew(path string) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	r.forget(path)
-}
-
 func (r *renders) forget(path string) {
-	key := hostfs.Key(path)
-	delete(r.passed, passingOf{file: key})
-	delete(r.passed, passingOf{file: key, bare: true})
+	for _, of := range passingsOf(path) {
+		delete(r.passed, of)
+	}
 }
 
 func (r *renders) of(key passingOf) *passing {
@@ -311,14 +312,23 @@ func (s *Session) readRendered() {
 	}
 }
 
-// renderedBy gives the templates that a file may render, if anybody asked for what is passed to
-// them. The session is locked for writing.
-func (s *Session) renderedBy(path string) (templates []string) {
+// writtenBy gives the names that a file may render, if anybody asked for what is passed to templates. The session is locked
+// for writing.
+func (s *Session) writtenBy(path string) []templateName {
 	id, held := s.at[hostfs.Key(path)]
 	if !held || len(s.renders.named) == 0 {
 		return nil
 	}
-	names := s.renders.written(s.files[id].input())
+	return s.renders.written(s.files[id].input())
+}
+
+// renderedAnew gives the templates that a file may render by a name that it did not have before. All others asked for what it
+// passes.
+func (s *Session) renderedAnew(written, before []templateName) (templates []string) {
+	names := slices.DeleteFunc(slices.Clone(written), func(name templateName) bool {
+		_, had := slices.BinarySearchFunc(before, name, templateName.compare)
+		return had
+	})
 	if len(names) == 0 {
 		return nil
 	}
@@ -333,11 +343,13 @@ func (s *Session) renderedBy(path string) (templates []string) {
 			}
 		}
 	}
-	templates = slices.DeleteFunc(templates, func(path string) bool {
-		f, err := s.file(path)
-		return err != nil || !f.body.template
-	})
-	return templates
+	return slices.DeleteFunc(templates, func(path string) bool { return !s.isTemplate(path) })
+}
+
+// isTemplate tells whether a path is that of a template which is analysed.
+func (s *Session) isTemplate(path string) bool {
+	f, err := s.file(path)
+	return err == nil && f.body.template
 }
 
 // ofTemplates gives the templates among some files by the names that they are rendered by.
@@ -508,7 +520,7 @@ func (s *Session) renderedFrom(template, file string) bool {
 			continue
 		}
 		seen[at] = struct{}{}
-		if f, err := s.file(at); err != nil || !f.body.template {
+		if !s.isTemplate(at) {
 			continue
 		}
 		for _, name := range s.names.ofTemplate(at) {
@@ -541,6 +553,7 @@ func (s *Session) passedBy(path string, bare bool) *passing {
 		reader.shown()
 		reader.arena.Freeze()
 		p.calls, p.defaults, p.set, p.required = reader.calls, reader.defaults, reader.set, reader.required
+		p.read.Store(true)
 	})
 	return p
 }

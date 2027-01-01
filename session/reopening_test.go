@@ -35,6 +35,8 @@ const (
 	consoleKeptSteps   = "consolekeptsteps.txt"
 	consoleMadeSteps   = "consolemadesteps.txt"
 	twigProject        = "../plugins/twig/testdata/app"
+	passingSteps       = "passingsteps.txt"
+	passingFound       = "testdata/passing.txt"
 	twigKeptSteps      = "twigkeptsteps.txt"
 	twigMadeSteps      = "twigmadesteps.txt"
 	errNoStep          = "%s has no %s"
@@ -196,8 +198,9 @@ func reopeningCopy(t *testing.T, of string) (*reopening, *session.Session) {
 	return r, s
 }
 
-// step has a text of a file take the place of another one, and reopens the project.
-func (r *reopening) step(step []string) {
+// step has a text of a file take the place of another one, and reopens the project. It gives the line of what is analysed
+// again.
+func (r *reopening) step(step []string) string {
 	r.Helper()
 	path := filepath.Join(r.root.Dir, filepath.FromSlash(step[0]))
 	src, err := os.ReadFile(path)
@@ -211,7 +214,18 @@ func (r *reopening) step(step []string) {
 	if err := os.WriteFile(path, []byte(strings.ReplaceAll(string(src), step[1], step[2])), 0o600); err != nil {
 		r.Fatal(err)
 	}
-	r.changed(strings.Join(step, separator), path)
+	return r.changed(strings.Join(step, separator), path)
+}
+
+// TestTemplatesThatArePassedTheSame changes code that passes templates something else or the same, and shows which files are
+// analysed again.
+func TestTemplatesThatArePassedTheSame(t *testing.T) {
+	r, _ := reopeningCopy(t, twigProject)
+	var lines []string
+	for _, step := range casefile.Read(t, passingSteps) {
+		lines = append(lines, r.step(step))
+	}
+	golden.Check(t, passingFound, strings.Join(lines, token.TextNewline))
 }
 
 // TestReopenedProjectsTakeInSteps makes changes one after the other, all of which a state can take in, or none: what a constant
