@@ -3,10 +3,12 @@ package session_test
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	memory "github.com/stubbedev/memory-go"
@@ -67,6 +69,11 @@ const (
 	listedDir            = "src"
 	listedFile           = "uses.php"
 	listedNew            = "more.php"
+	symfonyEdited        = "src/Controller/PostController.php"
+	twigEdited           = "src/Packing/CachedBundleReader.php"
+	bundlesFile          = "bundles.php"
+	autoloadFile         = "autoload_psr4.php"
+	errOpened            = "changed %v: %v were read"
 	errListed            = "changed %v: the directory was listed: %t"
 )
 
@@ -381,5 +388,59 @@ func TestReopenedProjectsKnowTheirFiles(t *testing.T) {
 		if listed != c.lists || slices.Contains(made.Session.Files(), added) != c.lists {
 			t.Errorf(errListed, c.changed, listed)
 		}
+	}
+}
+
+// linkedFS is what a project is read from.
+type linkedFS interface {
+	fs.ReadDirFS
+	fs.StatFS
+	fs.ReadLinkFS
+}
+
+// openedFS tells which files are opened.
+type openedFS struct {
+	linkedFS
+	opened func(path string)
+}
+
+func (o openedFS) Open(name string) (fs.File, error) {
+	f, err := o.linkedFS.Open(name)
+	if err == nil {
+		o.opened(hostfs.Abs(name))
+	}
+	return f, err
+}
+
+// settingUp are the files that are read each time, as what there is to look into follows from them.
+var settingUp = []string{bundlesFile, autoloadFile}
+
+// TestReopenedProjectsReadWhatChanged looks whether plugins go on with what they found in the files that are as they were.
+func TestReopenedProjectsReadWhatChanged(t *testing.T) {
+	for of, edited := range map[string]string{attributedProject: symfonyEdited, twigProject: twigEdited} {
+		t.Run(filepath.Base(of), func(t *testing.T) {
+			r := reopeningCopy(t, of)
+			data, err := os.ReadFile(r.state)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, changed := range [][]string{nil, {filepath.Join(r.root.Dir, filepath.FromSlash(edited))}} {
+				root, lock, opened := r.root, sync.Mutex{}, []string{}
+				root.Host.FS = openedFS{root.Host.FS.(linkedFS), func(path string) {
+					lock.Lock()
+					defer lock.Unlock()
+					if filepath.Ext(path) == filepath.Ext(edited) && !slices.Contains(settingUp, filepath.Base(path)) {
+						opened = append(opened, path)
+					}
+				}}
+				if _, err := session.Reopen(data, storedIdentity, changed, root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...); err != nil {
+					t.Fatal(err)
+				}
+				slices.Sort(opened)
+				if opened = slices.Compact(opened); !slices.Equal(opened, changed) {
+					t.Errorf(errOpened, changed, opened)
+				}
+			}
+		})
 	}
 }

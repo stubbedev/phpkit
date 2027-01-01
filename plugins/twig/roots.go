@@ -10,14 +10,17 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/codec"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/internal/coding"
 	"github.com/stubbedev/phpkit/plugins/internal/declaring"
 	"github.com/stubbedev/phpkit/plugins/naming"
 	"github.com/stubbedev/phpkit/plugins/twig/syntax"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -43,6 +46,7 @@ const (
 	// bundleMark begins the namespaces with what a bundle has itself, whatever the application has in place of it.
 	bundleMark  = "!"
 	longestLine = 16
+	nameAbove   = "twig above"
 )
 
 // root is a directory with templates, whose names begin with its namespace if it has one.
@@ -244,24 +248,47 @@ func (app *App) extends(files *hostfs.Reader, class string) (extending, bool, er
 	return one, one != extending{}, nil
 }
 
-// read finds the class in the file that it is to be in.
-func (app *App) read(files *hostfs.Reader, class string) (one extending, err error) {
-	err = phpfile.SiftClass(files, app.autoload, class, func(f *phpfile.File) phpfile.Sum {
-		found := false
+// above finds which classes a file declares that extend others, whatever else there is in it.
+var above = coding.Finding[[]extendingClass]{
+	By: nameAbove,
+	Find: func(f *phpfile.File, _ *types.Arena) *[]extendingClass {
+		var found []extendingClass
 		ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 			if decl, is := symbols.ClassDeclOf(n); is {
-				if declared, named := f.Declared(decl); named && strings.EqualFold(declared, class) {
-					one, found = extendingOf(f, decl)
+				if class, named := f.Declared(decl); named {
+					if one, ok := extendingOf(f, decl); ok {
+						found = append(found, extendingClass{strings.Clone(class), one})
+					}
 				}
 			}
-			return !found
+			return true
 		})
-		return nil
-	})
-	if isAbsent(err) {
-		err = nil
+		return &found
+	},
+	Code: func(found *[]extendingClass, c *codec.Codec) {
+		codec.List(c, found, func(c *codec.Codec, one *extendingClass) { one.code(c) })
+	},
+}
+
+// read finds the class in the first file that Composer looks for it in.
+func (app *App) read(files *hostfs.Reader, class string) (extending, error) {
+	for path := range app.autoload.Candidates(class) {
+		found, err := above.Of(files, path)
+		if isAbsent(err) {
+			continue
+		}
+		if err != nil {
+			return extending{}, err
+		}
+		at := slices.IndexFunc(*found, func(one extendingClass) bool { return strings.EqualFold(one.class, class) })
+		if at < 0 {
+			break
+		}
+		one := (*found)[at].extending
+		one.file = path
+		return one, nil
 	}
-	return one, err
+	return extending{}, nil
 }
 
 func isAbsent(err error) bool { return errors.Is(err, fs.ErrNotExist) }

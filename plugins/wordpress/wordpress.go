@@ -90,7 +90,7 @@ func Discover(p plugins.Project) (*App, error) {
 			}
 		}
 	}
-	reading := coding.Reading[findings]{By: name, Reads: Reads, Find: find, Code: (*findings).code, Take: s.take}
+	reading := coding.Reading[findings]{By: name, Find: find, Code: (*findings).code, Reads: Reads, Take: s.take}
 	if err := reading.Over(hostfs.NewReader(p.Host.FS), p.Sources); err != nil {
 		return nil, err
 	}

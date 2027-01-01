@@ -2,6 +2,7 @@ package session
 
 import (
 	"cmp"
+	"iter"
 	"maps"
 	"slices"
 	"strings"
@@ -17,39 +18,77 @@ type seen struct {
 	lock sync.Mutex
 	// paths are those of which more was asked than whether they are there, which is all that was asked of those looked up.
 	paths, lookedUp map[string]struct{}
-	// skimmed are the sums of what was made of those that somebody only looked into, also where another one read them, or 0
-	// where that is nothing.
-	skimmed map[string]uint64
+	// skimmed are those that somebody only looked into, also where another one read them.
+	skimmed map[string]skimmed
+	// plugins are the names of those that tell what they find in a file, and have a bit in skimmed by their place.
+	plugins []string
 	// found is what plugins found in files, each by its name.
 	found map[findingsOf][]byte
+	// others are the keys of the files that changed since.
+	others map[string]struct{}
+}
+
+// skimmed has the sum of what was made of a file, or 0 where that is nothing, and who tells what there is to find in it.
+type skimmed struct {
+	sum uint64
+	by  uint64
 }
 
 // findingsOf is a file with the name of one that looked into it.
 type findingsOf struct{ path, by string }
 
+// find takes what a plugin found in a file, or nil for nothing.
 func (s *seen) find(path, by string, data []byte) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
+	at := slices.Index(s.plugins, by)
+	if at < 0 {
+		at, s.plugins = len(s.plugins), append(s.plugins, by)
+	}
+	of := s.skimmed[path]
+	of.by |= 1 << at
+	s.skimmed[path] = of
+	if data == nil {
+		return
+	}
 	if s.found == nil {
 		s.found = map[findingsOf][]byte{}
 	}
 	s.found[findingsOf{strings.Clone(path), by}] = data
 }
 
-// forget has nothing be known of what is found in files that are others now.
-func (s *seen) forget(changed func(path string) bool) {
+// forget has nothing be known of what is found in files that are others now, by their keys.
+func (s *seen) forget(keys iter.Seq[string]) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	maps.DeleteFunc(s.found, func(of findingsOf, _ []byte) bool { return changed(of.path) })
+	if s.others == nil {
+		s.others = map[string]struct{}{}
+	}
+	for key := range keys {
+		s.others[key] = struct{}{}
+	}
 }
 
-// foundIn gives what was found in the files of which something was made, sorted. Nobody asks for it of the others.
-func (s *seen) foundIn() (all []findingsOf, data [][]byte) {
+// foundIn gives what was found in the files, sorted, with nil for who found nothing. That is left out of files of which nothing was
+// made, which are known to have passed. Key gives that of a path.
+func (s *seen) foundIn(key func(path string) string) (all []findingsOf, data [][]byte) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	for of := range s.found {
-		if _, read := s.paths[of.path]; read || s.skimmed[of.path] != 0 {
-			all = append(all, of)
+	for path, of := range s.skimmed {
+		if of.by == 0 {
+			continue
+		}
+		if _, other := s.others[key(path)]; other {
+			continue
+		}
+		_, read := s.paths[path]
+		for at, by := range s.plugins {
+			if of.by&(1<<at) == 0 {
+				continue
+			}
+			if one := (findingsOf{path, by}); read || of.sum != 0 || s.found[one] != nil {
+				all = append(all, one)
+			}
 		}
 	}
 	slices.SortFunc(all, func(a, b findingsOf) int { return cmp.Or(strings.Compare(a.path, b.path), strings.Compare(a.by, b.by)) })
@@ -87,16 +126,15 @@ func (s *seen) made(path string, sum uint64) {
 }
 
 func (s *seen) add(path string, sum uint64) {
-	if of, known := s.skimmed[path]; known {
-		if sum != 0 {
-			s.skimmed[path] = of + sum
-		}
+	of, known := s.skimmed[path]
+	if known && sum == 0 {
 		return
 	}
-	if s.skimmed == nil {
-		s.skimmed = map[string]uint64{}
+	if !known {
+		path = strings.Clone(path)
 	}
-	s.skimmed[strings.Clone(path)] = sum
+	of.sum += sum
+	s.skimmed[path] = of
 }
 
 // sums gives those of the files of which something was made.
@@ -104,9 +142,9 @@ func (s *seen) sums() map[string]uint64 {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 	sums := map[string]uint64{}
-	for path, sum := range s.skimmed {
-		if sum != 0 {
-			sums[path] = sum
+	for path, of := range s.skimmed {
+		if of.sum != 0 {
+			sums[path] = of.sum
 		}
 	}
 	return sums
@@ -129,8 +167,8 @@ func (s *seen) passed() []string {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 	passed := make([]string, 0, len(s.skimmed))
-	for path, sum := range s.skimmed {
-		if _, read := s.paths[path]; !read && sum == 0 {
+	for path, of := range s.skimmed {
+		if _, read := s.paths[path]; !read && of.sum == 0 {
 			passed = append(passed, path)
 		}
 	}

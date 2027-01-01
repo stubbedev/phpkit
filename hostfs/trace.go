@@ -47,7 +47,7 @@ type Skims struct {
 	Made func(abs string, sum uint64)
 	// Known gives what the one of that name found in a file, if that is known and the file did not change since.
 	Known func(abs, by string) ([]byte, bool)
-	// Found is told that for who asks the next time. The data is not written to anymore.
+	// Found is told that for who asks the next time, also where it is nothing. The data is not written to anymore.
 	Found func(abs, by string, data []byte)
 }
 

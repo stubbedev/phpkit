@@ -207,7 +207,7 @@ func (g *Graph) store(w io.Writer, identity string, s storing) error {
 	g.s.storeFiles(&s, &g.codes.names)
 	store(&s, g.codes.names.numbers(g.s.sources))
 	store(&s, g.codes.names.numbers(g.s.seen.passed()))
-	of, found := g.s.seen.foundIn()
+	of, found := g.s.seen.foundIn(func(path string) string { return hostfs.Key(g.s.index.Physical(path)) })
 	known := make([]storedFound, len(of))
 	for i, one := range of {
 		known[i] = storedFound{g.codes.names.number(one.path), g.codes.names.number(one.by), uint32(len(found[i]))}

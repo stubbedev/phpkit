@@ -54,7 +54,7 @@ func (r *Reader) Pick(abs string, interesting func(src []byte) bool) ([]byte, er
 
 // Passed tells whether a file is known to have nothing of interest, so that Pick does not read it.
 func (r *Reader) Passed(abs string) bool {
-	passed := slices.ContainsFunc(r.told, func(t traced) bool { return t.Skims.Passed != nil && t.Skims.Passed(abs) })
+	passed := slices.ContainsFunc(r.told, func(t traced) bool { return t.Passed != nil && t.Passed(abs) })
 	if passed {
 		r.tell(abs, Skim)
 	}
@@ -108,7 +108,7 @@ func (r *Reader) Known(abs, by string) ([]byte, bool) {
 	return nil, false
 }
 
-// Found tells what the one of that name found in a file that Pick or Peek gave, which has to follow from the file alone.
+// Found tells what the one of that name found in a file that Pick or Peek gave, if anything, which has to follow from the file alone.
 func (r *Reader) Found(abs, by string, data []byte) {
 	for _, t := range r.told {
 		if t.Found != nil {

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io/fs"
 	"iter"
+	"maps"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -212,7 +213,7 @@ func begin(root project.Root, cfg analyzer.Config, use []plugins.Plugin, keeping
 	if err != nil {
 		return nil, err
 	}
-	seen := &seen{}
+	seen := &seen{skimmed: make(map[string]skimmed, len(known.passed)+len(known.found))}
 	var discovered atomic.Bool
 	read.Host.FS = hostfs.TraceSkims(root.Host.FS, seen.note, hostfs.Skims{Made: seen.made, Passed: func(path string) bool {
 		_, passed := known.passed[path]
@@ -519,11 +520,10 @@ func (s *Session) Update(set []plugins.Source, remove []string) (Change, error) 
 			}
 		}
 		change = s.renewed(revisions, learning)
-		s.seen.forget(func(path string) bool {
-			key := hostfs.Key(s.index.Physical(path))
-			_, set := last[key]
-			return set || slices.ContainsFunc(gone, func(path string) bool { return hostfs.Key(path) == key })
-		})
+		for _, path := range gone {
+			last[hostfs.Key(path)] = -1
+		}
+		s.seen.forget(maps.Keys(last))
 		s.attended.renew(change.Files)
 		s.thrown.renew(change)
 		change.Files = slices.DeleteFunc(change.Files, func(path string) bool { return !s.analysed(path) })

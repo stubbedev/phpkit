@@ -71,7 +71,7 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 			own = append(own, path)
 		}
 	}
-	reading := coding.Reading[findings]{By: name, Reads: Reads, Find: find, Code: (*findings).code, Take: app.take}
+	reading := coding.Reading[findings]{By: name, Find: find, Code: (*findings).code, Reads: Reads, Take: app.take}
 	if app.compiled {
 		reading.By, reading.Find = compiledName, findCompiled
 	}

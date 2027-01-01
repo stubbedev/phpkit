@@ -61,7 +61,7 @@ func Discover(p plugins.Project) (*App, error) {
 		return nil, err
 	}
 	m := &App{}
-	reading := coding.Reading[App]{By: name, Reads: Reads, Find: find, Code: (*App).code, Take: m.take}
+	reading := coding.Reading[App]{By: name, Find: find, Code: (*App).code, Reads: Reads, Take: m.take}
 	if err := reading.Over(hostfs.NewReader(p.Host.FS), p.Sources); err != nil {
 		return nil, err
 	}
