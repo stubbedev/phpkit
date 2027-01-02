@@ -89,7 +89,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
 		analyzer.InferencesSchema(w)
 		project.PlacesSchema(w)
-		fmt.Fprint(w, len(new(askedFor).all()), cache.FieldSep, packedCode{path: 1, class: 2, name: 3}.hash())
+		fmt.Fprint(w, len(new(askedFor).all()), endBatch, cache.FieldSep, packedCode{path: 1, class: 2, name: 3}.hash())
 	})
 })
 
@@ -280,11 +280,15 @@ func (g *Graph) storeEdges(s *storing) {
 	}
 	store(s, fans)
 	store(s, members...)
+	store(s, g.batches.codes)
+	store(s, g.batches.ends)
 	storeRanges(s, names, g.files)
 	storeRanges(s, names, g.triggered)
 	storeGroups(s, &in.direct)
 	storeGroups(s, &in.fanned)
 	storeGroups(s, &in.fans)
+	storeGroups(s, &in.batched)
+	storeGroups(s, &in.batches)
 	var itself [][]packedEdge
 	for _, of := range slices.Sorted(maps.Keys(in.itself)) {
 		itself = append(itself, in.itself[of])

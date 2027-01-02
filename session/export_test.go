@@ -108,9 +108,18 @@ func GraphText(ctx context.Context, g *Graph) ([]string, error) {
 		slices.Sort(members)
 		return fmt.Sprintf(graphFanText, members, of.all)
 	}
-	for id := range g.edges.all() {
+	for id, e := range g.edges.all() {
 		use := g.inward(id)
-		add(graphEdgeText, use.from, use.to, fanText(use.fan), use.node, use.open, use.at, use.certainty, use.by, [...]any{use.kind, use.on})
+		line := func(to Code) {
+			add(graphEdgeText, use.from, to, fanText(use.fan), use.node, use.open, use.at, use.certainty, use.by, [...]any{use.kind, use.on})
+		}
+		if !use.several {
+			line(use.to)
+			continue
+		}
+		for to := range g.codesOf(e) {
+			line(g.codes.at(to))
+		}
 	}
 	for _, texts := range g.fileUses.texts {
 		for _, use := range texts {

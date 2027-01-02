@@ -130,9 +130,9 @@ type toward struct {
 	asked int
 	steps []Caller
 	stepPlaces
-	// fans has how sure the way was by which each was followed. Another way only tells more if it is surer.
-	fans map[uint32]Certainty
-	next []int
+	// fans and batches have how sure the way was by which each was followed. Another way only tells more if it is surer.
+	fans, batches map[uint32]Certainty
+	next          []int
 }
 
 // ask has the walk begin at code.
@@ -199,8 +199,17 @@ func (w *toward) follow(i int) {
 		if !known {
 			continue
 		}
-		for id := range w.u.into.directly(number) {
+		for id := range w.u.into.singly(number) {
 			w.use(id, step.Depth, step.Certainty)
+		}
+		for of := range w.u.into.within(number) {
+			if before, followed := w.batches[of]; followed && before <= step.Certainty {
+				continue
+			}
+			w.batches[of] = step.Certainty
+			for id := range w.u.into.batch(of) {
+				w.use(id, step.Depth, step.Certainty)
+			}
 		}
 		for of := range w.u.into.among(number) {
 			certainty := max(step.Certainty, w.u.fans.all[of.fan].members[of.at].certainty)
@@ -359,11 +368,13 @@ func (n *nearest) from(code Code, most int) {
 	clear(n.found)
 	var fanned []edgeID
 	for id := range n.u.from(code) {
-		switch e := n.u.edges.at(id); e.end {
-		case endFan:
+		e := n.u.edges.at(id)
+		if e.end == endFan {
 			fanned = append(fanned, id)
-		case endCode:
-			for step := range n.stepsOf(e.to) {
+			continue
+		}
+		for to := range n.u.codesOf(e) {
+			for step := range n.stepsOf(to) {
 				at := nearUse{e.place(), step}
 				if before, twice := n.found[at]; !twice || e.certainty < n.uses[before].certainty {
 					n.found[at] = len(n.uses)

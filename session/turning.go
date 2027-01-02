@@ -17,6 +17,9 @@ type inwardEdges struct {
 	fanned grouped[fanMember]
 	// fans are the uses of each fan.
 	fans grouped[edgeID]
+	// batched are the batches that each code is in, and batches the edges of each.
+	batched grouped[uint32]
+	batches grouped[edgeID]
 	openEdges
 	// since is what became of the edges after all of them were turned, or nil where nothing did.
 	since *edgesSince
@@ -46,6 +49,9 @@ type edgesSince struct {
 	fans   map[uint32][]edgeID
 	// fanned has the fans that nothing used before.
 	fanned map[uint32][]fanMember
+	// batched has the batches that nothing used before.
+	batched map[uint32][]uint32
+	batches map[uint32][]edgeID
 	openEdges
 }
 
@@ -97,12 +103,24 @@ func (g *graphEdges) disown(path string) {
 
 // turn finds the edges by what they lead to, in the order of the files that are given.
 func (g *graphEdges) turn(paths []string) *inwardEdges {
-	in := &inwardEdges{itself: g.itselfOf(paths), direct: groups[edgeID](g.codes.len()), fanned: groups[fanMember](g.codes.len()), fans: groups[edgeID](len(g.fans.all)), named: map[string][]uint32{}}
-	waiting := make([]bool, len(g.fans.all))
+	in := &inwardEdges{
+		itself: g.itselfOf(paths), direct: groups[edgeID](g.codes.len()), fanned: groups[fanMember](g.codes.len()), fans: groups[edgeID](len(g.fans.all)),
+		batched: groups[uint32](g.codes.len()), batches: groups[edgeID](g.batches.len()), named: map[string][]uint32{},
+	}
+	waiting, inBatches := make([]bool, len(g.fans.all)), make([]bool, g.batches.len())
 	for _, e := range g.edges.all() {
 		switch e.end {
 		case endCode:
 			in.direct.count(e.to)
+		case endBatch:
+			in.batches.count(e.to)
+			if inBatches[e.to] {
+				continue
+			}
+			inBatches[e.to] = true
+			for _, to := range g.batches.of(e.to) {
+				in.batched.count(to)
+			}
 		case endFan:
 			in.fans.count(e.to)
 			if waiting[e.to] {
@@ -117,6 +135,8 @@ func (g *graphEdges) turn(paths []string) *inwardEdges {
 	in.direct.arrange()
 	in.fans.arrange()
 	in.fanned.arrange()
+	in.batched.arrange()
+	in.batches.arrange()
 	unnamed := map[analyzer.Use]int{}
 	for _, path := range paths {
 		for of := range g.ranges(path) {
@@ -124,6 +144,15 @@ func (g *graphEdges) turn(paths []string) *inwardEdges {
 				switch e := g.edges.at(id); e.end {
 				case endCode:
 					in.direct.put(e.to, id)
+				case endBatch:
+					in.batches.put(e.to, id)
+					if !inBatches[e.to] {
+						continue
+					}
+					inBatches[e.to] = false
+					for _, to := range g.batches.of(e.to) {
+						in.batched.put(to, e.to)
+					}
 				case endFan:
 					in.fans.put(e.to, id)
 					if !waiting[e.to] {
@@ -157,7 +186,10 @@ func (g *graphEdges) itselfOf(paths []string) map[uint32][]packedEdge {
 
 // turnSince finds the edges by what they lead to from those that were turned and the files that were read since.
 func (g *graphEdges) turnSince(paths []string) *inwardEdges {
-	in, since := *g.turned.edges, &edgesSince{gone: joinedRanges(g.turned.gone), direct: map[uint32][]edgeID{}, fans: map[uint32][]edgeID{}, fanned: map[uint32][]fanMember{}, named: map[string][]uint32{}}
+	in, since := *g.turned.edges, &edgesSince{
+		gone: joinedRanges(g.turned.gone), direct: map[uint32][]edgeID{}, fans: map[uint32][]edgeID{}, fanned: map[uint32][]fanMember{},
+		batched: map[uint32][]uint32{}, batches: map[uint32][]edgeID{}, named: map[string][]uint32{},
+	}
 	if g.turned.itself {
 		in.itself = g.itselfOf(paths)
 	}
@@ -172,6 +204,13 @@ func (g *graphEdges) turnSince(paths []string) *inwardEdges {
 				switch e := g.edges.at(id); e.end {
 				case endCode:
 					since.direct[e.to] = append(since.direct[e.to], id)
+				case endBatch:
+					if len(since.batches[e.to]) == 0 && !some(in.batches.of(e.to)) {
+						for _, to := range g.batches.of(e.to) {
+							since.batched[to] = append(since.batched[to], e.to)
+						}
+					}
+					since.batches[e.to] = append(since.batches[e.to], id)
 				case endFan:
 					if len(since.fans[e.to]) == 0 && !some(in.fans.of(e.to)) {
 						for i, to := range g.fans.all[e.to].members {
@@ -255,8 +294,26 @@ func (in *inwardEdges) standing(turned iter.Seq[edgeID], others iter.Seq[edgeID]
 	}
 }
 
-// directly gives the edges to the code of a number.
+// directly gives the edges that surely lead to the code of a number.
 func (in *inwardEdges) directly(of uint32) iter.Seq[edgeID] {
+	return func(yield func(edgeID) bool) {
+		for id := range in.singly(of) {
+			if !yield(id) {
+				return
+			}
+		}
+		for batch := range in.within(of) {
+			for id := range in.batch(batch) {
+				if !yield(id) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// singly gives the edges to the code of a number that lead to nothing else.
+func (in *inwardEdges) singly(of uint32) iter.Seq[edgeID] {
 	all := in.direct.of(of)
 	if in.since == nil {
 		return all
@@ -273,17 +330,39 @@ func (in *inwardEdges) fan(of uint32) iter.Seq[edgeID] {
 	return in.standing(all, slices.Values(in.since.fans[of]))
 }
 
+// batch gives the edges of the batch of a number.
+func (in *inwardEdges) batch(of uint32) iter.Seq[edgeID] {
+	all := in.batches.of(of)
+	if in.since == nil {
+		return all
+	}
+	return in.standing(all, slices.Values(in.since.batches[of]))
+}
+
 // among gives where the code of a number is among the members of the fans that are or were used.
 func (in *inwardEdges) among(of uint32) iter.Seq[fanMember] {
-	return func(yield func(fanMember) bool) {
-		for one := range in.fanned.of(of) {
+	if in.since == nil {
+		return in.fanned.of(of)
+	}
+	return both(in.fanned.of(of), slices.Values(in.since.fanned[of]))
+}
+
+// within gives the batches with the code of a number that are or were used.
+func (in *inwardEdges) within(of uint32) iter.Seq[uint32] {
+	if in.since == nil {
+		return in.batched.of(of)
+	}
+	return both(in.batched.of(of), slices.Values(in.since.batched[of]))
+}
+
+func both[T any](first, second iter.Seq[T]) iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for one := range first {
 			if !yield(one) {
 				return
 			}
 		}
-		if in.since != nil {
-			slices.Values(in.since.fanned[of])(yield)
-		}
+		second(yield)
 	}
 }
 

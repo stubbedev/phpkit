@@ -13,8 +13,10 @@ import (
 // graphEdge is what a node leads to: Code or any of a fan, or, without both, a use of what is not all
 // known. At is what names it, or else the node.
 type graphEdge struct {
-	to        Code
-	fan       *fan
+	to  Code
+	fan *fan
+	// several tells that the edge is of a batch.
+	several   bool
 	node      ast.NodeID
 	open      analyzer.Use
 	at        ast.Span
@@ -24,7 +26,7 @@ type graphEdge struct {
 	on        calling.Subject
 }
 
-func (e graphEdge) isOpen() bool { return e.to == Code{} && e.fan == nil }
+func (e graphEdge) isOpen() bool { return e.to == Code{} && e.fan == nil && !e.several }
 
 // telling is what an edge says of how it comes about. On tells whether it has what makes a framework do so.
 type telling struct {
@@ -151,6 +153,8 @@ func (n *numbering) unpack(p packedEdge, code func(uint32) Code) graphEdge {
 		e.fan = n.fans.all[p.to]
 	case endOpen:
 		e.open = n.uses.all[p.to]
+	case endBatch:
+		e.several = true
 	}
 	if p.on != 0 {
 		e.on = n.subjects.all[p.on-1]
@@ -199,6 +203,8 @@ const (
 	endCode edgeEnd = iota
 	endFan
 	endOpen
+	// endBatch is of several codes, as batches number them.
+	endBatch
 	// endDropped is of an edge that another one took the place of.
 	endDropped
 )
@@ -228,9 +234,10 @@ type edgeRange struct {
 // graphEdges are all edges that a Graph read.
 type graphEdges struct {
 	numbering
-	codes codeTable
-	edges edgeList
-	files map[string][]edgeRange
+	codes   codeTable
+	edges   edgeList
+	batches batches
+	files   map[string][]edgeRange
 	// triggered are the edges to what frameworks run where the code of each file has them do so.
 	triggered map[string][]edgeRange
 	// own are those that a framework makes without any code, by the file that says so, which they are from.
@@ -243,6 +250,7 @@ func (g *graphEdges) take(to map[string][]edgeRange, path string, found *foundEd
 	slices.SortFunc(found.lists, func(x, y symbolEdges) int { return compareSymbols(x.of, y.of) })
 	var ranges []edgeRange
 	var known renumbering
+	batched := batching{g: g}
 	for _, list := range found.lists {
 		if len(list.edges) == 0 {
 			continue
@@ -254,8 +262,9 @@ func (g *graphEdges) take(to map[string][]edgeRange, path string, found *foundEd
 			}
 			e = g.renumber(e, found, &known)
 			e.from = in.from
-			g.edges.add(e)
+			batched.add(e)
 		}
+		batched.end()
 		in.end = g.edges.count
 		ranges = append(ranges, in)
 	}
@@ -382,6 +391,7 @@ func (a *arrivals) add(code Code) {
 		e := a.g.edges.at(id)
 		a.uses = append(a.uses, arrived{edge: id, node: e.node, certainty: e.certainty, kind: e.kind})
 	}
+	slices.SortFunc(a.uses[first:], func(x, y arrived) int { return cmp.Compare(x.edge, y.edge) })
 	a.fans = a.g.inOrder(a.in, of, a.fans[:0])
 	if len(a.fans) == 0 {
 		return

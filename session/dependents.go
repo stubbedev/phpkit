@@ -111,15 +111,15 @@ func (l *fileUses) read(ctx context.Context) error {
 		l.outside[g.codes.file(code)] = struct{}{}
 	}
 	for i, e := range g.edges.all() {
-		if e.end != endCode {
-			continue
-		}
-		to := g.codes.file(e.to)
-		if e.by == Framework && e.kind.Outside() {
-			l.outside[to] = struct{}{}
-		}
-		if g.codes.file(e.from) != to {
-			l.into[to] = append(l.into[to], i)
+		from := g.codes.file(e.from)
+		for code := range g.codesOf(e) {
+			to := g.codes.file(code)
+			if e.by == Framework && e.kind.Outside() {
+				l.outside[to] = struct{}{}
+			}
+			if into := l.into[to]; from != to && (len(into) == 0 || into[len(into)-1] != i) {
+				l.into[to] = append(into, i)
+			}
 		}
 	}
 	for of := range uint32(g.into.fans.len()) {

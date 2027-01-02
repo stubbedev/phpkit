@@ -210,7 +210,7 @@ func (w Walk) Way(step int) (way []int) {
 // class is Open. The error is that of ctx, which ends the walk; the graph can be asked again.
 func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 	w := Walk{at: map[uint32]int{}, g: g}
-	fanned := map[uint32]struct{}{}
+	fanned, batched := map[uint32]struct{}{}, map[uint32]struct{}{}
 	for _, e := range entries {
 		w.reach(g.codes.number(e), len(w.Steps), 0)
 	}
@@ -230,6 +230,14 @@ func (g *Graph) From(ctx context.Context, entries ...Code) (Walk, error) {
 					w.Open = append(w.Open, OpenEnd{By: from, Node: e.node, Use: g.uses.all[e.to]})
 				case endCode:
 					w.reach(e.to, from, e.node)
+				case endBatch:
+					if _, done := batched[e.to]; done {
+						continue
+					}
+					batched[e.to] = struct{}{}
+					for _, to := range g.batches.of(e.to) {
+						w.reach(to, from, e.node)
+					}
 				case endFan:
 					if _, done := fanned[e.to]; done {
 						continue

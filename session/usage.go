@@ -206,7 +206,7 @@ func (u *usage) declared(code Code) Code {
 }
 
 func (u *usage) toward(ctx context.Context, limit Limit, of []Code) (toward, error) {
-	w := toward{u: u, limit: limit, at: map[uint32]int{}, fans: map[uint32]Certainty{}}
+	w := toward{u: u, limit: limit, at: map[uint32]int{}, fans: map[uint32]Certainty{}, batches: map[uint32]Certainty{}}
 	for _, code := range of {
 		w.ask(u.declared(code))
 	}

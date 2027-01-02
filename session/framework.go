@@ -506,8 +506,13 @@ func (g *Graph) callsOf(ctx context.Context, wanted func(runs Code) bool) ([]Cal
 		}
 	}
 	for i, e := range g.edges.all() {
-		if e.by == Framework && e.on == 0 && e.end == endCode {
-			add(g.codes.path(e.from), g.edge(i))
+		if e.by != Framework || e.on != 0 {
+			continue
+		}
+		one := g.edge(i)
+		for to := range g.codesOf(e) {
+			one.to = g.codes.at(to)
+			add(g.codes.path(e.from), one)
 		}
 	}
 	slices.SortFunc(calls, func(x, y Call) int {
@@ -613,8 +618,10 @@ func (g *Graph) Entries(ctx context.Context) ([]Code, error) {
 					entries = append(entries, g.codes.at(to.code))
 				}
 			}
-		case !in.isOpen() && (configures || in.kind.Outside()):
-			entries = append(entries, in.to)
+		case configures || in.kind.Outside():
+			for to := range g.codesOf(e) {
+				entries = append(entries, g.codes.at(to))
+			}
 		}
 	}
 	slices.SortFunc(entries, compareCode)

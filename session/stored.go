@@ -227,8 +227,12 @@ func (s *usage) restore(r *restoring) {
 	for i, of := range fans {
 		s.fans.all[i] = &fan{members: cut(&members, of.members), all: of.all != 0}
 	}
+	s.batches = batches{codes: slices.Clip(restore[uint32](r)), ends: slices.Clip(restore[uint32](r))}
 	s.files, s.triggered = restoreRanges(r, names), restoreRanges(r, names)
-	in := &inwardEdges{direct: restoreGroups[edgeID](r), fanned: restoreGroups[fanMember](r), fans: restoreGroups[edgeID](r), itself: map[uint32][]packedEdge{}, named: map[string][]uint32{}}
+	in := &inwardEdges{
+		direct: restoreGroups[edgeID](r), fanned: restoreGroups[fanMember](r), fans: restoreGroups[edgeID](r),
+		batched: restoreGroups[uint32](r), batches: restoreGroups[edgeID](r), itself: map[uint32][]packedEdge{}, named: map[string][]uint32{},
+	}
 	for itself := restore[packedEdge](r); len(itself) > 0; {
 		to := itself[0].to
 		end := slices.IndexFunc(itself, func(e packedEdge) bool { return e.to != to })
