@@ -135,7 +135,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	}
 	branch := a.clone(rest)
 	switch {
-	case m.conditions:
+	case m.conditions, !later && isBoolean(value.typ) && !caseLiteral(value.typ) && a.truthOf(subject) == types.AlwaysTruthy:
 		a.narrow(c.Cond(), branch, true)
 		a.narrow(c.Cond(), rest, false)
 	case !caseLiteral(value.typ):

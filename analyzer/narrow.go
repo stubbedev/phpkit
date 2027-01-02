@@ -1023,7 +1023,8 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 			return
 		}
 		a.looselyReached(b, s, positive)
-		if !a.comparedResult(b.Left(), b.Right(), s, positive) && !a.comparedResult(b.Right(), b.Left(), s, positive) &&
+		if !a.testAgainstTruth(b.Left(), b.Right(), s, positive) && !a.testAgainstTruth(b.Right(), b.Left(), s, positive) &&
+			!a.comparedResult(b.Left(), b.Right(), s, positive) && !a.comparedResult(b.Right(), b.Left(), s, positive) &&
 			!a.narrowEquality(b.Left(), b.Right(), s, positive) {
 			a.narrowEquality(b.Right(), b.Left(), s, positive)
 		}
@@ -3096,6 +3097,16 @@ func (a *Analyzer) countedValue(e ast.Expr) bool {
 func (a *Analyzer) specified(e ast.Expr) bool {
 	call, ok := a.asserting.at(e.ID())
 	return ok && (call.asserts || !call.specs.empty() || call.guarded)
+}
+
+// testAgainstTruth narrows by a test that is compared loosely with what always counts as true, as an object
+// does: PHP compares only whether both are true.
+func (a *Analyzer) testAgainstTruth(test, other ast.Expr, s *scope, positive bool) bool {
+	if !tests(test) || tests(other) || a.truthOf(a.quietly(other, s).typ) != types.AlwaysTruthy {
+		return false
+	}
+	a.narrow(test, s, positive)
+	return true
 }
 
 func (a *Analyzer) comparedResult(side, other ast.Expr, s *scope, positive bool) bool {
