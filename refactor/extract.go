@@ -100,7 +100,7 @@ func (w *work) beforeTag(stmt uint32) uint32 {
 }
 
 func stmtNodes(n ast.Node) (nodes []ast.Node) {
-	for _, s := range statements(n).All() {
+	for _, s := range phpedit.Statements(n).All() {
 		nodes = append(nodes, s.Node())
 	}
 	return nodes
@@ -178,7 +178,7 @@ func constantName(literal string) string {
 // selectedStatements gives the statements that are selected as a whole, with the list that they are in.
 func (w *work) selectedStatements() (chain []ast.Node, list ast.Nodes[ast.Stmt], from, to int, ok bool) {
 	for i, n := range slices.Backward(w.chain) {
-		list = statements(n)
+		list = phpedit.Statements(n)
 		if list.Len() == 0 {
 			continue
 		}
@@ -415,7 +415,7 @@ func (w *work) extractMethod(ast.Node) {
 		return
 	}
 	method, isMethod := ast.As[ast.Method](f.node)
-	if !isMethod && (f.at == 0 || statements(chain[f.at-1]).Len() == 0 || chain[f.at-1].Kind() == ast.KindBlock) {
+	if !isMethod && (f.at == 0 || phpedit.Statements(chain[f.at-1]).Len() == 0 || chain[f.at-1].Kind() == ast.KindBlock) {
 		return
 	}
 	stmts := make([]ast.Stmt, 0, to-from+1)
@@ -479,7 +479,7 @@ func (w *work) extractMethod(ast.Node) {
 	case len(l.returns) > 0:
 		call += token.TextNewline + phpedit.Indentation(w.seen.Src, w.at.Start) + token.TextReturn + statementEnds
 	}
-	body := w.dedented(w.at, outer+phpedit.Step)
+	body := phpedit.Dedented(w.seen.Src, w.seen.Tree.Version, w.at, phpedit.Indentation(w.seen.Src, w.at.Start), outer+phpedit.Step)
 	if len(flows.out) > 0 {
 		body += token.TextNewline + token.TextNewline + outer + phpedit.Step + token.TextReturn + phpedit.Space + flows.out[0] + statementEnds
 	}
@@ -496,22 +496,6 @@ func hasModifier(modifiers ast.Nodes[ast.Modifier], kind token.Kind) bool {
 		}
 	}
 	return false
-}
-
-// dedented gives a text of whole statements for another indentation. It stays as it is when a
-// text over several lines is in it, whose white space counts.
-func (w *work) dedented(at ast.Span, indent string) string {
-	text := w.text(at)
-	was := phpedit.Indentation(w.seen.Src, at.Start)
-	if was == indent {
-		return text
-	}
-	for _, t := range lexer.Lex(w.seen.Src, w.seen.Tree.Version) {
-		if t.Start >= at.Start && t.Start < at.End && (t.Kind == token.ConstantString || t.Kind == token.EncapsedAndWhitespace || t.Kind == token.StartHeredoc) && strings.Contains(t.Text(w.seen.Src), token.TextNewline) {
-			return text
-		}
-	}
-	return strings.ReplaceAll(text, token.TextNewline+was, token.TextNewline+indent)
 }
 
 // sayable tells whether types mean something where the new function stands: one without a class
@@ -628,7 +612,7 @@ const (
 // to, and none for another.
 func (w *work) enforcedAt(name string) (of []types.Type) {
 	for _, n := range slices.Backward(w.chain) {
-		if statements(n).Len() == 0 {
+		if phpedit.Statements(n).Len() == 0 {
 			continue
 		}
 		for _, v := range w.variables(n)[name] {
@@ -786,7 +770,7 @@ func (w *work) usesFor(text string) string {
 		words[strings.ToLower(word)] = true
 	}
 	for _, n := range w.chain {
-		for _, stmt := range statements(n).All() {
+		for _, stmt := range phpedit.Statements(n).All() {
 			use, ok := ast.As[ast.Use](stmt)
 			if !ok {
 				continue

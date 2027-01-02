@@ -267,21 +267,6 @@ func functionOf(chain []ast.Node) (f function, ok bool) {
 	return f, false
 }
 
-// statements gives those of a node that is a list of them.
-func statements(n ast.Node) ast.Nodes[ast.Stmt] {
-	switch n.Kind() {
-	case ast.KindProgram:
-		return ast.Narrow[ast.Program](n).Stmts()
-	case ast.KindNamespace:
-		return ast.Narrow[ast.Namespace](n).Stmts()
-	case ast.KindBlock:
-		return ast.Narrow[ast.Block](n).Stmts()
-	case ast.KindCase:
-		return ast.Narrow[ast.Case](n).Stmts()
-	}
-	return ast.Nodes[ast.Stmt]{}
-}
-
 func isLiteral(e ast.Expr) bool { return e.Kind() == ast.KindLiteral }
 
 const nameThis = token.TextVariablePrefix + token.TextThis

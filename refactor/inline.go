@@ -49,7 +49,7 @@ func (w *work) inlineVariable(from ast.Node) {
 	}
 	assign, isAssign := ast.As[ast.Assign](chain[n-2])
 	stmt, isStmt := ast.As[ast.ExprStmt](chain[n-3])
-	list := statements(chain[n-4])
+	list := phpedit.Statements(chain[n-4])
 	if !isAssign || !isStmt || assign.Op() != token.Equals || assign.ByRef() || assign.Target().ID() != places[at].ID() || list.Len() == 0 || at != 0 || w.beforeTag(stmt.Span().Start) != stmt.Span().Start {
 		return
 	}
@@ -169,7 +169,7 @@ func (w *work) inlineCall(call ast.Node) {
 	if !isFunction || ast.ReturnsReference(code) {
 		return
 	}
-	body := statements(f.body)
+	body := phpedit.Statements(f.body)
 	if body.Len() != 1 {
 		return
 	}

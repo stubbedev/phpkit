@@ -111,7 +111,7 @@ func only(s ast.Stmt) ast.Stmt {
 
 // around gives the statements that the last one of the chain is among, and which one it is.
 func (w *work) among(s ast.Stmt) (list ast.Nodes[ast.Stmt], at int) {
-	list = statements(w.chain[len(w.chain)-2])
+	list = phpedit.Statements(w.chain[len(w.chain)-2])
 	return list, search(list, s)
 }
 

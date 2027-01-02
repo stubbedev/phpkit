@@ -335,7 +335,7 @@ func (v *moves) file(in session.Declarations, path string, seen session.Inspecti
 }
 
 func useStatements(n ast.Node) (uses []ast.Use) {
-	for _, stmt := range statements(n).All() {
+	for _, stmt := range phpedit.Statements(n).All() {
 		if use, ok := ast.As[ast.Use](stmt); ok {
 			uses = append(uses, use)
 		} else if stmt.Kind() == ast.KindNamespace {
