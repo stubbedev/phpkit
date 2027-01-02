@@ -196,7 +196,7 @@ src/Redundant.php: is_int($number) is always true
   29: "is_int($number) ? " becomes ""
   29: " : 'other'" becomes ""
 src/Redundant.php: is_string($text) is always true
-  Remove what never runs, if somebody chooses to
+  Remove what never runs
   30: "is_string($text) ? " becomes ""
   30: " : $this->text($number)" becomes ""
 src/Redundant.php: is_int($number) is always true
@@ -284,11 +284,14 @@ src/Unused.php: the result of this expression is not used
 src/Unused.php: the result of this expression is not used
   Remove the statement
   89: "        $text;\n" becomes ""
+src/Unused.php: the result of this expression is not used
+  Remove the statement
+  90: "        $this->seen;\n" becomes ""
 src/Unused.php: calling strlen on its own has no effect: it is pure and its result is not used
-  Remove the statement, if somebody chooses to
+  Remove the statement
   92: "        strlen('a');\n" becomes ""
 src/Unused.php: calling stdClass on its own has no effect: it is pure and its result is not used
-  Remove the statement, if somebody chooses to
+  Remove the statement
   93: "        new \\stdClass();\n" becomes ""
 src/Unused.php: array_filter() has no effect on the empty array array{}
   Remove array_filter

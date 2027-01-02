@@ -50,7 +50,7 @@ func (f *fixer) isset() {
 	}
 	vars := check.Vars()
 	for i, v := range vars.All() {
-		if v.Span() != f.issue.Span || !f.inertPlace(v) {
+		if v.Span() != f.issue.Span || !f.inert(check.Expr()) {
 			continue
 		}
 		sure := f.only(v, isValue)

@@ -118,6 +118,7 @@ When a file changes, `s.Set(path, src)` tells which files to analyze again.
 | Which variables are there, and what do they hold? | `seen.VariablesAt` |
 | What does this piece of code run, read and write? | `seen.Uses` |
 | What does a function do besides giving a result? | `s.Effects` |
+| Can this code be left out, or change places with other code? | `s.EffectsOf` |
 | What can it throw? | `s.Throws` |
 | What is reached from here, and what is dead? | `s.Graph` |
 | What uses this member, also through a framework, and what uses that? | `Graph.To` |

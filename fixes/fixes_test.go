@@ -85,7 +85,7 @@ var uncovered = []analyzer.Code{
 // PHP, told the analyzer more of a value than it knows without them.
 var uncovers = map[analyzer.Code][]analyzer.Code{
 	analyzer.RedundantCondition:    {analyzer.InvalidArgument},
-	analyzer.ImpossibleCondition:   nil,
+	analyzer.ImpossibleCondition:   {analyzer.InvalidReturnStatement, analyzer.PossiblyNullPropertyAccess},
 	analyzer.RedundantIsset:        nil,
 	analyzer.RedundantEmpty:        nil,
 	analyzer.UnreachableCode:       nil,
@@ -93,7 +93,7 @@ var uncovers = map[analyzer.Code][]analyzer.Code{
 	analyzer.UnusedAssignment:      nil,
 	analyzer.UnreadVariable:        {analyzer.MixedArrayAccess, analyzer.PossiblyInvalidArgument, analyzer.UnknownVarTagVariable},
 	analyzer.UnusedExpression:      nil,
-	analyzer.UnusedPureResult:      {analyzer.InvalidArgument, analyzer.UnresolvableArgument, analyzer.PossiblyNullMethodCall, analyzer.PossiblyInvalidReturnStatement, analyzer.FailingArgument},
+	analyzer.UnusedPureResult:      {analyzer.PossiblyUndefinedVariable, analyzer.InvalidArgument, analyzer.UnresolvableArgument, analyzer.PossiblyNullMethodCall, analyzer.PossiblyInvalidReturnStatement, analyzer.FailingArgument},
 	analyzer.ImpossibleSwitchCase:  {analyzer.InvalidArgument},
 	analyzer.DuplicateSwitchCase:   nil,
 	analyzer.RedundantFunctionCall: nil,

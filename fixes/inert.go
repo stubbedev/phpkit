@@ -1,126 +1,21 @@
 package fixes
 
 import (
+	"context"
 	"slices"
-	"strings"
 
-	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-const asksType = "is_"
-
-var wordConstants = [...]string{token.TextNull, token.TextTrue, token.TextFalse}
-
 // inert tells whether an expression does nothing but give its value: nobody notices when it is
 // left out.
 func (f *fixer) inert(e ast.Expr) bool {
-	switch e.Kind() {
-	case ast.KindLiteral, ast.KindMagicConst, ast.KindClosure, ast.KindArrowFunction:
-		return true
-	case ast.KindVariable:
-		return f.isSet(f.text(e.Span()))
-	case ast.KindConstFetch:
-		if slices.ContainsFunc(wordConstants[:], func(word string) bool { return token.EqualFoldASCII(word, f.text(e.Span())) }) {
-			return true
-		}
-		r, ok := f.seen.Names.Lookup(ast.Narrow[ast.ConstFetch](e.Node()).Name().ID())
-		return ok && r.Symbol == names.Constant && knownConstant(f.in, r)
-	case ast.KindUnary:
-		u := ast.Narrow[ast.Unary](e.Node())
-		return f.inert(u.Operand()) && (u.Op() == token.Bang || u.Op() == token.Minus && f.only(u.Operand(), isNumber))
-	case ast.KindBinary:
-		return f.inertOperation(ast.Narrow[ast.Binary](e.Node()))
-	case ast.KindTernary:
-		t := ast.Narrow[ast.Ternary](e.Node())
-		return f.inert(t.Cond()) && (t.Then().IsNil() || f.inert(t.Then())) && f.inert(t.Else())
-	case ast.KindArray:
-		for _, item := range ast.Narrow[ast.Array](e.Node()).Items().All() {
-			if item.ByRef() || item.Unpack() || !f.inert(item.Value()) || !item.Key().IsNil() && (!f.inert(item.Key()) || !f.only(item.Key(), isKey)) {
-				return false
-			}
-		}
-		return true
-	case ast.KindInstanceOf:
-		i := ast.Narrow[ast.InstanceOf](e.Node())
-		return i.Class().Kind() == ast.KindConstFetch && f.inert(i.Operand())
-	case ast.KindIsset:
-		for _, v := range ast.Narrow[ast.Isset](e.Node()).Vars().All() {
-			if !f.inertPlace(v) {
-				return false
-			}
-		}
-		return true
-	case ast.KindEmpty:
-		operand := ast.Narrow[ast.Empty](e.Node()).Operand()
-		return f.inertPlace(operand) || f.inert(operand)
-	case ast.KindCall:
-		return f.inertCall(ast.Narrow[ast.Call](e.Node()))
-	}
-	return false
-}
-
-func (f *fixer) isSet(name string) bool {
-	return name == token.TextVariablePrefix+token.TextThis || slices.ContainsFunc(f.seen.VariablesAt(f.issue.Span.Start), func(v analyzer.Variable) bool {
-		return token.TextVariablePrefix+v.Name == name && !v.Possibly
-	})
-}
-
-func (f *fixer) inertOperation(b ast.Binary) bool {
-	if b.Op() == token.Coalesce {
-		return f.inertPlace(b.Left()) && f.inert(b.Right())
-	}
-	both := func(is func(types.Type) bool) bool { return f.only(b.Left(), is) && f.only(b.Right(), is) }
-	if !f.inert(b.Left()) || !f.inert(b.Right()) {
-		return false
-	}
-	switch b.Op() {
-	case token.BooleanAnd, token.BooleanOr, token.And, token.Or, token.Xor, token.IsIdentical, token.IsNotIdentical:
-		return true
-	case token.Plus, token.Minus, token.Asterisk:
-		return both(isNumber)
-	case token.Dot:
-		return both(isText)
-	case token.IsEqual, token.IsNotEqual, token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual, token.Spaceship:
-		return both(func(t types.Type) bool { return isNumber(t) || isText(t) })
-	}
-	return false
-}
-
-// inertPlace tells whether asking if a variable or an item of it is set runs no code.
-func (f *fixer) inertPlace(e ast.Expr) bool {
-	switch e.Kind() {
-	case ast.KindVariable:
-		return true
-	case ast.KindArrayDimFetch:
-		d := ast.Narrow[ast.ArrayDimFetch](e.Node())
-		return !d.Dim().IsNil() && f.inertPlace(d.Array()) && f.only(d.Array(), isArray) && f.inert(d.Dim()) && f.only(d.Dim(), isKey)
-	}
-	return false
-}
-
-// inertCall tells of a call that asks for the type of a value.
-func (f *fixer) inertCall(c ast.Call) bool {
-	fn, ok := f.called(c)
-	if !ok || !strings.HasPrefix(fn.Name(), asksType) || !builtins.Effectless(fn.Name()) {
-		return false
-	}
-	for p := range fn.Params() {
-		if !p.Native().IsNil() && p.Native().Kind() != types.KindMixed {
-			return false
-		}
-	}
-	for _, arg := range c.Args().Args().All() {
-		if arg.Unpack() || arg.Placeholder() || !arg.Name().IsNil() || !f.inert(arg.Value()) {
-			return false
-		}
-	}
-	return c.Args().Args().Len() == fn.NumParams()
+	does, err := f.s.EffectsOf(context.Background(), f.path, f.seen, e.Node())
+	return err == nil && does.Nothing()
 }
 
 // only tells whether PHP itself says that an expression has values of some types only.
