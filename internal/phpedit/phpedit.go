@@ -68,13 +68,16 @@ func Indented(text, by string) string {
 }
 
 // Alone tells of the expressions that bind as tightly as a call.
-func Alone(e ast.Expr) bool {
-	switch e.Kind() {
+func Alone(e ast.Expr) bool { return BindsAlone(e.Kind()) || e.Parenthesized() }
+
+// BindsAlone is Alone for an expression without parentheses.
+func BindsAlone(kind ast.Kind) bool {
+	switch kind {
 	case ast.KindVariable, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindArrayDimFetch,
 		ast.KindArray, ast.KindLiteral, ast.KindClassConstFetch, ast.KindConstFetch, ast.KindInterpolatedString, ast.KindMagicConst:
 		return true
 	}
-	return e.Parenthesized()
+	return false
 }
 
 // native are the types that PHP has a word for, in the order in which a union has them.

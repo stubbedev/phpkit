@@ -59,7 +59,12 @@ var anonymousAt = regexp.MustCompile(patternAnonymous)
 
 func opened(t *testing.T, use ...plugins.Plugin) (root string, s *session.Session) {
 	t.Helper()
-	dir, err := filepath.Abs(projectDir)
+	return openedIn(t, projectDir, use...)
+}
+
+func openedIn(t *testing.T, of string, use ...plugins.Plugin) (root string, s *session.Session) {
+	t.Helper()
+	dir, err := filepath.Abs(of)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -22,6 +22,7 @@ import (
 )
 
 const (
+	simpleDir   = "testdata/simple"
 	simplified  = "testdata/simplified.txt"
 	rulesListed = "testdata/rules.txt"
 	lineRule    = "%s %v\n"
@@ -140,25 +141,53 @@ func simplify(t *testing.T, s *session.Session, path, name string, use func(roun
 }
 
 func TestSimplify(t *testing.T) {
-	root, s := opened(t)
-	before := inspected(t, s, try{}, told, s.Files()...)
 	var out strings.Builder
-	all := try{Title: refactor.Simplify.String(), name: refactor.Simplify.String(), sources: map[string]string{}}
-	for _, path := range s.Files() {
-		name := filepath.ToSlash(strings.TrimPrefix(path, root+string(filepath.Separator)))
-		all.sources[path] = simplify(t, s, path, name, func(round int, diff string) {
-			fmt.Fprintf(&out, lineRound, name, round, diff)
-			all.diff += diff
-		})
+	for _, dir := range []string{projectDir, simpleDir} {
+		root, s := openedIn(t, dir)
+		before := inspected(t, s, try{}, told, s.Files()...)
+		all := try{Title: refactor.Simplify.String(), name: dir, sources: map[string]string{}}
+		name := func(path string) string {
+			return filepath.ToSlash(strings.TrimPrefix(path, root+string(filepath.Separator)))
+		}
+		var tried []try
+		for _, path := range s.Files() {
+			tried = append(tried, triesOf(t, s, path, name(path))...)
+		}
+		for _, one := range tried {
+			newIssues(t, one, before, inspected(t, s, one, told, s.Files()...))
+		}
+		for _, path := range s.Files() {
+			all.sources[path] = simplify(t, s, path, name(path), func(round int, diff string) {
+				fmt.Fprintf(&out, lineRound, name(path), round, diff)
+				all.diff += diff
+			})
+		}
+		newIssues(t, all, before, inspected(t, s, all, told, s.Files()...))
+		ran(t, root, append(tried, all))
 	}
 	golden.Check(t, simplified, out.String())
-	newIssues(t, all, before, inspected(t, s, all, told, s.Files()...))
-	ran(t, root, []try{all})
+}
+
+// triesOf gives all that the preset finds in a file, each by itself.
+func triesOf(t *testing.T, s *session.Session, path, name string) (found []try) {
+	t.Helper()
+	seen, err := s.InspectUses(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range refactor.In(s, path, seen, ast.Span{End: uint32(len(seen.Src))}, refactor.Simplify.Rules()) {
+		out, err := r.Edits[path].Apply(seen.Src)
+		if err != nil {
+			t.Fatalf(errParse, name, err, r.Title)
+		}
+		found = append(found, try{Refactoring: r, path: path, name: name, at: r.Span.Text(seen.Src), sources: map[string]string{path: out}, diff: edited(name, seen.Src, r.Edits[path])})
+	}
+	return found
 }
 
 // TestIn finds the same as At does all over a file, and in a part of it no more.
 func TestIn(t *testing.T) {
-	_, s := opened(t)
+	_, s := openedIn(t, simpleDir)
 	var all refactor.RuleSet
 	for _, r := range refactor.Rules() {
 		all = all.With(r)

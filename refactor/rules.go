@@ -22,6 +22,16 @@ const (
 	ArrowFunction
 	SwitchToMatch
 	NativeType
+	ConditionAsValue
+	NegatedComparison
+	BooleanComparison
+	NestedIf
+	GuardClause
+	ElseAfterExit
+	NullCoalescing
+	ShortTernary
+	Nullsafe
+	LoopToFunction
 	rules
 )
 
@@ -37,10 +47,21 @@ const (
 	ruleArrowFunction     = "arrow-function"
 	ruleSwitchToMatch     = "switch-to-match"
 	ruleNativeType        = "native-type"
+	ruleConditionAsValue  = "condition-as-value"
+	ruleNegatedComparison = "negated-comparison"
+	ruleBooleanComparison = "boolean-comparison"
+	ruleNestedIf          = "nested-if"
+	ruleGuardClause       = "guard-clause"
+	ruleElseAfterExit     = "else-after-exit"
+	ruleNullCoalescing    = "null-coalescing"
+	ruleShortTernary      = "short-ternary"
+	ruleNullsafe          = "nullsafe"
+	ruleLoopToFunction    = "loop-to-function"
 )
 
 // ruleInfo is how a rule is found. It starts from a node of the kinds, or for At also from those
-// that are near, when the cursor is on the handle of the innermost of them. A rule that selects
+// that are near: the innermost one that it finds something for, as long as the cursor is on the
+// handle of each. A rule that selects
 // starts from the text that somebody selected.
 type ruleInfo struct {
 	name    string
@@ -69,6 +90,16 @@ var ruleTable = [rules]ruleInfo{
 	NativeType: {
 		name: ruleNativeType, kind: Rewrite, kinds: []ast.Kind{ast.KindParam, ast.KindMethod, ast.KindFunctionDecl, ast.KindProperty}, handle: nameOf, find: (*work).toNative,
 	},
+	ConditionAsValue:  {name: ruleConditionAsValue, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindIf, ast.KindTernary}, handle: beforeBody, find: (*work).conditionAsValue},
+	NegatedComparison: {name: ruleNegatedComparison, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindUnary}, handle: beforeBody, find: (*work).negatedComparison},
+	BooleanComparison: {name: ruleBooleanComparison, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindBinary}, handle: beforeBody, find: (*work).booleanComparison},
+	NestedIf:          {name: ruleNestedIf, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindIf}, handle: beforeBody, find: (*work).nestedIf},
+	GuardClause:       {name: ruleGuardClause, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindIf}, handle: beforeBody, find: (*work).guardClause},
+	ElseAfterExit:     {name: ruleElseAfterExit, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindIf}, handle: beforeBody, find: (*work).elseAfterExit},
+	NullCoalescing:    {name: ruleNullCoalescing, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindTernary, ast.KindIf, ast.KindAssign}, handle: beforeBody, find: (*work).nullCoalescing},
+	ShortTernary:      {name: ruleShortTernary, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindTernary}, handle: beforeBody, find: (*work).shortTernary},
+	Nullsafe:          {name: ruleNullsafe, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindTernary, ast.KindIf}, handle: beforeBody, find: (*work).nullsafe},
+	LoopToFunction:    {name: ruleLoopToFunction, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindForeach}, handle: beforeBody, find: (*work).loopToFunction},
 }
 
 func (r Rule) String() string { return ruleTable[r].name }
@@ -96,11 +127,15 @@ func (is *ruleInfo) start(w *work) {
 	}
 	for i, n := range slices.Backward(w.chain) {
 		if slices.Contains(is.kinds, n.Kind()) || slices.Contains(is.near, n.Kind()) {
-			if is.handle(n).Covers(w.at) {
-				w.chain = w.chain[:i+1]
-				is.find(w, n)
+			if !is.handle(n).Covers(w.at) {
+				return
 			}
-			return
+			before := len(w.found)
+			w.chain = w.chain[:i+1]
+			is.find(w, n)
+			if len(w.found) > before {
+				return
+			}
 		}
 	}
 }
@@ -177,6 +212,19 @@ func nameOf(n ast.Node) ast.Span {
 		return ast.Narrow[ast.EnumDecl](n).Name().Span()
 	}
 	return n.Span()
+}
+
+// beforeBody gives the head of a statement that has other statements in it, and all of any other
+// code.
+func beforeBody(n ast.Node) ast.Span {
+	at := n.Span()
+	switch n.Kind() {
+	case ast.KindIf:
+		at.End = ast.Narrow[ast.If](n).Then().Span().Start
+	case ast.KindForeach:
+		at.End = ast.Narrow[ast.Foreach](n).Body().Span().Start
+	}
+	return at
 }
 
 func beforeCases(n ast.Node) ast.Span {
