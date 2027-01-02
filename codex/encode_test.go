@@ -106,9 +106,10 @@ func TestEncodeRoundTrips(t *testing.T) {
 func TestDecodeTrustedRoundTrips(t *testing.T) {
 	for path, src := range scanSources(t) {
 		f := scan(t, path, src)
-		data := frozentest.Copy(t, encodeTrusted(t, f))
+		head, body := encodeTrusted(t, f)
+		head, body = frozentest.Copy(t, head), frozentest.Copy(t, body)
 		decoded := new(codex.File)
-		if err := decoded.DecodeTrusted(data, path, token.Latest, lexer.ModeFile); err != nil {
+		if err := decoded.DecodeTrusted(head, body, path, token.Latest, lexer.ModeFile); err != nil {
 			t.Fatalf(errPath, path, err)
 		}
 		if got, want := describe(decoded, src), describe(f, src); !slices.Equal(got, want) {
@@ -117,35 +118,40 @@ func TestDecodeTrustedRoundTrips(t *testing.T) {
 	}
 }
 
-func encodeTrusted(tb testing.TB, f *codex.File) []byte {
+func encodeTrusted(tb testing.TB, f *codex.File) (head, body []byte) {
 	tb.Helper()
-	var buf bytes.Buffer
-	if err := f.Encode(&buf, lexer.Stamp{}); err != nil {
+	var heads, bodies bytes.Buffer
+	if err := errors.Join(f.EncodeHead(&heads), f.EncodeBody(&bodies)); err != nil {
 		tb.Fatal(err)
 	}
-	return buf.Bytes()
+	if heads.Len() != codex.HeadSize || bodies.Len() != f.BodySize() {
+		tb.Fatal(heads.Len(), bodies.Len())
+	}
+	return heads.Bytes(), bodies.Bytes()
 }
 
 func TestDecodeTrustedRejects(t *testing.T) {
 	for path, src := range scanSources(t) {
 		f := scan(t, path, src)
-		encoded := encodeTrusted(t, f)
+		head, body := encodeTrusted(t, f)
+		stamped := encode(t, f, src)
 		for _, c := range []struct {
 			name    string
-			data    []byte
+			head    []byte
+			body    []byte
 			path    string
 			version token.Version
 			mode    lexer.Mode
 			want    error
 		}{
-			{caseOtherSource, encode(t, f, src), path, token.Latest, lexer.ModeFile, codex.ErrStale},
-			{caseOtherPath, encoded, path + sourceSuffix, token.Latest, lexer.ModeFile, codex.ErrStale},
-			{caseOtherVersion, encoded, path, token.PHP80, lexer.ModeFile, codex.ErrStale},
-			{caseOtherMode, encoded, path, token.Latest, lexer.ModeFile + 1, codex.ErrStale},
-			{caseTruncated, encoded[:len(encoded)-1], path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
-			{caseEmpty, nil, path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+			{caseOtherSource, stamped[:codex.HeadSize], body, path, token.Latest, lexer.ModeFile, codex.ErrStale},
+			{caseOtherPath, head, body, path + sourceSuffix, token.Latest, lexer.ModeFile, codex.ErrStale},
+			{caseOtherVersion, head, body, path, token.PHP80, lexer.ModeFile, codex.ErrStale},
+			{caseOtherMode, head, body, path, token.Latest, lexer.ModeFile + 1, codex.ErrStale},
+			{caseTruncated, head, body[:len(body)-1], path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
+			{caseEmpty, nil, nil, path, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 		} {
-			if err := new(codex.File).DecodeTrusted(frozentest.Copy(t, c.data), c.path, c.version, c.mode); !errors.Is(err, c.want) {
+			if err := new(codex.File).DecodeTrusted(frozentest.Copy(t, c.head), frozentest.Copy(t, c.body), c.path, c.version, c.mode); !errors.Is(err, c.want) {
 				t.Errorf(errDecodeRejects, c.name, err, c.want)
 			}
 		}

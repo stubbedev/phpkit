@@ -302,7 +302,8 @@ func TestDecodeTrustedRoundTripsTheCorpus(t *testing.T) {
 	for path, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
 		table := build(t, src)
 		decoded := new(symbols.Table)
-		if err := decoded.DecodeTrusted(frozentest.Copy(t, trustedBytes(t, table)), token.Latest, lexer.ModeFile); err != nil {
+		head, body := trustedBytes(t, table)
+		if err := decoded.DecodeTrusted(frozentest.Copy(t, head), frozentest.Copy(t, body), token.Latest, lexer.ModeFile); err != nil {
 			t.Fatalf(errPath, path, err)
 		}
 		if got, want := describe(decoded, src), describe(table, src); !slices.Equal(got, want) {
@@ -311,35 +312,39 @@ func TestDecodeTrustedRoundTripsTheCorpus(t *testing.T) {
 	}
 }
 
-func trustedBytes(tb testing.TB, table *symbols.Table) []byte {
+func trustedBytes(tb testing.TB, table *symbols.Table) (head, body []byte) {
 	tb.Helper()
-	var buf bytes.Buffer
-	if err := table.Encode(&buf, lexer.Stamp{}); err != nil {
+	var heads, bodies bytes.Buffer
+	if err := errors.Join(table.EncodeHead(&heads), table.EncodeBody(&bodies)); err != nil {
 		tb.Fatal(err)
 	}
-	return buf.Bytes()
+	if heads.Len() != symbols.HeadSize || bodies.Len() != table.BodySize() {
+		tb.Fatal(heads.Len(), bodies.Len())
+	}
+	return heads.Bytes(), bodies.Bytes()
 }
 
 func TestDecodeTrustedRejects(t *testing.T) {
 	sample := readSample(t)
 	table := build(t, sample)
-	encoded := trustedBytes(t, table)
+	head, body := trustedBytes(t, table)
 	var stamped bytes.Buffer
 	if err := table.Encode(&stamped, lexer.StampOf(sample)); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
 		name    string
-		data    []byte
+		head    []byte
+		body    []byte
 		version token.Version
 		want    error
 	}{
-		{caseOtherSource, stamped.Bytes(), token.Latest, symbols.ErrStale},
-		{caseOtherVersion, encoded, token.PHP80, symbols.ErrStale},
-		{caseTruncated, encoded[:len(encoded)-1], token.Latest, symbols.ErrCorrupt},
-		{caseTree, treeBytes(t, sample), token.Latest, symbols.ErrCorrupt},
+		{caseOtherSource, stamped.Bytes()[:symbols.HeadSize], body, token.Latest, symbols.ErrStale},
+		{caseOtherVersion, head, body, token.PHP80, symbols.ErrStale},
+		{caseTruncated, head, body[:len(body)-1], token.Latest, symbols.ErrCorrupt},
+		{caseTree, treeBytes(t, sample), body, token.Latest, symbols.ErrCorrupt},
 	} {
-		if err := new(symbols.Table).DecodeTrusted(frozentest.Copy(t, c.data), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
+		if err := new(symbols.Table).DecodeTrusted(frozentest.Copy(t, c.head), frozentest.Copy(t, c.body), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
 			t.Errorf(errDecodeRejects, c.name, err, c.want)
 		}
 	}

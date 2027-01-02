@@ -19,6 +19,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/cache"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/project"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -45,13 +46,16 @@ type (
 
 	storedString struct{ at, length uint32 }
 
-	// storedFile is a file with what it declares, whose encodings have so many bytes, and its packedLines if it is one of
-	// the session.
+	// storedFile is a file with what it declares, the bodies of which have so many bytes, and its packedLines if it is one of
+	// the session. The heads of all are apart from the bodies, as they are read for each question.
 	storedFile struct {
 		path, src          uint32
 		table, scan, lines uint32
+		// scanned tells that there is a scan.
+		scanned uint32
 		// analysed tells that it is one of the files of the session.
 		analysed uint32
+		_        uint32
 	}
 
 	storedSupply struct{ class, path, src uint32 }
@@ -316,24 +320,32 @@ type encoded interface {
 	EncodedSize() int
 }
 
-// encode writes an encoding, and what is left to the next one.
-func encode(w io.Writer, of encoded, size uint32) error {
-	if err := of.Encode(w, lexer.Stamp{}); err != nil {
+// declaring is what a file declares, as a state has it.
+type declaring interface {
+	EncodeHead(w io.Writer) error
+	EncodeBody(w io.Writer) error
+	BodySize() int
+}
+
+// encodeBody writes the body of an encoding, and what is left to the next one.
+func encodeBody(w io.Writer, of declaring) error {
+	if err := of.EncodeBody(w); err != nil {
 		return err
 	}
-	return fill(w, uint64(size))
+	return fill(w, uint64(of.BodySize()))
 }
 
 func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 	var files []storedFile
 	var broken [][]byte
-	total := 0
+	total, scanned := 0, 0
 	for path := range s.index.Files() {
 		of := s.codebase.FileVersion(path)
 		at, held := s.at[hostfs.Key(path)]
-		one := storedFile{path: names.number(path), src: names.number(s.declared[path]), table: uint32(of.Table.EncodedSize()), analysed: word(held)}
+		one := storedFile{path: names.number(path), src: names.number(s.declared[path]), table: uint32(of.Table.BodySize()), analysed: word(held)}
 		if of.Scan != nil {
-			one.scan = uint32(of.Scan.EncodedSize())
+			one.scan, one.scanned = uint32(of.Scan.BodySize()), 1
+			scanned++
 		}
 		if held {
 			lines := s.files[at].body.broken
@@ -343,22 +355,25 @@ func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 		total += int(aligned(uint64(one.table)) + aligned(uint64(one.scan)))
 	}
 	store(to, files)
-	to.section(total, func(w io.Writer) error {
-		i := 0
-		for path := range s.index.Files() {
-			of := s.codebase.FileVersion(path)
-			if err := encode(w, of.Table, files[i].table); err != nil {
-				return err
-			}
-			if of.Scan != nil {
-				if err := encode(w, of.Scan, files[i].scan); err != nil {
+	each := func(size int, write func(w io.Writer, of declaring) error) {
+		to.section(size, func(w io.Writer) error {
+			for path := range s.index.Files() {
+				of := s.codebase.FileVersion(path)
+				if err := write(w, of.Table); err != nil {
+					return err
+				}
+				if of.Scan == nil {
+					continue
+				}
+				if err := write(w, of.Scan); err != nil {
 					return err
 				}
 			}
-			i++
-		}
-		return nil
-	})
+			return nil
+		})
+	}
+	each(len(files)*symbols.HeadSize+scanned*codex.HeadSize, func(w io.Writer, of declaring) error { return of.EncodeHead(w) })
+	each(total, encodeBody)
 	store(to, broken...)
 	var supplied []storedSupply
 	for _, class := range s.index.SuppliedClasses() {

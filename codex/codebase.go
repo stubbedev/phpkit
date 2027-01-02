@@ -2053,7 +2053,7 @@ func (c *declarations) traitAliases() []string {
 
 func (c *declarations) indexTraitUses(key string, old, now *File) {
 	for _, f := range [...]*File{old, now} {
-		if f == nil {
+		if f == nil || f.usedTraits == 0 {
 			continue
 		}
 		for k := range f.Classes() {

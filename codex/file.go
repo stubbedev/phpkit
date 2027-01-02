@@ -369,7 +369,9 @@ type File struct {
 	strictTypes bool
 	unsetNames  uint32
 	movedNames  uint32
-	scope       fileScope
+	// usedTraits is how many traits the classes use, which is known without looking at any.
+	usedTraits uint32
+	scope      fileScope
 }
 
 func (f *File) templates() []templateRecord { return f.sections.templates.of(f.body) }

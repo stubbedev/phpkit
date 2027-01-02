@@ -318,20 +318,25 @@ type restoredFiles struct {
 }
 
 func restoreFiles(r *restoring, names []string, version token.Version) (*restoredFiles, error) {
-	files, data := restore[storedFile](r), r.bytes()
-	encoded := make([][2][]byte, len(files))
+	files, heads, bodies := restore[storedFile](r), r.bytes(), r.bytes()
+	type encoding struct{ head, body []byte }
+	next := func(head int, body uint32) encoding {
+		return encoding{cut(&heads, uint32(head)), cut(&bodies, uint32(aligned(uint64(body))))[:body]}
+	}
+	encoded := make([]struct{ table, scan encoding }, len(files))
 	for i, of := range files {
-		for part, size := range [...]uint32{of.table, of.scan} {
-			encoded[i][part] = cut(&data, uint32(aligned(uint64(size))))[:size]
+		encoded[i].table = next(symbols.HeadSize, of.table)
+		if of.scanned != 0 {
+			encoded[i].scan = next(codex.HeadSize, of.scan)
 		}
 	}
 	versions, errs := make([]codex.FileVersion, len(files)), make([]error, len(files))
 	tables, scans := make([]symbols.Table, len(files)), make([]codex.File, len(files))
 	parallel.For(len(files), decodingGrain, func(int) func(int) {
 		return func(i int) {
-			versions[i].Table, errs[i] = &tables[i], tables[i].DecodeTrusted(encoded[i][0], version, lexer.ModeFile)
-			if files[i].scan > 0 {
-				versions[i].Scan, errs[i] = &scans[i], errors.Join(errs[i], scans[i].DecodeTrusted(encoded[i][1], names[files[i].path], version, lexer.ModeFile))
+			versions[i].Table, errs[i] = &tables[i], tables[i].DecodeTrusted(encoded[i].table.head, encoded[i].table.body, version, lexer.ModeFile)
+			if files[i].scanned != 0 {
+				versions[i].Scan, errs[i] = &scans[i], errors.Join(errs[i], scans[i].DecodeTrusted(encoded[i].scan.head, encoded[i].scan.body, names[files[i].path], version, lexer.ModeFile))
 			}
 		}
 	})

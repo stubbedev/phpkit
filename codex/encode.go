@@ -19,10 +19,11 @@ import (
 )
 
 const (
-	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 24
-	encodingName      = "codex file"
-	headerSize        = int(unsafe.Sizeof(header{}))
+	encodingMagic  = "phpcdx\x00\x01"
+	encodingFormat = 25
+	encodingName   = "codex file"
+	// HeadSize is how many bytes an encoded file begins with that are no record of it.
+	HeadSize          = int(unsafe.Sizeof(header{}))
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))
 	errEncoding       = "writing a codex file of %d classes: %w"
 	errDecodingHeader = "reading a codex file header: %w"
@@ -38,7 +39,7 @@ var (
 var fileFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: encodingFormat, Schema: sync.OnceValue(func() uint64 {
 	return cache.Schema(func(w io.Writer) {
 		sep := cache.FieldSep
-		fmt.Fprint(w, encodingFormat, sep, headerSize)
+		fmt.Fprint(w, encodingFormat, sep, HeadSize)
 		cache.Layout(w, reflect.TypeFor[header](), reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[templateRecord](), reflect.TypeFor[inheritRecord](), reflect.TypeFor[aliasRecord](), reflect.TypeFor[functionAliasRecord](),
 			reflect.TypeFor[adaptationRecord](), reflect.TypeFor[attributeRecord](), reflect.TypeFor[assertRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[signatureRecord](),
@@ -73,6 +74,8 @@ type layout struct {
 	fnAliases   uint32
 	unsetNames  uint32
 	movedNames  uint32
+	usedTraits  uint32
+	_           uint32
 	scope       fileScope
 	arena       types.Packed
 }
@@ -118,9 +121,17 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		fnAliases:   uint32(len(r.fnAliases)),
 		unsetNames:  r.unsetNames,
 		movedNames:  r.movedNames,
+		usedTraits:  usedTraits(r.classes),
 		scope:       r.scope,
 		arena:       arena.Packed(),
 	}
+}
+
+func usedTraits(classes []classRecord) (n uint32) {
+	for i := range classes {
+		n += classes[i].traits.count
+	}
+	return n
 }
 
 func strictTypesWord(strict bool) uint32 {
@@ -160,7 +171,7 @@ func unpacked(l layout, body []byte, path string, version token.Version, mode le
 
 func (f *File) unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) {
 	*f = File{body: body, path: path, version: version, mode: mode}
-	f.strictTypes, f.unsetNames, f.movedNames, f.scope = l.strictTypes != 0, l.unsetNames, l.movedNames, l.scope
+	f.strictTypes, f.unsetNames, f.movedNames, f.usedTraits, f.scope = l.strictTypes != 0, l.unsetNames, l.movedNames, l.usedTraits, l.scope
 	rest := packed.Cut(&f.classes, body, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)
 	rest = packed.Cut(&f.params, rest, l.params)
@@ -190,23 +201,46 @@ func (f *File) unpack(l layout, body []byte, path string, version token.Version,
 }
 
 // EncodedSize is how many bytes Encode writes.
-func (f *File) EncodedSize() int { return headerSize + len(f.body) }
+func (f *File) EncodedSize() int { return HeadSize + f.BodySize() }
+
+// BodySize is how many bytes EncodeBody writes.
+func (f *File) BodySize() int { return len(f.body) }
 
 // Encode writes the file for Decode, stamped with the source it was made from.
 func (f *File) Encode(w io.Writer, src lexer.Stamp) error {
+	h := f.header(src)
+	h.body = cache.Checksum(f.body)
+	if err := f.encodeHead(w, h); err != nil {
+		return err
+	}
+	return f.EncodeBody(w)
+}
+
+func (f *File) header(src lexer.Stamp) header {
 	records := f.records()
-	h := header{
+	return header{
 		Header: fileFormat.Header(cache.Source{Stamp: src, Version: f.version, Mode: f.mode}),
 		layout: layoutOf(&records, len(f.text), &f.arena),
 		path:   lexer.StampOf(f.path).Hash,
-		body:   cache.Checksum(f.body),
 	}
+}
+
+func (f *File) encodeHead(w io.Writer, h header) error {
 	h.sum = h.checksum()
 	if _, err := w.Write(h.bytes()); err != nil {
-		return fmt.Errorf(errEncoding, len(records.classes), err)
+		return fmt.Errorf(errEncoding, len(f.classes), err)
 	}
+	return nil
+}
+
+// EncodeHead writes the HeadSize bytes that DecodeTrusted looks at, apart from the rest, which EncodeBody writes. The heads of
+// many files can so be next to each other.
+func (f *File) EncodeHead(w io.Writer) error { return f.encodeHead(w, f.header(lexer.Stamp{})) }
+
+// EncodeBody writes the records and the texts of the file.
+func (f *File) EncodeBody(w io.Writer) error {
 	if _, err := w.Write(f.body); err != nil {
-		return fmt.Errorf(errEncoding, len(records.classes), err)
+		return fmt.Errorf(errEncoding, len(f.classes), err)
 	}
 	return nil
 }
@@ -234,26 +268,25 @@ func Decode(r io.Reader, path string, src lexer.Stamp, version token.Version, mo
 // It must not change or be unmapped while any of that is in use.
 func DecodeBorrowed(data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (*File, error) {
 	var h header
-	if copy(h.bytes(), data) < headerSize {
+	if copy(h.bytes(), data) < HeadSize {
 		return nil, fmt.Errorf(errDecodingHeader, ErrCorrupt)
 	}
-	body, err := h.lent(data[headerSize:], path, src, version, mode)
+	body, err := h.lent(data[HeadSize:], path, src, version, mode)
 	if err != nil {
 		return nil, err
 	}
 	return h.file(body, path)
 }
 
-// DecodeTrusted decodes into f like DecodeBorrowed what File.Encode wrote for no source, and leaves it to the caller to know
-// that the data is as it was written: only its beginning is looked at, where it is, so that it has to start at a multiple of
-// 8 bytes. It takes no memory.
-func (f *File) DecodeTrusted(data []byte, path string, version token.Version, mode lexer.Mode) error {
-	h, err := cache.LentHeader[header](data)
+// DecodeTrusted decodes into f like DecodeBorrowed what EncodeHead and EncodeBody wrote, and leaves it to the caller to know that
+// this is as it was written: only the head is looked at, where it is, so that it has to start at a multiple of 8 bytes. It
+// takes no memory.
+func (f *File) DecodeTrusted(head, body []byte, path string, version token.Version, mode lexer.Mode) error {
+	h, err := cache.LentHeader[header](head)
 	if err != nil {
 		return fmt.Errorf(errDecodingHeader, err)
 	}
-	body, err := h.lent(data[headerSize:], path, lexer.Stamp{}, version, mode)
-	if err != nil {
+	if body, err = h.lent(body, path, lexer.Stamp{}, version, mode); err != nil {
 		return err
 	}
 	f.unpack(h.layout, body, path, h.Version(), h.Mode())

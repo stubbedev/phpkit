@@ -21,8 +21,9 @@ const (
 	encodingMagic  = "phpsym\x00\x01"
 	encodingFormat = 8
 	encodingName   = "symbol table"
-	headerSize     = int(unsafe.Sizeof(header{}))
-	headerSummed   = int(unsafe.Offsetof(header{}.sum))
+	// HeadSize is how many bytes an encoded table begins with that are no record of it.
+	HeadSize     = int(unsafe.Sizeof(header{}))
+	headerSummed = int(unsafe.Offsetof(header{}.sum))
 )
 
 var (
@@ -33,7 +34,7 @@ var (
 var tableFormat = cache.Format{Name: encodingName, Magic: encodingMagic, Number: encodingFormat, Schema: sync.OnceValue(func() uint64 {
 	return cache.Schema(func(w io.Writer) {
 		sep := cache.FieldSep
-		fmt.Fprint(w, encodingFormat, sep, headerSize)
+		fmt.Fprint(w, encodingFormat, sep, HeadSize)
 		cache.Layout(w, reflect.TypeFor[header](), reflect.TypeFor[classRecord](), reflect.TypeFor[memberRecord](), reflect.TypeFor[paramRecord](),
 			reflect.TypeFor[functionRecord](), reflect.TypeFor[constantRecord](), reflect.TypeFor[includeRecord](),
 			reflect.TypeFor[aliasRecord](), reflect.TypeFor[partRecord](), reflect.TypeFor[text](), reflect.TypeFor[ast.Span]())
@@ -141,28 +142,46 @@ func (t *Table) over(l layout, body []byte, version token.Version, mode lexer.Mo
 func (t *Table) Version() token.Version { return t.version }
 
 // EncodedSize is how many bytes Encode writes.
-func (t *Table) EncodedSize() int {
-	records, size := t.records(), headerSize+len(t.text)
-	for _, part := range records.sections() {
-		size += len(part)
-	}
-	return size
-}
+func (t *Table) EncodedSize() int { return HeadSize + t.BodySize() }
+
+// BodySize is how many bytes EncodeBody writes.
+func (t *Table) BodySize() int { return t.layout.size() }
 
 // Encode writes the table for Decode, with the stamp of the source that it is of.
 func (t *Table) Encode(w io.Writer, src lexer.Stamp) error {
-	h := header{Header: tableFormat.Header(cache.Source{Stamp: src, Version: t.version, Mode: t.mode}), layout: t.layout}
+	h := t.header(src)
 	records := t.records()
-	parts := records.sections()
-	sections := append(parts[:], memory.BorrowStringBytes(t.text))
-	for _, s := range sections {
+	for _, s := range records.sections() {
 		h.body = cache.Update(h.body, s)
 	}
+	h.body = cache.Update(h.body, memory.BorrowStringBytes(t.text))
+	if err := t.encodeHead(w, h); err != nil {
+		return err
+	}
+	return t.EncodeBody(w)
+}
+
+func (t *Table) header(src lexer.Stamp) header {
+	return header{Header: tableFormat.Header(cache.Source{Stamp: src, Version: t.version, Mode: t.mode}), layout: t.layout}
+}
+
+func (t *Table) encodeHead(w io.Writer, h header) error {
 	h.sum = h.checksum()
 	if _, err := w.Write(h.bytes()); err != nil {
 		return fmt.Errorf(errEncoding, t.layout.classes, err)
 	}
-	for _, s := range sections {
+	return nil
+}
+
+// EncodeHead writes the HeadSize bytes that DecodeTrusted looks at, apart from the rest, which EncodeBody writes. The heads of
+// many tables can so be next to each other.
+func (t *Table) EncodeHead(w io.Writer) error { return t.encodeHead(w, t.header(lexer.Stamp{})) }
+
+// EncodeBody writes the records and the text of the table.
+func (t *Table) EncodeBody(w io.Writer) error {
+	records := t.records()
+	parts := records.sections()
+	for _, s := range append(parts[:], memory.BorrowStringBytes(t.text)) {
 		if _, err := w.Write(s); err != nil {
 			return fmt.Errorf(errEncoding, t.layout.classes, err)
 		}
@@ -193,26 +212,25 @@ func Decode(r io.Reader, src lexer.Stamp, version token.Version, mode lexer.Mode
 // It must not change or be unmapped while any of that is in use.
 func DecodeBorrowed(data []byte, src lexer.Stamp, version token.Version, mode lexer.Mode) (*Table, error) {
 	var h header
-	if copy(h.bytes(), data) < headerSize {
+	if copy(h.bytes(), data) < HeadSize {
 		return nil, fmt.Errorf(errDecodingHeader, ErrCorrupt)
 	}
-	body, err := h.lent(data[headerSize:], src, version, mode)
+	body, err := h.lent(data[HeadSize:], src, version, mode)
 	if err != nil {
 		return nil, err
 	}
 	return h.decoded(body)
 }
 
-// DecodeTrusted decodes into t like DecodeBorrowed what Table.Encode wrote for no source, and leaves it to the caller to
-// know that the data is as it was written: only its beginning is looked at, where it is, so that it has to start at a
-// multiple of 8 bytes. It takes no memory.
-func (t *Table) DecodeTrusted(data []byte, version token.Version, mode lexer.Mode) error {
-	h, err := cache.LentHeader[header](data)
+// DecodeTrusted decodes into t like DecodeBorrowed what EncodeHead and EncodeBody wrote, and leaves it to the caller to know that
+// this is as it was written: only the head is looked at, where it is, so that it has to start at a multiple of 8 bytes. It
+// takes no memory.
+func (t *Table) DecodeTrusted(head, body []byte, version token.Version, mode lexer.Mode) error {
+	h, err := cache.LentHeader[header](head)
 	if err != nil {
 		return fmt.Errorf(errDecodingHeader, err)
 	}
-	body, err := h.lent(data[headerSize:], lexer.Stamp{}, version, mode)
-	if err != nil {
+	if body, err = h.lent(body, lexer.Stamp{}, version, mode); err != nil {
 		return err
 	}
 	t.over(h.layout, body, h.Version(), h.Mode())
