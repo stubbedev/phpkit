@@ -1,4 +1,6 @@
 result
+	3 | @{variable} = @{expression};\nreturn @1;
+	2 | if (@{condition}) {\n@{statement}return @{variable};\n} else {\nreturn @3;\n}
 	3 | if (@{condition}) { return true; }\nreturn false;
 	2 | if (@{condition}) { return false; } else { return true; }
 	2 | if (@{condition}) {\n@{result}} else {\n@{statement*1-2}return @{expression};}
@@ -16,6 +18,13 @@ sought
 	1 | @{expression} === $item
 
 statement
+	6 | if (@{condition}) {\n@{statement}@{variable} = @{expression};\n} else {\n@{statement}@3 = @4;\n}
+	4 | if (@{condition}) {\n@{variable} = @{expression};\n} else {\n@{statement}@2 = @3;\n}
+	4 | if (@{condition}) {\n@{statement}@{variable} = @{expression};\n} else {\n@3 = @4;\n}
+	5 | if (@{condition}) {\n@{variable} = @{expression};\n@{statement}} else {\n@2 = @3;\n@{statement}}
+	5 | @{variable} = count($l);\n@{statement}@{variable} = count($l) + 1;
+	5 | @{variable} = strlen($t);\n@{statement}@{variable} = [strlen($t), @{expression}];
+	4 | @{variable} = $w->size();\n@{statement}@{variable} = $w->size();
 	6 | @{variable} = @{condition} ? true : false;
 	6 | @{variable} = @{condition} ? false : true;
 	4 | if (@{condition}) { @{variable} = true; } else { @2 = false; }

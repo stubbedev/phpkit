@@ -27,11 +27,14 @@ const (
 	BooleanComparison
 	NestedIf
 	GuardClause
+	SharedCode
 	ElseAfterExit
 	NullCoalescing
 	ShortTernary
 	Nullsafe
 	LoopToFunction
+	ReturnedVariable
+	HeldValue
 	rules
 )
 
@@ -57,6 +60,9 @@ const (
 	ruleShortTernary      = "short-ternary"
 	ruleNullsafe          = "nullsafe"
 	ruleLoopToFunction    = "loop-to-function"
+	ruleReturnedVariable  = "returned-variable"
+	ruleSharedCode        = "shared-code"
+	ruleHeldValue         = "held-value"
 )
 
 // ruleInfo is how a rule is found. It starts from a node of the kinds, or for At also from those
@@ -99,6 +105,9 @@ var ruleTable = [rules]ruleInfo{
 	NullCoalescing:    {name: ruleNullCoalescing, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindTernary, ast.KindIf, ast.KindAssign}, handle: beforeBody, find: (*work).nullCoalescing},
 	ShortTernary:      {name: ruleShortTernary, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindTernary}, handle: beforeBody, find: (*work).shortTernary},
 	Nullsafe:          {name: ruleNullsafe, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindTernary, ast.KindIf}, handle: beforeBody, find: (*work).nullsafe},
+	ReturnedVariable:  {name: ruleReturnedVariable, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindExprStmt}, handle: beforeBody, find: (*work).returnedVariable},
+	SharedCode:        {name: ruleSharedCode, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindIf}, handle: beforeBody, find: (*work).sharedCode},
+	HeldValue:         {name: ruleHeldValue, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindExprStmt}, handle: beforeBody, find: (*work).heldValue},
 	LoopToFunction:    {name: ruleLoopToFunction, kind: Rewrite, simpler: true, kinds: []ast.Kind{ast.KindForeach}, handle: beforeBody, find: (*work).loopToFunction},
 }
 

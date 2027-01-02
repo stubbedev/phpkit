@@ -7,12 +7,13 @@ set_error_handler(static function (int $level, string $message): bool {
 
     return true;
 });
-foreach (['Magic', 'Conditions', 'Nulls', 'Loops'] as $name) {
+foreach (['Magic', 'Conditions', 'Nulls', 'Loops', 'Order'] as $name) {
     require __DIR__ . "/src/$name.php";
 }
 
 use App\Conditions;
 use App\Loops;
 use App\Nulls;
+use App\Order;
 
-var_dump((new Conditions())->all(), (new Nulls())->all(), (new Loops())->all());
+var_dump((new Conditions())->all(), (new Nulls())->all(), (new Loops())->all(), (new Order())->all());

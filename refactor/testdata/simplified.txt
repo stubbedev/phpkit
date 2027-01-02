@@ -6,14 +6,21 @@ src/Expressions.php: 1
   src/Expressions.php:65: "function " becomes "fn"
   src/Expressions.php:65: " {\n            return " becomes " => "
   src/Expressions.php:66: ";\n        }" becomes ""
+  src/Expressions.php:79: "$text = 'first ' . $first;\n\n        return $text;" becomes "return 'first ' . $first;"
 src/Statements.php: 1
   src/Statements.php:60: "switch ($level) {\n            case Level::Low:\n                return 'low';\n            case Level::Middle:\n            case Level::High:\n                return 'more';\n            default:\n                throw new \\LogicException('none');\n        }" becomes "return match ($level) {\n            Level::Low => 'low',\n            Level::Middle, Level::High => 'more',\n            default => throw new \\LogicException('none'),\n        };"
   src/Statements.php:73: "switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }" becomes "$text = match ($code) {\n            1 => 'one',\n            2, 3 => 'few',\n            default => 'many',\n        };"
+  src/Statements.php:103: "$more = $twice + 1;\n\n        return $more;" becomes "return $twice + 1;"
+src/Statements.php: 2
+  src/Statements.php:69: "$text = match ($code) {\n            1 => 'one',\n            2, 3 => 'few',\n            default => 'many',\n        };\n\n        return $text;" becomes "return match ($code) {\n            1 => 'one',\n            2, 3 => 'few',\n            default => 'many',\n        };"
 src/Tricky.php: 1
   src/Tricky.php:183: "function " becomes "fn"
   src/Tricky.php:183: " use ($n)" becomes ""
   src/Tricky.php:183: " {\n            return " becomes " => "
   src/Tricky.php:184: ";\n        }" becomes ""
+  src/Tricky.php:257: "$long = $text |> (fn (string $t): string => $t . $short);\n\n        return $long;" becomes "return $text |> (fn (string $t): string => $t . $short);"
+src/functions.php: 1
+  src/functions.php:44: "$name = $user->label();\n\n    return $name;" becomes "return $user->label();"
 src/Conditions.php: 1
   src/Conditions.php:40: "if ($value) {\n            return true;\n        }\n\n        return false;" becomes "return (bool) $value;"
   src/Conditions.php:49: "if ($value === null) {\n            return false;\n        } else {\n            return true;\n        }" becomes "return $value !== null;"
@@ -91,7 +98,9 @@ src/Conditions.php: 1
   src/Conditions.php:378: "    " becomes ""
   src/Conditions.php:380: "    " becomes ""
 src/Conditions.php: 2
+  src/Conditions.php:50: "$known = $value || $this->called();\n\n        return $known;" becomes "return $value || $this->called();"
   src/Conditions.php:60: "!($value !== 1)" becomes "$value === 1"
+  src/Conditions.php:302: "$text = 'many';\n\n        return $text;" becomes "return 'many';"
 src/Loops.php: 1
   src/Loops.php:31: "foreach ($items as $item) {\n            if ($item === $wanted) {\n                return true;\n            }\n        }\n\n        return false;" becomes "return in_array($wanted, $items, true);"
   src/Loops.php:43: "foreach ($items as $item) {\n            if ($wanted == $item) {\n                return true;\n            }\n        }\n\n        return false;" becomes "return in_array($wanted, $items);"
@@ -100,6 +109,7 @@ src/Loops.php: 1
   src/Loops.php:79: "foreach ($items as $key => $item) {\n            if ($item === null || $key === 'a') {\n                return false;\n            }\n        }\n\n        return true;" becomes "return array_all($items, fn($item, $key) => !($item === null || $key === 'a'));"
   src/Loops.php:91: "foreach ($items as $item) {\n            if ($item > 1) {\n                return $item;\n            }\n        }\n\n        return null;" becomes "return array_find($items, fn($item) => $item > 1);"
   src/Loops.php:103: "foreach ($items as $key => $item) {\n            if ($this->look($item)) {\n                return $key;\n            }\n        }\n\n        return null;" becomes "return array_find_key($items, fn($item, $key) => $this->look($item));"
+  src/Loops.php:184: "foreach ($items as $item) {\n            if ($item === $this->seen++) {\n                return true;\n            }\n        }\n\n        return false;" becomes "return array_any($items, fn($item) => $item === $this->seen++);"
   src/Loops.php:208: "foreach ($items as $key => $item) {\n            if ($item === $key) {\n                return true;\n            }\n        }\n\n        return false;" becomes "return array_any($items, fn($item, $key) => $item === $key);"
 src/Nulls.php: 1
   src/Nulls.php:61: "isset($a) ? $a : 'none'" becomes "$a ?? 'none'"
@@ -143,3 +153,29 @@ src/Nulls.php: 1
   src/Nulls.php:188: "$other === null ? null : $other->touch('call')->next?->name" becomes "$other?->touch('call')->next?->name"
 src/Nulls.php: 2
   src/Nulls.php:114: " = $this->untyped ?? " becomes " ??= "
+src/Order.php: 1
+  src/Order.php:43: "\n            $this->log('end');" becomes ""
+  src/Order.php:46: "\n            $this->log('end');" becomes ""
+  src/Order.php:48: "" becomes "\n        $this->log('end');"
+  src/Order.php:59: "\n            $this->log('end');" becomes ""
+  src/Order.php:56: "$yes" becomes "!$yes"
+  src/Order.php:56: "{\n            $this->log('end');\n        } else " becomes ""
+  src/Order.php:61: "" becomes "\n        $this->log('end');"
+  src/Order.php:70: "\n            $this->log('end');" becomes ""
+  src/Order.php:72: " else {\n            $this->log('end');\n        }" becomes "\n        $this->log('end');"
+  src/Order.php:82: "\n\n            return $this->size();" becomes ""
+  src/Order.php:86: "\n\n            return $this->size();" becomes ""
+  src/Order.php:89: "" becomes "\n\n        return $this->size();"
+  src/Order.php:95: "$this->log('start');\n            " becomes ""
+  src/Order.php:98: "$this->log('start');\n            " becomes ""
+  src/Order.php:94: "" becomes "$this->log('start');\n        "
+  src/Order.php:120: "if ($yes) {\n            $n = $this->call();\n        } else {\n            $n = $this->call();\n        }" becomes "$n = $this->call();"
+  src/Order.php:132: "\n            $this->log('last');" becomes ""
+  src/Order.php:135: "\n            $this->log('last');" becomes ""
+  src/Order.php:138: "\n            $this->log('last');" becomes ""
+  src/Order.php:140: "" becomes "\n        $this->log('last');"
+  src/Order.php:190: "$result = $this->call() + $n;\n\n        return $result;" becomes "return $this->call() + $n;"
+  src/Order.php:206: "$result = [\n            'a',\n            'b',\n        ];\n\n        return $result;" becomes "return [\n            'a',\n            'b',\n        ];"
+  src/Order.php:253: "strlen($text)" becomes "$length"
+  src/Order.php:255: "strlen($text)" becomes "$length"
+  src/Order.php:305: "strlen($text)" becomes "$length"
