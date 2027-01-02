@@ -86,10 +86,16 @@ func (a *Analyzer) extract(c ast.Call, mark int, s *scope) {
 			atLeastUnnamed(atom.Key(), atom.Value())
 		}
 	}
+	if source, ok := ast.As[ast.Variable](args.At(0).Value()); ok && x.refers {
+		a.noteBound(ast.VariableName(a.src.Text, source))
+	}
 	if !unnamed.IsNil() {
 		a.extractUnnamed(x, unnamed, s)
 	}
 	for _, v := range extracted {
+		if x.refers {
+			a.noteBound(v.name)
+		}
 		if v.possible || v.shapes < arrays.NumAtoms() {
 			a.assignPossibly(v.name, documented(v.typ), s)
 			continue

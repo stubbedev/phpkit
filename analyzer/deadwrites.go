@@ -168,6 +168,14 @@ func (a *Analyzer) targetHolds(target ast.Expr, s *scope) (valued, bool) {
 	return valued{}, false
 }
 
+// noteBound notes a variable that is bound to another where no code says so, whose writes are seen
+// there.
+func (a *Analyzer) noteBound(name string) {
+	if a.tracksWrites() && !a.peeking() {
+		a.flow.notes.doubted.remember(name, true)
+	}
+}
+
 func (a *Analyzer) noteSkipped(st ast.Stmt, skipped bool) {
 	if a.tracksWrites() {
 		a.flow.notes.skipped.remember(st.ID(), skipped)
