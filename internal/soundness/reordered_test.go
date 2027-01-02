@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -227,5 +228,5 @@ func firstChange(was, now string) string {
 			return fmt.Sprintf(lineOff, a[i], b[i])
 		}
 	}
-	return fmt.Sprintf(lineOff, fmt.Sprint(len(a)), fmt.Sprint(len(b)))
+	return fmt.Sprintf(lineOff, strconv.Itoa(len(a)), strconv.Itoa(len(b)))
 }

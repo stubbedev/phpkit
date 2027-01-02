@@ -650,6 +650,7 @@ func (j *judge) quietCallee(e effectSite, use analyzer.Use, of analyzer.Declared
 	if c, ok := ast.As[ast.StaticCall](e.node); ok && m.Flags()&symbols.Static == 0 && !token.EqualFoldASCII(c.Class().Span().Text(e.seen.Src), token.TextParent) {
 		quiet = false
 	}
+	j.declared(m)
 	at := 0
 	given := args.Args()
 	for p := range m.Params() {
@@ -666,6 +667,17 @@ func (j *judge) quietCallee(e effectSite, use analyzer.Use, of analyzer.Declared
 		}
 	}
 	return quiet && (at == given.Len() || !builtin)
+}
+
+// declared notes what a callee is said to throw, also where its code does not.
+func (j *judge) declared(m codex.Member) {
+	for t := range m.Throws() {
+		for atom := range t.Atoms() {
+			if class := atom.Class(); class != token.TextNone {
+				j.note(&j.Throws, class)
+			}
+		}
+	}
 }
 
 // passes tells whether an argument goes to its parameter as it is. Sees tells that the callee goes into objects.

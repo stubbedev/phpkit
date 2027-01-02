@@ -40,7 +40,7 @@ locals:
   $y = count($list);
     reads $list, writes $y, nothing count($list)
   $y = intdiv($i, $n ?? 1);
-    reads $i, reads $n, writes $y, may raise
+    reads $i, reads $n, writes $y, throws DivisionByZeroError, throws ArithmeticError, may raise
   $z = $i == $n;
     reads $i, reads $n, writes $z, nothing $i == $n
   $z = $any == 1;
