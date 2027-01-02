@@ -104,6 +104,8 @@ func (found *findings) walk(f *phpfile.File, root ast.Node, in place) {
 		case ast.KindStaticCall:
 			call := ast.Narrow[ast.StaticCall](n)
 			found.directive(f, in.called(f, call.Class()), call.Name(), call.Args().Args())
+			found.datesOf(f, in.called(f, call.Class()), call)
+			found.namesFactories = found.namesFactories || strings.EqualFold(in.called(f, call.Class()), classFactory) && f.Is(call.Name(), guessFactoryNames)
 			found.registered(f, in.class, in.called(f, call.Class()), false, call.Name(), call.Args())
 			found.methodsAdded(f, in, receiver{class: in.called(f, call.Class())}, call.Name(), call.Args(), 0)
 		case ast.KindMethodCall:

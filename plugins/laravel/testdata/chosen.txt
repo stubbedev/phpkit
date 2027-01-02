@@ -1,0 +1,13 @@
+reads.php:13 $chair = Chair::factory() => Made\MakesChair<App\Models\Chair>
+reads.php:14 $chairs = Chair::factory()->create() => App\Models\Chair
+reads.php:15 $table = Table::factory() => Made\MakesTable<App\Models\Table>
+reads.php:16 $lamp = Lamp::factory() => Made\MakesLamp<App\Models\Lamp>
+reads.php:17 $stool = Stool::factory() => Illuminate\Database\Eloquent\Factories\Factory<App\Models\Stool>
+reads.php:18 $now = now() => Carbon\CarbonImmutable
+reads.php:19 $guard = Auth::guard('web') => Illuminate\Auth\SessionGuard<App\Models\Chair>
+reads.php:20 $user = Auth::guard('web')->user() => App\Models\Chair|null
+Chair.php:10:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
+Lamp.php:10:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
+Stool.php:10:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
+Table.php:10:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
+AppServiceProvider.php:15:41 invalid-argument argument $callback of Illuminate\Database\Eloquent\Factories\Factory::guessFactoryNamesUsing expects callable(class-string<Illuminate\Database\Eloquent\Model>): class-string<Illuminate\Database\Eloquent\Factories\Factory>, Closure(string): non-falsy-string given

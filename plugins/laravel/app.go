@@ -48,33 +48,35 @@ type macro struct {
 }
 
 type App struct {
-	guards        map[string]guard
-	defaultGuard  string
-	bindings      map[string][]string
-	macros        []macro
-	additions     []addition
-	ownQuery      bool
-	changesRows   bool
-	facades       map[string]string
-	accessors     map[string]string
-	keys          map[string]string
-	bound         map[string]bound
-	extended      map[string]bool
-	contextuals   []ContextualBinding
-	models        extension.Facts[discovery.Model]
-	attributes    extension.Facts[[]attribute]
-	directives    blade.Custom
-	registrations []registration
-	providers     []provider
-	templating    templateNames
-	views         views
-	loading       migrationSources
-	migrations    discovery.Migrations
-	version       token.Version
-	installed     discovery.Installation
-	options       Option
-	texts         *texts
-	config        func(key string) consteval.Value
+	guards         map[string]guard
+	defaultGuard   string
+	bindings       map[string][]string
+	macros         []macro
+	additions      []addition
+	ownQuery       bool
+	namesFactories bool
+	dates          []string
+	changesRows    bool
+	facades        map[string]string
+	accessors      map[string]string
+	keys           map[string]string
+	bound          map[string]bound
+	extended       map[string]bool
+	contextuals    []ContextualBinding
+	models         extension.Facts[discovery.Model]
+	attributes     extension.Facts[[]attribute]
+	directives     blade.Custom
+	registrations  []registration
+	providers      []provider
+	templating     templateNames
+	views          views
+	loading        migrationSources
+	migrations     discovery.Migrations
+	version        token.Version
+	installed      discovery.Installation
+	options        Option
+	texts          *texts
+	config         func(key string) consteval.Value
 	// listeners gives the directories that are searched for listeners beside app/Listeners.
 	listeners func() []string
 }
@@ -252,7 +254,7 @@ func (app *App) Model(by extension.Learner, class string) (discovery.Model, bool
 
 // Reads reports whether Discover reads a source with this text.
 func Reads(src []byte) bool {
-	if mentionsAdditions(src) || mentionsRowChanges(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) || mentionsProviders(src) {
+	if mentionsAdditions(src) || mentionsRowChanges(src) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) || mentionsDirectives(src) || mentionsRegistrations(src) || mentionsProviders(src) || bytes.Contains(src, []byte(guessFactoryNames)) || mentionsDates(src) {
 		return true
 	}
 	if discovery.MentionsMigrations(src) {

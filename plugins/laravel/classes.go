@@ -35,6 +35,7 @@ const (
 	classMorphToMany     = `Illuminate\Database\Eloquent\Relations\MorphToMany`
 	classGuard           = `Illuminate\Contracts\Auth\Guard`
 	classStatefulGuard   = `Illuminate\Contracts\Auth\StatefulGuard`
+	classSessionGuard    = `Illuminate\Auth\SessionGuard`
 	classAuthFactory     = `Illuminate\Contracts\Auth\Factory`
 	classBladeFacade     = `Illuminate\Support\Facades\Blade`
 	classBladeCompiler   = `Illuminate\View\Compilers\BladeCompiler`
@@ -46,6 +47,7 @@ const (
 	classFactory         = `Illuminate\Database\Eloquent\Factories\Factory`
 	classHasFactory      = `Illuminate\Database\Eloquent\Factories\HasFactory`
 	classUseFactory      = `Illuminate\Database\Eloquent\Attributes\UseFactory`
+	classUseModel        = `Illuminate\Database\Eloquent\Factories\Attributes\UseModel`
 	classUseBuilder      = `Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder`
 	classHasBuilder      = `Illuminate\Database\Eloquent\HasBuilder`
 	classScope           = `Illuminate\Database\Eloquent\Attributes\Scope`

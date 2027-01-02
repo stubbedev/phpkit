@@ -32,6 +32,8 @@ type resolver struct {
 	models    extension.Memo[types.Type]
 	builders  extension.Memo[types.Type]
 	factories extension.Memo[string]
+	factoryBy extension.Once[map[string]string]
+	modelBy   extension.Once[map[string]string]
 	scopes    extension.Memo[modelScopes]
 	scoped    extension.Members[analyzer.ResolvedMethod]
 	passed    extension.Members[passedOn]
@@ -56,10 +58,10 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 		r := &resolver{
 			cb: cb, arena: types.NewArena(), app: app, eloquent: eloquentModels{cb: cb, app: app}, schema: schema, options: app.options, concrete: concrete,
 			methods: extension.NewMembers[analyzer.ResolvedMethod](cb), props: extension.NewMembers[types.Type](cb), models: extension.NewMemo[types.Type](cb),
-			builders: extension.NewMemo[types.Type](cb), factories: extension.NewMemo[string](cb), scopes: extension.NewMemo[modelScopes](cb), scoped: extension.NewMembers[analyzer.ResolvedMethod](cb), passed: extension.NewMembers[passedOn](cb), arrays: extension.NewMembers[bool](cb),
+			builders: extension.NewMemo[types.Type](cb), factories: extension.NewMemo[string](cb), factoryBy: extension.NewOnce[map[string]string](cb), modelBy: extension.NewOnce[map[string]string](cb), scopes: extension.NewMemo[modelScopes](cb), scoped: extension.NewMembers[analyzer.ResolvedMethod](cb), passed: extension.NewMembers[passedOn](cb), arrays: extension.NewMembers[bool](cb),
 			plainly: extension.NewMembers[bool](cb), listed: extension.NewMemo[bool](cb),
 		}
-		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.columnReturns(), r.collectionReturns(), r.supportReturns(), r.factoryReturns())
+		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.columnReturns(), r.collectionReturns(), r.supportReturns(), r.factoryReturns(), r.dateReturns(), r.viewReturns(), r.storageReturns())
 		r.retyped = r.eloquentParameterTypes()
 		var refusals []analyzer.RefusingExtension
 		if r.options&ReportUnknownBuilderMethods != 0 {
@@ -127,18 +129,27 @@ func (r *resolver) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.R
 		}
 	}
 	m := r.methods.Get(k.Name(), name, func() analyzer.ResolvedMethod { return r.method(k, name) })
-	if m.Callable.IsNil() || !extension.Generic(k) || x.Receiver.Kind() != types.KindNamed {
+	generic := extension.Generic(k)
+	if m.Callable.IsNil() || generic && x.Receiver.Kind() != types.KindNamed {
 		return extension.ImportedMethod(dst, m)
 	}
-	bind := k.Binding(dst, x.Receiver)
+	self, bind := x.Receiver, types.Mapping(unchanged)
+	if generic {
+		bind = k.Binding(dst, x.Receiver)
+	}
+	if self.Kind() != types.KindNamed {
+		self = dst.Named(k.Name(), types.Exact)
+	}
 	m.Callable = dst.Map(m.Callable, func(atom types.Type) (types.Type, bool) {
 		if extension.LateBound(atom) && strings.EqualFold(atom.Class(), k.Name()) {
-			return x.Receiver, true
+			return self, true
 		}
 		return bind(atom)
 	})
 	return m, true
 }
+
+func unchanged(atom types.Type) (types.Type, bool) { return atom, false }
 
 func (r *resolver) Property(dst *types.Arena, x analyzer.MemberAccess) (types.Type, bool) {
 	if strings.EqualFold(x.Class.Name(), classHigherOrder) {
@@ -187,10 +198,7 @@ func (r *resolver) method(k codex.Class, name string) analyzer.ResolvedMethod {
 			return r.method(target, name)
 		}
 	}
-	self := r.self(k)
-	if self.IsNil() {
-		self = r.arena.Named(k.Name(), types.Static)
-	}
+	self := r.arena.Named(k.Name(), types.Static)
 	m, ok := r.mixin(k, name, self)
 	if ok || !k.Extends(classEloquentBuilder) && !k.Extends(classQueryBuilder) {
 		return m

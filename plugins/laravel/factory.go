@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -31,6 +32,8 @@ const (
 	factoryHasPrefix   = "has"
 	camelSeparators    = "-_"
 	trashedMethod      = "trashed"
+	useModelParam      = "class"
+	guessFactoryNames  = "guessFactoryNamesUsing"
 )
 
 func (r *resolver) factoryReturns() []extension.Return {
@@ -48,7 +51,7 @@ func (r *resolver) modelFactory(c analyzer.Call) (types.Type, bool) {
 	}
 	factory, ok := r.factoryOf(k)
 	if !ok {
-		return types.Type{}, false
+		factory = classFactory
 	}
 	model := c.Arena.Named(k.Name(), types.Exact)
 	if count := extension.ArgNamed(c, 0, paramCount); !count.IsNil() && count.Kind() != types.KindNull {
@@ -74,8 +77,26 @@ func (r *resolver) declaredFactory(k codex.Class) string {
 			return f
 		}
 	}
+	if r.app.namesFactories {
+		return r.factoryBy.Get(func() map[string]string { return factoriesByModel(r.cb, r.arena) })[strings.ToLower(k.Name())]
+	}
 	f, _ := conventionalFactory(r.cb, k, r.app.namespace())
 	return f
+}
+
+// factoriesByModel gives the factory of each model that has just one, for an application that names
+// them by a rule of its own.
+func factoriesByModel(cb *codex.Codebase, arena *types.Arena) map[string]string {
+	by := map[string]string{}
+	factories, _ := cb.Subtypes(classFactory)
+	for _, f := range factories {
+		made := modelOfFactory(cb, arena, f)
+		if f.Decl().Flags()&symbols.Abstract != 0 || made.Kind() != types.KindNamed {
+			continue
+		}
+		keepOnly(by, made.Class(), f.Name())
+	}
+	return by
 }
 
 func conventionalFactory(cb *codex.Codebase, k codex.Class, appNamespace string) (string, bool) {
@@ -104,6 +125,10 @@ func (app *App) FactoryOf(cb *codex.Codebase, model string) (string, bool) {
 	}
 	if f, ok := attributeArg(k.Decl(), classUseFactory, useFactoryParam); ok {
 		return subclassNamed(cb, f, classFactory)
+	}
+	if app.namesFactories {
+		f := factoriesByModel(cb, types.NewArena())[strings.ToLower(k.Name())]
+		return f, f != token.TextNone
 	}
 	return conventionalFactory(cb, k, app.namespace())
 }
@@ -144,14 +169,23 @@ func (r *resolver) declaredModel(factory string) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	look, ok := k.Property(factoryModel)
-	if !ok {
-		return types.Type{}
+	return modelOfFactory(r.cb, r.arena, k)
+}
+
+// modelOfFactory gives the model that a factory makes, in the order in which Factory::modelName()
+// looks for it, and that of its @extends tag where it names none.
+func modelOfFactory(cb *codex.Codebase, arena *types.Arena, factory codex.Class) types.Type {
+	if used, ok := attributeArg(factory.Decl(), classUseModel, useModelParam); ok {
+		if model, ok := subclassNamed(cb, used, classModel); ok {
+			return arena.Named(model, types.Exact)
+		}
 	}
-	if v := look.Member().Value(); v.Kind() == types.KindClassStringLit {
-		return r.arena.Named(v.Class(), types.Exact)
+	if look, ok := factory.Property(factoryModel); ok {
+		if v := look.Member().Value(); v.Kind() == types.KindClassStringLit {
+			return arena.Named(v.Class(), types.Exact)
+		}
 	}
-	return types.Type{}
+	return typing{cb: cb, arena: arena}.concreteArg(arena.Named(factory.Name(), types.Exact), classFactory)
 }
 
 func (r *resolver) factoryStateMethod(dst *types.Arena, x analyzer.MemberAccess) (analyzer.ResolvedMethod, bool) {

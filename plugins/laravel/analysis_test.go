@@ -28,6 +28,8 @@ const (
 	realFile    = "testdata/framework.txt"
 	unread      = "testdata/unread"
 	unreadFile  = "testdata/unread.txt"
+	chosen      = "testdata/chosen"
+	chosenFile  = "testdata/chosen.txt"
 	analysedDir = "app/Http"
 	appDir      = "app"
 	castingDir  = "app/Casting"
@@ -141,7 +143,7 @@ func TestPartialFramework(t *testing.T) {
 
 func TestInstalledFramework(t *testing.T) {
 	phpref.Corpus(t)
-	for dir, file := range map[string]string{framework: realFile, unread: unreadFile} {
+	for dir, file := range map[string]string{framework: realFile, unread: unreadFile, chosen: chosenFile} {
 		cb, files, app := discoverIn(t, dir, appDir, laravel.ReportUnknownBuilderMethods)
 		golden.Check(t, file, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
 	}

@@ -224,7 +224,7 @@ relations.php:27 $findMany = \App\Models\Tag::query()->findMany($ids) => App\Col
 relations.php:28 $hydrated = \App\Models\Tag::query()->hydrate([]) => App\Collections\TagCollection
 relations.php:29 $relatedMany = $post->notes()->findMany($ids) => App\Collections\TagCollection
 relations.php:30 $relatedFound = $post->notes()->find($ids) => App\Collections\TagCollection
-relations.php:31 $plainHydrated = Comment::query()->hydrate([]) => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+relations.php:31 $plainHydrated = Comment::query()->hydrate([]) => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
 relations.php:32 $staticFound = \App\Models\Tag::find($ids) => App\Collections\TagCollection
 relations.php:33 $staticHydrated = \App\Models\Tag::hydrate([]) => App\Collections\TagCollection
 relations.php:38 $notes = $post->notes => App\Collections\TagCollection

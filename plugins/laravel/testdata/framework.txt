@@ -14,6 +14,20 @@ container.php:12 $type3 = $app['cache'] => Illuminate\Cache\CacheManager
 container.php:13 $type4 = $container['cache'] => Illuminate\Cache\CacheManager
 container.php:14 $type5 = $container['unbound'] => mixed
 container.php:15 $type6 = isset($container['cache']) => bool
+helpers.php:16 $now = now() => Illuminate\Support\Carbon
+helpers.php:17 $later = now('UTC')->addDay() => Illuminate\Support\Carbon
+helpers.php:18 $today = today() => Illuminate\Support\Carbon
+helpers.php:19 $byFacade = Date::now() => Illuminate\Support\Carbon
+helpers.php:20 $view = view('a') => Illuminate\View\View
+helpers.php:21 $viewed = View::make('a') => Illuminate\View\View
+helpers.php:22 $factory = view() => Illuminate\Contracts\View\Factory
+helpers.php:23 $response = response(status: 204) => Illuminate\Http\Response
+helpers.php:24 $responses = response() => Illuminate\Contracts\Routing\ResponseFactory
+helpers.php:25 $disk = Storage::disk('a') => Illuminate\Filesystem\FilesystemAdapter
+helpers.php:30 $sheet = Sheet::query()->open()->findOrFail(1) => App\Models\Sheet
+helpers.php:31 $first = Sheet::query()->joined()->first() => App\Models\Sheet|null
+helpers.php:32 $all = Sheet::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Sheet>
+helpers.php:33 $query = Sheet::query(...) => static-Closure(): App\Queries\SheetQuery
 models.php:12 $type1 = $note->id => int
 models.php:13 $type2 = $note->at => __benevolent<Carbon\Carbon|null>
 models.php:14 $type3 = $note->pinned => __benevolent<bool|null>
@@ -54,3 +68,4 @@ Note.php:27:5 missing-return-type App\Models\Note::tags has no return type
 Note.php:32:5 missing-return-type App\Models\Note::firstTag has no return type
 Owner.php:10:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
 Owner.php:12:5 missing-return-type App\Models\Owner::notes has no return type
+SheetQuery.php:7:1 missing-template-parameter Illuminate\Database\Eloquent\Builder is generic but its type arguments are not given

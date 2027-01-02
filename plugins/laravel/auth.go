@@ -44,7 +44,7 @@ func (r *resolver) guard(c analyzer.Call) (types.Type, bool) {
 	name := extension.ArgNamed(c, 0, paramName)
 	if name.IsNil() {
 		g, ok := r.app.defaultGuardOf()
-		return guardType(c.Arena, g), ok
+		return r.guardType(c.Arena, g), ok
 	}
 	return r.namedGuard(c.Arena, name)
 }
@@ -54,13 +54,16 @@ func (r *resolver) namedGuard(dst *types.Arena, name types.Type) (types.Type, bo
 		return types.Type{}, false
 	}
 	g, ok := r.app.guardOf(name.Literal())
-	return guardType(dst, g), ok
+	return r.guardType(dst, g), ok
 }
 
-func guardType(dst *types.Arena, g guard) types.Type {
+func (r *resolver) guardType(dst *types.Arena, g guard) types.Type {
 	class := classGuard
 	if g.stateful {
 		class = classStatefulGuard
+		if _, ok := r.cb.Class(classSessionGuard); ok {
+			class = classSessionGuard
+		}
 	}
 	if g.model == token.TextNone {
 		return dst.Named(class, types.Exact)

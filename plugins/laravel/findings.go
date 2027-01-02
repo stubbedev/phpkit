@@ -34,7 +34,11 @@ type findings struct {
 	asked         bool
 	migrates      bool
 	ownQuery      bool
-	arena         *types.Arena
+	// namesFactories tells that the factories of models have names by a rule of the application.
+	namesFactories bool
+	// dates are the classes that the application has its dates of, or the empty one where that is not known.
+	dates []string
+	arena *types.Arena
 }
 
 type foundBinding struct {
@@ -114,6 +118,8 @@ func (app *App) add(found *findings) {
 	app.macros = append(app.macros, found.macros...)
 	app.additions = append(app.additions, found.additions...)
 	app.ownQuery = app.ownQuery || found.ownQuery
+	app.namesFactories = app.namesFactories || found.namesFactories
+	app.dates = append(app.dates, found.dates...)
 	app.changesRows = app.changesRows || found.changesRows
 	app.contextuals = append(app.contextuals, found.contextuals...)
 	for _, b := range found.bindings {

@@ -15,40 +15,55 @@ import (
 )
 
 const (
-	wherePrefix        = "where"
-	accessorPrefix     = "get"
-	accessorSuffix     = "Attribute"
-	relationResultArg  = 2
-	wordSeparator      = "_"
-	relationCount      = "_count"
-	dynamicWhereParam  = "parameters"
-	encryptedCast      = "encrypted"
-	queryMethod        = "query"
-	newQueryMethod     = "newQuery"
-	newModelQuery      = "newModelQuery"
-	newQueryNoScopes   = "newQueryWithoutScopes"
-	newQueryNoRelation = "newQueryWithoutRelationships"
-	newQueryNoScope    = "newQueryWithoutScope"
-	newQueryToRestore  = "newQueryForRestoration"
-	withMethod         = "with"
-	onMethod           = "on"
-	onWriteConnection  = "onWriteConnection"
-	getMethod          = "get"
-	findMethod         = "find"
-	findManyMethod     = "findMany"
-	findOrFailMethod   = "findOrFail"
-	findOrNewMethod    = "findOrNew"
-	findOrMethod       = "findOr"
-	hydrateMethod      = "hydrate"
-	fromQueryMethod    = "fromQuery"
-	chunkMethod        = "chunk"
-	chunkByIDMethod    = "chunkById"
-	chunkByIDDesc      = "chunkByIdDesc"
-	chunkCallbackParam = 1
-	chunkPageParam     = "page"
-	chunkRowsParam     = "rows"
-	newCollection      = "newCollection"
-	modelTemplate      = "TModel"
+	wherePrefix              = "where"
+	accessorPrefix           = "get"
+	accessorSuffix           = "Attribute"
+	relationResultArg        = 2
+	wordSeparator            = "_"
+	relationCount            = "_count"
+	dynamicWhereParam        = "parameters"
+	encryptedCast            = "encrypted"
+	queryMethod              = "query"
+	newQueryMethod           = "newQuery"
+	newModelQuery            = "newModelQuery"
+	newQueryNoScopes         = "newQueryWithoutScopes"
+	newQueryNoRelation       = "newQueryWithoutRelationships"
+	newQueryNoScope          = "newQueryWithoutScope"
+	newQueryToRestore        = "newQueryForRestoration"
+	withMethod               = "with"
+	onMethod                 = "on"
+	onWriteConnection        = "onWriteConnection"
+	getMethod                = "get"
+	findMethod               = "find"
+	findManyMethod           = "findMany"
+	findOrFailMethod         = "findOrFail"
+	findOrNewMethod          = "findOrNew"
+	findOrMethod             = "findOr"
+	firstOrFailMethod        = "firstOrFail"
+	firstOrNewMethod         = "firstOrNew"
+	firstOrCreateMethod      = "firstOrCreate"
+	createOrFirstMethod      = "createOrFirst"
+	updateOrCreateMethod     = "updateOrCreate"
+	firstWhereMethod         = "firstWhere"
+	firstOrMethod            = "firstOr"
+	soleMethod               = "sole"
+	createQuietlyMethod      = "createQuietly"
+	forceCreateMethod        = "forceCreate"
+	forceCreateQuietlyMethod = "forceCreateQuietly"
+	getModelMethod           = "getModel"
+	getModelsMethod          = "getModels"
+	newModelInstanceMethod   = "newModelInstance"
+	hydrateMethod            = "hydrate"
+	fromQueryMethod          = "fromQuery"
+	chunkMethod              = "chunk"
+	chunkByIDMethod          = "chunkById"
+	chunkByIDDesc            = "chunkByIdDesc"
+	chunkCallbackParam       = 1
+	loadedCallbackParam      = 1
+	chunkPageParam           = "page"
+	chunkRowsParam           = "rows"
+	newCollection            = "newCollection"
+	modelTemplate            = "TModel"
 )
 
 const (
@@ -151,12 +166,14 @@ func (r *resolver) eloquentReturns() []extension.Return {
 			extension.Callees(classEloquentBuilder, hydrateMethod, fromQueryMethod),
 			extension.Callees(classRelation, collectedFinds[:]...),
 		), Of: r.collectedRows},
+		{On: extension.Callees(classEloquentBuilder, foundModels[:]...), Of: r.queriedRows},
 	}
 }
 
 func (r *resolver) eloquentParameterTypes() []extension.ParameterType {
 	return []extension.ParameterType{
 		{On: extension.Callees(classEloquentBuilder, chunkMethod, chunkByIDMethod, chunkByIDDesc), Of: r.chunkCallback},
+		{On: extension.Callees(classEloquentBuilder, withMethod), Of: r.loadedRelations},
 	}
 }
 
@@ -179,10 +196,104 @@ func (r *resolver) chunkCallback(c analyzer.Call, param int) (types.Type, bool) 
 	}, Return: dst.Mixed(types.MixedAny)}), true
 }
 
+// loadedRelations has with() take closures for the relations that they say they get: the framework gives
+// each the relation of the name that it is under.
+func (r *resolver) loadedRelations(c analyzer.Call, param int) (types.Type, bool) {
+	if param >= len(c.Args) || param > loadedCallbackParam {
+		return types.Type{}, false
+	}
+	dst := c.Arena
+	constrains := func(relation types.Type) types.Type {
+		return dst.Callable(types.CallableSpec{Form: types.Closure, Signature: true, Params: []types.Type{dst.Param(types.ParamSpec{Type: relation})}, Return: dst.Mixed(types.MixedAny)})
+	}
+	anything := dst.Mixed(types.MixedAny)
+	closures := []types.Type{constrains(dst.Named(classRelation, types.Exact, anything, anything, anything))}
+	c.Args[param].Walk(func(t types.Type) bool {
+		if t.Kind() != types.KindCallable || !t.HasSignature() {
+			return true
+		}
+		if t.Len() > 0 {
+			if relation := t.At(0).ParamType(); relation.Kind() == types.KindNamed && r.cb.Extends(relation.Class(), classRelation) {
+				closures = append(closures, constrains(relation))
+			}
+		}
+		return false
+	})
+	if len(closures) == 1 {
+		return types.Type{}, false
+	}
+	if param == loadedCallbackParam {
+		return dst.Union(append(closures, dst.String(0), dst.Null())...), true
+	}
+	item := dst.Union(append(closures, dst.String(0), dst.Array(dst.ArrayKey(), anything, types.MaybeEmpty))...)
+	return dst.Union(dst.Array(dst.ArrayKey(), item, types.MaybeEmpty), dst.String(0)), true
+}
+
 var collectedFinds = [...]string{getMethod, findMethod, findManyMethod, findOrFailMethod, findOrNewMethod, findOrMethod}
 
+// foundModels are the other methods of a query that give models of it.
+var foundModels = [...]string{
+	firstMethod, firstOrFailMethod, firstOrNewMethod, firstOrCreateMethod, createOrFirstMethod, updateOrCreateMethod, firstWhereMethod, firstOrMethod,
+	soleMethod, createQuietlyMethod, forceCreateMethod, forceCreateQuietlyMethod, getModelMethod, getModelsMethod, newModelInstanceMethod, createMethod, makeMethod,
+}
+
 func (r *resolver) collectedRows(c analyzer.Call) (types.Type, bool) {
-	return r.modelCollections(c.Arena, c.Returns)
+	rows, known := r.queriedRows(c)
+	if !known {
+		rows = c.Returns
+	}
+	collected, ok := r.modelCollections(c.Arena, rows)
+	return collected, ok || known
+}
+
+// queriedRows gives the models of a query whose class does not tell of which model it is, where one
+// model alone has queries of that class.
+func (r *resolver) queriedRows(c analyzer.Call) (types.Type, bool) {
+	if c.Returns.IsNil() || c.Receiver.Kind() != types.KindNamed {
+		return types.Type{}, false
+	}
+	k, ok := r.cb.Class(c.Receiver.Class())
+	if !ok || !k.Extends(classEloquentBuilder) || extension.Generic(k) {
+		return types.Type{}, false
+	}
+	if args, _ := k.ArgsOf(classEloquentBuilder); len(args) > 0 && !types.HasTemplate(args[0]) && !strings.EqualFold(args[0].Class(), classModel) {
+		return types.Type{}, false
+	}
+	model := r.modelBy.Get(func() map[string]string { return modelsByBuilder(r.cb, r.arena) })[strings.ToLower(k.Name())]
+	if model == token.TextNone {
+		return types.Type{}, false
+	}
+	found := false
+	rows := c.Arena.Map(c.Returns, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindNamed || !strings.EqualFold(atom.Class(), classModel) {
+			return types.Type{}, false
+		}
+		found = true
+		return c.Arena.Named(model, types.Exact), true
+	})
+	return rows, found
+}
+
+// modelsByBuilder gives the model of each class of queries that just one model has.
+func modelsByBuilder(cb *codex.Codebase, arena *types.Arena) map[string]string {
+	by := map[string]string{}
+	models, _ := cb.Subtypes(classModel)
+	for _, k := range models {
+		if k.Decl().Flags()&symbols.Abstract != 0 {
+			continue
+		}
+		keepOnly(by, modelBuilder(cb, k, arena), k.Name())
+	}
+	return by
+}
+
+// keepOnly notes what belongs to a class, and the empty text where more than one does.
+func keepOnly(by map[string]string, class, belongs string) {
+	key := strings.ToLower(class)
+	if _, another := by[key]; another {
+		belongs = token.TextNone
+	}
+	by[key] = belongs
 }
 
 func (r *resolver) modelCollections(dst *types.Arena, t types.Type) (types.Type, bool) {
@@ -495,8 +606,8 @@ func (r *resolver) returnsRelation(t types.Type) bool {
 	return true
 }
 
-func (r *resolver) concreteArg(t types.Type, ancestor string) types.Type {
-	lifted, ok := r.cb.Lift(r.arena, t, ancestor)
+func (in typing) concreteArg(t types.Type, ancestor string) types.Type {
+	lifted, ok := in.cb.Lift(in.arena, t, ancestor)
 	if !ok || lifted.Len() == 0 {
 		return types.Type{}
 	}

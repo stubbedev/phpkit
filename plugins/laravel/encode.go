@@ -42,6 +42,7 @@ func (app *App) told() map[codex.Fact]uint64 {
 func (found *findings) code(c *codec.Codec) {
 	c.Flag(&found.migrates)
 	c.Flag(&found.ownQuery)
+	c.Flag(&found.namesFactories)
 	c.Flag(&found.changesRows)
 	found.arena = coding.Arena(c, found.arena)
 	codec.List(c, &found.macros, func(c *codec.Codec, m *macro) {
@@ -63,6 +64,7 @@ func (found *findings) code(c *codec.Codec) {
 		}
 	})
 	codec.Texts(c, &found.constructed)
+	codec.Texts(c, &found.dates)
 	codec.List(c, &found.contextuals, func(c *codec.Codec, b *ContextualBinding) {
 		c.Text(&b.When)
 		c.Text(&b.Needs)
