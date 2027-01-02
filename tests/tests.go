@@ -6,6 +6,8 @@
 package tests
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/names"
@@ -256,6 +258,18 @@ type Table struct {
 	Tests  []Test
 	Hooks  []Hook
 	Unread []Unread
+}
+
+// Add adds what another table lists. It makes room for as much again, as the tables of many files are added one by one.
+func (t *Table) Add(other Table) {
+	t.Tests, t.Hooks, t.Unread = added(t.Tests, other.Tests), added(t.Hooks, other.Hooks), added(t.Unread, other.Unread)
+}
+
+func added[T any](all, more []T) []T {
+	if len(all)+len(more) > cap(all) {
+		all = slices.Grow(all, len(all)+len(more))
+	}
+	return append(all, more...)
 }
 
 // File is a file with its tree.

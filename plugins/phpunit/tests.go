@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
@@ -49,17 +50,34 @@ type Runner struct {
 func NewRunner(p plugins.Project) Runner { return Runner{project: p} }
 
 func (r Runner) Open(cb *codex.Codebase, files tests.Files) (tests.Finder, error) {
-	return finder{NewReader(cb, files)}, nil
+	return &finder{cb: cb, readers: sync.Pool{New: func() any { return NewReader(cb, files) }}}, nil
 }
 
-type finder struct{ *Reader }
+type finder struct {
+	cb *codex.Codebase
+	// readers are as many as there are files read at once.
+	readers sync.Pool
+}
 
-func (f finder) Find(dst *tests.Table, path string) error {
+func (f *finder) Find(dst *tests.Table, path string) error {
 	k, ok := f.testClass(path)
 	if !ok {
 		return nil
 	}
-	return f.Class(dst, k)
+	reader := f.readers.Get().(*Reader)
+	defer f.readers.Put(reader)
+	return reader.Class(dst, k)
+}
+
+func (f *finder) Read(path string) (func(dst *tests.Table) error, error) {
+	var found tests.Table
+	if err := f.Find(&found, path); err != nil {
+		return nil, err
+	}
+	return func(dst *tests.Table) error {
+		dst.Add(found)
+		return nil
+	}, nil
 }
 
 // Reader reads what PHPUnit makes of a class, for what runs PHPUnit's tests beside its own.
@@ -116,7 +134,7 @@ func (f *Reader) Cover(test *tests.Test, k codex.Class, look codex.Lookup) error
 
 // testClass gives the class that PHPUnit takes the file for: the first whose name ends as that of
 // the file does.
-func (f finder) testClass(path string) (codex.Class, bool) {
+func (f *finder) testClass(path string) (codex.Class, bool) {
 	file := f.cb.FileVersion(path).Scan
 	if file == nil {
 		return codex.Class{}, false
