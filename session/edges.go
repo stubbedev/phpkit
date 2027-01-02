@@ -54,9 +54,10 @@ func (e graphEdge) inPlaceOf(before graphEdge) graphEdge {
 // for themselves, until graphEdges takes them.
 type foundEdges struct {
 	numbering
-	codes numbered[Code]
-	at    map[Symbol]int
-	lists []symbolEdges
+	codes  numbered[Code]
+	at     map[Symbol]int
+	lists  []symbolEdges
+	places edgePlaces
 	// asked are the fans that the file asked for, by the numbers of their keys.
 	asked map[uint32]struct{}
 	// itself are those that a framework makes without any code.
@@ -66,20 +67,23 @@ type foundEdges struct {
 type symbolEdges struct {
 	of    Symbol
 	edges []packedEdge
+	// placed is how many of the edges the places have.
+	placed int
 }
 
 func newFoundEdges() *foundEdges {
-	return &foundEdges{at: map[Symbol]int{}, asked: map[uint32]struct{}{}}
+	return &foundEdges{at: map[Symbol]int{}, places: edgePlaces{last: map[edgePlace]uint32{}}, asked: map[uint32]struct{}{}}
 }
 
 // reset has it serve for another file.
 func (f *foundEdges) reset() {
 	clear(f.at)
 	clear(f.asked)
+	f.places.reset()
 	f.numbering.reset()
 	f.codes.reset()
 	for i := range f.lists {
-		f.lists[i].edges = f.lists[i].edges[:0]
+		f.lists[i].edges, f.lists[i].placed = f.lists[i].edges[:0], 0
 	}
 	f.lists, f.itself = f.lists[:0], f.itself[:0]
 }
@@ -195,6 +199,8 @@ const (
 	endCode edgeEnd = iota
 	endFan
 	endOpen
+	// endDropped is of an edge that another one took the place of.
+	endDropped
 )
 
 type edgeID uint32
@@ -243,6 +249,9 @@ func (g *graphEdges) take(to map[string][]edgeRange, path string, found *foundEd
 		}
 		in := edgeRange{from: g.codes.number(Code{Symbol: list.of, Path: path}), first: g.edges.count}
 		for _, e := range list.edges {
+			if e.end == endDropped {
+				continue
+			}
 			e = g.renumber(e, found, &known)
 			e.from = in.from
 			g.edges.add(e)

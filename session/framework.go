@@ -345,13 +345,29 @@ func lacks(in Declarations, t calling.Target) bool {
 
 // prefer adds an edge in place of those that say less of the same at that place.
 func (f *fileEdges) prefer(of Symbol, e graphEdge) {
-	same := func(other packedEdge) bool { return other.at == e.at && f.found.unpack(other).to == e.to }
-	list := f.found.from(of)
-	if i := slices.IndexFunc(list.edges, func(other packedEdge) bool { return other.at == e.at && f.leadsTo(other, e.to) }); i >= 0 {
-		e = e.inPlaceOf(f.found.unpack(list.edges[i]))
-		list.edges = slices.DeleteFunc(list.edges, same)
+	places, list := f.found.placed(of)
+	to := edgePlace{list, f.found.codes.number(e.to), e.at}
+	edges := &f.found.lists[list].edges
+	first := len(*edges)
+	for i := range places.at(to) {
+		first = i
 	}
-	list.edges = append(list.edges, f.found.pack(e))
+	for i := range places.at(to.ofFans()) {
+		if i < first && f.leadsTo((*edges)[i], e.to) {
+			first = i
+		}
+	}
+	if first < len(*edges) {
+		e = e.inPlaceOf(f.found.unpack((*edges)[first]))
+	}
+	if e.fan != nil {
+		return
+	}
+	for i := range places.at(to) {
+		(*edges)[i].end = endDropped
+	}
+	places.forget(to)
+	*edges = append(*edges, f.found.pack(e))
 }
 
 // targets gives the code that a framework runs, with the class that has it. A closure is part of the
