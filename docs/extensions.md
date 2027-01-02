@@ -28,9 +28,9 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | `Checks` | `CheckCall(Call)` | issues on a call |
 | `Guards` | `Guards(Call, AssertKind) []Guard` | facts that hold where the call's condition does |
 | `Declarations` | `CheckDeclaration(Declaration)` | issues on each class, method and function |
-| `Holders` | `Holds(Call) Holding` | which items a collection has that a method of another gives |
+| `Holders` | `Holds(Call) Holding`, `RunsItems(Call) ItemCode` | which items a collection has that a method of another gives, and whether the method may run code of the items |
 | `Passings` | `PassesItems(Call, lambda) (param, bool)` | the parameter of a lambda that always is a collection with items |
-| `Givings` | `GivesNew() bool` | methods that give what their docblocks say, though PHP is not told |
+| `Givings` | `GivesNew() bool`, `GivesItemsOf(Call) string` | methods that give what their docblocks say, though PHP is not told, and the class of the items that they lead to, which later calls get as `Call.Items` |
 | `Forwardings` | `Forwards(Call) (Forwarded, bool)` | where `__call` or `__callStatic` passes a call on, and what that gives |
 
 Call hooks also implement `Callees()`, naming functions or class methods

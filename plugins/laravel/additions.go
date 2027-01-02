@@ -27,7 +27,11 @@ var (
 	queryNeedles    = [...][]byte{[]byte(queryNamespace), []byte(token.TextExtends)}
 )
 
-type addition struct{ class, maker, name string }
+// addition is a method that the application gives a class at run time, or a relation of a model.
+type addition struct {
+	class, maker, name string
+	relates            bool
+}
 
 func mentionsAdditions(src []byte) bool {
 	for _, needle := range additionNeedles {
@@ -49,8 +53,18 @@ func ownMacros(class string) bool {
 
 func (found *findings) addition(in place, to receiver, name string) {
 	if !ownMacros(in.class) {
-		found.additions = append(found.additions, addition{strings.Clone(to.class), strings.Clone(to.maker), strings.Clone(name)})
+		found.additions = append(found.additions, added(to, name))
 	}
+}
+
+func added(to receiver, name string) addition {
+	return addition{class: strings.Clone(to.class), maker: strings.Clone(to.maker), name: strings.Clone(name)}
+}
+
+func (found *findings) relation(to receiver, name string) {
+	related := added(to, name)
+	related.relates = true
+	found.additions = append(found.additions, related)
 }
 
 func (found *findings) macrosWritten(f *phpfile.File, in place, target ast.Expr) {

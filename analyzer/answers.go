@@ -147,7 +147,7 @@ func (a *Analyzer) answerNullsafe(object ast.Expr) {
 	}
 }
 
-func (a *Analyzer) answerForeach(f ast.Foreach, subject valued, held heldItems) {
+func (a *Analyzer) answerForeach(f ast.Foreach, subject valued, held itemFacts) {
 	if a.answers() {
 		entered := certainly(types.AlwaysTruthy)
 		if held&hasItems == 0 {

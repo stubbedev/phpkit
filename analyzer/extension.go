@@ -36,12 +36,15 @@ type Call struct {
 	Returns  types.Type
 	Arena    *types.Arena
 	Caller   Callee
-	from     *Analyzer
-	at       ast.Span
-	args     []argument
-	scope    *scope
-	chain    ast.Expr
-	param    types.Type
+	// Items is the class that all items of the object are of, or those that it leads to, where a
+	// GivingExtension told it and nothing may have changed one since.
+	Items string
+	from  *Analyzer
+	at    ast.Span
+	args  []argument
+	scope *scope
+	chain ast.Expr
+	param types.Type
 }
 
 // Link is a call of the chain that a Call is made on.

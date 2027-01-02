@@ -42,6 +42,32 @@ class Collection implements \IteratorAggregate, \Countable, \ArrayAccess
         return new static(array_values($this->items));
     }
 
+    /**
+     * @param (callable(TValue, TKey): array-key)|array|string $keyBy
+     * @return static<array-key, TValue>
+     */
+    public function keyBy($keyBy)
+    {
+        $keyed = [];
+        foreach ($this->items as $key => $item) {
+            $keyed[is_callable($keyBy) ? $keyBy($item, $key) : $item->{$keyBy}] = $item;
+        }
+
+        return new static($keyed);
+    }
+
+    /** @return static<TKey, TValue> */
+    public function take(int $limit)
+    {
+        return new static(array_slice($this->items, 0, $limit));
+    }
+
+    /** @return array<TKey, mixed> */
+    public function toArray()
+    {
+        return array_map(static fn ($item) => is_object($item) && method_exists($item, 'toArray') ? $item->toArray() : $item, $this->items);
+    }
+
     /** @return static<int, TKey> */
     public function keys()
     {

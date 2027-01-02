@@ -22,7 +22,7 @@ const (
 var fiberSwitches = [...]string{methodStart, methodResume, methodThrow, methodSuspend}
 
 func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
-	if a.holderReads(d, args) {
+	if d.reads {
 		return
 	}
 	if a.asksForeign(s) && (a.fn.lentForGood && !a.keepsState(d, args) || a.runsForeign(d, args)) {

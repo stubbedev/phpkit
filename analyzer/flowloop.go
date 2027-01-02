@@ -38,7 +38,7 @@ type exit struct {
 	// iteratedNatively is what PHP makes sure of what the loop goes over.
 	iteratedNatively types.Type
 	// parts is what is known of the items of each of its items.
-	parts    heldItems
+	parts    itemFacts
 	added    []aliasedObject
 	some     handling
 	whole    handling
@@ -87,6 +87,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		a.overlay(f)
+		chain := a.chainOver(f, s)
 		t := a.expr(f.Subject(), s)
 		if f.ByRef() || takesParts(f.Value()) {
 			a.inferredSwept(t, f.Span(), s)
@@ -95,11 +96,12 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		iterated, e.iterated = t, t
 		subject := a.after(f.Subject(), t)
 		e.iteratedNatively = subject.native
-		held, overItems := a.itemsKnown(f.Subject(), subject, s), a.iteratesItems(subject.native)
+		held, overItems := a.itemsKnown(f.Subject(), subject, s).itemFacts, a.iteratesItems(subject.native)
 		if !overItems {
 			held = 0
 		}
 		e.parts = a.partsPassed(f, held, s)
+		a.itemsLetGo(f, chain, s)
 		a.answerForeach(f, subject, held)
 		a.iterated(t, f.Subject().Span(), s)
 		ran, foreign := a.ranImplicitly, a.foreign.implicitly
@@ -200,7 +202,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 				a.absorbWith(originOfEarlier, out, left)
 			}
 			unentered := a.clone(s)
-			a.neverEntered(ast.Narrow[ast.Foreach](st).Subject(), unentered)
+			a.neverEntered(ast.Narrow[ast.Foreach](st), unentered)
 			a.absorbWith(originOfEarlier, out, unentered)
 			a.release(unentered)
 		}
@@ -558,16 +560,19 @@ func (a *Analyzer) iterationDim(f ast.Foreach, iterated types.Type) string {
 	return a.variableDim(a.pathKey(f.Subject()), key)
 }
 
-func (a *Analyzer) neverEntered(subject ast.Expr, s *scope) {
+func (a *Analyzer) neverEntered(f ast.Foreach, s *scope) {
+	subject := f.Subject()
 	if !a.narrowable(subject) {
 		return
 	}
 	if a.atFileLevel() {
 		a.define(subject, s)
 	}
+	chain := a.chainOver(f, s)
 	a.quiet++
 	t := a.expr(subject, s)
 	a.quiet--
+	a.itemsLetGo(f, chain, s)
 	if !a.anyOf(t, isArray) || a.anyOf(t, func(atom types.Type) bool { return !isArray(atom) && !isObject(atom) }) {
 		return
 	}

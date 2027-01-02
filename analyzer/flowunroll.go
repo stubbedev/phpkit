@@ -157,7 +157,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	}
 	switch {
 	case !a.allOf(iterated.typ, nonEmptyArray):
-		a.neverEntered(f.Subject(), s)
+		a.neverEntered(f, s)
 		a.absorb(ends, s)
 	case a.maySkip(iterated.native):
 		a.absorbSkipped(ends, s)

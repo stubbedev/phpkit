@@ -36,6 +36,12 @@ abstract class Model
         return $this->{'scope' . ucfirst($scope)}(...$parameters);
     }
 
+    /** @return array<string, mixed> */
+    public function toArray()
+    {
+        return [];
+    }
+
     public function __call($method, $parameters)
     {
         return $this->newQuery()->$method(...$parameters);

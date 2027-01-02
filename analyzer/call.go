@@ -169,6 +169,8 @@ type declared struct {
 	// sure tells that PHP makes sure of the class of the receiver. It is only found out where a
 	// HolderExtension matters.
 	sure bool
+	// reads tells that it is known from a HolderExtension to run nothing that may change an object.
+	reads bool
 	// forwarded is where the magic method passes the call on that runs for want of this one.
 	forwarded *forwardedCall
 	// among tells that the receiver may be of another type, or null.
@@ -3733,6 +3735,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, on receivedOn, linked bool, s 
 	a.csvWithoutEscape(m, name, object, args)
 	guarded := a.methodGuarded(m.Object(), name, s)
 	holding := a.callsHolder(m, on, d, args, s)
+	d.reads = holding.reads
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
 	if !m.Args().RestPlaceholder() {
@@ -3805,7 +3808,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, on receivedOn, linked bool, s 
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)
-	if runs.ok && !a.holderReads(d, args) {
+	if runs.ok && !d.reads {
 		a.receiverWritten(m.Object(), runs, s)
 		if inner.certain && inner.call == m.Object() {
 			a.fluentWritten(inner.object, runs, s)
@@ -4821,7 +4824,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			return a.foundMethod(StaticCall, x, args, c.Span())
 		}
 		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
-		return a.calledOnHolder(c.Expr(), a.vouchedFor(d), t, s)
+		return a.calledOnHolder(c.Expr(), a.vouchedFor(d, args, token.TextNone), t, s)
 	}
 	if !a.methodGuarded(c.Class(), name, s) {
 		a.provenMethod(StaticCall, k, receiver, look.Name(), c.Span())
@@ -4858,7 +4861,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	t = a.recalled(c.Expr(), d, t, s)
 	a.staticStateWritten(k, look, s)
-	return a.calledOnHolder(c.Expr(), a.vouchedFor(d), t, s)
+	return a.calledOnHolder(c.Expr(), a.vouchedFor(d, args, token.TextNone), t, s)
 }
 
 func (a *Analyzer) staticCallNamed(c ast.StaticCall, target classTarget, named types.Type, s *scope) types.Type {

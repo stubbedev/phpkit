@@ -239,7 +239,7 @@ const (
 	mcpFacade        = `Laravel\Mcp\Facades\Mcp Laravel\Mcp\Server\Registrar`
 	mcpDefines       = "web local"
 	mcpServer        = `Laravel\Mcp\Server`
-	mcpServerHooks   = "boot"
+	mcpServerHooks   = bootHook
 	mcpHeld          = "tools resources prompts"
 	mcpPrimitive     = `Laravel\Mcp\Server\Primitive`
 	mcpHooks         = "handle schema outputSchema arguments shouldRegister uriTemplate"

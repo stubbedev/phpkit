@@ -21,6 +21,8 @@ const (
 	groupedApp     = "testdata/grouped"
 	changedApp     = "testdata/grouped_changed"
 	heardApp       = "testdata/grouped_heard"
+	rowsApp        = "testdata/rows"
+	relatedApp     = "testdata/rows_related"
 	holdingsFile   = "app/Digest.php"
 	casesSuffix    = ".cases"
 	foreachValue   = " as $%s)"
@@ -31,7 +33,7 @@ const (
 )
 
 func TestALoopOverACollectionWithItemsRuns(t *testing.T) {
-	for _, app := range []string{holdingsApp, replacedApp, forwardedApp, unforwardedApp, groupedApp, changedApp, heardApp} {
+	for _, app := range []string{holdingsApp, replacedApp, forwardedApp, unforwardedApp, groupedApp, changedApp, heardApp, rowsApp, relatedApp} {
 		t.Run(filepath.Base(app), func(t *testing.T) { checkEntered(t, app) })
 	}
 }

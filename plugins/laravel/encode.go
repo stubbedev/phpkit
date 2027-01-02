@@ -53,6 +53,7 @@ func (found *findings) code(c *codec.Codec) {
 		c.Text(&a.class)
 		c.Text(&a.maker)
 		c.Text(&a.name)
+		c.Flag(&a.relates)
 	})
 	codec.List(c, &found.bindings, func(c *codec.Codec, b *foundBinding) {
 		c.Text(&b.abstract)

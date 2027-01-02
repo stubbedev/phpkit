@@ -49,18 +49,34 @@ const (
 	// HoldsPartsOfNew is HoldsParts where the items are as a PassingExtension or a
 	// GivingExtension of new objects gave them, and HoldsPartsOrNone where they may be others.
 	HoldsPartsOfNew
+	// HoldsGiven gives an array or a new object of what the callable that is the first argument
+	// gives for each item, which it takes first.
+	HoldsGiven
+)
+
+// ItemCode tells whether a method may run code of the items.
+type ItemCode uint8
+
+const (
+	// RunsNoItemCode is of a method that calls nothing but the callables it is passed.
+	RunsNoItemCode ItemCode = iota
+	// RunsItemCode is of one that may run code of the items, as an accessor of one.
+	RunsItemCode
+	// RunsItemCodeUnlessNew is of one that runs nothing that may change an object, its arguments
+	// included, where the items are as a PassingExtension or a GivingExtension of new objects gave
+	// them, and that may run code of others.
+	RunsItemCodeUnlessNew
 )
 
 // HolderExtension tells of the methods of a Holder which items what they give holds. The methods
 // it names only read the object, hand it to nobody and give what their docblocks say. All that is
 // said is of the methods as the named classes have them: nothing of it is used for an object of
-// which a class of the project may have replaced one.
+// which a class of the project may have replaced one by another than these.
 type HolderExtension interface {
 	Targeted
 	Holder() Holder
-	// RunsItems tells whether the methods may run code of the items, as an accessor of one.
-	RunsItems() bool
-	// Holds is asked with the arguments as PHP makes sure of them.
+	// RunsItems and Holds are asked with the arguments as PHP makes sure of them.
+	RunsItems(c Call) ItemCode
 	Holds(c Call) Holding
 }
 
@@ -77,6 +93,9 @@ type GivingExtension interface {
 	Targeted
 	// GivesNew tells whether nothing else refers to the object that they give, nor to its items.
 	GivesNew() bool
+	// GivesItemsOf names the class that all items are of, or those that a query gives which the
+	// method gives. It gives an empty text where that is not known.
+	GivesItemsOf(c Call) string
 }
 
 // ForwardingExtension names the __call and __callStatic of classes that pass a call on, and tells
@@ -102,11 +121,17 @@ type forwardedCall struct {
 }
 
 // heldItems is what is known of the items of a value.
-type heldItems uint8
+type heldItems struct {
+	itemFacts
+	// of is the class of new items, where an extension told it.
+	of string
+}
+
+type itemFacts uint8
 
 const (
 	// hasItems tells that there is an item.
-	hasItems heldItems = 1 << iota
+	hasItems itemFacts = 1 << iota
 	// itemsHaveItems tells that each item is an object that has items itself.
 	itemsHaveItems
 	// isOwn tells that nothing else refers to the object.
@@ -124,6 +149,9 @@ type holderCall struct {
 	by     ast.NodeID
 	native types.Type
 	held   heldItems
+	// reads tells that neither this call nor those it is chained to run code that may change an
+	// object.
+	reads bool
 }
 
 func (a *Analyzer) followsHolders() bool {
@@ -171,18 +199,32 @@ func (a *Analyzer) asNamed(e Targeted, d declared) bool {
 	if !d.ok || !d.sure || d.kind == FunctionCall {
 		return false
 	}
-	named := slices.ContainsFunc(e.Callees(), func(c Callee) bool {
-		if c.Name != token.TextNone && !strings.EqualFold(c.Name, d.member.Name()) || !d.class.Extends(c.Class) {
+	if !a.isNamedBy(e, d.class, d.member) {
+		return false
+	}
+	if d.exact {
+		return true
+	}
+	overrides, all := a.cb.Overrides(d.class.Name(), symbols.Method, d.member.Name())
+	return all && !slices.ContainsFunc(overrides, func(look codex.Lookup) bool {
+		k, ok := a.classNamed(look.Declaring().Name())
+		return !ok || !a.isNamedBy(e, k, look.Member())
+	})
+}
+
+// isNamedBy tells whether an extension names a method that a class has.
+func (a *Analyzer) isNamedBy(e Targeted, class codex.Class, m codex.Member) bool {
+	return slices.ContainsFunc(e.Callees(), func(c Callee) bool {
+		if c.Name != token.TextNone && !strings.EqualFold(c.Name, m.Name()) || !class.Extends(c.Class) {
 			return false
 		}
 		k, ok := a.classNamed(c.Class)
 		if !ok {
 			return false
 		}
-		look, ok := k.Method(d.member.Name())
-		return ok && look.Member() == d.member
+		look, ok := k.Method(m.Name())
+		return ok && look.Member() == m
 	})
-	return named && (d.exact || !a.replacedBelow(d.class.Name(), d.member.Name()))
 }
 
 func (a *Analyzer) replacedBelow(class, method string) bool {
@@ -242,14 +284,16 @@ func (a *Analyzer) iteratesItems(native types.Type) bool {
 	return a.asInHolder(k, base, methodGetIterator)
 }
 
-// holderReads tells whether a call is of a method that a HolderExtension names and that runs
-// nothing that may change an object.
-func (a *Analyzer) holderReads(d declared, args []argument) bool {
-	if !d.sure || !a.followsHolders() {
-		return false
+// onlyReads tells whether a method that a HolderExtension names runs nothing that may change an
+// object.
+func (a *Analyzer) onlyReads(runs ItemCode, before itemFacts, args []argument) bool {
+	switch runs {
+	case RunsNoItemCode:
+		return !slices.ContainsFunc(args, func(g argument) bool { return a.mayBeRun(g.typ) || a.mayBeRun(g.native) })
+	case RunsItemCodeUnlessNew:
+		return before&itemsAreNew != 0
 	}
-	e, ok := a.holderExtension(d)
-	return ok && !e.RunsItems() && !slices.ContainsFunc(args, func(g argument) bool { return a.mayBeRun(g.typ) || a.mayBeRun(g.native) })
+	return false
 }
 
 // mayBeRun tells whether a value may be a callable that is not pure.
@@ -262,20 +306,20 @@ func (a *Analyzer) mayBeRun(t types.Type) bool {
 // itemsKnown gives what is known of the items of a value that was just evaluated.
 func (a *Analyzer) itemsKnown(e ast.Expr, v valued, s *scope) heldItems {
 	if !a.followsHolders() || e.IsNil() || v.doubted || v.missable {
-		return 0
+		return heldItems{}
 	}
 	if t, ok := ast.As[ast.Ternary](e); ok && !t.Then().IsNil() {
-		return a.itemsKnown(t.Then(), v, s) & a.itemsKnown(t.Else(), v, s)
+		return heldItems{itemFacts: a.itemsKnown(t.Then(), v, s).itemFacts & a.itemsKnown(t.Else(), v, s).itemFacts}
 	}
 	h, ok := a.holderNatively(v.native)
 	if !ok {
-		return 0
+		return heldItems{}
 	}
 	if a.handedItems.by == e.ID() && e.Kind() == ast.KindMethodCall {
 		return a.handedItems.held
 	}
 	if e.Kind() != ast.KindVariable {
-		return 0
+		return heldItems{}
 	}
 	return a.itemsOfVariable(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)), h, s)
 }
@@ -286,19 +330,24 @@ func (a *Analyzer) itemsOfVariable(name string, h Holder, s *scope) (held heldIt
 		return ok && !v.maybe && !v.doubted && !v.missable && v.typ.Kind() == kind
 	}
 	if tells(h.emptyKey(name), types.KindFalse) || tells(h.filledKey(name), types.KindTrue) {
-		held |= hasItems
+		held.itemFacts |= hasItems
 	}
 	if tells(name+partsKey, types.KindTrue) {
-		held |= itemsHaveItems
+		held.itemFacts |= itemsHaveItems
 	}
 	if tells(name+ownKey, types.KindTrue) {
-		held |= isOwn
+		held.itemFacts |= isOwn
 	}
 	if tells(name+freshKey, types.KindTrue) {
-		held |= partsAreOwn
+		held.itemFacts |= partsAreOwn
 	}
-	if tells(name+newKey, types.KindTrue) {
-		held |= itemsAreNew
+	switch {
+	case tells(name+newKey, types.KindTrue):
+		held.itemFacts |= itemsAreNew
+	case tells(name+newKey, types.KindClassStringLit):
+		of, _ := s.get(name + newKey)
+		held.itemFacts |= itemsAreNew
+		held.of = of.typ.Class()
 	}
 	return held
 }
@@ -309,20 +358,24 @@ func (a *Analyzer) keepItems(name string, h Holder, held heldItems, s *scope) {
 		return
 	}
 	note := func(key string, t types.Type) { s.narrowPath(strings.Clone(key), certain(t)) }
-	if held&hasItems != 0 {
+	if held.itemFacts&hasItems != 0 {
 		note(h.emptyKey(name), a.arena.False())
 	}
-	if held&itemsHaveItems != 0 {
+	if held.itemFacts&itemsHaveItems != 0 {
 		note(name+partsKey, a.arena.True())
 	}
-	if held&isOwn != 0 {
+	if held.itemFacts&isOwn != 0 {
 		note(name+ownKey, a.arena.True())
 	}
-	if held&partsAreOwn != 0 {
+	if held.itemFacts&partsAreOwn != 0 {
 		note(name+freshKey, a.arena.True())
 	}
-	if held&itemsAreNew != 0 {
-		note(name+newKey, a.arena.True())
+	if held.itemFacts&itemsAreNew != 0 {
+		if held.of == token.TextNone {
+			note(name+newKey, a.arena.True())
+			return
+		}
+		note(name+newKey, a.arena.ClassStringLit(held.of))
 	}
 }
 
@@ -330,18 +383,18 @@ func (a *Analyzer) keepItems(name string, h Holder, held heldItems, s *scope) {
 // that another variable holds it is not the only name.
 func (a *Analyzer) itemsHandedOn(as ast.Assign, v valued, s *scope) heldItems {
 	if as.ByRef() || as.Target().Kind() != ast.KindVariable {
-		return 0
+		return heldItems{}
 	}
 	held := a.itemsKnown(as.Value(), v, s)
 	if as.Value().Kind() != ast.KindMethodCall {
-		held &^= isOwn | partsAreOwn
+		held.itemFacts &^= isOwn | partsAreOwn
 	}
 	return held
 }
 
 // itemsAssigned notes what is known of the items of a value once a variable holds it.
 func (a *Analyzer) itemsAssigned(target ast.Expr, v valued, held heldItems, s *scope) {
-	if held == 0 || target.Kind() != ast.KindVariable {
+	if held.itemFacts == 0 || target.Kind() != ast.KindVariable {
 		return
 	}
 	if h, ok := a.holderNatively(v.native); ok {
@@ -358,7 +411,7 @@ func (a *Analyzer) itemPassed(f ast.Foreach, e *exit, body *scope) {
 	switch {
 	case e.parts&partsAreOwn == 0:
 		h, ok := a.holderNatively(e.iteratedNatively)
-		if !ok || f.Subject().Kind() != ast.KindVariable || a.itemsOfVariable(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Subject())), h, body)&itemsHaveItems == 0 {
+		if !ok || f.Subject().Kind() != ast.KindVariable || a.itemsOfVariable(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Subject())), h, body).itemFacts&itemsHaveItems == 0 {
 			return
 		}
 	case f.Subject().Kind() != ast.KindVariable:
@@ -373,13 +426,13 @@ func (a *Analyzer) itemPassed(f ast.Foreach, e *exit, body *scope) {
 	if item.native.IsNil() || isUnknown(item.native) {
 		body.renew(name, normalized(item.typ, a.plainly(e.value.typ, false)))
 	}
-	a.keepItems(name, class, held, body)
+	a.keepItems(name, class, heldItems{itemFacts: held}, body)
 }
 
 // partsPassed gives what is known of the items that a foreach goes over. It hands each to its
 // body, so that none is fresh from there on. The ones to come stay so where the body has no way
 // to the object that holds them.
-func (a *Analyzer) partsPassed(f ast.Foreach, held heldItems, s *scope) heldItems {
+func (a *Analyzer) partsPassed(f ast.Foreach, held itemFacts, s *scope) itemFacts {
 	parts := held & (itemsHaveItems | partsAreOwn)
 	if parts&partsAreOwn == 0 || f.Subject().Kind() != ast.KindVariable {
 		return parts
@@ -390,6 +443,54 @@ func (a *Analyzer) partsPassed(f ast.Foreach, held heldItems, s *scope) heldItem
 		parts &^= partsAreOwn
 	}
 	return parts
+}
+
+// chainRead is a variable with an object that a chain of calls begins with, and what was known of
+// its items before.
+type chainRead struct {
+	variable string
+	holder   Holder
+	before   heldItems
+}
+
+// chainOver finds the object whose items the subject of a foreach leads to by a chain of calls.
+func (a *Analyzer) chainOver(f ast.Foreach, s *scope) chainRead {
+	if !a.followsHolders() || f.Subject().Kind() != ast.KindMethodCall {
+		return chainRead{}
+	}
+	from := f.Subject()
+	for from.Kind() == ast.KindMethodCall {
+		from = ast.Narrow[ast.MethodCall](from).Object()
+	}
+	if from.Kind() != ast.KindVariable {
+		return chainRead{}
+	}
+	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](from))
+	v, ok := s.get(name)
+	if !ok {
+		return chainRead{}
+	}
+	h, ok := a.holderNatively(v.native)
+	if !ok {
+		return chainRead{}
+	}
+	return chainRead{variable: name, holder: h, before: a.itemsOfVariable(name, h, s)}
+}
+
+// itemsLetGo notes that nothing has the items that a chain of calls led to once the foreach over what
+// it gave is over: no call of the chain changed one, what is passed to them has no way to one, and
+// neither the body nor any code after it does anything with the item at hand.
+func (a *Analyzer) itemsLetGo(f ast.Foreach, c chainRead, s *scope) {
+	if c.before.itemFacts&isOwn == 0 || c.before.itemFacts&partsAreOwn == 0 || a.handedItems.by != f.Subject().ID() || !a.handedItems.reads ||
+		f.ByRef() || f.Value().Kind() != ast.KindVariable {
+		return
+	}
+	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Value()))
+	found := a.usesOf(name)
+	if s.reachedElsewhere(name) || found.untold || len(found.uses) != 1 || a.usesWithin(f.Subject().Span(), c.variable) != 1 {
+		return
+	}
+	a.keepItems(c.variable, c.holder, c.before, s)
 }
 
 // itemsHandedOut forgets that nothing else has the items of what a variable holds.
@@ -414,7 +515,7 @@ func (a *Analyzer) lambdaPassed(params ast.Nodes[ast.Param], place int, s *scope
 		s.renew(name, held.valued)
 	}
 	if h, ok := a.holderNatively(held.native); ok {
-		a.keepItems(name, h, hasItems|isOwn|partsAreOwn|itemsAreNew, s)
+		a.keepItems(name, h, heldItems{itemFacts: hasItems | isOwn | partsAreOwn | itemsAreNew}, s)
 	}
 }
 
@@ -438,20 +539,21 @@ func (a *Analyzer) plainly(t types.Type, filled bool) types.Type {
 	})
 }
 
-// holdingOf gives what a HolderExtension tells of a call.
-func (a *Analyzer) holdingOf(d declared, args []argument) (Holding, bool) {
+// holdingOf gives what a HolderExtension tells of a call on an object of which all items are of a
+// class, if an extension told that.
+func (a *Analyzer) holdingOf(d declared, args []argument, of string) (holding Holding, runs ItemCode, ok bool) {
 	e, ok := a.holderExtension(d)
 	if !ok {
-		return HoldingUntold, false
+		return HoldingUntold, RunsItemCode, false
 	}
 	sure := make([]argument, len(args))
 	for i, arg := range args {
 		arg.typ = a.orMixed(arg.native)
 		sure[i] = arg
 	}
-	c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: d.receiver}, sure, d.at)
+	c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: d.receiver, Items: of}, sure, d.at)
 	defer a.dropCall(c)
-	return e.Holds(c), true
+	return e.Holds(c), e.RunsItems(c), true
 }
 
 // holderExtension gives the one that names the method that surely runs.
@@ -470,8 +572,9 @@ func (a *Analyzer) holderExtension(d declared) (HolderExtension, bool) {
 	return nil, false
 }
 
-// vouchedFor is what an extension vouches for that gives what the docblock of a method says.
-func (a *Analyzer) vouchedFor(d declared) calledHolder {
+// vouchedFor is what an extension vouches for that gives what the docblock of a method says. The
+// object is one that an extension told to lead to items of a class, if any.
+func (a *Analyzer) vouchedFor(d declared, args []argument, of string) calledHolder {
 	if d.forwarded != nil {
 		if gives := d.forwarded.gives; !gives.IsNil() {
 			return calledHolder{known: true, typed: true, native: gives}
@@ -488,10 +591,13 @@ func (a *Analyzer) vouchedFor(d declared) calledHolder {
 		if !a.asNamed(e, d) {
 			continue
 		}
+		c := a.hookCall(Call{Kind: d.kind, Callee: d.callee(), Receiver: d.receiver, Items: of}, args, d.at)
+		given := calledHolder{known: true, typed: true, gives: heldItems{of: e.GivesItemsOf(c)}}
+		a.dropCall(c)
 		if e.GivesNew() {
-			return calledHolder{known: true, typed: true, gives: isOwn | partsAreOwn | itemsAreNew}
+			given.gives.itemFacts = isOwn | partsAreOwn | itemsAreNew
 		}
-		return calledHolder{known: true, typed: true}
+		return given
 	}
 	return calledHolder{}
 }
@@ -562,8 +668,11 @@ type calledHolder struct {
 	before   heldItems
 	gives    heldItems
 	known    bool
-	// reads tells that the method runs no code that may change an object.
-	reads bool
+	// reads tells that the method runs no code that may change an object, and chained the same of
+	// the calls that gave the object.
+	reads, chained bool
+	// apart tells that nothing the method gives leads to an item.
+	apart bool
 	// typed tells that the call surely gives the classes and the arrays that the docblock says.
 	typed bool
 	// native is what the call surely gives where an extension tells that itself.
@@ -572,48 +681,108 @@ type calledHolder struct {
 
 // callsHolder asks what a method gives, with its arguments evaluated and before it runs.
 func (a *Analyzer) callsHolder(m ast.MethodCall, on receivedOn, d declared, args []argument, s *scope) calledHolder {
-	if m.Nullsafe() {
-		return calledHolder{}
-	}
-	holding, known := a.holdingOf(d, args)
-	if !known {
-		return a.vouchedFor(d)
-	}
+	var c calledHolder
 	h, ok := a.holderNatively(on.native)
-	if !ok {
-		return calledHolder{}
-	}
-	c := calledHolder{holder: h, known: true, reads: a.holderReads(d, args)}
-	if on.held&isOwn != 0 {
-		c.before = on.held
-	}
-	if m.Object().Kind() == ast.KindVariable {
+	switch {
+	case !ok || m.Nullsafe():
+	case m.Object().Kind() == ast.KindVariable:
 		c.variable = ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](m.Object()))
-		c.before = a.itemsOfVariable(c.variable, h, s)
-	}
-	if holding != HoldingUntold {
-		c.gives, c.typed = isOwn, true
-	}
-	switch holding {
-	case HoldingUntold, HoldsSome:
-	case HoldsSame:
-		c.gives |= c.before & (hasItems | itemsHaveItems)
-		if c.reads {
-			c.gives |= c.before & itemsAreNew
+		c.before, c.chained = a.itemsOfVariable(c.variable, h, s), true
+	case a.handedItems.by == m.Object().ID():
+		c.chained = a.handedItems.reads
+		if on.held.itemFacts&isOwn != 0 {
+			c.before = on.held
 		}
-	case HoldsAsMany:
-		c.gives |= c.before & hasItems
-	case HoldsParts:
-		c.gives |= c.before&hasItems | itemsHaveItems | partsAreOwn
-	case HoldsPartsOrNone:
-		c.gives |= itemsHaveItems | partsAreOwn
-	case HoldsPartsOfNew:
-		c.gives |= itemsHaveItems | partsAreOwn
-		if c.before&itemsAreNew != 0 {
-			c.gives |= c.before & hasItems
+	}
+	holding, runs, known := a.holdingOf(d, args, c.before.of)
+	switch {
+	case known:
+		c.reads = a.onlyReads(runs, c.before.itemFacts, args)
+	case m.Nullsafe():
+		return calledHolder{}
+	default:
+		var of string
+		if a.handedItems.by == m.Object().ID() {
+			of = a.handedItems.held.of
 		}
+		return a.vouchedFor(d, args, of)
+	}
+	if !ok || m.Nullsafe() {
+		return calledHolder{reads: c.reads}
+	}
+	c.holder, c.known = h, true
+	var of string
+	if holding == HoldsGiven {
+		holding, of, c.apart = a.heldOfGiven(args)
+	}
+	c.typed = holding != HoldingUntold
+	c.gives = c.givenAs(holding)
+	if of != token.TextNone && c.gives.itemFacts&itemsAreNew != 0 {
+		c.gives.of = of
 	}
 	return c
+}
+
+// givenAs is what is known of the items of what a method gives.
+func (c calledHolder) givenAs(holding Holding) (gives heldItems) {
+	before := c.before.itemFacts
+	switch holding {
+	case HoldingUntold:
+		return heldItems{}
+	case HoldsSame:
+		gives.itemFacts = before & (hasItems | itemsHaveItems)
+		if c.reads {
+			gives.itemFacts |= before & itemsAreNew
+			gives.of = c.before.of
+		}
+	case HoldsAsMany:
+		gives.itemFacts = before & hasItems
+	case HoldsParts:
+		gives.itemFacts = before&hasItems | itemsHaveItems | partsAreOwn
+	case HoldsPartsOrNone:
+		gives.itemFacts = itemsHaveItems | partsAreOwn
+	case HoldsPartsOfNew:
+		gives.itemFacts = itemsHaveItems | partsAreOwn
+		if before&itemsAreNew != 0 {
+			gives.itemFacts |= before & hasItems
+		}
+	}
+	gives.itemFacts |= isOwn
+	return gives
+}
+
+// heldOfGiven tells what a HoldsGiven method holds by the callable that it is passed, the class of
+// which PHP makes sure for each item that is given on, and whether none is, nor an array or an
+// object that may lead to one.
+func (a *Analyzer) heldOfGiven(args []argument) (holding Holding, of string, apart bool) {
+	if len(args) != 1 || args[0].unpack || args[0].native.Kind() != types.KindCallable {
+		return HoldsAsMany, token.TextNone, false
+	}
+	given := args[0].native.Return()
+	if !givesItsFirst(args[0].value, a.src.Text) || !a.allOf(given, func(atom types.Type) bool { return atom.Kind() == types.KindNamed || atom.Kind() == types.KindMixed }) {
+		return HoldsAsMany, token.TextNone, a.allOf(given, isPlainValue)
+	}
+	if given.Kind() == types.KindNamed {
+		of = given.Class()
+	}
+	return HoldsSame, of, false
+}
+
+// givesItsFirst tells whether a lambda does nothing but give the first argument that it is passed.
+func givesItsFirst(lambda ast.Expr, src string) bool {
+	var params ast.Nodes[ast.Param]
+	var given ast.Expr
+	if arrow, ok := ast.As[ast.ArrowFunction](lambda); ok {
+		params, given = arrow.Params(), arrow.Body()
+	} else if closure, ok := ast.As[ast.Closure](lambda); ok {
+		params = closure.Params()
+		given, _ = onlyReturned(closure)
+	}
+	if given.IsNil() || params.Len() == 0 || params.At(0).ByRef() || params.At(0).Variadic() {
+		return false
+	}
+	v, ok := ast.As[ast.Variable](given)
+	return ok && ast.VariableName(src, v) == ast.VariableName(src, params.At(0).Var())
 }
 
 // calledOnHolder notes what the call gave, and what is still known of the object: a method that
@@ -622,24 +791,24 @@ func (a *Analyzer) calledOnHolder(call ast.Expr, c calledHolder, t types.Type, s
 	if !c.known {
 		return t
 	}
-	if c.gives&hasItems != 0 {
+	if c.gives.itemFacts&hasItems != 0 {
 		t = a.filledArrays(t)
 	}
 	if c.typed {
 		native := c.native
 		if native.IsNil() {
-			native = a.plainly(t, c.gives&hasItems != 0)
+			native = a.plainly(t, c.gives.itemFacts&hasItems != 0)
 		}
-		a.handedItems = holderCall{by: call.ID(), native: native, held: c.gives}
+		a.handedItems = holderCall{by: call.ID(), native: native, held: c.gives, reads: c.reads && c.chained}
 	}
 	if c.variable == token.TextNone {
 		return t
 	}
-	if !c.reads || !a.allOf(t, isScalar) {
+	if !c.reads || !c.apart && !a.allOf(t, isScalar) {
 		s.itemsHandedOut(c.variable)
 	}
-	if c.before&isOwn != 0 && a.onlyRead(c.variable) {
-		a.keepItems(c.variable, c.holder, c.before&^(itemsHaveItems|partsAreOwn|itemsAreNew), s)
+	if c.before.itemFacts&isOwn != 0 && a.onlyRead(c.variable) {
+		a.keepItems(c.variable, c.holder, heldItems{itemFacts: c.before.itemFacts &^ (itemsHaveItems | partsAreOwn | itemsAreNew)}, s)
 	}
 	return t
 }
@@ -658,7 +827,7 @@ func (a *Analyzer) staysHeld(root, rest string, s *scope) bool {
 	if !ok || root+rest != h.emptyKey(root) && root+rest != h.filledKey(root) && rest != ownKey && rest != freshKey && rest != partsKey && rest != newKey {
 		return false
 	}
-	known := a.itemsOfVariable(root, h, s)
+	known := a.itemsOfVariable(root, h, s).itemFacts
 	return known&isOwn != 0 && (rest != partsKey && rest != newKey || known&partsAreOwn != 0) && a.onlyRead(root)
 }
 
@@ -694,10 +863,15 @@ func (a *Analyzer) onlyRead(name string) bool {
 	})
 }
 
-func (a *Analyzer) usedIn(st ast.Stmt, name string) bool {
-	return slices.ContainsFunc(a.usesOf(name).uses, func(u holderUse) bool {
-		return st.Span().Start <= u.at.Start && u.at.End <= st.Span().End
-	})
+func (a *Analyzer) usedIn(st ast.Stmt, name string) bool { return a.usesWithin(st.Span(), name) > 0 }
+
+func (a *Analyzer) usesWithin(at ast.Span, name string) (uses int) {
+	for _, u := range a.usesOf(name).uses {
+		if at.Start <= u.at.Start && u.at.End <= at.End {
+			uses++
+		}
+	}
+	return uses
 }
 
 func (a *Analyzer) usesOf(name string) holderUses {

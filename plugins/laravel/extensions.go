@@ -35,7 +35,9 @@ type resolver struct {
 	scopes    extension.Memo[modelScopes]
 	scoped    extension.Members[analyzer.ResolvedMethod]
 	passed    extension.Members[passedOn]
-	arrays    extension.Memo[bool]
+	arrays    extension.Members[bool]
+	plainly   extension.Members[bool]
+	listed    extension.Memo[bool]
 }
 
 const extraArguments = "arguments"
@@ -54,7 +56,8 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 		r := &resolver{
 			cb: cb, arena: types.NewArena(), app: app, eloquent: eloquentModels{cb: cb, app: app}, schema: schema, options: app.options, concrete: concrete,
 			methods: extension.NewMembers[analyzer.ResolvedMethod](cb), props: extension.NewMembers[types.Type](cb), models: extension.NewMemo[types.Type](cb),
-			builders: extension.NewMemo[types.Type](cb), factories: extension.NewMemo[string](cb), scopes: extension.NewMemo[modelScopes](cb), scoped: extension.NewMembers[analyzer.ResolvedMethod](cb), passed: extension.NewMembers[passedOn](cb), arrays: extension.NewMemo[bool](cb),
+			builders: extension.NewMemo[types.Type](cb), factories: extension.NewMemo[string](cb), scopes: extension.NewMemo[modelScopes](cb), scoped: extension.NewMembers[analyzer.ResolvedMethod](cb), passed: extension.NewMembers[passedOn](cb), arrays: extension.NewMembers[bool](cb),
+			plainly: extension.NewMembers[bool](cb), listed: extension.NewMemo[bool](cb),
 		}
 		r.returns = slices.Concat(r.containerReturns(), r.authReturns(), r.eloquentReturns(), r.columnReturns(), r.collectionReturns(), r.supportReturns(), r.factoryReturns())
 		r.retyped = r.eloquentParameterTypes()
@@ -68,7 +71,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			Methods:        []analyzer.MethodsExtension{r}, Refusals: refusals, Properties: []analyzer.PropertiesExtension{r},
 			ClosureThis:   []analyzer.ClosureThisExtension{macroThis{r}},
 			ClosureParams: extension.ClosureParamTypes(modelEventClosures()),
-			Holders:       r.collectionHoldings(), Passings: chunkPassings(), Givings: queryGivings(), Forwardings: r.queryForwardings(),
+			Holders:       r.collectionHoldings(), Passings: chunkPassings(), Givings: r.queryGivings(), Forwardings: r.queryForwardings(),
 			Checks:        extension.Checks(r.viewChecks()),
 			ArrayAccesses: []analyzer.ArrayAccessExtension{r}, Generics: []analyzer.GenericsExtension{r}, Variables: []analyzer.VariablesExtension{r},
 		}

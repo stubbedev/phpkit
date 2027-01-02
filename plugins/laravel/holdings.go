@@ -53,16 +53,20 @@ const (
 var rowCollection = analyzer.Holder{Class: classCollection, Empty: isEmptyMethod, Filled: isNotEmptyMethod}
 
 // The methods of a collection by what they give. Those that are asked for an attribute of the items
-// may run an accessor, and so may one that makes arrays of them.
+// may run an accessor, and so may one that makes arrays of them. The other ones that ask may compare
+// an item with what they are passed.
 var (
 	collectionReads   = []string{isEmptyMethod, isNotEmptyMethod, countMethod, firstMethod, lastMethod}
-	collectionAsks    = []string{containsMethod, doesntContain, everyMethod, someMethod, sumMethod, maxMethod, minMethod, avgMethod, averageMethod}
+	collectionAsks    = []string{containsMethod, doesntContain, everyMethod, someMethod}
+	collectionTotals  = []string{sumMethod, maxMethod, minMethod, avgMethod, averageMethod}
 	collectionSome    = []string{filterMethod, rejectMethod, takeMethod, skipMethod, sliceMethod}
 	collectionMatches = []string{whereMethod}
 	collectionSame    = []string{allMethod, valuesMethod, reverseMethod}
 	collectionSorts   = []string{sortByMethod, sortByDesc}
-	collectionMany    = []string{mapMethod, keysMethod}
-	collectionReadsOf = []string{keyByMethod, toArrayMethod, pluckMethod, uniqueMethod}
+	collectionMany    = []string{keysMethod}
+	collectionGiven   = []string{mapMethod}
+	collectionReadsOf = []string{keyByMethod, pluckMethod, uniqueMethod}
+	collectionArrays  = []string{toArrayMethod}
 )
 
 // chunkingClasses are those that have methods of their own which go through a query in chunks.
@@ -85,14 +89,17 @@ func (r *resolver) collectionHoldings() []analyzer.HolderExtension {
 	return []analyzer.HolderExtension{
 		extension.Holding{On: ofCollections(collectionReads), In: rowCollection, Of: always(analyzer.HoldingUntold)},
 		extension.Holding{On: ofCollections(collectionAsks), In: rowCollection, Of: always(analyzer.HoldingUntold), Running: true},
+		extension.Holding{On: ofCollections(collectionTotals), In: rowCollection, Of: always(analyzer.HoldingUntold), Running: true, Plain: r.readsPlainly},
 		extension.Holding{On: ofCollections(collectionSome), In: rowCollection, Of: always(analyzer.HoldsSome)},
-		extension.Holding{On: ofCollections(collectionMatches), In: rowCollection, Of: always(analyzer.HoldsSome), Running: true},
+		extension.Holding{On: ofCollections(collectionMatches), In: rowCollection, Of: always(analyzer.HoldsSome), Running: true, Plain: r.readsPlainly},
 		extension.Holding{On: ofCollections(collectionSame), In: rowCollection, Of: always(analyzer.HoldsSame)},
-		extension.Holding{On: ofCollections(collectionSorts), In: rowCollection, Of: always(analyzer.HoldsSame), Running: true},
+		extension.Holding{On: ofCollections(collectionSorts), In: rowCollection, Of: always(analyzer.HoldsSame), Running: true, Plain: r.readsPlainly},
 		extension.Holding{On: ofCollections(collectionMany), In: rowCollection, Of: always(analyzer.HoldsAsMany)},
-		extension.Holding{On: ofCollections(collectionReadsOf), In: rowCollection, Of: always(analyzer.HoldsAsMany), Running: true},
+		extension.Holding{On: ofCollections(collectionGiven), In: rowCollection, Of: always(analyzer.HoldsGiven)},
+		extension.Holding{On: ofCollections(collectionReadsOf), In: rowCollection, Of: always(analyzer.HoldsAsMany), Running: true, Plain: r.readsPlainly},
+		extension.Holding{On: ofCollections(collectionArrays), In: rowCollection, Of: always(analyzer.HoldsAsMany), Running: true, Plain: r.listsPlainly},
 		extension.Holding{On: ofCollections([]string{chunkMethod}), In: rowCollection, Of: chunksHeld},
-		extension.Holding{On: ofCollections([]string{groupByMethod}), In: rowCollection, Of: r.groupsHeld, Running: true},
+		extension.Holding{On: ofCollections([]string{groupByMethod}), In: rowCollection, Of: r.groupsHeld, Running: true, Plain: r.readsPlainly},
 	}
 }
 
@@ -117,7 +124,7 @@ func (r *resolver) groupsHeld(c analyzer.Call) analyzer.Holding {
 		}
 		return analyzer.HoldsSome
 	}
-	if r.readsArray(by.Literal()) {
+	if r.readsArray(c.Items, by.Literal()) {
 		return analyzer.HoldsPartsOrNone
 	}
 	return analyzer.HoldsPartsOfNew
@@ -131,13 +138,13 @@ func chunkPassings() []analyzer.PassingExtension {
 	return []analyzer.PassingExtension{extension.Passing{On: on, Of: func(_ analyzer.Call, lambda string) (int, bool) { return 0, lambda == callbackParam }}}
 }
 
-func queryGivings() []analyzer.GivingExtension {
+func (r *resolver) queryGivings() []analyzer.GivingExtension {
 	onQueries := func(names ...string) []analyzer.Callee {
 		return slices.Concat(extension.Callees(classEloquentBuilder, names...), extension.Callees(classQueryBuilder, names...))
 	}
 	return []analyzer.GivingExtension{
-		extension.Giving{On: extension.Callees(classModel, queryMethod, newQueryMethod), New: true},
-		extension.Giving{On: onQueries(queryChains...)},
-		extension.Giving{On: onQueries(getMethod), New: true},
+		extension.Giving{On: extension.Callees(classModel, queryMethod, newQueryMethod), New: true, Of: r.rowsOfModel},
+		extension.Giving{On: onQueries(queryChains...), Of: rowsOfQuery},
+		extension.Giving{On: onQueries(getMethod), New: true, Of: rowsOfQuery},
 	}
 }
