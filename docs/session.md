@@ -479,12 +479,15 @@ func uses(ctx context.Context, s *session.Session) error {
 - `fixes.For(session, path, inspection, issue)` gives the changes that make an issue go away,
   each with a title and its edits: an import for an unknown class, function or constant, the
   missing methods of a class, the right case of a name, an attribute, a cast or a `?->` that
-  is not needed. `fixes.Codes` lists the rules that have some.
+  is not needed, a condition that is always the same, code that is not reached, and values
+  that nobody reads. `fixes.Codes` lists the rules that have some.
 - For a missing method, property, argument or match arm a fix writes code that somebody has
   to finish, which its `Unfinished` tells, and its `Path` may be another file than that of
   the issue.
-- `fixes.All` gives the edits for every issue of a file that has one finished fix,
-  `fixes.Suppress` the comment that keeps an issue quiet, and `fixes.Overriding` the text
+- The `Choice` of a fix tells that the code may be wrong in another way, and somebody has to
+  decide: a condition that never holds may be a mistake, and so may a docblock that decides one.
+- `fixes.All` gives the edits for every issue of a file that has one finished fix
+  that is no choice, `fixes.Suppress` the comment that keeps an issue quiet, and `fixes.Overriding` the text
   of a method that overrides an inherited one.
 - `fixes.Continuing(session, path, inspection, offset)` gives what the code may go on with at
   a cursor by these: a missing method, or the rest of one that is written up to its name.

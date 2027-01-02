@@ -15,6 +15,7 @@ const (
 	getterPrefix = "get"
 	wordBreak    = "_"
 	leftBrace    = "{"
+	rightBrace   = "}"
 )
 
 // NameOf gives a name for the value of an expression, after what it is.
@@ -137,4 +138,53 @@ func Names(text, name string) bool {
 		}
 		from = end
 	}
+}
+
+// Statements gives those of a node that is a list of them.
+func Statements(n ast.Node) ast.Nodes[ast.Stmt] {
+	switch n.Kind() {
+	case ast.KindProgram:
+		return ast.Narrow[ast.Program](n).Stmts()
+	case ast.KindNamespace:
+		return ast.Narrow[ast.Namespace](n).Stmts()
+	case ast.KindBlock:
+		return ast.Narrow[ast.Block](n).Stmts()
+	case ast.KindCase:
+		return ast.Narrow[ast.Case](n).Stmts()
+	}
+	return ast.Nodes[ast.Stmt]{}
+}
+
+// Statement widens the place of whole statements to what goes with them: their lines, and one of
+// the empty lines around them.
+func Statement(src string, at ast.Span) ast.Span {
+	lines := Lines(src, at)
+	if !strings.HasSuffix(src[:lines.Start], token.TextNewline) || !strings.HasSuffix(src[:lines.End], token.TextNewline) {
+		return lines
+	}
+	next, _, _ := strings.Cut(src[lines.End:], token.TextNewline)
+	next = strings.Trim(next, Spaces)
+	switch {
+	case next != token.TextNone && !strings.HasPrefix(next, rightBrace):
+	case strings.HasSuffix(src[:lines.Start], token.TextNewline+token.TextNewline):
+		lines.Start--
+	case next == token.TextNone && strings.HasSuffix(src[:lines.Start], leftBrace+token.TextNewline) && lines.End < uint32(len(src)):
+		lines.End++
+	}
+	return lines
+}
+
+// Dedented gives a text of whole statements for another indentation. It stays as it is when a
+// text over several lines is in it, whose white space counts.
+func Dedented(src string, version token.Version, at ast.Span, was, indent string) string {
+	text := at.Text(src)
+	if was == indent {
+		return text
+	}
+	for _, t := range lexer.Lex(src, version) {
+		if t.Start >= at.Start && t.Start < at.End && (t.Kind == token.ConstantString || t.Kind == token.EncapsedAndWhitespace || t.Kind == token.StartHeredoc) && strings.Contains(t.Text(src), token.TextNewline) {
+			return text
+		}
+	}
+	return strings.ReplaceAll(text, token.TextNewline+was, token.TextNewline+indent)
 }

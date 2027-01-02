@@ -18,7 +18,7 @@ const (
 	linePass    = "%s: %d\n%s"
 	errEndless  = "%s: there is still something to fix after %d times"
 	errAllNew   = "%s: fixing all gives rise to %s\n%s"
-	mostPasses  = 20
+	mostPasses  = 30
 	errAllParse = "%s: %v\n%s"
 )
 
@@ -31,7 +31,7 @@ func fixedAll(t *testing.T, s *session.Session, path, name string, use func(pass
 	may := map[analyzer.Code]bool{}
 	named := false
 	for _, issue := range first.Issues() {
-		for _, code := range follows[issue.Code] {
+		for _, code := range followed(issue.Code) {
 			may[code] = true
 		}
 		named = named || slices.Contains(naming, issue.Code)

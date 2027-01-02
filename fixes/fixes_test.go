@@ -31,7 +31,8 @@ const (
 	errStays         = "%s: %q leaves %s %q\n%s"
 	errNew           = "%s: %q of %s %q gives rise to %s\n%s"
 	errNone          = "no fix of %s was tried"
-	lineFix          = "%s: %s\n  %s\n"
+	lineFix          = "%s: %s\n  %s%s\n"
+	lineChoice       = ", if somebody chooses to"
 	lineEdit         = "  %d: %q becomes %q\n"
 	lineIssue        = "%s %s"
 	noProject        = "no project in %s"
@@ -44,7 +45,7 @@ var anonymousAt = regexp.MustCompile(patternAnonymous)
 // every reports what any fix is for.
 func every() analyzer.Config {
 	cfg := analyzer.Configure(analyzer.MaxLevel)
-	cfg.Features |= analyzer.FeatureReportUnnecessaryCoalesces | analyzer.FeatureReportUnusedParameters
+	cfg.Features |= analyzer.FeatureReportUnnecessaryCoalesces | analyzer.FeatureReportUnusedParameters | analyzer.FeatureReportDeadWrites | analyzer.FeatureCheckSwitchCases
 	for _, code := range fixes.Codes() {
 		cfg.Severities[code] = analyzer.Error
 	}
@@ -70,6 +71,42 @@ func told(issue analyzer.Issue) string {
 	return fmt.Sprintf(lineIssue, issue.Code, anonymousAt.ReplaceAllString(issue.Message(), token.TextNone))
 }
 
+// uncovered are the rules that may have more to say once code is gone: of what only that code used,
+// of code that is now left without a use, and of checks that it left open.
+var uncovered = []analyzer.Code{
+	analyzer.UnreadVariable, analyzer.UnusedAssignment, analyzer.UnusedAssignmentFlow, analyzer.OverwrittenAssignment, analyzer.RedundantAssignment, analyzer.UnusedStep, analyzer.OverwrittenStep,
+	analyzer.UnusedArrayItem, analyzer.UnusedForeachValue, analyzer.UnusedForeachKey, analyzer.OverwrittenForeachValue, analyzer.OverwrittenForeachKey,
+	analyzer.UnusedLocalParameter, analyzer.UnusedConstructorParameter, analyzer.UnusedClosureUse, analyzer.UnusedMethod, analyzer.UnreadProperty,
+	analyzer.UnusedExpression, analyzer.UnusedPureResult, analyzer.VoidWithoutEffects, analyzer.DeadCatch, analyzer.TooWideThrowsType, analyzer.TooWideReturnType,
+	analyzer.RedundantCondition, analyzer.ImpossibleCondition, analyzer.UnreachableCode, analyzer.NonNullableCoalesce,
+}
+
+// uncovers are the rules whose fixes take code away. Some calls and cases, which never mattered to
+// PHP, told the analyzer more of a value than it knows without them.
+var uncovers = map[analyzer.Code][]analyzer.Code{
+	analyzer.RedundantCondition:    {analyzer.InvalidArgument},
+	analyzer.ImpossibleCondition:   nil,
+	analyzer.RedundantIsset:        nil,
+	analyzer.RedundantEmpty:        nil,
+	analyzer.UnreachableCode:       nil,
+	analyzer.RedundantAssignment:   nil,
+	analyzer.UnusedAssignment:      nil,
+	analyzer.UnreadVariable:        {analyzer.MixedArrayAccess, analyzer.PossiblyInvalidArgument, analyzer.UnknownVarTagVariable},
+	analyzer.UnusedExpression:      nil,
+	analyzer.UnusedPureResult:      {analyzer.InvalidArgument, analyzer.UnresolvableArgument, analyzer.PossiblyNullMethodCall, analyzer.PossiblyInvalidReturnStatement, analyzer.FailingArgument},
+	analyzer.ImpossibleSwitchCase:  {analyzer.InvalidArgument},
+	analyzer.DuplicateSwitchCase:   nil,
+	analyzer.RedundantFunctionCall: nil,
+}
+
+// followed gives the rules that may have more to say once an issue of another is met.
+func followed(code analyzer.Code) []analyzer.Code {
+	if more, ok := uncovers[code]; ok {
+		return append(slices.Clone(uncovered), more...)
+	}
+	return follows[code]
+}
+
 // follows are the rules that may have more to say once another is met: of a class that is
 // known at last, of code that no longer hides what it does, of new methods, of a value that
 // only stands for one, and of a result of which the declared type says less than its code did.
@@ -79,10 +116,10 @@ var follows = map[analyzer.Code][]analyzer.Code{
 	analyzer.NonExistentMethod:           {analyzer.UnusedLocalParameter, analyzer.MissingIterableValueType},
 	analyzer.NonExistentProperty:         {analyzer.UnreadProperty},
 	analyzer.TooFewArguments:             {analyzer.InvalidArgument},
-	analyzer.MissingReturnType:           {analyzer.VoidWithoutEffects, analyzer.VoidResultUsed, analyzer.MixedMethodCall, analyzer.MixedConversion, analyzer.InvalidArgument, analyzer.PossiblyInvalidArgument, analyzer.InvalidOperand, analyzer.InvalidReturnStatement, analyzer.PossiblyInvalidReturnStatement, analyzer.PossiblyInvalidFunctionCall, analyzer.ImpossibleCondition, analyzer.RedundantCondition, analyzer.TooWideReturnType},
+	analyzer.MissingReturnType:           {analyzer.VoidWithoutEffects, analyzer.VoidResultUsed, analyzer.MixedMethodCall, analyzer.MixedConversion, analyzer.InvalidArgument, analyzer.PossiblyInvalidArgument, analyzer.InvalidOperand, analyzer.InvalidReturnStatement, analyzer.PossiblyInvalidReturnStatement, analyzer.PossiblyInvalidFunctionCall, analyzer.ImpossibleCondition, analyzer.RedundantCondition, analyzer.TooWideReturnType, analyzer.UnusedAssignment, analyzer.UnreadVariable},
 	analyzer.UselessVoidCast:             {analyzer.UnusedPureResult},
-	analyzer.UnusedClosureUse:            {analyzer.UnusedClosureUse, analyzer.UnusedConstructorParameter, analyzer.UnusedLocalParameter, analyzer.RedundantCondition},
-	analyzer.UnnecessaryCoalesce:         {analyzer.TooWideReturnType},
+	analyzer.UnusedClosureUse:            {analyzer.UnusedClosureUse, analyzer.UnreadVariable, analyzer.UnusedForeachValue, analyzer.RedundantAssignment, analyzer.UnusedConstructorParameter, analyzer.UnusedLocalParameter, analyzer.RedundantCondition},
+	analyzer.UnnecessaryCoalesce:         {analyzer.TooWideReturnType, analyzer.UnreadVariable},
 	analyzer.UselessCast:                 {analyzer.ImpossibleCondition, analyzer.RedundantCondition},
 	analyzer.IncorrectClassCase:          {analyzer.ImpossibleCondition, analyzer.RedundantCondition, analyzer.UnreachableCode},
 }
@@ -133,11 +170,11 @@ func tried(t *testing.T, s *session.Session, path, name string, use func(analyze
 			if err := again.Tree.Err(name, again.Src); err != nil && seen.Tree.Clean() {
 				t.Errorf(errFix, name, fix.Title, issue.Code, issue.Message(), err, golden.Diff(out, src))
 			}
-			if after[about] >= before[about] && !slices.Contains(follows[fixed], fixed) {
+			if after[about] >= before[about] && !slices.Contains(followed(fixed), fixed) {
 				t.Errorf(errStays, name, fix.Title, issue.Code, issue.Message(), golden.Diff(out, src))
 			}
 			for _, issue := range again.Issues() {
-				if other := told(issue); after[other] > before[other] && !slices.Contains(follows[fixed], issue.Code) && !slices.Contains(naming, fixed) {
+				if other := told(issue); after[other] > before[other] && !slices.Contains(followed(fixed), issue.Code) && !slices.Contains(naming, fixed) {
 					t.Errorf(errNew, name, fix.Title, fixed, about, other, golden.Diff(out, src))
 				}
 			}
@@ -158,7 +195,11 @@ func TestFixes(t *testing.T) {
 		name := filepath.ToSlash(strings.TrimPrefix(path, root+string(filepath.Separator)))
 		tried(t, s, path, name, func(issue analyzer.Issue, fix fixes.Fix) {
 			used[issue.Code] = true
-			fmt.Fprintf(&out, lineFix, name, issue.Message(), fix.Title)
+			choice := token.TextNone
+			if fix.Choice {
+				choice = lineChoice
+			}
+			fmt.Fprintf(&out, lineFix, name, issue.Message(), fix.Title, choice)
 			out.WriteString(shownEdits(seen.Src, fix.Edits))
 		})
 	}

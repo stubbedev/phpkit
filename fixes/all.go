@@ -8,8 +8,8 @@ import (
 	"github.com/stubbedev/phpkit/session"
 )
 
-// All gives the edits that meet every issue of a file with one fix only that nobody has to finish,
-// of those that take is true for. Of fixes that change the same place it has the first. What one
+// All gives the edits that meet every issue of a file with one fix only that nobody has to finish
+// or to choose, of those that take is true for. Of fixes that change the same place it has the first. What one
 // uncovers is for another call, once the session has the file with these edits: until there are
 // none. The session itself is not changed.
 func All(s *session.Session, path string, seen session.Inspection, take func(analyzer.Issue) bool) ast.TextEdits {
@@ -19,7 +19,7 @@ func All(s *session.Session, path string, seen session.Inspection, take func(ana
 			continue
 		}
 		found := For(s, path, seen, issue)
-		if len(found) != 1 || found[0].Unfinished || found[0].Path != path {
+		if len(found) != 1 || found[0].Unfinished || found[0].Choice || found[0].Path != path {
 			continue
 		}
 		if !slices.ContainsFunc(taken, found[0].meets) {

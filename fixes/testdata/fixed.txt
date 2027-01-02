@@ -179,6 +179,133 @@ src/Nested.php: class App\Nested\DateTimeImmutable does not exist
 src/Nested.php: class App\Nested\DateTime does not exist
   Import DateTime
   3: "" becomes "\n\nuse DateTime;"
+src/Redundant.php: is_int($number) is always true
+  Remove the condition
+  13: "if (is_int($number)) {\n            $text .= 'a';\n\n            $text .= 'b';\n        }" becomes "$text .= 'a';\n\n        $text .= 'b';"
+src/Redundant.php: is_int($number) is always true
+  Remove the condition
+  18: "is_int($number) && " becomes ""
+src/Redundant.php: is_string($number) is always false
+  Remove the condition, if somebody chooses to
+  21: " && !is_string($number)" becomes ""
+src/Redundant.php: is_int($number) is always true
+  Remove what never runs, if somebody chooses to
+  24: "if (is_int($number)) {\n            $text .= 'e';\n        } else {\n            $text .= 'f';\n        }" becomes "$text .= 'e';"
+src/Redundant.php: is_int($number) is always true
+  Remove what never runs
+  29: "is_int($number) ? " becomes ""
+  29: " : 'other'" becomes ""
+src/Redundant.php: is_string($text) is always true
+  Remove what never runs, if somebody chooses to
+  30: "is_string($text) ? " becomes ""
+  30: " : $this->text($number)" becomes ""
+src/Redundant.php: is_int($number) is always true
+  Remove the condition
+  36: "if ($other instanceof self || is_int($number)) {\n            $text .= 'i';\n        }" becomes "$text .= 'i';"
+src/Redundant.php: is_string($number) is always false
+  Remove what never runs, if somebody chooses to
+  46: "if (is_string($number)) {\n            $text .= 'a';\n        } elseif" becomes "if"
+src/Redundant.php: is_array($number) is always false
+  Remove what never runs, if somebody chooses to
+  50: " elseif (is_array($number)) {\n            $text .= 'd';\n        }" becomes ""
+src/Redundant.php: is_string($number) is always false
+  Remove what never runs, if somebody chooses to
+  55: "        if (is_string($number)) {\n            return 'f';\n        }\n" becomes ""
+src/Redundant.php: is_string($number) is always false
+  Remove what never runs, if somebody chooses to
+  59: "        while (is_string($number)) {\n            $text .= 'g';\n        }\n" becomes ""
+src/Redundant.php: is_int($number) is always true
+  Remove what never runs, if somebody chooses to
+  62: "if (!is_int($number)) {\n            return 'h';\n        } else {\n            $text .= 'i';\n        }" becomes "$text .= 'i';"
+src/Redundant.php: is_string($number) is always false
+  Remove what never runs, if somebody chooses to
+  68: "is_string($number) ? 'j' : " becomes ""
+src/Redundant.php: is_int($number) is always true
+  Remove what never runs, if somebody chooses to
+  74: "if (is_int($number)) {\n            $text .= 'a';\n        }" becomes "$text .= 'a';"
+src/Redundant.php: is_int($number) is always true
+  Remove the condition
+  96: "if (is_int($number)) {\n            $text .= <<<'TEXT'\n                    c\n                d\n                TEXT;\n        }" becomes "$text .= <<<'TEXT'\n                    c\n                d\n                TEXT;"
+src/Redundant.php: $number in isset() is always set and never null
+  Remove the condition
+  118: "if (isset($number)) {\n            $text .= 'a';\n        }" becomes "$text .= 'a';"
+src/Redundant.php: $number in isset() is always set and never null
+  Remove $number
+  121: "$number, " becomes ""
+src/Redundant.php: $text in isset() is always set and never null
+  Remove $text
+  121: ", $text" becomes ""
+src/Redundant.php: $none in empty() is always empty
+  Remove what never runs
+  125: "empty($none) ? " becomes ""
+  125: " : 'd'" becomes ""
+src/Unused.php: code after return is unreachable
+  Remove the code that is not reached
+  16: "                break;\n" becomes ""
+src/Unused.php: code after return is unreachable
+  Remove the code that is not reached
+  20: "                $number++;\n" becomes ""
+src/Unused.php: code after throw is unreachable
+  Remove the code that is not reached
+  24: "\n            $number = 3;\n\n            return $number;\n" becomes ""
+src/Unused.php: code after goto is unreachable
+  Remove the code that is not reached
+  44: "        $number++;\n" becomes ""
+src/Unused.php: variable $unread is never read
+  Remove the assignment to $unread
+  51: "        $unread = 1;\n" becomes ""
+src/Unused.php: variable $counted is never read
+  Remove the assignment to $counted
+  52: "$counted = " becomes ""
+src/Unused.php: variable $guard is never read
+  Remove the assignment to $guard, if somebody chooses to
+  53: "$guard = " becomes ""
+src/Unused.php: variable $first is never read
+  Remove the assignment to $first
+  56: "$first = " becomes ""
+src/Unused.php: variable $third is never read
+  Remove the assignment to $third, if somebody chooses to
+  57: "$third = " becomes ""
+src/Unused.php: $same is assigned the value it already has
+  Remove the assignment to $same, if somebody chooses to
+  62: "        $same = 'b';\n" becomes ""
+src/Unused.php: value assigned to $again is never read
+  Remove the assignment to $again
+  65: "        $again = 'd';\n" becomes ""
+src/Unused.php: value assigned to $freed is never read
+  Remove the assignment to $freed, if somebody chooses to
+  68: "        $freed = null;\n" becomes ""
+src/Unused.php: the result of this expression is not used
+  Remove the statement
+  87: "        $number + 1;\n" becomes ""
+src/Unused.php: the result of this expression is not used
+  Remove the statement, if somebody chooses to
+  88: "        $number === 1;\n" becomes ""
+src/Unused.php: the result of this expression is not used
+  Remove the statement
+  89: "        $text;\n" becomes ""
+src/Unused.php: calling strlen on its own has no effect: it is pure and its result is not used
+  Remove the statement, if somebody chooses to
+  92: "        strlen('a');\n" becomes ""
+src/Unused.php: calling stdClass on its own has no effect: it is pure and its result is not used
+  Remove the statement, if somebody chooses to
+  93: "        new \\stdClass();\n" becomes ""
+src/Unused.php: array_filter() has no effect on the empty array array{}
+  Remove array_filter
+  101: "array_filter(" becomes ""
+  101: ")" becomes ""
+src/Unused.php: the case 1 repeats the case 1
+  Remove the label of the case
+  109: "            case 1:\n" becomes ""
+src/Unused.php: the case 2 repeats the case 2
+  Remove the case, if somebody chooses to
+  112: "            case 2:\n                $text .= 'b';\n                break;\n" becomes ""
+src/Unused.php: the case 1 repeats the case 1
+  Remove the label of the case, if somebody chooses to
+  117: "            case 1:\n" becomes ""
+src/Unused.php: a case of type 'e' never matches the subject, which is int<min, 0>|int<4, max> here
+  Remove the case, if somebody chooses to
+  120: "            case 'e':\n                $text .= 'e';\n                break;\n" becomes ""
 src/braced.php: class One\DateTime does not exist
   Import DateTime
   3: "" becomes "\n\n    use DateTime;"

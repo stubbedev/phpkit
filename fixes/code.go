@@ -99,8 +99,8 @@ func (f *fixer) nullsafe() {
 	}
 }
 
-// unwrap leaves of an expression only one that is in it.
-func (f *fixer) unwrap(title string, outer, inner ast.Span) {
+// unwrapped leaves of an expression only one that is in it.
+func (f *fixer) unwrapped(outer, inner ast.Span) ast.TextEdits {
 	before, after := f.seen.Src[:outer.Start], f.seen.Src[inner.Start:]
 	between := token.TextNone
 	switch {
@@ -108,11 +108,14 @@ func (f *fixer) unwrap(title string, outer, inner ast.Span) {
 	case lexer.IsLabelChar(before[len(before)-1]) && lexer.IsLabelChar(after[0]), strings.IndexByte(signs, after[0]) >= 0 && before[len(before)-1] == after[0]:
 		between = phpedit.Space
 	}
-	edits := ast.TextEdits{{Span: ast.Span{Start: outer.Start, End: inner.Start}, Text: between}}
+	var edits ast.TextEdits
+	if outer.Start < inner.Start {
+		edits = append(edits, ast.TextEdit{Span: ast.Span{Start: outer.Start, End: inner.Start}, Text: between})
+	}
 	if inner.End < outer.End {
 		edits = append(edits, phpedit.Removal(ast.Span{Start: inner.End, End: outer.End}))
 	}
-	f.offer(title, edits...)
+	return edits
 }
 
 func (f *fixer) cast() {
@@ -121,7 +124,7 @@ func (f *fixer) cast() {
 	})
 	if ok {
 		inner := cast.Operand().OuterSpan()
-		f.unwrap(fmt.Sprintf(titleRemove, strings.TrimSpace(f.text(ast.Span{Start: cast.Span().Start, End: inner.Start}))), cast.Span(), inner)
+		f.offer(fmt.Sprintf(titleRemove, strings.TrimSpace(f.text(ast.Span{Start: cast.Span().Start, End: inner.Start}))), f.unwrapped(cast.Span(), inner)...)
 	}
 }
 
@@ -145,7 +148,7 @@ func (f *fixer) arrayValues() {
 		return c.Args().Args().Len() == 1
 	})
 	if ok && phpedit.Alone(only.Value()) {
-		f.unwrap(fmt.Sprintf(titleRemove, f.text(call.Callee().Span())), call.Span(), only.Value().OuterSpan())
+		f.offer(fmt.Sprintf(titleRemove, f.text(call.Callee().Span())), f.unwrapped(call.Span(), only.Value().OuterSpan())...)
 	}
 }
 

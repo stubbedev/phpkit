@@ -20,6 +20,8 @@ src/Expressions.php: 1
   49: "" becomes "#[\\Override]\n    "
   57: "(void) " becomes ""
   67: "static " becomes ""
+src/Expressions.php: 2
+  22: "        $used = 1;\n" becomes ""
 src/Imports.php: 1
   7: "" becomes "use App\\Shapes\\Kind;\n"
   8: "" becomes "\nuse DateTimeImmutable;"
@@ -34,6 +36,33 @@ src/Missing.php: 1
 src/Nested.php: 1
   3: "" becomes "\n\nuse DateTimeImmutable;"
   3: "" becomes "\n\nuse DateTime;"
+src/Redundant.php: 1
+  13: "if (is_int($number)) {\n            $text .= 'a';\n\n            $text .= 'b';\n        }" becomes "$text .= 'a';\n\n        $text .= 'b';"
+  18: "is_int($number) && " becomes ""
+  29: "is_int($number) ? " becomes ""
+  29: " : 'other'" becomes ""
+  36: "if ($other instanceof self || is_int($number)) {\n            $text .= 'i';\n        }" becomes "$text .= 'i';"
+  96: "if (is_int($number)) {\n            $text .= <<<'TEXT'\n                    c\n                d\n                TEXT;\n        }" becomes "$text .= <<<'TEXT'\n                    c\n                d\n                TEXT;"
+  118: "if (isset($number)) {\n            $text .= 'a';\n        }" becomes "$text .= 'a';"
+  121: "$number, " becomes ""
+  125: "empty($none) ? " becomes ""
+  125: " : 'd'" becomes ""
+src/Redundant.php: 2
+  113: "if (isset($text)) {\n            $text .= 'b';\n        }" becomes "$text .= 'b';"
+src/Unused.php: 1
+  16: "                break;\n" becomes ""
+  20: "                $number++;\n" becomes ""
+  24: "\n            $number = 3;\n\n            return $number;\n" becomes ""
+  44: "        $number++;\n" becomes ""
+  51: "        $unread = 1;\n" becomes ""
+  52: "$counted = " becomes ""
+  56: "$first = " becomes ""
+  65: "        $again = 'd';\n" becomes ""
+  87: "        $number + 1;\n" becomes ""
+  89: "        $text;\n" becomes ""
+  101: "array_filter(" becomes ""
+  101: ")" becomes ""
+  109: "            case 1:\n" becomes ""
 src/braced.php: 1
   3: "" becomes "\n\n    use DateTime;"
   8: "" becomes "\n    use DateTime;"
