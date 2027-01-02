@@ -93,6 +93,7 @@ const (
 	TextIsNotEqualAlternative  = "<>"
 	TextCRLF                   = "\r\n"
 	TextNewline                = string(rune(CharNewline))
+	TextSpace                  = string(rune(CharSpace))
 	TextBlanks                 = string(rune(CharSpace)) + string(rune(CharTab))
 	TextQuotes                 = string(rune(CharSingleQuote)) + string(rune(CharDoubleQuote))
 	TextByteOrderMark          = "\uFEFF"

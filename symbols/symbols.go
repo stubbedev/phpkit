@@ -221,7 +221,8 @@ type functionRecord struct {
 	nameSpan ast.Span
 	doc      ast.Span
 	flags    Flags
-	_        uint16
+	// takes is a hash of the names of the parameters, which a table without parameters has too.
+	takes uint16
 }
 
 type partRecord struct {
@@ -567,6 +568,10 @@ func (f FunctionSymbol) Doc() ast.Span      { return f.r().doc }
 func (f FunctionSymbol) Params() iter.Seq[ParamSymbol] {
 	return func(yield func(ParamSymbol) bool) { each(f.t, f.r().params, paramOf, yield) }
 }
+
+// TakesAs tells whether two functions have parameters of the same names in the same order, also where a table leaves the
+// parameters out.
+func (f FunctionSymbol) TakesAs(other FunctionSymbol) bool { return f.r().takes == other.r().takes }
 
 func (f FunctionSymbol) NumParams() uint32            { return f.r().params.count }
 func (f FunctionSymbol) ParamAt(i uint32) ParamSymbol { return paramOf(f.t, f.r().params.at(i)) }

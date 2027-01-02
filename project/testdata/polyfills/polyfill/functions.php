@@ -1,1 +1,1 @@
-<?php function str_contains($h, $n) {} const PHP_EOL = "\n"; function app_helper() {}
+<?php function str_contains($h, $n) {} const PHP_EOL = "\n"; function app_helper() {} if (!function_exists("defer")) { function defer($callback = null, $name = null) {} } if (!function_exists("uuid_create")) { function uuid_create($uuid_type = 0) {} }

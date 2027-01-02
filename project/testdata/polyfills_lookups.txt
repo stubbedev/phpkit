@@ -5,3 +5,6 @@ latest function \STR_CONTAINS builtin
 7.4 function str_contains polyfill/functions.php
 7.4 const PHP_EOL builtin
 latest function app_helper polyfill/functions.php
+latest function defer polyfill/functions.php
+latest function \apcu_fetch builtin
+latest function uuid_create builtin

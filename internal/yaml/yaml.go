@@ -25,7 +25,7 @@ const (
 	folded         = ">"
 	nullMark       = "~"
 	docStart       = "---"
-	space          = " "
+	space          = token.TextSpace
 	carriageReturn = "\r"
 	escapedQuote   = "''"
 	quoteText      = "'"

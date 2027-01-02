@@ -74,6 +74,7 @@ const (
 
 	errReadSample     = "reading %s: %v"
 	errBuild          = "got:\n%s\nwant:\n%s"
+	errHeadsTake      = "the functions of a table without parameters take others"
 	errHeadsHold      = "the heads have %d members and %d parameters"
 	errClassLookup    = "Class lookup found %v %q"
 	errPath           = "%s: %v"
@@ -119,8 +120,13 @@ func TestBuildHeadsLeavesOutMembersAndParameters(t *testing.T) {
 	if heads.NumMembers()+heads.NumParams() > 0 {
 		t.Errorf(errHeadsHold, heads.NumMembers(), heads.NumParams())
 	}
-	if got, want := describe(heads, sample), describeHeads(symbols.Build(tree, sample, resolved), sample); !slices.Equal(got, want) {
+	whole := symbols.Build(tree, sample, resolved)
+	if got, want := describe(heads, sample), describeHeads(whole, sample); !slices.Equal(got, want) {
 		t.Errorf(errBuild, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
+	}
+	takes := func(f, g symbols.FunctionSymbol) bool { return f.TakesAs(g) }
+	if !slices.EqualFunc(slices.Collect(heads.Functions()), slices.Collect(whole.Functions()), takes) {
+		t.Error(errHeadsTake)
 	}
 }
 

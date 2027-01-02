@@ -27,7 +27,7 @@ type Baseline struct {
 
 const (
 	baselineLine      = "%d %s %s %s\n"
-	baselineSpace     = " "
+	baselineSpace     = token.TextSpace
 	errBaselineLine   = "line %d of the baseline: want %q, got %q"
 	errBaselineCount  = "line %d of the baseline: count %q: %w"
 	errBaselineCode   = "line %d of the baseline: unknown code %q"

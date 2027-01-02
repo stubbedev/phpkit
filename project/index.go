@@ -243,13 +243,14 @@ type policy[S located] struct {
 	autoloaded func() (string, bool)
 	runsIn     func(S) bool
 	undecided  func([]Decl[S]) (Decl[S], bool)
+	yields     func(builtin, own S) bool
 }
 
 var (
-	aliasPolicy         = policy[symbols.AliasSymbol]{notAutoloaded, alwaysRuns[symbols.AliasSymbol], lastPath[symbols.AliasSymbol]}
-	functionPolicy      = policy[symbols.FunctionSymbol]{notAutoloaded, unguarded[symbols.FunctionSymbol], lastUnguarded[symbols.FunctionSymbol]}
-	constantPolicy      = policy[symbols.ConstantSymbol]{notAutoloaded, unguarded[symbols.ConstantSymbol], lastUnguarded[symbols.ConstantSymbol]}
-	constantValuePolicy = policy[symbols.ConstantSymbol]{notAutoloaded, unguarded[symbols.ConstantSymbol], onlyUnguarded[symbols.ConstantSymbol]}
+	aliasPolicy         = policy[symbols.AliasSymbol]{notAutoloaded, alwaysRuns[symbols.AliasSymbol], lastPath[symbols.AliasSymbol], nil}
+	functionPolicy      = policy[symbols.FunctionSymbol]{notAutoloaded, unguarded[symbols.FunctionSymbol], lastUnguarded[symbols.FunctionSymbol], yieldsFunction}
+	constantPolicy      = policy[symbols.ConstantSymbol]{notAutoloaded, unguarded[symbols.ConstantSymbol], lastUnguarded[symbols.ConstantSymbol], nil}
+	constantValuePolicy = policy[symbols.ConstantSymbol]{notAutoloaded, unguarded[symbols.ConstantSymbol], onlyUnguarded[symbols.ConstantSymbol], nil}
 )
 
 func lastPath[S any](decls []Decl[S]) (Decl[S], bool) {
@@ -342,7 +343,7 @@ func (x *Index) Class(name string) (Decl[symbols.ClassSymbol], bool) {
 
 func (x *Index) class(name string, seen map[string]bool) (Decl[symbols.ClassSymbol], bool) {
 	autoloaded := func() (string, bool) { return x.AutoloadFile(name) }
-	if d, ok := chosen(&x.declarations().classes, x.files, name, anywhere, policy[symbols.ClassSymbol]{autoloaded, alwaysRuns[symbols.ClassSymbol], lastPath[symbols.ClassSymbol]}, x.precedence()); ok {
+	if d, ok := chosen(&x.declarations().classes, x.files, name, anywhere, policy[symbols.ClassSymbol]{autoloaded, alwaysRuns[symbols.ClassSymbol], lastPath[symbols.ClassSymbol], nil}, x.precedence()); ok {
 		return d, true
 	}
 	if d, ok := x.aliased(name, seen); ok {

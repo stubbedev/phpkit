@@ -1,10 +1,13 @@
 package project
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/internal/namehash"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // Decl is a declaration and the file it is in.
@@ -88,15 +91,36 @@ func chosen[S declaration](d *declared[S], files []indexed, name, from string, p
 	if !ok {
 		return Decl[S]{}, false
 	}
-	onePath := true
+	var builtin, own Decl[S]
+	several := false
 	for decl, more := first, true; more; decl, next, more = d.matching(files, next, name) {
-		if decl.Path == builtins.Path {
+		switch {
+		case decl.Path == builtins.Path && p.yields == nil:
 			return decl, true
+		case decl.Path == builtins.Path:
+			builtin = decl
+		case own.Path == token.TextNone:
+			own = decl
+		default:
+			several = several || decl.Path != own.Path
 		}
-		onePath = onePath && decl.Path == first.Path
 	}
-	if onePath {
-		return first, true
+	yielded := builtin.Path != token.TextNone
+	switch {
+	case own.Path == token.TextNone, yielded && !p.yields(builtin.Symbol, own.Symbol):
+		return builtin, true
+	case !several:
+		return own, true
 	}
-	return choose(d.matches(files, name), from, p, order)
+	all := d.matches(files, name)
+	if yielded {
+		all = slices.DeleteFunc(all, func(decl Decl[S]) bool { return decl.Path == builtins.Path })
+	}
+	return choose(all, from, p, order)
+}
+
+// yieldsFunction tells whether a project that has a function of its own runs without the extension that has another one of
+// that name. One with the same parameters stands in for the one of the extension, which says more about it.
+func yieldsFunction(builtin, own symbols.FunctionSymbol) bool {
+	return builtins.OptionalFunction(builtin.Name()) && !builtin.TakesAs(own)
 }

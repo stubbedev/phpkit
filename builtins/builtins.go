@@ -21,6 +21,7 @@ import (
 
 //go:generate go run ./gen
 //go:generate go run ./gen/constants
+//go:generate go run ./gen/optional
 
 const (
 	Path           = "php://builtins.php"
@@ -28,6 +29,7 @@ const (
 	Syntax         = token.Latest
 	permanentPath  = stubfile.Dir + "/permanent.txt"
 	deprecatedPath = stubfile.Dir + "/deprecated.txt"
+	optionalPath   = stubfile.Dir + "/optional.txt"
 	effectlessPath = stubfile.Dir + "/effectless.txt"
 	throwsPath     = stubfile.Dir + "/throws.txt"
 	refusedPath    = stubfile.Dir + "/refused.txt"
@@ -37,8 +39,8 @@ const (
 	KindClass      = "class"
 	KindFunction   = "function"
 	KindConstant   = "constant"
-	kindEnd        = " "
-	symbolEnd      = " "
+	kindEnd        = token.TextSpace
+	symbolEnd      = token.TextSpace
 	extensionsGlob = stubfile.Dir + "/extensions/*.php.gz"
 	reflectionPath = stubfile.Dir + "/" + stubfile.Reflection
 	errParse       = "parsing the embedded PHP %s %s: %v"
@@ -78,6 +80,7 @@ var extensionStubs = sync.OnceValue(func() []string {
 var (
 	permanent  = sync.OnceValue(func() string { return symbolList(permanentPath) })
 	deprecated = sync.OnceValue(func() string { return symbolList(deprecatedPath) })
+	optional   = sync.OnceValue(func() string { return symbolList(optionalPath) })
 	effectless = sync.OnceValue(func() string { return symbolList(effectlessPath) })
 	throws     = sync.OnceValue(func() string { return symbolList(throwsPath) })
 	refused    = sync.OnceValue(func() string { return symbolList(refusedPath) })
@@ -107,6 +110,23 @@ func PermanentConstant(name string) bool { return isPermanent(KindConstant, name
 func isPermanent(kind, name string) bool {
 	_, ok := listed(permanent(), kind+kindEnd+name+token.TextNewline)
 	return ok
+}
+
+// OptionalFunction tells whether only an extension has the function that does not come with PHP.
+func OptionalFunction(name string) bool {
+	for sorted := optional(); sorted != token.TextNone; {
+		start := strings.LastIndexByte(sorted[:len(sorted)/2], token.CharNewline) + 1
+		end := start + strings.IndexByte(sorted[start:], token.CharNewline)
+		switch token.CompareFoldASCII(name, sorted[start:end]) {
+		case 0:
+			return true
+		case -1:
+			sorted = sorted[:start]
+		default:
+			sorted = sorted[end+1:]
+		}
+	}
+	return false
 }
 
 // DeprecatedSince is the first PHP that calls the symbol deprecated, of those

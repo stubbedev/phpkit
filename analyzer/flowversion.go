@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	releaseMark = " "
+	releaseMark = token.TextSpace
 	reachingKey = constantKey + releaseMark
 )
 

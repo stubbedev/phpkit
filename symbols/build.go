@@ -10,6 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/intern"
+	"github.com/stubbedev/phpkit/internal/namehash"
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
@@ -609,8 +610,18 @@ func (b *builder) function(f ast.FunctionDecl) {
 	params := b.params(f.Params())
 	b.t.functions = append(packed.Reserve(b.t.functions, 1), functionRecord{
 		name: b.internString(name), typ: b.typeText(f.ReturnType()), params: params,
-		span: f.Span(), nameSpan: f.Name().Span(), doc: f.Doc(), flags: flags,
+		span: f.Span(), nameSpan: f.Name().Span(), doc: f.Doc(), flags: flags, takes: b.takes(f.Params()),
 	})
+}
+
+func (b *builder) takes(ps ast.Nodes[ast.Param]) uint16 {
+	var hash uint32
+	for _, p := range ps.All() {
+		if !p.Var().IsNil() {
+			hash = namehash.Of(hash, ast.VariableName(b.src, p.Var()))
+		}
+	}
+	return uint16(hash)
 }
 
 func (b *builder) constants(c ast.Const) {
