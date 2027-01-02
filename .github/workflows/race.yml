@@ -1,0 +1,75 @@
+name: "race"
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 1 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: race-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  race:
+    name: race (${{ matrix.part.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - name: packages
+            run: |
+              go build ./...
+              packages=$(go list ./...)
+              go test -race -timeout 600s $(grep -v '/analyzer$\|/session$\|/fixes$\|/refactor$' <<< "$packages")
+          # Each needs every core to stay within the limit.
+          - name: fixes and refactorings
+            run: go test -race -timeout 600s -p 1 ./fixes ./refactor
+          - name: session
+            run: go test -race -timeout 600s -skip "$FIRST|$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
+          - name: session, first names
+            run: go test -race -timeout 600s -run "$FIRST" -skip "$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
+          - name: session, what is looked up again
+            run: go test -race -timeout 600s -run "$AGAIN" ./session
+          - name: session, changes
+            run: go test -race -timeout 600s -run "$CHANGES" ./session
+          - name: session, what is kept
+            run: go test -race -timeout 600s -run "$KEPT" ./session
+          - name: session, as read anew
+            run: go test -race -timeout 600s -run "$ANEW" ./session
+          - name: session, data flow
+            run: go test -race -timeout 600s -run "$FLOWS" ./session
+          - name: analyzer
+            run: go test -race -timeout 600s -skip "$NESTED|$STRAIGHT" ./analyzer
+          - name: analyzer, nested code
+            run: go test -race -timeout 600s -run "$NESTED" ./analyzer
+          - name: analyzer, straight code
+            run: go test -race -timeout 600s -run "$STRAIGHT" ./analyzer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install the corpus
+        run: composer install --working-dir testdata/corpus --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Test
+        env:
+          NESTED: ^TestReadsOfNestedCode
+          STRAIGHT: ^TestStraight
+          FIRST: ^Test[AB]
+          FLOWS: ^Test(Origins|Reaches|StoppedSearchesCanBeAskedAgain)$
+          CHANGES: ^TestGraphsTakeInChanges$
+          KEPT: ^Test(ChangedBodies|ReopenedProjectsTakeInChanges)$
+          AGAIN: ^Test(ThrowsIsAsItIs|AttendedFilesAreAsTheyAre|(Reopened)?CallersThatLearnTheSame|ReopenedProjectsTakeInSteps)$
+          ANEW: ^Test(AGraphIsAsANewOneWhenFilesAreReadAgain|RenamedThereAndBack)$
+        run: ${{ matrix.part.run }}

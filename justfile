@@ -59,8 +59,8 @@ builtin_suites := "^(" + builtin_functions + "|" + builtin_methods + ")$"
 
 soundness_package := "./internal/soundness"
 
-# Install the corpus, then run the tests, which compare with it, but those of `soundness` and `builtins`.
-compare: corpus (run "bridge" "go" "mod" "download") (run "none" "bash" "-c" quote("packages=$(go list ./... | grep -vx \"$(go list " + soundness_package + ")\") && go test $packages"))
+# Install the corpus, then run the tests, which compare with it, but those of `soundness` and `builtins`: all or the part that docker/compare.sh names.
+compare part="all": corpus (run "bridge" "go" "mod" "download") (run "none" "docker/compare.sh" part)
 
 generated_programs := "^TestGeneratedPrograms$"
 

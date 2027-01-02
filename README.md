@@ -259,7 +259,7 @@ The tools come from the Nix flake (`nix develop`, or `direnv allow`).
 ```sh
 just check     # vet, lint, test, build
 just test      # test in Docker; takes the arguments of go test, as in just test ./analyzer -update
-just compare   # install the corpus, then test all but soundness and the builtins
+just compare   # install the corpus, then test all but soundness and the builtins; takes one part of docker/compare.sh
 just soundness # compare what PHP gives with the types of fixtures
 just generated-programs # compare it with the types of generated programs
 just difftest  # run PHPStan and Psalm over the corpus and compare with them

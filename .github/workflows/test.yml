@@ -23,7 +23,13 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+      - name: Find generated code that is out of date
+        run: |
+          go generate ./ast
+          git diff --exit-code
 
+  # The image runs each test once. Here are the tests that need something else: the race detector for what runs at the
+  # same time, and the other versions of PHP. race.yml runs everything with the race detector each night.
   test:
     name: test (${{ matrix.part.name }})
     runs-on: ubuntu-latest
@@ -31,41 +37,15 @@ jobs:
       fail-fast: false
       matrix:
         part:
-          - name: packages
+          - name: concurrency
             run: |
-              go build ./...
-              go generate ./ast
-              git diff --exit-code
-              packages=$(go list ./...)
-              go test -race -timeout 600s $(grep -v '/analyzer$\|/session$\|/fixes$\|/refactor$' <<< "$packages")
-          # Each needs every core to stay within the limit.
-          - name: fixes and refactorings
-            run: go test -race -timeout 600s -p 1 ./fixes ./refactor
-          - name: session
-            run: go test -race -timeout 600s -skip "$FIRST|$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
-          - name: session, first names
-            run: go test -race -timeout 600s -run "$FIRST" -skip "$FLOWS|$CHANGES|$KEPT|$ANEW|$AGAIN" ./session
-          - name: session, what is looked up again
-            run: go test -race -timeout 600s -run "$AGAIN" ./session
-          - name: session, changes
-            run: go test -race -timeout 600s -run "$CHANGES" ./session
-          - name: session, what is kept
-            run: go test -race -timeout 600s -run "$KEPT" ./session
-          - name: session, as read anew
-            run: go test -race -timeout 600s -run "$ANEW" ./session
-          - name: session, data flow
-            run: go test -race -timeout 600s -run "$FLOWS" ./session
-          - name: analyzer
-            run: go test -race -timeout 600s -skip "$NESTED|$STRAIGHT" ./analyzer
-          - name: analyzer, nested code
-            run: go test -race -timeout 600s -run "$NESTED" ./analyzer
-          - name: analyzer, straight code
-            run: go test -race -timeout 600s -run "$STRAIGHT" ./analyzer
+              go test -race -timeout 600s ./internal/parallel ./project ./composer ./hostfs
+              go test -race -timeout 600s -run "$CONCURRENT" ./session ./analyzer ./codex ./plugins/all
           - name: php
             tokenizers: >-
               php;docker run --rm -i -v /tmp:/tmp:ro php:7.4-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.0-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.5-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.6-cli php
             run: |
-              for v in 7.4 8.0 8.5 8.6; do docker pull --quiet "php:$v-cli"; done
+              for v in 7.4 8.0 8.5 8.6; do docker pull --quiet "php:$v-cli" & done; wait
               go test -timeout 600s ./lexer ./parser
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,14 +64,7 @@ jobs:
       - name: Test
         env:
           PHP_TOKENIZERS: ${{ matrix.part.tokenizers }}
-          NESTED: ^TestReadsOfNestedCode
-          STRAIGHT: ^TestStraight
-          FIRST: ^Test[AB]
-          FLOWS: ^Test(Origins|Reaches|StoppedSearchesCanBeAskedAgain)$
-          CHANGES: ^TestGraphsTakeInChanges$
-          KEPT: ^Test(ChangedBodies|ReopenedProjectsTakeInChanges)$
-          AGAIN: ^Test(ThrowsIsAsItIs|AttendedFilesAreAsTheyAre|(Reopened)?CallersThatLearnTheSame|ReopenedProjectsTakeInSteps)$
-          ANEW: ^Test(AGraphIsAsANewOneWhenFilesAreReadAgain|RenamedThereAndBack)$
+          CONCURRENT: ^Test(.*Concurrent.*|ParallelAnalyzers|StoredProjectsAnswerAlike|ProjectsAreStoredWhileTheyAnswer|CheckInfersTheSameOnAnyNumberOfCores|ASessionTellsMoreWithinReadWhileAnUpdateWaits|TestsWhileFilesCome|InspectAllGivesWhatInspectDoesInOrder|Graph)$
         run: ${{ matrix.part.run }}
 
   image:
@@ -100,7 +73,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [compare, soundness, generated-programs, builtin-functions, builtin-methods, difftest, formatter]
+        recipe:
+          - compare analyzer
+          - compare session
+          - compare syntax
+          - compare changes
+          - compare rest
+          - soundness
+          - generated-programs
+          - builtin-functions
+          - builtin-methods
+          - difftest
+          - formatter
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,7 +102,7 @@ jobs:
           tags: phpkit-test
           load: true
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: ${{ matrix.recipe == 'formatter' && 'type=gha,mode=max' || '' }}
       - name: Test, checking the analyzer against what PHP, PHPStan and Psalm do and the formatters against PHP CS Fixer and mago
         env:
           PHPKIT_IMAGE: phpkit-test
@@ -130,7 +114,12 @@ jobs:
           path: testdata/reports
 
   windows:
+    name: windows (${{ matrix.part }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [analyzer, session, syntax, changes, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -147,7 +136,8 @@ jobs:
       - name: Install the corpus
         run: composer install --working-dir testdata/corpus --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Test
-        run: go test -timeout 900s ./...
+        shell: bash
+        run: docker/compare.sh ${{ matrix.part }}
 
   fuzz:
     runs-on: ubuntu-latest
