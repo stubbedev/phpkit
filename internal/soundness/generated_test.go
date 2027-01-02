@@ -97,24 +97,12 @@ type grammar struct {
 	productions map[string][]*production
 }
 
-func readGrammar(t *testing.T) grammar {
+// readGrammar reads the grammar of the programs, with the productions of others added to it.
+func readGrammar(t *testing.T, others ...string) grammar {
 	t.Helper()
-	text, err := os.ReadFile(grammarPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	g, symbol := grammar{t: t, productions: map[string][]*production{}}, token.TextNone
-	for number, line := range strings.Split(string(text), token.TextNewline) {
-		written, indented := strings.CutPrefix(line, grammarIndent)
-		if !indented {
-			symbol = line
-			continue
-		}
-		p, ok := readProduction(symbol, written)
-		if !ok {
-			t.Fatalf(errGrammar, grammarPath, number+1, written)
-		}
-		g.productions[symbol] = append(g.productions[symbol], p)
+	g := grammar{t: t, productions: map[string][]*production{}}
+	for _, path := range append([]string{grammarPath}, others...) {
+		g.read(path)
 	}
 	for _, productions := range g.productions {
 		for _, p := range productions {
@@ -126,6 +114,27 @@ func readGrammar(t *testing.T) grammar {
 		}
 	}
 	return g
+}
+
+func (g grammar) read(path string) {
+	g.t.Helper()
+	text, err := os.ReadFile(path)
+	if err != nil {
+		g.t.Fatal(err)
+	}
+	symbol := token.TextNone
+	for number, line := range strings.Split(string(text), token.TextNewline) {
+		written, indented := strings.CutPrefix(line, grammarIndent)
+		if !indented {
+			symbol = line
+			continue
+		}
+		p, ok := readProduction(symbol, written)
+		if !ok {
+			g.t.Fatalf(errGrammar, path, number+1, written)
+		}
+		g.productions[symbol] = append(g.productions[symbol], p)
+	}
 }
 
 func readProduction(symbol, line string) (*production, bool) {

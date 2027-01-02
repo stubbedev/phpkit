@@ -1,0 +1,47 @@
+result
+	3 | if (@{condition}) { return true; }\nreturn false;
+	2 | if (@{condition}) { return false; } else { return true; }
+	2 | if (@{condition}) {\n@{result}} else {\n@{statement*1-2}return @{expression};}
+	3 | foreach (@{array} as $item) { if (@{sought}) { return true; } }\nreturn false;
+	3 | foreach (@{array} as $at => $item) { if (@{sought}) { return false; } }\nreturn true;
+	2 | foreach (@{array} as $item) { if (@{sought}) { return $item; } }\nreturn null;
+	2 | foreach (@{array} as $at => $item) { if (@{sought}) { return $at; } }\nreturn null;
+	2 | if (@{condition}) {\n@{statement*4-6}}
+
+sought
+	3 | $item @{comparison} @{literal}
+	3 | @{variable} @{comparison} $item
+	2 | @{test}($item)
+	2 | @{condition} && $item
+	1 | @{expression} === $item
+
+statement
+	6 | @{variable} = @{condition} ? true : false;
+	6 | @{variable} = @{condition} ? false : true;
+	4 | if (@{condition}) { @{variable} = true; } else { @2 = false; }
+	6 | @{variable} = !(@{variable} @{comparison} @{variable});
+	6 | @{variable} = !!@{variable};
+	4 | @{variable} = !!(@{condition});
+	6 | @{variable} = (@{condition}) @{equality} @{truth};
+	4 | @{variable} = @{truth} @{equality} @{variable};
+	8 deep | if (@{condition}) {\n    if (@{condition}) {\n@{statement*1-2}    }\n}
+	6 | @{variable} = isset(@{place}) ? @2 : @{expression};
+	4 | @{variable} = @{variable} === null ? @{expression} : @2;
+	6 | if (!isset(@{place})) { @1 = @{expression}; }
+	4 | if (@{variable} === null) { @1 = @{expression}; }
+	4 | @{place} = @1 ?? @{expression};
+	6 | @{variable} = @{variable} ? @2 : @{expression};
+	3 | $maybe = $b ? null : new Mid;\n@{variable} = $maybe !== null ? $maybe->k : null;
+	3 | $maybe = $b ? new Far : null;\n@{variable} = $maybe === null ? null : $maybe->twice()->k;
+	3 | $maybe = $b ? $j : null;\nif ($maybe !== null) { $maybe->twice(); }
+	4 loop | if (@{condition}) { continue; } else { @{variable} = @{expression}; }
+
+equality
+	1 | ===
+	1 | !==
+	1 | ==
+	1 | !=
+
+truth
+	1 | true
+	1 | false
