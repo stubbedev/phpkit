@@ -448,7 +448,7 @@ func (r routeFiles) path(f *phpfile.File, x ast.Expr) naming.Written {
 	if x.IsNil() {
 		return naming.Written{Computed: true}
 	}
-	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.StringValue(filepath.ToSlash(f.Name)), Functions: r.functions})
+	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.FileValue(f.Name), Functions: r.functions})
 	if path, ok := in.Eval(x).Text(); ok {
 		return naming.Whole(path)
 	}

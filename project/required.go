@@ -88,7 +88,7 @@ func (r *requiring) follow(file string) error {
 }
 
 func (r *requiring) options(file string) consteval.Options {
-	return consteval.Options{File: consteval.StringValue(file), Functions: consteval.Builtins(consteval.OSHost(), r.version), Constant: r.constant, IndexRule: consteval.IndexRuleFor(r.version)}
+	return consteval.Options{File: consteval.FileValue(file), Functions: consteval.Builtins(consteval.OSHost(), r.version), Constant: r.constant, IndexRule: consteval.IndexRuleFor(r.version)}
 }
 
 func (r *requiring) constant(name names.Resolved) (consteval.Value, bool) {

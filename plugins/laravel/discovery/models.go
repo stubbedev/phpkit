@@ -169,7 +169,7 @@ type Model struct {
 }
 
 func ModelOf(f *phpfile.File, decl symbols.ClassDecl, version token.Version) (Model, bool) {
-	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.StringValue(f.Name), IndexRule: consteval.IndexRuleFor(version)})
+	in := consteval.New(f.Src, f.Names, consteval.Options{File: consteval.FileValue(f.Name), IndexRule: consteval.IndexRuleFor(version)})
 	r := modelReader{f: f, in: &in}
 	var m Model
 	found := false

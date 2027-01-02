@@ -30,7 +30,7 @@ type Take func(e ast.Expr, eval *consteval.Evaluator) bool
 
 // Run follows the file from its start.
 func (s *Script) Run(version token.Version, take Take) {
-	eval := consteval.New(s.File.Src, s.File.Names, consteval.Options{File: consteval.StringValue(s.File.Path), IndexRule: consteval.IndexRuleFor(version), Member: s.member})
+	eval := consteval.New(s.File.Src, s.File.Names, consteval.Options{File: consteval.FileValue(s.File.Path), IndexRule: consteval.IndexRuleFor(version), Member: s.member})
 	s.within(s.File.Tree.Program().Node(), &eval, take)
 }
 

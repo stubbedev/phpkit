@@ -50,7 +50,7 @@ func (r Runner) parsePHP(path, src string) (config, error) {
 		return config{}, err
 	}
 	resolved := names.Resolve(tree, src)
-	options := consteval.Options{File: consteval.StringValue(path), IndexRule: consteval.IndexRuleFor(r.Project.Version)}
+	options := consteval.Options{File: consteval.FileValue(path), IndexRule: consteval.IndexRuleFor(r.Project.Version)}
 	b := builder{src: src, names: resolved, eval: consteval.New(src, resolved, options), held: map[string]*object{}}
 	for statement := range tree.Program().TopLevel() {
 		switch statement.Kind() {

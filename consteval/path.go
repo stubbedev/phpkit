@@ -2,10 +2,14 @@ package consteval
 
 import (
 	"path"
+	"path/filepath"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
 )
+
+// FileValue is the path of a file for Options.File, with slashes on every system, by which directories are told apart.
+func FileValue(path string) Value { return StringValue(filepath.ToSlash(path)) }
 
 var dirnameBuiltin = Strict(1, 2, func(args []Value) Value {
 	levels := int64(minDirnameLevels)
