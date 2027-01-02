@@ -13,6 +13,9 @@ func versionOf(info fs.FileInfo) (version, time.Time) {
 	if !ok {
 		return plainVersion(info)
 	}
-	changed := time.Unix(st.Ctim.Unix())
-	return version{uint64(info.Mode().Type()), uint64(st.Size), uint64(st.Mtim.Nano()), uint64(st.Ctim.Nano()), uint64(st.Dev), st.Ino}, changed //nolint:unconvert // the size of a device number is that of the platform
+	return versionOfStat(st, info.Mode().Type())
+}
+
+func versionOfStat(st *syscall.Stat_t, kind fs.FileMode) (version, time.Time) {
+	return version{uint64(kind), uint64(st.Size), uint64(st.Mtim.Nano()), uint64(st.Ctim.Nano()), uint64(st.Dev), st.Ino}, time.Unix(st.Ctim.Unix()) //nolint:unconvert // the size of a device number is that of the platform
 }

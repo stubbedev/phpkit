@@ -39,6 +39,7 @@ const (
 	longBefore  = "a file written long before it was read"
 	justBefore  = "a file written just before it was read"
 	afterwards  = "a file written after it was read"
+	linkedFile  = "linked.php"
 )
 
 // TestRecordings makes one change at a time after a project was recorded, and looks whether it is seen.
@@ -321,5 +322,17 @@ func TestMatchingBesideWhatChanges(t *testing.T) {
 	}
 	if !hostfs.Matches(want[0], filepath.Join(dir, fitsName)) || hostfs.Matches(want[0], filepath.Join(dir, otherFile)) || hostfs.Matches(want[0], filepath.Join(dir, subDir, fitsName)) {
 		t.Errorf(errChanges, fitting, want, fitsName)
+	}
+}
+
+// TestStatsOfARecord compares them for each kind of file there is, as a record may be made by one way and compared by the other.
+func TestStatsOfARecord(t *testing.T) {
+	dir := t.TempDir()
+	file, link, dangling := filepath.Join(dir, phpFile), filepath.Join(dir, linkedFile), filepath.Join(dir, missingFile)
+	if err := errors.Join(os.WriteFile(file, []byte(echoLine), 0o600), os.Symlink(file, link), os.Symlink(filepath.Join(dir, otherFile), dangling)); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{dir, file, link, dangling, filepath.Join(dir, otherFile), filepath.Join(file, otherFile), os.DevNull, string(filepath.Separator)} {
+		hostfs.StatsAsOS(t, path)
 	}
 }

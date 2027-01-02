@@ -428,25 +428,59 @@ type found struct {
 }
 
 func look(fsys fs.FS, path string, asked Accesses) (now found) {
-	name := Name(path)
 	var is version
 	var target string
+	at := stat
 	if asked.Has(Look) {
-		if link, err := fs.Lstat(fsys, name); err == nil && link.Mode()&fs.ModeSymlink != 0 {
-			target, _ = fs.ReadLink(fsys, name)
-			now.there = true
-		}
+		at = lstat
 	}
-	info, err := fs.Stat(fsys, name)
+	info, err := at(fsys, path)
+	if err == nil && info.kind&fs.ModeSymlink != 0 {
+		target, _ = fs.ReadLink(fsys, Name(path))
+		now.there = true
+		info, err = stat(fsys, path)
+	}
 	if err == nil {
 		now.there = true
-		is.kind = uint64(info.Mode().Type())
+		is.kind = uint64(info.kind)
 		if asked.Content() || asked.Has(List) {
-			is, now.latest = versionOf(info)
+			is, now.latest = info.version, info.latest
 		}
 	}
 	now.stamp = lexer.StampOf(memory.BorrowString(memory.BorrowValueBytes(&is)) + target).Hash
 	return now
+}
+
+// fileInfo is what a record takes of an fs.FileInfo.
+type fileInfo struct {
+	kind fs.FileMode
+	version
+	latest time.Time
+}
+
+func infoOf(info fs.FileInfo, err error) (fileInfo, error) {
+	if err != nil {
+		return fileInfo{}, err
+	}
+	is, latest := versionOf(info)
+	return fileInfo{info.Mode().Type(), is, latest}, nil
+}
+
+// lstat is infoOf a path itself, and stat of where that leads.
+func lstat(fsys fs.FS, path string) (fileInfo, error) {
+	name := Name(path)
+	if _, is := fsys.(host); is && fs.ValidPath(name) {
+		return hostLstat(path)
+	}
+	return infoOf(fs.Lstat(fsys, name))
+}
+
+func stat(fsys fs.FS, path string) (fileInfo, error) {
+	name := Name(path)
+	if _, is := fsys.(host); is && fs.ValidPath(name) {
+		return hostStat(path)
+	}
+	return infoOf(fs.Stat(fsys, name))
 }
 
 // version tells one version of a file from all others.
