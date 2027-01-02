@@ -515,6 +515,8 @@ conditionalparams.php:36:29 invalid-argument argument $type of Agreed\shown expe
 conditionalparams.php:37:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
 conditionalparams.php:38:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 conditionalparams.php:40:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+conditionalselfout.php:17:11 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Conditionalselfout\Items<int|string, int> given
+conditionalselfout.php:19:11 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Conditionalselfout\Items<string, int> given
 constantkeys.php:5:15 missing-iterable-value-type Agreed\Constantkeys\K::$p type with no value type in iterable type array
 constantkeys.php:5:65 missing-property-type property Agreed\Constantkeys\K::$ps has no type
 constantkeys.php:10:2 missing-parameter-type Agreed\Constantkeys\K::f has parameter $m with no type
@@ -912,6 +914,7 @@ finallystates.php:13:134 invalid-argument argument $type of Agreed\shown expects
 finallystates.php:14:149 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2|6|7 given
 finallystates.php:15:136 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
 finallystates.php:15:157 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
+functionnames.php:19:19 invalid-argument argument $by of Agreed\Functionnames\Rows::called expects (callable(int): mixed)|int, 'sort' given
 genericcallables.php:72:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<int, list<string>> given
 genericcallables.php:73:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<string, Agreed\Genericcallables\Items<int, float>> given
 genericcallables.php:74:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<string, Agreed\Genericcallables\Items<int, int>> given

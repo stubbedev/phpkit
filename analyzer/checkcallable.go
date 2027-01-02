@@ -30,6 +30,15 @@ func (a *Analyzer) nameAccepted(declared, atom, given types.Type) (acceptance, b
 	return best, true
 }
 
+// acceptsPlainly tells whether a type has the name of a function for what it is without the function.
+func (a *Analyzer) acceptsPlainly(declared, name types.Type) bool {
+	if name.IsNil() {
+		return false
+	}
+	others := a.filter(declared, func(d types.Type) bool { return !holdsCallable(d) })
+	return others.Kind() != types.KindNever && a.accepts(others, name) == acceptsAll
+}
+
 func (a *Analyzer) nameAcceptedByEach(parts, atom, given types.Type) acceptance {
 	least := acceptsAll
 	for part := range parts.Elems() {

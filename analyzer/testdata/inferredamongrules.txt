@@ -288,7 +288,6 @@ loose:
 + callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7&callable given
 + callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7&callable, string} given
 + closuresignatures.php:42:9 redundant-condition $signature instanceof \Closure is always true
-+ ruledoutunknowns.php:29:16 invalid-argument argument $string of strlen expects string, mixed given
 + voidresults.php:13:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
 + voidresults.php:16:5 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
 + voidresults.php:17:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead

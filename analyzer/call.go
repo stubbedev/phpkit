@@ -87,9 +87,11 @@ type parameter struct {
 }
 
 type callee struct {
-	subject  subject
-	params   []parameter
-	returns  types.Type
+	subject subject
+	params  []parameter
+	returns types.Type
+	// selfOut is what the call leaves of the object that it is made on.
+	selfOut  types.Type
 	receiver types.Type
 	class    codex.Class
 	callable types.Type
@@ -1013,6 +1015,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 		a.resolvableReturn(c, returns, binds, at)
 	}
+	if !c.selfOut.IsNil() {
+		a.receiverOut = a.expand(a.bind(a.conditionals(c.selfOut, c, matched, binds), binds, c))
+	}
 	a.literalSearched(c, matched)
 	a.swappedArguments(c, matched, at)
 	a.checkFilter(c, matched)
@@ -1036,6 +1041,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				want = a.conditionals(want, c, matched, binds)
 			}
 			want = a.bindArgument(want, binds, c)
+			if a.acceptsPlainly(want, m.named) {
+				m.arg.typ, m.named = m.named, types.Type{}
+			}
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, position: m.position, types: [2]types.Type{want, m.arg.typ}}
 			if a.unresolvable(m.param.typ, want, matched) {
 				issue.Code = UnresolvableArgument
@@ -2645,7 +2653,11 @@ func (a *Analyzer) closureOfMethod(d declared) types.Type {
 	c := callee{receiver: d.receiver, class: d.class, callable: a.firstClass()}
 	m := d.look.Member()
 	spec := types.CallableSpec{Form: types.Closure, Static: m.Flags()&symbols.Static != 0, Purity: documentedPurity(m), NoDiscard: m.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}}
-	return a.callableFrom(spec, a.lookupParams(d.class, d.look), a.expand(a.bind(a.memberType(d.look), nil, c)))
+	returns := a.expand(a.bind(a.memberType(d.look), nil, c))
+	if m.NumParams() == 0 {
+		returns = a.methodReturn(Call{Kind: d.kind, Callee: Callee{Class: d.class.Name(), Name: d.look.Name()}, Receiver: d.receiver, Returns: returns}, d.class, nil, d.at)
+	}
+	return a.callableFrom(spec, a.lookupParams(d.class, d.look), returns)
 }
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
@@ -4589,7 +4601,7 @@ func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access
 		}
 		a.methodAccess(k, look, x.at)
 		a.memberUsed(k, look, x.at)
-		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true}), true
+		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, at: x.at, ok: true}), true
 	}
 	of := accessOf(k, receiver, x.name)
 	if m, ok := a.extensionCalled(of); ok {
@@ -4616,7 +4628,7 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	a.inferredCalled(look, params, args, at)
 	returns, loose := a.returnedBy(d)
 	c := callee{
-		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: returns, member: look.Member(),
+		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: returns, selfOut: look.SelfOut(a.arena), member: look.Member(),
 		receiver: receiver, class: k, extra: takesExtra(look.Member()), loose: loose, filled: a.returnsFilled(d),
 	}
 	defer a.dropBinds(len(a.keptBinds))
@@ -4624,9 +4636,6 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	a.failingArguments(d, c, args, at)
 	a.receiverRequired(c, look, binds, at)
 	call := Call{Kind: kind, Callee: Callee{Class: k.Name(), Name: look.Name()}, Receiver: receiver, Returns: t}
-	if out := look.SelfOut(a.arena); !out.IsNil() {
-		a.receiverOut = a.expand(a.bind(out, binds, c))
-	}
 	a.selfOutHooks(call, k, args, at)
 	if !a.receiverOut.IsNil() && isThisType(c.returns) {
 		call.Returns = a.receiverOut

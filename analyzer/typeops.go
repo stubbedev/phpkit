@@ -801,18 +801,31 @@ func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
 		return false
 	}
 	for i := range min(declared.Len(), given.Len()) {
-		if omittable(declared.At(i)) && !omittable(given.At(i)) || a.accepts(given.At(i).ParamType(), declared.At(i).ParamType()) == acceptsNone {
+		if omittable(declared.At(i)) && !omittable(given.At(i)) || !a.maybePassed(given.At(i).ParamType(), declared.At(i).ParamType()) {
 			return false
 		}
 	}
 	return true
 }
 
+// maybePassed tells whether what a callable is called with may be of the type of its parameter, as an
+// object of a class may be one of a class below it.
+func (a *Analyzer) maybePassed(param, passed types.Type) bool {
+	return a.accepts(param, passed) != acceptsNone || a.check.Contains(a.expand(passed), a.expand(param))
+}
+
 // ruledOutOfMixed tells whether a test left nothing of an unknown value that is declared, as
 // is_string() does where it fails.
 func (a *Analyzer) ruledOutOfMixed(declared, mixed types.Type) bool {
 	subtracted := mixed.Subtracted()
-	return !subtracted.IsNil() && a.check.Contains(subtracted, a.expand(declared))
+	return !subtracted.IsNil() && a.check.Contains(subtracted, a.expand(declared)) && !a.mayBecomeText(declared, subtracted)
+}
+
+// mayBecomeText tells whether only objects are left of an unknown value, as after a method call on it,
+// which may be of a class that PHP turns into text.
+func (a *Analyzer) mayBecomeText(declared, subtracted types.Type) bool {
+	return !a.strictTypes && a.anyOf(declared, isPlainString) &&
+		a.check.Contains(subtracted, a.arena.Int()) && !a.check.Contains(subtracted, a.arena.Object())
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {
