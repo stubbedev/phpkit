@@ -5,6 +5,8 @@ import (
 	"testing"
 )
 
+const errLooks = "%s: %+v %v, want %+v %v"
+
 // StatsAsOS looks whether what a record takes of a path of the host is what package os tells of it.
 func StatsAsOS(t *testing.T, abs string) {
 	t.Helper()
@@ -15,7 +17,7 @@ func StatsAsOS(t *testing.T, abs string) {
 		got, err := way.host(abs)
 		want, wantErr := infoOf(way.os(OS(), Name(abs)))
 		if (err == nil) != (wantErr == nil) || !got.latest.Equal(want.latest) || got.kind != want.kind || got.version != want.version {
-			t.Errorf("%s: %+v %v, want %+v %v", abs, got, err, want, wantErr)
+			t.Errorf(errLooks, abs, got, err, want, wantErr)
 		}
 	}
 }
