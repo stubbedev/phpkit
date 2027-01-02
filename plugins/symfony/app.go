@@ -4,7 +4,6 @@ import (
 	"errors"
 	"io/fs"
 	"path/filepath"
-	"strings"
 
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/plugins"
@@ -15,7 +14,7 @@ import (
 
 const (
 	cacheDir         = "var/cache/dev"
-	containerSuffix  = "Container.xml"
+	containerFiles   = "*Container.xml"
 	servicesYAML     = "config/services.yaml"
 	aliasOptionalTag = "?"
 )
@@ -104,15 +103,12 @@ func (app *App) readConfig(p plugins.Project, aliases map[string]string) error {
 }
 
 func compiledContainer(fsys fs.FS, dir string) (string, error) {
-	entries, err := fs.ReadDir(fsys, hostfs.Name(dir))
-	if errors.Is(err, fs.ErrNotExist) {
-		return token.TextNone, nil
-	}
+	entries, err := hostfs.Matching(fsys, dir, containerFiles)
 	if err != nil {
-		return token.TextNone, hostfs.ReadError(dir, err)
+		return token.TextNone, err
 	}
 	for _, e := range entries {
-		if !e.IsDir() && strings.HasSuffix(e.Name(), containerSuffix) {
+		if !e.IsDir() {
 			return filepath.Join(dir, e.Name()), nil
 		}
 	}

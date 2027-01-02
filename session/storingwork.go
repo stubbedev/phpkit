@@ -122,6 +122,7 @@ type work struct {
 	passed   passedWork
 	seen     []uint32
 	lookedUp []uint32
+	matched  []uint32
 	made     []storedMade
 	facts    []storedFact
 	graph    graphWork
@@ -173,6 +174,7 @@ func (w *work) store(s *storing) {
 	w.passed.store(s)
 	store(s, w.seen)
 	store(s, w.lookedUp)
+	store(s, w.matched)
 	store(s, w.made)
 	store(s, w.facts)
 	g := &w.graph
@@ -391,8 +393,8 @@ func (g *Graph) work() *work {
 		w.answers[1] = append(w.answers[1], storedAnswer{names.number(of.Class), names.number(of.Property), word(of.Is)})
 	}
 	w.sums = storedSumsOf(&told.SumsUp, names)
-	seen, lookedUp := s.seen.sorted()
-	w.read, w.seen, w.lookedUp = names.numbers(told.BodiesRead), names.numbers(seen), names.numbers(lookedUp)
+	seen, lookedUp, matched := s.seen.sorted()
+	w.read, w.seen, w.lookedUp, w.matched = names.numbers(told.BodiesRead), names.numbers(seen), names.numbers(lookedUp), names.numbers(matched)
 	sums := s.seen.sums()
 	for _, path := range slices.Sorted(maps.Keys(sums)) {
 		w.made = append(w.made, storedMade{sum: sums[path], path: names.number(path)})

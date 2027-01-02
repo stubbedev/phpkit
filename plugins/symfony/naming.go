@@ -2,7 +2,6 @@ package symfony
 
 import (
 	"html"
-	"io/fs"
 	"path/filepath"
 	"strings"
 
@@ -129,9 +128,10 @@ func names(p plugins.Project) (naming.Names, error) {
 			naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, translations, yamlExtension, ymlExtension), Read: inYAML(func(doc yaml.Node, add naming.Add) { messages(token.TextNone, doc, add) })},
 			naming.Files{Kind: naming.Translation, List: naming.Listing(fsys, translations, xliffExtension, xliffLongExtension), Read: xliffSources},
 			naming.Files{Kind: naming.Environment, List: func() ([]string, error) {
-				found, err := fs.Glob(fsys, hostfs.Name(filepath.Join(root, plugins.EnvironmentFiles)))
-				for i, path := range found {
-					found[i] = filepath.Join(root, filepath.Base(path))
+				entries, err := hostfs.Matching(fsys, root, plugins.EnvironmentFiles)
+				found := make([]string, len(entries))
+				for i, entry := range entries {
+					found[i] = filepath.Join(root, entry.Name())
 				}
 				return found, err
 			}, Read: naming.Variables},

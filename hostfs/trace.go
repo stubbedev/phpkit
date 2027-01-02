@@ -14,6 +14,9 @@ const (
 	Look
 	// List is for the names in a directory.
 	List
+	// Match is for the names in a directory that fit a pattern. The path is that of the directory with the pattern in it, as
+	// Matches takes it, and not one of a file.
+	Match
 )
 
 // Accesses is a set of the ways that something was asked for.
@@ -26,6 +29,9 @@ func (a Accesses) Has(by Access) bool { return a&by.Alone() != 0 }
 
 // Content tells whether what is in the file was asked for.
 func (a Accesses) Content() bool { return a.Has(Read) || a.Has(Skim) }
+
+// OfPath tells whether something was asked of the path itself, and not only for names in a directory.
+func (a Accesses) OfPath() bool { return a&^(List.Alone()|Match.Alone()) != 0 }
 
 // Asked is called with each path that something is asked of, also where there is nothing. Several goroutines may call it
 // at the same time, and the path is only valid during the call.

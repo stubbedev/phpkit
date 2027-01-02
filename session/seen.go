@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"iter"
 	"maps"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -18,6 +19,8 @@ type seen struct {
 	lock sync.Mutex
 	// paths are those of which more was asked than whether they are there, which is all that was asked of those looked up.
 	paths, lookedUp map[string]struct{}
+	// matched are those of names that were asked for by a pattern, as hostfs.Matches takes them.
+	matched map[string]struct{}
 	// skimmed are those that somebody only looked into, also where another one read them.
 	skimmed hostfs.ByPath[skimmed]
 	// plugins are the names of those that tell what they find in a file, and have a bit in skimmed by their place.
@@ -127,8 +130,11 @@ func (s *seen) note(path string, by hostfs.Access) {
 		return
 	}
 	of := &s.paths
-	if by == hostfs.Look {
+	switch by {
+	case hostfs.Look:
 		of = &s.lookedUp
+	case hostfs.Match:
+		of = &s.matched
 	}
 	if _, known := (*of)[path]; known {
 		return
@@ -160,8 +166,8 @@ func (s *seen) sums() map[string]uint64 {
 	return sums
 }
 
-// restsOn tells whether something may be another with what is at a path now. If there is a file as before, that only goes for
-// what asked for more than whether it is there.
+// restsOn tells whether something may be another with what is at a path now. If that is as before but for
+// its content, or for the names in it, this only goes for what asked for more than whether it is there.
 func (s *seen) restsOn(path string, asBefore bool) bool {
 	s.lock.Lock()
 	defer s.lock.Unlock()
@@ -169,7 +175,25 @@ func (s *seen) restsOn(path string, asBefore bool) bool {
 	if !known && !asBefore {
 		_, known = s.lookedUp[path]
 	}
+	if !known {
+		_, known = s.matched[path]
+	}
 	return known
+}
+
+// restsOnNameOf tells whether something may be another where a path came or went, by the names in its directory.
+func (s *seen) restsOnNameOf(path string) bool {
+	if s.restsOn(filepath.Dir(path), false) {
+		return true
+	}
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	for asked := range s.matched {
+		if hostfs.Matches(asked, path) {
+			return true
+		}
+	}
+	return false
 }
 
 // passed gives the files in which nothing was of interest to anybody, sorted. Key gives that of a path.
@@ -192,9 +216,9 @@ func (s *seen) passed(key func(path string) string) []string {
 	return passed
 }
 
-// sorted gives the paths, and those that were looked up, sorted.
-func (s *seen) sorted() (paths, lookedUp []string) {
+// sorted gives the paths, those that were looked up, and those of names that were asked for by a pattern, sorted.
+func (s *seen) sorted() (paths, lookedUp, matched []string) {
 	s.lock.Lock()
 	defer s.lock.Unlock()
-	return slices.Sorted(maps.Keys(s.paths)), slices.Sorted(maps.Keys(s.lookedUp))
+	return slices.Sorted(maps.Keys(s.paths)), slices.Sorted(maps.Keys(s.lookedUp)), slices.Sorted(maps.Keys(s.matched))
 }

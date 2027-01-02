@@ -32,11 +32,11 @@ type Reopened struct {
 }
 
 // Reopen opens a project that Graph.Store or Session.Store wrote, and has it take in that something is another now at the paths, as
-// composer.Changes gives them. Only what rests on that is read again. The project and its graph answer as those that Open
+// hostfs.Since.Changed gives them, and of these the relisted, as Relisted does. Only what rests on that is read again. The project and its graph answer as those that Open
 // gives, and refer to data, which has to begin at a multiple of 8 bytes, may be read-only, and must stay as it is. The
 // identity is that of the state, and the plugins and the configuration have to be those that it was made with. The error is
 // ErrNotStored for a state as that of OpenStored is, which has to be as it was written for this too, and ErrOutdated for a project that has to be opened anew.
-func Reopen(data []byte, identity string, changed []string, root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Reopened, error) {
+func Reopen(data []byte, identity string, changed, relisted []string, root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Reopened, error) {
 	of, err := stateOf(data, identity)
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func Reopen(data []byte, identity string, changed []string, root project.Root, c
 	}
 	s, g := opened.session, r.of
 	g.ofSession(s)
-	stale, err := r.reopen(opened, changed)
+	stale, err := r.reopen(opened, changed, relisted)
 	if err != nil {
 		return nil, err
 	}
@@ -140,13 +140,13 @@ func (s *state) reopening(known *restoring, version token.Version) (*reopening, 
 }
 
 // reopen has the session and the graph know what the state does, and tells what of that is no more as it was.
-func (r *reopening) reopen(opened *opening, changed []string) (*stale, error) {
+func (r *reopening) reopen(opened *opening, changed, relisted []string) (*stale, error) {
 	s := opened.session
 	var declaring sync.WaitGroup
 	declaring.Go(func() { r.files.give(s.index, s.codebase) })
 	r.files.find()
 	r.bodies(s, r.files)
-	stale, err := opened.stale(s, r.files, changed)
+	stale, err := opened.stale(s, r.files, changed, relisted)
 	if err == nil && !maps.Equal(r.made, s.seen.sums()) {
 		err = ErrOutdated
 	}
@@ -243,7 +243,7 @@ func (r *reopening) bodies(s *Session, files *restoredFiles) {
 	}
 	r.codeNames(s.names)
 	r.passed(s.renders)
-	for _, by := range [...]hostfs.Access{hostfs.Read, hostfs.Look} {
+	for _, by := range [...]hostfs.Access{hostfs.Read, hostfs.Look, hostfs.Match} {
 		for _, path := range r.texts(restore[uint32](r.more)) {
 			s.seen.note(path, by)
 		}
@@ -342,7 +342,7 @@ func (s *stale) read(fsys fs.FS) ([]plugins.Source, error) {
 
 // stale tells which files are to be read again. The session has those of the state. What changed has to be one of them, one
 // that came or went, or a directory that only names some, and none that anything but their code was made of.
-func (o *opening) stale(s *Session, files *restoredFiles, changed []string) (*stale, error) {
+func (o *opening) stale(s *Session, files *restoredFiles, changed, relisted []string) (*stale, error) {
 	out, there, others := &stale{}, make([]bool, len(files.all)), map[string]struct{}{}
 	for _, path := range o.added.sources {
 		at, before := files.ofProject(hostfs.Key(path))
@@ -372,8 +372,9 @@ func (o *opening) stale(s *Session, files *restoredFiles, changed []string) (*st
 		key := hostfs.Key(s.index.Physical(path))
 		at, before := files.ofProject(key)
 		_, is := others[key]
+		onlyNames := slices.Contains(relisted, path)
 		is = is || before && there[at]
-		if s.seen.restsOn(path, before && is) {
+		if s.seen.restsOn(path, before && is || onlyNames) {
 			return nil, ErrOutdated
 		}
 		_, analysed := s.at[key]
@@ -382,7 +383,7 @@ func (o *opening) stale(s *Session, files *restoredFiles, changed []string) (*st
 			return nil, ErrOutdated
 		case before && is:
 			out.changed = append(out.changed, path)
-		case !before && !is && !hostfs.IsDir(o.fsys, path):
+		case !before && !is && !onlyNames && !hostfs.IsDir(o.fsys, path):
 			return nil, ErrOutdated
 		}
 	}

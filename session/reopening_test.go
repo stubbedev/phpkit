@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	memory "github.com/stubbedev/memory-go"
 
@@ -83,7 +84,12 @@ const (
 	bundlesFile          = "bundles.php"
 	autoloadFile         = "autoload_psr4.php"
 	errOpened            = "changed %v: %v were read"
-	errListed            = "changed %v: the directory was listed: %t"
+	namedProject         = "../plugins/symfony/testdata/named"
+	scratchDir           = "scratch"
+	// settle is longer than files that were written may still count as changing.
+	settle     = 60 * time.Millisecond
+	errTakenIn = "after %s: %v"
+	errListed  = "changed %v: the directory was listed: %t"
 )
 
 // reopening keeps a project on the disk while files of it change.
@@ -161,7 +167,7 @@ func (r *reopening) opened() *memory.ConstFile {
 func (r *reopening) unasked() {
 	r.Helper()
 	data := r.opened()
-	made, err := session.Reopen(data.Bytes(), storedIdentity, nil, r.root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+	made, err := session.Reopen(data.Bytes(), storedIdentity, nil, nil, r.root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
 	if err != nil {
 		r.Fatal(err)
 	}
@@ -231,7 +237,7 @@ func (r *reopening) changed(what string, paths ...string) (again string) {
 		r.Fatal(what, err)
 	}
 	r.runOn(what, paths, want)
-	made, err := session.Reopen(data.Bytes(), storedIdentity, paths, r.root, cfg, all.Plugins()...)
+	made, err := session.Reopen(data.Bytes(), storedIdentity, paths, nil, r.root, cfg, all.Plugins()...)
 	if errors.Is(err, session.ErrOutdated) {
 		r.outdated++
 		r.store(fresh, graph)
@@ -452,13 +458,55 @@ func TestReopenedProjectsKnowTheirFiles(t *testing.T) {
 	}{{nil, false}, {[]string{edited}, false}, {[]string{dir, edited}, true}} {
 		root, listed := r.root, false
 		root.Host.FS = hostfs.Trace(root.Host.FS, func(path string, by hostfs.Access) { listed = listed || path == dir && by == hostfs.List })
-		made, err := session.Reopen(data, storedIdentity, c.changed, root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
+		made, err := session.Reopen(data, storedIdentity, c.changed, nil, root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if listed != c.lists || slices.Contains(made.Session.Files(), added) != c.lists {
 			t.Errorf(errListed, c.changed, listed)
 		}
+	}
+}
+
+// TestReopenedProjectsTakeInNames adds to the directory of a project what nothing of it rests on, and removes it, which the kept project takes in.
+func TestReopenedProjectsTakeInNames(t *testing.T) {
+	r := reopeningCopy(t, namedProject)
+	time.Sleep(settle)
+	recording := hostfs.Record(r.root.Host.FS)
+	root := r.root
+	root.Host.FS = recording.FS()
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	s, err := session.Open(root, cfg, all.Plugins()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.found(s)
+	r.store(s, s.Graph())
+	scratch := filepath.Join(r.root.Dir, scratchDir)
+	for _, c := range []struct {
+		name string
+		do   func() error
+	}{
+		{editAdds + scratchDir, func() error { return os.Mkdir(scratch, 0o755) }},
+		{editRemoves + scratchDir, func() error { return os.Remove(scratch) }},
+	} {
+		record := recording.Encode()
+		if err := c.do(); err != nil {
+			t.Fatal(err)
+		}
+		since, known := hostfs.Compare(r.root.Host.FS, record)
+		if !known || len(since.Changed()) == 0 {
+			t.Fatalf(errTakenIn, c.name, since)
+		}
+		recording = hostfs.Record(r.root.Host.FS)
+		recording.GoOn(since)
+		root.Host.FS = recording.FS()
+		data := r.opened()
+		made, err := session.Reopen(data.Bytes(), storedIdentity, since.Changed(), since.Relisted(), root, cfg, all.Plugins()...)
+		if err != nil {
+			t.Fatalf(errTakenIn, c.name, err)
+		}
+		r.store(made.Session, made.Graph)
 	}
 }
 
@@ -504,7 +552,7 @@ func TestReopenedProjectsReadWhatChanged(t *testing.T) {
 						opened = append(opened, path)
 					}
 				}}
-				if _, err := session.Reopen(data, storedIdentity, changed, root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...); err != nil {
+				if _, err := session.Reopen(data, storedIdentity, changed, nil, root, analyzer.Configure(analyzer.MaxLevel), all.Plugins()...); err != nil {
 					t.Fatal(err)
 				}
 				slices.Sort(opened)

@@ -3,7 +3,6 @@ package session
 import (
 	"fmt"
 	"maps"
-	"path/filepath"
 	"sync/atomic"
 
 	"github.com/stubbedev/phpkit/composer"
@@ -65,7 +64,7 @@ func (s *Session) Outdated(changed []string) (bool, error) {
 		if err != nil {
 			return false, err
 		}
-		if s.seen.restsOn(path, before && there) || before != there && s.seen.restsOn(filepath.Dir(path), false) {
+		if s.seen.restsOn(path, before && there) || before != there && s.seen.restsOnNameOf(path) {
 			return true, nil
 		}
 		if before != there {

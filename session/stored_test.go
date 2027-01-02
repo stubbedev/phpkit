@@ -119,7 +119,7 @@ func TestProjectsAreStoredWhileTheyAnswer(t *testing.T) {
 		if err := <-stored; err != nil {
 			t.Fatal(err)
 		}
-		if _, err := session.Reopen(state.Bytes(), storedIdentity, nil, root, cfg, all.Plugins()...); err != nil {
+		if _, err := session.Reopen(state.Bytes(), storedIdentity, nil, nil, root, cfg, all.Plugins()...); err != nil {
 			t.Error(err)
 		}
 	})
@@ -137,7 +137,7 @@ func TestStoredStatesAreRefused(t *testing.T) {
 	}
 	refused := func(state []byte, identity, what string) {
 		t.Helper()
-		if _, err := session.Reopen(state, identity, nil, root, analyzer.Configure(analyzer.DefaultLevel)); !errors.Is(err, session.ErrNotStored) {
+		if _, err := session.Reopen(state, identity, nil, nil, root, analyzer.Configure(analyzer.DefaultLevel)); !errors.Is(err, session.ErrNotStored) {
 			t.Errorf(errStoredTaken, what, err)
 		}
 		if _, err := opened(root, state, identity); !errors.Is(err, session.ErrNotStored) {

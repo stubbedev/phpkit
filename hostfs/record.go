@@ -39,10 +39,12 @@ type Recording struct {
 	ended bool
 }
 
-// asking is how something was asked for, and when that was first, after the recording began.
+// asking is how something was asked for, and when that was first, after the recording began. For a Match it has the answer just
+// before that, so what comes after it is found changed.
 type asking struct {
-	how Accesses
-	at  time.Duration
+	how     Accesses
+	at      time.Duration
+	matched uint64
 }
 
 const (
@@ -57,11 +59,13 @@ const (
 
 // recorded is a path that so many bytes of the texts are, how it was asked for, and what was there. What was missing has
 // in place of that the number of the record of the directory that it was missing in. These directories come first and
-// were not asked for: that one of them changed only tells to look for what was missing, as does one that was changing. A directory that was listed has
-// the names in it too, as it has another stamp whenever something in it is written anew.
+// were not asked for: that one of them changed only tells to look for what was missing, as does one that was changing. A
+// directory that was listed has the names in it too, as it has another stamp whenever something in it is written anew, and what
+// it is apart from them. The stamp of a Match is of the names that fit.
 type recorded struct {
 	stamp  uint64
 	names  uint64
+	itself uint64
 	length uint32
 	asked  Accesses
 }
@@ -94,6 +98,9 @@ func (r *Recording) note(path string, by Access) {
 	of, again := r.asked.Of(path)
 	if !again {
 		of.at = time.Since(r.began)
+	}
+	if by == Match && !of.how.Has(Match) {
+		of.matched = matchesNow(r.fsys, path)
 	}
 	of.how |= by.Alone()
 }
@@ -174,18 +181,28 @@ type entry struct {
 	is     recorded
 	stands bool
 	at     time.Duration
+	// asked tells that the stamp is that of a Match which was asked for.
+	asked bool
 }
 
 // look records what is at the path now.
 func (r *Recording) look(e *entry) {
 	how := e.is.asked & ways
+	if how.Has(Match) {
+		if !e.asked {
+			e.is.stamp = matchesNow(r.fsys, e.path)
+		}
+		e.is = recorded{stamp: e.is.stamp, length: uint32(len(e.path)), asked: how}
+		return
+	}
 	now := look(r.fsys, e.path, how)
 	if !now.there {
 		how |= missing
 	}
 	e.is = recorded{stamp: now.stamp, length: uint32(len(e.path)), asked: how}
 	if how.Has(List) {
-		e.is.names = namesIn(r.fsys, e.path, how)
+		e.is.itself = itself(r.fsys, e.path)
+		e.is.names = namesIn(r.fsys, e.path)
 	}
 	if r.changedAfter(e.at, now.latest) {
 		e.is.asked |= moving
@@ -249,6 +266,8 @@ type standing uint8
 
 const (
 	changed standing = iota
+	// relisted is of a directory of which nothing that was asked is another but the names in it.
+	relisted
 	// unchanged is of what has another stamp but tells the same to who asked.
 	unchanged
 	untouched
@@ -273,11 +292,21 @@ func Compare(fsys fs.FS, record []byte) (since *Since, known bool) {
 	return since, true
 }
 
-// Changed gives what is not as it was recorded, sorted: files with another content, directories with other names in them,
-// and what is there now or is gone.
-func (s *Since) Changed() (paths []string) {
+// Changed gives what is not as it was recorded, sorted: files with another content, directories with other names in them, the
+// paths of a Match that gives others, and what is there now or is gone.
+func (s *Since) Changed() []string {
+	return s.those(func(is standing) bool { return is == changed || is == relisted })
+}
+
+// Relisted gives those of Changed that are directories of which only the names in them are others, so that whoever asked what is
+// at the path itself is told the same. One that came or went is among them if nobody asked that.
+func (s *Since) Relisted() []string {
+	return s.those(func(is standing) bool { return is == relisted })
+}
+
+func (s *Since) those(wanted func(standing) bool) (paths []string) {
 	for i, is := range s.is {
-		if is == changed {
+		if wanted(is) {
 			paths = append(paths, strings.Clone(s.paths[s.directories+i]))
 		}
 	}
@@ -295,13 +324,16 @@ func (s *Since) with(asked *ByPath[asking]) []entry {
 			met[place] = true
 			e.stands, e.at = e.stands && of.how&^e.is.asked == 0, of.at
 			e.is.asked |= of.how
+			if of.how.Has(Match) && !e.stands {
+				e.is.stamp, e.asked = of.matched, true
+			}
 		}
 		entries = append(entries, e)
 	}
 	for place, known := range met {
 		if !known {
 			path, of := asked.At(place)
-			entries = append(entries, entry{path: path, is: recorded{asked: of.how}, at: of.at})
+			entries = append(entries, entry{path: path, is: recorded{stamp: of.matched, asked: of.how}, at: of.at, asked: of.how.Has(Match)})
 		}
 	}
 	slices.SortFunc(entries, func(a, b entry) int { return strings.Compare(a.path, b.path) })
@@ -332,8 +364,18 @@ func recordsOf(record []byte) (records []recorded, paths []string, directories i
 // standing compares what is at the path with what was. Same tells which of the directories are as they were that things were
 // missing in.
 func (r recorded) standing(fsys fs.FS, path string, same []bool) standing {
-	if r.asked&moving != 0 {
+	if r.asked.Has(Match) {
+		if matchesNow(fsys, path) == r.stamp {
+			return untouched
+		}
 		return changed
+	}
+	otherwise := changed
+	if !(r.asked & ways).OfPath() {
+		otherwise = relisted
+	}
+	if r.asked&moving != 0 {
+		return otherwise
 	}
 	gone := r.asked&missing != 0
 	if gone && same[r.stamp] {
@@ -342,24 +384,36 @@ func (r recorded) standing(fsys fs.FS, path string, same []bool) standing {
 	now := look(fsys, path, r.asked)
 	switch {
 	case gone != !now.there:
-		return changed
+		return otherwise
 	case gone:
 		return unchanged
 	case now.stamp == r.stamp:
 		return untouched
-	case r.asked.Has(List) && !r.asked.Has(Read) && namesIn(fsys, path, r.asked) == r.names:
+	case !r.asked.Has(List) || r.asked.Has(Read):
+		return changed
+	case itself(fsys, path) != r.itself:
+		return otherwise
+	case namesIn(fsys, path) == r.names:
 		return unchanged
 	}
-	return changed
+	return relisted
 }
 
+// itself tells what is at a path, and where a link leads, from all others, whatever the names in a directory are.
+func itself(fsys fs.FS, path string) uint64 { return look(fsys, path, Look.Alone()).stamp }
+
 // namesIn tells a directory with some names in it, and what these are, from all others.
-func namesIn(fsys fs.FS, dir string, asked Accesses) uint64 {
+func namesIn(fsys fs.FS, dir string) uint64 {
 	entries, err := fs.ReadDir(fsys, Name(dir))
 	if err != nil {
 		return 0
 	}
-	names := binary.LittleEndian.AppendUint64(nil, look(fsys, dir, asked&^(1<<List)).stamp)
+	return stampOfEntries(entries)
+}
+
+// stampOfEntries tells some names, and what these are, from all others.
+func stampOfEntries(entries []fs.DirEntry) uint64 {
+	var names []byte
 	for _, entry := range entries {
 		names = binary.LittleEndian.AppendUint32(append(names, entry.Name()...), uint32(entry.Type()))
 	}

@@ -25,10 +25,15 @@ const (
 	asRecorded  = "as recorded"
 	stranger    = "a file nobody asked for beside one that was missing"
 	nowThere    = "a file that was missing"
+	fitting     = "a file whose name fits a pattern"
+	fitsNames   = "fits*"
+	fitsName    = "fits.php"
 	rewritten   = "a file rewritten with its old time and size"
 	replaced    = "a file replaced by another"
 	listedMore  = "a file more in a listed directory"
 	removedFile = "a file less"
+	removedDir  = "a listed directory less"
+	fileInstead = "a file in place of a directory"
 	linkedElse  = "a link to something else"
 	savedAnew   = "a file replaced by its next version"
 	longBefore  = "a file written long before it was read"
@@ -48,10 +53,13 @@ func TestRecordings(t *testing.T) {
 		do   func(t *testing.T, at func(names ...string) string)
 		// changed are the paths that are others then.
 		changed [][]string
+		// relisted are those of them in which only the names are others.
+		relisted [][]string
 	}{
-		{asRecorded, func(*testing.T, func(...string) string) {}, nil},
-		{stranger, func(t *testing.T, at func(...string) string) { write(t, at(otherFile), echoLine) }, nil},
-		{nowThere, func(t *testing.T, at func(...string) string) { write(t, at(missingFile), echoLine) }, [][]string{{missingFile}}},
+		{asRecorded, func(*testing.T, func(...string) string) {}, nil, nil},
+		{stranger, func(t *testing.T, at func(...string) string) { write(t, at(otherFile), echoLine) }, nil, nil},
+		{fitting, func(t *testing.T, at func(...string) string) { write(t, at(fitsName), echoLine) }, [][]string{{fitsNames}}, nil},
+		{nowThere, func(t *testing.T, at func(...string) string) { write(t, at(missingFile), echoLine) }, [][]string{{missingFile}}, nil},
 		{rewritten, func(t *testing.T, at func(...string) string) {
 			was, err := os.Stat(at(subDir, phpFile))
 			if err != nil {
@@ -61,25 +69,36 @@ func TestRecordings(t *testing.T) {
 			if err := os.Chtimes(at(subDir, phpFile), was.ModTime(), was.ModTime()); err != nil {
 				t.Fatal(err)
 			}
-		}, [][]string{{subDir, phpFile}}},
+		}, [][]string{{subDir, phpFile}}, nil},
 		{replaced, func(t *testing.T, at func(...string) string) {
 			write(t, at(otherFile), echoLine)
 			if err := os.Rename(at(otherFile), at(subDir, phpFile)); err != nil {
 				t.Fatal(err)
 			}
-		}, [][]string{{subDir, phpFile}}},
+		}, [][]string{{subDir, phpFile}}, nil},
 		{savedAnew, func(t *testing.T, at func(...string) string) {
 			write(t, at(subDir, otherFile), otherLine)
 			if err := os.Rename(at(subDir, otherFile), at(subDir, phpFile)); err != nil {
 				t.Fatal(err)
 			}
-		}, [][]string{{subDir, phpFile}}},
-		{listedMore, func(t *testing.T, at func(...string) string) { write(t, at(subDir, otherFile), echoLine) }, [][]string{{subDir}}},
+		}, [][]string{{subDir, phpFile}}, nil},
+		{listedMore, func(t *testing.T, at func(...string) string) { write(t, at(subDir, otherFile), echoLine) }, [][]string{{subDir}}, [][]string{{subDir}}},
 		{removedFile, func(t *testing.T, at func(...string) string) {
 			if err := os.Remove(at(subDir, phpFile)); err != nil {
 				t.Fatal(err)
 			}
-		}, [][]string{{subDir}, {subDir, phpFile}}},
+		}, [][]string{{subDir}, {subDir, phpFile}}, [][]string{{subDir}}},
+		{removedDir, func(t *testing.T, at func(...string) string) {
+			if err := os.Remove(at(skippedDir)); err != nil {
+				t.Fatal(err)
+			}
+		}, [][]string{{skippedDir}}, [][]string{{skippedDir}}},
+		{fileInstead, func(t *testing.T, at func(...string) string) {
+			if err := os.RemoveAll(at(subDir)); err != nil {
+				t.Fatal(err)
+			}
+			write(t, at(subDir), echoLine)
+		}, [][]string{{subDir}, {subDir, phpFile}, {linkName}}, nil},
 		{linkedElse, func(t *testing.T, at func(...string) string) {
 			if err := os.Remove(at(linkName)); err != nil {
 				t.Fatal(err)
@@ -87,7 +106,7 @@ func TestRecordings(t *testing.T) {
 			if err := os.Symlink(at(skippedDir), at(linkName)); err != nil {
 				t.Skip(err)
 			}
-		}, [][]string{{linkName}}},
+		}, [][]string{{linkName}}, nil},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -119,6 +138,9 @@ func TestRecordings(t *testing.T) {
 				t.Fatal(err)
 			}
 			hostfs.IsDir(fsys, at(linkName))
+			if found, err := hostfs.Matching(fsys, dir, fitsNames); len(found) > 0 || err != nil {
+				t.Fatal(found, err)
+			}
 			record := recording.Encode()
 			// One that goes on from a record is of the same.
 			later := hostfs.Record(hostfs.OS())
@@ -127,7 +149,7 @@ func TestRecordings(t *testing.T) {
 				t.Error(errGoesOn)
 			}
 			read, looked, listed := hostfs.Read.Alone(), hostfs.Look.Alone(), hostfs.List.Alone()
-			asked := map[string]hostfs.Accesses{at(missingFile): read, at(subDir, phpFile): read, at(linkName): looked, dir: looked, at(subDir): looked | listed, at(skippedDir): listed}
+			asked := map[string]hostfs.Accesses{at(missingFile): read, at(subDir, phpFile): read, at(linkName): looked, dir: looked, at(fitsNames): hostfs.Match.Alone(), at(subDir): looked | listed, at(skippedDir): listed}
 			for _, of := range []*hostfs.Recording{recording, later} {
 				if got := maps.Collect(of.Asked()); !maps.Equal(got, asked) {
 					t.Errorf(errAsked, got, asked)
@@ -145,11 +167,17 @@ func TestRecordings(t *testing.T) {
 			if !bytes.Equal(later.Encode(), record) {
 				t.Error(errGoesOn)
 			}
-			var want []string
-			for _, names := range c.changed {
-				want = append(want, at(names...))
+			paths := func(all [][]string) (paths []string) {
+				for _, names := range all {
+					paths = append(paths, at(names...))
+				}
+				return paths
 			}
+			want := paths(c.changed)
 			since := compared(t, record)
+			if relisted := since.Relisted(); !slices.Equal(relisted, paths(c.relisted)) {
+				t.Errorf(errChanges, c.name, relisted, c.relisted)
+			}
 			if changed := since.Changed(); !slices.Equal(changed, want) {
 				t.Errorf(errChanges, c.name, changed, want)
 			}
@@ -273,5 +301,25 @@ func TestRecordingWhileItChanges(t *testing.T) {
 				t.Errorf(errChanges, c.name, changed, []string{})
 			}
 		})
+	}
+}
+
+// TestMatchingBesideWhatChanges has a file with a fitting name come right after the names were asked for. Who asked does not know
+// of it, so it is found changed.
+func TestMatchingBesideWhatChanges(t *testing.T) {
+	dir := t.TempDir()
+	recording := hostfs.Record(hostfs.OS())
+	if _, err := hostfs.Matching(recording.FS(), dir, fitsNames); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, fitsName), []byte(echoLine), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{filepath.Join(dir, fitsNames)}
+	if changed := compared(t, recording.Encode()).Changed(); !slices.Equal(changed, want) {
+		t.Errorf(errChanges, fitting, changed, want)
+	}
+	if !hostfs.Matches(want[0], filepath.Join(dir, fitsName)) || hostfs.Matches(want[0], filepath.Join(dir, otherFile)) || hostfs.Matches(want[0], filepath.Join(dir, subDir, fitsName)) {
+		t.Errorf(errChanges, fitting, want, fitsName)
 	}
 }
