@@ -22,19 +22,24 @@ const (
 	titleInlineCall     = "Inline the call"
 )
 
-func (w *work) inlineVariable() {
-	v, _ := innermost[ast.Variable](w.chain)
-	if v.IsNil() {
+// inlineVariable starts from the assignment to a variable or from any other place of it.
+func (w *work) inlineVariable(from ast.Node) {
+	v := from
+	if assign, ok := ast.As[ast.Assign](from); ok {
+		v = assign.Target().Node()
+	}
+	f, ok := functionOf(w.chain)
+	if !ok || v.Kind() != ast.KindVariable {
 		return
 	}
 	name := w.text(v.Span())
-	f, ok := functionOf(w.to(v.Node()))
-	if !ok || name == nameThis || w.opaque(f.node) {
+	of, unnamed := w.inside(f.node)
+	places := of[name]
+	if name == nameThis || unnamed {
 		return
 	}
-	places := w.variables(f.node)[name]
 	at := slices.IndexFunc(places, w.writesTo)
-	if at < 0 || slices.ContainsFunc(places[at+1:], w.writesTo) || len(places) < 2 {
+	if at < 0 || from.ID() != v.ID() && places[at].ID() != v.ID() || slices.ContainsFunc(places[at+1:], w.writesTo) || len(places) < 2 {
 		return
 	}
 	chain := w.to(places[at])
@@ -53,7 +58,7 @@ func (w *work) inlineVariable() {
 		return
 	}
 	reads := places[1:]
-	if !w.readOnly(name, value, reads) || !isLiteral(value) && !w.next(list, stmt, reads) || w.destroyed(value) {
+	if !w.readOnly(value, reads) || !isLiteral(value) && !w.next(list, stmt, reads) || w.destroyed(value) {
 		return
 	}
 	removed := phpedit.Lines(w.seen.Src, stmt.Span())
@@ -71,20 +76,19 @@ func (w *work) inlineVariable() {
 		}
 		edits = append(edits, ast.TextEdit{Span: read.Span(), Text: text})
 	}
-	w.offer(Inline, titleInlineVariable, ast.Span{}, edits...)
+	w.offer(titleInlineVariable, ast.Span{Start: stmt.Span().Start, End: max(stmt.Span().End, reads[len(reads)-1].Span().End)}, ast.Span{}, edits...)
 }
 
 // readOnly tells whether every place that reads a variable has the value of one expression.
-func (w *work) readOnly(name string, value ast.Expr, reads []ast.Node) bool {
+func (w *work) readOnly(value ast.Expr, reads []ast.Node) bool {
 	sure := 0
-	for r := range w.seen.VariableReads() {
-		if token.TextVariablePrefix+r.Name != name || !slices.ContainsFunc(reads, func(n ast.Node) bool { return n.ID() == r.Node }) {
-			continue
+	for _, n := range reads {
+		for _, r := range w.readsAt(n.ID()) {
+			if r.Shared || r.Unnamed || len(r.By) != 1 || r.By[0] != value.ID() {
+				return false
+			}
+			sure++
 		}
-		if r.Shared || r.Unnamed || len(r.By) != 1 || r.By[0] != value.ID() {
-			return false
-		}
-		sure++
 	}
 	return sure == len(reads)
 }
@@ -137,38 +141,21 @@ func (w *work) standsIn(of ast.Node, text string, value ast.Expr) (string, bool)
 	return parenthesized(text), true
 }
 
-// called gives what a call at the place runs, when that is only one function of the project.
-func (w *work) called() (call ast.Node, declared analyzer.Declared, ok bool) {
-	for _, call = range slices.Backward(w.chain) {
-		var name ast.Span
-		switch call.Kind() {
-		case ast.KindCall:
-			name = ast.Narrow[ast.Call](call).Callee().Span()
-		case ast.KindMethodCall:
-			if ast.Narrow[ast.MethodCall](call).Nullsafe() {
-				return call, declared, false
-			}
-			name = ast.Narrow[ast.MethodCall](call).Name().Span()
-		case ast.KindStaticCall:
-			name = ast.Narrow[ast.StaticCall](call).Name().Span()
-		default:
-			continue
-		}
-		if !name.Covers(w.at) {
-			return call, declared, false
-		}
-		uses := slices.DeleteFunc(slices.Clone(w.seen.Uses(call.ID())), func(u analyzer.Use) bool { return u.Kind == analyzer.UseRelease })
-		if len(uses) != 1 || !uses[0].Known() || uses[0].Kind != analyzer.UseCall {
-			return call, declared, false
-		}
-		declared, ok = uses[0].Declared(w.in)
-		return call, declared, ok && declared.Member.File() != nil
+// called gives what a call runs, when that is only one function of the project.
+func (w *work) called(call ast.Node) (declared analyzer.Declared, ok bool) {
+	if c, is := ast.As[ast.MethodCall](call); is && c.Nullsafe() {
+		return declared, false
 	}
-	return call, declared, false
+	uses := slices.DeleteFunc(slices.Clone(w.seen.Uses(call.ID())), func(u analyzer.Use) bool { return u.Kind == analyzer.UseRelease })
+	if len(uses) != 1 || !uses[0].Known() || uses[0].Kind != analyzer.UseCall {
+		return declared, false
+	}
+	declared, ok = uses[0].Declared(w.in)
+	return declared, ok && declared.Member.File() != nil
 }
 
-func (w *work) inlineCall() {
-	call, of, ok := w.called()
+func (w *work) inlineCall(call ast.Node) {
+	of, ok := w.called(call)
 	if !ok || !w.settled(call, of) || !slices.Contains(w.s.Files(), of.Member.File().Path()) {
 		return
 	}
@@ -212,7 +199,7 @@ func (w *work) inlineCall() {
 	if (!delimited(parent, e) || loose(value)) && (!phpedit.Alone(value) || value.Parenthesized()) {
 		text = parenthesized(text)
 	}
-	w.offer(Inline, titleInlineCall, ast.Span{}, ast.TextEdit{Span: call.Span(), Text: text})
+	w.offer(titleInlineCall, call.Span(), ast.Span{}, ast.TextEdit{Span: call.Span(), Text: text})
 }
 
 // declarationAt gives the function or method that is declared at a place.

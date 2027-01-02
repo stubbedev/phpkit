@@ -2,7 +2,6 @@ package refactor_test
 
 import (
 	"fmt"
-	"io/fs"
 	"maps"
 	"os"
 	"os/exec"
@@ -348,16 +347,7 @@ func TestRefactorings(t *testing.T) {
 // TestRefactoringsOfCorpus asks for the refactorings of all code that the analyzer is tested
 // with, at some of its places.
 func TestRefactoringsOfCorpus(t *testing.T) {
-	var files []string
-	err := filepath.WalkDir(corpus, func(path string, d fs.DirEntry, err error) error {
-		if err == nil && filepath.Ext(path) == phpFiles {
-			files = append(files, path)
-		}
-		return err
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	files := corpusFiles(t)
 	for shard := range shards {
 		t.Run(strconv.Itoa(shard), func(t *testing.T) {
 			t.Parallel()

@@ -17,7 +17,7 @@ const (
 )
 
 // pullUp moves a method or a constant to the class that the class around it extends.
-func (w *work) pullUp() {
+func (w *work) pullUp(n ast.Node) {
 	k, _, ok := w.class()
 	if !ok || k.Decl().Kind() != symbols.Class {
 		return
@@ -30,12 +30,12 @@ func (w *work) pullUp() {
 	var modifiers ast.Nodes[ast.Modifier]
 	var kind symbols.MemberKind
 	var name ast.Span
-	if m, _ := innermost[ast.Method](w.chain); !m.IsNil() {
+	if m, ok := ast.As[ast.Method](n); ok {
 		member, modifiers, kind, name = m.Node(), m.Modifiers(), symbols.Method, m.Name().Span()
 		if m.Attrs().Len() > 0 || m.Body().IsNil() {
 			return
 		}
-	} else if c, _ := innermost[ast.ClassConst](w.chain); !c.IsNil() && c.Items().Len() == 1 {
+	} else if c, ok := ast.As[ast.ClassConst](n); ok && c.Items().Len() == 1 {
 		member, modifiers, kind, name = c.Node(), c.Modifiers(), symbols.Constant, c.Items().At(0).Name().Span()
 		if c.Attrs().Len() > 0 {
 			return
@@ -44,7 +44,7 @@ func (w *work) pullUp() {
 		return
 	}
 	word := w.text(name)
-	if !name.Covers(w.at) || strings.HasPrefix(word, token.TextMagicPrefix) || !w.fits(parent, k, kind, word) || !w.usable(member, parent) {
+	if strings.HasPrefix(word, token.TextMagicPrefix) || !w.fits(parent, k, kind, word) || !w.usable(member, parent) {
 		return
 	}
 	path := parent.Decl().File().Path()
@@ -84,7 +84,7 @@ func (w *work) pullUp() {
 	}
 	edits := map[string]ast.TextEdits{w.path: {phpedit.Removal(removed)}}
 	edits[path] = append(edits[path], ast.TextEdit{Span: ast.Span{Start: uint32(len(body)), End: end}, Text: between + was + text + token.TextNewline + outer})
-	w.found = append(w.found, Refactoring{Kind: MoveCode, Title: fmt.Sprintf(titlePullUp, parent.Name()), Edits: edits})
+	w.found = append(w.found, w.made(fmt.Sprintf(titlePullUp, parent.Name()), from, ast.Span{}, edits))
 }
 
 // fits tells whether no class at or below the parent has a member of the name but one, or

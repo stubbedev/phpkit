@@ -53,7 +53,7 @@ func (w *work) selected() (ast.Expr, bool) {
 	return e, true
 }
 
-func (w *work) extractVariable() {
+func (w *work) extractVariable(ast.Node) {
 	e, ok := w.selected()
 	if !ok {
 		return
@@ -84,7 +84,7 @@ func (w *work) extractVariable() {
 		phpedit.Insertion(stmt, written+assigned+value+statementEnds+token.TextNewline+phpedit.Indentation(w.seen.Src, stmt)),
 		{Span: e.Span(), Text: written},
 	}
-	w.offer(Extract, titleVariable, placed(edits, 0, len(token.TextVariablePrefix), len(name)), edits...)
+	w.offer(titleVariable, e.Span(), placed(edits, 0, len(token.TextVariablePrefix), len(name)), edits...)
 }
 
 // beforeTag gives where the docblock before a statement starts if it is about a variable of it.
@@ -122,7 +122,7 @@ func (w *work) class() (k codex.Class, decl ast.Node, ok bool) {
 	return k, decl, false
 }
 
-func (w *work) extractConstant() {
+func (w *work) extractConstant(ast.Node) {
 	e, ok := w.selected()
 	if !ok || !isLiteral(e) || strings.HasPrefix(w.text(e.Span()), token.TextHeredocStart) {
 		return
@@ -159,7 +159,7 @@ func (w *work) extractConstant() {
 		return strings.HasPrefix(line, private+token.TextConst)
 	})
 	edits := ast.TextEdits{opening, {Span: e.Span(), Text: token.TextSelf + token.TextDoubleColon + name}}
-	w.offer(Extract, titleConstant, placed(edits, 0, at+len(before), len(name)), edits...)
+	w.offer(titleConstant, e.Span(), placed(edits, 0, at+len(before), len(name)), edits...)
 }
 
 // constantName makes a name of the words in a literal.
@@ -405,7 +405,7 @@ func (w *work) native(of ...types.Type) string {
 	return token.TextNone
 }
 
-func (w *work) extractMethod() {
+func (w *work) extractMethod(ast.Node) {
 	chain, list, from, to, ok := w.selectedStatements()
 	if !ok || w.beforeTag(w.at.Start) != w.at.Start {
 		return
@@ -486,7 +486,7 @@ func (w *work) extractMethod() {
 	head := token.TextNewline + token.TextNewline + phpedit.Indented(sig.doc, outer) + outer + before
 	text := head + name + parenthesized(strings.Join(sig.params, phpedit.And)) + sig.result + token.TextNewline + outer + leftBrace + token.TextNewline + outer + phpedit.Step + body + token.TextNewline + outer + rightBrace
 	edits := ast.TextEdits{{Span: w.at, Text: call}, phpedit.Insertion(f.node.Span().End, text)}
-	w.offer(Extract, title, placed(edits, 1, len(head), len(name)), edits...)
+	w.offer(title, w.at, placed(edits, 1, len(head), len(name)), edits...)
 }
 
 func hasModifier(modifiers ast.Nodes[ast.Modifier], kind token.Kind) bool {
@@ -647,9 +647,9 @@ func (w *work) enforcedAt(name string) (of []types.Type) {
 	return nil
 }
 
-func (w *work) extractInterface() {
+func (w *work) extractInterface(ast.Node) {
 	k, decl, ok := w.class()
-	if !ok || !k.Decl().NameSpan().Covers(w.at) || k.Decl().Kind() != symbols.Class && k.Decl().Kind() != symbols.Enum {
+	if !ok || k.Decl().Kind() != symbols.Class && k.Decl().Kind() != symbols.Enum {
 		return
 	}
 	short := lexer.LastSegment(k.Name())
@@ -703,11 +703,9 @@ func (w *work) extractInterface() {
 	file.WriteString(token.TextInterface + phpedit.Space + name + opensBody + methods.String() + closesBody)
 	at, text := w.implementing(decl, name)
 	edits := ast.TextEdits{phpedit.Insertion(at, text)}
-	w.found = append(w.found, Refactoring{
-		Kind: Extract, Title: titleInterface, Edits: map[string]ast.TextEdits{w.path: edits},
-		Files: map[string]string{filepath.Join(filepath.Dir(w.path), name+phpExtension): file.String()},
-		Name:  placed(edits, 0, len(text)-len(name), len(name)),
-	})
+	made := w.made(titleInterface, k.Decl().NameSpan(), placed(edits, 0, len(text)-len(name), len(name)), map[string]ast.TextEdits{w.path: edits})
+	made.Files = map[string]string{filepath.Join(filepath.Dir(w.path), name+phpExtension): file.String()}
+	w.found = append(w.found, made)
 }
 
 const strictTypes = "declare(strict_types=1);\n\n"

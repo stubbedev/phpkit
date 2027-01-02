@@ -1,0 +1,16 @@
+src/Expressions.php: 1
+  src/Expressions.php:62: "function " becomes "fn"
+  src/Expressions.php:62: " use ($by)" becomes ""
+  src/Expressions.php:62: " {\n            return " becomes " => "
+  src/Expressions.php:63: ";\n        }" becomes ""
+  src/Expressions.php:65: "function " becomes "fn"
+  src/Expressions.php:65: " {\n            return " becomes " => "
+  src/Expressions.php:66: ";\n        }" becomes ""
+src/Statements.php: 1
+  src/Statements.php:60: "switch ($level) {\n            case Level::Low:\n                return 'low';\n            case Level::Middle:\n            case Level::High:\n                return 'more';\n            default:\n                throw new \\LogicException('none');\n        }" becomes "return match ($level) {\n            Level::Low => 'low',\n            Level::Middle, Level::High => 'more',\n            default => throw new \\LogicException('none'),\n        };"
+  src/Statements.php:73: "switch ($code) {\n            case 1:\n                $text = 'one';\n                break;\n            case 2:\n            case 3:\n                $text = 'few';\n                break;\n            default:\n                $text = 'many';\n        }" becomes "$text = match ($code) {\n            1 => 'one',\n            2, 3 => 'few',\n            default => 'many',\n        };"
+src/Tricky.php: 1
+  src/Tricky.php:183: "function " becomes "fn"
+  src/Tricky.php:183: " use ($n)" becomes ""
+  src/Tricky.php:183: " {\n            return " becomes " => "
+  src/Tricky.php:184: ";\n        }" becomes ""

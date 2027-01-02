@@ -27,12 +27,10 @@ const (
 	defaultNull = " = null"
 )
 
-func (w *work) toArrow() {
-	c, i := innermost[ast.Closure](w.chain)
-	if c.IsNil() || w.seen.Tree.Version < token.PHP74 || c.Body().Stmts().Len() != 1 {
-		return
-	}
-	if f, ok := functionOf(w.chain); ok && f.node.ID() != c.ID() {
+func (w *work) toArrow(n ast.Node) {
+	c := ast.Narrow[ast.Closure](n)
+	parent := w.chain[len(w.chain)-2]
+	if w.seen.Tree.Version < token.PHP74 || c.Body().Stmts().Len() != 1 || parent.Kind() == ast.KindExprStmt {
 		return
 	}
 	result, ok := ast.As[ast.Return](c.Body().Stmts().At(0))
@@ -76,16 +74,16 @@ func (w *work) toArrow() {
 		edits = append(edits, phpedit.Removal(ast.Span{Start: params, End: closes}))
 	}
 	edits = append(edits, ast.TextEdit{Span: ast.Span{Start: uint32(len(before)), End: value.OuterSpan().Start}, Text: arrow}, phpedit.Removal(tail))
-	if parent := w.chain[i-1]; !delimited(parent, c.Expr()) {
+	if !delimited(parent, c.Expr()) {
 		edits = append(edits, phpedit.Insertion(c.Span().Start, token.TextLeftParen), phpedit.Insertion(c.Span().End, token.TextRightParen))
 	}
-	w.offer(Rewrite, titleArrow, ast.Span{}, edits...)
+	w.offer(titleArrow, c.Span(), ast.Span{}, edits...)
 }
 
 // tokenIn gives where the first token of a kind in a place starts, or -1.
 func (w *work) tokenIn(kind token.Kind, at ast.Span) int {
-	for _, t := range lexer.Lex(w.seen.Src, w.seen.Tree.Version) {
-		if t.Kind == kind && t.Start >= at.Start && t.Start < at.End {
+	for _, t := range w.tokensIn(at) {
+		if t.Kind == kind {
 			return int(t.Start)
 		}
 	}
@@ -94,12 +92,9 @@ func (w *work) tokenIn(kind token.Kind, at ast.Span) int {
 
 // closing gives where the parameters of a closure end, with their parenthesis.
 func (w *work) closing(c ast.Closure) uint32 {
-	tokens := lexer.Lex(w.seen.Src, w.seen.Tree.Version)
+	tokens := w.tokensIn(c.Span())
 	started := false
 	for i, t := range tokens {
-		if t.Start < c.Span().Start {
-			continue
-		}
 		started = started || t.Kind == token.Function
 		if started && t.Kind == token.LeftParen {
 			return tokens[lexer.MatchingClose(tokens, i)].Start + 1
@@ -115,12 +110,9 @@ type arm struct {
 	other bool
 }
 
-func (w *work) toMatch() {
-	s, _ := innermost[ast.Switch](w.chain)
-	if s.IsNil() || w.seen.Tree.Version < token.PHP80 {
-		return
-	}
-	if first := s.Cases(); first.Len() == 0 || w.at.Start > first.At(0).Span().Start {
+func (w *work) toMatch(n ast.Node) {
+	s := ast.Narrow[ast.Switch](n)
+	if w.seen.Tree.Version < token.PHP80 {
 		return
 	}
 	f, ok := functionOf(w.chain)
@@ -190,7 +182,7 @@ func (w *work) toMatch() {
 		out.WriteString(outer + phpedit.Step + cond + arrow + a.text + commaEnds)
 	}
 	out.WriteString(outer + rightBrace + statementEnds)
-	w.offer(Rewrite, titleMatch, ast.Span{}, ast.TextEdit{Span: s.Span(), Text: out.String()})
+	w.offer(titleMatch, s.Span(), ast.Span{}, ast.TextEdit{Span: s.Span(), Text: out.String()})
 }
 
 const commaEnds = ",\n"
@@ -266,8 +258,9 @@ func (w *work) sameAs(subject, cond ast.Expr) bool {
 	return true
 }
 
-func (w *work) promote() {
-	method, _ := innermost[ast.Method](w.chain)
+// promote starts from a constructor, or from one of the properties that it sets.
+func (w *work) promote(n ast.Node) {
+	method, _ := ast.As[ast.Method](n)
 	k, decl, ok := w.class()
 	if !ok || w.seen.Tree.Version < token.PHP80 {
 		return
@@ -276,8 +269,8 @@ func (w *work) promote() {
 	if !is {
 		return
 	}
-	property, _ := innermost[ast.Property](w.chain)
-	if method.IsNil() && property.IsNil() || !method.IsNil() && !strings.EqualFold(w.text(method.Name().Span()), token.TextConstructor) {
+	property, _ := ast.As[ast.Property](n)
+	if !method.IsNil() && !strings.EqualFold(w.text(method.Name().Span()), token.TextConstructor) {
 		return
 	}
 	properties := map[string]ast.Property{}
@@ -350,7 +343,7 @@ func (w *work) promote() {
 		}
 	}
 	if slices.Equal(before, after) {
-		w.offer(Rewrite, titlePromote, ast.Span{}, edits...)
+		w.offer(titlePromote, method.Span(), ast.Span{}, edits...)
 	}
 }
 
@@ -416,27 +409,20 @@ func (w *work) promotes(k codex.Class, p ast.Property, param ast.Param, construc
 }
 
 // toNative declares the type that only a docblock gives a parameter, a result or a property.
-func (w *work) toNative() {
-	if p, i := innermost[ast.Param](w.chain); !p.IsNil() && i > 0 && p.Var().Span().Covers(w.at) {
-		w.nativeParameter(p, w.chain[i-1])
-		return
-	}
-	for _, n := range slices.Backward(w.chain) {
-		switch n.Kind() {
-		case ast.KindMethod:
-			if m := ast.Narrow[ast.Method](n); m.Name().Span().Covers(w.at) && m.ReturnType().IsNil() {
-				w.nativeResult(n, m.Name())
-			}
-			return
-		case ast.KindFunctionDecl:
-			if f := ast.Narrow[ast.FunctionDecl](n); f.Name().Span().Covers(w.at) && f.ReturnType().IsNil() {
-				w.nativeResult(n, f.Name())
-			}
-			return
-		case ast.KindProperty:
-			w.nativeProperty(ast.Narrow[ast.Property](n))
-			return
+func (w *work) toNative(n ast.Node) {
+	switch n.Kind() {
+	case ast.KindParam:
+		w.nativeParameter(ast.Narrow[ast.Param](n), w.chain[len(w.chain)-2])
+	case ast.KindMethod:
+		if m := ast.Narrow[ast.Method](n); m.ReturnType().IsNil() {
+			w.nativeResult(n, m.Name())
 		}
+	case ast.KindFunctionDecl:
+		if f := ast.Narrow[ast.FunctionDecl](n); f.ReturnType().IsNil() {
+			w.nativeResult(n, f.Name())
+		}
+	case ast.KindProperty:
+		w.nativeProperty(ast.Narrow[ast.Property](n))
 	}
 }
 
@@ -502,7 +488,7 @@ func (w *work) nativeParameter(p ast.Param, of ast.Node) {
 			at -= uint32(len(w.seen.Src[:at]) - len(strings.TrimRight(w.seen.Src[:at], byReference+spread+phpedit.Blanks)))
 			at = phpedit.After(w.seen.Src, ast.Span{Start: at, End: at}, phpedit.Blanks).End
 		}
-		w.offer(Rewrite, titleNative, ast.Span{}, phpedit.Insertion(at, text+phpedit.Space))
+		w.offer(titleNative, p.Var().Span(), ast.Span{}, phpedit.Insertion(at, text+phpedit.Space))
 	}
 }
 
@@ -536,7 +522,7 @@ func (w *work) nativeResult(n ast.Node, name ast.Identifier) {
 	if !strings.HasSuffix(head, token.TextRightParen) || ok && !w.holds(f, text) {
 		return
 	}
-	w.offer(Rewrite, titleNative, ast.Span{}, phpedit.Insertion(uint32(len(head)), typed+text))
+	w.offer(titleNative, name.Span(), ast.Span{}, phpedit.Insertion(uint32(len(head)), typed+text))
 }
 
 // holds tells whether PHP takes the code of a function with a type for its result.
@@ -565,7 +551,7 @@ var yielding = map[string]bool{lowerGenerator: true, lowerIterator: true, lowerT
 
 func (w *work) nativeProperty(p ast.Property) {
 	k, _, ok := w.class()
-	if !ok || p.Items().Len() != 1 || !p.Type().IsNil() || k.Decl().Kind() == symbols.Trait || !p.Items().At(0).Var().Span().Covers(w.at) || p.Hooks().Len() > 0 {
+	if !ok || p.Items().Len() != 1 || !p.Type().IsNil() || k.Decl().Kind() == symbols.Trait || p.Hooks().Len() > 0 {
 		return
 	}
 	item := p.Items().At(0)
@@ -602,5 +588,5 @@ func (w *work) nativeProperty(p ast.Property) {
 	case !types.NewChecker(w.in).Contains(doc, look.Member().Value()):
 		return
 	}
-	w.offer(Rewrite, titleNative, ast.Span{}, edits...)
+	w.offer(titleNative, at, ast.Span{}, edits...)
 }

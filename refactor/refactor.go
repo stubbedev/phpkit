@@ -7,6 +7,7 @@
 package refactor
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,6 +17,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/fixes"
 	"github.com/stubbedev/phpkit/internal/phpedit"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
@@ -50,13 +52,15 @@ var kindTexts = [kinds]string{Extract: textExtract, Inline: textInline, MoveCode
 
 func (k Kind) String() string { return kindTexts[k] }
 
-// Refactoring is one change that is offered. Edits are by the path of the file and Files are the
-// new ones with their source. Name is where the first file of the edits has the name that was made
-// up, once they are made, without a $: for somebody to give it a better one. It is empty when
-// there is none.
+// Refactoring is one change that is offered, by a rule and of the code in Span. Edits are by the
+// path of the file and Files are the new ones with their source. Name is where the first file of
+// the edits has the name that was made up, once they are made, without a $: for somebody to give it
+// a better one. It is empty when there is none.
 type Refactoring struct {
 	Kind  Kind
+	Rule  Rule
 	Title string
+	Span  ast.Span
 	Edits map[string]ast.TextEdits
 	Files map[string]string
 	Name  ast.Span
@@ -64,45 +68,132 @@ type Refactoring struct {
 
 // work is a question about one place of a file.
 type work struct {
-	s        *session.Session
-	in       session.Declarations
-	path     string
-	seen     session.Inspection
-	at       ast.Span
-	importer fixes.Importer
-	// chain are the nodes that the place lies in from the program down.
+	s    *session.Session
+	in   session.Declarations
+	path string
+	seen session.Inspection
+	at   ast.Span
+	// rule is the one that is looked for, of a kind, and chain are the nodes that the place lies in from the
+	// program down.
+	rule  Rule
+	kind  Kind
 	chain []ast.Node
 	found []Refactoring
+	once
+}
+
+// once is what several places of a file ask for, found when the first one does.
+type once struct {
+	tokens []lexer.Token
+	reads  []analyzer.VariableRead
+	// code is the function that names and unnamed are of: the places of its variables, and
+	// whether it may use them without their names.
+	code    ast.NodeID
+	names   map[string][]ast.Node
+	unnamed bool
 }
 
 // At gives what can be done with a place in a file, as the session found it there with Inspect or
 // InspectUses: the text that is selected, or an empty span for a cursor. In a template that is
 // nothing.
 func At(s *session.Session, path string, seen session.Inspection, span ast.Span) []Refactoring {
-	if seen.Tree.Template != nil || !seen.Tree.Clean() || span.End > uint32(len(seen.Src)) {
+	if !readable(seen) || span.End > uint32(len(seen.Src)) {
 		return nil
 	}
 	w := &work{s: s, path: path, seen: seen, at: trimmed(seen.Src, span)}
-	w.chain = w.chainOf(w.at)
+	chain := w.chainOf(w.at)
 	s.Read(func(in session.Declarations) {
 		w.in = in
-		w.importer = fixes.NewImporter(seen, w.at.Start)
-		if w.at.Start < w.at.End {
-			w.extractVariable()
-			w.extractConstant()
-			w.extractMethod()
-			return
+		for r := range rules {
+			is := &ruleTable[r]
+			w.rule, w.kind, w.chain = r, is.kind, chain
+			if is.selects == (w.at.Start < w.at.End) {
+				is.start(w)
+			}
 		}
-		w.extractInterface()
-		w.inlineVariable()
-		w.inlineCall()
-		w.pullUp()
-		w.promote()
-		w.toArrow()
-		w.toMatch()
-		w.toNative()
 	})
 	return w.found
+}
+
+func readable(seen session.Inspection) bool { return seen.Tree.Template == nil && seen.Tree.Clean() }
+
+// In gives all that some rules find in a part of a file, in the order of the code. Rules for what
+// somebody selects find nothing: they are for At. Of what overlaps Apart makes a choice, and what
+// one refactoring uncovers is for another call.
+func In(s *session.Session, path string, seen session.Inspection, within ast.Span, of RuleSet) []Refactoring {
+	if !readable(seen) {
+		return nil
+	}
+	l := looking{s: s, path: path, seen: seen, within: within}
+	asked := false
+	for r := range rules {
+		if of.Has(r) && !ruleTable[r].selects {
+			asked = true
+			for _, kind := range ruleTable[r].kinds {
+				l.by[kind] = append(l.by[kind], r)
+			}
+		}
+	}
+	if !asked {
+		return nil
+	}
+	l.each = l.visit
+	s.Read(func(in session.Declarations) {
+		l.in = in
+		l.visit(seen.Tree.Program().Node())
+	})
+	return l.found
+}
+
+// looking goes through a part of a file with the rules for each kind of node.
+type looking struct {
+	work
+	within ast.Span
+	by     [ast.NumKinds][]Rule
+	each   func(ast.Node)
+}
+
+func (l *looking) visit(n ast.Node) {
+	at := n.Span()
+	if at.End < l.within.Start || at.Start > l.within.End {
+		return
+	}
+	l.chain = append(l.chain, n)
+	for _, r := range l.by[n.Kind()] {
+		l.rule, l.kind, l.at = r, ruleTable[r].kind, ast.Span{Start: at.Start, End: at.Start}
+		before := len(l.found)
+		ruleTable[r].find(&l.work, n)
+		if len(l.found) > before && !l.within.Covers(l.found[before].Span) {
+			l.found = l.found[:before]
+		}
+	}
+	ast.Children(n, l.each)
+	l.chain = l.chain[:len(l.chain)-1]
+}
+
+// Apart gives those of some refactorings of a file that can be made together, the first ones
+// where two are about the same code.
+func Apart(found []Refactoring) []Refactoring {
+	var code phpedit.Taken
+	changed := map[string]*phpedit.Taken{}
+	return slices.DeleteFunc(slices.Clone(found), func(f Refactoring) bool {
+		if code.Overlaps(f.Span) {
+			return true
+		}
+		for path, edits := range f.Edits {
+			if changed[path] != nil && changed[path].Meets(edits) {
+				return true
+			}
+		}
+		code.Add(f.Span)
+		for path, edits := range f.Edits {
+			if changed[path] == nil {
+				changed[path] = &phpedit.Taken{}
+			}
+			changed[path].Edits(edits)
+		}
+		return false
+	})
 }
 
 func trimmed(src string, span ast.Span) ast.Span {
@@ -129,8 +220,12 @@ func (w *work) to(n ast.Node) []ast.Node {
 
 func (w *work) text(at ast.Span) string { return at.Text(w.seen.Src) }
 
-func (w *work) offer(kind Kind, title string, name ast.Span, edits ...ast.TextEdit) {
-	w.found = append(w.found, Refactoring{Kind: kind, Title: title, Edits: map[string]ast.TextEdits{w.path: edits}, Name: name})
+func (w *work) offer(title string, of, name ast.Span, edits ...ast.TextEdit) {
+	w.found = append(w.found, w.made(title, of, name, map[string]ast.TextEdits{w.path: edits}))
+}
+
+func (w *work) made(title string, of, name ast.Span, edits map[string]ast.TextEdits) Refactoring {
+	return Refactoring{Kind: w.kind, Rule: w.rule, Title: title, Span: of, Edits: edits, Name: name}
 }
 
 // placed gives where a part of the text of an edit is once all edits of a file are made.
@@ -142,16 +237,6 @@ func placed(edits ast.TextEdits, edit int, from, length int) ast.Span {
 		}
 	}
 	return ast.Span{Start: uint32(start), End: uint32(start + length)}
-}
-
-// innermost gives the last node of a kind in a chain.
-func innermost[T ast.View[T]](chain []ast.Node) (found T, at int) {
-	for i, node := range slices.Backward(chain) {
-		if n, ok := ast.As[T](node); ok {
-			return n, i
-		}
-	}
-	return found, -1
 }
 
 // function is code with variables of its own.
@@ -242,6 +327,39 @@ func (w *work) variables(code ast.Node) map[string][]ast.Node {
 		return true
 	})
 	return found
+}
+
+// inside gives the variables of a function by their name with the $, and whether it may use them
+// without.
+func (w *work) inside(f ast.Node) (places map[string][]ast.Node, unnamed bool) {
+	if w.code != f.ID() {
+		w.code, w.names, w.unnamed = f.ID(), w.variables(f), w.opaque(f)
+	}
+	return w.names, w.unnamed
+}
+
+// readsAt gives what a place reads, once for each code that may have set it.
+func (w *work) readsAt(n ast.NodeID) []analyzer.VariableRead {
+	if w.reads == nil {
+		w.reads = slices.SortedStableFunc(w.seen.VariableReads(), func(x, y analyzer.VariableRead) int { return cmp.Compare(x.Node, y.Node) })
+	}
+	at, _ := slices.BinarySearchFunc(w.reads, n, func(r analyzer.VariableRead, n ast.NodeID) int { return cmp.Compare(r.Node, n) })
+	end := at
+	for end < len(w.reads) && w.reads[end].Node == n {
+		end++
+	}
+	return w.reads[at:end]
+}
+
+// tokensIn gives the tokens of a place.
+func (w *work) tokensIn(at ast.Span) []lexer.Token {
+	if w.tokens == nil {
+		w.tokens = lexer.Lex(w.seen.Src, w.seen.Tree.Version)
+	}
+	starts := func(t lexer.Token, at uint32) int { return cmp.Compare(t.Start, at) }
+	from, _ := slices.BinarySearchFunc(w.tokens, at.Start, starts)
+	to, _ := slices.BinarySearchFunc(w.tokens, at.End, starts)
+	return w.tokens[from:to]
 }
 
 // free gives a name that is not taken, with a number if it has to.
@@ -496,5 +614,5 @@ func (w *work) destroyed(e ast.Expr) (found bool) {
 
 // className writes that of a class where the refactoring is, and in full if it is not imported.
 func (w *work) className(name string) string {
-	return w.importer.Reads(w.in, names.Class, name)
+	return fixes.NewImporter(w.seen, w.at.Start).Reads(w.in, names.Class, name)
 }
