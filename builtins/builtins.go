@@ -34,19 +34,23 @@ const (
 	throwsPath     = stubfile.Dir + "/throws.txt"
 	refusedPath    = stubfile.Dir + "/refused.txt"
 	throwsPlain    = "plain"
-	throwsNext     = ","
-	refusedSince   = ":"
-	KindClass      = "class"
-	KindFunction   = "function"
-	KindConstant   = "constant"
-	kindEnd        = token.TextSpace
-	symbolEnd      = token.TextSpace
-	extensionsGlob = stubfile.Dir + "/extensions/*.php.gz"
-	reflectionPath = stubfile.Dir + "/" + stubfile.Reflection
-	errParse       = "parsing the embedded PHP %s %s: %v"
-	errDeprecated  = "reading when %s was deprecated: %v"
-	errRefused     = "reading which arguments %s refuses: %v"
-	errRead        = "reading the embedded PHP %s stubs: %v"
+	// compiledFunction is the one that PHP has an instruction for, and so does not list.
+	compiledFunction = "strlen"
+	throwsWarns      = "warns"
+	throwsSilent     = "silent"
+	throwsNext       = ","
+	refusedSince     = ":"
+	KindClass        = "class"
+	KindFunction     = "function"
+	KindConstant     = "constant"
+	kindEnd          = token.TextSpace
+	symbolEnd        = token.TextSpace
+	extensionsGlob   = stubfile.Dir + "/extensions/*.php.gz"
+	reflectionPath   = stubfile.Dir + "/" + stubfile.Reflection
+	errParse         = "parsing the embedded PHP %s %s: %v"
+	errDeprecated    = "reading when %s was deprecated: %v"
+	errRefused       = "reading which arguments %s refuses: %v"
+	errRead          = "reading the embedded PHP %s stubs: %v"
 )
 
 //go:embed stubs
@@ -148,16 +152,20 @@ func DeprecatedSince(kind, name string) (token.Version, bool) {
 // compiles, so that a call does nothing but give a result that its arguments tell. Of the
 // others it says nothing.
 func Effectless(function string) bool {
-	_, ok := listed(effectless(), token.ToLowerASCII(function)+token.TextNewline)
-	return ok
+	name := token.ToLowerASCII(function)
+	_, ok := listed(effectless(), name+token.TextNewline)
+	return ok || name == compiledFunction
 }
 
 // Thrown is what a function was seen to throw that PHP itself declares: the classes, when it
 // is given only values of the types it takes, and whether that holds as well when it is given
-// objects, whose code it does not run.
+// objects, whose code it does not run. Quiet tells that PHP did not warn of any of the calls without
+// objects, and Silent that it did not of those with objects either.
 type Thrown struct {
 	Classes  []string
 	RunsNone bool
+	Quiet    bool
+	Silent   bool
 }
 
 // ThrownBy tells what a function throws besides what its callbacks do. Of most that work on
@@ -168,9 +176,9 @@ func ThrownBy(function string) (Thrown, bool) {
 		return Thrown{}, false
 	}
 	fields := strings.Fields(rest)
-	thrown := Thrown{RunsNone: fields[0] != throwsPlain}
-	if len(fields) > 1 {
-		thrown.Classes = strings.Split(fields[1], throwsNext)
+	thrown := Thrown{RunsNone: fields[0] != throwsPlain, Quiet: fields[1] != throwsWarns, Silent: fields[1] == throwsSilent}
+	if len(fields) > 2 {
+		thrown.Classes = strings.Split(fields[2], throwsNext)
 	}
 	return thrown, true
 }

@@ -14,13 +14,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-var compoundOps = [token.NumKinds]token.Kind{
-	token.PlusEqual: token.Plus, token.MinusEqual: token.Minus, token.MulEqual: token.Asterisk, token.DivEqual: token.Slash,
-	token.ConcatEqual: token.Dot, token.ModEqual: token.Percent, token.AndEqual: token.Ampersand, token.OrEqual: token.BitwiseOr,
-	token.XorEqual: token.BitwiseXor, token.ShiftLeftEqual: token.ShiftLeft, token.ShiftRightEqual: token.ShiftRight,
-	token.CoalesceEqual: token.Coalesce, token.PowEqual: token.Pow,
-}
-
 var casts = [token.NumKinds]func(*types.Arena) types.Type{
 	token.ArrayCast: func(a *types.Arena) types.Type {
 		return a.MixedArray(types.MaybeEmpty)
@@ -544,6 +537,9 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 
 func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 	got, ok := s.get(name)
+	if a.rec != nil {
+		a.noteFact(v, factSet, factMaybeUnset, ok && !got.maybe || token.IsSuperglobal(name))
+	}
 	switch {
 	case !ok && name == token.TextThis && a.atFileLevel() && a.tree.Template != nil:
 		return types.Type{}
@@ -743,11 +739,11 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
 	pursued := a.pursued
 	a.pursued = as.Target()
-	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
+	result := a.binary(op.Compounds(), as.Target(), as.Value(), s)
 	a.pursued = pursued
-	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark)).doubting(a.flow.doubts && a.doubtedSince(mark))
+	value := normalized(result, a.nativeBinary(op.Compounds(), as.Target(), as.Value(), result, mark)).doubting(a.flow.doubts && a.doubtedSince(mark))
 	if holdsInt(result) {
-		value = value.overflowing(a.operationOverflows(compoundOps[op], a.evaluated(as.Target(), mark), a.evaluated(as.Value(), mark)))
+		value = value.overflowing(a.operationOverflows(op.Compounds(), a.evaluated(as.Target(), mark), a.evaluated(as.Value(), mark)))
 	}
 	value = a.heldInItself(as, value, s)
 	if !a.peeking() {

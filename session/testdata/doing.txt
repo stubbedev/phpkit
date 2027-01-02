@@ -1,0 +1,152 @@
+locals:
+  $a = 1;
+    writes $a, nothing 1, can change places with the next
+  $b = $i + 1;
+    reads $i, writes $b, nothing $i + 1, can change places with the next
+  $a = 2;
+    writes $a, nothing 2, can change places with the next
+  $c = $i % 3;
+    reads $i, writes $c, nothing $i % 3
+  $d = $i % $b;
+    reads $i, reads $b, writes $d, may raise
+  $e = "$s $i";
+    reads $s, reads $i, writes $e, nothing "$s $i"
+  $e = "$f";
+    reads $f, writes $e, may raise
+  $e = $s . $any;
+    reads $s, reads $any, writes $e, runs unknown code { .}, may raise
+  $g = $n ?? 3;
+    reads $n, writes $g, nothing $n ?? 3, can change places with the next
+  $h = $list['a'] ?? null;
+    reads $list, writes $h, nothing $list['a'] ?? null
+  $h = $list['a'];
+    reads $list, writes $h, runs unknown code { .}, may raise
+  $k = [1, 2][1];
+    writes $k, nothing [1, 2][1], can change places with the next
+  $a += $b;
+    reads $a, reads $b, writes $a, nothing $b, can change places with the next
+  $s .= 'x';
+    reads $s, writes $s, nothing 'x', can change places with the next
+  $a++;
+    reads $a, writes $a
+  $x = $undefined;
+    reads $undefined, writes $x, may raise
+  $y = strlen($s);
+    reads $s, writes $y, nothing strlen($s)
+  $y = time();
+    writes $y, runs { time}
+  $y = hex2bin($s);
+    reads $s, writes $y, may raise
+  $y = count($list);
+    reads $list, writes $y, nothing count($list)
+  $y = intdiv($i, $n ?? 1);
+    reads $i, reads $n, writes $y, may raise
+  $z = $i == $n;
+    reads $i, reads $n, writes $z, nothing $i == $n
+  $z = $any == 1;
+    reads $any, writes $z, may raise
+  $z = !$any;
+    reads $any, writes $z, may raise
+  $z = fn() => $a + $i;
+    reads $a, reads $i, writes $z, nothing fn() => $a + $i
+  $z = function () use (&$a) { return $a; };
+    reads $a, writes $z, writes $a, runs unknown code { .}
+  $b = 7;
+    writes $b, nothing 7
+shares:
+  $own = 1;
+    writes $own, nothing 1
+  $given = 2;
+    writes $given, nothing 2
+  $alias = &$own;
+    reads $alias, reads $own, writes $alias, writes $own, may raise
+  $own = 3;
+    writes $own, nothing 3, can change places with the next
+  $plain = 4;
+    writes $plain, nothing 4, can change places with the next
+  static $kept = 0;
+    writes $kept, shares a variable { .}
+  $kept++;
+    reads $kept, writes $kept
+  $_GET['x'] = 1;
+    runs unknown code { .}, shares a variable { .}, may raise, nothing 1
+objects:
+  $a = $q->n;
+    reads $q, writes $a, reads {App\Quiet n}, nothing $q->n, can change places with the next
+  $b = $q->given;
+    reads $q, writes $b, reads {App\Quiet given}, nothing $q->given
+  $c = $q->late;
+    reads $q, writes $c, reads {App\Quiet late}, may raise
+  $q->n = 1;
+    reads $q, writes {App\Quiet n}, nothing 1, can change places with the next
+  $q->any = 2;
+    reads $q, writes {App\Quiet any}, nothing 2, can change places with the next
+  $q->n = $a;
+    reads $q, reads $a, writes {App\Quiet n}, nothing $a
+  $d = $q->n();
+    reads $q, writes $d, reads {App\Quiet n}, nothing $q->n()
+  $q->bump();
+    reads $q, reads {App\Quiet n}, writes {App\Quiet n}, may raise
+  $d = $q->half(3);
+    reads $q, writes $d, may raise
+  $d = $q->twice(3);
+    reads $q, writes $d, nothing $q->twice(3)
+  $d = $q->old();
+    reads $q, writes $d, may raise
+  $d = $maybe->n;
+    reads $maybe, writes $d, reads {App\Quiet n}, may raise
+  $d = $maybe?->n;
+    reads $maybe, writes $d, reads {App\Quiet n}, nothing $maybe?->n
+  $e = $m->other;
+    reads $m, writes $e, prints { .}, may raise
+  $e = $m->hooked;
+    reads $m, writes $e, reads {App\Magic hooked}, prints { .}, may raise
+  $e = "$m";
+    reads $m, writes $e, prints { .}, may raise
+  $e = $m['x'];
+    reads $m, writes $e, runs unknown code { .}, prints { .}, may raise
+  $m['x'] = 1;
+    reads $m, writes $m, runs unknown code { .}, prints { .}, may raise, nothing 1
+  $f = new Quiet(1);
+    writes $f, nothing new Quiet(1)
+  $f = new Ended();
+    writes $f, runs unknown code { .}, prints { .}, may raise
+  $f = null;
+    writes $f, prints { .}, nothing null, can change places with the next
+  $g = Quiet::NAME;
+    writes $g, nothing Quiet::NAME
+  $g = Loud::NAME;
+    writes $g, includes { Loud.php}, prints { .}, may raise
+  $g = Loud::class;
+    writes $g, nothing Loud::class
+  $g = Quiet::$count;
+    writes $g, reads {App\Quiet count}, nothing Quiet::$count
+  Quiet::$count = 2;
+    writes {App\Quiet count}, nothing 2, can change places with the next
+  $h = $q instanceof Quiet;
+    reads $q, writes $h, nothing $q instanceof Quiet
+  unset($h);
+    writes $h
+leaves:
+  while ($i < 3) { $i++; break; }
+    reads $i, writes $i
+  foreach ($all as $one) { if ($one) { continue; } echo 'one'; }
+    reads $all, reads $one, writes $one, prints { .}, may raise
+  if ($i) { return []; }
+    reads $i, leaves
+  if ($i > 4) { throw new \LogicException(); }
+    reads $i, throws LogicException
+  try { $x = 1; } catch (\Exception $e) { $x = 2; }
+    writes $x, writes $e
+  extract($all);
+    reads $all, runs { extract}, runs unknown code { .}, may raise
+  $y = match ($i) { 1 => 2 };
+    reads $i, writes $y, may raise
+  $y = match (true) { default => 2 };
+    writes $y, nothing match (true) { default => 2 }
+  function inner() {}
+    leaves
+  exit;
+    exits { .}, may raise
+  yield 1;
+    may raise, leaves

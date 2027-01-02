@@ -1003,7 +1003,7 @@ func (w *demandWalk) localsWritten() map[string]localWrite {
 		switch n.Kind() {
 		case ast.KindAssign:
 			as := ast.Narrow[ast.Assign](n)
-			op := compoundOps[as.Op()]
+			op := as.Op().Compounds()
 			operates := op != 0 && op != token.Coalesce
 			if operates {
 				read[as.Value().ID()] = true
@@ -1198,7 +1198,7 @@ func (w *demandWalk) assign(as ast.Assign) bool {
 		w.replaced(target)
 		return target.Kind() == ast.KindVariable && as.Value().Kind() == ast.KindVariable
 	}
-	if op := compoundOps[as.Op()]; op != 0 {
+	if op := as.Op().Compounds(); op != 0 {
 		runsOn := (target.Kind() == ast.KindVariable || target.Kind() == ast.KindPropertyFetch) && op != token.Coalesce &&
 			w.expr(target) && w.expr(as.Value()) && w.operation(op, target, as.Value())
 		w.replaced(target)

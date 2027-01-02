@@ -68,15 +68,23 @@ type Effect struct {
 func (s *Session) Effects(ctx context.Context, m codex.Member) ([]Effect, error) {
 	w := effectWalk{codeInspection: newCodeInspection(s), known: map[effectKey]bool{}, queued: map[ranCode]bool{}}
 	w.run(codeOf(m, false))
+	if err := w.finish(ctx); err != nil {
+		return nil, err
+	}
+	return w.effects, nil
+}
+
+// finish goes through the code that is queued, and through what that runs.
+func (w *effectWalk) finish(ctx context.Context) error {
 	for len(w.queue) > 0 {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return err
 		}
 		next := w.queue[0]
 		w.queue = w.queue[1:]
 		w.follow(next)
 	}
-	return w.effects, nil
+	return nil
 }
 
 type effectKey struct {
@@ -126,6 +134,19 @@ type effectWalk struct {
 	queued  map[ranCode]bool
 	queue   []ranCode
 	effects []Effect
+	// judged is told of what else the code does, for EffectsOf, and members are the declarations
+	// of the code that runs, for what PHP holds its result against.
+	judged  *Doing
+	members map[ranCode]codex.Member
+}
+
+// runMember runs the code of a function or method.
+func (w *effectWalk) runMember(m codex.Member, fresh bool) {
+	code := codeOf(m, fresh)
+	if w.judged != nil {
+		w.members[code] = m
+	}
+	w.run(code)
 }
 
 func (w *effectWalk) run(code ranCode) {
@@ -154,20 +175,38 @@ func (w *effectWalk) follow(code ranCode) {
 		w.add(Effect{Kind: EffectUnknown, Path: code.path})
 		return
 	}
-	w.s.Read(func(in Declarations) {
-		ast.WalkOwnCode(root, func(n ast.Node) bool {
-			switch n.Kind() {
-			case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
-				if n.ID() != root.ID() {
-					return false
+	w.s.Read(func(in Declarations) { w.goThrough(root, code, seen, in, nil) })
+}
+
+// goThrough notes what some code does that runs as a part of other code, or as the whole of it. Own
+// is for that which is asked about itself.
+func (w *effectWalk) goThrough(root ast.Node, code ranCode, seen Inspection, in Declarations, own *ownCode) {
+	var judge *judge
+	if w.judged != nil {
+		judge = newJudge(w.judged, in, own)
+	}
+	ast.WalkOwnCode(root, func(n ast.Node) bool {
+		e := effectSite{effectWalk: w, code: code, seen: seen, in: in, node: n}
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
+			if n.ID() != root.ID() || own != nil {
+				if judge != nil {
+					judge.node(e)
 				}
-			case ast.KindAttributeGroup:
 				return false
 			}
-			effectSite{effectWalk: w, code: code, seen: seen, in: in, node: n}.note()
-			return true
-		})
+		case ast.KindAttributeGroup:
+			return false
+		}
+		e.note()
+		if judge != nil {
+			judge.node(e)
+		}
+		return true
 	})
+	if m, ok := w.members[code]; ok && own == nil {
+		judge.body(root, m, effectSite{effectWalk: w, code: code, seen: seen, in: in, node: root})
+	}
 }
 
 // codeAt gives the node of the code that runs.
@@ -277,7 +316,7 @@ func (e effectSite) call(use analyzer.Use) {
 			e.effect(EffectBuiltin, analyzer.Use{Class: use.Class, Name: use.Name})
 		}
 	case use.Class == token.TextNone:
-		e.run(codeOf(of.Member, false))
+		e.runMember(of.Member, false)
 	default:
 		e.method(use, of)
 	}
@@ -301,7 +340,7 @@ func (e effectSite) method(use analyzer.Use, of analyzer.Declared) {
 	}
 	bodiless := of.Member.Flags()&symbols.Abstract != 0 || of.Class.Kind() == symbols.Interface
 	if !bodiless {
-		e.run(codeOf(of.Member, e.node.Kind() == ast.KindNew && of.Member.Name() == token.TextConstructor))
+		e.runMember(of.Member, e.node.Kind() == ast.KindNew && of.Member.Name() == token.TextConstructor)
 	}
 	if runsNamed(e.node, e.seen.Src) {
 		return
@@ -309,7 +348,7 @@ func (e effectSite) method(use analyzer.Use, of analyzer.Declared) {
 	overrides, all := e.in.Overrides(use.Class, symbols.Method, use.Name)
 	for _, look := range overrides {
 		if m := look.Member(); m.Flags()&symbols.Abstract == 0 {
-			e.run(codeOf(m, false))
+			e.runMember(m, false)
 		}
 	}
 	if !all || bodiless && len(overrides) == 0 {

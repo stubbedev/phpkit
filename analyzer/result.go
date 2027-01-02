@@ -472,6 +472,13 @@ const (
 	factReferenceKept
 	// factBeside is of a value that may be what its native type does not say.
 	factBeside
+	factSet
+	// factOverflown is of a value beside its native type that is a number only.
+	factOverflown
+	// factOtherwise is of one that may be anything.
+	factOtherwise
+	// factMaybeUnset is of a variable that is read where it may not have a value yet.
+	factMaybeUnset
 	passingFacts = factEvaluated | factModified
 )
 
@@ -502,8 +509,11 @@ func (in *recorder) reevaluated(e ast.Expr, t valued) {
 func (in *recorder) expr(e ast.Expr, t valued) {
 	n := &in.nodes[e.ID()]
 	n.typ = in.imports.Import(t.typ).ID()
-	if t.overflows&besideNative != 0 || t.doubted || t.missable {
-		n.fact |= factBeside
+	if t.overflows&besideNative != 0 {
+		n.fact |= factBeside | factOverflown
+	}
+	if t.doubted || t.missable {
+		n.fact |= factBeside | factOtherwise
 	}
 	switch {
 	case t.certain():
@@ -570,6 +580,13 @@ func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, fa
 // where an integer left its range, an integer where such a string was a key, null for an item that
 // is not there, or what a callee that is not known has put in its place.
 func (r Result) Beside(n ast.NodeID) bool { return r.holds(n, factBeside, 0) }
+
+// Overflows tells whether Beside is only for numbers: a float where an integer left its range or
+// an integer where such a string was a key.
+func (r Result) Overflows(n ast.NodeID) bool { return r.holds(n, factOverflown, factOtherwise) }
+
+// Set tells of a variable that is read whether it always has a value there, so that PHP does not warn.
+func (r Result) Set(variable ast.NodeID) bool { return r.holds(variable, factSet, factMaybeUnset) }
 
 func (in *recorder) stmt(st ast.Stmt, s *scope) {
 	var vars, paths entryRange

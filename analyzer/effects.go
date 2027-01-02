@@ -352,7 +352,7 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 		return !token.IsSuperglobal(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)))
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](n)
-		return !as.ByRef() && assignable(as.Target()) && a.safeDivision(compoundOps[as.Op()], as.Value())
+		return !as.ByRef() && assignable(as.Target()) && a.safeDivision(as.Op().Compounds(), as.Value())
 	case ast.KindUnset:
 		for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
 			if !assignable(v) {

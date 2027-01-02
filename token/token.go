@@ -761,6 +761,16 @@ func (k Kind) IsAssignment() bool {
 	return k == Equals || k >= PlusEqual && k <= PowEqual
 }
 
+var compoundOps = [NumKinds]Kind{
+	PlusEqual: Plus, MinusEqual: Minus, MulEqual: Asterisk, DivEqual: Slash,
+	ConcatEqual: Dot, ModEqual: Percent, AndEqual: Ampersand, OrEqual: BitwiseOr,
+	XorEqual: BitwiseXor, ShiftLeftEqual: ShiftLeft, ShiftRightEqual: ShiftRight,
+	CoalesceEqual: Coalesce, PowEqual: Pow,
+}
+
+// Compounds gives the operator that an assignment such as += does before it assigns, and 0 for any other token.
+func (k Kind) Compounds() Kind { return compoundOps[k] }
+
 func (k Kind) IsVisibility() bool {
 	return k == Public || k == Protected || k == Private
 }

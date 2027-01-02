@@ -1,7 +1,8 @@
 <?php
 // Calls the functions of PHP with many arguments of the types they take and lists the classes
 // of what each throws. What is given an object runs code of it: a function that is seen to
-// throw nothing of its own only without any is marked as plain.
+// throw nothing of its own only without any is marked as plain, and one that only ever gave its
+// result without a warning as quiet, or as silent if that holds for objects as well.
 declare(strict_types=1);
 
 require __DIR__ . '/asking.php';
@@ -18,6 +19,7 @@ function tried(ReflectionFunction $f, bool $nested, int $from): array {
         fclose($here);
         fclose(STDOUT);
         fclose(STDERR);
+        set_error_handler(fn() => (bool) fwrite($there, "?\n"));
         mt_srand(1);
         $choices = [];
         foreach ($f->getParameters() as $p) {
@@ -65,11 +67,14 @@ function tried(ReflectionFunction $f, bool $nested, int $from): array {
     fclose($there);
     $at = $from;
     $thrown = [];
+    $warns = false;
     while (($line = fgets($here)) !== false) {
         if ($line[0] === 'x') {
             $at = -1;
         } elseif ($line[0] === '!') {
             $thrown[substr($line, 1, -1)] = true;
+        } elseif ($line[0] === '?') {
+            $warns = true;
         } else {
             $at = (int) $line;
         }
@@ -77,22 +82,24 @@ function tried(ReflectionFunction $f, bool $nested, int $from): array {
     fclose($here);
     posix_kill($child, SIGKILL);
     pcntl_waitpid($child, $status);
-    return [$at, $thrown, pcntl_wifsignaled($status) && pcntl_wtermsig($status) === SIGXCPU];
+    return [$at, $thrown, $warns, pcntl_wifsignaled($status) && pcntl_wtermsig($status) === SIGXCPU];
 }
 
-/** Gives the classes that calls of a function throw, or null where it cannot be called. */
+/** Gives the classes that calls of a function throw and whether PHP warned, or null where it cannot be called. */
 function thrown(ReflectionFunction $f, bool $nested): ?array {
     $all = [];
+    $warned = false;
     $timeouts = 0;
     for ($i = 0; $i < CALLS; $i++) {
-        [$i, $thrown, $timeout] = tried($f, $nested, $i);
+        [$i, $thrown, $warns, $timeout] = tried($f, $nested, $i);
         $timeouts += $timeout ? 1 : 0;
         if ($i < 0 || $timeouts > TIMEOUTS) {
             return null;
         }
         $all += $thrown;
+        $warned = $warned || $warns;
     }
-    return $all;
+    return [$all, $warned];
 }
 
 $lines = [];
@@ -102,16 +109,23 @@ foreach (EXTENSIONS as $extension) {
         if (!isTried($f)) {
             continue;
         }
-        $plain = thrown($f, false);
+        $tried = thrown($f, false);
         if (getenv('VERBOSE')) {
-            fwrite(STDERR, $name . ' ' . json_encode($plain) . "\n");
+            fwrite(STDERR, $name . ' ' . json_encode($tried) . "\n");
         }
-        if ($plain === null || isset($plain[DomainException::class])) {
+        if ($tried === null || isset($tried[0][DomainException::class])) {
             continue;
         }
+        [$plain, $warns] = $tried;
         ksort($plain);
-        $always = $plain === [] && thrown($f, true) === [];
-        $lines[$name] = $name . ($always ? ' any' : ' plain') . ($plain === [] ? '' : ' ' . implode(',', array_keys($plain)));
+        [$withObjects, $warnsOfObjects] = thrown($f, true) ?? [null, true];
+        $always = $plain === [] && $withObjects === [];
+        $says = match (true) {
+            $warns => 'warns',
+            $warnsOfObjects => 'quiet',
+            default => 'silent',
+        };
+        $lines[$name] = $name . ($always ? ' any' : ' plain') . ' ' . $says . ($plain === [] ? '' : ' ' . implode(',', array_keys($plain)));
     }
 }
 ksort($lines, SORT_STRING);

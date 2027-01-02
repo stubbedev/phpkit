@@ -16,6 +16,8 @@ const (
 	throwsNames  = "stubs/throws.txt"
 	throwsScript = "testdata/throws.php"
 	thrownByAll  = "any"
+	warnsOfSome  = "warns"
+	neverWarns   = "silent"
 	errThrows    = "%s: %v, %t"
 )
 
@@ -27,7 +29,7 @@ func TestThrownByFindsWhatIsListed(t *testing.T) {
 	for line := range strings.Lines(string(text)) {
 		fields := strings.Fields(line)
 		thrown, found := builtins.ThrownBy(strings.ToUpper(fields[0]))
-		if _, longer := builtins.ThrownBy(fields[0] + unknownSuffix); !found || longer || thrown.RunsNone != (fields[1] == thrownByAll) || (len(thrown.Classes) > 0) != (len(fields) > 2) {
+		if _, longer := builtins.ThrownBy(fields[0] + unknownSuffix); !found || longer || thrown.RunsNone != (fields[1] == thrownByAll) || thrown.Quiet != (fields[2] != warnsOfSome) || thrown.Silent != (fields[2] == neverWarns) || (len(thrown.Classes) > 0) != (len(fields) > 3) {
 			t.Errorf(errThrows, fields[0], thrown, found)
 		}
 	}
