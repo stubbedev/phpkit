@@ -24,6 +24,8 @@ type Workspace struct {
 	Dir      string
 	Autoload *composer.Autoload
 	Excludes []string
+	// Version is that which the project runs with.
+	Version token.Version
 }
 
 // Sources lists the PHP files below the folder, without the excluded ones. Folders whose name
@@ -75,6 +77,11 @@ func (w Workspace) Sources() ([]string, error) {
 				return nil, err
 			}
 		}
+		required, err := w.required(w.Autoload.Files())
+		if err != nil {
+			return nil, err
+		}
+		files = append(files, required...)
 	}
 	slices.Sort(files)
 	return slices.Compact(files), nil

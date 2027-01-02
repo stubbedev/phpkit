@@ -24,6 +24,7 @@ const (
 	strtolowerName  = "strtolower"
 	strtoupperName  = "strtoupper"
 	strReplaceName  = "str_replace"
+	startsWithName  = "str_starts_with"
 
 	trimChars = " \t\n\r\x00\x0B"
 	trimRange = ".."
@@ -101,6 +102,7 @@ func Builtins(h Host, v token.Version) Functions {
 		joinName:          Strict(1, 2, implode),
 		trimName:          trimFunction(strings.Trim),
 		strReplaceName:    Strict(3, 3, strReplace),
+		startsWithName:    Strict(2, 2, startsWith),
 		ltrimName:         trimFunction(strings.TrimLeft),
 		rtrimName:         trimFunction(strings.TrimRight),
 		arrayFilterName:   Strict(1, 1, arrayFilter),
@@ -277,4 +279,13 @@ func strReplace(args []Value) Value {
 		return StringValue(in)
 	}
 	return StringValue(strings.ReplaceAll(in, search, with))
+}
+
+func startsWith(args []Value) Value {
+	s, texts := scalarText(args[0])
+	prefix, ok := scalarText(args[1])
+	if !texts || !ok {
+		return UnknownValue()
+	}
+	return BoolValue(strings.HasPrefix(s, prefix))
 }

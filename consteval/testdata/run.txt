@@ -119,3 +119,6 @@
 `` `[gethostname()][0] . [1, 2][1]` `"host2"`
 `$k = 'b';` `['a' => 1, 'b' => 2][$k]` `2`
 `` `implode(gethostname(), explode(',', strtoupper('a,b')))` `"AhostB"`
+`` `str_starts_with('8.4.1', '8.4.') ? 'a' : 'b'` `"a"`
+`` `str_starts_with('8.4.1', '8.5.') ? 'a' : 'b'` `"b"`
+`` `str_starts_with(gettype(1), 'a')` `unknown`

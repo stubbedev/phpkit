@@ -1,0 +1,18 @@
+# The PHP version, then a file that is a source with it since the file that is loaded with every request requires it, in turn or not.
+8.1 src/A.php
+8.1 vendor/acme/by/maybe.php
+8.1 vendor/acme/by/old/text.php
+8.1 vendor/acme/by/older.php
+8.1 vendor/acme/by/start.php
+8.4 src/A.php
+8.4 vendor/acme/by/maybe.php
+8.4 vendor/acme/by/new/more.php
+8.4 vendor/acme/by/new/text.php
+8.4 vendor/acme/by/older.php
+8.4 vendor/acme/by/start.php
+8.5 src/A.php
+8.5 vendor/acme/by/maybe.php
+8.5 vendor/acme/by/new/more.php
+8.5 vendor/acme/by/new/text.php
+8.5 vendor/acme/by/newest.php
+8.5 vendor/acme/by/start.php

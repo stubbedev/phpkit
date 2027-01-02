@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	constantPHPVersion          = "PHP_VERSION"
+	constantPHPVersion          = token.TextVersionConstant
 	constantPHPMajorVersion     = "PHP_MAJOR_VERSION"
 	constantPHPMinorVersion     = "PHP_MINOR_VERSION"
 	constantPHPReleaseVersion   = "PHP_RELEASE_VERSION"
-	ConstantPHPVersionID        = "PHP_VERSION_ID"
+	ConstantPHPVersionID        = token.TextVersionIDConstant
 	constantPHPBuildDate        = "PHP_BUILD_DATE"
 	constantPHPBuildProvider    = "PHP_BUILD_PROVIDER"
 	constantPHPZTS              = "PHP_ZTS"

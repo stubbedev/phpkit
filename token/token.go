@@ -57,6 +57,7 @@ const (
 	MajorIDStep        = 10000
 	MinorIDStep        = 100
 	msgFutureVersion   = "a major version after PHP 8"
+	firstPatch         = "0"
 	errVersionFormat   = "PHP version %q: want major.minor"
 	errVersionNumber   = errVersionFormat + ": %w"
 	msgKeywordOverflow = "token: %d keywords overflow the keyword table"
@@ -87,6 +88,9 @@ func (v Version) numbers() (major, minor int) {
 	}
 	return 8, int(v - PHP80)
 }
+
+// FirstRelease is the PHP_VERSION of the first release.
+func (v Version) FirstRelease() string { return v.String() + VersionSeparator + firstPatch }
 
 // ID is the PHP_VERSION_ID of the first release.
 func (v Version) ID() int64 {

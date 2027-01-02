@@ -312,6 +312,8 @@ const (
 	TextDirectorySeparator    = "DIRECTORY_SEPARATOR"
 	TextPathSeparatorConstant = "PATH_SEPARATOR"
 	TextEOLConstant           = "PHP_EOL"
+	TextVersionConstant       = "PHP_VERSION"
+	TextVersionIDConstant     = "PHP_VERSION_ID"
 	TextInf                   = "INF"
 	TextNan                   = "NAN"
 )

@@ -43,6 +43,8 @@ const (
 	appSourceCases      = "app_sources.txt"
 	hiddenDir           = "hidden"
 	hiddenSourceCases   = "hidden_sources.txt"
+	requiringDir        = "requiring"
+	requiredCases       = "requiring_sources.txt"
 	appLookupCases      = "app_lookups.txt"
 	appLinkCases        = "app_links.txt"
 	includesLinkCases   = "includes_links.txt"
@@ -191,7 +193,7 @@ func indexAutoloaded(t *testing.T, version token.Version, dir string, excludes [
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := project.Workspace{FS: root, Dir: projectDir, Autoload: a, Excludes: excludes}.Sources()
+	files, err := project.Workspace{FS: root, Dir: projectDir, Autoload: a, Excludes: excludes, Version: version}.Sources()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,6 +264,19 @@ func TestHiddenFoldersAreNoSources(t *testing.T) {
 	_, files := index(t, token.Latest, hiddenDir, nil)
 	if want := abs(casefile.Strings(t, hiddenSourceCases)...); !slices.Equal(files, want) {
 		t.Errorf(errSourcesNot, files, want)
+	}
+}
+
+func TestRequiredFilesAreSources(t *testing.T) {
+	want := map[token.Version][]string{}
+	for _, c := range casefile.Fixed(t, requiredCases, 2) {
+		version := caseversion.Read(t, c[0])
+		want[version] = append(want[version], abs(c[1])...)
+	}
+	for version, sources := range want {
+		if _, files := index(t, version, requiringDir, nil); !slices.Equal(files, sources) {
+			t.Errorf(errSourcesNot, files, sources)
+		}
 	}
 }
 
