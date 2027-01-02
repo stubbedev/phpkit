@@ -390,7 +390,8 @@ func (s *scope) noteUntraced(path string) {
 		return
 	}
 	object, _, ok := splitPropertyPath(path)
-	s.vars.names.untraced = ok && s.untraced(object)
+	// What marks something, such as that two names are of one object, has no names of its own to look for.
+	s.vars.names.untraced = ok && (isMarked(path) && s.readUntraced(object) || !isMarked(path) && s.untraced(object))
 }
 
 // aliasWrite is a write to a property that may have any of some names, or any name
