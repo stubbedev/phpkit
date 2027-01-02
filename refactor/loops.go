@@ -113,7 +113,7 @@ func (w *work) sought(loop ast.Foreach, cond ast.Expr) (text string, strict, ok 
 		}
 	}
 	varies := w.alike(other, loop.Value()) || !loop.Key().IsNil() && w.alike(other, loop.Key())
-	if varies || !isLiteral(other) && !w.sureAt(other) || w.writes(loop.Subject().Node()) {
+	if varies || !isLiteral(other) && !w.sureAt(other) || len(w.doing(loop.Subject().Node()).Writes) > 0 {
 		return text, false, false
 	}
 	return w.text(other.Span()), c.Op() == token.IsIdentical, true
@@ -141,7 +141,7 @@ func (w *work) ownLoop(f ast.Node, loop ast.Foreach) bool {
 // repeatable tells whether a condition does the same in a function of its own, which has copies of
 // the variables.
 func (w *work) repeatable(cond ast.Expr) bool {
-	fine := !w.writes(cond.Node())
+	fine := len(w.doing(cond.Node()).Writes) == 0
 	ast.Walk(cond, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindMagicConst, ast.KindArrowFunction:

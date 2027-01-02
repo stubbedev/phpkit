@@ -136,8 +136,9 @@ func reorderings(t *testing.T, s *session.Session, path string, ofStatements boo
 	if err != nil {
 		t.Fatal(err)
 	}
+	doings := s.Doings(path, seen)
 	doing := func(n ast.Node) session.Doing {
-		does, err := s.EffectsOf(t.Context(), path, seen, n)
+		does, err := doings.Of(t.Context(), n)
 		if err != nil {
 			t.Fatal(err)
 		}

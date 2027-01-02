@@ -461,10 +461,11 @@ func uses(ctx context.Context, s *session.Session) error {
 - Of PHP's own functions it leaves out those that `builtins.Effectless` knows: the ones
   PHP's source marks as safe to run while compiling.
 - The rest it names.
-- `Session.EffectsOf(path, inspection, nodes...)` tells it of an expression or of statements,
-  with the variables they read and write, what they throw, and whether PHP may warn or throw
+- `Session.Doings(path, inspection)` answers it of expressions and statements of a file:
+  `Of(nodes...)` with the variables they read and write, what they throw, and whether PHP may warn or throw
   an `Error` there. `Doing.Nothing` tells whether they can be left out, and `Doing.Swaps`
-  whether two pieces of code can change places.
+  whether two pieces of code can change places. `Doings.Nothing` asks only for the first,
+  and stops looking where the answer is no.
 
 ### Symbols, references and renames
 

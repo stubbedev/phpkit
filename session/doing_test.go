@@ -26,6 +26,7 @@ const (
 	doingRaises  = "may raise"
 	doingLeaves  = "leaves"
 	doingNothing = "nothing"
+	errNothing   = "%s: %v %v, and not as %v"
 	doingSwaps   = "can change places with the next"
 )
 
@@ -55,17 +56,21 @@ func did(d session.Doing) []string {
 	return said
 }
 
-func TestEffectsOf(t *testing.T) {
+func TestDoings(t *testing.T) {
 	root, s := openAt(t, doingProject, analyzer.Configure(analyzer.DefaultLevel))
 	path := filepath.Join(root.Dir, filepath.FromSlash(doingCases))
 	seen, err := s.InspectUses(path)
 	if err != nil {
 		t.Fatal(err)
 	}
+	doings := s.Doings(path, seen)
 	doing := func(n ast.Node) session.Doing {
-		d, err := s.EffectsOf(t.Context(), path, seen, n)
+		d, err := doings.Of(t.Context(), n)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if nothing, err := doings.Nothing(t.Context(), n); err != nil || nothing != d.Nothing() {
+			t.Errorf(errNothing, n.Span().Text(seen.Src), nothing, err, d)
 		}
 		return d
 	}

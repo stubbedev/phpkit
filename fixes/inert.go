@@ -14,8 +14,8 @@ import (
 // inert tells whether an expression does nothing but give its value: nobody notices when it is
 // left out.
 func (f *fixer) inert(e ast.Expr) bool {
-	does, err := f.s.EffectsOf(context.Background(), f.path, f.seen, e.Node())
-	return err == nil && does.Nothing()
+	nothing, _ := f.s.Doings(f.path, f.seen).Nothing(context.Background(), e.Node())
+	return nothing
 }
 
 // only tells whether PHP itself says that an expression has values of some types only.

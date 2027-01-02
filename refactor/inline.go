@@ -179,7 +179,7 @@ func (w *work) inlineCall(call ast.Node) {
 	}
 	value := result.Value()
 	callee := &work{s: w.s, in: w.in, path: path, seen: there}
-	if callee.opaque(f.body) || callee.writes(value.Node()) || !w.movable(callee, value, of) {
+	if callee.opaque(f.body) || len(callee.doing(value.Node()).Writes) > 0 || !w.movable(callee, value, of) {
 		return
 	}
 	given, ok := w.given(call, of.Member)
@@ -279,7 +279,7 @@ func (w *work) given(call ast.Node, m codex.Member) (map[string]string, bool) {
 			continue
 		}
 		arg := args.Args().At(i)
-		if arg.Unpack() || arg.Placeholder() || !arg.Name().IsNil() || !inert(arg.Value(), false) || arg.Value().Kind() == ast.KindMagicConst {
+		if arg.Unpack() || arg.Placeholder() || !arg.Name().IsNil() || !inert(arg.Value()) || arg.Value().Kind() == ast.KindMagicConst {
 			return nil, false
 		}
 		passed := w.seen.NativeTypeOf(arg.Value().ID())

@@ -124,7 +124,7 @@ func (w *work) settledPlace(e ast.Expr) bool {
 		return true
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)
-		return !d.Dim().IsNil() && inert(d.Dim(), false) && w.isOnly(d.Dim(), keys...) && !w.holdsObject(d.Array()) && w.settledPlace(d.Array())
+		return !d.Dim().IsNil() && inert(d.Dim()) && w.isOnly(d.Dim(), keys...) && !w.holdsObject(d.Array()) && w.settledPlace(d.Array())
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
 		return !p.Nullsafe() && p.Name().Kind() == ast.KindIdentifierExpr && len(w.seen.Uses(e.ID())) > 0 && w.settledPlace(p.Object())

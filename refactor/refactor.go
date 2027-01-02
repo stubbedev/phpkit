@@ -8,9 +8,11 @@ package refactor
 
 import (
 	"cmp"
+	"context"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -91,6 +93,7 @@ type once struct {
 	code    ast.NodeID
 	names   map[string][]ast.Node
 	unnamed bool
+	doings  *session.Doings
 }
 
 // At gives what can be done with a place in a file, as the session found it there with Inspect or
@@ -395,24 +398,17 @@ func (w *work) lent(call ast.Node, i int, arg ast.Arg) bool {
 	return !known || !none && param.Flags()&symbols.ByRef != 0
 }
 
-// writes tells whether an expression may change a variable of the code around it.
-func (w *work) writes(e ast.Node) (found bool) {
-	ast.Walk(e, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindAssign, ast.KindPostfix, ast.KindInclude, ast.KindEval, ast.KindClosure, ast.KindYield, ast.KindYieldFrom:
-			found = true
-		case ast.KindUnary:
-			op := ast.Narrow[ast.Unary](n).Op()
-			found = found || op == token.Increment || op == token.Decrement
-		case ast.KindArrayItem:
-			found = found || ast.Narrow[ast.ArrayItem](n).ByRef()
-		}
-		for i, arg := range ast.ArgsOf(n).Args().All() {
-			found = found || refers(arg.Value()) && w.lent(n, i, arg)
-		}
-		return !found
-	})
-	return found
+// doing tells what some code may do.
+func (w *work) doing(code ...ast.Node) session.Doing {
+	does, _ := w.asked().Of(context.Background(), code...)
+	return does
+}
+
+func (w *work) asked() *session.Doings {
+	if w.doings == nil {
+		w.doings = w.s.Doings(w.path, w.seen)
+	}
+	return w.doings
 }
 
 // refers tells of the expressions that a reference can be made of.
@@ -424,24 +420,20 @@ func refers(e ast.Expr) bool {
 	return false
 }
 
-// inert tells of an expression that does nothing and is the same after another was evaluated.
-func inert(e ast.Expr, writes bool) bool {
-	switch e.Kind() {
-	case ast.KindLiteral, ast.KindMagicConst, ast.KindIdentifierExpr:
-		return true
-	case ast.KindVariable:
-		return !writes
-	}
-	return e.IsNil()
+// constant tells of an expression that does nothing and is the same wherever it stands.
+func constant(e ast.Expr) bool {
+	return e.IsNil() || e.Kind() == ast.KindLiteral || e.Kind() == ast.KindMagicConst || e.Kind() == ast.KindIdentifierExpr
 }
 
-// first tells whether an expression is the first thing that a statement does, and does it always
-// and once. The chain is from the statement to the expression.
+// inert tells of an expression that does nothing and that no other one runs code for.
+func inert(e ast.Expr) bool { return constant(e) || e.Kind() == ast.KindVariable }
+
+// first tells whether an expression can be the first thing that a statement does, and it does it
+// always and once. The chain is from the statement to the expression.
 func (w *work) first(chain []ast.Node) bool {
-	last := chain[len(chain)-1]
-	writes := w.writes(last)
+	last := sync.OnceValue(func() session.Doing { return w.doing(chain[len(chain)-1]) })
 	still := func(before ...ast.Expr) bool {
-		return !slices.ContainsFunc(before, func(e ast.Expr) bool { return !inert(e, writes) })
+		return !slices.ContainsFunc(before, func(e ast.Expr) bool { return !constant(e) && !w.doing(e.Node()).Swaps(last()) })
 	}
 	for i := range len(chain) - 1 {
 		if !w.starts(chain[max(i-1, 0)], chain[i], chain[i+1].ID(), still) {

@@ -384,7 +384,7 @@ func (w *work) assignsProperty(stmt ast.Stmt) (name, given string, ok bool) {
 		return name, given, false
 	}
 	a, is := ast.As[ast.Assign](e.Expr())
-	if !is || a.ByRef() || a.Op() != token.Equals || !inert(a.Value(), false) {
+	if !is || a.ByRef() || a.Op() != token.Equals || !inert(a.Value()) {
 		return name, given, false
 	}
 	fetch, is := ast.As[ast.PropertyFetch](a.Target())

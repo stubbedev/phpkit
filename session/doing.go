@@ -27,6 +27,8 @@ type Doing struct {
 	// Leaves tells that the code may go on elsewhere than behind it, as with return, that it
 	// yields, or that it declares something.
 	Leaves bool
+	// pinned tells of code that yields or declares something, which has to stay where it is.
+	pinned bool
 	// unnamed tells of variables that are read or written without their name.
 	unnamed bool
 	// refers are those of the variables that other names may be bound to.
@@ -36,13 +38,21 @@ type Doing struct {
 // Nothing tells whether the code can be left out where nobody takes its result.
 func (d Doing) Nothing() bool { return len(d.Writes) == 0 && !d.stops() && !d.does(changes) }
 
-// Swaps tells whether two pieces of code, one of which runs right after the other, can change
-// places.
-func (d Doing) Swaps(other Doing) bool {
-	if d.Leaves || other.Leaves || d.stops() && !other.Nothing() || other.stops() && !d.Nothing() {
+// Swaps tells whether the code can change places with the next, which runs right after it. Where it
+// may not get to its end, what the next goes by counts as known only because it did.
+func (d Doing) Swaps(next Doing) bool {
+	if d.pinned || next.pinned || next.stops() && !d.Nothing() || d.stops() && (!next.Nothing() || d.guards(next)) {
 		return false
 	}
-	return !d.disturbs(other) && !other.disturbs(d)
+	return !d.disturbs(next) && !next.disturbs(d)
+}
+
+// guards tells whether the code and the next go by the same thing.
+func (d Doing) guards(next Doing) bool {
+	return slices.ContainsFunc(d.Reads, func(name string) bool { return slices.Contains(next.Reads, name) }) ||
+		slices.ContainsFunc(d.Effects, func(mine Effect) bool {
+			return slices.ContainsFunc(next.Effects, func(e Effect) bool { return e.Kind == EffectRead && e.Use.Name == mine.Use.Name })
+		})
 }
 
 // stops tells whether what follows may not run.
@@ -98,27 +108,53 @@ func (e Effect) meets(other Effect) bool {
 	return e.Kind == other.Kind
 }
 
-// EffectsOf gives what running some expressions or statements may do that stand in one function
-// or file, as the session found it there with Inspect or InspectUses. They and all that they
-// call are gone through, also by what PHP does without a call being written: it warns, throws
-// an Error, and loads the files of classes. The error is that of ctx, which ends the search.
-func (s *Session) EffectsOf(ctx context.Context, path string, seen Inspection, code ...ast.Node) (Doing, error) {
-	d := &Doing{}
-	w := effectWalk{codeInspection: newCodeInspection(s), known: map[effectKey]bool{}, queued: map[ranCode]bool{}, judged: d, members: map[ranCode]codex.Member{}}
-	w.seen[path] = seen
-	s.Read(func(in Declarations) {
+// Doings answers what code of one file may do. It keeps what it had to look at in other files for
+// the next question, and is not for use by several goroutines at once.
+type Doings struct {
+	codeInspection
+	path string
+	seen Inspection
+}
+
+// Doings asks about the code of a file as the session found it with Inspect or InspectUses. It is
+// good until the session is updated.
+func (s *Session) Doings(path string, seen Inspection) *Doings {
+	d := &Doings{codeInspection: newCodeInspection(s), path: path, seen: seen}
+	d.codeInspection.seen[path] = seen
+	return d
+}
+
+// Of gives what running some expressions or statements may do that stand in one function or in the
+// file itself. They and all that they call are gone through, also by what PHP does without a call
+// being written: it warns, throws an Error, and loads the files of classes. The error is that of
+// ctx, which ends the search.
+func (d *Doings) Of(ctx context.Context, code ...ast.Node) (Doing, error) {
+	return d.ask(ctx, false, code)
+}
+
+// Nothing tells whether that does nothing, as Doing.Nothing does, without looking further than to
+// the first thing that it does.
+func (d *Doings) Nothing(ctx context.Context, code ...ast.Node) (bool, error) {
+	does, err := d.ask(ctx, true, code)
+	return err == nil && does.Nothing(), err
+}
+
+func (d *Doings) ask(ctx context.Context, whether bool, code []ast.Node) (Doing, error) {
+	does := &Doing{}
+	w := effectWalk{codeInspection: d.codeInspection, known: map[effectKey]bool{}, queued: map[ranCode]bool{}, judged: does, members: map[ranCode]codex.Member{}, whether: whether}
+	d.s.Read(func(in Declarations) {
 		for _, n := range code {
-			own := &ownCode{root: runsIn(seen.Tree, n)}
-			own.note(n, seen.Src)
-			d.Leaves = d.Leaves || own.leaves
-			w.goThrough(n, ranCode{path: path, at: own.root.Span()}, seen, in, own)
+			own := &ownCode{root: runsIn(d.seen.Tree, n)}
+			own.note(n, d.seen.Src)
+			does.Leaves, does.pinned = does.Leaves || own.leaves, does.pinned || own.pinned
+			w.goThrough(n, ranCode{path: d.path, at: own.root.Span()}, d.seen, in, own)
 		}
 	})
 	if err := w.finish(ctx); err != nil {
 		return Doing{}, err
 	}
-	d.Effects = w.effects
-	return *d, nil
+	does.Effects = w.effects
+	return *does, nil
 }
 
 // runsIn gives the function, closure or hook whose variables a node has, or the program.
@@ -139,8 +175,8 @@ func runsIn(tree *ast.File, n ast.Node) ast.Node {
 
 // ownCode is the code that is asked about itself, whose variables are those of what is around it.
 type ownCode struct {
-	root   ast.Node
-	leaves bool
+	root           ast.Node
+	leaves, pinned bool
 	// shared are the variables of the root that may be bound to others, and items tells that an
 	// array may hold a reference.
 	shared map[string]bool
@@ -208,9 +244,11 @@ func (o *ownCode) follow(n ast.Node, loops int) {
 			levels = ast.Narrow[ast.Continue](n).Levels
 		}
 		o.leaves = o.leaves || loops == 0 || !levels().IsNil()
-	case ast.KindReturn, ast.KindGoto, ast.KindLabel, ast.KindYield, ast.KindYieldFrom, ast.KindDeclare, ast.KindHaltCompiler, ast.KindNamespace, ast.KindUse, ast.KindConst,
-		ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+	case ast.KindReturn, ast.KindGoto:
 		o.leaves = true
+	case ast.KindLabel, ast.KindYield, ast.KindYieldFrom, ast.KindDeclare, ast.KindHaltCompiler, ast.KindNamespace, ast.KindUse, ast.KindConst,
+		ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+		o.leaves, o.pinned = true, true
 	}
 	ast.Children(n, func(c ast.Node) { o.follow(c, loops) })
 }

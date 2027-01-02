@@ -2,6 +2,7 @@ package session
 
 import (
 	"context"
+	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -80,6 +81,9 @@ func (w *effectWalk) finish(ctx context.Context) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
+		if w.whether && (!w.judged.Nothing() || slices.ContainsFunc(w.effects, func(e Effect) bool { return changes(e.Kind) })) {
+			return nil
+		}
 		next := w.queue[0]
 		w.queue = w.queue[1:]
 		w.follow(next)
@@ -134,10 +138,12 @@ type effectWalk struct {
 	queued  map[ranCode]bool
 	queue   []ranCode
 	effects []Effect
-	// judged is told of what else the code does, for EffectsOf, and members are the declarations
+	// judged is told of what else the code does, for Doings, and members are the declarations
 	// of the code that runs, for what PHP holds its result against.
 	judged  *Doing
 	members map[ranCode]codex.Member
+	// whether tells that the walk is over once the code does something.
+	whether bool
 }
 
 // runMember runs the code of a function or method.
