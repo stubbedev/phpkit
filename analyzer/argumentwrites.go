@@ -396,7 +396,13 @@ func (a *Analyzer) callbacksCalled(d declared, args []argument, s *scope) {
 			a.staticsCalled(arg.value, arg.typ, s)
 			a.methodsCalled(arg.value, arg.typ, s)
 		}
-		if !callable && !namesMethod(arg.value) || !a.callsAtOnce(d, p) {
+		if !callable && !namesMethod(arg.value) {
+			continue
+		}
+		if !a.callsAtOnce(d, p) {
+			if p.Doc()&codex.LaterInvoked == 0 {
+				a.lambdaMayRun(arg.value, s)
+			}
 			continue
 		}
 		if callable {

@@ -67,6 +67,29 @@ func (a *Analyzer) lambdaGiven(lambda ast.Expr, args []argument, s *scope) {
 	}
 }
 
+// lambdaMayRun forgets what a lambda writes on the objects that it shares with the code around it, for a
+// callee that may run it before it returns.
+func (a *Analyzer) lambdaMayRun(lambda ast.Expr, s *scope) {
+	body, params, ok := lambdaParts(lambda)
+	if !ok || !s.vars.any(anyVariable, showsProperties) {
+		return
+	}
+	closure, uses := ast.As[ast.Closure](lambda)
+	shares := func(variable string) bool {
+		switch {
+		case variable == token.TextThis:
+			return true
+		case uses:
+			return captures(closure, variable, a.src.Text)
+		}
+		return !hasParam(params, variable, a.src.Text)
+	}
+	for _, write := range a.writesWithin(body, shares, nil) {
+		write.within = write.within && write.variable != token.TextThis
+		a.lambdaWrote(write, s)
+	}
+}
+
 func lambdaParts(lambda ast.Expr) (body ast.Node, params ast.Nodes[ast.Param], ok bool) {
 	switch lambda.Kind() {
 	case ast.KindClosure:
@@ -133,7 +156,9 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 			return false
 		case ast.KindArrowFunction:
 			f := ast.Narrow[ast.ArrowFunction](n)
-			a.fn.captured = a.writesWithin(f.Body().Node(), func(variable string) bool { return !hasParam(f.Params(), variable, a.src.Text) }, a.fn.captured)
+			a.fn.captured = a.writesWithin(f.Body().Node(), func(variable string) bool {
+				return variable != token.TextThis && !hasParam(f.Params(), variable, a.src.Text)
+			}, a.fn.captured)
 			return false
 		}
 		return true
@@ -173,7 +198,7 @@ func (a *Analyzer) methodCalledOn(call ast.MethodCall) (write capturedWrite, ok 
 	}
 	write.variable = ast.VariableName(a.src.Text, object)
 	write.method, _ = codex.MemberName(call.Name(), a.src.Text)
-	return write, write.variable != token.TextThis
+	return write, true
 }
 
 func (a *Analyzer) propertyWritten(target ast.Expr) (write capturedWrite, ok bool) {
@@ -188,7 +213,7 @@ func (a *Analyzer) propertyWritten(target ast.Expr) (write capturedWrite, ok boo
 			target, ok = fetch.Object(), true
 		case ast.KindVariable:
 			write.variable = ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
-			return write, ok && write.variable != token.TextThis
+			return write, ok
 		default:
 			return capturedWrite{}, false
 		}
