@@ -579,7 +579,7 @@ func (c *Codebase) Extended(builtin string) bool {
 		return true
 	}
 	key := token.ToLowerASCII(builtin)
-	held := c.d.derived.once(extendedKey{}, func() any { return c.d.extended() }).(*extended)
+	held := c.d.extended()
 	_, is := held.builtins[key]
 	is = is || slices.ContainsFunc(held.unknown, func(alias string) bool {
 		k, ok := c.Class(alias)
@@ -600,26 +600,28 @@ func (d *derived) noteExtended(key string, is bool) {
 }
 
 func (c *declarations) extended() *extended {
-	builtins := c.builtinClasses()
-	parents := map[string]string{}
-	declared := map[string]struct{}{}
-	for _, s := range c.files {
-		if s.file == nil {
-			continue
+	return c.derived.once(extendedKey{}, func() any {
+		builtins := c.builtinClasses()
+		parents := map[string]string{}
+		declared := map[string]struct{}{}
+		for _, s := range c.files {
+			if s.file == nil {
+				continue
+			}
+			maps.Copy(declared, s.file.classKeys())
+			s.file.addSupertypes(parents)
 		}
-		maps.Copy(declared, s.file.classKeys())
-		s.file.addSupertypes(parents)
-	}
-	held := &extended{builtins: map[string]struct{}{}}
-	for key, name := range parents {
-		_, known := declared[key]
-		if class, ok := builtins[key]; ok {
-			held.add(class, builtins)
-		} else if !known {
-			held.unknown = append(held.unknown, name)
+		held := &extended{builtins: map[string]struct{}{}}
+		for key, name := range parents {
+			_, known := declared[key]
+			if class, ok := builtins[key]; ok {
+				held.add(class, builtins)
+			} else if !known {
+				held.unknown = append(held.unknown, name)
+			}
 		}
-	}
-	return held
+		return held
+	}).(*extended)
 }
 
 func (c *declarations) builtinClasses() map[string]ClassLike {

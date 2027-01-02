@@ -276,7 +276,12 @@ func (a *restoredAsks) next(shared, own uint32) *codex.Asks {
 // storedSums are the codex.Sums.
 type storedSums struct {
 	pairs [2][]storedPair
-	names [3][]uint32
+	names [5][]uint32
+}
+
+// namesOf gives the names of the sums, as storedSums has them.
+func namesOf(sums *codex.Sums) [len(storedSums{}.names)]*[]string {
+	return [...]*[]string{&sums.ByReference, &sums.Unset, &sums.Accessing, &sums.Extended, &sums.Undeclared}
 }
 
 func storedSumsOf(sums *codex.Sums, names *numbered[string]) (w storedSums) {
@@ -285,8 +290,8 @@ func storedSumsOf(sums *codex.Sums, names *numbered[string]) (w storedSums) {
 			w.pairs[i] = append(w.pairs[i], storedPair{names.number(pair.Of), names.number(pair.With)})
 		}
 	}
-	for i, of := range [...][]string{sums.ByReference, sums.Unset, sums.Accessing} {
-		w.names[i] = names.numbers(of)
+	for i, of := range namesOf(sums) {
+		w.names[i] = names.numbers(*of)
 	}
 	return w
 }
@@ -306,7 +311,7 @@ func (r *reopening) sums() (sums codex.Sums) {
 			*pairs = append(*pairs, codex.NamePair{Of: r.names[pair.of], With: r.names[pair.with]})
 		}
 	}
-	for _, names := range [...]*[]string{&sums.ByReference, &sums.Unset, &sums.Accessing} {
+	for _, names := range namesOf(&sums) {
 		*names = r.texts(restore[uint32](r.more))
 	}
 	return sums

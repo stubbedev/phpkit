@@ -93,7 +93,7 @@ var storedSchema = sync.OnceValue(func() uint64 {
 			reflect.TypeFor[packedFanKey](), reflect.TypeFor[storedKnown](), reflect.TypeFor[storedTold](), reflect.TypeFor[storedRegistered](), reflect.TypeFor[storedMissing](), reflect.TypeFor[packedAsking]())
 		analyzer.InferencesSchema(w)
 		project.PlacesSchema(w)
-		fmt.Fprint(w, len(new(askedFor).all()), endBatch, cache.FieldSep, packedCode{path: 1, class: 2, name: 3}.hash())
+		fmt.Fprint(w, len(new(askedFor).all()), len(storedSums{}.names), endBatch, cache.FieldSep, packedCode{path: 1, class: 2, name: 3}.hash())
 	})
 })
 

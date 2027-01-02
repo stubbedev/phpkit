@@ -40,10 +40,12 @@ func (p NamePair) compare(other NamePair) int {
 
 // Sums are what the declarations of a codebase tell of names, each sorted: the members that moved code names with the only
 // class that has it, the methods of traits with the names that classes give them, the methods that take an argument by
-// reference, the properties that are unset, and the classes that have one of PropertyMethods or are above one that does.
+// reference, the properties that are unset, the classes that have one of PropertyMethods or are above one that does, the builtin
+// classes that others are a subtype of, and the names that classes are built on and nothing declares.
 type Sums struct {
 	Moved, Renamed                []NamePair
 	ByReference, Unset, Accessing []string
+	Extended, Undeclared          []string
 }
 
 // Answers gives what the codebase, of which these are the files, told, sorted, for another codebase of the same files that is to go on in place of this one.
@@ -60,6 +62,8 @@ func (c *Codebase) Answers(files []*File) (told Answers) {
 	slices.SortFunc(told.SumsUp.Renamed, NamePair.compare)
 	told.SumsUp.ByReference = slices.Sorted(maps.Keys(names.byReference))
 	told.SumsUp.Unset, told.SumsUp.Accessing = slices.Sorted(maps.Keys(unsetting.unset)), slices.Sorted(maps.Keys(unsetting.accessed))
+	extended := c.d.extended()
+	told.SumsUp.Extended, told.SumsUp.Undeclared = slices.Sorted(maps.Keys(extended.builtins)), slices.Sorted(slices.Values(extended.unknown))
 	d := &c.d.derived
 	d.lock.Lock()
 	defer d.lock.Unlock()
@@ -88,6 +92,9 @@ func (c *Codebase) GoOn(files []*File, told Answers) {
 	}
 	c.d.derived.once(memberNamesKey{}, func() any { return names })
 	c.d.derived.once(unsettingKey{}, func() any { return unsetting })
+	c.d.derived.once(extendedKey{}, func() any {
+		return &extended{builtins: setOf(told.SumsUp.Extended), unknown: told.SumsUp.Undeclared}
+	})
 	for _, of := range told.Extended {
 		c.d.derived.noteExtended(of.Class, of.Is)
 	}
