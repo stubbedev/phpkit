@@ -336,3 +336,44 @@ func TestStatsOfARecord(t *testing.T) {
 		hostfs.StatsAsOS(t, path)
 	}
 }
+
+// TestGoingOnNotesOtherQuestions asks for a file that a record has: in the same way, which the record tells already, and for what
+// is in it, which it does not.
+func TestGoingOnNotesOtherQuestions(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, phpFile)
+	write := func(line string) {
+		t.Helper()
+		if err := os.WriteFile(file, []byte(line), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(settle)
+	}
+	for _, c := range []struct {
+		ask     func(fsys fs.FS) error
+		changed []string
+	}{
+		{func(fsys fs.FS) error { _, err := fs.Stat(fsys, hostfs.Name(file)); return err }, nil},
+		{func(fsys fs.FS) error { _, err := fs.ReadFile(fsys, hostfs.Name(file)); return err }, []string{file}},
+	} {
+		write(echoLine)
+		first := hostfs.Record(hostfs.OS())
+		if _, err := fs.Stat(first.FS(), hostfs.Name(file)); err != nil {
+			t.Fatal(err)
+		}
+		record := first.Encode()
+		later := hostfs.Record(hostfs.OS())
+		later.GoOn(compared(t, record))
+		if err := c.ask(later.FS()); err != nil {
+			t.Fatal(err)
+		}
+		next := later.Encode()
+		if same := bytes.Equal(next, record); same != (c.changed == nil) {
+			t.Error(errGoesOn)
+		}
+		write(otherLine)
+		if changed := compared(t, next).Changed(); !slices.Equal(changed, c.changed) {
+			t.Errorf(errChanges, file, changed, c.changed)
+		}
+	}
+}

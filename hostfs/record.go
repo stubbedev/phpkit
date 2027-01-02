@@ -2,10 +2,12 @@ package hostfs
 
 import (
 	"encoding/binary"
+	"hash/maphash"
 	"io"
 	"io/fs"
 	"iter"
 	"maps"
+	"math/bits"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -92,7 +94,7 @@ func (r *Recording) FS() fs.FS { return Trace(r.fsys, r.note) }
 func (r *Recording) note(path string, by Access) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
-	if r.ended {
+	if r.ended || r.since.has(path, by) {
 		return
 	}
 	of, again := r.asked.Of(path)
@@ -259,6 +261,41 @@ type Since struct {
 	directories int
 	// is tells of each path that is no such directory how it is.
 	is []standing
+	// places has the places of these paths in is, each one more than it is, by their hashes, once somebody looked for one.
+	places []uint32
+	seed   maphash.Seed
+}
+
+// has tells whether a path was asked for in a way, and is as it was, so that asking for it again tells nothing new. It serves
+// one goroutine.
+func (s *Since) has(path string, by Access) bool {
+	if len(s.is) == 0 {
+		return false
+	}
+	if s.places == nil {
+		s.find()
+	}
+	for at := s.slot(path); s.places[at] != 0; at = (at + 1) % len(s.places) {
+		if i := int(s.places[at]) - 1; s.paths[s.directories+i] == path {
+			return s.is[i] == untouched && s.records[s.directories+i].asked.Has(by)
+		}
+	}
+	return false
+}
+
+func (s *Since) find() {
+	s.seed, s.places = maphash.MakeSeed(), make([]uint32, 1<<bits.Len(uint(2*len(s.is))))
+	for i := range s.is {
+		at := s.slot(s.paths[s.directories+i])
+		for s.places[at] != 0 {
+			at = (at + 1) % len(s.places)
+		}
+		s.places[at] = uint32(i) + 1
+	}
+}
+
+func (s *Since) slot(path string) int {
+	return int(maphash.String(s.seed, path) % uint64(len(s.places)))
 }
 
 // standing tells how something is that was recorded.
@@ -285,7 +322,7 @@ func Compare(fsys fs.FS, record []byte) (since *Since, known bool) {
 		now := look(fsys, paths[i], records[i].asked)
 		same[i] = now.there && now.stamp == records[i].stamp && records[i].asked&moving == 0
 	}
-	since = &Since{paths, records, directories, make([]standing, len(records)-directories)}
+	since = &Since{paths: paths, records: records, directories: directories, is: make([]standing, len(records)-directories)}
 	parallel.For(len(since.is), recordGrain, func(int) func(int) {
 		return func(i int) { since.is[i] = records[directories+i].standing(fsys, paths[directories+i], same) }
 	})

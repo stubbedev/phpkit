@@ -319,24 +319,23 @@ type restoredFiles struct {
 
 func restoreFiles(r *restoring, names []string, version token.Version) (*restoredFiles, error) {
 	files, heads, bodies := restore[storedFile](r), r.bytes(), r.bytes()
-	type encoding struct{ head, body []byte }
-	next := func(head int, body uint32) encoding {
-		return encoding{cut(&heads, uint32(head)), cut(&bodies, uint32(aligned(uint64(body))))[:body]}
-	}
-	encoded := make([]struct{ table, scan encoding }, len(files))
+	// at has where the heads and the bodies of each file begin.
+	type place struct{ head, body uint64 }
+	at, next := make([]place, len(files)), place{}
 	for i, of := range files {
-		encoded[i].table = next(symbols.HeadSize, of.table)
-		if of.scanned != 0 {
-			encoded[i].scan = next(codex.HeadSize, of.scan)
-		}
+		at[i] = next
+		next.head += uint64(symbols.HeadSize) + uint64(of.scanned)*uint64(codex.HeadSize)
+		next.body += aligned(uint64(of.table)) + aligned(uint64(of.scan))
 	}
 	versions, errs := make([]codex.FileVersion, len(files)), make([]error, len(files))
 	tables, scans := make([]symbols.Table, len(files)), make([]codex.File, len(files))
 	parallel.For(len(files), decodingGrain, func(int) func(int) {
 		return func(i int) {
-			versions[i].Table, errs[i] = &tables[i], tables[i].DecodeTrusted(encoded[i].table.head, encoded[i].table.body, version, lexer.ModeFile)
-			if files[i].scanned != 0 {
-				versions[i].Scan, errs[i] = &scans[i], errors.Join(errs[i], scans[i].DecodeTrusted(encoded[i].scan.head, encoded[i].scan.body, names[files[i].path], version, lexer.ModeFile))
+			of, heads, bodies := files[i], heads[at[i].head:], bodies[at[i].body:]
+			versions[i].Table, errs[i] = &tables[i], tables[i].DecodeTrusted(heads[:symbols.HeadSize], bodies[:of.table], version, lexer.ModeFile)
+			if of.scanned != 0 {
+				heads, bodies = heads[symbols.HeadSize:][:codex.HeadSize], bodies[aligned(uint64(of.table)):][:of.scan]
+				versions[i].Scan, errs[i] = &scans[i], errors.Join(errs[i], scans[i].DecodeTrusted(heads, bodies, names[of.path], version, lexer.ModeFile))
 			}
 		}
 	})
