@@ -1090,6 +1090,11 @@ itemoverrides.php:25:5 incompatible-return-type Agreed\Itemoverrides\Texts::size
 itemoverrides.php:31:5 incompatible-return-type Agreed\Itemoverrides\Texts::counts returns list<string>, which the overridden list<int> does not cover
 itemoverrides.php:37:5 incompatible-return-type Agreed\Itemoverrides\Texts::nested returns array<string, list<string>>, which the overridden array<string, list<int>> does not cover
 itemoverrides.php:43:5 incompatible-parameter-type parameter $sizes of Agreed\Itemoverrides\Texts::hold accepts array<string, string>, which does not cover the overridden array<string, int>
+itemsalone.php:14:1 missing-type-arguments Agreed\Itemsalone\users return type with generic Agreed\Itemsalone\Listing<Agreed\Itemsalone\User> but no type arguments
+itemsalone.php:17:1 missing-type-arguments Agreed\Itemsalone\numbers return type with generic Agreed\Itemsalone\Listing<Agreed\Itemsalone\User> but no type arguments
+itemsalone.php:17:47 invalid-return-statement Agreed\Itemsalone\numbers returns Agreed\Itemsalone\Listing<int, int>, declared Agreed\Itemsalone\Listing<mixed, Agreed\Itemsalone\User>
+itemsalone.php:19:1 missing-type-arguments Agreed\Itemsalone\iterated has parameter $users with generic Agreed\Itemsalone\Listing<Agreed\Itemsalone\User> but no type arguments
+itemsalone.php:19:77 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Itemsalone\User given
 iterablearguments.php:4:50 mismatching-docblock-param-type @param of $values in narrow is iterable<mixed>|stdClass, which the native array|stdClass does not allow
 iterablearguments.php:8:130 invalid-argument argument $t of Agreed\Iterablearguments\handles expects class-string<Agreed\Iterablearguments\Handler>|null, '\\Agreed\\Iterablearguments\\Defaults' given
 iterablearguments.php:8:202 invalid-argument argument $t of Agreed\Iterablearguments\named expects class-string, '\\Nosuch' given

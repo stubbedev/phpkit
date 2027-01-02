@@ -144,6 +144,9 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 		if original, ok := c.Aliased(atom.Class()); ok {
 			return dst.WithClass(atom, original), true
 		}
+		if atom.Len() == 1 {
+			return c.itemsAlone(dst, atom)
+		}
 		return c.namedConstant(dst, atom)
 	case types.KindShape:
 		return c.constKeyed(dst, atom)
@@ -155,6 +158,36 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 		}
 	}
 	return types.Type{}, false
+}
+
+// iteratedArgs are the keys and the items of what is iterated.
+const iteratedArgs = 2
+
+// itemsAlone reads the one type argument of a class that takes more, as in Collection<User>, as what the
+// class gives when it is iterated.
+func (c *Codebase) itemsAlone(dst *types.Arena, atom types.Type) (types.Type, bool) {
+	k, ok := c.Class(atom.Class())
+	if !ok {
+		return types.Type{}, false
+	}
+	templates := k.Decl().NumTemplates()
+	if templates < 2 || !k.Decl().Template(1).Default().IsNil() {
+		return types.Type{}, false
+	}
+	iterated, ok := k.ArgsOf(token.TextTraversable)
+	if !ok || len(iterated) != iteratedArgs {
+		return types.Type{}, false
+	}
+	items, ok := k.Decl().templateIndex(iterated[iteratedArgs-1])
+	if !ok {
+		return types.Type{}, false
+	}
+	args := make([]types.Type, templates)
+	for i := range args {
+		args[i] = dst.Mixed(types.MixedAny)
+	}
+	args[items] = atom.At(0)
+	return dst.Named(atom.Class(), atom.Late(), args...), true
 }
 
 func (c *Codebase) openShapes(dst *types.Arena, intersection types.Type, e expansion) (types.Type, bool) {

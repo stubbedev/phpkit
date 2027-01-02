@@ -1476,19 +1476,19 @@ func (a *Analyzer) varTags(st ast.Stmt) {
 	a.declared = a.inlineVars(a.declared)
 	if st.Kind() != ast.KindConst {
 		for _, v := range a.declared[mark:] {
-			where := varTagMissingType(v.variable, st.Span())
-			a.iterableValues(v.typ, where)
+			where, typ := varTagMissingType(v.variable, st.Span()), a.expand(v.typ)
+			a.iterableValues(typ, where)
 			if a.enabled.has(MissingTypeArguments) {
 				a.typeGenerics(v.typ, where)
 			}
-			a.docClasses(subject{name: whereVarTag}, v.typ, InvalidDocblockTag, st.Span())
-			a.typeArguments(v.typ, st.Span())
-			a.templateArguments(TemplateArgumentOutOfBound, v.typ, st.Span())
+			a.docClasses(subject{name: whereVarTag}, typ, InvalidDocblockTag, st.Span())
+			a.typeArguments(typ, st.Span())
+			a.templateArguments(TemplateArgumentOutOfBound, typ, st.Span())
 		}
 	}
 	for i := range a.declared[mark:] {
 		tag := &a.declared[mark+i]
-		tag.valued = tag.each(a.branches)
+		tag.valued = tag.each(func(t types.Type) types.Type { return a.branches(a.expand(t)) })
 	}
 }
 
@@ -1552,7 +1552,7 @@ func (a *Analyzer) inlineVars(out []written) []written {
 		if a.enabled.has(InvalidDocblockTag) {
 			a.resolvableTag(phpdoc.TagVar, subject{name: name}, typ, t.Span)
 		}
-		w := written{variable: name, valued: documented(a.expand(typ))}
+		w := written{variable: name, valued: documented(typ)}
 		if path := t.PathName(a.src.Text); path != token.TextNone {
 			w.variable, w.path = path, true
 		}
