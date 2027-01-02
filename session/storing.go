@@ -81,12 +81,15 @@ type (
 	storedRanges struct{ path, count uint32 }
 
 	storedNamed struct{ name, count uint32 }
+
+	// storedUsers is a trait with so many of the files, which follow each other.
+	storedUsers struct{ trait, files uint32 }
 )
 
 var storedSchema = sync.OnceValue(func() uint64 {
 	return cache.Schema(func(w io.Writer) {
 		cache.Layout(w, reflect.TypeFor[storedHeader](), reflect.TypeFor[storedString](), reflect.TypeFor[storedFile](), reflect.TypeFor[storedSupply](),
-			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](),
+			reflect.TypeFor[storedUse](), reflect.TypeFor[storedSubject](), reflect.TypeFor[storedFan](), reflect.TypeFor[storedRanges](), reflect.TypeFor[storedNamed](), reflect.TypeFor[storedUsers](),
 			reflect.TypeFor[packedCode](), reflect.TypeFor[packedEdge](), reflect.TypeFor[member](), reflect.TypeFor[edgeRange](), reflect.TypeFor[fanMember](),
 			reflect.TypeFor[storedBody](), reflect.TypeFor[storedAnswer](), reflect.TypeFor[storedRendered](), reflect.TypeFor[storedChecked](), reflect.TypeFor[storedNames](), reflect.TypeFor[storedSaid](), reflect.TypeFor[storedName](), reflect.TypeFor[storedMade](), reflect.TypeFor[storedFound](), reflect.TypeFor[codex.Heir](),
 			reflect.TypeFor[storedPassing](), reflect.TypeFor[storedCall](), reflect.TypeFor[storedVariable](), reflect.TypeFor[types.Packed](),
@@ -389,6 +392,13 @@ func (s *Session) storeFiles(to *storing, names *numbered[string]) {
 	for _, part := range s.index.Places() {
 		store(to, part)
 	}
+	traits := codex.TraitFilesOf(s.codebase)
+	users, using := make([]storedUsers, len(traits)), make([][]uint32, len(traits))
+	for i, of := range traits {
+		users[i], using[i] = storedUsers{names.number(of.Trait), uint32(len(of.Files))}, names.numbers(of.Files)
+	}
+	store(to, users)
+	store(to, using...)
 }
 
 func word(is bool) uint32 {

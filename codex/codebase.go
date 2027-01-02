@@ -116,15 +116,35 @@ func (c *Codebase) Reserve(files int) {
 	}
 }
 
-// Restore gives a codebase that has none and was asked for nothing the files that its index has, so many.
-func (c *Codebase) Restore(files iter.Seq2[string, FileVersion], count int) {
+// TraitFiles are the files with classes that use a trait, by its lower-case name and their hostfs.Key.
+type TraitFiles struct {
+	Trait string
+	Files []string
+}
+
+// TraitFilesOf gives those of all traits in a codebase, sorted, for Restore. It is no question of an analysis, which would be noted.
+func TraitFilesOf(c *Codebase) []TraitFiles {
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	all := make([]TraitFiles, 0, len(c.d.traitUses))
+	for _, trait := range slices.Sorted(maps.Keys(c.d.traitUses)) {
+		all = append(all, TraitFiles{trait, slices.Sorted(slices.Values(c.d.traitUses[trait]))})
+	}
+	return all
+}
+
+// Restore gives a codebase that has none and was asked for nothing the files that its index has, so many, with the TraitFiles of
+// the one that had them. It looks into no file, and keeps the lists of these.
+func (c *Codebase) Restore(files iter.Seq2[string, FileVersion], count int, traits []TraitFiles) {
 	c.Reserve(count)
 	c.d.mu.Lock()
 	defer c.d.mu.Unlock()
+	for _, of := range traits {
+		c.d.traitUses[of.Trait] = of.Files
+	}
 	for path, version := range files {
 		key, now := hostfs.Key(path), source{version.Table, version.Scan}
 		c.d.files[key] = now
-		c.d.indexTraitUses(key, nil, version.Scan)
 		c.d.indexAliases(source{}, now)
 	}
 	c.d.sorted.Store(nil)
@@ -2053,7 +2073,7 @@ func (c *declarations) traitAliases() []string {
 
 func (c *declarations) indexTraitUses(key string, old, now *File) {
 	for _, f := range [...]*File{old, now} {
-		if f == nil || f.usedTraits == 0 {
+		if f == nil {
 			continue
 		}
 		for k := range f.Classes() {

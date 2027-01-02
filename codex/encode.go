@@ -74,8 +74,6 @@ type layout struct {
 	fnAliases   uint32
 	unsetNames  uint32
 	movedNames  uint32
-	usedTraits  uint32
-	_           uint32
 	scope       fileScope
 	arena       types.Packed
 }
@@ -121,17 +119,9 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		fnAliases:   uint32(len(r.fnAliases)),
 		unsetNames:  r.unsetNames,
 		movedNames:  r.movedNames,
-		usedTraits:  usedTraits(r.classes),
 		scope:       r.scope,
 		arena:       arena.Packed(),
 	}
-}
-
-func usedTraits(classes []classRecord) (n uint32) {
-	for i := range classes {
-		n += classes[i].traits.count
-	}
-	return n
 }
 
 func strictTypesWord(strict bool) uint32 {
@@ -171,7 +161,7 @@ func unpacked(l layout, body []byte, path string, version token.Version, mode le
 
 func (f *File) unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) {
 	*f = File{body: body, path: path, version: version, mode: mode}
-	f.strictTypes, f.unsetNames, f.movedNames, f.usedTraits, f.scope = l.strictTypes != 0, l.unsetNames, l.movedNames, l.usedTraits, l.scope
+	f.strictTypes, f.unsetNames, f.movedNames, f.scope = l.strictTypes != 0, l.unsetNames, l.movedNames, l.scope
 	rest := packed.Cut(&f.classes, body, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)
 	rest = packed.Cut(&f.params, rest, l.params)

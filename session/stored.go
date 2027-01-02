@@ -315,6 +315,7 @@ type restoredFiles struct {
 	supplied map[string]storedSupply
 	order    []uint32
 	places   project.Places
+	traits   []codex.TraitFiles
 }
 
 func restoreFiles(r *restoring, names []string, version token.Version) (*restoredFiles, error) {
@@ -356,6 +357,15 @@ func restoreFiles(r *restoring, names []string, version token.Version) (*restore
 	restored := &restoredFiles{names: names, all: files, versions: versions, broken: broken, asked: asked, supplied: supplied, order: restore[uint32](r)}
 	for i := range restored.places {
 		restored.places[i] = r.bytes()
+	}
+	users, using := restore[storedUsers](r), restore[uint32](r)
+	restored.traits = make([]codex.TraitFiles, len(users))
+	for i, of := range users {
+		paths := make([]string, of.files)
+		for at, path := range cut(&using, of.files) {
+			paths[at] = names[path]
+		}
+		restored.traits[i] = codex.TraitFiles{Trait: names[of.trait], Files: paths}
 	}
 	return restored, nil
 }
@@ -417,7 +427,7 @@ func (f *restoredFiles) give(index *project.Index, codebase *codex.Codebase) {
 			}
 		}
 	}, len(f.all), f.places)
-	codebase.Restore(f.each, len(f.all))
+	codebase.Restore(f.each, len(f.all), f.traits)
 }
 
 func (f *restoredFiles) each(yield func(string, codex.FileVersion) bool) {
