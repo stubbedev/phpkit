@@ -36,7 +36,8 @@
 88:14 [8.0, 8.6] $n?->map['a'] ?? 'x' => 'x'|int
 89:14 [8.0, 8.6] $n?->next->map['a'] => int|null
 89:14 [8.0, 8.6] possibly-null-property-access property $map accessed on Features\Nullsafes\Node|null, which might be null
-90:14 [8.0, 8.6] ($n?->map)['a'] => int|null
+90:14 [8.0, 8.6] ($n?->map)['a'] => int
+90:14 [8.0, 8.6] possibly-undefined-array-index offset 'a' might not exist on array<string, int>|null
 92:18 [8.0, 8.6] $n => Features\Nullsafes\Node
 94:14 [8.0, 8.6] $n?->map['a'] => int|null
 96:18 [8.0, 8.6] $n->value => 5

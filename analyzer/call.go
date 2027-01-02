@@ -3617,7 +3617,7 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	a.flow.mixed.lost = lost || a.leavesUnread(m.Expr(), s)
 	skipped := a.beforeSkipped(m.Expr(), m.Args().Node(), s)
 	returned := a.methodCallOn(m, on, link.linked, s)
-	a.joinSkipped(skipped, s)
+	a.joinSkipped(skipped, m.Nullsafe() && !a.neverNull(object), s)
 	a.flow.mixed.lost = lost
 	if object.Kind() == types.KindNever {
 		returned = object
@@ -3626,38 +3626,60 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 }
 
 // beforeSkipped gives what is known before a step of a chain whose code PHP leaves out where the
-// chain ends at null, or nothing if that code assigns nothing.
+// chain ends at null, or nothing if that code assigns nothing and asks for nothing of the chain.
+// For that code the chain has not ended.
 func (a *Analyzer) beforeSkipped(step ast.Expr, code ast.Node, s *scope) *scope {
-	if !nullsafe(step) && !a.shorted && (a.features&FeatureFollowFilled == 0 || !shortCircuits(step)) || !assignsWithin(code) {
+	if !nullsafe(step) && !a.shorted && (a.features&FeatureFollowFilled == 0 || !shortCircuits(step)) {
 		return nil
 	}
-	return a.clone(s)
+	assigns, asks := a.withinSkipped(step, code)
+	if !assigns && !asks {
+		return nil
+	}
+	before := a.clone(s)
+	if asks {
+		object, present := inner(step), refinement{removed: a.arena.Null()}
+		a.nullsafeReached(object, s, present)
+		if nullsafe(step) {
+			a.refine(object, s, present)
+		}
+	}
+	return before
 }
 
 // joinSkipped joins what is known after a step with what was known before it. Where only a docblock
-// tells that the chain never ends at null, that is not enough to prove by.
-func (a *Analyzer) joinSkipped(skipped, s *scope) {
+// tells that the chain never ends at null, that is not enough to prove by. Ends tells that it may
+// end at the step itself.
+func (a *Analyzer) joinSkipped(skipped *scope, ends bool, s *scope) {
 	if skipped == nil {
 		return
 	}
-	if a.shorted || a.features&FeatureFollowFilled != 0 {
+	if ends || a.shorted || a.features&FeatureFollowFilled != 0 {
 		a.absorb(s, skipped)
 	}
 	a.release(skipped)
 }
 
-// assignsWithin tells whether code that PHP leaves out where a chain ends at null assigns anything.
-func assignsWithin(n ast.Node) (found bool) {
-	ast.Walk(n, func(n ast.Node) bool {
+// withinSkipped tells whether code that PHP leaves out where a chain ends at null assigns
+// anything, and whether it has the variable that the chain starts from.
+func (a *Analyzer) withinSkipped(step ast.Expr, code ast.Node) (assigns, asks bool) {
+	root := step
+	for next := inner(root); !next.IsNil(); next = inner(root) {
+		root = next
+	}
+	from, _ := ast.As[ast.Variable](root)
+	ast.Walk(code, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindAssign:
-			found = true
+			assigns = true
+		case ast.KindVariable:
+			asks = asks || !from.IsNil() && n.Span().Text(a.src.Text) == from.Span().Text(a.src.Text)
 		case ast.KindClosure, ast.KindArrowFunction:
 			return false
 		}
-		return !found
+		return !assigns || !asks
 	})
-	return found
+	return assigns, asks
 }
 
 type chainLink struct {
@@ -3688,7 +3710,7 @@ func (a *Analyzer) leaveLink(link chainLink, t types.Type) types.Type {
 
 func (a *Analyzer) receiver(object ast.Expr, s *scope) types.Type {
 	k := object.Kind()
-	a.chained = k == ast.KindMethodCall || k == ast.KindPropertyFetch || k == ast.KindArrayDimFetch
+	a.chained = !object.Parenthesized() && (k == ast.KindMethodCall || k == ast.KindPropertyFetch || k == ast.KindArrayDimFetch)
 	t := a.resultOf(object, s)
 	a.chained = false
 	return t
@@ -5123,7 +5145,7 @@ func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
 	object := a.propertyOwner(p, s)
 	skipped := a.beforeSkipped(p.Expr(), p.Name().Node(), s)
 	t := a.propertyFetchOn(p, object, link.linked, s)
-	a.joinSkipped(skipped, s)
+	a.joinSkipped(skipped, p.Nullsafe() && !a.neverNull(object), s)
 	return a.leaveLink(link, t)
 }
 

@@ -1661,6 +1661,11 @@ settledkeys.php:41:45 impossible-condition is_int($value) is always false
 settledkeys.php:42:51 impossible-condition is_int($value) is always false
 settledkeys.php:43:38 impossible-condition is_int($value) is always false
 settledkeys.php:44:29 impossible-condition is_int($x) is always false
+skippedarguments.php:24:12 possibly-null-property-access property $name accessed on App\SkippedArguments\Step|null, which might be null
+skippedarguments.php:29:26 possibly-null-property-access property $name accessed on App\SkippedArguments\Step|null, which might be null
+skippedarguments.php:36:12 possibly-undefined-variable variable $n might not be defined
+skippedarguments.php:43:12 possibly-undefined-variable variable $n might not be defined
+skippedarguments.php:48:10 unnecessary-nullsafe ?-> on App\SkippedArguments\Step is unnecessary: use -> instead
 spllists.php:11:18 invalid-argument argument $value of SplStack::push expects int, 'a' given
 spllists.php:12:19 invalid-argument argument $value of SplHeap::insert expects int, 'a' given
 spllists.php:14:54 invalid-argument argument $string of strlen expects string, int given
